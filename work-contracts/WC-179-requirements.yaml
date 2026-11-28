@@ -1,0 +1,160 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-179
+contract_path: work-contracts/WC-179-login-defects.md
+contract_digest: 0ec958d2a3463fcf7c5a25666af8a1289e3a9ce302a490eb1f5e4da4cbec7570
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded root cause and Founder-approved fix, an automated test where code or settings change, then a live read-back on Demo; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: A Founder decision on each proposed fix; a Founder-started Demo deployment carries every fix
+  residual_risk: A fix to sign-in can change what proves who a person is; each such fix needs explicit Founder approval before it is built
+  completion_rule: The test passes at the exact head recorded in the PR body and the matching sign-in step returns the expected result on Demo
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC179-R001
+    source: WC-179 Canonical Requirement Index, R001
+    observable_outcome: 'A Founder can save a Provider or Pricing change by the sign-in route the Founder chooses, and a sign-in without recent step-up is still refused.'
+    test_path_or_plan: 'Waits for the Founder decision between options A and B in the contract; then a Business Platform test for the step-up check and a live Provider save on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R002
+    source: WC-179 Canonical Requirement Index, R002
+    observable_outcome: 'A person who registers again with an email or WhatsApp number that already has an account sees a plain message that says so and offers Log in, not the generic registration failure.'
+    test_path_or_plan: 'A web component test of RegistrationFlow for a 409 DUPLICATE_RESOLUTION_REQUIRED answer on complete; then a live read-back with a throwaway customer that registers twice.'
+
+  - <<: *defaults
+    requirement_id: WC179-R003
+    source: WC-179 Canonical Requirement Index, R003
+    observable_outcome: 'A customer who signs in with the email they registered with sees their profile page with their name, business, email and WhatsApp details.'
+    test_path_or_plan: 'A test for the chosen fix, then a live read-back: a throwaway customer registers, a second deployment runs, and the same customer signs in and sees their profile.'
+
+  - <<: *defaults
+    requirement_id: WC179-R004
+    source: WC-179 Canonical Requirement Index, R004
+    observable_outcome: 'The Operations Customers, Work and spend and Urgent alerts screens use the same form, table and list styling as the rest of WAOOAW.'
+    test_path_or_plan: 'web/components/admin/operations/OperationsConsole.test.tsx for the shared classes; the Founder checks the three screens on Demo after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R005
+    source: WC-179 Canonical Requirement Index, R005
+    observable_outcome: 'Urgent alerts stop repeating once the three stuck WhatsApp messages are closed, an acknowledgement lasts as the Founder chooses, and the standing alert is logged once an hour.'
+    test_path_or_plan: 'Founder closes the three blocked messages; a Business Platform test for the chosen acknowledgement window and the hourly log line; the page count stops rising on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R006
+    source: WC-179 Canonical Requirement Index, R006
+    observable_outcome: 'The Operations Overview shows each measure with its meaning, a red, amber or green status against its threshold, and graphs; later steps add trends and platform health.'
+    test_path_or_plan: 'Component tests for the status rules and each chart; a Business Platform test for the sampling table if step 2 is chosen; the Founder reviews the dashboard on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R007
+    source: WC-179 Canonical Requirement Index, R007
+    observable_outcome: 'The Agent operation settings and Professionals screens use the same form and list styling as the rest of WAOOAW.'
+    test_path_or_plan: 'Component tests for the shared classes; the Founder checks the screens on Demo after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R008
+    source: WC-179 Canonical Requirement Index, R008
+    observable_outcome: 'The Account menu marks the current page and closes when a link is chosen.'
+    test_path_or_plan: 'A ProtectedAppShell component test for aria-current and for the menu closing.'
+
+  - <<: *defaults
+    requirement_id: WC179-R009
+    source: WC-179 Canonical Requirement Index, R009
+    observable_outcome: 'While WhatsApp is switched off the Blocked messages screen says why and what happens next, and offers no Retry that cannot help.'
+    test_path_or_plan: 'An OperationsConsole component test for the BLOCKED state wording and the hidden Retry; the Founder checks the screen on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R010
+    source: WC-179 Canonical Requirement Index, R010
+    observable_outcome: 'A replica stuck after its image pull is detected within about 3 minutes and restarted once by the deployment, and a failed readiness step prints the replica state, so no manual Azure step is needed.'
+    test_path_or_plan: 'A tests/pipeline test for the readiness step logic on recorded replica and event fixtures; the next deployment shows the stage timing.'
+
+  - <<: *defaults
+    requirement_id: WC179-R011
+    source: WC-179 Canonical Requirement Index, R011
+    observable_outcome: 'A deployment of an image that is already live leaves the four dispatch services running, and a deactivated latest revision is activated or reported before the readiness gate times out.'
+    test_path_or_plan: 'tests/pipeline/test_wc134_dispatch_rollout.py with an ACR-rewritten live image and an already-live candidate; a test for the readiness gate on an inactive latest revision; a second deployment of the same release on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R012
+    source: WC-179 Canonical Requirement Index, R012
+    observable_outcome: 'The Founder standing-policy WhatsApp activation can be run on its own on the private runner after a failed or partial deployment, with no hand-built job.'
+    test_path_or_plan: 'A workflow lint and a tests/pipeline test for its inputs; a real run on Demo that turns WhatsApp on.'
+
+  - <<: *defaults
+    requirement_id: WC179-R013
+    source: WC-179 Canonical Requirement Index, R013
+    observable_outcome: 'A new customer starts a Trial: the billing engine records the Trial, its free-unit ledger and its wallet credit against the real database tables and answers 200.'
+    test_path_or_plan: 'A billing-engine Postgres test that builds the tables from the real init files and runs /trial/start end to end; a live Trial walk with a throwaway customer after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R014
+    source: WC-179 Canonical Requirement Index, R014
+    observable_outcome: 'A 409 REGISTRATION_REQUIRED during registration start is logged as information, any other failure as start_failed, and the Business Platform logs the session decision kind.'
+    test_path_or_plan: 'A web route test for the 409 REGISTRATION_REQUIRED path and for another failing status; a Business Platform test for the session decision log line.'
+
+  - <<: *defaults
+    requirement_id: WC179-R015
+    source: WC-179 Canonical Requirement Index, R015
+    observable_outcome: 'A failed Trial start shows a plain sentence that says the account is safe, nothing was charged and the customer can try again, with the technical reason only in the log.'
+    test_path_or_plan: 'A web route and component test for the 503 answer and the Try again button; the Founder reads the sentence on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R016
+    source: WC-179 Canonical Requirement Index, R016
+    observable_outcome: 'The billing role can lock a wallet account to credit it, and cannot change any other account column.'
+    test_path_or_plan: 'tests/business-platform.Tests/WalletAccountLockPostgresTests.cs; a live Trial walk after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R017
+    source: WC-179 Canonical Requirement Index, R017
+    observable_outcome: 'The Professional Runtime accepts the Trial start the Business Platform sends, verifying the digest of the exact bytes signed, and logs the reason when it denies one.'
+    test_path_or_plan: 'tests/professional-runtime/test_relationship_workspace.py test_trial_start_verifies_the_digest_of_the_exact_bytes_the_business_platform_signed; a live Trial walk after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R018
+    source: WC-179 Canonical Requirement Index, R018
+    observable_outcome: 'One automated test starts a Trial across the real Business Platform, billing engine and Professional Runtime on a database built from the real init files and asserts the workspace state.'
+    test_path_or_plan: 'Not yet built; hosted in one existing CI job chosen by the Founder, triggered by changes to those services or infrastructure/postgres/init.'
+
+  - <<: *defaults
+    requirement_id: WC179-R019
+    source: WC-179 Canonical Requirement Index, R019
+    observable_outcome: 'The Business Platform confirms an active professional admission without a tenant session setting, and no application role can read admissions directly.'
+    test_path_or_plan: 'tests/business-platform.Tests/AgentAdmissionDefinerReadPostgresTests.cs; a live Trial walk after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R020
+    source: WC-179 Canonical Requirement Index, R020
+    observable_outcome: 'Reserved for the next Founder-reported defect.'
+    test_path_or_plan: 'Added as the Founder supplies it.'
+
+  - <<: *defaults
+    requirement_id: WC179-R021
+    source: WC-179 Canonical Requirement Index, R021
+    observable_outcome: 'The Business Platform application role can write the selected-agent record, scoped to its tenant, and no table with a tenant column has forced row security without a policy.'
+    test_path_or_plan: 'A Postgres test for the policy; a static test over the init files for forced row security without a policy; a live Trial walk after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R022
+    source: WC-179 Canonical Requirement Index, R022
+    observable_outcome: 'A Trial that was created is reported as started even if the confirmation row fails, and My Agents shows the professional by its display name with a clear next step.'
+    test_path_or_plan: 'A Business Platform controller test where the confirmation write fails after the Trial is active (expects 2xx and a COMPLETED intent); a web component test for the display name; the Founder checks My Agents on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC179-R023
+    source: WC-179 Canonical Requirement Index, R023
+    observable_outcome: 'A customer who owns a relationship can open its workbench and workspace and start a conversation; every customer-facing controller resolves the participant from the workspace membership.'
+    test_path_or_plan: 'Controller tests with a membership AccountId that differs from the token subject for Workbench and RelationshipWorkspace, then the other controllers; a live conversation start after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC179-R024
+    source: WC-179 Canonical Requirement Index, R024
+    observable_outcome: 'Defects supplied by the Founder are recorded here with their evidence, root cause and proposed fix.'
+    test_path_or_plan: 'Added as the Founder supplies them.'
