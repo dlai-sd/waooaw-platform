@@ -476,9 +476,11 @@ public sealed class CustomerWorkspaceProvisioningService
 
     private static bool IsLinkedProviderConflict(Exception exception)
     {
-        var error = DatabaseError(exception);
-        return error?.SqlState == PostgresErrorCodes.UniqueViolation
-            && error.ConstraintName == "login_methods_provider_unique";
+        return DatabaseError(exception)
+            is {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "login_methods_provider_unique",
+            };
     }
 
     private async Task<CustomerWorkspaceCompletion> CompleteAttemptAsync(

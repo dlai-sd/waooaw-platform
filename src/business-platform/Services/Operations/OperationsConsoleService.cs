@@ -442,10 +442,10 @@ public sealed class OperatorPageService(
 
     private static string? PinnedCondition(string? reason)
     {
-        var open = reason?.LastIndexOf(ConditionOpen, StringComparison.Ordinal) ?? -1;
-        return open < 0 || !reason!.EndsWith(']')
-            ? null
-            : reason[(open + ConditionOpen.Length)..^1];
+        if (reason is null)
+            return null;
+        var open = reason.LastIndexOf(ConditionOpen, StringComparison.Ordinal);
+        return open < 0 || !reason.EndsWith(']') ? null : reason[(open + ConditionOpen.Length)..^1];
     }
 
     private static string WithCondition(string? actor, string conditionKey)

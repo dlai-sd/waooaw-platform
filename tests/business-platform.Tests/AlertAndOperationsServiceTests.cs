@@ -1426,7 +1426,7 @@ public sealed class StandingAlertLogThrottleTests
         var logged = 0;
 
         for (var check = 0; check < 2 * 120 + 1; check++)
-            if (throttle.ShouldLog(Code, "alert", Condition, Start.AddSeconds(30 * check)))
+            if (throttle.ShouldLog(Code, "alert", Condition, Start.AddSeconds(30d * check)))
                 logged++;
 
         Assert.Equal(3, logged);

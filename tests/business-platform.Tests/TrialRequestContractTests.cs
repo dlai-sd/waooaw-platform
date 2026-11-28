@@ -50,7 +50,7 @@ public sealed class TrialRequestContractTests(OwnerGatewayIdentityFixture fixtur
             identity,
             new Uri("https://runtime.test")
         );
-        ReplaceRuntimeClient(
+        using var runtimeClient = ReplaceRuntimeClient(
             gateway,
             new CapturingHandler(request =>
             {
@@ -126,7 +126,7 @@ public sealed class TrialRequestContractTests(OwnerGatewayIdentityFixture fixtur
         return Convert.FromBase64String(payload + new string('=', (4 - payload.Length % 4) % 4));
     }
 
-    private static void ReplaceRuntimeClient(object gateway, HttpMessageHandler handler)
+    private static HttpClient ReplaceRuntimeClient(object gateway, HttpMessageHandler handler)
     {
         var field =
             gateway
@@ -134,11 +134,18 @@ public sealed class TrialRequestContractTests(OwnerGatewayIdentityFixture fixtur
                 .GetField("_professionalRuntime", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("Missing field _professionalRuntime");
         var original = Assert.IsType<HttpClient>(field.GetValue(gateway));
-        field.SetValue(
-            gateway,
-            new HttpClient(handler) { BaseAddress = new Uri("https://runtime.test") }
-        );
+        var replacement = new HttpClient(handler) { BaseAddress = new Uri("https://runtime.test") };
+        try
+        {
+            field.SetValue(gateway, replacement);
+        }
+        catch
+        {
+            replacement.Dispose();
+            throw;
+        }
         original.Dispose();
+        return replacement;
     }
 
     private sealed class NoWbeClientFactory : IHttpClientFactory

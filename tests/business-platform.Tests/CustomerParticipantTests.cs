@@ -115,7 +115,7 @@ public sealed class CustomerParticipantTests
     [Fact]
     public void CustomerFacingControllers_NeverReadTheParticipantFromClaimsDirectly()
     {
-        var controllers = Path.Combine(
+        var controllers = Path.Join(
             RepositoryPaths.Root(),
             "src",
             "business-platform",
