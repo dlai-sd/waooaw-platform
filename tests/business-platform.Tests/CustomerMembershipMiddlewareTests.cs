@@ -2,7 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.Extensions.Logging;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services;
 using Xunit;
 
 namespace BusinessPlatform.Tests;
@@ -277,6 +279,79 @@ public sealed class CustomerMembershipMiddlewareTests
         await middleware.InvokeAsync(context);
 
         Assert.True(nextWasCalled);
+    }
+
+    [Theory]
+    [InlineData(
+        CustomerWorkspaceError.MembershipRequired,
+        true,
+        LogLevel.Information,
+        "registration-required"
+    )]
+    [InlineData(
+        CustomerWorkspaceError.RecoveryRequired,
+        false,
+        LogLevel.Warning,
+        "duplicate-resolution"
+    )]
+    [InlineData(
+        CustomerWorkspaceError.MembershipInactive,
+        false,
+        LogLevel.Warning,
+        "membership-inactive"
+    )]
+    [InlineData(
+        CustomerWorkspaceError.MembershipRequired,
+        false,
+        LogLevel.Information,
+        "no-binding"
+    )]
+    public void SessionDecisionLogsOnlyTheKindSoANewPersonAndAStrandedOneCanBeToldApart(
+        CustomerWorkspaceError error,
+        bool registrationRequired,
+        LogLevel expectedLevel,
+        string expectedKind
+    )
+    {
+        var logger = new DecisionLogger();
+
+        CustomerMembershipMiddleware.LogSessionDecision(logger, error, registrationRequired);
+
+        var line = Assert.Single(logger.Lines);
+        Assert.Equal(expectedLevel, line.Level);
+        Assert.Equal($"Customer session decision kind={expectedKind}", line.Text);
+    }
+
+    [Fact]
+    public void SessionDecisionStaysSilentForFailuresThatAreNotSessionDecisions()
+    {
+        var logger = new DecisionLogger();
+
+        CustomerMembershipMiddleware.LogSessionDecision(
+            logger,
+            CustomerWorkspaceError.DependencyUnavailable,
+            registrationRequired: false
+        );
+
+        Assert.Empty(logger.Lines);
+    }
+
+    private sealed class DecisionLogger : ILogger
+    {
+        public List<(LogLevel Level, string Text)> Lines { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        ) => Lines.Add((logLevel, formatter(state, exception)));
     }
 
     private static DefaultHttpContext CustomerContext(params Claim[] additionalClaims)

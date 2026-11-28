@@ -24,7 +24,18 @@ def _revision_is_live(properties: dict[str, Any]) -> bool:
     return active or replicas != 0
 
 
+def _image_digest(image: str) -> str | None:
+    match = re.search(r"@(sha256:[0-9a-f]{64})\Z", image)
+    return match.group(1) if match else None
+
+
 def _old_dispatch_revisions(revisions: Any, image: str) -> list[str]:
+    # The tfvars name the GHCR image, but with image_home=azure Terraform rewrites the registry host
+    # to the environment ACR, so the live revision carries a different host for the same content.
+    # The digest identifies the content; the registry host must never decide what is "old" (WC179-R011).
+    candidate_digest = _image_digest(image)
+    if candidate_digest is None:
+        raise ValueError("Dispatch rollout requires exact candidate image digests")
     if not isinstance(revisions, list):
         raise ValueError("Invalid revision inventory")
     old = []
@@ -46,7 +57,7 @@ def _old_dispatch_revisions(revisions: Any, image: str) -> list[str]:
             or not containers[0]["image"]
         ):
             raise ValueError("Dispatch revision must identify exactly one application container image")
-        if live and containers[0]["image"] != image:
+        if live and _image_digest(containers[0]["image"]) != candidate_digest:
             old.append(revision["name"])
     return old
 

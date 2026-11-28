@@ -1,7 +1,7 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R022, R028, R032
 // Constitutional basis: C-023, C-059, C-063, C-088
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { signIn } from 'next-auth/react';
 import { operationMessages } from '@/lib/operation-i18n';
 import { savePendingStepUp } from '@/lib/step-up-resume';
@@ -60,6 +60,26 @@ describe('AgentOperationSettings', () => {
     expect(screen.getByLabelText(copy.sandboxAccounts)).toHaveValue('page-1');
     expect(screen.getByLabelText(copy.registrySwitch)).not.toBeChecked();
     expect(await screen.findAllByText(copy.nothingYet)).toHaveLength(2);
+  });
+
+  it('lays the form out one field per row, with a titled group for each set of settings', async () => {
+    install({
+      'GET share': () => reply(200, { days: [], relationshipsCounted: 0, assistantShare: null }),
+      'GET attention': () => reply(200, []),
+    });
+    render(<AgentOperationSettings copy={copy} initial={initial} />);
+
+    const form = screen.getByRole('form', { name: copy.settingsTitle });
+    expect(form).toHaveClass('portal-form');
+    const groups = [copy.groupAllowance, copy.groupInstagram, copy.groupRegistry].map((name) =>
+      screen.getByRole('group', { name })
+    );
+    expect(within(groups[0]).getByLabelText(copy.allowanceDefault)).toBeInTheDocument();
+    expect(within(groups[1]).getByLabelText(copy.instagramSwitch)).toBeInTheDocument();
+    expect(within(groups[1]).getByLabelText(copy.sandboxAccounts)).toBeInTheDocument();
+    expect(within(groups[2]).getByLabelText(copy.registrySwitch)).toBeInTheDocument();
+    expect(screen.getByLabelText(copy.instagramSwitch).closest('label')).toHaveClass('portal-check');
+    await screen.findAllByText(copy.nothingYet);
   });
 
   it('saves the allowance and the switches as one change', async () => {

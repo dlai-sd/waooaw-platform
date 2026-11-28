@@ -52,8 +52,11 @@ RELEASE_LANE_PATTERNS = {
     "postgres": (
         "infrastructure/postgres/**",
         "src/billing-engine/**",
+        "src/business-platform/**",
+        "src/professional-runtime/**",
         "tests/billing-engine/**",
         "scripts/test-wc059-postgres.sh",
+        "scripts/test-wc179-trial-chain-postgres.sh",
     ),
     "demo_data": (
         "release/goal006/**",

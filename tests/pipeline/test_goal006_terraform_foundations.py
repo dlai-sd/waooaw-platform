@@ -1067,7 +1067,7 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     assert "waooaw-platform-bootstrap" in workflow
     assert "az storage container show" not in workflow
     assert workflow.count('gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main"') == 1
-    assert workflow.count("https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main") == 6
+    assert workflow.count("https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main") == 7
     assert workflow.count("terraform apply -input=false -auto-approve") == 8
     assert "terraform apply -input=false -auto-approve foundation-bootstrap-removal.tfplan" in workflow
     assert "mcr.microsoft.com/azure-cli@sha256:" in workflow

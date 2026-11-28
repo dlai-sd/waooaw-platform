@@ -405,6 +405,82 @@ public sealed class CustomerWorkspaceProvisioningService
         return ResolveAsync(actor, membershipId, ct);
     }
 
+    /// <summary>
+    /// Refuses a first sign-in whose provider identity already belongs to an account, before the person fills in the
+    /// registration form. Row security hides other people's login methods, so this makes the same two first-sign-in
+    /// inserts that completion makes and always rolls them back: the database's own unique rule answers, nothing is
+    /// ever committed, and nothing that proves who a person is changes.
+    /// </summary>
+    public async Task RefuseLinkedProviderIdentityAsync(
+        VerifiedIdentityProof proof,
+        CancellationToken ct = default
+    )
+    {
+        ValidateProof(proof);
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            await using var db = await _factory.CreateDbContextAsync(timeout.Token);
+            await using var transaction = await db.Database.BeginTransactionAsync(
+                IsolationLevel.ReadCommitted,
+                timeout.Token
+            );
+            await SetContextAsync(db, proof.Actor, null, timeout.Token);
+            var bound = await db.ActorBindings.AnyAsync(
+                actor =>
+                    actor.ActorIssuer == proof.Actor.Issuer
+                    && actor.ActorSubject == proof.Actor.Subject,
+                timeout.Token
+            );
+            if (bound)
+                return;
+            var accountId = Guid.NewGuid();
+            var loginMethodId = Guid.NewGuid();
+            db.ActorBindings.Add(
+                new IdentityActorBindingRecord
+                {
+                    ActorBindingId = Guid.NewGuid(),
+                    ActorIssuer = proof.Actor.Issuer,
+                    ActorSubject = proof.Actor.Subject,
+                    LoginMethodId = loginMethodId,
+                    AccountId = accountId,
+                    VerifiedAt = proof.VerifiedAt,
+                    AuthTime = proof.AuthTime,
+                    TrustConfigDigest = proof.TrustConfigDigest,
+                    CorrelationId = proof.CorrelationId,
+                }
+            );
+            await db.SaveChangesAsync(timeout.Token);
+            db.LoginMethods.Add(
+                new IdentityLoginMethodRecord
+                {
+                    LoginMethodId = loginMethodId,
+                    AccountId = accountId,
+                    ProviderIssuer = proof.ProviderIssuer,
+                    BrokerAlias = proof.BrokerAlias,
+                    ProviderSubject = proof.ProviderSubject,
+                }
+            );
+            await db.SaveChangesAsync(timeout.Token);
+            await transaction.RollbackAsync(timeout.Token);
+        }
+        catch (Exception exception) when (IsLinkedProviderConflict(exception))
+        {
+            throw new CustomerWorkspaceException(
+                CustomerWorkspaceError.RecoveryRequired,
+                exception
+            );
+        }
+    }
+
+    private static bool IsLinkedProviderConflict(Exception exception)
+    {
+        var error = DatabaseError(exception);
+        return error?.SqlState == PostgresErrorCodes.UniqueViolation
+            && error.ConstraintName == "login_methods_provider_unique";
+    }
+
     private async Task<CustomerWorkspaceCompletion> CompleteAttemptAsync(
         VerifiedIdentityProof proof,
         Guid registrationId,

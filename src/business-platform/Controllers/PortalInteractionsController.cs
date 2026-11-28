@@ -2,7 +2,6 @@
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R004
 // constitutional_basis: C-005, C-026, C-049, C-059, C-063
 
-using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -148,11 +147,7 @@ public sealed class PortalInteractionsController(
             )
             && tenantValue is string tenantText
             && Guid.TryParse(tenantText, out tenantId);
-        var participantValue =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-        return tenantValid && Guid.TryParse(participantValue, out participantId);
+        return tenantValid && CustomerParticipant.TryGetId(HttpContext, out participantId);
     }
 
     private IActionResult MapProblem(Exception exception) =>

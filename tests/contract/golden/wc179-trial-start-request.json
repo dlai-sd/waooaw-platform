@@ -1,0 +1,22 @@
+{
+  "contract": "Business Platform to Professional Runtime: startRelationshipTrial (WC179-R017, WC179-R018)",
+  "signing_rule": "request_digest is the lowercase hex SHA-256 of the UTF-8 bytes of body exactly as the Business Platform sends them; the Professional Runtime verifies the digest of the raw request bytes, never of a re-serialised model",
+  "method": "POST",
+  "route": "/api/v1/internal/relationships/{relationshipId}/evaluation-trial",
+  "operation": "startRelationshipTrial",
+  "contract_major": 1,
+  "inputs": {
+    "tenantId": "906ec20a-5c71-4e8a-9d3b-2f6a1b7c8e90",
+    "relationshipId": "a070c544-2f19-4d3e-8c61-7b9e0d5f2a43",
+    "correlationId": "7e3b9a10-4c2d-4f68-9b1a-0e5d8c7f6a21",
+    "agentInstanceId": "3f2a6c1e-0b7d-4c55-9a1e-5d2b8e4f7a10",
+    "professionalAdmissionId": "6799a3c1-8d44-4b8e-b0f2-1c7e9a53d6b2",
+    "professionalType": "DIGITAL_MARKETING_LOCAL_SERVICE",
+    "professionalVersion": "1.0.0",
+    "trialId": "c4d1e8f2-7a36-4b59-8e0c-9f1a2b3c4d5e",
+    "startsAt": "2026-11-28T15:49:49.7299310+00:00",
+    "expiresAt": "2026-12-12T15:49:49.7299310+00:00"
+  },
+  "body": "{\"agentInstanceId\":\"3f2a6c1e-0b7d-4c55-9a1e-5d2b8e4f7a10\",\"credentialUseAllowed\":false,\"expiresAt\":\"2026-12-12T15:49:49.729931+00:00\",\"externalActionsAllowed\":false,\"inferenceTier\":\"LOCAL\",\"paidProviderFallback\":false,\"professionalAdmissionId\":\"6799a3c1-8d44-4b8e-b0f2-1c7e9a53d6b2\",\"professionalType\":\"DIGITAL_MARKETING_LOCAL_SERVICE\",\"professionalVersion\":\"1.0.0\",\"schemaVersion\":\"1.0\",\"startsAt\":\"2026-11-28T15:49:49.729931+00:00\",\"trialId\":\"c4d1e8f2-7a36-4b59-8e0c-9f1a2b3c4d5e\"}",
+  "request_digest": "ce7fa4977d122006ce68145b963244fb96abc0ab865d8d5ff4f0c254baae2770"
+}

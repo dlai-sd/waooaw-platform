@@ -43,7 +43,7 @@ fi
 
 tests_pid=
 postgres_pid=
-database_update_pid=
+trial_chain_pid=
 demo_data_pid=
 simulator_pid=
 azure_pid=
@@ -106,6 +106,8 @@ fi
 if test "$RELEASE_RUN_POSTGRES" = true; then
   run_release_lane postgres scripts/test-wc059-postgres.sh &
   postgres_pid=$!
+  run_release_lane trial-chain bash scripts/test-wc179-trial-chain-postgres.sh &
+  trial_chain_pid=$!
   run_release_lane database-update bash scripts/wc177_database_update_local.sh &
   database_update_pid=$!
 fi
@@ -128,7 +130,7 @@ if test "$RELEASE_RUN_AZURE" = true; then
 fi
 
 status=0
-for lane_pid in "$tests_pid" "$postgres_pid" "$database_update_pid" "$demo_data_pid" "$simulator_pid" "$azure_pid"; do
+for lane_pid in "$tests_pid" "$postgres_pid" "$trial_chain_pid" "$database_update_pid" "$demo_data_pid" "$simulator_pid" "$azure_pid"; do
   if test -n "$lane_pid"; then
     wait "$lane_pid" || status=$?
   fi

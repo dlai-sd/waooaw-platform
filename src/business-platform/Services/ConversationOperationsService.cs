@@ -13,8 +13,50 @@ public sealed record ConversationOperationalAlert(
     string Code,
     string Severity,
     DateTimeOffset TriggeredAt,
-    TimeSpan ResponseDeadline
-);
+    TimeSpan ResponseDeadline,
+    string? Condition = null
+)
+{
+    /// <summary>What the alert is about right now; an acknowledgement and the hourly log line hold only while it is unchanged.</summary>
+    public string ConditionKey =>
+        Condition
+        ?? TriggeredAt.UtcDateTime.ToString(
+            "yyyy-MM-ddTHH:mm:ssZ",
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+}
+
+/// <summary>
+/// Decides when a standing alert is written to the log: at once when it first appears or its condition changes, then at
+/// most once per <see cref="Interval"/> while unchanged. An alert that clears is forgotten, so it logs at once if it returns.
+/// </summary>
+public sealed class StandingAlertLogThrottle
+{
+    public static readonly TimeSpan Interval = TimeSpan.FromHours(1);
+
+    private readonly Dictionary<
+        (string Code, string Kind),
+        (string Condition, DateTimeOffset LoggedAt)
+    > _last = new();
+
+    public bool ShouldLog(string code, string kind, string condition, DateTimeOffset now)
+    {
+        if (
+            _last.TryGetValue((code, kind), out var previous)
+            && previous.Condition == condition
+            && now - previous.LoggedAt < Interval
+        )
+            return false;
+        _last[(code, kind)] = (condition, now);
+        return true;
+    }
+
+    public void Retain(IReadOnlyCollection<string> activeCodes)
+    {
+        foreach (var key in _last.Keys.Where(key => !activeCodes.Contains(key.Code)).ToArray())
+            _last.Remove(key);
+    }
+}
 
 public sealed record ConversationOperationalSnapshot(
     string Environment,
@@ -113,7 +155,8 @@ public sealed class ConversationOperationsService(
                     "DEAD_LETTER_AGE_BREACH",
                     "PAGE",
                     pagedAt.AddMinutes(30),
-                    TimeSpan.FromMinutes(5)
+                    TimeSpan.FromMinutes(5),
+                    DeadLetterCondition(blockedCount, pagedAt)
                 )
             );
         }
@@ -183,6 +226,11 @@ public sealed class ConversationOperationsService(
         );
     }
 
+    private static string DeadLetterCondition(int blockedCount, DateTimeOffset oldestBlockedAt) =>
+        FormattableString.Invariant(
+            $"{blockedCount} blocked since {oldestBlockedAt.UtcDateTime:yyyy-MM-ddTHH:mm:ssZ}"
+        );
+
     private static TimeSpan? Age(DateTimeOffset now, DateTimeOffset? occurredAt) =>
         occurredAt.HasValue ? now - occurredAt.Value : null;
 }
@@ -196,6 +244,7 @@ public sealed class WhatsAppOperationsHostedService(
 ) : BackgroundService
 {
     private WhatsAppCapabilityState? _lastInactiveState;
+    private readonly StandingAlertLogThrottle _alertLog = new();
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -251,15 +300,28 @@ public sealed class WhatsAppOperationsHostedService(
             var pageService = scope.ServiceProvider.GetService<Operations.OperatorPageService>();
             foreach (var alert in snapshot.Alerts)
             {
-                // An acknowledged PAGE stops the repeat paging for its window; the signal itself stays open and visible.
+                // An acknowledged PAGE stops the repeat paging until its condition changes or 24 hours pass; the signal itself stays open and visible.
                 var acknowledged =
                     alert.Severity == "PAGE"
                     && pageService is not null
-                    && await pageService.IsAcknowledgedAsync(alert.Code, cancellationToken);
+                    && await pageService.IsAcknowledgedAsync(
+                        alert.Code,
+                        alert.ConditionKey,
+                        cancellationToken
+                    );
                 if (alert.Severity == "PAGE" && pageService is not null)
                     await pageService.RecordAsync(alert.Code, acknowledged, cancellationToken);
                 if (acknowledged)
                 {
+                    if (
+                        !_alertLog.ShouldLog(
+                            alert.Code,
+                            "acknowledged",
+                            alert.ConditionKey,
+                            observedAt
+                        )
+                    )
+                        continue;
                     logger.LogInformation(
                         "WhatsApp operations alert acknowledged by an operator: Environment={Environment} Code={Code}",
                         snapshot.Environment,
@@ -267,6 +329,8 @@ public sealed class WhatsAppOperationsHostedService(
                     );
                     continue;
                 }
+                if (!_alertLog.ShouldLog(alert.Code, "alert", alert.ConditionKey, observedAt))
+                    continue;
                 logger.LogWarning(
                     "WhatsApp operations alert: Environment={Environment} Code={Code} Severity={Severity} TriggeredAt={TriggeredAt} ResponseDeadlineSeconds={ResponseDeadlineSeconds} WC134_OBSERVATION={ObservationJson}",
                     snapshot.Environment,
@@ -277,6 +341,7 @@ public sealed class WhatsAppOperationsHostedService(
                     Observation(authority, observedAt, "ALERT", alert.Code)
                 );
             }
+            _alertLog.Retain(snapshot.Alerts.Select(value => value.Code).ToArray());
         }
         catch (WhatsAppCapabilityUnavailableException failure)
         {

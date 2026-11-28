@@ -401,24 +401,58 @@ public sealed class OperatorPageService(
     TimeProvider clock
 )
 {
-    public static readonly TimeSpan AcknowledgementWindow = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan AcknowledgementWindow = TimeSpan.FromHours(24);
     public static readonly TimeSpan RepeatInterval = TimeSpan.FromMinutes(60);
     public static readonly TimeSpan GroupingHorizon = TimeSpan.FromDays(7);
 
-    public async Task<bool> IsAcknowledgedAsync(string code, CancellationToken cancellationToken)
+    /// <summary>
+    /// An acknowledgement holds for <see cref="AcknowledgementWindow"/> or until the alert's condition changes, whichever
+    /// is first. The condition is pinned onto the acknowledgement by the first check after it (within one 30-second
+    /// round), so the acknowledging request does not need to read the message queue.
+    /// </summary>
+    public async Task<bool> IsAcknowledgedAsync(
+        string code,
+        string conditionKey,
+        CancellationToken cancellationToken
+    )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var since = clock.GetUtcNow() - AcknowledgementWindow;
-        return await db
-            .AlertDeliveries.AsNoTracking()
-            .AnyAsync(
-                value =>
-                    value.Signal == code
-                    && value.Channel == AlertChannels.OperatorPage
-                    && value.Outcome == "ACKNOWLEDGED"
-                    && value.RecordedAt >= since,
-                cancellationToken
-            );
+        var latest = await db
+            .AlertDeliveries.Where(value =>
+                value.Signal == code
+                && value.Channel == AlertChannels.OperatorPage
+                && value.Outcome == "ACKNOWLEDGED"
+                && value.RecordedAt >= since
+            )
+            .OrderByDescending(value => value.RecordedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (latest is null)
+            return false;
+        var pinned = PinnedCondition(latest.Reason);
+        if (pinned is not null)
+            return pinned == conditionKey;
+        latest.Reason = WithCondition(latest.Reason, conditionKey);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private const string ConditionOpen = " [";
+    private const int ReasonLength = 120;
+
+    private static string? PinnedCondition(string? reason)
+    {
+        var open = reason?.LastIndexOf(ConditionOpen, StringComparison.Ordinal) ?? -1;
+        return open < 0 || !reason!.EndsWith(']')
+            ? null
+            : reason[(open + ConditionOpen.Length)..^1];
+    }
+
+    private static string WithCondition(string? actor, string conditionKey)
+    {
+        var marker = ConditionOpen + conditionKey[..Math.Min(conditionKey.Length, 60)] + "]";
+        var name = actor ?? string.Empty;
+        return name[..Math.Min(name.Length, ReasonLength - marker.Length)] + marker;
     }
 
     /// <summary>

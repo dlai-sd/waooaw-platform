@@ -90,12 +90,16 @@ export default async function MyProfessionalsPage() {
                 <div>
                   <dt>Skills</dt>
                   <dd>
-                    {item.enabledSkillCount} enabled · {item.pendingSkillCount} pending
+                    {item.enabledSkillCount + item.pendingSkillCount === 0
+                      ? 'Skills are added as you set up your first goal.'
+                      : `${item.enabledSkillCount} enabled · ${item.pendingSkillCount} pending`}
                   </dd>
                 </div>
                 <div>
                   <dt>Goal</dt>
-                  <dd>{item.currentGoalSummary ?? 'No verified goal yet.'}</dd>
+                  <dd>
+                    {item.currentGoalSummary ?? 'No goal yet. Open the conversation and tell your agent what you want.'}
+                  </dd>
                 </div>
                 <div>
                   <dt>Work</dt>

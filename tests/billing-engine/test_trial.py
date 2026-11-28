@@ -684,6 +684,25 @@ async def test_shadow_mode_credits_the_trial_account_from_the_settings_fallback(
 
 
 @pytest.mark.asyncio
+async def test_wallet_mode_credits_the_wallet_and_writes_no_legacy_bucket(wallet_trial_factory):
+    """The real wallet_buckets table has no customer_id, so WALLET mode must not write the legacy row."""
+    service = TrialService(session_factory=wallet_trial_factory, settings=_settings(WALLET_AUTHORITY="WALLET"))
+    tenant, relationship = uuid.uuid4(), uuid.uuid4()
+
+    started = await service.start_trial(
+        uuid.uuid4(), "DMA", phone_verified=True, tenant_id=tenant, relationship_id=relationship
+    )
+
+    assert started.wallet_bucket_ids == []
+    assert await _scalar(wallet_trial_factory, "SELECT COUNT(*) FROM wallet_buckets") == 0
+    assert await _scalar(
+        wallet_trial_factory, "SELECT COUNT(*) FROM trial_free_unit_ledger WHERE trial_id = :t", t=str(started.trial_id)
+    ) == 2
+    balance = await _trial_balance(wallet_trial_factory, tenant, relationship)
+    assert balance.credited_paise == (50 + 200) * 100
+
+
+@pytest.mark.asyncio
 async def test_legacy_mode_makes_no_wallet_writes(wallet_trial_factory):
     service = TrialService(session_factory=wallet_trial_factory, settings=_settings(WALLET_AUTHORITY="LEGACY"))
     tenant, relationship = uuid.uuid4(), uuid.uuid4()

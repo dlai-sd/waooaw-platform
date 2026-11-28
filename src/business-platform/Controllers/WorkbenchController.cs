@@ -514,11 +514,7 @@ public sealed class WorkbenchController(
                 correlation,
                 "The relationship is not accessible."
             );
-        var actor =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-        if (!Guid.TryParse(actor, out var participantId))
+        if (!CustomerParticipant.TryGetId(HttpContext, out var participantId))
             return Fail(
                 403,
                 WorkbenchProblemCodes.RequestInvalid,
@@ -544,7 +540,7 @@ public sealed class WorkbenchController(
             new WorkbenchContext(
                 tenantId,
                 relationshipId,
-                actor!,
+                participantId.ToString(),
                 participantId,
                 role.Value,
                 WorkbenchAudiences.FromRole(role.Value),

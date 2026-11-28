@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-179
 contract_path: work-contracts/WC-179-login-defects.md
-contract_digest: 0ec958d2a3463fcf7c5a25666af8a1289e3a9ce302a490eb1f5e4da4cbec7570
+contract_digest: e858e45b59ab435dc8e3c10c87e433bb2bf98cf5b1c984a6f8406e52456ea9a7
 implementation_scope: true
 result: PLANNED
 

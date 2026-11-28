@@ -360,15 +360,13 @@ public sealed class AgentAdmissionsController(AgentAdmissionService admissions) 
     {
         tenantId = default;
         actorId = default;
-        var actor =
-            User.FindFirstValue("participant_id") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         return HttpContext.Items.TryGetValue(
                 TenantIsolationMiddleware.TenantIdItemKey,
                 out var value
             )
             && value is string tenant
             && Guid.TryParse(tenant, out tenantId)
-            && Guid.TryParse(actor, out actorId);
+            && CustomerParticipant.TryGetId(HttpContext, out actorId);
     }
 
     private bool AuthorizedFor(string operation) =>

@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { ProtectedAppShell } from './ProtectedAppShell';
 import { getMessages } from '@/lib/i18n';
 
-jest.mock('next/navigation', () => ({ usePathname: () => '/marketplace' }));
+let mockPathname = '/marketplace';
+jest.mock('next/navigation', () => ({ usePathname: () => mockPathname }));
 jest.mock('@/components/auth/SignOutCommand', () => ({
   AccountSwitchCommand: () => <button type="button">Switch account</button>,
   SignOutCommand: () => <button type="button">Sign out</button>,
@@ -30,6 +31,55 @@ function requiredDetails(control: HTMLElement): HTMLDetailsElement {
 }
 
 describe('ProtectedAppShell account menu', () => {
+  beforeEach(() => {
+    mockPathname = '/marketplace';
+  });
+
+  it('marks the current Account menu page like the side navigation does', () => {
+    mockPathname = '/access';
+    const { rerender } = render(
+      <ProtectedAppShell locale="en" messages={getMessages('en')} showAccess variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    const link = (name: string) => screen.getByRole('link', { name, hidden: true });
+    expect(link('Staff access')).toHaveAttribute('aria-current', 'page');
+    expect(link('Profile')).not.toHaveAttribute('aria-current');
+    expect(link('Billing')).not.toHaveAttribute('aria-current');
+
+    mockPathname = '/billing/invoices';
+    rerender(
+      <ProtectedAppShell locale="en" messages={getMessages('en')} showAccess variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(link('Billing')).toHaveAttribute('aria-current', 'page');
+    expect(link('Staff access')).not.toHaveAttribute('aria-current');
+  });
+
+  it('closes the menu when a link is chosen and when the page changes', () => {
+    const view = () => (
+      <ProtectedAppShell locale="en" messages={getMessages('en')} showAccess variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    const { rerender } = render(view());
+    const drawer = requiredDetails(screen.getByLabelText('Account'));
+
+    fireEvent.click(screen.getByLabelText('Account'));
+    expect(drawer).toHaveAttribute('open');
+    const billing = screen.getByRole('link', { name: 'Billing', hidden: true });
+    billing.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(billing);
+    expect(drawer).not.toHaveAttribute('open');
+
+    fireEvent.click(screen.getByLabelText('Account'));
+    expect(drawer).toHaveAttribute('open');
+    mockPathname = '/access';
+    rerender(view());
+    expect(drawer).not.toHaveAttribute('open');
+  });
+
   it('offers Staff access only to a person with a staff grant', () => {
     const { unmount } = render(
       <ProtectedAppShell locale="en" messages={getMessages('en')} variant="customer">

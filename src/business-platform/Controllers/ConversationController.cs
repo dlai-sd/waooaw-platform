@@ -1,7 +1,6 @@
 // Implements: architecture/reference/components/conversation-core.md § Public BP Contract
 // constitutional_basis: C-001, C-005, C-023, C-026, C-049, C-059, C-063
 
-using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
@@ -469,11 +468,7 @@ public sealed class ConversationController : ControllerBase
             )
             && tenantValue is string tenantText
             && Guid.TryParse(tenantText, out tenantId);
-        var participantValue =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-        return tenantValid && Guid.TryParse(participantValue, out participantId);
+        return tenantValid && CustomerParticipant.TryGetId(HttpContext, out participantId);
     }
 
     private bool TryGetIdempotencyKey(out Guid idempotencyKey) =>

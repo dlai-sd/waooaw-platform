@@ -1136,7 +1136,9 @@ public sealed class OperationsConsoleTests
     {
         var harness = Create(["founder"]);
 
-        Assert.False(await harness.Pages.IsAcknowledgedAsync("DEAD_LETTER_AGE_BREACH", default));
+        Assert.False(
+            await harness.Pages.IsAcknowledgedAsync("DEAD_LETTER_AGE_BREACH", "1 blocked", default)
+        );
         Assert.Equal(
             "EMITTED",
             await harness.Pages.RecordAsync("DEAD_LETTER_AGE_BREACH", false, default)
@@ -1144,7 +1146,9 @@ public sealed class OperationsConsoleTests
         Assert.IsType<AcceptedResult>(
             await harness.Controller.AcknowledgePageAsync("DEAD_LETTER_AGE_BREACH", default)
         );
-        Assert.True(await harness.Pages.IsAcknowledgedAsync("DEAD_LETTER_AGE_BREACH", default));
+        Assert.True(
+            await harness.Pages.IsAcknowledgedAsync("DEAD_LETTER_AGE_BREACH", "1 blocked", default)
+        );
         Assert.Equal(
             "SUPPRESSED",
             await harness.Pages.RecordAsync("DEAD_LETTER_AGE_BREACH", true, default)
@@ -1178,6 +1182,44 @@ public sealed class OperationsConsoleTests
                         .Controller.AcknowledgePageAsync("DEAD_LETTER_AGE_BREACH", default)
                 )
                 .StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task AnAcknowledgementLapsesWhenAnotherMessageIsBlockedBecauseTheConditionChanged()
+    {
+        var harness = Create(["founder"]);
+        var operations = new ConversationOperationsService(
+            harness.Conversations,
+            Options.Create(new Wc120ConversationOptions { Environment = "demo" })
+        );
+        await Block(harness);
+        var before = Assert.Single(
+            (await operations.EvaluateAsync(Now, default)).Alerts,
+            value => value.Code == "DEAD_LETTER_AGE_BREACH"
+        );
+        await harness.Controller.AcknowledgePageAsync("DEAD_LETTER_AGE_BREACH", default);
+        Assert.True(
+            await harness.Pages.IsAcknowledgedAsync(
+                "DEAD_LETTER_AGE_BREACH",
+                before.ConditionKey,
+                default
+            )
+        );
+
+        await Block(harness);
+        var after = Assert.Single(
+            (await operations.EvaluateAsync(Now, default)).Alerts,
+            value => value.Code == "DEAD_LETTER_AGE_BREACH"
+        );
+
+        Assert.NotEqual(before.ConditionKey, after.ConditionKey);
+        Assert.False(
+            await harness.Pages.IsAcknowledgedAsync(
+                "DEAD_LETTER_AGE_BREACH",
+                after.ConditionKey,
+                default
+            )
         );
     }
 
@@ -1274,5 +1316,145 @@ public sealed class OperationsConsoleTests
                 )
                 .StatusCode
         );
+    }
+}
+
+public sealed class OperatorPageAcknowledgementWindowTests
+{
+    private const string Code = "DEAD_LETTER_AGE_BREACH";
+    private const string ThreeStuck = "3 blocked since 2026-11-22T08:56:00Z";
+    private static readonly DateTimeOffset Start = new(2026, 11, 28, 9, 0, 0, TimeSpan.Zero);
+
+    private sealed class MutableClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private static (OperatorPageService Pages, MutableClock Clock) Create()
+    {
+        var clock = new MutableClock(Start);
+        var pages = new OperatorPageService(
+            new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N")),
+            clock
+        );
+        return (pages, clock);
+    }
+
+    [Fact]
+    public async Task AnAcknowledgementOfAnUnchangedAlertOutlastsTheOldThirtyMinutesAndEndsAtTwentyFourHours()
+    {
+        var (pages, clock) = Create();
+        await pages.AcknowledgeAsync(Code, "founder-subject", default);
+
+        Assert.True(await pages.IsAcknowledgedAsync(Code, ThreeStuck, default));
+        foreach (var elapsed in new[] { TimeSpan.FromMinutes(31), TimeSpan.FromHours(23.9) })
+        {
+            clock.Now = Start + elapsed;
+            Assert.True(await pages.IsAcknowledgedAsync(Code, ThreeStuck, default));
+        }
+
+        clock.Now = Start + TimeSpan.FromHours(24) + TimeSpan.FromMinutes(1);
+        Assert.False(await pages.IsAcknowledgedAsync(Code, ThreeStuck, default));
+    }
+
+    [Theory]
+    [InlineData("4 blocked since 2026-11-22T08:56:00Z")]
+    [InlineData("3 blocked since 2026-11-23T10:00:00Z")]
+    public async Task AnAcknowledgementLapsesWhenTheCountRisesOrANewOldestMessageAppears(
+        string changed
+    )
+    {
+        var (pages, clock) = Create();
+        await pages.AcknowledgeAsync(Code, "founder-subject", default);
+        Assert.True(await pages.IsAcknowledgedAsync(Code, ThreeStuck, default));
+
+        clock.Now = Start.AddHours(2);
+
+        Assert.False(await pages.IsAcknowledgedAsync(Code, changed, default));
+    }
+
+    [Fact]
+    public async Task AFreshAcknowledgementAfterAChangeHoldsForTheNewConditionAndKeepsTheOperatorsName()
+    {
+        var (pages, clock) = Create();
+        await pages.AcknowledgeAsync(Code, "founder-subject", default);
+        Assert.True(await pages.IsAcknowledgedAsync(Code, ThreeStuck, default));
+        clock.Now = Start.AddHours(1);
+        const string four = "4 blocked since 2026-11-22T08:56:00Z";
+        Assert.False(await pages.IsAcknowledgedAsync(Code, four, default));
+
+        await pages.AcknowledgeAsync(Code, "founder-subject", default);
+
+        Assert.True(await pages.IsAcknowledgedAsync(Code, four, default));
+        clock.Now = Start.AddHours(10);
+        Assert.True(await pages.IsAcknowledgedAsync(Code, four, default));
+        var line = Assert.Single(
+            await pages.RecentGroupedAsync(10, default),
+            value => value.Outcome == "ACKNOWLEDGED" && value.Reason!.Contains("[4 blocked")
+        );
+        Assert.StartsWith("founder-subject [4 blocked", line.Reason);
+    }
+
+    [Fact]
+    public async Task AnAcknowledgementIsPerAlertAndAnUnacknowledgedAlertStaysLive()
+    {
+        var (pages, _) = Create();
+        await pages.AcknowledgeAsync(Code, "founder-subject", default);
+
+        Assert.False(
+            await pages.IsAcknowledgedAsync(
+                "IMMEDIATE_FENCE_REQUIRED",
+                "2026-11-28T09:00:00Z",
+                default
+            )
+        );
+    }
+}
+
+public sealed class StandingAlertLogThrottleTests
+{
+    private static readonly DateTimeOffset Start = new(2026, 11, 28, 9, 0, 0, TimeSpan.Zero);
+    private const string Code = "DEAD_LETTER_AGE_BREACH";
+    private const string Condition = "3 blocked since 2026-11-22T08:56:00Z";
+
+    [Fact]
+    public void AStandingAlertIsLoggedOnceAnHourNotEveryThirtySeconds()
+    {
+        var throttle = new StandingAlertLogThrottle();
+        var logged = 0;
+
+        for (var check = 0; check < 2 * 120 + 1; check++)
+            if (throttle.ShouldLog(Code, "alert", Condition, Start.AddSeconds(30 * check)))
+                logged++;
+
+        Assert.Equal(3, logged);
+        Assert.False(
+            throttle.ShouldLog(Code, "alert", Condition, Start.AddHours(2).AddSeconds(30))
+        );
+    }
+
+    [Fact]
+    public void AChangedConditionIsLoggedAtOnceAndAnAlertThatClearedIsLoggedAgainWhenItReturns()
+    {
+        var throttle = new StandingAlertLogThrottle();
+        const string four = "4 blocked since 2026-11-22T08:56:00Z";
+        Assert.True(throttle.ShouldLog(Code, "alert", Condition, Start));
+
+        Assert.True(throttle.ShouldLog(Code, "alert", four, Start.AddSeconds(30)));
+
+        throttle.Retain([]);
+        Assert.True(throttle.ShouldLog(Code, "alert", four, Start.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void AnAcknowledgedNoticeAndTheAlertItselfAreThrottledSeparately()
+    {
+        var throttle = new StandingAlertLogThrottle();
+
+        Assert.True(throttle.ShouldLog(Code, "acknowledged", Condition, Start));
+        Assert.True(throttle.ShouldLog(Code, "alert", Condition, Start.AddSeconds(30)));
+        Assert.False(throttle.ShouldLog(Code, "acknowledged", Condition, Start.AddSeconds(60)));
     }
 }

@@ -461,15 +461,15 @@ public sealed class CustomerIdentityProgramHostTests : IAsyncLifetime
             },
             _oidc.Requests
         );
-        Assert.Equal(
-            new[]
-            {
-                "POST /realms/waooaw/protocol/openid-connect/token",
-                "GET /admin/realms/waooaw/users/synthetic-actor",
-                "GET /admin/realms/waooaw/users/synthetic-actor/federated-identity",
-            },
-            _broker.Requests
-        );
+        // Starting registration reads the provider identity once (the linked sign-in check, WC179-R003 C), and
+        // completing it reads it again to bind the account.
+        var proofRead = new[]
+        {
+            "POST /realms/waooaw/protocol/openid-connect/token",
+            "GET /admin/realms/waooaw/users/synthetic-actor",
+            "GET /admin/realms/waooaw/users/synthetic-actor/federated-identity",
+        };
+        Assert.Equal(proofRead.Concat(proofRead).ToArray(), _broker.Requests);
         Assert.Equal(
             1L,
             await OwnerScalarAsync(

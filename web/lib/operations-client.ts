@@ -161,7 +161,8 @@ export const operationsCopy = {
   loadFailed: 'This could not be loaded right now. Nothing was changed.',
   forbidden: 'You do not have access to this view.',
   stepUp: 'This change needs a fresh multi-factor sign-in.',
-  inactive: 'WhatsApp is not active in this environment, so there are no messages to show.',
+  inactive:
+    'WhatsApp is switched on at the end of each deployment. A deployment is in progress or did not finish. Your blocked messages and alert history come back when WhatsApp is active.',
   noBlocked: 'No blocked messages.',
   noPages: 'No urgent alerts recorded.',
   noCustomers: 'No customers match these filters.',

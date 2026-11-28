@@ -1473,12 +1473,8 @@ public sealed class RelationshipWorkspaceController(
             || !Guid.TryParse(text, out var tenantId)
         )
             return null;
-        var participant =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
         if (
-            !Guid.TryParse(participant, out var participantId)
+            !CustomerParticipant.TryGetId(HttpContext, out var participantId)
             || !await relationships.IsActiveParticipantAsync(
                 tenantId,
                 relationshipId,
@@ -1492,11 +1488,7 @@ public sealed class RelationshipWorkspaceController(
 
     private RelationshipOwnerContext OwnerContext(EmploymentRelationship relationship)
     {
-        var actorSubject =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub")
-            ?? "unknown";
+        var actorSubject = CustomerParticipant.Resolve(HttpContext) ?? "unknown";
         var effectiveRole = User.FindFirstValue("participant_role") ?? "EMPLOYER";
         var correlationId = User.FindFirstValue("correlation_id") ?? HttpContext.TraceIdentifier;
         return new RelationshipOwnerContext(
@@ -1528,27 +1520,17 @@ public sealed class RelationshipWorkspaceController(
     {
         tenantId = default;
         participantId = default;
-        var participant =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
         return HttpContext.Items.TryGetValue(
                 TenantIsolationMiddleware.TenantIdItemKey,
                 out var value
             )
             && value is string tenant
             && Guid.TryParse(tenant, out tenantId)
-            && Guid.TryParse(participant, out participantId);
+            && CustomerParticipant.TryGetId(HttpContext, out participantId);
     }
 
-    private bool TryGetParticipantId(out Guid participantId)
-    {
-        var participant =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-        return Guid.TryParse(participant, out participantId);
-    }
+    private bool TryGetParticipantId(out Guid participantId) =>
+        CustomerParticipant.TryGetId(HttpContext, out participantId);
 
     private bool HasFreshAal3()
     {

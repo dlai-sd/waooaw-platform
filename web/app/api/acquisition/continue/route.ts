@@ -24,6 +24,14 @@ type AcquisitionCommand = {
 
 const versionPattern = /^\d+\.\d+\.\d+$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const trialFailureTitle =
+  "We couldn't start your trial just now. Your account and details are safe and nothing was charged. Please try again in a few minutes.";
+
+// Internal step names and reasons stay in the log; the customer gets one plain sentence (WC179-R015).
+function withTrialFailureTitle(payload: unknown) {
+  const base = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  return { ...base, title: trialFailureTitle };
+}
 
 async function continueTrial(request: NextRequest) {
   const accessToken = await accessTokenFromRequest(request);
@@ -108,34 +116,37 @@ async function continueTrial(request: NextRequest) {
       },
       { cache: 'no-store' }
     );
-    const selection = await createMyAgentsSelection(accessToken, result.relationshipId, 'TRIAL_STARTED');
     const response = NextResponse.json(
       { ...result, resumePath: '/professionals/mine' },
       { headers: { 'Cache-Control': 'no-store' } }
     );
-    response.cookies.set(myAgentsSelectionCookie, selection.handle, {
-      expires: new Date(selection.expiresAt),
-      httpOnly: true,
-      path: '/professionals/mine',
-      sameSite: 'strict',
-      secure: true,
-    });
+    // The relationship and Trial already exist; the confirmation banner is optional, so its failure must not
+    // turn a started Trial into an error (WC179-R022).
+    try {
+      const selection = await createMyAgentsSelection(accessToken, result.relationshipId, 'TRIAL_STARTED');
+      response.cookies.set(myAgentsSelectionCookie, selection.handle, {
+        expires: new Date(selection.expiresAt),
+        httpOnly: true,
+        path: '/professionals/mine',
+        sameSite: 'strict',
+        secure: true,
+      });
+    } catch (selectionError) {
+      logServerFailure('web.acquisition.continue.selection_unavailable', selectionError);
+    }
     return response;
   } catch (error) {
     logServerFailure('web.acquisition.continue.request_failed', error);
     if (error instanceof ResponseError) {
       const payload = await readServerResponse(error.response, 'web.acquisition.continue.response_invalid', {
-        title: 'Acquisition could not continue.',
+        title: trialFailureTitle,
       });
-      return NextResponse.json(payload, {
+      return NextResponse.json(error.response.status >= 500 ? withTrialFailureTitle(payload) : payload, {
         status: error.response.status,
         headers: { 'Cache-Control': 'no-store' },
       });
     }
-    return NextResponse.json(
-      { title: 'Acquisition could not continue.' },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return NextResponse.json({ title: trialFailureTitle }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 }
 

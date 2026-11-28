@@ -490,3 +490,101 @@ def test_failed_provider_phase_reports_the_classified_command_failure(tmp_path: 
         assert summary.startswith("Provider operation denied or failed (X).")
         assert '"stage": "BLOB_SHOW"' in summary and '"reason": "AUTHORIZATION_DENIED"' in summary
         assert "ignored" not in summary
+
+
+def _standalone_job() -> dict[str, Any]:
+    return _workflow("environment-deployment.yaml")["jobs"]["whatsapp-activation"]
+
+
+def test_standalone_activation_is_founder_dispatched_on_main_and_never_overlaps_a_deployment() -> None:
+    wrapper = _workflow("activate-demo-whatsapp.yaml")
+    deploy = _workflow("deploy.yaml")
+
+    assert wrapper["name"] == "Activate Demo WhatsApp"
+    assert wrapper[True] == {"workflow_dispatch": None}
+    assert wrapper["permissions"] == deploy["permissions"]
+    assert wrapper["concurrency"] == {"group": "goal006-demo-deployment", "cancel-in-progress": False}
+    assert deploy["concurrency"]["group"].replace("${{ inputs.environment || 'demo' }}", "demo") == "goal006-demo-deployment"
+    select = next(step for step in wrapper["jobs"]["authorize"]["steps"] if step.get("id") == "release")
+    assert "dlai-sd|yk-dlaisd)" in select["run"] and select["run"].count("exit 1") >= 3
+    assert 'test "$DISPATCH_REF" = "refs/heads/main"' in select["run"]
+    activate = wrapper["jobs"]["activate"]
+    assert activate["uses"] == "./.github/workflows/environment-deployment.yaml"
+    assert activate["with"]["environment"] == "demo" and activate["with"]["apply"] is False
+    assert activate["with"]["provider_operation"] == "whatsapp-activation"
+    assert activate["with"]["release_sha"] == "${{ needs.authorize.outputs.release_sha }}"
+
+
+def test_standalone_job_replaces_the_terraform_job_and_runs_on_its_private_runner_with_cleanup() -> None:
+    jobs = _workflow("environment-deployment.yaml")["jobs"]
+    standalone = jobs["whatsapp-activation"]
+
+    assert standalone["if"] == "inputs.provider_operation == 'whatsapp-activation'"
+    assert jobs["terraform"]["if"] == "inputs.provider_operation == 'none'"
+    assert jobs["provider-operation"]["if"] == "inputs.provider_operation != 'none' && inputs.provider_operation != 'whatsapp-activation'"
+    assert standalone["runs-on"] == jobs["terraform"]["runs-on"] == jobs["provider-operation"]["runs-on"]
+    assert standalone["environment"] == "demo"
+    assert standalone["needs"] == ["resolve-environment", "start-broker"]
+    assert "whatsapp-activation" in jobs["cleanup-private"]["needs"]
+    cleanup = next(step for step in jobs["cleanup-private"]["steps"] if step.get("name") == "Start private cleanup broker")
+    assert "needs.whatsapp-activation.result" in cleanup["env"]["PRIVATE_JOB_CONCLUSION"]
+
+
+def test_standalone_guard_requires_the_wrapper_the_demo_no_apply_and_a_founder_actor() -> None:
+    steps = _standalone_job()["steps"]
+    guard = steps[0]
+
+    assert guard["name"] == "Require authorized standalone WhatsApp activation"
+    assert guard["env"]["EXPECTED_CALLER_WORKFLOW_REF"] == (
+        "${{ github.repository }}/.github/workflows/activate-demo-whatsapp.yaml@refs/heads/main"
+    )
+    assert 'test "$CALLER_WORKFLOW_REF" = "$EXPECTED_CALLER_WORKFLOW_REF"' in guard["run"]
+    assert 'test "$TARGET_ENVIRONMENT:$APPLY_REQUESTED" = demo:false' in guard["run"]
+    assert 'case "$GITHUB_ACTOR" in dlai-sd|yk-dlaisd) ;; *) exit 1 ;; esac' in guard["run"]
+    names = [step.get("name") for step in steps]
+    assert names.index("Reject stale release before cloud access") < names.index("Azure private configuration login")
+    freshness = steps[names.index("Reject stale release before cloud access")]
+    assert 'test "$RELEASE_SHA" = "$latest_main_sha"' in freshness["run"]
+
+
+def test_standalone_activation_runs_the_same_command_as_the_deployment_step_under_the_same_identity() -> None:
+    document = _workflow("environment-deployment.yaml")["jobs"]
+    original = next(step for step in document["terraform"]["steps"]
+                    if step.get("name") == "Activate Demo WhatsApp under the standing Founder policy")
+    steps = document["whatsapp-activation"]["steps"]
+    names = [step.get("name") for step in steps]
+    standalone = steps[names.index("Activate Demo WhatsApp under the standing Founder policy")]
+
+    # No control is weakened: the token caching and the autopilot invocation are byte for byte the original.
+    assert standalone["run"] == original["run"]
+    assert standalone["env"] == original["env"]
+    assert standalone["timeout-minutes"] == original["timeout-minutes"] == 25
+    login = steps[names.index("Azure existing deployment identity login")]
+    assert names.index(login["name"]) == names.index(standalone["name"]) - 1
+    assert login["with"]["client-id"] == "${{ env.DEPLOYMENT_CLIENT_ID }}"
+    resolve = steps[names.index("Resolve the Demo deployment identity")]
+    assert "az identity show -g waooaw-demo-rg -n id-waooaw-demo-deployment --query clientId" in resolve["run"]
+    assert names.index("Azure private configuration login") < names.index(resolve["name"]) < names.index(login["name"])
+    assert steps[names.index("Azure private configuration login")]["with"]["client-id"] == "${{ env.CONTROL_CLIENT_ID }}"
+
+
+def test_standalone_activation_checks_out_the_release_before_reading_the_files_the_autopilot_needs() -> None:
+    steps = _standalone_job()["steps"]
+    checkout = next(index for index, step in enumerate(steps) if str(step.get("uses", "")).startswith("actions/checkout@"))
+    names = [step.get("name") for step in steps]
+
+    assert steps[checkout]["with"]["ref"] == "${{ inputs.control_sha }}"
+    assert checkout < names.index("Install pinned Azure CLI extensions") < names.index("Azure private configuration login")
+    assert checkout < names.index("Activate Demo WhatsApp under the standing Founder policy")
+    # The autopilot reads these from the working directory, which the checkout supplies.
+    sources = (ROOT / "scripts/wc134_demo_whatsapp_autopilot.py").read_text() + "\n".join(step.get("run", "") for step in steps)
+    for relative in (
+        "src/business-platform/Services/WhatsAppGuestSessionService.cs",
+        "src/business-platform/Services/WhatsAppGuestTrafficBudget.cs",
+        "release/wc134/demo-whatsapp-activation-policy.json",
+        "infrastructure/operations/wc134-whatsapp-monitor.kql",
+    ):
+        assert (ROOT / relative).is_file(), relative
+        assert relative in sources, relative
+    upload = next(step for step in steps if step.get("name") == "Retain WhatsApp activation evidence")
+    assert upload["if"] == "always()" and upload["with"]["path"] == "whatsapp-autopilot/*.json"

@@ -3082,6 +3082,9 @@ select:focus-visible,
   border: 1px solid var(--line);
   background: var(--surface);
 }
+.portal-form-inline.operations-lookup {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
 .portal-form label {
   display: grid;
   gap: .35rem;
@@ -3108,6 +3111,20 @@ select:focus-visible,
   padding: .8rem;
   border: 1px solid var(--line);
   border-radius: 4px;
+}
+.op-settings .portal-form fieldset {
+  display: grid;
+  gap: .8rem;
+}
+.op-settings .portal-form legend {
+  padding-inline: .4rem;
+  font-weight: 800;
+}
+.portal-form label.portal-check {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 600;
 }
 .portal-form [role="status"] {
   min-height: 1.5rem;
@@ -3149,6 +3166,10 @@ select:focus-visible,
   text-decoration: none;
   font: inherit;
   cursor: pointer;
+}
+.account-drawer a[aria-current="page"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--surface));
 }
 .account-drawer form,
 .account-drawer .account-command {
@@ -3785,7 +3806,8 @@ select:focus-visible,
   }
   .marketplace-grid,
   .portal-filter,
-  .portal-form-inline {
+  .portal-form-inline,
+  .portal-form-inline.operations-lookup {
     grid-template-columns: minmax(0, 1fr);
   }
   .portal-filter > button {
@@ -6215,6 +6237,108 @@ dialog.workbench-section {
   margin: 0.75rem 0 0;
 }
 
+.ops-tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+
+.ops-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 0.4rem solid var(--muted);
+  border-radius: 8px;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+}
+
+.ops-tile p {
+  margin: 0;
+}
+
+.ops-tile-ok {
+  border-inline-start-color: var(--green);
+}
+
+.ops-tile-watch {
+  border-inline-start-color: var(--orange);
+}
+
+.ops-tile-act {
+  border-inline-start-color: var(--color-error);
+}
+
+.ops-tile-title,
+.ops-tile-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.ops-tile-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.ops-tile-status {
+  font-weight: 800;
+}
+
+.ops-tile-ok .ops-tile-status {
+  color: var(--green);
+}
+
+.ops-tile-watch .ops-tile-status {
+  color: var(--orange);
+}
+
+.ops-tile-act .ops-tile-status {
+  color: var(--color-error);
+}
+
+.ops-tile-status [aria-hidden="true"] {
+  margin-inline-end: 0.35rem;
+}
+
+.ops-charts {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+.ops-chart {
+  margin: 0;
+}
+
+.ops-chart figcaption {
+  font-weight: 800;
+  margin-block-end: 0.5rem;
+}
+
+.ops-chart-svg {
+  display: block;
+  height: auto;
+  max-width: 36rem;
+  width: 100%;
+}
+
+.ops-chart-label,
+.ops-chart-value {
+  fill: var(--ink);
+  font-size: 13px;
+}
+
+.ops-chart-value {
+  font-weight: 800;
+}
+
+.ops-chart-bar {
+  fill: var(--blue);
+}
+
 .pricing-banner {
   background: var(--surface);
   border: 1px solid var(--color-error);
@@ -6669,6 +6793,38 @@ dialog.workbench-section {
   padding: 0.5rem 0.75rem;
   text-align: start;
   vertical-align: middle;
+}
+
+.admin-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-block: 1rem;
+  overflow-x: auto;
+}
+
+.admin-table-wrap table {
+  border-collapse: collapse;
+  min-width: 40rem;
+  width: 100%;
+}
+
+.admin-table-wrap thead {
+  background: var(--surface);
+}
+
+.admin-table-wrap :is(th, td) {
+  border-block-end: 1px solid var(--line);
+  padding: 0.6rem 0.75rem;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.admin-table-wrap tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.operations-alert small.operations-quiet {
+  color: var(--muted);
 }
 
 .providers-admin dialog.workbench-section {

@@ -137,6 +137,29 @@ export function logServerFailure(
   return correlationId;
 }
 
+/** An expected answer that is not a failure: one information line, no error diagnostics. */
+export function logServerInfo(event: string, options: { correlationId?: string; status?: number } = {}): string {
+  const correlationId = failureCorrelationId(options.correlationId);
+  const span = trace.getActiveSpan()?.spanContext();
+  const status =
+    Number.isInteger(options.status) && Number(options.status) >= 100 && Number(options.status) <= 599
+      ? options.status
+      : undefined;
+  // biome-ignore lint/suspicious/noConsole: Information records share the structured, redacted server log sink.
+  console.info(
+    JSON.stringify({
+      level: 'info',
+      event: /^web\.[a-z0-9_.]{1,120}$/.test(event) ? event : 'web.server.info',
+      correlationId,
+      ...(span && /^[0-9a-f]{32}$/.test(span.traceId) && !/^0+$/.test(span.traceId)
+        ? { traceId: span.traceId, spanId: span.spanId }
+        : {}),
+      ...(status ? { status } : {}),
+    })
+  );
+  return correlationId;
+}
+
 export function correlateFailureBody(body: unknown, correlationId: string): Record<string, unknown> {
   return {
     ...(body && typeof body === 'object' && !Array.isArray(body) ? body : {}),

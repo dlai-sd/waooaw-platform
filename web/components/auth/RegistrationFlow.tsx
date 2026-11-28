@@ -32,6 +32,7 @@ type ErrorKind =
   | 'restart'
   | 'step-up'
   | 'not-sent'
+  | 'duplicate'
   | 'unavailable';
 const draftKey = 'waooaw:identity:registration-draft';
 
@@ -85,6 +86,10 @@ export function RegistrationFlow({
           setChallenge(undefined);
           setRegistration(undefined);
           setError('restart');
+          return;
+        }
+        if (code === 'DUPLICATE_RESOLUTION_REQUIRED') {
+          setError('duplicate');
           return;
         }
         if (code === 'IDENTITY_RESOURCE_NOT_ACCESSIBLE') {
@@ -213,23 +218,37 @@ export function RegistrationFlow({
         ? 'Google'
         : undefined;
   const errorMessage =
-    error === 'rejected'
-      ? messages.signInRejected
-      : error === 'step-up'
-        ? messages.freshSignInRequired
-        : error === 'restart' || error === 'lost'
-          ? messages.registrationLost
-          : error === 'expired'
-            ? messages.verificationExpired
-            : error === 'invalid-code'
-              ? messages.verificationRejected
-              : error === 'rate-limited'
-                ? messages.verificationRateLimited
-                : error === 'not-sent'
-                  ? messages.whatsappVerificationNotSent
-                  : error === 'unavailable'
-                    ? messages.unavailable
-                    : '';
+    error === 'duplicate'
+      ? messages.duplicateAccount
+      : error === 'rejected'
+        ? messages.signInRejected
+        : error === 'step-up'
+          ? messages.freshSignInRequired
+          : error === 'restart' || error === 'lost'
+            ? messages.registrationLost
+            : error === 'expired'
+              ? messages.verificationExpired
+              : error === 'invalid-code'
+                ? messages.verificationRejected
+                : error === 'rate-limited'
+                  ? messages.verificationRateLimited
+                  : error === 'not-sent'
+                    ? messages.whatsappVerificationNotSent
+                    : error === 'unavailable'
+                      ? messages.unavailable
+                      : '';
+
+  function logInCommand() {
+    return (
+      <button
+        className="primary-command"
+        type="button"
+        onClick={() => router.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`)}
+      >
+        {messages.duplicateLogIn}
+      </button>
+    );
+  }
 
   function emailVerificationForm() {
     if (!challenge)
@@ -400,6 +419,8 @@ export function RegistrationFlow({
             >
               {messages.continueSecurely}
             </button>
+          ) : error === 'duplicate' ? (
+            logInCommand()
           ) : error === 'lost' ? (
             <button
               className="primary-command"
@@ -440,6 +461,7 @@ export function RegistrationFlow({
             {errorMessage}
           </p>
         ) : null}
+        {error === 'duplicate' ? logInCommand() : null}
         {registration.emailVerified && registration.maskedEmail ? (
           <div className="verified-registration-email">
             <label htmlFor="verified-registration-email">{messages.verifiedEmail}</label>
