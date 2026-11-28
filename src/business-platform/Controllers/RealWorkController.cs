@@ -2,7 +2,6 @@
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063
 // IB: IB-170
 
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
@@ -139,12 +138,8 @@ public sealed class RealWorkController(
             || !Guid.TryParse(tenantText, out var tenantId)
         )
             return null;
-        var actor =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
         return
-            Guid.TryParse(actor, out var actorId)
+            CustomerParticipant.TryGetId(HttpContext, out var actorId)
             && await relationships.IsActiveParticipantAsync(
                 tenantId,
                 relationshipId,

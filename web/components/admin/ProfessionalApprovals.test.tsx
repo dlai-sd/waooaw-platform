@@ -57,6 +57,9 @@ describe('ProfessionalApprovals', () => {
     expect(screen.getByText('Not approved yet')).toBeTruthy();
     expect(screen.getByText(/cannot start a Trial or Hire/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Approve for customers' })).toBeTruthy();
+    const card = screen.getByRole('listitem');
+    expect(card.className).toContain('workbench-section');
+    expect(card.parentElement?.className).toBe('connections-list');
     expect(screen.queryByRole('button', { name: 'Suspend' })).toBeNull();
   });
 

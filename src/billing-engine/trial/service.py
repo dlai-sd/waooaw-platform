@@ -211,21 +211,24 @@ class TrialService:
 
             bucket_ids: list[uuid.UUID] = []
             for thread_type, units in agent_free_units.items():
-                bucket_id = uuid.uuid4()
-                await session.execute(
-                    text(
-                        "INSERT INTO wallet_buckets "
-                        "(id, customer_id, employment_contract_id, thread_type, balance_paise, is_active) "
-                        "VALUES (:id, :cid, :ec_id, :thread_type, :balance, 1)"
-                    ).bindparams(
-                        bindparam("id", str(bucket_id), type_=_UUID_BIND_TYPE),
-                        bindparam("cid", str(customer_id), type_=_UUID_BIND_TYPE),
-                        bindparam("ec_id", str(trial_ec_id), type_=_UUID_BIND_TYPE),
-                        thread_type=thread_type,
-                        balance=units * 100,  # 1 rupee per unit as nominal trial credit
+                # WALLET: the relationship's TRIAL wallet account is the authority (C4-03, C4-04) and the
+                # real wallet_buckets table is keyed by wallet, not by customer, so no legacy bucket is written.
+                if wallet_mode != "WALLET":
+                    bucket_id = uuid.uuid4()
+                    await session.execute(
+                        text(
+                            "INSERT INTO wallet_buckets "
+                            "(id, customer_id, employment_contract_id, thread_type, balance_paise, is_active) "
+                            "VALUES (:id, :cid, :ec_id, :thread_type, :balance, 1)"
+                        ).bindparams(
+                            bindparam("id", str(bucket_id), type_=_UUID_BIND_TYPE),
+                            bindparam("cid", str(customer_id), type_=_UUID_BIND_TYPE),
+                            bindparam("ec_id", str(trial_ec_id), type_=_UUID_BIND_TYPE),
+                            thread_type=thread_type,
+                            balance=units * 100,  # 1 rupee per unit as nominal trial credit
+                        )
                     )
-                )
-                bucket_ids.append(bucket_id)
+                    bucket_ids.append(bucket_id)
 
                 await session.execute(
                     text(

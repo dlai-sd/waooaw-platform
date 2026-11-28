@@ -196,12 +196,8 @@ public sealed class ConversationalEmploymentController(
             || !Guid.TryParse(tenantText, out var tenantId)
         )
             return null;
-        var actor =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
         if (
-            !Guid.TryParse(actor, out var actorId)
+            !CustomerParticipant.TryGetId(HttpContext, out var actorId)
             || !await relationships.IsActiveParticipantAsync(
                 tenantId,
                 relationshipId,

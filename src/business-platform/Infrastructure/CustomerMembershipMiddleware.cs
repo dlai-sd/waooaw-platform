@@ -28,13 +28,17 @@ public sealed class CustomerIdentityRouteAttribute(
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class StaffIdentityRouteAttribute : Attribute;
 
-public sealed class CustomerMembershipMiddleware(RequestDelegate next)
+public sealed class CustomerMembershipMiddleware(
+    RequestDelegate next,
+    ILogger<CustomerMembershipMiddleware>? logger = null
+)
 {
     public const string JourneyItem = "waooaw:customer-identity-journey";
     public const string StaffItem = "waooaw:staff-identity-route";
     public const string MembershipItem = "waooaw:customer-membership";
     public const string AuthenticationTimeItem = "waooaw:customer-authentication-time";
     public const string MembershipSelectionHeader = "x-waooaw-membership-reference";
+    private const string SessionDecision = "Customer session decision kind={Kind}";
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -165,6 +169,8 @@ public sealed class CustomerMembershipMiddleware(RequestDelegate next)
                 context.Items[AuthenticationTimeItem] = authenticatedAt;
                 context.Items[TenantIsolationMiddleware.TenantIdItemKey] =
                     membership.TenantId.ToString();
+                if (route.RegistrationRequiredWhenMissing)
+                    logger?.LogInformation(SessionDecision, "ready");
             }
             else if (
                 context.Request.Headers.ContainsKey("x-tenant-id")
@@ -180,6 +186,7 @@ public sealed class CustomerMembershipMiddleware(RequestDelegate next)
             var registrationRequired =
                 exception.Error == CustomerWorkspaceError.MembershipRequired
                 && route?.RegistrationRequiredWhenMissing == true;
+            LogSessionDecision(logger, exception.Error, registrationRequired);
             var code = registrationRequired
                 ? "REGISTRATION_REQUIRED"
                 : exception.Error switch
@@ -222,6 +229,26 @@ public sealed class CustomerMembershipMiddleware(RequestDelegate next)
             context.Items.Remove(AuthenticationTimeItem);
             context.Items.Remove(TenantIsolationMiddleware.TenantIdItemKey);
         }
+    }
+
+    // Kind only: a new person (registration-required) and a returning person whose sign-in is already linked
+    // (duplicate-resolution) must be told apart without writing any identifier to the log.
+    internal static void LogSessionDecision(
+        ILogger? logger,
+        CustomerWorkspaceError error,
+        bool registrationRequired
+    )
+    {
+        if (logger is null)
+            return;
+        if (registrationRequired)
+            logger.LogInformation(SessionDecision, "registration-required");
+        else if (error == CustomerWorkspaceError.RecoveryRequired)
+            logger.LogWarning(SessionDecision, "duplicate-resolution");
+        else if (error == CustomerWorkspaceError.MembershipInactive)
+            logger.LogWarning(SessionDecision, "membership-inactive");
+        else if (error == CustomerWorkspaceError.MembershipRequired)
+            logger.LogInformation(SessionDecision, "no-binding");
     }
 
     private async Task ContinueCustomerJourneyAsync(HttpContext context)

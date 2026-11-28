@@ -356,6 +356,10 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                 .Items.Select(item =>
                     ToPortalSummary(
                         item.Relationship,
+                        _professionalCatalog
+                            ?.GetDisclosure(item.Relationship.ProfessionalType)
+                            ?.DisplayName
+                            ?? item.Relationship.ProfessionalType,
                         item.CurrentGoalSummary,
                         statuses.TryGetValue(item.Relationship.RelationshipId, out var status)
                             ? status
@@ -1643,22 +1647,8 @@ public sealed class EmploymentRelationshipsController : ControllerBase
             && Guid.TryParse(text, out tenantId);
     }
 
-    private bool TryGetParticipantId(out Guid participantId)
-    {
-        if (
-            HttpContext.Items.TryGetValue(
-                CustomerMembershipMiddleware.MembershipItem,
-                out var membership
-            ) && membership is CustomerWorkspaceMembership workspaceMembership
-        )
-        {
-            participantId = workspaceMembership.AccountId;
-            return true;
-        }
-        var value =
-            User.FindFirstValue("participant_id") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(value, out participantId);
-    }
+    private bool TryGetParticipantId(out Guid participantId) =>
+        CustomerParticipant.TryGetId(HttpContext, out participantId);
 
     private bool TryGetContinuityIdentity(out ChannelContinuityIdentity identity)
     {
@@ -1812,6 +1802,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
 
     private static EmploymentRelationshipSummaryResponse ToPortalSummary(
         EmploymentRelationship relationship,
+        string professionalDisplayName,
         string? currentGoalSummary,
         string? trialStatus,
         int enabledSkillCount,
@@ -1882,7 +1873,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
             relationship.ProfessionalAdmissionId,
             relationship.ProfessionalType,
             relationship.ProfessionalVersion,
-            relationship.ProfessionalType,
+            professionalDisplayName,
             relationship.AcquisitionMode,
             RelationshipStateCodec.ToDatabase(relationship.State),
             trialStatus,

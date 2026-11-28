@@ -1,7 +1,6 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R007, WC149-R008, WC149-R009
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
-using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
@@ -83,12 +82,7 @@ public sealed class ProviderConnectionsController(
                 || tenantItem is not string tenantText
                 || !Guid.TryParse(tenantText, out var tenantId)
                 || tenantId == Guid.Empty
-                || !Guid.TryParse(
-                    User.FindFirstValue("participant_id")
-                        ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-                        ?? User.FindFirstValue("sub"),
-                    out var actorId
-                )
+                || !CustomerParticipant.TryGetId(HttpContext, out var actorId)
             )
                 throw new ProviderConnectionException(
                     403,

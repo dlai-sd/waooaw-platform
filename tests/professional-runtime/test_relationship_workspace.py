@@ -211,3 +211,47 @@ def test_trial_replay_rejects_changed_agent_instance() -> None:
     changed_instance = trial.model_copy(update={"agent_instance_id": uuid.uuid4()})
     with pytest.raises(ServiceAuthError, match="TRIAL_BINDING_CONFLICT"):
         store.start_trial(_context(), RELATIONSHIP_ID, changed_instance)
+
+
+def test_trial_start_verifies_the_digest_of_the_exact_bytes_the_business_platform_signed(monkeypatch) -> None:
+    """The model re-dumps +00:00 as Z, so a digest of the model never equals the signed digest of the sent bytes."""
+    import hashlib
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import relationship_workspace as module
+
+    starts_at = datetime(2026, 11, 28, 15, 49, 49, 729931, tzinfo=timezone.utc)
+    sent = (
+        '{"agentInstanceId":"%s","credentialUseAllowed":false,"expiresAt":"%s","externalActionsAllowed":false,'
+        '"inferenceTier":"LOCAL","paidProviderFallback":false,"professionalAdmissionId":"%s","professionalType":"DMA",'
+        '"professionalVersion":"1.0.0","schemaVersion":"1.0","startsAt":"%s","trialId":"%s"}'
+    ) % (
+        uuid.uuid4(),
+        (starts_at + timedelta(days=14)).isoformat().replace("+", "\\u002B"),
+        uuid.uuid4(),
+        starts_at.isoformat().replace("+", "\\u002B"),
+        uuid.uuid4(),
+    )
+    seen: dict[str, str] = {}
+
+    async def authorize(request, route, operation, relationship_id, body=None, *args, request_digest=None, **kwargs):
+        seen["digest"] = request_digest
+        seen["model_digest"] = module._canonical_digest(body)
+        return _context()
+
+    monkeypatch.setattr(module, "authorize_service_request", authorize)
+    app = FastAPI()
+    app.state.relationship_execution_store = RelationshipExecutionStore()
+    app.include_router(module.router)
+
+    response = TestClient(app).post(
+        f"/api/v1/internal/relationships/{RELATIONSHIP_ID}/evaluation-trial",
+        content=sent.encode(),
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert seen["digest"] == hashlib.sha256(sent.encode()).hexdigest()
+    assert seen["digest"] != seen["model_digest"]

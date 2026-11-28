@@ -1034,11 +1034,7 @@ public sealed class ChannelNeutralConversationController(
             )
             && tenantValue is string tenantText
             && Guid.TryParse(tenantText, out tenantId);
-        var participantValue =
-            User.FindFirstValue("participant_id")
-            ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-        return tenantValid && Guid.TryParse(participantValue, out participantId);
+        return tenantValid && CustomerParticipant.TryGetId(HttpContext, out participantId);
     }
 
     private bool TryGetIdempotencyKey(out Guid idempotencyKey) =>

@@ -17,14 +17,27 @@ def test_pull_request_and_push_runs_choose_release_lanes_with_the_same_selector(
     assert "EVENT_NAME" not in lane_step
 
 
-def test_business_platform_controller_change_selects_only_dotnet_integration() -> None:
+def test_business_platform_controller_change_selects_dotnet_integration_and_the_trial_chain_lane() -> None:
     scope = scope_for_changes(("src/business-platform/Controllers/AgentsController.cs",))
 
     assert scope.integration_dotnet is True
     assert scope.mutation_dotnet is False
     assert scope.mutation_python is False
-    assert scope.release_lanes == ()
+    # WC179-R018: the end-to-end Trial test runs in the postgres lane when any Trial-chain service or init file changes.
+    assert scope.release_lanes == ("postgres",)
     assert scope.broadened is False
+
+
+def test_every_trial_chain_input_selects_the_postgres_lane() -> None:
+    for path in (
+        "src/billing-engine/trial/service.py",
+        "src/professional-runtime/relationship_workspace.py",
+        "src/business-platform/Services/RelationshipTrialService.cs",
+        "infrastructure/postgres/init/99zzzzzzzz-wc179-01-wallet-account-lock.sql",
+    ):
+        assert scope_for_changes((path,)).release_lanes == ("postgres",), path
+
+    assert scope_for_changes(("src/ai-runtime/providers/router.py",)).release_lanes == ()
 
 
 def test_each_mutation_gate_tracks_only_its_owned_runtime() -> None:

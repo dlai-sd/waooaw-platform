@@ -41,9 +41,9 @@ AUTONOMOUS_HALT: false
 
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
-Last update: 2026-11-28 — WC-178 Demo Live Journey Defects Found By Synthetic Customers delivered
-Latest completed sprint: WC-178 — Demo Live Journey Defects Found By Synthetic Customers (PR #666 merged as e15dfa0a38)
-Latest recorded Work Contract: WC-179 — Customer Login And Founder Login Defects (no merged PR recorded)
+Last update: 2026-11-28 — WC-179 Customer Login And Founder Login Defects delivered
+Latest completed sprint: WC-179 — Customer Login And Founder Login Defects (PR #667 merged as 0a2d1d89b3)
+Latest recorded Work Contract: WC-179 — Customer Login And Founder Login Defects (merged PR #667)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 56 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)

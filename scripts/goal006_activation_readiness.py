@@ -44,13 +44,45 @@ TERMINAL_FAILURE_STATES = {"ActivationFailed", "Failed", "Degraded", "Deprovisio
 RUNTIME_DEPENDENCY_APPS = {"auth-redis", "identity-edge", "keycloak", "pgbouncer"}
 
 
-def resume_stopped_app(resource_group: str, environment: str, app: str, run_az: Callable[[list[str]], Any]) -> bool:
+# A revision whose image was pulled but whose container was never created after this long is stuck on
+# the Azure node (run 46148903315, WC179-R010); every healthy app went from pulled to started in 1 to 6 s.
+STUCK_START_SECONDS = 180
+SYSTEM_LOG_TAIL = 100
+EVENT_LIMIT = 10
+KNOWN_EVENT_REASONS = ("PulledImage", "PullingImage", "ContainerCreated", "ContainerStarted", "ContainerTerminated")
+
+
+def _require_same_environment(resource_group: str, environment: str, app: str) -> None:
     if (
         environment not in {"demo", "uat"}
         or resource_group != f"waooaw-{environment}-rg"
         or not app.startswith(f"ca-{environment}-")
     ):
         raise ValueError("Deployment resume is restricted to the same-environment Demo/UAT resource group")
+
+
+def activate_inactive_revision(
+    resource_group: str, environment: str, app: str, revision: Any, run_az: Callable[[list[str]], Any]
+) -> None:
+    """Activate a latest revision that is inactive (WC179-R011): Terraform has nothing to replace it with."""
+    _require_same_environment(resource_group, environment, app)
+    if not isinstance(revision, str) or not revision.startswith(f"{app}--"):
+        raise ValueError(f"{app}: revision {revision!r} does not belong to the app")
+    run_az(["containerapp", "revision", "activate", "--resource-group", resource_group, "--name", app, "--revision", revision])
+
+
+def restart_stuck_revision(
+    resource_group: str, environment: str, app: str, revision: Any, run_az: Callable[[list[str]], Any]
+) -> None:
+    """Restart one revision whose container was never created (WC179-R010)."""
+    _require_same_environment(resource_group, environment, app)
+    if not isinstance(revision, str) or not revision.startswith(f"{app}--"):
+        raise ValueError(f"{app}: revision {revision!r} does not belong to the app")
+    run_az(["containerapp", "revision", "restart", "--resource-group", resource_group, "--name", app, "--revision", revision])
+
+
+def resume_stopped_app(resource_group: str, environment: str, app: str, run_az: Callable[[list[str]], Any]) -> bool:
+    _require_same_environment(resource_group, environment, app)
     shown = run_az(
         [
             "containerapp",
@@ -92,7 +124,11 @@ def _run_az(args: list[str]) -> Any:
     if completed.returncode != 0:
         # Surface the CLI's own message; a bare CalledProcessError hid a usage error in run 39548319770.
         raise RuntimeError(f"az {' '.join(args[:3])} failed ({completed.returncode}): {completed.stderr.strip()}")
-    return json.loads(completed.stdout or "null")
+    try:
+        return json.loads(completed.stdout or "null")
+    except json.JSONDecodeError:
+        # `az containerapp logs show` prints one JSON object per line instead of one document.
+        return [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
 
 
 def list_container_apps(resource_group: str, environment: str, run_az: Callable[[list[str]], Any] | None = None) -> list[str]:
@@ -131,6 +167,7 @@ def observe_revision(
         "latest_revision": latest,
         "latest_ready_revision": shown.get("ready"),
         "running_status": shown.get("status"),
+        "active": None,
     }
     if not latest:
         observation.update(
@@ -178,6 +215,7 @@ def observe_revision(
             "running_state": running,
             "health_state": health,
             "replicas": replicas,
+            "active": revision.get("active"),
             "ready": ready,
         }
     )
@@ -189,6 +227,154 @@ def observe_revision(
     return observation
 
 
+def _state_text(item: dict[str, Any]) -> str:
+    return ": ".join(str(item[key]) for key in ("runningState", "runningStateDetails") if item.get(key))
+
+
+def _replica_states(rows: Any) -> list[dict[str, str]]:
+    states: list[dict[str, str]] = []
+    for row in rows if isinstance(rows, list) else []:
+        properties = row.get("properties") if isinstance(row, dict) else None
+        if not isinstance(properties, dict):
+            continue
+        parts = [_state_text(properties)]
+        containers = properties.get("containers")
+        for container in containers if isinstance(containers, list) else []:
+            if isinstance(container, dict):
+                parts.append(f"container {container.get('name')}: {_state_text(container)}")
+        states.append({"name": str(row.get("name")), "state": "; ".join(part for part in parts if part)})
+    return states
+
+
+def _revision_events(rows: Any, revision: str) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    for row in rows if isinstance(rows, list) else []:
+        record = dict(row) if isinstance(row, dict) else {}
+        raw = record.get("Log")
+        if isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+            except ValueError:
+                parsed = None
+            record.update(parsed if isinstance(parsed, dict) else {"Msg": raw})
+        text = json.dumps(record, default=str)
+        if revision not in text:
+            continue
+        reason = record.get("Reason") or next((known for known in KNOWN_EVENT_REASONS if known in text), None)
+        events.append({"time": record.get("TimeStamp"), "reason": reason, "message": record.get("Msg")})
+    return events
+
+
+def inspect_revision(resource_group: str, app: str, revision: str, run_az: Callable[[list[str]], Any]) -> dict[str, Any]:
+    """Read replica state and the revision's system events; never raises on an unreadable source."""
+    unavailable: list[str] = []
+
+    def read(label: str, args: list[str]) -> Any:
+        try:
+            return run_az(args)
+        except (RuntimeError, ValueError) as error:
+            unavailable.append(f"{label}: {error}")
+            return None
+
+    replicas = _replica_states(
+        read(
+            "replica list",
+            ["containerapp", "replica", "list", "--resource-group", resource_group, "--name", app, "--revision", revision],
+        )
+    )
+    events = _revision_events(
+        read(
+            "system log",
+            [
+                "containerapp",
+                "logs",
+                "show",
+                "--resource-group",
+                resource_group,
+                "--name",
+                app,
+                "--type",
+                "system",
+                "--tail",
+                str(SYSTEM_LOG_TAIL),
+                "--format",
+                "json",
+            ],
+        ),
+        revision,
+    )
+    reasons = {event["reason"] for event in events}
+    pulling = any("PullingImage" in replica["state"] for replica in replicas)
+    pulled_without_container = "PulledImage" in reasons and "ContainerCreated" not in reasons
+    return {
+        "replicas": replicas,
+        "events": events[-EVENT_LIMIT:],
+        "stuck_before_container": pulling or pulled_without_container,
+        "unavailable": unavailable,
+    }
+
+
+def _log_inspection(app: str, observation: dict[str, Any], inspection: dict[str, Any], log: Callable[[str], None]) -> None:
+    log(
+        f"{app}: DIAGNOSTICS revision={observation.get('latest_revision')} active={observation.get('active')} "
+        f"runningStatus={observation.get('running_status')} runningState={observation.get('running_state')}"
+    )
+    for replica in inspection["replicas"]:
+        log(f"{app}:   replica {replica['name']}: {replica['state']}")
+    if not inspection["replicas"]:
+        log(f"{app}:   no replica reported")
+    for event in inspection["events"]:
+        log(f"{app}:   event {event['time']} {event['reason']}: {event['message']}")
+    for problem in inspection["unavailable"]:
+        log(f"{app}:   unavailable {problem}")
+
+
+def _recover_apps(
+    resource_group: str,
+    environment: str,
+    pending: set[str],
+    observations: dict[str, dict[str, Any]],
+    state: dict[str, Any],
+    *,
+    stuck_seconds: int,
+    run_az: Callable[[list[str]], Any],
+    now: float,
+    log: Callable[[str], None],
+) -> None:
+    """Activate an inactive latest revision once; restart a never-created container once, then give up."""
+    for app in sorted(pending):
+        observation = observations[app]
+        revision = observation.get("latest_revision")
+        if not revision or observation.get("running_status") != "Running":
+            continue
+        if observation.get("active") is False:
+            if revision not in state["activated"]:
+                activate_inactive_revision(resource_group, environment, app, revision, run_az)
+                state["activated"].add(revision)
+                state["waiting_since"].pop(app, None)
+                log(f"{app}: latest revision {revision} was inactive; requested revision activate")
+            continue
+        since_revision, since = state["waiting_since"].setdefault(app, (revision, now))
+        if since_revision != revision:
+            state["waiting_since"][app] = (revision, now)
+            continue
+        if now - since < stuck_seconds:
+            continue
+        inspection = inspect_revision(resource_group, app, revision, run_az)
+        if not inspection["stuck_before_container"]:
+            continue
+        if revision not in state["restarted"]:
+            restart_stuck_revision(resource_group, environment, app, revision, run_az)
+            state["restarted"].add(revision)
+            state["waiting_since"][app] = (revision, now)
+            log(f"{app}: no container created for {revision} after {stuck_seconds}s; requested one revision restart")
+            continue
+        observation["reason"] = f"{observation.get('reason')}; container still not created after one restart"
+        observation["diagnostics"] = inspection
+        pending.discard(app)
+        log(f"{app}: container still not created for {revision} after the restart; failing the gate")
+
+
 def evaluate(
     resource_group: str,
     environment: str,
@@ -197,6 +383,7 @@ def evaluate(
     interval_seconds: int,
     scope: str = "all",
     resume_stopped: bool = False,
+    stuck_seconds: int = STUCK_START_SECONDS,
     run_az: Callable[[list[str]], Any] | None = None,
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
@@ -240,6 +427,7 @@ def evaluate(
         for app in missing_apps
     }
     attempts = 0
+    recovery: dict[str, Any] = {"activated": set(), "restarted": set(), "waiting_since": {}}
     while True:
         attempts += 1
         observed = sorted(pending)
@@ -254,25 +442,57 @@ def evaluate(
         )
         observations.update(zip(observed, results, strict=True))
         for app, observation in observations.items():
-            if observation["ready"] or observation.get("running_state") in TERMINAL_FAILURE_STATES:
+            # An inactive latest revision is not a failure while the gate may still activate it.
+            awaiting_activation = (
+                resume_stopped
+                and observation.get("active") is False
+                and observation.get("latest_revision") not in recovery["activated"]
+            )
+            terminal = observation.get("running_state") in TERMINAL_FAILURE_STATES and not awaiting_activation
+            if observation["ready"] or terminal:
                 pending.discard(app)
         for app in sorted(observations):
             observation = observations[app]
             log(
                 f"{app}: latest={observation['latest_revision']} running={observation.get('running_state')} "
                 f"health={observation.get('health_state')} replicas={observation.get('replicas')} "
-                f"ready={observation['ready']}"
+                f"active={observation.get('active')} ready={observation['ready']}"
+            )
+        if resume_stopped and pending and clock() < deadline:
+            _recover_apps(
+                resource_group,
+                environment,
+                pending,
+                observations,
+                recovery,
+                stuck_seconds=stuck_seconds,
+                run_az=run_az,
+                now=clock(),
+                log=log,
             )
         if not pending or clock() >= deadline:
             break
         sleep(interval_seconds)
     not_ready = sorted(app for app, observation in observations.items() if not observation["ready"])
+    diagnosed = [app for app in not_ready if observations[app].get("latest_revision")]
+    inspections = parallel_map(
+        lambda app: (
+            observations[app].get("diagnostics")
+            or inspect_revision(resource_group, app, observations[app]["latest_revision"], run_az)
+        ),
+        diagnosed,
+    )
+    for app, inspection in zip(diagnosed, inspections, strict=True):
+        observations[app]["diagnostics"] = inspection
+        _log_inspection(app, observations[app], inspection, log)
     return {
         "schema": SCHEMA,
         "environment": environment,
         "resource_group": resource_group,
         "scope": scope,
         "resumed_apps": resumed_apps,
+        "activated_revisions": sorted(recovery["activated"]),
+        "restarted_revisions": sorted(recovery["restarted"]),
         "timeout_seconds": timeout_seconds,
         "attempts": attempts,
         "revisions": [observations[app] for app in apps],

@@ -158,45 +158,56 @@ export function AgentOperationSettings({ initial, copy }: { initial: OperationSe
 
   return (
     <div className="op-settings">
-      <form aria-label={copy.settingsTitle} noValidate onSubmit={(event) => void save(event)}>
-        <label>
-          {copy.allowanceDefault}
-          <input
-            min={1}
-            onChange={(event) => setAllowance(event.target.value)}
-            required
-            type="number"
-            value={allowance}
-          />
-        </label>
-        <label>
-          {copy.allowanceByType}
-          <textarea
-            onChange={(event) => setOverrides(event.target.value)}
-            placeholder="DIGITAL_MARKETING_LOCAL_SERVICE=500"
-            value={overrides}
-          />
-        </label>
-        <p className="form-hint">{copy.allowanceByTypeHint}</p>
-        <label>
-          <input checked={instagram} onChange={(event) => setInstagram(event.target.checked)} type="checkbox" />
-          {copy.instagramSwitch}
-        </label>
-        <label>
-          <input checked={sandboxOnly} onChange={(event) => setSandboxOnly(event.target.checked)} type="checkbox" />
-          {copy.sandboxOnly}
-        </label>
-        <label>
-          {copy.sandboxAccounts}
-          <textarea onChange={(event) => setAccounts(event.target.value)} value={accounts} />
-        </label>
-        <label>
-          <input checked={registry} onChange={(event) => setRegistry(event.target.checked)} type="checkbox" />
-          {copy.registrySwitch}
-        </label>
-        <button className="primary-command" type="submit">
-          {copy.saveSettings}
-        </button>
+      <form aria-label={copy.settingsTitle} className="portal-form" noValidate onSubmit={(event) => void save(event)}>
+        <fieldset>
+          <legend>{copy.groupAllowance}</legend>
+          <label>
+            {copy.allowanceDefault}
+            <input
+              min={1}
+              onChange={(event) => setAllowance(event.target.value)}
+              required
+              type="number"
+              value={allowance}
+            />
+          </label>
+          <label>
+            {copy.allowanceByType}
+            <textarea
+              onChange={(event) => setOverrides(event.target.value)}
+              placeholder="DIGITAL_MARKETING_LOCAL_SERVICE=500"
+              value={overrides}
+            />
+          </label>
+          <p className="form-hint">{copy.allowanceByTypeHint}</p>
+        </fieldset>
+        <fieldset>
+          <legend>{copy.groupInstagram}</legend>
+          <label className="portal-check">
+            <input checked={instagram} onChange={(event) => setInstagram(event.target.checked)} type="checkbox" />
+            {copy.instagramSwitch}
+          </label>
+          <label className="portal-check">
+            <input checked={sandboxOnly} onChange={(event) => setSandboxOnly(event.target.checked)} type="checkbox" />
+            {copy.sandboxOnly}
+          </label>
+          <label>
+            {copy.sandboxAccounts}
+            <textarea onChange={(event) => setAccounts(event.target.value)} value={accounts} />
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>{copy.groupRegistry}</legend>
+          <label className="portal-check">
+            <input checked={registry} onChange={(event) => setRegistry(event.target.checked)} type="checkbox" />
+            {copy.registrySwitch}
+          </label>
+        </fieldset>
+        <div>
+          <button className="primary-command" type="submit">
+            {copy.saveSettings}
+          </button>
+        </div>
         <output aria-live="polite">{resuming ? stepUpResumingText : message}</output>
         {stepUp ? <StepUpCommand payload={stepUp} pendingKey={settingsKey} /> : null}
       </form>
@@ -225,28 +236,30 @@ export function AgentOperationSettings({ initial, copy }: { initial: OperationSe
             <p>
               {percent(shareRead.data.assistantShare)} · {shareRead.data.relationshipsCounted}
             </p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Day</th>
-                  <th scope="col">{copy.shareAsked}</th>
-                  <th scope="col">{copy.shareAccepted}</th>
-                  <th scope="col">{copy.shareTool}</th>
-                  <th scope="col">Assistant share</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shareRead.data.days.map((day) => (
-                  <tr key={day.day}>
-                    <th scope="row">{day.day}</th>
-                    <td>{day.asked}</td>
-                    <td>{day.accepted}</td>
-                    <td>{day.tool}</td>
-                    <td>{percent(day.assistantShare)}</td>
+            <div className="admin-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Day</th>
+                    <th scope="col">{copy.shareAsked}</th>
+                    <th scope="col">{copy.shareAccepted}</th>
+                    <th scope="col">{copy.shareTool}</th>
+                    <th scope="col">Assistant share</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {shareRead.data.days.map((day) => (
+                    <tr key={day.day}>
+                      <th scope="row">{day.day}</th>
+                      <td>{day.asked}</td>
+                      <td>{day.accepted}</td>
+                      <td>{day.tool}</td>
+                      <td>{percent(day.assistantShare)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : null}
       </section>
@@ -269,9 +282,9 @@ export function AgentOperationSettings({ initial, copy }: { initial: OperationSe
           </div>
         ) : null}
         {attentionRead.status === 'loaded' && attentionRead.data.length === 0 ? <p>{copy.nothingYet}</p> : null}
-        <ul>
+        <ul className="portal-list">
           {(attentionRead.status === 'loaded' ? attentionRead.data : []).map((row) => (
-            <li key={`${row.relationshipRef}-${row.metric}`}>
+            <li className="portal-list-item" key={`${row.relationshipRef}-${row.metric}`}>
               {row.metric.toLowerCase().replace(/_/g, ' ')} × {row.total} · {row.relationshipRef} · {row.lastDay}
             </li>
           ))}

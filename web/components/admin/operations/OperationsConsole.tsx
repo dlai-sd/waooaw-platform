@@ -25,6 +25,8 @@ import {
   type WhatsAppLimits,
 } from '@/lib/operations-client';
 import { stepUpResumingText, useResumeAfterStepUp } from '@/lib/step-up-resume';
+import { OperationsOverview } from './OperationsOverview';
+import { StuckSinceLine } from './stuck-since';
 
 const actionLabels: Record<ResolveAction, string> = {
   RETRY: 'Retry send',
@@ -105,7 +107,10 @@ const resolveKey = 'operations.resolve';
 const acknowledgeKey = 'operations.acknowledge';
 
 // Each read is loading, loaded or failed on its own, so a failed read is never shown as an empty list.
-type Remote<T> = { status: 'loading' } | { status: 'loaded'; data: T } | { status: 'failed'; message: string };
+type Remote<T> =
+  | { status: 'loading' }
+  | { status: 'loaded'; data: T }
+  | { status: 'failed'; message: string; inactive: boolean };
 
 function failureText(reason: 'step-up' | 'forbidden' | 'inactive' | 'failed', what: string): string {
   if (reason === 'forbidden') return copy.forbidden;
@@ -120,7 +125,7 @@ function useRemote<T>(reader: () => Promise<OperationsResult<T>>, what: string) 
     setState(
       result.ok
         ? { status: 'loaded', data: result.data }
-        : { status: 'failed', message: failureText(result.reason, what) }
+        : { status: 'failed', message: failureText(result.reason, what), inactive: result.reason === 'inactive' }
     );
   }, [reader, what]);
   const retry = useCallback(() => {
@@ -136,12 +141,15 @@ function useRemote<T>(reader: () => Promise<OperationsResult<T>>, what: string) 
 function LoadProblem({ state, onRetry }: { state: Remote<unknown>; onRetry: () => void }) {
   if (state.status === 'loading') return <output aria-busy="true">{copy.loading}</output>;
   if (state.status === 'failed') {
+    // Retry cannot switch WhatsApp on, so it is offered only for failures a second read can fix.
     return (
       <div>
         <p role="alert">{state.message}</p>
-        <button className="secondary-link" onClick={onRetry} type="button">
-          {copy.retryLoad}
-        </button>
+        {state.inactive ? null : (
+          <button className="secondary-link" onClick={onRetry} type="button">
+            {copy.retryLoad}
+          </button>
+        )}
       </div>
     );
   }
@@ -203,17 +211,19 @@ function ChainLookup() {
   return (
     <section aria-labelledby="ops-chain">
       <h2 id="ops-chain">Work and spend</h2>
-      <label>
-        Tenant
-        <input onChange={(event) => setTenantId(event.target.value)} value={tenantId} />
-      </label>
-      <label>
-        Relationship
-        <input onChange={(event) => setRelationshipId(event.target.value)} value={relationshipId} />
-      </label>
-      <button className="secondary-link" onClick={() => void lookup()} type="button">
-        Read
-      </button>
+      <div className="portal-form portal-form-inline operations-lookup">
+        <label>
+          Tenant
+          <input onChange={(event) => setTenantId(event.target.value)} value={tenantId} />
+        </label>
+        <label>
+          Relationship
+          <input onChange={(event) => setRelationshipId(event.target.value)} value={relationshipId} />
+        </label>
+        <button className="secondary-link" onClick={() => void lookup()} type="button">
+          Read
+        </button>
+      </div>
       {problem ? <p role="alert">{problem}</p> : null}
       {timeline ? (
         <>
@@ -284,6 +294,7 @@ function CustomersPanel() {
       <p>People who have signed in at least once, newest activity first, ten at a time. Contact details are masked.</p>
       <form
         aria-label="Find customers"
+        className="portal-form portal-form-inline"
         onSubmit={(event) => {
           event.preventDefault();
           search();
@@ -315,32 +326,34 @@ function CustomersPanel() {
       {problem ? <p role="alert">{problem}</p> : null}
       {items !== null && items.length === 0 ? <p>{copy.noCustomers}</p> : null}
       {items !== null && items.length > 0 ? (
-        <table aria-label="Customers">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col">Mobile</th>
-              <th scope="col">Status</th>
-              <th scope="col">First seen</th>
-              <th scope="col">Last active</th>
-              <th scope="col">Registered</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((customer) => (
-              <tr key={customer.registrationId}>
-                <th scope="row">{customer.displayName || 'No name yet'}</th>
-                <td>{customer.maskedEmail ?? '-'}</td>
-                <td>{customer.maskedMobile ?? '-'}</td>
-                <td>{statusLabels[customer.status]}</td>
-                <td>{when(customer.firstSeenAt)}</td>
-                <td>{when(customer.lastActiveAt)}</td>
-                <td>{customer.registeredAt ? when(customer.registeredAt) : '-'}</td>
+        <div className="admin-table-wrap">
+          <table aria-label="Customers">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Mobile</th>
+                <th scope="col">Status</th>
+                <th scope="col">First seen</th>
+                <th scope="col">Last active</th>
+                <th scope="col">Registered</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.map((customer) => (
+                <tr key={customer.registrationId}>
+                  <th scope="row">{customer.displayName || 'No name yet'}</th>
+                  <td>{customer.maskedEmail ?? '-'}</td>
+                  <td>{customer.maskedMobile ?? '-'}</td>
+                  <td>{statusLabels[customer.status]}</td>
+                  <td>{when(customer.firstSeenAt)}</td>
+                  <td>{when(customer.lastActiveAt)}</td>
+                  <td>{customer.registeredAt ? when(customer.registeredAt) : '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       <div className="alert-actions">
         <button className="secondary-link" disabled={cursors.length === 0} onClick={newer} type="button">
@@ -370,6 +383,12 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
   const blocked = blockedRead.state.status === 'loaded' ? blockedRead.state.data.items : null;
   const history = historyRead.state.status === 'loaded' ? historyRead.state.data.items : null;
   const pages = pagesRead.state.status === 'loaded' ? pagesRead.state.data.items : null;
+  // When both reads say WhatsApp is inactive the Blocked messages notice already explains it once.
+  const historyInactiveRepeat =
+    historyRead.state.status === 'failed' &&
+    historyRead.state.inactive &&
+    blockedRead.state.status === 'failed' &&
+    blockedRead.state.inactive;
 
   const { reload: reloadOverview } = overviewRead;
   const { reload: reloadBlocked } = blockedRead;
@@ -499,6 +518,7 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
         {tab === 'overview' && overview ? (
           <section aria-labelledby="ops-overview">
             <h2 id="ops-overview">Overview</h2>
+            <OperationsOverview overview={overview} />
             <dl className="detail-list">
               <div>
                 <dt>Environment</dt>
@@ -616,7 +636,7 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
               ))}
             </ul>
             <h3>Recent changes</h3>
-            <LoadProblem onRetry={historyRead.retry} state={historyRead.state} />
+            {historyInactiveRepeat ? null : <LoadProblem onRetry={historyRead.retry} state={historyRead.state} />}
             {history !== null && history.length === 0 ? <p>No blocked message has been changed yet.</p> : null}
             {history !== null && history.length > 0 ? (
               <ul className="portal-list">
@@ -635,17 +655,28 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
             <h2 id="ops-pages">Urgent alerts</h2>
             <p>
               Alerts that ask a person to act now, such as a message stuck for over half an hour. {copy.emitted}. A
-              standing alert is recorded once an hour, not every check.
+              standing alert is recorded once an hour, not every check. Acknowledging one pauses it until the situation
+              changes or 24 hours pass, whichever is first.
             </p>
             <LoadProblem onRetry={pagesRead.retry} state={pagesRead.state} />
             {pages !== null && pages.length === 0 ? <p>{copy.noPages}</p> : null}
             <ul className="portal-list">
               {(pages ?? []).map((page, index) => (
-                <li className="portal-list-item" key={`${page.signal}-${page.outcome}-${index}`}>
-                  {humanize(page.signal)}: {humanize(page.outcome)} ·{' '}
-                  {page.count > 1
-                    ? `${page.count} times, first ${when(page.firstRecordedAt)}, last ${when(page.recordedAt)}`
-                    : when(page.recordedAt)}
+                <li className="portal-list-item operations-alert" key={`${page.signal}-${page.outcome}-${index}`}>
+                  <div>
+                    <p>
+                      <strong>{humanize(page.signal)}</strong>{' '}
+                      <span className="status-label">{humanize(page.outcome)}</span>
+                    </p>
+                    {page.outcome === 'EMITTED' || page.outcome === 'SUPPRESSED' ? (
+                      <StuckSinceLine blocked={blocked} signal={page.signal} />
+                    ) : null}
+                    <small className="operations-quiet">
+                      {page.count > 1
+                        ? `${page.count} times, first ${when(page.firstRecordedAt)}, last ${when(page.recordedAt)}`
+                        : when(page.recordedAt)}
+                    </small>
+                  </div>
                   {canResolve && page.outcome === 'EMITTED' ? (
                     <button className="secondary-link" onClick={() => void acknowledge(page.signal)} type="button">
                       Acknowledge

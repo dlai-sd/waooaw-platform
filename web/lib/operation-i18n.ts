@@ -114,6 +114,9 @@ const en = {
   tourReplay: 'Show the tour again',
   stoppedBanner: 'This relationship is stopped. Nothing will be scheduled or published.',
   settingsTitle: 'Agent operation settings',
+  groupAllowance: 'Conversation allowance',
+  groupInstagram: 'Instagram and publishing',
+  groupRegistry: 'Public registry',
   allowanceDefault: 'Conversations per package (default)',
   allowanceByType: 'Conversations for one kind of agent',
   allowanceByTypeHint:

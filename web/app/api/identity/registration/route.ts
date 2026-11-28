@@ -1,4 +1,4 @@
-import { readServerResponse, logServerFailure } from '@/lib/server-failure';
+import { readServerResponse, logServerFailure, logServerInfo } from '@/lib/server-failure';
 import { withServerFailureBoundary, readRequestJson, InvalidRequestJson } from '@/lib/server-failure-boundary';
 // Implements: architecture/reference/ux/wc-034-implementation-decomposition.md §F2
 // Constitutional basis: C-026 (Tenant Isolation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
@@ -15,6 +15,7 @@ type CommandBody = Record<string, unknown> & { action?: unknown };
 class InvalidRequestError extends Error {}
 
 const approvedProblemCodes = new Set([
+  'DUPLICATE_RESOLUTION_REQUIRED',
   'IDENTITY_ACTION_DENIED',
   'IDENTITY_CHALLENGE_EXPIRED',
   'IDENTITY_DEPENDENCY_UNAVAILABLE',
@@ -104,7 +105,6 @@ async function registrationPost(request: NextRequest) {
           }
           return NextResponse.json({ handoffConfirmed: true }, { headers: { 'Cache-Control': 'no-store' } });
         } catch (error) {
-          logServerFailure('web.identity.registration.start_failed', error);
           const upstream =
             error instanceof ResponseError
               ? ((await readServerResponse(
@@ -113,12 +113,15 @@ async function registrationPost(request: NextRequest) {
                   undefined
                 )) as { code?: unknown } | undefined)
               : undefined;
-          if (
-            init.signal.aborted ||
-            !(error instanceof ResponseError) ||
-            error.response.status !== 409 ||
-            upstream?.code !== 'REGISTRATION_REQUIRED'
-          ) {
+          // A new person is expected to get 409 REGISTRATION_REQUIRED here; only other answers are failures.
+          const registrationRequired =
+            error instanceof ResponseError &&
+            error.response.status === 409 &&
+            upstream?.code === 'REGISTRATION_REQUIRED';
+          registrationRequired
+            ? logServerInfo('web.identity.registration.registration_required', { status: 409 })
+            : logServerFailure('web.identity.registration.start_failed', error);
+          if (init.signal.aborted || !registrationRequired) {
             if (error instanceof ResponseError) {
               const problem = await safeRegistrationProblem(error);
               return NextResponse.json(problem.body, {

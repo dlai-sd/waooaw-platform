@@ -501,16 +501,20 @@ async def start_relationship_trial(
 ) -> RelationshipTrialStartResult | JSONResponse:
     body = trial.model_dump(by_alias=True, mode="json")
     try:
+        # The Business Platform signs the SHA-256 of the exact bytes it sends. Re-serialising the parsed model changes
+        # the timestamp text (+00:00 becomes Z), so a digest of the model never matches and no Trial could verify.
         context = await authorize_service_request(
             request,
             "/api/v1/internal/relationships/{relationshipId}/evaluation-trial",
             "startRelationshipTrial",
             relationship_id,
             body,
+            request_digest=hashlib.sha256(await request.body()).hexdigest(),
         )
         store: RelationshipExecutionStore = request.app.state.relationship_execution_store
         return store.start_trial(context, relationship_id, trial)
     except ServiceAuthError as exc:
+        logger.warning("service_auth decision=deny target=professional-runtime operation=trial reason_class=%s", exc.code)
         status = 409 if exc.code == "TRIAL_BINDING_CONFLICT" else 422 if exc.code == "TRIAL_DURATION_INVALID" else 401
         return _problem(exc.code, status, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
 

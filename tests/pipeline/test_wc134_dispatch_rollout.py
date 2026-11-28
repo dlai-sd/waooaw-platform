@@ -124,3 +124,68 @@ def test_rollout_does_not_mistake_candidate_sidecar_for_candidate_application() 
 
     with pytest.raises(ValueError, match="exactly one"):
         quiesce("waooaw-demo-rg", images, run_az=run_az)
+
+
+ACR = "acrwaooawdemo2ed118.azurecr.io/dlai-sd"
+GHCR = "ghcr.io/dlai-sd"
+
+
+def _incident_images() -> dict[str, str]:
+    return {member: f"{GHCR}/waooaw-{member}@sha256:" + f"{index:x}" * 64 for index, member in enumerate(MEMBERS, start=1)}
+
+
+def test_live_revisions_on_acr_with_the_candidate_digest_are_never_deactivated() -> None:
+    # Resumed run 46154263940: tfvars name ghcr.io images, image_home=azure runs the same digests from the ACR.
+    images = _incident_images()
+    live = {
+        f"ca-demo-{member}": [{"name": f"ca-demo-{member}--0000126", "properties": {"active": True, "replicas": 1,
+                               "template": {"containers": [{"image": f"{ACR}/waooaw-{member}@" + image.split("@")[1]}]}}}]
+        for member, image in images.items()
+    }
+
+    def run_az(args):
+        if args[:2] == ["containerapp", "list"]:
+            return list(live)
+        if args[2] == "list":
+            return live[args[args.index("--name") + 1]]
+        pytest.fail(f"A live candidate revision must not be changed: {args}")
+
+    result = quiesce("waooaw-demo-rg", images, run_az=run_az)
+
+    assert result["status"] == "passed"
+    assert result["retired"] == []
+
+
+def test_live_revision_with_another_digest_is_deactivated_whatever_registry_it_runs_from() -> None:
+    images = _incident_images()
+    candidate_digest = images["ai-runtime"].split("@")[1]
+    revisions = {
+        "old-on-acr": {"active": True, "replicas": 1, "image": f"{ACR}/waooaw-ai-runtime@sha256:" + "e" * 64},
+        "old-on-ghcr": {"active": True, "replicas": 1, "image": f"{GHCR}/waooaw-ai-runtime@sha256:" + "f" * 64},
+        "old-by-tag": {"active": True, "replicas": 1, "image": f"{ACR}/waooaw-ai-runtime:latest"},
+        "candidate-on-acr": {"active": True, "replicas": 1, "image": f"{ACR}/waooaw-ai-runtime@{candidate_digest}"},
+        "already-off": {"active": False, "replicas": 0, "image": f"{ACR}/waooaw-ai-runtime@sha256:" + "d" * 64},
+    }
+    deactivated = []
+
+    def run_az(args):
+        if args[:2] == ["containerapp", "list"]:
+            return ["ca-demo-ai-runtime"]
+        if args[2] == "list":
+            return [{"name": name, "properties": {"active": item["active"], "replicas": item["replicas"],
+                     "template": {"containers": [{"image": item["image"]}]}}} for name, item in revisions.items()]
+        name = args[args.index("--revision") + 1]
+        if args[2] == "deactivate":
+            deactivated.append(name)
+            revisions[name].update(active=False, replicas=0)
+            return None
+        if args[2] == "show":
+            item = revisions[name]
+            return {"properties": {"active": item["active"], "replicas": item["replicas"]}}
+        pytest.fail(f"Unexpected command: {args}")
+
+    result = quiesce("waooaw-demo-rg", images, run_az=run_az)
+
+    assert sorted(deactivated) == ["old-by-tag", "old-on-acr", "old-on-ghcr"]
+    assert {item["revision"] for item in result["retired"]} == set(deactivated)
+    assert revisions["candidate-on-acr"]["active"]

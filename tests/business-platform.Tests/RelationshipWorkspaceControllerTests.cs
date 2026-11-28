@@ -1581,6 +1581,80 @@ public sealed class RelationshipWorkspaceControllerTests
         );
     }
 
+    [Fact]
+    public async Task Workspace_ForACustomerWhoseSignInSubjectDiffersFromTheirMembershipAccount_OpensTheirOwnRelationship()
+    {
+        var (controller, relationship, gateway, _) = await CreateControllerAsync();
+        var accountId = Guid.Parse(controller.User.FindFirstValue("participant_id")!);
+        SignInWithKeycloakSubject(controller, accountId, relationship.TenantId);
+
+        var workspace = Json(
+            await controller.GetWorkspaceAsync(relationship.RelationshipId, CancellationToken.None)
+        );
+
+        Assert.Equal(
+            relationship.RelationshipId.ToString(),
+            workspace.GetProperty("relationshipId").GetString()
+        );
+        Assert.Equal(accountId.ToString(), gateway.LastContext!.ActorSubject);
+    }
+
+    [Fact]
+    public async Task Workspace_ForASubjectWithoutMembershipThatIsNotAParticipant_IsNotFound()
+    {
+        var (controller, relationship, _, _) = await CreateControllerAsync();
+        SignInWithKeycloakSubject(controller, accountId: null, relationship.TenantId);
+
+        var result = await controller.GetWorkspaceAsync(
+            relationship.RelationshipId,
+            CancellationToken.None
+        );
+
+        Assert.Equal(404, Assert.IsType<ObjectResult>(result).StatusCode);
+    }
+
+    [Fact]
+    public async Task Workspace_WhenTheMembershipBelongsToAnotherTenant_IsNotFound()
+    {
+        var (controller, relationship, _, _) = await CreateControllerAsync();
+        var accountId = Guid.Parse(controller.User.FindFirstValue("participant_id")!);
+        SignInWithKeycloakSubject(controller, accountId, Guid.NewGuid());
+
+        var result = await controller.GetWorkspaceAsync(
+            relationship.RelationshipId,
+            CancellationToken.None
+        );
+
+        Assert.Equal(404, Assert.IsType<ObjectResult>(result).StatusCode);
+    }
+
+    // A real customer token carries only the sign-in subject; the participant is the membership AccountId.
+    private static void SignInWithKeycloakSubject(
+        RelationshipWorkspaceController controller,
+        Guid? accountId,
+        Guid membershipTenantId
+    )
+    {
+        var context = controller.HttpContext;
+        context.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                [
+                    new Claim("sub", Guid.NewGuid().ToString()),
+                    new Claim("participant_role", "EMPLOYER"),
+                ],
+                "Test"
+            )
+        );
+        if (accountId is { } account)
+            context.Items[CustomerMembershipMiddleware.MembershipItem] =
+                new CustomerWorkspaceMembership(
+                    account,
+                    membershipTenantId,
+                    Guid.NewGuid(),
+                    ["OWNER"]
+                );
+    }
+
     private static async Task<(
         RelationshipWorkspaceController Controller,
         EmploymentRelationship Relationship,

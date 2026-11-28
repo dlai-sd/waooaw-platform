@@ -107,6 +107,41 @@ describe('MyProfessionalsPage', () => {
     expect(mockListEmploymentRelationships).toHaveBeenCalledWith('server-token');
   });
 
+  it('tells a brand-new Trial customer what to do next instead of showing empty counts', async () => {
+    mockListEmploymentRelationships.mockResolvedValue({
+      schemaVersion: '1.0.0',
+      producedAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        {
+          relationshipId: 'relationship-new',
+          agentInstanceId: 'agent-new',
+          professionalDisplayName: 'Digital Marketing Professional',
+          professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+          acquisitionMode: 'TRIAL',
+          lifecycleState: 'TRIAL_ACTIVE',
+          unreadState: 'NONE',
+          availabilityState: 'AVAILABLE',
+          currencyState: 'CURRENT',
+          configurationState: 'IN_PROGRESS',
+          enabledSkillCount: 0,
+          pendingSkillCount: 0,
+          performanceSummary: 'No evidenced performance summary is available yet.',
+          billingSummary: 'No current billing amount is available in this summary.',
+          nextActionLabel: 'Open conversation',
+          lastAuthoritativelyConfirmedAt: new Date('2026-08-10T10:00:00Z'),
+          resumeTarget: { surface: 'CONVERSATION', relationshipId: 'relationship-new' },
+        },
+      ],
+    });
+
+    render(await MyProfessionalsPage());
+
+    expect(screen.getByRole('heading', { name: 'Digital Marketing Professional' })).toBeVisible();
+    expect(screen.queryByText('0 enabled · 0 pending')).not.toBeInTheDocument();
+    expect(screen.getByText('Skills are added as you set up your first goal.')).toBeVisible();
+    expect(screen.getByText(/Open the conversation and tell your agent what you want/)).toBeVisible();
+  });
+
   it('shows an honest marketplace path when no relationship exists', async () => {
     mockListEmploymentRelationships.mockResolvedValue({
       schemaVersion: '1.0.0',

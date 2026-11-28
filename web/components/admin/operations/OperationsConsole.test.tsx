@@ -398,10 +398,34 @@ describe('OperationsConsole', () => {
     await screen.findByText(/operator page: emitted/);
     openTab('Urgent alerts');
 
-    expect(await screen.findByText(/dead letter age breach: emitted · 3 times, first/)).toBeInTheDocument();
+    const alertRow = (await screen.findByText('dead letter age breach')).closest('li') as HTMLElement;
+    expect(alertRow).toHaveClass('portal-list-item', 'operations-alert');
+    expect(within(alertRow).getByText('emitted')).toHaveClass('status-label');
+    expect(within(alertRow).getByText(/3 times, first/)).toHaveClass('operations-quiet');
     expect(screen.getByText(/a person receiving it is not proven here/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Acknowledge' }));
+    fireEvent.click(within(alertRow).getByRole('button', { name: 'Acknowledge' }));
     await waitFor(() => expect(calls.some((call) => call.url.includes('/acknowledge'))).toBe(true));
+  });
+
+  it('tells the Founder how many messages are stuck and since when, not a bare count', async () => {
+    install({
+      ...baseRoutes,
+      'operations/blocked-messages': {
+        status: 200,
+        body: {
+          items: [
+            { ...blocked, blockedSince: '2026-11-22T08:56:00Z' },
+            { ...blocked, outboxId: 'b', blockedSince: '2026-11-23T08:56:00Z' },
+            { ...blocked, outboxId: 'c', blockedSince: '2026-11-24T08:56:00Z' },
+          ],
+        },
+      },
+    });
+    render(<OperationsConsole canResolve />);
+    await screen.findByRole('tab', { name: 'Blocked messages (3)' });
+    openTab('Urgent alerts');
+
+    expect(await screen.findByText(/^3 messages stuck since 22 Nov( 2026)?$/)).toBeInTheDocument();
   });
 
   it('shows the approved WhatsApp limits, what is used, and whether registration codes are on', async () => {
@@ -457,6 +481,43 @@ describe('OperationsConsole', () => {
     expect(await screen.findByText(/Not active \(not enabled\)/)).toBeInTheDocument();
   });
 
+  it('explains an inactive WhatsApp once, in plain words, and offers no Retry that cannot help', async () => {
+    install({
+      ...baseRoutes,
+      'operations/overview': {
+        status: 200,
+        body: { ...overview, whatsApp: 'INACTIVE', whatsAppReason: 'CONFIGURATION_DENIED' },
+      },
+      'operations/blocked-messages': { status: 503, body: { code: 'OPERATIONS_WHATSAPP_INACTIVE' } },
+      'operations/blocked-messages/history': { status: 503, body: { code: 'OPERATIONS_WHATSAPP_INACTIVE' } },
+    });
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/Not active \(configuration denied\)/);
+    openTab(/Blocked messages/);
+
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent('WhatsApp is switched on at the end of each deployment.');
+    expect(notice).toHaveTextContent('A deployment is in progress or did not finish.');
+    expect(notice).toHaveTextContent('come back when WhatsApp is active');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.queryByText('No blocked messages.')).not.toBeInTheDocument();
+  });
+
+  it('keeps Retry for an ordinary failed read next to an inactive one', async () => {
+    install({
+      ...baseRoutes,
+      'operations/blocked-messages': { status: 503, body: { code: 'OPERATIONS_WHATSAPP_INACTIVE' } },
+      'operations/blocked-messages/history': { status: 500, body: {} },
+    });
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/operator page: emitted/);
+    openTab(/Blocked messages/);
+
+    expect(await screen.findByText('Recent changes could not be loaded right now. Nothing was changed.')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Retry' })).toHaveLength(1);
+  });
+
   it('reads the work timeline and describes a failed spend chain read neutrally', async () => {
     install({
       ...baseRoutes,
@@ -499,6 +560,7 @@ describe('OperationsConsole', () => {
     await screen.findByText(/operator page: emitted/);
     openTab('Work and spend');
     const section = within(await screen.findByRole('region', { name: 'Work and spend' }));
+    expect(section.getByLabelText('Tenant').closest('div')).toHaveClass('portal-form', 'portal-form-inline');
     fireEvent.click(section.getByRole('button', { name: 'Read' }));
     expect(await section.findByRole('alert')).toHaveTextContent('full identifiers');
   });
@@ -513,6 +575,8 @@ describe('OperationsConsole', () => {
     expect(table.getByText('Asha Rao')).toBeInTheDocument();
     expect(table.getByText('a***@example.com')).toBeInTheDocument();
     expect(table.getByText('Logged in only')).toBeInTheDocument();
+    expect(screen.getByRole('form', { name: 'Find customers' })).toHaveClass('portal-form', 'portal-form-inline');
+    expect(screen.getByRole('table', { name: 'Customers' }).parentElement).toHaveClass('admin-table-wrap');
     expect(screen.getByRole('button', { name: 'Older' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Newer' })).toBeDisabled();
   });

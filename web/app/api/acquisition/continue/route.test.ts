@@ -117,18 +117,40 @@ describe('acquisition continuation identity boundary', () => {
     );
   });
 
-  it('does not confirm relationship HTTP success when authoritative selection creation fails', async () => {
+  it('still reports a started Trial when only the confirmation banner cannot be saved', async () => {
     jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
     continueAcquisition.mockResolvedValue({
       relationshipId: '22222222-2222-4222-8222-222222222222',
       resumePath: '/relationships/22222222-2222-4222-8222-222222222222',
     });
-    jest.mocked(createMyAgentsSelection).mockRejectedValue(new Error('authoritative state unavailable'));
+    jest.mocked(createMyAgentsSelection).mockRejectedValue(new Error('selection handoff failed with 500'));
     const { POST } = await import('./route');
 
     const response = await POST(request());
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(expect.objectContaining({ resumePath: '/professionals/mine' }));
     expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('tells the customer in plain words, without internal names, when the Business Platform refuses', async () => {
+    jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
+    const { ResponseError } = await import('@/lib/api/generated/runtime');
+    continueAcquisition.mockRejectedValue(
+      new ResponseError(
+        new Response(JSON.stringify({ title: 'Acquisition continuation unavailable', detail: 'wallet_buckets' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    );
+    const { POST } = await import('./route');
+
+    const response = await POST(request());
+    const body = (await response.json()) as { title: string };
+
+    expect(response.status).toBe(503);
+    expect(body.title).toMatch(/nothing was charged/);
+    expect(body.title).not.toMatch(/Acquisition continuation/);
   });
 });

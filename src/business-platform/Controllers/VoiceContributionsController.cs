@@ -1,7 +1,6 @@
 // Implements: architecture/reference/components/wc062-voice-solution-contract.md § BP Public Operations
 // constitutional_basis: C-001, C-005, C-023, C-026, C-042, C-049, C-059, C-063
 
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
@@ -260,10 +259,6 @@ public sealed class VoiceContributionsController(VoiceContributionService servic
             && Guid.TryParse(text, out tenantId);
     }
 
-    private bool TryGetParticipantId(out Guid participantId)
-    {
-        var value =
-            User.FindFirstValue("participant_id") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(value, out participantId);
-    }
+    private bool TryGetParticipantId(out Guid participantId) =>
+        CustomerParticipant.TryGetId(HttpContext, out participantId);
 }

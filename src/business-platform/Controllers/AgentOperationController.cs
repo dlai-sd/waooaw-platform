@@ -581,11 +581,7 @@ public sealed class AgentOperationController(
                     AgentOperationCodes.NotFound,
                     "The relationship is not accessible."
                 );
-            var actor =
-                User.FindFirstValue("participant_id")
-                ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? User.FindFirstValue("sub");
-            if (!Guid.TryParse(actor, out var participantId))
+            if (!CustomerParticipant.TryGetId(HttpContext, out var participantId))
                 return Problem(
                     403,
                     AgentOperationCodes.NotFound,
@@ -613,7 +609,7 @@ public sealed class AgentOperationController(
                 new WorkbenchContext(
                     tenantId,
                     relationshipId,
-                    actor!,
+                    participantId.ToString(),
                     participantId,
                     role.Value,
                     WorkbenchAudiences.FromRole(role.Value),
@@ -625,7 +621,7 @@ public sealed class AgentOperationController(
                 tenantId,
                 relationshipId,
                 participantId,
-                actor!,
+                participantId.ToString(),
                 context.Audience,
                 context
             );

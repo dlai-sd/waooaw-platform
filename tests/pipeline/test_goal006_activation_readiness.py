@@ -379,3 +379,283 @@ def test_no_apps_for_environment_is_an_error():
     with pytest.raises(SystemExit):
         readiness.evaluate("rg", "demo", timeout_seconds=0, interval_seconds=1,
                            run_az=lambda args: ["ca-uat-web"], log=lambda _: None)
+
+
+# WC179-R010 / R011: the AI runtime of Demo run 46148903315 and the four apps of resumed run 46154263940.
+APP = "ca-demo-ai-runtime"
+REVISION = "ca-demo-ai-runtime--0000126"
+PREVIOUS_REVISION = "ca-demo-ai-runtime--0000125"
+SUBSCRIPTION_ID = "00000000-0000-0000-0000-000000000001"
+RESTART = ("containerapp", "revision", "restart")
+ACTIVATE = ("containerapp", "revision", "activate")
+REPLICA_LIST = ("containerapp", "replica", "list")
+PULLING_REPLICA = {
+    "name": REVISION + "-abc",
+    "properties": {
+        "runningState": "NotRunning",
+        "runningStateDetails": "Waiting: PullingImage on legion",
+        "containers": [{"name": "ai-runtime", "runningState": "Waiting", "runningStateDetails": "PullingImage"}],
+    },
+}
+RUNNING_REPLICA = {
+    "name": REVISION + "-def",
+    "properties": {"runningState": "Running", "containers": [{"name": "ai-runtime", "runningState": "Running"}]},
+}
+
+
+def _event(reason, message, revision=REVISION, time="2026-11-28T13:47:18Z"):
+    log = {"Reason": reason, "Msg": message, "RevisionName": revision, "ReplicaName": revision + "-abc"}
+    return {"TimeStamp": time, "Log": json.dumps(log)}
+
+
+class RevisionAzure:
+    """One Container App whose latest revision is scripted; records every command with the fake time."""
+
+    def __init__(self, clock, **state):
+        self.clock = clock
+        self.state = {
+            "status": "Running", "active": True, "running": "Processing", "health": "None", "replicas": 1,
+            "ready_revision": PREVIOUS_REVISION, "replica_states": [PULLING_REPLICA],
+            "events": [_event("PulledImage", "Successfully pulled image")], "log_error": False, **state,
+        }
+        self.commands: list[tuple[float, tuple[str, ...]]] = []
+        self.converge_at = None
+        self.on_activate = lambda: None
+        self.on_restart = lambda: None
+
+    def become_ready(self):
+        self.state.update(
+            running="Running", health="Healthy", active=True, ready_revision=REVISION, replica_states=[RUNNING_REPLICA],
+            events=[*self.state["events"], _event("ContainerCreated", "Created container ai-runtime")],
+        )
+
+    def times(self, command):
+        return [time for time, seen in self.commands if seen == command]
+
+    def __call__(self, args):
+        self.commands.append((self.clock(), tuple(args[:3])))
+        if self.converge_at is not None and self.clock() >= self.converge_at:
+            self.become_ready()
+            self.converge_at = None
+        if args[0] == "rest":
+            assert args[1:3] == ["--method", "post"] and args[args.index("--url") + 1].endswith("/start?api-version=2025-01-01")
+            return None
+        if args[:2] == ["containerapp", "list"]:
+            return [APP]
+        assert args[args.index("--name") + 1] == APP
+        status = "Running" if self.state.get("running_at", float("inf")) <= self.clock() else self.state["status"]
+        if args[:2] == ["containerapp", "show"]:
+            if "id:id" in args[args.index("--query") + 1]:
+                return {"id": f"/subscriptions/{SUBSCRIPTION_ID}/resourceGroups/waooaw-demo-rg/providers/Microsoft.App/containerApps/{APP}",
+                        "status": status}
+            return {"latest": REVISION, "ready": self.state["ready_revision"], "status": status}
+        if args[:3] == ["containerapp", "revision", "show"]:
+            return {"running": self.state["running"], "health": self.state["health"],
+                    "replicas": self.state["replicas"], "active": self.state["active"]}
+        if tuple(args[:3]) == ACTIVATE:
+            assert args[args.index("--revision") + 1] == REVISION
+            self.on_activate()
+            return None
+        if tuple(args[:3]) == RESTART:
+            assert args[args.index("--revision") + 1] == REVISION
+            self.on_restart()
+            return None
+        if tuple(args[:3]) == REPLICA_LIST:
+            assert args[args.index("--revision") + 1] == REVISION
+            return self.state["replica_states"]
+        if args[:3] == ["containerapp", "logs", "show"]:
+            assert args[args.index("--type") + 1] == "system"
+            if self.state["log_error"]:
+                raise RuntimeError("az containerapp logs show failed (1): stream unavailable")
+            return self.state["events"]
+        raise AssertionError(f"unexpected az command: {args}")
+
+
+def _evaluate(azure, clock, sleep, *, resume_stopped=True, timeout_seconds=600):
+    messages: list[str] = []
+    result = readiness.evaluate("waooaw-demo-rg", "demo", timeout_seconds=timeout_seconds, interval_seconds=15,
+                                resume_stopped=resume_stopped, run_az=azure, clock=clock, sleep=sleep, log=messages.append)
+    return result, "\n".join(messages)
+
+
+def test_inactive_latest_revision_is_activated_and_the_gate_passes():
+    # Resumed run 46154263940: the latest revision was inactive with no replica and Terraform had nothing to replace it.
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, active=False, running="Degraded", health="None", replicas=0, replica_states=[], events=[])
+    azure.on_activate = lambda: azure.state.update(
+        active=True, running="Running", health="Healthy", replicas=1, ready_revision=REVISION)
+
+    result, _ = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "passed"
+    assert result["activated_revisions"] == [REVISION]
+    assert len(azure.times(ACTIVATE)) == 1
+    assert result["attempts"] == 2
+
+
+def test_inactive_latest_revision_is_reported_not_changed_when_resume_is_not_requested():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, active=False, running="Degraded", health="None", replicas=0, replica_states=[], events=[])
+
+    result, messages = _evaluate(azure, clock, sleep, resume_stopped=False)
+
+    assert result["status"] == "failed"
+    assert azure.times(ACTIVATE) == []
+    assert result["activated_revisions"] == []
+    assert f"{APP}: DIAGNOSTICS revision={REVISION} active=False" in messages
+
+
+def test_a_revision_that_stays_inactive_after_one_activation_fails_without_a_second_activation():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, active=False, running="Degraded", health="None", replicas=0, replica_states=[], events=[])
+
+    result, messages = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "failed"
+    assert len(azure.times(ACTIVATE)) == 1
+    assert "active=False" in result["revisions"][0]["reason"]
+    assert "DIAGNOSTICS" in messages
+
+
+def test_an_app_that_is_still_stopped_is_started_first_and_its_revision_activated_only_once_it_runs():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, status="Stopped", running_at=30.0, active=False, running="Degraded", replicas=0,
+                          replica_states=[], events=[])
+    azure.on_activate = lambda: azure.state.update(
+        active=True, running="Running", health="Healthy", replicas=1, ready_revision=REVISION)
+
+    result, _ = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "passed"
+    assert len(azure.times(("rest", "--method", "post"))) == 1
+    assert azure.times(ACTIVATE) == [30.0]
+
+
+@pytest.mark.parametrize("command", [readiness.activate_inactive_revision, readiness.restart_stuck_revision])
+@pytest.mark.parametrize("group,environment,app,revision", [
+    ("waooaw-prod-rg", "prod", "ca-prod-web", "ca-prod-web--0000001"),
+    ("waooaw-uat-rg", "demo", "ca-demo-web", "ca-demo-web--0000001"),
+    ("waooaw-demo-rg", "demo", "ca-uat-web", "ca-uat-web--0000001"),
+    ("waooaw-demo-rg", "demo", "ca-demo-web", "ca-demo-api--0000001"),
+    ("waooaw-demo-rg", "demo", "ca-demo-web", None),
+])
+def test_revision_recovery_is_limited_to_the_same_environment_and_the_apps_own_revision(command, group, environment, app, revision):
+    def forbidden(_args):
+        pytest.fail("No revision mutation may be issued")
+
+    with pytest.raises(ValueError):
+        command(group, environment, app, revision, forbidden)
+
+
+def test_revision_recovery_commands_name_exactly_one_revision():
+    seen = []
+    readiness.activate_inactive_revision("waooaw-demo-rg", "demo", APP, REVISION, seen.append)
+    readiness.restart_stuck_revision("waooaw-demo-rg", "demo", APP, REVISION, seen.append)
+    assert seen == [
+        ["containerapp", "revision", "activate", "--resource-group", "waooaw-demo-rg", "--name", APP, "--revision", REVISION],
+        ["containerapp", "revision", "restart", "--resource-group", "waooaw-demo-rg", "--name", APP, "--revision", REVISION],
+    ]
+
+
+def test_image_pulled_but_no_container_after_three_minutes_restarts_the_revision_once_and_recovers():
+    # Run 46148903315: ca-demo-ai-runtime--0000126 pulled its image and never created its container.
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock)
+    azure.on_restart = azure.become_ready
+
+    result, messages = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "passed"
+    assert azure.times(RESTART) == [180.0]
+    assert result["restarted_revisions"] == [REVISION]
+    assert "requested one revision restart" in messages
+
+
+def test_a_revision_that_is_still_stuck_after_its_one_restart_fails_with_replica_state_and_events():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock)
+
+    result, messages = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "failed"
+    assert azure.times(RESTART) == [180.0]
+    assert max(time for time, _ in azure.commands) == 360.0
+    revision = result["revisions"][0]
+    assert "still not created after one restart" in revision["reason"]
+    assert revision["diagnostics"]["stuck_before_container"] is True
+    assert "Waiting: PullingImage on legion" in messages
+    assert "PulledImage: Successfully pulled image" in messages
+
+
+def test_a_slow_but_progressing_start_is_never_restarted_or_inspected():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock)
+    azure.converge_at = 100.0
+
+    result, _ = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "passed"
+    assert azure.times(RESTART) == [] and azure.times(REPLICA_LIST) == []
+
+
+def test_pulled_image_without_container_created_event_restarts_even_when_replica_state_is_not_pulling():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, replica_states=[RUNNING_REPLICA])
+    azure.on_restart = azure.become_ready
+
+    result, _ = _evaluate(azure, clock, sleep)
+
+    assert result["status"] == "passed"
+    assert azure.times(RESTART) == [180.0]
+
+
+@pytest.mark.parametrize("events", [
+    [_event("PulledImage", "Successfully pulled image", revision=PREVIOUS_REVISION)],
+    [_event("PulledImage", "Successfully pulled image"), _event("ContainerCreated", "Created container ai-runtime")],
+], ids=["pull-belongs-to-the-previous-revision", "container-was-created"])
+def test_a_revision_that_is_slow_for_another_reason_is_not_restarted(events):
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, replica_states=[RUNNING_REPLICA], events=events)
+
+    result, _ = _evaluate(azure, clock, sleep, timeout_seconds=400)
+
+    assert result["status"] == "failed"
+    assert azure.times(RESTART) == []
+
+
+def test_stuck_revision_is_not_restarted_unless_resume_is_requested():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock)
+
+    result, _ = _evaluate(azure, clock, sleep, resume_stopped=False, timeout_seconds=400)
+
+    assert result["status"] == "failed"
+    assert azure.times(RESTART) == []
+    assert len(azure.times(REPLICA_LIST)) == 1  # only the read-only diagnostics after the failure
+
+
+def test_failed_gate_prints_revision_state_replicas_and_events_even_when_the_system_log_is_unreadable():
+    clock, sleep = _clock()
+    azure = RevisionAzure(clock, running="ActivationFailed", health="Unhealthy", replicas=0, log_error=True)
+
+    result, messages = _evaluate(azure, clock, sleep, resume_stopped=False)
+
+    assert result["status"] == "failed"
+    assert f"{APP}: DIAGNOSTICS revision={REVISION} active=True runningStatus=Running runningState=ActivationFailed" in messages
+    assert "Waiting: PullingImage on legion" in messages
+    assert "unavailable system log: az containerapp logs show failed (1): stream unavailable" in messages
+    assert result["revisions"][0]["diagnostics"]["unavailable"]
+
+
+def test_az_wrapper_reads_the_one_json_object_per_line_that_the_system_log_prints(monkeypatch):
+    import types
+
+    def run(stdout):
+        return lambda *_args, **_kwargs: types.SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(readiness.subprocess, "run", run('{"TimeStamp": "t1"}\n{"TimeStamp": "t2"}\n'))
+    assert readiness._run_az(["containerapp", "logs", "show"]) == [{"TimeStamp": "t1"}, {"TimeStamp": "t2"}]
+    monkeypatch.setattr(readiness.subprocess, "run", run('{"a": 1}'))
+    assert readiness._run_az(["containerapp", "list"]) == {"a": 1}
+    monkeypatch.setattr(readiness.subprocess, "run", run(""))
+    assert readiness._run_az(["containerapp", "list"]) is None

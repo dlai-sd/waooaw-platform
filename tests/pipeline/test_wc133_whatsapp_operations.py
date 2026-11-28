@@ -296,7 +296,7 @@ def test_provider_workflow_bypasses_terraform_but_retains_existing_runner_cleanu
     engine = yaml.safe_load((ROOT / ".github/workflows/environment-deployment.yaml").read_text())
     jobs = engine["jobs"]
     assert jobs["terraform"]["if"] == "inputs.provider_operation == 'none'"
-    assert jobs["provider-operation"]["if"] == "inputs.provider_operation != 'none'"
+    assert jobs["provider-operation"]["if"] == "inputs.provider_operation != 'none' && inputs.provider_operation != 'whatsapp-activation'"
     assert "provider-operation" in jobs["cleanup-private"]["needs"]
     provider = jobs["provider-operation"]
     assert provider["runs-on"] == jobs["terraform"]["runs-on"]
@@ -1178,7 +1178,7 @@ def test_assembly_is_admitted_by_both_workflow_guards_without_changing_database_
     assert 'case "$OPERATION" in register|assemble|activate|stop|status|cleanup-intake)' in workflow
     jobs = yaml.safe_load(workflow)["jobs"]
     assert jobs["terraform"]["if"] == "inputs.provider_operation == 'none'"
-    assert jobs["provider-operation"]["if"] == "inputs.provider_operation != 'none'"
+    assert jobs["provider-operation"]["if"] == "inputs.provider_operation != 'none' && inputs.provider_operation != 'whatsapp-activation'"
     assert jobs["provider-operation"]["environment"] == "demo"
     assert "provider-operation" in jobs["cleanup-private"]["needs"]
     artifact = next(

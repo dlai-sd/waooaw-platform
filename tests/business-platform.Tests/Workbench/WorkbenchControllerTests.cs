@@ -203,6 +203,71 @@ public sealed class WorkbenchControllerTests
     }
 
     [Fact]
+    public async Task Read_ByACustomerWhoseSignInSubjectDiffersFromTheirMembershipAccount_ReturnsTheirWorkbench()
+    {
+        var harness = await WorkbenchHarness.CreateAsync();
+        var controller = Create(harness, true, harness.TenantId, null);
+        SignInWithKeycloakSubject(controller, harness.ParticipantId, harness.TenantId);
+
+        var result = await controller.GetWorkbenchAsync(
+            harness.RelationshipId,
+            CancellationToken.None
+        );
+
+        var projection = Assert.IsType<WorkbenchProjection>(
+            Assert.IsType<OkObjectResult>(result).Value
+        );
+        Assert.Equal(harness.RelationshipId, projection.RelationshipRef);
+    }
+
+    [Fact]
+    public async Task Read_ByAKeycloakSubjectThatIsNotAParticipantAndHasNoMembership_IsForbidden()
+    {
+        var harness = await WorkbenchHarness.CreateAsync();
+        var controller = Create(harness, true, harness.TenantId, null);
+        SignInWithKeycloakSubject(controller, null, harness.TenantId);
+
+        Problem(
+            await controller.GetWorkbenchAsync(harness.RelationshipId, CancellationToken.None),
+            403
+        );
+    }
+
+    [Fact]
+    public async Task Read_WhenTheMembershipBelongsToAnotherTenant_IsForbidden()
+    {
+        var harness = await WorkbenchHarness.CreateAsync();
+        var controller = Create(harness, true, harness.TenantId, null);
+        SignInWithKeycloakSubject(controller, harness.ParticipantId, Guid.NewGuid());
+
+        Problem(
+            await controller.GetWorkbenchAsync(harness.RelationshipId, CancellationToken.None),
+            403
+        );
+    }
+
+    // A real customer token carries only the sign-in subject; the participant is the membership AccountId.
+    private static void SignInWithKeycloakSubject(
+        WorkbenchController controller,
+        Guid? accountId,
+        Guid membershipTenantId
+    )
+    {
+        var context = controller.HttpContext;
+        context.User = new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim("sub", Guid.NewGuid().ToString("D"))], "Test")
+        );
+        if (accountId is { } account)
+            context.Items[CustomerMembershipMiddleware.MembershipItem] =
+                new Waooaw.BusinessPlatform.Services.CustomerWorkspaceMembership(
+                    account,
+                    membershipTenantId,
+                    Guid.NewGuid(),
+                    ["OWNER"]
+                );
+    }
+
+    [Fact]
     public async Task AcceptPlan_WithoutAFreshStrongSignIn_IsForbiddenWithTheStrongAuthDetail()
     {
         var harness = await WorkbenchHarness.CreateAsync();

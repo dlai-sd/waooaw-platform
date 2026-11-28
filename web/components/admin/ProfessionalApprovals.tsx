@@ -105,12 +105,12 @@ export function ProfessionalApprovals({ initial }: { initial: ProfessionalApprov
       <output aria-live="polite">{resuming ? stepUpResumingText : message}</output>
       {stepUp ? <StepUpCommand payload={stepUp} pendingKey={pendingKey} /> : null}
       {items.length === 0 ? <p>No professionals are in this release.</p> : null}
-      <ul className="portal-stack">
+      <ul className="connections-list">
         {items.map((item) => {
           const key = `${item.professionalType}:${item.professionalVersion}`;
           const open = choosing?.key === key ? choosing.action : null;
           return (
-            <li className="marketplace-offer" key={key}>
+            <li className="workbench-section connections-card" key={key}>
               <header>
                 <h2>{item.displayName}</h2>
                 <p>

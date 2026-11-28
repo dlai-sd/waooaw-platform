@@ -135,6 +135,11 @@ export function ProtectedAppShell({
     window.addEventListener('keydown', collapse);
     return () => window.removeEventListener('keydown', collapse);
   }, [navigationExpanded]);
+  // The shell stays mounted across page changes, so an open Account menu has to be closed when the route changes.
+  useEffect(() => {
+    if (!pathname) return;
+    if (accountDrawer.current) accountDrawer.current.open = false;
+  }, [pathname]);
   useEffect(() => {
     function dismissAccountDrawer(event: PointerEvent) {
       const drawer = accountDrawer.current;
@@ -160,6 +165,10 @@ export function ProtectedAppShell({
       return !expanded;
     });
   }
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const closeAccountMenu = () => {
+    if (accountDrawer.current) accountDrawer.current.open = false;
+  };
   const accountControl =
     variant === 'customer' ? (
       <details className="account-drawer" ref={accountDrawer}>
@@ -174,16 +183,16 @@ export function ProtectedAppShell({
               Account security: {portal.verified}
             </p>
           ) : null}
-          <Link href="/profile">
+          <Link aria-current={isCurrent('/profile') ? 'page' : undefined} href="/profile" onClick={closeAccountMenu}>
             <UserRound aria-hidden="true" size={18} />
             Profile
           </Link>
-          <Link href="/billing">
+          <Link aria-current={isCurrent('/billing') ? 'page' : undefined} href="/billing" onClick={closeAccountMenu}>
             <CreditCard aria-hidden="true" size={18} />
             Billing
           </Link>
           {showAccess ? (
-            <Link href="/access">
+            <Link aria-current={isCurrent('/access') ? 'page' : undefined} href="/access" onClick={closeAccountMenu}>
               <UserCheck aria-hidden="true" size={18} />
               Staff access
             </Link>
@@ -199,7 +208,7 @@ export function ProtectedAppShell({
       const Icon = menuIcons[icon];
       return (
         <Link
-          aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined}
+          aria-current={isCurrent(href) ? 'page' : undefined}
           key={id}
           href={href}
           onClick={() => {

@@ -530,6 +530,7 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
         var wrongIssuer = Token("same-subject", issuer: "https://other.invalid/realms/waooaw");
         using var otherSigner = RSA.Create(2048);
         var forged = Token("same-subject", signer: otherSigner);
+        var proofReadsBeforeAttack = _broker.Requests.Count;
         foreach (var token in new[] { wrongIssuer, forged, "not-a-jwt" })
         {
             Assert.Equal(
@@ -553,7 +554,8 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
                 ).StatusCode
             );
         }
-        Assert.Empty(_broker.Requests);
+        // Only the legitimate registration read the provider identity; the rejected tokens never reached the broker.
+        Assert.Equal(proofReadsBeforeAttack, _broker.Requests.Count);
         Assert.Equal(0L, await OwnerScalarAsync("SELECT count(*) FROM identity.accounts"));
     }
 

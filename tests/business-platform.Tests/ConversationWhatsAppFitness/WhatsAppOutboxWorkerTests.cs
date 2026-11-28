@@ -23,13 +23,18 @@ public sealed class WhatsAppOutboxWorkerTests
         await QueueAsync(outbox, context, Guid.NewGuid().ToString("D"), 1, Guid.NewGuid(), now);
         var gate = new OperationsGate(true);
         var directory = new WhatsAppOutboxWorkDirectory(
-            context.Conversations, new WhatsAppTenantExecutionScope(gate, TimeProvider.System),
-            gate, Options.Create(context.Options),
-            new StaticOptionsMonitor<WhatsAppJourneyOptions>(new() { DispatchEnabled = true }), TimeProvider.System);
+            context.Conversations,
+            new WhatsAppTenantExecutionScope(gate, TimeProvider.System),
+            gate,
+            Options.Create(context.Options),
+            new StaticOptionsMonitor<WhatsAppJourneyOptions>(new() { DispatchEnabled = true }),
+            TimeProvider.System
+        );
         var provider = new ProviderStub();
         var worker = new WhatsAppOutboxWorker(outbox, provider, TimeProvider.System, directory);
         var denied = await Assert.ThrowsAsync<WhatsAppCapabilityUnavailableException>(() =>
-            worker.ProcessOneAsync("worker", CancellationToken.None, preferCustomer: true));
+            worker.ProcessOneAsync("worker", CancellationToken.None, preferCustomer: true)
+        );
         Assert.Equal("CUSTOMER_WORKER_OWNER_UNAVAILABLE", denied.ReasonCode);
         Assert.Equal(0, provider.DispatchCount);
         Assert.Equal(0, provider.ReconcileCount);
@@ -124,7 +129,12 @@ public sealed class WhatsAppOutboxWorkerTests
         var provider = new ProviderStub
         {
             DispatchState = "NOT_SENT",
-            FailureReason = Waooaw.BusinessPlatform.Services.AcceptanceSynthetic.SyntheticDeliveryGate.SuppressedReason,
+            FailureReason = Waooaw
+                .BusinessPlatform
+                .Services
+                .AcceptanceSynthetic
+                .SyntheticDeliveryGate
+                .SuppressedReason,
         };
         var worker = new WhatsAppOutboxWorker(outbox, provider, new MutableTimeProvider(now));
 
@@ -134,12 +144,20 @@ public sealed class WhatsAppOutboxWorkerTests
         var record = Assert.Single(db.ConversationOutbox);
         Assert.Equal("BLOCKED", record.State);
         Assert.Equal("SYNTHETIC_RECIPIENT_SUPPRESSED", record.BlockedReason);
-        Assert.Contains(db.DeliveryObservations, observation => observation.DeliveryState == "NOT_SENT");
+        Assert.Contains(
+            db.DeliveryObservations,
+            observation => observation.DeliveryState == "NOT_SENT"
+        );
         Assert.DoesNotContain(db.OperationalSignals, signal => signal.Category == "DEAD_LETTER");
-        var snapshot = await new ConversationOperationsService(context.Conversations, Options.Create(context.Options))
-            .EvaluateAsync(now.AddHours(1), CancellationToken.None);
+        var snapshot = await new ConversationOperationsService(
+            context.Conversations,
+            Options.Create(context.Options)
+        ).EvaluateAsync(now.AddHours(1), CancellationToken.None);
         Assert.Equal(0, snapshot.BlockedOutboxCount);
-        Assert.DoesNotContain(snapshot.Alerts, alert => alert.Code.StartsWith("DEAD_LETTER", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            snapshot.Alerts,
+            alert => alert.Code.StartsWith("DEAD_LETTER", StringComparison.Ordinal)
+        );
     }
 
     [Theory]
@@ -183,7 +201,9 @@ public sealed class WhatsAppOutboxWorkerTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task WorkerDispatchesEligibleWorkInOrderAndReconcilesUnknownWithoutBlindResend(bool preferCustomer)
+    public async Task WorkerDispatchesEligibleWorkInOrderAndReconcilesUnknownWithoutBlindResend(
+        bool preferCustomer
+    )
     {
         var context = await Wc120FitnessContext.CreateAsync();
         var now = DateTimeOffset.UtcNow;
@@ -195,8 +215,12 @@ public sealed class WhatsAppOutboxWorkerTests
         var provider = new ProviderStub();
         var worker = new WhatsAppOutboxWorker(outbox, provider, TimeProvider.System);
 
-        Assert.True(await worker.ProcessOneAsync("worker-1", CancellationToken.None, preferCustomer));
-        Assert.True(await worker.ProcessOneAsync("worker-1", CancellationToken.None, !preferCustomer));
+        Assert.True(
+            await worker.ProcessOneAsync("worker-1", CancellationToken.None, preferCustomer)
+        );
+        Assert.True(
+            await worker.ProcessOneAsync("worker-1", CancellationToken.None, !preferCustomer)
+        );
         Assert.Equal(2, provider.DispatchCount);
         Assert.Equal(0, provider.ReconcileCount);
         await using var db = context.Conversations.CreateDbContext();
@@ -386,15 +410,24 @@ public sealed class WhatsAppOutboxWorkerTests
         await Assert.ThrowsAsync<WhatsAppCapabilityUnavailableException>(() =>
             outbox.RecordProviderStatusAsync(
                 new WhatsAppProviderStatusEvent(
-                    "sender-bound-without-routing-owner", providerMessageId, "DELIVERED",
-                    now.AddMinutes(20), new string('e', 64))
+                    "sender-bound-without-routing-owner",
+                    providerMessageId,
+                    "DELIVERED",
+                    now.AddMinutes(20),
+                    new string('e', 64)
+                )
                 {
                     SenderBindingDigest = new string('a', 64),
                 },
-                CancellationToken.None));
+                CancellationToken.None
+            )
+        );
         await using (var db = context.Conversations.CreateDbContext())
-            Assert.False(await db.ProviderEventClaims.AnyAsync(
-                value => value.EventIdentity == "sender-bound-without-routing-owner"));
+            Assert.False(
+                await db.ProviderEventClaims.AnyAsync(value =>
+                    value.EventIdentity == "sender-bound-without-routing-owner"
+                )
+            );
         await Assert.ThrowsAsync<ConversationIdempotencyConflictException>(() =>
             outbox.RecordProviderStatusAsync(
                 new WhatsAppProviderStatusEvent(
@@ -609,10 +642,65 @@ public sealed class WhatsAppOutboxWorkerTests
                 WhatsAppGuestTrafficEventIdentity.Activation("original"),
                 root.GetProperty("activationDigest").GetString()
             );
-            Assert.Equal("sha256:" + new string('a', 64), root.GetProperty("releaseDigest").GetString());
-            Assert.Equal("sha256:" + new string('b', 64), root.GetProperty("configurationDigest").GetString());
-            Assert.True(root.GetProperty("observedAt").GetDateTimeOffset() <= DateTimeOffset.UtcNow);
+            Assert.Equal(
+                "sha256:" + new string('a', 64),
+                root.GetProperty("releaseDigest").GetString()
+            );
+            Assert.Equal(
+                "sha256:" + new string('b', 64),
+                root.GetProperty("configurationDigest").GetString()
+            );
+            Assert.True(
+                root.GetProperty("observedAt").GetDateTimeOffset() <= DateTimeOffset.UtcNow
+            );
         }
+    }
+
+    [Fact]
+    public async Task OperationsWorkerWritesAStandingAlertOnceNotOnEveryCheck()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+        await using (var db = context.Conversations.CreateDbContext())
+        {
+            db.OperationalSignals.Add(
+                new ConversationOperationalSignal
+                {
+                    Environment = context.Options.Environment,
+                    Category = "SAFETY",
+                    Code = "RESTORE_EGRESS_VIOLATION",
+                    OccurredAt = DateTimeOffset.UtcNow.AddMinutes(-3),
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+        await using var services = new ServiceCollection()
+            .AddSingleton(
+                new ConversationOperationsService(
+                    context.Conversations,
+                    Options.Create(context.Options)
+                )
+            )
+            .BuildServiceProvider();
+        var gate = new OperationsGate(true);
+        var logger = new OperationsLogger("never expected");
+        using var worker = new WhatsAppOperationsHostedService(
+            services.GetRequiredService<IServiceScopeFactory>(),
+            new WhatsAppTenantExecutionScope(gate, TimeProvider.System),
+            gate,
+            TimeProvider.System,
+            logger
+        );
+
+        for (var check = 0; check < 3; check++)
+            await worker.EvaluateOnceAsync(CancellationToken.None);
+
+        Assert.Equal(3, logger.Messages.Count(value => value.Contains("evaluation heartbeat:")));
+        Assert.Single(
+            logger.Messages,
+            value =>
+                value.Contains("WhatsApp operations alert:")
+                && value.Contains("IMMEDIATE_FENCE_REQUIRED")
+        );
     }
 
     [Fact]
@@ -653,7 +741,9 @@ public sealed class WhatsAppOutboxWorkerTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task OperationsWorkerDoesNotEmitHeartbeatAfterAuthorityChanges(bool wrongEnvironment)
+    public async Task OperationsWorkerDoesNotEmitHeartbeatAfterAuthorityChanges(
+        bool wrongEnvironment
+    )
     {
         var context = await Wc120FitnessContext.CreateAsync();
         await using var services = new ServiceCollection()
@@ -665,7 +755,9 @@ public sealed class WhatsAppOutboxWorkerTests
             )
             .BuildServiceProvider();
         var gate = new OperationsGate(
-            true, changeAuthority: !wrongEnvironment, wrongEnvironment: wrongEnvironment
+            true,
+            changeAuthority: !wrongEnvironment,
+            wrongEnvironment: wrongEnvironment
         );
         var logger = new OperationsLogger("OPERATIONS_AUTHORITY_CHANGED");
         var worker = new WhatsAppOperationsHostedService(
@@ -700,9 +792,10 @@ public sealed class WhatsAppOutboxWorkerTests
     }
 
     private sealed class OperationsGate(
-        bool active, bool changeAuthority = false, bool wrongEnvironment = false
-    )
-        : IWhatsAppCapabilityGate
+        bool active,
+        bool changeAuthority = false,
+        bool wrongEnvironment = false
+    ) : IWhatsAppCapabilityGate
     {
         private readonly Guid _tenantId = Guid.NewGuid();
         private int _authorityReads;

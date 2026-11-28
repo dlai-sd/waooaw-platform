@@ -16,7 +16,8 @@ public sealed class CustomerIdentityJourneyService(
     IDbContextFactory<IdentityDbContext> factory,
     VerifiedIdentityProofAdapter proofAdapter,
     IdentityProviderProjectionService providers,
-    SyntheticTenantInheritance? syntheticTenants = null
+    SyntheticTenantInheritance? syntheticTenants = null,
+    ILogger<CustomerIdentityJourneyService>? logger = null
 )
 {
     public bool IsAvailable => proofAdapter.IsConfigured;
@@ -41,6 +42,7 @@ public sealed class CustomerIdentityJourneyService(
         ValidateActor(principal);
         var authenticationPath = proofAdapter.AuthenticationPath(principal);
         var verifiedEmail = proofAdapter.VerifiedEmail(principal);
+        await RefuseLinkedProviderIdentityAsync(principal, verifiedEmail is not null, ct);
         return await identity.StartRegistrationAsync(
             proofAdapter.ValidateActor(principal, requireFresh: true),
             authenticationPath,
@@ -51,6 +53,36 @@ public sealed class CustomerIdentityJourneyService(
             verifiedEmail is null ? null : IdentityService.MaskEmail(verifiedEmail),
             ct
         );
+    }
+
+    // Answers DUPLICATE_RESOLUTION_REQUIRED before the person fills in the form when the provider identity is
+    // already linked. Any other trouble reading the proof is left for completion, which still decides.
+    private async Task RefuseLinkedProviderIdentityAsync(
+        ClaimsPrincipal principal,
+        bool hasVerifiedEmail,
+        CancellationToken ct
+    )
+    {
+        if (!hasVerifiedEmail)
+            return;
+        try
+        {
+            var proof = await proofAdapter.ReadAsync(principal, ct);
+            await Provisioning(proofAdapter.TrustFor(principal))
+                .RefuseLinkedProviderIdentityAsync(proof, ct);
+        }
+        catch (CustomerWorkspaceException exception)
+            when (exception.Error == CustomerWorkspaceError.RecoveryRequired)
+        {
+            throw;
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            logger?.LogWarning(
+                "Registration start skipped the linked sign-in check reason={Reason}",
+                exception.GetType().Name
+            );
+        }
     }
 
     public Task<IdentityRegistrationRecord> GetAsync(

@@ -136,6 +136,50 @@ describe('F2 registration flow', () => {
     expect(second.idempotencyKey).toBe(first.idempotencyKey);
   });
 
+  it('tells a person whose sign-in is already linked to log in, instead of showing the Register form', async () => {
+    global.fetch = jest.fn(() => jsonResponse({ code: 'DUPLICATE_RESOLUTION_REQUIRED' }, 409));
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    expect(await screen.findByText(getIdentityMessages('en').duplicateAccount)).toBeVisible();
+    expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument();
+    expect(screen.queryByText(getIdentityMessages('en').unavailable)).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(replace).toHaveBeenCalledWith('/login?returnTo=%2Fhome');
+  });
+
+  it('names the clash and offers Log in when completing with details that already have an account', async () => {
+    global.fetch = jest
+      .fn()
+      .mockImplementationOnce(() =>
+        jsonResponse({ ...baseRegistration, mobileVerified: true, nextAction: 'COMPLETE_REGISTRATION' })
+      )
+      .mockImplementationOnce(() => jsonResponse({ code: 'DUPLICATE_RESOLUTION_REQUIRED' }, 409));
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} returnTo="/settings" />);
+
+    fireEvent.click(await screen.findByRole('button', { name: getIdentityMessages('en').complete }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(getIdentityMessages('en').duplicateAccount);
+    expect(screen.getByRole('alert')).toHaveTextContent(/different WhatsApp number/);
+    expect(screen.getByRole('alert')).toHaveTextContent(/another Google account/);
+    expect(screen.queryByText(getIdentityMessages('en').unavailable)).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(replace).toHaveBeenCalledWith('/login?returnTo=%2Fsettings');
+  });
+
+  it.each(['hi', 'mr', 'ta', 'te', 'kn', 'gu', 'bn', 'ml', 'pa', 'ur'] as const)(
+    'has the duplicate-account words in %s',
+    (locale) => {
+      const english = getIdentityMessages('en');
+      const translated = getIdentityMessages(locale);
+      expect(translated.duplicateAccount).not.toBe(english.duplicateAccount);
+      expect(translated.duplicateLogIn).not.toBe(english.duplicateLogIn);
+    }
+  );
+
   it.each([
     [400, 'IDENTITY_REQUEST_INVALID'],
     [409, 'IDENTITY_DUPLICATE_RESOLUTION_REQUIRED'],

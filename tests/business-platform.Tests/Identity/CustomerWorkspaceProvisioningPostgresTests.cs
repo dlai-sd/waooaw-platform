@@ -865,6 +865,51 @@ public sealed class CustomerWorkspaceProvisioningPostgresTests(
         await AssertCountsAsync(1, 1, 1);
     }
 
+    [Fact]
+    public async Task ReturningPersonWithNewSignIn_ProviderAlreadyLinked_IsRefusedBeforeTheForm()
+    {
+        await CompleteAsync(SyntheticProof("earlier-sign-in", "same-google-person"));
+        var returning = SyntheticProof("new-sign-in-after-redeploy", "same-google-person");
+
+        var refused = await Assert.ThrowsAsync<CustomerWorkspaceException>(() =>
+            Service().RefuseLinkedProviderIdentityAsync(returning)
+        );
+
+        Assert.Equal(CustomerWorkspaceError.RecoveryRequired, refused.Error);
+        Assert.Equal(409, refused.StatusCode);
+        await AssertCountsAsync(1, 1, 1);
+        var stillUnbound = await Assert.ThrowsAsync<CustomerWorkspaceException>(() =>
+            Service().ResolveAsync(returning.Actor)
+        );
+        Assert.Equal(CustomerWorkspaceError.MembershipRequired, stillUnbound.Error);
+    }
+
+    [Fact]
+    public async Task FirstTimePerson_IsNotRefused_AndTheCheckLeavesNothingBehind()
+    {
+        var firstTime = SyntheticProof("brand-new-sign-in", "brand-new-google-person");
+
+        await Service().RefuseLinkedProviderIdentityAsync(firstTime);
+
+        await AssertCountsAsync(0, 0, 0);
+        var registration = await SeedAsync(firstTime);
+        var completed = await Service()
+            .CompleteAsync(firstTime, registration, Guid.NewGuid(), Hash);
+        Assert.Equal("ACCOUNT_CREATED", completed.Result.Outcome);
+        await AssertCountsAsync(1, 1, 1);
+    }
+
+    [Fact]
+    public async Task AlreadyRegisteredSignIn_IsNotRefusedByTheLinkedProviderCheck()
+    {
+        var registered = SyntheticProof("registered-sign-in", "registered-google-person");
+        await CompleteAsync(registered);
+
+        await Service().RefuseLinkedProviderIdentityAsync(registered);
+
+        await AssertCountsAsync(1, 1, 1);
+    }
+
     [Theory]
     [InlineData("CaseSubject", Issuer + "/other")]
     [InlineData("casesubject", Issuer)]

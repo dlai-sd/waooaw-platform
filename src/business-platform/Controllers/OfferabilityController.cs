@@ -112,15 +112,13 @@ public sealed class OfferabilityController(
     {
         tenantId = default;
         participantId = default;
-        var participant =
-            User.FindFirstValue("participant_id") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         return HttpContext.Items.TryGetValue(
                 TenantIsolationMiddleware.TenantIdItemKey,
                 out var value
             )
             && value is string tenant
             && Guid.TryParse(tenant, out tenantId)
-            && Guid.TryParse(participant, out participantId);
+            && CustomerParticipant.TryGetId(HttpContext, out participantId);
     }
 
     private ObjectResult Problem(int status, string code) =>
