@@ -9351,6 +9351,19 @@ components:
         authorityState: { type: string, enum: [NOT_GRANTED, PROPOSED, GRANTED, CONSTRAINED, REVOKED] }
         status: { type: string, enum: [PROPOSED, SELECTED, ACCEPTED, EDITED, REJECTED, DEFERRED, RETIRED] }
 
+    RelationshipConversationSkillV1:
+      type: object
+      additionalProperties: false
+      description: |
+        A skill the customer can name on a conversation message (ADR-059 C.2, C.3). CUSTOMER_ACCEPTED is a skill the
+        customer accepted; TRIAL_ADVISORY_DEFAULT is a derived Trial conversation skill (no tool, advisory actions only)
+        and is never an acceptance.
+      required: [skillId, skillVersion, basis]
+      properties:
+        skillId: { type: string, minLength: 1, maxLength: 128 }
+        skillVersion: { type: string, minLength: 1, maxLength: 32 }
+        basis: { type: string, enum: [CUSTOMER_ACCEPTED, TRIAL_ADVISORY_DEFAULT] }
+
     RelationshipEvaluationV1:
       type: object
       additionalProperties: true
@@ -9365,7 +9378,16 @@ components:
         goals: { type: array, items: { type: object } }
         skills:
           type: array
+          description: The customer's skill decisions only; a Trial default is never listed here.
           items: { $ref: "#/components/schemas/RelationshipEvaluationSkillV1" }
+        conversationSkills:
+          type: array
+          description: The skills a conversation message may name, derived by the Business Platform for every channel.
+          items: { $ref: "#/components/schemas/RelationshipConversationSkillV1" }
+        conversationSkillsReason:
+          type: string
+          nullable: true
+          description: Stable reason code, present only when conversationSkills is empty.
         decisionSpace: { type: object, nullable: true }
 
     RelationshipCommandKindV1:

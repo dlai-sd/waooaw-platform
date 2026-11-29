@@ -1,0 +1,76 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-181
+contract_path: work-contracts/WC-181-demo-trial-walk-2-defects.md
+contract_digest: 638723e39942c213a28ea7d065b8e1e3b6c9e0c548aaf2bf5db061638835a368
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded root cause from Demo logs, configuration or the database, an automated test that models the live scenario, then a live read-back on Demo after a Founder-started deployment; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: A Founder-started Demo deployment carries every fix; R001 and R002 also need the employment channel deployed
+  residual_risk: No live read-back exists until the deployment; the walk scripts in tests/demo-customer-walk are the read-back
+  completion_rule: The test passes at the exact head recorded in the PR body and the matching walk step returns the expected result on Demo
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC181-R001
+    source: WC-181 Canonical Requirement Index, R001
+    observable_outcome: 'A Trial or Hire customer has an employment workspace: the Business Platform reads the admitted manifest from the Digital Marketing agent over the workload-identity channel and creates workspace version 1 at admission.'
+    test_path_or_plan: 'tests/contract/test_adr059_adapter_verification_drift.py, src/digital-marketing-agent/tests/test_adr059_employment_channel.py and test_adr059_adapter_startup.py (F1 matrix, F2, unsupported version), tests/business-platform.Tests/DomainAdapterManifestOutcomeTests.cs and StartupConfigurationFindingsTests.cs (F5, F7), tests/pipeline/test_wc180_required_configuration_contract.py (F4 with fault injection) and the Terraform foundation tests, EmploymentWorkspacePostgresIntegrationTests (F6); then the workspace walk and the adapter log service_auth decision=allow on Demo after a Founder-started deployment.'
+
+  - <<: *defaults
+    requirement_id: WC181-R002
+    source: WC-181 Canonical Requirement Index, R002
+    observable_outcome: 'A Trial customer can send a first message: at least one accepted skill exists after admission and Send is enabled.'
+    test_path_or_plan: 'tests/business-platform.Tests/Conversation (ConversationSkillCatalogueTests, TrialAdvisoryMandateTests, RelationshipEvaluationConversationSkillsTests), tests/professional-runtime/test_trial_advisory_mandate_contract.py, EmploymentWorkspacePostgresIntegrationTests.ATrialCustomerGetsAWorkspaceAndExactlyTheAdvisoryConversationSkillOnRealTables, the composer and skill-decisions route web tests; then the conversation walk on Demo (a first message sent and answered by a throwaway customer).'
+
+  - <<: *defaults
+    requirement_id: WC181-R003
+    source: WC-181 Canonical Requirement Index, R003
+    observable_outcome: 'A new Trial with no conversation yet reads as an empty conversation; a non-participant is still refused.'
+    test_path_or_plan: 'tests/business-platform.Tests/ConversationWhatsAppFitness/ConversationContextProfileBoundaryTests.cs (ANewTrialWithNoConversationYetReadsAsEmptyNotAsNotAccessible, APersonWhoIsNotAParticipantIsStillRefusedWhenNoConversationExists).'
+
+  - <<: *defaults
+    requirement_id: WC181-R004
+    source: WC-181 Canonical Requirement Index, R004
+    observable_outcome: 'Every dependency that fell back to its unconfigured version is named at startup; an unmapped service address fails the configuration contract test.'
+    test_path_or_plan: 'tests/business-platform.Tests/StartupConfigurationFindingsTests.cs and tests/pipeline/test_wc180_required_configuration_contract.py.'
+
+  - <<: *defaults
+    requirement_id: WC181-R005
+    source: WC-181 Canonical Requirement Index, R005
+    observable_outcome: 'The workspace-not-created warning is logged once per relationship and reason per hour.'
+    test_path_or_plan: 'tests/business-platform.Tests/Workbench/EmploymentWorkspaceBootstrapperTests.cs (ABrokenRelationshipWarnsOncePerHourNotOnEveryPageRead).'
+
+  - <<: *defaults
+    requirement_id: WC181-R006
+    source: WC-181 Canonical Requirement Index, R006
+    observable_outcome: 'A request the browser abandons raises no unhandled exception; any other rollback failure is still raised.'
+    test_path_or_plan: 'tests/business-platform.Tests/TenantDbConnectionInterceptorAbandonedRequestTests.cs.'
+
+  - <<: *defaults
+    requirement_id: WC181-R007
+    source: WC-181 Canonical Requirement Index, R007
+    observable_outcome: 'The workbench heading is not split and its actions wrap below the title when the conversation panel is open.'
+    test_path_or_plan: 'The layout walk on Demo after the next deployment (a stylesheet rule has no unit test).'
+
+  - <<: *defaults
+    requirement_id: WC181-R008
+    source: WC-181 Canonical Requirement Index, R008
+    observable_outcome: 'The EF unordered-First warning no longer appears on a customer read path.'
+    test_path_or_plan: 'tests/business-platform.Tests/AdmissionQueryOrderingTests.cs (NoRawSqlQueryAnywhereTakesTheFirstRowBecauseEfCannotSeeItsWhereClause) and the Business Platform log check after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC181-R009
+    source: WC-181 Canonical Requirement Index, R009
+    observable_outcome: 'Hire can be walked once the Founder publishes the Digital Marketing Starter package; everything around it is verified.'
+    test_path_or_plan: 'A Hire walk step after the Founder publishes the package; the author does not publish it.'
+
+  - <<: *defaults
+    requirement_id: WC181-R010
+    source: WC-181 Canonical Requirement Index, R010
+    observable_outcome: 'Deferred: a deployment with no database change completes on the reuse path in about nine minutes.'
+    test_path_or_plan: 'Measured on the next deployment that carries no database change (WC-177 R022).'

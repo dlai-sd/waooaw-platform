@@ -29,6 +29,7 @@ PRIVATE_SPECS = {
     "professional-runtime": REPO_ROOT / "architecture/reference/api-specs/professional-runtime.openapi.yaml",
     "domain-adapter-dma": REPO_ROOT / "architecture/reference/api-specs/dma-relationship-outcome-adapter.openapi.yaml",
 }
+EMPLOYMENT_ADAPTER_SPEC = REPO_ROOT / "architecture/reference/api-specs/conversational-employment-domain-adapter.openapi.yaml"
 WBE_PRICING_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-pricing-admin.openapi.yaml"
 WBE_WALLET_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-wallet-private.openapi.yaml"
 WBE_MONEY_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-money-controls.openapi.yaml"
@@ -107,9 +108,11 @@ def test_registry_exactly_matches_private_f4_operations() -> None:
     expected["billing-engine"] |= _operations(WBE_PRICING_SPEC, "/internal/v1/pricing/")
     expected["billing-engine"] |= _operations(WBE_WALLET_SPEC, "/internal/v1/")
     expected["billing-engine"] |= _operations(WBE_MONEY_SPEC, "/internal/v1/money/")
-    for target in ("billing-engine", "professional-runtime"):
+    for target in ("billing-engine", "professional-runtime", "domain-adapter-dma"):
         expected[target].add(("GET", "/internal/v1/service-link", "probeServiceLink", 1))
+    expected["domain-adapter-dma"] |= _operations(EMPLOYMENT_ADAPTER_SPEC, "/internal/v1/", require_internal=False)
     assert grants_by_target == expected
+    assert "domain-adapter" not in registry["workloads"]
 
 
 def test_registry_policy_1_1_lifetimes_and_link_probe_grants() -> None:
@@ -123,6 +126,7 @@ def test_registry_policy_1_1_lifetimes_and_link_probe_grants() -> None:
     assert {(grant["caller"], grant["target"], grant["method"], grant["route"]) for grant in probes} == {
         ("business-platform", "billing-engine", "GET", "/internal/v1/service-link"),
         ("business-platform", "professional-runtime", "GET", "/internal/v1/service-link"),
+        ("business-platform", "domain-adapter-dma", "GET", "/internal/v1/service-link"),
     }
 
 
@@ -274,6 +278,18 @@ def test_bootstrap_rejects_unregistered_environment_and_nonempty_output(tmp_path
             lambda registry: registry["workloads"]["domain-adapter-dma"].update(
                 identity_path="domain-adapter/*"
             ),
+            "wildcard or generic adapter",
+        ),
+        (
+            lambda registry: registry["workloads"]["domain-adapter-dma"].update(identity_path="domain-adapter/generic"),
+            "wildcard or generic adapter",
+        ),
+        (
+            lambda registry: registry["workloads"]["domain-adapter-dma"].update(identity_path="domain-adapter"),
+            "wildcard or generic adapter",
+        ),
+        (
+            lambda registry: registry["workloads"]["domain-adapter-dma"].update(audience="urn:waooaw:service:domain-adapter"),
             "wildcard or generic adapter",
         ),
         (

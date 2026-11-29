@@ -27,7 +27,11 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
       headers: { 'Cache-Control': 'no-store' },
     });
   }
-  const payload = (await response.json()) as { skills?: unknown };
+  const payload = (await response.json()) as {
+    skills?: unknown;
+    conversationSkills?: unknown;
+    conversationSkillsReason?: unknown;
+  };
   if (!Array.isArray(payload.skills)) {
     return NextResponse.json(
       { title: 'Accepted Skills are unavailable.' },
@@ -41,7 +45,27 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
       ? [{ skillId: skill.skillId, skillVersion: skill.skillVersion }]
       : [];
   });
-  return NextResponse.json({ skills }, { headers: { 'Cache-Control': 'no-store' } });
+  // The union the composer may name: the customer's accepted skills plus the Trial defaults the server derived.
+  const conversationSkills = Array.isArray(payload.conversationSkills)
+    ? payload.conversationSkills.flatMap((value) => {
+        if (!value || typeof value !== 'object') return [];
+        const skill = value as Record<string, unknown>;
+        return typeof skill.skillId === 'string' &&
+          typeof skill.skillVersion === 'string' &&
+          (skill.basis === 'CUSTOMER_ACCEPTED' || skill.basis === 'TRIAL_ADVISORY_DEFAULT')
+          ? [{ skillId: skill.skillId, skillVersion: skill.skillVersion, basis: skill.basis }]
+          : [];
+      })
+    : skills.map((skill) => ({ ...skill, basis: 'CUSTOMER_ACCEPTED' }));
+  const conversationSkillsReason = conversationSkills.length
+    ? null
+    : typeof payload.conversationSkillsReason === 'string'
+      ? payload.conversationSkillsReason
+      : 'NO_ACCEPTED_SKILL';
+  return NextResponse.json(
+    { skills, conversationSkills, conversationSkillsReason },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ relationshipId: string }> }) {

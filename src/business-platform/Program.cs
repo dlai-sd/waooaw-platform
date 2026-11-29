@@ -238,6 +238,13 @@ var ownerLinks = new OwnerLinkState();
 builder.Services.AddSingleton(ownerLinks);
 var prWorkspaceBaseUrl = builder.Configuration["ProfessionalRuntime:RelationshipWorkspaceBaseUrl"];
 var wbeWorkspaceBaseUrl = builder.Configuration["BillingEngine:RelationshipWorkspaceBaseUrl"];
+var employmentDomainBaseUrl = builder.Configuration[
+    StartupConfigurationFindings.EmploymentBaseUrlSetting
+];
+StartupConfigurationFindings.RequireEmploymentAddress(
+    credentialOptions.IsKeyVault,
+    employmentDomainBaseUrl
+);
 if (credentialOptions.IsKeyVault)
 {
     // Gateways register now and report unavailable until the first bundle verifies; the vault never gates startup.
@@ -267,6 +274,13 @@ if (credentialOptions.IsKeyVault)
             "professional-runtime",
             Uri.TryCreate(prWorkspaceBaseUrl, UriKind.Absolute, out var runtimeLinkUri)
                 ? runtimeLinkUri
+                : null
+        ),
+        new(
+            "domain-adapter",
+            WorkloadTargets.DomainAdapter,
+            Uri.TryCreate(employmentDomainBaseUrl, UriKind.Absolute, out var adapterLinkUri)
+                ? adapterLinkUri
                 : null
         ),
     };
@@ -906,6 +920,7 @@ builder.Services.AddScoped<IConversationBatchExecutionGateway>(services =>
 builder.Services.AddScoped<IConversationExecutionEventSource>(services =>
     services.GetRequiredService<HttpConversationExecutionGateway>()
 );
+builder.Services.AddScoped<ConversationSkillCatalogue>();
 builder.Services.AddScoped<OperationalMandateResolver>();
 builder.Services.AddScoped<IOperationalMandateResolver>(services =>
     services.GetRequiredService<OperationalMandateResolver>()
@@ -1053,7 +1068,6 @@ else
 builder.Services.AddSingleton<IPackageComponentLabelSource, HumanizedComponentLabelSource>();
 builder.Services.AddSingleton<PackageCatalogService>();
 builder.Services.AddSingleton<HireQuoteService>();
-var employmentDomainBaseUrl = builder.Configuration["AgentAdapters:EmploymentBaseUrl"];
 if (
     workloadIdentity is not null
     && Uri.TryCreate(employmentDomainBaseUrl, UriKind.Absolute, out var employmentDomainUri)
@@ -1064,7 +1078,7 @@ if (
         Guarded<IEmploymentCommandOwnerGateway>(
             new GeneratedEmploymentCommandOwnerGateway(
                 workloadIdentity,
-                workloadIdentity.CreateClient(employmentDomainUri, "domain-adapter"),
+                workloadIdentity.CreateClient(employmentDomainUri, WorkloadTargets.DomainAdapter),
                 workloadIdentity.CreateClient(employmentWbeUri, "billing-engine"),
                 services.GetRequiredService<IRelationshipConstitutionalGateway>(),
                 services.GetRequiredService<IConversationalEmploymentPersistence>()
@@ -1101,9 +1115,13 @@ if (
     workloadIdentity is not null
     && Uri.TryCreate(employmentDomainBaseUrl, UriKind.Absolute, out var workbenchDomainUri)
 )
-    builder.Services.AddSingleton(
+    builder.Services.AddSingleton(services =>
         Guarded<IAdmittedExperienceManifestSource>(
-            new DomainAdapterExperienceManifestSource(workloadIdentity, workbenchDomainUri),
+            new DomainAdapterExperienceManifestSource(
+                workloadIdentity,
+                workbenchDomainUri,
+                services.GetService<ILogger<DomainAdapterExperienceManifestSource>>()
+            ),
             new UnconfiguredAdmittedExperienceManifestSource()
         )
     );
@@ -1200,7 +1218,11 @@ builder.Services.AddVoiceContentProtection();
 builder.Services.AddScoped<VoiceContributionService>();
 
 // ─────────────────────────────────────────────────────────────────────────────
+var unconfiguredDependencies = StartupConfigurationFindings.UnconfiguredDependencies(
+    builder.Services
+);
 var app = builder.Build();
+StartupConfigurationFindings.Log(unconfiguredDependencies, app.Logger);
 VoiceContentKey.LogStartupFinding(app.Configuration, app.Logger);
 if (workloadInboundPort is { } privatePort)
     app.Use(

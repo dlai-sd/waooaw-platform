@@ -10,6 +10,12 @@ services:
       PR_WORKLOAD_URI: spiffe://${WAOOAW_ENVIRONMENT:-demo}.waooaw.internal/workload/professional-runtime
       DMA_ARTIFACT_DIGEST: ${DMA_ARTIFACT_DIGEST:-}
       DMA_ADMISSION_CONTENT_DIGEST: ${DMA_ADMISSION_CONTENT_DIGEST:-}
+      # ADR-059 private employment listener. Local and test credentials come from a directory source; cloud uses keyvault.
+      WAOOAW_WID_SOURCE: ${DMA_WID_SOURCE:-directory}
+      WAOOAW_WID_WORKLOAD: domain-adapter-dma
+      WAOOAW_WID_TRUST_DOMAIN: ${WAOOAW_ENVIRONMENT:-demo}.waooaw.internal
+      WAOOAW_WID_REFRESH_SECONDS: "300"
+      DMA_PRIVATE_PORT: "8444"
     read_only: true
     tmpfs: ["/tmp:size=16m,mode=1770"]
     cap_drop: [ALL]
@@ -461,9 +467,11 @@ services:
       Conversation__CursorHmacKey: ${CONVERSATION_CURSOR_HMAC_KEY:-waooaw-conversation-cursor-local-dev-only}
       ChannelContinuity__EnvelopeHmacKey: ${CHANNEL_CONTINUITY_HMAC_KEY:-d2Fvb2F3LWNvbnRpbnVpdHktbG9jYWwtZGV2LWtleSE=}
       Voice__ContentEncryptionKey: ${VOICE_CONTENT_ENCRYPTION_KEY:-d2Fvb2F3LXZvaWNlLWNvbnRlbnQtbG9jYWwta2V5ISE=}
+      AgentAdapters__EmploymentBaseUrl: https://agent-runtime-adapter-digital-marketing:8444
       OTLP_ENDPOINT: http://jaeger:4317
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
       SERVICE_REVISION: ${SERVICE_REVISION:-development}
+    networks: [default, agent-runtime-private]
     depends_on:
       constitutional-engine:
         condition: service_healthy

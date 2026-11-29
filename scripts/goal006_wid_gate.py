@@ -22,7 +22,7 @@ from typing import Any
 
 SCHEMA = "waooaw.wid-deployment-gate/v1"
 JOBS = ("ca-rotator", "leaf-issuer")
-REQUIRED_OWNERS = ("billing", "professional-runtime")
+REQUIRED_OWNERS = ("billing", "professional-runtime", "domain-adapter")
 SUCCESS = "Succeeded"
 FAILURE = {"Failed", "Stopped", "Degraded"}
 # Business Platform refreshes its credential every WAOOAW_WID_REFRESH_SECONDS (300); allow two cycles.

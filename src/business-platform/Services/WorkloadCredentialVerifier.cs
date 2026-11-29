@@ -78,12 +78,7 @@ internal static class WorkloadCredentialVerifier
     public const string ClientAuthOid = "1.3.6.1.5.5.7.3.2";
     public static readonly TimeSpan MaximumLeafLifetime = TimeSpan.FromHours(24);
     public static readonly string[] RequiredTargets = ["billing-engine", "professional-runtime"];
-    public static readonly string[] OptionalTargets =
-    [
-        "domain-adapter",
-        "domain-adapter-dma",
-        "ai-runtime",
-    ];
+    public static readonly string[] OptionalTargets = [WorkloadTargets.DomainAdapter, "ai-runtime"];
 
     public static WorkloadCredentialVerification Verify(
         string bundleJson,

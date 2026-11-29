@@ -284,6 +284,118 @@ public sealed class EmploymentWorkspaceBootstrapperTests
         AssertManifestReads(fixture, Times.Never());
     }
 
+    [Theory]
+    [InlineData("MANIFEST_VERSION_UNSUPPORTED")]
+    [InlineData("MANIFEST_UNAVAILABLE")]
+    public async Task AnUnsupportedOrUnreachableManifestNamesItsReasonCreatesNothingAndNeverRefusesTheTrial(
+        string reason
+    )
+    {
+        var fixture = await WorkbenchProjectionFixture.CreateAsync(
+            RelationshipParticipantRole.Evaluator,
+            state: EmploymentRelationshipState.TrialActive,
+            withWorkspaceBootstrapper: true
+        );
+        fixture
+            .Manifests.Setup(item =>
+                item.ReadAsync(It.IsAny<AdmittedManifestRequest>(), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(
+                reason == AdmittedManifestReasons.VersionUnsupported
+                    ? AdmittedManifestResult.VersionUnsupported
+                    : AdmittedManifestResult.Unavailable
+            );
+        var relationship = await RelationshipAsync(fixture);
+
+        var outcome = await fixture.Workspaces!.EnsureAsync(
+            relationship,
+            Caller(fixture),
+            EmploymentWorkspaceBootstrapper.Admission,
+            CancellationToken.None
+        );
+        var declaration = await fixture.Workspaces.ProbeAsync(
+            relationship.ProfessionalType,
+            relationship.ProfessionalVersion!,
+            fixture.TenantId,
+            fixture.RelationshipId,
+            Caller(fixture),
+            CancellationToken.None
+        );
+
+        Assert.Equal(reason, outcome.Reason);
+        Assert.Equal(ExperienceDeclarationState.Unknown, declaration);
+        Assert.Null(Stored(fixture));
+        AssertAppended(fixture, Times.Never());
+    }
+
+    [Fact]
+    public async Task ABrokenRelationshipWarnsOncePerHourNotOnEveryPageRead()
+    {
+        var fixture = await WorkbenchProjectionFixture.CreateAsync(
+            RelationshipParticipantRole.Evaluator,
+            professionalVersion: "9.9.9",
+            state: EmploymentRelationshipState.TrialActive
+        );
+        var relationship = await RelationshipAsync(fixture);
+        var clock = new SteppingClock(new DateTimeOffset(2026, 11, 29, 8, 0, 0, TimeSpan.Zero));
+        var logger = new CapturingLogger();
+        var bootstrapper = new EmploymentWorkspaceBootstrapper(
+            fixture.Employment,
+            fixture.Manifests.Object,
+            Microsoft.Extensions.Options.Options.Create(new EmploymentWorkspaceOptions()),
+            clock,
+            logger
+        );
+
+        async Task ReadAsync() =>
+            await bootstrapper.EnsureAsync(
+                relationship,
+                Caller(fixture),
+                EmploymentWorkspaceBootstrapper.SelfHeal,
+                CancellationToken.None
+            );
+
+        await ReadAsync();
+        await ReadAsync();
+        await ReadAsync();
+        Assert.Equal(1, logger.Warnings);
+        clock.Advance(TimeSpan.FromMinutes(61));
+        await ReadAsync();
+        Assert.Equal(2, logger.Warnings);
+    }
+
+    private sealed class SteppingClock(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan span) => _now += span;
+    }
+
+    private sealed class CapturingLogger
+        : Microsoft.Extensions.Logging.ILogger<EmploymentWorkspaceBootstrapper>
+    {
+        public int Warnings { get; private set; }
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            Microsoft.Extensions.Logging.LogLevel logLevel,
+            Microsoft.Extensions.Logging.EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        )
+        {
+            if (logLevel == Microsoft.Extensions.Logging.LogLevel.Warning)
+                Warnings++;
+        }
+    }
+
     [Fact]
     public async Task OpeningATrialWorkbenchWithoutAWorkspaceRepairsItOnceAndShowsTheDeclaration()
     {

@@ -200,6 +200,7 @@ docs/RelationshipConfigurationStepV1.md
 docs/RelationshipConfigurationV1.md
 docs/RelationshipContextV1.md
 docs/RelationshipContractJourney.md
+docs/RelationshipConversationSkillV1.md
 docs/RelationshipEvaluationSkillV1.md
 docs/RelationshipEvaluationV1.md
 docs/RelationshipEvidenceDetailV1.md
@@ -495,6 +496,7 @@ models/RelationshipConfigurationStepV1.ts
 models/RelationshipConfigurationV1.ts
 models/RelationshipContextV1.ts
 models/RelationshipContractJourney.ts
+models/RelationshipConversationSkillV1.ts
 models/RelationshipEvaluationSkillV1.ts
 models/RelationshipEvaluationV1.ts
 models/RelationshipEvidenceDetailV1.ts

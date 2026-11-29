@@ -78,7 +78,11 @@ describe('relationship skill decision proxy', () => {
     const response = await readAcceptedSkills();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ skills: [{ skillId: 'local-seo', skillVersion: '1.0.0' }] });
+    expect(await response.json()).toEqual({
+      skills: [{ skillId: 'local-seo', skillVersion: '1.0.0' }],
+      conversationSkills: [{ skillId: 'local-seo', skillVersion: '1.0.0', basis: 'CUSTOMER_ACCEPTED' }],
+      conversationSkillsReason: null,
+    });
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect(fetchMock).toHaveBeenCalledWith(
       `http://localhost:5001/api/v1/employment/relationships/${relationshipId}/evaluation`,
@@ -89,6 +93,46 @@ describe('relationship skill decision proxy', () => {
   it('fails closed when the authoritative Skill projection is malformed', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
     expect((await readAcceptedSkills()).status).toBe(503);
+  });
+
+  it('returns the union the composer may name, keeping the customer decisions separate from Trial defaults', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          skills: [],
+          conversationSkills: [
+            { skillId: 'CUSTOMER_PROFILING', skillVersion: '1.0.0', basis: 'TRIAL_ADVISORY_DEFAULT' },
+            { skillId: 'tool-skill', skillVersion: '1.0.0', basis: 'UNKNOWN_BASIS' },
+            { skillId: 7, skillVersion: '1.0.0', basis: 'CUSTOMER_ACCEPTED' },
+          ],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const body = await (await readAcceptedSkills()).json();
+
+    expect(body.skills).toEqual([]);
+    expect(body.conversationSkills).toEqual([
+      { skillId: 'CUSTOMER_PROFILING', skillVersion: '1.0.0', basis: 'TRIAL_ADVISORY_DEFAULT' },
+    ]);
+    expect(body.conversationSkillsReason).toBeNull();
+  });
+
+  it('passes the reason code through when nothing can be named', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ skills: [], conversationSkills: [], conversationSkillsReason: 'TRIAL_EXPIRED' }),
+          { status: 200 }
+        )
+      );
+
+    const body = await (await readAcceptedSkills()).json();
+
+    expect(body.conversationSkills).toEqual([]);
+    expect(body.conversationSkillsReason).toBe('TRIAL_EXPIRED');
   });
 
   it('fails closed without a session or complete command envelope', async () => {

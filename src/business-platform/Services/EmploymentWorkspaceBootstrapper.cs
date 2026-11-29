@@ -102,6 +102,11 @@ public sealed class EmploymentWorkspaceBootstrapper(
     public const string UnobservedWbeSourceVersion = "wbe-not-observed";
 
     private const string TrialMode = "TRIAL_ADVISORY";
+    private static readonly TimeSpan NotCreatedWarningInterval = TimeSpan.FromHours(1);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<
+        string,
+        DateTimeOffset
+    > WarnedAt = new();
     private const string HireMode = "ACTIVE_BOUNDED";
     private const int MaximumSkillRefLength = 128;
 
@@ -181,7 +186,17 @@ public sealed class EmploymentWorkspaceBootstrapper(
         string reason
     )
     {
-        logger.LogWarning(
+        // Every page read retries the repair, so one broken relationship would log on each read.
+        var now = clock.GetUtcNow();
+        var key = relationshipHash + ":" + reason;
+        if (WarnedAt.Count > 10_000)
+            WarnedAt.Clear();
+        var due =
+            !WarnedAt.TryGetValue(key, out var last) || now - last >= NotCreatedWarningInterval;
+        if (due)
+            WarnedAt[key] = now;
+        logger.Log(
+            due ? LogLevel.Warning : LogLevel.Debug,
             "employment_workspace_not_created trigger={Trigger} tenant={TenantHash} relationship={RelationshipHash} reason={Reason}",
             trigger,
             tenantHash,
@@ -270,7 +285,7 @@ public sealed class EmploymentWorkspaceBootstrapper(
         if (binding is null)
             return new(null, null, "MANIFEST_NOT_BOUND", ExperienceDeclarationState.NotDeclared);
         // The manifest source caches and shares its documents, so this one is never disposed here.
-        var manifest = await manifests.GetAsync(
+        var read = await manifests.ReadOutcomeAsync(
             new AdmittedManifestRequest(
                 agentType,
                 agentVersion,
@@ -283,8 +298,14 @@ public sealed class EmploymentWorkspaceBootstrapper(
             ),
             ct
         );
-        if (manifest is null)
-            return new(null, null, "MANIFEST_UNAVAILABLE", ExperienceDeclarationState.Unknown);
+        // Unknown, never NotDeclared: neither an outage nor an unsupported version may refuse a Trial (WC180-R012).
+        if (read.Document is not { } manifest)
+            return new(
+                null,
+                null,
+                read.Reason ?? AdmittedManifestReasons.Unavailable,
+                ExperienceDeclarationState.Unknown
+            );
         var root = manifest.RootElement;
         if (
             Text(root, "agentType") != agentType

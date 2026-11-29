@@ -487,6 +487,7 @@ public sealed class ConversationService
     private readonly WhatsAppRelationshipRouting? _whatsAppRouting;
     private readonly IConversationBatchTaskResolver? _batchTaskResolver;
     private readonly ConversationBatchingOptions _batching;
+    private readonly ConversationSkillCatalogue? _skillCatalogue;
 
     public ConversationService(
         IDbContextFactory<ConversationStoreDbContext> conversationFactory,
@@ -502,9 +503,11 @@ public sealed class ConversationService
         WhatsAppTenantExecutionScope? whatsAppExecution = null,
         WhatsAppRelationshipRouting? whatsAppRouting = null,
         IConversationBatchTaskResolver? batchTaskResolver = null,
-        IOptions<ConversationBatchingOptions>? batchingOptions = null
+        IOptions<ConversationBatchingOptions>? batchingOptions = null,
+        ConversationSkillCatalogue? skillCatalogue = null
     )
     {
+        _skillCatalogue = skillCatalogue;
         _conversationFactory = conversationFactory;
         _relationshipFactory = relationshipFactory;
         _constitutionalGateway = constitutionalGateway;
@@ -735,18 +738,17 @@ public sealed class ConversationService
         await using var relationships = await _relationshipFactory.CreateDbContextAsync(
             cancellationToken
         );
-        var skills = await relationships
-            .RelationshipSkillConfigurations.AsNoTracking()
-            .Where(value =>
-                value.TenantId == tenantId
-                && value.RelationshipId == relationshipId
-                && value.Status == "ACCEPTED"
-                && value.Applicability == "APPLICABLE"
-                && (value.AuthorityState == "GRANTED" || value.AuthorityState == "CONSTRAINED")
+        var skills = (
+            await ConversationSkillsAsync(
+                relationships,
+                relationship,
+                participantId,
+                idempotencyKey ?? Guid.NewGuid(),
+                cancellationToken
             )
-            .Select(value => value.SkillId)
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        )
+            .Skills.Select(value => value.SkillId)
+            .ToList();
         if (skills.Any(string.IsNullOrWhiteSpace))
             throw new ConversationContextConflictException("CONVERSATION_SKILL_SELECTION_REQUIRED");
         if (skills.Count == 1)
@@ -774,6 +776,77 @@ public sealed class ConversationService
             }
         }
         throw new ConversationContextConflictException("CONVERSATION_SKILL_SELECTION_REQUIRED");
+    }
+
+    private async Task<ConversationSkillSet> ConversationSkillsAsync(
+        EmploymentRelationshipDbContext relationships,
+        EmploymentRelationship relationship,
+        Guid participantId,
+        Guid correlationId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (_skillCatalogue is null)
+            return new ConversationSkillSet(
+                await ConversationSkillCatalogue.AcceptedSkillsAsync(
+                    relationships,
+                    relationship,
+                    cancellationToken
+                ),
+                null
+            );
+        var role = await relationships
+            .RelationshipParticipants.AsNoTracking()
+            .Where(value =>
+                value.TenantId == relationship.TenantId
+                && value.RelationshipId == relationship.RelationshipId
+                && value.ParticipantId == participantId
+                && value.Status == "ACTIVE"
+            )
+            .Select(value => value.Role)
+            .FirstOrDefaultAsync(cancellationToken);
+        return await _skillCatalogue.ListAsync(
+            relationships,
+            relationship,
+            new EmploymentWorkspaceCaller(
+                participantId.ToString("D"),
+                RelationshipRoleCodec.ToDatabase(role),
+                correlationId.ToString("D")
+            ),
+            cancellationToken
+        );
+    }
+
+    // The client names the skill; the server re-derives the set and refuses anything outside it before any evidence.
+    private async Task RequireNamedTrialSkillAsync(
+        EmploymentRelationship relationship,
+        Guid participantId,
+        Guid idempotencyKey,
+        string skillId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            _skillCatalogue is null
+            || relationship.State != EmploymentRelationshipState.TrialActive
+        )
+            return;
+        await using var relationships = await _relationshipFactory.CreateDbContextAsync(
+            cancellationToken
+        );
+        var set = await ConversationSkillsAsync(
+            relationships,
+            relationship,
+            participantId,
+            idempotencyKey,
+            cancellationToken
+        );
+        if (
+            !set.Skills.Any(value =>
+                string.Equals(value.SkillId, skillId, StringComparison.Ordinal)
+            )
+        )
+            throw new ConversationRequestException("CONVERSATION_SKILL_NOT_AVAILABLE");
     }
 
     public async Task<ConversationCommandResult<ConversationSubmissionV1>> SendAsync(
@@ -872,6 +945,13 @@ public sealed class ConversationService
         }
 
         EnsureRelationshipNotStopped(relationship);
+        await RequireNamedTrialSkillAsync(
+            relationship,
+            participantId,
+            idempotencyKey,
+            request.SkillId,
+            cancellationToken
+        );
         var evidenceId = await _constitutionalGateway.AuthorizeAndRecordAsync(
             tenantId,
             relationshipId,

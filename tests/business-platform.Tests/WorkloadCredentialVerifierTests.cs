@@ -215,7 +215,7 @@ public sealed class WorkloadCredentialVerifierTests
         snapshot.ClientCertificate.HasPrivateKey.Should().BeTrue();
         snapshot
             .Targets.Keys.Should()
-            .BeEquivalentTo("billing-engine", "professional-runtime", "domain-adapter");
+            .BeEquivalentTo("billing-engine", "professional-runtime", "domain-adapter-dma");
         snapshot
             .Targets["billing-engine"]
             .IdentityUri.Should()

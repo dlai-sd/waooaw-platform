@@ -307,7 +307,7 @@ public sealed class PostgresAgentOperationStore(
                 WHERE tenant_id={tenantId} AND relationship_id={relationshipId} AND item_id={itemId}
                 """
             )
-            .FirstOrDefaultAsync(ct);
+            .SingleOrDefaultAsync(ct);
         await transaction.CommitAsync(ct);
         return row is null ? null : Read(row.Doc);
     }
@@ -419,7 +419,7 @@ public sealed class PostgresAgentOperationStore(
                 WHERE tenant_id={tenantId} AND relationship_id={relationshipId}
                 """
             )
-            .FirstOrDefaultAsync(ct);
+            .SingleOrDefaultAsync(ct);
         await transaction.CommitAsync(ct);
         return row is null
             ? RelationshipOperationState.Empty(tenantId, relationshipId, now)
@@ -453,7 +453,7 @@ public sealed class PostgresAgentOperationStore(
                 SELECT doc::text AS "Doc" FROM business.agent_operation_settings WHERE setting_key='platform'
                 """
             )
-            .FirstOrDefaultAsync(ct);
+            .SingleOrDefaultAsync(ct);
         return row is null
             ? AgentOperationSettings.Default
             : JsonSerializer.Deserialize<AgentOperationSettings>(row.Doc, Json)

@@ -16,7 +16,16 @@ variable "log_analytics_workspace_id" {
 }
 
 locals {
-  wid_workloads    = ["business-platform", "billing-engine", "professional-runtime", "ai-runtime"]
+  # Registry workload name (ADR-046 identity) -> the release member that runs it. The names differ only for the domain adapter:
+  # registry identity domain-adapter-dma runs in the agent-runtime-adapter-digital-marketing container app (ca-<env>-dma).
+  wid_workload_members = {
+    "business-platform"    = "business-platform"
+    "billing-engine"       = "billing-engine"
+    "professional-runtime" = "professional-runtime"
+    "ai-runtime"           = "ai-runtime"
+    "domain-adapter-dma"   = "agent-runtime-adapter-digital-marketing"
+  }
+  wid_workloads    = ["business-platform", "billing-engine", "professional-runtime", "ai-runtime", "domain-adapter-dma"]
   wid_vault_url    = trimsuffix(var.key_vault_secret_uris["web"], "/secrets/web")
   wid_vault_id     = trimsuffix(var.key_vault_secret_resource_ids["web"], "/secrets/web")
   wid_trust_domain = "${var.environment}.waooaw.internal"
@@ -85,8 +94,8 @@ locals {
   # Each workload reads only its own bundle plus the signed trust bundle.
   wid_reader_grants = var.workload_enabled ? merge([
     for workload in local.wid_workloads : {
-      "${workload}|bundle" = { member = workload, scope = local.wid_secret_scopes["wid-bundle-${workload}"] }
-      "${workload}|trust"  = { member = workload, scope = local.wid_secret_scopes["wid-trust-bundle"] }
+      "${workload}|bundle" = { member = local.wid_workload_members[workload], scope = local.wid_secret_scopes["wid-bundle-${workload}"] }
+      "${workload}|trust"  = { member = local.wid_workload_members[workload], scope = local.wid_secret_scopes["wid-trust-bundle"] }
     }
   ]...) : {}
   wid_service_environment = {
@@ -106,18 +115,28 @@ locals {
       ProfessionalRuntime__RelationshipWorkspaceBaseUrl = "https://ca-${var.environment}-professional-runtime:${local.wid_private_listeners["professional-runtime"]}"
       # WC-149: the provider probe needs the AI runtime peer certificate, so it uses the private mutual-TLS listener.
       ProviderProbe__BaseUrl = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"
+      # ADR-059: the manifest source and employment command gateway use the adapter's private mutual-TLS listener.
+      # Without this address both fall back silently to their unconfigured versions and no Trial gets a workspace.
+      AgentAdapters__EmploymentBaseUrl = "https://ca-${var.environment}-dma:${local.wid_private_listeners["agent-runtime-adapter-digital-marketing"]}"
       # Business Platform serves /internal/v1/* to the AI runtime on its own private mutual-TLS port.
       WorkloadInbound__Port = tostring(local.wid_private_listeners["business-platform"])
       } : {}, workload == "ai-runtime" ? {
       AIR_CONVERSATION_GENERATION_OWNER_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"
+      } : {}, workload == "domain-adapter-dma" ? {
+      DMA_PRIVATE_PORT = tostring(local.wid_private_listeners["agent-runtime-adapter-digital-marketing"])
     } : {})
   }
-  # Private mutual-TLS listeners; callers reach them by Container Apps service name, never through public ingress.
+  # The same environment keyed by release member, which is how the container app resource is addressed.
+  wid_member_environment = {
+    for workload, member in local.wid_workload_members : member => local.wid_service_environment[workload]
+  }
+  # Private mutual-TLS listeners keyed by release member; callers reach them by Container Apps service name, never through public ingress.
   wid_private_listeners = {
-    "business-platform"    = 5445
-    "billing-engine"       = 5444
-    "professional-runtime" = 5443
-    "ai-runtime"           = 5444
+    "business-platform"                       = 5445
+    "billing-engine"                          = 5444
+    "professional-runtime"                    = 5443
+    "ai-runtime"                              = 5444
+    "agent-runtime-adapter-digital-marketing" = 8444
   }
 }
 

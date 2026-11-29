@@ -91,7 +91,7 @@ def envelope(descriptor: AdapterDescriptorV1, **changes: Any) -> AdapterInvocati
 
 
 @pytest.mark.asyncio
-async def test_generic_employment_routes_require_injected_delegated_authorizer(
+async def test_generic_employment_routes_are_absent_without_an_injected_delegated_authorizer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("PR_SERVICE_JWT_SECRET", "test-only-adapter-secret")
@@ -108,8 +108,7 @@ async def test_generic_employment_routes_require_injected_delegated_authorizer(
             f"/internal/v1/employment-interface/manifest{query}",
             headers=headers,
         )
-    assert response.status_code == 503
-    assert response.json()["detail"] == "DOMAIN_AUTHORIZATION_UNAVAILABLE"
+    assert response.status_code == 404
 
     observed: list[str] = []
 

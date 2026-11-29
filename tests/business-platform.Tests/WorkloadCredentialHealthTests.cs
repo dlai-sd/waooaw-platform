@@ -122,6 +122,7 @@ public sealed class WorkloadCredentialHealthTests : IDisposable
                 "BillingEngine:RelationshipWorkspaceBaseUrl",
                 "https://billing.test"
             );
+            builder.UseSetting("AgentAdapters:EmploymentBaseUrl", "https://dma.test:8444");
             builder.ConfigureAppConfiguration(
                 (_, configuration) =>
                     configuration.AddInMemoryCollection(

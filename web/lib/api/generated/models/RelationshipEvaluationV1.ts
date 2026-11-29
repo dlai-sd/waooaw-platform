@@ -20,6 +20,13 @@ import {
   EmploymentRelationshipStateToJSON,
   EmploymentRelationshipStateToJSONTyped,
 } from "./EmploymentRelationshipState";
+import type { RelationshipConversationSkillV1 } from "./RelationshipConversationSkillV1";
+import {
+  RelationshipConversationSkillV1FromJSON,
+  RelationshipConversationSkillV1FromJSONTyped,
+  RelationshipConversationSkillV1ToJSON,
+  RelationshipConversationSkillV1ToJSONTyped,
+} from "./RelationshipConversationSkillV1";
 import type { RelationshipEvaluationSkillV1 } from "./RelationshipEvaluationSkillV1";
 import {
   RelationshipEvaluationSkillV1FromJSON,
@@ -77,11 +84,23 @@ export interface RelationshipEvaluationV1 {
    */
   goals: Array<object>;
   /**
-   *
+   * The customer's skill decisions only; a Trial default is never listed here.
    * @type {Array<RelationshipEvaluationSkillV1>}
    * @memberof RelationshipEvaluationV1
    */
   skills: Array<RelationshipEvaluationSkillV1>;
+  /**
+   * The skills a conversation message may name, derived by the Business Platform for every channel.
+   * @type {Array<RelationshipConversationSkillV1>}
+   * @memberof RelationshipEvaluationV1
+   */
+  conversationSkills?: Array<RelationshipConversationSkillV1>;
+  /**
+   * Stable reason code, present only when conversationSkills is empty.
+   * @type {string}
+   * @memberof RelationshipEvaluationV1
+   */
+  conversationSkillsReason?: string;
   /**
    *
    * @type {object}
@@ -135,6 +154,16 @@ export function RelationshipEvaluationV1FromJSONTyped(
     skills: (json["skills"] as Array<any>).map(
       RelationshipEvaluationSkillV1FromJSON,
     ),
+    conversationSkills:
+      json["conversationSkills"] == null
+        ? undefined
+        : (json["conversationSkills"] as Array<any>).map(
+            RelationshipConversationSkillV1FromJSON,
+          ),
+    conversationSkillsReason:
+      json["conversationSkillsReason"] == null
+        ? undefined
+        : json["conversationSkillsReason"],
     decisionSpace:
       json["decisionSpace"] == null ? undefined : json["decisionSpace"],
   };
@@ -165,6 +194,13 @@ export function RelationshipEvaluationV1ToJSONTyped(
     skills: (value["skills"] as Array<any>).map(
       RelationshipEvaluationSkillV1ToJSON,
     ),
+    conversationSkills:
+      value["conversationSkills"] == null
+        ? undefined
+        : (value["conversationSkills"] as Array<any>).map(
+            RelationshipConversationSkillV1ToJSON,
+          ),
+    conversationSkillsReason: value["conversationSkillsReason"],
     decisionSpace: value["decisionSpace"],
   };
 }

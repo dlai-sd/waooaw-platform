@@ -749,6 +749,8 @@ locals {
     razorpay-test-key-secret     = "${trimsuffix(var.key_vault_secret_resource_ids["billing-engine"], "/billing-engine")}/razorpay-test-key-secret"
     razorpay-test-webhook-secret = "${trimsuffix(var.key_vault_secret_resource_ids["billing-engine"], "/billing-engine")}/razorpay-test-webhook-secret"
   } : {}
+  # The adapter's private mutual-TLS listener is an additional TCP port; Container Apps scales from zero only on the main HTTP
+  # ingress, so a Business Platform call to port 8444 cannot wake an idle adapter and the employment channel would read Unavailable.
   minimum_replicas = {
     "constitutional-engine"                   = var.application_activation_enabled ? var.ce_min_replicas : 0
     "professional-runtime"                    = var.application_activation_enabled ? var.pr_min_replicas : 0
@@ -756,10 +758,9 @@ locals {
     "ai-runtime"                              = var.application_activation_enabled ? var.air_min_replicas : 0
     "web"                                     = var.application_activation_enabled ? var.web_min_replicas : 0
     "billing-engine"                          = var.application_activation_enabled ? var.billing_min_replicas : 0
-    "agent-runtime-adapter-digital-marketing" = 0
+    "agent-runtime-adapter-digital-marketing" = var.application_activation_enabled ? 1 : 0
   }
 }
-
 resource "azurerm_user_assigned_identity" "member" {
   for_each = local.active_members
 
@@ -1357,7 +1358,7 @@ resource "azurerm_container_app" "member" {
       }
 
       dynamic "env" {
-        for_each = contains(local.wid_workloads, each.key) ? merge(local.wid_service_environment[each.key], {
+        for_each = contains(keys(local.wid_member_environment), each.key) ? merge(local.wid_member_environment[each.key], {
           WAOOAW_WID_MANAGED_IDENTITY_CLIENT_ID = azurerm_user_assigned_identity.member[each.key].client_id
         }) : {}
         content {

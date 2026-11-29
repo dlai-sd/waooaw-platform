@@ -1645,6 +1645,7 @@ def test_workload_identity_keys_and_slots_are_created_by_foundation_without_key_
         "wid-bundle-billing-engine",
         "wid-bundle-professional-runtime",
         "wid-bundle-ai-runtime",
+        "wid-bundle-domain-adapter-dma",
     ]
     assert "private_key" not in workload.lower() and "random_" not in workload
     assert 'role_definition_name = "Key Vault Crypto Officer"' in foundation
@@ -1690,9 +1691,13 @@ def test_services_read_keyvault_credentials_and_expose_private_listeners_in_ever
 
     assert 'WAOOAW_WID_SOURCE = "keyvault"' in workload
     assert 'WAOOAW_WID_ENVIRONMENT = var.environment' in workload
-    assert "contains(local.wid_workloads, each.key)" in main
+    assert "contains(keys(local.wid_member_environment), each.key)" in main
     assert '"billing-engine" = 5444' in workload and '"professional-runtime" = 5443' in workload
-    assert '"ai-runtime" = 5444' in workload and 'wid_workloads = ["business-platform", "billing-engine", "professional-runtime", "ai-runtime"]' in workload
+    assert '"ai-runtime" = 5444' in workload and '"agent-runtime-adapter-digital-marketing" = 8444' in workload
+    assert (
+        'wid_workloads = ["business-platform", "billing-engine", "professional-runtime", "ai-runtime", "domain-adapter-dma"]'
+        in workload
+    )
     assert 'ProviderProbe__BaseUrl = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"' in workload
     assert '"business-platform" = 5445' in workload
     assert 'WorkloadInbound__Port = tostring(local.wid_private_listeners["business-platform"])' in workload

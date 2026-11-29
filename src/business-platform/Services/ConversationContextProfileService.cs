@@ -361,14 +361,27 @@ public sealed class ConversationContextProfileService(
             throw new ConversationContextConflictException("CONVERSATION_REQUEST_INVALID");
         await EnsureMembershipAsync(tenantId, participantId, relationshipId, cancellationToken);
         await using var db = await conversationFactory.CreateDbContextAsync(cancellationToken);
-        var conversation =
-            await db
-                .Conversations.AsNoTracking()
-                .SingleOrDefaultAsync(
-                    value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
-                    cancellationToken
-                )
-            ?? throw new ConversationContextConflictException("CONVERSATION_NOT_ACCESSIBLE");
+        var conversation = await db
+            .Conversations.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
+                cancellationToken
+            );
+        if (conversation is null)
+        {
+            // Access is proven; the first message creates the conversation, so there is simply nothing to read yet.
+            var initial = await ResolveAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                Guid.Empty,
+                string.Empty,
+                null,
+                "WEB",
+                cancellationToken
+            );
+            return new(Guid.Empty, relationshipId, 0, initial.Context, initial.Policy, []);
+        }
         var messages = await db
             .Messages.AsNoTracking()
             .Where(value =>

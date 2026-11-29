@@ -33,6 +33,12 @@ export interface RelationshipEvaluationProjection {
     authorityState: string;
     status: string;
   }>;
+  conversationSkills?: Array<{
+    skillId: string;
+    skillVersion: string;
+    basis: 'CUSTOMER_ACCEPTED' | 'TRIAL_ADVISORY_DEFAULT';
+  }>;
+  conversationSkillsReason?: string | null;
   decisionSpace?: {
     version: number;
     budgetCeilingInrPaise: number;
