@@ -34,6 +34,7 @@ const owners = new Set([
   'conversationProblem',
   'voiceProblem',
   'describePortalFailure',
+  'reportRegistrationFailure',
 ]);
 
 function callsOwner(node: ts.Node): boolean {

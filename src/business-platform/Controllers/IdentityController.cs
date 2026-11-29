@@ -1611,6 +1611,10 @@ public sealed class IdentityController(
                 "Wait before requesting another verification code."
             );
         }
+        catch (IdentityDuplicateResolutionRequiredException exception)
+        {
+            return IdentityProblem(409, "DUPLICATE_RESOLUTION_REQUIRED", exception.Message);
+        }
         catch (IdentityIdempotencyConflict)
         {
             return IdentityProblem(

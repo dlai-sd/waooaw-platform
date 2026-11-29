@@ -286,6 +286,25 @@ describe('DisclosureContinuation', () => {
     });
   });
 
+  it('replaces the Trial button with a notice and a My Agents link when a Trial is already running', () => {
+    render(
+      <DisclosureContinuation
+        activeTrial
+        disclosureRevision="1.0.0"
+        professionalType="DIGITAL_MARKETING_LOCAL_SERVICE"
+        professionalVersion="1.0.0"
+        termsVersion="2026-07-18"
+        trialAvailable
+        trialDurationDays={14}
+      />
+    );
+
+    expect(screen.getByText('You already have a Trial')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open My Agents' })).toHaveAttribute('href', '/professionals/mine');
+    expect(screen.queryByRole('button', { name: 'Review free 14-day Trial' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review Hire' })).toBeEnabled();
+  });
+
   it('offers no way to hire or charge when the Hire price is unavailable, and keeps the Trial', () => {
     render(
       <DisclosureContinuation

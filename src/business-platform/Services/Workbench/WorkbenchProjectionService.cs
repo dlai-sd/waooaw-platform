@@ -45,7 +45,8 @@ public sealed class WorkbenchProjectionService(
     IWorkbenchCommercialReader commercial,
     IWorkbenchGoalHistoryStore goalHistory,
     TimeProvider clock,
-    ILogger<WorkbenchProjectionService> logger
+    ILogger<WorkbenchProjectionService> logger,
+    EmploymentWorkspaceBootstrapper? workspaces = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -121,11 +122,43 @@ public sealed class WorkbenchProjectionService(
         return await LoadDeclarationAsync(
             context,
             relationship,
-            employment.GetWorkspace(context.TenantId, context.RelationshipId),
+            await WorkspaceAsync(context, relationship, ct),
             new List<string>(),
             ct
         );
     }
+
+    /// <summary>
+    /// The relationship's workspace. An admitted relationship found without one is repaired once through the same
+    /// idempotent path admission uses (specification §9A.3); a failed repair leaves the read working without it.
+    /// </summary>
+    private async Task<EmploymentWorkspaceSnapshot?> WorkspaceAsync(
+        WorkbenchContext context,
+        EmploymentRelationship relationship,
+        CancellationToken ct
+    )
+    {
+        var workspace = employment.GetWorkspace(context.TenantId, context.RelationshipId);
+        if (workspace is not null || workspaces is null || !IsRepairable(relationship))
+            return workspace;
+        var outcome = await workspaces.EnsureAsync(
+            relationship,
+            new EmploymentWorkspaceCaller(
+                context.ActorSubject,
+                context.EffectiveRole,
+                context.CorrelationId
+            ),
+            EmploymentWorkspaceBootstrapper.SelfHeal,
+            ct
+        );
+        return outcome.Status == EmploymentWorkspaceEnsureStatus.NotCreated
+            ? null
+            : employment.GetWorkspace(context.TenantId, context.RelationshipId);
+    }
+
+    private static bool IsRepairable(EmploymentRelationship relationship) =>
+        relationship.State is EmploymentRelationshipState.Active
+        || relationship.State is EmploymentRelationshipState.TrialActive;
 
     public async Task<WorkbenchData> LoadAsync(WorkbenchContext context, CancellationToken ct)
     {
@@ -133,7 +166,7 @@ public sealed class WorkbenchProjectionService(
             await relationships.GetAsync(context.TenantId, context.RelationshipId, ct)
             ?? throw new KeyNotFoundException("Relationship not found.");
         var limitations = new List<string>();
-        var workspace = employment.GetWorkspace(context.TenantId, context.RelationshipId);
+        var workspace = await WorkspaceAsync(context, relationship, ct);
         if (workspace is null)
             limitations.Add("The employment workspace is not available yet.");
         var declaration = await LoadDeclarationAsync(

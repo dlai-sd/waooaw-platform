@@ -89,6 +89,34 @@ describe('workbench loader', () => {
     expect(result.state === 'available' && result.snapshot.goals).toEqual({ items: [] });
   });
 
+  it('treats a missing current plan as "no plan yet" and logs it as information, not a failure', async () => {
+    getWorkbenchRaw.mockResolvedValue(ok({ audience: 'customer_owner', blocks: [] }, { ETag: '"relationship-3"' }));
+    getPlan.mockRejectedValue(failure(404, { code: 'WORKBENCH_REQUEST_INVALID' }));
+    const failures = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const information = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    const result = await getWorkbench(relationshipId, 'access-token');
+
+    expect(result.state === 'available' && result.snapshot.plan).toBeNull();
+    expect(failures).not.toHaveBeenCalled();
+    expect(information).toHaveBeenCalledTimes(1);
+    expect(String(information.mock.calls[0][0])).toContain('web.api.workbench.plan_absent');
+    failures.mockRestore();
+    information.mockRestore();
+  });
+
+  it('still logs a failed plan read that is not a missing plan', async () => {
+    getWorkbenchRaw.mockResolvedValue(ok({ audience: 'customer_owner', blocks: [] }, { ETag: '"relationship-3"' }));
+    getPlan.mockRejectedValue(failure(503, { code: 'WORKBENCH_UNAVAILABLE' }));
+    const failures = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const result = await getWorkbench(relationshipId, 'access-token');
+
+    expect(result.state === 'available' && result.snapshot.plan).toBeNull();
+    expect(String(failures.mock.calls[0][0])).toContain('web.api.workbench.section_failed');
+    failures.mockRestore();
+  });
+
   it('reports the disabled flag so the page can fall back to the legacy workspace', async () => {
     getWorkbenchRaw.mockRejectedValue(failure(404, { code: 'WORKBENCH_DISABLED' }));
 

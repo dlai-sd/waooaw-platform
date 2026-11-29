@@ -1047,6 +1047,11 @@ public sealed partial class IdentityService : IWhatsAppAccountLinkConfirmation
 
         if (reg is not null)
         {
+            // Refused before any code is issued or sent, so a number another account owns costs nothing.
+            if (await IsMobileOwnedByCompletedRegistrationAsync(db, mobile, ct))
+                throw new IdentityDuplicateResolutionRequiredException(
+                    "This WhatsApp number cannot be used for this registration."
+                );
             var now = DateTimeOffset.UtcNow;
             var retryAfter = await db
                 .VerificationChallenges.Where(value =>
@@ -1177,6 +1182,38 @@ public sealed partial class IdentityService : IWhatsAppAccountLinkConfirmation
             await transaction.CommitAsync(ct);
 
         return (challenge, true);
+    }
+
+    // Asks the same question the unique index registrations_mobile_match_key_idx answers (a completed, verified
+    // registration holding the number). Row security hides other people's registrations, so the relational path uses
+    // the boolean-only definer function that WhatsApp recognition already relies on; nothing identifying is returned.
+    private async Task<bool> IsMobileOwnedByCompletedRegistrationAsync(
+        IdentityDbContext db,
+        string mobile,
+        CancellationToken ct
+    )
+    {
+        var candidates = ComputeMatchCandidates("mobile", mobile);
+        if (!db.Database.IsRelational())
+        {
+            var digests = candidates.Values.ToList();
+            return await db.Registrations.AnyAsync(
+                value =>
+                    value.State == IdentityRegistrationState.Completed
+                    && value.MobileVerified
+                    && value.MobileHmacDomain == "mobile"
+                    && value.MobileHmacKey != null
+                    && digests.Contains(value.MobileHmacKey),
+                ct
+            );
+        }
+        var versions = candidates.Keys.ToArray();
+        var keys = candidates.Values.ToArray();
+        return await db
+            .Database.SqlQuery<bool>(
+                $"SELECT identity.has_verified_whatsapp_registration({versions}, {keys}) AS \"Value\""
+            )
+            .SingleAsync(ct);
     }
 
     private static async Task SaveRegistrationMobileDeliveryAsync(

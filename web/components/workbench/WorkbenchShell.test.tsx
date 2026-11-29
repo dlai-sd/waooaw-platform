@@ -3,7 +3,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { workbenchMessages } from '@/lib/workbench-i18n';
-import { toolForPurpose, WorkbenchShell } from './WorkbenchShell';
+import { reloadSnapshot, toolForPurpose, WorkbenchShell } from './WorkbenchShell';
 import { fakeResponse, present, relationshipId, snapshotFixture } from './workbench-test-data';
 
 const copy = workbenchMessages('en');
@@ -253,6 +253,20 @@ describe('WorkbenchShell', () => {
     openTool(copy.toolDecisions);
     fireEvent.click(screen.getByRole('button', { name: 'Approve publish' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(copy.strongAuth);
+  });
+
+  it('reads a plan that does not exist yet as no plan, not as plan data', async () => {
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const path = String(input).slice(base.length);
+      if (path === '') return fakeResponse(200, snapshotFixture().projection, { etag: '"relationship-9"' });
+      if (path === '/plans/current') return fakeResponse(200, { present: false });
+      return fakeResponse(200, { items: [] });
+    }) as jest.Mock;
+
+    const reloaded = await reloadSnapshot(relationshipId, { ...snapshotFixture(), plan: null });
+
+    expect(reloaded?.plan).toBeNull();
+    expect(reloaded?.version).toBe('relationship-9');
   });
 
   it('reports a failed refresh without losing the current view', async () => {

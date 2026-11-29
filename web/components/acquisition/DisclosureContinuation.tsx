@@ -21,6 +21,7 @@ export function DisclosureContinuation({
   hireUnavailable = false,
   hireUnavailableReason,
   registrationRequired = false,
+  activeTrial = false,
   trialAvailable,
   trialDurationDays,
 }: {
@@ -35,6 +36,7 @@ export function DisclosureContinuation({
   hireUnavailable?: boolean;
   hireUnavailableReason?: 'not-for-sale' | 'temporary';
   registrationRequired?: boolean;
+  activeTrial?: boolean;
   trialAvailable: boolean;
   trialDurationDays?: number;
 }) {
@@ -153,7 +155,14 @@ export function DisclosureContinuation({
         <h2 id="acquisition-mode-title">Choose Trial or Hire</h2>
         <p>Select one mode to review its exact Employment Contract and checkout terms.</p>
         <div className="command-row">
-          {trialAvailable ? (
+          {trialAvailable && activeTrial ? (
+            <p className="trial-notice">
+              <strong>You already have a Trial</strong>.{' '}
+              <Link className="secondary-link" href="/professionals/mine">
+                Open My Agents
+              </Link>
+            </p>
+          ) : trialAvailable ? (
             <button className="primary-command" onClick={() => setSelectedIntent('trial')} type="button">
               Review free {trialDurationDays ?? 14}-day Trial
             </button>

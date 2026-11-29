@@ -56,6 +56,36 @@ describe('workbench panels', () => {
       expect(screen.getByRole('heading', { name: copy.startGoal })).toBeInTheDocument();
     });
 
+    it('tells a customer whose induction has not started how to begin, not that nothing is needed', () => {
+      const snapshot = snapshotFixture();
+      snapshot.projection.recommendedNextAction = undefined;
+      snapshot.projection.readiness.induction = 'NOT_STARTED';
+      render(<OverviewPanel {...props(snapshot)} />);
+      expect(
+        screen.getByText('Start by telling your agent about your business and your first goal.')
+      ).toBeInTheDocument();
+      expect(screen.queryByText(copy.nothingNeeded)).not.toBeInTheDocument();
+    });
+
+    it('shows the freshness once, from the workbench, even when a status block carries its own', () => {
+      const snapshot = snapshotFixture();
+      snapshot.projection.sourceFreshness = 'STALE';
+      snapshot.projection.blocks = [
+        {
+          id: 'status',
+          type: 'STATUS',
+          version: 1,
+          sensitivity: 'CUSTOMER',
+          data: { itemRef: 'phase:INDUCTION', state: 'PROPOSED', owner: 'Platform', freshness: 'CURRENT' },
+          fallback: [],
+        },
+      ];
+      render(<OverviewPanel {...props(snapshot)} />);
+      expect(screen.getAllByText(/Data freshness/)).toHaveLength(1);
+      expect(screen.getByText(/Data freshness: Out of date/)).toBeInTheDocument();
+      expect(screen.queryByText('Up to date')).not.toBeInTheDocument();
+    });
+
     it('says nothing is needed and omits empty sections', () => {
       const snapshot = snapshotFixture();
       snapshot.projection.recommendedNextAction = undefined;

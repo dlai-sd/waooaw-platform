@@ -64,6 +64,19 @@ function requiredString(body: CommandBody, name: string): string {
   return value;
 }
 
+// A number or sign-in that already belongs to an account is an expected answer: one information line, no failure.
+async function reportRegistrationFailure(stage: 'complete' | 'command', error: unknown) {
+  const problem = error instanceof ResponseError ? await safeRegistrationProblem(error) : undefined;
+  if (problem?.status === 409 && problem.body.code === 'DUPLICATE_RESOLUTION_REQUIRED') {
+    logServerInfo('web.identity.registration.duplicate_resolution', { status: 409 });
+  } else if (stage === 'complete') {
+    logServerFailure('web.identity.registration.complete_failed', error);
+  } else {
+    logServerFailure('web.identity.registration.command_failed', error);
+  }
+  return problem;
+}
+
 async function registrationPost(request: NextRequest) {
   const accessToken = await accessTokenFromRequest(request);
   if (!accessToken) {
@@ -241,9 +254,8 @@ async function registrationPost(request: NextRequest) {
           }
           return NextResponse.json({ handoffConfirmed: true }, { headers: { 'Cache-Control': 'no-store' } });
         } catch (error) {
-          logServerFailure('web.identity.registration.complete_failed', error);
-          if (error instanceof ResponseError) {
-            const problem = await safeRegistrationProblem(error);
+          const problem = await reportRegistrationFailure('complete', error);
+          if (problem) {
             return NextResponse.json(problem.body, {
               status: problem.status,
               headers: { 'Cache-Control': 'no-store' },
@@ -280,9 +292,8 @@ async function registrationPost(request: NextRequest) {
         { status: 400 }
       );
     }
-    logServerFailure('web.identity.registration.command_failed', error);
-    if (error instanceof ResponseError) {
-      const problem = await safeRegistrationProblem(error);
+    const problem = await reportRegistrationFailure('command', error);
+    if (problem) {
       return NextResponse.json(problem.body, {
         status: problem.status,
         headers: { 'Cache-Control': 'no-store' },

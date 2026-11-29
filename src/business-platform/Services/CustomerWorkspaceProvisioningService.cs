@@ -474,6 +474,37 @@ public sealed class CustomerWorkspaceProvisioningService
         }
     }
 
+    /// <summary>
+    /// Answers the expected "number already belongs to an account" conflict before anything is written. Letting the
+    /// unique index registrations_mobile_match_key_idx refuse it makes the framework log a failure with a stack trace
+    /// for a normal outcome. Row security hides other registrations, so the boolean-only definer function answers; the
+    /// index stays the backstop for a race, and the catch in <see cref="CompleteAsync"/> translates that case.
+    /// </summary>
+    private static async Task RefuseNumberOwnedByAnotherAccountAsync(
+        IdentityDbContext db,
+        IdentityRegistrationRecord registration,
+        CancellationToken ct
+    )
+    {
+        if (
+            registration.State == IdentityRegistrationState.Completed
+            || !registration.MobileVerified
+            || registration.MobileHmacDomain != "mobile"
+            || string.IsNullOrEmpty(registration.MobileHmacVersion)
+            || string.IsNullOrEmpty(registration.MobileHmacKey)
+        )
+            return;
+        string[] versions = [registration.MobileHmacVersion];
+        string[] digests = [registration.MobileHmacKey];
+        var owned = await db
+            .Database.SqlQuery<bool>(
+                $"SELECT identity.has_verified_whatsapp_registration({versions}, {digests}) AS \"Value\""
+            )
+            .SingleAsync(ct);
+        if (owned)
+            throw new CustomerWorkspaceException(CustomerWorkspaceError.RecoveryRequired);
+    }
+
     private static bool IsLinkedProviderConflict(Exception exception)
     {
         return DatabaseError(exception)
@@ -544,6 +575,7 @@ public sealed class CustomerWorkspaceProvisioningService
         )
             throw new CustomerWorkspaceException(CustomerWorkspaceError.IdempotencyConflict);
         ValidateRegistration(registration, proof.BrokerAlias);
+        await RefuseNumberOwnedByAnotherAccountAsync(db, registration, ct);
         var binding = await db.ActorBindings.SingleOrDefaultAsync(
             actor =>
                 actor.ActorIssuer == proof.Actor.Issuer

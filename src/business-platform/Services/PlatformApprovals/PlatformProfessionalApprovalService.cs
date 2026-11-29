@@ -142,7 +142,7 @@ public sealed class PostgresPlatformProfessionalApprovalStore(
                 WHERE professional_type_id = {professionalType} AND professional_version = {professionalVersion}
                 """
             )
-            .FirstOrDefaultAsync(ct);
+            .SingleOrDefaultAsync(ct);
         return row is null
             ? null
             : new PlatformProfessionalApproval(

@@ -35,7 +35,7 @@
     "infrastructure/deployment-stacks/goal006-runner/uat.parameters.json": "f01d838b9d6a6aae2ab6478d4da34a4e0cd8cc4550d8925808f49d34ac24f02e",
     "infrastructure/deployment-stacks/goal006-runner/uat.prerequisites.parameters.json": "d8bc2a520f658c7c9cda645f498b2d36b14d09df7bac9e364f78f83b741b09f0",
     "infrastructure/environment-readiness/secret-catalog.json":
-      "5dd111deee5525ff50d66b44ae0061e938dab0834f690edb25ce2747bd4ad86d",
+      "dcdaf84848d77f47e846b37b5d9cf444c26d4d1bc2b0bb0127b4c190b08ec995",
     "infrastructure/postgres/init/00-wc124-principal-bootstrap.sql": "be8735aef5ba5c761aadda35ccf534db4e4052ce7adba89dbb325fddf948bce2",
     "infrastructure/postgres/init/01-schemas.sql": "6e24a7ac7db3b812a48ef4b6440ed0c549a1651e8d11aafaf1f8ed44691c1ec0",
     "infrastructure/postgres/init/02-users-and-permissions.sh": "138995d9eb8058559da4b7be575bd8909258272ab786fa9576bab0d571d9cffa",

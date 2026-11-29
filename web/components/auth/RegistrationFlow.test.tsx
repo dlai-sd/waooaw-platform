@@ -170,6 +170,85 @@ describe('F2 registration flow', () => {
     expect(replace).toHaveBeenCalledWith('/login?returnTo=%2Fsettings');
   });
 
+  it('refuses a number another account owns at the number step, keeps the number editable and lets another be used', async () => {
+    const challenge = {
+      challengeId: '44444444-4444-4444-8444-444444444444',
+      purpose: 'MOBILE',
+      state: 'PENDING',
+      maskedDestination: '+1******8901',
+      expiresAt: new Date(),
+      resendAfter: new Date(),
+    };
+    global.fetch = jest
+      .fn()
+      .mockImplementationOnce(() => jsonResponse({ ...baseRegistration, nextAction: 'VERIFY_MOBILE' }))
+      .mockImplementationOnce(() => jsonResponse({ code: 'DUPLICATE_RESOLUTION_REQUIRED' }, 409))
+      .mockImplementationOnce(() => jsonResponse(challenge));
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    fireEvent.change(await screen.findByLabelText('WhatsApp number'), { target: { value: '+12345678900' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send WhatsApp verification code' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(getIdentityMessages('en').whatsappNumberTaken);
+    expect(screen.getByRole('alert')).toHaveTextContent(/no code was sent/);
+    expect(screen.queryByText(getIdentityMessages('en').unavailable)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Six-digit code')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('WhatsApp number')).toBeEnabled();
+    expect(screen.getByLabelText('WhatsApp number')).toHaveValue('+12345678900');
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: getIdentityMessages('en').changeWhatsappNumber }));
+    expect(screen.getByLabelText('WhatsApp number')).toHaveValue('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '+12345678901' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send WhatsApp verification code' }));
+
+    expect(await screen.findByText(/code sent on WhatsApp to/i)).toBeVisible();
+    const commands = jest.mocked(fetch).mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    expect(commands[1]).toMatchObject({ action: 'mobile-start', mobile: '+12345678900' });
+    expect(commands[2]).toMatchObject({ action: 'mobile-start', mobile: '+12345678901' });
+  });
+
+  it('offers a different number when the same duplicate answer still arrives at the Register step', async () => {
+    const challenge = {
+      challengeId: '55555555-5555-4555-8555-555555555555',
+      purpose: 'MOBILE',
+      state: 'PENDING',
+      maskedDestination: '+1******8901',
+      expiresAt: new Date(),
+      resendAfter: new Date(),
+    };
+    global.fetch = jest
+      .fn()
+      .mockImplementationOnce(() =>
+        jsonResponse({ ...baseRegistration, mobileVerified: true, nextAction: 'COMPLETE_REGISTRATION' })
+      )
+      .mockImplementationOnce(() => jsonResponse({ code: 'DUPLICATE_RESOLUTION_REQUIRED' }, 409))
+      .mockImplementationOnce(() => jsonResponse(challenge))
+      .mockImplementationOnce(() =>
+        jsonResponse({ ...baseRegistration, mobileVerified: true, nextAction: 'COMPLETE_REGISTRATION' })
+      );
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: getIdentityMessages('en').complete }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(getIdentityMessages('en').duplicateAccount);
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: getIdentityMessages('en').changeWhatsappNumber }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: getIdentityMessages('en').complete })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('WhatsApp number'), { target: { value: '+12345678901' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send WhatsApp verification code' }));
+    fireEvent.change(await screen.findByLabelText('Six-digit code'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
+
+    expect(await screen.findByText('WhatsApp number verified')).toBeVisible();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Register' })).toBeEnabled());
+    const commands = jest.mocked(fetch).mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    expect(commands[2]).toMatchObject({ action: 'mobile-start', mobile: '+12345678901' });
+    expect(commands[3]).toMatchObject({ action: 'mobile-confirm', code: '123456' });
+  });
+
   it.each(['hi', 'mr', 'ta', 'te', 'kn', 'gu', 'bn', 'ml', 'pa', 'ur'] as const)(
     'has the duplicate-account words in %s',
     (locale) => {
@@ -177,6 +256,7 @@ describe('F2 registration flow', () => {
       const translated = getIdentityMessages(locale);
       expect(translated.duplicateAccount).not.toBe(english.duplicateAccount);
       expect(translated.duplicateLogIn).not.toBe(english.duplicateLogIn);
+      expect(translated.whatsappNumberTaken).not.toBe(english.whatsappNumberTaken);
     }
   );
 

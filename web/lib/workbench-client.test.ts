@@ -2,13 +2,21 @@
 // Constitutional basis: C-001, C-042, C-059, C-063, ADR-051
 
 import { fakeResponse } from '@/components/workbench/workbench-test-data';
-import { problemText, readWorkbench, sendWorkbenchCommand } from './workbench-client';
+import { isAbsent, problemText, readWorkbench, sendWorkbenchCommand } from './workbench-client';
 import { labelFor, plainWords, workbenchMessages } from './workbench-i18n';
 
 const copy = workbenchMessages('en');
 
 describe('workbench browser client', () => {
   afterEach(() => jest.restoreAllMocks());
+
+  it('recognises the explicit empty state for a customer with no plan yet', async () => {
+    global.fetch = jest.fn(async () => fakeResponse(200, { present: false })) as unknown as typeof fetch;
+    const result = await readWorkbench('rel-1', '/plans/current');
+    expect(result.ok && isAbsent(result.data)).toBe(true);
+    expect(isAbsent({ planVersion: 'plan-1' })).toBe(false);
+    expect(isAbsent(null)).toBe(false);
+  });
 
   it('reads through the same-origin route and exposes the version from the ETag', async () => {
     const fetchMock = jest.fn(async () => fakeResponse(200, { ok: true }, { etag: 'W/"relationship-9"' }));

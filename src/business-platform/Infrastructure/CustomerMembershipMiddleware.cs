@@ -244,7 +244,7 @@ public sealed class CustomerMembershipMiddleware(
         if (registrationRequired)
             logger.LogInformation(SessionDecision, "registration-required");
         else if (error == CustomerWorkspaceError.RecoveryRequired)
-            logger.LogWarning(SessionDecision, "duplicate-resolution");
+            logger.LogInformation(SessionDecision, "duplicate-resolution");
         else if (error == CustomerWorkspaceError.MembershipInactive)
             logger.LogWarning(SessionDecision, "membership-inactive");
         else if (error == CustomerWorkspaceError.MembershipRequired)

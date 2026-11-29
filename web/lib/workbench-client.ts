@@ -51,6 +51,11 @@ async function call<T>(relationshipId: string, path: string, init: RequestInit):
   };
 }
 
+// An explicit empty state, such as a new Trial that has no plan yet, is answered 200 with { present: false }.
+export function isAbsent(data: unknown): boolean {
+  return typeof data === 'object' && data !== null && 'present' in data && data.present === false;
+}
+
 export function readWorkbench<T>(relationshipId: string, path = ''): Promise<WorkbenchResult<T>> {
   return call<T>(relationshipId, path, { method: 'GET', headers: { Accept: 'application/json' } });
 }

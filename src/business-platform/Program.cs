@@ -1012,6 +1012,10 @@ builder.Services.AddSingleton<IConversationalEmploymentPersistence>(
     )
 );
 builder.Services.AddSingleton<ConversationalEmploymentService>();
+builder.Services.Configure<EmploymentWorkspaceOptions>(
+    builder.Configuration.GetSection(EmploymentWorkspaceOptions.SectionName)
+);
+builder.Services.AddScoped<EmploymentWorkspaceBootstrapper>();
 builder.Services.AddSingleton<PostgresComponentUnitOutbox>(
     new PostgresComponentUnitOutbox(employmentRelationshipConn)
 );
@@ -1192,11 +1196,12 @@ else
 {
     builder.Services.AddSingleton<IVoiceMediaGateway, UnconfiguredVoiceMediaGateway>();
 }
-builder.Services.AddSingleton<IVoiceContentProtector, AesVoiceContentProtector>();
+builder.Services.AddVoiceContentProtection();
 builder.Services.AddScoped<VoiceContributionService>();
 
 // ─────────────────────────────────────────────────────────────────────────────
 var app = builder.Build();
+VoiceContentKey.LogStartupFinding(app.Configuration, app.Logger);
 if (workloadInboundPort is { } privatePort)
     app.Use(
         async (context, next) =>

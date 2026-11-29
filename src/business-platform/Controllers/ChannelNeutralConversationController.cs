@@ -556,6 +556,17 @@ public sealed class ChannelNeutralConversationController(
                 )
             );
         }
+        catch (VoiceUnavailableException)
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                ProblemBody(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "VOICE_UNAVAILABLE",
+                    "Voice is not available; send the message as text."
+                )
+            );
+        }
     }
 
     [HttpGet("contexts")]

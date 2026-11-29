@@ -35,6 +35,7 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
     private readonly RSA _signer = RSA.Create(2048);
     private readonly GoogleWorkspaceProofAdapterTests.SyntheticKeycloakHandler _broker = new();
     private readonly CapturingVerificationDispatcher _verificationDispatcher = new();
+    private readonly CapturingLogProvider _logs = new();
     private readonly IdentityBrokerReadOptions _configuration =
         GoogleWorkspaceProofAdapterTests.Configuration();
     private WebApplication _app = null!;
@@ -123,6 +124,13 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             )
         );
         await OwnerAsync(
+            await File.ReadAllTextAsync(
+                RepositoryPaths.Resolve(
+                    "infrastructure/postgres/init/74-wc134-whatsapp-registration-recognition.sql"
+                )
+            )
+        );
+        await OwnerAsync(
             """
             DO $$ BEGIN
                 IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bp_owner') THEN
@@ -143,6 +151,8 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
+        builder.Logging.SetMinimumLevel(LogLevel.Information);
+        builder.Logging.AddProvider(_logs);
         builder.Services.AddSingleton(
             Options.Create(new AcceptanceSyntheticOptions { Enabled = true })
         );
@@ -467,6 +477,124 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             "IDENTITY_RESOURCE_NOT_ACCESSIBLE",
             (await JsonAsync(foreign)).GetProperty("code").GetString()
         );
+        await AssertEmptyPoolAsync();
+    }
+
+    [Fact]
+    public async Task Http_ASecondCustomerUsingARegisteredNumber_IsRefusedAtTheNumberStepWithNothingSentOrWritten()
+    {
+        const string number = "+15551000001";
+        const string otherNumber = "+15551000002";
+        var firstToken = Token("number-owner");
+        var firstRegistration = await RegisterAsync(firstToken, number);
+        var firstAccount = (await CompleteAsync(firstToken, firstRegistration))
+            .GetProperty("accountReference")
+            .GetGuid();
+        var secondToken = Token("number-newcomer");
+        var secondRegistration = await StartProfiledRegistrationAsync(secondToken);
+        var sent = _verificationDispatcher.Count;
+
+        var refused = await StartMobileAsync(secondToken, secondRegistration, number);
+
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        var body = await refused.Content.ReadAsStringAsync();
+        Assert.Contains("DUPLICATE_RESOLUTION_REQUIRED", body);
+        foreach (
+            var identifier in new[]
+            {
+                "number-owner",
+                firstAccount.ToString(),
+                firstRegistration.ToString(),
+                number,
+            }
+        )
+            Assert.DoesNotContain(identifier, body);
+        Assert.Equal(sent, _verificationDispatcher.Count);
+        Assert.Equal(
+            0L,
+            await OwnerScalarAsync(
+                $"SELECT count(*) FROM identity.verification_challenges WHERE registration_id = '{secondRegistration}'"
+            )
+        );
+        Assert.Equal(
+            0L,
+            await OwnerScalarAsync(
+                $"SELECT count(*) FROM identity.registrations WHERE registration_id = '{secondRegistration}' AND mobile_hmac_key IS NOT NULL"
+            )
+        );
+
+        Assert.Equal(
+            HttpStatusCode.Accepted,
+            (await StartMobileAsync(secondToken, secondRegistration, otherNumber)).StatusCode
+        );
+        await OwnerAsync(
+            $"UPDATE identity.verification_challenges SET resend_after = NOW() - INTERVAL '1 second' WHERE registration_id = '{secondRegistration}'"
+        );
+        var retry = await StartMobileAsync(secondToken, secondRegistration, otherNumber);
+        Assert.Equal(HttpStatusCode.Accepted, retry.StatusCode);
+        var confirmation = await SendAsync(
+            HttpMethod.Post,
+            $"/api/v1/identity/registrations/{secondRegistration}/mobile-verifications/confirm",
+            secondToken,
+            new
+            {
+                challengeId = (await JsonAsync(retry)).GetProperty("challengeId").GetGuid(),
+                code = _verificationDispatcher.LastCode,
+            }
+        );
+        Assert.Equal(HttpStatusCode.OK, confirmation.StatusCode);
+        var secondAccount = (await CompleteAsync(secondToken, secondRegistration))
+            .GetProperty("accountReference")
+            .GetGuid();
+        Assert.NotEqual(firstAccount, secondAccount);
+        await AssertEmptyPoolAsync();
+    }
+
+    [Fact]
+    public async Task Http_ANumberTakenWhileTheFormIsOpen_IsAnsweredAsADuplicateWithoutAnErrorLogEntry()
+    {
+        const string number = "+15551000003";
+        var slow = Token("slow-customer");
+        var slowRegistration = await RegisterAsync(slow, number);
+        var fast = Token("fast-customer");
+        await CompleteAsync(fast, await RegisterAsync(fast, number));
+        var before = _logs.Entries.Count;
+
+        var response = await SendAsync(
+            HttpMethod.Post,
+            $"/api/v1/identity/registrations/{slowRegistration}/complete",
+            slow
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(
+            "DUPLICATE_RESOLUTION_REQUIRED",
+            await response.Content.ReadAsStringAsync()
+        );
+        var entries = _logs.Entries.Skip(before).ToList();
+        Assert.DoesNotContain(entries, entry => entry.Level >= LogLevel.Warning);
+        Assert.DoesNotContain(
+            entries,
+            entry => entry.Message.Contains("registrations_mobile_match_key_idx")
+        );
+        Assert.Contains(
+            entries,
+            entry =>
+                entry.Level == LogLevel.Information
+                && entry.Message.Contains("Customer session decision kind=duplicate-resolution")
+        );
+        Assert.Equal(
+            0L,
+            await OwnerScalarAsync(
+                $"SELECT count(*) FROM identity.registrations WHERE registration_id = '{slowRegistration}' AND state = 'Completed'"
+            )
+        );
+
+        await OwnerAsync(
+            $"UPDATE identity.verification_challenges SET resend_after = NOW() - INTERVAL '1 second' WHERE registration_id = '{slowRegistration}'"
+        );
+        await VerifyRegistrationMobileAsync(slow, slowRegistration);
+        await CompleteAsync(slow, slowRegistration);
         await AssertEmptyPoolAsync();
     }
 
@@ -931,7 +1059,14 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private async Task<Guid> RegisterAsync(string token)
+    private async Task<Guid> RegisterAsync(string token, string? mobileNumber = null)
+    {
+        var registrationId = await StartProfiledRegistrationAsync(token);
+        await VerifyRegistrationMobileAsync(token, registrationId, mobileNumber);
+        return registrationId;
+    }
+
+    private async Task<Guid> StartProfiledRegistrationAsync(string token)
     {
         var started = await SendAsync(
             HttpMethod.Post,
@@ -952,20 +1087,29 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             "MOBILE_VERIFICATION_REQUIRED",
             (await JsonAsync(profile)).GetProperty("state").GetString()
         );
-        await VerifyRegistrationMobileAsync(token, registrationId);
         return registrationId;
     }
 
-    private async Task VerifyRegistrationMobileAsync(string token, Guid registrationId)
-    {
-        var mobile = Interlocked.Increment(ref _mobileSequence);
-        var mobileNumber = $"+1555{mobile:D7}";
-        var challenge = await SendAsync(
+    private Task<HttpResponseMessage> StartMobileAsync(
+        string token,
+        Guid registrationId,
+        string mobileNumber
+    ) =>
+        SendAsync(
             HttpMethod.Post,
             $"/api/v1/identity/registrations/{registrationId}/mobile-verifications",
             token,
             new { mobile = mobileNumber }
         );
+
+    private async Task VerifyRegistrationMobileAsync(
+        string token,
+        Guid registrationId,
+        string? mobileNumber = null
+    )
+    {
+        mobileNumber ??= $"+1555{Interlocked.Increment(ref _mobileSequence):D7}";
+        var challenge = await StartMobileAsync(token, registrationId, mobileNumber);
         Assert.Equal(HttpStatusCode.Accepted, challenge.StatusCode);
         var challengeId = (await JsonAsync(challenge)).GetProperty("challengeId").GetGuid();
         var confirmation = await SendAsync(
@@ -983,9 +1127,50 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
 
     private static int _mobileSequence;
 
+    private sealed class CapturingLogProvider : ILoggerProvider
+    {
+        private readonly List<(LogLevel Level, string Message)> _entries = [];
+
+        public IReadOnlyList<(LogLevel Level, string Message)> Entries
+        {
+            get
+            {
+                lock (_entries)
+                    return [.. _entries];
+            }
+        }
+
+        public ILogger CreateLogger(string categoryName) => new Capture(this);
+
+        public void Dispose() { }
+
+        private sealed class Capture(CapturingLogProvider owner) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state)
+                where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(
+                LogLevel logLevel,
+                EventId eventId,
+                TState state,
+                Exception? exception,
+                Func<TState, Exception?, string> formatter
+            )
+            {
+                lock (owner._entries)
+                    owner._entries.Add(
+                        (logLevel, formatter(state, exception) + exception?.Message)
+                    );
+            }
+        }
+    }
+
     private sealed class CapturingVerificationDispatcher : IIdentityVerificationDispatcher
     {
         public string LastCode { get; private set; } = string.Empty;
+        public int Count { get; private set; }
 
         public Task DispatchAsync(
             IdentityVerificationPurpose purpose,
@@ -997,6 +1182,7 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             Assert.Equal(IdentityVerificationPurpose.Mobile, purpose);
             Assert.StartsWith("+", destination);
             LastCode = code;
+            Count++;
             return Task.CompletedTask;
         }
     }

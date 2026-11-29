@@ -131,10 +131,7 @@ export default async function ProfilePage() {
             <CreditCard aria-hidden="true" />
             <div>
               <h2 id="billing-heading">Billing</h2>
-              <p>
-                Billing preference, payment method, allowance, invoices, and forecast are unavailable because the
-                customer-global WBE projection is not yet supplied. No defaults are inferred.
-              </p>
+              <p>Billing details will appear here once your billing is set up.</p>
             </div>
           </section>
         </div>

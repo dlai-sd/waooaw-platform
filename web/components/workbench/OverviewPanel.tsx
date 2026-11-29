@@ -25,7 +25,7 @@ export function OverviewPanel(panel: WorkbenchPanelProps) {
             <strong>{projection.recommendedNextAction.label}</strong> {projection.recommendedNextAction.reason}
           </p>
         ) : (
-          <p>{copy.nothingNeeded}</p>
+          <p>{projection.readiness.induction === 'NOT_STARTED' ? copy.startWithIntroduction : copy.nothingNeeded}</p>
         )}
         <p className="workbench-hint">
           {labelFor(copy.phases, projection.phase)} · {copy.freshness}:{' '}
@@ -58,7 +58,7 @@ export function OverviewPanel(panel: WorkbenchPanelProps) {
       {blocks.length > 0 ? (
         <section aria-label={copy.toolOverview} className="workbench-section">
           {blocks.map((block) => (
-            <BlockRenderer block={block} copy={copy} key={block.id} />
+            <BlockRenderer block={block} copy={copy} key={block.id} showStatusFreshness={false} />
           ))}
         </section>
       ) : null}

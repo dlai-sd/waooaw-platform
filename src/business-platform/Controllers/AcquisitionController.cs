@@ -75,7 +75,8 @@ public sealed partial class AcquisitionController(
     ILogger<AcquisitionController> logger,
     RelationshipTrialService? trials = null,
     HireQuoteService? quotes = null,
-    PlatformProfessionalApprovalService? approvals = null
+    PlatformProfessionalApprovalService? approvals = null,
+    EmploymentWorkspaceBootstrapper? workspaces = null
 ) : ControllerBase
 {
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
@@ -499,6 +500,19 @@ public sealed partial class AcquisitionController(
                     cancellationToken
                 );
             }
+            // Version 1 of the workspace belongs to the admission. A failed attempt never undoes the Trial or Hire the
+            // customer already has; the Workbench read repairs it (specification §9A.3).
+            if (workspaces is not null)
+                await workspaces.EnsureAsync(
+                    result.Relationship,
+                    new EmploymentWorkspaceCaller(
+                        participantId.ToString(),
+                        RelationshipRoleCodec.ToDatabase(participantRole),
+                        lifecycleCorrelationId.ToString("D")
+                    ),
+                    EmploymentWorkspaceBootstrapper.Admission,
+                    cancellationToken
+                );
             var response = new AcquisitionContinuationResponse(
                 result.Relationship.RelationshipId,
                 intent,
