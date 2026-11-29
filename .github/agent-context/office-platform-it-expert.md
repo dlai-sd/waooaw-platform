@@ -112,8 +112,10 @@ be resolved from the compact route.
 ## Local Execution Discipline
 
 - Before the first gate, commit or hook run, read the repository launcher you will use
-  (`run_local_catalog_gate.sh`, `.githooks/pre-commit`, `run_wc104_qualification.sh`,
-  `prepare_pr_body.sh`) and the blocker records it cites (for example `blockers/CB-017-*`). Use only
+  (`run_local_catalog_gate.sh`, `run_wc104_qualification.sh`, `prepare_pr_body.sh`) and the blocker
+  records it cites (for example `blockers/CB-017-*`). The commit hook no longer runs pre-checks
+  (CI-VALIDATION-SPEED-POLICY V10): they run once in `prepare_pr_body.sh`, so run the narrow
+  formatter and linter for your changed files before committing. Use only
   repository-owned launchers with their own mounts, flags and environment.
 - Runner supply is attested-first: authenticate (step 9), fetch the producing CI run's
   `wc104-runner-<id>` manifests into `test-results/wc104/runner-manifests` (never committed), and let

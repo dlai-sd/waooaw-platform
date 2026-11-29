@@ -86,6 +86,14 @@ service ConstitutionalService {
   // Caller MUST NOT return halt confirmation until this RPC returns OK.
   // C-013, AD-001
   rpc TriggerEmergencyStop(EmergencyStopRequest) returns (EmergencyStopResponse);
+
+  // RecordErasure — DPDPA Right-to-Erasure marker
+  // Called by Business Platform after wiping payload_store.operational_payloads.
+  // Marks all audit_sink.evidence_records for tenant as PAYLOAD_PURGED.
+  // Proof record is retained; only erasure_status and erasure_timestamp are updated.
+  // C-078 (DPDPA), ADR-044 §4
+  rpc RecordErasure(RecordErasureRequest) returns (RecordErasureResponse);
+  rpc QueryEvidenceRecords(QueryEvidenceRecordsRequest) returns (QueryEvidenceRecordsResponse);
 }
 
 // ─── ENUMERATIONS ───────────────────────────────────────────────────────────
@@ -423,4 +431,50 @@ message EmergencyStopResponse {
   // The caller MUST NOT return halt confirmation until this timestamp is set.
   google.protobuf.Timestamp recorded_at = 3;
   repeated string pending_sessions = 4;
+}
+
+// ─── RecordErasure (ADR-044 §4) ────────────────────────────────────────────────
+
+message RecordErasureRequest {
+  // tenant_id identifies whose audit records to mark as PAYLOAD_PURGED.
+  string tenant_id = 1;
+
+  // erasure_order_id is the DPDPA erasure order reference (for certificate generation).
+  string erasure_order_id = 2;
+}
+
+message RecordErasureResponse {
+  // records_updated is the count of evidence_records rows stamped with PAYLOAD_PURGED.
+  int32 records_updated = 1;
+
+  // success is true when the update completed without error.
+  bool success = 2;
+}
+
+message QueryEvidenceRecordsRequest {
+  repeated string evidence_record_ids = 1;
+  optional string page_cursor = 2;
+  int32 page_size = 3;
+}
+
+message CustomerVisibleEvidenceRecord {
+  string evidence_record_id = 1;
+  string decision_id = 2;
+  string agent_id = 3;
+  string agent_instance_id = 4;
+  string action_type = 5;
+  optional string tool_name = 6;
+  optional string args_hash = 7;
+  optional string payload_ref_id = 8;
+  string execution_status = 9;
+  repeated string constitutional_basis = 10;
+  string evidence_hash = 11;
+  google.protobuf.Timestamp recorded_at = 12;
+  string erasure_status = 13;
+  optional google.protobuf.Timestamp erasure_timestamp = 14;
+}
+
+message QueryEvidenceRecordsResponse {
+  repeated CustomerVisibleEvidenceRecord records = 1;
+  optional string next_page_cursor = 2;
 }

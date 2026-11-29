@@ -80,13 +80,17 @@ def test_local_catalog_gate_uses_full_runner_and_canonical_socket_authority() ->
     assert '"$docker_socket:$docker_socket"' in launcher
 
 
-def test_precommit_runs_catalog_selected_checks_for_exact_staged_tree() -> None:
+def test_precommit_does_not_run_prechecks_and_pr_preparation_runs_them_once() -> None:
     hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
     runner = (ROOT / "scripts/validation_control/run_staged_prechecks.py").read_text(encoding="utf-8")
+    preparation = (ROOT / "scripts/prepare_pr_body.py").read_text(encoding="utf-8")
 
-    assert "run_with_docker_socket.sh" in hook
-    assert "run_staged_prechecks.py" in hook
-    assert "git_common_dir:$git_common_dir" in hook
+    # Founder direction 2026-11-29: prechecks are a PR-preparation step, not a per-commit cost.
+    executable = [line.strip() for line in hook.splitlines() if line.strip() and not line.strip().startswith("#")]
+    assert executable == ["exit 0"]
+    assert "run_ci_prechecks(" in preparation
+    assert "precheck_nodes(" in preparation
+    # The staged-tree runner stays available for a deliberate manual run.
     assert 'git("write-tree")' in runner
     assert 'git("commit-tree"' in runner
     assert "precheck_nodes(" in runner

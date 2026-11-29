@@ -147,6 +147,7 @@ export default async function MarketplaceOfferPage({
             hireUnavailable={intent === 'hire' && !quote}
             hireUnavailableReason={quoted?.kind === 'unavailable' ? 'temporary' : 'not-for-sale'}
             initialIntent={intent}
+            notOpenYet={disclosure.eligibility.eligible === false}
             packageCode={quote?.packageCode}
             priceInrPaise={quote?.grossAmountInrPaise}
             professionalType={disclosure.professionalType}

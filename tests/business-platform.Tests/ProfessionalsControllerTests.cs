@@ -171,6 +171,62 @@ public sealed class ProfessionalsControllerTests
             .BeFalse("the descriptor price is never projected");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WC180_R012_TheMarketplaceOffersOnlyAnAgentVersionWithADeclaredManifestBinding(
+        bool bound
+    )
+    {
+        var environment = new Mock<IWebHostEnvironment>();
+        environment.SetupGet(value => value.ContentRootPath).Returns(FindBusinessPlatformRoot());
+        var options = new EmploymentWorkspaceOptions();
+        if (bound)
+            options.AdmittedManifests.Add(
+                new AdmittedManifestBinding
+                {
+                    AgentType = "DIGITAL_MARKETING_LOCAL_SERVICE",
+                    AgentVersion = "1.0.0",
+                    ManifestVersion = "1.2.0",
+                }
+            );
+        var controller = Controller(
+            new ProfessionalCatalog(
+                environment.Object,
+                Microsoft.Extensions.Options.Options.Create(options)
+            )
+        );
+
+        var ok = controller.BrowseMarketplace(null, 20).Should().BeOfType<OkObjectResult>().Subject;
+        var listing = System
+            .Text.Json.JsonSerializer.SerializeToElement(ok.Value)
+            .GetProperty("items")
+            .EnumerateArray()
+            .Should()
+            .ContainSingle()
+            .Subject;
+
+        listing
+            .GetProperty("availableIntents")
+            .EnumerateArray()
+            .Select(value => value.GetString())
+            .Should()
+            .Equal(bound ? new[] { "TRIAL", "HIRE" } : Array.Empty<string>());
+        listing
+            .GetProperty("offerabilityState")
+            .GetString()
+            .Should()
+            .Be(bound ? "OFFERABLE" : "NOT_OFFERABLE");
+        listing.GetProperty("eligibility").GetProperty("Eligible").GetBoolean().Should().Be(bound);
+        if (!bound)
+            listing
+                .GetProperty("eligibility")
+                .GetProperty("Explanation")
+                .GetString()
+                .Should()
+                .Be("This professional is not open yet.");
+    }
+
     [Fact]
     public void Marketplace_KeepsTrialChoiceVisibleWhenOwnerServicesAreUnconfigured()
     {

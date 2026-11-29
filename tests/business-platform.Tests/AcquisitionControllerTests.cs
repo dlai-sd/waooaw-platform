@@ -708,6 +708,203 @@ public sealed class AcquisitionControllerTests
         Assert.Equal("COMPLETED", Assert.Single(await db.AcquisitionIntents.ToListAsync()).Status);
     }
 
+    private static Task<JsonDocument?> ManifestWithoutExperience()
+    {
+        var manifest = (System.Text.Json.Nodes.JsonObject)
+            System.Text.Json.Nodes.JsonNode.Parse(
+                File.ReadAllText(
+                    RepositoryPaths.Resolve(
+                        "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json"
+                    )
+                )
+            )!;
+        manifest.Remove("experience");
+        return Task.FromResult<JsonDocument?>(JsonDocument.Parse(manifest.ToJsonString()));
+    }
+
+    private static IProfessionalCatalog CatalogWithoutManifestBinding()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(value => value.ContentRootPath).Returns(FindBusinessPlatformRoot());
+        return new ProfessionalCatalog(
+            environment.Object,
+            Microsoft.Extensions.Options.Options.Create(new EmploymentWorkspaceOptions())
+        );
+    }
+
+    private static void AssertNotOpenYet(IActionResult result)
+    {
+        var refused = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status409Conflict, refused.StatusCode);
+        var problem = Assert.IsType<ProblemDetails>(refused.Value);
+        Assert.Equal("This professional is not open yet.", problem.Title);
+        Assert.Equal("EXPERIENCE_NOT_DECLARED", problem.Extensions["code"]);
+        Assert.DoesNotContain("manifest", problem.Detail, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task WC180_R012_ATrialForAnAgentVersionWhoseManifestDeclaresNoExperienceIsRefusedAndCreatesNothing()
+    {
+        var (factory, relationships, trials, membership, owners) = TrialHarness();
+        await SeedAdmissionAsync(factory, membership.TenantId);
+        var employment = new ConversationalEmploymentService();
+        var controller = Controller(
+            factory,
+            Catalog(),
+            relationships,
+            membership,
+            trials,
+            workspaces: Bootstrapper(employment, ManifestWithoutExperience)
+        );
+
+        var refused = await controller.ContinueAsync(
+            ValidRequest("TRIAL"),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+
+        AssertNotOpenYet(refused);
+        Assert.Equal(0, owners.WbeCalls);
+        Assert.Equal(0, owners.PrCalls);
+        await using var db = factory.CreateDbContext();
+        Assert.Empty(await db.EmploymentRelationships.ToListAsync());
+        Assert.Equal("UNRESOLVED", Assert.Single(await db.AcquisitionIntents.ToListAsync()).Status);
+    }
+
+    [Fact]
+    public async Task WC180_R012_ATrialForAnAgentVersionWithNoManifestBindingIsRefusedBeforeAnythingIsRecorded()
+    {
+        var (factory, relationships, trials, membership, owners) = TrialHarness();
+        await SeedAdmissionAsync(factory, membership.TenantId);
+        var controller = Controller(
+            factory,
+            CatalogWithoutManifestBinding(),
+            relationships,
+            membership,
+            trials,
+            workspaces: Bootstrapper(new ConversationalEmploymentService(), DmaManifest)
+        );
+
+        var refused = await controller.ContinueAsync(
+            ValidRequest("TRIAL"),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+
+        AssertNotOpenYet(refused);
+        Assert.Equal(0, owners.WbeCalls);
+        await using var db = factory.CreateDbContext();
+        Assert.Empty(await db.EmploymentRelationships.ToListAsync());
+        Assert.Empty(await db.AcquisitionIntents.ToListAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WC180_R012_AHireForAnAgentVersionWithoutADeclarationIsRefusedBeforeAnyPriceIsLocked(
+        bool unbound
+    )
+    {
+        var (factory, relationships) = NewServices();
+        var controller = Controller(
+            factory,
+            unbound ? CatalogWithoutManifestBinding() : Catalog(),
+            relationships,
+            NewMembership(),
+            workspaces: Bootstrapper(
+                new ConversationalEmploymentService(),
+                ManifestWithoutExperience
+            )
+        );
+
+        var refused = await controller.CreateIntentAsync(
+            ValidRequest("HIRE"),
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+
+        AssertNotOpenYet(refused);
+        await using var db = factory.CreateDbContext();
+        Assert.Empty(await db.AcquisitionIntents.ToListAsync());
+        Assert.Empty(await db.EmploymentRelationships.ToListAsync());
+    }
+
+    [Fact]
+    public async Task WC180_R012_AHireForADeclaredAgentVersionLocksItsPriceAsBefore()
+    {
+        var (factory, relationships) = NewServices();
+        var controller = Controller(
+            factory,
+            Catalog(),
+            relationships,
+            NewMembership(),
+            workspaces: Bootstrapper(new ConversationalEmploymentService(), DmaManifest)
+        );
+
+        var created = Assert.IsType<ObjectResult>(
+            await controller.CreateIntentAsync(
+                ValidRequest("HIRE"),
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+
+        Assert.Equal(StatusCodes.Status201Created, created.StatusCode);
+        Assert.NotNull(Assert.IsType<AcquisitionIntentResponse>(created.Value).Quote);
+    }
+
+    [Fact]
+    public async Task WC180_R012_AnUnreachableManifestDoesNotBlockTheTrialAndTheWorkspaceIsRepairedOnTheNextRead()
+    {
+        var (factory, relationships, trials, membership, _) = TrialHarness();
+        await SeedAdmissionAsync(factory, membership.TenantId);
+        var employment = new ConversationalEmploymentService();
+        var reachable = false;
+        var workspaces = Bootstrapper(
+            employment,
+            () => reachable ? DmaManifest() : throw new HttpRequestException("unreachable")
+        );
+        var controller = Controller(
+            factory,
+            Catalog(),
+            relationships,
+            membership,
+            trials,
+            workspaces: workspaces
+        );
+
+        var created = Assert.IsType<ObjectResult>(
+            await controller.ContinueAsync(
+                ValidRequest("TRIAL"),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+
+        Assert.Equal(StatusCodes.Status201Created, created.StatusCode);
+        var body = Assert.IsType<AcquisitionContinuationResponse>(created.Value);
+        Assert.Null(employment.GetWorkspace(membership.TenantId, body.RelationshipId));
+
+        reachable = true;
+        await using var db = factory.CreateDbContext();
+        var relationship = await db.EmploymentRelationships.SingleAsync();
+        var repaired = await workspaces.EnsureAsync(
+            relationship,
+            new EmploymentWorkspaceCaller(
+                membership.AccountId.ToString(),
+                "EVALUATOR",
+                Guid.NewGuid().ToString("D")
+            ),
+            EmploymentWorkspaceBootstrapper.SelfHeal,
+            CancellationToken.None
+        );
+        Assert.Equal(EmploymentWorkspaceEnsureStatus.Created, repaired.Status);
+        Assert.NotNull(employment.GetWorkspace(membership.TenantId, body.RelationshipId));
+    }
+
     [Fact]
     public async Task UnconfiguredTrialOwnersRejectBeforeRelationshipCreation()
     {

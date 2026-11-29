@@ -54,5 +54,13 @@ def test_auth_telemetry_excludes_protected_values_and_identity_material() -> Non
 
 def test_dma_family_remains_explicitly_unavailable_without_owner_runtime() -> None:
     controller = source("src/business-platform/Controllers/RelationshipWorkspaceController.cs")
-    assert 'UnavailableSectionAsync(relationshipId, "RESULTS", "outcomes"' in controller
+    # DMA Release 1 (93caa033) replaced the static UnavailableSectionAsync("RESULTS", ...) stub with a
+    # PR-execution-derived projection; without an owner projection RESULTS must still be UNAVAILABLE
+    # and empty rather than fabricated.
+    results = controller.split('[HttpGet("results")]', 1)[1].split("[HttpGet(", 1)[0]
+    assert "owners.GetExecutionAsync" in results
+    assert 'currencyState = projection?.State ?? "UNAVAILABLE"' in results
+    assert "?? Array.Empty<object>()" in results
+    assert 'projection?.ProjectionVersion ?? "unavailable-1"' in results
+    assert 'type is "RESULTS" ? "DMA"' in controller
     assert 'sectionType == "WORK" ? "PR" : "DMA"' in controller

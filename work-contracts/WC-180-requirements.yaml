@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-180
 contract_path: work-contracts/WC-180-demo-live-walk-defects.md
-contract_digest: 2bf8ba45f1d533303cb69510da21f79f79ae7947637ba7ab9c74841d6b3d8966
+contract_digest: f1120490b1ac3a8c10220892fc3fd03c61aefab0873f018e33c11a3b491aef75
 implementation_scope: true
 result: PLANNED
 
@@ -79,10 +79,22 @@ requirements:
     requirement_id: WC180-R011
     source: WC-180 Canonical Requirement Index, R011
     observable_outcome: 'Professional Runtime execution state survives a restart and a deployment and is isolated by tenant in the database.'
-    test_path_or_plan: 'Next round: a restart test (write, drop the process object, read back) and a two-replica idempotency test; not built in this pull request.'
+    test_path_or_plan: 'tests/professional-runtime/test_wc180_execution_state.py (restart, two replicas, two tenants, database down) and test_wc180_execution_state_postgres.py run by scripts/test-wc179-trial-chain-postgres.sh against a database built from the real init files.'
 
   - <<: *defaults
     requirement_id: WC180-R012
     source: WC-180 Canonical Requirement Index, R012
     observable_outcome: 'An agent version without a valid experience declaration is not admitted and not offered; an unreachable manifest does not block anyone.'
-    test_path_or_plan: 'Next round: an admission test for each case; not built in this pull request.'
+    test_path_or_plan: 'tests/business-platform.Tests/AcquisitionControllerTests.cs (undeclared agent refused, unreachable manifest does not block), ProfessionalCatalogTests.cs and ProfessionalsControllerTests.cs, and the web marketplace page test.'
+
+  - <<: *defaults
+    requirement_id: WC180-R013
+    source: WC-180 Canonical Requirement Index, R013
+    observable_outcome: 'A customer who pays for N paced units can use all N; unit k opens at the start of its slice and the next unit is refused until its slice starts.'
+    test_path_or_plan: 'tests/billing-engine/test_component_units.py (release curve, single unit, weekly pacing, refusal before release, full use at period end).'
+
+  - <<: *defaults
+    requirement_id: WC180-R014
+    source: WC-180 Canonical Requirement Index, R014
+    observable_outcome: 'No test is left failing on a clean run; real defects found while repairing tests are fixed in code and remaining debt sits in shrink-only baselines.'
+    test_path_or_plan: 'tests/constitutional, tests/runner, tests/platform, tests/contract, tests/pipeline and tests/validation_control run in the full Docker runner.'

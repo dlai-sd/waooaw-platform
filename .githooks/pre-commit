@@ -1,20 +1,11 @@
 #!/bin/sh
-set -eu
-
-if git diff --cached --quiet; then
-    exit 0
-fi
-
-repository=$(realpath "$(git rev-parse --show-toplevel)")
-git_common_dir=$(realpath "$(git rev-parse --git-common-dir)")
-docker_socket=/var/run/docker.sock
-cd "$repository"
-
-scripts/validation_control/run_with_docker_socket.sh \
-    docker compose --project-directory "$repository" --profile test run --rm --no-deps \
-    -v "$repository:$repository:ro" \
-    -v "$repository/test-results:$repository/test-results" \
-    -v "$git_common_dir:$git_common_dir" \
-    -v "$docker_socket:$docker_socket" \
-    -w "$repository" \
-    test-runner python scripts/validation_control/run_staged_prechecks.py
+# Implements: standards/CI-VALIDATION-SPEED-POLICY.md rule V10 (prechecks run once, in PR preparation)
+# constitutional_basis: C-059, C-065
+#
+# Founder direction 2026-11-29: the catalog prechecks no longer run on every commit. They run once per candidate, in
+# scripts/prepare_pr_body.sh (run_ci_prechecks), which reuses its own exact-head evidence on later binds. Running them
+# here as well cost 10 to 40 minutes for every small repair commit. The commit message check stays in commit-msg and the
+# exact-head binding check stays in pre-push. To run the staged prechecks by hand:
+#   scripts/validation_control/run_with_docker_socket.sh docker compose --profile test run --rm --no-deps \
+#     test-runner python scripts/validation_control/run_staged_prechecks.py
+exit 0

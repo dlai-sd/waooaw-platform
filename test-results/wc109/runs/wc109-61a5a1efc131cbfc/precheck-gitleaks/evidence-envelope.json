@@ -1,0 +1,35 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:979dd0e4ec3257a7b67e121b7a62baa9c054d0c64c66b3244f958e702f1ce0c0",
+      "path": "test-results/wc109/runs/wc109-61a5a1efc131cbfc/precheck-gitleaks/wc109-execution.json"
+    }
+  ],
+  "base_sha": "21b5dc2701e7cf1e714166d960a8a2a1ee0f7242",
+  "command_id": "precheck-gitleaks",
+  "component": "cross-cutting",
+  "disposition": "executed",
+  "disposition_proof": {
+    "execution_fresh": true
+  },
+  "duration_ms": 554,
+  "first_cause": "exit-code:1",
+  "gate_id": "precheck:gitleaks",
+  "head_sha": "d1eeacf94935a23ae5bdf16842354a1b94487dbe",
+  "identities": {
+    "evidence": "sha256:193c10d89a99b84d85a90904ebb6de50ef853d3595182a248d662ad2c592be1e",
+    "runner": "sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854",
+    "subject": "sha256:f8235a188c54a2ce553357801bf06493a34cf7b1255164b7e5c98a134e24dc14",
+    "test_execution": "sha256:3100e39699a13b1e8b1e8e71f5de5d261d2bbf132cbe7e84622881ff012c8c5d"
+  },
+  "invocation": {
+    "namespace": "wc109-61a5a1efc131cbfc",
+    "signature": "sha256:4f4df32cd2bd0e5790216295c6b8e94cfeb845db780555330dcb74d644ce07a1",
+    "source": "catalog"
+  },
+  "result": "FAIL",
+  "routing_class": "PRODUCT",
+  "schema": "waooaw.validation-evidence-envelope/v1",
+  "started_at": "2026-11-29T05:45:46.765675+00:00",
+  "trust_source": "local-diagnostic"
+}

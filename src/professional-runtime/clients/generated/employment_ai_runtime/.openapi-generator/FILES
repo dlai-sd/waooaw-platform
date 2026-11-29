@@ -1,4 +1,3 @@
-.openapi-generator-ignore
 employment_air_client/__init__.py
 employment_air_client/api/__init__.py
 employment_air_client/api/employment_interpretation_api.py
@@ -32,16 +31,4 @@ employment_air_client/models/proposal_patch_type.py
 employment_air_client/models/proposal_state.py
 employment_air_client/rest.py
 employment_air_client/test/__init__.py
-employment_air_client/test/test_air_employment_problem_v1.py
-employment_air_client/test/test_air_employment_schema_version.py
-employment_air_client/test/test_employment_interpretation_api.py
-employment_air_client/test/test_employment_patch_proposal_receipt_v1.py
-employment_air_client/test/test_employment_patch_proposal_request_v1.py
-employment_air_client/test/test_employment_patch_proposal_request_v1_bounded_context.py
-employment_air_client/test/test_employment_patch_proposal_request_v1_contribution.py
-employment_air_client/test/test_employment_patch_proposal_v1.py
-employment_air_client/test/test_immutable_contract_reference_v1.py
-employment_air_client/test/test_proposal_operation.py
-employment_air_client/test/test_proposal_patch_type.py
-employment_air_client/test/test_proposal_state.py
 employment_air_client_README.md

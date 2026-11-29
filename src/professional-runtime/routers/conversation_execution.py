@@ -20,6 +20,7 @@ from typing import Any, Literal, Protocol, cast
 
 import httpx
 from fastapi import APIRouter, Depends, Header, Path, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ValidationError
 from temporalio.client import Client as TemporalClient, WorkflowHandle
@@ -961,7 +962,8 @@ async def _dispatch_batch_execution(
         raise ValueError("Batch source authority is no longer valid")
     first = body.sources[0]
     store = getattr(request.app.state, "relationship_execution_store", None)
-    if store is None or not store.is_current_work_item(
+    if store is None or not await run_in_threadpool(
+        store.is_current_work_item,
         context.tenant_id,
         uuid.UUID(context.relationship_id),
         first.work_item_id,
@@ -1893,7 +1895,8 @@ async def start_conversation_batch_execution(
         )
     first = body.sources[0]
     store = getattr(request.app.state, "relationship_execution_store", None)
-    if store is None or not store.is_current_work_item(
+    if store is None or not await run_in_threadpool(
+        store.is_current_work_item,
         context.tenant_id,
         uuid.UUID(context.relationship_id),
         first.work_item_id,

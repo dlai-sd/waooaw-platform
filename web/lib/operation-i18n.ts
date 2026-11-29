@@ -120,7 +120,7 @@ const en = {
   allowanceDefault: 'Conversations per package (default)',
   allowanceByType: 'Conversations for one kind of agent',
   allowanceByTypeHint:
-    'Optional. One line per kind of agent, written as KIND=number, for example DIGITAL_MARKETING_LOCAL_SERVICE=500. Kinds not listed use the default above.',
+    'Optional. One line per kind of agent, written as KIND=number, for example AGENT_KIND=500. Kinds not listed use the default above.',
   instagramSwitch: 'Let customers connect Instagram',
   sandboxOnly: 'Publish only to test accounts',
   sandboxAccounts: 'Test account ids (one per line)',

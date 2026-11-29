@@ -39,10 +39,8 @@ CONDITIONALLY_REQUIRED = {
 
 # KNOWN GAPS found by this scan on 2026-11-29: required by the Business Platform but not mapped for that environment definition.
 # This list must only shrink. A new gap fails the test; fixing a gap fails it until the entry is removed here.
-KNOWN_GAPS = {
-    "PhoneIdentity:SigningKey": {"terraform"},
-    "PhoneIdentity:Audience": {"compose", "terraform"},
-}
+# PhoneIdentity:SigningKey and PhoneIdentity:Audience were the last two gaps and are now mapped; the list is empty.
+KNOWN_GAPS: dict[str, set[str]] = {}
 
 
 def _required_keys() -> dict[str, str]:
@@ -128,3 +126,52 @@ def test_voice_content_key_is_a_generated_secret_never_a_literal_or_an_output() 
     for path in TERRAFORM.rglob("*.tf"):
         for block in re.findall(r'^output\s+"[^"]+"\s*\{.*?^\}', path.read_text(encoding="utf-8"), re.S | re.M):
             assert "voice" not in block.lower(), f"{path.relative_to(ROOT)} must not output the voice content key"
+
+
+def test_phone_identity_settings_are_mapped_and_issuer_and_verifier_agree() -> None:
+    required = _required_keys()
+    assert {"PhoneIdentity:SigningKey", "PhoneIdentity:Audience"} <= set(required)
+    assert not {"PhoneIdentity:SigningKey", "PhoneIdentity:Audience"} & set(KNOWN_GAPS)
+
+    services = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
+    verifier = services["business-platform"]["environment"]
+    issuer = services["phone-identity-service"]["environment"]
+    assert verifier["PhoneIdentity__Audience"] == issuer["PhoneIdentity__InternalAudience"] == "waooaw-phone-identity-local"
+    assert verifier["PhoneIdentity__SigningKey"] == issuer["PhoneIdentity__InternalSigningKey"]
+
+    catalog = {entry["id"]: entry for entry in json.loads(CATALOG.read_text(encoding="utf-8"))["entries"]}
+    entry = catalog["phone-identity-signing-key"]
+    assert entry["source"] == "platform-generated"
+    assert entry["provisioner"] == "environment-deployment"
+    assert set(entry["environments"]) == {"demo", "uat", "prod"}
+    assert entry["consumers"] == ["business-platform:PhoneIdentity__SigningKey"]
+    assert not {"value", "secret", "default"} & set(entry)
+
+    # The default seeding branch writes 48 random bytes as base64 (64 characters), above the 32-character minimum.
+    seeder = WORKFLOW.read_text(encoding="utf-8").split("seeder_script=", 1)[1].split("\n", 1)[0]
+    assert 'credential=$(head -c 48 /dev/urandom | base64 | tr -d "\\n")' in seeder
+    assert 'test "$name" = "phone-identity-signing-key"' not in seeder
+
+    module = (WORKLOAD / "main.tf").read_text(encoding="utf-8")
+    bodies = re.findall(r"local\.phone_identity_secret_uris : \{\}\s*content \{([^{}]*)\}", module)
+    env_bodies = [body for body in bodies if "PhoneIdentity__SigningKey" in body]
+    assert len(env_bodies) == 1
+    assert "secret_name" in env_bodies[0]
+    assert re.search(r"\bvalue\s*=", env_bodies[0]) is None
+    assert any("key_vault_secret_id" in body for body in bodies)
+    assert "azurerm_role_assignment.phone_identity_secret," in module
+    assert re.search(r'PhoneIdentity__SigningKey\s*=\s*"', module) is None
+    assert 'PhoneIdentity__Audience = "waooaw-phone-identity-${var.environment}"' in module
+
+    # Each environment's issuer audience (the identity-config the phone identity service is configured from) equals what Terraform pins.
+    for environment in ("demo", "uat", "prod"):
+        manifest = json.loads(
+            (ROOT / "infrastructure" / "identity-config" / "environments" / f"{environment}.json").read_text(encoding="utf-8")
+        )
+        assert manifest["phoneIdentity"]["internalAudience"] == f"waooaw-phone-identity-{environment}"
+
+    for path in TERRAFORM.rglob("*.tf"):
+        for block in re.findall(r'^output\s+"[^"]+"\s*\{.*?^\}', path.read_text(encoding="utf-8"), re.S | re.M):
+            assert "phone_identity" not in block.lower(), (
+                f"{path.relative_to(ROOT)} must not output the phone identity signing key"
+            )

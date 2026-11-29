@@ -212,6 +212,7 @@ def test_unchanged_failure_is_blocked_until_bound_environment_changes(tmp_path: 
     plan, node = plan_and_node()
     results = tmp_path / "test-results"
     results.mkdir()
+    results.chmod(0o755)  # the binding records the mode; do not depend on the process umask
     digest = binding_digest(execution_binding(plan, node, IMAGE_ID, tmp_path))
     record_failure(tmp_path, node["gate_id"], digest, "read-only-cache")
     failure = json.loads(
@@ -283,7 +284,7 @@ def test_hosted_action_projects_declared_inputs_into_isolated_gate_root() -> Non
     assert action["outputs"]["output_directory"]["value"] == "${{ steps.gate.outputs.output_directory }}"
     assert 'input_arguments=(--input-directory "$METADATA_DIRECTORY")' in execution
     assert '"${input_arguments[@]}"' in execution
-    assert 'host_output_directory = str(artifact_root.resolve())' in catalog_executor
+    assert "host_output_directory = str(artifact_root.resolve())" in catalog_executor
     assert 'host_output_directory if node.get("execution", "container") == "host"' in catalog_executor
     assert 'else "/workspace/test-results"' in catalog_executor
     assert 'environment["WAOOAW_HOST_VALIDATION_OUTPUT_DIRECTORY"] = host_output_directory' in catalog_executor

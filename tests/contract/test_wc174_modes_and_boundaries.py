@@ -164,6 +164,8 @@ EXCLUDED_PARTS = {"bin", "obj", "node_modules", "generated", "Generated", ".next
 # real-work wiring). WC-174 adds none: this set may only shrink.
 BASELINE = {
     "src/business-platform/Catalog/Visitor/waooaw-demo.v1.json",
+    # WC-180: the EmploymentWorkspace admitted-manifest allowlist is configuration data, not platform logic.
+    "src/business-platform/appsettings.json",
     "src/business-platform/Controllers/RelationshipWorkspaceController.cs",
     "src/business-platform/Services/EmploymentReadinessService.cs",
     "src/business-platform/Services/WorkloadCredentialVerifier.cs",

@@ -7,7 +7,7 @@ from __future__ import annotations
 import copy
 import sys
 from pathlib import Path
-
+from uuid import UUID
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -35,6 +35,13 @@ def _source():
     harness.repository.seed(PricingKind.PACKAGE, PACKAGE_SUBJECT, dma_package_body())
     harness.repository.seed(PricingKind.BUDGET, BUDGET_SUBJECT, budget_body(40000))
     return harness
+
+
+def _target():
+    # An importing environment already has a Founder-authorized margin policy: a package draft needs one to enforce its
+    # floor (PRICING_MARGIN_POLICY_MISSING), and only the Founder may change the margin, so a PRICING_ADMIN import of
+    # the policy entry is accepted only when it carries the margin already in force (WC-136 C-089, c17270ab).
+    return make_harness()
 
 
 async def _exported(harness=None):
@@ -67,7 +74,7 @@ async def test_the_export_lists_only_effective_versions_with_digests_and_a_verif
 
 async def test_a_round_trip_creates_drafts_only_and_nothing_becomes_effective():
     bundle = await _exported()
-    target = make_harness(with_policy=False)
+    target = _target()
 
     result = await import_bundle(target.service, ADMIN, bundle, SIGNER, deploy_maximum_paise=DEPLOY_MAXIMUM)
 
@@ -77,7 +84,9 @@ async def test_a_round_trip_creates_drafts_only_and_nothing_becomes_effective():
         ("PACKAGE", "DRAFT"),
         ("BUDGET", "DRAFT"),
     }
-    assert {version.state for version in target.repository.versions.values()} == {VersionState.DRAFT}
+    imported_ids = {UUID(item["versionId"]) for item in result["created"]}
+    assert {v.state for v in target.repository.versions.values() if v.version_id in imported_ids} == {VersionState.DRAFT}
+    assert {v.kind for v in target.repository.versions.values() if v.state is VersionState.EFFECTIVE} == {PricingKind.POLICY}
     assert await target.service.effective_versions(PricingKind.PACKAGE) == []
     imported = await target.service.list_versions(kind=PricingKind.PACKAGE)
     assert canonical_digest(PricingKind.PACKAGE, imported[0].body) == canonical_digest(
@@ -117,7 +126,7 @@ async def test_an_entry_whose_digest_does_not_match_its_body_is_rejected_even_wh
     tampered = copy.deepcopy(bundle)
     budget = next(entry for entry in tampered["entries"] if entry["kind"] == "BUDGET")
     budget["body"]["maximumPaise"] = 30000
-    target = make_harness(with_policy=False)
+    target = _target()
 
     result = await import_bundle(target.service, ADMIN, _resign(tampered), SIGNER, deploy_maximum_paise=DEPLOY_MAXIMUM)
 
@@ -129,7 +138,7 @@ async def test_an_entry_whose_digest_does_not_match_its_body_is_rejected_even_wh
 
 async def test_an_imported_package_below_its_cost_floor_is_refused_by_the_validator_and_left_no_draft():
     bundle = await _exported()
-    target = make_harness(with_policy=False)
+    target = _target()
     target.reference.rates["llm_pro"] = ThreadRate("llm_pro", 40000, True)
 
     result = await import_bundle(target.service, ADMIN, bundle, SIGNER, deploy_maximum_paise=DEPLOY_MAXIMUM)
@@ -147,7 +156,7 @@ async def test_an_entry_of_an_unknown_kind_or_without_a_body_is_rejected_without
     changed = copy.deepcopy(bundle)
     changed["entries"].append({"kind": "SURPRISE", "subjectKey": "surprise:1", "body": {}, "bodyDigest": "0" * 64})
     changed["entries"].append({"kind": "BUDGET", "subjectKey": "budget:SIMULATION|x", "bodyDigest": "0" * 64})
-    target = make_harness(with_policy=False)
+    target = _target()
 
     result = await import_bundle(target.service, ADMIN, _resign(changed), SIGNER, deploy_maximum_paise=DEPLOY_MAXIMUM)
 

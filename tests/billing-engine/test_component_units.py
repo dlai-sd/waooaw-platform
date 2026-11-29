@@ -88,11 +88,18 @@ async def env(wallet_db):
 
 def test_pacing_curve_for_four_units_in_thirty_days() -> None:
     released = [released_units(4, "SPREAD", START, END, START + timedelta(days=day)) for day in (0, 7, 8, 15, 22, 23, 29, 30)]
-    assert released == [0, 0, 1, 2, 2, 3, 3, 4]
+    # Unit k opens at the start of its slice, so the customer can use every unit they paid for before the period ends.
+    assert released == [1, 1, 2, 3, 3, 4, 4, 4]
+    assert max(released_units(4, "SPREAD", START, END, START + timedelta(days=day)) for day in range(30)) == 4
+
+
+def test_a_single_paced_unit_is_usable_during_its_period() -> None:
+    assert released_units(1, "SPREAD", START, END, START + timedelta(days=1)) == 1
+    assert released_units(1, "SPREAD", START, END, START + timedelta(days=29)) == 1
 
 
 def test_weekly_and_upfront_cadence() -> None:
-    assert released_units(8, "WEEKLY", START, END, START + timedelta(days=13)) == 8 * 7 // 30
+    assert released_units(8, "WEEKLY", START, END, START + timedelta(days=13)) == 8 * 7 // 30 + 1
     assert released_units(8, "UPFRONT", START, END, START) == 8
     assert released_units(8, "SPREAD", START, END, START - timedelta(days=1)) == 0
 
@@ -110,6 +117,8 @@ def test_selected_quantity_is_capped_by_selectable_maximum() -> None:
 
 @pytest.mark.asyncio
 async def test_consume_before_release_is_refused(env) -> None:
+    # On day one only the first paced unit is open (WC-180); the second is refused until its slice starts.
+    await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
     with pytest.raises(ComponentUnitError) as refused:
         await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
     assert refused.value.code == "COMPONENT_NOT_YET_RELEASED"
@@ -130,12 +139,14 @@ async def test_consume_counts_once_per_evidence_and_replays(env) -> None:
 @pytest.mark.asyncio
 async def test_consume_beyond_released_amount_then_exhaustion(env) -> None:
     env.clock.at = START + timedelta(days=8)
-    await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
+    for _ in range(2):
+        await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
     with pytest.raises(ComponentUnitError) as early:
         await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
     assert early.value.code == "COMPONENT_NOT_YET_RELEASED"
+    # Before the period ends the customer can still use every unit they paid for (the last one used to be unreachable).
     env.clock.at = END - timedelta(seconds=1)
-    for _ in range(3):
+    for _ in range(2):
         await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())
     with pytest.raises(ComponentUnitError) as exhausted:
         await env.service.consume(TENANT, RELATIONSHIP, "POSTS", uuid4(), uuid4())

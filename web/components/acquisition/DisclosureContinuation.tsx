@@ -20,6 +20,7 @@ export function DisclosureContinuation({
   quoteVersion,
   hireUnavailable = false,
   hireUnavailableReason,
+  notOpenYet = false,
   registrationRequired = false,
   activeTrial = false,
   trialAvailable,
@@ -35,6 +36,7 @@ export function DisclosureContinuation({
   quoteVersion?: string;
   hireUnavailable?: boolean;
   hireUnavailableReason?: 'not-for-sale' | 'temporary';
+  notOpenYet?: boolean;
   registrationRequired?: boolean;
   activeTrial?: boolean;
   trialAvailable: boolean;
@@ -130,6 +132,20 @@ export function DisclosureContinuation({
   }
 
   if (continuation) return <AcquisitionContinuation {...continuation} />;
+  // An offer without an experience declaration cannot be assured to the customer, so neither Trial nor Hire is offered.
+  if (notOpenYet) {
+    return (
+      <section className="disclosure-continuation" aria-labelledby="acquisition-not-open-title">
+        <h2 id="acquisition-not-open-title">This professional is not open yet.</h2>
+        <p>Nothing can be started or charged for this professional right now. Please check back soon.</p>
+        <div className="command-row">
+          <Link className="text-command" href="/marketplace">
+            Back to the marketplace
+          </Link>
+        </div>
+      </section>
+    );
+  }
   if (registrationRequired) {
     return (
       <section className="disclosure-continuation" aria-labelledby="acquisition-register-title">

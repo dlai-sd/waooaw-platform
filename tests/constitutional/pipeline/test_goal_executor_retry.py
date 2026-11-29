@@ -153,8 +153,11 @@ def test_retry_loop_injects_failure_context_on_attempt_2(tmp_path: Path) -> None
 
 # ── CCT-GO-02: model_hint routing ─────────────────────────────────────────────
 
-def test_model_hint_reasoning_routes_to_test_generation(tmp_path: Path) -> None:
-    """model_hint='reasoning' + test file → TaskCategory.TEST_GENERATION."""
+def test_model_hint_reasoning_routes_to_deep_reasoning_even_for_test_file(tmp_path: Path) -> None:
+    """model_hint='reasoning' → TaskCategory.DEEP_REASONING; a test-file path does not override it.
+
+    Contract moved on in e0a03714/00a16ad9 (2026-07-28): the explicit hint always selects Sonnet.
+    """
     from magic_llm.types import TaskCategory
 
     executor = _make_executor(tmp_path)
@@ -172,7 +175,7 @@ def test_model_hint_reasoning_routes_to_test_generation(tmp_path: Path) -> None:
     ):
         executor._call_llm(task, "prompt", "sk-test", 1)
 
-    assert captured.get("category") == TaskCategory.TEST_GENERATION
+    assert captured.get("category") == TaskCategory.DEEP_REASONING
 
 
 def test_model_hint_auto_does_not_crash(tmp_path: Path) -> None:

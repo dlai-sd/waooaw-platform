@@ -46,3 +46,10 @@ docker compose run --rm --no-deps \
     -e WC179_TRIAL_CHAIN_DATABASE_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
     -e WC179_TRIAL_CHAIN_REQUIRED=1 \
     test-runner pytest tests/billing-engine/test_wc179_trial_chain_postgres.py -q
+
+# WC180-R011: the Professional Runtime's execution state, as the real pr_runtime login, in its own pytest process
+# because the Billing and Professional Runtime test packages each load a module named relationship_workspace.
+docker compose run --rm --no-deps \
+    -e WC180_EXECUTION_STATE_DATABASE_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
+    -e WC180_EXECUTION_STATE_REQUIRED=1 \
+    test-runner pytest tests/professional-runtime/test_wc180_execution_state_postgres.py -q

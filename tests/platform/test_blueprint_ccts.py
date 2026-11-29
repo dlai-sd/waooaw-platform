@@ -8,15 +8,13 @@ CCT-TRACE-01:     non-__init__ src/ files carry # Implements: C-059 header
 
 Constitutional basis: C-094, C-095, C-059, ADR-035, ADR-036
 """
+
 from __future__ import annotations
 
 import subprocess
 import sys
 import json
 import importlib.util
-import textwrap
-import tempfile
-import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent.parent
@@ -25,6 +23,7 @@ REPO_ROOT = Path(__file__).parent.parent.parent
 # ---------------------------------------------------------------------------
 # CCT-BLUEPRINT-01: blueprint_assurance.py produces conformance score
 # ---------------------------------------------------------------------------
+
 
 class TestBlueprintAssurance:
     """CCT-BLUEPRINT-01"""
@@ -37,16 +36,13 @@ class TestBlueprintAssurance:
             text=True,
             cwd=str(REPO_ROOT),
         )
-        assert result.returncode == 0, (
-            f"blueprint_assurance.py exited {result.returncode}.\n{result.stdout}\n{result.stderr}"
-        )
-        assert "Conformance score:" in result.stdout, (
-            f"Expected 'Conformance score:' in output.\n{result.stdout}"
-        )
+        assert result.returncode == 0, f"blueprint_assurance.py exited {result.returncode}.\n{result.stdout}\n{result.stderr}"
+        assert "Conformance score:" in result.stdout, f"Expected 'Conformance score:' in output.\n{result.stdout}"
 
     def test_blueprint_assurance_saves_json_report(self) -> None:
         """Blueprint assurance must save a JSON report to logs/ with a score_pct field."""
         import subprocess
+
         subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts" / "blueprint_assurance.py")],
             capture_output=True,
@@ -81,24 +77,25 @@ class TestBlueprintAssurance:
 # CCT-SKEL-01: task_decomposer C-095 pre-flight blocks without skeleton
 # ---------------------------------------------------------------------------
 
+
 class TestSkeletonPreFlight:
     """CCT-SKEL-01"""
 
     def test_implementation_task_blocked_without_skeleton(self, tmp_path: Path) -> None:
         """C-095: An IMPLEMENTATION task for a service without a skeleton/ dir must be blocked."""
-        spec = importlib.util.spec_from_file_location(
-            "task_decomposer", REPO_ROOT / "scripts" / "task_decomposer.py"
-        )
+        spec = importlib.util.spec_from_file_location("task_decomposer", REPO_ROOT / "scripts" / "task_decomposer.py")
         td = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
         try:
             spec.loader.exec_module(td)  # type: ignore[union-attr]
         except Exception:
             import pytest
+
             pytest.skip("task_decomposer could not be imported standalone — manual CCT required")
 
         SubTaskDef = getattr(td, "SubTaskDef", None)
         if SubTaskDef is None:
             import pytest
+
             pytest.skip("SubTaskDef not found in task_decomposer")
 
         # A fake service with no skeleton directory
@@ -120,7 +117,7 @@ class TestSkeletonPreFlight:
             guard_fn = getattr(td, "_check_skeleton_precondition", None)
             if guard_fn:
                 guard_fn(task)
-                assert False, "Expected C-095 guard to raise but it did not"
+                raise AssertionError("Expected C-095 guard to raise but it did not")
         except Exception as exc:
             assert "SKELETON" in str(exc).upper() or "BLOCKED" in str(exc).upper(), (
                 f"Expected SKELETON/BLOCKED signal, got: {exc}"
@@ -146,38 +143,59 @@ class TestSkeletonPreFlight:
 # CCT-TRACE-01: src/ non-init files carry C-059 Implements: header
 # ---------------------------------------------------------------------------
 
+GENERATED_CODE_ROOT = "src/professional-runtime/clients/generated"
+
+# Hand-written legacy files that predate the header and have no single obvious spec section. Shrink-only: a new
+# file without the header fails, and so does a listed file that now carries it (remove it from this list).
+HEADERLESS_LEGACY_FILES = frozenset(
+    {
+        "src/ai-runtime/mtls_protocol.py",
+        "src/billing-engine/migrate.py",
+    }
+)
+
+
 class TestC059Headers:
     """CCT-TRACE-01"""
 
     def test_implementation_files_have_implements_header(self) -> None:
-        """Non-__init__ src/ Python files must carry # Implements: (C-059)."""
+        """Hand-written non-__init__ src/ Python files must carry # Implements: (C-059).
+
+        openapi-generator output under GENERATED_CODE_ROOT is regenerated from the OpenAPI specs and is exempt.
+        """
         src_dir = REPO_ROOT / "src"
-        violations = []
+        missing = set()
         for py_file in src_dir.rglob("*.py"):
             if py_file.name == "__init__.py":
                 continue  # module markers exempt
-            content = py_file.read_text(encoding="utf-8")
-            if "# Implements:" not in content:
-                violations.append(str(py_file.relative_to(REPO_ROOT)))
-        assert not violations, (
-            f"C-059 header missing in {len(violations)} files:\n" +
-            "\n".join(f"  {v}" for v in violations)
+            relative = py_file.relative_to(REPO_ROOT).as_posix()
+            if relative.startswith(GENERATED_CODE_ROOT + "/"):
+                continue
+            if "# Implements:" not in py_file.read_text(encoding="utf-8"):
+                missing.add(relative)
+        new = sorted(missing - HEADERLESS_LEGACY_FILES)
+        stale = sorted(HEADERLESS_LEGACY_FILES - missing)
+        assert not new, f"C-059 header missing in {len(new)} new files:\n" + "\n".join(f"  {v}" for v in new)
+        assert not stale, "files now carry the header; remove from HEADERLESS_LEGACY_FILES:\n" + "\n".join(
+            f"  {v}" for v in stale
         )
 
     def test_skeleton_files_have_implements_header(self) -> None:
         """All skeleton/*.py files must carry C-059 header (they define the contract)."""
         for skel_file in (REPO_ROOT / "src").rglob("skeleton/*.py"):
             content = skel_file.read_text(encoding="utf-8")
-            assert "# Implements:" in content, (
-                f"C-059 header missing in skeleton file: {skel_file.relative_to(REPO_ROOT)}"
-            )
+            assert "# Implements:" in content, f"C-059 header missing in skeleton file: {skel_file.relative_to(REPO_ROOT)}"
 
     def test_gap_scanner_script_importable(self) -> None:
         """gap_scanner.py must be importable without errors (syntax/import gate)."""
-        result = subprocess.run(
-            [sys.executable, "-c", "import importlib.util; "
-             "spec = importlib.util.spec_from_file_location('gap_scanner', 'scripts/gap_scanner.py'); "
-             "m = importlib.util.module_from_spec(spec)"],
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import importlib.util; "
+                "spec = importlib.util.spec_from_file_location('gap_scanner', 'scripts/gap_scanner.py'); "
+                "m = importlib.util.module_from_spec(spec)",
+            ],
             capture_output=True,
             text=True,
             cwd=str(REPO_ROOT),

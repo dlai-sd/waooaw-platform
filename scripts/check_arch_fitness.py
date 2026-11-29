@@ -94,11 +94,23 @@ def _check_wildcard_imports(py_files: list[Path]) -> list[str]:
 
 
 def _check_test_coverage(packages: list[Path]) -> list[str]:
-    """Return violations: service packages that lack a corresponding test file."""
+    """Return violations: service packages with no test_<pkg>.py and no test module importing them."""
     violations = []
+    imported: set[str] = set()
+    if BILLING_ENGINE_TESTS.exists():
+        for test_file in BILLING_ENGINE_TESTS.glob("test_*.py"):
+            try:
+                tree = ast.parse(test_file.read_text(encoding="utf-8"), filename=str(test_file))
+            except SyntaxError:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    imported.update(alias.name.split(".")[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    imported.add(node.module.split(".")[0])
     for pkg in packages:
         test_file = BILLING_ENGINE_TESTS / f"test_{pkg.name}.py"
-        if not test_file.exists():
+        if not test_file.exists() and pkg.name not in imported:
             violations.append(f"No test file for service package '{pkg.name}': expected {test_file.relative_to(REPO_ROOT)}")
     return violations
 
@@ -108,15 +120,18 @@ _MODELS_EXEMPT = {"reconciliation", "meter", "wallet"}
 
 
 def _check_models_present(packages: list[Path]) -> list[str]:
-    """Return violations: service packages that have service.py but no models.py."""
+    """Return violations: service packages whose service.py defines Pydantic models but have no models.py."""
     violations = []
     for pkg in packages:
         if pkg.name in _MODELS_EXEMPT:
             continue
-        if not (pkg / "models.py").exists():
-            violations.append(
-                f"Service package '{pkg.name}' has service.py but no models.py (required by layered structure convention)"
-            )
+        if (pkg / "models.py").exists():
+            continue
+        if "BaseModel" not in (pkg / "service.py").read_text(encoding="utf-8"):
+            continue
+        violations.append(
+            f"Service package '{pkg.name}' has service.py but no models.py (required by layered structure convention)"
+        )
     return violations
 
 

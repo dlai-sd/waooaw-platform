@@ -33,6 +33,21 @@ KNOWN_SPRINTS = [
 
 TASK_ID_PATTERN = re.compile(r'^WC\d+-\d+[a-z]?$')
 
+# ADR-041 task state machine (scripts/runner/sprint_ops.py parse_wc_tasks) replaced the
+# original pending/done/failed trio; "completed" is the status on hand-closed WC rows.
+VALID_TASK_STATUSES = {
+    "pending",
+    "done",
+    "completed",
+    "failed",
+    "in-progress",
+    "failed_structural",
+    "failed_transient",
+    "failed_terminal",
+    "skipped_cascade",
+    "skipped_idempotent",
+}
+
 
 class TestWcFilesCoverage:
     """CCT-PIPE-02a/b: WC files exist and have valid task tables."""
@@ -79,10 +94,10 @@ class TestWcFilesCoverage:
                 if TASK_ID_PATTERN.match(task_id):
                     task_rows += 1
                     status = cells[-3].strip().lower()
-                    if status not in ("pending", "done", "failed"):
+                    if status not in VALID_TASK_STATUSES:
                         violations.append(
                             f"{sprint}: task {task_id} has invalid status '{status}' "
-                            f"(must be pending/done/failed)"
+                            f"(must be one of {sorted(VALID_TASK_STATUSES)})"
                         )
             if task_rows == 0:
                 violations.append(f"{sprint}: no parseable task rows found in WC file")

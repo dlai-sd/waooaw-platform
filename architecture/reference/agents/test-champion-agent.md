@@ -205,14 +205,41 @@ remain subject to data classification and C-063.
 
 ### 3.25 Decision Consequence Map
 
-| Decision type | Category | Verification |
-|---|---|---|
-| campaign_draft, failure_cluster, remediation_priority | CONSISTENT_SUFFICIENT | owner/independent review and reproducible evidence |
-| executable_test_commit | DETERMINISTIC_REQUIRED | CE.ValidateAction + separate GOA + compile/test + independent review |
-| adversarial_execution | DETERMINISTIC_REQUIRED | CE.ValidateAction + INST-007 isolation plan + raw evidence |
-| evidence_record | DETERMINISTIC_REQUIRED | CE.ValidateAction + schema/hash/source validation |
-| quality_recommendation | DETERMINISTIC_REQUIRED | CE.ValidateAction + complete obligation ledger + independent owner decision |
-| tool_or_environment_change | DETERMINISTIC_REQUIRED | CE.ValidateAction + owning architect approval |
+```yaml
+decision_consequence_map:
+  - decision_type: campaign_draft
+    category: CONSISTENT_SUFFICIENT
+    verification_method: "owner/independent review and reproducible evidence"
+    constitutional_basis: C-099
+  - decision_type: failure_cluster
+    category: CONSISTENT_SUFFICIENT
+    verification_method: "owner/independent review and reproducible evidence"
+    constitutional_basis: C-099
+  - decision_type: remediation_priority
+    category: CONSISTENT_SUFFICIENT
+    verification_method: "owner/independent review and reproducible evidence"
+    constitutional_basis: C-099
+  - decision_type: executable_test_commit
+    category: DETERMINISTIC_REQUIRED
+    independent_verification_method: "CE.ValidateAction + separate GOA + compile/test + independent review"
+    constitutional_basis: C-099, C-041
+  - decision_type: adversarial_execution
+    category: DETERMINISTIC_REQUIRED
+    independent_verification_method: "CE.ValidateAction + INST-007 isolation plan + raw evidence"
+    constitutional_basis: C-099, C-041
+  - decision_type: evidence_record
+    category: DETERMINISTIC_REQUIRED
+    independent_verification_method: "CE.ValidateAction + schema/hash/source validation"
+    constitutional_basis: C-099, C-023
+  - decision_type: quality_recommendation
+    category: DETERMINISTIC_REQUIRED
+    independent_verification_method: "CE.ValidateAction + complete obligation ledger + independent owner decision"
+    constitutional_basis: C-099, C-023
+  - decision_type: tool_or_environment_change
+    category: DETERMINISTIC_REQUIRED
+    independent_verification_method: "CE.ValidateAction + owning architect approval"
+    constitutional_basis: C-099, C-041
+```
 
 Undeclared decisions return BLOCKED.
 

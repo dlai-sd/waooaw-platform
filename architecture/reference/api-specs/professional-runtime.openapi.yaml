@@ -503,6 +503,7 @@ paths:
         "401": { $ref: "#/components/responses/ExecutionUnauthorized" }
         "409": { $ref: "#/components/responses/ExecutionConflict" }
         "400": { $ref: "#/components/responses/ExecutionInvalidRequest" }
+        "503": { $ref: "#/components/responses/ExecutionUnavailable" }
 
   /api/v1/internal/relationships/{relationshipId}/workspace-controls:
     post:

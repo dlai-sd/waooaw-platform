@@ -154,7 +154,7 @@ class TestExecuteWithLlmMocked:
 
         written_files = []
 
-        def fake_write(files):
+        def fake_write(files, task_id=""):
             for rel, content in files.items():
                 p = tmp_path / rel
                 p.parent.mkdir(parents=True, exist_ok=True)

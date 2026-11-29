@@ -65,11 +65,11 @@ variable "database_secret_uris" {
   validation {
     condition = !var.persistent_state_enabled || (
       toset(keys(var.database_secret_uris)) == toset(var.environment == "demo" ? [
-        "constitutional-engine", "business-platform", "billing-engine",
+        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime",
         "billing-migration", "keycloak", "keycloak-migration", "pgbouncer",
         "database-update", "temporal", "temporal-migration",
         ] : [
-        "constitutional-engine", "business-platform", "billing-engine",
+        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime",
         "billing-migration", "keycloak", "keycloak-migration", "pgbouncer",
         "database-update",
       ]) &&

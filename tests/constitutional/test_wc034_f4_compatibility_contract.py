@@ -36,6 +36,18 @@ EXPECTED_OPS = {
     ("get", f"{REL_ROOT}/evidence-exports/{{exportId}}"): "getRelationshipEvidenceExport",
 }
 POST_IDS = {"submitRelationshipCommand", "requestRelationshipEvidenceExport"}
+# The tag "Relationship Workspace" was extended after WC-034 F4; these operations are outside the
+# frozen F4 inventory. Keep the list exact so any further addition is a visible, reviewed change.
+POST_F4_OPS = {
+    ("get", "/api/v1/employment/relationships/{relationshipId}/evaluation"): "getRelationshipEvaluation",  # 4b44004b
+    ("get", f"{REL_ROOT}/engagement-progress"): "getCustomerEngagementProgress",  # WC-121
+    ("get", f"{REL_ROOT}/performance"): "getRelationshipPerformance",  # WC-095
+    ("get", f"{REL_ROOT}/preferences"): "getRelationshipWorkspacePreferences",  # WC-121
+    ("put", f"{REL_ROOT}/preferences"): "replaceRelationshipWorkspacePreferences",  # WC-121
+    ("post", f"{REL_ROOT}/focus-resolutions"): "resolveWorkspaceFocus",  # WC-121
+    ("post", f"{REL_ROOT}/channels/whatsapp"): "attachRelationshipWhatsAppChannel",  # WC-134
+    ("post", "/api/v1/employment/relationships"): "admitEmploymentRelationship",  # e458e421
+}
 EXPECTED_CODES = {
     "RELATIONSHIP_WORKSPACE_REQUEST_INVALID",
     "RELATIONSHIP_WORKSPACE_SESSION_REQUIRED",
@@ -47,6 +59,22 @@ EXPECTED_CODES = {
     "RELATIONSHIP_WORKSPACE_OWNER_UNAVAILABLE",
     "CONSTITUTIONAL_ENGINE_UNAVAILABLE",
     "RELATIONSHIP_SCHEMA_UNSUPPORTED",
+}
+# Added after F4 by identity (WC-109/WC-110), conversation core, WC-121 and WC-134.
+POST_F4_CODES = {
+    "IDENTITY_SESSION_REQUIRED",
+    "CONVERSATION_NOT_ACCESSIBLE",
+    "IDENTITY_ACTION_DENIED",
+    "IDENTITY_RESOURCE_NOT_ACCESSIBLE",
+    "IDENTITY_STEP_UP_REQUIRED",
+    "CEW_RESOURCE_NOT_ACCESSIBLE",
+    "WHATSAPP_CHANNEL_BINDING_UNAVAILABLE",
+    "WHATSAPP_CHANNEL_CONSENT_REQUIRED",
+}
+# Shared cross-cutting RFC 9457 responses now applied to F4 operations (identity 403, media-type 415).
+SHARED_PROBLEM_SCHEMAS = {
+    "403": "#/components/schemas/IdentityProblemDetail",
+    "415": "#/components/schemas/ProblemDetail",
 }
 
 TENANT_AUTHORITY_NORMALIZED = {"tenantid"}
@@ -188,7 +216,8 @@ def test_exact_seventeen_operation_inventory(f4_slice: dict[str, Any]) -> None:
         for method, op in path_item.items():
             if method in {"get", "post", "put", "patch", "delete"}:
                 found[(method, path)] = op.get("operationId")
-    assert found == EXPECTED_OPS
+    assert found == {**EXPECTED_OPS, **POST_F4_OPS}
+    assert not set(EXPECTED_OPS) & set(POST_F4_OPS)
 
 
 def test_global_operation_id_uniqueness() -> None:
@@ -207,33 +236,33 @@ def test_security_and_tenant_authority_contract(f4_slice: dict[str, Any]) -> Non
 
 
 def test_every_f4_post_requires_idempotency(f4_slice: dict[str, Any]) -> None:
-    for path, path_item in f4_slice["paths"].items():
-        post = path_item.get("post")
-        if not post:
+    for (method, path), op_id in EXPECTED_OPS.items():
+        if method != "post":
             continue
-        op_id = post["operationId"]
+        post = f4_slice["paths"][path]["post"]
+        assert post["operationId"] == op_id
         assert op_id in POST_IDS
         refs = [param.get("$ref", "") for param in post.get("parameters", []) if isinstance(param, dict)]
         assert "#/components/parameters/IdempotencyKey" in refs
+    assert {op_id for (method, _), op_id in EXPECTED_OPS.items() if method == "post"} == POST_IDS
 
 
 def test_rfc9457_error_mapping_and_required_codes(f4_slice: dict[str, Any]) -> None:
     responses = f4_slice["components"]["responses"]
-    for path_item in f4_slice["paths"].values():
-        for method, op in path_item.items():
-            if method not in {"get", "post", "put", "patch", "delete"}:
+    for (method, path), op_id in EXPECTED_OPS.items():
+        op = f4_slice["paths"][path][method]
+        for status, response in op.get("responses", {}).items():
+            if not status.startswith(("4", "5")):
                 continue
-            for status, response in op.get("responses", {}).items():
-                if not status.startswith(("4", "5")):
-                    continue
-                ref = response.get("$ref")
-                assert ref and ref.startswith("#/components/responses/")
-                response_obj = responses[ref.split("/")[-1]]
-                schema_ref = response_obj["content"]["application/problem+json"]["schema"]["$ref"]
-                assert schema_ref == "#/components/schemas/RelationshipWorkspaceProblemDetailV1"
+            ref = response.get("$ref")
+            assert ref and ref.startswith("#/components/responses/"), (op_id, status)
+            response_obj = responses[ref.split("/")[-1]]
+            schema_ref = response_obj["content"]["application/problem+json"]["schema"]["$ref"]
+            expected = SHARED_PROBLEM_SCHEMAS.get(status, "#/components/schemas/RelationshipWorkspaceProblemDetailV1")
+            assert schema_ref == expected, (op_id, status)
 
     codes = set(f4_slice["components"]["schemas"]["RelationshipWorkspaceProblemCodeV1"]["enum"])
-    assert codes == EXPECTED_CODES
+    assert codes == EXPECTED_CODES | POST_F4_CODES
 
 
 def test_discriminated_command_mapping_is_complete(f4_slice: dict[str, Any]) -> None:
@@ -281,6 +310,9 @@ def test_verify_goal_contract_is_version_bound_and_separate_from_goal_changes(
 
 def test_forbidden_public_surface_absent_in_slice(f4_slice: dict[str, Any]) -> None:
     text = yaml.safe_dump(f4_slice, sort_keys=False).lower()
+    # WC-121 engagement progress intentionally says the server ranks the next action; that is
+    # not a client-controlled rank/reorder surface, so only this phrase is exempt.
+    text = text.replace("server-ranked", "")
     for forbidden in [
         "professional-runtime",
         "constitutional-engine",
