@@ -5,7 +5,7 @@ import 'server-only';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { workbenchExperienceCapabilities } from '@/lib/api/workbench-capabilities';
-import { logServerFailure, readServerResponse } from '@/lib/server-failure';
+import { logServerFailure, logServerInfo, readServerResponse } from '@/lib/server-failure';
 import { readRequestJson } from '@/lib/server-failure-boundary';
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
@@ -117,6 +117,16 @@ export async function proxyWorkbench(
     correlationId,
   });
   const responseHeaders: Record<string, string> = { ...noStore, 'X-Correlation-ID': correlationId };
+  // A customer with no plan yet is an expected state: answer with an explicit empty state instead of a 404 the browser reports as an error.
+  if (
+    method === 'GET' &&
+    upstream.status === 404 &&
+    segments.join('/') === 'plans/current' &&
+    !(typeof payload === 'object' && payload !== null && 'code' in payload && payload.code === 'WORKBENCH_DISABLED')
+  ) {
+    logServerInfo('web.relationships.relationshipid.workbench.plan_absent', { correlationId, status: 404 });
+    return NextResponse.json({ present: false }, { status: 200, headers: responseHeaders });
+  }
   const etag = upstream.headers.get('etag');
   if (etag) responseHeaders.ETag = etag;
   return NextResponse.json(payload ?? {}, { status: upstream.status, headers: responseHeaders });

@@ -11,6 +11,7 @@ import { getRequestI18n } from '@/lib/i18n-server';
 import { type HireQuoteResult, resolveHireQuote } from '@/lib/api/hire-quote';
 import { getIdentitySession } from '@/lib/api/identity';
 import { browseMarketplaceProfessionals } from '@/lib/api/professionals';
+import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { portalMessages } from '@/lib/portal-i18n';
 import { logServerFailure } from '@/lib/server-failure';
@@ -37,6 +38,27 @@ async function needsRegistration(accessToken: string): Promise<boolean> {
     logServerFailure('web.marketplace.identity_session_failed', error);
     // Unknown is treated as registered: the server still refuses an unregistered checkout with its own code.
     return false;
+  }
+}
+
+// The relationships My Agents already lists tell which professionals this customer is trying now.
+async function professionalsWithActiveTrial(accessToken: string): Promise<Set<string>> {
+  try {
+    const { items } = await listEmploymentRelationships(accessToken);
+    return new Set(
+      items
+        .filter(
+          (item) =>
+            item.acquisitionMode === 'TRIAL' &&
+            item.lifecycleState === 'TRIAL_ACTIVE' &&
+            (item.trialStatus === undefined || item.trialStatus === 'ACTIVE')
+        )
+        .map((item) => item.professionalType)
+    );
+  } catch (error) {
+    logServerFailure('web.marketplace.relationships_failed', error);
+    // Unknown is treated as no Trial: starting one again is safe, the server answers the same Trial.
+    return new Set();
   }
 }
 
@@ -79,6 +101,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     // A signed-in person who has not registered has no customer account yet: the price and the checkout both need one,
     // so ask for registration first instead of failing after the contract is accepted.
     const registrationRequired = await needsRegistration(accessToken);
+    const trialTypes = registrationRequired ? new Set<string>() : await professionalsWithActiveTrial(accessToken);
     // The amount is the server-resolved quote from the for-sale packages; the listing itself carries no price.
     const quotes = await Promise.all(
       page.items.map((professional) =>
@@ -185,6 +208,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                     professionalType={professional.professionalType}
                     professionalVersion={professional.version}
                     registrationRequired={registrationRequired}
+                    activeTrial={trialTypes.has(professional.professionalType)}
                     quoteVersion={quote?.quoteVersion}
                     termsVersion={professional.termsVersion}
                     trialAvailable={professional.availableIntents.has('TRIAL')}

@@ -71,7 +71,7 @@ test('WC084-PORTAL-01: customer can navigate server-owned portal summaries', asy
 test('WC084-PORTAL-02: profile and settings expose owned truth and Billing limitation', async ({ page }) => {
   await page.goto('/profile');
   await expect(page.getByLabel('Display name')).toHaveValue('Asha Rao');
-  await expect(page.getByText(/customer-global WBE projection is not yet supplied/)).toBeVisible();
+  await expect(page.getByText('Billing details will appear here once your billing is set up.')).toBeVisible();
   await page.getByLabel('Display name').fill('Asha Rao Updated');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Profile saved.')).toBeVisible();

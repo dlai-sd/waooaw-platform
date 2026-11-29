@@ -69,6 +69,34 @@ describe('workbench proxy route', () => {
     });
   });
 
+  it('answers a plan that does not exist yet with an explicit empty state and no failure log', async () => {
+    const failures = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const information = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(upstream(404, { code: 'WORKBENCH_REQUEST_INVALID', detail: 'The resource was not found.' }));
+    const { GET } = await import('./route');
+
+    const response = await GET(get('/plans/current'), context(['plans', 'current']));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ present: false });
+    expect(failures).not.toHaveBeenCalled();
+    expect(String(information.mock.calls[0][0])).toContain('plan_absent');
+    failures.mockRestore();
+    information.mockRestore();
+  });
+
+  it('keeps a disabled workbench and every other not-found answer as 404', async () => {
+    const { GET } = await import('./route');
+
+    global.fetch = jest.fn().mockResolvedValue(upstream(404, { code: 'WORKBENCH_DISABLED' }));
+    expect((await GET(get('/plans/current'), context(['plans', 'current']))).status).toBe(404);
+
+    global.fetch = jest.fn().mockResolvedValue(upstream(404, { code: 'WORKBENCH_REQUEST_INVALID' }));
+    expect((await GET(get('/goals'), context(['goals']))).status).toBe(404);
+  });
+
   it('forwards only the paging query and rejects paths outside the contract', async () => {
     global.fetch = jest.fn().mockResolvedValue(upstream(200, { items: [] }));
     const { GET } = await import('./route');

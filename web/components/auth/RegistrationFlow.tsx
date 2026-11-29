@@ -33,6 +33,7 @@ type ErrorKind =
   | 'step-up'
   | 'not-sent'
   | 'duplicate'
+  | 'number-taken'
   | 'unavailable';
 const draftKey = 'waooaw:identity:registration-draft';
 
@@ -57,6 +58,8 @@ export function RegistrationFlow({
   });
   const [pending, setPending] = useState(true);
   const [error, setError] = useState<ErrorKind>('');
+  const [changingNumber, setChangingNumber] = useState(false);
+  const numberInput = useRef<HTMLInputElement>(null);
   const keys = useRef(new Map<string, string>());
   const activeRequest = useRef<AbortController>();
 
@@ -89,7 +92,8 @@ export function RegistrationFlow({
           return;
         }
         if (code === 'DUPLICATE_RESOLUTION_REQUIRED') {
-          setError('duplicate');
+          // Refused at the number step: no code was sent and the number can simply be changed.
+          setError(commandBody.action === 'mobile-start' ? 'number-taken' : 'duplicate');
           return;
         }
         if (code === 'IDENTITY_RESOURCE_NOT_ACCESSIBLE') {
@@ -141,6 +145,7 @@ export function RegistrationFlow({
         if (commandBody.action === 'mobile-start') setWhatsappNumber('');
       } else {
         setChallenge(undefined);
+        setChangingNumber(false);
         setRegistration(body as IdentityRegistration);
       }
       return body;
@@ -217,26 +222,29 @@ export function RegistrationFlow({
       : registration?.providerLabel === 'google'
         ? 'Google'
         : undefined;
-  const errorMessage =
-    error === 'duplicate'
-      ? messages.duplicateAccount
-      : error === 'rejected'
-        ? messages.signInRejected
-        : error === 'step-up'
-          ? messages.freshSignInRequired
-          : error === 'restart' || error === 'lost'
-            ? messages.registrationLost
-            : error === 'expired'
-              ? messages.verificationExpired
-              : error === 'invalid-code'
-                ? messages.verificationRejected
-                : error === 'rate-limited'
-                  ? messages.verificationRateLimited
-                  : error === 'not-sent'
-                    ? messages.whatsappVerificationNotSent
-                    : error === 'unavailable'
-                      ? messages.unavailable
-                      : '';
+  const errorMessages: Record<ErrorKind, string> = {
+    '': '',
+    duplicate: messages.duplicateAccount,
+    'number-taken': messages.whatsappNumberTaken,
+    rejected: messages.signInRejected,
+    'step-up': messages.freshSignInRequired,
+    restart: messages.registrationLost,
+    lost: messages.registrationLost,
+    expired: messages.verificationExpired,
+    'invalid-code': messages.verificationRejected,
+    'rate-limited': messages.verificationRateLimited,
+    'not-sent': messages.whatsappVerificationNotSent,
+    unavailable: messages.unavailable,
+  };
+  const errorMessage = errorMessages[error];
+
+  function changeNumber() {
+    setChallenge(undefined);
+    setWhatsappNumber('');
+    setChangingNumber(true);
+    setError('');
+    numberInput.current?.focus();
+  }
 
   function logInCommand() {
     return (
@@ -324,11 +332,13 @@ export function RegistrationFlow({
             {messages.whatsappNumber}
             <input
               autoComplete="tel"
+              autoFocus={changingNumber}
               inputMode="tel"
               maxLength={16}
               name="whatsapp-number"
               pattern="\+[1-9][0-9]{7,14}"
               placeholder="+12345678900"
+              ref={numberInput}
               required
               type="tel"
               value={whatsappNumber}
@@ -341,6 +351,11 @@ export function RegistrationFlow({
             {error === 'unavailable' ? messages.retry : messages.requestWhatsappCode}{' '}
             <Smartphone aria-hidden="true" size={18} />
           </button>
+          {error === 'number-taken' ? (
+            <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
+              {messages.changeWhatsappNumber}
+            </button>
+          ) : null}
           {error === 'unavailable' ? (
             <button
               className="text-command"
@@ -461,7 +476,7 @@ export function RegistrationFlow({
             {errorMessage}
           </p>
         ) : null}
-        {error === 'duplicate' ? logInCommand() : null}
+        {error === 'duplicate' || error === 'number-taken' ? logInCommand() : null}
         {registration.emailVerified && registration.maskedEmail ? (
           <div className="verified-registration-email">
             <label htmlFor="verified-registration-email">{messages.verifiedEmail}</label>
@@ -518,7 +533,7 @@ export function RegistrationFlow({
         {action === 'VERIFY_EMAIL' ? emailVerificationForm() : null}
         {action === 'VERIFY_MOBILE' ? whatsappVerificationForm() : null}
         {action === 'COMPLETE_REGISTRATION' ? (
-          registration.mobileVerified ? (
+          registration.mobileVerified && !changingNumber ? (
             <div className="identity-choice">
               <Smartphone aria-hidden="true" size={28} />
               <p>{messages.whatsappVerified}</p>
@@ -526,6 +541,11 @@ export function RegistrationFlow({
                 <button className="text-command" disabled={pending} onClick={cancelRegistration} type="button">
                   {messages.cancel}
                 </button>
+                {error === 'duplicate' ? (
+                  <button className="text-command" disabled={pending} onClick={changeNumber} type="button">
+                    {messages.changeWhatsappNumber}
+                  </button>
+                ) : null}{' '}
                 <button
                   className="primary-command"
                   disabled={pending}

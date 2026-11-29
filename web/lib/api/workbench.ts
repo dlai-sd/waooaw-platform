@@ -6,7 +6,7 @@ import 'server-only';
 import { Configuration, ResponseError, WorkbenchApi } from '@/lib/api/generated/workbench-v1/src';
 import { workbenchExperienceCapabilities } from '@/lib/api/workbench-capabilities';
 import type { WorkbenchLoad, WorkbenchProjection, WorkbenchSnapshot } from '@/lib/api/workbench-types';
-import { logServerFailure } from '@/lib/server-failure';
+import { logServerFailure, logServerInfo } from '@/lib/server-failure';
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 const init = { cache: 'no-store' } as const;
@@ -22,10 +22,19 @@ async function isDisabled(error: unknown): Promise<boolean> {
   }
 }
 
-async function optional<T>(read: () => Promise<{ raw: Response }>): Promise<T | null> {
+async function isMissing(error: unknown): Promise<boolean> {
+  return error instanceof ResponseError && error.response.status === 404 && !(await isDisabled(error));
+}
+
+async function optional<T>(read: () => Promise<{ raw: Response }>, absentIsExpected = false): Promise<T | null> {
   try {
     return (await (await read()).raw.json()) as T;
   } catch (error) {
+    // A 404 for the current plan only means the customer has no plan yet; it is not a failure.
+    if (absentIsExpected && (await isMissing(error))) {
+      logServerInfo('web.api.workbench.plan_absent', { status: 404 });
+      return null;
+    }
     logServerFailure('web.api.workbench.section_failed', error);
     return null;
   }
@@ -53,7 +62,7 @@ export async function getWorkbench(relationshipId: string, accessToken: string):
 
   const [goals, plan, capabilityList, wallet, evidence, workItems] = await Promise.all([
     optional<WorkbenchSnapshot['goals'] & object>(() => api.listWorkbenchGoalsRaw({ relationshipId }, init)),
-    optional<WorkbenchSnapshot['plan'] & object>(() => api.getCurrentWorkbenchPlanRaw(capabilities, init)),
+    optional<WorkbenchSnapshot['plan'] & object>(() => api.getCurrentWorkbenchPlanRaw(capabilities, init), true),
     optional<WorkbenchSnapshot['capabilities'] & object>(() => api.listWorkbenchCapabilitiesRaw(capabilities, init)),
     projection.audience === 'beneficiary'
       ? Promise.resolve(null)

@@ -3,10 +3,12 @@ import MarketplacePage from '@/app/(application)/marketplace/page';
 import { resolveHireQuote } from '@/lib/api/hire-quote';
 import { getIdentitySession } from '@/lib/api/identity';
 import { browseMarketplaceProfessionals } from '@/lib/api/professionals';
+import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 
 jest.mock('@/lib/api/professionals', () => ({ browseMarketplaceProfessionals: jest.fn() }));
+jest.mock('@/lib/api/relationships', () => ({ listEmploymentRelationships: jest.fn() }));
 jest.mock('@/lib/api/hire-quote', () => ({ resolveHireQuote: jest.fn() }));
 jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn() }));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn() }));
@@ -51,6 +53,7 @@ const listing = {
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready' } as never);
+  jest.mocked(listEmploymentRelationships).mockResolvedValue({ items: [] } as never);
   jest.mocked(getRequestI18n).mockResolvedValue({
     locale: 'en',
     messages: { returnHome: 'Return home' },
@@ -147,6 +150,67 @@ it.each([
   expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Review Hire' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Review free 14-day Trial' })).toBeEnabled();
+});
+
+const relationship = {
+  professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+  acquisitionMode: 'TRIAL',
+  lifecycleState: 'TRIAL_ACTIVE',
+  trialStatus: 'ACTIVE',
+};
+
+it('tells a customer who already has a Trial for this professional, instead of offering another', async () => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(listing as never);
+  jest.mocked(resolveHireQuote).mockResolvedValue({ kind: 'quote', quote });
+  jest.mocked(listEmploymentRelationships).mockResolvedValue({ items: [relationship] } as never);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(listEmploymentRelationships).toHaveBeenCalledWith('visitor-access-token');
+  expect(screen.getByText('You already have a Trial')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Open My Agents' })).toHaveAttribute('href', '/professionals/mine');
+  expect(screen.queryByRole('button', { name: 'Review free 14-day Trial' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Review Hire' })).toBeEnabled();
+});
+
+it.each([
+  ['has no relationships yet', []],
+  ['has a Trial that has ended', [{ ...relationship, trialStatus: 'EXPIRED' }]],
+  ['has a Trial for another professional', [{ ...relationship, professionalType: 'OTHER_PROFESSIONAL' }]],
+  ['has hired this professional', [{ ...relationship, acquisitionMode: 'HIRE', lifecycleState: 'ACTIVE' }]],
+])('still offers the Trial to a customer who %s', async (_name, items) => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(listing as never);
+  jest.mocked(resolveHireQuote).mockResolvedValue({ kind: 'quote', quote });
+  jest.mocked(listEmploymentRelationships).mockResolvedValue({ items } as never);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(screen.getByRole('button', { name: 'Review free 14-day Trial' })).toBeEnabled();
+  expect(screen.queryByText('You already have a Trial')).not.toBeInTheDocument();
+});
+
+it('still offers the Trial when the Trial list cannot be read', async () => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(listing as never);
+  jest.mocked(resolveHireQuote).mockResolvedValue({ kind: 'quote', quote });
+  jest.mocked(listEmploymentRelationships).mockRejectedValue(new Error('upstream unavailable'));
+  jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(screen.getByRole('button', { name: 'Review free 14-day Trial' })).toBeEnabled();
+});
+
+it('does not read relationships for an unregistered customer', async () => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+  jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'registration-required' } as never);
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(listing as never);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(listEmploymentRelationships).not.toHaveBeenCalled();
 });
 
 it('asks an unregistered customer to register and never looks up a price they cannot be quoted', async () => {

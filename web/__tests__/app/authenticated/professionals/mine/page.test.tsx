@@ -142,6 +142,77 @@ describe('MyProfessionalsPage', () => {
     expect(screen.getByText(/Open the conversation and tell your agent what you want/)).toBeVisible();
   });
 
+  it('shows plain wording instead of the internal professional code, and a next step under Setup', async () => {
+    mockListEmploymentRelationships.mockResolvedValue({
+      schemaVersion: '1.0.0',
+      producedAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        {
+          relationshipId: 'relationship-new',
+          agentInstanceId: 'agent-new',
+          professionalDisplayName: 'Digital Marketing Professional',
+          professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+          professionalVersion: '1.0.0',
+          acquisitionMode: 'TRIAL',
+          lifecycleState: 'TRIAL_ACTIVE',
+          unreadState: 'NONE',
+          availabilityState: 'AVAILABLE',
+          currencyState: 'CURRENT',
+          configurationState: 'IN_PROGRESS',
+          enabledSkillCount: 0,
+          pendingSkillCount: 0,
+          performanceSummary: 'No evidenced performance summary is available yet.',
+          billingSummary: 'No current billing amount is available in this summary.',
+          nextActionLabel: 'Open conversation',
+          lastAuthoritativelyConfirmedAt: new Date('2026-08-10T10:00:00Z'),
+          resumeTarget: { surface: 'CONVERSATION', relationshipId: 'relationship-new' },
+        },
+      ],
+    });
+
+    render(await MyProfessionalsPage());
+
+    expect(screen.getByText('Version 1.0.0')).toBeVisible();
+    expect(screen.queryByText(/DIGITAL_MARKETING_LOCAL_SERVICE/)).not.toBeInTheDocument();
+    expect(screen.getByText(/IN PROGRESS/)).toHaveTextContent(
+      'IN PROGRESSOpen the conversation and tell your agent your first goal.'
+    );
+  });
+
+  it('shows no version line when the version is not supplied, and no next step once setup is complete', async () => {
+    mockListEmploymentRelationships.mockResolvedValue({
+      schemaVersion: '1.0.0',
+      producedAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        {
+          relationshipId: 'relationship-done',
+          agentInstanceId: 'agent-done',
+          professionalDisplayName: 'Retention expert',
+          professionalType: 'DMA',
+          acquisitionMode: 'HIRE',
+          lifecycleState: 'ACTIVE',
+          unreadState: 'NONE',
+          availabilityState: 'AVAILABLE',
+          currencyState: 'CURRENT',
+          configurationState: 'COMPLETE',
+          enabledSkillCount: 3,
+          pendingSkillCount: 0,
+          performanceSummary: 'Renewals improved by 4%',
+          billingSummary: 'Next charge ₹2,499',
+          nextActionLabel: 'Open conversation',
+          lastAuthoritativelyConfirmedAt: new Date('2026-08-10T11:00:00Z'),
+          resumeTarget: { surface: 'CONVERSATION', relationshipId: 'relationship-done' },
+        },
+      ],
+    });
+
+    render(await MyProfessionalsPage());
+
+    expect(screen.queryByText(/Version/)).not.toBeInTheDocument();
+    expect(screen.queryByText('DMA')).not.toBeInTheDocument();
+    expect(screen.getByText('COMPLETE')).toHaveTextContent(/^COMPLETE$/);
+  });
+
   it('shows an honest marketplace path when no relationship exists', async () => {
     mockListEmploymentRelationships.mockResolvedValue({
       schemaVersion: '1.0.0',

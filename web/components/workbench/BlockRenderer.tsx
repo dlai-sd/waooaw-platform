@@ -64,7 +64,7 @@ function Row({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function renderKernel(block: WorkbenchBlock, copy: WorkbenchMessages): ReactNode {
+function renderKernel(block: WorkbenchBlock, copy: WorkbenchMessages, showStatusFreshness = true): ReactNode {
   const data = record(block.data);
   switch (block.type) {
     case 'TEXT':
@@ -104,7 +104,9 @@ function renderKernel(block: WorkbenchBlock, copy: WorkbenchMessages): ReactNode
         <dl className="workbench-facts">
           <Row name={copy.toolOverview}>{labelFor(copy.states, text(data.state) ?? '')}</Row>
           <Row name={copy.owner}>{text(data.owner)}</Row>
-          <Row name={copy.freshness}>{labelFor(copy.freshnessStates, text(data.freshness) ?? '')}</Row>
+          {showStatusFreshness ? (
+            <Row name={copy.freshness}>{labelFor(copy.freshnessStates, text(data.freshness) ?? '')}</Row>
+          ) : null}
         </dl>
       );
     case 'METRIC': {
@@ -193,7 +195,16 @@ function Fallback({ block, copy }: { block: WorkbenchBlock; copy: WorkbenchMessa
 }
 
 // A block of an unknown type or a higher version never breaks the page: its declared fallback is shown instead.
-export function BlockRenderer({ block, copy }: { block: WorkbenchBlock; copy: WorkbenchMessages }) {
+// showStatusFreshness is switched off where the page already shows the workbench's own freshness, so one value is shown once.
+export function BlockRenderer({
+  block,
+  copy,
+  showStatusFreshness = true,
+}: {
+  block: WorkbenchBlock;
+  copy: WorkbenchMessages;
+  showStatusFreshness?: boolean;
+}) {
   const renderable = kernelTypes.has(block.type) && block.version <= supportedVersion;
   return (
     <article
@@ -203,7 +214,7 @@ export function BlockRenderer({ block, copy }: { block: WorkbenchBlock; copy: Wo
       data-sensitivity={block.sensitivity}
     >
       <Heading block={block} />
-      {renderable ? renderKernel(block, copy) : <Fallback block={block} copy={copy} />}
+      {renderable ? renderKernel(block, copy, showStatusFreshness) : <Fallback block={block} copy={copy} />}
     </article>
   );
 }

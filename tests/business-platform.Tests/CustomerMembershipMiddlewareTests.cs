@@ -291,7 +291,7 @@ public sealed class CustomerMembershipMiddlewareTests
     [InlineData(
         CustomerWorkspaceError.RecoveryRequired,
         false,
-        LogLevel.Warning,
+        LogLevel.Information,
         "duplicate-resolution"
     )]
     [InlineData(

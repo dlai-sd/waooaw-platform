@@ -62,6 +62,8 @@ const en = {
   duplicateAccount:
     'This email address or WhatsApp number already belongs to a WAOOAW account. Log in with that account to continue. To register a new account instead, use a different WhatsApp number or, if the email address is the one that clashes, sign in with another Google account.',
   duplicateLogIn: 'Log in',
+  whatsappNumberTaken:
+    'This WhatsApp number already belongs to a WAOOAW account, so no code was sent. Use a different number, or log in with that account.',
 } as const;
 
 export type IdentityMessages = { [Key in keyof typeof en]: string };
@@ -90,6 +92,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'यह ईमेल पता या WhatsApp नंबर पहले से एक WAOOAW खाते से जुड़ा है। जारी रखने के लिए उसी खाते से लॉग इन करें। नया खाता बनाना हो तो दूसरा WhatsApp नंबर इस्तेमाल करें, या यदि ईमेल पता टकरा रहा है तो किसी दूसरे Google खाते से साइन इन करें।',
     duplicateLogIn: 'लॉग इन करें',
+    whatsappNumberTaken:
+      'यह WhatsApp नंबर पहले से एक WAOOAW खाते से जुड़ा है, इसलिए कोई कोड नहीं भेजा गया। दूसरा नंबर इस्तेमाल करें, या उसी खाते से लॉग इन करें।',
   },
   mr: {
     whatsappVerificationNotSent:
@@ -114,6 +118,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'हा ईमेल पत्ता किंवा WhatsApp क्रमांक आधीपासून एका WAOOAW खात्याशी जोडलेला आहे. पुढे जाण्यासाठी त्याच खात्याने लॉग इन करा. नवीन खाते हवे असल्यास दुसरा WhatsApp क्रमांक वापरा, किंवा ईमेल पत्ता जुळत असल्यास दुसऱ्या Google खात्याने साइन इन करा.',
     duplicateLogIn: 'लॉग इन करा',
+    whatsappNumberTaken:
+      'हा WhatsApp क्रमांक आधीपासून एका WAOOAW खात्याशी जोडलेला आहे, म्हणून कोणताही कोड पाठवला नाही. दुसरा क्रमांक वापरा, किंवा त्याच खात्याने लॉग इन करा.',
   },
   ta: {
     title: 'உங்கள் WAOOAW கணக்கை உருவாக்குங்கள்',
@@ -136,6 +142,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'இந்த மின்னஞ்சல் முகவரி அல்லது WhatsApp எண் ஏற்கெனவே ஒரு WAOOAW கணக்கில் உள்ளது. தொடர, அதே கணக்கில் உள்நுழையுங்கள். புதிய கணக்கு வேண்டுமெனில் வேறு WhatsApp எண்ணைப் பயன்படுத்துங்கள்; மின்னஞ்சல் முகவரி முரண்பட்டால் வேறு Google கணக்கில் உள்நுழையுங்கள்.',
     duplicateLogIn: 'உள்நுழைக',
+    whatsappNumberTaken:
+      'இந்த WhatsApp எண் ஏற்கெனவே ஒரு WAOOAW கணக்கில் உள்ளது, எனவே குறியீடு எதுவும் அனுப்பப்படவில்லை. வேறு எண்ணைப் பயன்படுத்துங்கள், அல்லது அதே கணக்கில் உள்நுழையுங்கள்.',
   },
   te: {
     title: 'మీ WAOOAW ఖాతాను సృష్టించండి',
@@ -158,6 +166,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'ఈ ఈమెయిల్ చిరునామా లేదా WhatsApp నంబర్ ఇప్పటికే ఒక WAOOAW ఖాతాకు చెందినది. కొనసాగడానికి ఆ ఖాతాతో లాగిన్ అవ్వండి. కొత్త ఖాతా కావాలంటే వేరే WhatsApp నంబర్ ఉపయోగించండి; ఈమెయిల్ చిరునామా సరిపోలితే వేరే Google ఖాతాతో సైన్ ఇన్ చేయండి.',
     duplicateLogIn: 'లాగిన్ అవ్వండి',
+    whatsappNumberTaken:
+      'ఈ WhatsApp నంబర్ ఇప్పటికే ఒక WAOOAW ఖాతాకు చెందినది, కాబట్టి కోడ్ ఏదీ పంపబడలేదు. వేరే నంబర్ ఉపయోగించండి, లేదా ఆ ఖాతాతో లాగిన్ అవ్వండి.',
   },
   kn: {
     title: 'ನಿಮ್ಮ WAOOAW ಖಾತೆಯನ್ನು ರಚಿಸಿ',
@@ -181,6 +191,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'ಈ ಇಮೇಲ್ ವಿಳಾಸ ಅಥವಾ WhatsApp ಸಂಖ್ಯೆ ಈಗಾಗಲೇ ಒಂದು WAOOAW ಖಾತೆಗೆ ಸೇರಿದೆ. ಮುಂದುವರಿಯಲು ಅದೇ ಖಾತೆಯಿಂದ ಲಾಗ್ ಇನ್ ಮಾಡಿ. ಹೊಸ ಖಾತೆ ಬೇಕಿದ್ದರೆ ಬೇರೆ WhatsApp ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ; ಇಮೇಲ್ ವಿಳಾಸ ಹೊಂದಿಕೆಯಾದರೆ ಬೇರೆ Google ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
     duplicateLogIn: 'ಲಾಗ್ ಇನ್ ಮಾಡಿ',
+    whatsappNumberTaken:
+      'ಈ WhatsApp ಸಂಖ್ಯೆ ಈಗಾಗಲೇ ಒಂದು WAOOAW ಖಾತೆಗೆ ಸೇರಿದೆ, ಆದ್ದರಿಂದ ಯಾವುದೇ ಕೋಡ್ ಕಳುಹಿಸಿಲ್ಲ. ಬೇರೆ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ, ಅಥವಾ ಅದೇ ಖಾತೆಯಿಂದ ಲಾಗ್ ಇನ್ ಮಾಡಿ.',
   },
   gu: {
     title: 'તમારું WAOOAW ખાતું બનાવો',
@@ -204,6 +216,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'આ ઈમેલ સરનામું અથવા WhatsApp નંબર પહેલેથી એક WAOOAW ખાતા સાથે જોડાયેલ છે. આગળ વધવા માટે તે જ ખાતાથી લૉગ ઇન કરો. નવું ખાતું જોઈતું હોય તો બીજો WhatsApp નંબર વાપરો, અથવા ઈમેલ સરનામું ટકરાતું હોય તો બીજા Google ખાતાથી સાઇન ઇન કરો.',
     duplicateLogIn: 'લૉગ ઇન કરો',
+    whatsappNumberTaken:
+      'આ WhatsApp નંબર પહેલેથી એક WAOOAW ખાતા સાથે જોડાયેલ છે, તેથી કોઈ કોડ મોકલવામાં આવ્યો નથી. બીજો નંબર વાપરો, અથવા તે જ ખાતાથી લૉગ ઇન કરો.',
   },
   bn: {
     title: 'আপনার WAOOAW অ্যাকাউন্ট তৈরি করুন',
@@ -227,6 +241,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'এই ইমেইল ঠিকানা বা WhatsApp নম্বর ইতিমধ্যে একটি WAOOAW অ্যাকাউন্টের সঙ্গে যুক্ত। চালিয়ে যেতে সেই অ্যাকাউন্টে লগ ইন করুন। নতুন অ্যাকাউন্ট চাইলে অন্য একটি WhatsApp নম্বর ব্যবহার করুন, অথবা ইমেইল ঠিকানা মিলে গেলে অন্য একটি Google অ্যাকাউন্টে সাইন ইন করুন।',
     duplicateLogIn: 'লগ ইন করুন',
+    whatsappNumberTaken:
+      'এই WhatsApp নম্বর ইতিমধ্যে একটি WAOOAW অ্যাকাউন্টের সঙ্গে যুক্ত, তাই কোনো কোড পাঠানো হয়নি। অন্য একটি নম্বর ব্যবহার করুন, অথবা সেই অ্যাকাউন্টে লগ ইন করুন।',
   },
   ml: {
     title: 'നിങ്ങളുടെ WAOOAW അക്കൗണ്ട് സൃഷ്ടിക്കുക',
@@ -250,6 +266,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'ഈ ഇമെയിൽ വിലാസമോ WhatsApp നമ്പറോ ഇതിനകം ഒരു WAOOAW അക്കൗണ്ടിന്റേതാണ്. തുടരാൻ ആ അക്കൗണ്ടിൽ ലോഗിൻ ചെയ്യുക. പുതിയ അക്കൗണ്ട് വേണമെങ്കിൽ മറ്റൊരു WhatsApp നമ്പർ ഉപയോഗിക്കുക; ഇമെയിൽ വിലാസമാണ് ഒത്തുവരുന്നതെങ്കിൽ മറ്റൊരു Google അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.',
     duplicateLogIn: 'ലോഗിൻ ചെയ്യുക',
+    whatsappNumberTaken:
+      'ഈ WhatsApp നമ്പർ ഇതിനകം ഒരു WAOOAW അക്കൗണ്ടിന്റേതാണ്, അതിനാൽ കോഡ് ഒന്നും അയച്ചിട്ടില്ല. മറ്റൊരു നമ്പർ ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ആ അക്കൗണ്ടിൽ ലോഗിൻ ചെയ്യുക.',
   },
   pa: {
     title: 'ਆਪਣਾ WAOOAW ਖਾਤਾ ਬਣਾਓ',
@@ -273,6 +291,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'ਇਹ ਈਮੇਲ ਪਤਾ ਜਾਂ WhatsApp ਨੰਬਰ ਪਹਿਲਾਂ ਹੀ ਇੱਕ WAOOAW ਖਾਤੇ ਨਾਲ ਜੁੜਿਆ ਹੋਇਆ ਹੈ। ਜਾਰੀ ਰੱਖਣ ਲਈ ਉਸੇ ਖਾਤੇ ਨਾਲ ਲੌਗ ਇਨ ਕਰੋ। ਨਵਾਂ ਖਾਤਾ ਚਾਹੀਦਾ ਹੋਵੇ ਤਾਂ ਹੋਰ WhatsApp ਨੰਬਰ ਵਰਤੋ, ਜਾਂ ਜੇ ਈਮੇਲ ਪਤਾ ਮੇਲ ਖਾਂਦਾ ਹੈ ਤਾਂ ਹੋਰ Google ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।',
     duplicateLogIn: 'ਲੌਗ ਇਨ ਕਰੋ',
+    whatsappNumberTaken:
+      'ਇਹ WhatsApp ਨੰਬਰ ਪਹਿਲਾਂ ਹੀ ਇੱਕ WAOOAW ਖਾਤੇ ਨਾਲ ਜੁੜਿਆ ਹੋਇਆ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਕੋਡ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ। ਹੋਰ ਨੰਬਰ ਵਰਤੋ, ਜਾਂ ਉਸੇ ਖਾਤੇ ਨਾਲ ਲੌਗ ਇਨ ਕਰੋ।',
   },
   ur: {
     eyebrow: 'محفوظ رجسٹریشن',
@@ -302,6 +322,8 @@ const translations: Partial<Record<SupportedLocale, Partial<IdentityMessages>>> 
     duplicateAccount:
       'یہ ای میل پتہ یا WhatsApp نمبر پہلے سے ایک WAOOAW اکاؤنٹ سے منسلک ہے۔ جاری رکھنے کے لیے اسی اکاؤنٹ سے سائن اِن کریں۔ نیا اکاؤنٹ بنانا ہو تو دوسرا WhatsApp نمبر استعمال کریں، یا اگر ای میل پتہ ٹکرا رہا ہو تو کسی دوسرے Google اکاؤنٹ سے سائن اِن کریں۔',
     duplicateLogIn: 'سائن اِن کریں',
+    whatsappNumberTaken:
+      'یہ WhatsApp نمبر پہلے سے ایک WAOOAW اکاؤنٹ سے منسلک ہے، اس لیے کوئی کوڈ نہیں بھیجا گیا۔ دوسرا نمبر استعمال کریں، یا اسی اکاؤنٹ سے سائن اِن کریں۔',
   },
 };
 

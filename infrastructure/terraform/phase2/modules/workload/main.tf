@@ -689,6 +689,12 @@ locals {
   conversation_cursor_secret_resource_ids = {
     conversation-cursor-hmac = "${trimsuffix(var.key_vault_secret_resource_ids["business-platform"], "/business-platform")}/conversation-cursor-hmac"
   }
+  voice_content_secret_uris = {
+    voice-content-key = "${trimsuffix(var.key_vault_secret_uris["business-platform"], "/business-platform")}/voice-content-key"
+  }
+  voice_content_secret_resource_ids = {
+    voice-content-key = "${trimsuffix(var.key_vault_secret_resource_ids["business-platform"], "/business-platform")}/voice-content-key"
+  }
   auth_abuse_secret_environment = {
     auth-abuse-digest-key              = "AUTH_ABUSE_DIGEST_KEY"
     (local.auth_redis_password_secret) = "REDIS_PASSWORD"
@@ -819,6 +825,13 @@ resource "azurerm_role_assignment" "continuity_hmac_secret" {
 
 resource "azurerm_role_assignment" "conversation_cursor_secret" {
   for_each             = var.workload_enabled ? local.conversation_cursor_secret_resource_ids : {}
+  scope                = each.value
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.member["business-platform"].principal_id
+}
+
+resource "azurerm_role_assignment" "voice_content_secret" {
+  for_each             = var.workload_enabled ? local.voice_content_secret_resource_ids : {}
   scope                = each.value
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.member["business-platform"].principal_id
@@ -1254,6 +1267,15 @@ resource "azurerm_container_app" "member" {
   }
 
   dynamic "secret" {
+    for_each = each.key == "business-platform" ? local.voice_content_secret_uris : {}
+    content {
+      name                = secret.key
+      identity            = azurerm_user_assigned_identity.member[each.key].id
+      key_vault_secret_id = secret.value
+    }
+  }
+
+  dynamic "secret" {
     for_each = each.key == "web" ? local.auth_abuse_secret_uris : {}
     content {
       name                = secret.key
@@ -1412,6 +1434,14 @@ resource "azurerm_container_app" "member" {
       }
 
       dynamic "env" {
+        for_each = each.key == "business-platform" ? local.voice_content_secret_uris : {}
+        content {
+          name        = "Voice__ContentEncryptionKey"
+          secret_name = env.key
+        }
+      }
+
+      dynamic "env" {
         for_each = each.key == "web" ? local.auth_abuse_secret_environment : {}
         content {
           name        = env.value
@@ -1559,6 +1589,7 @@ resource "azurerm_container_app" "member" {
     azurerm_role_assignment.identity_event_secret,
     azurerm_role_assignment.continuity_hmac_secret,
     azurerm_role_assignment.conversation_cursor_secret,
+    azurerm_role_assignment.voice_content_secret,
     azurerm_role_assignment.auth_abuse_web_secret,
     azurerm_role_assignment.razorpay_secret,
     azurerm_role_assignment.member_database_secret,

@@ -14,6 +14,7 @@ using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.PlatformApprovals;
+using Waooaw.BusinessPlatform.Services.Workbench;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests;
@@ -583,6 +584,128 @@ public sealed class AcquisitionControllerTests
             factory,
             TimeProvider.System
         );
+    }
+
+    private static EmploymentWorkspaceBootstrapper Bootstrapper(
+        ConversationalEmploymentService employment,
+        Func<Task<JsonDocument?>> manifest
+    )
+    {
+        var source = new Mock<IAdmittedExperienceManifestSource>();
+        source
+            .Setup(item =>
+                item.GetAsync(It.IsAny<AdmittedManifestRequest>(), It.IsAny<CancellationToken>())
+            )
+            .Returns(manifest);
+        return new EmploymentWorkspaceBootstrapper(
+            employment,
+            source.Object,
+            Microsoft.Extensions.Options.Options.Create(
+                new EmploymentWorkspaceOptions
+                {
+                    AdmittedManifests =
+                    [
+                        new AdmittedManifestBinding
+                        {
+                            AgentType = "DIGITAL_MARKETING_LOCAL_SERVICE",
+                            AgentVersion = "1.0.0",
+                            ManifestVersion = "1.2.0",
+                        },
+                    ],
+                }
+            ),
+            TimeProvider.System,
+            NullLogger<EmploymentWorkspaceBootstrapper>.Instance
+        );
+    }
+
+    private static Task<JsonDocument?> DmaManifest() =>
+        Task.FromResult<JsonDocument?>(
+            JsonDocument.Parse(
+                File.ReadAllText(
+                    RepositoryPaths.Resolve(
+                        "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json"
+                    )
+                )
+            )
+        );
+
+    [Theory]
+    [InlineData("TRIAL", "TRIAL_ADVISORY")]
+    [InlineData("HIRE", "ACTIVE_BOUNDED")]
+    public async Task WC180_R002_AnAdmittedRelationshipHasItsWorkspaceWhenTheIntentCompletes(
+        string intent,
+        string mode
+    )
+    {
+        var (factory, relationships, trials, membership, _) = TrialHarness();
+        await SeedAdmissionAsync(factory, membership.TenantId);
+        var employment = new ConversationalEmploymentService();
+        var controller = Controller(
+            factory,
+            Catalog(),
+            relationships,
+            membership,
+            trials,
+            workspaces: Bootstrapper(employment, DmaManifest)
+        );
+
+        var created = Assert.IsType<ObjectResult>(
+            await controller.ContinueAsync(
+                ValidRequest(intent),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+
+        var body = Assert.IsType<AcquisitionContinuationResponse>(created.Value);
+        var workspace = employment.GetWorkspace(membership.TenantId, body.RelationshipId);
+        Assert.NotNull(workspace);
+        Assert.Equal(
+            mode,
+            workspace.Workspace.GetProperty("operations").GetProperty("mode").GetString()
+        );
+        Assert.Equal("NOT_STARTED", workspace.Readiness.GetProperty("induction").GetString());
+        Assert.Null(employment.GetWorkspace(Guid.NewGuid(), body.RelationshipId));
+        await using var db = factory.CreateDbContext();
+        Assert.Equal("COMPLETED", Assert.Single(await db.AcquisitionIntents.ToListAsync()).Status);
+    }
+
+    [Fact]
+    public async Task WC180_R002_AFailedWorkspaceStepNeverUndoesTheTrialTheCustomerAlreadyHas()
+    {
+        var (factory, relationships, trials, membership, _) = TrialHarness();
+        await SeedAdmissionAsync(factory, membership.TenantId);
+        var employment = new ConversationalEmploymentService();
+        var controller = Controller(
+            factory,
+            Catalog(),
+            relationships,
+            membership,
+            trials,
+            workspaces: Bootstrapper(
+                employment,
+                () => throw new HttpRequestException("domain adapter unreachable")
+            )
+        );
+
+        var created = Assert.IsType<ObjectResult>(
+            await controller.ContinueAsync(
+                ValidRequest("TRIAL"),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+
+        Assert.Equal(StatusCodes.Status201Created, created.StatusCode);
+        var body = Assert.IsType<AcquisitionContinuationResponse>(created.Value);
+        Assert.Null(employment.GetWorkspace(membership.TenantId, body.RelationshipId));
+        await using var db = factory.CreateDbContext();
+        var relationship = Assert.Single(await db.EmploymentRelationships.ToListAsync());
+        Assert.Equal(EmploymentRelationshipState.TrialActive, relationship.State);
+        Assert.Equal("COMPLETED", Assert.Single(await db.AcquisitionIntents.ToListAsync()).Status);
     }
 
     [Fact]
@@ -1204,7 +1327,8 @@ public sealed class AcquisitionControllerTests
         CustomerWorkspaceMembership? membership,
         RelationshipTrialService? trials = null,
         FakePackageCatalogGateway? packages = null,
-        PlatformProfessionalApprovalService? approvals = null
+        PlatformProfessionalApprovalService? approvals = null,
+        EmploymentWorkspaceBootstrapper? workspaces = null
     )
     {
         var controller = new AcquisitionController(
@@ -1214,7 +1338,8 @@ public sealed class AcquisitionControllerTests
             NullLogger<AcquisitionController>.Instance,
             trials,
             new HireQuoteService(packages ?? DefaultPackages()),
-            approvals
+            approvals,
+            workspaces
         )
         {
             ControllerContext = new ControllerContext

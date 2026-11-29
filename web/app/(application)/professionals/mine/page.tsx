@@ -9,6 +9,7 @@ import type { CustomerPortalDestinationV1 } from '@/lib/api/generated/models/Cus
 import { getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
+import { setupNextStep, versionLabel, type SetupState } from '@/lib/my-agents-wording';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { MyAgentsSelection } from './MyAgentsSelection';
 
@@ -22,6 +23,17 @@ function resumeHref(destination: CustomerPortalDestinationV1): string {
     SETTINGS: '/settings',
   };
   return routes[destination.surface] ?? '/home';
+}
+
+function SetupNextStep({ goalKnown, state }: { goalKnown: boolean; state: SetupState }) {
+  const step = setupNextStep(state, goalKnown);
+  if (!step) return null;
+  return (
+    <>
+      <br />
+      {step}
+    </>
+  );
 }
 
 function EmptyMyAgentsWorkspace() {
@@ -79,13 +91,16 @@ export default async function MyProfessionalsPage() {
                 <span>Engagement mode</span>
                 <strong>{item.acquisitionMode ? `${item.acquisitionMode} MODE` : 'MODE NOT RECORDED'}</strong>
               </p>
-              <p className="agent-version">
-                {item.professionalType} · {item.professionalVersion ?? 'Version unavailable'}
-              </p>
+              {versionLabel(item.professionalVersion) ? (
+                <p className="agent-version">{versionLabel(item.professionalVersion)}</p>
+              ) : null}
               <dl className="agent-facts">
                 <div>
                   <dt>Setup</dt>
-                  <dd>{item.configurationState.replaceAll('_', ' ')}</dd>
+                  <dd>
+                    {item.configurationState.replaceAll('_', ' ')}
+                    <SetupNextStep goalKnown={Boolean(item.currentGoalSummary)} state={item.configurationState} />
+                  </dd>
                 </div>
                 <div>
                   <dt>Skills</dt>

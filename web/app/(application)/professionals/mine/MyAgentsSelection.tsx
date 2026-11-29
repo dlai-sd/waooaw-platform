@@ -43,7 +43,8 @@ export function MyAgentsSelection() {
         <>
           <CheckCircle2 aria-hidden="true" size={20} />
           <span>
-            <strong>{selection.confirmation}</strong> {selection.nextActionLabel}
+            <strong>{selection.confirmation}</strong>
+            {selection.confirmation.endsWith('.') ? '' : '.'} {selection.nextActionLabel}
           </span>
         </>
       ) : null}

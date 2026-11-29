@@ -24,7 +24,7 @@ import {
   resolveSurface,
   type DeclaredEntry,
 } from '@/lib/navigation-model';
-import { readWorkbench, sendWorkbenchCommand } from '@/lib/workbench-client';
+import { isAbsent, readWorkbench, sendWorkbenchCommand } from '@/lib/workbench-client';
 import type { WorkbenchMessages } from '@/lib/workbench-i18n';
 import { AgentContextMenu, type ContextMenuItem } from './AgentContextMenu';
 import { CapabilitiesPanel } from './CapabilitiesPanel';
@@ -51,7 +51,7 @@ export function toolForPurpose(purpose: string, beneficiary: boolean): ToolId {
 
 async function optional<T>(relationshipId: string, path: string): Promise<T | null> {
   const result = await readWorkbench<T>(relationshipId, path);
-  return result.ok ? result.data : null;
+  return result.ok && !isAbsent(result.data) ? result.data : null;
 }
 
 export async function reloadSnapshot(

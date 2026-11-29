@@ -1,0 +1,88 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-180
+contract_path: work-contracts/WC-180-demo-live-walk-defects.md
+contract_digest: 2bf8ba45f1d533303cb69510da21f79f79ae7947637ba7ab9c74841d6b3d8966
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded root cause and Founder-approved fix, an automated test that models the live scenario, then a live read-back on Demo after a Founder-started deployment; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: A Founder-started Demo deployment carries every fix; R001 also needs the new secret seeded by the environment deployment
+  residual_risk: No live read-back exists until the deployment; the walk scripts in tests/demo-customer-walk are the read-back
+  completion_rule: The test passes at the exact head recorded in the PR body and the matching walk step returns the expected result on Demo
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC180-R001
+    source: WC-180 Canonical Requirement Index, R001
+    observable_outcome: 'A customer can read and start a conversation with the agent on every channel; a missing voice key can only make voice unavailable, never the text conversation.'
+    test_path_or_plan: 'tests/business-platform.Tests/Voice/DeferredVoiceContentProtectorTests.cs and tests/pipeline/test_wc180_required_configuration_contract.py; then the conversation read in tests/demo-customer-walk/workspace.mjs after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R002
+    source: WC-180 Canonical Requirement Index, R002
+    observable_outcome: 'A Trial or Hire relationship has exactly one authoritative workspace created at admission and repaired on read, so Induct, Goals and Operations can start and no workspace-not-available limitation shows.'
+    test_path_or_plan: 'tests/business-platform.Tests/Workbench/EmploymentWorkspaceBootstrapperTests.cs, tests/business-platform.Tests/EmploymentWorkspacePostgresIntegrationTests.cs and AcquisitionControllerTests.cs; then the workspace walk after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R003
+    source: WC-180 Canonical Requirement Index, R003
+    observable_outcome: 'A WhatsApp number that already belongs to another account is refused at the number step before any code is sent, and the person can enter a different number.'
+    test_path_or_plan: 'tests/business-platform.Tests/Identity/CustomerIdentityJourneyHttpPostgresTests.cs, web RegistrationFlow.test.tsx and route.test.ts; then tests/demo-customer-walk/duplicate-number.mjs after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R004
+    source: WC-180 Canonical Requirement Index, R004
+    observable_outcome: 'The expanded navigation never covers the page: the page starts at or after the navigation edge in both states.'
+    test_path_or_plan: 'web/tests/contracts/shell-navigation-layout.test.ts and ProtectedAppShellNavigation.test.tsx; then tests/demo-customer-walk/layout.mjs at 1024, 1366 and 1920 pixels.'
+
+  - <<: *defaults
+    requirement_id: WC180-R005
+    source: WC-180 Canonical Requirement Index, R005
+    observable_outcome: 'Customer screens use plain words and do not contradict themselves.'
+    test_path_or_plan: 'web my-agents wording, profile billing and workbench panel tests; the Founder reads the screens after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R006
+    source: WC-180 Canonical Requirement Index, R006
+    observable_outcome: 'An expected answer (no plan yet, duplicate registration) is logged as information and does not show as a failure.'
+    test_path_or_plan: 'web workbench client and registration route tests; the Business Platform identity Postgres test asserts no warning or error line; log check after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R007
+    source: WC-180 Canonical Requirement Index, R007
+    observable_outcome: 'A customer with an active Trial is shown "You already have a Trial" with a link to My Agents instead of the Trial button.'
+    test_path_or_plan: 'web Marketplace page and DisclosureContinuation tests; the second Start Trial step of the walk.'
+
+  - <<: *defaults
+    requirement_id: WC180-R008
+    source: WC-180 Canonical Requirement Index, R008
+    observable_outcome: 'Admission-path queries have a defined order; the EF unordered First warning no longer appears during a Trial.'
+    test_path_or_plan: 'tests/business-platform.Tests/AdmissionQueryOrderingTests.cs; Business Platform log check after deployment.'
+
+  - <<: *defaults
+    requirement_id: WC180-R009
+    source: WC-180 Canonical Requirement Index, R009
+    observable_outcome: 'The live walk is repeatable from the repository and the Trial chain test reaches the workspace.'
+    test_path_or_plan: 'tests/demo-customer-walk/*.mjs run through scripts/run_demo_customer_walk.sh; the Business Platform workspace Postgres test.'
+
+  - <<: *defaults
+    requirement_id: WC180-R010
+    source: WC-180 Canonical Requirement Index, R010
+    observable_outcome: 'Reserved for the next Founder-reported defect.'
+    test_path_or_plan: 'Added as the Founder supplies it.'
+
+  - <<: *defaults
+    requirement_id: WC180-R011
+    source: WC-180 Canonical Requirement Index, R011
+    observable_outcome: 'Professional Runtime execution state survives a restart and a deployment and is isolated by tenant in the database.'
+    test_path_or_plan: 'Next round: a restart test (write, drop the process object, read back) and a two-replica idempotency test; not built in this pull request.'
+
+  - <<: *defaults
+    requirement_id: WC180-R012
+    source: WC-180 Canonical Requirement Index, R012
+    observable_outcome: 'An agent version without a valid experience declaration is not admitted and not offered; an unreachable manifest does not block anyone.'
+    test_path_or_plan: 'Next round: an admission test for each case; not built in this pull request.'

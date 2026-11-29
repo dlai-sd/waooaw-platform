@@ -103,13 +103,16 @@ internal sealed class WorkbenchProjectionFixture
     public Mock<IWorkbenchCommercialReader> Commercial { get; } = new();
     public Mock<IRelationshipEvidenceGateway> EvidenceGateway { get; } = new();
     public Mock<IConversationalEmploymentPersistence> Persistence { get; } = new();
+    public ConversationalEmploymentService Employment { get; private set; } = null!;
+    public EmploymentWorkspaceBootstrapper? Workspaces { get; private set; }
 
     public static async Task<WorkbenchProjectionFixture> CreateAsync(
         RelationshipParticipantRole role = RelationshipParticipantRole.Employer,
         string? professionalVersion = "1.0.0",
         EmploymentRelationshipState state = EmploymentRelationshipState.Active,
         bool withDeclaration = true,
-        Action<JsonNode>? mutateManifest = null
+        Action<JsonNode>? mutateManifest = null,
+        bool withWorkspaceBootstrapper = false
     )
     {
         var fixture = new WorkbenchProjectionFixture { Role = role };
@@ -180,9 +183,36 @@ internal sealed class WorkbenchProjectionFixture
                     )
                 )
                 .ReturnsAsync(() => Manifest(mutateManifest));
+        fixture.Employment = new ConversationalEmploymentService(fixture.Persistence.Object);
+        if (withWorkspaceBootstrapper)
+        {
+            using var manifest = Manifest();
+            fixture.Workspaces = new EmploymentWorkspaceBootstrapper(
+                fixture.Employment,
+                fixture.Manifests.Object,
+                Microsoft.Extensions.Options.Options.Create(
+                    new EmploymentWorkspaceOptions
+                    {
+                        AdmittedManifests =
+                        [
+                            new AdmittedManifestBinding
+                            {
+                                AgentType = AgentType,
+                                AgentVersion = "1.0.0",
+                                ManifestVersion = manifest
+                                    .RootElement.GetProperty("manifestVersion")
+                                    .GetString()!,
+                            },
+                        ],
+                    }
+                ),
+                new FixedClock(Now),
+                NullLogger<EmploymentWorkspaceBootstrapper>.Instance
+            );
+        }
         fixture.Service = new WorkbenchProjectionService(
             relationships,
-            new ConversationalEmploymentService(fixture.Persistence.Object),
+            fixture.Employment,
             fixture.Configuration,
             new PerformanceReviewService(fixture.ReviewStore, constitutional),
             new RelationshipEvidenceService(fixture.EvidenceStore, fixture.EvidenceGateway.Object),
@@ -191,7 +221,8 @@ internal sealed class WorkbenchProjectionFixture
             fixture.Commercial.Object,
             fixture.GoalHistory,
             new FixedClock(Now),
-            NullLogger<WorkbenchProjectionService>.Instance
+            NullLogger<WorkbenchProjectionService>.Instance,
+            fixture.Workspaces
         );
         return fixture;
     }

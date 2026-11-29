@@ -478,6 +478,51 @@ for business outcomes.
 | Inference and candidate patches | AIR | Prompt/knowledge/tool execution | Authoritative relationship commit |
 | Presentation | Web/channels | Generated BP projections/commands | Durable truth or eligibility |
 
+## 9A. Workspace Lifecycle And Creation
+
+**Decision:** ADR-057 (PROPOSED, awaiting Founder acceptance). This section is the specification that Business Platform code
+implements and cites under C-059. It adds no field, state or gate to the protocol above.
+
+### 9A.1 One authoritative workspace
+
+Exactly one authoritative workspace exists per (tenant, relationship), owned by the Business Platform (section 9, CEW-FIT-02).
+The Workbench projection, the Relationship Workspace and the Customer Engagement Workspace are read projections of it plus
+owner projections. The Professional Runtime execution store is an owner source for execution truth, not a second workspace.
+
+### 9A.2 Creation
+
+1. The Business Platform creates workspace version 1 in the same Business Platform-owned transaction that admits the
+   relationship for Trial or Hire (Relationship Admission Gate, section 8).
+2. Version 1 is derived only from the admitted agent version's manifest (section 13) and experience declaration. Its protocol
+   state is as defined in ADR-051; readiness is "induction not started"; it contains no plan.
+3. Creation is idempotent on (tenant, relationship). A repeated admission or replay leaves any existing version unchanged.
+4. Creation grants no authority, changes no C-034 lifecycle state and starts no operation. Later gates (section 8) are
+   unaffected.
+5. The structural validity of a workspace version is defined by `ValidateWorkspace` in
+   `src/business-platform/Services/ConversationalEmploymentService.cs`; that code is the reference for required fields and is
+   not restated here.
+
+### 9A.3 Self-healing
+
+For an `ACTIVE` or `TRIAL_ACTIVE` relationship found without a workspace, the Business Platform creates version 1 once through
+the same idempotent path before serving a read, logs the repair with tenant-safe identifiers, and never overwrites or rewrites
+an existing version. If the admitted agent version declares no experience, the projection states the limitation honestly
+(C-049); no content is invented.
+
+### 9A.4 Isolation
+
+- The workspace is tenant-keyed and protected by row security; no read crosses tenants.
+- Cross-tenant, missing and inaccessible outcomes are indistinguishable (section 11 item 6; CEW-FIT-18).
+- A beneficiary or delegate receives only their audience projection.
+- No client supplies workspace content, tenant or authority; Web, WhatsApp and mobile resolve the same workspace and
+  conversation identity through the Business Platform facade and never create, fork or cache workspace truth
+  (CEW-FIT-02, CEW-FIT-10).
+
+### 9A.5 Acceptance evidence
+
+After Trial admission a workspace exists; two tenants never see each other's; a second admission is a no-op; the Workbench
+projection reports no "workspace not available" limitation for an admitted relationship (ADR-057 fitness F1-F4).
+
 ## 10. Failure, Degradation And Reconciliation
 
 | Failure | Required behavior | Consequential work | Customer projection |

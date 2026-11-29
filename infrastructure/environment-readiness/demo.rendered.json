@@ -1,5 +1,5 @@
 {
-  "catalogDigest": "sha256:8a779e816c9826abbac71918abebcca87c7e44f5274dc075c7f6da0df890d779",
+  "catalogDigest": "sha256:6a9df2223092846ba912d09d4df0f942e7bfc72423e2129c095149909cafd60d",
   "configuration": {
     "capacityProfile": {
       "environment": "demo",
@@ -173,7 +173,7 @@
   },
   "environment": "demo",
   "manifestDigest": "sha256:228720c90c3decd509268cdb980a768391916798d2f08317cc93cceb7247246c",
-  "renderDigest": "sha256:d297e4b51b3bdb771b299a26c1eb604aa4282d03401fa9b69a72cac831705ffc",
+  "renderDigest": "sha256:496209508cbfd97af2e6494463b6053f472aef3c3a499e4b3df2acb4acc2fee1",
   "schemaVersion": "1.0",
   "secretBindings": [
     {
@@ -292,6 +292,17 @@
       "id": "conversation-cursor-hmac",
       "principal": "business-platform",
       "reference": "kv://kv-waooaw-demo/secrets/conversation-cursor-hmac"
+    },
+    {
+      "allowedOperations": [
+        "get"
+      ],
+      "consumers": [
+        "business-platform:Voice__ContentEncryptionKey"
+      ],
+      "id": "voice-content-key",
+      "principal": "business-platform",
+      "reference": "kv://kv-waooaw-demo/secrets/voice-content-key"
     },
     {
       "allowedOperations": [

@@ -29,6 +29,7 @@ export type WorkbenchMessages = {
   declaredNotAvailable: string;
   nextStep: string;
   nothingNeeded: string;
+  startWithIntroduction: string;
   readiness: string;
   readinessInduction: string;
   readinessPlan: string;
@@ -139,6 +140,7 @@ const en: WorkbenchMessages = {
   declaredNotAvailable: 'This opens after your first approval.',
   nextStep: 'Recommended next step',
   nothingNeeded: 'Nothing needs your attention.',
+  startWithIntroduction: 'Start by telling your agent about your business and your first goal.',
   readiness: 'Readiness',
   readinessInduction: 'Induction',
   readinessPlan: 'Plan',
@@ -314,6 +316,7 @@ const hi: WorkbenchMessages = {
   declaredNotAvailable: 'यह आपकी पहली मंज़ूरी के बाद खुलेगा।',
   nextStep: 'सुझाया गया अगला कदम',
   nothingNeeded: 'आपके ध्यान की कोई ज़रूरत नहीं है।',
+  startWithIntroduction: 'शुरुआत में अपने एजेंट को अपने व्यवसाय और अपने पहले लक्ष्य के बारे में बताइए।',
   readiness: 'तैयारी',
   readinessInduction: 'परिचय',
   readinessPlan: 'योजना',
