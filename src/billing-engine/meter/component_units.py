@@ -86,13 +86,13 @@ class ComponentUnitReceipt:
     replayed: bool
 
 
-def released_units(
-    quantity: int, cadence: str | None, period_start: datetime, period_end: datetime, at: datetime
-) -> int:
+def released_units(quantity: int, cadence: str | None, period_start: datetime, period_end: datetime, at: datetime) -> int:
     """Units released at ``at`` on the declared cadence.
 
-    Pacing is floor(quantity * elapsed / period) on whole elapsed days, so a unit opens at the first day
-    boundary at or after its exact fractional time; WEEKLY steps on whole elapsed weeks; UPFRONT releases all.
+    Pacing opens unit k at the first day boundary at or after the start of its slice, (k - 1) * period / quantity, so
+    the first unit is usable from day one and the last one opens before the period ends (WC-180: with the earlier
+    floor(quantity * elapsed / period) the last unit opened exactly at the period end, so a customer who paid for N
+    units could only ever use N - 1). WEEKLY steps on whole elapsed weeks; UPFRONT releases all.
     """
     start, end, now = as_utc(period_start), as_utc(period_end), as_utc(at)
     if now < start:
@@ -103,7 +103,7 @@ def released_units(
     elapsed_days = (now - start).days
     if cadence == "WEEKLY":
         elapsed_days = elapsed_days - elapsed_days % DAYS_PER_WEEK
-    return min(quantity, quantity * elapsed_days // period_days)
+    return min(quantity, quantity * elapsed_days // period_days + 1)
 
 
 def cost_tolerance_verdict(
@@ -213,9 +213,7 @@ class ComponentUnitService:
         if outcome != "COMPLETED":
             raise ComponentUnitError(COMPONENT_OUTCOME_NOT_COMPLETED)
         await self._lock(tenant_id, relationship_id, component_id)
-        replay = await self._replay(
-            tenant_id, relationship_id, component_id, idempotency_key, "CONSUME", completion_evidence_id
-        )
+        replay = await self._replay(tenant_id, relationship_id, component_id, idempotency_key, "CONSUME", completion_evidence_id)
         if replay is not None:
             return await self._receipt(period, replay, replayed=True)
         used = await self._used(period)
@@ -255,7 +253,12 @@ class ComponentUnitService:
         if len(active) >= period.quantity:
             raise ComponentUnitError(COMPONENT_SLOTS_FULL)
         entry_id = await self._insert(
-            period, "SELECT", idempotency_key, self._now(), units=1, item_ref=item_ref,
+            period,
+            "SELECT",
+            idempotency_key,
+            self._now(),
+            units=1,
+            item_ref=item_ref,
             completion_evidence_id=connection_proof,
         )
         return await self._receipt(period, entry_id, replayed=False)
@@ -289,11 +292,20 @@ class ComponentUnitService:
             raise ComponentUnitError(COMPONENT_SWAP_LIMIT)
         now = self._now()
         await self._insert(
-            period, "DESELECT", uuid5(NAMESPACE_URL, f"deselect:{idempotency_key}"), now, units=-1,
+            period,
+            "DESELECT",
+            uuid5(NAMESPACE_URL, f"deselect:{idempotency_key}"),
+            now,
+            units=-1,
             item_ref=old_item_ref,
         )
         entry_id = await self._insert(
-            period, "SWAP", idempotency_key, now, units=1, item_ref=new_item_ref,
+            period,
+            "SWAP",
+            idempotency_key,
+            now,
+            units=1,
+            item_ref=new_item_ref,
             completion_evidence_id=connection_proof,
         )
         return await self._receipt(period, entry_id, replayed=False)
@@ -303,17 +315,13 @@ class ComponentUnitService:
     ) -> ComponentUnitReceipt:
         period = await self._current(tenant_id, relationship_id, component_id, "SELECTED")
         await self._lock(tenant_id, relationship_id, component_id)
-        replay = await self._replay(
-            tenant_id, relationship_id, component_id, idempotency_key, "DESELECT", None, item_ref
-        )
+        replay = await self._replay(tenant_id, relationship_id, component_id, idempotency_key, "DESELECT", None, item_ref)
         if replay is not None:
             return await self._receipt(period, replay, replayed=True)
         active, _ = await self._selection(period)
         if item_ref not in active:
             raise ComponentUnitError(COMPONENT_ITEM_UNKNOWN)
-        entry_id = await self._insert(
-            period, "DESELECT", idempotency_key, self._now(), units=-1, item_ref=item_ref
-        )
+        entry_id = await self._insert(period, "DESELECT", idempotency_key, self._now(), units=-1, item_ref=item_ref)
         return await self._receipt(period, entry_id, replayed=False)
 
     async def record_access(
@@ -339,21 +347,15 @@ class ComponentUnitService:
         """CAPACITY counts one unit when its session closes; a session counts once."""
         period = await self._current(tenant_id, relationship_id, component_id, "CAPACITY")
         await self._lock(tenant_id, relationship_id, component_id)
-        replay = await self._replay(
-            tenant_id, relationship_id, component_id, idempotency_key, "CLOSE", None, session_ref
-        )
+        replay = await self._replay(tenant_id, relationship_id, component_id, idempotency_key, "CLOSE", None, session_ref)
         if replay is not None:
             return await self._receipt(period, replay, replayed=True)
         if await self._used(period) >= period.quantity:
             raise ComponentUnitError(COMPONENT_EXHAUSTED)
-        entry_id = await self._insert(
-            period, "CLOSE", idempotency_key, self._now(), units=1, item_ref=session_ref
-        )
+        entry_id = await self._insert(period, "CLOSE", idempotency_key, self._now(), units=1, item_ref=session_ref)
         return await self._receipt(period, entry_id, replayed=False)
 
-    async def available_units(
-        self, tenant_id: UUID, relationship_id: UUID, component_id: str, at: datetime | None = None
-    ) -> int:
+    async def available_units(self, tenant_id: UUID, relationship_id: UUID, component_id: str, at: datetime | None = None) -> int:
         """Units still open to consume now: released by pacing minus already counted."""
         moment = at or self._now()
         period = await self._current(tenant_id, relationship_id, component_id, None, at=moment)
@@ -362,9 +364,7 @@ class ComponentUnitService:
             released = period.quantity
         return max(0, released - await self._used(period))
 
-    async def balances(
-        self, tenant_id: UUID, relationship_id: UUID, at: datetime | None = None
-    ) -> list[ComponentBalance]:
+    async def balances(self, tenant_id: UUID, relationship_id: UUID, at: datetime | None = None) -> list[ComponentBalance]:
         """Every component of the period in force at ``at``, in business terms (never cost)."""
         moment = at or self._now()
         result: list[ComponentBalance] = []
@@ -423,15 +423,20 @@ class ComponentUnitService:
             clauses.append("component_id = :component")
             params["component"] = component_id
         rows = (
-            await self._session.execute(
-                _stmt(
-                    "SELECT * FROM business.component_units WHERE " + " AND ".join(clauses)
-                    + " ORDER BY period_start DESC, component_id",
-                    *datetime_params,
-                ),
-                params,
+            (
+                await self._session.execute(
+                    _stmt(
+                        "SELECT * FROM business.component_units WHERE "
+                        + " AND ".join(clauses)
+                        + " ORDER BY period_start DESC, component_id",
+                        *datetime_params,
+                    ),
+                    params,
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         return [
             ComponentPeriod(
                 tenant_id=UUID(str(row["tenant_id"])),
@@ -457,9 +462,7 @@ class ComponentUnitService:
         *,
         at: datetime | None = None,
     ) -> ComponentPeriod:
-        found = await self._periods(
-            tenant_id, relationship_id, None, at=at or self._now(), component_id=component_id
-        )
+        found = await self._periods(tenant_id, relationship_id, None, at=at or self._now(), component_id=component_id)
         if not found:
             raise ComponentUnitError(COMPONENT_UNKNOWN)
         period = found[0]
@@ -527,9 +530,7 @@ class ComponentUnitService:
     ) -> UUID | None:
         """The earlier entry of this request, found by key or by evidence; a changed request conflicts."""
         evidence_clause = (
-            " OR (component_id = :component AND completion_evidence_id = :evidence)"
-            if evidence_id is not None
-            else ""
+            " OR (component_id = :component AND completion_evidence_id = :evidence)" if evidence_id is not None else ""
         )
         params: dict[str, object] = {
             "tenant": str(tenant_id),
@@ -540,9 +541,10 @@ class ComponentUnitService:
             params["component"] = component_id
             params["evidence"] = str(evidence_id)
         row = (
-            await self._session.execute(
-                text(
-                    f"""
+            (
+                await self._session.execute(
+                    text(
+                        f"""
                     SELECT entry_id, component_id, entry_kind, completion_evidence_id, item_ref
                     FROM business.component_unit_entries
                     WHERE tenant_id = :tenant AND relationship_id = :relationship
@@ -550,10 +552,13 @@ class ComponentUnitService:
                     ORDER BY CASE WHEN idempotency_key = :key THEN 0 ELSE 1 END
                     LIMIT 1
                     """
-                ),
-                params,
+                    ),
+                    params,
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         if row is None:
             return None
         same = (

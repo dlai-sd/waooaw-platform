@@ -27,6 +27,40 @@ public sealed class EmploymentWorkspaceOptions
     /// version was qualified with (the agent's compatibility tuple). An agent version without a binding gets no workspace.
     /// </summary>
     public List<AdmittedManifestBinding> AdmittedManifests { get; set; } = [];
+
+    /// <summary>
+    /// The latest approved manifest wins (Founder decision 2026-11-29): several bindings for one agent version resolve to
+    /// the highest manifest version. Null means the deployment has no manifest for that agent version.
+    /// </summary>
+    public AdmittedManifestBinding? ResolveBinding(string? agentType, string? agentVersion) =>
+        string.IsNullOrWhiteSpace(agentType) || string.IsNullOrWhiteSpace(agentVersion)
+            ? null
+            : AdmittedManifests
+                .Where(item =>
+                    string.Equals(item.AgentType, agentType, StringComparison.Ordinal)
+                    && string.Equals(item.AgentVersion, agentVersion, StringComparison.Ordinal)
+                    && !string.IsNullOrWhiteSpace(item.ManifestVersion)
+                )
+                .OrderByDescending(
+                    item =>
+                        Version.TryParse(item.ManifestVersion, out var parsed)
+                            ? parsed
+                            : new Version(0, 0),
+                    Comparer<Version>.Default
+                )
+                .ThenByDescending(item => item.ManifestVersion, StringComparer.Ordinal)
+                .FirstOrDefault();
+}
+
+/// <summary>
+/// Whether an agent version carries the experience declaration that is its assurance contract (WC180-R012).
+/// Unknown is a transient fault (the manifest owner could not be reached) and never refuses anyone.
+/// </summary>
+public enum ExperienceDeclarationState
+{
+    Declared,
+    NotDeclared,
+    Unknown,
 }
 
 /// <summary>Who asks the manifest owner for the admitted manifest; the owner signs the call for this actor.</summary>
@@ -157,82 +191,127 @@ public sealed class EmploymentWorkspaceBootstrapper(
         return new(EmploymentWorkspaceEnsureStatus.NotCreated, reason);
     }
 
-    private sealed record ManifestRead(
-        ExperienceDeclaration? Declaration,
-        string? ManifestVersion,
-        string Reason
-    );
-
-    private async Task<ManifestRead> ReadDeclarationAsync(
-        EmploymentRelationship relationship,
+    /// <summary>
+    /// Answers whether the agent version can be assured to a customer, before any relationship exists. The signed
+    /// manifest call needs a relationship and tenant, so the caller passes the ones the acquisition plans to create.
+    /// </summary>
+    public async Task<ExperienceDeclarationState> ProbeAsync(
+        string agentType,
+        string agentVersion,
+        Guid tenantId,
+        Guid relationshipId,
         EmploymentWorkspaceCaller caller,
         CancellationToken ct
     )
     {
-        if (
-            string.IsNullOrWhiteSpace(relationship.ProfessionalType)
-            || string.IsNullOrWhiteSpace(relationship.ProfessionalVersion)
-        )
-            return new(null, null, "AGENT_VERSION_UNKNOWN");
-        // Latest approved manifest wins (Founder decision 2026-11-29): several bindings for one agent version resolve to
-        // the highest manifest version; a newer manifest later adds a workspace version, it never rewrites version 1.
-        var binding = options
-            .Value.AdmittedManifests.Where(item =>
-                string.Equals(
-                    item.AgentType,
-                    relationship.ProfessionalType,
-                    StringComparison.Ordinal
-                )
-                && string.Equals(
-                    item.AgentVersion,
-                    relationship.ProfessionalVersion,
-                    StringComparison.Ordinal
-                )
-                && !string.IsNullOrWhiteSpace(item.ManifestVersion)
-            )
-            .OrderByDescending(
-                item =>
-                    Version.TryParse(item.ManifestVersion, out var parsed)
-                        ? parsed
-                        : new Version(0, 0),
-                Comparer<Version>.Default
-            )
-            .ThenByDescending(item => item.ManifestVersion, StringComparer.Ordinal)
-            .FirstOrDefault();
+        try
+        {
+            var read = await ReadDeclarationAsync(
+                agentType,
+                agentVersion,
+                tenantId,
+                relationshipId,
+                caller,
+                ct
+            );
+            logger.LogInformation(
+                "employment_experience_probe tenant={TenantHash} state={State} reason={Reason}",
+                WorkbenchProjectionService.Hash(tenantId),
+                read.State,
+                read.Reason
+            );
+            return read.State;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                "employment_experience_probe_failed tenant={TenantHash} kind={Kind}",
+                WorkbenchProjectionService.Hash(tenantId),
+                exception.GetType().Name
+            );
+            return ExperienceDeclarationState.Unknown;
+        }
+    }
+
+    private sealed record ManifestRead(
+        ExperienceDeclaration? Declaration,
+        string? ManifestVersion,
+        string Reason,
+        ExperienceDeclarationState State
+    );
+
+    private Task<ManifestRead> ReadDeclarationAsync(
+        EmploymentRelationship relationship,
+        EmploymentWorkspaceCaller caller,
+        CancellationToken ct
+    ) =>
+        ReadDeclarationAsync(
+            relationship.ProfessionalType,
+            relationship.ProfessionalVersion,
+            relationship.TenantId,
+            relationship.RelationshipId,
+            caller,
+            ct
+        );
+
+    private async Task<ManifestRead> ReadDeclarationAsync(
+        string agentType,
+        string? agentVersion,
+        Guid tenantId,
+        Guid relationshipId,
+        EmploymentWorkspaceCaller caller,
+        CancellationToken ct
+    )
+    {
+        if (string.IsNullOrWhiteSpace(agentType) || string.IsNullOrWhiteSpace(agentVersion))
+            return new(null, null, "AGENT_VERSION_UNKNOWN", ExperienceDeclarationState.NotDeclared);
+        // A newer manifest later adds a workspace version, it never rewrites version 1.
+        var binding = options.Value.ResolveBinding(agentType, agentVersion);
         if (binding is null)
-            return new(null, null, "MANIFEST_NOT_BOUND");
+            return new(null, null, "MANIFEST_NOT_BOUND", ExperienceDeclarationState.NotDeclared);
         // The manifest source caches and shares its documents, so this one is never disposed here.
         var manifest = await manifests.GetAsync(
             new AdmittedManifestRequest(
-                relationship.ProfessionalType,
-                relationship.ProfessionalVersion,
+                agentType,
+                agentVersion,
                 binding.ManifestVersion,
                 caller.ActorSubject,
                 caller.EffectiveRole,
-                relationship.TenantId,
-                relationship.RelationshipId,
+                tenantId,
+                relationshipId,
                 caller.CorrelationId
             ),
             ct
         );
         if (manifest is null)
-            return new(null, null, "MANIFEST_UNAVAILABLE");
+            return new(null, null, "MANIFEST_UNAVAILABLE", ExperienceDeclarationState.Unknown);
         var root = manifest.RootElement;
         if (
-            Text(root, "agentType") != relationship.ProfessionalType
-            || Text(root, "agentVersion") != relationship.ProfessionalVersion
+            Text(root, "agentType") != agentType
+            || Text(root, "agentVersion") != agentVersion
             || Text(root, "manifestVersion") != binding.ManifestVersion
         )
-            return new(null, null, "MANIFEST_IDENTITY_MISMATCH");
+            return new(
+                null,
+                null,
+                "MANIFEST_IDENTITY_MISMATCH",
+                ExperienceDeclarationState.NotDeclared
+            );
         var scan = ExperienceManifestScanner.Scan(root);
         if (scan.ExperienceCapable)
-            return new(scan.Declaration, binding.ManifestVersion, "DECLARED");
+            return new(
+                scan.Declaration,
+                binding.ManifestVersion,
+                "DECLARED",
+                ExperienceDeclarationState.Declared
+            );
         return new(
             null,
             null,
             scan.State == ExperienceScanResult.NotDeclared
                 ? "EXPERIENCE_NOT_DECLARED"
-                : "EXPERIENCE_INCOMPATIBLE"
+                : "EXPERIENCE_INCOMPATIBLE",
+            ExperienceDeclarationState.NotDeclared
         );
     }
 

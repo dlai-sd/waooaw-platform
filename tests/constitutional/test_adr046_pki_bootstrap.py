@@ -32,13 +32,27 @@ PRIVATE_SPECS = {
 WBE_PRICING_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-pricing-admin.openapi.yaml"
 WBE_WALLET_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-wallet-private.openapi.yaml"
 WBE_MONEY_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-money-controls.openapi.yaml"
+WBE_EMPLOYMENT_SPEC = REPO_ROOT / "architecture/reference/api-specs/conversational-employment-wbe.openapi.yaml"
+# x-internal operations in the PR spec that Business Platform never calls (no caller in
+# src/business-platform), so the registry correctly stays fail-closed with no grant until a
+# caller exists: WC-062 voice orchestration, PAAS session read/end, approval signalling.
+UNCALLED_INTERNAL_OPERATIONS = {
+    "startVoiceOrchestrationInternal",
+    "getVoiceOrchestrationInternal",
+    "cancelVoiceOrchestrationInternal",
+    "getPAASSession",
+    "endPAASSession",
+    "signalApprovalDecision",
+}
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def _operations(path: Path, route_marker: str = "relationship") -> set[tuple[str, str, str, int]]:
+def _operations(
+    path: Path, route_marker: str = "relationship", *, require_internal: bool = True
+) -> set[tuple[str, str, str, int]]:
     spec = _load_yaml(path)
     major = int(spec["info"]["version"].split(".", maxsplit=1)[0])
     return {
@@ -46,8 +60,9 @@ def _operations(path: Path, route_marker: str = "relationship") -> set[tuple[str
         for route, path_item in spec["paths"].items()
         for method, operation in path_item.items()
         if method in {"get", "post", "put", "patch", "delete"}
-        and operation.get("x-internal") is True
+        and (operation.get("x-internal") is True or not require_internal)
         and route_marker in route
+        and operation["operationId"] not in UNCALLED_INTERNAL_OPERATIONS
     }
 
 
@@ -84,7 +99,11 @@ def test_registry_exactly_matches_private_f4_operations() -> None:
             (grant["method"], grant["route"], grant["operation"], grant["contract_major"])
         )
 
+    # Registry grew after WC-034 F4: PR conversation-execution and PAAS session routes
+    # (not relationship-named) and the WC-115 WBE employment-eligibility candidate spec.
     expected = {target: _operations(spec_path) for target, spec_path in PRIVATE_SPECS.items()}
+    expected["professional-runtime"] = _operations(PRIVATE_SPECS["professional-runtime"], "/api/v1/")
+    expected["billing-engine"] |= _operations(WBE_EMPLOYMENT_SPEC, "/internal/v1/", require_internal=False)
     expected["billing-engine"] |= _operations(WBE_PRICING_SPEC, "/internal/v1/pricing/")
     expected["billing-engine"] |= _operations(WBE_WALLET_SPEC, "/internal/v1/")
     expected["billing-engine"] |= _operations(WBE_MONEY_SPEC, "/internal/v1/money/")

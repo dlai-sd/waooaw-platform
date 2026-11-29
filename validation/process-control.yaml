@@ -1,11 +1,11 @@
 schema: waooaw.process-control/v2
-revision: 10
-version: r010-0e5298c42ece
+revision: 11
+version: r011-2a4ecdfc840a
 authoritative_ref: origin/main
 bootstrap_first: constitution/BOOTSTRAP.md
 source_digests:
   .githooks/pre-push: 67981f07886a6d0084a42d74dc5b1b426ad95467da75a672a774c9fe41a6cc68
-  .github/agent-context/office-platform-it-expert.md: 5439ca106dad1594872e4dcaa7b3c1e108a04a1d71c374964a4544224aa04c76
+  .github/agent-context/office-platform-it-expert.md: 5652149fcf54619ecabd202e03c606f0af81182597d0223c787e10c3ddd5c21c
   .github/copilot-instructions.md: 27da05f7128fd73e5b583823a5d53b4904140cd95055e328c2cc0d10c001104a
   architecture/reference/dockerfiles/Dockerfile.test-runner: 855d9ae729104b7730ad903c30dafcbcdaa143b17d7f98b847f5c7825725e2dd
   constitution/BOOTSTRAP.md: 0ed4085f6e7f7375900e983c41eafd95353e7eb7b23a2ef26f802b1a7a8e0437
@@ -16,7 +16,7 @@ source_digests:
   scripts/validate_requirement_ledger.py: ff398b112b0b0c2a5875307b570ca79c342ece09bc903472d956c92cba44d010
   scripts/verify_process_control.py: e34bb4fe85463bba6bd25e5bcb333c5777232befe0c2e115a863bcaef6a881da
   standards/AI-RESOURCE-GOVERNANCE.md: a9068a21b567ffa02cc822e5f18144059a38c6dedf4ee6af5beb4c45637512ef
-  standards/CI-VALIDATION-SPEED-POLICY.md: 1f7f3825c79acc90f0ee04a8380dad27bd9dd6b57edeca18591154790e078293
+  standards/CI-VALIDATION-SPEED-POLICY.md: 68f3a54c4b52c0c10d94c25d8d57c78a6924ffc8f55e1236e60c9af12570c7e8
   tests/pipeline/test_platform_it_process_intake.py: f3409e70c728efd0c740c9410cce74494fa1c9eaa21779e65a156b557b129cb2
   tests/pipeline/test_platform_it_story_commentary.py: dd8e639a4bb743bbeda42fbc7cb935693e641f8e0e9204bf23b51f406c27177a
   tests/pipeline/test_pre_push_binding_hook.py: 9ab86aac26c5717135d19811fe324af371cd7d79646fb913121021a161338018

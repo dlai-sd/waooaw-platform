@@ -8,11 +8,13 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent))
 
 from markup.package_engine import ThreadRate  # noqa: E402
 from pricing.declarations import ManifestDeclarationSource  # noqa: E402
-from pricing.models import ActorContext, EffectiveRole, PricingKind  # noqa: E402
+from pricing.models import ActorContext, EffectiveRole, PricingDraftInvalid, PricingKind  # noqa: E402
 from pricing.service import PricingService  # noqa: E402
 from pricing.validators import canonical_body, parse_body, subject_key_for  # noqa: E402
 from pricing_support import (  # noqa: E402
@@ -31,6 +33,7 @@ ROW = re.compile(
     re.DOTALL,
 )
 ADMIN = ActorContext("admin-1", EffectiveRole.PRICING_ADMIN)
+FOUNDER = ActorContext("founder-1", EffectiveRole.FOUNDER, step_up=True)
 
 
 def _rows() -> list[tuple[str, str, str, dict]]:
@@ -113,6 +116,12 @@ async def test_the_illustrative_package_cannot_be_authorized_on_demo():
 
     result = await service.create_draft(ADMIN, PricingKind.PACKAGE, package)
 
-    codes = {violation.code for violation in result.violations}
-    assert {"PACKAGE_COMPONENT_NOT_AVAILABLE", "RECIPE_THREAD_NOT_AUTHORIZED"} <= codes
+    # Since WC-136 (c17270ab) the component availability gate runs only when a package is opened for sale
+    # (activate_for_sale, also reported as simulation warnings), not when a draft is saved.
+    assert {violation.code for violation in result.violations} == {"RECIPE_THREAD_NOT_AUTHORIZED"}
     assert result.version.state.value == "DRAFT"
+
+    effective = repository.seed(PricingKind.PACKAGE, result.version.subject_key, package)
+    with pytest.raises(PricingDraftInvalid) as refused:
+        await service.activate_for_sale(FOUNDER, effective.version_id)
+    assert "PACKAGE_COMPONENT_NOT_AVAILABLE" in {violation.code for violation in refused.value.violations}

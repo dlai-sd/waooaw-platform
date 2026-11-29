@@ -132,6 +132,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               const quoted = quotes[index];
               const quote = quoted.kind === 'quote' ? quoted.quote : undefined;
               const hireOffered = professional.availableIntents.has('HIRE');
+              const notOpenYet = professional.eligibility.eligible === false;
               return (
                 <li className="marketplace-offer" key={`${professional.professionalType}:${professional.version}`}>
                   <header className="marketplace-offer-heading">
@@ -142,9 +143,9 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                       <p className="eyebrow">Growth professional</p>
                       <h2>{professional.displayName}</h2>
                     </div>
-                    <span className="offer-available">
+                    <span className={notOpenYet ? 'offer-available offer-unavailable' : 'offer-available'}>
                       <span aria-hidden="true" />
-                      Available now
+                      {notOpenYet ? 'Not open yet' : 'Available now'}
                     </span>
                   </header>
                   {professional.suitability?.[0] ? (
@@ -203,6 +204,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                     disclosureRevision={professional.disclosureRevision}
                     hireUnavailable={hireOffered && !quote}
                     hireUnavailableReason={quoted.kind === 'unavailable' ? 'temporary' : 'not-for-sale'}
+                    notOpenYet={notOpenYet}
                     packageCode={quote?.packageCode}
                     priceInrPaise={quote?.grossAmountInrPaise}
                     professionalType={professional.professionalType}

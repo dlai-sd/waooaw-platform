@@ -17,6 +17,7 @@
 | V7 | The full suite and the coverage gate (90% line, 80% branch) stay authoritative on merge to `main` and on the nightly run. A faster path may select tests on a PR; it may not lower the thresholds. |
 | V8 | A pre-check node starts the moment its own dependencies pass and never waits for unrelated nodes (`run_prechecks` in `scripts/precheck_orchestrator.py`). Declare real dependencies only; an unnecessary dependency serialises the graph. |
 | V9 | PR preparation has one path: `scripts/prepare_pr_body.sh`. It reuses its own exact-head precheck and lifecycle evidence (`<body>.precheck-evidence.json`, `<body>.runtime-evidence.json`) automatically; a second bind of the same head must cost seconds. Never pass `--precheck-evidence-file` or `--runtime-evidence-file` by hand, never run `scripts/run_goal006_runtime_lifecycle_gate.sh` yourself to prepare a PR, and use `--no-reuse` only to disprove a suspected stale reuse. Bind the body to the new head with `--allow-unpushed-head --update-pr N` before every push to a branch with an open PR; `.githooks/pre-push` refuses the push otherwise. Never bypass with `--no-verify`. |
+| V10 | Pre-checks run once per candidate, in PR preparation (`scripts/prepare_pr_body.sh`, `run_ci_prechecks`), not on every commit. The commit hook (`.githooks/pre-commit`) does nothing; `commit-msg` still checks the message and `pre-push` still checks the exact-head binding. Founder direction 2026-11-29: a repair commit used to cost 10 to 40 minutes of repeated gates. Before committing, run the narrow formatter and linter for the files you changed (csharpier, biome, ruff) so PR preparation does not find what a 10-second check would have found.
 
 ## 2. Where things live
 
@@ -36,6 +37,7 @@
 | V7 | Coverage thresholds in the Business Platform gate | Coverage below 90% line or 80% branch fails the gate |
 | V6, V8 | Not enforced by a test: review against this policy | |
 | V9 | `tests/pipeline/test_pre_push_binding_hook.py` (hook behaviour and process-control pinning), `test_exact_head_evidence_written_by_an_earlier_run_is_reused_and_stale_evidence_is_not` in `tests/pipeline/test_prepare_pr_body.py` | A push whose open PR body is not bound to the pushed head is refused; evidence for another head, base, file set, gate configuration or runner is never reused; unpinning the hook fails the test |
+| V10 | `test_precommit_does_not_run_prechecks_and_pr_preparation_runs_them_once` in `tests/validation_control/test_runner_contracts.py` | A pre-commit hook that runs gates again, or a PR preparation that stops running them, fails the test |
 
 When you add a pre-check node, add its dependency in the same change; the V1 test fails until you do.
 

@@ -86,9 +86,14 @@ class TestWriteLlmFiles:
         import runner.llm_codegen as lc
         monkeypatch.setattr(lc, "REPO_ROOT", tmp_path)
         files = {"src/svc/x.py": "x = 1\n"}
-        written = write_llm_files(files)
+        written = write_llm_files(files, task_id="WC027-01a")
         assert "src/svc/x.py" in written
-        assert (tmp_path / "src" / "svc" / "x.py").read_text() == "x = 1\n"
+        # ADR-030 Amendment 2 Decision B: write_llm_files prepends the authoritative C-059 header.
+        assert (tmp_path / "src" / "svc" / "x.py").read_text() == (
+            "# Implements: work-contracts/WC-027-*.md §WC027-01a\n"
+            "# constitutional_basis: C-059 (Implementation Traceability)\n"
+            "x = 1\n"
+        )
 
     def test_creates_parent_dirs(self, tmp_path, monkeypatch):
         import runner.llm_codegen as lc

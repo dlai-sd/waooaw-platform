@@ -2,10 +2,20 @@
 // Constitutional basis: C-009, C-048, C-059, C-063
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
 
 namespace Waooaw.BusinessPlatform.Services;
 
-public sealed record ProfessionalEligibility(bool Eligible, string Explanation);
+/// <param name="ExperienceNotDeclared">
+/// Set when the offer is closed only because the agent version has no experience declaration (WC180-R012); the
+/// acquisition refuses it with its own plain reason. It is not part of the public contract.
+/// </param>
+public sealed record ProfessionalEligibility(
+    bool Eligible,
+    string Explanation,
+    [property: JsonIgnore] bool ExperienceNotDeclared = false
+);
 
 public sealed record ProfessionalSkillDisclosure(
     string SkillId,
@@ -64,10 +74,21 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
         PropertyNameCaseInsensitive = true,
     };
 
-    private readonly IReadOnlyList<ProfessionalCatalogManifest> _manifests;
+    public const string NotOpenYetExplanation = "This professional is not open yet.";
 
-    public ProfessionalCatalog(IHostEnvironment environment)
+    private readonly IReadOnlyList<ProfessionalCatalogManifest> _manifests;
+    private readonly IOptions<EmploymentWorkspaceOptions>? _workspace;
+
+    /// <param name="workspace">
+    /// The deployment's admitted-manifest bindings. When supplied, an agent version without a binding has no experience
+    /// declaration to assure and is not offered (WC180-R012); when omitted, no binding rule applies.
+    /// </param>
+    public ProfessionalCatalog(
+        IHostEnvironment environment,
+        IOptions<EmploymentWorkspaceOptions>? workspace = null
+    )
     {
+        _workspace = workspace;
         var roots = new List<string> { environment.ContentRootPath };
         if (File.Exists(Path.Combine(environment.ContentRootPath, "business-platform.csproj")))
         {
@@ -108,7 +129,7 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
                 manifest.ProjectionVersion,
                 manifest.DisplayName,
                 manifest.Suitability,
-                new ProfessionalEligibility(true, manifest.EligibilityExplanation)
+                EligibilityFor(manifest)
             ))
             .ToList();
     }
@@ -138,9 +159,16 @@ public sealed class ProfessionalCatalog : IProfessionalCatalog
                 manifest.CustomerRights,
                 manifest.Trial,
                 manifest.EvidencePosture,
-                new ProfessionalEligibility(true, manifest.EligibilityExplanation)
+                EligibilityFor(manifest)
             );
     }
+
+    private ProfessionalEligibility EligibilityFor(ProfessionalCatalogManifest manifest) =>
+        _workspace is not null
+        && _workspace.Value.ResolveBinding(manifest.ProfessionalType, manifest.ProjectionVersion)
+            is null
+            ? new ProfessionalEligibility(false, NotOpenYetExplanation, true)
+            : new ProfessionalEligibility(true, manifest.EligibilityExplanation);
 
     public IReadOnlyList<ProfessionalDisclosure> Browse(string? professionalType, string? query)
     {

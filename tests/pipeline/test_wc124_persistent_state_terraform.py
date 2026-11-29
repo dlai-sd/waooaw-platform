@@ -36,14 +36,8 @@ def test_demo_and_uat_create_protected_private_flexible_servers_only() -> None:
     production = read("environments/prod/foundation/main.tf")
 
     assert 'resource "azurerm_postgresql_flexible_server" "persistent_state"' in foundation
-    assert (
-        'resource "azurerm_postgresql_flexible_server_database" "persistent_state"'
-        in foundation
-    )
-    assert (
-        '["waooaw_application", "waooaw_keycloak", "waooaw_temporal", '
-        '"waooaw_temporal_visibility"]'
-    ) in foundation
+    assert 'resource "azurerm_postgresql_flexible_server_database" "persistent_state"' in foundation
+    assert ('["waooaw_application", "waooaw_keycloak", "waooaw_temporal", "waooaw_temporal_visibility"]') in foundation
     assert '["waooaw_application", "waooaw_keycloak"]' in foundation
     assert 'sku_name                      = "B_Standard_B1ms"' in foundation
     assert "storage_mb                    = 32768" in foundation
@@ -69,8 +63,7 @@ def test_pgbouncer_is_digest_pinned_private_and_zero_idle() -> None:
 
     assert 'name                         = "ca-${var.environment}-pgbouncer"' in workload
     assert (
-        'image  = "docker.io/pgbouncer/pgbouncer@sha256:'
-        'e8162131a43c54cd0ac7941e66eaaa802c5e5a49036f41b41260b70b290feea9"'
+        'image  = "docker.io/pgbouncer/pgbouncer@sha256:e8162131a43c54cd0ac7941e66eaaa802c5e5a49036f41b41260b70b290feea9"'
     ) in workload
     assert "min_replicas = 1" in workload
     assert 'value = "transaction"' in workload
@@ -78,10 +71,7 @@ def test_pgbouncer_is_digest_pinned_private_and_zero_idle() -> None:
     assert "external_enabled = false" in workload
     assert 'name = "DATABASES"' in workload
     assert "waooaw_temporal = host=${var.postgresql_server_fqdn} port=5432 pool_mode=session pool_size=8" in workload
-    assert (
-        "waooaw_temporal_visibility = host=${var.postgresql_server_fqdn} port=5432 pool_mode=session pool_size=8"
-        in workload
-    )
+    assert "waooaw_temporal_visibility = host=${var.postgresql_server_fqdn} port=5432 pool_mode=session pool_size=8" in workload
     assert 'resource "azurerm_container_app_job" "temporal_startup_qualification"' in workload
     assert '"qualification_seconds":60' in workload
     assert "query_wait_timeout" in workload
@@ -95,12 +85,11 @@ def test_pgbouncer_is_digest_pinned_private_and_zero_idle() -> None:
     controller_script = controller.split("args = [<<-EOT", 1)[1].split("EOT", 1)[0]
     assert not [line for line in controller_script.splitlines() if "psql" in line and not line.strip().startswith("#")]
     assert (
-        'image   = "docker.io/library/postgres@sha256:'
-        '0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab"'
+        'image   = "docker.io/library/postgres@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab"'
     ) in sampler
     assert "--dbname pgbouncer --csv --command 'SHOW POOLS;'" in sampler
     # Samples and exit signals travel over replica loopback; WC-091 forbids EmptyDir in the module.
-    assert 'nc -l -p 17300 > /tmp/pool-samples.tar &' in controller
+    assert "nc -l -p 17300 > /tmp/pool-samples.tar &" in controller
     assert "printf 'exited\\n' | nc -w 2 127.0.0.1 17301" in controller
     assert 'tar -C "$out" -cf - . | nc -w 5 127.0.0.1 17300' in sampler
     assert "nc -l -p 17301 > /tmp/temporal-exited &" in sampler
@@ -137,17 +126,31 @@ def test_cloud_applications_have_no_authority_sidecars_or_localhost_routes() -> 
     assert "wc091-demo-temporal-postgres" not in workload
     assert 'value = "localhost"' not in workload
     assert 'name                = "database-credential"' in workload
-    assert 'name        = each.key == "billing-engine" ? "DATABASE_URL"' in workload
+    assert 'name        = contains(["billing-engine", "professional-runtime"], each.key) ? "DATABASE_URL"' in workload
+    # professional-runtime (WC-180 durable execution state) gets DATABASE_URL from the database-credential Key Vault reference, never a literal.
+    assert re.search(r'database_members = toset\(\[[^\]]*"professional-runtime",\s*\]\)', workload)
+    assert re.search(
+        r"contains\(local\.database_members, each\.key\) \? \[1\] : \[\]\s*content \{\s*"
+        r'name\s*= "database-credential"\s*identity\s*= [^\n]+\s*'
+        r"key_vault_secret_id = var\.database_secret_uris\[each\.key\]\s*\}",
+        workload,
+    )
+    assert re.search(
+        r"contains\(local\.database_members, each\.key\) \? \[1\] : \[\]\s*content \{\s*"
+        r'name\s*= contains\(\["billing-engine", "professional-runtime"\], each\.key\) \? "DATABASE_URL" '
+        r': "ConnectionStrings__DefaultConnection"\s*secret_name = "database-credential"\s*\}',
+        workload,
+    )
 
 
 def test_only_pgbouncer_and_bounded_migrations_receive_the_server_hostname() -> None:
     workload = read("modules/workload/main.tf")
-    assert 'value = var.postgresql_server_fqdn' in workload
-    assert 'value = local.pgbouncer_host' in workload
+    assert "value = var.postgresql_server_fqdn" in workload
+    assert "value = local.pgbouncer_host" in workload
     assert "database_secret_resource_ids[each.key]" in workload
-    assert "database_secret_resource_ids[\"keycloak\"]" in workload
-    assert "database_secret_resource_ids[\"temporal\"]" in workload
-    assert "database_secret_resource_ids[\"pgbouncer\"]" in workload
+    assert 'database_secret_resource_ids["keycloak"]' in workload
+    assert 'database_secret_resource_ids["temporal"]' in workload
+    assert 'database_secret_resource_ids["pgbouncer"]' in workload
 
 
 def test_temporal_and_keycloak_use_pgbouncer_and_distinct_roles() -> None:

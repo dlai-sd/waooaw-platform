@@ -2591,6 +2591,12 @@ select:focus-visible,
   border-radius: 50%;
   background: var(--green);
 }
+.offer-available.offer-unavailable {
+  color: var(--muted, var(--ink));
+}
+.offer-available.offer-unavailable > span {
+  background: currentColor;
+}
 .offer-promise {
   max-width: 38rem;
   margin: .75rem .8rem .25rem;

@@ -40,7 +40,7 @@ const listing = {
       capabilitySignals: ['Customer Profiling', 'Market Research', 'Content Strategy'],
       limitations: ['No guaranteed outcome'],
       customerRights: ['Stop at any time'],
-      eligibility: { isEligible: true, explanation: 'Available for your business.' },
+      eligibility: { eligible: true, explanation: 'Available for your business.' },
       trial: { available: true, durationDays: 14, paidApiCallsAllowed: false, externalActionsAllowed: false },
       evidencePosture: 'Every claim links to retained evidence.',
       offerabilityState: 'OFFERABLE',
@@ -118,6 +118,31 @@ it('uses the canonical disclosure route and preserves each available intent', as
 
   expect(screen.getByRole('heading', { name: 'Hire checkout' })).toBeInTheDocument();
   expect(screen.getByRole('checkbox')).not.toBeChecked();
+});
+
+it('shows a professional without an experience declaration as not open yet, with no Trial or Hire choice', async () => {
+  jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+  jest.mocked(browseMarketplaceProfessionals).mockResolvedValue({
+    ...listing,
+    items: [
+      {
+        ...listing.items[0],
+        availableIntents: new Set(),
+        eligibility: { eligible: false, explanation: 'This professional is not open yet.' },
+        offerabilityState: 'NOT_OFFERABLE',
+        nextAction: 'NONE',
+      },
+    ],
+  } as never);
+
+  render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+  expect(resolveHireQuote).not.toHaveBeenCalled();
+  expect(screen.getByRole('heading', { name: 'This professional is not open yet.' })).toBeInTheDocument();
+  expect(screen.getByText('Not open yet')).toBeInTheDocument();
+  expect(screen.queryByText('Available now')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Review free 14-day Trial' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Review Hire' })).not.toBeInTheDocument();
 });
 
 it('shows the amount from the for-sale package quote and never the descriptor price in the listing', async () => {

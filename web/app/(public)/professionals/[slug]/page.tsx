@@ -157,6 +157,7 @@ export default async function ProfessionalPage({ params, searchParams }: Profess
       <DisclosureContinuation
         disclosureRevision={disclosureRevision}
         initialIntent={intent}
+        notOpenYet={disclosure?.eligibility.eligible === false}
         professionalType={professionalType}
         professionalVersion={version}
         termsVersion={termsVersion}

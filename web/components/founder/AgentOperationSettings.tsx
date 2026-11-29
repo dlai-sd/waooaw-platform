@@ -175,7 +175,7 @@ export function AgentOperationSettings({ initial, copy }: { initial: OperationSe
             {copy.allowanceByType}
             <textarea
               onChange={(event) => setOverrides(event.target.value)}
-              placeholder="DIGITAL_MARKETING_LOCAL_SERVICE=500"
+              placeholder="AGENT_KIND=500"
               value={overrides}
             />
           </label>

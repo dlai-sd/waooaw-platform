@@ -65,6 +65,7 @@ def parse_wc_tasks(sprint: str) -> dict[str, list[str]]:
     known_statuses = {
         "pending",
         "done",
+        "completed",
         "failed",
         "in-progress",
         "failed_structural",
@@ -90,7 +91,7 @@ def parse_wc_tasks(sprint: str) -> dict[str, list[str]]:
         status = cells[-3].strip().lower()
         if status not in known_statuses:
             status = "pending"
-        if status in ("done", "skipped_idempotent"):
+        if status in ("done", "completed", "skipped_idempotent"):
             result["done"].append(task_id)
         elif status in ("failed", "failed_structural", "failed_transient", "failed_terminal", "skipped_cascade"):
             result["failed"].append(task_id)

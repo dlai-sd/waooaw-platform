@@ -33,6 +33,7 @@ locals {
     "constitutional-engine",
     "business-platform",
     "billing-engine",
+    "professional-runtime",
   ])
   active_members               = var.workload_enabled ? local.release_members : toset([])
   runtime_dependencies_enabled = var.dependency_activation_enabled || var.application_activation_enabled
@@ -564,7 +565,10 @@ locals {
         provider_alias     = "facebook"
         provider_namespace = "urn:waooaw:identity:${var.environment}:facebook:customer-login:v1"
       }))
-    } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, local.whatsapp_provider_runtime, local.visitor_conversation_runtime, local.feature_settings_runtime["business-platform"], local.provider_credentials_runtime["business-platform"])
+    } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, {
+      # Same value as phoneIdentity.internalAudience in infrastructure/identity-config/environments/<env>.json, which the issuer must stamp on every proof.
+      PhoneIdentity__Audience = "waooaw-phone-identity-${var.environment}"
+    }, local.whatsapp_provider_runtime, local.visitor_conversation_runtime, local.feature_settings_runtime["business-platform"], local.provider_credentials_runtime["business-platform"])
     "professional-runtime" = merge({
       AIR_TRANSCRIPTION_BASE_URL    = local.service_urls.ai_runtime
       CONSTITUTIONAL_ENGINE_ADDRESS = "ca-${var.environment}-constitutional-engine:80"
@@ -694,6 +698,12 @@ locals {
   }
   voice_content_secret_resource_ids = {
     voice-content-key = "${trimsuffix(var.key_vault_secret_resource_ids["business-platform"], "/business-platform")}/voice-content-key"
+  }
+  phone_identity_secret_uris = {
+    phone-identity-signing-key = "${trimsuffix(var.key_vault_secret_uris["business-platform"], "/business-platform")}/phone-identity-signing-key"
+  }
+  phone_identity_secret_resource_ids = {
+    phone-identity-signing-key = "${trimsuffix(var.key_vault_secret_resource_ids["business-platform"], "/business-platform")}/phone-identity-signing-key"
   }
   auth_abuse_secret_environment = {
     auth-abuse-digest-key              = "AUTH_ABUSE_DIGEST_KEY"
@@ -832,6 +842,13 @@ resource "azurerm_role_assignment" "conversation_cursor_secret" {
 
 resource "azurerm_role_assignment" "voice_content_secret" {
   for_each             = var.workload_enabled ? local.voice_content_secret_resource_ids : {}
+  scope                = each.value
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.member["business-platform"].principal_id
+}
+
+resource "azurerm_role_assignment" "phone_identity_secret" {
+  for_each             = var.workload_enabled ? local.phone_identity_secret_resource_ids : {}
   scope                = each.value
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.member["business-platform"].principal_id
@@ -1276,6 +1293,15 @@ resource "azurerm_container_app" "member" {
   }
 
   dynamic "secret" {
+    for_each = each.key == "business-platform" ? local.phone_identity_secret_uris : {}
+    content {
+      name                = secret.key
+      identity            = azurerm_user_assigned_identity.member[each.key].id
+      key_vault_secret_id = secret.value
+    }
+  }
+
+  dynamic "secret" {
     for_each = each.key == "web" ? local.auth_abuse_secret_uris : {}
     content {
       name                = secret.key
@@ -1380,7 +1406,7 @@ resource "azurerm_container_app" "member" {
       dynamic "env" {
         for_each = var.persistent_state_enabled && contains(local.database_members, each.key) ? [1] : []
         content {
-          name        = each.key == "billing-engine" ? "DATABASE_URL" : "ConnectionStrings__DefaultConnection"
+          name        = contains(["billing-engine", "professional-runtime"], each.key) ? "DATABASE_URL" : "ConnectionStrings__DefaultConnection"
           secret_name = "database-credential"
         }
       }
@@ -1437,6 +1463,14 @@ resource "azurerm_container_app" "member" {
         for_each = each.key == "business-platform" ? local.voice_content_secret_uris : {}
         content {
           name        = "Voice__ContentEncryptionKey"
+          secret_name = env.key
+        }
+      }
+
+      dynamic "env" {
+        for_each = each.key == "business-platform" ? local.phone_identity_secret_uris : {}
+        content {
+          name        = "PhoneIdentity__SigningKey"
           secret_name = env.key
         }
       }
@@ -1590,6 +1624,7 @@ resource "azurerm_container_app" "member" {
     azurerm_role_assignment.continuity_hmac_secret,
     azurerm_role_assignment.conversation_cursor_secret,
     azurerm_role_assignment.voice_content_secret,
+    azurerm_role_assignment.phone_identity_secret,
     azurerm_role_assignment.auth_abuse_web_secret,
     azurerm_role_assignment.razorpay_secret,
     azurerm_role_assignment.member_database_secret,

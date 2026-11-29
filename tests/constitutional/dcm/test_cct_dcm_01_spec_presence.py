@@ -28,6 +28,9 @@ EXCLUDED = {
     "AGENT-AUTHORING-GUIDE.md",
     "CONSTITUTIONAL_DNA.md",
     "AGENT-BASE-SPEC.md",
+    # WC-034 Phase A EA capability-gap assessment, not an agent spec; the
+    # Platform IT Expert spec it amends carries the DCM.
+    "platform-it-expert-nextjs-skill-proposal-input.md",
 }
 
 AGENT_SPECS = [

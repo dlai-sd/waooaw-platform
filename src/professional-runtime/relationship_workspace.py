@@ -8,17 +8,26 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import uuid
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from threading import Lock
 from typing import Annotated, Literal
 
 from cryptography import x509
 from fastapi import APIRouter, FastAPI, Header, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+
+from execution_state_persistence import (
+    AsyncpgSqlExecutor,
+    ControlRecord,
+    ExecutionStateBackend,
+    ExecutionStateUnavailableError,
+    InMemoryExecutionState,
+    PostgresExecutionState,
+)
 
 from runtime_workload_credentials import (
     CredentialHolder,
@@ -51,6 +60,11 @@ TARGET_NAME = "professional-runtime"
 SERVICE_LINK_ROUTE = "/internal/v1/service-link"
 SERVICE_LINK_OPERATION = "probeServiceLink"
 logger = logging.getLogger(__name__)
+DATABASE_URL_ENVIRONMENT = "DATABASE_URL"
+
+
+def _json(model: BaseModel) -> str:
+    return model.model_dump_json(by_alias=True)
 
 
 class StrictModel(BaseModel):
@@ -155,29 +169,32 @@ class RelationshipTrialStartResult(StrictModel):
     replayed: bool
 
 
-@dataclass(frozen=True)
-class StoredControl:
-    binding: tuple[str, ...]
-    request_digest: str
-    receipt: ExecutionControlReceipt
-    outcome: ExecutionControlOutcome
-
-
 class RelationshipExecutionStore:
-    """Thread-safe owner state with explicit unavailable defaults and replay semantics."""
+    """Owner state with explicit unavailable defaults and replay semantics.
 
-    def __init__(self) -> None:
-        self._projections: dict[tuple[str, uuid.UUID], ExecutionProjection] = {}
-        self._controls: dict[uuid.UUID, StoredControl] = {}
-        self._idempotency: dict[tuple[str, ...], uuid.UUID] = {}
-        self._trials: dict[tuple[str, uuid.UUID], RelationshipTrialStartResult] = {}
-        self._work: dict[tuple[str, uuid.UUID, uuid.UUID], ExecutionWorkItem] = {}
-        self._lock = Lock()
+    The state lives in a backend: durable PostgreSQL when the runtime has a database URL, process memory otherwise.
+    Every write is committed by the backend before the method returns, so an HTTP answer is never produced from state
+    that a restart, a second replica or a deployment could lose. Nothing is cached in the process: a replica that
+    held a copy would answer from state another replica has since changed, so every read goes to the backend.
+    """
+
+    def __init__(self, backend: ExecutionStateBackend | None = None) -> None:
+        self._backend: ExecutionStateBackend = backend if backend is not None else InMemoryExecutionState()
+
+    @property
+    def durable(self) -> bool:
+        return self._backend.durable
 
     def projection(self, tenant_id: str, relationship_id: uuid.UUID) -> ExecutionProjection:
-        with self._lock:
-            projection = self._projections.get((tenant_id, relationship_id))
-        return projection or ExecutionProjection(
+        body: str | None = None
+        try:
+            with self._backend.transaction(tenant_id) as transaction:
+                body = transaction.get_projection(relationship_id)
+        except ExecutionStateUnavailableError:
+            logger.error("execution_state read failed operation=projection; answering unavailable", exc_info=True)
+        if body is not None:
+            return ExecutionProjection.model_validate_json(body)
+        return ExecutionProjection(
             schemaVersion=SCHEMA_VERSION,
             relationshipId=relationship_id,
             projectionVersion="unavailable-1",
@@ -186,14 +203,14 @@ class RelationshipExecutionStore:
         )
 
     def set_projection(self, tenant_id: str, projection: ExecutionProjection) -> None:
-        with self._lock:
-            self._projections[(tenant_id, projection.relationship_id)] = projection
+        with self._backend.transaction(tenant_id, projection.relationship_id) as transaction:
+            transaction.put_projection(projection.relationship_id, projection.projection_version, _json(projection))
 
     def record_work(self, tenant_id: str, relationship_id: uuid.UUID, item: ExecutionWorkItem) -> None:
-        key = (tenant_id, relationship_id, item.work_item_id)
-        with self._lock:
-            current = self._work.get(key)
-            if current is not None:
+        with self._backend.transaction(tenant_id, relationship_id) as transaction:
+            stored = transaction.get_work_item(relationship_id, item.work_item_id)
+            if stored is not None:
+                current = ExecutionWorkItem.model_validate_json(stored)
                 immutable_binding = (
                     current.agent_instance_id == item.agent_instance_id
                     and current.skill_id == item.skill_id
@@ -202,14 +219,11 @@ class RelationshipExecutionStore:
                 )
                 if not immutable_binding or item.revision <= current.revision:
                     raise ServiceAuthError("EXECUTION_WORK_REVISION_CONFLICT")
-            self._work[key] = item
-            items = [
-                value
-                for (owner_tenant, owner_relationship, _), value in self._work.items()
-                if (owner_tenant, owner_relationship) == (tenant_id, relationship_id)
-            ]
+            if not transaction.put_work_item(relationship_id, item.work_item_id, item.revision, _json(item)):
+                raise ServiceAuthError("EXECUTION_WORK_REVISION_CONFLICT")
+            items = [ExecutionWorkItem.model_validate_json(value) for value in transaction.list_work_items(relationship_id)]
             revision = max(value.revision for value in items)
-            self._projections[(tenant_id, relationship_id)] = ExecutionProjection(
+            projection = ExecutionProjection(
                 schemaVersion=SCHEMA_VERSION,
                 relationshipId=relationship_id,
                 projectionVersion=f"work-{revision}",
@@ -217,6 +231,7 @@ class RelationshipExecutionStore:
                 producedAt=item.updated_at,
                 items=sorted(items, key=lambda value: str(value.work_item_id)),
             )
+            transaction.put_projection(relationship_id, projection.projection_version, _json(projection))
 
     def is_current_work_item(
         self,
@@ -229,20 +244,27 @@ class RelationshipExecutionStore:
         skill_id: str,
         skill_version: str,
     ) -> bool:
-        with self._lock:
-            projection = self._projections.get((tenant_id, relationship_id))
-            item = self._work.get((tenant_id, relationship_id, work_item_id))
-            return bool(
-                projection is not None
-                and projection.state == "CURRENT"
-                and item is not None
-                and item.revision == revision
-                and item.invocation_id == invocation_id
-                and str(item.agent_instance_id) == str(agent_instance_id)
-                and item.skill_id == skill_id
-                and item.skill_version == skill_version
-                and item.state in {"PENDING", "RUNNING", "PARTIAL"}
-            )
+        try:
+            with self._backend.transaction(tenant_id) as transaction:
+                projection_body = transaction.get_projection(relationship_id)
+                item_body = transaction.get_work_item(relationship_id, work_item_id)
+        except ExecutionStateUnavailableError:
+            # Fail closed: work that cannot be proven current must not run.
+            logger.error("execution_state read failed operation=work_item_current; refusing", exc_info=True)
+            return False
+        if projection_body is None or item_body is None:
+            return False
+        projection = ExecutionProjection.model_validate_json(projection_body)
+        item = ExecutionWorkItem.model_validate_json(item_body)
+        return bool(
+            projection.state == "CURRENT"
+            and item.revision == revision
+            and item.invocation_id == invocation_id
+            and str(item.agent_instance_id) == str(agent_instance_id)
+            and item.skill_id == skill_id
+            and item.skill_version == skill_version
+            and item.state in {"PENDING", "RUNNING", "PARTIAL"}
+        )
 
     def submit(
         self,
@@ -251,23 +273,19 @@ class RelationshipExecutionStore:
         idempotency_key: str,
         request_digest: str,
     ) -> ExecutionControlReceipt:
-        binding = (
-            context.actor_subject,
-            context.tenant_id,
-            context.relationship_id,
-            context.operation,
-            idempotency_key,
-        )
         relationship_id = uuid.UUID(context.relationship_id)
-        with self._lock:
-            existing_id = self._idempotency.get(binding)
+        with self._backend.transaction(context.tenant_id, relationship_id) as transaction:
+            existing_id = transaction.find_control_id(relationship_id, context.actor_subject, context.operation, idempotency_key)
             if existing_id is not None:
-                existing = self._controls[existing_id]
+                existing = transaction.get_control(existing_id)
+                if existing is None:
+                    raise ExecutionStateUnavailableError("The idempotency record has no control")
                 if existing.request_digest != request_digest:
                     raise ServiceAuthError("EXECUTION_IDEMPOTENCY_CONFLICT")
-                return existing.receipt.model_copy(update={"replayed": True})
+                return ExecutionControlReceipt.model_validate_json(existing.receipt_json).model_copy(update={"replayed": True})
 
-            projection = self._projections.get((context.tenant_id, relationship_id))
+            projection_body = transaction.get_projection(relationship_id)
+            projection = None if projection_body is None else ExecutionProjection.model_validate_json(projection_body)
             status: ControlStatus
             if projection is None or projection.state != "CURRENT":
                 status = "BLOCKED"
@@ -293,16 +311,20 @@ class RelationshipExecutionStore:
                 relationshipId=relationship_id,
                 resolvedAt=accepted_at if status in {"BLOCKED", "CONFLICT"} else None,
             )
-            self._idempotency[binding] = control_id
-            self._controls[control_id] = StoredControl(binding, request_digest, receipt, outcome)
+            transaction.put_control(
+                ControlRecord(control_id, relationship_id, request_digest, _json(receipt), _json(outcome)),
+                context.actor_subject,
+                context.operation,
+                idempotency_key,
+            )
             return receipt
 
     def outcome(self, context: DelegatedContext, control_id: uuid.UUID) -> ExecutionControlOutcome | None:
-        with self._lock:
-            control = self._controls.get(control_id)
-        if control is None or control.binding[1:3] != (context.tenant_id, context.relationship_id):
+        with self._backend.transaction(context.tenant_id) as transaction:
+            control = transaction.get_control(control_id)
+        if control is None or control.relationship_id != uuid.UUID(context.relationship_id):
             return None
-        return control.outcome
+        return ExecutionControlOutcome.model_validate_json(control.outcome_json)
 
     def start_trial(
         self,
@@ -312,10 +334,10 @@ class RelationshipExecutionStore:
     ) -> RelationshipTrialStartResult:
         if trial.expires_at - trial.starts_at != timedelta(days=14):
             raise ServiceAuthError("TRIAL_DURATION_INVALID")
-        key = (context.tenant_id, relationship_id)
-        with self._lock:
-            existing = self._trials.get(key)
-            if existing is not None:
+        with self._backend.transaction(context.tenant_id, relationship_id) as transaction:
+            stored = transaction.get_trial(relationship_id)
+            if stored is not None:
+                existing = RelationshipTrialStartResult.model_validate_json(stored)
                 if (
                     existing.trial_id != trial.trial_id
                     or existing.expires_at != trial.expires_at
@@ -338,8 +360,7 @@ class RelationshipExecutionStore:
                 expiresAt=trial.expires_at,
                 replayed=False,
             )
-            self._trials[key] = result
-            self._projections[key] = ExecutionProjection(
+            projection = ExecutionProjection(
                 schemaVersion=SCHEMA_VERSION,
                 relationshipId=relationship_id,
                 projectionVersion=f"trial-{trial.trial_id}",
@@ -347,6 +368,8 @@ class RelationshipExecutionStore:
                 producedAt=datetime.now(timezone.utc),
                 nextReviewAt=trial.expires_at,
             )
+            transaction.put_trial(relationship_id, trial.trial_id, _json(result))
+            transaction.put_projection(relationship_id, projection.projection_version, _json(projection))
             return result
 
 
@@ -407,6 +430,13 @@ def _problem(code: str, status: int, correlation_id: str) -> JSONResponse:
             "correlationId": normalized_correlation_id,
         },
     )
+
+
+def _state_unavailable(request: Request, operation: str, error: BaseException) -> JSONResponse:
+    logger.error("execution_state unavailable operation=%s; nothing was accepted", operation, exc_info=error)
+    response = _problem("EXECUTION_STATE_UNAVAILABLE", 503, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
+    response.headers["Retry-After"] = "5"
+    return response
 
 
 async def authorize_service_request(
@@ -486,7 +516,7 @@ async def get_relationship_execution_projection(
         logger.warning("service_auth decision=deny target=professional-runtime operation=projection reason_class=%s", exc.code)
         return _problem(exc.code, 401, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
     store: RelationshipExecutionStore = request.app.state.relationship_execution_store
-    return store.projection(context.tenant_id, relationship_id)
+    return await run_in_threadpool(store.projection, context.tenant_id, relationship_id)
 
 
 @router.post(
@@ -512,11 +542,13 @@ async def start_relationship_trial(
             request_digest=hashlib.sha256(await request.body()).hexdigest(),
         )
         store: RelationshipExecutionStore = request.app.state.relationship_execution_store
-        return store.start_trial(context, relationship_id, trial)
+        return await run_in_threadpool(store.start_trial, context, relationship_id, trial)
     except ServiceAuthError as exc:
         logger.warning("service_auth decision=deny target=professional-runtime operation=trial reason_class=%s", exc.code)
         status = 409 if exc.code == "TRIAL_BINDING_CONFLICT" else 422 if exc.code == "TRIAL_DURATION_INVALID" else 401
         return _problem(exc.code, status, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
+    except ExecutionStateUnavailableError as exc:
+        return _state_unavailable(request, "trial", exc)
 
 
 @router.post("/{relationship_id}/workspace-controls", response_model=ExecutionControlReceipt, response_model_by_alias=True)
@@ -537,11 +569,13 @@ async def submit_relationship_execution_control(
             idempotency_key,
         )
         store: RelationshipExecutionStore = request.app.state.relationship_execution_store
-        return store.submit(context, control, idempotency_key, _canonical_digest(body))
+        return await run_in_threadpool(store.submit, context, control, idempotency_key, _canonical_digest(body))
     except ServiceAuthError as exc:
         logger.warning("service_auth decision=deny target=professional-runtime operation=control reason_class=%s", exc.code)
         status = 409 if exc.code == "EXECUTION_IDEMPOTENCY_CONFLICT" else 401
         return _problem(exc.code, status, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
+    except ExecutionStateUnavailableError as exc:
+        return _state_unavailable(request, "control", exc)
 
 
 @router.get(
@@ -567,7 +601,10 @@ async def get_relationship_execution_control(
         )
         return _problem(exc.code, 401, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
     store: RelationshipExecutionStore = request.app.state.relationship_execution_store
-    outcome = store.outcome(context, control_id)
+    try:
+        outcome = await run_in_threadpool(store.outcome, context, control_id)
+    except ExecutionStateUnavailableError as exc:
+        return _state_unavailable(request, "reconciliation", exc)
     if outcome is None:
         return _problem("EXECUTION_NOT_ACCESSIBLE", 404, request.headers.get("X-Correlation-ID", str(uuid.uuid4())))
     return outcome
@@ -606,8 +643,22 @@ async def probe_service_link(request: Request) -> JSONResponse:
     )
 
 
+def build_execution_state_backend(database_url: str | None) -> ExecutionStateBackend:
+    """Durable PostgreSQL state when the runtime has a database URL; volatile process memory otherwise."""
+    if database_url:
+        return PostgresExecutionState(AsyncpgSqlExecutor(database_url))
+    logger.warning(
+        "volatile execution state: %s is not set, so accepted Trials, stop controls, work items and idempotency "
+        "records are kept in process memory and are lost on restart, scale-out or deployment",
+        DATABASE_URL_ENVIRONMENT,
+    )
+    return InMemoryExecutionState()
+
+
 def configure_relationship_workspace(application: FastAPI) -> None:
-    application.state.relationship_execution_store = RelationshipExecutionStore()
+    application.state.relationship_execution_store = RelationshipExecutionStore(
+        build_execution_state_backend(os.getenv(DATABASE_URL_ENVIRONMENT))
+    )
     holder = credential_holder_from_environment()
     register_holder(holder)
     application.state.workload_credentials = holder

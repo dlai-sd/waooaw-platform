@@ -150,6 +150,28 @@ public sealed partial class AcquisitionController(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Acquisition disclosure is stale or invalid"
             );
+        if (disclosure!.Eligibility.ExperienceNotDeclared)
+            return ExperienceNotDeclaredProblem();
+        // A Hire is paid between this intent and its completion, so a version with no declaration must be refused
+        // here, before any price is locked or order created. An unreachable manifest never refuses.
+        if (
+            intent == "HIRE"
+            && workspaces is not null
+            && TryGetMembership(out var probeTenantId, out var probeParticipantId)
+            && await workspaces.ProbeAsync(
+                disclosure.ProfessionalType,
+                disclosure.ProjectionVersion,
+                probeTenantId,
+                idempotencyKey.Value,
+                new EmploymentWorkspaceCaller(
+                    probeParticipantId.ToString(),
+                    RelationshipRoleCodec.ToDatabase(RelationshipParticipantRole.Employer),
+                    idempotencyKey.Value.ToString("D")
+                ),
+                cancellationToken
+            ) == ExperienceDeclarationState.NotDeclared
+        )
+            return ExperienceNotDeclaredProblem();
 
         var actorIdentityHash = ActorIdentityHash();
         var materialHash = MaterialHash(request, intent);
@@ -277,6 +299,8 @@ public sealed partial class AcquisitionController(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Acquisition disclosure is stale or invalid"
             );
+        if (disclosure!.Eligibility.ExperienceNotDeclared)
+            return ExperienceNotDeclaredProblem();
         var activeDisclosure = disclosure!;
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -430,6 +454,29 @@ public sealed partial class AcquisitionController(
                     );
                 acquisitionIntent.PlannedRelationshipId ??= Guid.NewGuid();
                 acquisitionIntent.PlannedAgentInstanceId ??= Guid.NewGuid();
+                // Version 1 of the workspace needs the declaration; without one the Trial cannot be assured and is not admitted.
+                // An unreachable manifest is transient and never refuses (the Workbench read repairs the workspace).
+                if (
+                    workspaces is not null
+                    && await workspaces.ProbeAsync(
+                        activeDisclosure.ProfessionalType,
+                        activeDisclosure.ProjectionVersion,
+                        tenantId,
+                        acquisitionIntent.PlannedRelationshipId.Value,
+                        new EmploymentWorkspaceCaller(
+                            participantId.ToString(),
+                            RelationshipRoleCodec.ToDatabase(RelationshipParticipantRole.Evaluator),
+                            lifecycleCorrelationId.ToString("D")
+                        ),
+                        cancellationToken
+                    ) == ExperienceDeclarationState.NotDeclared
+                )
+                {
+                    acquisitionIntent.Status = "UNRESOLVED";
+                    acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
+                    await db.SaveChangesAsync(cancellationToken);
+                    return ExperienceNotDeclaredProblem();
+                }
                 acquisitionIntent.Status = "COMPLETING";
                 acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
                 await db.SaveChangesAsync(cancellationToken);
@@ -571,14 +618,30 @@ public sealed partial class AcquisitionController(
             && IsValidPackageCode(request.PackageCode)
             && intent is "TRIAL" or "HIRE"
             && disclosure is not null
-            && disclosure.Eligibility.Eligible
-            && disclosure.ProjectionVersion == request.ProfessionalVersion
+            && (disclosure.Eligibility.Eligible || disclosure.Eligibility.ExperienceNotDeclared)
             && disclosure.DisclosureRevision == request.DisclosureRevision
             && disclosure.TermsVersion == request.TermsVersion
             && (intent != "TRIAL" || disclosure.Trial.Available);
     }
 
     private const string HireQuoteChangedType = "https://waooaw.com/problems/hire-quote-changed";
+    private const string ExperienceNotDeclaredCode = "EXPERIENCE_NOT_DECLARED";
+
+    // Plain wording only: the customer is never told about manifests or declarations (WC180-R012).
+    private ObjectResult ExperienceNotDeclaredProblem()
+    {
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status409Conflict,
+            Type = "https://waooaw.com/problems/experience-not-declared",
+            Title = "This professional is not open yet.",
+            Detail =
+                "Nothing was started or charged. Please choose another professional or check back soon.",
+        };
+        problem.Extensions["code"] = ExperienceNotDeclaredCode;
+        return StatusCode(StatusCodes.Status409Conflict, problem);
+    }
+
     private const string HireQuoteUnavailableType =
         "https://waooaw.com/problems/hire-quote-unavailable";
 

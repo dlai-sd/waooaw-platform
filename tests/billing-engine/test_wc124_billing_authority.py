@@ -13,11 +13,17 @@ import psycopg2
 
 
 ROOT = Path(__file__).resolve().parents[2]
+URL_ENV = "WC124_DATABASE_URL"
 MIGRATION = ROOT / "infrastructure/postgres/init/59-wc124-billing-authority.sql"
 
 
 @pytest.mark.postgres
 def test_atomic_halt_replay_conflict_release_and_redis_loss() -> None:
+    database_url = os.getenv(URL_ENV)
+    if not database_url:
+        if os.getenv("WC124_DATABASE_REQUIRED") == "1":
+            pytest.fail(f"{URL_ENV} is required when WC124_DATABASE_REQUIRED=1")
+        pytest.skip(f"{URL_ENV} (a disposable PostgreSQL superuser URL) is not set")
     tenant_id = uuid4()
     scope_id = uuid4()
     execution_id = uuid4()
@@ -29,7 +35,7 @@ def test_atomic_halt_replay_conflict_release_and_redis_loss() -> None:
     payload_digest = "2" * 64
     result_digest = "3" * 64
 
-    with psycopg2.connect(os.environ["WC124_DATABASE_URL"]) as connection:
+    with psycopg2.connect(database_url) as connection:
         connection.autocommit = True
         with connection.cursor() as cursor:
             cursor.execute(MIGRATION.read_text(encoding="utf-8"))

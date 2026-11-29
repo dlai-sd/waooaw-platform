@@ -1,5 +1,5 @@
 {
-  "catalogDigest": "sha256:6a9df2223092846ba912d09d4df0f942e7bfc72423e2129c095149909cafd60d",
+  "catalogDigest": "sha256:d6eea771fe8e6237e8aa27e438829761b4db620c92b231b197c82f48c344d516",
   "configuration": {
     "capacityProfile": {
       "environment": "demo",
@@ -173,7 +173,7 @@
   },
   "environment": "demo",
   "manifestDigest": "sha256:228720c90c3decd509268cdb980a768391916798d2f08317cc93cceb7247246c",
-  "renderDigest": "sha256:496209508cbfd97af2e6494463b6053f472aef3c3a499e4b3df2acb4acc2fee1",
+  "renderDigest": "sha256:db70bd807738d595a904a9af05d40f90e723fbde5170b091dabf68b13cd795f4",
   "schemaVersion": "1.0",
   "secretBindings": [
     {
@@ -303,6 +303,17 @@
       "id": "voice-content-key",
       "principal": "business-platform",
       "reference": "kv://kv-waooaw-demo/secrets/voice-content-key"
+    },
+    {
+      "allowedOperations": [
+        "get"
+      ],
+      "consumers": [
+        "business-platform:PhoneIdentity__SigningKey"
+      ],
+      "id": "phone-identity-signing-key",
+      "principal": "business-platform",
+      "reference": "kv://kv-waooaw-demo/secrets/phone-identity-signing-key"
     },
     {
       "allowedOperations": [

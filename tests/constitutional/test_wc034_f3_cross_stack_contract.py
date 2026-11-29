@@ -61,6 +61,7 @@ INTERNAL_EVENTS = {
     "execution.accepted",
     "processing.started",
     "response.delta",
+    "response.system",  # added by WC-134 (0a64dac2); present in the PR spec enum and conversation_models.py
     "card.proposed",
     "evidence.pending",
     "evidence.recorded",
@@ -117,7 +118,7 @@ def test_canonical_operations_match_implementations_and_generated_client() -> No
     for _, path in PR_OPERATIONS:
         operation = pr_spec["paths"][path][next(method for method, candidate in PR_OPERATIONS if candidate == path)]
         assert operation["x-internal"] is True
-        assert operation["security"] == [{"ServiceBearerAuth": []}]
+        assert operation["security"] == [{"WorkloadMutualTLS": [], "DelegatedContextAuth": []}]
 
     generated_client = _read("web/lib/api/generated/apis/ConversationApi.ts")
     for operation_id in BP_OPERATIONS.values():
@@ -181,7 +182,10 @@ def test_browser_boundary_targets_bp_only_and_excludes_unapproved_sdk() -> None:
     assert "5003" not in server_boundary
     assert "professional-runtime" not in server_boundary.lower()
 
+    # Since 896df042 (2026-08-12) Emergency Stop is bound to the relationship and goes through the
+    # generated BP EmploymentApi; the browser-owned route never targets the Professional Runtime.
     emergency_stop_boundary = _read("web/app/api/emergency-stop/route.ts")
-    assert "PROFESSIONAL_RUNTIME_URL" in emergency_stop_boundary
-    assert "/api/v1/emergency-stop" in emergency_stop_boundary
+    assert "BUSINESS_PLATFORM_URL" in emergency_stop_boundary
+    assert "stopEmploymentRelationship" in emergency_stop_boundary
+    assert "PROFESSIONAL_RUNTIME_URL" not in emergency_stop_boundary
     assert "/api/v1/internal/conversations" not in emergency_stop_boundary
