@@ -444,14 +444,13 @@ class _AsyncpgTransaction:
         self._connection, self._transaction = self._executor._call(self._executor._acquire())
         return _AsyncpgSession(self._executor, self._connection)
 
-    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         try:
             self._executor._call(self._executor._finish(self._connection, self._transaction, exc_type is None))
         except Exception:
             if exc_type is None:
                 raise
             logger.warning("execution state rollback failed", exc_info=True)
-        return False
 
 
 class _AsyncpgSession:

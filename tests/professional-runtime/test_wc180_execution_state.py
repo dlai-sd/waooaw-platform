@@ -467,7 +467,7 @@ def test_the_endpoints_answer_503_when_the_state_cannot_be_written_and_unavailab
     base = f"/api/v1/internal/relationships/{RELATIONSHIP_ID}"
     trial_body = _trial().model_dump(by_alias=True, mode="json")
     control_body = _control("1").model_dump(by_alias=True, mode="json")
-    headers = {"Idempotency-Key": "retry-1"}
+    headers = {"Idempotency-Key": str(uuid.uuid4())}
 
     database.down = True
     trial = client.post(f"{base}/evaluation-trial", json=trial_body)
