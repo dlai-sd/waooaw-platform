@@ -15,7 +15,14 @@ public sealed class ConversationContextProfileBoundaryTests
         var states = new[]
         {
             ("DELIVERED", "RUNNING", "RECORDED", "DELIVERED", "RUNNING", "RECORDED"),
-            ("READ", "COMPLETED", "BUFFERED_CE_UNAVAILABLE", "READ", "SUCCEEDED", "BUFFERED_CE_UNAVAILABLE"),
+            (
+                "READ",
+                "COMPLETED",
+                "BUFFERED_CE_UNAVAILABLE",
+                "READ",
+                "SUCCEEDED",
+                "BUFFERED_CE_UNAVAILABLE"
+            ),
             ("FAILED", "SUCCEEDED", "FAILED", "FAILED", "SUCCEEDED", "FAILED"),
             ("REJECTED", "FAILED", "OTHER", "FAILED", "FAILED", "PENDING"),
             ("EXPIRED", "CANCELLED", "OTHER", "EXPIRED", "CANCELLED", "PENDING"),
@@ -65,6 +72,45 @@ public sealed class ConversationContextProfileBoundaryTests
             Assert.Equal(execution, result.Messages[index].States.Execution);
             Assert.Equal(evidence, result.Messages[index].States.ConstitutionalEvidence);
         }
+    }
+
+    [Fact]
+    public async Task ANewTrialWithNoConversationYetReadsAsEmptyNotAsNotAccessible()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+
+        var result = await context.Profiles.GetCanonicalAsync(
+            context.TenantId,
+            context.ParticipantId,
+            context.RelationshipId,
+            0,
+            40,
+            CancellationToken.None
+        );
+
+        Assert.Empty(result.Messages);
+        Assert.Equal(0, result.CurrentSequence);
+        Assert.Equal(context.RelationshipId, result.RelationshipId);
+        Assert.Equal(context.RelationshipId, result.CurrentContext.RelationshipId);
+    }
+
+    [Fact]
+    public async Task APersonWhoIsNotAParticipantIsStillRefusedWhenNoConversationExists()
+    {
+        var context = await Wc120FitnessContext.CreateAsync();
+
+        var refused = await Assert.ThrowsAsync<ConversationContextConflictException>(() =>
+            context.Profiles.GetCanonicalAsync(
+                context.TenantId,
+                Guid.NewGuid(),
+                context.RelationshipId,
+                0,
+                40,
+                CancellationToken.None
+            )
+        );
+
+        Assert.Equal("CONVERSATION_NOT_ACCESSIBLE", refused.Code);
     }
 
     [Fact]

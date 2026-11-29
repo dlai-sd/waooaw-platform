@@ -99,6 +99,38 @@ def test_every_required_setting_is_mapped_in_compose_and_terraform_except_the_kn
     )
 
 
+# WC-181 R004 / R001: a service address read from configuration chooses between the real service and a silent
+# "unconfigured" fallback. The Demo Business Platform had no AgentAdapters:EmploymentBaseUrl, so the manifest source and the
+# employment command gateway answered nothing and every Trial lacked a workspace for a whole release. This list must only
+# shrink; a new unmapped address fails the test, and mapping one fails it until the entry is removed here.
+KNOWN_UNMAPPED_SERVICE_ADDRESSES: dict[str, str] = {
+    "AgentAdapters:EmploymentBaseUrl": "WC-181 R001: the employment channel to the domain adapter is not deployed yet",
+    "ProfessionalRuntime:VoiceBaseUrl": "voice is an optional modality (ADR-058); its absence disables only voice",
+}
+
+
+def _service_address_keys() -> set[str]:
+    program = (SOURCE / "Program.cs").read_text(encoding="utf-8")
+    keys = set()
+    for variable, key in re.findall(r'var (\w+) = builder\.Configuration\["([^"]+)"\]', program):
+        if f"Uri.TryCreate({variable}," in program:
+            keys.add(key)
+    keys.update(re.findall(r'Uri\.TryCreate\(\s*builder\.Configuration\["([^"]+)"\]', program))
+    return keys
+
+
+def test_every_service_address_that_selects_a_real_service_is_mapped_in_terraform_except_the_known_ones() -> None:
+    terraform = _terraform_text()
+    addresses = _service_address_keys()
+    unmapped = {key for key in addresses if not _terraform_declares(terraform, _env_name(key))}
+
+    assert {"BillingEngine:RelationshipWorkspaceBaseUrl", "AgentAdapters:EmploymentBaseUrl"} <= addresses
+    assert unmapped == set(KNOWN_UNMAPPED_SERVICE_ADDRESSES), (
+        "A service address the Business Platform reads must be mapped in the Terraform workload module, otherwise the "
+        "service silently falls back to its unconfigured version. Map new ones; remove mapped ones from the known list."
+    )
+
+
 def test_voice_content_key_is_a_generated_secret_never_a_literal_or_an_output() -> None:
     catalog = {entry["id"]: entry for entry in json.loads(CATALOG.read_text(encoding="utf-8"))["entries"]}
     entry = catalog["voice-content-key"]

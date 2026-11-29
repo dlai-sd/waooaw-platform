@@ -1200,7 +1200,11 @@ builder.Services.AddVoiceContentProtection();
 builder.Services.AddScoped<VoiceContributionService>();
 
 // ─────────────────────────────────────────────────────────────────────────────
+var unconfiguredDependencies = StartupConfigurationFindings.UnconfiguredDependencies(
+    builder.Services
+);
 var app = builder.Build();
+StartupConfigurationFindings.Log(unconfiguredDependencies, app.Logger);
 VoiceContentKey.LogStartupFinding(app.Configuration, app.Logger);
 if (workloadInboundPort is { } privatePort)
     app.Use(

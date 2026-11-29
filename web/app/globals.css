@@ -245,6 +245,13 @@ h1 {
   overflow-wrap: anywhere;
   font-size: 4rem;
 }
+/* With the conversation panel open the header is narrow: the actions move below the title instead of splitting its word. */
+.workbench-shell .workspace-header {
+  flex-wrap: wrap;
+}
+.workbench-shell .workspace-header h1 {
+  overflow-wrap: normal;
+}
 .state-banner {
   flex: 0 0 auto;
   padding: .5rem .75rem;

@@ -102,6 +102,11 @@ public sealed class EmploymentWorkspaceBootstrapper(
     public const string UnobservedWbeSourceVersion = "wbe-not-observed";
 
     private const string TrialMode = "TRIAL_ADVISORY";
+    private static readonly TimeSpan NotCreatedWarningInterval = TimeSpan.FromHours(1);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<
+        string,
+        DateTimeOffset
+    > WarnedAt = new();
     private const string HireMode = "ACTIVE_BOUNDED";
     private const int MaximumSkillRefLength = 128;
 
@@ -181,7 +186,17 @@ public sealed class EmploymentWorkspaceBootstrapper(
         string reason
     )
     {
-        logger.LogWarning(
+        // Every page read retries the repair, so one broken relationship would log on each read.
+        var now = clock.GetUtcNow();
+        var key = relationshipHash + ":" + reason;
+        if (WarnedAt.Count > 10_000)
+            WarnedAt.Clear();
+        var due =
+            !WarnedAt.TryGetValue(key, out var last) || now - last >= NotCreatedWarningInterval;
+        if (due)
+            WarnedAt[key] = now;
+        logger.Log(
+            due ? LogLevel.Warning : LogLevel.Debug,
             "employment_workspace_not_created trigger={Trigger} tenant={TenantHash} relationship={RelationshipHash} reason={Reason}",
             trigger,
             tenantHash,

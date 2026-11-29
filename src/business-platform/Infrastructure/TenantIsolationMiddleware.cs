@@ -574,6 +574,10 @@ public sealed class TenantDbConnectionInterceptor : DbCommandInterceptor
         {
             transaction.Rollback();
         }
+        catch (ObjectDisposedException)
+        {
+            // The caller abandoned the request and the connection is already gone, so the server has rolled back.
+        }
         finally
         {
             transaction.Dispose();
