@@ -497,8 +497,10 @@ public sealed class CustomerWorkspaceProvisioningService
         string[] versions = [registration.MobileHmacVersion];
         string[] digests = [registration.MobileHmacKey];
         var owned = await db
-            .Database.SqlQuery<bool>(
-                $"SELECT identity.has_verified_whatsapp_registration({versions}, {digests}) AS \"Value\""
+            .Database.SqlQueryRaw<bool>(
+                "SELECT identity.has_verified_whatsapp_registration({0}, {1}) AS \"Value\"",
+                versions,
+                digests
             )
             .SingleAsync(ct);
         if (owned)

@@ -1210,8 +1210,10 @@ public sealed partial class IdentityService : IWhatsAppAccountLinkConfirmation
         var versions = candidates.Keys.ToArray();
         var keys = candidates.Values.ToArray();
         return await db
-            .Database.SqlQuery<bool>(
-                $"SELECT identity.has_verified_whatsapp_registration({versions}, {keys}) AS \"Value\""
+            .Database.SqlQueryRaw<bool>(
+                "SELECT identity.has_verified_whatsapp_registration({0}, {1}) AS \"Value\"",
+                versions,
+                keys
             )
             .SingleAsync(ct);
     }

@@ -67,7 +67,7 @@ await click("dock-open-conversation", page.getByRole("button", { name: /professi
 const box = page.getByRole("textbox").last();
 if (await box.count()) {
   await box.fill("Hello. We are a small dental clinic in Pune. Please introduce yourself and tell me what you can do for us.").catch(() => {});
-  const send = page.getByRole("button", { name: /^send|submit/i }).first();
+  const send = page.getByRole("button", { name: /^(send|submit)/i }).first();
   log.push({ step: "composer", sendPresent: (await send.count()) > 0 });
   if (await send.count()) { await send.click().catch(() => {}); await page.waitForTimeout(25000); await snap("after-first-message"); }
 }
