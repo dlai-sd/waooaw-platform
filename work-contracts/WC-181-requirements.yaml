@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-181
 contract_path: work-contracts/WC-181-demo-trial-walk-2-defects.md
-contract_digest: 98ddc214e5cf05203acfe9dcc521f2ffe325d5eefdaf8ce7be8c113a68c9bd83
+contract_digest: 638723e39942c213a28ea7d065b8e1e3b6c9e0c548aaf2bf5db061638835a368
 implementation_scope: true
 result: PLANNED
 
@@ -19,13 +19,13 @@ requirements:
     requirement_id: WC181-R001
     source: WC-181 Canonical Requirement Index, R001
     observable_outcome: 'A Trial or Hire customer has an employment workspace: the Business Platform reads the admitted manifest from the Digital Marketing agent over the workload-identity channel and creates workspace version 1 at admission.'
-    test_path_or_plan: 'Digital Marketing agent employment route tests, Business Platform manifest source tests, the Terraform and configuration contract tests; then the workspace walk on Demo.'
+    test_path_or_plan: 'tests/contract/test_adr059_adapter_verification_drift.py, src/digital-marketing-agent/tests/test_adr059_employment_channel.py and test_adr059_adapter_startup.py (F1 matrix, F2, unsupported version), tests/business-platform.Tests/DomainAdapterManifestOutcomeTests.cs and StartupConfigurationFindingsTests.cs (F5, F7), tests/pipeline/test_wc180_required_configuration_contract.py (F4 with fault injection) and the Terraform foundation tests, EmploymentWorkspacePostgresIntegrationTests (F6); then the workspace walk and the adapter log service_auth decision=allow on Demo after a Founder-started deployment.'
 
   - <<: *defaults
     requirement_id: WC181-R002
     source: WC-181 Canonical Requirement Index, R002
     observable_outcome: 'A Trial customer can send a first message: at least one accepted skill exists after admission and Send is enabled.'
-    test_path_or_plan: 'A Trial-chain test that fails unless a first message can be sent after the Trial; then the conversation walk on Demo.'
+    test_path_or_plan: 'tests/business-platform.Tests/Conversation (ConversationSkillCatalogueTests, TrialAdvisoryMandateTests, RelationshipEvaluationConversationSkillsTests), tests/professional-runtime/test_trial_advisory_mandate_contract.py, EmploymentWorkspacePostgresIntegrationTests.ATrialCustomerGetsAWorkspaceAndExactlyTheAdvisoryConversationSkillOnRealTables, the composer and skill-decisions route web tests; then the conversation walk on Demo (a first message sent and answered by a throwaway customer).'
 
   - <<: *defaults
     requirement_id: WC181-R003
@@ -61,7 +61,7 @@ requirements:
     requirement_id: WC181-R008
     source: WC-181 Canonical Requirement Index, R008
     observable_outcome: 'The EF unordered-First warning no longer appears on a customer read path.'
-    test_path_or_plan: 'A static scan test over the Business Platform for unfiltered First calls, and the Business Platform log check after deployment.'
+    test_path_or_plan: 'tests/business-platform.Tests/AdmissionQueryOrderingTests.cs (NoRawSqlQueryAnywhereTakesTheFirstRowBecauseEfCannotSeeItsWhereClause) and the Business Platform log check after deployment.'
 
   - <<: *defaults
     requirement_id: WC181-R009

@@ -12,7 +12,7 @@ READY_DETAIL = {
     "workload_credentials": {
         "credential_source": "keyvault",
         "credential_state": "READY",
-        "owner_links": {"billing": "READY", "professional-runtime": "READY"},
+        "owner_links": {"billing": "READY", "professional-runtime": "READY", "domain-adapter": "READY"},
     },
 }
 
@@ -85,7 +85,7 @@ def test_gate_times_out_a_job_that_never_finishes() -> None:
             {
                 "credential_source": "keyvault",
                 "credential_state": "READY",
-                "owner_links": {"billing": "UNCONFIGURED", "professional-runtime": "READY"},
+                "owner_links": {"billing": "UNCONFIGURED", "professional-runtime": "READY", "domain-adapter": "READY"},
             },
             "owner_link[billing]=UNCONFIGURED",
         ),
@@ -93,7 +93,23 @@ def test_gate_times_out_a_job_that_never_finishes() -> None:
             {
                 "credential_source": "keyvault",
                 "credential_state": "READY",
-                "owner_links": {"billing": "READY"},
+                "owner_links": {"billing": "READY", "professional-runtime": "READY", "domain-adapter": "UNAVAILABLE"},
+            },
+            "owner_link[domain-adapter]=UNAVAILABLE",
+        ),
+        (
+            {
+                "credential_source": "keyvault",
+                "credential_state": "READY",
+                "owner_links": {"billing": "READY", "professional-runtime": "READY"},
+            },
+            "owner_link[domain-adapter]=MISSING",
+        ),
+        (
+            {
+                "credential_source": "keyvault",
+                "credential_state": "READY",
+                "owner_links": {"billing": "READY", "domain-adapter": "READY"},
             },
             "owner_link[professional-runtime]=MISSING",
         ),

@@ -24,6 +24,7 @@ for relative in ("src/digital-marketing-agent", "src/agent-adapters", "src/profe
 os.environ.setdefault("DMA_ARTIFACT_DIGEST", "sha256:" + "ab" * 32)
 os.environ.setdefault("DMA_ADMISSION_CONTENT_DIGEST", "sha256:" + "cd" * 32)
 os.environ.setdefault("PR_SERVICE_JWT_SECRET", "test-service-assertion")
+os.environ.setdefault("PR_WORKLOAD_URI", "spiffe://demo.waooaw.internal/workload/professional-runtime")
 
 from digital_marketing import (  # noqa: E402
     DmaEmploymentSemantics,

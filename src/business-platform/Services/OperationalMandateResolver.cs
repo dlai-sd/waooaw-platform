@@ -11,9 +11,22 @@ using Waooaw.BusinessPlatform.Infrastructure;
 namespace Waooaw.BusinessPlatform.Services;
 
 public sealed class OperationalMandateResolver(
-    IDbContextFactory<EmploymentRelationshipDbContext> relationshipFactory
+    IDbContextFactory<EmploymentRelationshipDbContext> relationshipFactory,
+    ConversationSkillCatalogue? skillCatalogue = null
 ) : IOperationalMandateResolver
 {
+    /// <summary>
+    /// The Trial advisory profile (ADR-059 C.4). A Trial has no accepted contract, Decision Space, verified goal or
+    /// skill decision, so none is invented. The Professional Runtime mandate validation requires every revision to be
+    /// at least 1, so each counter carries this platform-defined profile revision, which is not a customer act.
+    /// </summary>
+    internal const int TrialAdvisoryProfileRevision = 1;
+    internal const string TrialAdvisoryProfile = "TRIAL_ADVISORY";
+
+    // Names the profile; it is not the digest of any customer contract.
+    internal static readonly string TrialAdvisoryProfileDigest =
+        $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"waooaw:{TrialAdvisoryProfile.ToLowerInvariant()}-profile:{TrialAdvisoryProfileRevision}"))).ToLowerInvariant()}";
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task<OperationalMandateReadiness> GetReadinessAsync(
@@ -158,6 +171,7 @@ public sealed class OperationalMandateResolver(
             skillId,
             operationalPurpose,
             requireExisting: false,
+            skillCatalogue,
             cancellationToken
         );
     }
@@ -183,6 +197,7 @@ public sealed class OperationalMandateResolver(
             skillId,
             operationalPurpose,
             requireExisting: true,
+            skillCatalogue,
             cancellationToken
         );
 
@@ -196,6 +211,7 @@ public sealed class OperationalMandateResolver(
         string skillId,
         string operationalPurpose,
         bool requireExisting,
+        ConversationSkillCatalogue? catalogue,
         CancellationToken cancellationToken
     )
     {
@@ -254,9 +270,43 @@ public sealed class OperationalMandateResolver(
                 )
             || relationship.StoppedAt.HasValue
             || !relationship.ProfessionalAdmissionId.HasValue
-            || !relationship.AcceptedContractId.HasValue
-            || !relationship.AuthoritySnapshotId.HasValue
         )
+        {
+            throw new OperationalMandateUnavailableException();
+        }
+
+        // A Trial customer who has not accepted this skill talks to the agent only through the advisory profile.
+        if (
+            relationship.State == EmploymentRelationshipState.TrialActive
+            && !await db
+                .RelationshipSkillConfigurations.AsNoTracking()
+                .AnyAsync(
+                    value =>
+                        value.TenantId == tenantId
+                        && value.RelationshipId == relationshipId
+                        && value.SkillId == skillId
+                        && value.Status == "ACCEPTED",
+                    cancellationToken
+                )
+        )
+        {
+            return await ResolveTrialAdvisoryAsync(
+                db,
+                catalogue,
+                relationship,
+                participant,
+                replay,
+                replayMandate,
+                requireExisting,
+                idempotencyKey,
+                constitutionalEvidenceId,
+                skillId,
+                operationalPurpose,
+                cancellationToken
+            );
+        }
+
+        if (!relationship.AcceptedContractId.HasValue || !relationship.AuthoritySnapshotId.HasValue)
         {
             throw new OperationalMandateUnavailableException();
         }
@@ -422,16 +472,7 @@ public sealed class OperationalMandateResolver(
         }
 
         var mandateId = Guid.NewGuid();
-        var deadline = DateTimeOffset.UtcNow.AddMinutes(5);
-        deadline = new DateTimeOffset(
-            deadline.Year,
-            deadline.Month,
-            deadline.Day,
-            deadline.Hour,
-            deadline.Minute,
-            deadline.Second,
-            TimeSpan.Zero
-        );
+        var deadline = NewDeadline();
         var permittedActions = admittedSkill
             .GetProperty("constitutionalActions")
             .EnumerateArray()
@@ -505,6 +546,56 @@ public sealed class OperationalMandateResolver(
             )
         )
             throw new OperationalMandateUnavailableException();
+        return await FinalizeAsync(
+            db,
+            draft,
+            replay,
+            replayMandate,
+            relationship.AgentInstanceId,
+            constitutionalEvidenceId,
+            new MandateAnchors(
+                admission.AdmissionId,
+                runtimeBinding.BindingId,
+                acceptance.ContractId,
+                decisionSpace.SnapshotId
+            ),
+            cancellationToken
+        );
+    }
+
+    private static DateTimeOffset NewDeadline()
+    {
+        var deadline = DateTimeOffset.UtcNow.AddMinutes(5);
+        return new DateTimeOffset(
+            deadline.Year,
+            deadline.Month,
+            deadline.Day,
+            deadline.Hour,
+            deadline.Minute,
+            deadline.Second,
+            TimeSpan.Zero
+        );
+    }
+
+    private sealed record MandateAnchors(
+        Guid AdmissionId,
+        Guid RuntimeBindingId,
+        Guid ContractId,
+        Guid DecisionSpaceSnapshotId
+    );
+
+    /// <summary>Validates a replay against the rebuilt mandate or persists a new one; shared by every profile.</summary>
+    private static async Task<OperationalMandateV1> FinalizeAsync(
+        EmploymentRelationshipDbContext db,
+        OperationalMandateV1 draft,
+        OperationalMandateSnapshot? replay,
+        OperationalMandateV1? replayMandate,
+        Guid agentInstanceId,
+        Guid constitutionalEvidenceId,
+        MandateAnchors anchors,
+        CancellationToken cancellationToken
+    )
+    {
         if (replayMandate is not null && replay is not null)
         {
             var current = draft with
@@ -519,12 +610,12 @@ public sealed class OperationalMandateResolver(
                 || replay.MandateId != replayMandate.MandateId
                 || replay.MandateDigest != replayMandate.MandateDigest
                 || replay.Deadline != replayMandate.Deadline
-                || replay.ActorParticipantId != participantId
-                || replay.AgentInstanceId != relationship.AgentInstanceId
-                || replay.AdmissionId != admission.AdmissionId
-                || replay.RuntimeBindingId != runtimeBinding.BindingId
-                || replay.ContractId != acceptance.ContractId
-                || replay.DecisionSpaceSnapshotId != decisionSpace.SnapshotId
+                || replay.ActorParticipantId != draft.ActorId
+                || replay.AgentInstanceId != agentInstanceId
+                || replay.AdmissionId != anchors.AdmissionId
+                || replay.RuntimeBindingId != anchors.RuntimeBindingId
+                || replay.ContractId != anchors.ContractId
+                || replay.DecisionSpaceSnapshotId != anchors.DecisionSpaceSnapshotId
                 || replay.ConstitutionalEvidenceId == Guid.Empty
                 || replayMandate.ConstitutionalDecisionRef
                     != $"ce-decision:{replay.ConstitutionalEvidenceId:D}"
@@ -541,25 +632,191 @@ public sealed class OperationalMandateResolver(
         db.OperationalMandateSnapshots.Add(
             new OperationalMandateSnapshot
             {
-                MandateId = mandateId,
-                TenantId = tenantId,
-                RelationshipId = relationshipId,
-                AgentInstanceId = relationship.AgentInstanceId,
-                ActorParticipantId = participantId,
-                AdmissionId = admission.AdmissionId,
-                RuntimeBindingId = runtimeBinding.BindingId,
-                ContractId = acceptance.ContractId,
-                DecisionSpaceSnapshotId = decisionSpace.SnapshotId,
+                MandateId = draft.MandateId,
+                TenantId = draft.TenantId,
+                RelationshipId = draft.RelationshipId,
+                AgentInstanceId = agentInstanceId,
+                ActorParticipantId = draft.ActorId,
+                AdmissionId = anchors.AdmissionId,
+                RuntimeBindingId = anchors.RuntimeBindingId,
+                ContractId = anchors.ContractId,
+                DecisionSpaceSnapshotId = anchors.DecisionSpaceSnapshotId,
                 ConstitutionalEvidenceId = constitutionalEvidenceId,
-                IdempotencyIdentity = idempotencyKey,
-                SkillId = skillId,
+                IdempotencyIdentity = draft.IdempotencyIdentity,
+                SkillId = draft.SkillId,
                 MandateDigest = mandate.MandateDigest,
                 MandateJson = mandateJson,
-                Deadline = deadline,
+                Deadline = draft.Deadline,
             }
         );
         await db.SaveChangesAsync(cancellationToken);
         return mandate;
+    }
+
+    private static async Task<OperationalMandateV1> ResolveTrialAdvisoryAsync(
+        EmploymentRelationshipDbContext db,
+        ConversationSkillCatalogue? catalogue,
+        EmploymentRelationship relationship,
+        RelationshipParticipant participant,
+        OperationalMandateSnapshot? replay,
+        OperationalMandateV1? replayMandate,
+        bool requireExisting,
+        Guid idempotencyKey,
+        Guid constitutionalEvidenceId,
+        string skillId,
+        string operationalPurpose,
+        CancellationToken cancellationToken
+    )
+    {
+        var lifecycle = await ConversationSkillCatalogue.CheckTrialLifecycleAsync(
+            db,
+            relationship,
+            cancellationToken
+        );
+        if (lifecycle.ReasonCode is not null)
+            throw new OperationalMandateUnavailableException();
+        TrialConversationSkill? derived;
+        if (requireExisting)
+        {
+            // The mandate already exists: re-check it against the admitted record and the lifecycle only.
+            derived = (
+                await ConversationSkillCatalogue.EvaluateSkillAsync(
+                    db,
+                    relationship,
+                    skillId,
+                    cancellationToken
+                )
+            ).Skill;
+        }
+        else
+        {
+            if (catalogue is null)
+                throw new OperationalMandateUnavailableException();
+            var derivation = await catalogue.DeriveTrialSkillsAsync(
+                db,
+                relationship,
+                new EmploymentWorkspaceCaller(
+                    participant.ParticipantId.ToString("D"),
+                    RelationshipRoleCodec.ToDatabase(participant.Role),
+                    idempotencyKey.ToString("D")
+                ),
+                cancellationToken
+            );
+            derived = derivation.Skills.SingleOrDefault(value =>
+                string.Equals(value.SkillId, skillId, StringComparison.Ordinal)
+            );
+        }
+        if (derived is null)
+            throw new OperationalMandateUnavailableException();
+
+        var tenantId = relationship.TenantId;
+        var admission = await db
+            .AgentAdmissions.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.AdmissionId == relationship.ProfessionalAdmissionId!.Value
+                    && value.State == AgentAdmissionState.Active,
+                cancellationToken
+            );
+        if (admission?.AdmissionContentDigest is null || admission.ArtifactDigest is null)
+            throw new OperationalMandateUnavailableException();
+        var admissionRevision = await db
+            .AgentAdmissionRevisions.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.AdmissionId == admission.AdmissionId
+                    && value.Revision == admission.CurrentRevision,
+                cancellationToken
+            );
+        var runtimeBinding = await db
+            .AgentSkillRuntimeBindings.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.AdmissionId == admission.AdmissionId
+                    && value.SkillId == skillId
+                    && value.SkillVersion == derived.SkillVersion
+                    && value.SupersededAt == null,
+                cancellationToken
+            );
+        if (admissionRevision is null || runtimeBinding is null)
+            throw new OperationalMandateUnavailableException();
+
+        using var document = JsonDocument.Parse(admissionRevision.AdmissionContentJson);
+        var root = document.RootElement;
+        var compliance = root.GetProperty("complianceDeclaration");
+        var adapter = root.GetProperty("runtimeAdapter");
+        var draft = new OperationalMandateV1(
+            "1.0",
+            Guid.NewGuid(),
+            string.Empty,
+            tenantId,
+            relationship.RelationshipId,
+            relationship.AgentInstanceId,
+            participant.ParticipantId,
+            RelationshipRoleCodec.ToDatabase(participant.Role),
+            RelationshipStateCodec.ToDatabase(relationship.State),
+            "TRIAL",
+            admission.ProfessionalTypeId,
+            runtimeBinding.ReleaseSequence,
+            admission.ProfessionalVersion,
+            runtimeBinding.SpecificationRevision,
+            runtimeBinding.SpecificationDigest,
+            admission.CurrentRevision,
+            admission.AdmissionContentDigest,
+            admission.ArtifactDigest,
+            compliance.GetProperty("agentBaseSpec").GetProperty("version").GetString()!,
+            compliance.GetProperty("constitutionalDna").GetProperty("version").GetString()!,
+            compliance
+                .GetProperty("platformAgentContract")
+                .GetProperty("schemaVersion")
+                .GetString()!,
+            adapter.GetProperty("protocolVersion").GetString()!,
+            TrialAdvisoryProfileDigest,
+            derived.SkillId,
+            derived.SkillVersion,
+            runtimeBinding.InputSchemaDigest,
+            runtimeBinding.OutputSchemaDigest,
+            runtimeBinding.PromptVersion,
+            runtimeBinding.PromptDigest,
+            TrialAdvisoryProfileRevision,
+            TrialAdvisoryProfileRevision,
+            TrialAdvisoryProfileRevision,
+            TrialAdvisoryProfileRevision,
+            $"profile:{TrialAdvisoryProfile}:{relationship.RelationshipId:D}:no-spend",
+            admission.CurrentRevision,
+            [$"trial-binding:{lifecycle.BindingId:D}"],
+            false,
+            null,
+            operationalPurpose,
+            derived.AdvisoryActions,
+            ["UNDECLARED_ACTION"],
+            NewDeadline(),
+            idempotencyKey,
+            $"ce-decision:{constitutionalEvidenceId:D}",
+            $"ce-evidence:{constitutionalEvidenceId:D}",
+            null,
+            null,
+            null
+        );
+        // A Trial has no accepted contract or Decision Space; the snapshot records that honestly as empty.
+        return await FinalizeAsync(
+            db,
+            draft,
+            replay,
+            replayMandate,
+            relationship.AgentInstanceId,
+            constitutionalEvidenceId,
+            new MandateAnchors(
+                admission.AdmissionId,
+                runtimeBinding.BindingId,
+                Guid.Empty,
+                Guid.Empty
+            ),
+            cancellationToken
+        );
     }
 
     private static string Digest(OperationalMandateV1 mandate)

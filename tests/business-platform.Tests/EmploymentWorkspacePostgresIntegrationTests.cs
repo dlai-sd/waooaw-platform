@@ -70,6 +70,8 @@ public sealed class EmploymentWorkspacePostgresIntegrationTests : IAsyncLifetime
                 "20b-ae01-context-configuration.sql",
                 "25-agent-admission.sql",
                 "31-agent-instance-binding.sql",
+                "21-conversation-core.sql",
+                "36-wc095-operational-mandates.sql",
                 "51-wc112-acquisition-contract-transfer.sql",
                 "53-wc115-conversational-employment.sql",
             }
@@ -178,6 +180,153 @@ public sealed class EmploymentWorkspacePostgresIntegrationTests : IAsyncLifetime
 
     private static EmploymentWorkspaceCaller Caller() =>
         new(Guid.NewGuid().ToString(), "EVALUATOR", Guid.NewGuid().ToString("D"));
+
+    private static Mock<IAdmittedExperienceManifestSource> RealManifestSource()
+    {
+        var manifests = new Mock<IAdmittedExperienceManifestSource>();
+        manifests
+            .Setup(item =>
+                item.GetAsync(It.IsAny<AdmittedManifestRequest>(), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(() =>
+                JsonDocument.Parse(
+                    File.ReadAllText(
+                        RepositoryPaths.Resolve(
+                            "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json"
+                        )
+                    )
+                )
+            );
+        return manifests;
+    }
+
+    // The agent's real admission record and its skill bindings, as the admission service stores them.
+    private async Task SeedRealAdmissionRecordAsync(
+        Guid tenantId,
+        EmploymentRelationship relationship
+    )
+    {
+        var content = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+            )
+        );
+        await using var db = await _factory.CreateDbContextAsync();
+        // Trial admission starts the Trial binding and the Trial state in the same flow; the seed states it directly.
+        var stored = await db.EmploymentRelationships.SingleAsync(value =>
+            value.TenantId == tenantId && value.RelationshipId == relationship.RelationshipId
+        );
+        stored.State = EmploymentRelationshipState.TrialActive;
+        var trialStart = DateTimeOffset.UtcNow.AddDays(-1);
+        db.RelationshipTrialBindings.Add(
+            new RelationshipTrialBinding
+            {
+                TenantId = tenantId,
+                RelationshipId = relationship.RelationshipId,
+                CustomerId = Guid.NewGuid(),
+                CorrelationId = Guid.NewGuid(),
+                TrialId = Guid.NewGuid(),
+                StartsAt = trialStart,
+                ExpiresAt = trialStart.AddDays(14),
+                Status = "ACTIVE",
+            }
+        );
+        var admissionId = relationship.ProfessionalAdmissionId!.Value;
+        var admission = await db.AgentAdmissions.SingleAsync(value =>
+            value.TenantId == tenantId && value.AdmissionId == admissionId
+        );
+        admission.CurrentRevision = 1;
+        admission.AdmissionContentDigest = "sha256:" + new string('3', 64);
+        admission.ArtifactDigest = "sha256:" + new string('4', 64);
+        db.AgentAdmissionRevisions.Add(
+            new AgentAdmissionRevision
+            {
+                TenantId = tenantId,
+                AdmissionId = admissionId,
+                Revision = 1,
+                ContractSchemaVersion = "1.0.0",
+                AdmissionContentDigest = admission.AdmissionContentDigest,
+                AdmissionContentJson = content,
+                ActorSubjectId = Guid.NewGuid(),
+            }
+        );
+        foreach (
+            var skillId in new[]
+            {
+                "CUSTOMER_PROFILING",
+                "MARKET_RESEARCH_AND_MATURITY",
+                "CONTENT_STRATEGY_AND_CALENDAR",
+            }
+        )
+            db.AgentSkillRuntimeBindings.Add(
+                new AgentSkillRuntimeBinding
+                {
+                    TenantId = tenantId,
+                    AdmissionId = admissionId,
+                    SkillId = skillId,
+                    SkillVersion = "1.0.0",
+                    ReleaseSequence = 1,
+                    SpecificationRevision = "3.1",
+                    SpecificationDigest = "sha256:" + new string('2', 64),
+                    PromptVersion = "1.0.0",
+                    PromptDigest = "sha256:" + new string('7', 64),
+                    InputSchemaDigest = "sha256:" + new string('5', 64),
+                    OutputSchemaDigest = "sha256:" + new string('6', 64),
+                }
+            );
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task ATrialCustomerGetsAWorkspaceAndExactlyTheAdvisoryConversationSkillOnRealTables()
+    {
+        // WC-181 R001 and R002 on the real tables: Trial admission, then the workspace, then the skill a first message
+        // may use. The skill list must be exactly CUSTOMER_PROFILING: a skill with a tool never derives.
+        var tenantId = Guid.NewGuid();
+        var relationship = await AdmitTrialAsync(tenantId);
+        await SeedRealAdmissionRecordAsync(tenantId, relationship);
+
+        var workspace = await Replica(out _)
+            .EnsureAsync(
+                relationship,
+                Caller(),
+                EmploymentWorkspaceBootstrapper.Admission,
+                CancellationToken.None
+            );
+        Assert.Equal(EmploymentWorkspaceEnsureStatus.Created, workspace.Status);
+
+        var catalogue = new ConversationSkillCatalogue(
+            RealManifestSource().Object,
+            Microsoft.Extensions.Options.Options.Create(
+                new EmploymentWorkspaceOptions
+                {
+                    AdmittedManifests =
+                    [
+                        new AdmittedManifestBinding
+                        {
+                            AgentType = AgentType,
+                            AgentVersion = "1.0.0",
+                            ManifestVersion = "1.2.0",
+                        },
+                    ],
+                }
+            )
+        );
+        await using var db = await _factory.CreateDbContextAsync();
+        var trial = await db
+            .EmploymentRelationships.AsNoTracking()
+            .SingleAsync(value =>
+                value.TenantId == tenantId && value.RelationshipId == relationship.RelationshipId
+            );
+        var set = await catalogue.ListAsync(db, trial, Caller(), CancellationToken.None);
+
+        var skill = Assert.Single(set.Skills);
+        Assert.Equal("CUSTOMER_PROFILING", skill.SkillId);
+        Assert.Equal(ConversationSkillBasis.TrialAdvisoryDefault, skill.Basis);
+        Assert.Null(set.ReasonCode);
+        // Nothing the customer must accept was created for them.
+        Assert.Empty(await db.RelationshipSkillConfigurations.ToListAsync());
+    }
 
     private async Task<int> RowsAsync(Guid relationshipId)
     {

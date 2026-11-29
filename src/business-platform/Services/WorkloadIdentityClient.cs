@@ -32,6 +32,16 @@ public sealed record WorkloadCredentialStatus(
 public sealed record WorkloadCredentialApplyResult(string Outcome, string? Reason);
 
 /// <summary>
+/// Workload targets the Business Platform names in code. ADR-059 A.7: the single admitted domain adapter is the exact
+/// Digital Marketing identity, never a generic "any domain adapter" (ADR-046 3.2); a per-agent-type map is deferred
+/// until a second adapter is admitted.
+/// </summary>
+public static class WorkloadTargets
+{
+    public const string DomainAdapter = "domain-adapter-dma";
+}
+
+/// <summary>
 /// Holds the CURRENT workload credential snapshot. Directory credentials are loaded once; Key Vault credentials
 /// are swapped atomically in process when a newer bundle fully verifies (ADR-046 12.2 D4).
 /// </summary>
@@ -41,8 +51,7 @@ public sealed class WorkloadIdentityClient : IDisposable
     [
         "billing-engine",
         "professional-runtime",
-        "domain-adapter",
-        "domain-adapter-dma",
+        WorkloadTargets.DomainAdapter,
         "ai-runtime",
     ];
     private static readonly TimeSpan ConnectionLifetime = TimeSpan.FromMinutes(5);

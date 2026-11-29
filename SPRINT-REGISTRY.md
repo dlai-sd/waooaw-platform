@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-11-29 · **Version:** 1.45.0 · **Work Contracts:** 171 Work Contracts recorded · 117 with merged-PR evidence · 54 without
+**Last Updated:** 2026-11-29 · **Version:** 1.45.0 · **Work Contracts:** 172 Work Contracts recorded · 117 with merged-PR evidence · 55 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,6 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
+| WC-181 | Demo Trial Walk 2: Defects After The WC-180 Deployment | OPEN | none recorded |
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |
 | WC-179 | Customer Login And Founder Login Defects | OPEN | #669, #668, #667 |
 | WC-178 | Demo Live Journey Defects Found By Synthetic Customers | OPEN | #666, #665 |

@@ -13,6 +13,30 @@ public static class StartupConfigurationFindings
 {
     private const string UnconfiguredPrefix = "Unconfigured";
 
+    public const string EmploymentBaseUrlSetting = "AgentAdapters:EmploymentBaseUrl";
+
+    /// <summary>
+    /// ADR-059 A.8: a cloud environment offers Trial and Hire, so a missing or malformed employment address is a
+    /// deterministic configuration error and stops start-up. It names the setting, never a value. An address whose
+    /// peer is down is a runtime state (the owner link reads Unavailable) and never reaches this check.
+    /// </summary>
+    public static void RequireEmploymentAddress(bool offersTrialOrHire, string? employmentBaseUrl)
+    {
+        // Private owner clients require HTTPS, so any other scheme can never work in a cloud environment.
+        if (
+            !offersTrialOrHire
+            || (
+                Uri.TryCreate(employmentBaseUrl, UriKind.Absolute, out var address)
+                && address.Scheme == Uri.UriSchemeHttps
+            )
+        )
+            return;
+        throw new InvalidOperationException(
+            $"configuration_error: the required setting {EmploymentBaseUrlSetting} (environment variable AgentAdapters__EmploymentBaseUrl) is missing or is not an absolute https URI. "
+                + "This environment offers Trial and Hire, which need the domain adapter's employment address, so start-up is refused."
+        );
+    }
+
     public static IReadOnlyList<string> UnconfiguredDependencies(IServiceCollection services) =>
         services
             .Where(descriptor =>

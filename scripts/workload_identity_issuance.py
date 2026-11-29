@@ -490,7 +490,13 @@ def load_registry(path: Path) -> dict[str, Any]:
     for workload_name, workload in workloads.items():
         identity_path = workload.get("identity_path", "")
         audience = workload.get("audience", "")
-        if "*" in identity_path or "*" in audience or identity_path.endswith("domain-adapter"):
+        if (
+            "*" in identity_path
+            or "*" in audience
+            or identity_path.endswith("domain-adapter")
+            or identity_path.split("/")[-1] == "generic"
+            or audience.endswith(":domain-adapter")
+        ):
             raise ValueError(f"Workload {workload_name} uses a wildcard or generic adapter identity")
     for grant in grants:
         if grant.get("caller") not in workloads or grant.get("target") not in workloads:

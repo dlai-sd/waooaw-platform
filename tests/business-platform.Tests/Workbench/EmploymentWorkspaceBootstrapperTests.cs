@@ -284,6 +284,50 @@ public sealed class EmploymentWorkspaceBootstrapperTests
         AssertManifestReads(fixture, Times.Never());
     }
 
+    [Theory]
+    [InlineData("MANIFEST_VERSION_UNSUPPORTED")]
+    [InlineData("MANIFEST_UNAVAILABLE")]
+    public async Task AnUnsupportedOrUnreachableManifestNamesItsReasonCreatesNothingAndNeverRefusesTheTrial(
+        string reason
+    )
+    {
+        var fixture = await WorkbenchProjectionFixture.CreateAsync(
+            RelationshipParticipantRole.Evaluator,
+            state: EmploymentRelationshipState.TrialActive,
+            withWorkspaceBootstrapper: true
+        );
+        fixture
+            .Manifests.Setup(item =>
+                item.ReadAsync(It.IsAny<AdmittedManifestRequest>(), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(
+                reason == AdmittedManifestReasons.VersionUnsupported
+                    ? AdmittedManifestResult.VersionUnsupported
+                    : AdmittedManifestResult.Unavailable
+            );
+        var relationship = await RelationshipAsync(fixture);
+
+        var outcome = await fixture.Workspaces!.EnsureAsync(
+            relationship,
+            Caller(fixture),
+            EmploymentWorkspaceBootstrapper.Admission,
+            CancellationToken.None
+        );
+        var declaration = await fixture.Workspaces.ProbeAsync(
+            relationship.ProfessionalType,
+            relationship.ProfessionalVersion!,
+            fixture.TenantId,
+            fixture.RelationshipId,
+            Caller(fixture),
+            CancellationToken.None
+        );
+
+        Assert.Equal(reason, outcome.Reason);
+        Assert.Equal(ExperienceDeclarationState.Unknown, declaration);
+        Assert.Null(Stored(fixture));
+        AssertAppended(fixture, Times.Never());
+    }
+
     [Fact]
     public async Task ABrokenRelationshipWarnsOncePerHourNotOnEveryPageRead()
     {

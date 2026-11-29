@@ -850,7 +850,7 @@ def test_cli_rejects_registry_with_wildcard_identity(tmp_path: Path, capsys: pyt
     import yaml
 
     registry = yaml.safe_load(REGISTRY_PATH.read_text(encoding="utf-8"))
-    registry["workloads"]["domain-adapter"]["identity_path"] = "domain-adapter/*"
+    registry["workloads"]["domain-adapter-dma"]["identity_path"] = "domain-adapter/*"
     path = tmp_path / "registry.yaml"
     path.write_text(yaml.safe_dump(registry), encoding="utf-8")
 

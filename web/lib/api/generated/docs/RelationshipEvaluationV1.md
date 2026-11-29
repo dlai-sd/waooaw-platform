@@ -2,17 +2,19 @@
 
 ## Properties
 
-| Name                  | Type                                                                           |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `relationshipId`      | string                                                                         |
-| `lifecycleState`      | [EmploymentRelationshipState](EmploymentRelationshipState.md)                  |
-| `interviewState`      | string                                                                         |
-| `context`             | Array&lt;object&gt;                                                            |
-| `nextContextQuestion` | string                                                                         |
-| `trial`               | object                                                                         |
-| `goals`               | Array&lt;object&gt;                                                            |
-| `skills`              | [Array&lt;RelationshipEvaluationSkillV1&gt;](RelationshipEvaluationSkillV1.md) |
-| `decisionSpace`       | object                                                                         |
+| Name                       | Type                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| `relationshipId`           | string                                                                             |
+| `lifecycleState`           | [EmploymentRelationshipState](EmploymentRelationshipState.md)                      |
+| `interviewState`           | string                                                                             |
+| `context`                  | Array&lt;object&gt;                                                                |
+| `nextContextQuestion`      | string                                                                             |
+| `trial`                    | object                                                                             |
+| `goals`                    | Array&lt;object&gt;                                                                |
+| `skills`                   | [Array&lt;RelationshipEvaluationSkillV1&gt;](RelationshipEvaluationSkillV1.md)     |
+| `conversationSkills`       | [Array&lt;RelationshipConversationSkillV1&gt;](RelationshipConversationSkillV1.md) |
+| `conversationSkillsReason` | string                                                                             |
+| `decisionSpace`            | object                                                                             |
 
 ## Example
 
@@ -29,6 +31,8 @@ const example = {
   trial: null,
   goals: null,
   skills: null,
+  conversationSkills: null,
+  conversationSkillsReason: null,
   decisionSpace: null,
 } satisfies RelationshipEvaluationV1;
 

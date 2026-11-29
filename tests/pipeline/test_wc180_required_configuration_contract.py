@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,17 +105,24 @@ def test_every_required_setting_is_mapped_in_compose_and_terraform_except_the_kn
 # employment command gateway answered nothing and every Trial lacked a workspace for a whole release. This list must only
 # shrink; a new unmapped address fails the test, and mapping one fails it until the entry is removed here.
 KNOWN_UNMAPPED_SERVICE_ADDRESSES: dict[str, str] = {
-    "AgentAdapters:EmploymentBaseUrl": "WC-181 R001: the employment channel to the domain adapter is not deployed yet",
     "ProfessionalRuntime:VoiceBaseUrl": "voice is an optional modality (ADR-058); its absence disables only voice",
 }
 
 
 def _service_address_keys() -> set[str]:
     program = (SOURCE / "Program.cs").read_text(encoding="utf-8")
+    constants = dict(
+        re.findall(
+            r'const string (\w+) = "([^"]+)"',
+            (SOURCE / "Services" / "StartupConfigurationFindings.cs").read_text(encoding="utf-8"),
+        )
+    )
     keys = set()
-    for variable, key in re.findall(r'var (\w+) = builder\.Configuration\["([^"]+)"\]', program):
+    for variable, key, constant in re.findall(
+        r'var (\w+) = builder\.Configuration\[\s*(?:"([^"]+)"|StartupConfigurationFindings\.(\w+))\s*\]', program
+    ):
         if f"Uri.TryCreate({variable}," in program:
-            keys.add(key)
+            keys.add(key or constants[constant])
     keys.update(re.findall(r'Uri\.TryCreate\(\s*builder\.Configuration\["([^"]+)"\]', program))
     return keys
 
@@ -207,3 +215,190 @@ def test_phone_identity_settings_are_mapped_and_issuer_and_verifier_agree() -> N
             assert "phone_identity" not in block.lower(), (
                 f"{path.relative_to(ROOT)} must not output the phone identity signing key"
             )
+
+
+# WC-181 R001 / ADR-059 section A item 7: the domain adapter joins the workload-identity issuer and the Business Platform
+# reaches it on a private listener. Every piece below is a separate Terraform place; omitting any one leaves the Trial
+# without a workspace while Terraform still applies cleanly, so the contract is a function that returns every problem.
+ADAPTER_WORKLOAD = "domain-adapter-dma"
+ADAPTER_MEMBER = "agent-runtime-adapter-digital-marketing"
+ADAPTER_PORT = "8444"
+FOUNDATION = TERRAFORM / "phase2" / "modules" / "foundation" / "main.tf"
+MANIFEST = ROOT / "src" / "digital-marketing-agent" / "contracts" / "employment-interface-manifest.v1.json"
+APPSETTINGS = SOURCE / "appsettings.json"
+ADAPTER_ENVIRONMENT = (
+    'WAOOAW_WID_SOURCE = "keyvault"',
+    "WAOOAW_WID_VAULT_URL = local.wid_vault_url",
+    "WAOOAW_WID_WORKLOAD = workload",
+    "WAOOAW_WID_ENVIRONMENT = var.environment",
+    "WAOOAW_WID_TRUST_DOMAIN = local.wid_trust_domain",
+    'WAOOAW_WID_REFRESH_SECONDS = "300"',
+    'DMA_PRIVATE_PORT = tostring(local.wid_private_listeners["agent-runtime-adapter-digital-marketing"])',
+)
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", " ", text)
+
+
+def _between(text: str, start: str, end: str) -> str:
+    return text.split(start, 1)[1].split(end, 1)[0] if start in text else ""
+
+
+def _manifest_binding_problems(bindings: list[dict[str, str]], manifest: dict[str, str]) -> list[str]:
+    """ADR-059 B.3: every manifest version bound for the adapter's agent version must be the one the adapter serves."""
+    own = [
+        item
+        for item in bindings
+        if item.get("AgentType") == manifest["agentType"] and item.get("AgentVersion") == manifest["agentVersion"]
+    ]
+    if not own:
+        return [f"no manifest is bound for {manifest['agentType']} {manifest['agentVersion']}"]
+    return [
+        f"bound manifest version {item.get('ManifestVersion')} is not the {manifest['manifestVersion']} the adapter serves"
+        for item in own
+        if item.get("ManifestVersion") != manifest["manifestVersion"]
+    ]
+
+
+def _employment_channel_problems(
+    workload_tf: str, foundation_tf: str, bindings: list[dict[str, str]], manifest: dict[str, str]
+) -> list[str]:
+    workload = _squash(workload_tf)
+    problems: list[str] = []
+
+    if not _terraform_declares(workload_tf, "AgentAdapters__EmploymentBaseUrl"):
+        problems.append("AgentAdapters__EmploymentBaseUrl is not mapped for the Business Platform")
+    elif (
+        f'AgentAdapters__EmploymentBaseUrl = "https://ca-${{var.environment}}-dma:${{local.wid_private_listeners["{ADAPTER_MEMBER}"]}}"'
+        not in workload
+    ):
+        problems.append("AgentAdapters__EmploymentBaseUrl must be https://ca-<env>-dma:<private listener port>")
+
+    if f'"{ADAPTER_WORKLOAD}" = "{ADAPTER_MEMBER}"' not in _between(workload, "wid_workload_members = {", "}"):
+        problems.append(f"{ADAPTER_WORKLOAD} is not mapped to the {ADAPTER_MEMBER} container member")
+    if f'"{ADAPTER_WORKLOAD}"]' not in _between(workload, "wid_workloads =", "wid_vault_url"):
+        problems.append(f"{ADAPTER_WORKLOAD} is not in the issuer workload list")
+
+    slots = re.findall(r'"([a-z-]+)"', _between(_squash(foundation_tf), "workload_identity_secret_names = [", "]"))
+    if f"wid-bundle-{ADAPTER_WORKLOAD}" not in slots:
+        problems.append(f"the foundation module has no wid-bundle-{ADAPTER_WORKLOAD} Key Vault slot")
+
+    if f'"{ADAPTER_MEMBER}" = {ADAPTER_PORT}' not in _between(workload, "wid_private_listeners = {", "}"):
+        problems.append(f"wid_private_listeners does not expose {ADAPTER_PORT} on {ADAPTER_MEMBER}")
+
+    environment = _between(workload, "wid_service_environment = {", "wid_member_environment")
+    problems += [f"the adapter environment lacks {setting}" for setting in ADAPTER_ENVIRONMENT if setting not in environment]
+
+    readers = _between(workload, "wid_reader_grants =", "wid_service_environment")
+    if (
+        re.findall(r"scope = (local\.wid_secret_scopes\[[^\]]+\])", readers)
+        != [
+            'local.wid_secret_scopes["wid-bundle-${workload}"]',
+            'local.wid_secret_scopes["wid-trust-bundle"]',
+        ]
+        or readers.count("member = local.wid_workload_members[workload]") != 2
+    ):
+        problems.append("reader grants must give each workload member read on its own bundle and the trust bundle only")
+
+    problems += _manifest_binding_problems(bindings, manifest)
+    return problems
+
+
+def _real_employment_channel_inputs() -> tuple[str, str, list[dict[str, str]], dict[str, str]]:
+    return (
+        _terraform_text(),
+        FOUNDATION.read_text(encoding="utf-8"),
+        json.loads(APPSETTINGS.read_text(encoding="utf-8"))["EmploymentWorkspace"]["AdmittedManifests"],
+        json.loads(MANIFEST.read_text(encoding="utf-8")),
+    )
+
+
+def test_the_domain_adapter_employment_channel_is_mapped_in_every_environment_definition() -> None:
+    assert _employment_channel_problems(*_real_employment_channel_inputs()) == []
+
+    for environment in ("demo", "uat", "prod"):
+        definition = (TERRAFORM / "phase2" / "environments" / environment / "workload" / "main.tf").read_text(encoding="utf-8")
+        assert 'source = "../../../modules/workload"' in _squash(definition), environment
+
+    compose = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]
+    assert compose["business-platform"]["environment"]["AgentAdapters__EmploymentBaseUrl"] == (
+        f"https://agent-runtime-adapter-digital-marketing:{ADAPTER_PORT}"
+    )
+    adapter = compose["agent-runtime-adapter-digital-marketing"]["environment"]
+    assert adapter["DMA_PRIVATE_PORT"] == ADAPTER_PORT and adapter["WAOOAW_WID_WORKLOAD"] == ADAPTER_WORKLOAD
+    assert "agent-runtime-private" in compose["business-platform"]["networks"]
+
+    leaf = _squash(_terraform_text()).split('"leaf-issuer" = concat(', 1)[1].split("wid_job_grant_list", 1)[0]
+    assert "for workload in local.wid_workloads" in leaf and 'wid_secret_scopes["wid-bundle-${workload}"]' in leaf
+
+
+def test_the_contract_fails_visibly_when_the_employment_address_is_omitted() -> None:
+    workload, foundation, bindings, manifest = _real_employment_channel_inputs()
+    broken = re.sub(r"^\s*AgentAdapters__EmploymentBaseUrl\s*=.*\n", "", workload, flags=re.M)
+
+    assert broken != workload
+    assert _employment_channel_problems(broken, foundation, bindings, manifest) == [
+        "AgentAdapters__EmploymentBaseUrl is not mapped for the Business Platform"
+    ]
+    assert not _terraform_declares(broken, "AgentAdapters__EmploymentBaseUrl")
+    unmapped = {key for key in _service_address_keys() if not _terraform_declares(broken, _env_name(key))}
+    assert unmapped == {"AgentAdapters:EmploymentBaseUrl", "ProfessionalRuntime:VoiceBaseUrl"}
+    wrong_port = workload.replace(f'wid_private_listeners["{ADAPTER_MEMBER}"]}}"', 'wid_private_listeners["ai-runtime"]}"', 1)
+    assert "must be https://ca-<env>-dma" in "".join(_employment_channel_problems(wrong_port, foundation, bindings, manifest))
+
+
+def test_the_contract_fails_visibly_when_the_foundation_slot_is_omitted() -> None:
+    workload, foundation, bindings, manifest = _real_employment_channel_inputs()
+    broken = foundation.replace(', "wid-bundle-domain-adapter-dma"', "")
+
+    assert broken != foundation
+    assert _employment_channel_problems(workload, broken, bindings, manifest) == [
+        "the foundation module has no wid-bundle-domain-adapter-dma Key Vault slot"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("bindings", "expected"),
+    [
+        (
+            [{"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.3.0"}],
+            "bound manifest version 1.3.0 is not the 1.2.0 the adapter serves",
+        ),
+        (
+            [
+                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.2.0"},
+                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.1.0"},
+            ],
+            "bound manifest version 1.1.0 is not the 1.2.0 the adapter serves",
+        ),
+        ([], "no manifest is bound for DIGITAL_MARKETING_LOCAL_SERVICE 1.0.0"),
+    ],
+)
+def test_the_contract_fails_visibly_when_a_wrong_manifest_version_is_bound(bindings: list[dict[str, str]], expected: str) -> None:
+    workload, foundation, _, manifest = _real_employment_channel_inputs()
+
+    assert _employment_channel_problems(workload, foundation, bindings, manifest) == [expected]
+
+
+def test_the_contract_fails_visibly_when_the_member_map_listener_or_reader_grants_are_wrong() -> None:
+    workload, foundation, bindings, manifest = _real_employment_channel_inputs()
+    broken_member = workload.replace(
+        f'"{ADAPTER_WORKLOAD}"   = "{ADAPTER_MEMBER}"', f'"{ADAPTER_WORKLOAD}"   = "{ADAPTER_WORKLOAD}"'
+    )
+    broken_port = re.sub(rf'("{ADAPTER_MEMBER}"\s*=\s*)8444', r"\g<1>5443", workload)
+    broken_readers = workload.replace(
+        '"${workload}|trust"  = { member = local.wid_workload_members[workload], scope = local.wid_secret_scopes["wid-trust-bundle"] }',
+        '"${workload}|trust"  = { member = local.wid_workload_members[workload], scope = local.wid_vault_id }',
+    )
+
+    for broken in (broken_member, broken_port, broken_readers):
+        assert broken != workload
+    assert any(
+        f"{ADAPTER_WORKLOAD} is not mapped" in item
+        for item in _employment_channel_problems(broken_member, foundation, bindings, manifest)
+    )
+    assert any(
+        "does not expose 8444" in item for item in _employment_channel_problems(broken_port, foundation, bindings, manifest)
+    )
+    assert any("reader grants" in item for item in _employment_channel_problems(broken_readers, foundation, bindings, manifest))

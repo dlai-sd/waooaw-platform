@@ -285,7 +285,7 @@ public sealed class EmploymentWorkspaceBootstrapper(
         if (binding is null)
             return new(null, null, "MANIFEST_NOT_BOUND", ExperienceDeclarationState.NotDeclared);
         // The manifest source caches and shares its documents, so this one is never disposed here.
-        var manifest = await manifests.GetAsync(
+        var read = await manifests.ReadOutcomeAsync(
             new AdmittedManifestRequest(
                 agentType,
                 agentVersion,
@@ -298,8 +298,14 @@ public sealed class EmploymentWorkspaceBootstrapper(
             ),
             ct
         );
-        if (manifest is null)
-            return new(null, null, "MANIFEST_UNAVAILABLE", ExperienceDeclarationState.Unknown);
+        // Unknown, never NotDeclared: neither an outage nor an unsupported version may refuse a Trial (WC180-R012).
+        if (read.Document is not { } manifest)
+            return new(
+                null,
+                null,
+                read.Reason ?? AdmittedManifestReasons.Unavailable,
+                ExperienceDeclarationState.Unknown
+            );
         var root = manifest.RootElement;
         if (
             Text(root, "agentType") != agentType

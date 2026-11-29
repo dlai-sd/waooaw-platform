@@ -41,7 +41,7 @@ public sealed class CredentialOptions
     public bool RevokeLeafSerial { get; set; }
     public bool RevokeIdentity { get; set; }
     public string[] Targets { get; set; } =
-    ["billing-engine", "professional-runtime", "domain-adapter"];
+    ["billing-engine", "professional-runtime", "domain-adapter-dma"];
     public TimeSpan? BundleNotAfterOffset { get; set; }
     public Action<JsonObject>? Trust { get; set; }
     public Action<JsonObject>? Bundle { get; set; }

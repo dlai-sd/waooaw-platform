@@ -276,15 +276,19 @@ def test_agent_image_code_calls_no_provider_model_or_store_and_keeps_no_durable_
 
 
 @pytest.mark.parametrize(
-    "dockerfile",
-    ["src/digital-marketing-agent/Dockerfile", "src/agent-adapters/fixture_orchard/Dockerfile"],
+    ("dockerfile", "ports"),
+    [
+        # ADR-059 A.1: the Digital Marketing adapter adds one private mutual-TLS port next to the plain Professional Runtime port.
+        ("src/digital-marketing-agent/Dockerfile", ["8443", "8444"]),
+        ("src/agent-adapters/fixture_orchard/Dockerfile", ["8443"]),
+    ],
 )
-def test_each_agent_image_is_pinned_non_root_and_exposes_one_private_port(dockerfile: str) -> None:
+def test_each_agent_image_is_pinned_non_root_and_exposes_only_its_private_ports(dockerfile: str, ports: list[str]) -> None:
     text = (ROOT / dockerfile).read_text(encoding="utf-8")
 
     assert re.search(r"^FROM python:3\.12-alpine@sha256:[0-9a-f]{64}$", text, re.MULTILINE)
     assert re.search(r"^USER adapter$", text, re.MULTILINE)
-    assert re.findall(r"^EXPOSE (\d+)$", text, re.MULTILINE) == ["8443"]
+    assert re.findall(r"^EXPOSE ([\d ]+)$", text, re.MULTILINE) == [" ".join(ports)]
     assert not re.search(r"^ENV .*(KEY|TOKEN|PASSWORD|SECRET)", text, re.MULTILINE | re.IGNORECASE)
     assert "COPY . " not in text
 

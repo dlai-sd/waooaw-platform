@@ -1,3 +1,3 @@
-// Implements: tests/spec.md §1
-// constitutional_basis: C-041
+// Implements: work-contracts/ §T-01
+// constitutional_basis: C-059 (Implementation Traceability)
 public class Foo {}

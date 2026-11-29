@@ -523,6 +523,64 @@ an existing version. If the admitted agent version declares no experience, the p
 After Trial admission a workspace exists; two tenants never see each other's; a second admission is a no-op; the Workbench
 projection reports no "workspace not available" limitation for an admitted relationship (ADR-057 fitness F1-F4).
 
+## 9B. Employment Channel And Trial Conversation
+
+**Decision:** ADR-059 (PROPOSED, awaiting Founder acceptance). This section is the specification that Business Platform, adapter
+and Terraform code implement and cite under C-059. It adds no field, state or gate to the protocol above.
+
+### 9B.1 Business Platform to domain adapter
+
+1. The domain adapter is a registered workload with an exact identity `spiffe://<trust_domain>/workload/domain-adapter/<adapter-id>`
+   and audience `urn:waooaw:service:domain-adapter:<adapter-id>` (Digital Marketing: `dma`). A generic adapter identity, audience or
+   route grant is prohibited (ADR-046 section 3.2).
+2. Employment routes are served only on the adapter's private mutual-TLS listener, never on its plain port. The adapter verifies,
+   before any protected lookup: peer chain and exact Business Platform URI SAN; envelope signature, issuer equal to the peer,
+   audience, method, route template, operation, contract major, request digest, expiry (60 seconds), single use; envelope
+   relationship equal to the path relationship; envelope manifest version equal to the requested manifest version. Tenant, actor
+   and role come only from the envelope. A bearer secret or a workload-URI header is never authority on these routes.
+3. Business Platform callable routes (default deny, each a registry grant): `getEmploymentInterfaceManifest`,
+   `getInductionRequirementSet`, `validatePlanCandidate`, `classifyMaterialChange`, `evaluateDependencyIsolation`,
+   `getPerformanceAssessment`, the three domain-outcome routes, `probeServiceLink`. Routes that need relationship context receive
+   it inside the signed request; the adapter fetches and stores none. Until that contract exists they answer
+   `503 DOMAIN_CONTEXT_UNAVAILABLE`, which the Business Platform maps to `UNKNOWN`.
+4. A required adapter address that is absent stops Business Platform start-up (naming the setting, never a value). A present
+   address whose peer or credential is unavailable is a runtime state: owner link `Unavailable`, dependent family
+   `UNAVAILABLE`, deployment verification fails visibly. No failure changes Emergency Stop.
+
+### 9B.2 Manifest source and binding
+
+The adapter serves the immutable manifest embedded in the admitted artifact. The Business Platform binds (agent type, agent
+version) to manifest versions and the **highest bound version wins**; a newer manifest adds a workspace version and never rewrites
+version 1 (section 9A.2). An unsupported version is answered `409 DOMAIN_EMPLOYMENT_VERSION_UNSUPPORTED` and reported as
+`MANIFEST_VERSION_UNSUPPORTED`, distinct from `MANIFEST_UNAVAILABLE`; neither creates content or refuses the Trial. Successful
+reads are cached for the process lifetime, failures never.
+
+### 9B.3 Trial conversation
+
+1. **Invariant.** In a Trial the customer can always talk to the agent about their business and first goal; no skill with an
+   external effect is accepted without the customer.
+2. A **Trial conversation skill** is derived, never stored as an acceptance, and exists only when all hold (unknown fails closed):
+   the manifest cadence declares it with a trigger beginning `ON_INDUCTION`; the admitted skill manifest lists that exact version
+   with an active runtime binding; it declares no tool and every constitutional action is advisory in the referenced Decision
+   Consequence Map; the Trial binding is active and unexpired and the relationship is not stopped. For Digital Marketing this is
+   `CUSTOMER_PROFILING` only.
+3. The Business Platform computes the set once (`ConversationSkillCatalogue`) for every channel. The evaluation `skills` list
+   remains the customer's decisions; `conversationSkills` carries `{skillId, skillVersion, basis}` with `basis`
+   `CUSTOMER_ACCEPTED` or `TRIAL_ADVISORY_DEFAULT`. Send needs a non-empty draft and one conversation skill; the server refuses a
+   skill outside the derived set. With none, the conversation states that honestly with a reason code.
+4. A `TRIAL_ADVISORY` mandate profile is issued only for a Trial conversation skill on a `TRIAL_ACTIVE` relationship: mode
+   `TRIAL`, advisory actions only, every other action excluded, a Constitutional Engine decision and evidence per send, no
+   fabricated contract, Decision Space, goal or skill decision. A goal stated in conversation is a proposal with provenance
+   `INFERRED_PENDING_CONFIRMATION` (section 5.3), never a goal decision.
+5. Still the customer's to accept: the contract, Decision Space and budget, the verified goal, every skill with a tool or effect,
+   credentials and integrations, every plan and publication approval.
+
+### 9B.4 Acceptance evidence
+
+A synthetic Trial customer reaches workspace version 1, an empty conversation, a derived `[CUSTOMER_PROFILING]` skill list, and a
+sent first message with a stored reply, with no external-effect row, spend or provider call; a Hire relationship never receives
+the advisory profile; two tenants never see each other's data; the adapter refuses every untrusted caller (ADR-059 F1-F10).
+
 ## 10. Failure, Degradation And Reconciliation
 
 | Failure | Required behavior | Consequential work | Customer projection |

@@ -46,12 +46,61 @@ public sealed class StartupConfigurationFindingsTests
         Assert.Contains("IAdmittedExperienceManifestSource", warning);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("not-a-uri-leaked-value")]
+    [InlineData("/relative/leaked-value")]
+    [InlineData("http://ca-demo-dma:8444")]
+    public void ACloudEnvironmentWithoutAUsableEmploymentAddressStopsStartupNamingTheSettingNotAValue(
+        string? configured
+    )
+    {
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            StartupConfigurationFindings.RequireEmploymentAddress(true, configured)
+        );
+
+        Assert.Contains("AgentAdapters:EmploymentBaseUrl", error.Message);
+        Assert.Contains("AgentAdapters__EmploymentBaseUrl", error.Message);
+        Assert.DoesNotContain("leaked-value", error.Message);
+        Assert.DoesNotContain("ca-demo-dma", error.Message);
+    }
+
+    [Theory]
+    [InlineData(true, "https://ca-demo-dma:8444")]
+    [InlineData(false, null)]
+    [InlineData(false, "")]
+    [InlineData(false, "http://localhost:8444")]
+    public void AnAddressThatIsPresentOrAnEnvironmentThatOffersNoTrialStartsAsBefore(
+        bool cloud,
+        string? configured
+    )
+    {
+        // Whether the peer answers is a runtime state (the owner link reads Unavailable), never a startup check.
+        StartupConfigurationFindings.RequireEmploymentAddress(cloud, configured);
+    }
+
+    [Fact]
+    public void ASourceRegisteredThroughAFactoryIsNotMistakenForAnUnconfiguredOne()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAdmittedExperienceManifestSource>(_ => new ConfiguredSource());
+
+        Assert.Empty(StartupConfigurationFindings.UnconfiguredDependencies(services));
+    }
+
     private sealed class ConfiguredSource : IAdmittedExperienceManifestSource
     {
         public Task<System.Text.Json.JsonDocument?> GetAsync(
             AdmittedManifestRequest request,
             CancellationToken ct
         ) => Task.FromResult<System.Text.Json.JsonDocument?>(null);
+
+        public Task<AdmittedManifestResult> ReadAsync(
+            AdmittedManifestRequest request,
+            CancellationToken ct
+        ) => Task.FromResult(AdmittedManifestResult.Unavailable);
     }
 
     private sealed class Capture : ILogger

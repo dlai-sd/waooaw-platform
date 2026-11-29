@@ -1,11 +1,13 @@
 // Implements: work-contracts/WC-058-goal005-ae01-discover-trial-configure.md §WC058-06 S03-S06
 // constitutional_basis: C-023, C-026, C-049, C-059, C-063
 
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -59,7 +61,9 @@ public sealed record RelationshipEvaluationProjection(
     EvaluationTrial? Trial,
     IReadOnlyList<EvaluationGoalItem> Goals,
     IReadOnlyList<EvaluationSkillItem> Skills,
-    EvaluationDecisionSpace? DecisionSpace
+    EvaluationDecisionSpace? DecisionSpace,
+    IReadOnlyList<ConversationSkill> ConversationSkills,
+    string? ConversationSkillsReason
 );
 
 [ApiController]
@@ -67,7 +71,8 @@ public sealed record RelationshipEvaluationProjection(
 [CustomerIdentityRoute(requiresMembership: true)]
 [Route("api/v1/employment/relationships/{relationshipId:guid}/evaluation")]
 public sealed class RelationshipEvaluationController(
-    IDbContextFactory<EmploymentRelationshipDbContext> dbFactory
+    IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
+    ConversationSkillCatalogue? skillCatalogue = null
 ) : ControllerBase
 {
     [HttpGet]
@@ -183,6 +188,26 @@ public sealed class RelationshipEvaluationController(
                 decisionRow.ReviewCadenceMonths
             );
 
+        var conversationSkills = skillCatalogue is null
+            ? new ConversationSkillSet(
+                await ConversationSkillCatalogue.AcceptedSkillsAsync(
+                    db,
+                    relationship,
+                    cancellationToken
+                ),
+                null
+            )
+            : await skillCatalogue.ListAsync(
+                db,
+                relationship,
+                new EmploymentWorkspaceCaller(
+                    CustomerParticipant.Resolve(HttpContext) ?? "unknown",
+                    User.FindFirstValue("participant_role") ?? "EMPLOYER",
+                    User.FindFirstValue("correlation_id") ?? HttpContext.TraceIdentifier
+                ),
+                cancellationToken
+            );
+
         return Ok(
             new RelationshipEvaluationProjection(
                 relationshipId,
@@ -195,7 +220,11 @@ public sealed class RelationshipEvaluationController(
                 trial,
                 goals,
                 skills,
-                decision
+                decision,
+                conversationSkills.Skills,
+                conversationSkills.Skills.Count == 0
+                    ? conversationSkills.ReasonCode ?? ConversationSkillReason.NoAcceptedSkill
+                    : null
             )
         );
     }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { TextDecoder as NodeTextDecoder } from 'node:util';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
 import { ConversationExperience } from './ConversationExperience';
@@ -70,13 +70,11 @@ function statusResponse(status: number) {
 function installFetch(
   apiHandler: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
   streamHandler: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> = async (_input, init) =>
-    streamResponse(init?.signal)
+    streamResponse(init?.signal),
+  skillPayload: Record<string, unknown> = { skills: [{ skillId: 'campaign_planning', skillVersion: '1.0.0' }] }
 ): FetchMock {
   const mock = jest.fn((input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/skill-decisions'))
-      return jsonResponse({
-        skills: [{ skillId: 'campaign_planning', skillVersion: '1.0.0' }],
-      });
+    if (String(input).endsWith('/skill-decisions')) return jsonResponse(skillPayload);
     return String(input).endsWith('/stream') ? streamHandler(input, init) : apiHandler(input, init);
   }) as FetchMock;
   global.fetch = mock;
@@ -293,6 +291,74 @@ describe('ConversationExperience', () => {
   });
 
   afterEach(() => jest.restoreAllMocks());
+
+  describe('conversation skills', () => {
+    const trialSkill = { skillId: 'CUSTOMER_PROFILING', skillVersion: '1.0.0', basis: 'TRIAL_ADVISORY_DEFAULT' };
+
+    it('preselects the one derived Trial skill and sends with it', async () => {
+      const fetchMock = installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [trialSkill],
+        conversationSkillsReason: null,
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      const select = (await screen.findByLabelText('Skill for this message')) as HTMLSelectElement;
+      await waitFor(() => expect(select.value).toBe('CUSTOMER_PROFILING'));
+      expect(
+        screen.getByRole('option', { name: /customer profiling · 1\.0\.0 · advice only in your Trial/ })
+      ).toBeVisible();
+      expect(fetchMock).toHaveBeenCalledWith(`/api/relationships/${relationshipId}/skill-decisions`, expect.anything());
+      fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'About my clinic' } });
+      expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+    });
+
+    it('says why nothing can be sent instead of showing a silent disabled Send', async () => {
+      installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [],
+        conversationSkillsReason: 'TRIAL_EXPIRED',
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      expect(await screen.findByText(/This professional cannot take messages in your Trial yet\./)).toBeVisible();
+      expect(screen.getByText(/Reason: TRIAL_EXPIRED/)).toBeVisible();
+      expect(screen.queryByLabelText('Skill for this message')).toBeNull();
+      fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Hello' } });
+      expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    });
+
+    it('explains an empty accepted list without blaming the Trial', async () => {
+      installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [],
+        conversationSkillsReason: 'NO_ACCEPTED_SKILL',
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      expect(await screen.findByText(/No accepted Skills are available for this professional yet\./)).toBeVisible();
+    });
+
+    it('asks the customer to choose when there is more than one skill', async () => {
+      installFetch(async () => jsonResponse(timeline([])), undefined, {
+        skills: [],
+        conversationSkills: [
+          { skillId: 'campaign_planning', skillVersion: '1.0.0', basis: 'CUSTOMER_ACCEPTED' },
+          { skillId: 'local_seo', skillVersion: '2.0.0', basis: 'CUSTOMER_ACCEPTED' },
+        ],
+        conversationSkillsReason: null,
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      const select = (await screen.findByLabelText('Skill for this message')) as HTMLSelectElement;
+      await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
+      expect(select.value).toBe('');
+      fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Hello' } });
+      expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+      fireEvent.change(select, { target: { value: 'local_seo' } });
+      expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+    });
+  });
 
   it('renders canonical status, partial disclosure, and keyboard-operable typed cards', async () => {
     installFetch(() => jsonResponse(timeline()));

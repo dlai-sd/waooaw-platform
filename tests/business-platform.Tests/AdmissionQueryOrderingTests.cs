@@ -55,6 +55,33 @@ public sealed partial class AdmissionQueryOrderingTests
     }
 
     [Fact]
+    public void NoRawSqlQueryAnywhereTakesTheFirstRowBecauseEfCannotSeeItsWhereClause()
+    {
+        // WC-181 R008: EF warns (10103) for First on a raw SQL query because the WHERE inside the SQL is invisible to it.
+        // These keys are unique, so SingleOrDefaultAsync says what is meant.
+        var root = Path.GetDirectoryName(
+            RepositoryPaths.Resolve("src/business-platform/Program.cs")
+        )!;
+        var offenders = Directory
+            .EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            .Where(path =>
+                !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                && !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+            )
+            .SelectMany(path =>
+                File.ReadAllText(path)
+                    .Split(';')
+                    .Where(statement =>
+                        statement.Contains("SqlQuery", StringComparison.Ordinal)
+                        && FirstRow().IsMatch(statement)
+                    )
+                    .Select(statement => $"{Path.GetFileName(path)}: {statement.Trim()}")
+            );
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
     public void TheScannerFlagsAnUnorderedFirstRowAndAcceptsAnOrderedOne()
     {
         const string unordered = """

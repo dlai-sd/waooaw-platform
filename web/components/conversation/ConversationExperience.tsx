@@ -35,9 +35,22 @@ interface QueuedContribution {
   text: string;
 }
 
-interface AcceptedSkill {
+interface ConversationSkill {
   skillId: string;
   skillVersion: string;
+  basis?: 'CUSTOMER_ACCEPTED' | 'TRIAL_ADVISORY_DEFAULT';
+}
+
+interface SkillDecisionsPayload {
+  skills?: ConversationSkill[];
+  conversationSkills?: ConversationSkill[];
+  conversationSkillsReason?: string | null;
+}
+
+function skillsUnavailableMessage(reason: string) {
+  return reason === 'NO_ACCEPTED_SKILL'
+    ? 'No accepted Skills are available for this professional yet.'
+    : 'This professional cannot take messages in your Trial yet.';
 }
 
 interface ConversationExperienceProps {
@@ -230,7 +243,9 @@ export function ConversationExperience({
   const [nextCursor, setNextCursor] = useState<string>();
   const [unreadBoundary, setUnreadBoundary] = useState<string>();
   const [draft, setDraft] = useState('');
-  const [acceptedSkills, setAcceptedSkills] = useState<AcceptedSkill[]>([]);
+  const [conversationSkills, setConversationSkills] = useState<ConversationSkill[]>([]);
+  const [skillsReason, setSkillsReason] = useState<string>();
+  const [skillsLoaded, setSkillsLoaded] = useState(false);
   const [selectedSkillId, setSelectedSkillId] = useState('');
   const [queued, setQueued] = useState<QueuedContribution>();
   const [executionId, setExecutionId] = useState<string>();
@@ -246,13 +261,16 @@ export function ConversationExperience({
     fetch(`/api/relationships/${encodeURIComponent(relationshipId)}/skill-decisions`, { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error(await readProblem(response));
-        return response.json() as Promise<{ skills?: AcceptedSkill[] }>;
+        return response.json() as Promise<SkillDecisionsPayload>;
       })
       .then((payload) => {
-        if (!active || !Array.isArray(payload.skills)) return;
-        setAcceptedSkills(payload.skills);
+        const skills = Array.isArray(payload.conversationSkills) ? payload.conversationSkills : payload.skills;
+        if (!active || !Array.isArray(skills)) return;
+        setConversationSkills(skills);
+        setSkillsReason(skills.length ? undefined : (payload.conversationSkillsReason ?? 'NO_ACCEPTED_SKILL'));
+        setSkillsLoaded(true);
         setSelectedSkillId((current) =>
-          payload.skills?.some((skill) => skill.skillId === current) ? current : (payload.skills?.[0]?.skillId ?? '')
+          skills.some((skill) => skill.skillId === current) ? current : skills.length === 1 ? skills[0].skillId : ''
         );
       })
       .catch(
@@ -754,20 +772,32 @@ export function ConversationExperience({
           void sendMessage();
         }}
       >
-        <label htmlFor={`conversation-skill-${relationshipId}`}>Skill for this message</label>
-        <select
-          disabled={connection === 'stopped' || sending || Boolean(queued)}
-          id={`conversation-skill-${relationshipId}`}
-          onChange={(event) => setSelectedSkillId(event.target.value)}
-          value={selectedSkillId}
-        >
-          {acceptedSkills.length ? null : <option value="">No accepted Skills available</option>}
-          {acceptedSkills.map((skill) => (
-            <option key={`${skill.skillId}:${skill.skillVersion}`} value={skill.skillId}>
-              {skill.skillId.replaceAll('_', ' ').toLowerCase()} · {skill.skillVersion}
-            </option>
-          ))}
-        </select>
+        {skillsLoaded && !conversationSkills.length ? (
+          <output>
+            {skillsUnavailableMessage(skillsReason ?? 'NO_ACCEPTED_SKILL')}
+            {skillsReason ? <small> Reason: {skillsReason}</small> : null}
+          </output>
+        ) : (
+          <>
+            <label htmlFor={`conversation-skill-${relationshipId}`}>Skill for this message</label>
+            <select
+              disabled={connection === 'stopped' || sending || Boolean(queued) || !skillsLoaded}
+              id={`conversation-skill-${relationshipId}`}
+              onChange={(event) => setSelectedSkillId(event.target.value)}
+              value={selectedSkillId}
+            >
+              {conversationSkills.length === 1 ? null : (
+                <option value="">{skillsLoaded ? 'Choose a Skill for this message' : 'Loading Skills'}</option>
+              )}
+              {conversationSkills.map((skill) => (
+                <option key={`${skill.skillId}:${skill.skillVersion}`} value={skill.skillId}>
+                  {skill.skillId.replaceAll('_', ' ').toLowerCase()} · {skill.skillVersion}
+                  {skill.basis === 'TRIAL_ADVISORY_DEFAULT' ? ' · advice only in your Trial' : ''}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <label htmlFor={`conversation-draft-${relationshipId}`}>Message your professional</label>
         <textarea
           disabled={connection === 'stopped'}

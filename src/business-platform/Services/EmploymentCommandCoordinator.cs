@@ -126,7 +126,7 @@ public sealed class GeneratedEmploymentCommandOwnerGateway(
         };
         AddDelegatedHeaders(
             configuration.DefaultHeaders,
-            "domain-adapter",
+            WorkloadTargets.DomainAdapter,
             HttpMethod.Get,
             route,
             "getInductionRequirementSet",
@@ -370,7 +370,7 @@ public sealed class GeneratedEmploymentCommandOwnerGateway(
         };
         AddDelegatedHeaders(
             configuration.DefaultHeaders,
-            "domain-adapter",
+            WorkloadTargets.DomainAdapter,
             method,
             route,
             purpose,

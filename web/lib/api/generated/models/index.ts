@@ -183,6 +183,7 @@ export * from "./RelationshipConfigurationStepV1";
 export * from "./RelationshipConfigurationV1";
 export * from "./RelationshipContextV1";
 export * from "./RelationshipContractJourney";
+export * from "./RelationshipConversationSkillV1";
 export * from "./RelationshipEvaluationSkillV1";
 export * from "./RelationshipEvaluationV1";
 export * from "./RelationshipEvidenceDetailV1";

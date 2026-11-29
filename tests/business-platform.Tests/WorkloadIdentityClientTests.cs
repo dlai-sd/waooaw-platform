@@ -5,11 +5,11 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-using Waooaw.WorkloadIdentity;
-using FluentAssertions;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.WorkloadIdentity;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests;
@@ -68,7 +68,7 @@ public sealed class WorkloadIdentityClientTests : IDisposable
 
         var certificate = X509Certificate2.CreateFromPem(
             File.ReadAllText(
-                Path.Combine(_credentials, "workloads", "business-platform", "delegation-cert.pem")
+                Path.Join(_credentials, "workloads", "business-platform", "delegation-cert.pem")
             )
         );
         using var publicKey = certificate.GetECDsaPublicKey();
@@ -113,18 +113,26 @@ public sealed class WorkloadIdentityClientTests : IDisposable
     }
 
     [Fact]
-    public void GenericDomainAdapterIdentityIsAvailableToEmploymentOwners()
+    public void TheSingleAdmittedDomainAdapterIsTheExactDmaIdentityAndTheGenericOneIsGone()
     {
         Bootstrap();
         using var client = WorkloadIdentityClient.Load(_credentials);
 
-        client.GetAudience("domain-adapter").Should().Be("urn:waooaw:service:domain-adapter");
+        client
+            .GetAudience(WorkloadTargets.DomainAdapter)
+            .Should()
+            .Be("urn:waooaw:service:domain-adapter:dma");
         using var domainClient = client.CreateClient(
-            new Uri("https://domain-adapter:8443"),
-            "domain-adapter"
+            new Uri("https://domain-adapter:8444"),
+            WorkloadTargets.DomainAdapter
         );
+        domainClient.BaseAddress.Should().Be(new Uri("https://domain-adapter:8444"));
 
-        domainClient.BaseAddress.Should().Be(new Uri("https://domain-adapter:8443"));
+        var generic = () => client.GetAudience("domain-adapter");
+        generic
+            .Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("*Unknown workload target*");
     }
 
     [Theory]
@@ -135,24 +143,49 @@ public sealed class WorkloadIdentityClientTests : IDisposable
     [InlineData("method")]
     [InlineData("operation")]
     [InlineData("audience")]
-    public async Task InferenceEnvelopeBindsOriginalOwnerAndRejectsReplayWrongPeerOrRequestDrift(string mismatch)
+    public async Task InferenceEnvelopeBindsOriginalOwnerAndRejectsReplayWrongPeerOrRequestDrift(
+        string mismatch
+    )
     {
         Bootstrap();
         const string route = "/constitutional.v1.ConstitutionalService/ValidateAction";
         using var signer = WorkloadIdentityClient.Load(_credentials);
         var tenant = Guid.NewGuid();
         var actor = Guid.NewGuid();
-        var delegated = new DelegatedRequestContext(actor.ToString("D"), "EMPLOYER", tenant.ToString("D"),
-            Guid.NewGuid().ToString("D"), mismatch == "purpose" ? "FOREIGN_PURPOSE" : "CONVERSATION_INFERENCE_EVIDENCE", Guid.NewGuid().ToString("D"),
-            Guid.NewGuid().ToString("D"), Guid.NewGuid().ToString("D"), new Dictionary<string, string>(), Guid.NewGuid().ToString("D"));
+        var delegated = new DelegatedRequestContext(
+            actor.ToString("D"),
+            "EMPLOYER",
+            tenant.ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            mismatch == "purpose" ? "FOREIGN_PURPOSE" : "CONVERSATION_INFERENCE_EVIDENCE",
+            Guid.NewGuid().ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            new Dictionary<string, string>(),
+            Guid.NewGuid().ToString("D")
+        );
         var digest = new string('a', 64);
-        var token = signer.Sign(delegated, mismatch == "audience" ? "urn:waooaw:service:ai-runtime" : "urn:waooaw:service:constitutional-engine", "POST", route,
-            mismatch == "operation" ? "RecordEvidence" : "ValidateAction", 1,
-            mismatch == "digest" ? new string('b', 64) : digest, DateTimeOffset.UtcNow);
-        var config = new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["WAOOAW_WORKLOAD_CREDENTIALS"] = _credentials }).Build();
+        var token = signer.Sign(
+            delegated,
+            mismatch == "audience"
+                ? "urn:waooaw:service:ai-runtime"
+                : "urn:waooaw:service:constitutional-engine",
+            "POST",
+            route,
+            mismatch == "operation" ? "RecordEvidence" : "ValidateAction",
+            1,
+            mismatch == "digest" ? new string('b', 64) : digest,
+            DateTimeOffset.UtcNow
+        );
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["WAOOAW_WORKLOAD_CREDENTIALS"] = _credentials }
+            )
+            .Build();
         var validator = new InferenceWorkloadValidator(config, TimeProvider.System);
-        using var peer = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(_credentials, "workloads", "business-platform", "tls-cert.pem"));
+        using var peer = X509CertificateLoader.LoadCertificateFromFile(
+            Path.Join(_credentials, "workloads", "business-platform", "tls-cert.pem")
+        );
         var http = new DefaultHttpContext();
         http.Connection.ClientCertificate = peer;
         http.Request.Method = mismatch == "method" ? "GET" : "POST";
@@ -160,23 +193,60 @@ public sealed class WorkloadIdentityClientTests : IDisposable
         http.Request.Headers.Authorization = $"Bearer {token}";
         if (mismatch != "none")
         {
-            await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() => validator.RequireAsync(http,
-                "business-platform", "constitutional-engine", "CONVERSATION_INFERENCE_EVIDENCE",
-                route, "ValidateAction", digest, CancellationToken.None));
+            await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() =>
+                validator.RequireAsync(
+                    http,
+                    "business-platform",
+                    "constitutional-engine",
+                    "CONVERSATION_INFERENCE_EVIDENCE",
+                    route,
+                    "ValidateAction",
+                    digest,
+                    CancellationToken.None
+                )
+            );
             return;
         }
-        var caller = await validator.RequireAsync(http, "business-platform", "constitutional-engine",
-            "CONVERSATION_INFERENCE_EVIDENCE", route, "ValidateAction", digest, CancellationToken.None);
+        var caller = await validator.RequireAsync(
+            http,
+            "business-platform",
+            "constitutional-engine",
+            "CONVERSATION_INFERENCE_EVIDENCE",
+            route,
+            "ValidateAction",
+            digest,
+            CancellationToken.None
+        );
         caller.ActorId.Should().Be(actor);
         caller.TenantId.Should().Be(tenant);
-        await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() => validator.RequireAsync(http,
-            "business-platform", "constitutional-engine", "CONVERSATION_INFERENCE_EVIDENCE",
-            route, "ValidateAction", digest, CancellationToken.None));
-        using var foreignPeer = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(_credentials, "workloads", "ai-runtime", "tls-cert.pem"));
+        await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() =>
+            validator.RequireAsync(
+                http,
+                "business-platform",
+                "constitutional-engine",
+                "CONVERSATION_INFERENCE_EVIDENCE",
+                route,
+                "ValidateAction",
+                digest,
+                CancellationToken.None
+            )
+        );
+        using var foreignPeer = X509CertificateLoader.LoadCertificateFromFile(
+            Path.Join(_credentials, "workloads", "ai-runtime", "tls-cert.pem")
+        );
         http.Connection.ClientCertificate = foreignPeer;
-        await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() => new InferenceWorkloadValidator(config, TimeProvider.System)
-            .RequireAsync(http, "business-platform", "constitutional-engine", "CONVERSATION_INFERENCE_EVIDENCE",
-                route, "ValidateAction", digest, CancellationToken.None));
+        await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() =>
+            new InferenceWorkloadValidator(config, TimeProvider.System).RequireAsync(
+                http,
+                "business-platform",
+                "constitutional-engine",
+                "CONVERSATION_INFERENCE_EVIDENCE",
+                route,
+                "ValidateAction",
+                digest,
+                CancellationToken.None
+            )
+        );
     }
 
     [Theory]
@@ -185,24 +255,47 @@ public sealed class WorkloadIdentityClientTests : IDisposable
     [InlineData("EMPLOYER", "CONVERSATION_CONTENT_RECOVERY", false)]
     [InlineData("OWNER", "CONVERSATION_INFERENCE_EVIDENCE", false)]
     public async Task FreshReaderRolesAreAdmittedOnlyForSeparateContentRecovery(
-        string role, string purpose, bool allowed)
+        string role,
+        string purpose,
+        bool allowed
+    )
     {
         Bootstrap();
         using var signer = WorkloadIdentityClient.Load(_credentials);
         const string route = "/constitutional.v1.ConstitutionalService/ValidateAction";
         var actor = Guid.NewGuid();
-        var delegated = new DelegatedRequestContext(actor.ToString("D"), role, Guid.NewGuid().ToString("D"),
-            Guid.NewGuid().ToString("D"), purpose, Guid.NewGuid().ToString("D"),
-            Guid.NewGuid().ToString("D"), Guid.NewGuid().ToString("D"),
-            new Dictionary<string, string>(), Guid.NewGuid().ToString("D"));
+        var delegated = new DelegatedRequestContext(
+            actor.ToString("D"),
+            role,
+            Guid.NewGuid().ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            purpose,
+            Guid.NewGuid().ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            Guid.NewGuid().ToString("D"),
+            new Dictionary<string, string>(),
+            Guid.NewGuid().ToString("D")
+        );
         var digest = new string('a', 64);
-        var token = signer.Sign(delegated, "urn:waooaw:service:constitutional-engine",
-            "POST", route, "ValidateAction", 1, digest, DateTimeOffset.UtcNow);
-        var config = new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["WAOOAW_WORKLOAD_CREDENTIALS"] = _credentials }).Build();
+        var token = signer.Sign(
+            delegated,
+            "urn:waooaw:service:constitutional-engine",
+            "POST",
+            route,
+            "ValidateAction",
+            1,
+            digest,
+            DateTimeOffset.UtcNow
+        );
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["WAOOAW_WORKLOAD_CREDENTIALS"] = _credentials }
+            )
+            .Build();
         var validator = new InferenceWorkloadValidator(config, TimeProvider.System);
         using var peer = X509CertificateLoader.LoadCertificateFromFile(
-            Path.Combine(_credentials, "workloads", "business-platform", "tls-cert.pem"));
+            Path.Join(_credentials, "workloads", "business-platform", "tls-cert.pem")
+        );
         var http = new DefaultHttpContext();
         http.Connection.ClientCertificate = peer;
         http.Request.Method = "POST";
@@ -210,14 +303,32 @@ public sealed class WorkloadIdentityClientTests : IDisposable
         http.Request.Headers.Authorization = $"Bearer {token}";
         if (allowed)
         {
-            var caller = await validator.RequireAsync(http, "business-platform", "constitutional-engine",
-                purpose, route, "ValidateAction", digest, CancellationToken.None);
+            var caller = await validator.RequireAsync(
+                http,
+                "business-platform",
+                "constitutional-engine",
+                purpose,
+                route,
+                "ValidateAction",
+                digest,
+                CancellationToken.None
+            );
             Assert.Equal(actor, caller.ActorId);
             Assert.Equal(role, caller.Role);
         }
         else
-            await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() => validator.RequireAsync(
-                http, "business-platform", "constitutional-engine", purpose, route, "ValidateAction", digest, CancellationToken.None));
+            await Assert.ThrowsAsync<InferenceWorkloadRejectedException>(() =>
+                validator.RequireAsync(
+                    http,
+                    "business-platform",
+                    "constitutional-engine",
+                    purpose,
+                    route,
+                    "ValidateAction",
+                    digest,
+                    CancellationToken.None
+                )
+            );
     }
 
     private void Bootstrap()
