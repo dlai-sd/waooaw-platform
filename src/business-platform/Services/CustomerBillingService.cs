@@ -361,11 +361,49 @@ public sealed class CustomerBillingService(
             ["schemaVersion"] = SchemaVersion,
             ["exportId"] = result.ExportId,
             ["status"] = result.Status,
-            ["downloadUrl"] = result.DownloadUrl,
+            ["downloadUrl"] = DownloadPath(relationshipId, result.ExportId),
             ["downloadLinkExpiresAt"] = result.ExpiresAt,
             ["exportAvailableUntil"] = until,
             ["documentSha256"] = result.DocumentSha256,
             ["replayed"] = result.Replayed,
+        };
+    }
+
+    /// <summary>The customer fetches the export through their signed-in session; the signed link is for API clients.</summary>
+    public static string DownloadPath(Guid relationshipId, Guid exportId) =>
+        $"/api/billing/relationships/{relationshipId:D}/evidence-exports/{exportId:D}";
+
+    public async Task<JsonObject> GetExportAsync(
+        CustomerBillingAccess access,
+        Guid relationshipId,
+        Guid exportId,
+        CancellationToken ct
+    )
+    {
+        RelationshipEvidenceExportResult? result;
+        try
+        {
+            result = await evidence.GetExportAsync(
+                access.TenantId,
+                relationshipId,
+                access.ParticipantId,
+                exportId,
+                ct
+            );
+        }
+        catch (KeyNotFoundException)
+        {
+            throw NotFound();
+        }
+        if (result is null)
+            throw NotFound();
+        return new JsonObject
+        {
+            ["schemaVersion"] = SchemaVersion,
+            ["exportId"] = result.ExportId,
+            ["status"] = result.Status,
+            ["documentSha256"] = result.DocumentSha256,
+            ["document"] = JsonNode.Parse(result.DocumentJson),
         };
     }
 

@@ -139,6 +139,18 @@ public sealed class RelationshipEvidenceServiceTests
         Assert.Single(await db.RelationshipEvidenceExports.ToListAsync());
     }
 
+    [Fact]
+    public void TheExportSigningKeyIsDerivedFromTheRootSecretAndIsNeverTheRootItself()
+    {
+        var root = new string('r', 32);
+        var key = RelationshipEvidenceExportOptions.DeriveSigningKey(root);
+
+        Assert.True(key.Length >= 32);
+        Assert.NotEqual(root, key);
+        Assert.Equal(key, RelationshipEvidenceExportOptions.DeriveSigningKey(root));
+        Assert.NotEqual(key, RelationshipEvidenceExportOptions.DeriveSigningKey(new string('s', 32)));
+    }
+
     private static async Task<TestContext> CreateAsync(RelationshipParticipantRole role)
     {
         var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));

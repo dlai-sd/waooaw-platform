@@ -72,7 +72,9 @@ export function ExportPanel({ relationshipId, windowState, availableUntil, expor
       </p>
       {receipt ? (
         <p>
-          <a href={receipt.downloadUrl}>Download your evidence export</a>
+          <a download={`waooaw-evidence-${relationshipId}.json`} href={receipt.downloadUrl}>
+            Download your evidence export
+          </a>
           <span className={styles.muted}> (this link works for a short time; ask again for a new one)</span>
         </p>
       ) : (

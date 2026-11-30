@@ -684,6 +684,16 @@ builder.Services.AddScoped<IRelationshipEvidenceGateway, GrpcRelationshipEvidenc
 builder.Services.Configure<RelationshipEvidenceExportOptions>(
     builder.Configuration.GetSection("RelationshipEvidenceExport")
 );
+
+// No separate export secret is provisioned; a purpose-bound key is derived from the continuity HMAC key.
+builder.Services.PostConfigure<RelationshipEvidenceExportOptions>(options =>
+{
+    if (
+        string.IsNullOrEmpty(options.SigningKey)
+        && builder.Configuration["ChannelContinuity:EnvelopeHmacKey"] is { Length: >= 32 } root
+    )
+        options.SigningKey = RelationshipEvidenceExportOptions.DeriveSigningKey(root);
+});
 builder.Services.AddScoped<RelationshipEvidenceService>();
 
 var voicePrBaseUrl = builder.Configuration["ProfessionalRuntime:VoiceBaseUrl"];
