@@ -9,6 +9,7 @@ import type { Simulation } from '@/lib/pricing-admin-types';
 import { AuthorizeDialog } from './AuthorizeDialog';
 import { SimulatorPanel } from './SimulatorPanel';
 import { PricingMessage, usePricingCommand } from './usePricingCommand';
+import { ILLUSTRATIVE_MARKER, isIllustrative } from './publish-checklist';
 
 type Props = {
   version: PricingVersion;
@@ -30,6 +31,7 @@ export function DraftWorkflow({ version, isFounder, onChanged, onSimulated }: Pr
   const guarded =
     version.needsSecondConfirmation ||
     (simulation?.warnings ?? []).some((warning) => warning.code === 'NEEDS_SECOND_CONFIRMATION');
+  const illustrative = isIllustrative(version);
 
   async function simulate() {
     const result = await run<Simulation>('POST', `drafts/${version.versionId}/simulate`, {
@@ -106,13 +108,20 @@ export function DraftWorkflow({ version, isFounder, onChanged, onSimulated }: Pr
               </label>
             ) : null}
             <button
+              aria-describedby={illustrative ? `illustrative-${version.versionId}` : undefined}
               className="primary-command"
-              disabled={busy || (guarded && !secondConfirmation)}
+              disabled={busy || (guarded && !secondConfirmation) || illustrative}
               onClick={() => void submit()}
               type="button"
             >
               Submit for authorization
             </button>
+            {illustrative ? (
+              <span className="workbench-hint" id={`illustrative-${version.versionId}`}>
+                This is the illustrative example ({ILLUSTRATIVE_MARKER} is in its display name), so it cannot be
+                submitted. Use New version from this and give it a real display name.
+              </span>
+            ) : null}
           </>
         ) : null}
         {version.state === 'SUBMITTED' ? (
@@ -167,7 +176,7 @@ export function DraftWorkflow({ version, isFounder, onChanged, onSimulated }: Pr
           </button>
         </div>
       ) : null}
-      <PricingMessage message={message} />
+      <PricingMessage body={version.body} message={message} />
       <SimulatorPanel result={simulation} />
       {authorizing ? (
         <AuthorizeDialog

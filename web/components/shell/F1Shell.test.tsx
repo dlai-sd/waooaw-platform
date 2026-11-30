@@ -148,6 +148,8 @@ describe('F1 shell primitives', () => {
     expect(operations.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/admin/operations',
       '/admin/pricing',
+      '/admin/sales',
+      '/admin/money',
       '/admin/providers',
       '/admin/agent-operation',
       '/admin/professionals',
@@ -171,6 +173,8 @@ describe('F1 shell primitives', () => {
     expect(tools.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/admin/operations',
       '/admin/pricing',
+      '/admin/sales',
+      '/admin/money',
       '/admin/providers',
       '/admin/agent-operation',
       '/admin/professionals',

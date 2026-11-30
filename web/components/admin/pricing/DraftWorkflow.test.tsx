@@ -151,3 +151,53 @@ test('a settled version offers no workflow actions', () => {
   render(<DraftWorkflow isFounder onChanged={jest.fn()} version={versionFixture({ state: 'SUPERSEDED' })} />);
   expect(screen.queryByRole('button')).toBeNull();
 });
+
+test('the illustrative example cannot be submitted and the button says why', () => {
+  const illustrative = versionFixture({
+    kind: 'PACKAGE',
+    state: 'SIMULATED',
+    body: { displayName: 'Starter ILLUSTRATIVE_NOT_FOR_SALE' },
+  });
+  global.fetch = jest.fn();
+  render(<DraftWorkflow isFounder onChanged={jest.fn()} version={illustrative} />);
+
+  const submit = screen.getByRole('button', { name: 'Submit for authorization' });
+  expect(submit).toBeDisabled();
+  expect(submit).toHaveAccessibleDescription(/illustrative example.*cannot be submitted.*real display name/);
+  fireEvent.click(submit);
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('a refusal names the component and links to Rates instead of showing a list position', async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    fakeResponse(422, {
+      code: 'PRICING_DRAFT_INVALID',
+      violations: [
+        {
+          code: 'RECIPE_THREAD_NOT_AUTHORIZED',
+          path: 'components[1].recipe[0].threadId',
+          message: 'Thread whatsapp_template_utility has no active Founder-authorized catalogue entry',
+        },
+      ],
+    })
+  );
+  const version = versionFixture({
+    kind: 'PACKAGE',
+    state: 'SIMULATED',
+    body: {
+      displayName: 'Starter',
+      components: [
+        { componentId: 'CONTENT_PLAN', recipe: [{ threadId: 'llm_mid_gemini', unitsPerUnit: 1 }] },
+        { componentId: 'PROACTIVE_MESSAGE', recipe: [{ threadId: 'whatsapp_template_utility', unitsPerUnit: 1 }] },
+      ],
+    },
+  });
+  render(<DraftWorkflow isFounder onChanged={jest.fn()} version={version} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Submit for authorization' }));
+
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('component PROACTIVE_MESSAGE, recipe thread whatsapp_template_utility: Thread');
+  expect(alert).not.toHaveTextContent('components[1]');
+  expect(within(alert).getByRole('link', { name: 'Open Rates' })).toHaveAttribute('href', '/admin/pricing/rates');
+});

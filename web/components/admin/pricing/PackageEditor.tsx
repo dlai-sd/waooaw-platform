@@ -52,6 +52,8 @@ export function PackageEditor({ draft, seed = null, catalogue, simulation, tab =
     return source ? packageFromBody(source.body) : emptyPackage();
   });
   const [problems, setProblems] = useState<string[]>([]);
+  // The body last sent to the owner: its violations name components by list position, which this turns into names.
+  const [sentBody, setSentBody] = useState<Record<string, unknown> | undefined>(undefined);
   // The component being edited on its own page; null shows the list of components.
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const { busy, message, run, setMessage } = usePricingCommand();
@@ -94,6 +96,7 @@ export function PackageEditor({ draft, seed = null, catalogue, simulation, tab =
       return;
     }
     setProblems([]);
+    setSentBody(built.body);
     const result = target
       ? await run<PricingVersion>(
           'PUT',
@@ -237,7 +240,7 @@ export function PackageEditor({ draft, seed = null, catalogue, simulation, tab =
           ))}
         </ul>
       ) : null}
-      <PricingMessage message={message} />
+      <PricingMessage body={sentBody} message={message} />
     </form>
   );
 }

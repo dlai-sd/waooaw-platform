@@ -50,6 +50,13 @@ jest.mock('@/components/relationships/RelationshipPreActivation', () => ({
     <output data-testid="pre-activation">{props.availableSkills.length}</output>
   ),
 }));
+jest.mock('@/components/billing/HireProgress', () => ({
+  HireProgress: (props: { state: string; agentName: string; skillsChosen: number; contractAccepted: boolean }) => (
+    <output data-testid="hire-progress">
+      {`${props.state}|${props.agentName}|${props.skillsChosen}|${props.contractAccepted}`}
+    </output>
+  ),
+}));
 
 const relationshipId = '0f5d4d3a-6f0c-4b6e-9f30-2d4f6a0c1b11';
 const params = Promise.resolve({ relationshipId });
@@ -130,5 +137,34 @@ describe('relationship page', () => {
 
     expect(screen.getByTestId('pre-activation')).toHaveTextContent('0');
     expect(getProfessionalDisclosure).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('hire-progress')).not.toBeInTheDocument();
+  });
+
+  it.each(['CONFIGURING', 'CONTRACT_PENDING_ACCEPTANCE', 'CONTRACT_ACCEPTED_PENDING_PAYMENT', 'ACTIVATION_PENDING'])(
+    'tells a customer in %s what is happening and what is still needed, above the Hire journey, never a blank page',
+    async (state) => {
+      arrange(state, { state: 'available', snapshot: {} as never });
+      resolved(listEmploymentRelationships, {
+        items: [{ relationshipId, professionalDisplayName: 'Digital Marketing Professional' }],
+      });
+      resolved(getRelationshipEvaluation, {
+        skills: [{ status: 'ACTIVE' }, { status: 'ENABLED' }, { status: 'PROPOSED' }],
+      });
+      resolved(getContractJourney, { acceptanceState: 'ACCEPTED' });
+
+      render(await RelationshipPage({ params }));
+
+      expect(screen.getByTestId('hire-progress')).toHaveTextContent(`${state}|Digital Marketing Professional|2|true`);
+      expect(screen.getByTestId('pre-activation')).toBeInTheDocument();
+    }
+  );
+
+  it('names the agent generically while the list does not yet know it, and a pending contract as not accepted', async () => {
+    arrange('CONTRACT_PENDING_ACCEPTANCE', { state: 'available', snapshot: {} as never });
+    resolved(getContractJourney, null);
+
+    render(await RelationshipPage({ params }));
+
+    expect(screen.getByTestId('hire-progress')).toHaveTextContent('CONTRACT_PENDING_ACCEPTANCE|your agent|0|false');
   });
 });

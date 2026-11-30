@@ -3,8 +3,10 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R008, WC171-R009
 // Constitutional basis: C-023, C-049, C-059, C-063
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { StepUpCommand } from '@/components/admin/StepUpCommand';
+import { founderAlertSignalTarget } from '@/lib/api/founder';
 import {
   acknowledgePage,
   operationsCopy as copy,
@@ -661,29 +663,37 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
             <LoadProblem onRetry={pagesRead.retry} state={pagesRead.state} />
             {pages !== null && pages.length === 0 ? <p>{copy.noPages}</p> : null}
             <ul className="portal-list">
-              {(pages ?? []).map((page, index) => (
-                <li className="portal-list-item operations-alert" key={`${page.signal}-${page.outcome}-${index}`}>
-                  <div>
-                    <p>
-                      <strong>{humanize(page.signal)}</strong>{' '}
-                      <span className="status-label">{humanize(page.outcome)}</span>
-                    </p>
-                    {page.outcome === 'EMITTED' || page.outcome === 'SUPPRESSED' ? (
-                      <StuckSinceLine blocked={blocked} signal={page.signal} />
+              {(pages ?? []).map((page, index) => {
+                const founderTarget = founderAlertSignalTarget(page.signal);
+                return (
+                  <li className="portal-list-item operations-alert" key={`${page.signal}-${page.outcome}-${index}`}>
+                    <div>
+                      <p>
+                        <strong>{founderTarget && page.reason ? page.reason : humanize(page.signal)}</strong>{' '}
+                        <span className="status-label">{humanize(page.outcome)}</span>
+                      </p>
+                      {page.outcome === 'EMITTED' || page.outcome === 'SUPPRESSED' ? (
+                        <StuckSinceLine blocked={blocked} signal={page.signal} />
+                      ) : null}
+                      <small className="operations-quiet">
+                        {page.count > 1
+                          ? `${page.count} times, first ${when(page.firstRecordedAt)}, last ${when(page.recordedAt)}`
+                          : when(page.recordedAt)}
+                      </small>
+                    </div>
+                    {founderTarget ? (
+                      <Link className="primary-command" href={founderTarget}>
+                        Open to act
+                      </Link>
                     ) : null}
-                    <small className="operations-quiet">
-                      {page.count > 1
-                        ? `${page.count} times, first ${when(page.firstRecordedAt)}, last ${when(page.recordedAt)}`
-                        : when(page.recordedAt)}
-                    </small>
-                  </div>
-                  {canResolve && page.outcome === 'EMITTED' ? (
-                    <button className="secondary-link" onClick={() => void acknowledge(page.signal)} type="button">
-                      Acknowledge
-                    </button>
-                  ) : null}
-                </li>
-              ))}
+                    {canResolve && page.outcome === 'EMITTED' ? (
+                      <button className="secondary-link" onClick={() => void acknowledge(page.signal)} type="button">
+                        Acknowledge
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : null}

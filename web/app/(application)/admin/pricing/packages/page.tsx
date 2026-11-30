@@ -2,12 +2,27 @@
 // Constitutional basis: C-023, C-059, C-063, C-088
 
 import { PricingPageFrame } from '@/components/admin/pricing/PricingPageFrame';
+import { publishChecklist } from '@/components/admin/pricing/publish-checklist';
+import type { PricingVersion } from '@/lib/pricing-admin-client';
 import { loadVersions, requirePricingPage } from '@/lib/pricing-admin-pages';
 import Link from 'next/link';
 
 export default async function PackagesPage() {
   const { accessToken } = await requirePricingPage();
-  const packages = await loadVersions(accessToken, 'PACKAGE');
+  const [packages, rates] = await Promise.all([
+    loadVersions(accessToken, 'PACKAGE'),
+    loadVersions(accessToken, 'RATE'),
+  ]);
+  const authorizedThreads = new Set(
+    (rates ?? []).flatMap((rate) =>
+      rate.state === 'EFFECTIVE' && typeof rate.body.threadId === 'string' ? [rate.body.threadId] : []
+    )
+  );
+  // Before authorization the next missing step is known from the version alone; after it the sale state is on the package page.
+  const nextStep = (version: PricingVersion) =>
+    version.state === 'EFFECTIVE' || version.state === 'AUTHORIZED'
+      ? null
+      : publishChecklist(version, authorizedThreads, false).find((step) => !step.done);
   return (
     <PricingPageFrame
       current="/admin/pricing/packages"
@@ -37,27 +52,43 @@ export default async function PackagesPage() {
                   <th scope="col">Description</th>
                   <th scope="col">Version</th>
                   <th scope="col">State</th>
+                  <th scope="col">Next step</th>
                   <th scope="col">Open</th>
                 </tr>
               </thead>
               <tbody>
-                {packages.map((version) => (
-                  <tr key={version.versionId}>
-                    <th scope="row">{version.subjectKey}</th>
-                    <td>{typeof version.body.description === 'string' ? version.body.description : ''}</td>
-                    <td>{version.versionNo}</td>
-                    <td>{version.state}</td>
-                    <td>
-                      <Link
-                        aria-label={`Open ${version.subjectKey} version ${version.versionNo}`}
-                        className="secondary-link"
-                        href={`/admin/pricing/packages/${version.versionId}`}
-                      >
-                        Open
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {packages.map((version) => {
+                  const step = nextStep(version);
+                  return (
+                    <tr key={version.versionId}>
+                      <th scope="row">{version.subjectKey}</th>
+                      <td>{typeof version.body.description === 'string' ? version.body.description : ''}</td>
+                      <td>{version.versionNo}</td>
+                      <td>{version.state}</td>
+                      <td>
+                        {step ? (
+                          <>
+                            Missing: {step.label}.{' '}
+                            <Link className="secondary-link" href={step.href}>
+                              {step.linkLabel}
+                            </Link>
+                          </>
+                        ) : (
+                          'Open it to see its sale state.'
+                        )}
+                      </td>
+                      <td>
+                        <Link
+                          aria-label={`Open ${version.subjectKey} version ${version.versionNo}`}
+                          className="secondary-link"
+                          href={`/admin/pricing/packages/${version.versionId}`}
+                        >
+                          Open
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}

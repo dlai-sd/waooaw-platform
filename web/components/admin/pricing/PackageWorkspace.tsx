@@ -11,6 +11,7 @@ import { Breadcrumb } from '@/components/admin/master-detail/Breadcrumb';
 import { StateStrip } from '@/components/admin/master-detail/StateStrip';
 import { DraftWorkflow } from './DraftWorkflow';
 import { PackageEditor, type PackageTab } from './PackageEditor';
+import { PublishChecklist } from './PublishChecklist';
 
 type Props = {
   version: PricingVersion | null;
@@ -18,6 +19,10 @@ type Props = {
   seed?: PricingVersion | null;
   catalogue: PackageCatalogue;
   isFounder: boolean;
+  // The tab the page opens on, so a checklist link can lead straight to Review and sale.
+  initialTab?: PackageTab;
+  // Whether new customers can hire this version now; null when the reader may not see it (only the Founder can).
+  onSale?: boolean | null;
 };
 
 const tabs: Array<{ id: PackageTab; label: string }> = [
@@ -28,11 +33,18 @@ const tabs: Array<{ id: PackageTab; label: string }> = [
 const editable = new Set(['DRAFT', 'SIMULATED']);
 
 // One package on its own page: Details, then its Components (each on a page of its own), then Review and sale.
-export function PackageWorkspace({ version: initial, seed = null, catalogue, isFounder }: Props) {
+export function PackageWorkspace({
+  version: initial,
+  seed = null,
+  catalogue,
+  isFounder,
+  initialTab = 'details',
+  onSale = null,
+}: Props) {
   const router = useRouter();
   const [version, setVersion] = useState(initial);
   const [simulation, setSimulation] = useState<Simulation | null>(null);
-  const [tab, setTab] = useState<PackageTab>('details');
+  const [tab, setTab] = useState<PackageTab>(initialTab);
 
   const saved = (next: PricingVersion) => {
     const created = version === null;
@@ -69,6 +81,13 @@ export function PackageWorkspace({ version: initial, seed = null, catalogue, isF
           ) : null}
         </div>
         {version ? <StateStrip finalLabel="On sale" state={version.state} /> : null}
+        {version ? (
+          <PublishChecklist
+            authorizedThreadIds={catalogue.threads.map((thread) => thread.threadId)}
+            onSale={onSale}
+            version={version}
+          />
+        ) : null}
         {version === null && seed ? (
           <p className="workbench-hint">
             Starting from version {seed.versionNo} of {seed.subjectKey}. Nothing is saved until you create the draft.
