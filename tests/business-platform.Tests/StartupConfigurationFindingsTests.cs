@@ -46,6 +46,27 @@ public sealed class StartupConfigurationFindingsTests
         Assert.Contains("IAdmittedExperienceManifestSource", warning);
     }
 
+    [Fact]
+    public void AnOptionalVoiceGatewayIsReportedAtInformationNotAsAWarning()
+    {
+        // WC-182 D5: Demo has no voice address by design (ADR-058), so these two must not appear as warnings.
+        var logger = new Capture();
+
+        StartupConfigurationFindings.Log(
+            [
+                "IVoiceMediaGateway",
+                "IVoiceTranscriptionGateway",
+                "IAdmittedExperienceManifestSource",
+            ],
+            logger
+        );
+
+        Assert.Equal(2, logger.Informations.Count);
+        Assert.All(logger.Informations, line => Assert.Contains("Voice", line));
+        var warning = Assert.Single(logger.Warnings);
+        Assert.Contains("IAdmittedExperienceManifestSource", warning);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -106,6 +127,7 @@ public sealed class StartupConfigurationFindingsTests
     private sealed class Capture : ILogger
     {
         public List<string> Warnings { get; } = [];
+        public List<string> Informations { get; } = [];
 
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;
@@ -122,6 +144,8 @@ public sealed class StartupConfigurationFindingsTests
         {
             if (logLevel == LogLevel.Warning)
                 Warnings.Add(formatter(state, exception));
+            else if (logLevel == LogLevel.Information)
+                Informations.Add(formatter(state, exception));
         }
     }
 }

@@ -426,6 +426,12 @@ public sealed class ConversationStoreDbContext : DbContext
     {
         entity.ToTable("conversation_messages", "business");
         entity.HasKey(value => value.MessageId);
+        // The database has this foreign key; without it here EF may insert a message before its new conversation (WC-182 D3).
+        entity
+            .HasOne<ConversationProjection>()
+            .WithMany()
+            .HasForeignKey(value => value.ConversationId)
+            .OnDelete(DeleteBehavior.Restrict);
         entity
             .HasIndex(value => new
             {
@@ -630,6 +636,11 @@ public sealed class ConversationStoreDbContext : DbContext
     {
         entity.ToTable("conversation_events", "business");
         entity.HasKey(value => value.EventId);
+        entity
+            .HasOne<ConversationProjection>()
+            .WithMany()
+            .HasForeignKey(value => value.ConversationId)
+            .OnDelete(DeleteBehavior.Restrict);
         entity
             .HasIndex(value => new
             {

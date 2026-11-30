@@ -14,6 +14,7 @@ public sealed class PooledPostgresPolicyTests
         "Identity/CustomerPhoneChangePostgresTests.cs",
         "Identity/CustomerWorkspaceFullSchemaPostgresTests.cs",
         "Conversation/ConversationPendingStartPostgresTests.cs",
+        "Conversation/FirstMessagePostgresTests.cs",
     ];
 
     private static readonly Regex RealContainerUse = new(

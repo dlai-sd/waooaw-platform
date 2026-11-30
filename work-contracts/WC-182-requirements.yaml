@@ -1,0 +1,46 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-182
+contract_path: work-contracts/WC-182-demo-walk-3-defects.md
+contract_digest: a2c0687c127e704f4a36fa82941e50a42a68a9827eb58a9b404d43aed603079a
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded root cause from Demo logs or measurements, an automated test that models the live scenario, then a live read-back on Demo after a Founder-started deployment; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: A Founder-started Demo deployment carries every fix; the Start workflow must be run first because Demo is stopped nightly
+  residual_risk: No live read-back exists until the deployment; the walk scripts in tests/demo-customer-walk are the read-back
+  completion_rule: The test passes at the exact head recorded in the PR body and the matching walk step returns the expected result on Demo
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC182-R001
+    source: WC-182 Canonical Requirement Index, R001 (defect D1)
+    observable_outcome: 'Starting Demo after the nightly stop brings the apps up in dependency groups, in parallel inside a group, and finishes in about four minutes or less with the readiness check and the unchanged-during-operation guard intact.'
+    test_path_or_plan: 'Groomed and not built: waits for the Founder decision on Start parameters. Plan: extend tests/pipeline/test_goal006_application_lifecycle.py with fake Azure calls asserting the groups and the verification of every app, then time a real Start on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC182-R002
+    source: WC-182 Canonical Requirement Index, R002 (defect D2)
+    observable_outcome: 'The composer always receives timeline pages from the conversation read, even when the canonical-conversation flag is on, so a Trial customer can send without a script error.'
+    test_path_or_plan: 'web/app/api/conversations/conversation-boundary.test.ts (keeps returning timeline pages to the composer when the canonical conversation flag is on); then JOURNEY=firstmessage on Demo with a new throwaway customer.'
+
+  - <<: *defaults
+    requirement_id: WC182-R003
+    source: WC-182 Canonical Requirement Index, R003 (defect D3)
+    observable_outcome: 'The first message of a new conversation saves the conversation, the message and the event together on real Postgres; a message for a missing conversation is still refused.'
+    test_path_or_plan: 'tests/business-platform.Tests/Conversation/FirstMessagePostgresTests.cs on the full init chain (failed on the unfixed model with the Demo 23503, passes after); then JOURNEY=firstmessage on Demo.'
+
+  - <<: *defaults
+    requirement_id: WC182-R004
+    source: WC-182 Canonical Requirement Index, R004 (defect D4)
+    observable_outcome: 'The calendar workspace gives the calendar at least 320 px at 1024, 1366 and 1920 px and no text overlaps.'
+    test_path_or_plan: 'A stylesheet rule has no unit test; JOURNEY=oplayout (tests/demo-customer-walk/operation-layout.mjs) on Demo after the deployment. The rule was proven by live injection on Demo before the change.'
+
+  - <<: *defaults
+    requirement_id: WC182-R005
+    source: WC-182 Canonical Requirement Index, R005 (defect D5)
+    observable_outcome: 'The two optional voice gateways are reported at Information at start-up; any other unconfigured dependency still warns.'
+    test_path_or_plan: 'tests/business-platform.Tests/StartupConfigurationFindingsTests.cs (AnOptionalVoiceGatewayIsReportedAtInformationNotAsAWarning); then the Business Platform start-up log after the deployment.'

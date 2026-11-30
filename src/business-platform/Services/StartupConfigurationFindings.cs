@@ -50,10 +50,18 @@ public static class StartupConfigurationFindings
             .Order(StringComparer.Ordinal)
             .ToList();
 
+    // ADR-058: voice is an optional modality; its absence disables only voice, so it is reported but never as a warning.
+    private static readonly HashSet<string> OptionalDependencies =
+    [
+        "IVoiceMediaGateway",
+        "IVoiceTranscriptionGateway",
+    ];
+
     public static void Log(IReadOnlyList<string> dependencies, ILogger logger)
     {
         foreach (var dependency in dependencies)
-            logger.LogWarning(
+            logger.Log(
+                OptionalDependencies.Contains(dependency) ? LogLevel.Information : LogLevel.Warning,
                 "configuration_gap dependency={Dependency} state=unconfigured; its setting is missing in this environment and it answers nothing until it is set",
                 dependency
             );

@@ -63,7 +63,9 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
     if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 100)) {
       throw new InvalidConversationRequest();
     }
-    if (process.env.WC120_CONVERSATION_ENABLED === 'true') {
+    // The composer reads timeline pages (items, authoritativeCursor). The canonical conversation is a different shape,
+    // so it is returned only to a caller that asks for it by name (WC-182 D2).
+    if (process.env.WC120_CONVERSATION_ENABLED === 'true' && optionalQuery(request, 'view') === 'canonical') {
       const requestedAfterSequence = optionalQuery(request, 'afterSequence');
       const afterSequence = requestedAfterSequence ? Number.parseInt(requestedAfterSequence, 10) : undefined;
       if (afterSequence !== undefined && (!Number.isInteger(afterSequence) || afterSequence < 0)) {

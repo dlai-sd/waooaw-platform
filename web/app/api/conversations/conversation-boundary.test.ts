@@ -46,6 +46,31 @@ describe('conversation server boundary', () => {
     expect(listConversationMessages).not.toHaveBeenCalled();
   });
 
+  it('keeps returning timeline pages to the composer when the canonical conversation flag is on', async () => {
+    // WC-182 D2: Demo runs with WC120_CONVERSATION_ENABLED=true and the composer reads items and authoritativeCursor.
+    const previous = process.env.WC120_CONVERSATION_ENABLED;
+    process.env.WC120_CONVERSATION_ENABLED = 'true';
+    try {
+      listConversationMessages.mockResolvedValue({
+        schemaVersion: '1.0',
+        items: [],
+        authoritativeCursor: 'cursor',
+        hasMore: false,
+      });
+      const { GET } = await import('./[relationshipId]/route');
+      const response = await GET(new NextRequest(`http://localhost/api/conversations/${relationshipId}?limit=40`), params);
+      const page = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(Array.isArray(page.items)).toBe(true);
+      expect(page.authoritativeCursor).toBe('cursor');
+      expect(listConversationMessages).toHaveBeenCalledTimes(1);
+    } finally {
+      if (previous === undefined) Reflect.deleteProperty(process.env, 'WC120_CONVERSATION_ENABLED');
+      else process.env.WC120_CONVERSATION_ENABLED = previous;
+    }
+  });
+
   it('forwards timeline cursors through the authenticated generated client', async () => {
     listConversationMessages.mockResolvedValue({
       schemaVersion: '1.0',
