@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-186
 contract_path: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md
-contract_digest: 19a5e300b90abbb99897e49ddd33dab27e5995c9eca9946b9ada5d55e7a1a5a8
+contract_digest: 0eaba8666038c40cda71c1de902633fa5191f8a0863c13d688aa217dd78c0091
 implementation_scope: true
 result: PLANNED
 
@@ -10,7 +10,7 @@ requirement_defaults: &defaults
   evidence_class: A scenario test on real tables and real services in Docker, then a live read-back on Demo in Razorpay test mode after a Founder-started deployment; commands and results in the PR body of the chunk that builds the story
   initial_state: expected-fail
   dependencies: Founder approval of scope and decisions D1 to D5; the Founder publishes the Starter package after the next deployment; chunks are built one pull request at a time
-  residual_risk: Grooming only. No story is built or tested by this pull request, and no live Hire has been run
+  residual_risk: Built and tested in Docker on real tables, not on Demo. R007 is not built (policy undecided), R011 shows no customer name until a Founder-decided migration, alerts are raised on page view only, Google's own chooser and the live Hire (R016) are unproved until a Founder-started deployment; see the contract Implementation Record
   completion_rule: The scenario passes at the exact head recorded in the PR body of the building chunk and the matching Demo walk step returns the expected result
   result: PLANNED
 
