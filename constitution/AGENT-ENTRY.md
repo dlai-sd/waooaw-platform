@@ -41,8 +41,8 @@ AUTONOMOUS_HALT: false
 
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
-Last update: 2026-11-30 — WC-185 The Founder Switches On The Six Starter Components delivered
-Latest completed sprint: WC-185 — The Founder Switches On The Six Starter Components (PR #675 merged as 3692b6a450)
+Last update: 2026-11-30 — WC-183 Demo Hire Walk: Defects Found Before Any Customer Saw A Price delivered
+Latest completed sprint: WC-183 — Demo Hire Walk: Defects Found Before Any Customer Saw A Price (PR #676 merged as 3c87ba092b)
 Latest recorded Work Contract: WC-185 — The Founder Switches On The Six Starter Components (merged PR #675)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 59 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven

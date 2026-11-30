@@ -8,6 +8,7 @@ set -eu
 
 REF="${1:-origin/main}"
 ROOT="$(git rev-parse --show-toplevel)"
+GIT_COMMON="$(git rev-parse --path-format=absolute --git-common-dir)"
 cd "$ROOT"
 
 if [ -z "${WAOOAW_SKIP_FETCH:-}" ]; then
@@ -21,9 +22,10 @@ fi
 
 # The compose service mounts the workspace read-only, so this writer mounts it read-write explicitly.
 run() {
+  # A linked worktree's .git file points into the shared git directory, so mount that at the same path (read-only).
   docker run --rm --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp:exec --cap-drop ALL \
     --security-opt no-new-privileges:true -e HOME=/tmp -e PYTHONPATH=/workspace \
-    -v "$ROOT:/workspace" -w /workspace "$IMAGE" "$@"
+    -v "$ROOT:/workspace" -v "$GIT_COMMON:$GIT_COMMON:ro" -w /workspace "$IMAGE" "$@"
 }
 
 run python scripts/derive_platform_state.py --refresh-ledger --ref "$REF"
