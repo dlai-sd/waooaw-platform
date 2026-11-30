@@ -194,6 +194,114 @@ public sealed class OfferabilityOrchestrationServiceTests
         }
     }
 
+    [Fact]
+    public async Task SelfEvaluatingGuard_EvaluatesFromTheAcceptedContractAndStillRefusesWhatThePolicyBlocks()
+    {
+        // A paid Hire has no Founder decision. The guard must create one from the accepted contract, and only an ALLOW
+        // lets activation continue (found live on Demo: every paid Hire stopped at "offerability decision is required").
+        foreach (var (outcome, allowed) in new[] { ("APPROVED", true), ("REJECTED", false) })
+        {
+            var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
+            var (tenantId, relationshipId) = await SeedAcceptedHireAsync(factory);
+            var owner = new OfferabilityOwnerGatewayStub(new OwnerOfferabilityValidation(
+                outcome, 5_000, 6_250, 180_000, 2_000, "wbe-validation-7", DateTimeOffset.UtcNow));
+            var orchestration = new OfferabilityOrchestrationService(
+                owner, new OfferabilityConstitutionalGateway(Guid.NewGuid()), factory, new OfferabilityService());
+            var guard = new SelfEvaluatingOfferabilityGuard(new PersistentOfferabilityGuard(factory), orchestration, factory);
+
+            if (!allowed)
+            {
+                // A refusal is not final for the key: a later retry evaluates again instead of replaying the refusal.
+                await Assert.ThrowsAsync<ActivationEligibilityException>(() =>
+                    guard.RequireEligibleAsync(tenantId, relationshipId, CancellationToken.None));
+                await Assert.ThrowsAsync<ActivationEligibilityException>(() =>
+                    guard.RequireEligibleAsync(tenantId, relationshipId, CancellationToken.None));
+                Assert.Equal(2, owner.CallCount);
+                continue;
+            }
+            if (allowed)
+            {
+                await guard.RequireEligibleAsync(tenantId, relationshipId, CancellationToken.None);
+                await guard.RequireEligibleAsync(tenantId, relationshipId, CancellationToken.None);
+                Assert.Equal(1, owner.CallCount);
+            }
+            else
+                await Assert.ThrowsAsync<ActivationEligibilityException>(() =>
+                    guard.RequireEligibleAsync(tenantId, relationshipId, CancellationToken.None));
+            await using var db = factory.CreateDbContext();
+            var decision = await db.OfferabilityDecisions.SingleAsync();
+            Assert.Equal(allowed, decision.Disposition == "ALLOW");
+        }
+    }
+
+    private static async Task<(Guid TenantId, Guid RelationshipId)> SeedAcceptedHireAsync(
+        InMemoryEmploymentRelationshipFactory factory)
+    {
+        var tenantId = Guid.NewGuid();
+        var relationshipId = Guid.NewGuid();
+        var contractId = Guid.NewGuid();
+        await using var db = factory.CreateDbContext();
+        db.EmploymentRelationships.Add(new EmploymentRelationship
+        {
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            ProfessionalType = "DMA",
+            EvaluationIntentId = Guid.NewGuid(),
+            InitiatingParticipantId = Guid.NewGuid(),
+            StateVersion = 3,
+            AcceptedContractId = contractId,
+        });
+        db.EmploymentContractVersions.Add(new EmploymentContractVersion
+        {
+            ContractId = contractId,
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            Version = 1,
+            ContractHash = new string('b', 64),
+            PriceTaxSummaryJson =
+                "{\"currency\":\"INR\",\"grossAmountInrPaise\":180000,\"gstAmountInrPaise\":27458,\"cadence\":\"MONTHLY\",\"offeringId\":\"dma-starter-live\",\"bundleTier\":\"STARTER_LIVE\"}",
+        });
+        db.ContractAcceptances.Add(new ContractAcceptance
+        {
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            ContractId = contractId,
+            ContractVersion = 1,
+            ContractHash = new string('b', 64),
+        });
+        var admission = new AgentAdmission
+        {
+            TenantId = tenantId,
+            ProfessionalTypeId = "DMA",
+            ProfessionalVersion = "1.0.0",
+            OwnerSubjectId = Guid.NewGuid(),
+            State = AgentAdmissionState.Active,
+            CurrentRevision = 1,
+            AdmissionContentDigest = "sha256:" + new string('a', 64),
+        };
+        db.AgentAdmissions.Add(admission);
+        db.AgentAdmissionRevisions.Add(new AgentAdmissionRevision
+        {
+            TenantId = tenantId,
+            AdmissionId = admission.AdmissionId,
+            Revision = 1,
+            ContractSchemaVersion = "1.0.0",
+            AdmissionContentDigest = admission.AdmissionContentDigest,
+            AdmissionContentJson = "{\"skillManifest\":[{\"skillId\":\"SKILL\"}]}",
+            ActorSubjectId = admission.OwnerSubjectId,
+        });
+        db.RelationshipSkillConfigurations.Add(new RelationshipSkillConfiguration
+        {
+            TenantId = tenantId,
+            RelationshipId = relationshipId,
+            SkillId = "SKILL",
+            SkillVersion = "1.0.0",
+            GoalId = Guid.NewGuid(),
+        });
+        await db.SaveChangesAsync();
+        return (tenantId, relationshipId);
+    }
+
     private static OfferabilityEvaluationRequest Request() => new(
         Guid.NewGuid(),
         Guid.NewGuid(),

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Npgsql;
@@ -286,7 +287,7 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
         ) => Task.FromResult<IReadOnlyList<CustomerVisibleEvidenceRecord>>([]);
     }
 
-    private CustomerBillingService Service(FakeBilling? billing = null)
+    private CustomerBillingService Service(FakeBilling? billing = null, string? signingKey = null)
     {
         var relationships = new EmploymentRelationshipService(
             _factory,
@@ -301,7 +302,7 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
             Microsoft.Extensions.Options.Options.Create(
                 new RelationshipEvidenceExportOptions
                 {
-                    SigningKey = new string('k', 32),
+                    SigningKey = signingKey ?? new string('k', 32),
                     DownloadBaseUrl = "https://api.example.test",
                 }
             )
@@ -426,6 +427,13 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
                 () => service.PlansAsync(As(a, a.OwnerId), b.RelationshipId, default),
                 () =>
                     service.ExportAsync(As(a, a.OwnerId), b.RelationshipId, key, "export", default),
+                () =>
+                    service.GetExportAsync(
+                        As(a, a.OwnerId),
+                        b.RelationshipId,
+                        Guid.NewGuid(),
+                        default
+                    ),
                 // B's owner cannot act with A's tenant either: the membership is read in the signed-in tenant only.
                 () =>
                     service.ChangeAsync(
@@ -578,6 +586,17 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
         );
         Assert.Equal("COMPLETED", made["status"]!.GetValue<string>());
         Assert.Equal("2027-05-01T00:00:00Z", made["exportAvailableUntil"]!.GetValue<string>());
+        var exportId = made["exportId"]!.GetValue<Guid>();
+        Assert.Equal(
+            CustomerBillingService.DownloadPath(a.RelationshipId, exportId),
+            made["downloadUrl"]!.GetValue<string>()
+        );
+        var fetched = await service.GetExportAsync(access, a.RelationshipId, exportId, default);
+        Assert.Equal(
+            made["documentSha256"]!.GetValue<string>(),
+            fetched["documentSha256"]!.GetValue<string>()
+        );
+        Assert.Equal(JsonValueKind.Object, fetched["document"]!.GetValueKind());
 
         _billing.Add(a, Active(exportWindow: closed));
         var refused = await RefusedAsync(() =>
@@ -590,6 +609,47 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
             await db.RelationshipEvidenceExports.CountAsync(item =>
                 item.RelationshipId == a.RelationshipId
             )
+        );
+    }
+
+    [Fact]
+    public async Task AnExportThatCannotBeSignedAnswersUnavailableAndLogsTheRealCause()
+    {
+        // Found live on Demo: no signing key was configured, so every export answered 503 and nothing said why.
+        var a = await SeedAsync(EmploymentRelationshipState.Terminated);
+        _billing.Add(
+            a,
+            Active(
+                exportWindow: new JsonObject
+                {
+                    ["state"] = "OPEN",
+                    ["availableUntil"] = "2027-05-01T00:00:00Z",
+                }
+            )
+        );
+        var logger = new Mock<ILogger<CustomerBillingController>>();
+        var controller = Controller(Service(signingKey: ""), a, a.OwnerId, logger.Object);
+
+        var result = Assert.IsType<ObjectResult>(
+            await controller.ExportAsync(
+                a.RelationshipId,
+                Guid.NewGuid().ToString(),
+                new CustomerBillingExportRequest("for my records"),
+                default
+            )
+        );
+
+        Assert.Equal(503, result.StatusCode);
+        logger.Verify(
+            log =>
+                log.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.Is<Exception>(error => error is InvalidOperationException),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                ),
+            Times.Once
         );
     }
 
@@ -663,7 +723,8 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
     private static CustomerBillingController Controller(
         CustomerBillingService service,
         Customer customer,
-        Guid participant
+        Guid participant,
+        ILogger<CustomerBillingController>? logger = null
     )
     {
         var context = new DefaultHttpContext
@@ -676,7 +737,10 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
             ),
         };
         context.Items[TenantIsolationMiddleware.TenantIdItemKey] = customer.TenantId.ToString();
-        return new CustomerBillingController(service)
+        return new CustomerBillingController(
+            service,
+            logger ?? NullLogger<CustomerBillingController>.Instance
+        )
         {
             ControllerContext = new ControllerContext { HttpContext = context },
         };

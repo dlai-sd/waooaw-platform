@@ -33,6 +33,10 @@ describe('billing proxy', () => {
       idempotent: true,
     });
     expect(billingRoute('POST', ['relationships', relationship, 'consequence'])?.idempotent).toBe(false);
+    expect(billingRoute('GET', ['relationships', relationship, 'evidence-exports', document])).toEqual({
+      path: `/relationships/${relationship}/evidence-exports/${document}`,
+      idempotent: false,
+    });
     for (const [method, path] of [
       ['DELETE', ['overview']],
       ['GET', ['relationships', relationship, 'changes']],

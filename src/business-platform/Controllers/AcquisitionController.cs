@@ -133,7 +133,7 @@ public sealed partial class AcquisitionController(
     }
 
     [HttpPost("intents")]
-    [CustomerIdentityRoute]
+    [CustomerIdentityRoute(membershipWhenRegistered: true)]
     public async Task<IActionResult> CreateIntentAsync(
         [FromBody] ContinueAcquisitionRequest request,
         [FromHeader(Name = "Idempotency-Key")] Guid? idempotencyKey,

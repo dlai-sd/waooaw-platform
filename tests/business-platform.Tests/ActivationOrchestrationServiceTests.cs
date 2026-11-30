@@ -288,7 +288,7 @@ public sealed class ActivationOrchestrationServiceTests
             environment.Client,
             new TemporalWorkerOptions("bp-trial-worker")
                 .AddWorkflow<ActivationWorkflow>()
-                .AddAllActivities(new ActivationActivities(context.Service)));
+                .AddAllActivities(new ActivationActivities(context.Service, new WorkflowTenantScope())));
         var starter = new TemporalActivationWorkflowStarter(environment.Client);
 
         await worker.ExecuteAsync(async () =>
@@ -327,7 +327,7 @@ public sealed class ActivationOrchestrationServiceTests
             environment.Client,
             new TemporalWorkerOptions("bp-trial-worker")
                 .AddWorkflow<ActivationWorkflow>()
-                .AddAllActivities(new ActivationActivities(context.Service)));
+                .AddAllActivities(new ActivationActivities(context.Service, new WorkflowTenantScope())));
         var starter = new TemporalActivationWorkflowStarter(environment.Client);
 
         await worker.ExecuteAsync(async () =>

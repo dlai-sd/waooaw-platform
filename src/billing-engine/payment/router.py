@@ -794,10 +794,26 @@ async def create_relationship_checkout(body: RelationshipCheckoutBody) -> Relati
             )
         ).fetchone()
         if pre_hire is not None:
-            if pre_hire.contract_checkout_intent_id is not None and str(pre_hire.contract_checkout_intent_id) != str(
-                body.checkout_intent_id
-            ):
-                raise HTTPException(status_code=409, detail={"code": "PRE_HIRE_CONTRACT_CONFLICT"})
+            previous_intent_id = pre_hire.contract_checkout_intent_id
+            replayed_contract = False
+            if previous_intent_id is not None and str(previous_intent_id) != str(body.checkout_intent_id):
+                # A reload or a second press of Confirm funding arrives with a new intent id. For the very same
+                # relationship and contract that is a repeat of the bound payment, not a different contract.
+                bound = (
+                    await db.execute(
+                        text(
+                            "SELECT 1 FROM payment_intents WHERE razorpay_payment_id = :payment_id "
+                            "AND relationship_id = :relationship_id AND contract_hash = :contract_hash"
+                        ).bindparams(
+                            payment_id=pre_hire.razorpay_payment_id,
+                            relationship_id=_uuid_bind(db, body.relationship_id),
+                            contract_hash=body.contract_hash,
+                        )
+                    )
+                ).fetchone()
+                if bound is None:
+                    raise HTTPException(status_code=409, detail={"code": "PRE_HIRE_CONTRACT_CONFLICT"})
+                replayed_contract = True
             if (
                 pre_hire.list_price_inr_paise != body.gross_amount_inr_paise
                 or pre_hire.tax_inr_paise != body.gst_amount_inr_paise
@@ -807,7 +823,11 @@ async def create_relationship_checkout(body: RelationshipCheckoutBody) -> Relati
                 text(
                     "UPDATE pre_hire_checkout_orders SET contract_checkout_intent_id = :contract_checkout_intent_id, "
                     "updated_at = CURRENT_TIMESTAMP WHERE checkout_intent_id = :pre_hire_checkout_intent_id "
-                    "AND (contract_checkout_intent_id IS NULL OR contract_checkout_intent_id = :contract_checkout_intent_id)"
+                    + (
+                        ""
+                        if replayed_contract
+                        else "AND (contract_checkout_intent_id IS NULL OR contract_checkout_intent_id = :contract_checkout_intent_id)"
+                    )
                 ).bindparams(
                     contract_checkout_intent_id=_uuid_bind(db, body.checkout_intent_id),
                     pre_hire_checkout_intent_id=_uuid_bind(db, UUID(str(pre_hire.checkout_intent_id))),

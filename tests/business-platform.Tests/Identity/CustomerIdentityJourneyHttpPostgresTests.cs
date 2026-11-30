@@ -230,6 +230,20 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             branch => branch.UseTenantIsolation()
         );
         _app.MapControllers();
+        // A route that works for a registered or an unregistered person and reports whether the workspace was attached.
+        _app.MapGet(
+                "/test/optional-membership",
+                (Microsoft.AspNetCore.Http.HttpContext context) =>
+                {
+                    context.Items.TryGetValue(CustomerMembershipMiddleware.MembershipItem, out var item);
+                    var membership = item as CustomerWorkspaceMembership;
+                    return Microsoft.AspNetCore.Http.Results.Json(
+                        new { attached = membership is not null, account = membership?.AccountId }
+                    );
+                }
+            )
+            .RequireAuthorization()
+            .WithMetadata(new CustomerIdentityRouteAttribute(membershipWhenRegistered: true));
         await _app.StartAsync();
         _client = _app.GetTestClient();
     }
@@ -356,6 +370,25 @@ public sealed class CustomerIdentityJourneyHttpPostgresTests(IdentityPostgresSer
             )
         );
         await AssertEmptyPoolAsync();
+    }
+
+    [Fact]
+    public async Task Http_ARouteThatTakesMembershipWhenRegistered_AttachesTheWorkspaceOnlyForARegisteredCustomer()
+    {
+        // The Hire price lock needs the customer's workspace on the intent route; a person who has not registered must
+        // still reach it (a Trial intent starts before registration). Before this the workspace was never attached.
+        var registered = Token("optional-registered");
+        var visitor = Token("optional-visitor");
+        var completion = await CompleteAsync(registered, await RegisterAsync(registered));
+        var account = completion.GetProperty("accountReference").GetGuid();
+
+        var known = await JsonAsync(await SendAsync(HttpMethod.Get, "/test/optional-membership", registered));
+        Assert.True(known.GetProperty("attached").GetBoolean());
+        Assert.Equal(account, known.GetProperty("account").GetGuid());
+
+        var unknown = await SendAsync(HttpMethod.Get, "/test/optional-membership", visitor);
+        Assert.Equal(HttpStatusCode.OK, unknown.StatusCode);
+        Assert.False((await JsonAsync(unknown)).GetProperty("attached").GetBoolean());
     }
 
     [Fact]

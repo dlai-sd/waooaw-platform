@@ -11,6 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from markup.models import PriceValidation
+from pricing.declarations import BILLING_PROFILE_REGISTRY_IDS
 from skeleton.wbe_interfaces import IMarkupEngine
 
 logger = logging.getLogger(__name__)
@@ -144,7 +145,8 @@ class BundleEngine(IMarkupEngine):
         )
         status_result = await self.db.execute(
             status_query,
-            {"agent_type": agent_type},
+            # The billing profile is keyed by the registry id (dma_v3); the package and bundle rows by the agent type.
+            {"agent_type": BILLING_PROFILE_REGISTRY_IDS.get(agent_type, agent_type)},
         )
         status_row = status_result.fetchone()
         if status_row is None or status_row[0] != "FOUNDER_AUTHORIZED":

@@ -21,6 +21,7 @@ const allowedRoutes: ReadonlyArray<{ method: Method; pattern: RegExp; idempotent
   { method: 'GET', pattern: new RegExp(`^relationships/${uuid}/plans$`, 'i') },
   { method: 'POST', pattern: new RegExp(`^relationships/${uuid}/consequence$`, 'i') },
   { method: 'POST', pattern: new RegExp(`^relationships/${uuid}/changes$`, 'i'), idempotent: true },
+  { method: 'GET', pattern: new RegExp(`^relationships/${uuid}/evidence-exports/${uuid}$`, 'i') },
   { method: 'POST', pattern: new RegExp(`^relationships/${uuid}/evidence-export$`, 'i'), idempotent: true },
 ];
 

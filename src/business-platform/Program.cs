@@ -594,7 +594,8 @@ builder.Services.AddSingleton<PricingAdminService>();
 // WC186-R011 to R015: the Founder's Sales, Money and alert screens read through the same signed pricing-admin path.
 builder.Services.AddSingleton<FounderService>();
 builder.Services.AddScoped<FounderAlertService>();
-builder.Services.AddScoped<IOfferabilityGuard, PersistentOfferabilityGuard>();
+builder.Services.AddScoped<PersistentOfferabilityGuard>();
+builder.Services.AddScoped<IOfferabilityGuard, SelfEvaluatingOfferabilityGuard>();
 builder.Services.AddScoped<OfferabilityService>();
 if (
     workloadIdentity is not null
@@ -683,6 +684,16 @@ builder.Services.AddScoped<IRelationshipEvidenceGateway, GrpcRelationshipEvidenc
 builder.Services.Configure<RelationshipEvidenceExportOptions>(
     builder.Configuration.GetSection("RelationshipEvidenceExport")
 );
+
+// No separate export secret is provisioned; a purpose-bound key is derived from the continuity HMAC key.
+builder.Services.PostConfigure<RelationshipEvidenceExportOptions>(options =>
+{
+    if (
+        string.IsNullOrEmpty(options.SigningKey)
+        && builder.Configuration["ChannelContinuity:EnvelopeHmacKey"] is { Length: >= 32 } root
+    )
+        options.SigningKey = RelationshipEvidenceExportOptions.DeriveSigningKey(root);
+});
 builder.Services.AddScoped<RelationshipEvidenceService>();
 
 var voicePrBaseUrl = builder.Configuration["ProfessionalRuntime:VoiceBaseUrl"];
@@ -955,6 +966,7 @@ builder.Services.AddScoped<ConversationRuntimeWorkDirectory>();
 builder.Services.AddScoped<ConversationRuntimeEventWorker>();
 builder.Services.AddHostedService<ConversationRuntimeEventHostedService>();
 builder.Services.AddSingleton<ConversationBatchWorkScope>();
+builder.Services.AddSingleton<WorkflowTenantScope>();
 builder.Services.AddScoped<ConversationBatchWorkDirectory>();
 builder.Services.AddScoped<ConversationBatchDispatchWorker>();
 builder.Services.AddHostedService<ConversationBatchDispatchHostedService>();

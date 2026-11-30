@@ -14,11 +14,18 @@ namespace Waooaw.BusinessPlatform.Infrastructure;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
 public sealed class CustomerIdentityRouteAttribute(
     bool requiresMembership = false,
-    bool registrationRequiredWhenMissing = false
+    bool registrationRequiredWhenMissing = false,
+    bool membershipWhenRegistered = false
 ) : Attribute
 {
     public bool RequiresMembership { get; } = requiresMembership;
     public bool RegistrationRequiredWhenMissing { get; } = registrationRequiredWhenMissing;
+
+    /// <summary>
+    /// The route works for a person who has not registered (no membership) and for one who has. When the person is
+    /// registered the membership is attached, so a Hire price can be locked against their workspace.
+    /// </summary>
+    public bool MembershipWhenRegistered { get; } = membershipWhenRegistered;
 }
 
 /// <summary>
@@ -178,6 +185,27 @@ public sealed class CustomerMembershipMiddleware(
                 || context.Request.Headers.ContainsKey(MembershipSelectionHeader)
             )
                 throw new IdentityActionDeniedException("IDENTITY_ACTION_DENIED");
+            else if (route.MembershipWhenRegistered)
+            {
+                try
+                {
+                    var membership = await journey.ResolveAsync(
+                        context.User,
+                        null,
+                        context.RequestAborted
+                    );
+                    context.Items[MembershipItem] = membership;
+                    context.Items[AuthenticationTimeItem] = TokenTime(context, "auth_time");
+                }
+                catch (CustomerWorkspaceException exception)
+                    when (exception.Error
+                            is CustomerWorkspaceError.MembershipRequired
+                                or CustomerWorkspaceError.MembershipInactive
+                    )
+                {
+                    // Not registered yet: the route proceeds without a workspace, as it did before.
+                }
+            }
             context.Items[JourneyItem] = true;
             await next(context);
         }

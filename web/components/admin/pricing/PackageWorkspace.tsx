@@ -6,7 +6,7 @@
 import type { PricingVersion } from '@/lib/pricing-admin-client';
 import type { PackageCatalogue, Simulation } from '@/lib/pricing-admin-types';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Breadcrumb } from '@/components/admin/master-detail/Breadcrumb';
 import { StateStrip } from '@/components/admin/master-detail/StateStrip';
 import { DraftWorkflow } from './DraftWorkflow';
@@ -45,6 +45,11 @@ export function PackageWorkspace({
   const [version, setVersion] = useState(initial);
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [tab, setTab] = useState<PackageTab>(initialTab);
+
+  // The checklist links to a tab through the address (?tab=review); the page keeps its state across that navigation, so follow it.
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   const saved = (next: PricingVersion) => {
     const created = version === null;

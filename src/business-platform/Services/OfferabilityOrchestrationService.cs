@@ -22,7 +22,8 @@ public sealed record OfferabilityEvaluationRequest(
     string OfferingId,
     string AgentType,
     string BundleTier,
-    long ProposedPricePaise
+    long ProposedPricePaise,
+    string ActorRole = "FOUNDER"
 );
 
 public sealed record OwnerOfferabilityValidation(
@@ -86,7 +87,7 @@ public sealed class AuthenticatedOfferabilityOwnerGateway : IOfferabilityOwnerGa
         var bodyBytes = JsonSerializer.SerializeToUtf8Bytes(body);
         var context = new DelegatedRequestContext(
             request.ActorParticipantId.ToString("D"),
-            "FOUNDER",
+            request.ActorRole,
             request.TenantId.ToString("D"),
             request.RelationshipId.ToString("D"),
             Operation,

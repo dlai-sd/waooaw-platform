@@ -370,9 +370,9 @@ class Hire:
         self.subscription_id = result.subscription_id
         return result.subscription_id
 
-    async def paid_through_to_a_bound_hire(self) -> None:
+    async def paid_through_to_a_bound_hire(self, **more: Any) -> None:
         """Pay, confirm in the browser, let the webhook arrive, continue the acquisition and bind the payment."""
-        started = await self.start()
+        started = await self.start(**more)
         assert started.status_code == 200 and started.json()["outcome_kind"] == "RAZORPAY_CHECKOUT_REQUIRED", started.text
         self.pay()
         confirmed = await self.confirm()
@@ -699,9 +699,18 @@ async def test_retrying_each_step_of_the_same_payment_never_doubles_it(env: Envi
     first = await hire.accepted_and_checked_out()
     again = await hire.relationship_checkout()
     assert again.json()["commercial_evidence_id"] == first.json()["commercial_evidence_id"]
-    other_contract_checkout = await hire.relationship_checkout(checkout_intent_id=uuid4())
-    assert other_contract_checkout.status_code == 409
-    assert other_contract_checkout.json()["detail"]["code"] == "PRE_HIRE_CONTRACT_CONFLICT", "one payment cannot buy two contracts"
+    # The Business Platform creates a new checkout intent on every press of Confirm funding, so a reload or a second
+    # press of the very same contract must repeat the bound payment, not fail (found live on Demo: 409 then 503).
+    repeat = await hire.relationship_checkout(checkout_intent_id=uuid4())
+    assert repeat.status_code == 200 and repeat.json()["outcome_kind"] == "CAPTURED"
+    assert repeat.json()["commercial_evidence_id"] == first.json()["commercial_evidence_id"]
+    assert env.scalar("SELECT count(*) FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == 1
+    other_contract = hire.relationship_checkout_body(uuid4())
+    other_contract["contract_hash"] = "f" * 64
+    other_contract["contract_id"] = str(uuid4())
+    refused = await env.client.post("/payments/relationship-checkout", json=other_contract)
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "PRE_HIRE_CONTRACT_CONFLICT", "one payment cannot buy a different contract"
 
     subscription = await hire.activate()
     assert await hire.activate() == subscription, "the activation retried by the workflow returns the same subscription"
@@ -831,3 +840,33 @@ async def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_
 
     assert env.scalar("SELECT status FROM business.razorpay_captures WHERE payment_id = %s", stuck.payment["id"]) == "REFUND_DUE"
     assert env.scalar("SELECT status FROM business.razorpay_captures WHERE payment_id = %s", active.payment["id"]) == "COMPLETED"
+
+
+async def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption(
+    env: Environment, session_factory: Any, contracts_root: Path, ce: Any  # noqa: F811
+) -> None:
+    # Found live on Demo: a Hire paid at half price (DEMO50) still opened its first period at the full price, because the
+    # coupon was looked up through the wrong checkout id and never redeemed. Refunds and the Billing page read that fee.
+    validator, _ = ce
+    expires = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    async with session_factory() as session:
+        coupon = await _publish(
+            _service(session, contracts_root, validator),
+            PricingKind.COUPON,
+            {
+                "code": "HALF50", "agentType": AGENT_TYPE, "agentVersion": AGENT_VERSION, "percentOff": 50,
+                "capPaise": 500000, "expiresAt": expires, "reason": "Demo testing", "maxRedemptions": 15,
+            },
+        )
+    assert coupon.state in (VersionState.AUTHORIZED, VersionState.EFFECTIVE)
+
+    hire = Hire(env, env.customer())
+    await hire.paid_through_to_a_bound_hire(coupon_code="HALF50")
+    await hire.accepted_and_checked_out()
+    await hire.activate()
+
+    paid = int(hire.payment["amount"])
+    assert paid == STARTER_PRICE_PAISE // 2
+    tenant = str(hire.customer.tenant_id)
+    assert env.rows("SELECT fee_paid_paise FROM business.relationship_periods WHERE tenant_id = %s", tenant) == [(paid,)]
+    assert env.scalar("SELECT count(*) FROM business.coupon_version_redemptions WHERE tenant_id = %s", tenant) == 1

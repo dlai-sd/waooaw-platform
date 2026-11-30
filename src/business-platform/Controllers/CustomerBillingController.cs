@@ -28,7 +28,10 @@ public sealed record CustomerBillingExportRequest(
 [CustomerIdentityRoute(requiresMembership: true)]
 [RequestSizeLimit(16384)]
 [Route("api/v1/customer/billing")]
-public sealed class CustomerBillingController(CustomerBillingService service) : ControllerBase
+public sealed class CustomerBillingController(
+    CustomerBillingService service,
+    ILogger<CustomerBillingController> logger
+) : ControllerBase
 {
     private const string ProblemTitle = "The billing request could not be completed";
 
@@ -75,6 +78,13 @@ public sealed class CustomerBillingController(CustomerBillingService service) : 
             )
         );
     }
+
+    [HttpGet("relationships/{relationshipId:guid}/evidence-exports/{exportId:guid}")]
+    public Task<IActionResult> ExportDocumentAsync(
+        Guid relationshipId,
+        Guid exportId,
+        CancellationToken ct
+    ) => RunAsync(access => service.GetExportAsync(access, relationshipId, exportId, ct));
 
     [HttpPost("relationships/{relationshipId:guid}/evidence-export")]
     public Task<IActionResult> ExportAsync(
@@ -153,6 +163,11 @@ public sealed class CustomerBillingController(CustomerBillingService service) : 
                         or KeyNotFoundException
             )
         {
+            logger.LogWarning(
+                exception,
+                "Customer billing request failed; correlation {Correlation}",
+                correlation
+            );
             return Failure(
                 503,
                 "BILLING_UNAVAILABLE",

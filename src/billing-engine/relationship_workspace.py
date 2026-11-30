@@ -469,7 +469,7 @@ def _rebind_offerability_validation(
     body: OfferabilityValidationRequest,
 ) -> None:
     exact = (
-        context.effective_role == "FOUNDER"
+        context.effective_role in {"FOUNDER", "SYSTEM"}
         and context.purpose == "validateRelationshipOfferability"
         and context.subject_reference == body.offering_id
         and context.relationship_id == str(relationship_id)

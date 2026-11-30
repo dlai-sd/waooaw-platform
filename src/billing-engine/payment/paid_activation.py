@@ -133,7 +133,8 @@ class PaidActivationService:
         """The coupon code the customer checked out with, if any, for its redemption at hire (C5-07)."""
         row = (await self._db.execute(text(
             "SELECT o.coupon_code FROM pre_hire_checkout_orders o "
-            "JOIN payment_intents p ON p.checkout_intent_id = o.checkout_intent_id "
+            "JOIN payment_intents p ON p.checkout_intent_id IN (o.checkout_intent_id, o.contract_checkout_intent_id) "
+            "OR p.razorpay_payment_id = o.razorpay_payment_id "
             "WHERE p.razorpay_payment_id = :payment_reference"
         ).bindparams(payment_reference=payment_reference))).fetchone()
         return None if row is None or not row.coupon_code else str(row.coupon_code)

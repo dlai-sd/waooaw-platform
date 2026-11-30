@@ -195,3 +195,104 @@ public sealed class PersistentOfferabilityGuard(
             );
     }
 }
+
+/// <summary>
+/// Paid activation needs a current offerability decision. Waiting for a person to create one for every Hire would
+/// leave each paying customer stuck, so when there is none the platform evaluates it itself from the exact accepted
+/// contract (the same checks, owner validation and evidence as the Founder's workbench) and then applies the same gate.
+/// A refusal stays a refusal: only an ALLOW decision at the current relationship version lets activation continue.
+/// </summary>
+public sealed class SelfEvaluatingOfferabilityGuard(
+    PersistentOfferabilityGuard gate,
+    OfferabilityOrchestrationService orchestration,
+    IDbContextFactory<EmploymentRelationshipDbContext> dbFactory
+) : IOfferabilityGuard
+{
+    public async Task RequireEligibleAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await gate.RequireEligibleAsync(tenantId, relationshipId, cancellationToken);
+            return;
+        }
+        catch (ActivationEligibilityException exception)
+            when (exception.Message.StartsWith("Current eligible", StringComparison.Ordinal))
+        {
+            // fall through: evaluate once, then apply the same gate
+        }
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var relationship = await db
+            .EmploymentRelationships.AsNoTracking()
+            .SingleAsync(
+                value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
+                cancellationToken
+            );
+        var acceptance = await db
+            .ContractAcceptances.AsNoTracking()
+            .SingleAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.ContractId == relationship.AcceptedContractId,
+                cancellationToken
+            );
+        var contract = await db
+            .EmploymentContractVersions.AsNoTracking()
+            .SingleAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.ContractId == acceptance.ContractId
+                    && value.Version == acceptance.ContractVersion
+                    && value.ContractHash == acceptance.ContractHash,
+                cancellationToken
+            );
+        using var terms = System.Text.Json.JsonDocument.Parse(contract.PriceTaxSummaryJson);
+        var price = terms.RootElement;
+        var offering = price.GetProperty("offeringId").GetString();
+        var tier = price.GetProperty("bundleTier").GetString();
+        var gross = price.GetProperty("grossAmountInrPaise").GetInt64();
+        if (string.IsNullOrWhiteSpace(offering) || string.IsNullOrWhiteSpace(tier))
+            throw new ActivationEligibilityException(
+                "Current eligible offerability decision is required."
+            );
+
+        // A stored decision is replayed for its key, so every attempt needs its own: a refusal or an unreachable owner
+        // must not block a later retry. The attempt number is the count of decisions already made for this relationship.
+        var attempt = await db
+            .OfferabilityDecisions.AsNoTracking()
+            .CountAsync(
+                value => value.TenantId == tenantId && value.RelationshipId == relationshipId,
+                cancellationToken
+            );
+        var key = new Guid(
+            System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(
+                    $"AUTO-OFFERABILITY:{tenantId:D}:{relationshipId:D}:{relationship.StateVersion}:{contract.ContractHash}:{attempt}"
+                )
+            )[..16]
+        );
+        await orchestration.EvaluateAsync(
+            new OfferabilityEvaluationRequest(
+                tenantId,
+                relationshipId,
+                relationship.StateVersion,
+                relationship.InitiatingParticipantId,
+                key,
+                key,
+                offering,
+                relationship.ProfessionalType,
+                tier,
+                gross,
+                "SYSTEM"
+            ),
+            cancellationToken
+        );
+        await gate.RequireEligibleAsync(tenantId, relationshipId, cancellationToken);
+    }
+}

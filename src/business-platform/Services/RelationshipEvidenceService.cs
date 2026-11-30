@@ -41,6 +41,15 @@ public sealed class RelationshipEvidenceExportOptions
 {
     public string DownloadBaseUrl { get; set; } = "https://api.waooaw.com";
     public string SigningKey { get; set; } = string.Empty;
+
+    /// <summary>A key bound to this purpose, so the secret it comes from is never used to sign exports itself.</summary>
+    public static string DeriveSigningKey(string rootSecret) =>
+        Convert.ToHexStringLower(
+            HMACSHA256.HashData(
+                Encoding.UTF8.GetBytes(rootSecret),
+                "waooaw:relationship-evidence-export-signing:v1"u8
+            )
+        );
 }
 
 public interface IRelationshipEvidenceGateway

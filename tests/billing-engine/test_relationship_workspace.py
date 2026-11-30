@@ -265,6 +265,9 @@ def _offerability_binding() -> tuple[SimpleNamespace, uuid.UUID, OfferabilityVal
 def test_offerability_validation_rebinds_exact_delegated_context() -> None:
     context, relationship_id, body = _offerability_binding()
     _rebind_offerability_validation(context, relationship_id, body)
+    # The platform evaluates a paid Hire itself under its own SYSTEM role, never as the Founder.
+    context.effective_role = "SYSTEM"
+    _rebind_offerability_validation(context, relationship_id, body)
 
 
 @pytest.mark.parametrize("field,value", [

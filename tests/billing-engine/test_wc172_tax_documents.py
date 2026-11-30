@@ -40,6 +40,12 @@ class _Clock:
 async def env(wallet_db):
     async with wallet_db() as session:
         await install(session, WC172_DDL)
+        await session.execute(
+            text(
+                "CREATE TABLE IF NOT EXISTS business.payment_intents "
+                "(razorpay_payment_id TEXT, tenant_id TEXT, relationship_id TEXT)"
+            )
+        )
         clock = _Clock(JAN)
         yield type("Env", (), {"session": session, "clock": clock, "service": TaxDocumentService(session, SUPPLIER, now=clock)})
 
@@ -295,3 +301,26 @@ async def test_the_sweep_issues_one_credit_note_for_a_pause_credit_and_for_a_dis
     assert await issue_pending_credit_notes(env.session, settings) == 0
     notes = (await env.session.execute(text("SELECT COUNT(*) FROM business.tax_documents WHERE document_kind = 'CREDIT_NOTE'"))).scalar_one()
     assert notes == 2
+
+
+@pytest.mark.asyncio
+async def test_an_invoice_issued_before_the_hire_exists_is_found_through_the_payment_bound_to_it(env) -> None:
+    # A Hire is paid before its relationship exists, so the invoice carries no tenant or relationship and, being a tax
+    # document, can never be edited. The customer must still see it (found live on Demo: "No invoices yet" after paying).
+    payer, tenant, relationship, other_tenant = uuid4(), uuid4(), uuid4(), uuid4()
+    await _profile(env, payer, "27")
+    document = await env.service.issue_for_payment(payment_reference="pay_early_1", amount_paise=180000, payer_customer_id=payer)
+    assert document.tenant_id is None
+
+    assert await env.service.list_documents(tenant_id=tenant, relationship_id=relationship) == []
+    await env.session.execute(
+        text("INSERT INTO business.payment_intents (razorpay_payment_id, tenant_id, relationship_id) VALUES (:p, :t, :r)"),
+        {"p": "pay_early_1", "t": str(tenant), "r": str(relationship)},
+    )
+    listed = await env.service.list_documents(tenant_id=tenant, relationship_id=relationship)
+    assert [item.document_id for item in listed] == [document.document_id]
+    assert (await env.service.get(document.document_id, tenant_id=tenant)) is not None
+    # Another customer, or another relationship of the same customer, never sees it.
+    assert await env.service.list_documents(tenant_id=other_tenant, relationship_id=relationship) == []
+    assert await env.service.list_documents(tenant_id=tenant, relationship_id=uuid4()) == []
+    assert await env.service.get(document.document_id, tenant_id=other_tenant) is None

@@ -3,9 +3,10 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-05
 // Constitutional basis: C-023, C-059, C-063, C-088
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PricingVersion } from '@/lib/pricing-admin-client';
 import { formSpecs, valuesFromBody, type FormKind } from '@/lib/pricing-forms';
+import { findPendingStepUp } from '@/lib/step-up-resume';
 import { Breadcrumb } from '@/components/admin/master-detail/Breadcrumb';
 import { StateStrip } from '@/components/admin/master-detail/StateStrip';
 import { DraftForm } from './DraftForm';
@@ -21,6 +22,16 @@ export function KindWorkspace({ kind, versions: initial, isFounder }: Props) {
   const spec = formSpecs[kind];
   const [versions, setVersions] = useState(initial);
   const [view, setView] = useState<View>({ mode: 'list' });
+
+  // The Google step-up leaves the page and returns to it, so the version being authorized is remembered with the
+  // interrupted action and opened again here; its workflow then offers the Authorize step.
+  useEffect(() => {
+    const pending = findPendingStepUp<{ versionId?: unknown }>('pricing.authorize.');
+    const id = pending?.payload.versionId;
+    if (typeof id === 'string' && initial.some((version) => version.versionId === id)) {
+      setView({ mode: 'detail', id });
+    }
+  }, [initial]);
   const selected = view.mode === 'detail' ? (versions.find((version) => version.versionId === view.id) ?? null) : null;
 
   const upsert = (version: PricingVersion) => {
