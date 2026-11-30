@@ -9,6 +9,8 @@
 # --terraform renders the Demo realm straight from the keycloak_realm local in
 # infrastructure/terraform/phase2/modules/workload/main.tf (terraform runs in Docker) and proves that instead.
 # --realm-dir imports an arbitrary realm directory; set CLIENT_SECRET when the client is confidential.
+# This proves the password-and-authenticator step-up that customers and other roles keep. The Founder's Google sign-in
+# and Google step-up (ADR-060) are proved by scripts/keycloak_google_signin_proof.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -78,6 +80,13 @@ HCL
 fi
 
 echo "== Booting $IMAGE (realm import from $REALM_DIR)"
+# The directory also holds realm fragments that are not realms; import only the realm file.
+if [[ "$REALM_DIR" == "$ROOT/infrastructure/keycloak" ]]; then
+  mkdir -p "$WORK/realm"
+  cp "$REALM_DIR/waooaw-realm.json" "$WORK/realm/"
+  chmod -R a+rX "$WORK/realm"
+  REALM_DIR="$WORK/realm"
+fi
 docker run -d --name "$NAME" -p 127.0.0.1::8080 \
   -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
   -e DEV_TEST_PASSWORD="$USER_PASSWORD" -e KEYCLOAK_CLIENT_SECRET="${CLIENT_SECRET:-unused}" \

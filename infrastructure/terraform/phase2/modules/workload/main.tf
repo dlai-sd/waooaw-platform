@@ -116,6 +116,20 @@ locals {
     billing-engine                          = "/health"
     agent-runtime-adapter-digital-marketing = "/health/live"
   }
+  keycloak_founder_users = [
+    for founder in var.platform_access.founders : {
+      # A fixed id keeps the Business Platform's stored sign-in subject valid if the Keycloak database is ever recreated.
+      id            = uuidv5("url", "https://waooaw.com/keycloak/founder/${founder.email}")
+      username      = founder.email
+      email         = founder.email
+      enabled       = true
+      emailVerified = true
+      # Keycloak's profile check sends a user without a name to an extra "Update account information" page.
+      firstName  = "Platform"
+      lastName   = "Founder"
+      realmRoles = ["customer"]
+    }
+  ]
   keycloak_realm = merge({
     realm                  = "waooaw"
     displayName            = "WAOOAW Platform"
@@ -441,7 +455,7 @@ locals {
       ], local.acceptance_provisioner_realm_roles)
     }
     defaultRoles = ["customer"]
-    users = concat(var.environment == "demo" ? [
+    users = concat(local.keycloak_founder_users, var.environment == "demo" ? [
       {
         username      = "founder@waooaw.local"
         email         = "founder@waooaw.local"
@@ -476,7 +490,17 @@ locals {
       }
     ] : [], local.acceptance_provisioner_users)
   }, local.acceptance_provisioner_realm_settings)
-  keycloak_realm_base64 = base64encode(jsonencode(local.keycloak_realm))
+  keycloak_realm_base64 = base64encode(jsonencode(merge(local.keycloak_realm, { users = [] })))
+  # ADR-060: the import never carries users in the realm file, because importing a realm replaces the whole realm
+  # and every user in it. The existing users are read out first and put back; these seed users are added only when no
+  # user with the same username or email exists, so a seed can never replace a real user or credentials.
+  keycloak_seed_users = [
+    for user in local.keycloak_realm.users : {
+      username = user.username
+      email    = try(user.email, "")
+      document = base64encode(jsonencode({ realm = "waooaw", users = [user] }))
+    }
+  ]
   keycloak_migration_optional_secrets = merge(
     var.google_login_enabled ? {
       google-client-id = {
@@ -2215,6 +2239,13 @@ resource "azurerm_container_app_job" "keycloak_migration" {
       command = ["/bin/bash", "-c"]
       args = [<<-EOT
         set -euo pipefail
+        kc=/opt/keycloak/bin/kc.sh
+        work=/tmp/waooaw-import
+        existing=/tmp/waooaw-existing
+        verify=/tmp/waooaw-verify
+        log=/tmp/waooaw-keycloak.log
+        rm -rf "$work" "$existing" "$verify"
+        mkdir -p "$work" "$existing" "$verify"
         json_escape() {
           value="$1"
           value="$${value//\\/\\\\}"
@@ -2228,21 +2259,80 @@ resource "azurerm_container_app_job" "keycloak_migration" {
           name="$1"
           escaped=$(json_escape "$2")
           placeholder='$''{'"$name"'}'
-          realm="$${realm//$placeholder/$escaped}"
+          text="$${text//$placeholder/$escaped}"
         }
-        realm=$(printf '%s' '${local.keycloak_realm_base64}' | base64 --decode)
-        replace_secret KEYCLOAK_CLIENT_SECRET "$KEYCLOAK_CLIENT_SECRET"
-        ${var.environment == "demo" ? "replace_secret DEMO_FOUNDER_PASSWORD \"$DEMO_FOUNDER_PASSWORD\"" : ""}
-        ${var.google_login_enabled ? "replace_secret GOOGLE_CLIENT_ID \"$GOOGLE_CLIENT_ID\"\n        replace_secret GOOGLE_CLIENT_SECRET \"$GOOGLE_CLIENT_SECRET\"" : ""}
-        ${var.facebook_login_enabled ? "replace_secret META_LOGIN_CLIENT_ID \"$META_LOGIN_CLIENT_ID\"\n        replace_secret META_LOGIN_CLIENT_SECRET \"$META_LOGIN_CLIENT_SECRET\"" : ""}
-        ${var.google_login_enabled || var.facebook_login_enabled ? "replace_secret BP_IDENTITY_READER_CLIENT_SECRET \"$BP_IDENTITY_READER_CLIENT_SECRET\"\n        replace_secret BP_IDENTITY_LIFECYCLE_WRITER_CLIENT_SECRET \"$BP_IDENTITY_LIFECYCLE_WRITER_CLIENT_SECRET\"" : ""}
-        ${var.acceptance_provisioner_enabled ? "replace_secret ACCEPTANCE_PROVISIONER_CLIENT_SECRET \"$ACCEPTANCE_PROVISIONER_CLIENT_SECRET\"" : ""}
-        if printf '%s' "$realm" | grep -Eq '\$\{[A-Z0-9_]+\}'; then
-          echo "Keycloak realm contains unresolved secret placeholders" >&2
+        resolve_placeholders() {
+          text="$1"
+          replace_secret KEYCLOAK_CLIENT_SECRET "$KEYCLOAK_CLIENT_SECRET"
+          ${var.environment == "demo" ? "replace_secret DEMO_FOUNDER_PASSWORD \"$DEMO_FOUNDER_PASSWORD\"" : ""}
+          ${var.google_login_enabled ? "replace_secret GOOGLE_CLIENT_ID \"$GOOGLE_CLIENT_ID\"\n          replace_secret GOOGLE_CLIENT_SECRET \"$GOOGLE_CLIENT_SECRET\"" : ""}
+          ${var.facebook_login_enabled ? "replace_secret META_LOGIN_CLIENT_ID \"$META_LOGIN_CLIENT_ID\"\n          replace_secret META_LOGIN_CLIENT_SECRET \"$META_LOGIN_CLIENT_SECRET\"" : ""}
+          ${var.google_login_enabled || var.facebook_login_enabled ? "replace_secret BP_IDENTITY_READER_CLIENT_SECRET \"$BP_IDENTITY_READER_CLIENT_SECRET\"\n          replace_secret BP_IDENTITY_LIFECYCLE_WRITER_CLIENT_SECRET \"$BP_IDENTITY_LIFECYCLE_WRITER_CLIENT_SECRET\"" : ""}
+          ${var.acceptance_provisioner_enabled ? "replace_secret ACCEPTANCE_PROVISIONER_CLIENT_SECRET \"$ACCEPTANCE_PROVISIONER_CLIENT_SECRET\"" : ""}
+          if printf '%s' "$text" | grep -Eq '\$\{[A-Z0-9_]+\}'; then
+            echo "Keycloak realm contains unresolved secret placeholders" >&2
+            exit 1
+          fi
+        }
+        resolve_placeholders "$(printf '%s' '${local.keycloak_realm_base64}' | base64 --decode)"
+        printf '%s' "$text" > "$work/waooaw-realm.json"
+
+        # ADR-060: importing a realm replaces the realm and every user in it. The existing users are read out first
+        # and put back, so no environment loses a user or a credential to a deployment. Anything unexpected stops the
+        # job before the import changes anything.
+        echo "Reading the users that already exist in realm waooaw"
+        if "$kc" export --realm waooaw --dir "$existing" --users different_files --users-per-file 1 > "$log" 2>&1; then
+          test -s "$existing/waooaw-realm.json"
+        elif grep -q 'because "realm" is null' "$log"; then
+          echo "Realm waooaw does not exist yet; there are no users to keep"
+        else
+          cat "$log" >&2
+          echo "The existing users could not be read; nothing was changed" >&2
           exit 1
         fi
-        printf '%s' "$realm" > /tmp/waooaw-realm.json
-        exec /opt/keycloak/bin/kc.sh import --file /tmp/waooaw-realm.json --override true
+        next=0
+        for file in "$existing"/waooaw-users-*.json; do
+          [ -e "$file" ] || continue
+          # Service-account users belong to the clients in this realm file and are created again from the seed users.
+          if grep -q '"serviceAccountClientId"' "$file"; then continue; fi
+          cp "$file" "$work/waooaw-users-$next.json"
+          next=$((next + 1))
+        done
+        kept=$next
+        add_seed_user() {
+          if grep -qiF -e "\"username\" : \"$1\"" "$work"/waooaw-users-*.json 2>/dev/null \
+            || { [ -n "$2" ] && grep -qiF -e "\"email\" : \"$2\"" "$work"/waooaw-users-*.json 2>/dev/null; }; then
+            echo "User $1 already exists; the existing user and its credentials are kept"
+            return 0
+          fi
+          resolve_placeholders "$(printf '%s' "$3" | base64 --decode)"
+          printf '%s' "$text" > "$work/waooaw-users-$next.json"
+          next=$((next + 1))
+          echo "User $1 will be created"
+        }
+        %{for seed in local.keycloak_seed_users~}
+        add_seed_user '${seed.username}' '${seed.email}' '${seed.document}'
+        %{endfor~}
+        echo "Users kept: $kept; users in the import: $next"
+
+        echo "Checking the import on a throwaway database before the real one is touched"
+        if ! "$kc" import --dir "$work" --override true --db dev-mem > "$log" 2>&1 || ! grep -q "Realm 'waooaw' imported" "$log"; then
+          cat "$log" >&2
+          echo "The realm and users could not be imported on the throwaway database; nothing was changed" >&2
+          exit 1
+        fi
+
+        "$kc" import --dir "$work" --override true
+
+        echo "Reading the users back"
+        "$kc" export --realm waooaw --dir "$verify" --users different_files --users-per-file 1 > "$log" 2>&1 || { cat "$log" >&2; exit 1; }
+        for file in "$work"/waooaw-users-*.json; do
+          [ -e "$file" ] || continue
+          name=$(grep -o '"username" *: *"[^"]*"' "$file" | head -1 | sed 's/^"username" *: *"//;s/"$//')
+          [ -n "$name" ] || { echo "Could not read a username from an imported user file" >&2; exit 1; }
+          grep -qiF -e "\"username\" : \"$name\"" "$verify"/waooaw-users-*.json || { echo "User $name is missing after the import" >&2; exit 1; }
+        done
+        echo "Every imported user is present after the import"
       EOT
       ]
 

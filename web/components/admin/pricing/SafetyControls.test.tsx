@@ -85,7 +85,48 @@ test('closing a package names the package and keeps existing customers in the me
     expect(closing.getByRole('status')).toHaveTextContent('Existing customers keep it. It took effect now.')
   );
   expect(closing.getByRole('status')).not.toHaveTextContent('Founder was notified');
-  expect(JSON.parse(String(jest.mocked(global.fetch).mock.calls[0][1]?.body))).toMatchObject({ packageId: versionId });
+  expect(
+    JSON.parse(
+      String(
+        jest.mocked(global.fetch).mock.calls.find(([url]) => String(url).endsWith('safety/close-package'))?.[1]?.body
+      )
+    )
+  ).toMatchObject({ packageId: versionId });
+});
+
+test('choosing a package shows the Founder how many hires keep their locked price', async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    fakeResponse(200, {
+      versionId,
+      package: { displayName: 'Starter', pricePaise: 59900 },
+      onSale: true,
+      hiresKeepingLockedPrice: 2,
+      lockedPricePaise: 59900,
+    })
+  );
+  render(<SafetyControls grants={grants} packages={packages} />);
+  const closing = form('Close a package to new customers');
+
+  fireEvent.change(closing.getByLabelText('Package'), { target: { value: versionId } });
+
+  expect(await closing.findByText(/hires keep/)).toHaveTextContent(
+    '2 hires keep the locked price of INR 599.00 and the package as hired. New customers will see that hiring is not open.'
+  );
+  expect(String(jest.mocked(global.fetch).mock.calls[0][0])).toBe(
+    `/api/admin/founder/packages/${versionId}/hire-impact`
+  );
+});
+
+test("an administrator who is not the Founder is told the count is the Founder's and that hires are never changed", async () => {
+  global.fetch = jest.fn().mockResolvedValue(fakeResponse(403, { code: 'FOUNDER_FORBIDDEN' }));
+  render(<SafetyControls grants={grants} packages={packages} />);
+  const closing = form('Close a package to new customers');
+
+  fireEvent.change(closing.getByLabelText('Package'), { target: { value: versionId } });
+
+  expect(await closing.findByText(/shown to the Founder/)).toHaveTextContent(
+    'Closing never changes a hire already on it.'
+  );
 });
 
 test('disabling a grant sends the subject key and shows a refusal in words', async () => {

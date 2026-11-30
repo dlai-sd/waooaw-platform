@@ -45,6 +45,9 @@ from pricing.models import (
 )
 
 SCHEMA_VIOLATION_CODE = "PRICING_BODY_SCHEMA"
+# The seeded example package carries this marker in its display name; it must never go through to sale (WC186-R010).
+ILLUSTRATIVE_PACKAGE_MARKER = "ILLUSTRATIVE_NOT_FOR_SALE"
+ILLUSTRATIVE_PACKAGE_CODE = "PACKAGE_ILLUSTRATIVE_NOT_FOR_SALE"
 ENVIRONMENT_CEILING_SCOPE = "ENVIRONMENT_CEILING"
 
 _BODY_MODELS: dict[PricingKind, type[BaseModel]] = {
@@ -290,6 +293,18 @@ async def validate_body(kind: PricingKind, raw: Mapping[str, Any], context: Vali
         )
         outcome.evaluation = evaluation
         outcome.violations.extend(evaluation.violations)
+        if ILLUSTRATIVE_PACKAGE_MARKER in model.display_name:
+            outcome.violations.append(
+                Violation(
+                    code=ILLUSTRATIVE_PACKAGE_CODE,
+                    field="displayName",
+                    message=(
+                        f"This is the illustrative example ({ILLUSTRATIVE_PACKAGE_MARKER} is in its display name) and "
+                        "cannot be submitted. Start a new version from it with a real display name."
+                    ),
+                    details={"displayName": model.display_name},
+                )
+            )
     elif isinstance(model, PolicyBody):
         _validate_policy(model, outcome)
     elif isinstance(model, GrantBody):

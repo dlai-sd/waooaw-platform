@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from markup.package_engine import SqlPackageReferenceData
 from payment.lifecycle import credit_paid_period
 from payment.models import PaidActivationRequest, PaidActivationResult
+from payment.package_pin import pin_hire_package
 from wallet import mirror
 from wallet.service import WalletService
 
@@ -52,25 +53,25 @@ class PaidActivationService:
             ):
                 raise HTTPException(status_code=409, detail={"code": "ACTIVATION_REPLAY_CONFLICT"})
             return PaidActivationResult(subscription_id=UUID(str(row.outcome_subscription_id)))
-        if row.status not in {"CAPTURED", "FAILED_RETRYABLE", "ACTIVATION_IN_PROGRESS"}:
+        if row.status not in {"CAPTURED", "FAILED_RETRYABLE"}:
             raise HTTPException(status_code=409, detail={"code": "PAYMENT_NOT_ACTIVATION_ELIGIBLE"})
-        if row.status == "ACTIVATION_IN_PROGRESS" and (
-            str(row.activation_intent_id), str(row.activation_correlation_id)
-        ) != (str(request.activation_intent_id), str(request.correlation_id)):
-            raise HTTPException(status_code=409, detail={"code": "ACTIVATION_REPLAY_CONFLICT"})
 
+        # The row lock holds the capture until the commit below, so no interim status is ever visible; the column
+        # (VARCHAR(20)) could not hold one, and 'ACTIVATION_IN_PROGRESS' made every paid activation fail on real tables.
         await self._db.execute(text(
-            "UPDATE payment_intents SET status = 'ACTIVATION_IN_PROGRESS', "
-            "activation_intent_id = :intent_id, activation_correlation_id = :correlation_id "
+            "UPDATE payment_intents SET activation_intent_id = :intent_id, activation_correlation_id = :correlation_id "
             "WHERE razorpay_payment_id = :payment_reference"
         ).bindparams(
             intent_id=database_uuid(request.activation_intent_id),
             correlation_id=database_uuid(request.correlation_id),
             payment_reference=request.payment_reference,
         ))
+        # Billing files subscriptions and trials under the customer organisation, whose id is the tenant id; the row's
+        # customer is the person who paid, which is a different id and not an organisation.
+        organisation_id = UUID(str(row.tenant_id))
         try:
             outcome = await self._wallet.activate_subscription(
-                customer_id=UUID(str(row.customer_id)),
+                customer_id=organisation_id,
                 agent_type=row.agent_type,
                 bundle_tier=row.bundle_tier,
                 razorpay_order_id=row.razorpay_order_id,
@@ -84,7 +85,7 @@ class PaidActivationService:
                 "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
             ).bindparams(
                 now=database_time, subscription_id=database_uuid(outcome.subscription_id),
-                customer_id=database_uuid(row.customer_id),
+                customer_id=database_uuid(organisation_id),
             ))
             await self._db.execute(text(
                 "UPDATE payment_intents SET status = 'ACTIVATED', activated_at = :now, "
@@ -94,6 +95,18 @@ class PaidActivationService:
                 payment_reference=request.payment_reference,
             ))
             authority = mirror.wallet_authority()
+            if authority != "LEGACY":
+                await pin_hire_package(
+                    self._db,
+                    tenant_id=organisation_id,
+                    relationship_id=UUID(str(row.relationship_id)),
+                    contract_id=UUID(str(row.accepted_contract_id)),
+                    contract_version=int(row.contract_version),
+                    evidence_id=request.payment_evidence_id,
+                    agent_type=row.agent_type,
+                    bundle_tier=row.bundle_tier,
+                    now=now,
+                )
             await credit_paid_period(
                 self._db,
                 rates=SqlPackageReferenceData(self._db),
@@ -111,7 +124,7 @@ class PaidActivationService:
             await self._db.rollback()
             await self._db.execute(text(
                 "UPDATE payment_intents SET status = 'FAILED_RETRYABLE' "
-                "WHERE razorpay_payment_id = :payment_reference AND status = 'ACTIVATION_IN_PROGRESS'"
+                "WHERE razorpay_payment_id = :payment_reference AND status = 'CAPTURED'"
             ).bindparams(payment_reference=request.payment_reference))
             await self._db.commit()
             raise

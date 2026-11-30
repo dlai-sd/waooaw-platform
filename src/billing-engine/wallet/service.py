@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import Settings
+from pricing.declarations import BILLING_PROFILE_REGISTRY_IDS
 from reconciliation.authority import BillingAuthority, BillingIntegrityHaltedError
 from wallet.models import (
     BucketBalance,
@@ -29,6 +30,25 @@ from wallet.models import (
 logger = logging.getLogger(__name__)
 
 settings: Settings = Settings()
+
+
+async def _billing_profile_status(db: AsyncSession, agent_type: str) -> str | None:
+    """The agent's billing-profile status (C-088), read through the registry id that authorizes its manifest type.
+
+    The billing role's search path lists ``business`` before ``institutional``, and ``business.billing_profiles`` is the
+    customers' tax profile, so the unqualified name found the wrong table on a real database.
+    """
+    is_postgres = db.bind is not None and db.bind.dialect.name == "postgresql"
+    table = "institutional.billing_profiles" if is_postgres else "billing_profiles"
+    row = (
+        await db.execute(
+            text(f"SELECT status FROM {table} WHERE agent_type = :agent_type LIMIT 1").bindparams(
+                agent_type=BILLING_PROFILE_REGISTRY_IDS.get(agent_type, agent_type)
+            )
+        )
+    ).fetchone()
+    return None if row is None else str(row[0])
+
 
 class WalletService:
     """
@@ -418,18 +438,7 @@ class WalletService:
             )
 
         # Check billing profile authorization
-        bp_result = await self._db.execute(
-            text(
-                """
-                SELECT bp.status, bp.agent_type
-                FROM billing_profiles bp
-                WHERE bp.agent_type = :agent_type
-                LIMIT 1
-                """
-            ).bindparams(agent_type=agent_type)
-        )
-        bp_row = bp_result.fetchone()
-        if bp_row is None or bp_row.status != "FOUNDER_AUTHORIZED":
+        if await _billing_profile_status(self._db, agent_type) != "FOUNDER_AUTHORIZED":
             raise HTTPException(
                 status_code=403,
                 detail={
@@ -502,10 +511,7 @@ class WalletService:
                 agent_type=agent_type, bundle_tier=bundle_tier,
                 activated_at=datetime.fromisoformat(str(existing.activated_at).replace("Z", "+00:00")),
             )
-        profile = (await self._db.execute(text("""
-            SELECT status FROM billing_profiles WHERE agent_type = :agent_type LIMIT 1
-        """).bindparams(agent_type=agent_type))).fetchone()
-        if profile is None or profile.status != "FOUNDER_AUTHORIZED":
+        if await _billing_profile_status(self._db, agent_type) != "FOUNDER_AUTHORIZED":
             raise HTTPException(status_code=403, detail={"code": "BILLING_PROFILE_NOT_AUTHORIZED"})
         subscription_id = uuid.uuid4()
         now_utc = datetime.now(timezone.utc)

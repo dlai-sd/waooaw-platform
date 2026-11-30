@@ -1,0 +1,46 @@
+{
+  "purpose": "The messages the Business Platform and Billing exchange for a paid Hire after the web route has bound the payment. tests/billing-engine/test_wc186_hire_chain_postgres.py runs the real Billing on them; tests/business-platform.Tests/HireEndToEndChainPostgresTests.cs sends and reads them with the real gateways. Change a name on one side and both tests fail.",
+  "relationship_checkout_request": [
+    "agent_type",
+    "bundle_tier",
+    "checkout_intent_id",
+    "contract_acceptance_id",
+    "contract_hash",
+    "contract_id",
+    "contract_version",
+    "customer_id",
+    "gross_amount_inr_paise",
+    "gst_amount_inr_paise",
+    "idempotency_key",
+    "payment_consent_evidence_id",
+    "quote_version",
+    "relationship_id",
+    "tenant_id"
+  ],
+  "relationship_checkout_captured_response": [
+    "checkout_intent_id",
+    "commercial_evidence_id",
+    "commercial_outcome_reference",
+    "contract_version",
+    "evidence_state",
+    "outcome_kind",
+    "produced_at",
+    "relationship_id"
+  ],
+  "paid_activation_request": [
+    "accepted_contract_id",
+    "activation_intent_id",
+    "commercial_evidence_id",
+    "commercial_outcome_kind",
+    "commercial_outcome_reference",
+    "contract_acceptance_id",
+    "contract_version",
+    "correlation_id",
+    "payment_evidence_id",
+    "payment_reference"
+  ],
+  "paid_activation_response": [
+    "status",
+    "subscription_id"
+  ]
+}

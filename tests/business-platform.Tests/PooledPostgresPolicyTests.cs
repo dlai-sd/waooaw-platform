@@ -15,39 +15,53 @@ public sealed class PooledPostgresPolicyTests
         "Identity/CustomerWorkspaceFullSchemaPostgresTests.cs",
         "Conversation/ConversationPendingStartPostgresTests.cs",
         "Conversation/FirstMessagePostgresTests.cs",
+        "HireEndToEndChainPostgresTests.cs",
     ];
 
     private static readonly Regex RealContainerUse = new(
         @"Testcontainers\.PostgreSql\.PostgreSql(Builder|Container)|using\s+\w+\s*=\s*Testcontainers\.PostgreSql|new\s+ContainerBuilder\s*\(",
-        RegexOptions.Compiled);
+        RegexOptions.Compiled
+    );
 
     [Fact]
     public void OnlyNamedFilesStartARealPostgresContainer()
     {
-        var testRoot = Path.Combine(RepositoryPaths.Root(), "tests", "business-platform.Tests");
+        var testRoot = Path.Join(RepositoryPaths.Root(), "tests", "business-platform.Tests");
         var offenders = Directory
             .EnumerateFiles(testRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Where(path =>
+                !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+            )
+            .Where(path =>
+                !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+            )
             .Select(path => Path.GetRelativePath(testRoot, path).Replace('\\', '/'))
             .Where(relative => !RealContainerFiles.Contains(relative))
-            .Where(relative => RealContainerUse.IsMatch(File.ReadAllText(Path.Combine(testRoot, relative))))
+            .Where(relative =>
+                RealContainerUse.IsMatch(File.ReadAllText(Path.Join(testRoot, relative)))
+            )
             .OrderBy(relative => relative, StringComparer.Ordinal)
             .ToArray();
 
         Assert.True(
             offenders.Length == 0,
             "These tests start a real Postgres container. Use new PostgreSqlBuilder(image)...Build() so the pooled helper is used "
-            + "(standards/CI-VALIDATION-SPEED-POLICY.md V2), or add the file to RealContainerFiles with a reason (V3): "
-            + string.Join(", ", offenders));
+                + "(standards/CI-VALIDATION-SPEED-POLICY.md V2), or add the file to RealContainerFiles with a reason (V3): "
+                + string.Join(", ", offenders)
+        );
     }
 
     [Fact]
     public void NamedRealContainerFilesStillExist()
     {
-        var testRoot = Path.Combine(RepositoryPaths.Root(), "tests", "business-platform.Tests");
-        var missing = RealContainerFiles.Where(relative => !File.Exists(Path.Combine(testRoot, relative))).ToArray();
+        var testRoot = Path.Join(RepositoryPaths.Root(), "tests", "business-platform.Tests");
+        var missing = RealContainerFiles
+            .Where(relative => !File.Exists(Path.Join(testRoot, relative)))
+            .ToArray();
 
-        Assert.True(missing.Length == 0, "Remove stale entries from RealContainerFiles: " + string.Join(", ", missing));
+        Assert.True(
+            missing.Length == 0,
+            "Remove stale entries from RealContainerFiles: " + string.Join(", ", missing)
+        );
     }
 }

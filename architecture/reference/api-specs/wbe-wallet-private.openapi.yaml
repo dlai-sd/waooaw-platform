@@ -245,6 +245,57 @@ paths:
               schema: { type: object, additionalProperties: true, required: [schemaVersion, document], properties: { schemaVersion: { type: string, enum: ["1.0"] }, document: { type: object, additionalProperties: true } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/Refused" }
+  /internal/v1/customer-billing/relationships/{relationshipId}:
+    get:
+      tags: [Wallet Private]
+      operationId: wbeGetCustomerBilling
+      x-internal: true
+      summary: Read what a customer sees of one hire (plan, locked price, period, renewal, grace, credit, export window)
+      description: |
+        Implements WC-186 R004, R005, R006, R008 and R014. The signed delegated context names the tenant and the
+        relationship; every read filters on both, so another tenant's hire answers as not started. Read-only.
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: The commercial state of the relationship
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, required: [schemaVersion, relationshipId, state], properties: { schemaVersion: { type: string, enum: ["1.0"] }, relationshipId: { type: string, format: uuid }, state: { type: string } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /internal/v1/customer-billing/relationships/{relationshipId}/consequence:
+    post:
+      tags: [Wallet Private]
+      operationId: wbePreviewCustomerLifecycle
+      x-internal: true
+      summary: Compute the consequence of a pause, resume, terminate, upgrade or downgrade before it is confirmed
+      description: |
+        Implements WC-186 R006. The figures come from the lifecycle policy (WC-172 D1 to D5) and the stored period and
+        nothing is written. The signed body digest is taken over the request as `commandKind`, `componentIds` and
+        `targetPackageCode`, absent fields as null.
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [commandKind]
+              properties:
+                commandKind: { type: string, enum: [PAUSE_RELATIONSHIP, RESUME_RELATIONSHIP, TERMINATE_RELATIONSHIP, UPGRADE_PACKAGE, DOWNGRADE_PACKAGE] }
+                targetPackageCode: { type: string, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$" }
+                componentIds: { type: array, maxItems: 64, items: { type: string, maxLength: 100, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$" } }
+      responses:
+        "200":
+          description: The consequence by the policy
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, required: [schemaVersion, relationshipId, commandKind, status], properties: { schemaVersion: { type: string, enum: ["1.0"] }, relationshipId: { type: string, format: uuid }, commandKind: { type: string }, status: { type: string } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /internal/v1/real-work/spend/authorize:
     post:
       tags: [Wallet Private]

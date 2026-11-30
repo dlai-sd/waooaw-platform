@@ -9,6 +9,8 @@ export type MenuIcon =
   | 'operations'
   | 'vault'
   | 'pricing'
+  | 'sales'
+  | 'money'
   | 'providers'
   | 'agent-operation'
   | 'professionals'
@@ -48,6 +50,8 @@ export function operationsMenu(flags: GrantFlags): MenuLink[] {
       : []),
     ...(flags.showProviderAdmin
       ? [
+          { id: 'sales', href: '/admin/sales', label: 'Sales', icon: 'sales' as const },
+          { id: 'money', href: '/admin/money', label: 'Money', icon: 'money' as const },
           { id: 'providers', href: '/admin/providers', label: 'Providers', icon: 'providers' as const },
           {
             id: 'agent-operation',

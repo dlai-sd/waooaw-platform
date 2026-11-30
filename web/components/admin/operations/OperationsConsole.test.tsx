@@ -407,6 +407,44 @@ describe('OperationsConsole', () => {
     await waitFor(() => expect(calls.some((call) => call.url.includes('/acknowledge'))).toBe(true));
   });
 
+  it('opens a Founder money alert on the screen where it is handled, and says what happened', async () => {
+    install({
+      ...baseRoutes,
+      'operations/pages': {
+        status: 200,
+        body: {
+          items: [
+            {
+              signal: 'FOUNDER_DISCREPANCY_OPEN_0123456789ABCDEF',
+              outcome: 'EMITTED',
+              reason: 'The books and the payment provider differ; new charges are blocked.',
+              count: 1,
+              firstRecordedAt: '2026-11-30T03:00:00Z',
+              recordedAt: '2026-11-30T03:00:00Z',
+            },
+            {
+              signal: 'FOUNDER_PAYMENT_FAILED_FEDCBA9876543210',
+              outcome: 'EMITTED',
+              reason: 'A payment failed (pay_9).',
+              count: 1,
+              firstRecordedAt: '2026-11-30T04:00:00Z',
+              recordedAt: '2026-11-30T04:00:00Z',
+            },
+          ],
+        },
+      },
+    });
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/operator page: emitted/);
+    openTab('Urgent alerts');
+
+    const discrepancy = (await screen.findByText(/new charges are blocked/)).closest('li') as HTMLElement;
+    expect(within(discrepancy).getByRole('link', { name: 'Open to act' })).toHaveAttribute('href', '/admin/money');
+    const payment = screen.getByText('A payment failed (pay_9).').closest('li') as HTMLElement;
+    expect(within(payment).getByRole('link', { name: 'Open to act' })).toHaveAttribute('href', '/admin/sales');
+    expect(within(payment).getByRole('button', { name: 'Acknowledge' })).toBeInTheDocument();
+  });
+
   it('tells the Founder how many messages are stuck and since when, not a bare count', async () => {
     install({
       ...baseRoutes,

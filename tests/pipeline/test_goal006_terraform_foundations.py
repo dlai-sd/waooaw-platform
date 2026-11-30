@@ -360,7 +360,8 @@ def test_keycloak_realm_import_matches_the_web_oidc_contract() -> None:
     assert 'protocolMapper = "oidc-usermodel-realm-role-mapper"' in contract
     assert '"claim.name"           = "realm_access.roles"' in contract
     assert '"userinfo.token.claim" = "true"' in contract
-    assert "kc.sh import --file /tmp/waooaw-realm.json --override true" in keycloak_migration
+    assert '"$kc" import --dir "$work" --override true' in keycloak_migration
+    assert "--file /tmp/waooaw-realm.json" not in keycloak_migration
     assert "keycloak_migrator" in keycloak_migration
     assert "KC_SPI_CONNECTIONS_JPA_QUARKUS_MIGRATION_STRATEGY" in keycloak_migration
     assert 'value = "update"' in keycloak_migration

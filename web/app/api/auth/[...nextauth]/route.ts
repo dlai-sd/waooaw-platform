@@ -9,6 +9,8 @@ import {
   providerClassFromPath,
 } from '@/lib/oidc-transaction';
 import { logServerFailure } from '@/lib/server-diagnostics';
+import { sessionTokenFromRequest } from '@/lib/server-auth';
+import { googleStepUpSearch, isStepUpStart, signedInWithGoogle } from '@/lib/step-up-start';
 import { type OidcTransactionEnvelope, consumeOidcTransaction, createOidcTransaction } from '@/lib/web-session-store';
 import NextAuth from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
@@ -86,6 +88,23 @@ async function consumeCallbackTransaction(request: NextRequest): Promise<OidcTra
   return transaction;
 }
 
+// A step-up confirmation from a session that came in through Google starts at Google's account chooser (ADR-060).
+async function googleStepUpRequest(request: NextRequest): Promise<NextRequest | null> {
+  if (!isStepUpStart(request.nextUrl.searchParams)) return null;
+  const session = await sessionTokenFromRequest(request).catch(() => null);
+  if (!signedInWithGoogle(session)) return null;
+  const url = new URL(request.url);
+  url.search = googleStepUpSearch(
+    request.nextUrl.searchParams,
+    process.env.KEYCLOAK_GOOGLE_BROKER_ALIAS ?? 'google'
+  ).toString();
+  return new NextRequest(url, {
+    method: request.method,
+    headers: request.headers,
+    body: await request.clone().arrayBuffer(),
+  });
+}
+
 async function authenticatedResponse(...args: Parameters<typeof handler>) {
   const [rawRequest] = args;
   if (!(rawRequest instanceof NextRequest)) throw new TypeError('NextAuth request is invalid');
@@ -109,7 +128,8 @@ async function authenticatedResponse(...args: Parameters<typeof handler>) {
   const transaction = isCallback ? await consumeCallbackTransaction(request) : null;
   if (isCallback && !transaction) return deniedCallback(applicationOrigin);
 
-  const response = await handler(...args);
+  const googleStepUp = isInitiation && providerClass === 'EMAIL' ? await googleStepUpRequest(request) : null;
+  const response = await handler(...((googleStepUp ? [googleStepUp, ...args.slice(1)] : args) as typeof args));
   if (isInitiation && initiation && providerClass) {
     const result = (await response
       .clone()

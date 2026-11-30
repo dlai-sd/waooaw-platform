@@ -3,6 +3,7 @@
 
 import { OperationsConsole } from '@/components/admin/operations/OperationsConsole';
 import { DataRequestsPanel } from '@/components/admin/operations/DataRequestsPanel';
+import { loadFounderAlerts } from '@/lib/api/founder-server';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { redirect } from 'next/navigation';
@@ -13,6 +14,8 @@ export default async function OperationsPage() {
   const access = await resolvePlatformAccess(accessToken);
   // The Business Platform decides who may read or resolve; a person with no staff grant never sees this screen.
   if (!access.founder && !access.administrator) redirect('/403');
+  // Looking is what raises a money alert (once each), so the Urgent alerts tab below already lists it.
+  if (access.founder) await loadFounderAlerts(accessToken);
   return (
     <section aria-labelledby="operations-title" className="portal-page operations-console">
       <header className="portal-heading">

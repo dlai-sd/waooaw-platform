@@ -590,6 +590,10 @@ builder.Services.AddSingleton<
 >();
 builder.Services.AddSingleton<PricingAdminWriteLimiter>();
 builder.Services.AddSingleton<PricingAdminService>();
+
+// WC186-R011 to R015: the Founder's Sales, Money and alert screens read through the same signed pricing-admin path.
+builder.Services.AddSingleton<FounderService>();
+builder.Services.AddScoped<FounderAlertService>();
 builder.Services.AddScoped<IOfferabilityGuard, PersistentOfferabilityGuard>();
 builder.Services.AddScoped<OfferabilityService>();
 if (
@@ -1145,6 +1149,21 @@ else
         IWorkbenchCommercialReader,
         UnconfiguredWorkbenchCommercialReader
     >();
+
+// ── Customer billing — WC-186: the customer's own plan, invoices and lifecycle consequences ──
+if (
+    workloadIdentity is not null
+    && Uri.TryCreate(wbeWorkspaceBaseUrl, UriKind.Absolute, out var customerBillingWbeUri)
+)
+    builder.Services.AddSingleton(
+        Guarded<ICustomerBillingGateway>(
+            new AuthenticatedCustomerBillingGateway(workloadIdentity, customerBillingWbeUri),
+            new UnconfiguredCustomerBillingGateway()
+        )
+    );
+else
+    builder.Services.AddSingleton<ICustomerBillingGateway, UnconfiguredCustomerBillingGateway>();
+builder.Services.AddScoped<CustomerBillingService>();
 builder.Services.AddSingleton<IWorkbenchLedgerStore, PostgresWorkbenchLedgerStore>();
 builder.Services.AddSingleton<IWorkbenchHandoffStore, PostgresWorkbenchHandoffStore>();
 builder.Services.AddSingleton<IWorkbenchGoalHistoryStore, PostgresWorkbenchGoalHistoryStore>();

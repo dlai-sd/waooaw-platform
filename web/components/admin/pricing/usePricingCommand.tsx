@@ -3,6 +3,7 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-05
 // Constitutional basis: C-023, C-059, C-063, C-088
 
+import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { pricingCall } from '@/lib/pricing-admin-call';
 import {
@@ -11,6 +12,7 @@ import {
   type PricingResult,
   type PricingViolation,
 } from '@/lib/pricing-admin-client';
+import { nameViolation } from './violation-text';
 
 export type PricingNotice = { kind: 'success' | 'error'; text: string; violations?: PricingViolation[] };
 
@@ -43,7 +45,7 @@ export function usePricingCommand() {
   return { busy, message, run, setMessage };
 }
 
-export function PricingMessage({ message }: { message: PricingNotice | null }) {
+export function PricingMessage({ message, body }: { message: PricingNotice | null; body?: Record<string, unknown> }) {
   if (message === null) return <p aria-live="polite" className="workbench-message" />;
   const failed = message.kind === 'error';
   return (
@@ -57,12 +59,23 @@ export function PricingMessage({ message }: { message: PricingNotice | null }) {
       </p>
       {message.violations && message.violations.length > 0 ? (
         <ul className="workbench-plain-list">
-          {message.violations.map((violation) => (
-            <li key={`${violation.code}:${violation.path}`}>
-              {violation.path ? `${violation.path}: ` : ''}
-              {violation.message}
-            </li>
-          ))}
+          {message.violations.map((violation) => {
+            const named = nameViolation(violation, body);
+            return (
+              <li key={`${violation.code}:${violation.path}`}>
+                {named.label ? `${named.label}: ` : ''}
+                {named.message}
+                {named.ratesLink ? (
+                  <>
+                    {' '}
+                    <Link className="secondary-link" href="/admin/pricing/rates">
+                      Open Rates
+                    </Link>
+                  </>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

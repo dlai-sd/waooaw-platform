@@ -118,7 +118,11 @@ async def test_the_illustrative_package_cannot_be_authorized_on_demo():
 
     # Since WC-136 (c17270ab) the component availability gate runs only when a package is opened for sale
     # (activate_for_sale, also reported as simulation warnings), not when a draft is saved.
-    assert {violation.code for violation in result.violations} == {"RECIPE_THREAD_NOT_AUTHORIZED"}
+    # WC186-R010: the example is also refused by its marker, so the Founder is told it is not for sale.
+    assert {violation.code for violation in result.violations} == {
+        "RECIPE_THREAD_NOT_AUTHORIZED",
+        "PACKAGE_ILLUSTRATIVE_NOT_FOR_SALE",
+    }
     assert result.version.state.value == "DRAFT"
 
     effective = repository.seed(PricingKind.PACKAGE, result.version.subject_key, package)

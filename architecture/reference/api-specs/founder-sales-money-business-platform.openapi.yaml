@@ -1,0 +1,257 @@
+openapi: "3.1.0"
+info:
+  title: WAOOAW Founder Sales and Money API
+  version: "1.0.0"
+  contact:
+    name: WAOOAW Architecture
+  description: |
+    Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R011, WC186-R012, WC186-R013, WC186-R014, WC186-R015.
+    Constitutional basis: C-007, C-023, C-059, C-063, C-088.
+
+    Public Founder slice of the Hire screens. Business Platform is the only public facade; the Billing Engine is
+    reached only through the ADR-046 private boundary described by `wbe-founder-sales.openapi.yaml` and
+    `wbe-money-controls.openapi.yaml`, and no raw owner error is ever returned.
+
+    Every route requires realm role `founder`: a customer, or a pricing administrator without the Founder role, is
+    refused every route, read or write, with 403 `FOUNDER_FORBIDDEN`. Turning real money ON and resolving a discrepancy
+    also need a fresh sign-in (the platform's step-up, decided once by the platform access code); without it the answer
+    is 403 `FOUNDER_STEP_UP_REQUIRED`. Turning real money OFF needs none. Real money can be turned on only in Production
+    in LIVE mode; the billing owner refuses it elsewhere with 409 `MONEY_GATE_NOT_PRODUCTION`.
+
+    Money is an integer number of paise. A money event (failed payment, renewal in grace, refund request, open
+    discrepancy) raises one alert, once, on the operator page record the operations console already lists.
+servers:
+  - url: https://api.waooaw.com
+tags:
+  - name: Founder Sales
+    description: Every hire, one hire with its invoices and events.
+  - name: Founder Money
+    description: Money overview, tax documents, discrepancies and the real-money switch.
+  - name: Founder Alerts
+    description: One alert, once, for each money event.
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/founder/sales:
+    get:
+      tags: [Founder Sales]
+      summary: Every hire with customer, plan, price, payment state, renewal state and agent state
+      operationId: listFounderSales
+      x-required-roles: [founder]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: Hires, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/sales/{relationshipId}:
+    get:
+      tags: [Founder Sales]
+      summary: One hire with its invoices and events
+      operationId: getFounderSale
+      x-required-roles: [founder]
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: The hire, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/money:
+    get:
+      tags: [Founder Money]
+      summary: Refund requests, the real-money switch with its history, and the go-live checklist
+      operationId: getFounderMoney
+      x-required-roles: [founder]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: The money overview, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/money/tax-documents:
+    get:
+      tags: [Founder Money]
+      summary: GST tax invoices and credit notes across customers
+      operationId: listFounderTaxDocuments
+      x-required-roles: [founder]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200 } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: Tax documents, newest first, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/money/discrepancies:
+    get:
+      tags: [Founder Money]
+      summary: Money discrepancies; an open one blocks every new charge
+      operationId: listFounderMoneyDiscrepancies
+      x-required-roles: [founder]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: Discrepancies, newest first, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/money/discrepancies/{discrepancyId}/resolve:
+    post:
+      tags: [Founder Money]
+      summary: Resolve a discrepancy with evidence (Founder, fresh sign-in)
+      operationId: resolveFounderMoneyDiscrepancy
+      x-required-roles: [founder]
+      x-requires-step-up: true
+      parameters:
+        - { name: discrepancyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [schemaVersion, evidenceId]
+              properties:
+                schemaVersion: { type: string, enum: ["1.0"] }
+                evidenceId: { type: string, format: uuid }
+      responses:
+        "200": { description: Resolved, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/money/gate:
+    post:
+      tags: [Founder Money]
+      summary: Turn real money on (Production, LIVE, fresh sign-in, a reason) or off (instant, no step-up)
+      operationId: setFounderMoneyGate
+      x-required-roles: [founder]
+      x-requires-step-up: "when enabled is true"
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [schemaVersion, enabled, reason]
+              properties:
+                schemaVersion: { type: string, enum: ["1.0"] }
+                enabled: { type: boolean }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "200": { description: The new gate state, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/packages/{versionId}/hire-impact:
+    get:
+      tags: [Founder Money]
+      summary: How many hires keep their locked price if this package version is closed
+      operationId: getFounderPackageHireImpact
+      x-required-roles: [founder]
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200": { description: The impact, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/founder/alerts:
+    get:
+      tags: [Founder Alerts]
+      summary: The money alerts, each raised once, with where to act on it
+      description: |
+        Reading is what raises an alert: each event the billing owner reports is recorded once on the operator page
+        record, and a second read raises nothing new. Each alert is acknowledged from the operations console.
+      operationId: listFounderAlerts
+      x-required-roles: [founder]
+      responses:
+        "200":
+          description: Alerts, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [schemaVersion, alerts]
+                properties:
+                  schemaVersion: { type: string, enum: ["1.0"] }
+                  alerts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [code, kind, eventKey, summary, actionPath, raisedAt, newlyRaised, acknowledged]
+                      properties:
+                        code: { type: string, pattern: "^FOUNDER_[A-Z_]+_[0-9A-F]{16}$" }
+                        kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN] }
+                        eventKey: { type: string }
+                        summary: { type: string }
+                        actionPath: { type: string }
+                        occurredAt: { type: [string, "null"], format: date-time }
+                        raisedAt: { type: string, format: date-time }
+                        newlyRaised: { type: boolean }
+                        acknowledged: { type: boolean }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    OptionalCorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: A published problem (RFC 9457) with a typed `code`
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            additionalProperties: true
+            required: [type, title, status, code]
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              code: { type: string }
+              detail: { type: string }
+              correlationId: { type: string }

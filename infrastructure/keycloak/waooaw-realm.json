@@ -91,6 +91,19 @@
           }
         },
         {
+          "name": "google_identity_provider_session",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "identity_provider",
+            "claim.name": "idp",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
           "name": "amr_mapper",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-amr-mapper",

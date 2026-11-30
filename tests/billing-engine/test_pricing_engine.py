@@ -205,6 +205,26 @@ async def test_simulating_twice_adds_no_second_event_and_never_hides_rule_violat
     assert (await harness.service.get_version(version_id)).state is VersionState.SIMULATED
 
 
+async def test_the_illustrative_example_package_cannot_be_submitted_but_a_renamed_copy_can() -> None:
+    # WC186-R010: the Founder opened the seeded example and was told about "components[6]"; it is refused by name.
+    harness = make_harness()
+    illustrative = {**dma_package_body(), "displayName": "Digital Marketing Agent Starter ILLUSTRATIVE_NOT_FOR_SALE"}
+    created = await harness.service.create_draft(ADMIN, PricingKind.PACKAGE, illustrative)
+    version_id = created.version.version_id
+    assert "PACKAGE_ILLUSTRATIVE_NOT_FOR_SALE" in _codes(created.violations)
+    await harness.service.simulate(ADMIN, version_id)
+    with pytest.raises(PricingDraftInvalid) as raised:
+        await harness.service.submit(ADMIN, version_id)
+    assert _codes(raised.value.violations) == ["PACKAGE_ILLUSTRATIVE_NOT_FOR_SALE"]
+    assert raised.value.violations[0].field == "displayName"
+    assert (await harness.service.get_version(version_id)).state is VersionState.SIMULATED
+
+    renamed = await harness.service.update_draft(ADMIN, version_id, dma_package_body())
+    assert _codes(renamed.violations) == []
+    await harness.service.simulate(ADMIN, version_id)
+    assert (await harness.service.submit(ADMIN, version_id)).state is VersionState.SUBMITTED
+
+
 async def test_editing_returns_the_version_to_draft_and_drops_the_simulation() -> None:
     harness = make_harness()
     version_id = await _simulated(harness)

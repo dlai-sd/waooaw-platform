@@ -1,0 +1,258 @@
+openapi: "3.1.0"
+info:
+  title: WAOOAW WBE Founder Hire Screens Private API
+  version: "1.0.0"
+  contact:
+    name: WAOOAW Architecture
+  description: |
+    Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R011, WC186-R012, WC186-R013, WC186-R014, WC186-R015.
+    Constitutional basis: C-007, C-059, C-063, C-088, ADR-046.
+
+    Private Business Platform to WAOOAW Billing Engine contract for what the Founder needs to run Hire: every hire with
+    its payment, renewal and agent state, one hire with its invoices and events, the money overview (refund requests, the
+    real-money switch history and the go-live checklist), the events a Founder alert is raised for, and how many hires
+    keep their locked price when a package is closed. Every route reads: the writes stay in the money controls and
+    pricing administration contracts with their own step-up rules. This API is BP-only and has no browser ingress. Every
+    route requires the BP mTLS workload identity and a signed delegated context with `effective_role` FOUNDER.
+servers:
+  - url: https://wbe.internal.waooaw
+    description: Private service network only
+tags:
+  - name: Founder Hire Screens
+    description: Sales, money overview, alert feed and package close impact.
+security:
+  - ServiceBearerAuth: []
+paths:
+  /internal/v1/founder/hires:
+    get:
+      tags: [Founder Hire Screens]
+      summary: Every hire with customer, plan, price, payment state, renewal state and agent state
+      description: Requires `effective_role` FOUNDER. Newest hire first.
+      operationId: wbeFounderListHires
+      x-internal: true
+      x-required-roles: [FOUNDER]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+      responses:
+        "200":
+          description: Hires
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HireListV1" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /internal/v1/founder/hires/{relationshipId}:
+    get:
+      tags: [Founder Hire Screens]
+      summary: One hire with its invoices and events
+      description: Requires `effective_role` FOUNDER.
+      operationId: wbeFounderGetHire
+      x-internal: true
+      x-required-roles: [FOUNDER]
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200":
+          description: The hire, its invoices and its events, newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HireDetailV1" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /internal/v1/founder/money/overview:
+    get:
+      tags: [Founder Hire Screens]
+      summary: Refund requests, the real-money switch with its history, and the go-live checklist
+      description: |
+        Requires `effective_role` FOUNDER. A checklist item is MET or NOT_MET when a machine can prove it and
+        FOUNDER_TO_CONFIRM when it is the Founder's decision.
+      operationId: wbeFounderMoneyOverview
+      x-internal: true
+      x-required-roles: [FOUNDER]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200":
+          description: The money overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MoneyOverviewV1" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /internal/v1/founder/alert-feed:
+    get:
+      tags: [Founder Hire Screens]
+      summary: The events a Founder alert is raised for
+      description: |
+        Requires `effective_role` FOUNDER. A failed payment, a renewal in grace, a refund request and an open money
+        discrepancy, each with a stable `eventKey` so the Business Platform raises one alert per event.
+      operationId: wbeFounderAlertFeed
+      x-internal: true
+      x-required-roles: [FOUNDER]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200":
+          description: Events, newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertFeedV1" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /internal/v1/founder/packages/{versionId}/hire-impact:
+    get:
+      tags: [Founder Hire Screens]
+      summary: How many hires keep their locked price if this package version is closed
+      description: Requires `effective_role` FOUNDER. Closing a package never changes a hire already on it.
+      operationId: wbeFounderPackageHireImpact
+      x-internal: true
+      x-required-roles: [FOUNDER]
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200":
+          description: The impact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PackageHireImpactV1" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    ServiceBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: BP workload assertion bound to the WBE audience and a delegated Founder context.
+  parameters:
+    OptionalCorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema: { type: string, minLength: 1, maxLength: 128 }
+  responses:
+    Problem:
+      description: A published problem (RFC 9457) with a typed `code`
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/FounderProblemV1" }
+  schemas:
+    FounderProblemV1:
+      type: object
+      additionalProperties: true
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string, maxLength: 80 }
+        detail: { type: string, maxLength: 500 }
+        correlationId: { type: string, maxLength: 64 }
+    HireV1:
+      type: object
+      additionalProperties: true
+      required: [tenantId, relationshipId, customer, plan, feePaidPaise, paymentState, renewalState, agentState]
+      properties:
+        tenantId: { type: string, format: uuid }
+        relationshipId: { type: string, format: uuid }
+        customer:
+          type: object
+          additionalProperties: true
+          properties:
+            name: { type: [string, "null"] }
+            customerId: { type: [string, "null"], format: uuid }
+        agentType: { type: [string, "null"] }
+        plan: { type: object, additionalProperties: true }
+        hiredAt: { type: [string, "null"], format: date-time }
+        periodStart: { type: [string, "null"], format: date-time }
+        periodEnd: { type: [string, "null"], format: date-time }
+        feePaidPaise: { type: integer, format: int64, minimum: 0 }
+        paymentState: { type: string, enum: [PAID, FAILED, PENDING, NO_CHARGE, NOT_RECORDED] }
+        renewalState: { type: string, enum: [ENDED, SUSPENDED, IN_GRACE, AWAITING_PAYMENT, RENEWED_FROM_CREDIT, DUE_SOON, PAID_UP] }
+        graceUntil: { type: [string, "null"], format: date-time }
+        agentState: { type: string, enum: [WORKING, PAUSED, SUSPENDED, ENDED, UNKNOWN] }
+        invoices: { type: integer, minimum: 0 }
+        invoicedPaise: { type: integer, format: int64, minimum: 0 }
+        creditNotes: { type: integer, minimum: 0 }
+    HireListV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, hires]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        hires: { type: array, items: { $ref: "#/components/schemas/HireV1" } }
+    HireDetailV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, hire, invoices, events]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        hire: { $ref: "#/components/schemas/HireV1" }
+        invoices: { type: array, items: { type: object, additionalProperties: true } }
+        events: { type: array, items: { type: object, additionalProperties: true } }
+    MoneyOverviewV1:
+      type: object
+      additionalProperties: true
+      required: [schemaVersion, gate, chargeBlockedByDiscrepancy, openDiscrepancies, refundRequests, goLive]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        gate: { type: object, additionalProperties: true }
+        chargeBlockedByDiscrepancy: { type: boolean }
+        openDiscrepancies: { type: integer, minimum: 0 }
+        refundRequests: { type: array, items: { type: object, additionalProperties: true } }
+        goLive:
+          type: object
+          additionalProperties: true
+          properties:
+            checklist:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, label, state, detail]
+                properties:
+                  id: { type: string }
+                  label: { type: string }
+                  state: { type: string, enum: [MET, NOT_MET, FOUNDER_TO_CONFIRM] }
+                  detail: { type: string }
+    AlertFeedV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, events]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        events:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required: [kind, eventKey, occurredAt, summary, actionPath]
+            properties:
+              kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN] }
+              eventKey: { type: string, maxLength: 300 }
+              occurredAt: { type: string, format: date-time }
+              summary: { type: string }
+              actionPath: { type: string }
+    PackageHireImpactV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, versionId, package, onSale, hiresKeepingLockedPrice, lockedPricePaise]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        versionId: { type: string, format: uuid }
+        package: { type: object, additionalProperties: true }
+        onSale: { type: boolean, description: "True while new customers can hire this version." }
+        hiresKeepingLockedPrice: { type: integer, minimum: 0 }
+        lockedPricePaise: { type: [integer, "null"], format: int64, minimum: 0 }

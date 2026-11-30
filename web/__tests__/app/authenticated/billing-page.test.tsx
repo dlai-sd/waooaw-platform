@@ -1,10 +1,49 @@
 import { render, screen } from '@testing-library/react';
 import BillingPage from '@/app/(application)/billing/page';
+import { overview } from '@/components/billing/billing-test-data';
+import { getBillingOverview } from '@/lib/api/billing';
+import { getServerAccessToken } from '@/lib/server-auth';
 
-it('says billing is not available yet instead of answering page not found', () => {
-  render(<BillingPage />);
+jest.mock('next/navigation', () => ({
+  redirect: (target: string) => {
+    throw new Error(`redirect:${target}`);
+  },
+  useRouter: () => ({ refresh: jest.fn() }),
+}));
+jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
+jest.mock('@/lib/api/billing', () => ({ getBillingOverview: jest.fn() }));
 
-  expect(screen.getByRole('heading', { name: 'Billing is not available yet' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Go to Profile' })).toHaveAttribute('href', '/profile');
-  expect(screen.queryByText('Page not found')).not.toBeInTheDocument();
+describe('Billing page', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('sends a visitor without a session to sign in before reading billing', async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue(undefined);
+
+    await expect(BillingPage()).rejects.toThrow('redirect:/login');
+    expect(getBillingOverview).not.toHaveBeenCalled();
+  });
+
+  it("shows the signed-in customer's plan, price and invoices, read with their own token", async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('customer-token');
+    jest.mocked(getBillingOverview).mockResolvedValue({ kind: 'ok', overview: overview() });
+
+    render(await BillingPage());
+
+    expect(getBillingOverview).toHaveBeenCalledWith('customer-token');
+    expect(screen.getByRole('heading', { name: 'Billing', level: 1 })).toBeVisible();
+    expect(screen.getByText('₹599.00 a month, GST included')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Download WAOOAW/2026-27/000042' })).toBeVisible();
+    expect(screen.queryByText('Billing is not available yet')).not.toBeInTheDocument();
+  });
+
+  it('says plainly that billing could not be reached and that nothing changed, instead of a blank page', async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('customer-token');
+    jest.mocked(getBillingOverview).mockResolvedValue({ kind: 'unavailable' });
+
+    render(await BillingPage());
+
+    expect(screen.getByRole('heading', { name: 'Billing is not available right now' })).toBeVisible();
+    expect(screen.getByText(/Nothing has been charged or changed/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/billing');
+  });
 });

@@ -18,8 +18,12 @@ jest.mock('@/lib/web-session-store', () => ({
 jest.mock('@/lib/auth-abuse-limiter', () => ({
   enforceAuthAbuse: jest.fn(),
 }));
+jest.mock('@/lib/server-auth', () => ({
+  sessionTokenFromRequest: jest.fn(),
+}));
 
 import { enforceAuthAbuse } from '@/lib/auth-abuse-limiter';
+import { sessionTokenFromRequest } from '@/lib/server-auth';
 import { consumeOidcTransaction, createOidcTransaction } from '@/lib/web-session-store';
 import { NextRequest } from 'next/server';
 import { GET, POST } from './route';
@@ -248,6 +252,94 @@ describe('NextAuth OIDC transaction boundary', () => {
     expect(record).toMatchObject({ event: 'identity.oidc_transaction.reserve_failed', errorType: 'Error' });
     expect(record.errorClass).toBeUndefined();
     expect(JSON.stringify(logged.mock.calls)).not.toContain('secret=abc');
+  });
+
+  describe('Founder step-up confirmation', () => {
+    const stepUpQuery = new URLSearchParams({ prompt: 'login', max_age: '0', acr_values: '2' });
+    const jwt = (claims: Record<string, unknown>) =>
+      `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
+
+    function stepUp(provider = 'keycloak', query = stepUpQuery) {
+      return POST(
+        new NextRequest(`https://app.example/api/auth/signin/${provider}?${query}`, {
+          method: 'POST',
+          body: new URLSearchParams({ callbackUrl: '/admin/pricing', waooawIntent: 'LOGIN' }),
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        })
+      );
+    }
+
+    function startedUrl() {
+      const request = mockNextAuthHandler.mock.calls[0][0] as NextRequest;
+      return new URL(request.url);
+    }
+
+    beforeEach(() => mockNextAuthHandler.mockResolvedValue(initiationResponse()));
+
+    it('goes straight to Google for a session that signed in with Google', async () => {
+      jest.mocked(sessionTokenFromRequest).mockResolvedValue({ idToken: jwt({ idp: 'google' }) } as never);
+
+      const response = await stepUp();
+
+      expect(response.status).toBe(200);
+      const url = startedUrl();
+      expect(url.pathname).toBe('/api/auth/signin/keycloak');
+      expect(url.searchParams.get('kc_idp_hint')).toBe('google');
+      expect(url.searchParams.get('prompt')).toBe('select_account login');
+      expect(url.searchParams.get('max_age')).toBe('0');
+      expect(url.searchParams.has('acr_values')).toBe(false);
+      const request = mockNextAuthHandler.mock.calls[0][0] as NextRequest;
+      expect((await request.formData()).get('callbackUrl')).toBe('/admin/pricing');
+      expect(createOidcTransaction).toHaveBeenCalledWith(
+        state,
+        expect.any(String),
+        'EMAIL',
+        expect.objectContaining({ intent: 'LOGIN', callbackPath: '/admin/pricing' })
+      );
+    });
+
+    it('goes straight to Google even when only the expired access token carries the Google sign-in', async () => {
+      jest.mocked(sessionTokenFromRequest).mockResolvedValue({ accessToken: jwt({ idp: 'google' }) } as never);
+
+      await stepUp();
+
+      expect(startedUrl().searchParams.get('kc_idp_hint')).toBe('google');
+    });
+
+    it.each([
+      ['a password sign-in', { idToken: jwt({ sub: 'password-user-1' }) }],
+      ['a Facebook sign-in', { idToken: jwt({ idp: 'facebook' }) }],
+      ['no session', null],
+    ])('keeps the existing step-up for %s', async (_name, session) => {
+      jest.mocked(sessionTokenFromRequest).mockResolvedValue(session as never);
+
+      await stepUp();
+
+      const url = startedUrl();
+      expect(url.searchParams.get('acr_values')).toBe('2');
+      expect(url.searchParams.get('prompt')).toBe('login');
+      expect(url.searchParams.has('kc_idp_hint')).toBe(false);
+    });
+
+    it('keeps the existing step-up when the session cannot be read', async () => {
+      jest.mocked(sessionTokenFromRequest).mockRejectedValue(new Error('session store unavailable'));
+
+      const response = await stepUp();
+
+      expect(response.status).toBe(200);
+      expect(startedUrl().searchParams.get('acr_values')).toBe('2');
+    });
+
+    it('leaves an ordinary sign-in and the other providers alone', async () => {
+      jest.mocked(sessionTokenFromRequest).mockResolvedValue({ idToken: jwt({ idp: 'google' }) } as never);
+
+      await stepUp('keycloak', new URLSearchParams({ max_age: '0', prompt: 'select_account' }));
+      await stepUp('keycloak-google');
+
+      for (const [request] of mockNextAuthHandler.mock.calls as [NextRequest][]) {
+        expect(new URL(request.url).searchParams.has('kc_idp_hint')).toBe(false);
+      }
+    });
   });
 
   it('consumes the transaction before accepting the callback and enforces its route', async () => {

@@ -9,6 +9,11 @@ from payment.models import RelationshipCheckoutRequest, RelationshipCheckoutResu
 
 
 class ZeroPriceCommercialOutcomeStore:
+    """Zero-price outcomes are filed under the customer organisation, whose id is the tenant id.
+
+    The request's customer is the account that checked out, which is a different id and not an organisation, so the
+    foreign key to ``organisations`` refused every zero-price hire on a real database.
+    """
     def __init__(self, db: AsyncSession) -> None:
         self._db = db
 
@@ -34,7 +39,7 @@ class ZeroPriceCommercialOutcomeStore:
         """).bindparams(
             checkout_intent_id=request.checkout_intent_id,
             tenant_id=request.tenant_id,
-            customer_id=request.customer_id,
+            customer_id=request.tenant_id,
             relationship_id=request.relationship_id,
             accepted_contract_id=request.contract_id,
             contract_version=request.contract_version,
@@ -58,7 +63,7 @@ class ZeroPriceCommercialOutcomeStore:
             WHERE checkout_intent_id = :checkout_intent_id
         """).bindparams(checkout_intent_id=request.checkout_intent_id))).one()
         expected = (
-            str(request.tenant_id), str(request.customer_id), str(request.relationship_id),
+            str(request.tenant_id), str(request.tenant_id), str(request.relationship_id),
             str(request.contract_id), request.contract_version, request.contract_hash,
             str(request.contract_acceptance_id), str(request.payment_consent_evidence_id),
             str(outcome.commercial_evidence_id), request.agent_type, request.bundle_tier,

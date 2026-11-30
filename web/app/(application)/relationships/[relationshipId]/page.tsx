@@ -24,6 +24,16 @@ import { operationMessages } from '@/lib/operation-i18n';
 import { workbenchMessages } from '@/lib/workbench-i18n';
 import { OperationWorkspace } from '@/components/operation/OperationWorkspace';
 import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
+import { HireProgress } from '@/components/billing/HireProgress';
+
+// The states a paid Hire passes through before it is operational, and the skill states that count as chosen.
+const hireStates = new Set([
+  'CONFIGURING',
+  'CONTRACT_PENDING_ACCEPTANCE',
+  'CONTRACT_ACCEPTED_PENDING_PAYMENT',
+  'ACTIVATION_PENDING',
+]);
+const enabledSkillStates = new Set(['ACTIVE', 'ENABLED', 'APPROVED']);
 
 export default async function RelationshipPage({
   params,
@@ -50,7 +60,7 @@ export default async function RelationshipPage({
   if (!operational) {
     const disclosure =
       relationship.state === 'CONFIGURING' ? await getProfessionalDisclosure(relationship.professionalType) : null;
-    return (
+    const preActivation = (
       <RelationshipPreActivation
         relationship={relationship}
         relationships={relationships.items}
@@ -59,6 +69,19 @@ export default async function RelationshipPage({
         contractJourney={contractJourney}
         availableSkills={disclosure?.skills ?? []}
       />
+    );
+    if (!hireStates.has(relationship.state)) return preActivation;
+    const summary = relationships.items.find((item) => item.relationshipId === relationshipId);
+    return (
+      <>
+        <HireProgress
+          agentName={summary?.professionalDisplayName ?? 'your agent'}
+          contractAccepted={contractJourney?.acceptanceState === 'ACCEPTED'}
+          skillsChosen={(evaluation.skills ?? []).filter((skill) => enabledSkillStates.has(skill.status)).length}
+          state={relationship.state}
+        />
+        {preActivation}
+      </>
     );
   }
   const workbench = await getWorkbench(relationshipId, accessToken);

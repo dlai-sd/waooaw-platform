@@ -1,0 +1,135 @@
+/* Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R004 */
+.stack {
+  display: grid;
+  gap: 1.25rem;
+}
+.card {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cardHeader h2 {
+  margin: 0;
+}
+.status {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.alert {
+  padding: 0.9rem 1rem;
+  border: 2px solid;
+  border-radius: 4px;
+}
+.alert h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+.alert p {
+  margin: 0 0 0.6rem;
+  line-height: 1.5;
+}
+.alert[data-tone="info"] {
+  border-color: #b4dce5;
+  background: #ecf8fb;
+}
+.alert[data-tone="warning"] {
+  border-color: #c98a00;
+  background: #fff7e0;
+}
+.alert[data-tone="critical"] {
+  border-color: #b3261e;
+  background: #fdecea;
+}
+.notes {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.actions button,
+.confirm button,
+.panel button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button[data-primary="true"],
+.confirm button[data-danger="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.actions button:disabled,
+.confirm button:disabled,
+.panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+.panel ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  line-height: 1.5;
+}
+.choices {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 0.55rem 0.6rem;
+  border-block-end: 1px solid var(--ink);
+  text-align: start;
+}
+.muted {
+  color: var(--muted);
+}

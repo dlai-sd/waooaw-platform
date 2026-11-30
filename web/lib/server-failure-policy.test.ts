@@ -27,6 +27,7 @@ const inputParsers: Record<string, string[]> = {
   'lib/pricing-forms.ts': ['parseJson'],
   'lib/provider-admin-server.ts': ['subjectOf'],
   'lib/provider-connections-server.ts': ['subjectOf'],
+  'lib/step-up-start.ts': ['claimsOf'],
 };
 const owners = new Set([
   'logServerFailure',

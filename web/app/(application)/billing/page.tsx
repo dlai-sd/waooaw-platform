@@ -1,17 +1,37 @@
-// Implements: work-contracts/WC-175-demo-registration-trial-hire-and-founder-defects.md WC175-R011
-// Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
+// Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R004, WC186-R005, WC186-R007
+// Constitutional basis: C-023, C-049, C-059, C-088
 
+import { redirect } from 'next/navigation';
+import { BillingOverview } from '@/components/billing/BillingOverview';
 import { StateView } from '@/components/system/StateView';
+import { getBillingOverview } from '@/lib/api/billing';
+import { getServerAccessToken } from '@/lib/server-auth';
 
-// There is no customer billing API yet, so say so plainly instead of answering "Page not found".
-export default function BillingPage() {
+export default async function BillingPage() {
+  const accessToken = await getServerAccessToken();
+  if (!accessToken) redirect('/login');
+  const result = await getBillingOverview(accessToken);
+  if (result.kind === 'unavailable')
+    return (
+      <StateView
+        actionHref="/billing"
+        actionLabel="Try again"
+        kind="error"
+        title="Billing is not available right now"
+        description="We could not reach billing, so your plan and invoices are not shown. Nothing has been charged or changed. Please try again in a moment."
+      />
+    );
   return (
-    <StateView
-      actionHref="/profile"
-      actionLabel="Go to Profile"
-      kind="empty"
-      title="Billing is not available yet"
-      description="Invoices, payment methods and your allowance will appear here once billing is connected to your account. Nothing is charged without your confirmation at checkout, and a Hire price is shown in the Marketplace before you accept."
-    />
+    <section aria-labelledby="billing-title" className="portal-page">
+      <header className="portal-heading">
+        <p className="eyebrow">Plan and invoices</p>
+        <h1 id="billing-title">Billing</h1>
+        <p>
+          Your plan and price (GST included), when it renews, what you have used, and a GST tax invoice for every
+          payment.
+        </p>
+      </header>
+      <BillingOverview overview={result.overview} />
+    </section>
   );
 }

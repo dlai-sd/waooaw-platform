@@ -9,7 +9,11 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from markup.package_engine import SqlPackageReferenceData
+from payment.lifecycle import credit_paid_period
 from payment.models import PaidActivationResult, ZeroPriceActivationRequest
+from payment.package_pin import pin_hire_package
+from wallet import mirror
 from wallet.service import WalletService
 
 
@@ -107,6 +111,31 @@ class ZeroPriceActivationService:
                 subscription_id=database_uuid(outcome.subscription_id),
                 outcome_reference=request.commercial_outcome_reference,
             ))
+            authority = mirror.wallet_authority()
+            if authority != "LEGACY":
+                # A hire the coupon made free still gets its package and its first period; it paid nothing.
+                await pin_hire_package(
+                    self._db,
+                    tenant_id=request.tenant_id,
+                    relationship_id=request.relationship_id,
+                    contract_id=request.accepted_contract_id,
+                    contract_version=request.contract_version,
+                    evidence_id=request.commercial_evidence_id,
+                    agent_type=row.agent_type,
+                    bundle_tier=row.bundle_tier,
+                    now=now,
+                )
+                await credit_paid_period(
+                    self._db,
+                    rates=SqlPackageReferenceData(self._db),
+                    tenant_id=request.tenant_id,
+                    relationship_id=request.relationship_id,
+                    customer_id=UUID(str(row.customer_id)),
+                    period_start=now,
+                    evidence_id=request.commercial_evidence_id,
+                    authority=authority,
+                    fee_paid_paise=0,
+                )
             await self._db.commit()
             return PaidActivationResult(subscription_id=outcome.subscription_id)
         except Exception:

@@ -1,0 +1,112 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-186
+contract_path: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md
+contract_digest: 0eaba8666038c40cda71c1de902633fa5191f8a0863c13d688aa217dd78c0091
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A scenario test on real tables and real services in Docker, then a live read-back on Demo in Razorpay test mode after a Founder-started deployment; commands and results in the PR body of the chunk that builds the story
+  initial_state: expected-fail
+  dependencies: Founder approval of scope and decisions D1 to D5; the Founder publishes the Starter package after the next deployment; chunks are built one pull request at a time
+  residual_risk: Built and tested in Docker on real tables, not on Demo. R007 is not built (policy undecided), R011 shows no customer name until a Founder-decided migration, alerts are raised on page view only, Google's own chooser and the live Hire (R016) are unproved until a Founder-started deployment; see the contract Implementation Record
+  completion_rule: The scenario passes at the exact head recorded in the PR body of the building chunk and the matching Demo walk step returns the expected result
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC186-R001
+    source: WC-186 Stories, R001
+    observable_outcome: 'One test runs the whole paid Hire on real tables: pay, capture, invoice, relationship created and bound, contract accepted, first period started, workspace created, state Active.'
+    test_path_or_plan: 'Chunk 1: a Hire chain test added to scripts/test-wc179-trial-chain-postgres.sh with a Razorpay stand-in; the happy path for the 59,900 paise Starter package.'
+
+  - <<: *defaults
+    requirement_id: WC186-R002
+    source: WC-186 Stories, R002
+    observable_outcome: 'A payment is never lost or doubled: browser closed after capture, webhook before bind, double click, retry and a failed card each end in exactly one paid hire or no charge.'
+    test_path_or_plan: 'Chunk 1: each failure injected into the chain test.'
+
+  - <<: *defaults
+    requirement_id: WC186-R003
+    source: WC-186 Stories, R003
+    observable_outcome: 'After paying, the customer is told what is happening and lands in the agent workspace with what is left to set up in plain words.'
+    test_path_or_plan: 'Chunk 2: web tests for each setup state and a walk script step.'
+
+  - <<: *defaults
+    requirement_id: WC186-R004
+    source: WC-186 Stories, R004
+    observable_outcome: 'Billing shows plan, price including GST, status, next renewal, downloadable GST tax invoices and allowance used, and one customer never sees another customers invoices.'
+    test_path_or_plan: 'Chunk 2: Business Platform route and web page tests; a two-customer isolation test on real tables.'
+
+  - <<: *defaults
+    requirement_id: WC186-R005
+    source: WC-186 Stories, R005
+    observable_outcome: 'The customer is warned before a renewal and can pay it from the page; an unpaid renewal shows the grace end date and what stops on it.'
+    test_path_or_plan: 'Chunk 3: renewal due, paid, failed, grace and suspended scenarios with the customer view and alert.'
+
+  - <<: *defaults
+    requirement_id: WC186-R006
+    source: WC-186 Stories, R006
+    observable_outcome: 'The customer can pause, terminate or change plan, sees the consequence to the paise before confirming, and evidence is recorded.'
+    test_path_or_plan: 'Chunk 3: each command through the Business Platform route, with the lifecycle policy figures.'
+
+  - <<: *defaults
+    requirement_id: WC186-R007
+    source: WC-186 Stories, R007
+    observable_outcome: 'The customer can ask for a refund for a documented service failure and sees the outcome as a credit note in Billing.'
+    test_path_or_plan: 'Chunk 3: refund scenario on real tables.'
+
+  - <<: *defaults
+    requirement_id: WC186-R008
+    source: WC-186 Stories, R008
+    observable_outcome: 'The customer can export the evidence of a terminated hire for 90 days and is refused afterwards.'
+    test_path_or_plan: 'Chunk 3: export after terminate and after the window.'
+
+  - <<: *defaults
+    requirement_id: WC186-R009
+    source: WC-186 Stories, R009 (WC-183 R003)
+    observable_outcome: 'The Founder signs in with Google alone, sees the Google account picker for a fresh re-sign-in when authorizing, a deployment cannot remove the sign-in, and Production never deletes users.'
+    test_path_or_plan: 'Chunk 0: a real Keycloak in Docker imports the realm, signs the Founder in, imports again and the sign-in remains; the Founder step-up goes straight to Google.'
+
+  - <<: *defaults
+    requirement_id: WC186-R010
+    source: WC-186 Stories, R010 (WC-183 R004, R005)
+    observable_outcome: 'The Packages page shows a publish checklist, the illustrative package cannot be submitted, and errors name the component and link to Rates.'
+    test_path_or_plan: 'Chunk 2: web tests for each missing publish step.'
+
+  - <<: *defaults
+    requirement_id: WC186-R011
+    source: WC-186 Stories, R011
+    observable_outcome: 'A Sales page lists every hire with customer, plan, price, payment state, renewal state and agent state, and opens one hire to its invoices and events.'
+    test_path_or_plan: 'Chunk 2: two customers on one page, each row correct, on real tables.'
+
+  - <<: *defaults
+    requirement_id: WC186-R012
+    source: WC-186 Stories, R012
+    observable_outcome: 'A Money page shows tax documents, refunds, credit notes, the real-money switch with who changed it, and any discrepancy blocking charges with how to resolve it.'
+    test_path_or_plan: 'Chunk 4: a seeded discrepancy blocks a new charge and shows on the page.'
+
+  - <<: *defaults
+    requirement_id: WC186-R013
+    source: WC-186 Stories, R013
+    observable_outcome: 'The Founder is alerted once for a failed payment, a renewal in grace, a refund request or a discrepancy, and can act from the alert.'
+    test_path_or_plan: 'Chunk 4: each event raises exactly one alert.'
+
+  - <<: *defaults
+    requirement_id: WC186-R014
+    source: WC-186 Stories, R014
+    observable_outcome: 'Taking a package off sale leaves hired customers on their locked price and shows new customers Hire as not open.'
+    test_path_or_plan: 'Chunk 3: a hired customer renewal price is unchanged after the package is closed.'
+
+  - <<: *defaults
+    requirement_id: WC186-R015
+    source: WC-186 Stories, R015
+    observable_outcome: 'Going live is a written recorded decision; the real-money switch turns on only in Production, in LIVE mode, by the Founder fresh sign-in, with a reason, and off instantly; the go-live checklist is shown on the Money page.'
+    test_path_or_plan: 'Chunk 4: the gate refuses outside Production and with a test key; checklist rendered.'
+
+  - <<: *defaults
+    requirement_id: WC186-R016
+    source: WC-186 Stories, R016
+    observable_outcome: 'A throwaway customer completes a Hire on Demo in Razorpay test mode by script with evidence kept: pay, invoice, workspace, first message, forced renewal, terminate, export.'
+    test_path_or_plan: 'Chunk 5: JOURNEY=hire on Demo after the Founder publishes the package.'

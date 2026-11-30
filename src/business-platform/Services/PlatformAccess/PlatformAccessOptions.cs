@@ -1,4 +1,4 @@
-// Implements: work-contracts/WC-137-platform-access-and-environment-feature-settings.md WC137-R003, WC137-R004; work-contracts/WC-167-acceptance-demo-readiness.md WC167-R011
+// Implements: work-contracts/WC-137-platform-access-and-environment-feature-settings.md WC137-R003, WC137-R004; work-contracts/WC-167-acceptance-demo-readiness.md WC167-R011; work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R009
 // Constitutional basis: C-009, C-023, C-026, C-059, C-063
 
 using System.Net.Mail;
@@ -140,14 +140,22 @@ public static class PlatformRoles
     private const string MappedAcr = "http://schemas.microsoft.com/claims/authnclassreference";
     private const string MappedAmr = "http://schemas.microsoft.com/claims/authnmethodsreferences";
 
-    /// <summary>The same bar as the identity lifecycle step-up: fresh sign-in, assurance level 2 or 3, strong method.</summary>
+    /// <summary>
+    /// A fresh sign-in (at most five minutes old) that is either the strong sign-in used by every other role
+    /// (assurance level 2 or 3 with a strong method) or, for the Founder only, a fresh Google sign-in (ADR-060).
+    /// </summary>
     public static bool HasStepUp(ClaimsPrincipal user, DateTimeOffset now) =>
+        HasFreshSignIn(user, now) && (HasStrongMethod(user) || IsFounderGoogleSignIn(user));
+
+    private static bool HasFreshSignIn(ClaimsPrincipal user, DateTimeOffset now) =>
         user.FindFirstValue("auth_time") is string authTime
         && long.TryParse(authTime, out var authenticatedAt)
         && now - DateTimeOffset.FromUnixTimeSeconds(authenticatedAt) is var age
         && age >= TimeSpan.FromSeconds(-30)
-        && age <= TimeSpan.FromMinutes(5)
-        && (user.FindFirstValue("acr") ?? user.FindFirstValue(MappedAcr))
+        && age <= TimeSpan.FromMinutes(5);
+
+    private static bool HasStrongMethod(ClaimsPrincipal user) =>
+        (user.FindFirstValue("acr") ?? user.FindFirstValue(MappedAcr))
             is "2"
                 or "3"
                 or "urn:waooaw:aal2"
@@ -155,4 +163,12 @@ public static class PlatformRoles
         && user.Claims.Where(claim => claim.Type is "amr" or MappedAmr)
             .SelectMany(claim => claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             .Any(method => method is "mfa" or "otp" or "webauthn");
+
+    // The idp claim is set by Keycloak from its own session record of a brokered Google sign-in. The Founder role comes
+    // only from the platform access list (PlatformRoleClaimsTransformation), matched on verified email and subject.
+    private static bool IsFounderGoogleSignIn(ClaimsPrincipal user) =>
+        TryIdentity(user, out _, out _)
+        && string.Equals(user.FindFirstValue("idp"), "google", StringComparison.Ordinal)
+        && user.Identities.Where(identity => identity.AuthenticationType == ClaimSourceMarker)
+            .Any(identity => identity.HasClaim(ClaimTypes.Role, Founder));
 }

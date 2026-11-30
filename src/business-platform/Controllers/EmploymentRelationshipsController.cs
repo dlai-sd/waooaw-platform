@@ -1119,7 +1119,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                     skillId,
                     disclosure.ProjectionVersion,
                     goal.GoalId,
-                    "WITHIN_DECISION_SPACE",
+                    "CONSTRAINED",
                     "APPLICABLE",
                     null,
                     "ACCEPTED",

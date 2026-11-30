@@ -13,7 +13,8 @@ type Props = {
   payload?: unknown;
 };
 
-// The fresh multi-factor sign-in every Founder write needs; shared by the pricing, provider and operations consoles.
+// The fresh sign-in every Founder write needs; shared by the pricing, provider and operations consoles. For a session that
+// came in through Google the sign-in route sends this request to Google's account chooser instead of the password page.
 export function StepUpCommand({ pendingKey, payload }: Props) {
   return (
     <p>
