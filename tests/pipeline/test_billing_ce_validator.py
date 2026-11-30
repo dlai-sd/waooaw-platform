@@ -62,9 +62,10 @@ class FakeStub:
         self.request: Any = None
 
     async def ValidateAction(  # noqa: N802
-        self, request: Any, *, timeout: float  # noqa: ASYNC109
+        self, request: Any, *, timeout: float, metadata: Any = ()  # noqa: ASYNC109
     ) -> Any:
         self.request = request
+        self.metadata = metadata
         assert timeout == 2.0
         if self.error is not None:
             raise self.error

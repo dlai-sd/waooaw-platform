@@ -73,6 +73,7 @@ class ConstitutionalEngineValidator:
             response = await stub.ValidateAction(
                 request,
                 timeout=self._settings.CONSTITUTIONAL_ENGINE_TIMEOUT_SECONDS,
+                metadata=(("x-tenant-id", str(self._settings.BILLING_PLATFORM_TENANT_ID)),),
             )
         except Exception as error:
             raise ConstitutionalValidationError("CE validation unavailable") from error

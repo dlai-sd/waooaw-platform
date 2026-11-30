@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from typing import Literal
+from uuid import UUID
 
 from pydantic import Field, HttpUrl, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,6 +37,8 @@ class Settings(BaseSettings):
     CONSTITUTIONAL_ENGINE_ADDRESS: str = Field(min_length=1)
     BILLING_CONTRACT_ID: str = Field(min_length=1)
     BILLING_DECISION_SPACE_VERSION: PositiveInt = 1
+    # The Constitutional Engine requires a tenant on every call; Pricing actions belong to the platform, not a customer.
+    BILLING_PLATFORM_TENANT_ID: UUID = UUID(int=0)
     CONSTITUTIONAL_ENGINE_TIMEOUT_SECONDS: float = Field(default=2.0, gt=0)
     WBE_INTERNAL_BASE_URL: HttpUrl = HttpUrl("http://localhost:8140")
     THREAD_CATALOG_CACHE_TTL_SECONDS: PositiveInt = 30

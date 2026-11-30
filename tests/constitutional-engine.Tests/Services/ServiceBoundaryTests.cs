@@ -327,6 +327,36 @@ public sealed class ServiceBoundaryTests
         response.Decision.Should().Be(ValidationDecision.Allow);
     }
 
+    // WC-182: Billing asks this question for every Pricing action, as the platform tenant, and Demo refused every Founder
+    // authorization until Billing sent a tenant at all.
+    [Theory]
+    [InlineData("pricing.version.authorize.write", DcmCategory.DeterministicRequired)]
+    [InlineData("pricing.package.activate_for_sale.write", DcmCategory.DeterministicRequired)]
+    [InlineData("pricing.validate.write", DcmCategory.DeterministicRequired)]
+    [InlineData("pricing.thread_catalog.read", DcmCategory.ConsistentSufficient)]
+    public async Task ValidateAction_AllowsABillingPricingActionForThePlatformTenant(
+        string actionType,
+        DcmCategory category
+    )
+    {
+        var response = await Service()
+            .ValidateAction(
+                new ValidateActionRequest
+                {
+                    ContractId = "goal006-demo",
+                    ActionType = actionType,
+                    ActionParameters = "{}",
+                    DecisionSpaceVersion = 1,
+                    ApprovalType = ApprovalType.PreAuthorized,
+                    DcmCategory = category,
+                },
+                FakeServerCallContext.Create(Guid.Empty.ToString("D"))
+            );
+
+        response.Decision.Should().Be(ValidationDecision.Allow);
+        response.ConstitutionalBasis.Should().NotBeNullOrWhiteSpace();
+    }
+
     [Fact]
     public async Task ValidateAction_HonestLimitation_ReturnsEscalate()
     {
