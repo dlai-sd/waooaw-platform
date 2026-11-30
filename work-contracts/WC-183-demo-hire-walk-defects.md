@@ -68,3 +68,14 @@ In scope: Docker-only local tests, the Billing and test changes in this PR, read
 ## Next Local Round
 
 The customer side of Hire: quote, checkout, payment and the activation of the employment, against a stand-in for Razorpay, on the same real-database chain.
+
+## Follow-up 2026-11-30 (after the deployment of run 46358605273): R001 had a second cause
+
+| Item | Finding |
+|---|---|
+| Symptom | The Founder authorized a rate on the deployed Demo and again saw "Pricing administration is unavailable" (billing 503) |
+| Evidence | The new log line showed `reason=denied` (my own wording for "no cause", which was wrong); the Constitutional Engine logged no pricing call at all; a probe run inside the live billing app (`az containerapp exec`, one call to `CE.validate_action`) raised `IndexError: 2` at `ce_validator.py:44`, `Path(__file__).parents[2]` |
+| Root cause | In the image the module is `/app/ce_validator.py`, which has no grandparent directory. The loader built a source-checkout path for the proto even when the proto sits beside the module, so it raised before the call. The missing tenant header (first cause) was real but was never reached. No test ran the module at the image's depth, and the chain test injected a stand-in CE |
+| Fix | The source-checkout path is computed only when the local proto is absent; the failure log names the exception type and says `denied` only for a real refusal |
+| Proof | `test_the_validator_loads_its_contract_in_the_image_layout` fails on the old code with the live `IndexError: 2` and passes after; `test_the_log_names_the_real_reason`; billing pricing tests 258 passed |
+| Lesson recorded | A fix proved only with stand-ins is not proved. The first R001 fix passed every local test and did not change Demo; the cause was only found by running the real call inside the deployed container |

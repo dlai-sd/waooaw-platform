@@ -120,3 +120,32 @@ async def test_validate_action_fails_closed_when_ce_is_unavailable(ce_validator:
 
     with pytest.raises(ce_validator.ConstitutionalValidationError):
         await validator.validate_action("pricing.validate.write")
+
+@pytest.mark.asyncio
+async def test_the_validator_loads_its_contract_in_the_image_layout(
+    ce_validator: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # WC-183: in the image the module is /app/ce_validator.py with the proto beside it. The loader used to build a
+    # source-checkout path with Path(__file__).parents[2] first, which has no such parent there (IndexError), so
+    # every Founder authorization on Demo failed before any call reached the Constitutional Engine.
+    local_proto = Path("/app/proto/constitutional_service.proto")
+    loaded: list[str] = []
+
+    class Services:
+        @staticmethod
+        def ConstitutionalServiceStub(channel: Any) -> str:  # noqa: N802
+            return "stub"
+
+    def fake_protos_and_services(path: str) -> tuple[Any, Any]:
+        loaded.append(path)
+        return FakeProtobuf, Services
+
+    monkeypatch.setattr(ce_validator, "__file__", "/app/ce_validator.py")
+    monkeypatch.setattr(Path, "is_file", lambda self: self == local_proto)
+    monkeypatch.setattr(ce_validator.grpc, "protos_and_services", fake_protos_and_services)
+    validator = ce_validator.ConstitutionalEngineValidator(ce_validator.Settings(), channel=object())
+
+    protobuf, stub = validator._load_contract()
+
+    assert (protobuf, stub) == (FakeProtobuf, "stub")
+    assert loaded == [str(local_proto)]
