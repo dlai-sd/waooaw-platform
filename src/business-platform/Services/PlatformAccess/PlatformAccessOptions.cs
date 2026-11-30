@@ -140,6 +140,10 @@ public static class PlatformRoles
     private const string MappedAcr = "http://schemas.microsoft.com/claims/authnclassreference";
     private const string MappedAmr = "http://schemas.microsoft.com/claims/authnmethodsreferences";
 
+    // The same mapping renames the Keycloak idp claim; a real Google sign-in only ever shows the mapped form.
+    private const string MappedIdp =
+        "http://schemas.microsoft.com/identity/claims/identityprovider";
+
     /// <summary>
     /// A fresh sign-in (at most five minutes old) that is either the strong sign-in used by every other role
     /// (assurance level 2 or 3 with a strong method) or, for the Founder only, a fresh Google sign-in (ADR-060).
@@ -168,7 +172,11 @@ public static class PlatformRoles
     // only from the platform access list (PlatformRoleClaimsTransformation), matched on verified email and subject.
     private static bool IsFounderGoogleSignIn(ClaimsPrincipal user) =>
         TryIdentity(user, out _, out _)
-        && string.Equals(user.FindFirstValue("idp"), "google", StringComparison.Ordinal)
+        && string.Equals(
+            user.FindFirstValue("idp") ?? user.FindFirstValue(MappedIdp),
+            "google",
+            StringComparison.Ordinal
+        )
         && user.Identities.Where(identity => identity.AuthenticationType == ClaimSourceMarker)
             .Any(identity => identity.HasClaim(ClaimTypes.Role, Founder));
 }

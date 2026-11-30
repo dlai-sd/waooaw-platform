@@ -21,6 +21,13 @@ type Props = {
 
 const saleGateCodes = new Set(['PACKAGE_COMPONENT_NOT_AVAILABLE']);
 
+// A start more than an hour ahead leaves the rate or package out of force for now, which is rarely the intent.
+function startsLater(value: string): boolean {
+  if (value.trim() === '') return false;
+  const start = new Date(value).getTime();
+  return Number.isFinite(start) && start - Date.now() > 60 * 60 * 1000;
+}
+
 export function AuthorizeDialog({ version, simulation, isFounder, onClose, onAuthorized }: Props) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +62,7 @@ export function AuthorizeDialog({ version, simulation, isFounder, onClose, onAut
       expectedVersion: versionTag(version),
       secondConfirmation: guarded && confirmed,
     };
-    if (effectiveFrom.trim() !== '') body.effectiveFrom = new Date(`${effectiveFrom}Z`).toISOString();
+    if (effectiveFrom.trim() !== '') body.effectiveFrom = new Date(effectiveFrom).toISOString();
     const result = await run<PricingVersion>('POST', `drafts/${version.versionId}/authorize`, body, 'Authorized.');
     if (result.ok) onAuthorized(result.data);
     else setStepUp(result.problem.code === 'PRICING_STEP_UP_REQUIRED');
@@ -94,7 +101,7 @@ export function AuthorizeDialog({ version, simulation, isFounder, onClose, onAut
       ) : null}
       <div className="workbench-form">
         <label>
-          Effective from (UTC, optional)
+          Effective from (your local time, optional)
           <input
             disabled={!isFounder}
             onChange={(event) => setEffectiveFrom(event.target.value)}
@@ -114,6 +121,11 @@ export function AuthorizeDialog({ version, simulation, isFounder, onClose, onAut
           </label>
         ) : null}
       </div>
+      <p className="workbench-hint">
+        {startsLater(effectiveFrom)
+          ? 'This will not be in force until the time above. Clear it to start immediately.'
+          : 'Leave empty to start immediately.'}
+      </p>
       {signedIn ? <output className="workbench-hint">{stepUpSignedInText('Authorize')}</output> : null}
       <PricingMessage message={message} />
       {stepUp ? (

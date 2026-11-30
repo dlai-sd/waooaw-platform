@@ -41,7 +41,7 @@ test('an administrator sees why authorize is unavailable', () => {
 
   expect(screen.getByText('Only the Founder can authorize a pricing version.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Authorize' })).toBeDisabled();
-  expect(screen.getByLabelText('Effective from (UTC, optional)')).toBeDisabled();
+  expect(screen.getByLabelText('Effective from (your local time, optional)')).toBeDisabled();
 });
 
 test('the dialog takes focus, closes on Escape and names itself', () => {
@@ -57,11 +57,13 @@ test('the dialog takes focus, closes on Escape and names itself', () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test('the Founder authorizes with the version tag and an optional UTC start', async () => {
+test('the Founder authorizes with the version tag and an optional start entered in local time', async () => {
   global.fetch = jest.fn().mockResolvedValue(fakeResponse(200, { ...version, state: 'AUTHORIZED' }));
   const { onAuthorized } = open();
 
-  fireEvent.change(screen.getByLabelText('Effective from (UTC, optional)'), { target: { value: '2027-01-01T10:00' } });
+  fireEvent.change(screen.getByLabelText('Effective from (your local time, optional)'), {
+    target: { value: '2027-01-01T10:00' },
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Authorize' }));
 
   await waitFor(() => expect(onAuthorized).toHaveBeenCalledWith(expect.objectContaining({ state: 'AUTHORIZED' })));
@@ -71,7 +73,7 @@ test('the Founder authorizes with the version tag and an optional UTC start', as
     schemaVersion: '1.0',
     expectedVersion: '2:SUBMITTED:abcdef0123456789',
     secondConfirmation: false,
-    effectiveFrom: '2027-01-01T10:00:00.000Z',
+    effectiveFrom: new Date('2027-01-01T10:00').toISOString(),
   });
 });
 
@@ -134,7 +136,7 @@ test('after the step-up the date comes back and the person is told to press Auth
   open();
 
   expect(screen.getByText('You are signed in with extra security. Press Authorize to continue.')).toBeInTheDocument();
-  expect(screen.getByLabelText('Effective from (UTC, optional)')).toHaveValue('2027-01-01T10:00');
+  expect(screen.getByLabelText('Effective from (your local time, optional)')).toHaveValue('2027-01-01T10:00');
   expect(global.fetch).not.toHaveBeenCalled();
   expect(window.sessionStorage.getItem(`waooaw.step-up.pricing.authorize.${versionId}`)).toBeNull();
 });
@@ -148,4 +150,14 @@ test('another failure is shown without the step-up offer', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('not in a state');
   expect(screen.queryByRole('button', { name: 'Confirm with multi-factor sign-in' })).toBeNull();
   expect(onAuthorized).not.toHaveBeenCalled();
+});
+
+test('a start far ahead is flagged and an empty start says it begins immediately', () => {
+  open();
+  expect(screen.getByText('Leave empty to start immediately.')).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('Effective from (your local time, optional)'), {
+    target: { value: '2099-01-01T10:00' },
+  });
+  expect(screen.getByText(/will not be in force until the time above/)).toBeInTheDocument();
 });

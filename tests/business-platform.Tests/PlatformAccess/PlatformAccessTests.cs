@@ -9,6 +9,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Services.PlatformAccess;
 using Xunit;
@@ -280,6 +282,44 @@ public sealed class PlatformRolesTests
             principal.AddIdentity(access);
         }
         return principal;
+    }
+
+    [Fact]
+    public async Task ARealKeycloakTokenPassesThroughTheJwtHandlerAndStillCountsAsAGoogleSignIn()
+    {
+        // JwtBearer renames idp, acr and the email claims. A hand-built principal hides that, which is how the first
+        // version of this rule passed its tests and was refused on Demo.
+        var now = DateTimeOffset.UtcNow;
+        var key = new SymmetricSecurityKey(new byte[32]);
+        var handler = new JsonWebTokenHandler { MapInboundClaims = true };
+        var token = handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Claims = new Dictionary<string, object>
+            {
+                ["sub"] = "google-linked-subject-1",
+                ["email"] = "founder@example.org",
+                ["email_verified"] = true,
+                ["auth_time"] = now.ToUnixTimeSeconds(),
+                ["acr"] = "0",
+                ["idp"] = "google",
+            },
+            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
+            Expires = now.AddMinutes(5).UtcDateTime,
+        });
+        var validated = await handler.ValidateTokenAsync(token, new TokenValidationParameters
+        {
+            IssuerSigningKey = key,
+            ValidateIssuer = false,
+            ValidateAudience = false,
+        });
+        Assert.True(validated.IsValid);
+        var principal = new ClaimsPrincipal(validated.ClaimsIdentity);
+        Assert.Null(principal.FindFirst("idp"));
+        var access = new ClaimsIdentity(PlatformRoles.ClaimSourceMarker, null, ClaimTypes.Role);
+        access.AddClaim(new Claim(ClaimTypes.Role, "founder"));
+        principal.AddIdentity(access);
+
+        Assert.True(PlatformRoles.HasStepUp(principal, now));
     }
 
     [Fact]

@@ -811,13 +811,14 @@ async def test_bound_pre_hire_capture_funds_exact_contract_without_second_order(
     assert payment.accepted_contract_id == str(body.contract_id)
     assert payment.checkout_intent_id == str(relationship_checkout_id)
     assert payment.status == "CAPTURED"
+    # A reload or a second press of Confirm funding arrives with a new intent id for the same contract: it repeats the bound payment.
+    repeat = await payment_router.create_relationship_checkout(body.model_copy(update={"checkout_intent_id": uuid.uuid4()}))
+    assert repeat.outcome_kind is CheckoutOutcomeKind.CAPTURED
+    assert repeat.commercial_outcome_reference == "pay_funded_1"
+    # A different contract cannot use the same payment.
     with pytest.raises(HTTPException) as second_contract:
         await payment_router.create_relationship_checkout(
-            body.model_copy(
-                update={
-                    "checkout_intent_id": uuid.uuid4(),
-                }
-            )
+            body.model_copy(update={"checkout_intent_id": uuid.uuid4(), "contract_hash": "f" * 64, "contract_id": uuid.uuid4()})
         )
     assert second_contract.value.status_code == 409
     assert second_contract.value.detail["code"] == "PRE_HIRE_CONTRACT_CONFLICT"

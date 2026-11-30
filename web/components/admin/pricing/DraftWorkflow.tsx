@@ -3,9 +3,10 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-05
 // Constitutional basis: C-023, C-059, C-063, C-088
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { versionTag, type PricingVersion } from '@/lib/pricing-admin-client';
 import type { Simulation } from '@/lib/pricing-admin-types';
+import { peekPendingStepUp } from '@/lib/step-up-resume';
 import { AuthorizeDialog } from './AuthorizeDialog';
 import { SimulatorPanel } from './SimulatorPanel';
 import { PricingMessage, usePricingCommand } from './usePricingCommand';
@@ -28,6 +29,13 @@ export function DraftWorkflow({ version, isFounder, onChanged, onSimulated }: Pr
   const [discardReason, setDiscardReason] = useState('');
   const [authorizing, setAuthorizing] = useState(false);
   const authorizeButton = useRef<HTMLButtonElement>(null);
+
+  // Coming back from the Google step-up, the Authorize dialog opens again with the remembered choices.
+  useEffect(() => {
+    if (isFounder && version.state === 'SUBMITTED' && peekPendingStepUp(`pricing.authorize.${version.versionId}`)) {
+      setAuthorizing(true);
+    }
+  }, [isFounder, version.state, version.versionId]);
   const guarded =
     version.needsSecondConfirmation ||
     (simulation?.warnings ?? []).some((warning) => warning.code === 'NEEDS_SECOND_CONFIRMATION');

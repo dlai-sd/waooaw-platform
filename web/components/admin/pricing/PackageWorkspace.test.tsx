@@ -142,3 +142,13 @@ test('the description and target margin are saved with the package', async () =>
   expect(sent.body.description).toBe('New to digital marketing.');
   expect(sent.body.targetMarginPct).toBe(40);
 });
+
+test('a checklist link that changes the address to ?tab=review moves the open page to Review and sale', () => {
+  const draft = versionFixture({ state: 'DRAFT', kind: 'PACKAGE', subjectKey: 'package:dma|v3|STARTER_LIVE' });
+  const view = render(<PackageWorkspace catalogue={catalogue} initialTab="details" isFounder version={draft} />);
+  expect(screen.queryByRole('button', { name: 'Simulate' })).toBeNull();
+
+  view.rerender(<PackageWorkspace catalogue={catalogue} initialTab="review" isFounder version={draft} />);
+
+  expect(screen.getByRole('button', { name: 'Simulate' })).toBeInTheDocument();
+});

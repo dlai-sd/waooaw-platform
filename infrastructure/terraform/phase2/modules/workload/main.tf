@@ -645,6 +645,10 @@ locals {
       CONSTITUTIONAL_ENGINE_ADDRESS  = "ca-${var.environment}-constitutional-engine:80"
       MAX_DISCOUNT_PCT               = contains(["demo", "uat"], var.environment) ? "100" : "0"
       RAZORPAY_READINESS_STATE       = contains(["demo", "uat"], var.environment) ? "READY_TEST" : "NOT_CONFIGURED"
+      # Billing offers Checkout only when the merchant name and the method families are set as well as the keys; Production
+      # values are entered by the Founder when the Razorpay account is verified, so they stay empty here.
+      RAZORPAY_MERCHANT_DISPLAY_NAME      = contains(["demo", "uat"], var.environment) ? "WAOOAW" : ""
+      RAZORPAY_ENABLED_METHOD_FAMILIES    = contains(["demo", "uat"], var.environment) ? "CARD,UPI" : ""
       REDIS_URL                      = local.auth_redis_url
       WAOOAW_ENVIRONMENT             = var.environment
       WBE_INTERNAL_BASE_URL          = local.service_urls.billing_engine

@@ -57,25 +57,64 @@ await page.waitForSelector("text=/Review Hire/i", { timeout: 30000 }).catch(() =
 const hireButton = page.getByRole("button", { name: /review hire/i }).first();
 const disabled = await hireButton.isDisabled().catch(() => true);
 const priceText = await page.evaluate(() => (document.body.innerText.match(/₹\s?[\d,]+(\.\d+)?[^\n]{0,40}/) ?? [""])[0]);
-await record("hire-open-with-price", !disabled && /599/.test(priceText), { disabled, priceText });
+await record("hire-open-with-price", !disabled && /1,?800/.test(priceText), { disabled, priceText });
 
 // 3. Review, accept the Employment Contract, continue to Razorpay
 await hireButton.click();
+// Optional: apply a coupon on the review step and check the revised amount (COUPON, EXPECT_DUE in rupees).
+if (process.env.COUPON) {
+  await page.locator("#disclosure-coupon-code").fill(process.env.COUPON);
+  await page.getByRole("button", { name: /^apply/i }).first().click();
+  await page.waitForTimeout(4000);
+  const couponText = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
+  const status = (couponText.match(/Coupon applied[^.]*\.[^.]*\./) ?? couponText.match(/That coupon[^.]*\./) ?? ["(no coupon message)"])[0];
+  const expected = process.env.EXPECT_DUE;
+  await record("coupon-applied", expected ? status.includes(`₹${Number(expected).toLocaleString("en-IN")}`) : /applied/i.test(status), { coupon: process.env.COUPON, status });
+}
 await page.getByRole("checkbox").first().check();
 const proceed = page.getByRole("button", { name: /continue to razorpay|confirm hire/i }).first();
 await record("review-accepted", await proceed.isEnabled().catch(() => false));
 await proceed.click();
 
-// 4. Pay in the Razorpay window with the TEST card (Razorpay publishes 4111 1111 1111 1111 for Test Mode)
+// 4. Pay in the Razorpay window with the TEST card (Razorpay publishes 4718 6091 0820 4366 for Test Mode)
 const frameElement = await page.waitForSelector('iframe[src*="razorpay"], iframe.razorpay-checkout-frame', { timeout: 60000 }).catch(() => null);
 await record("razorpay-opened", Boolean(frameElement));
 const checkout = await frameElement.contentFrame();
-await checkout.getByText(/card/i).first().click({ timeout: 20000 }).catch(() => {});
-await checkout.locator('input[name="card.number"], input[placeholder*="Card Number" i]').first().fill("4111 1111 1111 1111");
+// The Razorpay window renders after its own scripts load; wait for real content, then record what it shows.
+await page.waitForTimeout(8000);
+const frameText = await checkout.locator("body").innerText().catch(() => "");
+await record("razorpay-rendered", frameText.trim().length > 0, { frameText: frameText.replace(/\s+/g, " ").slice(0, 400) });
+// Razorpay asks for a contact number first; Test Mode accepts any ten digits.
+const contact = checkout.locator('input[name="contact"]').first();
+if (await contact.isVisible().catch(() => false)) {
+  await contact.focus();
+  await page.keyboard.type("9123456780", { delay: 60 });
+  await page.screenshot({ path: "/out/hire-05b-contact-filled.png" });
+  await checkout.getByText("Continue", { exact: true }).first().click({ force: true });
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: "/out/hire-05b2-after-continue.png" });
+}
+await checkout.getByText("Cards", { exact: true }).first().click({ force: true, timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(1500);
+await checkout.locator('input[name="card.number"], input[placeholder*="Card Number" i]').first().fill("4718 6091 0820 4366");
 await checkout.locator('input[name="card.expiry"], input[placeholder*="Expiry" i]').first().fill("12/30");
 await checkout.locator('input[name="card.cvv"], input[placeholder*="CVV" i]').first().fill("123");
 await checkout.locator('input[name="card.name"], input[placeholder*="Name" i]').first().fill("Synthetic Customer").catch(() => {});
-await checkout.getByRole("button", { name: /pay/i }).first().click();
+await checkout.locator('input[name="email"]').first().fill("synthetic.customer@example.com").catch(() => {});
+await page.screenshot({ path: "/out/hire-05c-card-filled.png" });
+await checkout.getByText("Continue", { exact: true }).last().click({ force: true });
+await checkout.getByText("Maybe later", { exact: true }).first().click({ force: true, timeout: 8000 }).catch(() => {});
+await page.waitForTimeout(4000);
+await page.screenshot({ path: "/out/hire-05d-after-card.png" });
+// Test Mode bank step: any code is accepted.
+const otp = checkout.locator('input[placeholder*="OTP" i]').first();
+if (await otp.isVisible({ timeout: 15000 }).catch(() => false)) {
+  await otp.focus();
+  await page.keyboard.type("123456", { delay: 60 });
+  await checkout.getByText("Continue", { exact: true }).last().click({ force: true });
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: "/out/hire-05e-after-otp.png" });
+}
 // Test mode shows a bank page with a Success button
 const success = checkout.getByRole("button", { name: /success/i }).first();
 await success.click({ timeout: 30000 }).catch(() => {});
@@ -89,6 +128,6 @@ await record("landed-on-agent", Boolean(relationship), { relationship });
 await page.goto(ORIGIN + "/billing", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(3000);
 const billing = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 600));
-await record("billing-shows-invoice", /invoice/i.test(billing) && /599/.test(billing) && !/not available yet/i.test(billing), { billing: billing.slice(0, 300) });
+await record("billing-shows-invoice", /invoice/i.test(billing) && /1,?800/.test(billing) && !/not available yet/i.test(billing), { billing: billing.slice(0, 300) });
 
 await finish(null);

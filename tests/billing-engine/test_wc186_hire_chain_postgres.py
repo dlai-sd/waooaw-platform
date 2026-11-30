@@ -699,9 +699,18 @@ async def test_retrying_each_step_of_the_same_payment_never_doubles_it(env: Envi
     first = await hire.accepted_and_checked_out()
     again = await hire.relationship_checkout()
     assert again.json()["commercial_evidence_id"] == first.json()["commercial_evidence_id"]
-    other_contract_checkout = await hire.relationship_checkout(checkout_intent_id=uuid4())
-    assert other_contract_checkout.status_code == 409
-    assert other_contract_checkout.json()["detail"]["code"] == "PRE_HIRE_CONTRACT_CONFLICT", "one payment cannot buy two contracts"
+    # The Business Platform creates a new checkout intent on every press of Confirm funding, so a reload or a second
+    # press of the very same contract must repeat the bound payment, not fail (found live on Demo: 409 then 503).
+    repeat = await hire.relationship_checkout(checkout_intent_id=uuid4())
+    assert repeat.status_code == 200 and repeat.json()["outcome_kind"] == "CAPTURED"
+    assert repeat.json()["commercial_evidence_id"] == first.json()["commercial_evidence_id"]
+    assert env.scalar("SELECT count(*) FROM business.payment_intents WHERE razorpay_payment_id = %s", payment_id) == 1
+    other_contract = hire.relationship_checkout_body(uuid4())
+    other_contract["contract_hash"] = "f" * 64
+    other_contract["contract_id"] = str(uuid4())
+    refused = await env.client.post("/payments/relationship-checkout", json=other_contract)
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "PRE_HIRE_CONTRACT_CONFLICT", "one payment cannot buy a different contract"
 
     subscription = await hire.activate()
     assert await hire.activate() == subscription, "the activation retried by the workflow returns the same subscription"

@@ -3,6 +3,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { fakeResponse, versionFixture, versionId } from '@/lib/pricing-admin-test-data';
+import { savePendingStepUp } from '@/lib/step-up-resume';
 import { KindWorkspace } from './KindWorkspace';
 
 jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
@@ -98,4 +99,23 @@ test('a workflow change is shown on the version page and in the list', async () 
   expect(screen.getByRole('table', { name: 'Thread rate versions' })).toHaveTextContent('DISCARDED');
   expect(screen.getAllByRole('row')).toHaveLength(2);
   expect(jest.mocked(global.fetch).mock.calls[0][0]).toBe(`/api/admin/pricing/drafts/${versionId}/discard`);
+});
+
+test('coming back from the Google step-up reopens the version and its Authorize dialog', async () => {
+  const submitted = versionFixture({ state: 'SUBMITTED', body: rateBody });
+  savePendingStepUp(`pricing.authorize.${versionId}`, { versionId, effectiveFrom: '' });
+  render(<KindWorkspace isFounder kind="RATE" versions={[submitted]} />);
+
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByText(/signed in with extra security/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'New draft' })).toBeNull();
+  window.sessionStorage.clear();
+});
+
+test('with nothing remembered the list stays the first view', () => {
+  window.sessionStorage.clear();
+  render(<KindWorkspace isFounder kind="RATE" versions={[versionFixture({ state: 'SUBMITTED', body: rateBody })]} />);
+
+  expect(screen.getByRole('button', { name: 'New draft' })).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

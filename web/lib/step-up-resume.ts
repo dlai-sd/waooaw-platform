@@ -7,7 +7,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-export const stepUpTtlMs = 10 * 60 * 1000;
+// A sign-in counts for five minutes on the server, so the screen forgets the interrupted action a little sooner and never claims a
+// fresh sign-in that has already expired.
+export const stepUpTtlMs = 4 * 60 * 1000;
 export const stepUpResumingText = 'Resuming your action after sign-in…';
 export const stepUpSignedInText = (button: string) =>
   `You are signed in with extra security. Press ${button} to continue.`;
