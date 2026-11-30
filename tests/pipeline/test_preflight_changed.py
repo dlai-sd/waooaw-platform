@@ -47,3 +47,13 @@ def test_the_preflight_is_docker_only_and_writes_nothing_to_the_repository() -> 
     host_python = re.findall(r"^\s*(?:python3?|pip3?|pytest)\s", statements, flags=re.MULTILINE)
     assert not host_python, "the preflight must not call host Python tooling"
     assert "--write" not in PREFLIGHT and "format --check" in PREFLIGHT
+
+
+def test_the_preflight_runs_the_commitlint_gate_ci_runs_on_every_pull_request() -> None:
+    # WC-184 follow-up: the first preflight ran only the local hook's validator, so subjects such as "fix(ci): WC-184 ..."
+    # passed it and failed CI's commit lint on four stacked pull requests.
+    gate = _shell("quality-commitlint")
+    assert "run_commitlint_quality_gate.sh" in gate
+    gate_script = (ROOT / "scripts" / "validation_control" / "run_commitlint_quality_gate.sh").read_text(encoding="utf-8")
+    assert "commitlint --from" in gate_script and "commitlint --from" in PREFLIGHT
+    assert "validation-runner-typescript" in PREFLIGHT

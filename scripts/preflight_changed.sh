@@ -73,7 +73,13 @@ for ledger in $ledgers; do
   [ "$code" = 0 ] || tail -10 /tmp/preflight-ledger.log
 done
 
-# Every commit message of the candidate, by the same validator the commit-msg hook runs.
+# Every commit message of the candidate, by the validators the commit-msg hook and CI run: C-059 traceability and commitlint
+# (CI's "Commit message lint" job also enforces subject-case, which the C-059 validator does not).
+ts_image="$(local_image validation-runner-typescript)"
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -w /workspace "$ts_image" \
+  commitlint --from "$BASE" --to HEAD >/tmp/preflight-commitlint.log 2>&1
+code=$?; report "$code" "commit subjects (commitlint, as CI runs it)"
+[ "$code" = 0 ] || grep -E '^(⧗|✖)' /tmp/preflight-commitlint.log | head -12
 image="$(compose_image test-runner-python 2>/dev/null || compose_image test-runner)"
 for commit in $(git rev-list --reverse "$BASE"..HEAD); do
   git log -1 --format=%B "$commit" >/tmp/preflight-message

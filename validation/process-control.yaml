@@ -1,6 +1,6 @@
 schema: waooaw.process-control/v2
-revision: 12
-version: r012-bbb6d525b6eb
+revision: 13
+version: r013-c4f647722001
 authoritative_ref: origin/main
 bootstrap_first: constitution/BOOTSTRAP.md
 source_digests:
@@ -16,7 +16,7 @@ source_digests:
   scripts/validate_requirement_ledger.py: ff398b112b0b0c2a5875307b570ca79c342ece09bc903472d956c92cba44d010
   scripts/verify_process_control.py: e34bb4fe85463bba6bd25e5bcb333c5777232befe0c2e115a863bcaef6a881da
   standards/AI-RESOURCE-GOVERNANCE.md: a9068a21b567ffa02cc822e5f18144059a38c6dedf4ee6af5beb4c45637512ef
-  standards/CI-VALIDATION-SPEED-POLICY.md: 018d18b599dc2657abe1739fdc4e011b5761c3e5318e37a78ba725fa1ee5f5e3
+  standards/CI-VALIDATION-SPEED-POLICY.md: c9d1d0d27a9e5524e74cc115ead4355821f4bbd7d01f93d7d747580c1f6c48b5
   tests/pipeline/test_platform_it_process_intake.py: f3409e70c728efd0c740c9410cce74494fa1c9eaa21779e65a156b557b129cb2
   tests/pipeline/test_platform_it_story_commentary.py: dd8e639a4bb743bbeda42fbc7cb935693e641f8e0e9204bf23b51f406c27177a
   tests/pipeline/test_pre_push_binding_hook.py: 9ab86aac26c5717135d19811fe324af371cd7d79646fb913121021a161338018
