@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-11-29 (repository state through PR #671 merged as 53fc213d76; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-11-30 (repository state through PR #675 merged as 3692b6a450; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot

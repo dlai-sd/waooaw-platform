@@ -40,14 +40,17 @@ class ConstitutionalEngineValidator:
                     self._settings.CONSTITUTIONAL_ENGINE_ADDRESS
                 )
             local_proto = Path(__file__).parent / "proto" / "constitutional_service.proto"
-            repository_proto = (
-                Path(__file__).parents[2]
-                / "architecture"
-                / "reference"
-                / "proto"
-                / "constitutional_service.proto"
-            )
-            proto_path = local_proto if local_proto.is_file() else repository_proto
+            if local_proto.is_file():
+                proto_path = local_proto
+            else:
+                # Only a source checkout has this path: in the image the file sits at /app and has no grandparent.
+                proto_path = (
+                    Path(__file__).resolve().parents[2]
+                    / "src"
+                    / "constitutional-engine"
+                    / "Protos"
+                    / "constitutional_service.proto"
+                )
             protobuf, protobuf_grpc = grpc.protos_and_services(str(proto_path))
             self._protobuf = protobuf
             self._stub = protobuf_grpc.ConstitutionalServiceStub(self._channel)
