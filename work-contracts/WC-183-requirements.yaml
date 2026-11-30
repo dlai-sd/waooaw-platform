@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-183
 contract_path: work-contracts/WC-183-demo-hire-walk-defects.md
-contract_digest: fb5614b0d3291f366076c7126286bc251e88f70bd80d2cd7b2c4bbb35ad8b9f8
+contract_digest: e8b0a451097f97c9b4e3eb914e5c3346c57bfb86e5af6090f0fbbbd5ad27804c
 implementation_scope: true
 result: PLANNED
 

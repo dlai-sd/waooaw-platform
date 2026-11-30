@@ -46,9 +46,9 @@ class ConstitutionalEngineValidator:
                 # Only a source checkout has this path: in the image the file sits at /app and has no grandparent.
                 proto_path = (
                     Path(__file__).resolve().parents[2]
-                    / "architecture"
-                    / "reference"
-                    / "proto"
+                    / "src"
+                    / "constitutional-engine"
+                    / "Protos"
                     / "constitutional_service.proto"
                 )
             protobuf, protobuf_grpc = grpc.protos_and_services(str(proto_path))
