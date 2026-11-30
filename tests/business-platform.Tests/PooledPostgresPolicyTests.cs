@@ -26,7 +26,7 @@ public sealed class PooledPostgresPolicyTests
     [Fact]
     public void OnlyNamedFilesStartARealPostgresContainer()
     {
-        var testRoot = Path.Combine(RepositoryPaths.Root(), "tests", "business-platform.Tests");
+        var testRoot = Path.Join(RepositoryPaths.Root(), "tests", "business-platform.Tests");
         var offenders = Directory
             .EnumerateFiles(testRoot, "*.cs", SearchOption.AllDirectories)
             .Where(path =>
@@ -38,7 +38,7 @@ public sealed class PooledPostgresPolicyTests
             .Select(path => Path.GetRelativePath(testRoot, path).Replace('\\', '/'))
             .Where(relative => !RealContainerFiles.Contains(relative))
             .Where(relative =>
-                RealContainerUse.IsMatch(File.ReadAllText(Path.Combine(testRoot, relative)))
+                RealContainerUse.IsMatch(File.ReadAllText(Path.Join(testRoot, relative)))
             )
             .OrderBy(relative => relative, StringComparer.Ordinal)
             .ToArray();
@@ -54,9 +54,9 @@ public sealed class PooledPostgresPolicyTests
     [Fact]
     public void NamedRealContainerFilesStillExist()
     {
-        var testRoot = Path.Combine(RepositoryPaths.Root(), "tests", "business-platform.Tests");
+        var testRoot = Path.Join(RepositoryPaths.Root(), "tests", "business-platform.Tests");
         var missing = RealContainerFiles
-            .Where(relative => !File.Exists(Path.Combine(testRoot, relative)))
+            .Where(relative => !File.Exists(Path.Join(testRoot, relative)))
             .ToArray();
 
         Assert.True(

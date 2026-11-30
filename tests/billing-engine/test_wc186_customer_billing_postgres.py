@@ -23,14 +23,12 @@ import pytest
 from fastapi import HTTPException
 
 import customer_billing_routes as routes
-from customer_billing_routes import ConsequenceRequest, CustomerBilling
 from commercial_projection import CommercialRepository
 from invoicing.hooks import issue_pending_credit_notes
 from invoicing.identity import supplier_from
 from invoicing.render import render_html
 from invoicing.service import TaxDocumentService
 from markup.package_engine import SqlPackageReferenceData
-from payment import renewals
 from payment.lifecycle import (
     BillingAdjustments,
     LifecycleService,
@@ -41,7 +39,15 @@ from payment.lifecycle import (
 from payment.lifecycle_policy import EXPORT_WINDOW_DAYS, paused_fee_credit_paise
 from payment.renewals import run_renewal_sweep
 from relationship_workspace import CommercialCommandRequest, CommercialPayload, CommercialStore, _digest
-from test_wc179_trial_chain_postgres import _admin, admin_url, billing_url, session_factory  # noqa: F401  (fixtures)
+import test_wc179_trial_chain_postgres as _chain
+
+# Fixtures are re-exported by name so pytest finds them in this module.
+_admin, admin_url, billing_url, session_factory = (
+    _chain._admin,
+    _chain.admin_url,
+    _chain.billing_url,
+    _chain.session_factory,
+)
 from wallet import mirror
 from workload_identity import ServiceAuthError
 
@@ -182,8 +188,8 @@ def _store(session_factory: Any, clock: Clock) -> CommercialStore:
     return CommercialStore(lambda: session_factory(), now=clock)
 
 
-def _billing(session_factory: Any, clock: Clock) -> CustomerBilling:
-    return CustomerBilling(lambda: session_factory(), now=clock, checkout_key=lambda: "rzp_test_public_key")
+def _billing(session_factory: Any, clock: Clock) -> routes.CustomerBilling:
+    return routes.CustomerBilling(lambda: session_factory(), now=clock, checkout_key=lambda: "rzp_test_public_key")
 
 
 async def _command(store: CommercialStore, hire: SimpleNamespace, kind: str, key: UUID | None = None, **payload: Any):
@@ -206,8 +212,8 @@ async def _rows(admin_url: str, query: str, *params: Any) -> list[tuple]:
         return cursor.fetchall()
 
 
-def _consequence(kind: str, **fields: Any) -> ConsequenceRequest:
-    return ConsequenceRequest.model_validate({"commandKind": kind, **fields})
+def _consequence(kind: str, **fields: Any) -> routes.ConsequenceRequest:
+    return routes.ConsequenceRequest.model_validate({"commandKind": kind, **fields})
 
 
 async def test_a_customer_sees_only_their_own_hire_and_invoices(admin_url, session_factory, packages) -> None:  # noqa: F811

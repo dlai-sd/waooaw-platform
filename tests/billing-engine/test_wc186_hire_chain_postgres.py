@@ -47,7 +47,15 @@ from payment.models import PaidActivationRequest, PaidActivationResult, ZeroPric
 from payment.paid_activation import PaidActivationService
 from payment.zero_price_activation import ZeroPriceActivationService
 from pricing.models import PricingKind, VersionState
-from test_wc179_trial_chain_postgres import _admin, admin_url, billing_url, session_factory  # noqa: F401  (fixtures)
+import test_wc179_trial_chain_postgres as _chain
+
+# Fixtures are re-exported by name so pytest finds them in this module.
+_admin, admin_url, billing_url, session_factory = (
+    _chain._admin,
+    _chain.admin_url,
+    _chain.billing_url,
+    _chain.session_factory,
+)
 from test_wc183_hire_publish_chain_postgres import (  # noqa: F401  (fixtures and helpers)
     AGENT_TYPE,
     AGENT_VERSION,

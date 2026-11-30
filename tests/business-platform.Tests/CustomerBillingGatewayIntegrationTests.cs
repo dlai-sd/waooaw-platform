@@ -47,9 +47,9 @@ public sealed class CustomerBillingGatewayIntegrationTests : IDisposable
         );
 
         var summary = await gateway.GetBillingAsync(caller, CancellationToken.None);
-        summary.Should().NotBeNull();
-        summary!.Value.GetProperty("signedTenant").GetGuid().Should().Be(caller.TenantId);
-        summary.Value.GetProperty("relationshipId").GetGuid().Should().Be(caller.RelationshipId);
+        var billing = Assert.NotNull(summary);
+        billing.GetProperty("signedTenant").GetGuid().Should().Be(caller.TenantId);
+        billing.GetProperty("relationshipId").GetGuid().Should().Be(caller.RelationshipId);
 
         var terminate = await gateway.PreviewAsync(
             caller,
@@ -183,11 +183,9 @@ public sealed class CustomerBillingGatewayIntegrationTests : IDisposable
 
     private static int ReservePort()
     {
-        var listener = new TcpListener(System.Net.IPAddress.Loopback, 0);
+        using var listener = new TcpListener(System.Net.IPAddress.Loopback, 0);
         listener.Start();
-        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        return ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
     }
 
     public void Dispose()

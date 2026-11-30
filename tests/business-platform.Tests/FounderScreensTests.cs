@@ -137,14 +137,13 @@ public sealed class FounderScreensTests
         string route
     )
     {
-        foreach (var roles in new[] { Array.Empty<string>(), ["EMPLOYER"], ["pricing_admin"] })
+        foreach (
+            var harness in new[] { Array.Empty<string>(), ["EMPLOYER"], ["pricing_admin"] }.Select(
+                roles =>
+                    Create(roles, true, route == "ResolveDiscrepancy" ? Resolve() : Gate(false))
+            )
+        )
         {
-            var harness = Create(
-                roles,
-                true,
-                route == "ResolveDiscrepancy" ? Resolve() : Gate(false)
-            );
-
             var refused = Assert.IsType<ContentResult>(await Call(harness.Controller, route));
 
             Assert.Equal(403, refused.StatusCode);

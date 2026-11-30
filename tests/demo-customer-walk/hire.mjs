@@ -49,7 +49,7 @@ await page.locator("#username").fill(user.username);
 await page.locator("#password").fill(user.password);
 await page.locator("#kc-login").click();
 await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
-await record("signed-in", page.url().startsWith(ORIGIN) && !page.url().includes("/login"));
+await record("signed-in", new URL(page.url()).origin === ORIGIN && !page.url().includes("/login"));
 
 // 2. The Hire price is shown and the control is open
 await page.goto(ORIGIN + "/marketplace", { waitUntil: "domcontentloaded" });

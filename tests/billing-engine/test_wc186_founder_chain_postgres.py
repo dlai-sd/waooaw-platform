@@ -28,10 +28,17 @@ from markup.package_engine import SqlPackageReferenceData
 from payment.lifecycle import LifecycleService, PeriodStore, RelationshipPeriod
 from payment.money_gate import ChargeRefused, MoneyGate, MoneyGateError
 from payment.money_reconciliation import list_discrepancies, resolve_discrepancy
-from pricing.models import ActorContext, EffectiveRole, PricingKind, VersionState
-from pricing_admin import STEP_UP_PURPOSE
+from pricing.models import ActorContext, EffectiveRole, PricingKind
 from package_catalog import PackageCatalog
-from test_wc179_trial_chain_postgres import _admin, admin_url, billing_url, session_factory  # noqa: F401  (fixtures)
+import test_wc179_trial_chain_postgres as _chain
+
+# Fixtures are re-exported by name so pytest finds them in this module.
+_admin, admin_url, billing_url, session_factory = (
+    _chain._admin,
+    _chain.admin_url,
+    _chain.billing_url,
+    _chain.session_factory,
+)
 from test_wc183_hire_publish_chain_postgres import (  # noqa: F401  (fixtures)
     AGENT_TYPE,
     AGENT_VERSION,

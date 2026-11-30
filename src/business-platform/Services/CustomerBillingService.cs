@@ -101,10 +101,11 @@ public sealed class CustomerBillingService(
         );
         var hires = new JsonArray();
         foreach (
-            var item in page.Items.Where(item => HiredStates.Contains(item.Relationship.State))
+            var relationship in page
+                .Items.Where(item => HiredStates.Contains(item.Relationship.State))
+                .Select(item => item.Relationship)
         )
         {
-            var relationship = item.Relationship;
             var role = await relationships.GetActiveRoleAsync(
                 access.TenantId,
                 relationship.RelationshipId,
