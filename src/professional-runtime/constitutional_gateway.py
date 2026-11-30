@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from dataclasses import dataclass
 from datetime import timezone
 from pathlib import Path
@@ -46,7 +47,11 @@ class GrpcConversationConstitutionalGateway:
     def _load_contract(self) -> tuple[Any, Any]:
         if self._stub is None or self._protobuf is None:
             proto_path = Path(__file__).parent / "proto" / "constitutional_service.proto"
-            protobuf, protobuf_grpc = grpc.protos_and_services(str(proto_path))
+            # grpc resolves the name against sys.path; an absolute path raises TypeError (WC-183).
+            directory = str(proto_path.parent)
+            if directory not in sys.path:
+                sys.path.insert(0, directory)
+            protobuf, protobuf_grpc = grpc.protos_and_services(proto_path.name)
             self._protobuf = protobuf
             self._stub = protobuf_grpc.ConstitutionalServiceStub(self._channel)
         return self._protobuf, self._stub

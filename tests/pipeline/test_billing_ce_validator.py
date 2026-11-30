@@ -137,9 +137,18 @@ async def test_the_validator_loads_its_contract_in_the_image_layout(
             return "stub"
 
     def fake_protos_and_services(path: str) -> tuple[Any, Any]:
+        # grpc's own rule: the path is relative to an entry on sys.path. An absolute path fails exactly as it did on
+        # Demo: TypeError "the 'package' argument is required to perform a relative import for '.app.proto...'".
+        if path.startswith("/"):
+            raise TypeError(
+                "the 'package' argument is required to perform a relative import for "
+                f"'.{path.removeprefix('/').replace('/', '.').removesuffix('.proto')}_pb2'"
+            )
+        assert "/app/proto" in sys.path, "the proto's directory must be on sys.path for the bare name to resolve"
         loaded.append(path)
         return FakeProtobuf, Services
 
+    monkeypatch.setattr(sys, "path", list(sys.path))
     monkeypatch.setattr(ce_validator, "__file__", "/app/ce_validator.py")
     monkeypatch.setattr(Path, "is_file", lambda self: self == local_proto)
     monkeypatch.setattr(ce_validator.grpc, "protos_and_services", fake_protos_and_services)
@@ -148,4 +157,4 @@ async def test_the_validator_loads_its_contract_in_the_image_layout(
     protobuf, stub = validator._load_contract()
 
     assert (protobuf, stub) == (FakeProtobuf, "stub")
-    assert loaded == [str(local_proto)]
+    assert loaded == ["constitutional_service.proto"]
