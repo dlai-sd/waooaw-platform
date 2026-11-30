@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-11-30 · **Version:** 1.45.0 · **Work Contracts:** 177 Work Contracts recorded · 122 with merged-PR evidence · 55 without
+**Last Updated:** 2026-11-30 · **Version:** 1.45.0 · **Work Contracts:** 178 Work Contracts recorded · 123 with merged-PR evidence · 55 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | none recorded |
+| WC-187 | Live Hire walk on Demo, forward fixes | IN PROGRESS | none recorded |
+| WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | #678 |
 | WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 |
 | WC-184 | A Static Miss Must Cost Seconds, Not A Precheck Run | BUILT and tested in Docker; no live step is needed (a process change) | #677, #675 |
 | WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #677, #676, #675 |

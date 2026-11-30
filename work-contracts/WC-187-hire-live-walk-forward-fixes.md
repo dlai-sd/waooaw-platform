@@ -31,6 +31,21 @@
 | D20 | "Export my evidence" on an ended Hire answered "The export could not be prepared" (503) | Two causes. (1) No export signing key was ever provisioned (`RelationshipEvidenceExport__SigningKey` is in no Terraform or Demo setting), so the service refused to build the signed link; the controller turned the `InvalidOperationException` into a generic 503 and logged nothing. (2) The link it builds points to `/api/v1/evidence-exports/{id}/download` on `api.waooaw.com`, a route that does not exist | A purpose-bound key is derived (HMAC-SHA256 with a fixed label) from the continuity HMAC key when no export key is set; the customer fetches the export through a new signed-in route `GET /api/v1/customer/billing/relationships/{id}/evidence-exports/{exportId}` (web proxy allow-list and OpenAPI updated) and the page link downloads it as a file; the controller now logs the cause of a billing 503 (exception and correlation id only); tests: key derivation, owner fetch, other customer refused (404), unsignable export answers 503 and logs `InvalidOperationException` | Live: the export returned 200 with the document and its SHA-256 |
 | D21 (observation, not a defect) | "Resume" after a pause says "Your agent comes back on 30 December 2026, when the pause ends" and the Hire stays Paused | By design in `_resume`: the unused days were credited when the pause began, so components return when the pause window ends | None. Product question for the Founder: should an early Resume be allowed, and if so how is the credit taken back? | Pause, Resume and End this Hire were run live on Demo and behaved as designed |
 
+## Requirements
+
+This contract is retrospective: each requirement groups the defects found and fixed during the live Hire walk (the D numbers below). Each passed on a Docker test and then live on Demo.
+
+| Id | Requirement | Defects |
+|---|---|---|
+| WC187-R001 | The Founder can authorize rates, packages and coupons on Demo: Google step-up is accepted, the authorize date and the open version survive the step-up, and the package checklist moves between tabs | D1 to D7 |
+| WC187-R002 | A registered customer can pay for a Hire through Razorpay on Demo, with and without a coupon, and a repeat press never creates a second payment | D8, D9, D14 |
+| WC187-R003 | After payment the Hire activates: the offerability decision is made by the platform, the workflow is reachable, and its worker threads respect row security | D15, D16, D17 |
+| WC187-R004 | The customer Billing page lists the GST tax invoice of every payment, including one issued before the Hire existed | D18 |
+| WC187-R005 | A Hire paid with a coupon opens its first period at the amount paid and records the coupon redemption | D19 |
+| WC187-R006 | The customer can pause, resume (as designed), end a Hire and export its evidence, and a billing failure leaves its cause in the log | D20, D21 |
+| WC187-R007 | The next full deployment keeps the Demo fixes that were made by hand: the Business Platform gets its Temporal host from Terraform | D15 |
+| WC187-R008 | Founder requests raised during the walk and not built yet: reuse the verified mobile and email at Razorpay, coupon drop-downs and simulation panel, a waiting-for-you approvals list, the logical UI flow | D10 to D13 |
+
 ## Defects
 
 | Id | Where found | Root cause | Fix | Tested | On Demo |

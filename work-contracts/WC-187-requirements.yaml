@@ -1,0 +1,92 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-187
+contract_path: work-contracts/WC-187-hire-live-walk-forward-fixes.md
+contract_digest: e2f250014c609d8e78461752ab4dcaa353005c524910ddc9a7031febec49b3c7
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A scenario test in Docker (real tables where the defect involved the database) and then the same step on Demo in Razorpay test mode with throwaway customers
+  initial_state: expected-fail
+  dependencies: Demo hand patches carry the fixes until the next Founder-started deployment; the retrospective PR makes them permanent
+  residual_risk: Demo carries these fixes as hand patches until a full deployment; the Business Platform export key is derived, not a provisioned secret
+  completion_rule: The scenario passes at the head recorded in the PR body and the matching Demo step returned the expected result
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC187-R001
+    source: WC-187 Requirements, R001
+    observable_outcome: The Founder authorizes a rate, a package and a coupon on Demo after a Google step-up, and the date, open version and checklist links behave
+    test_path_or_plan: PlatformAccessTests (real JWT handler), web jest for AuthorizeDialog, KindWorkspace, DraftWorkflow, PackageWorkspace; live Founder walk
+    evidence_refs:
+      - tests/business-platform.Tests/PlatformAccessTests.cs
+      - web/components/admin/pricing
+      - Demo log 2026-11-30 Founder authorized WhatsApp rate, three rates, STARTER_LIVE v2 and DEMO50
+
+  - <<: *defaults
+    requirement_id: WC187-R002
+    source: WC-187 Requirements, R002
+    observable_outcome: A synthetic customer paid INR 1,800 and INR 900 (DEMO50) through Razorpay on Demo, and a repeated Confirm contract funding is accepted without a second payment
+    test_path_or_plan: tests/billing-engine/test_payment.py, tests/demo-customer-walk/hire.mjs
+    evidence_refs:
+      - tests/billing-engine/test_payment.py
+      - tests/demo-customer-walk/hire.mjs
+      - Demo walk h1130a02, h1130a03, h1130a04
+
+  - <<: *defaults
+    requirement_id: WC187-R003
+    source: WC-187 Requirements, R003
+    observable_outcome: Complete paid activation reaches the workflow, the offerability decision is made by the platform and the activation row is written under row security; three Hires are Active on Demo
+    test_path_or_plan: OfferabilityOrchestrationServiceTests, WorkflowTenantScopeTests, tests/billing-engine/test_relationship_workspace.py, tests/demo-customer-walk/hire-setup.mjs
+    evidence_refs:
+      - tests/business-platform.Tests/WorkflowTenantScopeTests.cs
+      - tests/business-platform.Tests/OfferabilityOrchestrationServiceTests.cs
+      - "Demo walk: relationships a5155b1e, 9bcc06b9, c28f0b9c Active"
+
+  - <<: *defaults
+    requirement_id: WC187-R004
+    source: WC-187 Requirements, R004
+    observable_outcome: The Billing page lists invoice WAOOAW/2026-27/000001 for a payment that was invoiced before its Hire existed, and another customer cannot see it
+    test_path_or_plan: tests/billing-engine/test_wc172_tax_documents.py (bound-payment case with another tenant and another relationship)
+    evidence_refs:
+      - tests/billing-engine/test_wc172_tax_documents.py
+      - Demo walk setup-05-billing-after-activation, invoices 000001 to 000003 listed
+
+  - <<: *defaults
+    requirement_id: WC187-R005
+    source: WC-187 Requirements, R005
+    observable_outcome: A Hire paid at 50 percent shows Paid this period INR 900 and one coupon redemption is recorded
+    test_path_or_plan: tests/billing-engine/test_wc186_hire_chain_postgres.py::test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption (fails without the fix)
+    evidence_refs:
+      - tests/billing-engine/test_wc186_hire_chain_postgres.py
+      - "Demo walk h1130a04 Billing page: Paid this period INR 900"
+
+  - <<: *defaults
+    requirement_id: WC187-R006
+    source: WC-187 Requirements, R006
+    observable_outcome: Pause shows a credit and a return date, Resume says when the pause ends, End this Hire ends at the period end with no refund, Export my evidence returns the document with its SHA-256, and a billing 503 logs its cause
+    test_path_or_plan: CustomerBillingPostgresTests, RelationshipEvidenceServiceTests, web billing-proxy tests, tests/demo-customer-walk/hire-lifecycle.mjs
+    evidence_refs:
+      - tests/business-platform.Tests/CustomerBillingPostgresTests.cs
+      - tests/demo-customer-walk/hire-lifecycle.mjs
+      - "Demo walk: Pause and Resume on c28f0b9c, End this Hire and export on a5155b1e (200 with document)"
+
+  - <<: *defaults
+    requirement_id: WC187-R007
+    source: WC-187 Requirements, R007
+    observable_outcome: Terraform gives the demo Business Platform Temporal__Host so a full deployment keeps activation working
+    test_path_or_plan: terraform fmt check and the tests/pipeline suite
+    evidence_refs:
+      - infrastructure/terraform/phase2/modules/workload/main.tf
+
+  - <<: *defaults
+    requirement_id: WC187-R008
+    source: WC-187 Requirements, R008
+    observable_outcome: Founder requests D10 to D13 and the UI flow redesign are built in a later contract; none is built here
+    test_path_or_plan: Recorded in the contract as not built, each with its decided design
+    initial_state: new
+    dependencies: D10 needs a database migration and so a Founder-started deployment
+    residual_risk: Razorpay still asks for mobile and email; coupon form is free text; no approvals list
+    result: PLANNED
