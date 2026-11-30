@@ -7062,7 +7062,8 @@ dialog.workbench-section {
 .op-body {
   display: grid;
   gap: 1rem;
-  grid-template-columns: auto minmax(0, 1fr) minmax(16rem, 20rem);
+  /* The rail is capped: with an auto column its buttons laid out in one row took 830 px and left the calendar 0 px (WC-182 D4). */
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) minmax(16rem, 20rem);
 }
 
 .op-rail-wrap {
@@ -7228,7 +7229,7 @@ dialog.workbench-section {
 
 @media (max-width: 63.99rem) {
   .op-body {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   }
 
   .op-dock {

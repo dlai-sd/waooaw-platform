@@ -33,7 +33,7 @@ internal sealed class TrialConversationOptions
 internal sealed class TrialConversationFixture : IDisposable
 {
     public const string AgentType = "DIGITAL_MARKETING_LOCAL_SERVICE";
-    public const string ManifestVersion = "1.2.0";
+    public const string ManifestVersion = "1.3.0";
     public const string MarketResearch = "MARKET_RESEARCH_AND_MATURITY";
     public const string CustomerProfiling = "CUSTOMER_PROFILING";
 

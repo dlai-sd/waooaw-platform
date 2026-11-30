@@ -82,7 +82,7 @@ public sealed class EmploymentWorkspaceBootstrapperTests
         Assert.Equal(EmploymentWorkspaceEnsureStatus.Created, outcome.Status);
         var workspace = Stored(fixture)!;
         Assert.Equal("ws-1", workspace.WorkspaceVersion);
-        Assert.Equal("1.2.0", workspace.ManifestVersion);
+        Assert.Equal("1.3.0", workspace.ManifestVersion);
         Assert.Null(workspace.CurrentPlanVersion);
         Assert.Empty(workspace.Plans);
         Assert.Equal(1, workspace.DecisionSpaceVersion);

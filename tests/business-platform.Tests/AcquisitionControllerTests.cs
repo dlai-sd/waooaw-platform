@@ -609,7 +609,7 @@ public sealed class AcquisitionControllerTests
                         {
                             AgentType = "DIGITAL_MARKETING_LOCAL_SERVICE",
                             AgentVersion = "1.0.0",
-                            ManifestVersion = "1.2.0",
+                            ManifestVersion = "1.3.0",
                         },
                     ],
                 }

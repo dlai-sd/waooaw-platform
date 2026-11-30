@@ -82,7 +82,11 @@ class CeEvidenceRecorder:
         try:
             await self._validate_action(action)
         except Exception as error:
-            logger.error("pricing_ce_evidence_unavailable", extra={"pricing_action": action})
+            # The cause is part of the message: the structured extra is not printed by the Demo log format.
+            cause = error.__cause__
+            code = getattr(cause, "code", None)
+            reason = code().name if callable(code) else ("denied" if cause is None else type(cause).__name__)
+            logger.error("pricing_ce_evidence_unavailable action=%s reason=%s", action, reason)
             raise PricingUnavailable("Constitutional evidence could not be recorded; the action was not taken.") from error
         return self._new_id()
 

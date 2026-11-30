@@ -32,6 +32,8 @@ INFRASTRUCTURE_MARKERS = (
 )
 ACTIVE_PROCESSES: set[subprocess.Popen[str]] = set()
 ACTIVE_PROCESSES_LOCK = threading.Lock()
+# Processes stopped because a cheap static gate already failed the candidate; their result is not a failure of their own.
+STOPPED_BY_FAIL_FAST: set[int] = set()
 DEFAULT_PROGRESS_INTERVAL_SECONDS = 30.0
 EVIDENCE_FILE_NAME = "precheck-manifest.json"
 EVIDENCE_SCHEMA = "waooaw.pr-prechecks/v4"
@@ -408,12 +410,18 @@ def _run_command(
     finally:
         with ACTIVE_PROCESSES_LOCK:
             ACTIVE_PROCESSES.discard(process)
-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+    completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+    with ACTIVE_PROCESSES_LOCK:
+        completed.stopped_by_fail_fast = process.pid in STOPPED_BY_FAIL_FAST  # type: ignore[attr-defined]
+        STOPPED_BY_FAIL_FAST.discard(process.pid)
+    return completed
 
 
-def _terminate_active_processes() -> None:
+def _terminate_active_processes(*, fail_fast: bool = False) -> None:
     with ACTIVE_PROCESSES_LOCK:
         processes = tuple(ACTIVE_PROCESSES)
+        if fail_fast:
+            STOPPED_BY_FAIL_FAST.update(process.pid for process in processes)
     for process in processes:
         if process.poll() is None:
             try:
@@ -489,6 +497,22 @@ def _run_node(
         while attempts <= node.transient_retries:
             attempts += 1
             completed = _run_command(node.command, environment, node.name)
+            if getattr(completed, "stopped_by_fail_fast", False):
+                # Stopped because a static gate already failed the candidate: any fix changes every input digest,
+                # so this node's result could never be reused, and waiting for it only delays the verdict.
+                _cleanup_compose_projects([node])
+                return {
+                    "name": node.name,
+                    "status": "SUPPRESSED_FAILURE",
+                    "classification": "dependency",
+                    "exit_code": None,
+                    "attempts": attempts,
+                    "started_at": started_at,
+                    "completed_at": utc_now(),
+                    "stdout_artifact": None,
+                    "stderr_artifact": None,
+                    "reason": "stopped after a static gate failed the candidate",
+                }
             stdout_chunks.append(completed.stdout)
             stderr_chunks.append(completed.stderr)
             return_code = completed.returncode
@@ -500,6 +524,8 @@ def _run_node(
                 break
         if return_code != 0:
             failure_event.set()
+            if not node.heavy and classification != "infrastructure" and os.environ.get("WC100_FAIL_FAST") != "0":
+                _terminate_active_processes(fail_fast=True)
     _write_bounded(stdout_path, stdout_chunks)
     _write_bounded(stderr_path, stderr_chunks)
     return {
