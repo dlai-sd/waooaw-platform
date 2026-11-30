@@ -92,7 +92,7 @@ def _images() -> list[Image]:
             "digital-marketing",
             create_dma_adapter(),
             create_dma_app(_dma_semantics(), _authorize),
-            "1.2.0",
+            "1.3.0",
             "1.1.0",
             "UNDERSTAND_CURRENT_POSITION",
             "CUSTOMER_PROFILING",

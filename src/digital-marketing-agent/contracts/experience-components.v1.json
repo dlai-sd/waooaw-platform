@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "catalogueVersion": "1.0.0",
+  "catalogueVersion": "1.1.0",
   "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
   "contentSocialManifestVersion": "1.0.0",
   "components": [
@@ -11,8 +11,8 @@
       "kind": "COUNTED",
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
       "countedOn": "APPROVED_PLAN_VERSION",
-      "availability": "DEFAULT_OFF",
-      "activationAuthority": "FOUNDER_SEPARATE_DECISION"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     },
     {
       "componentId": "CONTENT_DRAFT",
@@ -21,8 +21,8 @@
       "kind": "COUNTED",
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
       "countedOn": "DRAFT_DELIVERED_FOR_APPROVAL",
-      "availability": "DEFAULT_OFF",
-      "activationAuthority": "FOUNDER_SEPARATE_DECISION"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     },
     {
       "componentId": "CONTENT_ASSET",
@@ -31,8 +31,8 @@
       "kind": "COUNTED",
       "skillId": "VISUAL_AND_VIDEO_CONTENT",
       "countedOn": "ASSET_DELIVERED_FOR_APPROVAL",
-      "availability": "DEFAULT_OFF",
-      "activationAuthority": "FOUNDER_SEPARATE_DECISION"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     },
     {
       "componentId": "SOCIAL_PUBLICATION",
@@ -41,8 +41,8 @@
       "kind": "COUNTED",
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
       "countedOn": "PUBLICATION_ACCEPTED_BY_PLATFORM",
-      "availability": "DEFAULT_OFF",
-      "activationAuthority": "FOUNDER_SEPARATE_DECISION"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     },
     {
       "componentId": "SOCIAL_OBSERVATION",
@@ -55,8 +55,8 @@
         "kind": "SOCIAL_PLATFORM",
         "maximum": 8
       },
-      "availability": "DEFAULT_OFF",
-      "activationAuthority": "FOUNDER_SEPARATE_DECISION"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     },
     {
       "componentId": "AD_BOOST",
@@ -71,8 +71,10 @@
       "label": "Messages I start on WhatsApp",
       "unit": "message",
       "kind": "COUNTED",
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
       "countedOn": "TEMPLATE_MESSAGE_SENT",
-      "availability": "DEFAULT_OFF"
+      "availability": "AVAILABLE",
+      "activationAuthority": "FOUNDER_DECISION_2026_11_30"
     }
   ],
   "packageComponents": {

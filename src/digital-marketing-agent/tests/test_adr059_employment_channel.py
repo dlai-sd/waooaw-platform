@@ -53,7 +53,7 @@ INDUCTION_ROUTE = "/internal/v1/relationships/{relationshipId}/employment/induct
 EMPTY_DIGEST = hashlib.sha256(b"").hexdigest()
 RELATIONSHIP = "11111111-1111-1111-1111-111111111111"
 OTHER_RELATIONSHIP = "22222222-2222-2222-2222-222222222222"
-QUERY = "?agentType=DIGITAL_MARKETING_LOCAL_SERVICE&agentVersion=1.0.0&manifestVersion=1.2.0"
+QUERY = "?agentType=DIGITAL_MARKETING_LOCAL_SERVICE&agentVersion=1.0.0&manifestVersion=1.3.0"
 
 
 class Pki:
@@ -113,7 +113,7 @@ class Pki:
             "request_digest": EMPTY_DIGEST,
             "command_id": RELATIONSHIP,
             "idempotency_key": None,
-            "expected_versions": {"manifest": "1.2.0"},
+            "expected_versions": {"manifest": "1.3.0"},
             "issued_at": now - 1,
             "not_before": now - 1,
             "expires_at": now + 59,
@@ -177,15 +177,15 @@ async def test_business_platform_reads_the_embedded_manifest(pki: Pki, employmen
     assert response.status_code == 200
     manifest = response.json()
     assert manifest["agentType"] == "DIGITAL_MARKETING_LOCAL_SERVICE"
-    assert manifest["manifestVersion"] == "1.2.0"
+    assert manifest["manifestVersion"] == "1.3.0"
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "query",
     [
-        "?agentType=OTHER&agentVersion=1.0.0&manifestVersion=1.2.0",
-        "?agentType=DIGITAL_MARKETING_LOCAL_SERVICE&agentVersion=9.9.9&manifestVersion=1.2.0",
+        "?agentType=OTHER&agentVersion=1.0.0&manifestVersion=1.3.0",
+        "?agentType=DIGITAL_MARKETING_LOCAL_SERVICE&agentVersion=9.9.9&manifestVersion=1.3.0",
         "?agentType=DIGITAL_MARKETING_LOCAL_SERVICE&agentVersion=1.0.0&manifestVersion=9.9.9",
     ],
 )
@@ -272,7 +272,7 @@ async def test_f1_adapter_refuses_every_untrusted_employment_call(pki: Pki, empl
 
 @pytest.mark.asyncio
 async def test_f1_wrong_relationship_is_refused_before_any_lookup(pki: Pki, employment_app: Any) -> None:
-    path = f"/internal/v1/relationships/{OTHER_RELATIONSHIP}/employment/induction-requirements?manifestVersion=1.2.0"
+    path = f"/internal/v1/relationships/{OTHER_RELATIONSHIP}/employment/induction-requirements?manifestVersion=1.3.0"
     token = pki.envelope(route=INDUCTION_ROUTE, operation="getInductionRequirementSet")
 
     response = await _call(pki, employment_app, pki.certificate_der("business-platform"), token, path)
@@ -320,7 +320,7 @@ async def test_link_probe_requires_the_probe_grant_for_the_exact_peer(pki: Pki, 
 
 PLAN_BODY = {
     "schemaVersion": "1.0",
-    "manifestVersion": "1.2.0",
+    "manifestVersion": "1.3.0",
     "requirementSetVersion": "1.1.0",
     "planVersion": "plan-1",
     "goalType": "UNDERSTAND_CURRENT_POSITION",
@@ -330,20 +330,20 @@ PLAN_BODY = {
 }
 MATERIAL_BODY = {
     "schemaVersion": "1.0",
-    "manifestVersion": "1.2.0",
+    "manifestVersion": "1.3.0",
     "currentPlanVersion": "plan-1",
     "candidatePatchRef": str(uuid4()),
     "protectedCategoryFlags": ["CALENDAR"],
 }
 ISOLATION_BODY = {
     "schemaVersion": "1.0",
-    "manifestVersion": "1.2.0",
+    "manifestVersion": "1.3.0",
     "dependencyRef": "dependency-1",
     "dependencyState": "LOST",
     "candidateAffectedSkillRefs": ["CUSTOMER_PROFILING"],
 }
 CONTEXT_ROUTES = [
-    ("GET", "induction-requirements?manifestVersion=1.2.0", "getInductionRequirementSet", INDUCTION_ROUTE, None),
+    ("GET", "induction-requirements?manifestVersion=1.3.0", "getInductionRequirementSet", INDUCTION_ROUTE, None),
     (
         "GET",
         "performance-assessments/2026-11",

@@ -362,15 +362,15 @@ def test_the_contract_fails_visibly_when_the_foundation_slot_is_omitted() -> Non
     ("bindings", "expected"),
     [
         (
-            [{"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.3.0"}],
-            "bound manifest version 1.3.0 is not the 1.2.0 the adapter serves",
+            [{"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.4.0"}],
+            "bound manifest version 1.4.0 is not the 1.3.0 the adapter serves",
         ),
         (
             [
-                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.2.0"},
+                {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.3.0"},
                 {"AgentType": "DIGITAL_MARKETING_LOCAL_SERVICE", "AgentVersion": "1.0.0", "ManifestVersion": "1.1.0"},
             ],
-            "bound manifest version 1.1.0 is not the 1.2.0 the adapter serves",
+            "bound manifest version 1.1.0 is not the 1.3.0 the adapter serves",
         ),
         ([], "no manifest is bound for DIGITAL_MARKETING_LOCAL_SERVICE 1.0.0"),
     ],

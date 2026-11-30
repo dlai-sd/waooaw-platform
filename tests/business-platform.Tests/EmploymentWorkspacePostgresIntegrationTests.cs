@@ -127,7 +127,7 @@ public sealed class EmploymentWorkspacePostgresIntegrationTests : IAsyncLifetime
                         {
                             AgentType = AgentType,
                             AgentVersion = "1.0.0",
-                            ManifestVersion = "1.2.0",
+                            ManifestVersion = "1.3.0",
                         },
                     ],
                 }
@@ -306,7 +306,7 @@ public sealed class EmploymentWorkspacePostgresIntegrationTests : IAsyncLifetime
                         {
                             AgentType = AgentType,
                             AgentVersion = "1.0.0",
-                            ManifestVersion = "1.2.0",
+                            ManifestVersion = "1.3.0",
                         },
                     ],
                 }

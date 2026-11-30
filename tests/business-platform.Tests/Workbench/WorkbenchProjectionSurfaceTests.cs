@@ -556,7 +556,7 @@ public sealed class WorkbenchProjectionSurfaceTests
         Assert.Equal(5, list.Items.Count);
         Assert.Equal("NOT_ENABLED", Find("CUSTOMER_PROFILING").State);
         var content = Find("CONTENT_STRATEGY_AND_CALENDAR");
-        Assert.Equal("DEFAULT_OFF", content.Availability);
+        Assert.Equal("AVAILABLE", content.Availability);
         Assert.Equal("NOT_ENABLED", content.State);
         Assert.Equal(["CONTENT_PLAN"], content.ComponentIds);
         Assert.Equal("Content strategy and calendar", content.Label);

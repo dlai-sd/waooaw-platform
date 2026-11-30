@@ -14,7 +14,6 @@ It skips unless WC179_TRIAL_CHAIN_DATABASE_URL is set; scripts/test-wc179-trial-
 from __future__ import annotations
 
 import importlib.util
-import json
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -28,7 +27,7 @@ from markup.package_engine import SqlPackageReferenceData
 from package_catalog import PackageCatalog
 from pricing.declarations import ManifestDeclarationSource, RegistryAliasedReference
 from pricing.margin_watch import LoggingBreachReporter
-from pricing.models import ActorContext, EffectiveRole, PackageComponentNotAvailable, PricingKind, VersionState
+from pricing.models import ActorContext, EffectiveRole, PricingKind, VersionState
 from pricing.repository import SqlPricingRepository
 from pricing.service import CeEvidenceRecorder, PricingService
 from test_wc179_trial_chain_postgres import admin_url, billing_url, session_factory  # noqa: F401  (fixtures)
@@ -127,22 +126,9 @@ class _Protobuf:
 
 @pytest.fixture
 def contracts_root(tmp_path: Path) -> Path:
-    """The real Digital Marketing manifest, as admitted today: every component the Starter package sells is DEFAULT_OFF."""
-    shutil.copytree(CONTRACTS, tmp_path / "as-admitted" / "digital-marketing-agent")
-    return tmp_path / "as-admitted"
-
-
-@pytest.fixture
-def contracts_with_components_switched_on(tmp_path: Path) -> Path:
-    """What WC-169 R014 asks of the Founder: the components the package names are declared AVAILABLE (AD_BOOST is not)."""
-    shutil.copytree(CONTRACTS, tmp_path / "switched-on" / "digital-marketing-agent")
-    path = tmp_path / "switched-on" / "digital-marketing-agent" / "employment-interface-manifest.v1.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    for component in manifest["experience"]["components"]:
-        if component["availability"] == "DEFAULT_OFF":
-            component["availability"] = "AVAILABLE"
-    path.write_text(json.dumps(manifest), encoding="utf-8")
-    return tmp_path / "switched-on"
+    """The real Digital Marketing manifest, laid out as the billing image carries it (WC-183 R002: switched on)."""
+    shutil.copytree(CONTRACTS, tmp_path / "digital-marketing-agent")
+    return tmp_path
 
 
 @pytest.fixture
@@ -186,7 +172,6 @@ async def _publish(service: PricingService, kind: PricingKind, body: dict[str, A
 async def test_the_founder_publishes_the_starter_package_and_a_hire_price_appears(
     session_factory: Any,  # noqa: F811
     contracts_root: Path,
-    contracts_with_components_switched_on: Path,
     ce: Any,
 ) -> None:
     validator, stub = ce
@@ -198,17 +183,7 @@ async def test_the_founder_publishes_the_starter_package_and_a_hire_price_appear
 
         package = await _publish(service, PricingKind.PACKAGE, starter_live_body())
         assert package.state in (VersionState.AUTHORIZED, VersionState.EFFECTIVE)
-
-        # As admitted today the package cannot go on sale: the manifest declares its components DEFAULT_OFF (WC-169 R014).
-        with pytest.raises(PackageComponentNotAvailable):
-            await service.activate_for_sale(FOUNDER, package.version_id)
-        async with session_factory() as nothing_on_sale:
-            before = await PackageCatalog(nothing_on_sale).list_for_sale(AGENT_TYPE, AGENT_VERSION, after=None, limit=100)
-        assert "STARTER_LIVE" not in {item.package_code for item in before.items}
-
-        # The Founder's R014 decision declares the named components AVAILABLE; the same package then opens for sale.
-        switched_on = _service(session, contracts_with_components_switched_on, validator)
-        on_sale = await switched_on.activate_for_sale(FOUNDER, package.version_id)
+        on_sale = await service.activate_for_sale(FOUNDER, package.version_id)
         assert on_sale.version_id == package.version_id
 
     assert set(stub.tenants) == {"00000000-0000-0000-0000-000000000000"}, "every CE call names the platform tenant"
@@ -218,3 +193,19 @@ async def test_the_founder_publishes_the_starter_package_and_a_hire_price_appear
     assert "STARTER_LIVE" in offered, "Hire needs an active bundle profile for the package"
     assert offered["STARTER_LIVE"].price_incl_gst_paise == 59900
     assert offered["STARTER_LIVE"].billing_period_days == 30
+
+
+@pytest.mark.asyncio
+async def test_only_the_components_the_founder_named_are_switched_on(contracts_root: Path) -> None:
+    # WC-183 R002: the six the Starter package sells are AVAILABLE; paid boosts stay UNAVAILABLE and nothing else is added.
+    declaration = await ManifestDeclarationSource.from_directory(contracts_root).declaration(AGENT_TYPE, AGENT_VERSION)
+    available = {name for name, item in declaration.components.items() if item.availability == "AVAILABLE"}
+    assert available == {
+        "CONTENT_PLAN",
+        "CONTENT_DRAFT",
+        "CONTENT_ASSET",
+        "SOCIAL_PUBLICATION",
+        "SOCIAL_OBSERVATION",
+        "PROACTIVE_MESSAGE",
+    }
+    assert declaration.components["AD_BOOST"].availability == "UNAVAILABLE"

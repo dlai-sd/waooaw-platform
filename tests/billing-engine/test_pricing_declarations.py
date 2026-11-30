@@ -30,7 +30,7 @@ async def test_the_dma_manifest_declares_its_components_with_kind_and_availabili
     components = declaration.components
     assert components["SOCIAL_OBSERVATION"].kind == "SELECTED"
     assert components["AD_BOOST"].availability == "UNAVAILABLE"
-    assert components["PROACTIVE_MESSAGE"].availability == "DEFAULT_OFF"
+    assert components["PROACTIVE_MESSAGE"].availability == "AVAILABLE"  # the Founder switched it on (WC-183 R002)
     assert {"CONTENT_PLAN", "CONTENT_DRAFT", "CONTENT_ASSET", "SOCIAL_PUBLICATION"} <= set(components)
 
 

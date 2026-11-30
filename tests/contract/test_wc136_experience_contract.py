@@ -311,7 +311,7 @@ def test_wc136_r006_the_pydantic_model_accepts_the_dma_declaration_and_the_full_
     assert len(model.components) == 7
     assert manifest.experience is not None
     assert manifest.experience.contract_version == MANIFEST["experience"]["contractVersion"]
-    assert manifest.manifest_version == "1.2.0"
+    assert manifest.manifest_version == "1.3.0"
 
 
 def test_wc136_r006_the_model_rejects_duplicate_component_ids() -> None:
@@ -348,8 +348,8 @@ def test_wc136_r006_the_manifest_without_an_experience_block_still_validates_as_
 # --- C2-02 DMA experience declaration -----------------------------------------------------------
 
 
-def test_wc136_r006_the_manifest_is_version_1_1_0_and_keeps_the_wc116_qualification_record() -> None:
-    assert MANIFEST["manifestVersion"] == "1.2.0"
+def test_wc136_r006_the_manifest_is_version_1_3_0_and_keeps_the_wc116_qualification_record() -> None:
+    assert MANIFEST["manifestVersion"] == "1.3.0"
     qualification = MANIFEST["conformanceScenarios"][0]
     assert qualification["scenarioId"] == "WC116-PACKAGE-A-QUALIFICATION"
     assert qualification["validatedManifestVersion"] == "1.0.0"
@@ -367,12 +367,23 @@ def test_wc136_r006_component_ids_equal_the_content_social_cost_units() -> None:
             assert skill["costUnit"] in CATALOGUE["packageComponents"][skill["package"]]
 
 
-def test_wc136_r006_unavailable_and_default_off_components_are_declared_honestly() -> None:
+def test_wc136_r006_unavailable_and_founder_switched_on_components_are_declared_honestly() -> None:
     experience = _experience()
 
     assert _component(experience, "AD_BOOST")["availability"] == "UNAVAILABLE"
-    assert _component(experience, "PROACTIVE_MESSAGE")["availability"] == "DEFAULT_OFF"
-    assert not [item for item in experience["components"] if item["availability"] == "AVAILABLE"]
+    # WC-183 R002: on 2026-11-30 the Founder switched on the six components the Starter package sells; nothing else.
+    switched_on = {
+        "CONTENT_PLAN",
+        "CONTENT_DRAFT",
+        "CONTENT_ASSET",
+        "SOCIAL_PUBLICATION",
+        "SOCIAL_OBSERVATION",
+        "PROACTIVE_MESSAGE",
+    }
+    assert {item["componentId"] for item in experience["components"] if item["availability"] == "AVAILABLE"} == switched_on
+    assert not [item for item in experience["components"] if item["availability"] == "DEFAULT_OFF"]
+    for component_id in switched_on:
+        assert _component(experience, component_id)["activationAuthority"] == "FOUNDER_DECISION_2026_11_30"
     assert CATALOGUE["excludedPackages"] == ["C", "D", "E"]
 
 
