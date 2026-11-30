@@ -86,8 +86,9 @@ async def postgres_activation():
             "acceptance": acceptance_id, "consent": consent_id, "evidence": payment_evidence_id,
             "trial": uuid.uuid4(),
         }
+        # Billing files subscriptions and trials under the organisation, whose id is the tenant id; the customer is the payer.
         await connection.execute(text(
-            "INSERT INTO business.organisations (id) VALUES (:customer)"), values)
+            "INSERT INTO business.organisations (id) VALUES (:tenant)"), values)
         await connection.execute(text(
             "INSERT INTO business.employment_relationships (tenant_id, relationship_id) "
             "VALUES (:tenant, :relationship)"), values)
@@ -104,7 +105,7 @@ async def postgres_activation():
                 :evidence, 'DMA', 'STARTER')"""), values)
         await connection.execute(text(
             "INSERT INTO business.trial_allocations (trial_id, customer_id, status) "
-            "VALUES (:trial, :customer, 'ACTIVE')"), values)
+            "VALUES (:trial, :tenant, 'ACTIVE')"), values)
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     request = PaidActivationRequest(
         tenant_id=tenant_id, relationship_id=relationship_id, activation_intent_id=uuid.uuid4(),

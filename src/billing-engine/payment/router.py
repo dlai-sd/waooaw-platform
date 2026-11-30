@@ -674,6 +674,10 @@ async def confirm_pre_hire_checkout(
             )
         )
         await db.commit()
+        await issue_invoice_safely(
+            db, _settings, payment_reference=body.razorpay_payment_id, amount_paise=_amount_of(provider_payment),
+            payer_customer_id=UUID(str(row.customer_id)),
+        )
         stored = (
             await db.execute(
                 text("SELECT * FROM pre_hire_checkout_orders WHERE checkout_intent_id = :checkout_intent_id").bindparams(

@@ -41,7 +41,10 @@ from wallet.router import router as wallet_router
 from wallet.private_routes import router as wallet_private_router
 from spend_chain.private_routes import router as spend_chain_private_router
 from invoicing.private_routes import router as tax_documents_private_router
+from customer_billing_routes import configure_customer_billing
+from customer_billing_routes import router as customer_billing_private_router
 from money_admin import router as money_admin_router
+from founder_sales_routes import router as founder_sales_router
 from reconciliation.service import ReconciliationService, FounderActionGenerator as _FAGBase
 from relationship_workspace import configure_relationship_workspace
 from relationship_workspace import router as relationship_workspace_router
@@ -259,8 +262,12 @@ def create_app() -> FastAPI:
     app.include_router(spend_chain_private_router)
 
     app.include_router(tax_documents_private_router)
+    # WC-186: a customer's own plan, renewal and lifecycle consequences, over the same private mTLS path
+    app.include_router(customer_billing_private_router)
     app.include_router(money_admin_router)
+    app.include_router(founder_sales_router)
     configure_relationship_workspace(app)
+    configure_customer_billing(app)
     # WC-136 C5-03: pricing administration, over the same private mTLS path
     app.include_router(pricing_admin_router)
     configure_pricing_admin(app)

@@ -1308,21 +1308,23 @@ async def credit_paid_period(
     coupon_code: str | None = None,
     redeem: Callable[..., Awaitable[object]] = redeem_coupon,
     packages: PackageSource | None = None,
+    fee_paid_paise: int | None = None,
 ) -> RelationshipPeriod | None:
     """Credit a hire or renewal period when the wallet is the authority and a package version is pinned.
 
     Returns None, writing nothing, in LEGACY mode or for a relationship accepted outside a package version.
     A versioned goodwill coupon is redeemed for the hire (C5-07) and the fee paid is the price after it; a
     code that is not a versioned coupon (the legacy demo registry) or that can no longer be redeemed leaves
-    the fee at the package price and is logged, never turned into wallet credit.
+    the fee at the package price and is logged, never turned into wallet credit. A hire the coupon made free
+    passes ``fee_paid_paise=0``: the period and its allowance start, and nothing paid is ever refunded or credited back.
     """
     if authority == "LEGACY":
         return None
     package = await (packages or PackageResolver(session)).for_relationship(tenant_id, relationship_id)
     if package is None:
         return None
-    fee_paid = package.body.price_incl_gst_paise
-    if coupon_code:
+    fee_paid = package.body.price_incl_gst_paise if fee_paid_paise is None else fee_paid_paise
+    if coupon_code and fee_paid_paise is None:
         try:
             redemption = await redeem(
                 session,
