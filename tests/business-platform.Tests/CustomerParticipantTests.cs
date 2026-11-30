@@ -16,6 +16,7 @@ public sealed class CustomerParticipantTests
     private static readonly string[] StaffControllers =
     [
         "PricingAdminController.cs",
+        "FounderController.cs",
         "ProviderCredentialAdminController.cs",
         "OperationsController.cs",
         "OperationsDataRequestsController.cs",

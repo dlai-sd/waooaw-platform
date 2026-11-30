@@ -12,8 +12,8 @@ export function GoLiveChecklist({ items, cleanDays, demoRuns }: Props) {
     <section aria-label="Go-live checklist" className="workbench-section">
       <h2>Going live</h2>
       <p className="workbench-hint">
-        Real money is turned on by the Founder's written decision, after these. The numbers ({cleanDays} clean days,{' '}
-        {demoRuns} Demo Hire runs) are yours to change.
+        Real money is turned on by the Founder&apos;s written decision, after these. The numbers ({cleanDays} clean
+        days, {demoRuns} Demo Hire runs) are yours to change.
       </p>
       <ul className="workbench-plain-list">
         {items.map((item) => (
