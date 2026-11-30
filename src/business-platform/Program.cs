@@ -594,7 +594,8 @@ builder.Services.AddSingleton<PricingAdminService>();
 // WC186-R011 to R015: the Founder's Sales, Money and alert screens read through the same signed pricing-admin path.
 builder.Services.AddSingleton<FounderService>();
 builder.Services.AddScoped<FounderAlertService>();
-builder.Services.AddScoped<IOfferabilityGuard, PersistentOfferabilityGuard>();
+builder.Services.AddScoped<PersistentOfferabilityGuard>();
+builder.Services.AddScoped<IOfferabilityGuard, SelfEvaluatingOfferabilityGuard>();
 builder.Services.AddScoped<OfferabilityService>();
 if (
     workloadIdentity is not null

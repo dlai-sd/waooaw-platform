@@ -337,6 +337,21 @@ async def test_bundle_engine_validate_price_approved() -> None:
 
 
 @pytest.mark.asyncio
+async def test_bundle_engine_validate_price_finds_the_billing_profile_by_its_registry_id() -> None:
+    """Found live on Demo: the profile row is keyed dma_v3 while the Hire carries DIGITAL_MARKETING_LOCAL_SERVICE."""
+    engine, db = _make_bundle_engine(
+        _fetchone(("FOUNDER_AUTHORIZED",)),
+        _fetchone((5000, 20)),
+        _insert_result(),
+    )
+    await engine.validate_price(
+        agent_type="DIGITAL_MARKETING_LOCAL_SERVICE", bundle_tier="STARTER_LIVE", proposed_price_paise=7000
+    )
+    profile_call, bundle_call = db.execute.await_args_list[0], db.execute.await_args_list[1]
+    assert profile_call.args[1]["agent_type"] == "dma_v3"
+    assert bundle_call.args[1]["agent_type"] == "DIGITAL_MARKETING_LOCAL_SERVICE"
+
+@pytest.mark.asyncio
 async def test_bundle_engine_validate_price_rejected() -> None:
     """REJECTED when proposed < minimum_compliant. C-059 log still written."""
     engine, db = _make_bundle_engine(
