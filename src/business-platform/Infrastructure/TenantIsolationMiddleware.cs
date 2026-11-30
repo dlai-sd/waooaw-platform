@@ -209,6 +209,7 @@ public sealed class TenantDbConnectionInterceptor : DbCommandInterceptor
     private readonly WhatsAppTenantExecutionScope? _whatsAppTenantExecution;
     private readonly ConversationRuntimeWorkScope? _runtimeWork;
     private readonly ConversationBatchWorkScope? _batchWork;
+    private readonly WorkflowTenantScope? _workflowTenant;
     private readonly ConcurrentDictionary<DbCommand, DbTransaction> _ownedTransactions = new();
 
     public TenantDbConnectionInterceptor(
@@ -216,7 +217,8 @@ public sealed class TenantDbConnectionInterceptor : DbCommandInterceptor
         ILogger<TenantDbConnectionInterceptor> logger,
         WhatsAppTenantExecutionScope? whatsAppTenantExecution = null,
         ConversationRuntimeWorkScope? runtimeWork = null,
-        ConversationBatchWorkScope? batchWork = null
+        ConversationBatchWorkScope? batchWork = null,
+        WorkflowTenantScope? workflowTenant = null
     )
     {
         _httpContextAccessor =
@@ -225,6 +227,7 @@ public sealed class TenantDbConnectionInterceptor : DbCommandInterceptor
         _whatsAppTenantExecution = whatsAppTenantExecution;
         _runtimeWork = runtimeWork;
         _batchWork = batchWork;
+        _workflowTenant = workflowTenant;
     }
 
     // ── Synchronous intercepts ───────────────────────────────────────────────
@@ -454,6 +457,18 @@ public sealed class TenantDbConnectionInterceptor : DbCommandInterceptor
     {
         if (_batchWork?.Current is { } batch)
             return batch.TenantId.ToString("D");
+        if (_workflowTenant?.Current is { } workflowTenant)
+        {
+            if (
+                _httpContextAccessor.HttpContext?.Items[TenantIsolationMiddleware.TenantIdItemKey]
+                    is string requestTenant
+                && requestTenant != workflowTenant.ToString("D")
+            )
+                throw new InvalidOperationException(
+                    "Workflow work cannot override HTTP tenant authority."
+                );
+            return workflowTenant.ToString("D");
+        }
         if (_runtimeWork?.Current is { } runtime)
         {
             if (

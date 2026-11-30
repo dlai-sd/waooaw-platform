@@ -956,6 +956,7 @@ builder.Services.AddScoped<ConversationRuntimeWorkDirectory>();
 builder.Services.AddScoped<ConversationRuntimeEventWorker>();
 builder.Services.AddHostedService<ConversationRuntimeEventHostedService>();
 builder.Services.AddSingleton<ConversationBatchWorkScope>();
+builder.Services.AddSingleton<WorkflowTenantScope>();
 builder.Services.AddScoped<ConversationBatchWorkDirectory>();
 builder.Services.AddScoped<ConversationBatchDispatchWorker>();
 builder.Services.AddHostedService<ConversationBatchDispatchHostedService>();

@@ -461,12 +461,20 @@ class TaxDocumentService:
 
     # ----------------------------------------------------------------------------- retrieval and proof
 
+    # A Hire is paid before the relationship exists, so its invoice is issued with no tenant or relationship and a tax
+    # document can never be changed afterwards. Such an invoice belongs to the tenant (and relationship) its payment was
+    # later bound to; this fragment finds it through that binding, never through anything the caller supplies.
+    _BOUND_PAYMENT = (
+        "(t.tenant_id IS NULL AND t.source_kind = 'PAYMENT' AND EXISTS (SELECT 1 FROM business.payment_intents p "
+        "WHERE p.razorpay_payment_id = t.source_reference AND p.tenant_id = :tenant_id{relationship}))"
+    )
+
     async def get(self, document_id: UUID, *, tenant_id: UUID | None = None) -> TaxDocument | None:
-        sql = "SELECT * FROM business.tax_documents WHERE document_id = :id"
+        sql = "SELECT t.* FROM business.tax_documents t WHERE t.document_id = :id"
         params: dict[str, Any] = {"id": str(document_id)}
         if tenant_id is not None:
-            sql += " AND tenant_id = :tenant"
-            params["tenant"] = str(tenant_id)
+            sql += " AND (t.tenant_id = :tenant_id OR " + self._BOUND_PAYMENT.format(relationship="") + ")"
+            params["tenant_id"] = str(tenant_id)
         row = (await self._session.execute(text(sql), params)).mappings().first()
         return None if row is None else self._load(row)
 
@@ -479,17 +487,29 @@ class TaxDocumentService:
         limit: int = 50,
     ) -> list[TaxDocument]:
         clauses, params = ["1 = 1"], {"limit": max(1, min(limit, 200))}
-        for column, value in (
-            ("tenant_id", tenant_id), ("payer_customer_id", payer_customer_id), ("relationship_id", relationship_id)
-        ):
+        for column, value in (("payer_customer_id", payer_customer_id),):
             if value is not None:
-                clauses.append(f"{column} = :{column}")
+                clauses.append(f"t.{column} = :{column}")
                 params[column] = str(value)
+        if tenant_id is not None:
+            if relationship_id is None:
+                clauses.append("(t.tenant_id = :tenant_id OR " + self._BOUND_PAYMENT.format(relationship="") + ")")
+            else:
+                clauses.append(
+                    "((t.tenant_id = :tenant_id AND t.relationship_id = :relationship_id) OR "
+                    + self._BOUND_PAYMENT.format(relationship=" AND p.relationship_id = :relationship_id")
+                    + ")"
+                )
+                params["relationship_id"] = str(relationship_id)
+            params["tenant_id"] = str(tenant_id)
+        elif relationship_id is not None:
+            clauses.append("t.relationship_id = :relationship_id")
+            params["relationship_id"] = str(relationship_id)
         rows = (
             await self._session.execute(
                 text(
-                    f"SELECT * FROM business.tax_documents WHERE {' AND '.join(clauses)} "
-                    "ORDER BY fiscal_year DESC, series, sequence_no DESC LIMIT :limit"
+                    f"SELECT t.* FROM business.tax_documents t WHERE {' AND '.join(clauses)} "
+                    "ORDER BY t.fiscal_year DESC, t.series, t.sequence_no DESC LIMIT :limit"
                 ),
                 params,
             )

@@ -6,6 +6,7 @@ using System.Text;
 using Temporalio.Activities;
 using Temporalio.Exceptions;
 using Temporalio.Workflows;
+using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 
 namespace Waooaw.BusinessPlatform.Workflows;
@@ -35,11 +36,16 @@ public sealed class ActivationWorkflow
     }
 }
 
-public sealed class ActivationActivities(ActivationOrchestrationService orchestration)
+public sealed class ActivationActivities(
+    ActivationOrchestrationService orchestration,
+    WorkflowTenantScope tenantScope
+)
 {
     [Activity]
     public async Task<ActivationOutcome> ActivateAsync(ActivationRequest request)
     {
+        // No HTTP request here: bind the tenant of this exact activation so row security admits its own records only.
+        using var tenant = tenantScope.Begin(request.TenantId);
         try
         {
             return await orchestration.ActivateAsync(

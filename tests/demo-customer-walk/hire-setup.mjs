@@ -63,7 +63,7 @@ await page.locator("#kc-login").click();
 await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
 
 await page.goto(`${ORIGIN}/relationships/${REL}`, { waitUntil: "domcontentloaded" });
-await page.waitForTimeout(4000);
+await page.getByRole("button", { name: /prepare exact contract|accept exact monthly contract|confirm contract funding|complete paid activation/i }).first().waitFor({ timeout: 45000 }).catch(() => {});
 await snap("workspace-before-setup");
 
 // Business setup
@@ -89,6 +89,8 @@ if (await accept.count()) {
   await snap("after-accept-contract");
 } else steps.push({ step: "no-accept-button" });
 
+await page.goto(`${ORIGIN}/relationships/${REL}`, { waitUntil: "domcontentloaded" });
+await page.getByRole("button", { name: /confirm contract funding|complete paid activation/i }).first().waitFor({ timeout: 45000 }).catch(() => {});
 // Funding was captured at checkout; confirming it binds that payment to the contract and activates the Hire.
 const fund = page.getByRole("button", { name: /confirm contract funding/i }).first();
 if (await fund.count()) {
@@ -105,6 +107,10 @@ if (await fund.count()) {
 await page.goto(`${ORIGIN}/relationships/${REL}`, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(4000);
 await snap("workspace-after-setup");
+// Billing after activation: plan, price, renewal, allowance and the GST invoice.
+await page.goto(`${ORIGIN}/billing`, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(6000);
+await snap("billing-after-activation");
 writeFileSync("/out/hire-setup.json", JSON.stringify({ steps, calls }, null, 1));
 console.log("HIRESETUP done", steps.length, "steps", calls.filter((c) => c.status >= 300).length, "failed calls");
 await browser.close();
