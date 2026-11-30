@@ -21,6 +21,8 @@
 | Web | `ca-demo-web--0000141` | `acrwaooawdemo2ed118.azurecr.io/dlai-sd/web@sha256:691c0b8f671e25f886341babe6f44b4fa57bbcf99ce191c29d6d8932c900fc18` | D2, D3, D5, D6 (replaces 0000139 and 0000140) |
 | Business Platform | `ca-demo-business-platform--0000198`| `ca-demo-business-platform--0000198` | `acrwaooawdemo2ed118.azurecr.io/dlai-sd/business-platform@sha256:812f36a361f98113be8cd7aa8cdc62b7a247c013fdaeac87a830a015d407a418` | D1, D8 (replaces 0000197) |
 | Billing | `ca-demo-billing-engine--0000140` | environment only: `RAZORPAY_MERCHANT_DISPLAY_NAME=WAOOAW`, `RAZORPAY_ENABLED_METHOD_FAMILIES=CARD,UPI` | D9 (also added to `infrastructure/terraform/phase2/modules/workload/main.tf`) |
+| Billing | `ca-demo-billing-engine--0000141` | `acrwaooawdemo2ed118.azurecr.io/dlai-sd/billing-engine@sha256:685df0483484469f899e0ebda9920fbbdfe185b5986cbf184f45c06f5ef8461d` (keeps the D9 environment) | D14 |
+| D15 | "Complete paid activation" (after the funding is bound) returns 503 "Activation workflow unavailable" on `POST /api/relationships/{id}/contract-journey`, 2026-11-30 13:10:50 | Not yet analysed. Start from the Business Platform log for that call (correlation id 404cea88-4af4-49f9-a3d8-2017ea84acd7), then the activation workflow client and its Temporal task queue and worker on Demo (the Temporal queues were starting and stopping in the log), then billing `/activation` | | | |
 
 ## Defects
 
@@ -73,7 +75,7 @@ Status: not built. Built after the live Hire walk succeeds, with the Founder's a
 
 **Where the Hire stands on Demo.** The package `STARTER_LIVE` v2 (INR 1,800, six components, no AD_BOOST) is on sale; four rates are in force; coupon `DEMO50` (50 percent) is in force and proved. Two synthetic customers exist (files in `/workspaces/.synthetic-customers/`): `h1130a02` (relationship `a5155b1e-22a6-4173-9ed4-a50d484e80bc`, paid INR 1,800, contract accepted, funding bound, activation not completed) and `h1130a03` (relationship `9bcc06b9-3096-40a9-aaa3-d9329f8bad75`, paid INR 900 with DEMO50, still CONFIGURING). Delete both at the end: `demo_synthetic_customer.py delete --run-id h1130a02` and `h1130a03` (run it in the azure-cli image with `/workspaces/.synthetic-customers` mounted and chowned afterwards).
 
-**Do first.**
+**Do first.** (D14 is proved live; D15 below is the current blocker: Complete paid activation returns 503.)
 1. Sign in to Azure again (device code, Founder): `docker run --rm -it -v /tmp/azcfg:/root/.azure mcr.microsoft.com/azure-cli az login --use-device-code`. The Codespace restart wipes `/tmp`; the helper scripts are saved in `/workspaces/wc187-backup/tmp-scripts` (copy back to `/tmp`).
 2. Confirm the billing hand patch (D14) is live: `ca-demo-billing-engine` should run image tag `wc187-d14`. Then rerun `JOURNEY=hiresetup REL=a5155b1e-... WALK_USER=A` (see `tests/demo-customer-walk/hire-setup.mjs`): press Confirm contract funding, then Complete paid activation, then check Billing shows the plan, the GST invoice and the first period allowance.
 3. Check the same for `h1130a03` (the coupon Hire at INR 900).
