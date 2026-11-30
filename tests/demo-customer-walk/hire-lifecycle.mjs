@@ -53,6 +53,20 @@ await page.waitForTimeout(3000);
 await snap("consequence-shown");
 if (ACTION === "Change plan") {
   steps.push({ step: "change-plan-options", options: await page.evaluate(() => [...document.querySelectorAll("section[aria-label='Change plan'] button")].map((b) => b.textContent.trim())) });
+} else if (ACTION === "Export my evidence") {
+  // The export is a link to the customer's own session; fetch it as the browser would and record what comes back.
+  const link = page.getByRole("link", { name: /download your evidence export/i }).first();
+  await link.waitFor({ timeout: 20000 }).catch(() => {});
+  const href = await link.getAttribute("href").catch(() => null);
+  const fetched = href
+    ? await page.evaluate(async (url) => {
+        const r = await fetch(url, { cache: "no-store" });
+        const body = await r.json().catch(() => ({}));
+        return { status: r.status, keys: Object.keys(body), sha: body.documentSha256 ?? null, documentKeys: Object.keys(body.document ?? {}).slice(0, 8) };
+      }, href)
+    : null;
+  steps.push({ step: "export-download", href, fetched });
+  await snap("export-link-shown");
 } else {
   for (const box of await page.getByRole("checkbox").all()) await box.check({ force: true }).catch(() => {});
   await page.getByRole("button", { name: /^Confirm:/ }).first().click({ timeout: 8000 }).catch((e) => steps.push({ step: "confirm-click-failed", error: String(e).slice(0, 160) }));

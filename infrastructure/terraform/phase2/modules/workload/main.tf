@@ -589,7 +589,10 @@ locals {
         provider_alias     = "facebook"
         provider_namespace = "urn:waooaw:identity:${var.environment}:facebook:customer-login:v1"
       }))
-    } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, {
+      } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, var.environment == "demo" ? {
+      # Without it the activation workflow dispatcher is not registered and Complete paid activation answers 503 (WC-187 D15).
+      Temporal__Host = "ca-${var.environment}-temporal:80"
+      } : {}, {
       # Same value as phoneIdentity.internalAudience in infrastructure/identity-config/environments/<env>.json, which the issuer must stamp on every proof.
       PhoneIdentity__Audience = "waooaw-phone-identity-${var.environment}"
     }, local.whatsapp_provider_runtime, local.visitor_conversation_runtime, local.feature_settings_runtime["business-platform"], local.provider_credentials_runtime["business-platform"])
@@ -647,11 +650,11 @@ locals {
       RAZORPAY_READINESS_STATE       = contains(["demo", "uat"], var.environment) ? "READY_TEST" : "NOT_CONFIGURED"
       # Billing offers Checkout only when the merchant name and the method families are set as well as the keys; Production
       # values are entered by the Founder when the Razorpay account is verified, so they stay empty here.
-      RAZORPAY_MERCHANT_DISPLAY_NAME      = contains(["demo", "uat"], var.environment) ? "WAOOAW" : ""
-      RAZORPAY_ENABLED_METHOD_FAMILIES    = contains(["demo", "uat"], var.environment) ? "CARD,UPI" : ""
-      REDIS_URL                      = local.auth_redis_url
-      WAOOAW_ENVIRONMENT             = var.environment
-      WBE_INTERNAL_BASE_URL          = local.service_urls.billing_engine
+      RAZORPAY_MERCHANT_DISPLAY_NAME   = contains(["demo", "uat"], var.environment) ? "WAOOAW" : ""
+      RAZORPAY_ENABLED_METHOD_FAMILIES = contains(["demo", "uat"], var.environment) ? "CARD,UPI" : ""
+      REDIS_URL                        = local.auth_redis_url
+      WAOOAW_ENVIRONMENT               = var.environment
+      WBE_INTERNAL_BASE_URL            = local.service_urls.billing_engine
       }, contains(["demo", "uat"], var.environment) ? {
       # WC-176 R017: the non-secret GST identity printed on every tax invoice. Production stays unset until the Founder's
       # tax professional confirms the SAC code; with no identity the billing engine issues nothing and reconciliation reports it.
