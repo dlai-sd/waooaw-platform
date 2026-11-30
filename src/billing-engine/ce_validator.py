@@ -5,12 +5,22 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import grpc
 
 from config import Settings
+
+
+def _resolvable_name(proto_path: Path) -> str:
+    """grpc.protos_and_services takes a path relative to an entry on sys.path; an absolute path raises
+    ``TypeError: the 'package' argument is required to perform a relative import`` (WC-183, seen live on Demo)."""
+    directory = str(proto_path.parent)
+    if directory not in sys.path:
+        sys.path.insert(0, directory)
+    return proto_path.name
 
 
 class ConstitutionalValidationError(RuntimeError):
@@ -51,7 +61,7 @@ class ConstitutionalEngineValidator:
                     / "Protos"
                     / "constitutional_service.proto"
                 )
-            protobuf, protobuf_grpc = grpc.protos_and_services(str(proto_path))
+            protobuf, protobuf_grpc = grpc.protos_and_services(_resolvable_name(proto_path))
             self._protobuf = protobuf
             self._stub = protobuf_grpc.ConstitutionalServiceStub(self._channel)
         return self._protobuf, self._stub

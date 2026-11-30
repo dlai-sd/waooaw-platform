@@ -12,6 +12,7 @@ set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+GIT_COMMON="$(git rev-parse --path-format=absolute --git-common-dir)"
 BASE="${1:-origin/main}"
 failures=()
 
@@ -33,10 +34,10 @@ report() { if [ "$1" = 0 ]; then echo "PASS  $2"; else echo "FAIL  $2"; failures
 
 if [ -n "$web_files" ]; then
   image="$(local_image validation-runner-typescript)"
-  rel="$(printf '%s\n' "$web_files" | sed 's#^web/##' | tr '\n' ' ')"
-  # shellcheck disable=SC2086
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -w /workspace/web "$image" \
-    sh -c "biome format $rel && biome lint --diagnostic-level=error $rel" >/tmp/preflight-web.log 2>&1
+  # The CI gate runs biome on the whole web tree (about a second), so do the same: no per-file path lists, which break on
+  # folders such as (application) and [draftId].
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -w /workspace/web "$image" \
+    sh -c "biome format . && biome lint --diagnostic-level=error ." >/tmp/preflight-web.log 2>&1
   code=$?; report "$code" "web format and lint (biome) on $(printf '%s\n' "$web_files" | wc -l) files"
   [ "$code" = 0 ] || tail -25 /tmp/preflight-web.log
 fi
@@ -44,7 +45,7 @@ fi
 if [ -n "$cs_files" ]; then
   image="$(local_image validation-runner-dotnet)"
   # shellcheck disable=SC2086
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -w /workspace "$image" \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -w /workspace "$image" \
     csharpier check $(printf '%s ' $cs_files) >/tmp/preflight-cs.log 2>&1
   code=$?; report "$code" "C# format (csharpier) on $(printf '%s\n' "$cs_files" | wc -l) files"
   [ "$code" = 0 ] || tail -15 /tmp/preflight-cs.log
@@ -54,7 +55,7 @@ fi
 if [ -n "$py_files" ]; then
   image="$(compose_image test-runner)"
   # shellcheck disable=SC2086
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -w /workspace "$image" \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -w /workspace "$image" \
     sh -c "ruff check --config pyproject.toml $(printf '%s ' $py_files) && ruff format --check --config pyproject.toml $(printf '%s ' $py_files)" \
     >/tmp/preflight-py.log 2>&1
   code=$?; report "$code" "Python lint and format (ruff) on $(printf '%s\n' "$py_files" | wc -l) files"
@@ -66,7 +67,7 @@ for ledger in $ledgers; do
   image="$(compose_image test-runner)"
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/workspace:/workspace/scripts \
     -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
-    -v "$ROOT":/workspace -w /workspace "$image" \
+    -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -w /workspace "$image" \
     python scripts/validate_requirement_ledger.py --ledger "$ledger" --contract "$contract" --repository-root /workspace \
     >/tmp/preflight-ledger.log 2>&1
   code=$?; report "$code" "requirement ledger $ledger (digest and ids)"
@@ -76,14 +77,14 @@ done
 # Every commit message of the candidate, by the validators the commit-msg hook and CI run: C-059 traceability and commitlint
 # (CI's "Commit message lint" job also enforces subject-case, which the C-059 validator does not).
 ts_image="$(local_image validation-runner-typescript)"
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -w /workspace "$ts_image" \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -w /workspace "$ts_image" \
   commitlint --from "$BASE" --to HEAD >/tmp/preflight-commitlint.log 2>&1
 code=$?; report "$code" "commit subjects (commitlint, as CI runs it)"
 [ "$code" = 0 ] || grep -E '^(⧗|✖)' /tmp/preflight-commitlint.log | head -12
 image="$(compose_image test-runner-python 2>/dev/null || compose_image test-runner)"
 for commit in $(git rev-list --reverse "$BASE"..HEAD); do
   git log -1 --format=%B "$commit" >/tmp/preflight-message
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v /tmp/preflight-message:/tmp/commit-message:ro \
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/workspace -v "$GIT_COMMON":"$GIT_COMMON":ro -v /tmp/preflight-message:/tmp/commit-message:ro \
     -w /workspace "$image" python scripts/validate_c059.py --commit-message-file /tmp/commit-message >/tmp/preflight-commit.log 2>&1
   code=$?; report "$code" "commit message ${commit:0:8}"
   [ "$code" = 0 ] || tail -6 /tmp/preflight-commit.log

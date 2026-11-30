@@ -220,7 +220,7 @@ whole Work Contract is complete).
 |---|---|---|---|
 | WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 |
 | WC-184 | A Static Miss Must Cost Seconds, Not A Precheck Run | BUILT and tested in Docker; no live step is needed (a process change) | #675 |
-| WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #675 |
+| WC-183 | Demo Hire Walk: Defects Found Before Any Customer Saw A Price | IN PROGRESS | #676, #675 |
 | WC-182 | Demo Walk 3: Defects After The WC-181 Deployment | IN PROGRESS | #675 |
 | WC-181 | Demo Trial Walk 2: Defects After The WC-180 Deployment | OPEN | #671 |
 | WC-180 | Demo Live Walk Defects After WC-179 (Synthetic Customer End-To-End) | OPEN | none recorded |

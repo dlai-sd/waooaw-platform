@@ -109,3 +109,23 @@ def test_the_digital_marketing_image_copies_the_contracts_its_module_reads() -> 
     dockerfile = (SOURCE / "digital-marketing-agent" / "Dockerfile").read_text(encoding="utf-8")
     assert "digital-marketing-agent/contracts/ /app/contracts/" in dockerfile
     assert "digital-marketing-agent/digital_marketing/ /app/digital_marketing/" in dockerfile
+
+
+def test_no_service_passes_an_absolute_path_to_grpc_protos() -> None:
+    # grpc resolves the proto name against sys.path; an absolute path raises TypeError (seen live on Demo, WC-183).
+    offenders = {}
+    for relative, path in _service_sources():
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if re.search(r"grpc\.(protos_and_services|protos|services)\(\s*str\(", line):
+                offenders[f"{relative}:{number}"] = line.strip()
+
+    assert not offenders, f"Put the proto's directory on sys.path and pass the bare file name: {offenders}"
+
+
+def test_the_real_image_check_exists_and_covers_billing_and_the_runtime() -> None:
+    # WC-183: three faults passed every unit test and showed only after a Demo deployment. This script runs the built
+    # images' own Python and grpc tools; it needs Docker and the images, so it is run by hand and before a deployment.
+    script = (ROOT / "scripts" / "verify_images_reach_the_engine.sh").read_text(encoding="utf-8")
+    assert "tests/image/ce_adapter_e2e.py" in script and "tests/image/professional_runtime_proto_probe.py" in script
+    assert (ROOT / "tests" / "image" / "ce_adapter_e2e.py").is_file()
+    assert "x-tenant-id" in (ROOT / "tests" / "image" / "ce_adapter_e2e.py").read_text(encoding="utf-8")
