@@ -255,6 +255,104 @@ public sealed class PlatformRolesTests
         Assert.False(PlatformRoles.HasStepUp(Strong(now.ToUnixTimeSeconds(), amr: "pwd"), now));
         Assert.False(PlatformRoles.HasStepUp(new ClaimsPrincipal(new ClaimsIdentity("Test")), now));
     }
+
+    // A token as the Business Platform sees it: the Keycloak identity plus, for a person on the access list, the
+    // identity that PlatformRoleClaimsTransformation adds.
+    private static ClaimsPrincipal GoogleSignIn(DateTimeOffset authenticatedAt, string idp = "google", string emailVerified = "true", string[]? platformRoles = null, bool tokenRoleClaims = false)
+    {
+        List<Claim> claims =
+        [
+            new("sub", "google-linked-subject-1"),
+            new("email", "founder@example.org"),
+            new("email_verified", emailVerified),
+            new("auth_time", authenticatedAt.ToUnixTimeSeconds().ToString()),
+            new("acr", "0"),
+            new("idp", idp),
+        ];
+        if (tokenRoleClaims)
+            claims.AddRange([new("role", "founder"), new(ClaimTypes.Role, "founder")]);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer"));
+        if (platformRoles is not null)
+        {
+            var access = new ClaimsIdentity(PlatformRoles.ClaimSourceMarker, null, ClaimTypes.Role);
+            foreach (var role in platformRoles)
+                access.AddClaim(new Claim(ClaimTypes.Role, role));
+            principal.AddIdentity(access);
+        }
+        return principal;
+    }
+
+    [Fact]
+    public void AFounderOnTheAccessListNeedsOnlyAFreshGoogleSignIn()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.True(PlatformRoles.HasStepUp(GoogleSignIn(now, platformRoles: ["founder", "pricing_admin"]), now));
+        Assert.True(PlatformRoles.HasStepUp(GoogleSignIn(now.AddMinutes(-4), platformRoles: ["founder"]), now));
+    }
+
+    [Fact]
+    public void AStaleGoogleSignInIsRefusedEvenForTheFounder()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now.AddMinutes(-6), platformRoles: ["founder"]), now));
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now.AddHours(-8), platformRoles: ["founder"]), now));
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now.AddMinutes(5), platformRoles: ["founder"]), now));
+    }
+
+    [Fact]
+    public void AGoogleSignInOfSomeoneNotOnTheAccessListIsRefused()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now), now));
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, platformRoles: []), now));
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, platformRoles: ["pricing_admin", "operations_authority"]), now));
+    }
+
+    [Fact]
+    public void ARoleCarriedInTheTokenIsNotTheAccessList()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, tokenRoleClaims: true), now));
+    }
+
+    [Theory]
+    [InlineData("false")]
+    [InlineData("")]
+    public void AnUnverifiedGoogleEmailIsRefused(string emailVerified)
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, emailVerified: emailVerified, platformRoles: ["founder"]), now));
+    }
+
+    [Theory]
+    [InlineData("facebook")]
+    [InlineData("apple")]
+    [InlineData("Google")]
+    [InlineData("")]
+    public void OnlyAGoogleBrokeredSignInCounts(string idp)
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, idp: idp, platformRoles: ["founder"]), now));
+    }
+
+    [Fact]
+    public void ACustomerKeepsTheStrongSignInRuleEvenWithAFreshGoogleSignIn()
+    {
+        var now = DateTimeOffset.UtcNow;
+        Assert.False(PlatformRoles.HasStepUp(GoogleSignIn(now, platformRoles: ["pricing_admin"]), now));
+        var customerWithOtp = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new("sub", "customer-subject-1"),
+                new("email", "customer@example.org"),
+                new("email_verified", "true"),
+                new("auth_time", now.ToUnixTimeSeconds().ToString()),
+                new("acr", "2"),
+                new("amr", "otp"),
+            ],
+            "Bearer"
+        ));
+        Assert.True(PlatformRoles.HasStepUp(customerWithOtp, now));
+    }
 }
 
 public sealed class PlatformAccessControllerTests

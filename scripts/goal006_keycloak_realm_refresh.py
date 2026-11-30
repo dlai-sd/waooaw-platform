@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Restart Keycloak replicas that predate the realm import of this deployment.
 
-Every Demo apply drops and recreates ``waooaw_keycloak`` and the migration job re-imports the
-realm with ``kc.sh import --override true``. A Keycloak replica that was already running keeps
-its cached realm and client models, whose IDs no longer exist, so every authorization request
+Every Demo apply re-imports the realm with ``kc.sh import --override true`` (and a Demo database reset,
+when requested, recreates ``waooaw_keycloak`` first). The migration job (ADR-060) reads the existing users out and puts
+them back, so an import replaces the realm settings but never a user or a credential. A Keycloak replica that was already
+running keeps its cached realm and client models, whose IDs no longer exist, so every authorization request
 fails with "Client not found" while the revision still reports Healthy (run 41014026210). This
 gate compares each replica's creation time with the import's end time, restarts the latest ready
 revision when any replica is older, and waits until every replica is newer and ready.
