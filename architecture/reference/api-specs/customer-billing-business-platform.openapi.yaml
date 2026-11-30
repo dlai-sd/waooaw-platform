@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: WAOOAW Customer Billing Business Platform API
+  version: 1.0.0
+  summary: What a paying customer sees of billing and may do about it
+  description: |
+    Implements: work-contracts/WC-186-hire-end-to-end-customer-and-founder.md WC186-R004, R005, R006, R007, R008, R014.
+    Constitutional basis: C-023, C-026, C-038, C-059, C-063, C-088, C-090.
+
+    The signed-in customer's plan and price (GST included), status, next renewal, allowance used, renewal alert,
+    locked price, GST tax invoices and credit notes, the consequence of a pause, resume, terminate, upgrade or
+    downgrade before it is confirmed, the change itself, and the evidence export of an ended Hire. Every figure
+    is the Billing owner's, read over the signed workload identity; the customer's token is never sent to Billing.
+    The tenant comes from the session and the relationship is checked against the caller's active participation;
+    a Hire or invoice of another tenant answers as not found. Only the account owner (the relationship's Employer)
+    may pay, change, pause, terminate or ask for the consequence of those; any other participant reads only.
+    Lifecycle rules are decisions D1 to D5 of architecture/reference/product/lifecycle-commercial-policy.md.
+servers:
+  - url: https://{businessPlatformHost}
+    variables:
+      businessPlatformHost:
+        default: business-platform.invalid
+security:
+  - bearerAuth: []
+tags:
+  - name: Customer Billing
+paths:
+  /api/v1/customer/billing:
+    get:
+      tags: [Customer Billing]
+      operationId: getCustomerBilling
+      summary: The customer's hires with plan, renewal and allowance, and their invoices and credit notes
+      description: |
+        Billing that does not answer is shown per Hire as `billingAvailable: false` and invoices as
+        `documentsAvailable: false`; the response is never empty because Billing was slow.
+      responses:
+        "200":
+          description: The customer's billing
+          headers:
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingOverviewV1" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/documents/{documentId}:
+    get:
+      tags: [Customer Billing]
+      operationId: getCustomerBillingDocument
+      summary: One GST tax invoice or credit note of the customer's own tenant, laid out for download
+      parameters:
+        - { name: documentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The readable document
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [documentNumber, documentKind, contentType, body]
+                properties:
+                  documentNumber: { type: string }
+                  documentKind: { type: string, enum: [TAX_INVOICE, CREDIT_NOTE] }
+                  contentType: { type: string }
+                  body: { type: string }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/relationships/{relationshipId}/plans:
+    get:
+      tags: [Customer Billing]
+      operationId: listCustomerBillingPlans
+      summary: The plans on sale for the agent, for the account owner choosing a plan change
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Plans on sale
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schemaVersion, plans]
+                properties:
+                  schemaVersion: { type: string, enum: ["1.0"] }
+                  plans:
+                    type: array
+                    items:
+                      type: object
+                      required: [packageCode, displayName, priceInclGstPaise, billingPeriodDays]
+                      properties:
+                        packageCode: { type: string }
+                        displayName: { type: string }
+                        priceInclGstPaise: { type: integer }
+                        billingPeriodDays: { type: integer }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/relationships/{relationshipId}/consequence:
+    post:
+      tags: [Customer Billing]
+      operationId: previewCustomerBillingChange
+      summary: What a change would do, computed by the lifecycle policy, before the customer confirms it
+      description: Writes nothing. Account owner only.
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerBillingChangeRequestV1" }
+      responses:
+        "200":
+          description: The consequence, with the policy rules it applies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingConsequenceV1" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/relationships/{relationshipId}/changes:
+    post:
+      tags: [Customer Billing]
+      operationId: submitCustomerBillingChange
+      summary: Pause, resume, terminate, upgrade or downgrade, after the customer has acknowledged the consequence
+      description: |
+        Account owner only; `acknowledged` must be true. Idempotent on `Idempotency-Key`: a second click with the
+        same key returns the first receipt (`replayed: true`). The Billing owner records the command and its
+        figures to the paise as the evidence.
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerBillingChangeRequestV1" }
+      responses:
+        "200":
+          description: Replayed receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingReceiptV1" }
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingReceiptV1" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/relationships/{relationshipId}/evidence-export:
+    post:
+      tags: [Customer Billing]
+      operationId: requestCustomerBillingEvidenceExport
+      summary: Export the evidence of an ending or ended Hire, available for the policy's window after service ends
+      description: Refused with 410 `EXPORT_WINDOW_CLOSED` after the 90 days of policy D2.
+      parameters:
+        - { name: relationshipId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                purpose: { type: [string, "null"], maxLength: 200 }
+      responses:
+        "200":
+          description: The export
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "404": { $ref: "#/components/responses/Problem" }
+        "410": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  responses:
+    Problem:
+      description: A plain-words refusal; nothing was changed
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [code, detail]
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              code: { type: string }
+              detail: { type: string }
+  schemas:
+    CustomerBillingChangeRequestV1:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [PAUSE, RESUME, TERMINATE, UPGRADE, DOWNGRADE] }
+        targetPackageCode: { type: [string, "null"], description: "Required for UPGRADE and DOWNGRADE, refused otherwise" }
+        componentIds: { type: [array, "null"], items: { type: string } }
+        acknowledged: { type: boolean, description: "Required true on /changes" }
+    CustomerBillingConsequenceV1:
+      type: object
+      required: [schemaVersion, commandKind, status, rules]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        commandKind: { type: string }
+        status: { type: string, enum: [COMPLETED, PENDING, REJECTED, BLOCKED, UNAVAILABLE] }
+        effectiveAt: { type: string, format: date-time }
+        creditFeePaise: { type: integer, description: "Pause: credited to the next invoice, never to the card (D1)" }
+        refundFeePaise: { type: integer, description: "Terminate: always 0 mid-period (D2)" }
+        proratedFeeDifferencePaise: { type: [integer, "null"], description: "Upgrade: charged pro rata at once (D4)" }
+        exportAvailableUntil: { type: string, format: date-time }
+        blockedReason: { type: string }
+        blockedReasonText: { type: string }
+        rules:
+          type: object
+          properties:
+            pauseMaxDays: { type: integer }
+            exportWindowDays: { type: integer }
+            priceChangeNoticeDays: { type: integer }
+    CustomerBillingReceiptV1:
+      type: object
+      required: [schemaVersion, commandKind, status, replayed]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        commandId: { type: [string, "null"], format: uuid }
+        commandKind: { type: string }
+        status: { type: string }
+        replayed: { type: boolean }
+        effectiveAt: { type: [string, "null"] }
+        creditFeePaise: { type: [integer, "null"] }
+        refundFeePaise: { type: [integer, "null"] }
+        proratedFeeDifferencePaise: { type: [integer, "null"] }
+        exportAvailableUntil: { type: [string, "null"] }
+        blockedReason: { type: string }
+    CustomerBillingOverviewV1:
+      type: object
+      required: [schemaVersion, hires, documentsAvailable, documents]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        hires:
+          type: array
+          items:
+            type: object
+            required: [relationshipId, agentName, relationshipState, canManage, billingAvailable]
+            properties:
+              relationshipId: { type: string, format: uuid }
+              agentName: { type: string }
+              relationshipState: { type: string }
+              canManage: { type: boolean }
+              billingAvailable: { type: boolean }
+              billing: { type: [object, "null"], additionalProperties: true }
+              allowance: { type: [object, "null"], additionalProperties: true }
+        documentsAvailable: { type: boolean }
+        documents:
+          type: array
+          items:
+            type: object
+            properties:
+              documentId: { type: string, format: uuid }
+              documentNumber: { type: string }
+              documentKind: { type: string, enum: [TAX_INVOICE, CREDIT_NOTE] }
+              issuedAt: { type: string, format: date-time }
+              totalPaise: { type: integer }
+              originalDocumentId: { type: [string, "null"], format: uuid }

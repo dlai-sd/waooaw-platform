@@ -33,6 +33,7 @@ EMPLOYMENT_ADAPTER_SPEC = REPO_ROOT / "architecture/reference/api-specs/conversa
 WBE_PRICING_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-pricing-admin.openapi.yaml"
 WBE_WALLET_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-wallet-private.openapi.yaml"
 WBE_MONEY_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-money-controls.openapi.yaml"
+WBE_FOUNDER_SALES_SPEC = REPO_ROOT / "architecture/reference/api-specs/wbe-founder-sales.openapi.yaml"
 WBE_EMPLOYMENT_SPEC = REPO_ROOT / "architecture/reference/api-specs/conversational-employment-wbe.openapi.yaml"
 # x-internal operations in the PR spec that Business Platform never calls (no caller in
 # src/business-platform), so the registry correctly stays fail-closed with no grant until a
@@ -108,6 +109,7 @@ def test_registry_exactly_matches_private_f4_operations() -> None:
     expected["billing-engine"] |= _operations(WBE_PRICING_SPEC, "/internal/v1/pricing/")
     expected["billing-engine"] |= _operations(WBE_WALLET_SPEC, "/internal/v1/")
     expected["billing-engine"] |= _operations(WBE_MONEY_SPEC, "/internal/v1/money/")
+    expected["billing-engine"] |= _operations(WBE_FOUNDER_SALES_SPEC, "/internal/v1/founder/")
     for target in ("billing-engine", "professional-runtime", "domain-adapter-dma"):
         expected[target].add(("GET", "/internal/v1/service-link", "probeServiceLink", 1))
     expected["domain-adapter-dma"] |= _operations(EMPLOYMENT_ADAPTER_SPEC, "/internal/v1/", require_internal=False)

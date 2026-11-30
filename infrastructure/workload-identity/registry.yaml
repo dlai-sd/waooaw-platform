@@ -147,8 +147,15 @@ route_grants:
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/money/gate", operation: wbeSetMoneyGate, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/money/discrepancies", operation: wbeListMoneyDiscrepancies, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/money/discrepancies/{discrepancyId}/resolve", operation: wbeResolveMoneyDiscrepancy, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/founder/hires", operation: wbeFounderListHires, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/founder/hires/{relationshipId}", operation: wbeFounderGetHire, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/founder/money/overview", operation: wbeFounderMoneyOverview, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/founder/alert-feed", operation: wbeFounderAlertFeed, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/founder/packages/{versionId}/hire-impact", operation: wbeFounderPackageHireImpact, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/tax-documents", operation: wbeListTaxDocuments, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/tax-documents/{documentId}", operation: wbeGetTaxDocument, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/customer-billing/relationships/{relationshipId}", operation: wbeGetCustomerBilling, contract_major: 1 }
+  - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/customer-billing/relationships/{relationshipId}/consequence", operation: wbePreviewCustomerLifecycle, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/real-work/spend/authorize", operation: wbeAuthorizeSpend, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/real-work/spend/reserve", operation: wbeReserveSpend, contract_major: 1 }
   - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/real-work/spend/charge", operation: wbeChargeSpend, contract_major: 1 }
