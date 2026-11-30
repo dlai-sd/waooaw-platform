@@ -58,7 +58,10 @@ describe('conversation server boundary', () => {
         hasMore: false,
       });
       const { GET } = await import('./[relationshipId]/route');
-      const response = await GET(new NextRequest(`http://localhost/api/conversations/${relationshipId}?limit=40`), params);
+      const response = await GET(
+        new NextRequest(`http://localhost/api/conversations/${relationshipId}?limit=40`),
+        params
+      );
       const page = await response.json();
 
       expect(response.status).toBe(200);
