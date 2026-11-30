@@ -1,0 +1,40 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-184
+contract_path: work-contracts/WC-184-static-miss-costs-seconds.md
+contract_digest: 7c95ffc55b81a427858414fb4e646d61d3dbfa96dd995c2bc35f0ca5efb3ab34
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded cost from a real preparation run, an automated test in Docker that models the failing scenario, and a fault-injection run of the new tool; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: None; this is preparation tooling and needs no deployment
+  residual_risk: The next real preparation proves the saving; the tests pin the behaviour, not the clock
+  completion_rule: The tests pass at the exact head recorded in the PR body and the preflight passes on the PR's own branch
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC184-R001
+    source: WC-184 Canonical Requirement Index, R001
+    observable_outcome: 'A static preflight on the changed files runs in about five seconds in Docker, in the gates own scope, and PR preparation runs it first.'
+    test_path_or_plan: 'tests/pipeline/test_preflight_changed.py (wiring, scope, Docker-only); scripts/preflight_changed.sh run on this branch (passed) and with an injected unformatted web file (failed).'
+
+  - <<: *defaults
+    requirement_id: WC184-R002
+    source: WC-184 Canonical Requirement Index, R002
+    observable_outcome: 'A failed static gate stops running test nodes and reports at once; a failed test node lets its siblings finish; the behaviour can be switched off.'
+    test_path_or_plan: 'tests/pipeline/test_precheck_orchestrator.py (test_a_failed_static_gate_stops_running_test_nodes_and_reports_at_once, test_a_failed_test_node_lets_the_other_nodes_finish_so_every_failure_is_reported_once, test_fail_fast_can_be_switched_off).'
+
+  - <<: *defaults
+    requirement_id: WC184-R003
+    source: WC-184 Canonical Requirement Index, R003
+    observable_outcome: 'A precheck run leaves no tracked file modified: per-run plan files are untracked and new per-run evidence directories are ignored.'
+    test_path_or_plan: 'git status after the preparation of this PR shows no modified test-results file; the existing tests/validation_control/test_local_catalog_gate.py and tests/pipeline suites pass (3,389).'
+
+  - <<: *defaults
+    requirement_id: WC184-R004
+    source: WC-184 Canonical Requirement Index, R004
+    observable_outcome: 'The rules cannot drift: they are enforced by tests and recorded as V11 and V12 in the CI validation speed policy.'
+    test_path_or_plan: 'tests/pipeline/test_preflight_changed.py and tests/pipeline/test_precheck_orchestrator.py; standards/CI-VALIDATION-SPEED-POLICY.md rows V11 and V12.'

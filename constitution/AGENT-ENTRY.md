@@ -43,7 +43,7 @@ AUTONOMOUS_HALT: false
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
 Last update: 2026-11-29 — WC-181 Demo Trial Walk 2: Defects After The WC-180 Deployment delivered
 Latest completed sprint: WC-181 — Demo Trial Walk 2: Defects After The WC-180 Deployment (PR #671 merged as 53fc213d76)
-Latest recorded Work Contract: WC-183 — Demo Hire Walk: Defects Found Before Any Customer Saw A Price (no merged PR recorded)
+Latest recorded Work Contract: WC-184 — A Static Miss Must Cost Seconds, Not A Precheck Run (no merged PR recorded)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 59 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)

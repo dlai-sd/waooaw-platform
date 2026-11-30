@@ -21,6 +21,22 @@ socket_gid="$(stat -c '%g' "$docker_socket")"
 user_id="$(id -u)"
 
 cd "$repository_root"
+
+# WC-183: the cheap static checks first (about five seconds), so a formatting, lint, ledger or commit-message miss never
+# costs a full precheck run. Skip only with WAOOAW_SKIP_PREFLIGHT=1 (for a re-bind of an already prepared head).
+if [[ " $* " != *" --preflight-only "* && "${WAOOAW_SKIP_PREFLIGHT:-}" != "1" ]]; then
+  preflight_base="origin/main"
+  previous_argument=""
+  for argument in "$@"; do
+    if [[ "$previous_argument" == "--base" ]]; then preflight_base="$argument"; fi
+    previous_argument="$argument"
+  done
+  if ! bash "$repository_root/scripts/preflight_changed.sh" "$preflight_base"; then
+    printf 'PR body preparation failed: the static preflight failed; fix it and run again (nothing expensive was started)\n' >&2
+    exit 1
+  fi
+fi
+
 GH_TOKEN="$github_token" docker compose --profile test run --rm --no-deps \
   --user "$user_id:$socket_gid" \
   -e DOCKER_HOST="unix://$docker_socket" \

@@ -37,6 +37,10 @@ test-results/wc079/
 test-results/wc083/
 test-results/wc083-current/
 test-results/pr-body*
+# Written fresh by every pre-check run (WC-183): tracking them made the tree dirty and blocked PR binding.
+# Runs already referenced by work-contract ledgers stay tracked; only new runs are ignored.
+test-results/wc104/local-plans/
+test-results/wc109/runs/
 
 # ─── OS / editor ─────────────────────────────────────────────────────────────
 .DS_Store

@@ -794,3 +794,56 @@ def test_rollback_and_injected_triggers(tmp_path: Path) -> None:
 
     assert manifest["mode"] == "serial"
     assert manifest["reuse_enabled"] is False
+
+
+def static_node(name: str, source: str) -> PrecheckNode:
+    return PrecheckNode(name=name, command=(sys.executable, "-c", source), heavy=False)
+
+
+def test_a_failed_static_gate_stops_running_test_nodes_and_reports_at_once(tmp_path: Path) -> None:
+    # WC-183: a formatting miss found in seconds used to wait for a ten minute test suite whose result was thrown away.
+    started = time.monotonic()
+    manifest = run(
+        [
+            python_node("slow_suite", "import time; time.sleep(60)"),
+            static_node("format_check", "import time, sys; time.sleep(0.5); print('Formatter would have printed', file=sys.stderr); sys.exit(1)"),
+        ],
+        tmp_path / "artifacts",
+        preflight=lambda: (True, []),
+    )
+
+    assert time.monotonic() - started < 20
+    statuses = {node["name"]: node["status"] for node in manifest["nodes"]}
+    assert statuses == {"slow_suite": "SUPPRESSED_FAILURE", "format_check": "FAIL"}
+    assert manifest["first_causal_failure"] == "format_check"
+    suppressed = next(node for node in manifest["nodes"] if node["name"] == "slow_suite")
+    assert suppressed["reason"] == "stopped after a static gate failed the candidate"
+
+
+def test_a_failed_test_node_lets_the_other_nodes_finish_so_every_failure_is_reported_once(tmp_path: Path) -> None:
+    manifest = run(
+        [
+            python_node("slow_suite", "import time; time.sleep(1.5)"),
+            python_node("failing_suite", "import time, sys; time.sleep(0.3); sys.exit(1)"),
+        ],
+        tmp_path / "artifacts",
+        preflight=lambda: (True, []),
+    )
+
+    statuses = {node["name"]: node["status"] for node in manifest["nodes"]}
+    assert statuses == {"slow_suite": "PASS", "failing_suite": "FAIL"}
+
+
+def test_fail_fast_can_be_switched_off(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WC100_FAIL_FAST", "0")
+    manifest = run(
+        [
+            python_node("slow_suite", "import time; time.sleep(1.5)"),
+            static_node("format_check", "import time, sys; time.sleep(0.3); sys.exit(1)"),
+        ],
+        tmp_path / "artifacts",
+        preflight=lambda: (True, []),
+    )
+
+    statuses = {node["name"]: node["status"] for node in manifest["nodes"]}
+    assert statuses == {"slow_suite": "PASS", "format_check": "FAIL"}
