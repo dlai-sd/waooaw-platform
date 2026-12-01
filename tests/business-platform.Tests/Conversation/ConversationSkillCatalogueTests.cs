@@ -153,18 +153,20 @@ public sealed class ConversationSkillCatalogueTests
     }
 
     [Fact]
-    public async Task ASkillWithAModelOperationIsNotDerived()
+    public async Task ASkillWithAModelOperationIsStillDerivedAdviceOnly()
     {
-        await AssertNotDerivedAsync(
-            new TrialConversationOptions
-            {
-                AdjustAdmission = admission =>
-                    admission["skillManifest"]![0]!["conversationOperation"] = JsonNode.Parse(
-                        """{"kind":"PROFESSIONAL_RESPONSE"}"""
-                    ),
-            },
-            ConversationSkillReason.SkillHasConversationOperation
+        using var fixture = await TrialConversationFixture.CreateAsync();
+        await using var db = fixture.Factory.CreateDbContext();
+
+        var derivation = await fixture.Catalogue.DeriveTrialSkillsAsync(
+            db,
+            await fixture.RelationshipAsync(),
+            fixture.Caller,
+            CancellationToken.None
         );
+
+        Assert.Equal("CUSTOMER_PROFILING", Assert.Single(derivation.Skills).SkillId);
+        Assert.Null(derivation.ReasonCode);
     }
 
     [Fact]

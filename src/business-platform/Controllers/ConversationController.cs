@@ -474,9 +474,58 @@ public sealed class ConversationController : ControllerBase
     private bool TryGetIdempotencyKey(out Guid idempotencyKey) =>
         Guid.TryParse(Request.Headers["Idempotency-Key"].FirstOrDefault(), out idempotencyKey);
 
-    private IActionResult MapProblem(Exception exception, Guid correlationId) =>
+    private IActionResult MapProblem(Exception exception, Guid correlationId)
+    {
+        LogRefusal(exception, correlationId);
+        return MapProblemCore(exception, correlationId);
+    }
+
+    // Logs the reason code and a hashed relationship, never message content, so a refusal is diagnosable from the log.
+    private void LogRefusal(Exception exception, Guid correlationId)
+    {
+        var reason = exception switch
+        {
+            OperationalMandateUnavailableException mandate => mandate.Reason,
+            ConversationExecutionUnavailableException execution => execution.Reason,
+            _ => null,
+        };
+        if (reason is null)
+            return;
+        var logger = HttpContext.RequestServices?.GetService<ILogger<ConversationController>>();
+        var relationship = HttpContext.Request.RouteValues.TryGetValue(
+            "relationshipId",
+            out var value
+        )
+            ? Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty)
+                )
+            )[..12]
+            : "none";
+        var inner = exception.InnerException;
+        var detail = inner?.Message ?? "none";
+        logger?.LogWarning(
+            "conversation.refused reason={Reason} relationship={Relationship} cause={Cause} detail={Detail} correlationId={CorrelationId}",
+            reason,
+            relationship,
+            inner?.GetType().Name ?? "none",
+            detail.Length > 200 ? detail[..200] : detail,
+            correlationId
+        );
+    }
+
+    private IActionResult MapProblemCore(Exception exception, Guid correlationId) =>
         exception switch
         {
+            OperationalMandateUnavailableException
+            {
+                Reason: ConversationRefusalReason.NoAcceptedSkill
+            } => ConversationProblem(
+                StatusCodes.Status409Conflict,
+                "CONVERSATION_STATE_CONFLICT",
+                "Enable a skill first.",
+                correlationId
+            ),
             ConversationRequestException => ConversationProblem(
                 StatusCodes.Status400BadRequest,
                 "CONVERSATION_REQUEST_INVALID",

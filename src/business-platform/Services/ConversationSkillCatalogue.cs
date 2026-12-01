@@ -286,8 +286,9 @@ public sealed class ConversationSkillCatalogue(
         if (bound.Count > 1)
             return Rejected(ConversationSkillReason.SkillVersionAmbiguous);
         var entry = bound[0];
-        if (entry.TryGetProperty("conversationOperation", out _))
-            return Rejected(ConversationSkillReason.SkillHasConversationOperation);
+        // A skill that declares a model operation is still advice-only in a Trial: the Trial mandate never carries the
+        // operation, so Professional Runtime answers from the deterministic induction and no model is called (ADR-059
+        // amendment accepted by the Founder, WC-188). Accepting the skill is what brings the operation in.
         if (!entry.TryGetProperty("tools", out var tools) || tools.ValueKind != JsonValueKind.Array)
             return Rejected(ConversationSkillReason.SkillToolsUndeclared);
         if (tools.GetArrayLength() > 0)

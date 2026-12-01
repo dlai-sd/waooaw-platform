@@ -274,6 +274,55 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
             CancellationToken ct
         ) => Task.FromResult<JsonElement?>(null);
 
+        private readonly Dictionary<(Guid, Guid), JsonObject> _profiles = [];
+
+        public Task<JsonElement?> GetProfileAsync(
+            Guid tenantId,
+            Guid customerId,
+            string actorSubject,
+            string correlationId,
+            CancellationToken ct
+        ) =>
+            Task.FromResult(
+                Down
+                    ? null
+                    : Json(
+                        new JsonObject
+                        {
+                            ["profile"] = _profiles.TryGetValue((tenantId, customerId), out var p)
+                                ? JsonNode.Parse(p.ToJsonString())
+                                : null,
+                        }
+                    )
+            );
+
+        public Task<CustomerBillingProfileWrite?> PutProfileAsync(
+            Guid tenantId,
+            Guid customerId,
+            string actorSubject,
+            string correlationId,
+            string bodyJson,
+            CancellationToken ct
+        )
+        {
+            if (Down)
+                return Task.FromResult<CustomerBillingProfileWrite?>(null);
+            var body = JsonNode.Parse(bodyJson)!.AsObject();
+            if (string.IsNullOrWhiteSpace((string?)body["legalName"]))
+                return Task.FromResult<CustomerBillingProfileWrite?>(
+                    new CustomerBillingProfileWrite(422, null, "LEGAL_NAME_REQUIRED")
+                );
+            body["updatedAt"] = "2027-01-01T00:00:00Z";
+            _profiles[(tenantId, customerId)] = body;
+            return Task.FromResult<CustomerBillingProfileWrite?>(
+                new CustomerBillingProfileWrite(
+                    200,
+                    Json(new JsonObject { ["profile"] = body.DeepClone() }),
+                    null
+                )
+            );
+        }
+
         private static JsonElement? Json(JsonObject value) =>
             JsonDocument.Parse(value.ToJsonString()).RootElement.Clone();
     }
@@ -718,6 +767,134 @@ public sealed class CustomerBillingPostgresTests : IAsyncLifetime
         Assert.Equal(400, noKey.StatusCode);
         Assert.Empty(_billing.Submissions);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
+    }
+
+    [Fact]
+    public async Task TheBillingProfileIsSavedAndReadOnlyForTheSignedInCustomerAndRefusalsKeepTheirCodes()
+    {
+        var a = await SeedAsync();
+        var b = await SeedAsync();
+        var controller = Controller(Service(), a, a.OwnerId);
+
+        var empty = Assert.IsType<OkObjectResult>(await controller.ProfileAsync(default));
+        Assert.Null(((JsonObject)empty.Value!)["profile"]);
+
+        var saved = Assert.IsType<OkObjectResult>(
+            await controller.SaveProfileAsync(
+                new CustomerBillingProfileRequest("Asha Traders Pvt Ltd", null, null, "29"),
+                default
+            )
+        );
+        Assert.Equal(
+            "Asha Traders Pvt Ltd",
+            (string?)((JsonObject)saved.Value!)["profile"]!["legalName"]
+        );
+        var again = Assert.IsType<OkObjectResult>(await controller.ProfileAsync(default));
+        Assert.Equal("29", (string?)((JsonObject)again.Value!)["profile"]!["stateCode"]);
+
+        var other = Assert.IsType<OkObjectResult>(
+            await Controller(Service(), b, b.OwnerId).ProfileAsync(default)
+        );
+        Assert.Null(((JsonObject)other.Value!)["profile"]);
+
+        var refused = Assert.IsType<ObjectResult>(
+            await controller.SaveProfileAsync(
+                new CustomerBillingProfileRequest(" ", null, null, "29"),
+                default
+            )
+        );
+        Assert.Equal(422, refused.StatusCode);
+        _billing.Down = true;
+        var down = Assert.IsType<ObjectResult>(await controller.ProfileAsync(default));
+        Assert.Equal(503, down.StatusCode);
+    }
+
+    private async Task<EmploymentRelationshipSummaryResponse> ListedAsync(
+        Customer customer,
+        FakeBilling? billing = null
+    )
+    {
+        var relationships = new EmploymentRelationshipService(
+            _factory,
+            new RecordingRelationshipConstitutionalGateway(),
+            NullLogger<EmploymentRelationshipService>.Instance
+        );
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(
+                new ClaimsIdentity(
+                    [new Claim(ClaimTypes.NameIdentifier, customer.OwnerId.ToString())],
+                    "Test"
+                )
+            ),
+        };
+        context.Items[TenantIsolationMiddleware.TenantIdItemKey] = customer.TenantId.ToString();
+        var controller = new EmploymentRelationshipsController(
+            relationships,
+            commercial: Service(billing)
+        )
+        {
+            ControllerContext = new ControllerContext { HttpContext = context },
+        };
+        var ok = Assert.IsType<OkObjectResult>(await controller.ListAsync(null, 20, default));
+        return Assert.Single(((EmploymentRelationshipCollectionResponse)ok.Value!).Items);
+    }
+
+    [Fact]
+    public async Task MyAgentsSaysPausedUntilTheDateBillingReportsWhileTheRelationshipStaysActive()
+    {
+        var a = await SeedAsync();
+        _billing.Add(
+            a,
+            new JsonObject { ["state"] = "PAUSED", ["pauseEndsAt"] = "2027-01-20T00:00:00Z" }
+        );
+
+        var item = await ListedAsync(a);
+
+        Assert.Equal("ACTIVE", item.LifecycleState);
+        Assert.Equal("PAUSED", item.CommercialState);
+        Assert.Equal(DateTimeOffset.Parse("2027-01-20T00:00:00Z"), item.CommercialStateUntil);
+        Assert.Equal("PAUSED", item.AvailabilityState);
+        Assert.Equal("Paused until 20 January 2027.", item.BillingSummary);
+    }
+
+    [Fact]
+    public async Task MyAgentsSaysEndingOnTheDateBillingReports()
+    {
+        var a = await SeedAsync();
+        _billing.Add(
+            a,
+            new JsonObject
+            {
+                ["state"] = "TERMINATING",
+                ["termination"] = new JsonObject { ["endsAt"] = "2027-01-31T00:00:00Z" },
+            }
+        );
+
+        var item = await ListedAsync(a);
+
+        Assert.Equal("ACTIVE", item.LifecycleState);
+        Assert.Equal("ENDING", item.CommercialState);
+        Assert.Equal(DateTimeOffset.Parse("2027-01-31T00:00:00Z"), item.CommercialStateUntil);
+        Assert.Equal("AVAILABLE", item.AvailabilityState);
+        Assert.Equal("Ending on 31 January 2027.", item.BillingSummary);
+    }
+
+    [Fact]
+    public async Task MyAgentsAddsNothingForAnActiveHireOrWhenBillingDoesNotAnswer()
+    {
+        var active = await SeedAsync();
+        _billing.Add(active, Active());
+        var paused = await SeedAsync();
+        _billing.Add(paused, new JsonObject { ["state"] = "PAUSED" });
+
+        var running = await ListedAsync(active);
+        var unreachable = await ListedAsync(paused, new FakeBilling { Down = true });
+
+        Assert.Null(running.CommercialState);
+        Assert.Null(running.CommercialStateUntil);
+        Assert.Null(unreachable.CommercialState);
+        Assert.Equal("ACTIVE", unreachable.LifecycleState);
     }
 
     private static CustomerBillingController Controller(

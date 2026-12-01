@@ -157,6 +157,10 @@ public sealed class DomainAdapterExperienceManifestSource
         var key = (request.AgentType, request.AgentVersion, request.ManifestVersion);
         if (_cache.TryGetValue(key, out var cached))
             return AdmittedManifestResult.Found(cached);
+        // The adapter requires a UUID correlation id; a caller's trace id is not one, and only a success is cached.
+        var correlationId = Guid.TryParse(request.CorrelationId, out var parsedCorrelation)
+            ? parsedCorrelation.ToString("D")
+            : Guid.NewGuid().ToString("D");
         var context = new DelegatedRequestContext(
             request.ActorSubject,
             request.EffectiveRole,
@@ -167,7 +171,7 @@ public sealed class DomainAdapterExperienceManifestSource
             Guid.NewGuid().ToString("D"),
             null,
             new Dictionary<string, string> { ["manifest"] = request.ManifestVersion },
-            request.CorrelationId
+            correlationId
         );
         var envelope = _identity.Sign(
             context,
@@ -185,7 +189,7 @@ public sealed class DomainAdapterExperienceManifestSource
             + $"&manifestVersion={Uri.EscapeDataString(request.ManifestVersion)}";
         using var message = new HttpRequestMessage(HttpMethod.Get, Route + query);
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", envelope);
-        message.Headers.Add("X-Correlation-ID", request.CorrelationId);
+        message.Headers.Add("X-Correlation-ID", correlationId);
         try
         {
             using var response = await _client.SendAsync(message, ct);
@@ -196,6 +200,10 @@ public sealed class DomainAdapterExperienceManifestSource
                 LogVersionGap(key);
                 return AdmittedManifestResult.VersionUnsupported;
             }
+            if (response.StatusCode == HttpStatusCode.UnprocessableEntity)
+                _logger?.LogWarning(
+                    "manifest_request_invalid status=422 dependency=IAdmittedExperienceManifestSource; the adapter rejected the request shape, no content logged"
+                );
             if (response.StatusCode != HttpStatusCode.OK)
                 return AdmittedManifestResult.Unavailable;
             var document = await JsonDocument.ParseAsync(

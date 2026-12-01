@@ -235,7 +235,9 @@ public sealed record EmploymentRelationshipSummaryResponse(
     string BillingSummary,
     string NextActionLabel,
     DateTimeOffset LastAuthoritativelyConfirmedAt,
-    CustomerPortalDestinationResponse ResumeTarget
+    CustomerPortalDestinationResponse ResumeTarget,
+    string? CommercialState = null,
+    DateTimeOffset? CommercialStateUntil = null
 );
 
 public sealed record EmploymentRelationshipCollectionResponse(
@@ -295,10 +297,12 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         RelationshipConfigurationService? configuration = null,
         IProfessionalCatalog? professionalCatalog = null,
         MyAgentsSelectionService? selections = null,
-        CustomerEngagementAdmissionService? customerEngagementAdmission = null
+        CustomerEngagementAdmissionService? customerEngagementAdmission = null,
+        CustomerBillingService? commercial = null
     )
     {
         _service = service;
+        _commercial = commercial;
         _customerEngagementAdmission = customerEngagementAdmission;
         _trials = trials;
         _contracts = contracts;
@@ -313,6 +317,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
     }
 
     private readonly MyAgentsSelectionService? _selections;
+    private readonly CustomerBillingService? _commercial;
 
     [HttpGet]
     [CustomerIdentityRoute(requiresMembership: true)]
@@ -352,6 +357,12 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                     page.Items.Select(item => item.Relationship.RelationshipId).ToArray(),
                     cancellationToken
                 );
+            var lifecycles = await CommercialLifecyclesAsync(
+                tenantId,
+                participantId,
+                page.Items.Select(item => item.Relationship),
+                cancellationToken
+            );
             var items = page
                 .Items.Select(item =>
                     ToPortalSummary(
@@ -365,7 +376,8 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                             ? status
                             : item.TrialStatus,
                         item.EnabledSkillCount,
-                        item.PendingSkillCount
+                        item.PendingSkillCount,
+                        lifecycles.GetValueOrDefault(item.Relationship.RelationshipId)
                     )
                 )
                 .ToArray();
@@ -1650,6 +1662,46 @@ public sealed class EmploymentRelationshipsController : ControllerBase
     private bool TryGetParticipantId(out Guid participantId) =>
         CustomerParticipant.TryGetId(HttpContext, out participantId);
 
+    /// <summary>Billing's pause and end are not relationship transitions, so My Agents asks billing; a billing outage leaves the relationship state as it was.</summary>
+    private async Task<IReadOnlyDictionary<Guid, CommercialLifecycle>> CommercialLifecyclesAsync(
+        Guid tenantId,
+        Guid participantId,
+        IEnumerable<EmploymentRelationship> relationships,
+        CancellationToken cancellationToken
+    )
+    {
+        var running = relationships
+            .Where(item =>
+                item.State
+                    is EmploymentRelationshipState.Active
+                        or EmploymentRelationshipState.Paused
+            )
+            .Select(item => item.RelationshipId)
+            .ToArray();
+        if (_commercial is null || running.Length == 0)
+            return new Dictionary<Guid, CommercialLifecycle>();
+        var correlation = Guid.TryParse(
+            Request.Headers["X-Correlation-ID"].FirstOrDefault(),
+            out var supplied
+        )
+            ? supplied.ToString("D")
+            : Guid.NewGuid().ToString("D");
+        var subject = User.FindFirstValue("sub") ?? participantId.ToString("D");
+        try
+        {
+            return await _commercial.CommercialLifecyclesAsync(
+                new CustomerBillingAccess(tenantId, participantId, subject, correlation),
+                running,
+                cancellationToken
+            );
+        }
+        catch (Exception exception)
+            when (exception is HttpRequestException or InvalidOperationException)
+        {
+            return new Dictionary<Guid, CommercialLifecycle>();
+        }
+    }
+
     private bool TryGetContinuityIdentity(out ChannelContinuityIdentity identity)
     {
         identity = default!;
@@ -1806,7 +1858,8 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         string? currentGoalSummary,
         string? trialStatus,
         int enabledSkillCount,
-        int pendingSkillCount
+        int pendingSkillCount,
+        CommercialLifecycle? commercial = null
     )
     {
         var availability = relationship.State switch
@@ -1814,6 +1867,7 @@ public sealed class EmploymentRelationshipsController : ControllerBase
             EmploymentRelationshipState.Paused => "PAUSED",
             EmploymentRelationshipState.StoppedEmergency => "STOPPED",
             EmploymentRelationshipState.Terminated => "UNAVAILABLE",
+            _ when commercial?.State == CommercialLifecycle.Paused => "PAUSED",
             _ => "AVAILABLE",
         };
         var resumeSurface = relationship.State switch
@@ -1889,10 +1943,26 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                 : null,
             blockerSummary,
             "No evidenced performance summary is available yet.",
-            "No current billing amount is available in this summary.",
+            BillingSummaryOf(commercial),
             nextActionLabel,
             relationship.UpdatedAt,
-            new CustomerPortalDestinationResponse(resumeSurface, relationship.RelationshipId)
+            new CustomerPortalDestinationResponse(resumeSurface, relationship.RelationshipId),
+            commercial?.State,
+            commercial?.Until
         );
+    }
+
+    private static string BillingSummaryOf(CommercialLifecycle? commercial)
+    {
+        if (commercial is null)
+            return "No current billing amount is available in this summary.";
+        var until =
+            commercial.Until?.UtcDateTime.ToString(
+                "d MMMM yyyy",
+                System.Globalization.CultureInfo.InvariantCulture
+            ) ?? "a date billing will confirm";
+        return commercial.State == CommercialLifecycle.Paused
+            ? $"Paused until {until}."
+            : $"Ending on {until}.";
     }
 }

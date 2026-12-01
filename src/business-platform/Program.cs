@@ -58,6 +58,16 @@ if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
         .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
         .ProtectKeysWithCertificate(certificate);
 }
+else
+{
+    // No key store is configured (Demo runs one replica): keys live in memory on purpose, so a focus reference or a
+    // protected value from before a restart cannot be read afterwards. Persist keys with a certificate if a second
+    // replica is ever added.
+    builder
+        .Services.AddDataProtection()
+        .SetApplicationName("WAOOAW.BusinessPlatform")
+        .UseEphemeralDataProtectionProvider();
+}
 
 var otlpEndpoint =
     builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] ?? builder.Configuration["OTLP_ENDPOINT"];
@@ -956,6 +966,7 @@ Waooaw.WorkloadIdentity.InferenceWorkloadValidator.ConfigureTransport(
 builder.Services.AddScoped<ConversationInferenceEvidence>();
 builder.Services.AddScoped<ConversationEnvironmentSpendOwner>();
 builder.Services.AddScoped<IConversationInferenceOwner, ConversationInferenceOwner>();
+builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();
 builder.Services.AddScoped<IConversationExecutionReconciliationGateway>(services =>

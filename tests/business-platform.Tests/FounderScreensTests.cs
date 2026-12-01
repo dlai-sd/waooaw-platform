@@ -348,6 +348,36 @@ public sealed class FounderScreensTests
     }
 
     [Fact]
+    public async Task A_pricing_version_waiting_for_the_Founder_is_alerted_on_submit_and_cleared_when_it_leaves_the_feed()
+    {
+        var harness = Create(["founder"], false);
+        var waiting = new List<(string, string)>
+        {
+            ("PRICING_AWAITING_AUTHORIZATION", "PRICING_AWAITING_AUTHORIZATION:ver_1"),
+            ("PAYMENT_FAILED", "PAYMENT_FAILED:evt_1"),
+        };
+        harness.Gateway.Respond = _ => Feed(waiting.ToArray());
+        var actor = new PricingAdminActor("founder-subject-1", Guid.NewGuid(), false, true, false);
+
+        var submitted = await harness.Alerts.EvaluateAsync(actor, default);
+        var pricing = submitted.Single(alert => alert.Kind == "PRICING_AWAITING_AUTHORIZATION");
+        Assert.True(pricing.NewlyRaised);
+        Assert.False(pricing.Acknowledged);
+
+        waiting.RemoveAt(0);
+        var authorized = await harness.Alerts.EvaluateAsync(actor, default);
+        var again = await harness.Alerts.EvaluateAsync(actor, default);
+
+        Assert.Equal("PAYMENT_FAILED", Assert.Single(authorized).Kind);
+        Assert.Single(again);
+        await using var db = harness.Factory.CreateDbContext();
+        var rows = await db.AlertDeliveries.Where(row => row.Signal == pricing.Code).ToListAsync();
+        Assert.Equal(["ACKNOWLEDGED", "EMITTED"], rows.Select(row => row.Outcome).Order());
+        var payment = await db.AlertDeliveries.Where(row => row.Signal != pricing.Code).ToListAsync();
+        Assert.All(payment, row => Assert.Equal("EMITTED", row.Outcome));
+    }
+
+    [Fact]
     public async Task Alerts_are_not_read_for_anyone_but_the_founder()
     {
         var harness = Create(["pricing_admin"], true);

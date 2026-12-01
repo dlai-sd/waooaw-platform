@@ -159,7 +159,9 @@ public sealed class OperationalMandateResolver(
     )
     {
         if (constitutionalEvidenceId == Guid.Empty)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.EvidenceMissing
+            );
         await using var db = await relationshipFactory.CreateDbContextAsync(cancellationToken);
         return await ResolveCoreAsync(
             db,
@@ -225,13 +227,17 @@ public sealed class OperationalMandateResolver(
                 cancellationToken
             );
         if (requireExisting && replay is null)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.MandateReplayInvalid
+            );
         OperationalMandateV1? replayMandate = null;
         if (replay is not null)
         {
             replayMandate =
                 JsonSerializer.Deserialize<OperationalMandateV1>(replay.MandateJson, JsonOptions)
-                ?? throw new OperationalMandateUnavailableException();
+                ?? throw new OperationalMandateUnavailableException(
+                    ConversationRefusalReason.MandateReplayInvalid
+                );
             if (
                 replayMandate.ActorId != participantId
                 || !string.Equals(replayMandate.SkillId, skillId, StringComparison.Ordinal)
@@ -272,7 +278,9 @@ public sealed class OperationalMandateResolver(
             || !relationship.ProfessionalAdmissionId.HasValue
         )
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.RelationshipNotActive
+            );
         }
 
         // A Trial customer who has not accepted this skill talks to the agent only through the advisory profile.
@@ -308,7 +316,9 @@ public sealed class OperationalMandateResolver(
 
         if (!relationship.AcceptedContractId.HasValue || !relationship.AuthoritySnapshotId.HasValue)
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.ContractMissing
+            );
         }
 
         var admission = await db
@@ -322,7 +332,9 @@ public sealed class OperationalMandateResolver(
             );
         if (admission?.AdmissionContentDigest is null || admission.ArtifactDigest is null)
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.AdmissionInactive
+            );
         }
 
         var admissionRevision = await db
@@ -354,17 +366,28 @@ public sealed class OperationalMandateResolver(
                     && value.Status == "ACCEPTED",
                 cancellationToken
             );
+        if (skill is null)
+        {
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.NoAcceptedSkill
+            );
+        }
+        if (admissionRevision is null || runtimeBinding is null)
+        {
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.NoRuntimeBinding
+            );
+        }
         if (
-            admissionRevision is null
-            || runtimeBinding is null
-            || skill is null
-            || skill.SkillVersion != runtimeBinding.SkillVersion
+            skill.SkillVersion != runtimeBinding.SkillVersion
             || skill.Applicability != "APPLICABLE"
             || skill.AuthorityState is not ("GRANTED" or "CONSTRAINED")
             || !skill.GoalId.HasValue
         )
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.SkillNotCurrent
+            );
         }
 
         var goal = await db
@@ -439,7 +462,9 @@ public sealed class OperationalMandateResolver(
             || acceptance is null
         )
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.GoalNotVerified
+            );
         }
 
         using var document = JsonDocument.Parse(admissionRevision.AdmissionContentJson);
@@ -455,7 +480,9 @@ public sealed class OperationalMandateResolver(
             );
         if (admittedSkill.ValueKind == JsonValueKind.Undefined)
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.SkillNotAdmitted
+            );
         }
 
         ConversationOperationBindingV1? conversationOperation = null;
@@ -467,7 +494,9 @@ public sealed class OperationalMandateResolver(
             }
             catch (JsonException)
             {
-                throw new OperationalMandateUnavailableException();
+                throw new OperationalMandateUnavailableException(
+                    ConversationRefusalReason.OperationInvalid
+                );
             }
         }
 
@@ -545,7 +574,9 @@ public sealed class OperationalMandateResolver(
                 draft.PromptDigest
             )
         )
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.OperationInvalid
+            );
         return await FinalizeAsync(
             db,
             draft,
@@ -624,7 +655,9 @@ public sealed class OperationalMandateResolver(
                 || Digest(replayMandate) != replayMandate.MandateDigest
                 || Digest(current) != replayMandate.MandateDigest
             )
-                throw new OperationalMandateUnavailableException();
+                throw new OperationalMandateUnavailableException(
+                    ConversationRefusalReason.MandateReplayInvalid
+                );
             return replayMandate;
         }
         var mandate = draft with { MandateDigest = Digest(draft) };
@@ -674,7 +707,9 @@ public sealed class OperationalMandateResolver(
             cancellationToken
         );
         if (lifecycle.ReasonCode is not null)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.TrialLifecycle
+            );
         TrialConversationSkill? derived;
         if (requireExisting)
         {
@@ -691,7 +726,9 @@ public sealed class OperationalMandateResolver(
         else
         {
             if (catalogue is null)
-                throw new OperationalMandateUnavailableException();
+                throw new OperationalMandateUnavailableException(
+                    ConversationRefusalReason.TrialSkillUnavailable
+                );
             var derivation = await catalogue.DeriveTrialSkillsAsync(
                 db,
                 relationship,
@@ -707,7 +744,9 @@ public sealed class OperationalMandateResolver(
             );
         }
         if (derived is null)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.TrialSkillUnavailable
+            );
 
         var tenantId = relationship.TenantId;
         var admission = await db
@@ -720,7 +759,9 @@ public sealed class OperationalMandateResolver(
                 cancellationToken
             );
         if (admission?.AdmissionContentDigest is null || admission.ArtifactDigest is null)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.AdmissionInactive
+            );
         var admissionRevision = await db
             .AgentAdmissionRevisions.AsNoTracking()
             .SingleOrDefaultAsync(
@@ -742,7 +783,9 @@ public sealed class OperationalMandateResolver(
                 cancellationToken
             );
         if (admissionRevision is null || runtimeBinding is null)
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(
+                ConversationRefusalReason.NoRuntimeBinding
+            );
 
         using var document = JsonDocument.Parse(admissionRevision.AdmissionContentJson);
         var root = document.RootElement;

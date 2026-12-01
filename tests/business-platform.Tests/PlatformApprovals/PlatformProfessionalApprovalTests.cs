@@ -2,9 +2,11 @@
 // Constitutional basis: C-023, C-059, C-063
 
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Moq;
 using Waooaw.BusinessPlatform.Controllers;
@@ -390,6 +392,121 @@ public sealed class PlatformProfessionalApprovalTests
                 .IsType<PlatformProfessionalView>(Assert.IsType<OkObjectResult>(approved).Value)
                 .State
         );
+    }
+
+    [Fact]
+    public void ThePackageDigestTheDeploymentGivesTheAdapterIsThePlatformsCanonicalDigest()
+    {
+        var fixture = RepositoryPaths.Resolve(
+            "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+        );
+        using var document = JsonDocument.Parse(File.ReadAllBytes(fixture));
+        var expected = File.ReadAllText(Path.ChangeExtension(fixture, null) + ".canonical-digest")
+            .Trim();
+
+        Assert.Equal(expected, AgentAdmissionCanonicalizer.Digest(document.RootElement));
+    }
+
+    [Fact]
+    public void EachSkillOfThePackageDeclaresAProfessionalResponseThatMatchesItsRuntimeBinding()
+    {
+        var fixture = RepositoryPaths.Resolve(
+            "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+        );
+        using var document = JsonDocument.Parse(File.ReadAllBytes(fixture));
+        var findings = new AgentAdmissionValidator().Validate(
+            document.RootElement,
+            Type,
+            "1.0.0",
+            AgentAdmissionCanonicalizer.Digest(document.RootElement)
+        );
+        var package = new FileAgentPackageSource(Path.GetDirectoryName(fixture)!).Find(
+            Type,
+            "1.0.0"
+        )!;
+
+        Assert.DoesNotContain(
+            findings,
+            value => value.ContractPath.Contains("conversationOperation")
+        );
+        Assert.Equal(
+            ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"],
+            package.Skills.Select(skill => skill.SkillId).ToArray()
+        );
+        foreach (var skill in document.RootElement.GetProperty("skillManifest").EnumerateArray())
+        {
+            var operation = ConversationOperationBindingV1.Parse(
+                skill.GetProperty("conversationOperation")
+            );
+            var binding = package.Skills.Single(value =>
+                value.SkillId == skill.GetProperty("skillId").GetString()
+            );
+
+            Assert.Equal("PROFESSIONAL_RESPONSE", operation.Kind);
+            Assert.True(
+                operation.Matches(
+                    skill
+                        .GetProperty("constitutionalActions")
+                        .EnumerateArray()
+                        .Select(value => value.GetString()!)
+                        .ToArray(),
+                    ["UNDECLARED_ACTION"],
+                    binding.InputSchemaDigest,
+                    binding.OutputSchemaDigest,
+                    binding.PromptVersion,
+                    binding.PromptDigest
+                )
+            );
+        }
+    }
+
+    [Fact]
+    public async Task AWorkspaceAdmissionRecordsThePackageDigestAndTheDeployedImageDigestTheAdapterExpects()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(value => value.ContentRootPath).Returns(FindBusinessPlatformRoot());
+        var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
+        var fixture = RepositoryPaths.Resolve(
+            "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+        );
+        var source = new FileAgentPackageSource(Path.GetDirectoryName(fixture)!);
+        var image = "sha256:" + new string('7', 64);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    [$"AgentPackages:ArtifactDigests:{Type}"] = image,
+                }
+            )
+            .Build();
+        var clock = new FixedClock(Now);
+        var service = new PlatformProfessionalApprovalService(
+            new ProfessionalCatalog(environment.Object),
+            new InMemoryPlatformProfessionalApprovalStore(),
+            factory,
+            clock,
+            null,
+            source,
+            configuration
+        );
+        await service.DecideAsync(
+            Type,
+            "1.0.0",
+            PlatformApprovalActions.Approve,
+            "founder-1",
+            null,
+            default
+        );
+        var tenant = Guid.NewGuid();
+
+        await service.EnsureWorkspaceAdmissionAsync(tenant, Guid.NewGuid(), Type, "1.0.0", default);
+
+        await using var db = factory.CreateDbContext();
+        var admission = await db.AgentAdmissions.SingleAsync(value => value.TenantId == tenant);
+        var expected = File.ReadAllText(Path.ChangeExtension(fixture, null) + ".canonical-digest")
+            .Trim();
+        Assert.Equal(expected, admission.AdmissionContentDigest);
+        Assert.Equal(image, admission.ArtifactDigest);
     }
 
     [Fact]
