@@ -113,6 +113,12 @@ locals {
       BillingEngine__BaseUrl                            = local.service_urls.billing_engine
       BillingEngine__RelationshipWorkspaceBaseUrl       = "https://ca-${var.environment}-billing-engine:${local.wid_private_listeners["billing-engine"]}"
       ProfessionalRuntime__RelationshipWorkspaceBaseUrl = "https://ca-${var.environment}-professional-runtime:${local.wid_private_listeners["professional-runtime"]}"
+      # Without it the conversation gateway uses its Docker Compose default host and every message answers 503 (WC-188 D1).
+      Conversation__ProfessionalRuntimeBaseUrl = "https://ca-${var.environment}-professional-runtime:${local.wid_private_listeners["professional-runtime"]}"
+      # WC-188 D9: the hard daily ceiling on conversation model spend, set explicitly instead of left to the code default.
+      EnvironmentSpend__HardMaximumInr = tostring(var.environment_spend_hard_maximum_inr)
+      # WC188-R011: the admission records the exact adapter image digest, the value the adapter itself is deployed with.
+      AgentPackages__ArtifactDigests__DIGITAL_MARKETING_LOCAL_SERVICE = split("@", var.image_digests["agent-runtime-adapter-digital-marketing"])[1]
       # WC-149: the provider probe needs the AI runtime peer certificate, so it uses the private mutual-TLS listener.
       ProviderProbe__BaseUrl = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"
       # ADR-059: the manifest source and employment command gateway use the adapter's private mutual-TLS listener.

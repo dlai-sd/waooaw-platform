@@ -65,11 +65,11 @@ variable "database_secret_uris" {
   validation {
     condition = !var.persistent_state_enabled || (
       toset(keys(var.database_secret_uris)) == toset(var.environment == "demo" ? [
-        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime",
+        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime", "ai-runtime",
         "billing-migration", "keycloak", "keycloak-migration", "pgbouncer",
         "database-update", "temporal", "temporal-migration",
         ] : [
-        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime",
+        "constitutional-engine", "business-platform", "billing-engine", "professional-runtime", "ai-runtime",
         "billing-migration", "keycloak", "keycloak-migration", "pgbouncer",
         "database-update",
       ]) &&
@@ -453,5 +453,16 @@ variable "web_session_token_envelope_write_version" {
   validation {
     condition     = can(regex("^v[1-9][0-9]*$", var.web_session_token_envelope_write_version))
     error_message = "Token-envelope write version must use the accepted vN form."
+  }
+}
+
+variable "environment_spend_hard_maximum_inr" {
+  type        = number
+  default     = 100
+  description = "Hard ceiling in INR on the environment's rolling 24-hour model and messaging exposure (EnvironmentSpend__HardMaximumInr). Business Platform refuses a conversation reply that would pass it, before any provider call. It can only tighten the approved activation's own maximum, never widen it."
+
+  validation {
+    condition     = var.environment_spend_hard_maximum_inr > 0 && var.environment_spend_hard_maximum_inr <= 500 && var.environment_spend_hard_maximum_inr == floor(var.environment_spend_hard_maximum_inr * 100) / 100
+    error_message = "The environment spend ceiling must be greater than 0 and at most 500 INR (the Business Platform default), in whole paise."
   }
 }

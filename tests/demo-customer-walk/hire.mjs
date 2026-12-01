@@ -1,16 +1,17 @@
 // Throwaway-customer Hire walk on Demo in Razorpay TEST mode (WC-186 R016).
 // Run: JOURNEY=hire WALK_USER=A scripts/run_demo_customer_walk.sh <run file> test-results/demo-customer-walk/hire
 // Steps: sign in, read the Hire price in the marketplace, accept and continue to Razorpay, pay with the Razorpay TEST card,
-// land on the new agent's page, find the invoice in Billing. Exit 1 at the first step that does not hold; every step is
+// land on the new agent's page. The invoice is checked after setup, by the hiresetup journey (Billing says "Not started yet"
+// until setup ends). Exit 1 at the first step that does not hold; every step is
 // recorded in hire.json with a screenshot. The Razorpay window is a third-party page: its selectors are best effort and
 // were not exercised before the Founder published the package, so a failure at the "pay" step is a script finding to fix,
 // not necessarily a platform defect (the screenshot shows which).
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { ORIGIN, pickUser, signIn } from "./signin.mjs";
 
-const ORIGIN = "https://cp.demo.waooaw.com";
 const run = JSON.parse(readFileSync("/users/run.json", "utf8"));
-const user = run.customers[process.env.WALK_USER || "A"];
+const user = pickUser(run);
 const steps = [];
 const calls = [];
 let shot = 0;
@@ -37,18 +38,12 @@ async function finish(failedAt) {
   process.exit(ok ? 0 : 1);
 }
 
-// 1. Sign in through the real Keycloak form
-await page.goto(ORIGIN + "/login", { waitUntil: "domcontentloaded" });
-const started = await page.evaluate(async () => {
-  const csrfToken = (await (await fetch("/api/auth/csrf")).json()).csrfToken;
-  const r = await fetch("/api/auth/signin/keycloak", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ csrfToken, callbackUrl: "/home", waooawIntent: "LOGIN", json: "true" }) });
-  return (await r.json().catch(() => ({}))).url;
-});
-await page.goto(started);
-await page.locator("#username").fill(user.username);
-await page.locator("#password").fill(user.password);
-await page.locator("#kc-login").click();
-await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
+// Sign in through the real Keycloak form
+try {
+  await signIn(page, user);
+} catch (error) {
+  await record("signed-in", false, { error: String(error.message ?? error).slice(0, 200) });
+}
 await record("signed-in", new URL(page.url()).origin === ORIGIN && !page.url().includes("/login"));
 
 // 2. The Hire price is shown and the control is open
@@ -124,10 +119,5 @@ await page.waitForURL((u) => /^\/relationships\/[0-9a-f-]{36}/.test(u.pathname),
 const relationship = (page.url().match(/relationships\/([0-9a-f-]{36})/) ?? [])[1];
 await record("landed-on-agent", Boolean(relationship), { relationship });
 
-// 6. Billing shows the plan and the invoice
-await page.goto(ORIGIN + "/billing", { waitUntil: "domcontentloaded" });
-await page.waitForTimeout(3000);
-const billing = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 600));
-await record("billing-shows-invoice", /invoice/i.test(billing) && /1,?800/.test(billing) && !/not available yet/i.test(billing), { billing: billing.slice(0, 300) });
-
+// The invoice is checked in the hiresetup journey: Billing says "Not started yet" until setup ends, so it cannot be judged here.
 await finish(null);

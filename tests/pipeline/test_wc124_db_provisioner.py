@@ -26,6 +26,7 @@ from wc124_db_provisioner import (
     password_from_secret,
     probe_pgbouncer_connectivity,
     psql,
+    RUNTIME_ACCOUNT_POLICY_EXPRESSION,
     apply_environment_spend_authority,
     reset_demo_databases,
     spend_authority_sql,
@@ -758,6 +759,10 @@ def test_identity_schema_verifier_requires_every_relation_policy_and_forced_rls(
     assert "((state)::text = ''Completed''::text)" in queries[0]
     assert "policyname = 'operator_directory_read'" in queries[0]
     assert "roles = ARRAY['identity_operator_directory_owner']::name[]" in queries[0]
+    assert "policyname = 'runtime_account_read'" in queries[0]
+    assert "policyname = 'runtime_account_row_lock'" in queries[0]
+    assert "AND with_check = 'false'" in queries[0]
+    assert RUNTIME_ACCOUNT_POLICY_EXPRESSION.replace("'", "''") in queries[0]
 
 
 def test_every_init_policy_on_a_verified_identity_table_is_one_the_deployment_check_accepts() -> None:
@@ -767,7 +772,13 @@ def test_every_init_policy_on_a_verified_identity_table_is_one_the_deployment_ch
 
     from wc124_db_provisioner import OPERATOR_DIRECTORY_POLICY_EXPRESSION, REQUIRED_IDENTITY_RELATIONS
 
-    accepted = {"actor_scope", "whatsapp_verified_registration_recognition", "operator_directory_read"}
+    accepted = {
+        "actor_scope",
+        "whatsapp_verified_registration_recognition",
+        "operator_directory_read",
+        "runtime_account_read",
+        "runtime_account_row_lock",
+    }
     init_directory = Path(__file__).resolve().parents[2] / "infrastructure/postgres/init"
     pattern = re.compile(r"CREATE\s+POLICY\s+(\w+)\s+ON\s+identity\.(\w+)", re.IGNORECASE)
     unexpected = sorted(

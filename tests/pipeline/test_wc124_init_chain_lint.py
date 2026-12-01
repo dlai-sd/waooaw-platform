@@ -31,6 +31,7 @@ KNOWN_FINDINGS = {
     ("99zzzzzzzz-wc179-02-agent-admission-definer-read.sql", "transaction-control"): 2,
     ("99zzzzzzzz-wc179-03-selection-flash-tenant-policy.sql", "transaction-control"): 2,
     ("99zzzzzzzz-wc179-04-hire-path-row-security-policies.sql", "transaction-control"): 2,
+    ("99zzzzzzzz-wc188-01-billing-profile-row-security.sql", "transaction-control"): 2,
 }
 
 
