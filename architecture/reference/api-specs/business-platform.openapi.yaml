@@ -7402,6 +7402,16 @@ components:
         blockerSummary: { type: string, minLength: 1, maxLength: 240, nullable: true }
         performanceSummary: { type: string, minLength: 1, maxLength: 240 }
         billingSummary: { type: string, minLength: 1, maxLength: 240 }
+        commercialState:
+          type: string
+          nullable: true
+          enum: [PAUSED, ENDING]
+          description: What billing says about the Hire when it is paused or ending; billing pause and end do not change lifecycleState. Null when billing reports neither.
+        commercialStateUntil:
+          type: string
+          format: date-time
+          nullable: true
+          description: The date a PAUSED Hire comes back, or the date an ENDING Hire ends.
         nextActionLabel: { type: string, minLength: 1, maxLength: 80 }
         lastAuthoritativelyConfirmedAt: { type: string, format: date-time }
         resumeTarget: { $ref: "#/components/schemas/CustomerPortalDestinationV1" }

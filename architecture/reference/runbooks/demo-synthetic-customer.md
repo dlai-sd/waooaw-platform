@@ -9,11 +9,22 @@ network. `scripts/demo_synthetic_customer.py` does that with a short-lived Conta
 deployment identity, then registers each customer as synthetic through the platform marker route and writes the sign-in
 details to a private file outside the repository (`/workspaces/.synthetic-customers/<run>.json`, mode 600).
 
+The utility runs only in Docker, through `scripts/run_demo_synthetic_customer.sh`: it starts `scripts/demo_synthetic_customer.py`
+inside the Azure CLI image (`mcr.microsoft.com/azure-cli`, override with `WAOOAW_AZURE_CLI_IMAGE`) as the calling user
+(`--user $(id -u):$(id -g)`, `HOME=/tmp`), so the sign-in files it writes belong to you and the walk can read them. Never run the
+script with host `python3`, and never run the image as root: root-owned sign-in files cannot be read by the walk.
+
 ```bash
-python3 scripts/demo_synthetic_customer.py create --count 2          # about 3 minutes (an in-network job)
-python3 scripts/demo_synthetic_customer.py list
-python3 scripts/demo_synthetic_customer.py delete --run-id <run>     # or: delete --all
+export WAOOAW_AZURE_CONFIG_DIR=/path/to/azure-config      # host folder that holds the Azure login (mounted as the container's az config)
+scripts/run_demo_synthetic_customer.sh az login            # once, if that folder holds no login yet
+scripts/run_demo_synthetic_customer.sh create --count 2    # about 3 minutes (an in-network job)
+scripts/run_demo_synthetic_customer.sh list
+scripts/run_demo_synthetic_customer.sh delete --run-id <run>   # or: delete --all
 ```
+
+The wrapper mounts the Azure config folder and the private sign-in folder (`SYNTHETIC_CUSTOMER_DIRECTORY`, default
+`/workspaces/.synthetic-customers`) and nothing else; `--harness-private DIR` also mounts `DIR`. `scripts/run_demo_synthetic_customer.sh az ...`
+and `... jq ...` run those two tools in the same image (jq reads its input on stdin).
 
 Add `--harness-private DIR` to also write `run-state.json` so the journey harness adopts these customers.
 
@@ -24,7 +35,14 @@ Add `--harness-private DIR` to also write `run-state.json` so the journey harnes
 | `scripts/run_demo_customer_walk.sh` | Signs in as a throwaway customer in a real browser, visits every customer and Founder route, records status, headings, tabs, buttons, console errors, failed requests and a screenshot per page, and probes which Founder pages can start a two-factor sign-in. |
 | `JOURNEY=explore\|register\|trial scripts/run_demo_customer_walk.sh` | Runs `tests/demo-customer-walk/journey.mjs`: opens Register, signs in, opens the Trial review, and with `trial` confirms it, with `register` fills the profile and stops at the WhatsApp step. Records every API call, status and a screenshot per step. Needs a throwaway customer and the Founder's approval. |
 | `JOURNEY=probe PROBE_PATHS=/api/alert-controls/alerts,/alerts scripts/run_demo_customer_walk.sh` | Signs in as a throwaway customer and calls the listed same-origin paths (read-only GETs), printing status, time and a short body for each. Finds which customer API a page depends on and why it fails. |
-| `scripts/run_acceptance_with_synthetic_customers.sh JOURNEY` | Runs one customer-journey-acceptance journey locally in Docker against those customers. |
+| `JOURNEY=workspace REL=<relationship> scripts/run_demo_customer_walk.sh` | Checks the current agent workspace: the "Your agent at work" heading, the calendar views, the guide panel, and that "Ask for anything" opens the conversation with its skill select, message box and Send button. Exits 1 when a control is missing. |
+| `JOURNEY=firstmessage REL=<relationship> scripts/run_demo_customer_walk.sh` | Sends a first message. Exits 1 unless the send request itself is 2xx and a reply from the professional appears (later read acknowledgements do not count). |
+| `JOURNEY=hire`, then `JOURNEY=hiresetup REL=<relationship>`, then `JOURNEY=lifecycle ACTION=Pause\|Resume\|"Change plan"\|"End this Hire"` | The paid Hire, its setup, and the lifecycle actions. The Billing invoice row is checked at the end of `hiresetup` (Billing says "Not started yet" until setup ends); `lifecycle` waits for the Billing heading and exits 1 when the state after the action (Paused, Active, Ending or Ended) is not shown. |
+| `scripts/run_acceptance_with_synthetic_customers.sh JOURNEY` | Runs one customer-journey-acceptance journey locally in Docker against those customers; it reads the Key Vault secrets with `az` and `jq` through the same wrapper. |
+
+`WALK_USER` picks the customer (`A` or `B`); the wrapper passes it empty when unset and every script then uses its own default
+(one shared helper, `tests/demo-customer-walk/signin.mjs`, which also signs in: one csrf fetch, one retry when the start answers 503 or
+returns a URL without a state).
 
 Both need `WAOOAW_RUNNER_TYPESCRIPT_IMAGE` (and the Python image for the journey runner).
 

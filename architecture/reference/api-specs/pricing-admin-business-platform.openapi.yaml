@@ -324,6 +324,24 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/admin/pricing/coupon-packages:
+    get:
+      tags: [Pricing Versions]
+      summary: List the effective packages a coupon can discount
+      description: Each effective package with its price, cost floor and highest workable discount, from the same coupon projection the coupon submit check and the simulator use. The coupon form fills its agent type and version lists from it.
+      operationId: listPricingCouponPackages
+      x-required-roles: [pricing_admin, founder]
+      parameters:
+        - $ref: "#/components/parameters/OptionalCorrelationId"
+      responses:
+        "200":
+          description: Effective packages with their coupon limits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PricingCouponPackagesV1" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/admin/pricing/versions/import:
     post:
       tags: [Pricing Versions]
@@ -1063,6 +1081,67 @@ components:
         newFloorPaise: { type: integer, format: int64, minimum: 0 }
         priceInclGstPaise: { type: integer, format: int64, minimum: 0 }
         belowFloor: { type: boolean }
+    PricingCouponProjectionV1:
+      type: object
+      additionalProperties: false
+      description: One effective package with a coupon applied, as the submit check computes it.
+      required:
+        - packageCode
+        - priceInclGstPaise
+        - discountPaise
+        - priceAfterDiscountPaise
+        - basePricePaise
+        - gstPaise
+        - costFloorPaise
+        - belowFloor
+        - minimumCompliantPricePaise
+        - highestWorkableDiscountPaise
+        - highestWorkablePercent
+      properties:
+        packageCode: { type: string, minLength: 1, maxLength: 100 }
+        priceInclGstPaise: { type: integer, format: int64, minimum: 0 }
+        discountPaise: { type: integer, format: int64, minimum: 0 }
+        priceAfterDiscountPaise: { type: integer, format: int64, minimum: 0 }
+        basePricePaise: { type: integer, format: int64, minimum: 0 }
+        gstPaise: { type: integer, format: int64, minimum: 0 }
+        costFloorPaise: { type: integer, format: int64, minimum: 0 }
+        marginPercent: { type: number, description: Absent when the price after the discount has no revenue. }
+        belowFloor: { type: boolean }
+        minimumCompliantPricePaise: { type: integer, format: int64, minimum: 0 }
+        highestWorkableDiscountPaise: { type: integer, format: int64, minimum: 0 }
+        highestWorkablePercent: { type: integer, minimum: 0, maximum: 100 }
+    PricingCouponPackageV1:
+      type: object
+      additionalProperties: false
+      required:
+        - packageVersionId
+        - agentType
+        - agentVersion
+        - packageCode
+        - priceInclGstPaise
+        - costFloorPaise
+        - highestWorkableDiscountPaise
+        - highestWorkablePercent
+      properties:
+        packageVersionId: { type: string, format: uuid }
+        agentType: { type: string, minLength: 1, maxLength: 50 }
+        agentVersion: { type: string, minLength: 1, maxLength: 32 }
+        packageCode: { type: string, minLength: 1, maxLength: 100 }
+        priceInclGstPaise: { type: integer, format: int64, minimum: 0 }
+        costFloorPaise: { type: integer, format: int64, minimum: 0 }
+        highestWorkableDiscountPaise: { type: integer, format: int64, minimum: 0 }
+        highestWorkablePercent: { type: integer, minimum: 0, maximum: 100 }
+    PricingCouponPackagesV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, computedAt, items]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        computedAt: { type: string, format: date-time }
+        items:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/PricingCouponPackageV1" }
     PricingSimulationResultV1:
       type: object
       additionalProperties: false
@@ -1095,6 +1174,11 @@ components:
           maxItems: 200
           description: For a RATE draft, every effective package whose floor would change.
           items: { $ref: "#/components/schemas/PricingAffectedPackageV1" }
+        couponProjections:
+          type: array
+          maxItems: 200
+          description: For a COUPON draft, the coupon projected on every effective package of its agent version.
+          items: { $ref: "#/components/schemas/PricingCouponProjectionV1" }
     SubmitPricingDraftRequestV1:
       type: object
       additionalProperties: false

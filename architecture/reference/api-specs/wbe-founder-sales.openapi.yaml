@@ -92,7 +92,10 @@ paths:
       summary: The events a Founder alert is raised for
       description: |
         Requires `effective_role` FOUNDER. A failed payment, a renewal in grace, a refund request and an open money
-        discrepancy, each with a stable `eventKey` so the Business Platform raises one alert per event.
+        discrepancy, each with a stable `eventKey` so the Business Platform raises one alert per event. A rate,
+        package or coupon version that is submitted and not yet authorized is listed as `PRICING_AWAITING_AUTHORIZATION`
+        (its `occurredAt` is when it was submitted, its `actionPath` opens it with the Authorize dialog open) and
+        disappears from the feed when it is authorized, sent back or discarded.
       operationId: wbeFounderAlertFeed
       x-internal: true
       x-required-roles: [FOUNDER]
@@ -240,7 +243,7 @@ components:
             additionalProperties: true
             required: [kind, eventKey, occurredAt, summary, actionPath]
             properties:
-              kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN] }
+              kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN, PRICING_AWAITING_AUTHORIZATION] }
               eventKey: { type: string, maxLength: 300 }
               occurredAt: { type: string, format: date-time }
               summary: { type: string }

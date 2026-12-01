@@ -66,6 +66,54 @@ paths:
                   body: { type: string }
         "404": { $ref: "#/components/responses/Problem" }
         "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/customer/billing/profile:
+    get:
+      tags: [Customer Billing]
+      operationId: getCustomerBillingProfile
+      summary: The billing profile (legal name, GSTIN, address, state) a tax invoice is issued to
+      description: Implements WC-188 R003. `profile` is null until the customer saves one.
+      responses:
+        "200":
+          description: The billing profile or null
+          headers:
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingProfileResponseV1" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+    put:
+      tags: [Customer Billing]
+      operationId: putCustomerBillingProfile
+      summary: Save the billing profile; a Hire cannot be paid for until it has a legal name and a state
+      description: |
+        Implements WC-188 R003. The GSTIN is optional; when given it must pass the GSTIN check and belong to the stated
+        state. A tax invoice cannot be edited after it is issued, so this is saved before the payment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [legalName, stateCode]
+              properties:
+                legalName: { type: string, maxLength: 200 }
+                gstin: { type: [string, "null"], maxLength: 15 }
+                address: { type: [string, "null"], maxLength: 500 }
+                stateCode: { type: string, pattern: "^[0-9]{2}$" }
+      responses:
+        "200":
+          description: The saved billing profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerBillingProfileResponseV1" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
   /api/v1/customer/billing/relationships/{relationshipId}/plans:
     get:
       tags: [Customer Billing]
@@ -212,6 +260,20 @@ components:
               code: { type: string }
               detail: { type: string }
   schemas:
+    CustomerBillingProfileResponseV1:
+      type: object
+      required: [schemaVersion, profile]
+      properties:
+        schemaVersion: { type: string, enum: ["1.0"] }
+        profile:
+          type: [object, "null"]
+          required: [legalName, stateCode, updatedAt]
+          properties:
+            legalName: { type: string }
+            gstin: { type: [string, "null"] }
+            address: { type: [string, "null"] }
+            stateCode: { type: string, pattern: "^[0-9]{2}$" }
+            updatedAt: { type: string, format: date-time }
     CustomerBillingChangeRequestV1:
       type: object
       required: [kind]
