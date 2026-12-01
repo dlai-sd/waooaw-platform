@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-188
 contract_path: work-contracts/WC-188-demo-walk-4-defects-start-stop-image-source-and-script-drift.md
-contract_digest: beb668447d58b6a90997c49cde32ab27efbe8bc19927f97071871f79808d6d42
+contract_digest: 29b54952fd42bfbc6365c0aaf9c4ea2c381a6259f0b7cb1ee105515d0dcc55a7
 implementation_scope: true
 result: PLANNED
 

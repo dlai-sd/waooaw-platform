@@ -43,6 +43,10 @@ def test_done_hand_patches_are_in_terraform() -> None:
             "AgentPackages__ArtifactDigests__DIGITAL_MARKETING_LOCAL_SERVICE = "
             'split("@", var.image_digests["agent-runtime-adapter-digital-marketing"])[1]',
         ),
+        "H4": (
+            main,
+            'Wc120Conversation__RuntimeEventIngestionEnabled = "true"',
+        ),
     }
     assert done - set(expected) <= {
         row[0] for row in _register_rows() if "Terraform not applicable" in row[5]

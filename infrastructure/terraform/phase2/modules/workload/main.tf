@@ -593,6 +593,11 @@ locals {
       } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, var.environment == "demo" ? {
       # Without it the activation workflow dispatcher is not registered and Complete paid activation answers 503 (WC-187 D15).
       Temporal__Host = "ca-${var.environment}-temporal:80"
+      # WC-188: the web reply path. Professional Runtime's events are read only when ingestion is on, and ingestion needs the
+      # conversation options enabled with their environment; WhatsApp callbacks and dispatch stay off (whatsapp.tf).
+      Wc120Conversation__Enabled                      = "true"
+      Wc120Conversation__Environment                  = var.environment
+      Wc120Conversation__RuntimeEventIngestionEnabled = "true"
       } : {}, {
       # Same value as phoneIdentity.internalAudience in infrastructure/identity-config/environments/<env>.json, which the issuer must stamp on every proof.
       PhoneIdentity__Audience = "waooaw-phone-identity-${var.environment}"
