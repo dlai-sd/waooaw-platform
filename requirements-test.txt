@@ -44,6 +44,7 @@ requests>=2.31                  # sync HTTP (reviewer script, reporter)
 
 # ── AI/LLM evaluation ────────────────────────────────────────────────────────
 deepeval>=1.0                   # LLM output quality assertions
+sentry-sdk<3                    # deepeval 2.9.3 passes profiles_sample_rate, which sentry-sdk 3.x removed (WC-189)
 
 # ── Sprint pipeline deps (for CCT-PIPE tests) ───────────────────────────────
 pyyaml>=6.0                     # YAML parsing (sprint runner)
