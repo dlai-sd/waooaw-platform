@@ -1,16 +1,19 @@
 // Throwaway-customer Hire lifecycle walk on Demo (WC-187): pause, resume, change plan or end an Active Hire from Billing.
-// Run: JOURNEY=lifecycle ACTION=Pause|Resume|"Change plan"|"End this Hire" WALK_USER=A scripts/run_demo_customer_walk.sh <run file> <out dir>
-// Every step records a screenshot, the visible text and any API call that failed.
+// Run: JOURNEY=lifecycle ACTION=Pause|Resume|"Change plan"|"End this Hire"|"Export my evidence" WALK_USER=A scripts/run_demo_customer_walk.sh <run file> <out dir>
+// Every step records a screenshot, the visible text and any API call that failed. Waits for the Billing heading before acting,
+// and exits 1 when a state it expects after an action is not there (Paused, Active, Ending/Ended, plan options, export file).
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { ORIGIN, pickUser, signIn } from "./signin.mjs";
 
-const ORIGIN = "https://cp.demo.waooaw.com";
 const run = JSON.parse(readFileSync("/users/run.json", "utf8"));
-const user = run.customers[process.env.WALK_USER || "A"];
+const user = pickUser(run);
 const ACTION = process.env.ACTION || "Pause";
+const EXPECTED_STATE = { Pause: /^paused$/i, Resume: /^active$/i, "End this Hire": /^(ending on |ended$)/i };
 const steps = [];
 const calls = [];
 let shot = 0;
+let failed = false;
 
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
@@ -33,26 +36,36 @@ async function snap(name) {
   writeFileSync("/out/hire-lifecycle.json", JSON.stringify({ steps, calls }, null, 1));
 }
 
-await page.goto(ORIGIN + "/login", { waitUntil: "domcontentloaded" });
-const started = await page.evaluate(async () => {
-  const csrfToken = (await (await fetch("/api/auth/csrf")).json()).csrfToken;
-  const r = await fetch("/api/auth/signin/keycloak", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ csrfToken, callbackUrl: "/home", waooawIntent: "LOGIN", json: "true" }) });
-  return (await r.json().catch(() => ({}))).url;
-});
-await page.goto(started);
-await page.locator("#username").fill(user.username);
-await page.locator("#password").fill(user.password);
-await page.locator("#kc-login").click();
-await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
+function check(name, ok, detail = {}) {
+  steps.push({ step: name, ok, ...detail });
+  if (!ok) failed = true;
+  return ok;
+}
 
-await page.goto(`${ORIGIN}/billing`, { waitUntil: "domcontentloaded" });
-await page.getByRole("button", { name: ACTION, exact: true }).first().waitFor({ timeout: 45000 }).catch(() => {});
+const heading = () => page.getByRole("heading", { name: "Billing", exact: true, level: 1 });
+const hireState = () => page.locator("article header span").first().innerText().then((t) => t.replace(/\s+/g, " ").trim()).catch(() => "");
+
+async function openBilling() {
+  await page.goto(`${ORIGIN}/billing`, { waitUntil: "domcontentloaded" });
+  return heading().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+}
+
+await signIn(page, user);
+
+check("billing-heading", await openBilling(), { url: page.url().replace(ORIGIN, "") });
+const actionButton = page.getByRole("button", { name: ACTION, exact: true }).first();
+await actionButton.waitFor({ timeout: 45000 }).catch(() => {});
 await snap("billing-before");
-await page.getByRole("button", { name: ACTION, exact: true }).first().click({ timeout: 8000 }).catch((e) => steps.push({ step: "action-click-failed", error: String(e).slice(0, 160) }));
+const stateBefore = await hireState();
+steps.push({ step: "state-before", state: stateBefore });
+const clicked = await actionButton.click({ timeout: 8000 }).then(() => true).catch((e) => { steps.push({ step: "action-click-failed", error: String(e).slice(0, 160) }); return false; });
+check("action-clicked", clicked);
 await page.waitForTimeout(3000);
 await snap("consequence-shown");
 if (ACTION === "Change plan") {
-  steps.push({ step: "change-plan-options", options: await page.evaluate(() => [...document.querySelectorAll("section[aria-label='Change plan'] button")].map((b) => b.textContent.trim())) });
+  const options = await page.evaluate(() => [...document.querySelectorAll("section[aria-label='Change plan'] button")].map((b) => b.textContent.trim()));
+  steps.push({ step: "change-plan-options", options });
+  check("change-plan-options-shown", options.length > 0);
 } else if (ACTION === "Export my evidence") {
   // The export is a link to the customer's own session; fetch it as the browser would and record what comes back.
   const link = page.getByRole("link", { name: /download your evidence export/i }).first();
@@ -66,16 +79,22 @@ if (ACTION === "Change plan") {
       }, href)
     : null;
   steps.push({ step: "export-download", href, fetched });
+  check("export-file-returned", fetched?.status === 200 && Boolean(fetched.sha));
   await snap("export-link-shown");
 } else {
+  check("consequence-panel-shown", (await page.locator("section[aria-label$=': what will happen']").count()) > 0);
   for (const box of await page.getByRole("checkbox").all()) await box.check({ force: true }).catch(() => {});
   await page.getByRole("button", { name: /^Confirm:/ }).first().click({ timeout: 8000 }).catch((e) => steps.push({ step: "confirm-click-failed", error: String(e).slice(0, 160) }));
-  await page.waitForTimeout(8000);
+  await page.locator("section[aria-label='Change recorded']").waitFor({ timeout: 20000 }).catch(() => {});
+  check("change-recorded", (await page.locator("section[aria-label='Change recorded']").count()) > 0);
   await snap("after-confirm");
-  await page.goto(`${ORIGIN}/billing`, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(5000);
+  check("billing-heading-after", await openBilling());
+  await page.waitForTimeout(2000);
   await snap("billing-after");
+  const stateAfter = await hireState();
+  check("state-after-action", EXPECTED_STATE[ACTION]?.test(stateAfter) ?? false, { action: ACTION, stateBefore, stateAfter });
 }
-writeFileSync("/out/hire-lifecycle.json", JSON.stringify({ steps, calls }, null, 1));
-console.log("LIFECYCLE", ACTION, steps.length, "steps", calls.filter((c) => c.status >= 300).length, "failed calls");
+writeFileSync("/out/hire-lifecycle.json", JSON.stringify({ ok: !failed, steps, calls }, null, 1));
+console.log("LIFECYCLE", ACTION, failed ? "FAIL" : "ok", steps.length, "steps", calls.filter((c) => c.status >= 300).length, "failed calls");
 await browser.close();
+process.exit(failed ? 1 : 0);

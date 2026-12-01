@@ -822,7 +822,7 @@ describe('ConversationExperience', () => {
     expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:cancel:reloaded-execution`)).toBeNull();
   });
 
-  it('rejects retry without its original identity and preserves cancellation identity after failure', async () => {
+  it('retries by message id from a device without the local key and preserves cancellation identity after failure', async () => {
     const unresolved = message({
       deliveryState: 'FAILED',
       processingState: 'FAILED',
@@ -833,6 +833,16 @@ describe('ConversationExperience', () => {
     const fetchMock = jest
       .fn()
       .mockImplementationOnce(() => jsonResponse(timeline([unresolved])))
+      .mockImplementationOnce(() => jsonResponse(timeline([unresolved])))
+      .mockImplementationOnce(() =>
+        jsonResponse({
+          schemaVersion: '1.0',
+          outcome: 'ACCEPTED',
+          message: message({ cards: [], partial: false }),
+          authoritativeCursor: 'authoritative-cursor-0002',
+          replayed: false,
+        })
+      )
       .mockImplementationOnce(() => jsonResponse(timeline([])))
       .mockImplementationOnce(() =>
         jsonResponse({
@@ -840,16 +850,22 @@ describe('ConversationExperience', () => {
           outcome: 'ACCEPTED',
           message: message({ cards: [], partial: false }),
           executionId: '3ead2d21-f908-40b5-9510-b1e77f516d7e',
-          authoritativeCursor: 'authoritative-cursor-0002',
+          authoritativeCursor: 'authoritative-cursor-0003',
           replayed: false,
         })
       )
       .mockImplementationOnce(() => jsonResponse({}, 503));
-    installFetch(fetchMock);
+    const requestMock = installFetch(fetchMock);
     render(<ConversationExperience relationshipId={relationshipId} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Retry original message' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Retry identity is unavailable on this device.');
+    await waitFor(() => expect(apiCalls(requestMock)).toHaveLength(3));
+    expect(JSON.parse(String(apiCalls(requestMock)[2][1]?.body))).toEqual({
+      action: 'retry',
+      messageId,
+      idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Message your professional'), {
       target: { value: 'Start cancellable work.' },
@@ -860,5 +876,88 @@ describe('ConversationExperience', () => {
     expect(
       localStorage.getItem(`waooaw:conversation:${relationshipId}:cancel:3ead2d21-f908-40b5-9510-b1e77f516d7e`)
     ).not.toBeNull();
+  });
+
+  it('lets a fresh device send a new message while an older one is unresolved', async () => {
+    const unresolved = message({ deliveryState: 'UNRESOLVED', processingState: 'FAILED', cards: [], partial: false });
+    installFetch(async () => jsonResponse(timeline([unresolved])));
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    await screen.findByRole('button', { name: 'Retry original message' });
+    fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Another try' } });
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+
+  it('adopts a stored message after a 503 so Send is not stuck', async () => {
+    const stored = message({
+      actor: 'CUSTOMER',
+      clientMessageId: '00000000-0000-4000-8000-000000000001',
+      deliveryState: 'UNRESOLVED',
+      processingState: 'FAILED',
+      cards: [],
+      partial: false,
+    });
+    const fetchMock = jest
+      .fn()
+      .mockImplementationOnce(() => jsonResponse(timeline([])))
+      .mockImplementationOnce(() => jsonResponse(timeline([])))
+      .mockImplementationOnce(() => jsonResponse({ title: 'Temporarily unavailable.' }, 503))
+      .mockImplementationOnce(() => jsonResponse(timeline([stored])));
+    installFetch(fetchMock);
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    fireEvent.change(await screen.findByLabelText('Message your professional'), { target: { value: 'Hello' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Temporarily unavailable.');
+    await waitFor(() => expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:outbox`)).toBeNull());
+    fireEvent.change(screen.getByLabelText('Message your professional'), { target: { value: 'Again' } });
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+    expect(screen.getAllByText('Retry original message')).toHaveLength(1);
+  });
+
+  it('asks the customer to enable a skill, links to where, and keeps the draft', async () => {
+    installFetch(async (_url, init) =>
+      init?.method === 'POST'
+        ? jsonResponse({ title: 'Enable a skill first.', code: 'CONVERSATION_STATE_CONFLICT' }, 409)
+        : jsonResponse(timeline([]))
+    );
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    fireEvent.change(await screen.findByLabelText('Message your professional'), { target: { value: 'Hello' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Enable a skill first.');
+    expect(within(alert).getByRole('link', { name: 'Choose skills for this agent' })).toHaveAttribute(
+      'href',
+      `/relationships/${relationshipId}#skill-decisions-title`
+    );
+    expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:outbox`)).toBeNull();
+    expect(screen.getByLabelText('Message your professional')).toHaveValue('Hello');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+
+  it('shows the runtime system text when the accepted skill has no conversation operation', async () => {
+    const text =
+      'The admitted skill has no supported conversation operation. No professional work or workspace change was completed. Review the available task in the secure portal.';
+    installFetch(async () =>
+      jsonResponse(
+        timeline([
+          message({
+            actor: 'SYSTEM',
+            content: [{ schemaVersion: '1.0', blockType: 'TEXT', text }],
+            deliveryState: 'ACCEPTED',
+            processingState: 'FAILED',
+            cards: [],
+            partial: false,
+          }),
+        ])
+      )
+    );
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    expect(await screen.findByText(text)).toBeVisible();
+    expect(screen.getByText('WAOOAW')).toBeVisible();
   });
 });

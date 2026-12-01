@@ -3,11 +3,11 @@
 // Fails (exit 1) when the calendar column is narrower than 320 px at 1024, 1366 or 1920 pixels, or when two text elements overlap.
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { ORIGIN, pickUser, signIn } from "./signin.mjs";
 
-const ORIGIN = "https://cp.demo.waooaw.com";
 const MINIMUM_CALENDAR_PX = 320;
 const run = JSON.parse(readFileSync("/users/run.json", "utf8"));
-const user = run.customers[process.env.WALK_USER || "A"];
+const user = pickUser(run);
 const REL = process.env.REL;
 const browser = await chromium.launch();
 const results = [];
@@ -15,17 +15,7 @@ let failed = false;
 
 for (const width of [1024, 1366, 1920]) {
   const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage();
-  await page.goto(ORIGIN + "/login", { waitUntil: "domcontentloaded" });
-  const started = await page.evaluate(async () => {
-    const csrfToken = (await (await fetch("/api/auth/csrf")).json()).csrfToken;
-    const r = await fetch("/api/auth/signin/keycloak", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ csrfToken, callbackUrl: "/home", waooawIntent: "LOGIN", json: "true" }) });
-    return (await r.json().catch(() => ({}))).url;
-  });
-  await page.goto(started);
-  await page.locator("#username").fill(user.username);
-  await page.locator("#password").fill(user.password);
-  await page.locator("#kc-login").click();
-  await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
+  await signIn(page, user);
   await page.goto(ORIGIN + "/relationships/" + REL, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".op-body", { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(500);

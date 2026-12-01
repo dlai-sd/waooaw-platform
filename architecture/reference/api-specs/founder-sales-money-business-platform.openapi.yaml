@@ -206,7 +206,7 @@ paths:
                       required: [code, kind, eventKey, summary, actionPath, raisedAt, newlyRaised, acknowledged]
                       properties:
                         code: { type: string, pattern: "^FOUNDER_[A-Z_]+_[0-9A-F]{16}$" }
-                        kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN] }
+                        kind: { type: string, enum: [PAYMENT_FAILED, RENEWAL_IN_GRACE, REFUND_REQUESTED, DISCREPANCY_OPEN, PRICING_AWAITING_AUTHORIZATION] }
                         eventKey: { type: string }
                         summary: { type: string }
                         actionPath: { type: string }

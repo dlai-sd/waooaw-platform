@@ -23,6 +23,8 @@ type Props = {
   initialTab?: PackageTab;
   // Whether new customers can hire this version now; null when the reader may not see it (only the Founder can).
   onSale?: boolean | null;
+  // Arriving from the Founder's waiting list, the Authorize dialog opens for a submitted version.
+  openAuthorize?: boolean;
 };
 
 const tabs: Array<{ id: PackageTab; label: string }> = [
@@ -40,6 +42,7 @@ export function PackageWorkspace({
   isFounder,
   initialTab = 'details',
   onSale = null,
+  openAuthorize = false,
 }: Props) {
   const router = useRouter();
   const [version, setVersion] = useState(initial);
@@ -130,6 +133,7 @@ export function PackageWorkspace({
             key={`workflow:${version.versionId}`}
             onChanged={setVersion}
             onSimulated={setSimulation}
+            openAuthorize={openAuthorize}
             version={version}
           />
         ) : null}

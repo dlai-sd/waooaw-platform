@@ -23,6 +23,13 @@ public sealed record CustomerBillingExportRequest(
     [property: JsonPropertyName("purpose")] string? Purpose
 );
 
+public sealed record CustomerBillingProfileRequest(
+    [property: JsonPropertyName("legalName")] string? LegalName,
+    [property: JsonPropertyName("gstin")] string? Gstin,
+    [property: JsonPropertyName("address")] string? Address,
+    [property: JsonPropertyName("stateCode")] string? StateCode
+);
+
 [ApiController]
 [Authorize]
 [CustomerIdentityRoute(requiresMembership: true)]
@@ -42,6 +49,28 @@ public sealed class CustomerBillingController(
     [HttpGet("documents/{documentId:guid}")]
     public Task<IActionResult> DocumentAsync(Guid documentId, CancellationToken ct) =>
         RunAsync(access => service.DocumentAsync(access, documentId, ct));
+
+    [HttpGet("profile")]
+    public Task<IActionResult> ProfileAsync(CancellationToken ct) =>
+        RunAsync(access => service.ProfileAsync(access, ct));
+
+    [HttpPut("profile")]
+    public Task<IActionResult> SaveProfileAsync(
+        [FromBody] CustomerBillingProfileRequest request,
+        CancellationToken ct
+    ) =>
+        RunAsync(access =>
+            service.SaveProfileAsync(
+                access,
+                new CustomerBillingProfileInput(
+                    request.LegalName,
+                    request.Gstin,
+                    request.Address,
+                    request.StateCode
+                ),
+                ct
+            )
+        );
 
     [HttpGet("relationships/{relationshipId:guid}/plans")]
     public Task<IActionResult> PlansAsync(Guid relationshipId, CancellationToken ct) =>

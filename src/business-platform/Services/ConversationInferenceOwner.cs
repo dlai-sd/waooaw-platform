@@ -152,13 +152,17 @@ public sealed class ConversationInferenceOwner(
         WithSourceAsync(
             caller,
             request,
-            async (db, binding, _) =>
+            async (db, binding, source) =>
             {
-                var activation = capability.RequireActive(clock.GetUtcNow());
+                var activation = SpendAuthority(
+                    source.OriginChannelBindingId,
+                    source.OriginRecipientDigest,
+                    caller.TenantId
+                );
                 var resolved = await WithResumeContextAsync(db, binding, caller, request, ct);
                 await SetTenantAsync(db, activation.TenantId, ct);
                 var digest = Convert.ToHexStringLower(
-                    SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(activation)))
+                    SHA256.HashData(Encoding.UTF8.GetBytes(activation.Identity))
                 );
                 if (
                     await db
@@ -183,10 +187,11 @@ public sealed class ConversationInferenceOwner(
         CancellationToken ct
     )
     {
-        var (binding, resolved) = await WithSourceAsync(
+        var (binding, resolved, reservationSource) = await WithSourceAsync(
             caller,
             request,
-            async (db, row, _) => (row, await WithResumeContextAsync(db, row, caller, request, ct)),
+            async (db, row, source) =>
+                (row, await WithResumeContextAsync(db, row, caller, request, ct), source),
             ct
         );
         var inputRate = binding.Content.GetProperty("inputPaisePerMillion").GetInt64();
@@ -206,7 +211,11 @@ public sealed class ConversationInferenceOwner(
             );
         if (prior.State != "UNRESOLVED")
             throw new ConversationStateConflictException();
-        var reservationAuthority = capability.RequireActive(clock.GetUtcNow());
+        var reservationAuthority = SpendAuthority(
+            reservationSource.OriginChannelBindingId,
+            reservationSource.OriginRecipientDigest,
+            caller.TenantId
+        );
         var pin = await ResolveSpendPinAsync(caller, request, ct);
         var floor = pin?.AccountClass == SpendAccountClass.PlatformFloor;
         var existingEvidence = await ExistingCoordinatorEvidenceAsync(caller, request, ct);
@@ -400,14 +409,24 @@ public sealed class ConversationInferenceOwner(
                             .AnyAsync(ct)
                     )
                         throw new ConversationStateConflictException();
-                    var authority = capability.RequireActive(clock.GetUtcNow());
+                    var authority = SpendAuthority(
+                        source.OriginChannelBindingId,
+                        source.OriginRecipientDigest,
+                        caller.TenantId
+                    );
                     if (authority != reservationAuthority)
                         throw new WhatsAppCapabilityUnavailableException(
                             "ACTIVATION_RECORD_CHANGED"
                         );
                     await SetTenantAsync(db, authority.TenantId, ct);
                     var now = clock.GetUtcNow();
-                    if (capability.RequireActive(now) != authority)
+                    if (
+                        SpendAuthority(
+                            source.OriginChannelBindingId,
+                            source.OriginRecipientDigest,
+                            caller.TenantId
+                        ) != authority
+                    )
                         throw new WhatsAppCapabilityUnavailableException(
                             "ACTIVATION_RECORD_CHANGED"
                         );
@@ -459,7 +478,7 @@ public sealed class ConversationInferenceOwner(
                         authority.ActivationReference
                     );
                     var authorityDigest = Convert.ToHexStringLower(
-                        SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(authority)))
+                        SHA256.HashData(Encoding.UTF8.GetBytes(authority.Identity))
                     );
                     var rateDigest = current.Content.GetProperty("rateDigest").GetString()!;
                     var mandateDigest = AgentAdmissionCanonicalizer.Digest(
@@ -1286,7 +1305,6 @@ public sealed class ConversationInferenceOwner(
     )
     {
         RequireOriginalIdentity(caller, request);
-        var initialActivation = capability.RequireActive(clock.GetUtcNow());
         await using var db = await conversations.CreateDbContextAsync(ct);
         if (!db.Database.IsNpgsql())
             throw new ConversationExecutionUnavailableException();
@@ -1306,6 +1324,11 @@ public sealed class ConversationInferenceOwner(
                     && row.RelationshipId == caller.RelationshipId,
                 ct
             ) ?? throw new ConversationNotAccessibleException();
+        var initialAuthority = SpendAuthority(
+            execution.OriginChannelBindingId,
+            execution.OriginRecipientDigest,
+            caller.TenantId
+        );
         await using var authority = new EmploymentRelationshipDbContext(
             new DbContextOptionsBuilder<EmploymentRelationshipDbContext>()
                 .UseNpgsql(db.Database.GetDbConnection())
@@ -1599,7 +1622,7 @@ public sealed class ConversationInferenceOwner(
             await db
                 .Database.SqlQuery<ProviderRow>(
                     $"""
-                    SELECT id AS "Id", provider_name AS "ProviderName", auth_method AS "AuthMethod", mcp_server_url AS "Endpoint",
+                    SELECT id AS "Id", tenant_id AS "TenantId", provider_name AS "ProviderName", auth_method AS "AuthMethod", mcp_server_url AS "Endpoint",
                         provider_identity_uri AS "IdentityUri", scope_set AS "Scopes"
                     FROM business.provider_configs WHERE provider_name={providerName} AND active
                         AND (tenant_id={caller.TenantId} OR tenant_id IS NULL)
@@ -1608,32 +1631,55 @@ public sealed class ConversationInferenceOwner(
                 )
                 .SingleOrDefaultAsync(ct)
             ?? throw new ConversationExecutionUnavailableException();
-        var configurationDigest = AgentAdmissionCanonicalizer.Digest(
-            JsonSerializer.SerializeToElement(
-                new
-                {
-                    provider.Id,
-                    provider.ProviderName,
-                    provider.AuthMethod,
-                    provider.Endpoint,
-                    provider.IdentityUri,
-                    scopes = provider.Scopes.Order(StringComparer.Ordinal).ToArray(),
-                },
-                Json
-            )
+        var configurationDigest = HostedInferenceProviders.ConfigurationDigest(
+            provider.Id,
+            provider.ProviderName,
+            provider.AuthMethod,
+            provider.Endpoint,
+            provider.IdentityUri,
+            provider.Scopes
         );
+        // A hosted provider is reached through AI Runtime with its Key Vault API key, not over institutional mutual
+        // TLS: it must be the platform's own active API_KEY registry row for the adapter the binding names, at the
+        // adapter's fixed host, and it has no endpoint, identity or scope of its own to compare.
+        var hosted = HostedInferenceProviders.ForAdapter(
+            binding.Content.GetProperty("adapter").GetString()
+        );
+        var admitted = hosted is null
+            ? provider.AuthMethod == "INSTITUTIONAL_MTLS"
+                && provider.Endpoint == binding.Content.GetProperty("endpoint").GetString()
+                && provider.IdentityUri
+                    == binding.Content.GetProperty("providerIdentityUri").GetString()
+                && provider.Scopes.Contains(
+                    current.ConversationOperation.GovernedAction,
+                    StringComparer.Ordinal
+                )
+            : provider.AuthMethod == "API_KEY"
+                && provider.TenantId is null
+                && provider.ProviderName == hosted.ProviderName
+                && (provider.Endpoint is null || provider.Endpoint == hosted.Endpoint)
+                && provider.IdentityUri is null
+                && binding.Content.GetProperty("endpoint").GetString() == hosted.Endpoint
+                && binding.Content.GetProperty("providerIdentityUri").GetString()
+                    == hosted.IdentityUri
+                && binding.Content.GetProperty("tier").GetString() is "MID" or "FRONTIER";
         if (
-            provider.AuthMethod != "INSTITUTIONAL_MTLS"
-            || provider.Endpoint != binding.Content.GetProperty("endpoint").GetString()
-            || provider.IdentityUri
-                != binding.Content.GetProperty("providerIdentityUri").GetString()
+            !admitted
             || configurationDigest != binding.Content.GetProperty("configurationDigest").GetString()
-            || !provider.Scopes.Contains(
-                current.ConversationOperation.GovernedAction,
-                StringComparer.Ordinal
-            )
         )
             throw new ConversationNotAccessibleException();
+        if (
+            hosted is not null
+            && !await db
+                .Database.SqlQuery<int>(
+                    $"""
+                    SELECT 1 AS "Value" FROM business.provider_configs
+                    WHERE id={provider.Id} AND active_credential_version_id IS NOT NULL
+                    """
+                )
+                .AnyAsync(ct)
+        )
+            throw new ConversationExecutionUnavailableException();
         var result = await operation(db, binding, source);
         await SetTenantAsync(db, caller.TenantId, ct);
         var final = await ingestion.GetSourceAsync(
@@ -1660,7 +1706,11 @@ public sealed class ConversationInferenceOwner(
             final != source
             || current.Deadline <= clock.GetUtcNow()
             || finalMandate.MandateDigest != current.MandateDigest
-            || capability.RequireActive(clock.GetUtcNow()) != initialActivation
+            || SpendAuthority(
+                execution.OriginChannelBindingId,
+                execution.OriginRecipientDigest,
+                caller.TenantId
+            ) != initialAuthority
         )
             throw new ConversationNotAccessibleException();
         await transaction.CommitAsync(ct);
@@ -1755,6 +1805,62 @@ public sealed class ConversationInferenceOwner(
                 """
             )
             .SingleAsync(ct);
+    }
+
+    /// <summary>
+    /// The environment spend authority a model reservation runs under. A WhatsApp-origin execution runs under the active
+    /// WhatsApp capability activation, as before. A web execution has no WhatsApp activation: it runs under the
+    /// environment spend authority alone (the environment named by IdentityEnvironment:Environment, bounded by
+    /// EnvironmentSpend:HardMaximumInr and the environment's recorded ceiling), with the customer workspace as its
+    /// budget tenant. Identity is the exact text hashed into the reservation's authority digest.
+    /// </summary>
+    private sealed record ModelSpendAuthority(
+        string Environment,
+        Guid TenantId,
+        decimal MaximumSpendInr,
+        DateTimeOffset ExpiresAt,
+        string ActivationReference,
+        string Identity
+    );
+
+    private ModelSpendAuthority SpendAuthority(
+        Guid? originChannelBindingId,
+        string? originRecipientDigest,
+        Guid customerTenant
+    )
+    {
+        if (originChannelBindingId is not null || originRecipientDigest is not null)
+        {
+            var activation = capability.RequireActive(clock.GetUtcNow());
+            return new(
+                activation.Environment,
+                activation.TenantId,
+                activation.MaximumSpendInr,
+                activation.ExpiresAt,
+                activation.ActivationReference,
+                JsonSerializer.Serialize(activation)
+            );
+        }
+        var environment = configuration["IdentityEnvironment:Environment"];
+        if (string.IsNullOrWhiteSpace(environment) || environment.Length > 32)
+            throw new WhatsAppCapabilityUnavailableException(
+                "ENVIRONMENT_SPEND_AUTHORITY_UNAVAILABLE"
+            );
+        return new(
+            environment,
+            customerTenant,
+            _spendOptions.HardMaximumInr,
+            DateTimeOffset.MaxValue,
+            $"web-conversation:{environment}",
+            JsonSerializer.Serialize(
+                new
+                {
+                    channel = "WEB",
+                    environment,
+                    tenantId = customerTenant,
+                }
+            )
+        );
     }
 
     private static Task SetTenantAsync(
@@ -2022,6 +2128,7 @@ public sealed class ConversationInferenceOwner(
     private sealed class ProviderRow
     {
         public Guid Id { get; init; }
+        public Guid? TenantId { get; init; }
         public string ProviderName { get; init; } = "";
         public string AuthMethod { get; init; } = "";
         public string? Endpoint { get; init; }

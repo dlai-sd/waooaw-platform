@@ -256,6 +256,16 @@ public sealed class PricingAdminService(
                 NoQuery
             ),
             Op(
+                "listPricingCouponPackages",
+                "wbeListPricingCouponPackages",
+                "GET",
+                "coupon-packages",
+                false,
+                false,
+                false,
+                NoQuery
+            ),
+            Op(
                 "importPricingVersions",
                 "wbeImportPricingVersions",
                 "POST",

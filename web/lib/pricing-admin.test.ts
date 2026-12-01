@@ -10,9 +10,9 @@ function route<T>(value: T | undefined): T {
   return value;
 }
 
-test('exactly the eighteen published operations are routable', () => {
-  expect(pricingRoutes).toHaveLength(18);
-  expect(new Set(pricingRoutes.map((route) => route.operationId)).size).toBe(18);
+test('exactly the nineteen published operations are routable', () => {
+  expect(pricingRoutes).toHaveLength(19);
+  expect(new Set(pricingRoutes.map((route) => route.operationId)).size).toBe(19);
   expect(pricingRoutes.filter((route) => route.founderOnly).map((route) => route.operationId)).toEqual([
     'authorizePricingDraft',
     'activatePackageForSale',
@@ -27,6 +27,7 @@ test.each([
   ['POST', ['drafts', id, 'authorize'], 'authorizePricingDraft'],
   ['POST', ['packages', id, 'activate-for-sale'], 'activatePackageForSale'],
   ['GET', ['versions', 'export'], 'exportPricingVersions'],
+  ['GET', ['coupon-packages'], 'listPricingCouponPackages'],
   ['POST', ['safety', 'lower-ceiling'], 'lowerPricingCeiling'],
   ['GET', ['dashboard', 'funding'], 'getPricingFundingDashboard'],
   ['get', ['live-margin'], 'getPricingLiveMargin'],

@@ -77,6 +77,7 @@ All URIs are relative to *https://api.waooaw.com*
 *PricingVersionsApi* | [**activatePackageForSale**](docs/PricingVersionsApi.md#activatepackageforsale) | **POST** /api/v1/admin/pricing/packages/{packageId}/activate-for-sale | Activate an authorized package for sale
 *PricingVersionsApi* | [**exportPricingVersions**](docs/PricingVersionsApi.md#exportpricingversions) | **GET** /api/v1/admin/pricing/versions/export | Export the effective and authorized versions
 *PricingVersionsApi* | [**importPricingVersions**](docs/PricingVersionsApi.md#importpricingversions) | **POST** /api/v1/admin/pricing/versions/import | Import a signed bundle as drafts
+*PricingVersionsApi* | [**listPricingCouponPackages**](docs/PricingVersionsApi.md#listpricingcouponpackages) | **GET** /api/v1/admin/pricing/coupon-packages | List the effective packages a coupon can discount
 *PricingVersionsApi* | [**listPricingVersions**](docs/PricingVersionsApi.md#listpricingversions) | **GET** /api/v1/admin/pricing/versions | List the versions of a subject
 
 
@@ -101,6 +102,9 @@ All URIs are relative to *https://api.waooaw.com*
 - [PricingComponentKindV1](docs/PricingComponentKindV1.md)
 - [PricingCostLineV1](docs/PricingCostLineV1.md)
 - [PricingCouponBodyV1](docs/PricingCouponBodyV1.md)
+- [PricingCouponPackageV1](docs/PricingCouponPackageV1.md)
+- [PricingCouponPackagesV1](docs/PricingCouponPackagesV1.md)
+- [PricingCouponProjectionV1](docs/PricingCouponProjectionV1.md)
 - [PricingEventCountV1](docs/PricingEventCountV1.md)
 - [PricingExportBundleV1](docs/PricingExportBundleV1.md)
 - [PricingExportEntryV1](docs/PricingExportEntryV1.md)

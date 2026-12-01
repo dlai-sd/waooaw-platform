@@ -16,7 +16,15 @@ public sealed record CustomerBillingCaller(
     Guid RelationshipId,
     string ActorSubject,
     string EffectiveRole,
-    string CorrelationId
+    string CorrelationId,
+    string? SubjectReference = null
+);
+
+/// <summary>What the billing owner answered to a profile write: its status, body and the refusal code if it refused.</summary>
+public sealed record CustomerBillingProfileWrite(
+    int Status,
+    JsonElement? Body,
+    string? ProblemCode
 );
 
 public sealed record CustomerBillingCommandResult(
@@ -66,6 +74,23 @@ public interface ICustomerBillingGateway
         Guid documentId,
         CancellationToken ct
     );
+
+    Task<JsonElement?> GetProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        CancellationToken ct
+    );
+
+    Task<CustomerBillingProfileWrite?> PutProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        string bodyJson,
+        CancellationToken ct
+    );
 }
 
 public sealed class UnconfiguredCustomerBillingGateway : ICustomerBillingGateway
@@ -110,11 +135,31 @@ public sealed class UnconfiguredCustomerBillingGateway : ICustomerBillingGateway
         Guid documentId,
         CancellationToken ct
     ) => Task.FromResult<JsonElement?>(null);
+
+    public Task<JsonElement?> GetProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        CancellationToken ct
+    ) => Task.FromResult<JsonElement?>(null);
+
+    public Task<CustomerBillingProfileWrite?> PutProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        string bodyJson,
+        CancellationToken ct
+    ) => Task.FromResult<CustomerBillingProfileWrite?>(null);
 }
 
 public sealed class AuthenticatedCustomerBillingGateway : ICustomerBillingGateway, IDisposable
 {
     public const string NilRelationshipId = "00000000-0000-0000-0000-000000000000";
+    internal const string ProfileRoute = "/internal/v1/billing-profile";
+    internal const string GetProfileOperation = "wbeGetBillingProfile";
+    internal const string PutProfileOperation = "wbePutBillingProfile";
     internal const string SummaryRoute =
         "/internal/v1/customer-billing/relationships/{relationshipId}";
     internal const string SummaryOperation = "wbeGetCustomerBilling";
@@ -296,7 +341,66 @@ public sealed class AuthenticatedCustomerBillingGateway : ICustomerBillingGatewa
             ct
         );
 
+    public Task<JsonElement?> GetProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        CancellationToken ct
+    ) =>
+        ReadAsync(
+            ProfileCaller(tenantId, customerId, actorSubject, correlationId),
+            ProfileRoute,
+            GetProfileOperation,
+            $"{ProfileRoute}?tenantId={tenantId:D}&customerId={customerId:D}",
+            ct
+        );
+
+    public async Task<CustomerBillingProfileWrite?> PutProfileAsync(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId,
+        string bodyJson,
+        CancellationToken ct
+    )
+    {
+        using var response = await SendAsync(
+            ProfileCaller(tenantId, customerId, actorSubject, correlationId),
+            HttpMethod.Put,
+            ProfileRoute,
+            PutProfileOperation,
+            $"{ProfileRoute}?tenantId={tenantId:D}&customerId={customerId:D}",
+            Encoding.UTF8.GetBytes(bodyJson),
+            null,
+            ct
+        );
+        if (response is null)
+            return null;
+        var root = await ReadBodyAsync(response, ct);
+        return new CustomerBillingProfileWrite(
+            (int)response.StatusCode,
+            root,
+            response.IsSuccessStatusCode || root is null ? null : ProblemCode(root.Value)
+        );
+    }
+
     public void Dispose() => _client.Dispose();
+
+    private static CustomerBillingCaller ProfileCaller(
+        Guid tenantId,
+        Guid customerId,
+        string actorSubject,
+        string correlationId
+    ) =>
+        new(
+            tenantId,
+            Guid.Empty,
+            actorSubject,
+            "EMPLOYER",
+            correlationId,
+            customerId.ToString("D")
+        );
 
     private static CustomerBillingCaller TenantCaller(
         Guid tenantId,
@@ -395,7 +499,7 @@ public sealed class AuthenticatedCustomerBillingGateway : ICustomerBillingGatewa
                     ? NilRelationshipId
                     : caller.RelationshipId.ToString("D"),
                 operation,
-                caller.RelationshipId.ToString("D"),
+                caller.SubjectReference ?? caller.RelationshipId.ToString("D"),
                 Guid.NewGuid().ToString("D"),
                 idempotencyKey,
                 new Dictionary<string, string>(),

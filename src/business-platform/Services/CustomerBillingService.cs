@@ -30,6 +30,20 @@ public sealed record CustomerBillingChange(
     IReadOnlyList<string>? ComponentIds
 );
 
+public sealed record CustomerBillingProfileInput(
+    string? LegalName,
+    string? Gstin,
+    string? Address,
+    string? StateCode
+);
+
+/// <summary>What billing says about a Hire that the relationship state does not: it is paused until a date, or ending on a date.</summary>
+public sealed record CommercialLifecycle(string State, DateTimeOffset? Until)
+{
+    public const string Paused = "PAUSED";
+    public const string Ending = "ENDING";
+}
+
 /// <summary>
 /// What a paying customer sees of billing and may do about it. Membership and role come from the relationship
 /// participants; every figure comes from the billing owner over the signed workload path, and the customer's token
@@ -155,6 +169,66 @@ public sealed class CustomerBillingService(
         };
     }
 
+    /// <summary>
+    /// Billing's own word on which of these Hires are paused or ending, read over the same signed path as the billing
+    /// page; a Hire billing does not report, or cannot be reached for, is simply absent and keeps its relationship state.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, CommercialLifecycle>> CommercialLifecyclesAsync(
+        CustomerBillingAccess access,
+        IReadOnlyCollection<Guid> relationshipIds,
+        CancellationToken ct
+    )
+    {
+        var callers = new List<CustomerBillingCaller>();
+        foreach (var relationshipId in relationshipIds.Distinct())
+        {
+            var role = await relationships.GetActiveRoleAsync(
+                access.TenantId,
+                relationshipId,
+                access.ParticipantId,
+                ct
+            );
+            if (role is not null)
+                callers.Add(Caller(access, relationshipId, role.Value));
+        }
+        var summaries = await Task.WhenAll(
+            callers.Select(async caller =>
+                (caller, summary: await billing.GetBillingAsync(caller, ct))
+            )
+        );
+        var lifecycles = new Dictionary<Guid, CommercialLifecycle>();
+        foreach (var (caller, summary) in summaries)
+            if (summary is { } read && LifecycleOf(read) is { } lifecycle)
+                lifecycles[caller.RelationshipId] = lifecycle;
+        return lifecycles;
+    }
+
+    internal static CommercialLifecycle? LifecycleOf(JsonElement summary) =>
+        StateOf(summary) switch
+        {
+            "PAUSED" => new CommercialLifecycle(
+                CommercialLifecycle.Paused,
+                Moment(summary, "pauseEndsAt")
+            ),
+            "TERMINATING" => new CommercialLifecycle(
+                CommercialLifecycle.Ending,
+                summary.TryGetProperty("termination", out var termination)
+                    ? Moment(termination, "endsAt")
+                    : null
+            ),
+            _ => null,
+        };
+
+    private static DateTimeOffset? Moment(JsonElement element, string name) =>
+        DateTimeOffset.TryParse(
+            Text(element, name),
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal,
+            out var moment
+        )
+            ? moment
+            : null;
+
     public async Task<JsonObject> DocumentAsync(
         CustomerBillingAccess access,
         Guid documentId,
@@ -191,6 +265,85 @@ public sealed class CustomerBillingService(
             ["body"] = Text(readable, "body"),
         };
     }
+
+    public async Task<JsonObject> ProfileAsync(CustomerBillingAccess access, CancellationToken ct)
+    {
+        var read =
+            await billing.GetProfileAsync(
+                access.TenantId,
+                access.ParticipantId,
+                access.ActorSubject,
+                access.CorrelationId,
+                ct
+            ) ?? throw new CustomerBillingException(503, "BILLING_UNAVAILABLE", BillingUnavailable);
+        return ProfileBody(read);
+    }
+
+    public async Task<JsonObject> SaveProfileAsync(
+        CustomerBillingAccess access,
+        CustomerBillingProfileInput input,
+        CancellationToken ct
+    )
+    {
+        var body = new JsonObject
+        {
+            ["address"] = input.Address,
+            ["gstin"] = input.Gstin,
+            ["legalName"] = input.LegalName ?? string.Empty,
+            ["stateCode"] = input.StateCode ?? string.Empty,
+        }.ToJsonString();
+        var written =
+            await billing.PutProfileAsync(
+                access.TenantId,
+                access.ParticipantId,
+                access.ActorSubject,
+                access.CorrelationId,
+                body,
+                ct
+            ) ?? throw new CustomerBillingException(503, "BILLING_UNAVAILABLE", BillingUnavailable);
+        if (written.Status == 200 && written.Body is { } saved)
+            return ProfileBody(saved);
+        if (
+            written.ProblemCode is { } code
+            && ProfileRefusals.TryGetValue(code, out var refusal)
+            && written.Status is 409 or 422
+        )
+            throw new CustomerBillingException(written.Status, code, refusal);
+        throw new CustomerBillingException(503, "BILLING_UNAVAILABLE", BillingUnavailable);
+    }
+
+    private static JsonObject ProfileBody(JsonElement read)
+    {
+        JsonNode? profile = null;
+        if (
+            read.TryGetProperty("profile", out var stored)
+            && stored.ValueKind == JsonValueKind.Object
+        )
+            profile = new JsonObject
+            {
+                ["legalName"] = Text(stored, "legalName"),
+                ["gstin"] = Text(stored, "gstin"),
+                ["address"] = Text(stored, "address"),
+                ["stateCode"] = Text(stored, "stateCode"),
+                ["updatedAt"] = Text(stored, "updatedAt"),
+            };
+        return new JsonObject { ["schemaVersion"] = SchemaVersion, ["profile"] = profile };
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> ProfileRefusals = new Dictionary<
+        string,
+        string
+    >(StringComparer.Ordinal)
+    {
+        ["LEGAL_NAME_REQUIRED"] = "Enter the name your invoice should carry.",
+        ["LEGAL_NAME_INVALID"] = "That name cannot be used on an invoice.",
+        ["STATE_INVALID"] = "Choose your state.",
+        ["GSTIN_INVALID"] = "That GSTIN is not valid. Check it or leave it empty.",
+        ["GSTIN_STATE_MISMATCH"] = "That GSTIN does not belong to the state you chose.",
+        ["ADDRESS_INVALID"] = "That address cannot be used on an invoice.",
+        ["BILLING_PROFILE_INVALID"] = "The billing details could not be understood.",
+        ["PROFILE_NOT_OWNED"] = "These billing details cannot be changed from this account.",
+    };
 
     public async Task<JsonObject> ConsequenceAsync(
         CustomerBillingAccess access,

@@ -28,12 +28,13 @@ from markup.package_engine import (
     ThreadRate,
     base_price_paise,
     evaluate_package,
+    margin_on_revenue_pct,
     marked_up_rate_paise,
     minimum_compliant_price_paise,
     project_package,
     round_half_up_div,
 )
-from markup.package_models import PackageBody, PackageEvaluation
+from markup.package_models import CamelModel, PackageBody, PackageEvaluation
 from pricing.models import (
     BudgetBody,
     CouponBody,
@@ -232,17 +233,92 @@ def coupon_discount_paise(price_incl_gst_paise: int, model: CouponBody) -> int:
     return min(discount, price_incl_gst_paise)
 
 
+class CouponPackageProjection(CamelModel):
+    """One effective package with a coupon applied: what the submit check and the simulator both report.
+
+    ``discount_paise`` is zero when no coupon is given, which yields the limits alone.
+    """
+
+    package_code: str
+    price_incl_gst_paise: int
+    discount_paise: int
+    price_after_discount_paise: int
+    base_price_paise: int
+    gst_paise: int
+    cost_floor_paise: int
+    margin_pct: float | None
+    below_floor: bool
+    minimum_compliant_price_paise: int
+    highest_workable_discount_paise: int
+    highest_workable_percent: int
+
+
+def highest_workable_discount_paise(price_incl_gst_paise: int, gst_rate_percent: int, cost_floor_paise: int) -> int:
+    """Largest discount that keeps the base price at or above the cost floor (the rule the submit check applies)."""
+    return max(0, price_incl_gst_paise - minimum_compliant_price_paise(cost_floor_paise, 0, gst_rate_percent))
+
+
+def highest_workable_percent(price_incl_gst_paise: int, highest_discount_paise: int) -> int:
+    """Largest whole percent off whose discount stays within ``highest_discount_paise``."""
+    for percent in range(100, 0, -1):
+        if round_half_up_div(price_incl_gst_paise * percent, 100) <= highest_discount_paise:
+            return percent
+    return 0
+
+
+async def project_coupon_packages(
+    packages: Sequence[PackageBody], model: CouponBody | None, context: ValidationContext
+) -> list[CouponPackageProjection]:
+    """The one coupon projection: cost floor, discount, price after it, GST and margin per package."""
+    thread_ids = sorted({entry.thread_id for pkg in packages for comp in pkg.components for entry in comp.recipe})
+    rates = dict(await context.reference.thread_rates(thread_ids))
+    rates.update(context.rate_overrides or {})
+    projections: list[CouponPackageProjection] = []
+    for package in packages:
+        floor = project_package(package, rates, None).cost_floor_paise
+        price = package.price_incl_gst_paise
+        discount = 0 if model is None else coupon_discount_paise(price, model)
+        discounted = price - discount
+        base = base_price_paise(discounted, package.gst_rate_percent)
+        highest = highest_workable_discount_paise(price, package.gst_rate_percent, floor)
+        projections.append(
+            CouponPackageProjection(
+                package_code=package.package_code,
+                price_incl_gst_paise=price,
+                discount_paise=discount,
+                price_after_discount_paise=discounted,
+                base_price_paise=base,
+                gst_paise=discounted - base,
+                cost_floor_paise=floor,
+                margin_pct=margin_on_revenue_pct(base, floor),
+                below_floor=base < floor,
+                minimum_compliant_price_paise=minimum_compliant_price_paise(floor, 0, package.gst_rate_percent),
+                highest_workable_discount_paise=highest,
+                highest_workable_percent=highest_workable_percent(price, highest),
+            )
+        )
+    return projections
+
+
+def packages_of_coupon(model: CouponBody, context: ValidationContext) -> list[PackageBody]:
+    return [
+        package
+        for package in context.coupon_packages
+        if package.agent_type == model.agent_type and package.agent_version == model.agent_version
+    ]
+
+
+async def project_coupon(model: CouponBody, context: ValidationContext) -> list[CouponPackageProjection]:
+    """Projection of ``model`` on every effective package of its agent version; empty when there is none."""
+    return await project_coupon_packages(packages_of_coupon(model, context), model, context)
+
+
 async def _validate_coupon(model: CouponBody, context: ValidationContext, outcome: ValidationOutcome) -> None:
     if context.now is not None and model.expires_at <= context.now:
         outcome.violations.append(
             Violation(code="COUPON_EXPIRED", field="expiresAt", message="The coupon expiry is not in the future.")
         )
-    packages = [
-        package
-        for package in context.coupon_packages
-        if package.agent_type == model.agent_type and package.agent_version == model.agent_version
-    ]
-    if not packages:
+    if not packages_of_coupon(model, context):
         outcome.violations.append(
             Violation(
                 code="COUPON_FLOOR_UNVERIFIABLE",
@@ -252,23 +328,20 @@ async def _validate_coupon(model: CouponBody, context: ValidationContext, outcom
             )
         )
         return
-    thread_ids = sorted({entry.thread_id for pkg in packages for comp in pkg.components for entry in comp.recipe})
-    rates = dict(await context.reference.thread_rates(thread_ids))
-    rates.update(context.rate_overrides or {})
-    for package in packages:
-        floor = project_package(package, rates, None).cost_floor_paise
-        discounted = package.price_incl_gst_paise - coupon_discount_paise(package.price_incl_gst_paise, model)
-        if base_price_paise(discounted, package.gst_rate_percent) < floor:
+    for projection in await project_coupon(model, context):
+        if projection.below_floor:
             outcome.violations.append(
                 Violation(
                     code="PRICING_BELOW_FLOOR",
                     field="percentOff" if model.percent_off is not None else "amountPaise",
-                    message=f"The discounted price of package {package.package_code} is below its cost floor.",
+                    message=f"The discounted price of package {projection.package_code} is below its cost floor.",
                     details={
-                        "packageCode": package.package_code,
-                        "discountedPricePaise": discounted,
-                        "costFloorPaise": floor,
-                        "minimumCompliantPricePaise": minimum_compliant_price_paise(floor, 0, package.gst_rate_percent),
+                        "packageCode": projection.package_code,
+                        "discountedPricePaise": projection.price_after_discount_paise,
+                        "costFloorPaise": projection.cost_floor_paise,
+                        "minimumCompliantPricePaise": projection.minimum_compliant_price_paise,
+                        "highestWorkableDiscountPaise": projection.highest_workable_discount_paise,
+                        "highestWorkablePercent": projection.highest_workable_percent,
                     },
                 )
             )

@@ -28,3 +28,4 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
 
 export const GET = withServerFailureBoundary('web.billing.get_failed', handle);
 export const POST = withServerFailureBoundary('web.billing.post_failed', handle);
+export const PUT = withServerFailureBoundary('web.billing.put_failed', handle);

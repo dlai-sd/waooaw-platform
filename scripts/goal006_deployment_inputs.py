@@ -34,6 +34,7 @@ DATABASE_SECRET_NAMES = {
     "business-platform": "db-bp-runtime",
     "billing-engine": "db-billing-runtime",
     "professional-runtime": "db-pr-runtime",
+    "ai-runtime": "db-air-runtime",
     "billing-migration": "db-billing-migration",
     "keycloak": "db-keycloak-runtime",
     "database-update": "db-database-update",

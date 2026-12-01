@@ -173,6 +173,12 @@ public sealed class ConversationInferenceControllerTests(OwnerGatewayIdentityFix
         ];
         yield return
         [
+            new WhatsAppCapabilityUnavailableException("COMBINED_DAILY_COST_EXHAUSTED"),
+            403,
+            "SPEND_CAP_REACHED",
+        ];
+        yield return
+        [
             new WhatsAppCapabilityUnavailableException("MODEL_COST_OVERRUN_HALTED"),
             503,
             "INFERENCE_DEPENDENCY_UNAVAILABLE",

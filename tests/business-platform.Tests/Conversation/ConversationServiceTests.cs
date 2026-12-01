@@ -6,6 +6,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
@@ -61,6 +63,7 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
     public bool StopStart { get; set; }
     public OperationalMandateV1? LastMandate { get; private set; }
     public Guid? LastExecutionId { get; private set; }
+    public Guid? LastIdempotencyKey { get; private set; }
     public bool CancelPartial { get; set; }
     public string CancelState { get; set; } = "CANCELLED";
     public bool FailCancel { get; set; }
@@ -81,6 +84,7 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
         StartCount += 1;
         LastMandate = operationalMandate;
         LastExecutionId = executionId;
+        LastIdempotencyKey = idempotencyKey;
         if (StopStart)
             throw new ConversationStoppedException();
         if (FailStart)
@@ -122,9 +126,28 @@ internal sealed class ConversationExecutionGatewayStub : IConversationExecutionG
     }
 }
 
+internal sealed class CapturingLogger<T> : ILogger<T>
+{
+    public List<string> Messages { get; } = [];
+
+    public IDisposable? BeginScope<TState>(TState state)
+        where TState : notnull => null;
+
+    public bool IsEnabled(LogLevel logLevel) => true;
+
+    public void Log<TState>(
+        LogLevel logLevel,
+        EventId eventId,
+        TState state,
+        Exception? exception,
+        Func<TState, Exception?, string> formatter
+    ) => Messages.Add(formatter(state, exception));
+}
+
 internal sealed class OperationalMandateResolverStub : IOperationalMandateResolver
 {
     public bool Fail { get; set; }
+    public string FailReason { get; set; } = ConversationRefusalReason.Unspecified;
     public int ResolveCount { get; private set; }
 
     public Task<OperationalMandateReadiness> GetReadinessAsync(
@@ -148,7 +171,7 @@ internal sealed class OperationalMandateResolverStub : IOperationalMandateResolv
         ResolveCount += 1;
         if (Fail)
         {
-            throw new OperationalMandateUnavailableException();
+            throw new OperationalMandateUnavailableException(FailReason);
         }
 
         return Task.FromResult(
@@ -509,6 +532,68 @@ public sealed class ConversationServiceTests
         );
         Assert.Equal("COMPLETED", currentReplay.Value.Message.ProcessingState);
         Assert.Equal(2, context.ExecutionGateway.StartCount);
+    }
+
+    [Fact]
+    public async Task FailedMessageCanBeRetriedByIdFromADeviceWithoutTheSendKeyWithoutDuplicating()
+    {
+        var context = await CreateContextAsync();
+        var sendKey = Guid.NewGuid();
+        context.ExecutionGateway.FailStart = true;
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            context.Service.SendAsync(
+                context.TenantId,
+                context.ParticipantId,
+                context.RelationshipId,
+                sendKey,
+                CreateRequest("retry from another device"),
+                CancellationToken.None
+            )
+        );
+        await using var db = context.ConversationFactory.CreateDbContext();
+        var messageId = (await db.Messages.SingleAsync()).MessageId;
+        context.ExecutionGateway.FailStart = false;
+
+        var otherParticipant = Guid.NewGuid();
+        await Assert.ThrowsAsync<ConversationNotAccessibleException>(() =>
+            context.Service.RetryAsync(
+                context.TenantId,
+                otherParticipant,
+                context.RelationshipId,
+                messageId,
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+        Assert.Equal(1, context.ExecutionGateway.StartCount);
+
+        var retried = await context.Service.RetryAsync(
+            context.TenantId,
+            context.ParticipantId,
+            context.RelationshipId,
+            messageId,
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+
+        Assert.Equal("ACCEPTED", retried.Value.Outcome);
+        Assert.Equal(2, context.ExecutionGateway.StartCount);
+        Assert.Equal(sendKey, context.ExecutionGateway.LastIdempotencyKey);
+        await Assert.ThrowsAsync<ConversationRetryNotAllowedException>(() =>
+            context.Service.RetryAsync(
+                context.TenantId,
+                context.ParticipantId,
+                context.RelationshipId,
+                messageId,
+                Guid.NewGuid(),
+                CancellationToken.None
+            )
+        );
+        Assert.Equal(2, context.ExecutionGateway.StartCount);
+        await using var check = context.ConversationFactory.CreateDbContext();
+        Assert.Single(await check.Messages.ToListAsync());
+        Assert.Single(await check.Executions.ToListAsync());
+        Assert.Single(await check.IdempotencyOutcomes.ToListAsync());
     }
 
     [Fact]
@@ -1032,12 +1117,7 @@ public sealed class ConversationServiceTests
                 "1.0",
                 submission.Message.MessageId,
                 new ConversationCursorCodec(
-                    Options.Create(
-                        new ConversationCursorOptions
-                        {
-                            HmacKey = new string('c', 32),
-                        }
-                    )
+                    Options.Create(new ConversationCursorOptions { HmacKey = new string('c', 32) })
                 ).Encode(context.TenantId, context.RelationshipId, "timeline", 0)
             ),
             CancellationToken.None
@@ -1057,6 +1137,50 @@ public sealed class ConversationServiceTests
             "CONSTITUTIONAL_ENGINE_UNAVAILABLE"
         );
         Assert.Equal("30", controller.Response.Headers.RetryAfter);
+    }
+
+    [Fact]
+    public async Task Controller_LogsTheReasonOfEveryRefusalAndAsksForASkillWhenNoneIsAccepted()
+    {
+        var context = await CreateContextAsync();
+        var controller = CreateController(context, context.TenantId, context.ParticipantId);
+        var logger = new CapturingLogger<ConversationController>();
+        controller.HttpContext.RequestServices = new ServiceCollection()
+            .AddSingleton<ILogger<ConversationController>>(logger)
+            .BuildServiceProvider();
+
+        controller.Request.Headers["Idempotency-Key"] = Guid.NewGuid().ToString("D");
+        context.MandateResolver.Fail = true;
+        context.MandateResolver.FailReason = ConversationRefusalReason.NoAcceptedSkill;
+        var noSkill = await controller.SendMessageAsync(
+            context.RelationshipId,
+            CreateRequest("no skill accepted"),
+            CancellationToken.None
+        );
+        AssertProblem(noSkill, StatusCodes.Status409Conflict, "CONVERSATION_STATE_CONFLICT");
+        var problem = Assert.IsType<ConversationProblemDetail>(
+            Assert.IsType<ObjectResult>(noSkill).Value
+        );
+        Assert.Equal("Enable a skill first.", problem.Title);
+        Assert.Contains("reason=NO_ACCEPTED_SKILL", Assert.Single(logger.Messages));
+
+        controller.Request.Headers["Idempotency-Key"] = Guid.NewGuid().ToString("D");
+        context.MandateResolver.Fail = false;
+        context.ExecutionGateway.FailStart = true;
+        var gateway = await controller.SendMessageAsync(
+            context.RelationshipId,
+            CreateRequest("gateway cannot be reached"),
+            CancellationToken.None
+        );
+        AssertProblem(
+            gateway,
+            StatusCodes.Status503ServiceUnavailable,
+            "CONVERSATION_EXECUTION_UNAVAILABLE"
+        );
+        var logged = logger.Messages[^1];
+        Assert.Contains("reason=GATEWAY_FAILED", logged);
+        Assert.Contains("cause=ConversationExecutionUnavailableException", logged);
+        Assert.DoesNotContain("gateway cannot be reached", logged);
     }
 
     [Fact]
@@ -1703,12 +1827,7 @@ public sealed class ConversationServiceTests
         var executionGateway = new ConversationExecutionGatewayStub();
         var mandateResolver = new OperationalMandateResolverStub();
         var cursorCodec = new ConversationCursorCodec(
-            Options.Create(
-                new ConversationCursorOptions
-                {
-                    HmacKey = new string('c', 32),
-                }
-            )
+            Options.Create(new ConversationCursorOptions { HmacKey = new string('c', 32) })
         );
         var service = new ConversationService(
             conversationFactory,
@@ -1749,6 +1868,7 @@ public sealed class ConversationServiceTests
             conversationFactory,
             constitutionalGateway,
             executionGateway,
+            mandateResolver,
             tenantId,
             participantId,
             relationshipId
@@ -1761,6 +1881,7 @@ public sealed class ConversationServiceTests
         InMemoryConversationFactory ConversationFactory,
         ConversationConstitutionalGatewayStub ConstitutionalGateway,
         ConversationExecutionGatewayStub ExecutionGateway,
+        OperationalMandateResolverStub MandateResolver,
         Guid TenantId,
         Guid ParticipantId,
         Guid RelationshipId

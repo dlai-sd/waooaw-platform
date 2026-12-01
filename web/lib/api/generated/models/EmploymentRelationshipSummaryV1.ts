@@ -169,6 +169,18 @@ export interface EmploymentRelationshipSummaryV1 {
    */
   billingSummary: string;
   /**
+   * What billing says about the Hire when it is paused or ending; billing pause and end do not change lifecycleState. Null when billing reports neither.
+   * @type {string}
+   * @memberof EmploymentRelationshipSummaryV1
+   */
+  commercialState?: EmploymentRelationshipSummaryV1CommercialStateEnum;
+  /**
+   * The date a PAUSED Hire comes back, or the date an ENDING Hire ends.
+   * @type {Date}
+   * @memberof EmploymentRelationshipSummaryV1
+   */
+  commercialStateUntil?: Date;
+  /**
    *
    * @type {string}
    * @memberof EmploymentRelationshipSummaryV1
@@ -233,6 +245,16 @@ export const EmploymentRelationshipSummaryV1ConfigurationStateEnum = {
 } as const;
 export type EmploymentRelationshipSummaryV1ConfigurationStateEnum =
   (typeof EmploymentRelationshipSummaryV1ConfigurationStateEnum)[keyof typeof EmploymentRelationshipSummaryV1ConfigurationStateEnum];
+
+/**
+ * @export
+ */
+export const EmploymentRelationshipSummaryV1CommercialStateEnum = {
+  Paused: "PAUSED",
+  Ending: "ENDING",
+} as const;
+export type EmploymentRelationshipSummaryV1CommercialStateEnum =
+  (typeof EmploymentRelationshipSummaryV1CommercialStateEnum)[keyof typeof EmploymentRelationshipSummaryV1CommercialStateEnum];
 
 /**
  * Check if a given object implements the EmploymentRelationshipSummaryV1 interface.
@@ -348,6 +370,12 @@ export function EmploymentRelationshipSummaryV1FromJSONTyped(
       json["blockerSummary"] == null ? undefined : json["blockerSummary"],
     performanceSummary: json["performanceSummary"],
     billingSummary: json["billingSummary"],
+    commercialState:
+      json["commercialState"] == null ? undefined : json["commercialState"],
+    commercialStateUntil:
+      json["commercialStateUntil"] == null
+        ? undefined
+        : new Date(json["commercialStateUntil"]),
     nextActionLabel: json["nextActionLabel"],
     lastAuthoritativelyConfirmedAt: new Date(
       json["lastAuthoritativelyConfirmedAt"],
@@ -395,6 +423,11 @@ export function EmploymentRelationshipSummaryV1ToJSONTyped(
     blockerSummary: value["blockerSummary"],
     performanceSummary: value["performanceSummary"],
     billingSummary: value["billingSummary"],
+    commercialState: value["commercialState"],
+    commercialStateUntil:
+      value["commercialStateUntil"] == null
+        ? undefined
+        : value["commercialStateUntil"].toISOString(),
     nextActionLabel: value["nextActionLabel"],
     lastAuthoritativelyConfirmedAt:
       value["lastAuthoritativelyConfirmedAt"].toISOString(),

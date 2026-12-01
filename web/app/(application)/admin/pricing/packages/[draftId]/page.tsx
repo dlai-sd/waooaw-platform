@@ -8,11 +8,14 @@ import type { PackageHireImpact } from '@/lib/api/founder';
 import { founderRead } from '@/lib/api/founder-server';
 import { loadCatalogue, loadVersion, requirePricingPage } from '@/lib/pricing-admin-pages';
 
-type Props = { params: Promise<{ draftId: string }>; searchParams: Promise<{ tab?: string | string[] }> };
+type Props = {
+  params: Promise<{ draftId: string }>;
+  searchParams: Promise<{ tab?: string | string[]; authorize?: string | string[] }>;
+};
 
 export default async function PackageDraftPage({ params, searchParams }: Props) {
   const { draftId } = await params;
-  const { tab } = await searchParams;
+  const { tab, authorize } = await searchParams;
   const { accessToken, isFounder } = await requirePricingPage();
   const version = await loadVersion(accessToken, draftId);
   if (!version || version.kind !== 'PACKAGE') notFound();
@@ -30,9 +33,10 @@ export default async function PackageDraftPage({ params, searchParams }: Props) 
     >
       <PackageWorkspace
         catalogue={catalogue}
-        initialTab={tab === 'review' ? 'review' : 'details'}
+        initialTab={tab === 'review' || authorize === '1' ? 'review' : 'details'}
         isFounder={isFounder}
         onSale={impact?.ok ? impact.data.onSale : version.state === 'EFFECTIVE' ? null : false}
+        openAuthorize={authorize === '1'}
         version={version}
       />
     </PricingPageFrame>

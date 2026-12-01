@@ -76,7 +76,7 @@ WC172_DDL = (
     )""",
     """CREATE TABLE business.billing_profiles (
         customer_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, legal_name TEXT NOT NULL, gstin TEXT,
-        state_code TEXT NOT NULL, address TEXT NOT NULL, updated_at TIMESTAMP NOT NULL
+        state_code TEXT NOT NULL, address TEXT, updated_at TIMESTAMP NOT NULL
     )""",
     """CREATE TABLE business.funder_acceptances (
         acceptance_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, relationship_id TEXT NOT NULL,

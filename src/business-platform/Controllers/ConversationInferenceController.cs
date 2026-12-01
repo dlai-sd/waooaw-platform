@@ -212,6 +212,12 @@ public sealed class ConversationInferenceController(
             return StatusCode(503, new { code = error.ReasonCode });
         }
         catch (WhatsAppCapabilityUnavailableException error)
+            when (error.ReasonCode == "COMBINED_DAILY_COST_EXHAUSTED")
+        {
+            logger.LogWarning("Inference spend cap reached for {Operation}.", operation);
+            return StatusCode(403, new { code = "SPEND_CAP_REACHED" });
+        }
+        catch (WhatsAppCapabilityUnavailableException error)
             when (error.ReasonCode == "MODEL_CONCURRENCY_DENIED")
         {
             logger.LogWarning("Inference admission is waiting for the shared dispatch owner.");

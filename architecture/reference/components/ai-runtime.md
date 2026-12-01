@@ -128,6 +128,14 @@ insecure transport, logging-only audit, environment model keys and stub PSE call
 External dispatch requires the existing C-078 scrubber; self-hosted exemption requires a registered
 deployment within the institutional boundary. No provider/model is activated by this contract.
 
+**Spend cap refusal (WC-188 D9).** The environment's rolling-day ceiling (`EnvironmentSpend__HardMaximumInr`
+and the activation authority's maximum, whichever is lower) is enforced by Business Platform when it
+reserves the worst-case cost. When it refuses with `403 SPEND_CAP_REACHED`, AIR makes no provider call,
+records no usage, returns a terminal `FAILED` result with reason `SPEND_CAP_REACHED`, and replays that
+result for the same request identity. PR tells the customer, in plain words, that the agent has reached
+its usage limit for now and that nothing was charged. Any other refusal keeps the generic unavailable
+reason; a lost reservation response stays unknown.
+
 The exact activation binding includes provider/configuration, immutable model/artifact, region,
 tokenizer/version, prompt and model-policy references, rate schedule and validity interval.
 Missing coordinates deny admission. Enforce at most 8,192 total prompt tokens using the bound

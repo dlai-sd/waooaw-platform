@@ -129,6 +129,7 @@ export function HireBillingCard({ hire }: { hire: BillingHire }) {
               agentName={hire.agentName}
               ending={billing.state === 'TERMINATING'}
               paused={billing.state === 'PAUSED'}
+              pauseEndsAt={billing.pauseEndsAt}
               plan={billing.plan}
               relationshipId={hire.relationshipId}
             />

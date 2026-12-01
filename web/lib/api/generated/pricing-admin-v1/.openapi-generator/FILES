@@ -28,6 +28,9 @@ src/models/PricingComponentCostV1.ts
 src/models/PricingComponentKindV1.ts
 src/models/PricingCostLineV1.ts
 src/models/PricingCouponBodyV1.ts
+src/models/PricingCouponPackageV1.ts
+src/models/PricingCouponPackagesV1.ts
+src/models/PricingCouponProjectionV1.ts
 src/models/PricingEventCountV1.ts
 src/models/PricingExportBundleV1.ts
 src/models/PricingExportEntryV1.ts

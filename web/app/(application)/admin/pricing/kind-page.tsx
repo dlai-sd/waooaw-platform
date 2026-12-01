@@ -4,7 +4,7 @@
 import { KindWorkspace } from '@/components/admin/pricing/KindWorkspace';
 import { PricingPageFrame } from '@/components/admin/pricing/PricingPageFrame';
 import type { PricingKind } from '@/lib/pricing-admin-client';
-import { loadVersions, requirePricingPage } from '@/lib/pricing-admin-pages';
+import { loadCouponPackages, loadVersions, requirePricingPage } from '@/lib/pricing-admin-pages';
 import type { FormKind } from '@/lib/pricing-forms';
 
 type Props = { kind: FormKind & PricingKind; current: string; title: string; intro: string; notice?: string };
@@ -12,6 +12,7 @@ type Props = { kind: FormKind & PricingKind; current: string; title: string; int
 export async function KindPage({ kind, current, title, intro, notice }: Props) {
   const { accessToken, isFounder } = await requirePricingPage();
   const versions = await loadVersions(accessToken, kind);
+  const couponPackages = kind === 'COUPON' ? await loadCouponPackages(accessToken) : undefined;
   return (
     <PricingPageFrame current={current} intro={intro} title={title}>
       {notice ? <p className="workbench-hint">{notice}</p> : null}
@@ -21,7 +22,7 @@ export async function KindPage({ kind, current, title, intro, notice }: Props) {
           again shortly.
         </p>
       ) : (
-        <KindWorkspace isFounder={isFounder} kind={kind} versions={versions} />
+        <KindWorkspace couponPackages={couponPackages} isFounder={isFounder} kind={kind} versions={versions} />
       )}
     </PricingPageFrame>
   );

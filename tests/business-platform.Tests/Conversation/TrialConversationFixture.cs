@@ -87,6 +87,8 @@ internal sealed class TrialConversationFixture : IDisposable
                 )
             )
         )!;
+        // The package's real admission is used as shipped: its Hire operations stay in the admitted record, and a Trial
+        // still derives the skill as advice-only because the Trial mandate never carries an operation.
         options.AdjustAdmission?.Invoke(admission);
         var manifestNode = JsonNode.Parse(
             File.ReadAllText(

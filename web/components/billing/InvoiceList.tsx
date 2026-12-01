@@ -5,7 +5,7 @@ import { documentTitle, longDate, rupees } from '@/lib/api/billing-format';
 import type { BillingDocument } from '@/lib/api/billing-types';
 import styles from './billing.module.css';
 
-/** The customer's GST tax invoices and credit notes (a refund or credit shows here as a credit note), each downloadable. */
+/** The customer's GST tax invoices and credit notes (a refund or credit shows here as a credit note), each opened in the browser, where it can be printed or saved as a PDF. */
 export function InvoiceList({ documents, available }: { documents: BillingDocument[]; available: boolean }) {
   if (!available)
     return (
@@ -22,7 +22,7 @@ export function InvoiceList({ documents, available }: { documents: BillingDocume
           <th scope="col">Document</th>
           <th scope="col">Number</th>
           <th scope="col">Amount (GST included)</th>
-          <th scope="col">Download</th>
+          <th scope="col">Open</th>
         </tr>
       </thead>
       <tbody>
@@ -40,8 +40,12 @@ export function InvoiceList({ documents, available }: { documents: BillingDocume
               {item.documentKind === 'CREDIT_NOTE' ? `Credit ${rupees(item.totalPaise)}` : rupees(item.totalPaise)}
             </td>
             <td>
-              <a download href={`/api/billing/documents/${encodeURIComponent(item.documentId)}`}>
-                Download {item.documentNumber}
+              <a
+                href={`/api/billing/documents/${encodeURIComponent(item.documentId)}`}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Open {item.documentNumber}
               </a>
             </td>
           </tr>

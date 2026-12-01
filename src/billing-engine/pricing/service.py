@@ -49,7 +49,14 @@ from pricing.simulator import (
     SimulationReport,
     simulate_draft,
 )
-from pricing.validators import ValidationContext, ValidationOutcome, minimum_margin_of, validate_body
+from pricing.validators import (
+    CouponPackageProjection,
+    ValidationContext,
+    ValidationOutcome,
+    minimum_margin_of,
+    project_coupon_packages,
+    validate_body,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -848,6 +855,23 @@ class PricingService:
     async def effective_versions(self, kind: PricingKind, at: datetime | None = None) -> Sequence[PricingVersion]:
         """One in-force version per subject of ``kind`` at ``at`` (default now)."""
         return await self._engine.effective_versions(kind, at)
+
+    async def coupon_package_limits(
+        self, at: datetime | None = None
+    ) -> list[tuple[PricingVersion, PackageBody, CouponPackageProjection]]:
+        """Every in-force package with its cost floor and highest workable discount, from the coupon projection."""
+        moment = at or self._clock()
+        context = ValidationContext(reference=self._reference, declarations=self._declarations, now=moment)
+        limits: list[tuple[PricingVersion, PackageBody, CouponPackageProjection]] = []
+        for version in await self._engine.effective_versions(PricingKind.PACKAGE, moment):
+            try:
+                body = parse_package_body(version.body)
+            except ValidationError:
+                logger.error("pricing_package_body_unreadable", extra={"pricing_subject": version.subject_key})
+                continue
+            (projection,) = await project_coupon_packages([body], None, context)
+            limits.append((version, body, projection))
+        return limits
 
     async def live_margin(self, at: datetime | None = None) -> list[MarginBreach]:
         """Recompute every in-force package at current rates; returns the packages in breach."""

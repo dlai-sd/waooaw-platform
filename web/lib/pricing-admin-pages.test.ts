@@ -5,11 +5,19 @@
 
 import { redirect } from 'next/navigation';
 import { versionFixture } from '@/lib/pricing-admin-test-data';
-import { catalogueFrom, loadVersions, periodFrom, requirePricingPage, wireShape } from '@/lib/pricing-admin-pages';
+import {
+  catalogueFrom,
+  loadCouponPackages,
+  loadVersions,
+  periodFrom,
+  requirePricingPage,
+  wireShape,
+} from '@/lib/pricing-admin-pages';
 import { getServerAccessToken } from '@/lib/server-auth';
 
 const mockListDrafts = jest.fn();
 const mockListVersions = jest.fn();
+const mockListCouponPackages = jest.fn();
 
 jest.mock('next/navigation', () => ({
   redirect: jest.fn(() => {
@@ -33,7 +41,7 @@ jest.mock('@/lib/platform-access-server', () => ({
 jest.mock('@/lib/pricing-admin-server', () => ({
   pricingApis: () => ({
     drafts: { listPricingDrafts: mockListDrafts },
-    versions: { listPricingVersions: mockListVersions },
+    versions: { listPricingVersions: mockListVersions, listPricingCouponPackages: mockListCouponPackages },
   }),
 }));
 
@@ -77,6 +85,14 @@ test('an unreachable owner is reported as null, not as an empty list', async () 
   mockListVersions.mockRejectedValueOnce(new Error('down'));
   mockListDrafts.mockResolvedValueOnce({ items: [] });
   await expect(loadVersions('t', 'RATE')).resolves.toBeNull();
+});
+
+test('the coupon packages are the owner list, and an unreachable owner is null', async () => {
+  const item = { packageVersionId: 'p1', agentType: 'dma', agentVersion: 'v3', packageCode: 'STARTER' };
+  mockListCouponPackages.mockResolvedValueOnce({ items: [item] });
+  await expect(loadCouponPackages('t')).resolves.toEqual([item]);
+  mockListCouponPackages.mockRejectedValueOnce(new Error('down'));
+  await expect(loadCouponPackages('t')).resolves.toBeNull();
 });
 
 test('the catalogue takes unit costs from effective rates and agents from packages and grants', () => {

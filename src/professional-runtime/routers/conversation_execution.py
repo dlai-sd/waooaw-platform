@@ -496,13 +496,19 @@ async def _dispatch_professional_generation(
     if result.get("state") == "FAILED":
         if result.get("text") is not None or not result.get("reason"):
             raise ValueError("Failed generation has an invalid terminal shape")
+        system_text = (
+            "This agent has reached its usage limit for now, so no reply was generated and nothing was charged. "
+            "No professional work was completed. Please try again later."
+            if result.get("reason") == "SPEND_CAP_REACHED"
+            else "The governed professional response was not generated. No professional work was completed. Review the request in the secure portal."
+        )
         await handle.signal(
             "AppendConversationExecutionEvent",
             ExecutionEventSignal(
                 event_type="response.system",
                 data={
                     "code": "MODEL_UNAVAILABLE",
-                    "text": "The governed professional response was not generated. No professional work was completed. Review the request in the secure portal.",
+                    "text": system_text,
                 },
                 occurred_at=_now_iso(),
                 dispatch_result_key=f"generation-system:{execution_id}",
@@ -585,7 +591,7 @@ async def _dispatch_trial_induction(
         )
         text = render_reply(turn)
     except TrialInductionError as error:
-        logger.warning("Trial induction reply unavailable: code=%s", error.code)
+        logger.warning("Trial induction reply unavailable: code=%s adapter_code=%s", error.code, error.adapter_code)
         await handle.signal(
             "AppendConversationExecutionEvent",
             ExecutionEventSignal(

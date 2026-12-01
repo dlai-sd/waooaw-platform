@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Walks every customer and Founder route on Demo in a real browser (Docker, Playwright) and probes which Founder pages can
-# start a step-up sign-in. Needs a throwaway customer:  python3 scripts/demo_synthetic_customer.py create
+# start a step-up sign-in. Needs a throwaway customer:  scripts/run_demo_synthetic_customer.sh create
 #   scripts/run_demo_customer_walk.sh [RUN_FILE] [OUT_DIR]
+#   WALK_USER=A|B picks the customer (empty or unset means the journey's own default)
 #   JOURNEY=explore|register|trial scripts/run_demo_customer_walk.sh   (a customer journey instead of the page walk)
 # Outputs walk.json plus one screenshot per page, or journey-<mode>.json plus one screenshot per step.
 # The walk never changes Demo data. JOURNEY=trial confirms a Trial and JOURNEY=register fills the registration form, so

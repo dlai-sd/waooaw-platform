@@ -120,6 +120,49 @@ public sealed class DomainAdapterManifestOutcomeTests : IDisposable
         Assert.Empty(_log.Warnings);
     }
 
+    [Fact]
+    public async Task ACallerTraceIdThatIsNotAUuidIsReplacedAndAUuidIsKept()
+    {
+        var seen = new List<string>();
+        using var source = Source(message =>
+        {
+            seen.Add(message.Headers.GetValues("X-Correlation-ID").Single());
+            return Json(HttpStatusCode.OK, """{"ok":true}""");
+        });
+        var kept = Guid.NewGuid().ToString("D");
+
+        await source.ReadAsync(Request(), CancellationToken.None);
+        await source.ReadAsync(
+            Request(manifestVersion: "m-2", correlation: kept),
+            CancellationToken.None
+        );
+
+        Assert.True(Guid.TryParse(seen[0], out _));
+        Assert.NotEqual("corr-1", seen[0]);
+        Assert.Equal(kept, seen[1]);
+    }
+
+    [Fact]
+    public async Task ARejectedRequestShapeIsLoggedWithoutContentAndNeverCached()
+    {
+        var answers = new Queue<HttpStatusCode>([
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.OK,
+        ]);
+        using var source = Source(_ =>
+            Json(answers.Dequeue(), """{"detail":"CONFIDENTIAL-DETAIL"}""")
+        );
+
+        var failed = await source.ReadAsync(Request(), CancellationToken.None);
+        var recovered = await source.ReadAsync(Request(), CancellationToken.None);
+
+        Assert.Equal(AdmittedManifestReasons.Unavailable, failed.Reason);
+        Assert.NotNull(recovered.Document);
+        var warning = Assert.Single(_log.Warnings);
+        Assert.Contains("manifest_request_invalid", warning);
+        Assert.DoesNotContain("CONFIDENTIAL-DETAIL", warning);
+    }
+
     [Theory]
     [InlineData("""{"code":"DOMAIN_EMPLOYMENT_CONFLICT"}""")]
     [InlineData("not json")]
@@ -325,7 +368,10 @@ public sealed class DomainAdapterManifestOutcomeTests : IDisposable
     private static readonly Guid Tenant = Guid.Parse("11111111-1111-4111-8111-111111111111");
     private static readonly Guid Relationship = Guid.Parse("22222222-2222-4222-8222-222222222222");
 
-    private static AdmittedManifestRequest Request(string manifestVersion = "m-1") =>
+    private static AdmittedManifestRequest Request(
+        string manifestVersion = "m-1",
+        string correlation = "corr-1"
+    ) =>
         new(
             "lead_generation",
             "1.0.0",
@@ -334,7 +380,7 @@ public sealed class DomainAdapterManifestOutcomeTests : IDisposable
             "EMPLOYER",
             Tenant,
             Relationship,
-            "corr-1"
+            correlation
         );
 
     private string ReadyTargetIdentity(string target) => _identity.GetIdentityUri(target);

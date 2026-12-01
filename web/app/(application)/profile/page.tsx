@@ -2,7 +2,8 @@ import { logServerFailure } from '@/lib/server-failure';
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
-import { BadgeCheck, CircleAlert, CreditCard, Mail, Smartphone } from 'lucide-react';
+import { BadgeCheck, CircleAlert, Mail, Smartphone } from 'lucide-react';
+import { BillingProfileForm } from '@/components/billing/BillingProfileForm';
 import { ProfileEditor } from '@/components/portal/ProfileEditor';
 import { WhatsAppAccountLink } from '@/components/portal/WhatsAppAccountLink';
 import { StateView } from '@/components/system/StateView';
@@ -127,12 +128,9 @@ export default async function ProfilePage() {
               ))}
             </ul>
           </section>
-          <section className="unavailable-panel" id="billing" aria-labelledby="billing-heading">
-            <CreditCard aria-hidden="true" />
-            <div>
-              <h2 id="billing-heading">Billing</h2>
-              <p>Billing details will appear here once your billing is set up.</p>
-            </div>
+          <section id="billing" aria-labelledby="billing-heading">
+            <h2 id="billing-heading">Billing</h2>
+            <BillingProfileForm />
           </section>
         </div>
       </section>

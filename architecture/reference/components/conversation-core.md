@@ -297,6 +297,14 @@ constitutional actions and current runtime schema/prompt binding before includin
 `operationalMandate.conversationOperation`. PR repeats the binding checks. Absent declarations
 remain absent in legacy mandate serialization/digests; they never imply an induction operation.
 Adding a declaration requires a newly accepted admission revision, not a legacy-data backfill.
+
+The Digital Marketing admission package declares one `PROFESSIONAL_RESPONSE` operation for each of its
+three admitted skills (`CUSTOMER_PROFILING`, `MARKET_RESEARCH_AND_MATURITY`,
+`CONTENT_STRATEGY_AND_CALENDAR`), bound to the skill's `PRESENT_*` action and to the prompt and model
+policy artifacts in
+[`dma-conversation-policies.v1.json`](../prompts/dma-conversation-policies.v1.json). A skill that declares
+an operation is no longer derived as a Trial advice-only skill; it is accepted like a Hire skill and answers
+through the governed generation above.
 New workflow dispatch inputs record `operationPolicyVersion: "1.0"` independently of the original
 mandate. Pre-policy inputs remain read-only recovery: a missing declaration cannot be reclassified
 as a known failure, redispatched, or supplied with fabricated policy coordinates.

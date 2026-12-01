@@ -219,7 +219,9 @@ public sealed class PlatformProfessionalApprovalService(
     IPlatformProfessionalApprovalStore store,
     IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
     TimeProvider clock,
-    WorkspaceRuntimeBindingService? bindings = null
+    WorkspaceRuntimeBindingService? bindings = null,
+    IAgentPackageSource? packages = null,
+    IConfiguration? configuration = null
 )
 {
     public const string WorkspacePolicyVersion = "founder-platform-approval-v1";
@@ -230,6 +232,14 @@ public sealed class PlatformProfessionalApprovalService(
         Environment.GetEnvironmentVariable("CONTAINER_APP_REVISION") is { Length: > 0 } revision
             ? revision
             : "local";
+
+    // The adapter refuses a call unless the admission names the exact image it runs (WC188-R011): the deployment sets
+    // this to the same image digest it gives the adapter. Without it the digest is derived from the release.
+    private string? ConfiguredArtifactDigest(string professionalType) =>
+        configuration?[$"AgentPackages:ArtifactDigests:{professionalType}"] is { } value
+        && System.Text.RegularExpressions.Regex.IsMatch(value, "^sha256:[0-9a-f]{64}$")
+            ? value
+            : null;
 
     public async Task<IReadOnlyList<PlatformProfessionalView>> ListAsync(CancellationToken ct)
     {
@@ -361,10 +371,16 @@ public sealed class PlatformProfessionalApprovalService(
         var approval = await GetEffectiveAsync(professionalType, professionalVersion, ct);
         if (approval is null)
             return null;
-        var contentDigest = approval.ContentDigest;
-        var artifactDigest = Sha256($"{contentDigest}|{approval.ReleaseRevision}");
+        // The admission records the digest of the package shipped in this release, the same value the adapter is deployed
+        // with, not the digest of the Founder's disclosure; the Founder's decision stays bound to the disclosure digest.
+        var contentDigest =
+            packages?.Find(professionalType, professionalVersion)?.ContentDigest
+            ?? approval.ContentDigest;
+        var artifactDigest =
+            ConfiguredArtifactDigest(professionalType)
+            ?? Sha256($"{approval.ContentDigest}|{approval.ReleaseRevision}");
         var evidenceDigest = Sha256(
-            $"{approval.ProfessionalType}|{approval.ProfessionalVersion}|{contentDigest}|{approval.DecidedBy}|{approval.DecidedAt:O}|{approval.StateVersion}"
+            $"{approval.ProfessionalType}|{approval.ProfessionalVersion}|{approval.ContentDigest}|{approval.DecidedBy}|{approval.DecidedAt:O}|{approval.StateVersion}"
         );
         for (var attempt = 0; attempt < 2; attempt++)
         {

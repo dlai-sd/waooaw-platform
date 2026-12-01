@@ -126,9 +126,9 @@ def test_cloud_applications_have_no_authority_sidecars_or_localhost_routes() -> 
     assert "wc091-demo-temporal-postgres" not in workload
     assert 'value = "localhost"' not in workload
     assert 'name                = "database-credential"' in workload
-    assert 'name        = contains(["billing-engine", "professional-runtime"], each.key) ? "DATABASE_URL"' in workload
-    # professional-runtime (WC-180 durable execution state) gets DATABASE_URL from the database-credential Key Vault reference, never a literal.
-    assert re.search(r'database_members = toset\(\[[^\]]*"professional-runtime",\s*\]\)', workload)
+    assert 'name        = contains(["billing-engine", "professional-runtime", "ai-runtime"], each.key) ? "DATABASE_URL"' in workload
+    # professional-runtime (WC-180 durable execution state) and ai-runtime (WC-188 governed generation) get DATABASE_URL from the database-credential Key Vault reference, never a literal.
+    assert re.search(r'database_members = toset\(\[[^\]]*"professional-runtime",\s*"ai-runtime",\s*\]\)', workload)
     assert re.search(
         r"contains\(local\.database_members, each\.key\) \? \[1\] : \[\]\s*content \{\s*"
         r'name\s*= "database-credential"\s*identity\s*= [^\n]+\s*'
@@ -137,10 +137,29 @@ def test_cloud_applications_have_no_authority_sidecars_or_localhost_routes() -> 
     )
     assert re.search(
         r"contains\(local\.database_members, each\.key\) \? \[1\] : \[\]\s*content \{\s*"
-        r'name\s*= contains\(\["billing-engine", "professional-runtime"\], each\.key\) \? "DATABASE_URL" '
+        r'name\s*= contains\(\["billing-engine", "professional-runtime", "ai-runtime"\], each\.key\) \? "DATABASE_URL" '
         r': "ConnectionStrings__DefaultConnection"\s*secret_name = "database-credential"\s*\}',
         workload,
     )
+
+
+def test_ai_runtime_database_and_tokenizer_directory_are_set_together() -> None:
+    workload = read("modules/workload/main.tf")
+    dockerfile = (ROOT / "src" / "ai-runtime" / "Dockerfile").read_text(encoding="utf-8")
+
+    # AI Runtime refuses to start with a tokenizer directory and no database, so both ride on persistent_state_enabled.
+    air_block = workload.split('"ai-runtime" = merge({', 1)[1].split('"web" = merge({', 1)[0]
+    assert re.search(
+        r"\}, var\.persistent_state_enabled \? \{\s*AIR_CONVERSATION_TOKENIZER_DIRECTORY = \"/app/tokenizers\"\s*\} : \{\}",
+        air_block,
+    )
+    assert re.search(
+        r'for_each = var\.persistent_state_enabled && contains\(local\.database_members, each\.key\) \? \[1\] : \[\]\s*content \{\s*'
+        r'name\s*= contains\(\["billing-engine", "professional-runtime", "ai-runtime"\], each\.key\) \? "DATABASE_URL"',
+        workload,
+    )
+    # The directory the setting names exists in the image, empty: hosted bindings read no tokenizer file.
+    assert "/app/tokenizers" in dockerfile
 
 
 def test_only_pgbouncer_and_bounded_migrations_receive_the_server_hostname() -> None:

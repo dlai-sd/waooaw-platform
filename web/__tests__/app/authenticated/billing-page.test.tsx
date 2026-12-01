@@ -32,8 +32,22 @@ describe('Billing page', () => {
     expect(getBillingOverview).toHaveBeenCalledWith('customer-token');
     expect(screen.getByRole('heading', { name: 'Billing', level: 1 })).toBeVisible();
     expect(screen.getByText('₹599.00 a month, GST included')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Download WAOOAW/2026-27/000042' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open WAOOAW/2026-27/000042' })).toBeVisible();
     expect(screen.queryByText('Billing is not available yet')).not.toBeInTheDocument();
+  });
+
+  it('says an unregistered customer must finish registration, with the link', async () => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('customer-token');
+    jest.mocked(getBillingOverview).mockResolvedValue({ kind: 'registration-required' });
+
+    render(await BillingPage());
+
+    expect(screen.getByRole('heading', { name: 'Finish registration to see billing' })).toBeVisible();
+    expect(screen.queryByText('Billing is not available right now')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Finish registration' })).toHaveAttribute(
+      'href',
+      '/register?returnTo=%2Fbilling'
+    );
   });
 
   it('says plainly that billing could not be reached and that nothing changed, instead of a blank page', async () => {

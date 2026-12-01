@@ -213,6 +213,54 @@ describe('MyProfessionalsPage', () => {
     expect(screen.getByText('COMPLETE')).toHaveTextContent(/^COMPLETE$/);
   });
 
+  it('says Paused until and Ending on from billing, and Active when billing reports neither', async () => {
+    const hire = (relationshipId: string, name: string, extra: Record<string, unknown> = {}) => ({
+      relationshipId,
+      agentInstanceId: `agent-${relationshipId}`,
+      professionalDisplayName: name,
+      professionalType: 'DMA',
+      acquisitionMode: 'HIRE' as const,
+      lifecycleState: 'ACTIVE' as const,
+      unreadState: 'NONE' as const,
+      availabilityState: 'AVAILABLE' as const,
+      currencyState: 'CURRENT' as const,
+      configurationState: 'COMPLETE' as const,
+      enabledSkillCount: 1,
+      pendingSkillCount: 0,
+      performanceSummary: 'No evidenced performance summary is available yet.',
+      billingSummary: 'No current billing amount is available in this summary.',
+      nextActionLabel: 'View work',
+      lastAuthoritativelyConfirmedAt: new Date('2026-08-10T11:00:00Z'),
+      resumeTarget: { surface: 'WORK' as const, relationshipId },
+      ...extra,
+    });
+    mockListEmploymentRelationships.mockResolvedValue({
+      schemaVersion: '1.0.0',
+      producedAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        hire('paused', 'Paused expert', {
+          commercialState: 'PAUSED',
+          commercialStateUntil: new Date('2027-01-20T00:00:00Z'),
+          availabilityState: 'PAUSED',
+        }),
+        hire('ending', 'Ending expert', {
+          commercialState: 'ENDING',
+          commercialStateUntil: new Date('2027-01-31T00:00:00Z'),
+        }),
+        hire('running', 'Running expert'),
+      ],
+    });
+
+    render(await MyProfessionalsPage());
+
+    const [paused, ending, running] = screen.getAllByRole('listitem');
+    expect(within(paused).getByText('Paused until 20 January 2027')).toBeVisible();
+    expect(within(paused).queryByText('ACTIVE')).not.toBeInTheDocument();
+    expect(within(ending).getByText('Ending on 31 January 2027')).toBeVisible();
+    expect(within(ending).queryByText('ACTIVE')).not.toBeInTheDocument();
+    expect(within(running).getByText('ACTIVE')).toBeVisible();
+  });
+
   it('shows an honest marketplace path when no relationship exists', async () => {
     mockListEmploymentRelationships.mockResolvedValue({
       schemaVersion: '1.0.0',

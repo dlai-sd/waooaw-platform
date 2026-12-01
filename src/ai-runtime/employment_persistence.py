@@ -47,7 +47,9 @@ class EmploymentPatchRepository:
     @classmethod
     async def connect(cls, database_url: str) -> EmploymentPatchRepository:
         dsn = database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
-        return cls(await asyncpg.create_pool(dsn, min_size=1, max_size=5))
+        # The provisioned air_runtime URL goes through a transaction-pooling PgBouncer, which keeps no server-side
+        # prepared statements.
+        return cls(await asyncpg.create_pool(dsn, min_size=1, max_size=5, statement_cache_size=0))
 
     async def close(self) -> None:
         await self._pool.close()

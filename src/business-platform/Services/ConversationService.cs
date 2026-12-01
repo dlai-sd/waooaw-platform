@@ -215,9 +215,40 @@ public sealed class ConversationRetryNotAllowedException : Exception;
 
 public sealed class ConversationStoppedException : Exception;
 
-public sealed class ConversationExecutionUnavailableException : Exception;
+public sealed class ConversationExecutionUnavailableException(
+    string reason = ConversationRefusalReason.Unspecified,
+    Exception? inner = null
+) : Exception(reason, inner)
+{
+    public string Reason { get; } = reason;
+}
 
-public sealed class OperationalMandateUnavailableException : Exception;
+public sealed class OperationalMandateUnavailableException(
+    string reason = ConversationRefusalReason.Unspecified
+) : Exception(reason)
+{
+    public string Reason { get; } = reason;
+}
+
+/// <summary>Why a message to the agent was refused. Logged with every refusal; never carries message content.</summary>
+public static class ConversationRefusalReason
+{
+    public const string Unspecified = "UNSPECIFIED";
+    public const string NoAcceptedSkill = "NO_ACCEPTED_SKILL";
+    public const string NoRuntimeBinding = "NO_RUNTIME_BINDING";
+    public const string AdmissionInactive = "ADMISSION_INACTIVE";
+    public const string RelationshipNotActive = "RELATIONSHIP_NOT_ACTIVE";
+    public const string ContractMissing = "CONTRACT_MISSING";
+    public const string SkillNotCurrent = "SKILL_NOT_CURRENT";
+    public const string GoalNotVerified = "GOAL_NOT_VERIFIED";
+    public const string SkillNotAdmitted = "SKILL_NOT_ADMITTED";
+    public const string OperationInvalid = "CONVERSATION_OPERATION_INVALID";
+    public const string TrialLifecycle = "TRIAL_LIFECYCLE";
+    public const string TrialSkillUnavailable = "TRIAL_SKILL_UNAVAILABLE";
+    public const string EvidenceMissing = "EVIDENCE_MISSING";
+    public const string MandateReplayInvalid = "MANDATE_REPLAY_INVALID";
+    public const string GatewayFailed = "GATEWAY_FAILED";
+}
 
 public sealed class ConversationRequestException(string message) : Exception(message);
 
@@ -1280,7 +1311,10 @@ public sealed class ConversationService
                 )
             );
             await db.SaveChangesAsync(cancellationToken);
-            throw new ConversationExecutionUnavailableException();
+            throw new ConversationExecutionUnavailableException(
+                ConversationRefusalReason.GatewayFailed,
+                exception
+            );
         }
     }
 
@@ -1313,6 +1347,18 @@ public sealed class ConversationService
             originalIdempotencyKey,
             cancellationToken
         );
+        // A device that never held the send key retries by message id: the server owns the
+        // original key, so the retry reuses it and cannot create a second execution.
+        original ??= await db
+            .IdempotencyOutcomes.Where(value =>
+                value.TenantId == tenantId
+                && value.RelationshipId == relationshipId
+                && value.ActorParticipantId == participantId
+                && value.OperationFamily == "SEND"
+                && value.MessageId == messageId
+            )
+            .OrderBy(value => value.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
         var message = await db.Messages.SingleOrDefaultAsync(
             value =>
                 value.TenantId == tenantId
@@ -1324,6 +1370,7 @@ public sealed class ConversationService
         {
             throw new ConversationRetryNotAllowedException();
         }
+        originalIdempotencyKey = original.IdempotencyKey;
 
         var execution = await db.Executions.SingleAsync(
             value =>
@@ -1569,7 +1616,10 @@ public sealed class ConversationService
                 )
             );
             await db.SaveChangesAsync(cancellationToken);
-            throw new ConversationExecutionUnavailableException();
+            throw new ConversationExecutionUnavailableException(
+                ConversationRefusalReason.GatewayFailed,
+                exception
+            );
         }
     }
 

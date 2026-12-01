@@ -1,0 +1,144 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-188
+contract_path: work-contracts/WC-188-demo-walk-4-defects-start-stop-image-source-and-script-drift.md
+contract_digest: 29b54952fd42bfbc6365c0aaf9c4ea2c381a6259f0b7cb1ee105515d0dcc55a7
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A scenario test in Docker (real tables where the defect involves the database), then the same step on Demo with throwaway customers after a Founder-started deployment
+  initial_state: expected-fail
+  dependencies: Founder authorization of implementation for the current session; a Founder-started Demo deployment for the live proof; the Founder decisions listed in the contract
+  residual_risk: The Trial first-message address cause is proved from the Demo log; the hop after it (Professional Runtime to the DMA adapter) is not proved until a Founder-started deployment; the sign-in start cause is not proved until the returned URL is logged
+  completion_rule: The Docker scenario passes at the head recorded in the PR body and the matching Demo step returned the expected result
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC188-R001
+    source: WC-188 Canonical Requirement Index, R001
+    observable_outcome: A message to a Hire or Trial agent gets a reply or a specific refusal (409 skill not accepted, with the composer saying so); every refusal path logs a reason code; the Trial first message returns a reply on Demo
+    test_path_or_plan: Business Platform tests per reason code in OperationalMandateResolver and ConversationService (real tables), web composer test, Demo walk firstmessage asserting a 2xx send and a reply
+    evidence_refs:
+      - tests/business-platform.Tests/Conversation/ConversationServiceTests.cs
+      - tests/business-platform.Tests/Conversation/TrialAdvisoryMandateTests.cs
+      - tests/business-platform.Tests/DomainAdapterManifestOutcomeTests.cs
+      - tests/professional-runtime/test_trial_induction.py
+      - web/components/conversation/ConversationExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC188-R002
+    source: WC-188 Canonical Requirement Index, R002
+    observable_outcome: My Agents and the workspace header show Paused until a date and Ending on a date; the Resume control states what it does, as the Founder decides
+    test_path_or_plan: Business Platform projection test, web tests per state, Demo walk lifecycle asserting the My Agents state after Pause and End
+    evidence_refs:
+      - tests/business-platform.Tests/CustomerBillingPostgresTests.cs
+      - web/__tests__/app/authenticated/professionals/mine/page.test.tsx
+      - web/components/relationships/RelationshipWorkspace.test.tsx
+      - web/components/billing/LifecycleActions.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC188-R003
+    source: WC-188 Canonical Requirement Index, R003
+    observable_outcome: A customer without a billing profile cannot open Razorpay; a paid Hire's tax invoice names the buyer; the profile can be written and edited and another tenant cannot read it
+    test_path_or_plan: tests/billing-engine tests for the profile route, GSTIN check, row security and invoice buyer; web tests for the Hire review and Profile page; Demo walk hire asserting the buyer name
+    evidence_refs:
+      - tests/billing-engine/test_wc188_billing_profile.py
+      - tests/billing-engine/test_wc188_billing_profile_postgres.py
+      - web/components/billing/BillingProfileForm.test.tsx
+      - web/components/acquisition/DisclosureContinuation.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC188-R004
+    source: WC-188 Canonical Requirement Index, R004
+    observable_outcome: A failed sign-in start logs what NextAuth returned and retries once; the Billing page tells an unregistered customer to finish registration; the Business Platform data-protection choice is explicit and an expired focus token answers 410
+    test_path_or_plan: web tests for the start retry and Billing state, Business Platform test for the focus token, 50 sign-in starts on Demo
+    evidence_refs:
+      - web/lib/sign-in-start.test.ts
+      - web/app/api/auth/[...nextauth]/route.test.ts
+      - web/lib/api/billing.test.ts
+      - web/__tests__/app/authenticated/billing-page.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC188-R005
+    source: WC-188 Canonical Requirement Index, R005
+    observable_outcome: Application Start/Stop accepts image_source (azure default, github), starts in four verified parallel groups, refuses a digest change, and leaves Stop unchanged; one Start per source is recorded with per-group times
+    test_path_or_plan: tests/pipeline/test_goal006_application_lifecycle.py extended (groups, source switch, digest guard, default, Stop), then one Founder-started Start per source
+    evidence_refs:
+      - tests/pipeline/test_goal006_application_lifecycle.py
+
+  - <<: *defaults
+    requirement_id: WC188-R006
+    source: WC-188 Canonical Requirement Index, R006
+    observable_outcome: The walk scripts and the synthetic customer tooling run against the current product in Docker only, share one sign-in helper, and fail when the product fails
+    test_path_or_plan: Run every journey against a fresh throwaway customer pair on Demo; a deliberate 503 must fail firstmessage; tests/pipeline checks for the wrapper and the empty WALK_USER case
+    evidence_refs:
+      - tests/pipeline/test_wc188_demo_walk_scripts.py
+
+  - <<: *defaults
+    requirement_id: WC188-R007
+    source: WC-188 Canonical Requirement Index, R007
+    observable_outcome: A Hire agent that cannot chat says why and what to do (enable a skill, or the skill has no chat operation yet) and logs a reason code; the readiness of every declared DMA skill is recorded; the conversation operation and the three missing skills are left to their own contract
+    test_path_or_plan: Business Platform tests for the plain refusals and codes; a script that compares the admission record with the manifest cadence
+    evidence_refs:
+      - web/components/conversation/ConversationExperience.test.tsx
+      - web/lib/my-agents-setup-label.test.ts
+
+  - <<: *defaults
+    requirement_id: WC188-R008
+    source: WC-188 Canonical Requirement Index, R008
+    observable_outcome: Razorpay Checkout opens with the verified email prefilled; the verified mobile is prefilled only after the Founder records the encrypted-storage decision
+    test_path_or_plan: Web test for the prefill, the mobile part by migration and key tests in a later step
+    evidence_refs:
+      - web/app/api/acquisition/hire-checkout/route.test.ts
+      - web/components/acquisition/AcquisitionContinuation.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC188-R009
+    source: WC-188 Canonical Requirement Index, R009
+    observable_outcome: The coupon form offers agent type and version from effective packages and states the highest workable discount; the simulator shows discount, price, GST, margin and cost floor with the same numbers as the submit check
+    test_path_or_plan: Web tests; a billing-engine table test that the submit check and the simulator agree
+    evidence_refs:
+      - tests/billing-engine/test_pricing_simulator.py
+      - web/lib/coupon-limits.test.ts
+      - web/components/admin/pricing
+
+  - <<: *defaults
+    requirement_id: WC188-R010
+    source: WC-188 Canonical Requirement Index, R010
+    observable_outcome: Submitted rates, packages and coupons appear in a Waiting for you list and the Founder alert feed until authorized; the logical UI flow is designed and approved by the Founder
+    test_path_or_plan: Founder-console and alert-feed tests; the design approval recorded in this contract
+    evidence_refs:
+      - tests/billing-engine/test_wc186_founder_chain_postgres.py
+      - web/components/admin/pricing
+
+  - <<: *defaults
+    requirement_id: WC188-R011
+    source: WC-188 Canonical Requirement Index, R011
+    observable_outcome: The admission record holds the real adapter image digest and the canonical content digest, the deployment passes the same values to the adapter, and a Trial and a Hire message reach the adapter without ADAPTER_BINDING_MISMATCH
+    test_path_or_plan: A test that joins the Business Platform approval digests with the adapter's expected digests for the same package and image; PlatformProfessionalApprovalTests extended; Demo walk firstmessage after a Founder-started deployment
+    evidence_refs:
+      - tests/pipeline/test_wc188_admission_digest_join.py
+      - tests/business-platform.Tests/PlatformApprovals/PlatformProfessionalApprovalTests.cs
+
+  - <<: *defaults
+    requirement_id: WC188-R012
+    source: WC-188 Canonical Requirement Index, R012
+    observable_outcome: A web customer (binding subject is the identity subject, participant is the account id) resolves in the runtime identity fence, a channel actor still resolves, and every refusal case still refuses
+    test_path_or_plan: tests/postgres/test_wc188_runtime_identity_by_account_postgres.py on the real init chain as the real application role; scripts/wc177_database_update_local.sh; Demo walk firstmessage after a Founder-started deployment
+    evidence_refs:
+      - tests/postgres/test_wc188_runtime_identity_by_account_postgres.py
+      - tests/pipeline/test_wc124_db_provisioner.py
+
+  - <<: *defaults
+    requirement_id: WC188-R013
+    source: WC-188 Canonical Requirement Index, R013
+    observable_outcome: The three admitted DMA skills declare a capped PROFESSIONAL_RESPONSE operation that matches the runtime binding; the Founder can approve an inference binding with step-up; a hosted API-key provider passes the binding check; a web conversation reserves spend without a WhatsApp activation; AI Runtime is given its database and tokenizer directory together
+    test_path_or_plan: tests/contract/test_dma_conversation_policies.py, tests/ai-runtime, tests/professional-runtime, Business Platform conversation and approval tests, Terraform tests; Founder approval steps then the Demo walk
+    evidence_refs:
+      - tests/contract/test_dma_conversation_policies.py
+      - tests/ai-runtime
+      - tests/professional-runtime
+      - tests/business-platform.Tests/Conversation
+

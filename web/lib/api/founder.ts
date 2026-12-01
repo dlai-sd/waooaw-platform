@@ -114,7 +114,12 @@ export type MoneyDiscrepancy = {
 
 export type FounderAlert = {
   code: string;
-  kind: 'PAYMENT_FAILED' | 'RENEWAL_IN_GRACE' | 'REFUND_REQUESTED' | 'DISCREPANCY_OPEN';
+  kind:
+    | 'PAYMENT_FAILED'
+    | 'RENEWAL_IN_GRACE'
+    | 'REFUND_REQUESTED'
+    | 'DISCREPANCY_OPEN'
+    | 'PRICING_AWAITING_AUTHORIZATION';
   eventKey: string;
   summary: string;
   actionPath: string;
@@ -212,8 +217,20 @@ export function customerLine(customer: FounderHire['customer']): string {
 
 // The screen that deals with an alert; the Business Platform sends it too, this keeps a stale value from leading nowhere.
 export function alertTarget(alert: Pick<FounderAlert, 'kind' | 'actionPath'>): string {
+  if (alert.kind === 'PRICING_AWAITING_AUTHORIZATION')
+    return pricingWaitingTarget(alert.actionPath) ?? '/admin/pricing';
   if (/^\/admin\/(sales|money)(\/[0-9a-f-]{36})?$/i.test(alert.actionPath)) return alert.actionPath;
   return alert.kind === 'PAYMENT_FAILED' || alert.kind === 'RENEWAL_IN_GRACE' ? '/admin/sales' : '/admin/money';
+}
+
+// A waiting pricing version opens on its own page with the Authorize dialog open; anything else is not followed.
+export function pricingWaitingTarget(path: string): string | null {
+  const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  const pattern = new RegExp(
+    `^/admin/pricing/(?:(?:rates|coupons)\\?authorize=${id}|packages/${id}\\?tab=review&authorize=1)$`,
+    'i'
+  );
+  return pattern.test(path) ? path : null;
 }
 
 export const alertKindText: Record<FounderAlert['kind'], string> = {
@@ -221,13 +238,16 @@ export const alertKindText: Record<FounderAlert['kind'], string> = {
   RENEWAL_IN_GRACE: 'Renewal in grace',
   REFUND_REQUESTED: 'Refund requested',
   DISCREPANCY_OPEN: 'Money discrepancy',
+  PRICING_AWAITING_AUTHORIZATION: 'Waiting for your authorization',
 };
 
-// Operations lists every operator page by its signal code; a Founder money alert carries its kind in that code.
+// Operations lists every operator page by its signal code; a Founder alert carries its kind in that code.
 export function founderAlertSignalTarget(signal: string): string | null {
-  const match = /^FOUNDER_(PAYMENT_FAILED|RENEWAL_IN_GRACE|REFUND_REQUESTED|DISCREPANCY_OPEN)_[0-9A-F]{16}$/.exec(
-    signal
-  );
+  const match =
+    /^FOUNDER_(PAYMENT_FAILED|RENEWAL_IN_GRACE|REFUND_REQUESTED|DISCREPANCY_OPEN|PRICING_AWAITING_AUTHORIZATION)_[0-9A-F]{16}$/.exec(
+      signal
+    );
   if (!match) return null;
+  if (match[1] === 'PRICING_AWAITING_AUTHORIZATION') return '/admin/pricing';
   return match[1] === 'PAYMENT_FAILED' || match[1] === 'RENEWAL_IN_GRACE' ? '/admin/sales' : '/admin/money';
 }

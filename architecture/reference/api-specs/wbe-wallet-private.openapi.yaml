@@ -245,6 +245,53 @@ paths:
               schema: { type: object, additionalProperties: true, required: [schemaVersion, document], properties: { schemaVersion: { type: string, enum: ["1.0"] }, document: { type: object, additionalProperties: true } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/Refused" }
+  /internal/v1/billing-profile:
+    get:
+      tags: [Wallet Private]
+      operationId: wbeGetBillingProfile
+      x-internal: true
+      summary: Read the billing profile of one customer of the signed tenant
+      description: |
+        Implements WC-188 R003. The signed delegated context names the tenant and (as its subject reference) the
+        customer; row security admits only that tenant's profile. `profile` is null until the customer saves one.
+      parameters:
+        - { name: tenantId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: customerId, in: query, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: The billing profile or null
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, required: [schemaVersion, profile], properties: { schemaVersion: { type: string, enum: ["1.0"] }, profile: { type: [object, "null"], additionalProperties: true } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    put:
+      tags: [Wallet Private]
+      operationId: wbePutBillingProfile
+      x-internal: true
+      summary: Write the billing profile of one customer of the signed tenant
+      description: |
+        Implements WC-188 R003. Legal name and a GST state code are required; the GSTIN is optional and, when given, must
+        pass the GSTIN check and belong to the state. The signed digest is over the exact body bytes sent. A profile
+        stored under another tenant answers 409 PROFILE_NOT_OWNED.
+      parameters:
+        - { name: tenantId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: customerId, in: query, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, required: [legalName, stateCode], properties: { legalName: { type: string, maxLength: 1000 }, gstin: { type: [string, "null"], maxLength: 64 }, address: { type: [string, "null"], maxLength: 2000 }, stateCode: { type: string, maxLength: 8 } } }
+      responses:
+        "200":
+          description: The saved billing profile
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, required: [schemaVersion, profile], properties: { schemaVersion: { type: string, enum: ["1.0"] }, profile: { type: object, additionalProperties: true } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Refused" }
+        "422": { $ref: "#/components/responses/Refused" }
   /internal/v1/customer-billing/relationships/{relationshipId}:
     get:
       tags: [Wallet Private]

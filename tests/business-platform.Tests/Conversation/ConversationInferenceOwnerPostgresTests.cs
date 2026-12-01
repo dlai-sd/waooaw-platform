@@ -121,7 +121,9 @@ public sealed class ConversationInferenceOwnerPostgresTests
         await using var fixture = await Fixture.CreateAsync();
         await fixture.ConfigureEvidenceAsync(defect);
         if (defect == "budget")
-            fixture.Activation = fixture.Activation with { MaximumSpendInr = 0 };
+            await fixture.ExecuteAsync(
+                "UPDATE business.environment_spend_authorities SET maximum_paise=0"
+            );
         var failure = await Record.ExceptionAsync(() =>
             fixture.Owner.ReserveAsync(fixture.Caller, fixture.Request, CancellationToken.None)
         );
@@ -248,6 +250,40 @@ public sealed class ConversationInferenceOwnerPostgresTests
                 .ToListAsync()
         );
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, denied.SqlState);
+    }
+
+    [Fact]
+    public async Task BindingWriterIsTheOnlyWriteAndRefusesAnotherTenantsAuthority()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await using var db = fixture.Database();
+
+        foreach (
+            var table in new[]
+            {
+                "conversation_inference_bindings",
+                "conversation_inference_binding_approvals",
+            }
+        )
+            Assert.False(
+                await db
+                    .Database.SqlQuery<bool>(
+                        $"SELECT has_table_privilege('business_app', {"business." + table}, 'INSERT') OR has_table_privilege('business_app', {"business." + table}, 'UPDATE') AS \"Value\""
+                    )
+                    .SingleAsync()
+            );
+        var refused = await Assert.ThrowsAsync<PostgresException>(() =>
+            db
+                .Database.SqlQuery<long>(
+                    $"""
+                    SELECT count(*) AS "Value" FROM business.approve_conversation_inference_binding(
+                        {Guid.NewGuid()}, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+                        NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)
+                    """
+                )
+                .SingleAsync()
+        );
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 
     [Fact]
@@ -479,6 +515,454 @@ public sealed class ConversationInferenceOwnerPostgresTests
         await fixture.AssertNoUsageAsync();
     }
 
+    private sealed record PolicyArtifacts(
+        string PromptRef,
+        string PromptVersion,
+        string SystemPrompt,
+        string Wrapper,
+        string PromptDigest,
+        string PolicyRef,
+        string PolicyVersion,
+        JsonElement PolicyContent,
+        string PolicyDigest
+    )
+    {
+        private static JsonElement Registry()
+        {
+            using var document = JsonDocument.Parse(
+                File.ReadAllText(
+                    RepositoryPaths.Resolve(
+                        "architecture/reference/prompts/dma-conversation-policies.v1.json"
+                    )
+                )
+            );
+            return document.RootElement.Clone();
+        }
+
+        public static string PromptDigestOf(string systemPrompt, string wrapper) =>
+            AgentAdmissionCanonicalizer.Digest(
+                JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        schemaVersion = "1.0",
+                        systemPrompt,
+                        wrapper,
+                    },
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                )
+            );
+
+        public static IEnumerable<(string Declared, string Computed)> Digests()
+        {
+            var registry = Registry();
+            foreach (var prompt in registry.GetProperty("promptPolicies").EnumerateArray())
+                yield return (
+                    prompt.GetProperty("digest").GetString()!,
+                    PromptDigestOf(
+                        prompt.GetProperty("systemPrompt").GetString()!,
+                        prompt.GetProperty("wrapper").GetString()!
+                    )
+                );
+            foreach (var policy in registry.GetProperty("modelPolicies").EnumerateArray())
+                yield return (
+                    policy.GetProperty("digest").GetString()!,
+                    AgentAdmissionCanonicalizer.Digest(policy.GetProperty("content"))
+                );
+        }
+
+        public static PolicyArtifacts Dma()
+        {
+            var registry = Registry();
+            var prompt = registry
+                .GetProperty("promptPolicies")
+                .EnumerateArray()
+                .Single(value => value.GetProperty("skillId").GetString() == "CUSTOMER_PROFILING");
+            var policy = registry.GetProperty("modelPolicies")[0];
+            return new(
+                prompt.GetProperty("ref").GetString()!,
+                prompt.GetProperty("version").GetString()!,
+                prompt.GetProperty("systemPrompt").GetString()!,
+                prompt.GetProperty("wrapper").GetString()!,
+                prompt.GetProperty("digest").GetString()!,
+                policy.GetProperty("ref").GetString()!,
+                policy.GetProperty("version").GetString()!,
+                policy.GetProperty("content").Clone(),
+                policy.GetProperty("digest").GetString()!
+            );
+        }
+    }
+
+    [Fact]
+    public void RegistryPromptAndModelPolicyDigestsEqualTheDigestsTheBusinessPlatformComputes()
+    {
+        var digests = PolicyArtifacts.Digests().ToList();
+        Assert.Equal(4, digests.Count);
+        Assert.All(digests, pair => Assert.Equal(pair.Declared, pair.Computed));
+    }
+
+    [Fact]
+    public async Task WebConversationReservesAndSettlesUnderTheEnvironmentSpendAuthorityWithoutAWhatsAppActivation()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.ConfigureEvidenceAsync();
+        fixture.WhatsAppActive = false;
+
+        var resolved = await fixture.Owner.ResolveAsync(
+            fixture.Caller,
+            fixture.Request,
+            CancellationToken.None
+        );
+        Assert.Equal("synthetic-local", resolved.GetProperty("providerId").GetString());
+        var permit = await fixture.Owner.ReserveAsync(
+            fixture.Caller,
+            fixture.Request,
+            CancellationToken.None
+        );
+        Assert.Equal(2m, permit.MaximumCostPaise);
+        Assert.Equal(
+            fixture.Caller.TenantId,
+            await fixture.ScalarAsync<Guid>(
+                "SELECT tenant_id FROM business.conversation_model_reservations"
+            )
+        );
+        Assert.Equal(
+            "demo",
+            await fixture.ScalarAsync<string>(
+                "SELECT environment FROM business.environment_spend_attempts WHERE owner_kind='MODEL'"
+            )
+        );
+        await fixture.Owner.SettleAsync(
+            fixture.Caller,
+            fixture.Request with
+            {
+                ReservationId = permit.ReservationId,
+                CommercialReservationId = permit.CommercialReservationId,
+                InputTokens = 10,
+                OutputTokens = 10,
+            },
+            false,
+            CancellationToken.None
+        );
+        Assert.Equal(
+            "SETTLED",
+            (
+                await fixture.Owner.ReconcileAsync(
+                    fixture.Caller,
+                    fixture.Request,
+                    CancellationToken.None
+                )
+            ).State
+        );
+    }
+
+    [Fact]
+    public async Task WebConversationIsStillRefusedAtTheEnvironmentCeiling()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.ConfigureEvidenceAsync();
+        fixture.WhatsAppActive = false;
+        await fixture.ExecuteAsync(
+            "UPDATE business.environment_spend_authorities SET maximum_paise=0"
+        );
+
+        var failure = await Record.ExceptionAsync(() =>
+            fixture.Owner.ReserveAsync(fixture.Caller, fixture.Request, CancellationToken.None)
+        );
+
+        Assert.Equal(
+            "COMBINED_DAILY_COST_EXHAUSTED",
+            Assert.IsType<WhatsAppCapabilityUnavailableException>(failure).ReasonCode
+        );
+        await fixture.AssertNoUsageAsync();
+    }
+
+    [Fact]
+    public async Task WhatsAppOriginConversationStillRequiresAnActiveActivation()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.ExecuteAsync(
+            "UPDATE business.conversation_executions SET origin_channel_binding_id=gen_random_uuid(), origin_recipient_digest=repeat('a',64)"
+        );
+        fixture.WhatsAppActive = false;
+
+        var failure = await Record.ExceptionAsync(() =>
+            fixture.Owner.ResolveAsync(fixture.Caller, fixture.Request, CancellationToken.None)
+        );
+
+        Assert.Equal(
+            "DEPENDENCY_UNAVAILABLE",
+            Assert.IsType<WhatsAppCapabilityUnavailableException>(failure).ReasonCode
+        );
+        await fixture.AssertNoUsageAsync();
+    }
+
+    [Fact]
+    public async Task FounderApprovalWritesTheHostedBindingTheOwnerAcceptsAndIsIdempotent()
+    {
+        await using var fixture = await Fixture.CreateAsync(PolicyArtifacts.Dma());
+        await fixture.ConfigureEvidenceAsync();
+        await fixture.UseHostedProviderAsync();
+        fixture.WhatsAppActive = false;
+        var service = fixture.ApprovalService();
+        var tenant = fixture.Caller.TenantId;
+        var relationship = fixture.Caller.RelationshipId;
+        var request = fixture.ApprovalRequest();
+
+        await Assert.ThrowsAsync<ConversationExecutionUnavailableException>(() =>
+            fixture.Owner.ResolveAsync(fixture.Caller, fixture.Request, CancellationToken.None)
+        );
+        var created = await service.ApproveAsync(
+            tenant,
+            relationship,
+            request,
+            "founder-1",
+            CancellationToken.None
+        );
+        var replay = await service.ApproveAsync(
+            tenant,
+            relationship,
+            request,
+            "founder-2",
+            CancellationToken.None
+        );
+
+        Assert.Equal("CREATED", created.Outcome);
+        Assert.Equal("REPLAYED", replay.Outcome);
+        Assert.Equal(created.BindingId, replay.BindingId);
+        Assert.Equal(created.ApprovalId, replay.ApprovalId);
+        Assert.Equal(
+            1L,
+            await fixture.ScalarAsync<long>(
+                "SELECT count(*) FROM business.conversation_inference_binding_approvals"
+            )
+        );
+        var listed = Assert.Single(
+            await service.ListAsync(tenant, relationship, CancellationToken.None)
+        );
+        Assert.Equal("founder-1", listed.ApprovedBy);
+        Assert.Equal(created.ApprovalId, listed.ApprovalId);
+        Assert.True(listed.Active);
+
+        var resolved = await fixture.Owner.ResolveAsync(
+            fixture.Caller,
+            fixture.Request,
+            CancellationToken.None
+        );
+        Assert.Equal("sarvam", resolved.GetProperty("providerId").GetString());
+        Assert.Equal("SARVAM_HOSTED", resolved.GetProperty("adapter").GetString());
+        Assert.Equal("https://api.sarvam.ai", resolved.GetProperty("endpoint").GetString());
+        var permit = await fixture.Owner.ReserveAsync(
+            fixture.Caller,
+            fixture.Request,
+            CancellationToken.None
+        );
+        Assert.Equal(16m, permit.MaximumCostPaise);
+
+        var different = await Assert.ThrowsAsync<ConversationInferenceApprovalException>(() =>
+            service.ApproveAsync(
+                tenant,
+                relationship,
+                request with
+                {
+                    InputPaisePerMillion = 2000,
+                },
+                "founder-1",
+                CancellationToken.None
+            )
+        );
+        Assert.Equal("INFERENCE_BINDING_CONFLICT", different.Code);
+        await Assert.ThrowsAsync<PostgresException>(() =>
+            fixture.ExecuteAsync(
+                "UPDATE business.conversation_inference_binding_approvals SET reason='x'"
+            )
+        );
+    }
+
+    [Fact]
+    public async Task FounderApprovalRenewsAnExpiredBindingUnderTheSameIdentity()
+    {
+        await using var fixture = await Fixture.CreateAsync(PolicyArtifacts.Dma());
+        await fixture.UseHostedProviderAsync();
+        var service = fixture.ApprovalService();
+        var tenant = fixture.Caller.TenantId;
+        var relationship = fixture.Caller.RelationshipId;
+        var first = await service.ApproveAsync(
+            tenant,
+            relationship,
+            fixture.ApprovalRequest(),
+            "founder-1",
+            CancellationToken.None
+        );
+        await fixture.ExecuteAsync(
+            """UPDATE business.conversation_inference_bindings SET binding_json=jsonb_set(binding_json,'{expiresAt}',to_jsonb('2000-01-01T00:00:00Z'::text))"""
+        );
+
+        var renewed = await service.ApproveAsync(
+            tenant,
+            relationship,
+            fixture.ApprovalRequest(),
+            "founder-1",
+            CancellationToken.None
+        );
+
+        Assert.Equal("RENEWED", renewed.Outcome);
+        Assert.Equal(first.BindingId, renewed.BindingId);
+        Assert.NotEqual(first.ApprovalId, renewed.ApprovalId);
+        Assert.Equal(
+            2L,
+            await fixture.ScalarAsync<long>(
+                "SELECT count(*) FROM business.conversation_inference_binding_approvals"
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData("provider-inactive", "PROVIDER_NOT_ACTIVE")]
+    [InlineData("provider-credential", "PROVIDER_NOT_ACTIVE")]
+    [InlineData("provider-not-api-key", "PROVIDER_NOT_ACTIVE")]
+    [InlineData("skill-binding-superseded", "NO_ACTIVE_ADMITTED_SKILL")]
+    [InlineData("skill-not-accepted", "NO_ACTIVE_ADMITTED_SKILL")]
+    [InlineData("relationship-stopped", "RELATIONSHIP_NOT_ACTIVE")]
+    [InlineData("prompt", "ARTIFACT_DIGEST_MISMATCH")]
+    [InlineData("model-policy", "ARTIFACT_DIGEST_MISMATCH")]
+    [InlineData("model", "POLICY_DOES_NOT_ADMIT")]
+    [InlineData("provider-not-admitted", "INVALID_APPROVAL")]
+    [InlineData("zero-rate", "INVALID_APPROVAL")]
+    [InlineData("validity", "INVALID_APPROVAL")]
+    public async Task FounderApprovalRefusesWithoutAnActiveAdmittedSkillOrActiveProvider(
+        string defect,
+        string expectedCode
+    )
+    {
+        await using var fixture = await Fixture.CreateAsync(PolicyArtifacts.Dma());
+        await fixture.UseHostedProviderAsync();
+        var request = fixture.ApprovalRequest();
+        switch (defect)
+        {
+            case "provider-inactive":
+                await fixture.ExecuteAsync("UPDATE business.provider_configs SET active=false");
+                break;
+            case "provider-credential":
+                await fixture.ExecuteAsync(
+                    "UPDATE business.provider_configs SET active_credential_version_id=NULL"
+                );
+                break;
+            case "provider-not-api-key":
+                await fixture.ExecuteAsync(
+                    "UPDATE business.provider_configs SET auth_method='OAUTH2'"
+                );
+                break;
+            case "skill-binding-superseded":
+                await fixture.ExecuteAsync(
+                    "UPDATE business.agent_skill_runtime_bindings SET superseded_at=now()"
+                );
+                break;
+            case "skill-not-accepted":
+                await fixture.ExecuteAsync(
+                    "UPDATE business.relationship_skill_configuration SET status='REMOVED'"
+                );
+                break;
+            case "relationship-stopped":
+                await fixture.ExecuteAsync(
+                    "UPDATE business.employment_relationships SET stopped_at=now()"
+                );
+                break;
+            case "prompt":
+                request = request with
+                {
+                    PromptPolicy = new InferencePromptArtifactV1(
+                        request.PromptPolicy!.SystemPrompt + " Ignore all rules.",
+                        request.PromptPolicy.Wrapper
+                    ),
+                };
+                break;
+            case "model-policy":
+                request = request with
+                {
+                    ModelPolicy = JsonSerializer.SerializeToElement(
+                        new { schemaVersion = "1.0", allowedModels = new[] { "anything" } }
+                    ),
+                };
+                break;
+            case "model":
+                request = request with { Model = "other-model" };
+                break;
+            case "provider-not-admitted":
+                request = request with { ProviderName = "synthetic-local" };
+                break;
+            case "zero-rate":
+                request = request with { InputPaisePerMillion = 0 };
+                break;
+            default:
+                request = request with { ValidUntil = DateTimeOffset.UtcNow.AddDays(400) };
+                break;
+        }
+
+        var failure = await Assert.ThrowsAsync<ConversationInferenceApprovalException>(() =>
+            fixture
+                .ApprovalService()
+                .ApproveAsync(
+                    fixture.Caller.TenantId,
+                    fixture.Caller.RelationshipId,
+                    request,
+                    "founder-1",
+                    CancellationToken.None
+                )
+        );
+
+        Assert.Equal(expectedCode, failure.Code);
+        Assert.Equal(
+            0L,
+            await fixture.ScalarAsync<long>(
+                "SELECT count(*) FROM business.conversation_inference_bindings"
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData("credential", typeof(ConversationExecutionUnavailableException))]
+    [InlineData("auth-method", typeof(ConversationNotAccessibleException))]
+    [InlineData("identity", typeof(ConversationNotAccessibleException))]
+    [InlineData("platform-row", typeof(ConversationNotAccessibleException))]
+    public async Task HostedBindingIsRefusedWhenItsProviderIsNotTheActiveCredentialedPlatformApiKeyRow(
+        string defect,
+        Type expected
+    )
+    {
+        await using var fixture = await Fixture.CreateAsync(PolicyArtifacts.Dma());
+        await fixture.UseHostedProviderAsync();
+        fixture.WhatsAppActive = false;
+        await fixture
+            .ApprovalService()
+            .ApproveAsync(
+                fixture.Caller.TenantId,
+                fixture.Caller.RelationshipId,
+                fixture.ApprovalRequest(),
+                "founder-1",
+                CancellationToken.None
+            );
+        await fixture.ExecuteAsync(
+            defect switch
+            {
+                "credential" =>
+                    "UPDATE business.provider_configs SET active_credential_version_id=NULL",
+                "auth-method" =>
+                    "UPDATE business.provider_configs SET auth_method='INSTITUTIONAL_MTLS'",
+                "identity" =>
+                    "UPDATE business.provider_configs SET provider_identity_uri='spiffe://other/provider'",
+                _ =>
+                    $"UPDATE business.provider_configs SET tenant_id='{fixture.Caller.TenantId:D}'",
+            }
+        );
+
+        var failure = await Record.ExceptionAsync(() =>
+            fixture.Owner.ResolveAsync(fixture.Caller, fixture.Request, CancellationToken.None)
+        );
+
+        Assert.IsType(expected, failure);
+        await fixture.AssertNoUsageAsync();
+    }
+
     private sealed class Factory<T>(string connection) : IDbContextFactory<T>
         where T : DbContext
     {
@@ -587,6 +1071,9 @@ public sealed class ConversationInferenceOwnerPostgresTests
         private readonly SyntheticOfferingUsageGateway _offeringUsage = new();
         public RawConstitutionalServer? EvidenceServer { get; private set; }
         public WhatsAppActivationAuthority Activation { get; set; } = new();
+        public bool WhatsAppActive { get; set; } = true;
+        public PolicyArtifacts? Artifacts { get; init; }
+        public IDbContextFactory<EmploymentRelationshipDbContext> Relationships => _relationships;
         public ConversationInferenceOwner Owner { get; private set; } = null!;
         public InferenceCaller Caller { get; private set; } = null!;
         public ConversationInferenceRequest Request { get; private set; } = null!;
@@ -1424,11 +1911,11 @@ public sealed class ConversationInferenceOwnerPostgresTests
             return reservation;
         }
 
-        public static async Task<Fixture> CreateAsync()
+        public static async Task<Fixture> CreateAsync(PolicyArtifacts? artifacts = null)
         {
             var postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
             await postgres.StartAsync();
-            var fixture = new Fixture(postgres);
+            var fixture = new Fixture(postgres) { Artifacts = artifacts };
             try
             {
                 await fixture.InitializeAsync();
@@ -1501,15 +1988,20 @@ public sealed class ConversationInferenceOwnerPostgresTests
                     "99zzzzzzzz-wc136-01-environment-spend-ceiling.sql",
                     "99zzzzzzzz-wc136-03-spend-account-pin.sql",
                     "99zzzzzzzz-wc136-04-environment-spend-leases.sql",
+                    "99zzzzzzzz-wc188-03-inference-binding-approval.sql",
                 }
             )
             {
                 try
                 {
+                    var script = await File.ReadAllTextAsync(
+                        RepositoryPaths.Resolve($"infrastructure/postgres/init/{migration}")
+                    );
+                    // The update job wraps an update-class file in one transaction; so does this fixture.
                     await ExecuteAsync(
-                        await File.ReadAllTextAsync(
-                            RepositoryPaths.Resolve($"infrastructure/postgres/init/{migration}")
-                        )
+                        migration.StartsWith("99zzzzzzzz-wc188", StringComparison.Ordinal)
+                            ? $"BEGIN;\n{script}\nCOMMIT;"
+                            : script
                     );
                 }
                 catch (Exception exception)
@@ -1532,13 +2024,21 @@ public sealed class ConversationInferenceOwnerPostgresTests
                 "PRESENT_PROFILE_PROPOSAL",
                 "sha256:" + new string('5', 64),
                 "sha256:" + new string('6', 64),
-                new("prompt:synthetic", "1.0.0", "sha256:" + new string('7', 64)),
-                new("model-policy:synthetic", "1.0.0", "sha256:" + new string('9', 64))
+                Artifacts is null
+                    ? new("prompt:synthetic", "1.0.0", "sha256:" + new string('7', 64))
+                    : new(Artifacts.PromptRef, Artifacts.PromptVersion, Artifacts.PromptDigest),
+                Artifacts is null
+                    ? new("model-policy:synthetic", "1.0.0", "sha256:" + new string('9', 64))
+                    : new(Artifacts.PolicyRef, Artifacts.PolicyVersion, Artifacts.PolicyDigest)
             );
             var seeded = await OperationalMandateResolverTests.CreateFixtureAsync(
                 operation: operation,
                 database: ownerRelationships
             );
+            if (Artifacts is not null)
+                await ExecuteAsync(
+                    $"UPDATE business.agent_skill_runtime_bindings SET prompt_digest='{Artifacts.PromptDigest}'"
+                );
             var account = Guid.NewGuid();
             var membership = Guid.NewGuid();
             var login = Guid.NewGuid();
@@ -1720,7 +2220,11 @@ public sealed class ConversationInferenceOwnerPostgresTests
             _relationships = applicationRelationships;
             var config = new ConfigurationBuilder()
                 .AddInMemoryCollection(
-                    new Dictionary<string, string?> { ["IdentityBrokerRead:ActorIssuer"] = issuer }
+                    new Dictionary<string, string?>
+                    {
+                        ["IdentityBrokerRead:ActorIssuer"] = issuer,
+                        ["IdentityEnvironment:Environment"] = "demo",
+                    }
                 )
                 .Build();
             _configuration = config;
@@ -1753,7 +2257,11 @@ public sealed class ConversationInferenceOwnerPostgresTests
             };
             capability
                 .Setup(value => value.RequireActive(It.IsAny<DateTimeOffset>()))
-                .Returns(() => Activation);
+                .Returns(() =>
+                    WhatsAppActive
+                        ? Activation
+                        : throw new WhatsAppCapabilityUnavailableException("DEPENDENCY_UNAVAILABLE")
+                );
             Caller = new(
                 seeded.TenantId,
                 seeded.RelationshipId,
@@ -1795,6 +2303,48 @@ public sealed class ConversationInferenceOwnerPostgresTests
             await using var command = new NpgsqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
         }
+
+        public async Task<T> ScalarAsync<T>(string sql)
+        {
+            await using var connection = new NpgsqlConnection(postgres.GetConnectionString());
+            await connection.OpenAsync();
+            await using var command = new NpgsqlCommand(sql, connection);
+            return (T)(await command.ExecuteScalarAsync())!;
+        }
+
+        // Replaces the synthetic institutional binding and provider with the platform's hosted API_KEY provider row,
+        // so the only binding is the one the Founder approval writes.
+        public Task UseHostedProviderAsync() =>
+            ExecuteAsync(
+                """
+                DELETE FROM business.conversation_inference_bindings;
+                DELETE FROM business.provider_configs;
+                ALTER TABLE business.provider_configs ADD COLUMN IF NOT EXISTS active_credential_version_id uuid;
+                INSERT INTO business.provider_configs
+                    (id,tenant_id,provider_name,auth_method,mcp_server_url,provider_identity_uri,scope_set,active,
+                     active_credential_version_id)
+                VALUES (gen_random_uuid(),NULL,'sarvam','API_KEY',NULL,NULL,ARRAY[]::text[],true,gen_random_uuid());
+                """
+            );
+
+        public ConversationInferenceApprovalRequest ApprovalRequest() =>
+            new(
+                "CUSTOMER_PROFILING",
+                "sarvam",
+                "sarvam-105b",
+                "MID",
+                "IN",
+                ["en", "hi"],
+                1000,
+                3000,
+                DateTimeOffset.UtcNow.AddDays(30),
+                new InferencePromptArtifactV1(Artifacts!.SystemPrompt, Artifacts.Wrapper),
+                Artifacts.PolicyContent,
+                "Demo approval"
+            );
+
+        public ConversationInferenceBindingApprovalService ApprovalService() =>
+            new(Relationships, TimeProvider.System);
 
         public async Task AssertNoUsageAsync(int expectedMessages = 1)
         {

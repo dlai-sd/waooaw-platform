@@ -31,6 +31,7 @@ interface CheckoutOutcome {
   currency?: string;
   merchant_display_name?: string;
   enabled_method_families?: string[];
+  prefill_email?: string;
   resumePath?: string;
   title?: string;
   customer_safe_next_action?: string;
@@ -91,6 +92,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
   const [busy, setBusy] = useState(true);
   const [retryable, setRetryable] = useState(false);
   const [registrationRequired, setRegistrationRequired] = useState(false);
+  const [billingRequired, setBillingRequired] = useState(false);
   const [pendingPayment, setPendingPayment] = useState<RazorpaySuccessResponse | null>(null);
 
   async function cancelHireCheckout() {
@@ -181,6 +183,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
     setBusy(true);
     setRetryable(false);
     setRegistrationRequired(false);
+    setBillingRequired(false);
     setStatus('Opening secure Razorpay Checkout...');
     try {
       const response = await fetch('/api/acquisition/hire-checkout', {
@@ -223,6 +226,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
         name: outcome.merchant_display_name,
         image: razorpayLogoUrl,
         order_id: outcome.provider_order_reference,
+        ...(outcome.prefill_email ? { prefill: { email: outcome.prefill_email } } : {}),
         handler: (payment: RazorpaySuccessResponse) => {
           if (
             payment.razorpay_order_id !== outcome.provider_order_reference ||
@@ -258,6 +262,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
       setStatus(plainProblem(response, error instanceof Error ? error.message : 'Secure checkout is unavailable.'));
       setBusy(false);
       setRegistrationRequired(response?.code === 'REGISTRATION_REQUIRED');
+      setBillingRequired(response?.code === 'BILLING_PROFILE_REQUIRED');
       setRetryable(response?.status === 503);
     }
   }
@@ -291,6 +296,11 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
           {registrationRequired ? (
             <Link className="primary-command" href={`/register?returnTo=${encodeURIComponent(registrationReturnTo)}`}>
               Complete registration
+            </Link>
+          ) : null}
+          {billingRequired ? (
+            <Link className="primary-command" href="/profile#billing">
+              Add billing details
             </Link>
           ) : null}
           {retryable ? (

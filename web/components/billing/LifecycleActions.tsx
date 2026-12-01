@@ -21,6 +21,7 @@ interface Props {
   agentName: string;
   plan: BillingPlan | null | undefined;
   paused: boolean;
+  pauseEndsAt?: string | null;
   ending: boolean;
 }
 
@@ -58,7 +59,7 @@ function problemText(payload: unknown, fallback: string): string {
 }
 
 /** Pause, resume, terminate or change plan. The consequence is shown first; only then can the customer confirm. */
-export function LifecycleActions({ relationshipId, agentName, plan, paused, ending }: Props) {
+export function LifecycleActions({ relationshipId, agentName, plan, paused, pauseEndsAt, ending }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'closed' });
   const [understood, setUnderstood] = useState(false);
@@ -210,9 +211,7 @@ export function LifecycleActions({ relationshipId, agentName, plan, paused, endi
     <div>
       <div className={styles.actions}>
         {ending ? null : paused ? (
-          <button disabled={busy} onClick={() => preview('RESUME')} type="button">
-            Resume
-          </button>
+          <p>Comes back on {longDate(pauseEndsAt)}</p>
         ) : (
           <>
             <button disabled={busy} onClick={() => preview('PAUSE')} type="button">

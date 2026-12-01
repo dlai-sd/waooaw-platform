@@ -32,6 +32,11 @@ describe('getBillingOverview', () => {
     expect(await getBillingOverview('customer-token')).toEqual({ kind: 'unavailable' });
   });
 
+  it('asks an unregistered customer (403) to finish registration instead of reporting an outage', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 403, json: async () => ({}) });
+    expect(await getBillingOverview('customer-token')).toEqual({ kind: 'registration-required' });
+  });
+
   it('is unavailable when the Business Platform cannot be reached', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED'));
     expect(await getBillingOverview('customer-token')).toEqual({ kind: 'unavailable' });

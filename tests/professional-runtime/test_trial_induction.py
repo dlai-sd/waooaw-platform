@@ -97,6 +97,8 @@ async def test_adapter_refusals_become_one_stable_error() -> None:
         await _turn(wrong_artifact, _mandate(artifact_digest="sha256:" + "ee" * 32))
 
     assert denied.value.code == mismatch.value.code == "ADAPTER_REFUSED"
+    assert denied.value.adapter_code is None
+    assert mismatch.value.adapter_code == "ADAPTER_BINDING_MISMATCH"
 
 
 async def test_unreachable_adapter_is_reported_without_exposing_the_cause() -> None:

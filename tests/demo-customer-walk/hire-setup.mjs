@@ -1,12 +1,13 @@
 // Throwaway-customer Hire setup walk on Demo (WC-187): after the paid Hire, set the agent up and carry it to ACTIVE.
 // Run: JOURNEY=hiresetup REL=<relationshipId> WALK_USER=A scripts/run_demo_customer_walk.sh <run file> <out dir>
 // Every step records a screenshot, the visible headings, alerts and buttons, and any API call that failed.
+// Exits 1 when Billing, after setup, does not show the GST invoice row for the Hire.
 import { chromium } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { ORIGIN, pickUser, signIn } from "./signin.mjs";
 
-const ORIGIN = "https://cp.demo.waooaw.com";
 const run = JSON.parse(readFileSync("/users/run.json", "utf8"));
-const user = run.customers[process.env.WALK_USER || "A"];
+const user = pickUser(run);
 const REL = process.env.REL;
 const steps = [];
 const calls = [];
@@ -50,17 +51,7 @@ async function fill(label, value) {
 }
 
 // Sign in through the real Keycloak form
-await page.goto(ORIGIN + "/login", { waitUntil: "domcontentloaded" });
-const started = await page.evaluate(async () => {
-  const csrfToken = (await (await fetch("/api/auth/csrf")).json()).csrfToken;
-  const r = await fetch("/api/auth/signin/keycloak", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ csrfToken, callbackUrl: "/home", waooawIntent: "LOGIN", json: "true" }) });
-  return (await r.json().catch(() => ({}))).url;
-});
-await page.goto(started);
-await page.locator("#username").fill(user.username);
-await page.locator("#password").fill(user.password);
-await page.locator("#kc-login").click();
-await page.waitForURL((u) => u.origin === ORIGIN && !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth"), { timeout: 60000 }).catch(() => {});
+await signIn(page, user);
 
 await page.goto(`${ORIGIN}/relationships/${REL}`, { waitUntil: "domcontentloaded" });
 await page.getByRole("button", { name: /prepare exact contract|accept exact monthly contract|confirm contract funding|complete paid activation/i }).first().waitFor({ timeout: 45000 }).catch(() => {});
@@ -107,10 +98,18 @@ if (await fund.count()) {
 await page.goto(`${ORIGIN}/relationships/${REL}`, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(4000);
 await snap("workspace-after-setup");
-// Billing after activation: plan, price, renewal, allowance and the GST invoice.
+// Billing after activation: plan, price, renewal, allowance and the GST invoice. The invoice is read from its table row, not
+// from a slice of the page text, and is judged here because Billing says "Not started yet" until setup ends.
 await page.goto(`${ORIGIN}/billing`, { waitUntil: "domcontentloaded" });
-await page.waitForTimeout(6000);
+await page.getByRole("heading", { name: "Billing", exact: true, level: 1 }).waitFor({ timeout: 45000 }).catch(() => {});
+await page.locator("table tbody tr").first().waitFor({ timeout: 20000 }).catch(() => {});
 await snap("billing-after-activation");
-writeFileSync("/out/hire-setup.json", JSON.stringify({ steps, calls }, null, 1));
-console.log("HIRESETUP done", steps.length, "steps", calls.filter((c) => c.status >= 300).length, "failed calls");
+const invoiceRows = await page.locator("table tbody tr").allInnerTexts().catch(() => []);
+const invoiceRow = invoiceRows.map((t) => t.replace(/\s+/g, " ").trim()).find((t) => /gst tax invoice/i.test(t) && /1,?800/.test(t));
+const stillNotStarted = /not started yet/i.test(await page.evaluate(() => document.body.innerText).catch(() => ""));
+const invoiceOk = Boolean(invoiceRow) && !stillNotStarted;
+steps.push({ step: "billing-shows-invoice", ok: invoiceOk, invoiceRow: invoiceRow ?? null, rows: invoiceRows.length, stillNotStarted });
+writeFileSync("/out/hire-setup.json", JSON.stringify({ steps, calls, ok: invoiceOk }, null, 1));
+console.log("HIRESETUP", invoiceOk ? "ok" : "FAIL at billing-shows-invoice", steps.length, "steps", calls.filter((c) => c.status >= 300).length, "failed calls");
 await browser.close();
+process.exit(invoiceOk ? 0 : 1);

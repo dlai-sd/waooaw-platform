@@ -6,9 +6,11 @@ inside the Demo network. This utility runs a short-lived Container Apps job ther
 deployment identity), registers each customer as synthetic through the platform's marker route, and writes
 the sign-in details to a private file outside the repository. Nothing is printed except usernames and ids.
 
-    python3 scripts/demo_synthetic_customer.py create --count 2
-    python3 scripts/demo_synthetic_customer.py list
-    python3 scripts/demo_synthetic_customer.py delete --run-id acc1126a   (or: delete --all)
+Run it only through scripts/run_demo_synthetic_customer.sh (Azure CLI Docker image, as the calling user):
+
+    scripts/run_demo_synthetic_customer.sh create --count 2
+    scripts/run_demo_synthetic_customer.sh list
+    scripts/run_demo_synthetic_customer.sh delete --run-id acc1126a   (or: delete --all)
 
 Users are named ``acc-<run>-<label>`` in the Keycloak group ``synthetic`` and carry only the synthetic email
 domain. Deletion touches only users with that prefix that are also in that group. Demo only.

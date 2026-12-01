@@ -1045,3 +1045,113 @@ async def test_duplicate_during_reservation_cannot_poison_original_result_or_rel
     owner.reserve.side_effect = reserve
     result = await service.execute(request, context, key, recovery=False)
     assert result.state == "COMPLETED" and provider.calls == 1 and owner.reserve.await_count == 1
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DMA_REGISTRY = json.loads((ROOT / "architecture/reference/prompts/dma-conversation-policies.v1.json").read_text())
+DMA_PACKAGE = json.loads(
+    (ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json").read_text()
+)
+DMA_SKILLS = [skill["skillId"] for skill in DMA_PACKAGE["skillManifest"]]
+
+
+def dma_scenario(skill_id, lifecycle="ACTIVE"):
+    """A governed hosted generation for one admitted DMA skill, built only from the admitted package and policy registry."""
+    skill = next(value for value in DMA_PACKAGE["skillManifest"] if value["skillId"] == skill_id)
+    operation = skill["conversationOperation"]
+    prompt = next(value for value in DMA_REGISTRY["promptPolicies"] if value["ref"] == operation["promptPolicy"]["ref"])
+    model = next(value for value in DMA_REGISTRY["modelPolicies"] if value["ref"] == operation["modelPolicy"]["ref"])
+    professional = DMA_PACKAGE["professionalIdentity"]["professionalTypeId"]
+    request, context, key, owner, permit = hosted_scenario("SARVAM_HOSTED", "MID", model=model["content"]["allowedModels"][0])
+    binding = permit.binding.model_copy(
+        update={
+            "provider_id": model["content"]["allowedProviders"][0],
+            "region": model["content"]["allowedRegions"][0],
+            "residency_regions": model["content"]["allowedRegions"],
+            "domains": [professional],
+            "system_prompt": prompt["systemPrompt"],
+            "prompt_version": prompt["version"],
+            "prompt_digest": prompt["digest"],
+            "prompt_wrapper": prompt["wrapper"],
+            "model_policy_digest": model["digest"],
+        }
+    )
+    permit = permit.model_copy(update={"binding": binding})
+    owner.resolve.return_value, owner.reserve.return_value = binding, permit
+    payload = request.model_dump(by_alias=True, mode="json", exclude={"request_digest"})
+    payload["operationalMandate"].update(
+        professionalType=professional,
+        skillId=skill_id,
+        permittedActions=skill["constitutionalActions"],
+        relationshipLifecycle=lifecycle,
+        engagementMode="LIVE" if lifecycle == "ACTIVE" else "TRIAL",
+        conversationOperation=operation,
+    )
+    payload["requestDigest"] = hashlib.sha256(canonical(payload)).hexdigest()
+    return GenerationRequest.model_validate(payload), context, key, owner, permit
+
+
+@pytest.mark.parametrize("skill_id", DMA_SKILLS)
+async def test_each_admitted_dma_skill_resolves_its_policies_and_reaches_the_capped_hosted_model(skill_id):
+    request, context, key, owner, permit = dma_scenario(skill_id)
+    gateway, _, seen = hosted_gateway(owner, openai_reply())
+    result = await GovernedGenerationService(Store(), owner, gateway).execute(request, context, key, recovery=False)
+    assert result.state == "COMPLETED" and result.text == "Synthetic hosted output"
+    assert owner.reserve.await_count == 1 and owner.settle.await_count == 1
+    ((sent, _),) = seen
+    body = json.loads(sent.content)
+    assert sent.url.host == "api.sarvam.ai" and body["model"] == "sarvam-105b" and body["max_tokens"] == 2048
+    assert body["messages"][0]["content"].startswith(permit.binding.system_prompt + "\n\n")
+    assert permit.binding.model_policy_digest == request.operational_mandate["conversationOperation"]["modelPolicy"]["digest"]
+
+
+@pytest.mark.parametrize("change", ["prompt", "model"])
+async def test_a_binding_that_differs_from_the_declared_dma_policy_is_withheld_before_any_spend(change):
+    request, context, key, owner, permit = dma_scenario("CUSTOMER_PROFILING")
+    drifted = permit.binding.model_copy(
+        update={"prompt_digest": "sha256:" + "9" * 64} if change == "prompt" else {"model_policy_digest": "sha256:" + "9" * 64}
+    )
+    owner.resolve.return_value = drifted
+    gateway, _, seen = hosted_gateway(owner, openai_reply())
+    result = await GovernedGenerationService(Store(), owner, gateway).execute(request, context, key, recovery=False)
+    assert result.state == "FAILED" and owner.reserve.await_count == 0 and not seen
+
+
+def _refusal(status, code):
+    return httpx.HTTPStatusError(
+        "Synthetic owner refusal",
+        request=httpx.Request("POST", "https://business-platform.invalid/reserve"),
+        response=httpx.Response(status, json={"code": code}),
+    )
+
+
+@pytest.mark.parametrize("skill_id", DMA_SKILLS)
+async def test_a_message_over_the_spend_cap_is_refused_plainly_with_no_provider_call(skill_id):
+    request, context, key, owner, _ = dma_scenario(skill_id)
+    owner.reserve.side_effect = _refusal(403, "SPEND_CAP_REACHED")
+    gateway, _, seen = hosted_gateway(owner, openai_reply())
+    store = Store()
+    result = await GovernedGenerationService(store, owner, gateway).execute(request, context, key, recovery=False)
+    assert (result.state, result.reason, result.text) == ("FAILED", "SPEND_CAP_REACHED", None)
+    assert not seen and owner.settle.await_count == 0 and owner.release.await_count == 0 and store.result == result
+
+
+async def test_nothing_is_called_again_while_the_cap_stays_exhausted():
+    request, context, key, owner, _ = dma_scenario("CONTENT_STRATEGY_AND_CALENDAR")
+    owner.reserve.side_effect = _refusal(403, "SPEND_CAP_REACHED")
+    gateway, _, seen = hosted_gateway(owner, openai_reply())
+    service = GovernedGenerationService(Store(), owner, gateway)
+    first = await service.execute(request, context, key, recovery=False)
+    owner.resolve.reset_mock()
+    again = await service.execute(request, context, key, recovery=False)
+    assert again == first and again.reason == "SPEND_CAP_REACHED"
+    assert owner.reserve.await_count == 1 and owner.resolve.await_count == 0 and not seen
+
+
+@pytest.mark.parametrize("status,code", [(403, "INFERENCE_AUTHORITY_DENIED"), (409, "SPEND_CAP_REACHED")])
+async def test_only_the_owners_spend_cap_refusal_gets_the_cap_reason(status, code):
+    request, context, key, owner, _ = dma_scenario("CUSTOMER_PROFILING")
+    owner.reserve.side_effect = _refusal(status, code)
+    gateway, _, seen = hosted_gateway(owner, openai_reply())
+    result = await GovernedGenerationService(Store(), owner, gateway).execute(request, context, key, recovery=False)
+    assert result.state == "FAILED" and result.reason == "POLICY_OR_DEPENDENCY_UNAVAILABLE" and not seen

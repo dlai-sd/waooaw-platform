@@ -6,8 +6,8 @@ import { AppleSignInCommand } from '@/components/auth/AppleSignInCommand';
 import { SignInCommand } from '@/components/auth/SignInCommand';
 import { StateView } from '@/components/system/StateView';
 import { messages } from '@/lib/i18n';
+import { startSignIn as signIn } from '@/lib/sign-in-start';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { signIn } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { AppShell } from './AppShell';
 import { ExperienceControls } from './ExperienceControls';
@@ -15,6 +15,7 @@ import { OfflineNotice } from './OfflineNotice';
 import { ProtectedAppShell } from './ProtectedAppShell';
 
 jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
+jest.mock('@/lib/sign-in-start', () => ({ startSignIn: jest.fn() }));
 jest.mock('next/navigation', () => ({ usePathname: jest.fn() }));
 jest.mock('@/components/conversation/PersistentConversationDock', () => ({ PersistentConversationDock: () => null }));
 
@@ -332,6 +333,14 @@ describe('F1 shell primitives', () => {
       callbackUrl: '/home',
       waooawIntent: 'LOGIN',
     });
+  });
+
+  it('shows a retryable error when the Keycloak sign-in cannot start', async () => {
+    jest.mocked(signIn).mockRejectedValueOnce(new Error('Sign-in could not start'));
+    render(<SignInCommand label={messages.en.signInSecurely} />);
+    fireEvent.click(screen.getByRole('button', { name: messages.en.signInSecurely }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign-in could not start');
+    expect(screen.getByRole('button', { name: messages.en.signInSecurely })).toBeEnabled();
   });
 
   it('keeps unavailable Apple authentication local and recommends active alternatives', () => {

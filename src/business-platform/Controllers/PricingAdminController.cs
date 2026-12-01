@@ -68,6 +68,10 @@ public sealed class PricingAdminController(PricingAdminService pricing) : Contro
     public Task<IActionResult> ExportPricingVersionsAsync(CancellationToken ct) =>
         RunAsync("exportPricingVersions", null, ct);
 
+    [HttpGet("coupon-packages")]
+    public Task<IActionResult> ListPricingCouponPackagesAsync(CancellationToken ct) =>
+        RunAsync("listPricingCouponPackages", null, ct);
+
     [HttpPost("versions/import")]
     public Task<IActionResult> ImportPricingVersionsAsync(CancellationToken ct) =>
         RunAsync("importPricingVersions", null, ct);

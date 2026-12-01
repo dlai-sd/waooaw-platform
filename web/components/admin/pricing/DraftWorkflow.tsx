@@ -15,6 +15,8 @@ import { ILLUSTRATIVE_MARKER, isIllustrative } from './publish-checklist';
 type Props = {
   version: PricingVersion;
   isFounder: boolean;
+  // Arriving from the Founder's waiting list, the Authorize dialog is already open for a submitted version.
+  openAuthorize?: boolean;
   onChanged: (version: PricingVersion) => void;
   onSimulated?: (simulation: Simulation) => void;
 };
@@ -22,12 +24,12 @@ type Props = {
 const simulatable = new Set(['DRAFT', 'SIMULATED']);
 const discardable = new Set(['DRAFT', 'SIMULATED', 'SUBMITTED']);
 
-export function DraftWorkflow({ version, isFounder, onChanged, onSimulated }: Props) {
+export function DraftWorkflow({ version, isFounder, openAuthorize = false, onChanged, onSimulated }: Props) {
   const { busy, message, run, setMessage } = usePricingCommand();
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [secondConfirmation, setSecondConfirmation] = useState(false);
   const [discardReason, setDiscardReason] = useState('');
-  const [authorizing, setAuthorizing] = useState(false);
+  const [authorizing, setAuthorizing] = useState(isFounder && openAuthorize && version.state === 'SUBMITTED');
   const authorizeButton = useRef<HTMLButtonElement>(null);
 
   // Coming back from the Google step-up, the Authorize dialog opens again with the remembered choices.

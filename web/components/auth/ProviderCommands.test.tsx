@@ -1,9 +1,9 @@
 import type { IdentityProvider } from '@/lib/api/generated/models/IdentityProvider';
+import { startSignIn as signIn } from '@/lib/sign-in-start';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { signIn } from 'next-auth/react';
 import { ProviderCommands } from './ProviderCommands';
 
-jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
+jest.mock('@/lib/sign-in-start', () => ({ startSignIn: jest.fn() }));
 
 const providers: IdentityProvider[] = [
   { id: 'GOOGLE', displayName: 'Google', authenticationPath: 'GOOGLE', availability: 'AVAILABLE' },

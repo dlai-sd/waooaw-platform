@@ -26,7 +26,7 @@ from pricing.declarations import ManifestDeclarationSource  # noqa: E402
 from pricing.export_import import BundleSigner  # noqa: E402
 from pricing.models import PricingBelowFloor, PricingKind, PricingVersionNotFound, Violation  # noqa: E402
 from pricing_admin import IdempotencyStore, PricingRuntime, etag_of, problem_for  # noqa: E402
-from pricing_support import budget_body, dma_package_body, make_harness  # noqa: E402
+from pricing_support import PACKAGE_SUBJECT, budget_body, dma_package_body, make_harness  # noqa: E402
 from workload_identity import ServiceAuthError  # noqa: E402
 
 CORRELATION = "8f6c1d2e-3a4b-4c5d-8e6f-0a1b2c3d4e5f"
@@ -156,8 +156,8 @@ async def test_every_published_operation_has_a_route_with_a_grant_template():
         for name, member in vars(pricing_admin).items()
         if name.startswith("wbe_") and callable(member) and hasattr(member, "__call__")
     }
-    assert len(pricing_admin.OPERATIONS) == 18
-    assert len(handlers) == 18
+    assert len(pricing_admin.OPERATIONS) == 19
+    assert len(handlers) == 19
     founder_only = {name for name, spec in pricing_admin.OPERATIONS.items() if spec.roles == pricing_admin.ROLES_FOUNDER}
     assert founder_only == {"wbeAuthorizePricingDraft", "wbeActivatePackageForSale"}
 
@@ -242,6 +242,7 @@ async def test_a_denied_service_assertion_is_unauthorized(env):
         pricing_admin.wbe_get_pricing_funding_dashboard,
         pricing_admin.wbe_get_pricing_margin_dashboard,
         pricing_admin.wbe_get_pricing_live_margin,
+        pricing_admin.wbe_list_pricing_coupon_packages,
         pricing_admin.wbe_export_pricing_versions,
     ],
 )
@@ -409,6 +410,19 @@ async def test_the_live_margin_report_lists_no_breach_for_an_empty_catalogue(env
 
     assert status == 200
     assert (report["packagesChecked"], report["breaches"]) == (0, [])
+
+
+async def test_the_coupon_packages_list_each_effective_package_with_its_floor_and_highest_discount(env):
+    env.harness.repository.seed(PricingKind.PACKAGE, PACKAGE_SUBJECT, dma_package_body())
+
+    status, listing, _ = await env.call(pricing_admin.wbe_list_pricing_coupon_packages)
+
+    assert status == 200
+    (item,) = listing["items"]
+    assert (item["agentType"], item["agentVersion"], item["packageCode"]) == ("DMA", "1.0.0", "STARTER")
+    assert item["costFloorPaise"] == 19778
+    assert 0 < item["highestWorkablePercent"] < 100
+    assert 0 < item["highestWorkableDiscountPaise"] < item["priceInclGstPaise"] - item["costFloorPaise"]
 
 
 async def test_the_dashboards_pass_the_period_and_refuse_an_inverted_one(env, monkeypatch):

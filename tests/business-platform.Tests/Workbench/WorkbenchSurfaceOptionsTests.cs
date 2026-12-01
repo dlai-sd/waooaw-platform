@@ -136,7 +136,7 @@ public sealed class WorkbenchSurfaceOptionsTests(OwnerGatewayIdentityFixture fix
         );
         Assert.Equal("Bearer", sent.Headers.Authorization?.Scheme);
         Assert.False(string.IsNullOrWhiteSpace(sent.Headers.Authorization?.Parameter));
-        Assert.Equal("corr-1", sent.Headers.GetValues("X-Correlation-ID").Single());
+        Assert.True(Guid.TryParse(sent.Headers.GetValues("X-Correlation-ID").Single(), out _));
         Assert.Equal("1.0", first.RootElement.GetProperty("schemaVersion").GetString());
     }
 

@@ -5,6 +5,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { BillingProfileForm } from '@/components/billing/BillingProfileForm';
 import { AcquisitionContinuation, type AcquisitionContinuationProps } from './AcquisitionContinuation';
 
 type AcquisitionIntent = 'trial' | 'hire';
@@ -50,6 +51,8 @@ export function DisclosureContinuation({
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [continuation, setContinuation] = useState<AcquisitionContinuationProps | null>(null);
   const [selectedIntent, setSelectedIntent] = useState<AcquisitionIntent | undefined>(initialIntent);
+  // A tax invoice cannot be edited once issued, so a Hire is not paid for until its billing name and state are saved.
+  const [billingComplete, setBillingComplete] = useState(false);
   const offerIdentity = `${professionalType}\u001f${professionalVersion}\u001f${disclosureRevision}\u001f${termsVersion}`;
 
   useEffect(() => {
@@ -65,7 +68,7 @@ export function DisclosureContinuation({
 
   function continueWith(intent: AcquisitionIntent) {
     if (!accepted) return;
-    if (intent === 'hire' && hireUnavailable) return;
+    if (intent === 'hire' && (hireUnavailable || !billingComplete)) return;
     setContinuation({
       professionalType,
       professionalVersion,
@@ -269,6 +272,12 @@ export function DisclosureContinuation({
           {couponStatus ? <p aria-live="polite">{couponStatus}</p> : null}
         </div>
       )}
+      {selectedIntent === 'hire' ? (
+        <fieldset className="checkout-method-preview">
+          <legend>Billing details</legend>
+          <BillingProfileForm onCompleteChange={setBillingComplete} />
+        </fieldset>
+      ) : null}
       <fieldset className="checkout-method-preview">
         <legend>{trialMode ? 'Payment' : 'Razorpay payment options'}</legend>
         <p>
@@ -297,7 +306,7 @@ export function DisclosureContinuation({
         {selectedIntent === 'hire' ? (
           <button
             className="primary-command"
-            disabled={!accepted || hireUnavailable}
+            disabled={!accepted || hireUnavailable || !billingComplete}
             onClick={() => continueWith('hire')}
             type="button"
           >
@@ -314,6 +323,9 @@ export function DisclosureContinuation({
           Not now
         </Link>
       </div>
+      {selectedIntent === 'hire' && !billingComplete ? (
+        <p aria-live="polite">Save your billing name and state to continue. Nothing is charged until you do.</p>
+      ) : null}
     </section>
   );
 }

@@ -24,6 +24,8 @@
 | `blockerSummary`                 | string                                                                                    |
 | `performanceSummary`             | string                                                                                    |
 | `billingSummary`                 | string                                                                                    |
+| `commercialState`                | string                                                                                    |
+| `commercialStateUntil`           | Date                                                                                      |
 | `nextActionLabel`                | string                                                                                    |
 | `lastAuthoritativelyConfirmedAt` | Date                                                                                      |
 | `resumeTarget`                   | [CustomerPortalDestinationV1](CustomerPortalDestinationV1.md)                             |
@@ -55,6 +57,8 @@ const example = {
   blockerSummary: null,
   performanceSummary: null,
   billingSummary: null,
+  commercialState: null,
+  commercialStateUntil: null,
   nextActionLabel: null,
   lastAuthoritativelyConfirmedAt: null,
   resumeTarget: null,

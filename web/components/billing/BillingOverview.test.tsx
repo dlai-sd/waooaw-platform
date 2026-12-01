@@ -37,11 +37,11 @@ describe('Billing page', () => {
     expect(within(rows[1]).getByText('Credit note')).toBeInTheDocument();
     expect(within(rows[1]).getByText('against WAOOAW/2026-27/000042')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Credit ₹399.33')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Download WAOOAW/2026-27/000042' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open WAOOAW/2026-27/000042' })).toHaveAttribute(
       'href',
       `/api/billing/documents/${invoice.documentId}`
     );
-    expect(screen.getByRole('link', { name: 'Download WAOOAW/CN/2026-27/000007' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open WAOOAW/CN/2026-27/000007' })).toHaveAttribute(
       'href',
       '/api/billing/documents/44444444-4444-4444-8444-444444444444'
     );
@@ -166,7 +166,9 @@ describe('Billing page', () => {
       />
     );
     expect(screen.getByText(/paused until 20 January 2027/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    expect(screen.getByText('Comes back on 20 January 2027')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'End this Hire' })).toBeInTheDocument();
   });
 
   it('offers no change to a suspended or ended Hire', () => {

@@ -34,6 +34,7 @@ locals {
     "business-platform",
     "billing-engine",
     "professional-runtime",
+    "ai-runtime",
   ])
   active_members               = var.workload_enabled ? local.release_members : toset([])
   runtime_dependencies_enabled = var.dependency_activation_enabled || var.application_activation_enabled
@@ -592,6 +593,11 @@ locals {
       } : {}, var.environment == "demo" ? local.demo_identity_runtime : {}, var.environment == "demo" ? {
       # Without it the activation workflow dispatcher is not registered and Complete paid activation answers 503 (WC-187 D15).
       Temporal__Host = "ca-${var.environment}-temporal:80"
+      # WC-188: the web reply path. Professional Runtime's events are read only when ingestion is on, and ingestion needs the
+      # conversation options enabled with their environment; WhatsApp callbacks and dispatch stay off (whatsapp.tf).
+      Wc120Conversation__Enabled                      = "true"
+      Wc120Conversation__Environment                  = var.environment
+      Wc120Conversation__RuntimeEventIngestionEnabled = "true"
       } : {}, {
       # Same value as phoneIdentity.internalAudience in infrastructure/identity-config/environments/<env>.json, which the issuer must stamp on every proof.
       PhoneIdentity__Audience = "waooaw-phone-identity-${var.environment}"
@@ -600,9 +606,11 @@ locals {
       AIR_TRANSCRIPTION_BASE_URL    = local.service_urls.ai_runtime
       CONSTITUTIONAL_ENGINE_ADDRESS = "ca-${var.environment}-constitutional-engine:80"
       DMA_ADAPTER_BASE_URL          = local.service_urls.dma_adapter
-      KEYCLOAK_AUDIENCE             = "waooaw-platform"
-      KEYCLOAK_ISSUER               = "${local.service_urls.identity_edge}/realms/waooaw"
-      KEYCLOAK_JWKS_URL             = "${local.service_urls.identity_edge}/realms/waooaw/protocol/openid-connect/certs"
+      # Without it no Trial induction client is built and every Trial message is answered OPERATION_UNSUPPORTED (WC-188 D1).
+      PR_WORKLOAD_URI   = "spiffe://${var.environment}.waooaw.internal/workload/professional-runtime"
+      KEYCLOAK_AUDIENCE = "waooaw-platform"
+      KEYCLOAK_ISSUER   = "${local.service_urls.identity_edge}/realms/waooaw"
+      KEYCLOAK_JWKS_URL = "${local.service_urls.identity_edge}/realms/waooaw/protocol/openid-connect/certs"
       }, var.environment == "demo" ? {
       TEMPORAL_ADDRESS   = "ca-${var.environment}-temporal:80"
       TEMPORAL_NAMESPACE = "default"
@@ -611,7 +619,14 @@ locals {
       BP_BASE_URL                   = local.service_urls.business_platform
       CONSTITUTIONAL_ENGINE_ADDRESS = "ca-${var.environment}-constitutional-engine:80"
       PLATFORM_PHASE                = "IMPLEMENTATION"
-    }, local.provider_credentials_runtime["ai-runtime"])
+      # AI Runtime builds its governed generation service only when it has a database and this directory, and refuses to
+      # start with the directory and no database. DATABASE_URL (the air_runtime credential) is set in the same
+      # persistent_state_enabled condition below, so the two are always set together. Hosted bindings read no tokenizer
+      # file (AI Runtime estimates tokens from prompt bytes) and the institutional socket stays unavailable, so the
+      # image carries an empty directory (WC-188 D9).
+      }, var.persistent_state_enabled ? {
+      AIR_CONVERSATION_TOKENIZER_DIRECTORY = "/app/tokenizers"
+    } : {}, local.provider_credentials_runtime["ai-runtime"])
     "web" = merge({
       AUTH_ABUSE_LIMITS_JSON           = jsonencode(local.auth_abuse_limits)
       AZURE_KEY_VAULT_URL              = trimsuffix(var.key_vault_secret_uris["web"], "/secrets/web")
@@ -1438,7 +1453,7 @@ resource "azurerm_container_app" "member" {
       dynamic "env" {
         for_each = var.persistent_state_enabled && contains(local.database_members, each.key) ? [1] : []
         content {
-          name        = contains(["billing-engine", "professional-runtime"], each.key) ? "DATABASE_URL" : "ConnectionStrings__DefaultConnection"
+          name        = contains(["billing-engine", "professional-runtime", "ai-runtime"], each.key) ? "DATABASE_URL" : "ConnectionStrings__DefaultConnection"
           secret_name = "database-credential"
         }
       }

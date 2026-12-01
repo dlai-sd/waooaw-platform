@@ -31,6 +31,8 @@ sys.modules["config"] = config
 
 import uvicorn  # noqa: E402
 from customer_billing_routes import router as customer_billing_router  # noqa: E402
+from invoicing import profile_routes  # noqa: E402
+from invoicing.profile import BillingProfile, validated  # noqa: E402
 from mtls_protocol import MutualTlsH11Protocol  # noqa: E402
 from relationship_workspace import (  # noqa: E402
     CommercialOutcome,
@@ -41,6 +43,37 @@ from relationship_workspace import (  # noqa: E402
 from relationship_workspace import router as relationship_router  # noqa: E402
 
 NOW = datetime(2027, 1, 10, tzinfo=timezone.utc)
+PROFILES: dict[tuple[uuid.UUID, uuid.UUID], BillingProfile] = {}
+
+
+class StubProfileStore:
+    """Keeps profiles in memory; the real store's rules and row security are proved on the real tables elsewhere."""
+
+    def __init__(self, session) -> None:
+        pass
+
+    async def get(self, tenant_id: uuid.UUID, customer_id: uuid.UUID) -> BillingProfile | None:
+        return PROFILES.get((tenant_id, customer_id))
+
+    async def put(self, tenant_id: uuid.UUID, customer_id: uuid.UUID, *, legal_name, gstin, address, state_code):
+        name, number, place, state = validated(legal_name, gstin, address, state_code)
+        PROFILES[(tenant_id, customer_id)] = BillingProfile(customer_id, tenant_id, name, number, state, place, NOW)
+        return PROFILES[(tenant_id, customer_id)]
+
+
+class _Transaction:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    def begin(self):
+        return self
+
+
+profile_routes.get_session_factory = lambda: _Transaction
+profile_routes.BillingProfileStore = StubProfileStore
 
 
 class StubCustomerBilling:
@@ -95,6 +128,7 @@ class StubStore:
 app = FastAPI()
 app.include_router(relationship_router)
 app.include_router(customer_billing_router)
+app.include_router(profile_routes.router)
 configure_relationship_workspace(app)
 app.state.customer_billing = StubCustomerBilling()
 app.state.relationship_commercial_store = StubStore()

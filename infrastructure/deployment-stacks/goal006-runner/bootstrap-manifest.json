@@ -124,7 +124,7 @@
     "scripts/goal006_runner_prerequisites.py": "28248c61bd31ccdcfb0d4811136e26387cedd3f4748bda06450de92959d25479",
     "scripts/goal006_runner_qualification.py": "0c04399cf6ea6395d07015d28fdc14484df90d1a3dc13632b9171432b6e5bfb0",
     "scripts/wc124_db_handoff.py": "2cd7e3aa0bd2203d47e9a5f62b798b940799bc8ae05a7dae8b9b9a16bc76753a",
-    "scripts/wc124_db_provisioner.py": "74da17d5ea3a9ede78cf6a7392eadbf3d49234e232edec906c38037602f7c544"
+    "scripts/wc124_db_provisioner.py": "fc8ed172edf28ef1ae0a306c614e4a633b9efd307a83e3d2356f6680e7e8f159"
   },
   "schema_version": 3
 }

@@ -1,14 +1,10 @@
 import { chromium } from "@playwright/test";
-import { createHmac } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { completeSignIn, ORIGIN, pickUser, startSignIn } from "./signin.mjs";
 
-const ORIGIN = "https://cp.demo.waooaw.com";
 const OUT = "/out";
 const run = JSON.parse(readFileSync("/users/run.json", "utf8"));
-const user = run.customers[process.env.WALK_USER ?? "A"];
-
-function b32(text) { const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = ""; for (const c of text.replace(/=+$/, "")) bits += a.indexOf(c).toString(2).padStart(5, "0"); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); }
-function totp(secret, now = Date.now()) { const counter = Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000))); const h = createHmac("sha1", b32(secret)).update(counter).digest(); const o = h[h.length - 1] & 15; const code = ((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1000000; return String(code).padStart(6, "0"); }
+const user = pickUser(run);
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
@@ -26,17 +22,9 @@ const loginInfo = await page.evaluate(() => ({ buttons: [...document.querySelect
 findings.push({ page: "/login", ...loginInfo });
 // The login page offers only Google and Facebook (Email is disabled), so start the plain Keycloak provider the way
 // NextAuth's own form does: a CSRF token, then a POST to /api/auth/signin/keycloak.
-const started = await page.evaluate(async () => {
-  const csrfToken = (await (await fetch("/api/auth/csrf")).json()).csrfToken;
-  const response = await fetch("/api/auth/signin/keycloak", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ csrfToken, callbackUrl: "/home", waooawIntent: "LOGIN", json: "true" }),
-  });
-  return { status: response.status, body: await response.json().catch(() => null) };
-});
-findings.push({ page: "signin-start-response", status: started.status, code: started.body?.code, hasUrl: typeof started.body?.url === "string" });
-if (typeof started.body?.url === "string") await page.goto(started.body.url);
+const started = await startSignIn(page);
+findings.push({ page: "signin-start-response", status: started.status, code: started.code, hasUrl: Boolean(started.url), attempts: started.attempts });
+if (started.url) await page.goto(started.url);
 const reached = await page.waitForSelector("#username", { timeout: 20000 }).then(() => true).catch(() => false);
 if (!reached) {
   findings.push({ page: "signin-start", url: page.url(), text: await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 400)) });
@@ -46,12 +34,9 @@ if (!reached) {
   console.log("SIGN-IN DID NOT REACH THE KEYCLOAK FORM", page.url());
   process.exit(3);
 }
-await page.locator("#username").fill(user.username);
-await page.locator("#password").fill(user.password);
-await page.locator("#kc-login").click();
-const otp = await page.locator("#otp").waitFor({ state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
-if (otp) { await page.locator("#otp").fill(totp(user.otpSecret)); await page.locator("#kc-login").click(); }
-await page.waitForURL((u) => !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth") && !u.host.startsWith("auth."), { timeout: 60000 }).catch((e) => findings.push({ page: "login", note: "sign-in did not return to the product: " + page.url() }));
+await completeSignIn(page, user, { landed: (u) => !u.pathname.startsWith("/login") && !u.pathname.startsWith("/api/auth") && !u.host.startsWith("auth.") });
+const backAt = new URL(page.url());
+if (backAt.origin !== ORIGIN || backAt.pathname.startsWith("/login") || backAt.pathname.startsWith("/api/auth")) findings.push({ page: "login", note: "sign-in did not return to the product: " + page.url() });
 await page.screenshot({ path: `${OUT}/00-after-signin.png` });
 findings.push({ page: "login", landedOn: page.url().replace(ORIGIN, "") });
 

@@ -503,6 +503,53 @@ def _event(kind: str, key: str, at: datetime, summary: str, action_path: str, **
     return {"kind": kind, "eventKey": key, "occurredAt": _iso(at), "summary": summary, "actionPath": action_path, **more}
 
 
+_WAITING_KINDS: Final = {
+    "RATE": ("rate", "/admin/pricing/rates?authorize={version}"),
+    "PACKAGE": ("package", "/admin/pricing/packages/{version}?tab=review&authorize=1"),
+    "COUPON": ("coupon", "/admin/pricing/coupons?authorize={version}"),
+}
+
+
+async def waiting_pricing_events(session: AsyncSession, now: datetime) -> list[dict[str, Any]]:
+    """Each submitted rate, package and coupon version the Founder has not yet authorized, oldest first.
+
+    The waiting time runs from the latest submission (a version sent back to draft starts again when resubmitted). The
+    version leaves this list the moment it is authorized, returned to draft or discarded, so its alert clears with it.
+    """
+    rows = (
+        await session.execute(
+            text(
+                "SELECT CAST(v.version_id AS TEXT) AS version_id, v.kind, v.subject_key, v.version_no, "
+                "COALESCE(v.body->>'displayName', v.body->>'code', v.body->>'threadId', v.subject_key) AS name, "
+                "COALESCE((SELECT MAX(e.occurred_at) FROM institutional.pricing_version_events e "
+                "WHERE e.version_id = v.version_id AND e.to_state = 'SUBMITTED'), v.created_at) AS submitted_at "
+                "FROM institutional.pricing_versions v WHERE v.state = 'SUBMITTED' AND v.kind IN ('RATE', 'PACKAGE', 'COUPON') "
+                "ORDER BY submitted_at, v.version_no LIMIT 200"
+            )
+        )
+    ).mappings().all()
+    events = []
+    for row in rows:
+        label, path = _WAITING_KINDS[row["kind"]]
+        submitted = _aware(row["submitted_at"])
+        events.append(
+            _event(
+                "PRICING_AWAITING_AUTHORIZATION",
+                f"PRICING_AWAITING_AUTHORIZATION:{row['version_id']}",
+                submitted,
+                f"The {label} {row['name']} (version {row['version_no']}) is waiting for you to authorize it.",
+                path.format(version=row["version_id"]),
+                versionId=row["version_id"],
+                pricingKind=row["kind"],
+                subjectKey=row["subject_key"],
+                name=row["name"],
+                versionNo=int(row["version_no"]),
+                ageSeconds=max(0, int((now - submitted).total_seconds())),
+            )
+        )
+    return events
+
+
 async def _alert_events(session: AsyncSession, now: datetime) -> list[dict[str, Any]]:
     since = {"since": now - timedelta(days=_ALERT_WINDOW_DAYS)}
     events: list[dict[str, Any]] = []
@@ -554,6 +601,7 @@ async def _alert_events(session: AsyncSession, now: datetime) -> list[dict[str, 
                    f"The books and the payment provider differ ({row['kind'].replace('_', ' ').lower()}); new charges are blocked.",
                    "/admin/money")
         )
+    events.extend(await waiting_pricing_events(session, now))
     return sorted(events, key=lambda item: item["occurredAt"] or "", reverse=True)
 
 

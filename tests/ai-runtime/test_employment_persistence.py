@@ -239,5 +239,5 @@ async def test_repository_connect_normalizes_sqlalchemy_dsn(
     )
     repository = await EmploymentPatchRepository.connect(database_url)
     assert observed["dsn"] == "postgresql://air:test@postgres/waooaw"
-    assert observed["options"] == {"min_size": 1, "max_size": 5}
+    assert observed["options"] == {"min_size": 1, "max_size": 5, "statement_cache_size": 0}
     await repository.close()

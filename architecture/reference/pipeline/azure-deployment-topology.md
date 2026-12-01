@@ -1562,8 +1562,16 @@ this is not a guaranteed business-work drain or runtime hold check.
 - Share `goal006-<environment>-deployment` concurrency with the deployment entry, never cancel an
   in-flight operation. GitHub concurrency has one pending
   slot, not a durable FIFO; operators must verify queued runs rather than assume every dispatch runs.
-- Validate the complete known application inventory before mutation. Start PgBouncer, Redis,
-  Keycloak, Identity Edge and Demo Temporal before applications, with Web last. Stop in reverse.
+- Validate the complete known application inventory before mutation. Start in four groups, each
+  group started first and verified second: (1) PgBouncer, Redis; (2) Keycloak, Demo Temporal,
+  Constitutional Engine; (3) Identity Edge, Business Platform, Billing, AI Runtime, Professional
+  Runtime, DMA; (4) Web. Stop in reverse single-app order. Start polls with one `az containerapp
+  show` per app and checks revisions only once the app reports Running. WC-188 D7: the Start input
+  `image_source` is `azure` (default; images stay as deployed) or `github` (the 7 WC-127 mirrored
+  apps move to `ghcr.io/<repository>@<same digest>`; a digest change or any other configuration
+  change is refused; an app already on the requested host is not changed). A `github` Start leaves
+  those apps on GHCR until the next `azure` Start or deployment. Stop ignores `image_source`.
+  Evidence records the source, the digests and the seconds per group.
   UAT Temporal Cloud is not mutated. Jobs and runner-resource-group helper apps are not stopped.
   Any discovered PostgreSQL container blocks the operation before any mutation.
 - Preserve existing revisions, configuration, min/max replicas, routes and images through the

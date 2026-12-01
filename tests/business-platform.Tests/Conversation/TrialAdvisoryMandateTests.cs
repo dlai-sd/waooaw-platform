@@ -95,7 +95,7 @@ public sealed class TrialAdvisoryMandateTests
     {
         using var fixture = await TrialConversationFixture.CreateAsync();
 
-        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+        var withTool = await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
             Resolve(
                 fixture,
                 Guid.NewGuid(),
@@ -103,6 +103,7 @@ public sealed class TrialAdvisoryMandateTests
                 TrialConversationFixture.MarketResearch
             )
         );
+        Assert.Equal(ConversationRefusalReason.TrialSkillUnavailable, withTool.Reason);
         await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
             Resolve(fixture, Guid.NewGuid(), Guid.NewGuid(), "CONTENT_STRATEGY_AND_CALENDAR")
         );
@@ -112,13 +113,24 @@ public sealed class TrialAdvisoryMandateTests
     }
 
     [Fact]
+    public async Task ATrialMandateForASkillThatDeclaresAModelOperationCarriesNoOperation()
+    {
+        using var fixture = await TrialConversationFixture.CreateAsync();
+
+        var mandate = await Resolve(fixture, Guid.NewGuid(), Guid.NewGuid(), "CUSTOMER_PROFILING");
+
+        Assert.Null(mandate.ConversationOperation);
+    }
+
+    [Fact]
     public async Task AMissingConstitutionalDecisionIsRefused()
     {
         using var fixture = await TrialConversationFixture.CreateAsync();
 
-        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+        var failure = await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
             Resolve(fixture, Guid.NewGuid(), Guid.Empty, "CUSTOMER_PROFILING")
         );
+        Assert.Equal(ConversationRefusalReason.EvidenceMissing, failure.Reason);
 
         await using var db = fixture.Factory.CreateDbContext();
         Assert.Empty(await db.OperationalMandateSnapshots.ToListAsync());

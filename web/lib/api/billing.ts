@@ -4,7 +4,10 @@
 import { logServerFailure } from '@/lib/server-failure';
 import { type BillingOverview, isBillingOverview } from './billing-types';
 
-export type BillingOverviewResult = { kind: 'ok'; overview: BillingOverview } | { kind: 'unavailable' };
+export type BillingOverviewResult =
+  | { kind: 'ok'; overview: BillingOverview }
+  | { kind: 'registration-required' }
+  | { kind: 'unavailable' };
 
 /** The customer's own billing as the Business Platform reports it; any failure is "unavailable", never an empty page. */
 export async function getBillingOverview(accessToken: string): Promise<BillingOverviewResult> {
@@ -16,6 +19,7 @@ export async function getBillingOverview(accessToken: string): Promise<BillingOv
         cache: 'no-store',
       }
     );
+    if (response.status === 403) return { kind: 'registration-required' };
     if (!response.ok) return { kind: 'unavailable' };
     const overview: unknown = await response.json();
     return isBillingOverview(overview) ? { kind: 'ok', overview } : { kind: 'unavailable' };

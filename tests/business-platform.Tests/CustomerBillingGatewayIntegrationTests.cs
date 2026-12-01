@@ -113,6 +113,59 @@ public sealed class CustomerBillingGatewayIntegrationTests : IDisposable
             .GetGuid()
             .Should()
             .Be(other.RelationshipId);
+
+        // The write is signed over its exact bytes, so a name the default JSON encoder would escape still verifies.
+        var customer = Guid.NewGuid();
+        var correlation = Guid.NewGuid().ToString("D");
+        var body = new System.Text.Json.Nodes.JsonObject
+        {
+            ["address"] = "12 MG Road, Bengaluru",
+            ["gstin"] = null,
+            ["legalName"] = "A & B <Traders> Café + Co",
+            ["stateCode"] = "29",
+        }.ToJsonString();
+        var saved = await gateway.PutProfileAsync(
+            caller.TenantId,
+            customer,
+            "actor-1",
+            correlation,
+            body,
+            CancellationToken.None
+        );
+        saved.Should().NotBeNull();
+        saved!.Status.Should().Be(200);
+        saved
+            .Body!.Value.GetProperty("profile")
+            .GetProperty("legalName")
+            .GetString()
+            .Should()
+            .Be("A & B <Traders> Café + Co");
+        var read = await gateway.GetProfileAsync(
+            caller.TenantId,
+            customer,
+            "actor-1",
+            correlation,
+            CancellationToken.None
+        );
+        read!.Value.GetProperty("profile").GetProperty("stateCode").GetString().Should().Be("29");
+        var otherTenant = await gateway.GetProfileAsync(
+            Guid.NewGuid(),
+            customer,
+            "actor-1",
+            correlation,
+            CancellationToken.None
+        );
+        otherTenant!.Value.GetProperty("profile").ValueKind.Should().Be(JsonValueKind.Null);
+        var refused = await gateway.PutProfileAsync(
+            caller.TenantId,
+            customer,
+            "actor-1",
+            correlation,
+            """{"legalName":"Asha","stateCode":""}""",
+            CancellationToken.None
+        );
+        refused!.Status.Should().Be(422);
+        refused.ProblemCode.Should().Be("STATE_INVALID");
     }
 
     private Process StartServer(string root, string credentials, int port)
