@@ -51,8 +51,8 @@ PROBLEM_SCHEMA = {
 }
 EXPECTED_TAG_COUNTS = {
     WORKBENCH: {"Workbench": 24, "Subscription": 1, "Marketplace Packages": 1},
-    PRICING: {"Pricing Drafts": 8, "Pricing Versions": 4, "Pricing Safety": 3, "Pricing Reports": 3},
-    WBE_PRICING: {"Pricing Drafts": 8, "Pricing Versions": 4, "Pricing Safety": 3, "Pricing Reports": 3},
+    PRICING: {"Pricing Drafts": 8, "Pricing Versions": 5, "Pricing Safety": 3, "Pricing Reports": 3},
+    WBE_PRICING: {"Pricing Drafts": 8, "Pricing Versions": 5, "Pricing Safety": 3, "Pricing Reports": 3},
 }
 WORKBENCH_CAPABILITIES = {"1.7", "2.5", "2.7", "4.5", "5.3", "5.4", "5.5", "6.5", "6.6", "9.1", "9.2"}
 CUSTOMER_FORBIDDEN_PROPERTIES = {
@@ -697,8 +697,8 @@ def test_wc136_r008_operation_ids_are_unique_across_the_three_slices() -> None:
 
     assert len(ids) == len(set(ids))
     assert len(_operations(_spec(WORKBENCH))) == 26
-    assert len(_operations(_spec(PRICING))) == 18
-    assert len(_operations(_spec(WBE_PRICING))) == 18
+    assert len(_operations(_spec(PRICING))) == 19
+    assert len(_operations(_spec(WBE_PRICING))) == 19
 
 
 @pytest.mark.parametrize("spec_name", OPENAPI_SPECS)
@@ -1220,7 +1220,7 @@ def test_wc136_r009_every_wbe_route_has_exactly_one_business_platform_grant() ->
     ]
     keys = [(grant["method"], grant["route"], grant["operation"], grant["contract_major"]) for grant in grants]
 
-    assert len(operations) == 18
+    assert len(operations) == 19
     assert len(keys) == len(set(keys))
     assert set(keys) == operations
     assert {grant["caller"] for grant in grants} == {"business-platform"}

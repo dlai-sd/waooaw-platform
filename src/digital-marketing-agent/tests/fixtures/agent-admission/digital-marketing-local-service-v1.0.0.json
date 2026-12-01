@@ -96,7 +96,15 @@
       "costUnits": { "profileProposal": 1 },
       "trialBehavior": "Produce a bounded profile proposal with no durable confirmation or external action.",
       "degradationBehavior": "Preserve provenance and return missing fields without inventing values.",
-      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:916e65184d907abce40106b330cd217b89431ca313f295f5d3c89569fc955813" }
+      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:916e65184d907abce40106b330cd217b89431ca313f295f5d3c89569fc955813" },
+      "conversationOperation": {
+        "kind": "PROFESSIONAL_RESPONSE",
+        "governedAction": "PRESENT_PROFILE_PROPOSAL",
+        "inputSchemaDigest": "sha256:916e65184d907abce40106b330cd217b89431ca313f295f5d3c89569fc955813",
+        "outputSchemaDigest": "sha256:916e65184d907abce40106b330cd217b89431ca313f295f5d3c89569fc955813",
+        "promptPolicy": { "ref": "prompt:DMA/CUSTOMER_PROFILING/CONVERSATION", "version": "1.0.0", "digest": "sha256:5b72c25d8569c4726f32da280e04cf99fdb64b7f512015c23e3a0a16e4946c8b" },
+        "modelPolicy": { "ref": "model-policy:DMA/CONVERSATION/HOSTED_SARVAM_CAPPED", "version": "1.0.0", "digest": "sha256:1559668ec0dd3364d80bbd145352eef1cd29436832e4dc1ddd351065a5d0fd86" }
+      }
     },
     {
       "skillId": "MARKET_RESEARCH_AND_MATURITY",
@@ -117,7 +125,15 @@
       "costUnits": { "publicSourceReview": 1, "researchReport": 1 },
       "trialBehavior": "Use deterministic public-source fixtures only and return a cited report without provider writes.",
       "degradationBehavior": "Return PARTIAL with unavailable sources and explicit limitations.",
-      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:e4f8efd2a9c8674cb37e94ccd91e870775ca5b4c8d4ef69be1e0e7cad141f15b" }
+      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:e4f8efd2a9c8674cb37e94ccd91e870775ca5b4c8d4ef69be1e0e7cad141f15b" },
+      "conversationOperation": {
+        "kind": "PROFESSIONAL_RESPONSE",
+        "governedAction": "PRESENT_RESEARCH_REPORT",
+        "inputSchemaDigest": "sha256:e4f8efd2a9c8674cb37e94ccd91e870775ca5b4c8d4ef69be1e0e7cad141f15b",
+        "outputSchemaDigest": "sha256:e4f8efd2a9c8674cb37e94ccd91e870775ca5b4c8d4ef69be1e0e7cad141f15b",
+        "promptPolicy": { "ref": "prompt:DMA/MARKET_RESEARCH_AND_MATURITY/CONVERSATION", "version": "1.0.0", "digest": "sha256:583eeed40fee9769ee2218c81d9ac08e32c85299c1833bc440ee929c5ac110f4" },
+        "modelPolicy": { "ref": "model-policy:DMA/CONVERSATION/HOSTED_SARVAM_CAPPED", "version": "1.0.0", "digest": "sha256:1559668ec0dd3364d80bbd145352eef1cd29436832e4dc1ddd351065a5d0fd86" }
+      }
     },
     {
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
@@ -136,7 +152,15 @@
       "costUnits": { "strategyProposal": 1 },
       "trialBehavior": "Produce one approval-pending 30-day draft strategy with publication disabled.",
       "degradationBehavior": "Reject stale or unreviewed inputs and preserve the prior approved draft.",
-      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:c479e5bfadfa9a4f1cfd2dd23ad4d431fd52938ce50df0ae8b771967629090d1" }
+      "compatibility": { "schemaVersion": "1.0.0", "schemaDigest": "sha256:c479e5bfadfa9a4f1cfd2dd23ad4d431fd52938ce50df0ae8b771967629090d1" },
+      "conversationOperation": {
+        "kind": "PROFESSIONAL_RESPONSE",
+        "governedAction": "PRESENT_STRATEGY_PROPOSAL",
+        "inputSchemaDigest": "sha256:c479e5bfadfa9a4f1cfd2dd23ad4d431fd52938ce50df0ae8b771967629090d1",
+        "outputSchemaDigest": "sha256:c479e5bfadfa9a4f1cfd2dd23ad4d431fd52938ce50df0ae8b771967629090d1",
+        "promptPolicy": { "ref": "prompt:DMA/CONTENT_STRATEGY_AND_CALENDAR/CONVERSATION", "version": "1.0.0", "digest": "sha256:044e2a116d393ecb5cfab677bd7bb61c281776abe9eaa6a62ee959b402266cd5" },
+        "modelPolicy": { "ref": "model-policy:DMA/CONVERSATION/HOSTED_SARVAM_CAPPED", "version": "1.0.0", "digest": "sha256:1559668ec0dd3364d80bbd145352eef1cd29436832e4dc1ddd351065a5d0fd86" }
+      }
     }
   ]
 }

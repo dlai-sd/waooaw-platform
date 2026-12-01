@@ -478,6 +478,18 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
+SPEND_CAP_REACHED = "SPEND_CAP_REACHED"
+
+
+def _refusal_code(response: httpx.Response) -> str | None:
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    code = body.get("code") if isinstance(body, dict) else None
+    return code if isinstance(code, str) else None
+
+
 class GenerationOwner(Protocol):
     async def resolve(self, request: GenerationRequest, context: Any, key: UUID) -> InferenceBinding: ...
     async def reserve(
@@ -679,6 +691,13 @@ class GovernedGenerationService:
                 and permit is None
                 and not (isinstance(error, httpx.HTTPStatusError) and error.response.status_code < 500)
             )
+            spend_cap_reached = (
+                isinstance(error, httpx.HTTPStatusError)
+                and not provider_started
+                and permit is None
+                and error.response.status_code == 403
+                and _refusal_code(error.response) == SPEND_CAP_REACHED
+            )
             result = GenerationResult(
                 executionId=request.execution_id,
                 requestDigest=request.request_digest,
@@ -688,6 +707,8 @@ class GovernedGenerationService:
                     if provider_started
                     else "RESERVATION_OUTCOME_UNKNOWN"
                     if reservation_unknown
+                    else SPEND_CAP_REACHED
+                    if spend_cap_reached
                     else "POLICY_OR_DEPENDENCY_UNAVAILABLE"
                 ),
                 reservationId=permit.reservation_id if permit is not None else None,

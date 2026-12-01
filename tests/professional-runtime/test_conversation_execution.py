@@ -1385,6 +1385,77 @@ async def test_ordinary_or_undeclared_operation_never_dispatches_employment_patc
     assert handle.events[-1]["data"]["errorCode"] == ("OPERATION_UNSUPPORTED" if kind is None else "MODEL_UNAVAILABLE")
 
 
+DMA_PACKAGE = json.loads(
+    (
+        Path(__file__).parents[2]
+        / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+    ).read_text()
+)
+
+
+def _dma_hire_body(skill: dict[str, Any]) -> dict[str, Any]:
+    """A Hire message whose mandate carries the operation the admitted DMA skill declares, as Business Platform builds it."""
+    operation = copy.deepcopy(skill["conversationOperation"])
+    body = _body(conversationOperation=operation)
+    mandate = body["operationalMandate"]
+    mandate.update(
+        skillId=skill["skillId"],
+        skillVersion=skill["skillVersion"],
+        inputSchemaDigest=operation["inputSchemaDigest"],
+        outputSchemaDigest=operation["outputSchemaDigest"],
+        promptVersion=operation["promptPolicy"]["version"],
+        promptDigest=operation["promptPolicy"]["digest"],
+        permittedActions=skill["constitutionalActions"],
+    )
+    canonical = json.dumps(
+        {key: value for key, value in mandate.items() if key != "mandateDigest"}, separators=(",", ":"), sort_keys=True
+    ).encode()
+    mandate["mandateDigest"] = f"sha256:{hashlib.sha256(canonical).hexdigest()}"
+    return body
+
+
+@pytest.mark.parametrize("skill", DMA_PACKAGE["skillManifest"], ids=lambda skill: skill["skillId"])
+async def test_a_hire_message_for_an_admitted_dma_skill_is_generated_by_air_not_refused_as_unsupported(
+    client: Any, skill: dict[str, Any]
+) -> None:
+    gateway = FakeEmploymentAirGateway()
+    gateway.generated_text = "Synthetic professional reply"
+    app.state.employment_air_gateway = gateway
+    body = _dma_hire_body(skill)
+    _, execution = await _start(client, body=body)
+    handle = app.state.temporal_client.handles[execution["executionId"]]
+    assert gateway.proposals == []
+    (generation,) = gateway.generations
+    assert generation["operationalMandate"]["conversationOperation"] == skill["conversationOperation"]
+    assert generation["operationalMandate"]["skillId"] == skill["skillId"]
+    assert generation["input"]["text"] == body["content"]["text"]
+    assert not any(event["data"].get("code") == "OPERATION_UNSUPPORTED" for event in handle.events)
+    assert "".join(event["data"]["appendText"] for event in handle.events if event["eventType"] == "response.delta") == (
+        "Synthetic professional reply"
+    )
+    assert handle.events[-1]["eventType"] == "execution.completed"
+
+
+async def test_a_spend_cap_refusal_from_air_reaches_the_customer_as_a_plain_limit_message(client: Any) -> None:
+    class CappedGateway(FakeEmploymentAirGateway):
+        async def generate(self, context: Any, key: uuid.UUID, payload: dict[str, Any]) -> Any:
+            response = await super().generate(context, key, payload)
+            response.json()["reason"] = "SPEND_CAP_REACHED"
+            return response
+
+    gateway = CappedGateway()
+    app.state.employment_air_gateway = gateway
+    _, execution = await _start(client, body=_dma_hire_body(DMA_PACKAGE["skillManifest"][0]))
+    handle = app.state.temporal_client.handles[execution["executionId"]]
+    system = next(event for event in handle.events if event["eventType"] == "response.system")
+    assert "usage limit" in system["data"]["text"] and "nothing was charged" in system["data"]["text"]
+    assert "secure portal" not in system["data"]["text"]
+    assert system["data"]["code"] == "MODEL_UNAVAILABLE"
+    assert handle.events[-1]["eventType"] == "execution.failed"
+    assert handle.events[-1]["data"]["errorCode"] == "MODEL_UNAVAILABLE"
+    assert len(gateway.generations) == 1
+
+
 @pytest.mark.parametrize(
     "field,value",
     [

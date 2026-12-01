@@ -32,9 +32,10 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 class TrialInductionError(RuntimeError):
     """Stable, privacy-safe reason the Trial reply could not be produced."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, adapter_code: str | None = None) -> None:
         super().__init__(code)
         self.code = code
+        self.adapter_code = adapter_code
 
 
 def canonical_digest(value: dict[str, Any]) -> str:
@@ -129,7 +130,11 @@ class AdapterTrialInductionClient:
                 headers=self._headers,
             )
             if started.status_code != 202 or started.json().get("state") != "SUCCEEDED":
-                raise TrialInductionError("ADAPTER_REFUSED")
+                refusal = started.json().get("code") if started.status_code != 202 else None
+                raise TrialInductionError(
+                    "ADAPTER_REFUSED",
+                    refusal if isinstance(refusal, str) and re.fullmatch(r"[A-Z_]{1,64}", refusal) else None,
+                )
             fetched = await self._client.request(
                 "GET",
                 f"{self._base_url}/internal/v1/invocations/{execution_id}/result",

@@ -19,6 +19,9 @@ WORKDIR /app
 COPY --from=dependencies /install/packages /usr/local
 COPY --chown=waooaw:waooaw src/ai-runtime/ .
 COPY --chown=waooaw:waooaw src/trust-layer/ctg/governed_inference.py ./ctg/governed_inference.py
+# AIR_CONVERSATION_TOKENIZER_DIRECTORY names this directory. Hosted bindings read no tokenizer file and the institutional
+# socket is unavailable, so it is deliberately empty; WC-134 requires a real tokenizer artifact before one is added.
+RUN install -d -o waooaw -g waooaw -m 0555 /app/tokenizers
 USER waooaw
 RUN python -c "import main"
 EXPOSE 5004 5444
