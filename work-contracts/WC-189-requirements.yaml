@@ -1,0 +1,28 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-189
+contract_path: work-contracts/WC-189-release-qualification-sentry-sdk-pin.md
+contract_digest: 48613911b1ccac9dbdd3799787cd1b1721e467f366eaca1446f2cb1ca6eeed10
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: A recorded failing run, a reproduction of the failure in Docker, a dry-run resolve of the dependency file, and an automated test; commands and results in the PR body
+  initial_state: expected-fail
+  dependencies: None; this is the test runner dependency file and needs no deployment
+  residual_risk: The release qualification lane runs only on main, so the full proof is the next push run after the merge
+  completion_rule: The test passes at the exact head recorded in the PR body and the next main push run passes the preflight lane
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC189-R001
+    source: WC-189 Canonical Requirement Index, R001
+    observable_outcome: 'The full test runner resolves a sentry-sdk that the installed deepeval can import, so the release qualification preflight lane collects its tests.'
+    test_path_or_plan: 'Docker reproduction (sentry-sdk 3.0.2 fails, 2.x imports) and a full dry-run resolve of requirements-test.txt (deepeval 2.9.3 with sentry-sdk 2.77.0); then the next main push run.'
+
+  - <<: *defaults
+    requirement_id: WC189-R002
+    source: WC-189 Canonical Requirement Index, R002
+    observable_outcome: 'The constraint cannot be dropped while deepeval is installed.'
+    test_path_or_plan: 'tests/pipeline/test_wc189_test_runner_dependency_pin.py.'

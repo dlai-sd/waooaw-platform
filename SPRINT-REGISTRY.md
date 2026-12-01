@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-11-30 · **Version:** 1.45.0 · **Work Contracts:** 179 Work Contracts recorded · 124 with merged-PR evidence · 55 without
+**Last Updated:** 2026-12-01 · **Version:** 1.45.0 · **Work Contracts:** 180 Work Contracts recorded · 124 with merged-PR evidence · 56 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,6 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
+| WC-189 | Release Qualification Must Not Fail On An Unpinned Transitive Dependency | BUILT and tested in Docker; no live step is needed (test runner only) | none recorded |
 | WC-188 | Demo Walk 4 - Defects After The WC-187 Deployment, Start/Stop Image Source And Test Script Drift | DRAFT FOR FOUNDER REVIEW | none recorded |
 | WC-187 | Live Hire walk on Demo, forward fixes | IN PROGRESS | #679 |
 | WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | #678 |
