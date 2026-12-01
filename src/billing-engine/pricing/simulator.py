@@ -4,7 +4,8 @@
 
 A PACKAGE draft is simulated against the current thread rates with three built-in usage profiles and
 any persona from a supplied usage profile file. A RATE draft lists every effective package whose cost
-floor would change. Nothing here touches a repository; the caller decides what to persist.
+floor would change. A COUPON draft is projected on every effective package of its agent version with the
+same projection the submit check uses. Nothing here touches a repository; the caller decides what to persist.
 """
 
 from __future__ import annotations
@@ -28,8 +29,8 @@ from markup.package_engine import (
     sale_readiness_violations,
 )
 from markup.package_models import CamelModel, PackageBody, PackageProjection, Violation
-from pricing.models import PricingKind, PricingVersion, RateBody
-from pricing.validators import ValidationContext, validate_body
+from pricing.models import CouponBody, PricingKind, PricingVersion, RateBody
+from pricing.validators import CouponPackageProjection, ValidationContext, project_coupon, validate_body
 
 BEST_CASE = "BEST_CASE"
 TYPICAL = "TYPICAL"
@@ -111,6 +112,7 @@ class SimulationReport(CamelModel):
     profiles: list[ProfileCost] = Field(default_factory=list)
     worst_case: WorstCase | None = None
     affected_packages: list[AffectedPackage] = Field(default_factory=list)
+    coupon_projections: list[CouponPackageProjection] = Field(default_factory=list)
     derived: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -340,4 +342,6 @@ async def simulate_draft(draft: PricingVersion, context: SimulationContext) -> S
             rate.raw_cost_paise, rate.fx_buffer_pct, rate.ops_overhead_pct, rate.risk_premium_pct
         )
         report.affected_packages = await _affected_packages(rate, derived_cost, context)
+    elif draft.kind is PricingKind.COUPON:
+        report.coupon_projections = await project_coupon(CouponBody.model_validate(outcome.body), context.validation)
     return report

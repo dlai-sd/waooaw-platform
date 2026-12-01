@@ -37,6 +37,7 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import text
 
 from database import get_session_factory
+from markup.package_models import PackageBody
 from pricing import dashboard as dashboard_reports
 from pricing.body_adapter import tax_treatment, to_internal, to_public
 from pricing.declarations import ManifestDeclarationSource, RegistryAliasedReference
@@ -54,7 +55,7 @@ from pricing.models import (
 )
 from pricing.service import PricingService
 from pricing.simulator import BEST_CASE, TYPICAL, WORST_CASE, PersonaProfile, SimulationReport
-from pricing.validators import _BODY_MODELS, subject_key_for
+from pricing.validators import _BODY_MODELS, CouponPackageProjection, subject_key_for
 from workload_identity import (
     PEER_CERTIFICATE_STATE_KEY,
     DelegatedContext,
@@ -102,6 +103,7 @@ OPERATIONS: dict[str, OperationRoute] = {
         OperationRoute("POST", f"{PRICING_PREFIX}/drafts/{{draftId}}/discard", "wbeDiscardPricingDraft", ROLES_OPERATOR, True),
         OperationRoute("GET", f"{PRICING_PREFIX}/versions", "wbeListPricingVersions", ROLES_OPERATOR, False),
         OperationRoute("GET", f"{PRICING_PREFIX}/versions/export", "wbeExportPricingVersions", ROLES_OPERATOR, False),
+        OperationRoute("GET", f"{PRICING_PREFIX}/coupon-packages", "wbeListPricingCouponPackages", ROLES_OPERATOR, False),
         OperationRoute("POST", f"{PRICING_PREFIX}/versions/import", "wbeImportPricingVersions", ROLES_OPERATOR, True),
         OperationRoute("POST", f"{PRICING_PREFIX}/packages/{{packageId}}/activate-for-sale", "wbeActivatePackageForSale", ROLES_FOUNDER, True),
         OperationRoute("POST", f"{PRICING_PREFIX}/safety/lower-ceiling", "wbeLowerPricingCeiling", ROLES_OPERATOR, True),
@@ -493,6 +495,7 @@ def simulation_payload(
             }
             for item in report.affected_packages
         ][:200],
+        "couponProjections": [coupon_projection_payload(item) for item in report.coupon_projections][:200],
     }
     if projection is not None:
         payload.update(
@@ -509,6 +512,47 @@ def simulation_payload(
             payload["minimumCompliantPricePaise"] = projection.minimum_compliant_price_paise
         payload["buildUp"] = _build_up(projection)
     return payload
+
+
+def coupon_projection_payload(item: CouponPackageProjection) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "packageCode": item.package_code,
+        "priceInclGstPaise": item.price_incl_gst_paise,
+        "discountPaise": item.discount_paise,
+        "priceAfterDiscountPaise": item.price_after_discount_paise,
+        "basePricePaise": item.base_price_paise,
+        "gstPaise": item.gst_paise,
+        "costFloorPaise": item.cost_floor_paise,
+        "belowFloor": item.below_floor,
+        "minimumCompliantPricePaise": item.minimum_compliant_price_paise,
+        "highestWorkableDiscountPaise": item.highest_workable_discount_paise,
+        "highestWorkablePercent": item.highest_workable_percent,
+    }
+    if item.margin_pct is not None:
+        payload["marginPercent"] = float(item.margin_pct)
+    return payload
+
+
+def coupon_packages_payload(
+    limits: Sequence[tuple[PricingVersion, PackageBody, CouponPackageProjection]], now: datetime
+) -> dict[str, Any]:
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "computedAt": _iso(now),
+        "items": [
+            {
+                "packageVersionId": str(version.version_id),
+                "agentType": body.agent_type,
+                "agentVersion": body.agent_version,
+                "packageCode": projection.package_code,
+                "priceInclGstPaise": projection.price_incl_gst_paise,
+                "costFloorPaise": projection.cost_floor_paise,
+                "highestWorkableDiscountPaise": projection.highest_workable_discount_paise,
+                "highestWorkablePercent": projection.highest_workable_percent,
+            }
+            for version, body, projection in limits
+        ][:200],
+    }
 
 
 def _build_up(projection: Any) -> dict[str, Any]:
@@ -927,6 +971,15 @@ async def wbe_list_pricing_versions(request: Request) -> Response:
         return _ok(_listing(found, limit, offset))
 
     return await _run(request, "wbeListPricingVersions", handler)
+
+
+@router.get("/coupon-packages")
+async def wbe_list_pricing_coupon_packages(request: Request) -> Response:
+    async def handler(caller: Caller, runtime: PricingRuntime, service: PricingService, session: Any) -> Response:
+        now = runtime.clock()
+        return _ok(coupon_packages_payload(await service.coupon_package_limits(now), now))
+
+    return await _run(request, "wbeListPricingCouponPackages", handler)
 
 
 @router.get("/versions/export")

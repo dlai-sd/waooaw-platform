@@ -366,3 +366,60 @@ async def test_closing_a_package_leaves_a_hired_customers_locked_price(
     _, listing = await _get(founder_sales_routes.wbe_founder_list_hires)
     assert _row(listing, hired.first)["plan"]["pricePaise"] == PRICE
     assert _row(listing, hired.first)["feePaidPaise"] == PRICE
+
+
+async def _submit(service: Any, kind: PricingKind, body: dict[str, Any]) -> Any:
+    draft = await service.create_draft(FOUNDER, kind, body)
+    assert not draft.violations, [(item.code, item.field, item.message) for item in draft.violations]
+    await service.simulate(FOUNDER, draft.version.version_id)
+    return await service.submit(FOUNDER, draft.version.version_id)
+
+
+def _waiting(feed: dict[str, Any]) -> list[dict[str, Any]]:
+    return [item for item in feed["events"] if item["kind"] == "PRICING_AWAITING_AUTHORIZATION"]
+
+
+@pytest.mark.asyncio
+async def test_a_submitted_rate_and_package_wait_oldest_first_with_age_and_clear_when_authorized_or_discarded(
+    identity: Identity, session_factory: Any, contracts_root: Any, ce: Any  # noqa: F811
+) -> None:
+    validator, _ = ce
+    suffix = uuid4().hex[:6].upper()
+    async with session_factory() as session:
+        service = _service(session, contracts_root, validator)
+        await _publish(service, PricingKind.RATE, WHATSAPP_RATE)
+        rate = await _submit(service, PricingKind.RATE, {**WHATSAPP_RATE, "rawCostPaise": 52})
+        package = await _submit(
+            service, PricingKind.PACKAGE, {**starter_live_body(), "packageCode": f"WT{suffix}", "displayName": f"Waiting {suffix}"}
+        )
+    submitted = {str(rate.version_id), str(package.version_id)}
+    now = datetime.now(timezone.utc)
+
+    status, feed = await _get(founder_sales_routes.wbe_founder_alert_feed)
+    mine = [item for item in _waiting(feed) if item["versionId"] in submitted]
+    assert status == 200 and {item["versionId"] for item in mine} == submitted
+    async with session_factory() as session:
+        oldest_first = [
+            item for item in await founder_sales_routes.waiting_pricing_events(session, now) if item["versionId"] in submitted
+        ]
+    assert [item["versionId"] for item in oldest_first] == [str(rate.version_id), str(package.version_id)]
+    assert oldest_first[0]["occurredAt"] <= oldest_first[1]["occurredAt"]
+    assert all(item["ageSeconds"] >= 0 for item in oldest_first)
+    by_id = {item["versionId"]: item for item in mine}
+    assert by_id[str(rate.version_id)]["actionPath"] == f"/admin/pricing/rates?authorize={rate.version_id}"
+    assert (
+        by_id[str(package.version_id)]["actionPath"]
+        == f"/admin/pricing/packages/{package.version_id}?tab=review&authorize=1"
+    )
+    assert (by_id[str(package.version_id)]["pricingKind"], by_id[str(package.version_id)]["name"]) == (
+        "PACKAGE",
+        f"Waiting {suffix}",
+    )
+    assert f"Waiting {suffix}" in by_id[str(package.version_id)]["summary"]
+
+    async with session_factory() as session:
+        service = _service(session, contracts_root, validator)
+        await service.authorize(FOUNDER, rate.version_id)
+        await service.discard(FOUNDER, package.version_id, "Not needed")
+    status, feed = await _get(founder_sales_routes.wbe_founder_alert_feed)
+    assert all(item["versionId"] not in submitted for item in _waiting(feed))

@@ -49,7 +49,12 @@ from pricing.simulator import (  # noqa: E402
     simulate_draft,
     worst_case,
 )
-from pricing.validators import ValidationContext, canonical_body  # noqa: E402
+from pricing.validators import (  # noqa: E402
+    ValidationContext,
+    canonical_body,
+    project_coupon_packages,
+    validate_body,
+)
 
 ADMIN = ActorContext("admin-1", EffectiveRole.PRICING_ADMIN)
 HEAVY = PersonaProfile(name="HEAVY", usage_percent_by_component={"CONTENT_POST": 100})
@@ -373,3 +378,98 @@ def test_the_daily_watch_is_registered_once_by_id_on_the_scheduler() -> None:
     assert kwargs["replace_existing"] is True
     fields = {field.name: str(field) for field in kwargs["trigger"].fields}
     assert (fields["hour"], fields["minute"]) == ("4", "5")
+
+
+# ---------------------------------------------------------------- coupon projection shared with the submit check
+
+COUPON_EXPIRY = "2026-06-01T00:00:00Z"
+COUPON_SUBJECT = "coupon:TABLE"
+
+
+def _coupon(**discount) -> dict:
+    body = {
+        "code": "TABLE",
+        "agentType": "DMA",
+        "agentVersion": "1.0.0",
+        "expiresAt": COUPON_EXPIRY,
+        "reason": "Table",
+        "maxRedemptions": 5,
+    }
+    body.update(discount)
+    return body
+
+
+def _coupon_validation(packages=None) -> ValidationContext:
+    return ValidationContext(
+        reference=FakeReference(),
+        declarations=dma_declarations(),
+        minimum_margin_pct=55,
+        now=START,
+        coupon_packages=[parse_package_body(dma_package_body())] if packages is None else packages,
+    )
+
+
+async def _limits() -> tuple[int, int]:
+    (limit,) = await project_coupon_packages([parse_package_body(dma_package_body())], None, _coupon_validation())
+    return limit.highest_workable_discount_paise, limit.highest_workable_percent
+
+
+async def test_the_submit_check_and_the_simulator_agree_on_every_coupon_of_a_table() -> None:
+    highest_paise, highest_percent = await _limits()
+    price = parse_package_body(dma_package_body()).price_incl_gst_paise
+    assert 0 < highest_percent < 100 and 0 < highest_paise < price
+    table = [
+        ("small percent", {"percentOff": 10}, False),
+        ("highest workable percent", {"percentOff": highest_percent}, False),
+        ("just above the highest percent", {"percentOff": highest_percent + 1}, True),
+        ("one hundred percent", {"percentOff": 100}, True),
+        ("highest workable amount", {"amountPaise": highest_paise}, False),
+        ("one paisa above the highest amount", {"amountPaise": highest_paise + 1}, True),
+        ("one hundred percent held by a cap", {"percentOff": 100, "capPaise": highest_paise}, False),
+        ("more than the price off", {"amountPaise": price * 2}, True),
+    ]
+    for label, discount, expect_breach in table:
+        context = _coupon_validation()
+        submit = await validate_body(PricingKind.COUPON, _coupon(**discount), context)
+        report = await simulate_draft(
+            _draft(PricingKind.COUPON, _coupon(**discount), COUPON_SUBJECT), SimulationContext(validation=context)
+        )
+        submit_breach = [item for item in submit.violations if item.code == "PRICING_BELOW_FLOOR"]
+        simulated_breach = [item.package_code for item in report.coupon_projections if item.below_floor]
+        assert bool(submit_breach) is expect_breach, label
+        assert [item.details["packageCode"] for item in submit_breach] == simulated_breach, label
+        assert [item.code for item in report.violations] == [item.code for item in submit.violations], label
+        for projection in report.coupon_projections:
+            assert projection.cost_floor_paise == 19778, label
+            assert projection.price_after_discount_paise == price - projection.discount_paise, label
+            assert projection.base_price_paise + projection.gst_paise == projection.price_after_discount_paise, label
+            for violation in submit_breach:
+                assert violation.details["costFloorPaise"] == projection.cost_floor_paise, label
+                assert violation.details["discountedPricePaise"] == projection.price_after_discount_paise, label
+
+
+async def test_a_coupon_projection_reports_margin_and_the_limits_it_was_checked_against() -> None:
+    highest_paise, highest_percent = await _limits()
+    report = await simulate_draft(
+        _draft(PricingKind.COUPON, _coupon(percentOff=10), COUPON_SUBJECT),
+        SimulationContext(validation=_coupon_validation()),
+    )
+    (projection,) = report.coupon_projections
+    assert projection.discount_paise == 20000 and projection.price_after_discount_paise == 180000
+    assert projection.margin_pct is not None and projection.margin_pct > 0 and not projection.below_floor
+    assert projection.highest_workable_discount_paise == highest_paise
+    assert projection.highest_workable_percent == highest_percent
+    free = await simulate_draft(
+        _draft(PricingKind.COUPON, _coupon(percentOff=100), COUPON_SUBJECT),
+        SimulationContext(validation=_coupon_validation()),
+    )
+    assert free.coupon_projections[0].margin_pct is None and free.coupon_projections[0].below_floor
+
+
+async def test_a_coupon_with_no_effective_package_has_no_projection() -> None:
+    report = await simulate_draft(
+        _draft(PricingKind.COUPON, _coupon(percentOff=10), COUPON_SUBJECT),
+        SimulationContext(validation=_coupon_validation(packages=[])),
+    )
+    assert report.coupon_projections == []
+    assert [item.code for item in report.violations] == ["COUPON_FLOOR_UNVERIFIABLE"]

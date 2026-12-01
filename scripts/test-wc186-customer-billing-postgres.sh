@@ -45,4 +45,4 @@ fi
 docker compose run --rm --no-deps \
     -e WC179_TRIAL_CHAIN_DATABASE_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
     -e WC179_TRIAL_CHAIN_REQUIRED=1 \
-    test-runner pytest tests/billing-engine/test_wc186_customer_billing_postgres.py -q
+    test-runner pytest tests/billing-engine/test_wc186_customer_billing_postgres.py tests/billing-engine/test_wc188_billing_profile_postgres.py -q

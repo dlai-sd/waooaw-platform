@@ -75,6 +75,13 @@ WHATSAPP_RECOGNITION_POLICY_EXPRESSION = "(((state)::text = 'Completed'::text) A
 # WC-172 operator customer directory: a read-only policy for the function owner, which exposes only the paged
 # directory projection and never a raw registrations row.
 OPERATOR_DIRECTORY_POLICY_EXPRESSION = "true"
+# WC-188 runtime identity by account: the function owner may read, and row-lock, the ACTIVE binding of the issuer and
+# account the lock function set for one transaction (empty subject setting); the lock policy never admits a write.
+RUNTIME_ACCOUNT_POLICY_EXPRESSION = (
+    "(((status)::text = 'ACTIVE'::text) AND ((actor_issuer)::text = (NULLIF(current_setting('app.identity_issuer'::text, true), "
+    "''::text) COLLATE \"C\")) AND (NULLIF(current_setting('app.identity_subject'::text, true), ''::text) IS NULL) AND "
+    "((account_id)::text = NULLIF(current_setting('app.identity_account'::text, true), ''::text)))"
+)
 
 
 @dataclass(frozen=True)
@@ -688,6 +695,24 @@ SELECT required.relname,
               AND regexp_replace(qual, E'[\\t\\n\\r ]+', ' ', 'g')
                   = {sql_literal(OPERATOR_DIRECTORY_POLICY_EXPRESSION)}
               AND with_check IS NULL
+          ), false)
+          AND NOT COALESCE((
+              required.relname = 'actor_bindings'
+              AND policyname = 'runtime_account_read'
+              AND permissive = 'PERMISSIVE' AND cmd = 'SELECT'
+              AND roles = ARRAY['identity_resolver_owner']::name[]
+              AND regexp_replace(qual, E'[\\t\\n\\r ]+', ' ', 'g')
+                  = {sql_literal(RUNTIME_ACCOUNT_POLICY_EXPRESSION)}
+              AND with_check IS NULL
+          ), false)
+          AND NOT COALESCE((
+              required.relname = 'actor_bindings'
+              AND policyname = 'runtime_account_row_lock'
+              AND permissive = 'PERMISSIVE' AND cmd = 'UPDATE'
+              AND roles = ARRAY['identity_resolver_owner']::name[]
+              AND regexp_replace(qual, E'[\\t\\n\\r ]+', ' ', 'g')
+                  = {sql_literal(RUNTIME_ACCOUNT_POLICY_EXPRESSION)}
+              AND with_check = 'false'
           ), false)),
        COALESCE(policy.permissive, ''),
        COALESCE(policy.cmd, ''),
