@@ -60,6 +60,7 @@ export function BillingProfileForm({
     return () => {
       current = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function save() {
