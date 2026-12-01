@@ -1050,9 +1050,7 @@ async def test_duplicate_during_reservation_cannot_poison_original_result_or_rel
 ROOT = Path(__file__).resolve().parents[2]
 DMA_REGISTRY = json.loads((ROOT / "architecture/reference/prompts/dma-conversation-policies.v1.json").read_text())
 DMA_PACKAGE = json.loads(
-    (
-        ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
-    ).read_text()
+    (ROOT / "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json").read_text()
 )
 DMA_SKILLS = [skill["skillId"] for skill in DMA_PACKAGE["skillManifest"]]
 
@@ -1157,4 +1155,3 @@ async def test_only_the_owners_spend_cap_refusal_gets_the_cap_reason(status, cod
     gateway, _, seen = hosted_gateway(owner, openai_reply())
     result = await GovernedGenerationService(Store(), owner, gateway).execute(request, context, key, recovery=False)
     assert result.state == "FAILED" and result.reason == "POLICY_OR_DEPENDENCY_UNAVAILABLE" and not seen
-
