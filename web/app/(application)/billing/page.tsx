@@ -11,6 +11,16 @@ export default async function BillingPage() {
   const accessToken = await getServerAccessToken();
   if (!accessToken) redirect('/login');
   const result = await getBillingOverview(accessToken);
+  if (result.kind === 'registration-required')
+    return (
+      <StateView
+        actionHref="/register?returnTo=%2Fbilling"
+        actionLabel="Finish registration"
+        kind="empty"
+        title="Finish registration to see billing"
+        description="Billing is shown once your registration is complete. Nothing has been charged."
+      />
+    );
   if (result.kind === 'unavailable')
     return (
       <StateView

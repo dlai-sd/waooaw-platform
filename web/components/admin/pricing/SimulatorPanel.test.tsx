@@ -2,7 +2,7 @@
 // Constitutional basis: C-023, C-059, C-063, C-088
 
 import { render, screen, within } from '@testing-library/react';
-import { simulationFixture } from '@/lib/pricing-admin-test-data';
+import { couponSimulationFixture, simulationFixture } from '@/lib/pricing-admin-test-data';
 import { SimulatorPanel } from './SimulatorPanel';
 import { VersionDiff } from './VersionDiff';
 
@@ -41,6 +41,30 @@ test('a rate simulation without a price shows not applicable and omits empty tab
   expect(screen.queryByRole('table', { name: 'Usage profiles' })).toBeNull();
   expect(screen.queryByRole('list', { name: 'Warnings' })).toBeNull();
   expect(screen.getByText('No difference from the effective version.')).toBeInTheDocument();
+});
+
+test('a coupon simulation shows discount, price after it, GST, margin and the cost floor per package', () => {
+  render(<SimulatorPanel result={couponSimulationFixture} />);
+
+  expect(screen.queryByText('not applicable')).toBeNull();
+  const table = within(screen.getByRole('table', { name: 'Coupon on each effective package' }));
+  const starter = within(table.getByRole('row', { name: /STARTER/ }));
+  expect(starter.getByText('INR 180.00', { exact: false })).toBeInTheDocument();
+  expect(starter.getByText('INR 1,620.00')).toBeInTheDocument();
+  expect(starter.getByText('INR 247.12')).toBeInTheDocument();
+  expect(starter.getByText('87.1%')).toBeInTheDocument();
+  expect(starter.getByText('INR 177.46')).toBeInTheDocument();
+  expect(starter.getByText('Above the cost floor')).toBeInTheDocument();
+  const free = within(table.getByRole('row', { name: /FREE/ }));
+  expect(free.getByText('No revenue')).toBeInTheDocument();
+  expect(free.getByText(/Below the cost floor\. Highest workable discount: 88% \(INR 1,590\.60\)/)).toBeInTheDocument();
+});
+
+test('a coupon with no effective package says the floor could not be checked', () => {
+  render(<SimulatorPanel result={{ ...couponSimulationFixture, couponProjections: [] }} />);
+
+  expect(screen.getByText(/No effective package exists for this agent version/)).toBeInTheDocument();
+  expect(screen.queryByRole('table', { name: 'Coupon on each effective package' })).toBeNull();
 });
 
 test('nothing renders before a simulation exists', () => {

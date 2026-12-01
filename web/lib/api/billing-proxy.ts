@@ -4,6 +4,7 @@ import 'server-only';
 // Constitutional basis: C-023, C-026, C-059, C-063
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { getCustomerProfile } from '@/lib/api/identity';
 import { logServerFailure } from '@/lib/server-failure';
 import { readRequestJson } from '@/lib/server-failure-boundary';
 
@@ -13,10 +14,12 @@ const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const uuidPattern = new RegExp(`^${uuid}$`, 'i');
 const maximumBody = 16384;
 
-type Method = 'GET' | 'POST';
+type Method = 'GET' | 'POST' | 'PUT';
 
 const allowedRoutes: ReadonlyArray<{ method: Method; pattern: RegExp; idempotent?: boolean }> = [
   { method: 'GET', pattern: /^overview$/ },
+  { method: 'GET', pattern: /^profile$/ },
+  { method: 'PUT', pattern: /^profile$/ },
   { method: 'GET', pattern: new RegExp(`^documents/${uuid}$`, 'i') },
   { method: 'GET', pattern: new RegExp(`^relationships/${uuid}/plans$`, 'i') },
   { method: 'POST', pattern: new RegExp(`^relationships/${uuid}/consequence$`, 'i') },
@@ -43,22 +46,39 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-/** A tax document as a stand-alone file: the owner's escaped markup in a plain page that may run nothing. */
+/** A tax document as a stand-alone page that opens in the browser and prints cleanly: the owner's escaped markup in a plain page that may run nothing. */
 function documentFile(document: { documentNumber?: unknown; body?: unknown }, correlationId: string): Response {
   const number = typeof document.documentNumber === 'string' ? document.documentNumber : 'document';
   const body = typeof document.body === 'string' ? document.body : '';
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(number)}</title><style>body{font-family:system-ui,sans-serif;margin:2rem;color:#111}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:.4rem .6rem;text-align:left}</style></head><body>${body}</body></html>`;
+  const style =
+    'body{font-family:system-ui,sans-serif;margin:2rem;color:#111}article{max-width:52rem;margin:0 auto}' +
+    'table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:.4rem .6rem;text-align:left}' +
+    '@page{size:A4;margin:14mm}' +
+    '@media print{body{margin:0;font-size:11pt;color:#000}article{max-width:none}h1{font-size:16pt}h2{font-size:12pt;margin:1rem 0 .25rem}' +
+    'th,td{border-color:#000}thead{display:table-header-group}tr{break-inside:avoid}}';
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(number)}</title><style>${style}</style></head><body>${body}</body></html>`;
   return new Response(html, {
     status: 200,
     headers: {
       ...noStore,
       'Content-Type': 'text/html; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${number.replace(/[^A-Za-z0-9._-]+/g, '-')}.html"`,
+      'Content-Disposition': `inline; filename="${number.replace(/[^A-Za-z0-9._-]+/g, '-')}.html"`,
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
       'X-Content-Type-Options': 'nosniff',
       'X-Correlation-ID': correlationId,
     },
   });
+}
+
+/** The name the customer gave at registration, offered as the legal name before a billing profile exists. */
+async function registeredName(accessToken: string): Promise<string | null> {
+  try {
+    const profile = await getCustomerProfile(accessToken);
+    return profile.organizationDisplayName?.trim() || profile.displayName?.trim() || null;
+  } catch (error) {
+    logServerFailure('web.billing.suggested_name_failed', error);
+    return null;
+  }
 }
 
 export async function proxyBilling(
@@ -77,7 +97,7 @@ export async function proxyBilling(
     'X-Correlation-ID': correlationId,
   };
   let body: string | undefined;
-  if (method === 'POST') {
+  if (method === 'POST' || method === 'PUT') {
     if (route.idempotent) {
       const key = request.headers.get('idempotency-key');
       if (!key || !uuidPattern.test(key))
@@ -111,6 +131,15 @@ export async function proxyBilling(
   }
   if (route.path.startsWith('/documents/') && upstream.ok && payload && typeof payload === 'object')
     return documentFile(payload as { documentNumber?: unknown; body?: unknown }, correlationId);
+  if (
+    method === 'GET' &&
+    route.path === '/profile' &&
+    upstream.ok &&
+    payload &&
+    typeof payload === 'object' &&
+    (payload as { profile?: unknown }).profile === null
+  )
+    payload = { ...(payload as object), suggestedName: await registeredName(accessToken) };
   return NextResponse.json(payload, {
     status: upstream.status,
     headers: { ...noStore, 'X-Correlation-ID': correlationId },

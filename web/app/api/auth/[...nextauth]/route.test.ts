@@ -126,6 +126,44 @@ describe('NextAuth OIDC transaction boundary', () => {
     expect(response.headers.get('set-cookie')).toBeNull();
   });
 
+  it('logs what NextAuth returned for an incomplete start, without state, code or query values', async () => {
+    mockNextAuthHandler.mockResolvedValue(
+      new Response(
+        JSON.stringify({ url: 'https://app.example/api/auth/error?error=OAuthSignin&code=secret-code-value' }),
+        { headers: { 'content-type': 'application/json' } }
+      )
+    );
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const response = await POST(
+      new NextRequest('https://app.example/api/auth/signin/keycloak', {
+        method: 'POST',
+        body: new URLSearchParams({ callbackUrl: '/home', waooawIntent: 'LOGIN' }),
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          cookie: '__Host-next-auth.csrf-token=csrf-cookie-value',
+        },
+      })
+    );
+
+    expect(response.status).toBe(503);
+    const { correlationId } = (await response.json()) as { correlationId: string };
+    expect(JSON.parse(String(logged.mock.calls[0][0]))).toEqual({
+      level: 'error',
+      event: 'identity.provider_start.protocol_incomplete',
+      provider: 'EMAIL',
+      correlationId,
+      errorType: 'none',
+      statePresent: false,
+      protocolCookieCount: 0,
+      returnedPath: '/api/auth/error',
+      returnedErrorCode: 'OAuthSignin',
+      csrfCookiePresent: true,
+    });
+    const serialized = JSON.stringify(logged.mock.calls);
+    for (const secret of ['secret-code-value', 'csrf-cookie-value']) expect(serialized).not.toContain(secret);
+  });
+
   it('logs the safe SQLSTATE of a rejected reservation without payload, message or parameters', async () => {
     mockNextAuthHandler.mockResolvedValue(initiationResponse());
     // Shape of the minified postgres.js PostgresError seen in Demo (`cause: 'k'`).

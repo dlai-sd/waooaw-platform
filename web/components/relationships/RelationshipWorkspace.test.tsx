@@ -356,6 +356,45 @@ describe('RelationshipWorkspace', () => {
     expect(screen.getByText('Live · ACTIVE')).toBeVisible();
   });
 
+  it.each([
+    ['PAUSED', '2027-01-20T00:00:00Z', 'Paused until 20 January 2027'],
+    ['ENDING', '2027-01-31T00:00:00Z', 'Ending on 31 January 2027'],
+  ] as const)('says %s in the header and the switcher when billing does, not Live · ACTIVE', (state, until, words) => {
+    render(
+      <RelationshipWorkspace
+        relationship={{ ...relationship, state: 'ACTIVE' }}
+        relationships={[
+          {
+            relationshipId: relationship.relationshipId,
+            agentInstanceId: relationship.agentInstanceId,
+            professionalType: relationship.professionalType,
+            professionalDisplayName: 'Digital marketing expert',
+            lifecycleState: 'ACTIVE',
+            unreadState: 'NONE',
+            availabilityState: 'AVAILABLE',
+            currencyState: 'CURRENT',
+            configurationState: 'COMPLETE',
+            enabledSkillCount: 1,
+            pendingSkillCount: 0,
+            performanceSummary: 'No evidenced performance summary is available yet.',
+            billingSummary: words,
+            commercialState: state,
+            commercialStateUntil: new Date(until),
+            nextActionLabel: 'View work',
+            lastAuthoritativelyConfirmedAt: relationship.updatedAt,
+            resumeTarget: { surface: 'WORK', relationshipId: relationship.relationshipId },
+          },
+        ]}
+        timeline={timeline}
+        views={views}
+        evaluation={evaluation}
+      />
+    );
+
+    expect(screen.getAllByText(words)).toHaveLength(2);
+    expect(screen.queryByText('Live · ACTIVE')).not.toBeInTheDocument();
+  });
+
   it('switches experts by relationship without mutating either relationship', () => {
     const otherRelationshipId = 'b9baf6eb-0800-4482-8879-e23c124ed410';
     render(

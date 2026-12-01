@@ -62,6 +62,13 @@ import {
     PricingAffectedPackageV1ToJSON,
     PricingAffectedPackageV1ToJSONTyped,
 } from './PricingAffectedPackageV1';
+import type { PricingCouponProjectionV1 } from './PricingCouponProjectionV1';
+import {
+    PricingCouponProjectionV1FromJSON,
+    PricingCouponProjectionV1FromJSONTyped,
+    PricingCouponProjectionV1ToJSON,
+    PricingCouponProjectionV1ToJSONTyped,
+} from './PricingCouponProjectionV1';
 
 /**
  *
@@ -172,6 +179,12 @@ export interface PricingSimulationResultV1 {
      * @memberof PricingSimulationResultV1
      */
     affectedPackages: Array<PricingAffectedPackageV1>;
+    /**
+     * For a COUPON draft, the coupon projected on every effective package of its agent version.
+     * @type {Array<PricingCouponProjectionV1>}
+     * @memberof PricingSimulationResultV1
+     */
+    couponProjections?: Array<PricingCouponProjectionV1>;
 }
 
 
@@ -235,6 +248,7 @@ export function PricingSimulationResultV1FromJSONTyped(json: any, ignoreDiscrimi
         'profiles': ((json['profiles'] as Array<any>).map(PricingProfileCostV1FromJSON)),
         'warnings': ((json['warnings'] as Array<any>).map(PricingWarningV1FromJSON)),
         'affectedPackages': ((json['affectedPackages'] as Array<any>).map(PricingAffectedPackageV1FromJSON)),
+        'couponProjections': json['couponProjections'] == null ? undefined : ((json['couponProjections'] as Array<any>).map(PricingCouponProjectionV1FromJSON)),
     };
 }
 
@@ -267,5 +281,6 @@ export function PricingSimulationResultV1ToJSONTyped(value?: PricingSimulationRe
         'profiles': ((value['profiles'] as Array<any>).map(PricingProfileCostV1ToJSON)),
         'warnings': ((value['warnings'] as Array<any>).map(PricingWarningV1ToJSON)),
         'affectedPackages': ((value['affectedPackages'] as Array<any>).map(PricingAffectedPackageV1ToJSON)),
+        'couponProjections': value['couponProjections'] == null ? undefined : ((value['couponProjections'] as Array<any>).map(PricingCouponProjectionV1ToJSON)),
     };
 }

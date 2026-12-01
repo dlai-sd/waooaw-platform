@@ -14,6 +14,7 @@ test('an alert target stays inside the Founder screens, whatever the Business Pl
 });
 
 test('the operations list opens a Founder money alert on the screen that deals with it and leaves other signals alone', () => {
+  expect(founderAlertSignalTarget('FOUNDER_PRICING_AWAITING_AUTHORIZATION_0123456789ABCDEF')).toBe('/admin/pricing');
   expect(founderAlertSignalTarget('FOUNDER_PAYMENT_FAILED_0123456789ABCDEF')).toBe('/admin/sales');
   expect(founderAlertSignalTarget('FOUNDER_RENEWAL_IN_GRACE_0123456789ABCDEF')).toBe('/admin/sales');
   expect(founderAlertSignalTarget('FOUNDER_REFUND_REQUESTED_0123456789ABCDEF')).toBe('/admin/money');

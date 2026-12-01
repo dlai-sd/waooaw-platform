@@ -15,7 +15,7 @@ export function FounderAlerts({ alerts }: Props) {
       </output>
     );
   }
-  const open = alerts.filter((alert) => !alert.acknowledged);
+  const open = alerts.filter((alert) => !alert.acknowledged && alert.kind !== 'PRICING_AWAITING_AUTHORIZATION');
   return (
     <section aria-label="Money alerts" className="workbench-section">
       <h2>Money alerts</h2>

@@ -4,7 +4,9 @@
 // Constitutional basis: C-023, C-059, C-063, C-088
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { PricingVersion } from '@/lib/pricing-admin-client';
+import type { CouponPackage } from '@/lib/pricing-admin-types';
 import { formSpecs, valuesFromBody, type FormKind } from '@/lib/pricing-forms';
 import { findPendingStepUp } from '@/lib/step-up-resume';
 import { Breadcrumb } from '@/components/admin/master-detail/Breadcrumb';
@@ -12,16 +14,27 @@ import { StateStrip } from '@/components/admin/master-detail/StateStrip';
 import { DraftForm } from './DraftForm';
 import { DraftWorkflow } from './DraftWorkflow';
 
-type Props = { kind: FormKind; versions: PricingVersion[]; isFounder: boolean };
+type Props = {
+  kind: FormKind;
+  versions: PricingVersion[];
+  isFounder: boolean;
+  couponPackages?: CouponPackage[] | null;
+};
 type View = { mode: 'list' } | { mode: 'new'; seed?: Record<string, unknown> } | { mode: 'detail'; id: string };
 
 const editable = new Set(['DRAFT', 'SIMULATED']);
 
 // The list of subjects and versions, then one version on its own page; a draft is created only on request.
-export function KindWorkspace({ kind, versions: initial, isFounder }: Props) {
+export function KindWorkspace({ kind, versions: initial, isFounder, couponPackages }: Props) {
   const spec = formSpecs[kind];
   const [versions, setVersions] = useState(initial);
-  const [view, setView] = useState<View>({ mode: 'list' });
+  // The Founder's waiting list links here with ?authorize=<version>; the page opens on that version, dialog open.
+  const authorizeId = useSearchParams()?.get('authorize') ?? undefined;
+  const [view, setView] = useState<View>(
+    authorizeId && initial.some((version) => version.versionId === authorizeId)
+      ? { mode: 'detail', id: authorizeId }
+      : { mode: 'list' }
+  );
 
   // The Google step-up leaves the page and returns to it, so the version being authorized is remembered with the
   // interrupted action and opened again here; its workflow then offers the Authorize step.
@@ -48,7 +61,14 @@ export function KindWorkspace({ kind, versions: initial, isFounder }: Props) {
     return (
       <div className="workbench-stack">
         <Breadcrumb trail={[{ label: spec.title, onSelect: toList }, { label: 'New draft' }]} />
-        <DraftForm draft={null} key="form:new" onSaved={upsert} seedBody={view.seed} spec={spec} />
+        <DraftForm
+          couponPackages={couponPackages}
+          draft={null}
+          key="form:new"
+          onSaved={upsert}
+          seedBody={view.seed}
+          spec={spec}
+        />
       </div>
     );
   }
@@ -83,7 +103,13 @@ export function KindWorkspace({ kind, versions: initial, isFounder }: Props) {
           <StateStrip state={selected.state} />
         </section>
         {isEditable ? (
-          <DraftForm draft={selected} key={`form:${selected.versionId}`} onSaved={upsert} spec={spec} />
+          <DraftForm
+            couponPackages={couponPackages}
+            draft={selected}
+            key={`form:${selected.versionId}`}
+            onSaved={upsert}
+            spec={spec}
+          />
         ) : (
           <section aria-label="Values" className="workbench-section">
             <h3>Values (read only)</h3>
@@ -108,6 +134,7 @@ export function KindWorkspace({ kind, versions: initial, isFounder }: Props) {
           isFounder={isFounder}
           key={`workflow:${selected.versionId}`}
           onChanged={upsert}
+          openAuthorize={selected.versionId === authorizeId}
           version={selected}
         />
       </div>

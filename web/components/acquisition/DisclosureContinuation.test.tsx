@@ -4,11 +4,25 @@ import { DisclosureContinuation } from './DisclosureContinuation';
 jest.mock('./AcquisitionContinuation', () => ({
   AcquisitionContinuation: (props: object) => <output data-testid="continuation">{JSON.stringify(props)}</output>,
 }));
+// The billing form has its own tests; here it only reports whether the saved profile has a name and a state.
+const mockProfile = { complete: true };
+jest.mock('@/components/billing/BillingProfileForm', () => ({
+  BillingProfileForm: ({ onCompleteChange }: { onCompleteChange: (complete: boolean) => void }) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(() => onCompleteChange(mockProfile.complete), [onCompleteChange]);
+    return (
+      <button type="button" onClick={() => onCompleteChange(true)}>
+        Save billing details
+      </button>
+    );
+  },
+}));
 const originalFetch = global.fetch;
 
 describe('DisclosureContinuation', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockProfile.complete = true;
     Object.defineProperty(crypto, 'randomUUID', {
       configurable: true,
       value: jest.fn(() => '11111111-1111-4111-8111-111111111111'),
@@ -228,6 +242,38 @@ describe('DisclosureContinuation', () => {
 
     expect(await screen.findByText(message)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Continue to Razorpay - ₹2,499.00' })).toBeDisabled();
+  });
+
+  it('does not open Razorpay until the billing name and state are saved, and never asks for them on a Trial', () => {
+    mockProfile.complete = false;
+    const props = {
+      disclosureRevision: '1.0.0',
+      priceInrPaise: 354000,
+      professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+      professionalVersion: '1.0.0',
+      termsVersion: '2026-07-18',
+      trialAvailable: true,
+    };
+    const { unmount } = render(<DisclosureContinuation {...props} initialIntent="hire" />);
+
+    fireEvent.click(screen.getByRole('checkbox'));
+    const pay = screen.getByRole('button', { name: 'Continue to Razorpay - ₹3,540.00' });
+    expect(pay).toBeDisabled();
+    expect(screen.getByText(/Save your billing name and state to continue/)).toBeVisible();
+    fireEvent.click(pay);
+    expect(screen.queryByTestId('continuation')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save billing details' }));
+    expect(pay).toBeEnabled();
+    expect(screen.queryByText(/Save your billing name and state to continue/)).not.toBeInTheDocument();
+    fireEvent.click(pay);
+    expect(screen.getByTestId('continuation')).toBeInTheDocument();
+    unmount();
+
+    render(<DisclosureContinuation {...props} initialIntent="trial" />);
+    expect(screen.queryByRole('button', { name: 'Save billing details' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(screen.getByRole('button', { name: 'Confirm free trial' })).toBeEnabled();
   });
 
   it('carries the server-resolved package and quote version, and nothing it could price with, into a Hire', () => {

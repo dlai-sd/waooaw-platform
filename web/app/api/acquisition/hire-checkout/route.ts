@@ -4,6 +4,7 @@
 import { readServerResponse, logServerFailure } from '@/lib/server-failure';
 import { withServerFailureBoundary, readRequestJson } from '@/lib/server-failure-boundary';
 import { persistAcquisitionIntent } from '@/lib/api/acquisition-intent';
+import { readBillingProfileState } from '@/lib/api/billing-profile';
 import { ProfessionalsApi } from '@/lib/api/generated/apis/ProfessionalsApi';
 import { Configuration, ResponseError } from '@/lib/api/generated/runtime';
 import { isHireQuote } from '@/lib/api/hire-quote';
@@ -11,7 +12,7 @@ import { getIdentitySession } from '@/lib/api/identity';
 import { createMyAgentsSelection, myAgentsSelectionCookie } from '@/lib/api/my-agents-selection';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
 import { withJourneyTrace } from '@/lib/journey-telemetry';
-import { accessTokenFromRequest } from '@/lib/server-auth';
+import { accessTokenFromRequest, sessionTokenFromRequest } from '@/lib/server-auth';
 import { type NextRequest, NextResponse } from 'next/server';
 
 const billingEngineUrl = process.env.BILLING_ENGINE_URL ?? 'http://localhost:8140';
@@ -100,6 +101,26 @@ async function hireCheckout(request: NextRequest) {
     return NextResponse.json({ title: 'Hire checkout request is invalid.' }, { status: 400 });
   }
 
+  // A tax invoice cannot be edited once issued, so no payment is opened before the customer's name and state are saved.
+  if (body.action === 'start') {
+    const profile = await readBillingProfileState(accessToken, body.idempotencyKey);
+    if (profile === 'missing')
+      return NextResponse.json(
+        {
+          code: 'BILLING_PROFILE_REQUIRED',
+          title: 'Add your billing name and state before paying. Nothing was charged.',
+        },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } }
+      );
+    if (profile === 'unavailable')
+      return NextResponse.json(
+        {
+          code: 'BILLING_PROFILE_UNAVAILABLE',
+          title: 'Your billing details could not be checked just now. Nothing was charged. Please try again.',
+        },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+  }
   const persisted = await persistAcquisitionIntent(accessToken, body.idempotencyKey, {
     professionalType: body.professionalType,
     professionalVersion: body.professionalVersion,
@@ -242,7 +263,10 @@ async function hireCheckout(request: NextRequest) {
     }
 
     if (outcome.outcome_kind !== 'CAPTURED' && outcome.outcome_kind !== 'FULLY_DISCOUNTED') {
-      return NextResponse.json(outcome, {
+      // The signed-in account's email lets Razorpay skip asking for it again; nothing is stored.
+      const sessionToken = body.action === 'start' ? await sessionTokenFromRequest(request) : null;
+      const email = typeof sessionToken?.email === 'string' ? sessionToken.email : undefined;
+      return NextResponse.json(email ? { ...outcome, prefill_email: email } : outcome, {
         headers: { 'Cache-Control': 'no-store' },
       });
     }

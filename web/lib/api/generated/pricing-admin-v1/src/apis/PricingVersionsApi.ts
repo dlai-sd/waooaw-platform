@@ -17,6 +17,7 @@ import * as runtime from '../runtime';
 import type {
   ActivatePackageForSaleRequestV1,
   ImportPricingBundleRequestV1,
+  PricingCouponPackagesV1,
   PricingExportBundleV1,
   PricingImportResultV1,
   PricingPackageSaleV1,
@@ -30,6 +31,8 @@ import {
     ActivatePackageForSaleRequestV1ToJSON,
     ImportPricingBundleRequestV1FromJSON,
     ImportPricingBundleRequestV1ToJSON,
+    PricingCouponPackagesV1FromJSON,
+    PricingCouponPackagesV1ToJSON,
     PricingExportBundleV1FromJSON,
     PricingExportBundleV1ToJSON,
     PricingImportResultV1FromJSON,
@@ -61,6 +64,10 @@ export interface ImportPricingVersionsRequest {
     idempotencyKey: string;
     xCorrelationID: string;
     importPricingBundleRequestV1: ImportPricingBundleRequestV1;
+}
+
+export interface ListPricingCouponPackagesRequest {
+    xCorrelationID?: string;
 }
 
 export interface ListPricingVersionsRequest {
@@ -131,6 +138,22 @@ export interface PricingVersionsApiInterface {
      * Import a signed bundle as drafts
      */
     importPricingVersions(requestParameters: ImportPricingVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PricingImportResultV1>;
+
+    /**
+     * Each effective package with its price, cost floor and highest workable discount, from the same coupon projection the coupon submit check and the simulator use. The coupon form fills its agent type and version lists from it.
+     * @summary List the effective packages a coupon can discount
+     * @param {string} [xCorrelationID]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof PricingVersionsApiInterface
+     */
+    listPricingCouponPackagesRaw(requestParameters: ListPricingCouponPackagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PricingCouponPackagesV1>>;
+
+    /**
+     * Each effective package with its price, cost floor and highest workable discount, from the same coupon projection the coupon submit check and the simulator use. The coupon form fills its agent type and version lists from it.
+     * List the effective packages a coupon can discount
+     */
+    listPricingCouponPackages(requestParameters: ListPricingCouponPackagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PricingCouponPackagesV1>;
 
     /**
      *
@@ -349,6 +372,49 @@ export class PricingVersionsApi extends runtime.BaseAPI implements PricingVersio
      */
     async importPricingVersions(requestParameters: ImportPricingVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PricingImportResultV1> {
         const response = await this.importPricingVersionsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Each effective package with its price, cost floor and highest workable discount, from the same coupon projection the coupon submit check and the simulator use. The coupon form fills its agent type and version lists from it.
+     * List the effective packages a coupon can discount
+     */
+    async listPricingCouponPackagesRaw(requestParameters: ListPricingCouponPackagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PricingCouponPackagesV1>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['xCorrelationID'] != null) {
+            headerParameters['X-Correlation-ID'] = String(requestParameters['xCorrelationID']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/admin/pricing/coupon-packages`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PricingCouponPackagesV1FromJSON(jsonValue));
+    }
+
+    /**
+     * Each effective package with its price, cost floor and highest workable discount, from the same coupon projection the coupon submit check and the simulator use. The coupon form fills its agent type and version lists from it.
+     * List the effective packages a coupon can discount
+     */
+    async listPricingCouponPackages(requestParameters: ListPricingCouponPackagesRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PricingCouponPackagesV1> {
+        const response = await this.listPricingCouponPackagesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

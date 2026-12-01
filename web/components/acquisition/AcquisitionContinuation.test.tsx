@@ -253,6 +253,36 @@ describe('AcquisitionContinuation', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('hands the account email to Razorpay so it is not asked for again, and only when it is known', async () => {
+    const captured: Record<string, unknown>[] = [];
+    window.Razorpay = jest.fn().mockImplementation((options: Record<string, unknown>) => {
+      captured.push(options);
+      return { on: jest.fn(), open: jest.fn() };
+    });
+    const outcome = {
+      outcome_kind: 'RAZORPAY_CHECKOUT_REQUIRED',
+      checkout_intent_id: props.idempotencyKey,
+      provider_order_reference: 'order_test123',
+      public_checkout_key: 'rzp_test_public',
+      amount_inr_paise: 118000,
+      currency: 'INR',
+      merchant_display_name: 'WAOOAW',
+    };
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ...outcome, prefill_email: 'buyer@example.test' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => outcome });
+
+    const first = render(<AcquisitionContinuation {...props} intent="hire" />);
+    await waitFor(() => expect(captured).toHaveLength(1));
+    first.unmount();
+    render(<AcquisitionContinuation {...props} intent="hire" />);
+    await waitFor(() => expect(captured).toHaveLength(2));
+
+    expect(captured[0].prefill).toEqual({ email: 'buyer@example.test' });
+    expect(captured[1]).not.toHaveProperty('prefill');
+  });
+
   it('keeps an unresolved signed confirmation retryable', async () => {
     let checkoutOptions: Record<string, unknown> | undefined;
     window.Razorpay = jest.fn().mockImplementation((options: Record<string, unknown>) => {

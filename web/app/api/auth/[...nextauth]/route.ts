@@ -25,6 +25,11 @@ function dependencyUnavailable(correlationId: string) {
   );
 }
 
+// NextAuth error codes are short identifiers (Configuration, OAuthSignin); anything else is not logged.
+function safeErrorCode(value: string | null) {
+  return value && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(value) ? value : value ? 'unrecognised' : 'none';
+}
+
 function deniedCallback(applicationOrigin: string) {
   const response = NextResponse.redirect(new URL('/auth/error?error=OAuthCallback', applicationOrigin), 303);
   response.headers.set('Cache-Control', 'no-store');
@@ -152,6 +157,9 @@ async function authenticatedResponse(...args: Parameters<typeof handler>) {
           provider: providerClass,
           statePresent: Boolean(state),
           protocolCookieCount: Object.keys(protocolCookies).length,
+          returnedPath: authorization.pathname,
+          returnedErrorCode: safeErrorCode(authorization.searchParams.get('error')),
+          csrfCookiePresent: request.cookies.getAll().some((cookie) => cookie.name.endsWith('next-auth.csrf-token')),
         })
       );
     const browserBinding = randomUUID();

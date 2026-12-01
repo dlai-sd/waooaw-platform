@@ -4,7 +4,10 @@
 // Constitutional basis: C-023, C-026, C-059, C-063
 
 import { NextRequest } from 'next/server';
+import { getCustomerProfile } from '@/lib/api/identity';
 import { billingRoute, proxyBilling } from './billing-proxy';
+
+jest.mock('@/lib/api/identity', () => ({ getCustomerProfile: jest.fn() }));
 
 const originalFetch = global.fetch;
 const relationship = '11111111-1111-4111-8111-111111111111';
@@ -126,7 +129,7 @@ describe('billing proxy', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('serves a tax document as a download that can run nothing', async () => {
+  it('serves a tax document inline, so it opens in the browser, prints cleanly and can run nothing', async () => {
     global.fetch = jest.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -141,12 +144,41 @@ describe('billing proxy', () => {
     const response = await call('GET', `documents/${document}`);
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-disposition')).toBe('attachment; filename="WAOOAW-2026-27-000042.html"');
+    expect(response.headers.get('content-disposition')).toBe('inline; filename="WAOOAW-2026-27-000042.html"');
     expect(response.headers.get('content-security-policy')).toBe("default-src 'none'; style-src 'unsafe-inline'");
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     const html = await response.text();
     expect(html).toContain('<article><h1>Tax Invoice WAOOAW/2026-27/000042</h1></article>');
     expect(html).toContain('<title>WAOOAW/2026-27/000042</title>');
+    expect(html).toContain('@media print');
+    expect(html).toContain('@page{size:A4');
+  });
+
+  it('reads and writes the billing profile through the Business Platform and offers the registered name until one is saved', async () => {
+    jest.mocked(getCustomerProfile).mockResolvedValue({
+      displayName: 'Asha Rao',
+      organizationDisplayName: ' Asha Studio ',
+    } as never);
+    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify({ schemaVersion: '1.0', profile: null })));
+    const empty = await call('GET', 'profile');
+    expect(await empty.json()).toEqual({ schemaVersion: '1.0', profile: null, suggestedName: 'Asha Studio' });
+    expect(jest.mocked(global.fetch).mock.calls[0][0]).toBe('http://localhost:5001/api/v1/customer/billing/profile');
+
+    const stored = { legalName: 'Asha Studio', gstin: null, address: null, stateCode: '29' };
+    global.fetch = jest
+      .fn()
+      .mockImplementation(async () => new Response(JSON.stringify({ schemaVersion: '1.0', profile: stored })));
+    const saved = await call('PUT', 'profile', { legalName: 'Asha Studio', stateCode: '29' });
+    expect(saved.status).toBe(200);
+    const [url, init] = jest.mocked(global.fetch).mock.calls[0];
+    expect(url).toBe('http://localhost:5001/api/v1/customer/billing/profile');
+    expect((init as RequestInit).method).toBe('PUT');
+    expect(JSON.parse(String((init as RequestInit).body))).toEqual({ legalName: 'Asha Studio', stateCode: '29' });
+
+    const read = await call('GET', 'profile');
+    expect(await read.json()).toEqual({ schemaVersion: '1.0', profile: stored });
+    expect(billingRoute('PUT', ['profile'])).toEqual({ path: '/profile', idempotent: false });
+    expect(billingRoute('POST', ['profile'])).toBeUndefined();
   });
 
   it('answers another customer’s document as not found, as the Business Platform does', async () => {

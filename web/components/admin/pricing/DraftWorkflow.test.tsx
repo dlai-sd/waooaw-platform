@@ -119,6 +119,30 @@ test('the Founder opens the dialog and focus returns to the button when it close
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
+test('arriving from the waiting list opens the dialog for the Founder only, and only for a submitted version', () => {
+  const { unmount } = render(
+    <DraftWorkflow isFounder onChanged={jest.fn()} openAuthorize version={versionFixture({ state: 'SUBMITTED' })} />
+  );
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  unmount();
+
+  const admin = render(
+    <DraftWorkflow
+      isFounder={false}
+      onChanged={jest.fn()}
+      openAuthorize
+      version={versionFixture({ state: 'SUBMITTED' })}
+    />
+  );
+  expect(screen.queryByRole('dialog')).toBeNull();
+  admin.unmount();
+
+  render(
+    <DraftWorkflow isFounder onChanged={jest.fn()} openAuthorize version={versionFixture({ state: 'EFFECTIVE' })} />
+  );
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 test('authorizing inside the dialog reports the authorized version', async () => {
   const authorized = versionFixture({ state: 'AUTHORIZED' });
   global.fetch = jest.fn().mockResolvedValue(fakeResponse(200, authorized));

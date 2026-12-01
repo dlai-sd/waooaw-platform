@@ -2,11 +2,14 @@
 // Constitutional basis: C-023, C-059, C-063, C-088
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { fakeResponse, versionFixture, versionId } from '@/lib/pricing-admin-test-data';
+import { couponPackagesFixture, fakeResponse, versionFixture, versionId } from '@/lib/pricing-admin-test-data';
 import { savePendingStepUp } from '@/lib/step-up-resume';
 import { KindWorkspace } from './KindWorkspace';
 
 jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
+
+let mockQuery = '';
+jest.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(mockQuery) }));
 
 const originalFetch = global.fetch;
 const rateBody = {
@@ -21,6 +24,7 @@ const rateBody = {
 
 afterEach(() => {
   global.fetch = originalFetch;
+  mockQuery = '';
 });
 
 test('an empty kind invites a new draft and offers no form or workflow until asked', () => {
@@ -34,6 +38,16 @@ test('an empty kind invites a new draft and offers no form or workflow until ask
   expect(screen.queryByRole('region', { name: /Workflow/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Thread rate' }));
   expect(screen.getByRole('button', { name: 'New draft' })).toBeInTheDocument();
+});
+
+test('the coupon workspace hands the effective packages to its form', () => {
+  render(<KindWorkspace couponPackages={couponPackagesFixture} isFounder kind="COUPON" versions={[]} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'New draft' }));
+
+  const agentType = screen.getByLabelText('Agent type');
+  expect(agentType.tagName).toBe('SELECT');
+  expect(within(agentType).getByRole('option', { name: 'seo' })).toBeInTheDocument();
 });
 
 test('an effective version is read only and a new version starts from its values', () => {
@@ -110,6 +124,33 @@ test('coming back from the Google step-up reopens the version and its Authorize 
   expect(screen.getByText(/signed in with extra security/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'New draft' })).toBeNull();
   window.sessionStorage.clear();
+});
+
+test('a link from the Founder waiting list opens that version with the Authorize dialog open', async () => {
+  window.sessionStorage.clear();
+  mockQuery = `authorize=${versionId}`;
+  const other = versionFixture({ versionId: 'other-version', subjectKey: 'thread:other', state: 'SUBMITTED' });
+  render(
+    <KindWorkspace isFounder kind="RATE" versions={[other, versionFixture({ state: 'SUBMITTED', body: rateBody })]} />
+  );
+
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /thread:llm · version 2/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'New draft' })).toBeNull();
+});
+
+test('a waiting-list link for a version that is no longer there, or no longer submitted, opens no dialog', () => {
+  window.sessionStorage.clear();
+  mockQuery = 'authorize=00000000-0000-4000-8000-000000000000';
+  const { unmount } = render(
+    <KindWorkspace isFounder kind="RATE" versions={[versionFixture({ state: 'SUBMITTED', body: rateBody })]} />
+  );
+  expect(screen.getByRole('button', { name: 'New draft' })).toBeInTheDocument();
+  unmount();
+
+  mockQuery = `authorize=${versionId}`;
+  render(<KindWorkspace isFounder kind="RATE" versions={[versionFixture({ state: 'EFFECTIVE', body: rateBody })]} />);
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 test('with nothing remembered the list stays the first view', () => {

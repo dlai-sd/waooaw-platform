@@ -90,6 +90,22 @@ async function readProblem(response: Response): Promise<string> {
     : 'The conversation outcome is unknown. Reconnect before retrying.';
 }
 
+const SKILL_REQUIRED_TITLE = 'Enable a skill first.';
+
+class SendRefused extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+
+  // A 4xx other than timeout or rate limit is a definite refusal: the message was not accepted.
+  get definite() {
+    return this.status >= 400 && this.status < 500 && this.status !== 408 && this.status !== 429;
+  }
+}
+
 async function consumeEventStream(response: Response, onEvent: (event: ConversationStreamEventV1) => Promise<void>) {
   if (!response.body) throw new Error('Conversation stream has no readable body.');
   const reader = response.body.getReader();
@@ -343,7 +359,7 @@ export function ConversationExperience({
             expectedCursor: cursor || undefined,
           }),
         });
-        if (!response.ok) throw new Error(await readProblem(response));
+        if (!response.ok) throw new SendRefused(await readProblem(response), response.status);
         const submission = ConversationSubmissionV1FromJSON(await response.json());
         setMessages((current) =>
           mergeMessages(
@@ -362,16 +378,32 @@ export function ConversationExperience({
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : 'The send outcome is unknown.';
         setError(message);
+        if (caught instanceof SendRefused && caught.definite) {
+          // Nothing was stored: release the composer and keep the draft so the customer can fix and resend.
+          localStorage.removeItem(storageKey(relationshipId, 'outbox'));
+          setQueued(undefined);
+          setMessages((current) => current.filter((item) => item.messageId !== contribution.clientMessageId));
+          return;
+        }
         setMessages((current) =>
           current.map((item) =>
             item.messageId === contribution.clientMessageId ? { ...item, deliveryState: 'UNRESOLVED' } : item
           )
         );
+        // The server may have stored the message before the failure; adopt it so Send is not stuck.
+        const page = await fetchTimeline({ afterCursor: cursor || undefined }).catch(() => undefined);
+        if (page?.items.some((item) => item.clientMessageId === contribution.clientMessageId)) {
+          localStorage.removeItem(storageKey(relationshipId, 'outbox'));
+          localStorage.removeItem(storageKey(relationshipId, 'draft'));
+          setQueued(undefined);
+          setDraft('');
+          setMessages((current) => current.filter((item) => item.messageId !== contribution.clientMessageId));
+        }
       } finally {
         setSending(false);
       }
     },
-    [locale, relationshipId]
+    [fetchTimeline, locale, relationshipId]
   );
 
   const reconcileContribution = useCallback(
@@ -575,11 +607,13 @@ export function ConversationExperience({
 
   async function retry(message: ConversationMessageV1) {
     setError('');
-    const idempotencyKey = localStorage.getItem(retryKey(relationshipId, message.messageId));
-    if (!idempotencyKey) {
-      setError('Retry identity is unavailable on this device. Refresh before sending a new message.');
+    if (queued && queued.clientMessageId === message.messageId) {
+      // Never reached the server: resend it under its own idempotency key.
+      await submit(queued, authoritativeCursor);
       return;
     }
+    // Another device has no local key; the server owns the original key and resolves it by message id.
+    const idempotencyKey = localStorage.getItem(retryKey(relationshipId, message.messageId)) ?? crypto.randomUUID();
     try {
       await fetchTimeline({ afterCursor: authoritativeCursor || undefined });
       const response = await fetch(`/api/conversations/${encodeURIComponent(relationshipId)}`, {
@@ -837,6 +871,14 @@ export function ConversationExperience({
       {error ? (
         <p className="conversation-error" role="alert">
           {error}
+          {error === SKILL_REQUIRED_TITLE ? (
+            <>
+              {' '}
+              <a href={`/relationships/${encodeURIComponent(relationshipId)}#skill-decisions-title`}>
+                Choose skills for this agent
+              </a>
+            </>
+          ) : null}
         </p>
       ) : null}
       <output className="visually-hidden" aria-live="polite" aria-atomic="true">

@@ -9,7 +9,7 @@ import type { CustomerPortalDestinationV1 } from '@/lib/api/generated/models/Cus
 import { getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
-import { setupNextStep, versionLabel, type SetupState } from '@/lib/my-agents-wording';
+import { commercialStatus, setupLabel, setupNextStep, versionLabel, type SetupState } from '@/lib/my-agents-wording';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { MyAgentsSelection } from './MyAgentsSelection';
 
@@ -85,7 +85,10 @@ export default async function MyProfessionalsPage() {
               <div className="portal-item-heading">
                 <Bot aria-hidden="true" size={22} />
                 <h2>{item.professionalDisplayName}</h2>
-                <span className="status-label">{(item.trialStatus ?? item.lifecycleState).replaceAll('_', ' ')}</span>
+                <span className="status-label">
+                  {commercialStatus(item.commercialState, item.commercialStateUntil) ??
+                    (item.trialStatus ?? item.lifecycleState).replaceAll('_', ' ')}
+                </span>
               </div>
               <p className="agent-mode" data-mode={item.acquisitionMode ?? 'UNKNOWN'}>
                 <span>Engagement mode</span>
@@ -98,7 +101,7 @@ export default async function MyProfessionalsPage() {
                 <div>
                   <dt>Setup</dt>
                   <dd>
-                    {item.configurationState.replaceAll('_', ' ')}
+                    {setupLabel(item.configurationState, item.enabledSkillCount)}
                     <SetupNextStep goalKnown={Boolean(item.currentGoalSummary)} state={item.configurationState} />
                   </dd>
                 </div>

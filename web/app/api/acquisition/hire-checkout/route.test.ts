@@ -1,15 +1,17 @@
 /** @jest-environment node */
 
 import { persistAcquisitionIntent } from '@/lib/api/acquisition-intent';
+import { readBillingProfileState } from '@/lib/api/billing-profile';
 import { getIdentitySession } from '@/lib/api/identity';
 import { createMyAgentsSelection } from '@/lib/api/my-agents-selection';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
-import { accessTokenFromRequest } from '@/lib/server-auth';
+import { accessTokenFromRequest, sessionTokenFromRequest } from '@/lib/server-auth';
 import { NextRequest } from 'next/server';
 
 const continueAcquisition = jest.fn();
-jest.mock('@/lib/server-auth', () => ({ accessTokenFromRequest: jest.fn() }));
+jest.mock('@/lib/server-auth', () => ({ accessTokenFromRequest: jest.fn(), sessionTokenFromRequest: jest.fn() }));
 jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn() }));
+jest.mock('@/lib/api/billing-profile', () => ({ readBillingProfileState: jest.fn() }));
 jest.mock('@/lib/api/acquisition-intent', () => ({
   persistAcquisitionIntent: jest.fn(),
 }));
@@ -60,6 +62,8 @@ describe('pre-hire checkout boundary', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(accessTokenFromRequest).mockResolvedValue('access-token');
+    jest.mocked(sessionTokenFromRequest).mockResolvedValue({ email: 'buyer@example.test' });
+    jest.mocked(readBillingProfileState).mockResolvedValue('complete');
     jest.mocked(persistAcquisitionIntent).mockImplementation(async () => intentResponse());
     jest.mocked(getIdentitySession).mockResolvedValue({
       kind: 'ready',
@@ -133,6 +137,48 @@ describe('pre-hire checkout boundary', () => {
     expect(continueAcquisition).not.toHaveBeenCalled();
   });
 
+  it('opens no payment and saves nothing until the customer has a billing name and state', async () => {
+    jest.mocked(readBillingProfileState).mockResolvedValue('missing');
+    global.fetch = jest.fn();
+    const { POST } = await import('./route');
+
+    const response = await POST(request(baseBody));
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      code: 'BILLING_PROFILE_REQUIRED',
+      title: 'Add your billing name and state before paying. Nothing was charged.',
+    });
+    expect(readBillingProfileState).toHaveBeenCalledWith('access-token', baseBody.idempotencyKey);
+    expect(persistAcquisitionIntent).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('opens no payment when the billing details cannot be checked, and still confirms a payment already taken', async () => {
+    jest.mocked(readBillingProfileState).mockResolvedValue('unavailable');
+    global.fetch = jest.fn();
+    const { POST } = await import('./route');
+
+    const response = await POST(request(baseBody));
+
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe('BILLING_PROFILE_UNAVAILABLE');
+    expect(persistAcquisitionIntent).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+
+    // Confirming a payment that Razorpay already took never waits on the profile check.
+    await POST(
+      request({
+        ...baseBody,
+        action: 'confirm',
+        razorpayOrderId: 'order_abc',
+        razorpayPaymentId: 'pay_abc',
+        razorpaySignature: 'a'.repeat(64),
+      })
+    );
+    expect(readBillingProfileState).toHaveBeenCalledTimes(1);
+  });
+
   it('releases the server-owned checkout when Razorpay is dismissed', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
@@ -186,6 +232,10 @@ describe('pre-hire checkout boundary', () => {
     );
 
     expect(response.status).toBe(200);
+    // The signed-in account's email is handed to Checkout so the customer is not asked for it again.
+    expect(await response.json()).toEqual(
+      expect.objectContaining({ provider_order_reference: 'order_test123', prefill_email: 'buyer@example.test' })
+    );
     expect(continueAcquisition).not.toHaveBeenCalled();
     expect(persistAcquisitionIntent).toHaveBeenCalledWith(
       'access-token',

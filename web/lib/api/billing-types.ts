@@ -175,3 +175,31 @@ export function isConsequence(value: unknown): value is Consequence {
 export function isChangeReceipt(value: unknown): value is ChangeReceipt {
   return isObject(value) && typeof value.commandKind === 'string' && typeof value.status === 'string';
 }
+
+/** The legal name, state, optional GSTIN and address a tax invoice is issued to (WC188-R003). */
+export interface BillingProfile {
+  legalName: string;
+  gstin: string | null;
+  address: string | null;
+  stateCode: string;
+  updatedAt?: string;
+}
+
+export interface BillingProfileResponse {
+  schemaVersion: string;
+  profile: BillingProfile | null;
+  suggestedName?: string | null;
+}
+
+export function isBillingProfileResponse(value: unknown): value is BillingProfileResponse {
+  return (
+    isObject(value) &&
+    value.schemaVersion === '1.0' &&
+    (value.profile === null || (isObject(value.profile) && typeof value.profile.legalName === 'string'))
+  );
+}
+
+/** A payment needs the buyer's name and state, because the invoice cannot be edited after it is issued. */
+export function isBillingProfileComplete(profile: BillingProfile | null | undefined): profile is BillingProfile {
+  return Boolean(profile?.legalName.trim() && /^[0-9]{2}$/.test(profile.stateCode));
+}

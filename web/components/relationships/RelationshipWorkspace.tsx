@@ -18,6 +18,7 @@ import type { EmploymentWorkspaceLoad } from '@/lib/api/employment-workspace';
 import { ConversationalEmploymentWorkspace } from './ConversationalEmploymentWorkspace';
 import type { CustomerEngagementProgressV1 } from '@/lib/api/generated/models/CustomerEngagementProgressV1';
 import { CustomerEngagementWorkspace } from './CustomerEngagementWorkspace';
+import { commercialStatus } from '@/lib/my-agents-wording';
 
 interface RelationshipWorkspaceProps {
   relationship: EmploymentRelationship;
@@ -44,6 +45,8 @@ export function RelationshipWorkspace({
 }: RelationshipWorkspaceProps) {
   const live = relationship.state === 'ACTIVE';
   const performance = views.performance.current;
+  const summary = relationships.find((item) => item.relationshipId === relationship.relationshipId);
+  const commercial = commercialStatus(summary?.commercialState, summary?.commercialStateUntil);
 
   return (
     <main className="workspace-shell relationship-workspace-grid">
@@ -52,8 +55,8 @@ export function RelationshipWorkspace({
           <p className="brand">WAOOAW</p>
           <h1>{relationship.professionalType} relationship</h1>
         </div>
-        <span className={`state-banner ${live ? 'live' : 'trial'}`}>
-          {live ? 'Live' : 'Evaluation'} · {relationship.state}
+        <span className={`state-banner ${live && !commercial ? 'live' : 'trial'}`}>
+          {commercial ?? `${live ? 'Live' : 'Evaluation'} · ${relationship.state}`}
         </span>
       </header>
 
@@ -69,7 +72,9 @@ export function RelationshipWorkspace({
                 href={`/relationships/${item.relationshipId}`}
               >
                 <strong>{item.professionalDisplayName}</strong>
-                <span>{stateLabel(item.lifecycleState)}</span>
+                <span>
+                  {commercialStatus(item.commercialState, item.commercialStateUntil) ?? stateLabel(item.lifecycleState)}
+                </span>
               </a>
             ))
           ) : (

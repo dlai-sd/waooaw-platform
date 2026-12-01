@@ -8,7 +8,7 @@ import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { pricingApis } from '@/lib/pricing-admin-server';
 import { logServerFailure } from '@/lib/server-failure';
 import type { PricingKind, PricingVersion } from '@/lib/pricing-admin-client';
-import type { PackageCatalogue } from '@/lib/pricing-admin-types';
+import type { CouponPackage, PackageCatalogue } from '@/lib/pricing-admin-types';
 import { getServerAccessToken } from '@/lib/server-auth';
 
 export type PricingPageSession = { accessToken: string; isFounder: boolean };
@@ -51,6 +51,17 @@ export async function loadVersions(accessToken: string, kind: PricingKind): Prom
     return [...merged.values()];
   } catch (error) {
     logServerFailure('web.admin.pricing.versions_failed', error);
+    return null;
+  }
+}
+
+// The effective packages a coupon can discount; null means the owner could not be reached.
+export async function loadCouponPackages(accessToken: string): Promise<CouponPackage[] | null> {
+  try {
+    return wireShape<{ items: CouponPackage[] }>(await pricingApis(accessToken).versions.listPricingCouponPackages())
+      .items;
+  } catch (error) {
+    logServerFailure('web.admin.pricing.coupon_packages_failed', error);
     return null;
   }
 }

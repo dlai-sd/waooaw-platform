@@ -12,7 +12,7 @@ export type PricingRoute = {
   founderOnly: boolean;
 };
 
-// The 18 operations of pricing-admin-business-platform.openapi.yaml; nothing else is ever proxied.
+// The 19 operations of pricing-admin-business-platform.openapi.yaml; nothing else is ever proxied.
 export const pricingRoutes: readonly PricingRoute[] = [
   { operationId: 'listPricingDrafts', method: 'GET', pattern: /^drafts$/, founderOnly: false },
   { operationId: 'createPricingDraft', method: 'POST', pattern: /^drafts$/, founderOnly: false },
@@ -44,6 +44,7 @@ export const pricingRoutes: readonly PricingRoute[] = [
   },
   { operationId: 'listPricingVersions', method: 'GET', pattern: /^versions$/, founderOnly: false },
   { operationId: 'exportPricingVersions', method: 'GET', pattern: /^versions\/export$/, founderOnly: false },
+  { operationId: 'listPricingCouponPackages', method: 'GET', pattern: /^coupon-packages$/, founderOnly: false },
   { operationId: 'importPricingVersions', method: 'POST', pattern: /^versions\/import$/, founderOnly: false },
   {
     operationId: 'activatePackageForSale',

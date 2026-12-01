@@ -46,6 +46,34 @@ export type BuildUp = {
   suggestionStatus: 'COMPLETE' | 'INCOMPLETE' | 'UNUSABLE';
 };
 
+// A coupon projected on one effective package, computed by the same check Submit runs.
+export type CouponProjection = {
+  packageCode: string;
+  priceInclGstPaise: number;
+  discountPaise: number;
+  priceAfterDiscountPaise: number;
+  basePricePaise: number;
+  gstPaise: number;
+  costFloorPaise: number;
+  marginPercent?: number;
+  belowFloor: boolean;
+  minimumCompliantPricePaise: number;
+  highestWorkableDiscountPaise: number;
+  highestWorkablePercent: number;
+};
+
+// An effective package a coupon can discount, with the limit its cost floor sets.
+export type CouponPackage = {
+  packageVersionId: string;
+  agentType: string;
+  agentVersion: string;
+  packageCode: string;
+  priceInclGstPaise: number;
+  costFloorPaise: number;
+  highestWorkableDiscountPaise: number;
+  highestWorkablePercent: number;
+};
+
 export type Simulation = {
   draftId: string;
   kind: string;
@@ -62,6 +90,7 @@ export type Simulation = {
   profiles: ProfileCost[];
   warnings: SimulationWarning[];
   affectedPackages: AffectedPackage[];
+  couponProjections?: CouponProjection[];
 };
 
 export type VersionList<T> = { items: T[]; nextCursor?: string };

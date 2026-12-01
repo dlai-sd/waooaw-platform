@@ -197,10 +197,14 @@ describe('LifecycleActions', () => {
     });
   });
 
-  it('offers resume to a paused Hire and nothing at all to one that is already ending', () => {
-    const { rerender } = renderActions({ paused: true });
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+  it('tells a paused Hire when it comes back instead of offering a Resume that cannot act early, and offers nothing to one that is ending', () => {
+    global.fetch = jest.fn();
+    const { rerender } = renderActions({ paused: true, pauseEndsAt: '2027-01-20T00:00:00Z' });
+    expect(screen.getByText('Comes back on 20 January 2027')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'End this Hire' })).toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
     rerender(
       <LifecycleActions
         agentName="Marketing agent"
@@ -211,6 +215,14 @@ describe('LifecycleActions', () => {
       />
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Comes back on/)).not.toBeInTheDocument();
+  });
+
+  it('offers Pause and Change plan, and no Comes back text, to an active Hire', () => {
+    renderActions();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change plan' })).toBeInTheDocument();
+    expect(screen.queryByText(/Comes back on/)).not.toBeInTheDocument();
   });
 
   it('says nothing was changed when billing does not answer, and offers no confirmation for a refused change', async () => {

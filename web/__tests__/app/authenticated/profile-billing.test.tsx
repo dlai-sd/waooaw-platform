@@ -16,7 +16,17 @@ jest.mock('@/lib/i18n-server', () => ({
   getRequestI18n: async () => ({ locale: 'en', messages: { profile: 'Profile', returnHome: 'Return home' } }),
 }));
 
-it('tells a customer in plain words that billing details are still to come', async () => {
+const originalFetch = global.fetch;
+afterEach(() => {
+  global.fetch = originalFetch;
+});
+
+it('shows the billing details a customer can edit, with the registered name offered until one is saved', async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ schemaVersion: '1.0', profile: null, suggestedName: 'Asha Studio' }),
+  });
   jest.mocked(getServerAccessToken).mockResolvedValue('access-token');
   jest.mocked(getIdentitySession).mockResolvedValue({
     kind: 'ready',
@@ -34,6 +44,7 @@ it('tells a customer in plain words that billing details are still to come', asy
 
   render(await ProfilePage());
 
-  expect(screen.getByText('Billing details will appear here once your billing is set up.')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Billing' })).toBeVisible();
+  expect(await screen.findByLabelText('Legal name on the invoice')).toHaveValue('Asha Studio');
   expect(screen.queryByText(/projection|WBE|No defaults are inferred/)).not.toBeInTheDocument();
 });

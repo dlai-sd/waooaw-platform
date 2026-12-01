@@ -9,7 +9,7 @@
 import type { IdentityProvider } from '@/lib/api/generated/models/IdentityProvider';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { requestKeycloakLogout } from '@/lib/keycloak-logout';
-import { signIn } from 'next-auth/react';
+import { startSignIn } from '@/lib/sign-in-start';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaApple, FaEnvelope, FaFacebookF, FaGoogle } from 'react-icons/fa6';
 import { clearProtectedClientState } from './SignOutCommand';
@@ -101,7 +101,7 @@ export function ProviderCommands({
           return;
         }
         recordAuthTransition('BROKER_REDIRECT_REQUESTED', 'OK', provider.id);
-        await signIn(
+        await startSignIn(
           nextAuthProvider[provider.id],
           {
             callbackUrl,

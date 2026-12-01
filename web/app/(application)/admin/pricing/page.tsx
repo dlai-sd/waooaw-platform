@@ -5,6 +5,8 @@ import { ExportImport } from '@/components/admin/pricing/ExportImport';
 import { LiveMarginBanner } from '@/components/admin/pricing/LiveMarginBanner';
 import { PricingPageFrame } from '@/components/admin/pricing/PricingPageFrame';
 import { SafetyControls } from '@/components/admin/pricing/SafetyControls';
+import { WaitingForYou } from '@/components/admin/pricing/WaitingForYou';
+import { loadFounderAlerts } from '@/lib/api/founder-server';
 import { loadVersions, requirePricingPage, responseStatus, wireShape } from '@/lib/pricing-admin-pages';
 import { pricingApis } from '@/lib/pricing-admin-server';
 import { logServerFailure } from '@/lib/server-failure';
@@ -25,11 +27,13 @@ async function loadLiveMargin(accessToken: string): Promise<MarginLoad> {
 }
 
 export default async function PricingOverviewPage() {
-  const { accessToken } = await requirePricingPage();
-  const [{ margin, status }, packages, grants] = await Promise.all([
+  const { accessToken, isFounder } = await requirePricingPage();
+  const [{ margin, status }, packages, grants, waiting] = await Promise.all([
     loadLiveMargin(accessToken),
     loadVersions(accessToken, 'PACKAGE'),
     loadVersions(accessToken, 'GRANT'),
+    // Reading the feed is also what raises the alert, once, for each newly submitted version.
+    isFounder ? loadFounderAlerts(accessToken) : Promise.resolve(undefined),
   ]);
   return (
     <PricingPageFrame
@@ -37,6 +41,7 @@ export default async function PricingOverviewPage() {
       intro="Rates, packages, grants, budgets and coupons are versioned. Administrators draft; only the Founder authorizes."
       title="Pricing"
     >
+      {waiting === undefined ? null : <WaitingForYou alerts={waiting} />}
       <LiveMarginBanner margin={margin} status={status} />
       <SafetyControls
         grants={(grants ?? []).filter((version) => version.state === 'EFFECTIVE')}
