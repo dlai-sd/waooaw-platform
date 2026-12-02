@@ -50,12 +50,6 @@ gates.
   floor at 102.9KB before WAOOAW route code. The 200KB public payload and Core Web Vitals limits are
   unchanged.
 
-11. **Amended 2026-12-02 (WC-193, Founder instruction):** the home page headline, composition, theme,
-  imagery and motion rules are replaced by `architecture/reference/ux/public-home-theme-amendment.md`
-  (Decisions 2 and 4 and the Approved Landing Composition for the home route only). All other
-  decisions in this list, including the single contact address and the 125KB JavaScript ceiling,
-  are unchanged.
-
 ## Authority And Scope
 
 This Work Contract authorizes plan creation only. It does not authorize application-source changes,
