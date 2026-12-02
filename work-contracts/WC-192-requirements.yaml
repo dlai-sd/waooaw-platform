@@ -1,0 +1,44 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-192
+contract_path: work-contracts/WC-192-relinked-customer-restore-and-account-close.md
+contract_digest: 6631887eeb9630472e9e5f19aa234a1cd8b5ce81e0f64b828eab463eca025f4e
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker tests run together once (Business Platform tests with real PostgreSQL, web jest, pipeline pytest), then the Demo repair of one customer after a Founder-started deployment'
+  initial_state: expected-fail
+  dependencies: 'Founder authorization of implementation for the current session (given 2026-12-02); a Founder-started Demo deployment for the live proof'
+  residual_risk: 'The restore is exercised against a copy of the identity tables with the real row-security policies it relies on; the Keycloak side (creating the user again under its original id) is done by a temporary Demo job and proved only on Demo'
+  completion_rule: 'The tests pass at the head recorded in the pull request body and the Demo customer is recognised with her profile, settings and billing opening'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC192-R001
+    source: 'WC-192 Canonical Requirement Index, R001'
+    observable_outcome: 'Re-link turns the original sign-in back on when Keycloak holds the original id again, retires the replacement of the same login method, touches nothing else and answers RESTORED'
+    test_path_or_plan: 'SignInRelinkPostgresTests (restore, already current, no replacement, other account untouched, service outcomes); Demo: repair Rupali Khandge and open her pages'
+    evidence_refs:
+      - tests/business-platform.Tests/SignInRelinkPostgresTests.cs
+      - infrastructure/postgres/init/99zzzzzzzz-wc192-01-sign-in-restore.sql
+
+  - <<: *defaults
+    requirement_id: WC192-R002
+    source: 'WC-192 Canonical Requirement Index, R002'
+    observable_outcome: 'No table, policy or grant changes, the actor settings are restored on every path, and the migration applies twice'
+    test_path_or_plan: 'SignInRelinkPostgresTests (migration applied twice, settings restored, application role sees no binding); tests/pipeline/test_wc124_db_provisioner.py identity-policy allow-list'
+    evidence_refs:
+      - tests/business-platform.Tests/SignInRelinkPostgresTests.cs
+      - tests/pipeline/test_wc124_db_provisioner.py
+
+  - <<: *defaults
+    requirement_id: WC192-R003
+    source: 'WC-192 Canonical Requirement Index, R003'
+    observable_outcome: 'Account close is decided by the Founder (deactivate only, full erasure redesign, or neither for now)'
+    test_path_or_plan: 'A Founder decision (Open Question Q1), then its own Work Contract'
+    initial_state: Founder-reserved
+    result: FOUNDER_RESERVED
+    evidence_refs:
+      - work-contracts/WC-192-relinked-customer-restore-and-account-close.md

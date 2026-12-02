@@ -24,6 +24,8 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
         "infrastructure/postgres/init/99zzzzzzzz-wc172-03-operator-customer-directory.sql";
     private const string Migration =
         "infrastructure/postgres/init/99zzzzzzzz-wc190-01-operator-sign-in-relink.sql";
+    private const string Restore =
+        "infrastructure/postgres/init/99zzzzzzzz-wc192-01-sign-in-restore.sql";
     private const string Issuer = "https://auth.demo.waooaw.com/realms/waooaw";
     private const string Digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     private static readonly Guid Registration = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -113,9 +115,15 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
                    AND actor_subject = NULLIF(current_setting('app.identity_subject', true), '') COLLATE "C")
                 WITH CHECK (actor_issuer = NULLIF(current_setting('app.identity_issuer', true), '') COLLATE "C"
                    AND actor_subject = NULLIF(current_setting('app.identity_subject', true), '') COLLATE "C");
+            -- As in 99zzzzzzzz-wc188-02-runtime-identity-by-account.sql, which the restore relies on.
+            CREATE POLICY runtime_account_read ON identity.actor_bindings FOR SELECT TO identity_resolver_owner
+                USING (status = 'ACTIVE'
+                   AND actor_issuer = NULLIF(pg_catalog.current_setting('app.identity_issuer', true), '') COLLATE "C"
+                   AND NULLIF(pg_catalog.current_setting('app.identity_subject', true), '') IS NULL
+                   AND account_id::text = NULLIF(pg_catalog.current_setting('app.identity_account', true), ''));
             """
         );
-        foreach (var path in new[] { Directory, Migration })
+        foreach (var path in new[] { Directory, Migration, Restore })
         {
             var sql = await File.ReadAllTextAsync(RepositoryPaths.Resolve(path));
             // Applying a file twice must leave the same schema.
@@ -241,6 +249,44 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheOriginalSignInIsTurnedBackOnAndTheReplacementIsRetired()
+    {
+        Assert.Equal("RELINKED", await RelinkAsync("old-sub", "new-sub"));
+
+        Assert.Equal("RESTORED", await RelinkAsync("old-sub", "old-sub"));
+
+        Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
+        Assert.Equal("RETIRED", await StatusOfAsync("new-sub"));
+        Assert.Equal("ACTIVE", await StatusOfAsync("other-sub"));
+        Assert.Equal("ALREADY_CURRENT", await RelinkAsync("old-sub", "old-sub"));
+        Assert.Equal(
+            "",
+            await ScalarAsync<string>(
+                RuntimeConnectionString,
+                "SELECT coalesce(current_setting('app.identity_account', true), '')"
+            )
+        );
+    }
+
+    [Fact]
+    public async Task TheRestoreWorksWhenNoReplacementBindingExistsAndNeverTouchesAnotherAccount()
+    {
+        await ExecuteAsAdminAsync(
+            $"UPDATE identity.actor_bindings SET status = 'RETIRED' WHERE actor_subject = 'old-sub'"
+        );
+
+        Assert.Equal("RESTORED", await RelinkAsync("old-sub", "old-sub"));
+
+        Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
+        Assert.Equal("ACTIVE", await StatusOfAsync("other-sub"));
+        // The application role still sees no binding without naming an actor.
+        await using var connection = new NpgsqlConnection(RuntimeConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("SELECT count(*) FROM identity.actor_bindings", connection);
+        Assert.Equal(0L, await command.ExecuteScalarAsync());
+    }
+
+    [Fact]
     public async Task NothingChangesWhenThereIsNothingToMoveOrTheRequestIsInvalid()
     {
         Assert.Equal("ALREADY_CURRENT", await RelinkAsync("old-sub", "old-sub"));
@@ -312,6 +358,30 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
         Assert.Equal(SignInRelinkOutcome.Unavailable, await service(new FakeKeycloak { Fails = true }));
         Assert.Equal(SignInRelinkOutcome.NewSignInAlreadyBound, await service(new FakeKeycloak(User("other-sub"))));
         Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
+    }
+
+    [Fact]
+    public async Task TheServiceTurnsTheOriginalSignInBackOnWhenKeycloakHoldsTheOriginalIdAgain()
+    {
+        Assert.Equal(
+            SignInRelinkOutcome.Relinked,
+            await Service(new FakeKeycloak(User("new-sub"))).RelinkAsync(Registration, CancellationToken.None)
+        );
+        // The registration still names the original id; a re-link to a different id is no longer possible from a retired binding.
+        Assert.Equal(
+            SignInRelinkOutcome.NotEligible,
+            await Service(new FakeKeycloak(User("third-sub"))).RelinkAsync(Registration, CancellationToken.None)
+        );
+
+        var restored = await Service(new FakeKeycloak(User("old-sub"))).RelinkAsync(Registration, CancellationToken.None);
+
+        Assert.Equal(SignInRelinkOutcome.Restored, restored);
+        Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
+        Assert.Equal("RETIRED", await StatusOfAsync("new-sub"));
+        Assert.Equal(
+            SignInRelinkOutcome.AlreadyCurrent,
+            await Service(new FakeKeycloak(User("old-sub"))).RelinkAsync(Registration, CancellationToken.None)
+        );
     }
 
     [Fact]
