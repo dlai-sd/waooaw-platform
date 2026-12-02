@@ -12,6 +12,7 @@
 #   WAOOAW_AZURE_CLI_IMAGE                         Azure CLI image (default mcr.microsoft.com/azure-cli)
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO=$(cd "$HERE/.." && pwd)
 IMAGE=${WAOOAW_AZURE_CLI_IMAGE:-mcr.microsoft.com/azure-cli}
 AZURE_CONFIG_HOST=${WAOOAW_AZURE_CONFIG_DIR:-${AZURE_CONFIG_DIR:-}}
 [ -n "$AZURE_CONFIG_HOST" ] || { echo "set WAOOAW_AZURE_CONFIG_DIR to the folder that holds the Azure login" >&2; exit 2; }
@@ -41,9 +42,9 @@ while [ $# -gt 0 ]; do
     *) arguments+=("$1"); shift ;;
   esac
 done
-docker_args+=(-e SYNTHETIC_CUSTOMER_DIRECTORY=/synthetic-customers -v "$PRIVATE:/synthetic-customers" -v "$HERE:/scripts:ro")
+docker_args+=(-e SYNTHETIC_CUSTOMER_DIRECTORY=/synthetic-customers -v "$PRIVATE:/synthetic-customers" -v "$REPO:/repo:ro")
 if [ -n "$harness_host" ]; then
   mkdir -p "$harness_host"
   docker_args+=(-v "$(cd "$harness_host" && pwd):/harness-private")
 fi
-exec docker run "${docker_args[@]}" -w /scripts --entrypoint python3 "$IMAGE" demo_synthetic_customer.py "${arguments[@]}"
+exec docker run "${docker_args[@]}" -w /repo --entrypoint python3 "$IMAGE" scripts/demo_synthetic_customer.py "${arguments[@]}"

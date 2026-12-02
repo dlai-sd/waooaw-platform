@@ -4,6 +4,7 @@
 #   scripts/run_demo_customer_walk.sh [RUN_FILE] [OUT_DIR]
 #   WALK_USER=A|B picks the customer (empty or unset means the journey's own default)
 #   JOURNEY=explore|register|trial scripts/run_demo_customer_walk.sh   (a customer journey instead of the page walk)
+#   JOURNEY=revisit scripts/run_demo_customer_walk.sh <persistent run file>   (returning customers are still recognised)
 # Outputs walk.json plus one screenshot per page, or journey-<mode>.json plus one screenshot per step.
 # The walk never changes Demo data. JOURNEY=trial confirms a Trial and JOURNEY=register fills the registration form, so
 # run those only with a throwaway customer and the Founder's approval (the register journey stops at the WhatsApp step).
@@ -16,4 +17,4 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/tests/demo-customer-walk:/wa
   -v "$PWD/$OUT:/out" -e HOME=/tmp -e JOURNEY="${JOURNEY:-}" -e WALK_USER="${WALK_USER:-}" -e PROBE_PATHS="${PROBE_PATHS:-}" \
   -e REL="${REL:-}" -e ACTION="${ACTION:-}" -e DUP_FROM="${DUP_FROM:-}" -e COUPON="${COUPON:-}" -e EXPECT_DUE="${EXPECT_DUE:-}" "$IMAGE" sh -c \
   'rm -rf /tmp/w && cp -a /walk /tmp/w && ln -s /opt/waooaw-web/node_modules /tmp/w/node_modules && cd /tmp/w &&
-   if [ "$JOURNEY" = probe ]; then node probe.mjs; elif [ "$JOURNEY" = workspace ]; then node workspace.mjs; elif [ "$JOURNEY" = oplayout ]; then node operation-layout.mjs; elif [ "$JOURNEY" = firstmessage ]; then node first-message.mjs; elif [ "$JOURNEY" = hire ]; then node hire.mjs; elif [ "$JOURNEY" = hiresetup ]; then node hire-setup.mjs; elif [ "$JOURNEY" = lifecycle ]; then node hire-lifecycle.mjs; elif [ "$JOURNEY" = duplicate ]; then node duplicate-number.mjs; elif [ "$JOURNEY" = layout ]; then node layout.mjs; elif [ -n "$JOURNEY" ]; then node journey.mjs; else node stepup.mjs && node walk.mjs; fi'
+   if [ "$JOURNEY" = probe ]; then node probe.mjs; elif [ "$JOURNEY" = workspace ]; then node workspace.mjs; elif [ "$JOURNEY" = oplayout ]; then node operation-layout.mjs; elif [ "$JOURNEY" = firstmessage ]; then node first-message.mjs; elif [ "$JOURNEY" = hire ]; then node hire.mjs; elif [ "$JOURNEY" = hiresetup ]; then node hire-setup.mjs; elif [ "$JOURNEY" = lifecycle ]; then node hire-lifecycle.mjs; elif [ "$JOURNEY" = duplicate ]; then node duplicate-number.mjs; elif [ "$JOURNEY" = layout ]; then node layout.mjs; elif [ "$JOURNEY" = revisit ]; then node revisit.mjs; elif [ -n "$JOURNEY" ]; then node journey.mjs; else node stepup.mjs && node walk.mjs; fi'

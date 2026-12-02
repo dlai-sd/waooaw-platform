@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import type { NextRequest } from 'next/server';
-import { POST } from './route';
+import { GET, POST } from './route';
 import { accessTokenFromRequest } from '@/lib/server-auth';
 import { isAuthorizedAzureVaultToken, keyVaultTarget } from '@/lib/key-vault-admin';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
@@ -96,4 +96,88 @@ test('rejects a token for another Azure identity and invalid names', async () =>
   jest.mocked(isAuthorizedAzureVaultToken).mockReturnValue(true);
   expect((await POST(request({ name: '../invalid', value: 'value' }))).status).toBe(400);
   expect(global.fetch).not.toHaveBeenCalled();
+});
+
+const vault = 'https://kv-waooaw-demo.vault.azure.net';
+const version = 'c'.repeat(32);
+
+function getRequest(query = '') {
+  return {
+    headers: new Headers({ Authorization: 'Bearer azure-token' }),
+    nextUrl: new URL(`https://portal.example/api/admin/azure-key-vault${query}`),
+  } as NextRequest;
+}
+
+test('lists secret names with when they changed, following the vault paging, and no values', async () => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          value: [{ id: `${vault}/secrets/razorpay-test-key-id`, attributes: { created: 100, updated: 200 } }],
+          nextLink: `${vault}/secrets?api-version=7.4&$skiptoken=page2`,
+        })
+      )
+    )
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify({ value: [{ id: `${vault}/secrets/razorpay-test-key-secret`, attributes: {} }] }))
+    );
+
+  const response = await GET(getRequest());
+
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { environment: string; items: Array<{ name: string; kind: string }> };
+  expect(body.items.map((item) => [item.name, item.kind])).toEqual([
+    ['razorpay-test-key-id', 'identifier'],
+    ['razorpay-test-key-secret', 'secret'],
+  ]);
+  expect(JSON.stringify(body)).not.toContain('value');
+  expect(jest.mocked(global.fetch).mock.calls[1][0]).toBe(`${vault}/secrets?api-version=7.4&$skiptoken=page2`);
+});
+
+test('shows an identifier in full and masks a credential, with the version history', async () => {
+  global.fetch = jest.fn().mockImplementation(async (url: string) =>
+    String(url).includes('/versions')
+      ? new Response(JSON.stringify({ value: [{ id: `${vault}/secrets/x/${version}`, attributes: { created: 5 } }] }))
+      : new Response(
+          JSON.stringify({ id: `${vault}/secrets/x/${version}`, value: 'rzp_test_Abc123-secret-material-9876' })
+        )
+  );
+
+  const credential = await GET(getRequest('?name=razorpay-test-key-secret'));
+  const credentialBody = (await credential.json()) as { version: string; view: Record<string, unknown>; versions: unknown[] };
+
+  expect(credentialBody.version).toBe(version);
+  expect(credentialBody.view).toMatchObject({ kind: 'secret', lastFour: '9876' });
+  expect(JSON.stringify(credentialBody)).not.toContain('secret-material');
+  expect(credentialBody.versions).toHaveLength(1);
+
+  const identifier = await GET(getRequest('?name=razorpay-test-key-id'));
+  expect(((await identifier.json()) as { view: { value: string } }).view.value).toContain('rzp_test_Abc123');
+});
+
+test('refuses a read without the Founder grant or the Azure sign-in, and an invalid name', async () => {
+  jest.mocked(isAuthorizedAzureVaultToken).mockReturnValue(false);
+  expect((await GET(getRequest())).status).toBe(403);
+  jest.mocked(isAuthorizedAzureVaultToken).mockReturnValue(true);
+  jest.mocked(resolvePlatformAccess).mockResolvedValue(noPlatformAccess);
+  expect((await GET(getRequest())).status).toBe(403);
+  jest.mocked(resolvePlatformAccess).mockResolvedValue({ ...noPlatformAccess, founder: true });
+  expect((await GET(getRequest('?name=../bad'))).status).toBe(400);
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('says which refusal Azure gave when a read fails', async () => {
+  global.fetch = jest.fn().mockResolvedValue(new Response('{}', { status: 403 }));
+  expect((await GET(getRequest())).status).toBe(403);
+  global.fetch = jest.fn().mockResolvedValue(new Response('{}', { status: 500 }));
+  expect((await GET(getRequest())).status).toBe(502);
+});
+
+test('a write reports the version Azure created', async () => {
+  global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify({ id: `${vault}/secrets/x/${version}` })));
+
+  const response = await POST(request({ name: 'razorpay-test-key-secret', value: 'sensitive-value' }));
+
+  expect(await response.json()).toEqual({ name: 'razorpay-test-key-secret', environment: 'demo', status: 'SAVED', version });
 });

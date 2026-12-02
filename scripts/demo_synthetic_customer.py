@@ -11,6 +11,8 @@ Run it only through scripts/run_demo_synthetic_customer.sh (Azure CLI Docker ima
     scripts/run_demo_synthetic_customer.sh create --count 2
     scripts/run_demo_synthetic_customer.sh list
     scripts/run_demo_synthetic_customer.sh delete --run-id acc1126a   (or: delete --all)
+    scripts/run_demo_synthetic_customer.sh create --persistent --count 4   (kept by 'delete --all')
+    scripts/run_demo_synthetic_customer.sh verify-persistent   (after a deployment: same Keycloak user ids?)
 
 Users are named ``acc-<run>-<label>`` in the Keycloak group ``synthetic`` and carry only the synthetic email
 domain. Deletion touches only users with that prefix that are also in that group. Demo only.
@@ -44,6 +46,7 @@ EMAIL_DOMAIN = "synthetic.waooaw.test"
 CLIENT_ID = "waooaw-acceptance-provisioner"
 IDENTITY_ORIGIN = "https://auth.demo.waooaw.com"
 API_ORIGIN = "https://api.demo.waooaw.com"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SUBSCRIPTION = "2ed11839-6a0f-4eaa-bd94-44ca96ff5d84"
 RESOURCE_GROUP = "waooaw-demo-rg"
 ENVIRONMENT = "cae-waooaw-demo"
@@ -56,6 +59,10 @@ JOB = "job-demo-synthetic-customers"
 RUN_ID = re.compile(r"^[a-z0-9]{8,12}$")
 LABEL = re.compile(r"^[a-z]{1,4}$")
 PRIVATE_DIRECTORY = Path(os.environ.get("SYNTHETIC_CUSTOMER_DIRECTORY", "/workspaces/.synthetic-customers"))
+# WC-190: customers that are never deleted by a normal clean-up, so a deployment, a restart or a nightly Stop can be
+# tested against people who registered earlier. Labels map to the state each one is kept in.
+PERSISTENT_RUN_ID = re.compile(r"^persistent[0-9]{2}$")
+PERSISTENT_STATES = {"A": "registered", "B": "trial", "C": "hire", "D": "paused"}
 
 # Runs inside the Demo network. Container Apps routes on the Host header, so only X-Forwarded-* are sent;
 # Keycloak (KC_PROXY_HEADERS=xforwarded) then validates the token against the public identity hostname.
@@ -127,8 +134,11 @@ elif spec["action"] == "list":
         print("SYN USER", user["username"], "id", user["id"], flush=True)
 elif spec["action"] == "delete":
     wanted = spec.get("run_prefix")
+    excluded = spec.get("exclude_prefix")
     for user in synthetic_members():
         if wanted and not user["username"].startswith(wanted):
+            continue
+        if excluded and user["username"].startswith(excluded):
             continue
         status, _ = call("DELETE", f"/admin/realms/{realm}/users/{user['id']}")
         print("SYN DELETED", user["username"], status, flush=True)
@@ -280,7 +290,7 @@ def provisioner_token() -> str:
 
 def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[[float], None] = time.sleep) -> list[list[str]]:
     """Runs JOB_SCRIPT as a one-off job in the Demo Container Apps environment and returns its SYN lines."""
-    parameters = json.loads(Path("infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").read_text())[
+    parameters = json.loads((REPOSITORY_ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").read_text())[
         "parameters"
     ]
     image = parameters["runnerImage"]["value"]
@@ -384,7 +394,7 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
         az_quiet("containerapp", "job", "delete", "-n", JOB, "-g", RESOURCE_GROUP, "--yes")
 
 
-def create(count: int, run_id: str, harness_private: Path | None) -> Path:
+def create(count: int, run_id: str, harness_private: Path | None, persistent: bool = False) -> Path:
     labels = [chr(ord("a") + index) for index in range(count)]
     customers = make_customers(run_id, labels)
     lines = run_in_network(job_spec("create", users=customers), provisioner_client_secret())
@@ -420,6 +430,7 @@ def create(count: int, run_id: str, harness_private: Path | None) -> Path:
             "customers": customers,
             "signIn": "https://cp.demo.waooaw.com/login (username, password, then authenticator code)",
             "registrationCode": "123456 (the platform's synthetic test code; nothing is sent to the mobile)",
+            **({"persistent": True, "states": {label: PERSISTENT_STATES[label] for label in customers}} if persistent else {}),
         },
     )
     if harness_private is not None:
@@ -427,18 +438,59 @@ def create(count: int, run_id: str, harness_private: Path | None) -> Path:
     return path
 
 
-def delete(run_id: str | None) -> list[list[str]]:
-    spec = job_spec("delete", **({"run_prefix": f"{PREFIX}{run_id}-"} if run_id else {}))
-    lines = run_in_network(spec, provisioner_client_secret())
+def delete(run_id: str | None, include_persistent: bool = False) -> list[list[str]]:
+    """Deletes one run, or every run. Persistent customers (WC-190) are kept unless they are named or included explicitly."""
+    keep_persistent = run_id is None and not include_persistent
+    extra: dict[str, Any] = {"run_prefix": f"{PREFIX}{run_id}-"} if run_id else {}
+    if keep_persistent:
+        extra["exclude_prefix"] = f"{PREFIX}persistent"
+    lines = run_in_network(job_spec("delete", **extra), provisioner_client_secret())
     token = provisioner_token()
     if run_id:
         http("DELETE", f"{API_ORIGIN}/internal/v1/acceptance/runs/{run_id}", token)
         (PRIVATE_DIRECTORY / f"{run_id}.json").unlink(missing_ok=True)
     else:
         for file in PRIVATE_DIRECTORY.glob("*.json"):
+            if keep_persistent and PERSISTENT_RUN_ID.fullmatch(file.stem):
+                continue
             http("DELETE", f"{API_ORIGIN}/internal/v1/acceptance/runs/{file.stem}", token)
             file.unlink()
     return lines
+
+
+def persistent_runs() -> dict[str, dict[str, Any]]:
+    runs: dict[str, dict[str, Any]] = {}
+    for file in sorted(PRIVATE_DIRECTORY.glob("persistent*.json")):
+        document = json.loads(file.read_text())
+        if document.get("persistent") is True and PERSISTENT_RUN_ID.fullmatch(file.stem):
+            runs[file.stem] = document
+    return runs
+
+
+def compare_user_ids(customers: dict[str, dict[str, Any]], present: dict[str, str]) -> list[tuple[str, str, str]]:
+    """One verdict per persistent customer: OK, CHANGED (the user exists under another id) or MISSING.
+
+    The platform binds a customer to the Keycloak user id, so a deployment that keeps a user but changes its id is a
+    lockout (WC-190 R001); this is the check that would have caught it for a registered customer."""
+    verdicts = []
+    for label, customer in sorted(customers.items()):
+        current = present.get(customer["username"], "")
+        verdict = "MISSING" if not current else "OK" if current == customer["userId"] else "CHANGED"
+        verdicts.append((label, customer["username"], verdict))
+    return verdicts
+
+
+def verify_persistent() -> list[tuple[str, str, str]]:
+    runs = persistent_runs()
+    if not runs:
+        raise UtilityError("no persistent customers exist; create them with: create --persistent")
+    lines = run_in_network(job_spec("list"), provisioner_client_secret())
+    # List lines read: SYN USER <username> id <id>
+    present = {line[2]: line[4] for line in lines if line[:2] == ["SYN", "USER"] and len(line) >= 5 and line[3] == "id"}
+    verdicts: list[tuple[str, str, str]] = []
+    for document in runs.values():
+        verdicts.extend(compare_user_ids(document["customers"], present))
+    return verdicts
 
 
 def main() -> int:
@@ -448,25 +500,45 @@ def main() -> int:
     make.add_argument("--count", type=int, default=2, choices=range(1, 5))
     make.add_argument("--run-id")
     make.add_argument("--harness-private", type=Path, help="also write run-state.json for the journey-acceptance harness")
+    make.add_argument(
+        "--persistent",
+        action="store_true",
+        help="create customers that a normal 'delete --all' keeps (run id persistentNN), for revisit checks after a deployment",
+    )
     sub.add_parser("list", help="list synthetic customers that exist")
+    sub.add_parser(
+        "verify-persistent",
+        help="check that every persistent customer still exists under the same Keycloak user id (exit 1 when one changed or is missing)",
+    )
     remove = sub.add_parser("delete", help="delete throwaway customers")
     group = remove.add_mutually_exclusive_group(required=True)
     group.add_argument("--run-id")
     group.add_argument("--all", action="store_true")
+    remove.add_argument("--include-persistent", action="store_true", help="with --all, also delete persistent customers")
     arguments = parser.parse_args()
     try:
         if arguments.command == "create":
-            run_id = arguments.run_id or new_run_id()
-            if RUN_ID.fullmatch(run_id) is None:
-                raise UtilityError("run id must be 8 to 12 lowercase letters or digits")
-            path = create(arguments.count, run_id, arguments.harness_private)
+            if arguments.persistent:
+                run_id = arguments.run_id or f"persistent{len(persistent_runs()) + 1:02d}"
+                if PERSISTENT_RUN_ID.fullmatch(run_id) is None:
+                    raise UtilityError("a persistent run id looks like persistent01")
+            else:
+                run_id = arguments.run_id or new_run_id()
+                if RUN_ID.fullmatch(run_id) is None:
+                    raise UtilityError("run id must be 8 to 12 lowercase letters or digits")
+            path = create(arguments.count, run_id, arguments.harness_private, arguments.persistent)
             print(f"created run {run_id}; sign-in details (private, mode 600): {path}")
         elif arguments.command == "list":
             for line in run_in_network(job_spec("list"), provisioner_client_secret()):
                 if line[:2] == ["SYN", "USER"]:
                     print(line[2])
+        elif arguments.command == "verify-persistent":
+            verdicts = verify_persistent()
+            for label, username, verdict in verdicts:
+                print(f"{verdict} {label} {username}")
+            return 0 if all(verdict == "OK" for _, _, verdict in verdicts) else 1
         else:
-            for line in delete(None if arguments.all else arguments.run_id):
+            for line in delete(None if arguments.all else arguments.run_id, arguments.include_persistent):
                 if line[:2] == ["SYN", "DELETED"]:
                     print("deleted", line[2], line[3])
     except UtilityError as error:

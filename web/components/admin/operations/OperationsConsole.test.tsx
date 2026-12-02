@@ -671,3 +671,54 @@ describe('OperationsConsole', () => {
     expect(calls.filter((call) => call.url.includes('customers'))[2].url).not.toContain('cursor=');
   });
 });
+
+describe('re-linking a registered customer whose sign-in changed (WC-190)', () => {
+  const registered = { ...customer, status: 'REGISTERED', registrationState: 'Completed', registeredAt: '2026-11-25T10:00:00Z' };
+  const routes = (reply: Reply) => ({
+    ...baseRoutes,
+    'operations/customers': { status: 200, body: { items: [registered, { ...customer, registrationId: 'x' }], nextCursor: null } },
+    [`${registered.registrationId}/relink-sign-in`]: reply,
+  });
+
+  it('offers the action only for registered customers and says what happened', async () => {
+    const calls = install(routes({ status: 200, body: { outcome: 'RELINKED' } }));
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/operator page: emitted/);
+    openTab('Customers');
+    await screen.findByRole('table', { name: 'Customers' });
+
+    expect(screen.getAllByRole('button', { name: /Re-link sign-in/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Re-link sign-in for Asha Rao' }));
+
+    expect(await screen.findByText(/The customer can sign in again/)).toBeInTheDocument();
+    const call = calls.find((entry) => entry.url.includes('relink-sign-in'));
+    expect(call).toMatchObject({ method: 'POST' });
+    expect(call?.url).toContain(`customers/${registered.registrationId}/relink-sign-in`);
+  });
+
+  it('explains a refusal and changes nothing', async () => {
+    install(routes({ status: 409, body: { code: 'NO_NEW_SIGN_IN' } }));
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/operator page: emitted/);
+    openTab('Customers');
+    await screen.findByRole('table', { name: 'Customers' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Re-link sign-in for Asha Rao' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ask them to sign in once with the same Google account');
+  });
+
+  it('asks for the fresh sign-in first and remembers which customer it was for', async () => {
+    install(routes({ status: 403, body: { code: 'OPERATIONS_STEP_UP_REQUIRED' } }));
+    render(<OperationsConsole canResolve />);
+    await screen.findByText(/operator page: emitted/);
+    openTab('Customers');
+    await screen.findByRole('table', { name: 'Customers' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Re-link sign-in for Asha Rao' }));
+
+    const step = await screen.findByRole('button', { name: 'Confirm step-up' });
+    expect(step).toHaveAttribute('data-key', 'operations.relink');
+    expect(JSON.parse(step.getAttribute('data-payload') ?? '{}')).toEqual({ registrationId: registered.registrationId });
+  });
+});

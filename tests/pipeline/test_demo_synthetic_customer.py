@@ -158,3 +158,81 @@ def test_throwaway_customers_claim_a_provider_through_an_admin_only_attribute_an
     assert '"attributes": {"synthetic_idp": [spec["idp"]]}' in utility.JOB_SCRIPT
     assert "/federated-identity/{spec['idp']}" in utility.JOB_SCRIPT
     assert utility.IDP_ALIAS in {"google", "facebook"}
+
+
+# WC-190 R005: persistent customers survive a normal clean-up and a changed Keycloak user id is caught.
+def test_delete_all_keeps_persistent_customers_unless_asked(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    specs: list[dict] = []
+    deleted: list[str] = []
+    monkeypatch.setattr(utility, "PRIVATE_DIRECTORY", tmp_path)
+    (tmp_path / "s1126ab1.json").write_text("{}")
+    (tmp_path / "persistent01.json").write_text("{}")
+    monkeypatch.setattr(utility, "provisioner_token", lambda: "token")
+    monkeypatch.setattr(utility, "provisioner_client_secret", lambda: "client-secret")
+    monkeypatch.setattr(utility, "run_in_network", lambda spec, token, **_: specs.append(spec) or [["SYN", "COMPLETE"]])
+    monkeypatch.setattr(utility, "http", lambda method, url, *args, **kwargs: deleted.append(url) or 204)
+
+    utility.delete(None)
+
+    assert specs[0]["exclude_prefix"] == "acc-persistent"
+    assert (tmp_path / "persistent01.json").exists() and not (tmp_path / "s1126ab1.json").exists()
+    assert all("persistent01" not in url for url in deleted)
+
+    utility.delete(None, include_persistent=True)
+
+    assert "exclude_prefix" not in specs[1] and not (tmp_path / "persistent01.json").exists()
+    assert 'excluded and user["username"].startswith(excluded)' in utility.JOB_SCRIPT
+
+
+def test_persistent_customers_are_created_with_their_states_and_a_run_id_the_platform_accepts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(utility, "PRIVATE_DIRECTORY", tmp_path)
+    monkeypatch.setattr(utility, "provisioner_token", lambda: "token")
+    monkeypatch.setattr(utility, "provisioner_client_secret", lambda: "client-secret")
+    monkeypatch.setattr(utility, "http", lambda *args, **kwargs: 201)
+    monkeypatch.setattr(
+        utility,
+        "run_in_network",
+        lambda spec, token, **_: [
+            ["SYN", "USER", label, user["username"], "created", "201", "id", f"uid-{label}"]
+            for label, user in spec["users"].items()
+        ],
+    )
+
+    path = utility.create(2, "persistent01", None, persistent=True)
+
+    document = json.loads(path.read_text())
+    assert document["persistent"] is True and document["states"] == {"A": "registered", "B": "trial"}
+    assert utility.RUN_ID.fullmatch("persistent01") and utility.PERSISTENT_RUN_ID.fullmatch("persistent01")
+    assert list(utility.persistent_runs()) == ["persistent01"]
+
+
+def test_verify_persistent_names_a_user_whose_id_changed_or_is_missing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(utility, "PRIVATE_DIRECTORY", tmp_path)
+    monkeypatch.setattr(utility, "provisioner_client_secret", lambda: "client-secret")
+    private = {
+        "persistent": True,
+        "customers": {
+            "A": {"username": "acc-persistent01-a", "userId": "id-a"},
+            "B": {"username": "acc-persistent01-b", "userId": "id-b"},
+            "C": {"username": "acc-persistent01-c", "userId": "id-c"},
+        },
+    }
+    (tmp_path / "persistent01.json").write_text(json.dumps(private))
+    monkeypatch.setattr(
+        utility,
+        "run_in_network",
+        lambda spec, token, **_: [
+            ["SYN", "USER", "acc-persistent01-a", "id", "id-a"],
+            ["SYN", "USER", "acc-persistent01-b", "id", "a-new-id"],
+        ],
+    )
+
+    verdicts = utility.verify_persistent()
+
+    assert verdicts == [
+        ("A", "acc-persistent01-a", "OK"),
+        ("B", "acc-persistent01-b", "CHANGED"),
+        ("C", "acc-persistent01-c", "MISSING"),
+    ]

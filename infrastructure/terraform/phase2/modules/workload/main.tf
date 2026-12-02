@@ -2353,6 +2353,11 @@ resource "azurerm_container_app_job" "keycloak_migration" {
           name=$(grep -o '"username" *: *"[^"]*"' "$file" | head -1 | sed 's/^"username" *: *"//;s/"$//')
           [ -n "$name" ] || { echo "Could not read a username from an imported user file" >&2; exit 1; }
           grep -qiF -e "\"username\" : \"$name\"" "$verify"/waooaw-users-*.json || { echo "User $name is missing after the import" >&2; exit 1; }
+          # WC-190: the platform binds a customer to the Keycloak user id (sub), so a kept user must keep its id.
+          id=$(grep -o '"id" *: *"[^"]*"' "$file" | head -1 | sed 's/^"id" *: *"//;s/"$//')
+          if [ -n "$id" ]; then
+            grep -qF -e "\"id\" : \"$id\"" "$verify"/waooaw-users-*.json || { echo "User $name no longer has its id after the import" >&2; exit 1; }
+          fi
         done
         echo "Every imported user is present after the import"
       EOT

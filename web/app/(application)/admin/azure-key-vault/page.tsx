@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { AzureKeyVaultSecrets } from '@/components/admin/AzureKeyVaultSecrets';
 import { AzureKeyVaultWriter } from '@/components/admin/AzureKeyVaultWriter';
 import { keyVaultAdminEmail, keyVaultTarget } from '@/lib/key-vault-admin';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
@@ -26,7 +27,7 @@ export default async function AzureKeyVaultPage() {
       <header className="portal-heading">
         <p className="eyebrow">Azure administration</p>
         <h1 id="key-vault-title">Azure Key Vault</h1>
-        <p>Values can be added or overwritten. Existing names and values are never displayed.</p>
+        <p>Add or overwrite a secret, see which secrets exist and when they changed, and show a value when it is needed.</p>
       </header>
       <AzureKeyVaultWriter
         adminEmail={keyVaultAdminEmail()}
@@ -35,6 +36,7 @@ export default async function AzureKeyVaultPage() {
         tenantId={target.tenantId}
         vaultHost={new URL(target.vaultUrl).host}
       />
+      <AzureKeyVaultSecrets adminEmail={keyVaultAdminEmail()} clientId={target.clientId} tenantId={target.tenantId} />
     </section>
   );
 }

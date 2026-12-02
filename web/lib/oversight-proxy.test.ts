@@ -41,6 +41,7 @@ describe('oversight route allow-list', () => {
     ['POST', ['blocked-messages', id, 'resolve']],
     ['GET', ['pages']],
     ['GET', ['customers']],
+    ['POST', ['customers', id, 'relink-sign-in']],
     ['GET', ['blocked-messages', 'history']],
     ['POST', ['pages', 'DEAD_LETTER_AGE_BREACH', 'acknowledge']],
     ['GET', ['relationships', id, 'work-timeline']],
@@ -72,6 +73,8 @@ describe('oversight route allow-list', () => {
     ['PUT', ['blocked-messages', id, 'resolve']],
     ['GET', ['blocked-messages', id, 'resolve']],
     ['POST', ['overview']],
+    ['GET', ['customers', id, 'relink-sign-in']],
+    ['POST', ['customers', 'not-an-id', 'relink-sign-in']],
     ['GET', ['alerts']],
   ])('does not forward %s %j as an operation', (method, segments) => {
     expect(oversightRouteAllowed(operationsRoutes, method, segments)).toBe(false);

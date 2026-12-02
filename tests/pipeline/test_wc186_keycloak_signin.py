@@ -37,6 +37,8 @@ def test_the_migration_job_keeps_users_around_the_import() -> None:
     assert positions == sorted(positions), "read users out, check offline, import, read users back"
     assert "nothing was changed" in script
     assert "is missing after the import" in script
+    # WC-190 R002: the platform binds a customer to the Keycloak user id, so a kept user must keep it.
+    assert "no longer has its id after the import" in script
     # A seed user is added only when no user with that username or email exists.
     assert "add_seed_user" in script and "already exists; the existing user and its credentials are kept" in script
 

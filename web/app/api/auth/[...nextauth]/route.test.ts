@@ -158,6 +158,7 @@ describe('NextAuth OIDC transaction boundary', () => {
       protocolCookieCount: 0,
       returnedPath: '/api/auth/error',
       returnedErrorCode: 'OAuthSignin',
+      csrfRejected: false,
       csrfCookiePresent: true,
     });
     const serialized = JSON.stringify(logged.mock.calls);

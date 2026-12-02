@@ -64,10 +64,32 @@ public sealed class IdentityBrokerReadOptions
             .Count() == Providers.Count;
 }
 
+public sealed record BrokerUserMatch(
+    string UserId,
+    bool Enabled,
+    bool EmailVerified,
+    bool ServiceAccount
+);
+
+public sealed record BrokerUserLookup(
+    IReadOnlyList<BrokerUserMatch> Users,
+    string ActorIssuer,
+    string TrustConfigDigest
+);
+
 public sealed class IdentityBrokerProviderOptions
 {
     public string ProviderNamespace { get; set; } = "";
     public string TrustConfigDigest { get; set; } = "";
+}
+
+public interface IBrokerUserLookup
+{
+    Task<BrokerUserLookup> FindUsersByProviderSubjectAsync(
+        string brokerAlias,
+        string providerSubject,
+        CancellationToken ct
+    );
 }
 
 public sealed class VerifiedIdentityProofAdapter(
@@ -76,7 +98,7 @@ public sealed class VerifiedIdentityProofAdapter(
     ILogger<VerifiedIdentityProofAdapter>? logger = null,
     IOptions<IdentityEnvironmentOptions>? environment = null,
     IConfiguration? configuration = null
-)
+) : IBrokerUserLookup
 {
     private readonly IdentityBrokerReadOptions _options = options.Value;
     private readonly bool _previewClaimsEnabled =
@@ -206,34 +228,7 @@ public sealed class VerifiedIdentityProofAdapter(
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            using var tokenRequest = new HttpRequestMessage(
-                HttpMethod.Post,
-                new Uri(
-                    new Uri(_options.PrivateOrigin),
-                    "/realms/waooaw/protocol/openid-connect/token"
-                )
-            )
-            {
-                Content = new FormUrlEncodedContent(
-                    new Dictionary<string, string>
-                    {
-                        ["grant_type"] = "client_credentials",
-                        ["client_id"] = _options.ClientId,
-                        ["client_secret"] = _options.ClientSecret,
-                    }
-                ),
-            };
-            using var token = await SendAsync(tokenRequest, timeout.Token);
-            if (
-                token.RootElement.GetProperty("token_type").GetString() != "Bearer"
-                || !token.RootElement.GetProperty("expires_in").TryGetInt32(out var lifetime)
-                || lifetime is <= 0 or > 60
-                || token.RootElement.TryGetProperty("refresh_token", out _)
-            )
-                throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
-            var accessToken = token.RootElement.GetProperty("access_token").GetString();
-            if (string.IsNullOrWhiteSpace(accessToken))
-                throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+            var accessToken = await ReadAdminTokenAsync(timeout.Token);
             var path = "/admin/realms/waooaw/users/" + Uri.EscapeDataString(actor.Subject);
             using var user = await ReadUserAsync(path, accessToken, timeout.Token);
             var root = user.RootElement;
@@ -279,6 +274,95 @@ public sealed class VerifiedIdentityProofAdapter(
                 provider.TrustConfigDigest,
                 Guid.NewGuid()
             );
+        }
+        catch (Exception exception)
+            when (exception
+                    is HttpRequestException
+                        or JsonException
+                        or InvalidOperationException
+                        or KeyNotFoundException
+                        or FormatException
+                || exception is OperationCanceledException && !ct.IsCancellationRequested
+            )
+        {
+            throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+        }
+    }
+
+    private async Task<string> ReadAdminTokenAsync(CancellationToken ct)
+    {
+        using var tokenRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            new Uri(new Uri(_options.PrivateOrigin), "/realms/waooaw/protocol/openid-connect/token")
+        )
+        {
+            Content = new FormUrlEncodedContent(
+                new Dictionary<string, string>
+                {
+                    ["grant_type"] = "client_credentials",
+                    ["client_id"] = _options.ClientId,
+                    ["client_secret"] = _options.ClientSecret,
+                }
+            ),
+        };
+        using var token = await SendAsync(tokenRequest, ct);
+        if (
+            token.RootElement.GetProperty("token_type").GetString() != "Bearer"
+            || !token.RootElement.GetProperty("expires_in").TryGetInt32(out var lifetime)
+            || lifetime is <= 0 or > 60
+            || token.RootElement.TryGetProperty("refresh_token", out _)
+        )
+            throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+        var accessToken = token.RootElement.GetProperty("access_token").GetString();
+        if (string.IsNullOrWhiteSpace(accessToken))
+            throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+        return accessToken;
+    }
+
+    /// <summary>
+    /// The Keycloak users that hold one federated link: the broker alias and the provider's own subject. A customer
+    /// whose Keycloak user was deleted and created again has the same provider subject under a new Keycloak subject
+    /// (WC-190 R001). Read-only; at most two users are read, enough to tell none, one and ambiguous apart.
+    /// </summary>
+    public async Task<BrokerUserLookup> FindUsersByProviderSubjectAsync(
+        string brokerAlias,
+        string providerSubject,
+        CancellationToken ct
+    )
+    {
+        RequireConfiguration();
+        if (
+            !_options.IsConfigured
+            || !_options.Providers.TryGetValue(brokerAlias, out var provider)
+            || !ValidKey(providerSubject)
+        )
+            throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var accessToken = await ReadAdminTokenAsync(timeout.Token);
+            var path =
+                "/admin/realms/waooaw/users?max=2&idpAlias="
+                + Uri.EscapeDataString(brokerAlias)
+                + "&idpUserId="
+                + Uri.EscapeDataString(providerSubject);
+            using var users = await ReadUserAsync(path, accessToken, timeout.Token);
+            if (users.RootElement.ValueKind != JsonValueKind.Array)
+                throw new CustomerWorkspaceException(CustomerWorkspaceError.DependencyUnavailable);
+            var matches = users
+                .RootElement.EnumerateArray()
+                .Select(user => new BrokerUserMatch(
+                    user.GetProperty("id").GetString() ?? "",
+                    user.TryGetProperty("enabled", out var enabled)
+                        && enabled.ValueKind == JsonValueKind.True,
+                    user.TryGetProperty("emailVerified", out var verified)
+                        && verified.ValueKind == JsonValueKind.True,
+                    user.TryGetProperty("serviceAccountClientId", out var service)
+                        && service.ValueKind != JsonValueKind.Null
+                ))
+                .ToArray();
+            return new BrokerUserLookup(matches, _options.ActorIssuer, provider.TrustConfigDigest);
         }
         catch (Exception exception)
             when (exception

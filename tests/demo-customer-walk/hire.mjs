@@ -18,6 +18,13 @@ let shot = 0;
 
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+// A failure inside Razorpay's own checkout (for example its payments/create answering 500) is a provider fault, not a platform
+// defect; the answer is recorded without the request, which carries the customer's contact details.
+page.on("response", async (r) => {
+  const url = new URL(r.url());
+  if (/(^|\.)razorpay\.com$/.test(url.hostname) && /\/payments\/create|\/payments\/[^/]+\/status/.test(url.pathname) && r.status() >= 400)
+    calls.push({ method: r.request().method(), status: r.status(), path: `razorpay ${url.pathname}`, body: (await r.text().catch(() => "")).slice(0, 300) });
+});
 page.on("response", async (r) => {
   const u = new URL(r.url());
   if (u.origin === ORIGIN && /^\/api\/(acquisition|billing|relationships)/.test(u.pathname))
@@ -67,6 +74,16 @@ if (process.env.COUPON) {
   await record("coupon-applied", expected ? status.includes(`₹${Number(expected).toLocaleString("en-IN")}`) : /applied/i.test(status), { coupon: process.env.COUPON, status });
 }
 await page.getByRole("checkbox").first().check();
+// The billing form loads after the review opens. A customer with no saved billing details must save a name and a state
+// before the payment can start (WC-188 D3), so the script saves them when the form is empty and waits for the load.
+await page.waitForFunction(() => !/Loading your billing details/i.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
+const billingForm = page.locator('form[aria-label="Billing details"]');
+if (await billingForm.isVisible().catch(() => false)) {
+  if (!(await billingForm.locator('select[name="stateCode"]').inputValue().catch(() => ""))) await billingForm.locator('select[name="stateCode"]').selectOption({ label: "Maharashtra" });
+  if (!(await billingForm.locator('input[name="legalName"]').inputValue().catch(() => ""))) await billingForm.locator('input[name="legalName"]').fill(user.username.slice(0, 40));
+  await billingForm.getByRole("button", { name: /save billing details/i }).click();
+  await page.waitForTimeout(3000);
+}
 const proceed = page.getByRole("button", { name: /continue to razorpay|confirm hire/i }).first();
 await record("review-accepted", await proceed.isEnabled().catch(() => false));
 await proceed.click();
@@ -97,7 +114,12 @@ await checkout.locator('input[name="card.cvv"], input[placeholder*="CVV" i]').fi
 await checkout.locator('input[name="card.name"], input[placeholder*="Name" i]').first().fill("Synthetic Customer").catch(() => {});
 await checkout.locator('input[name="email"]').first().fill("synthetic.customer@example.com").catch(() => {});
 await page.screenshot({ path: "/out/hire-05c-card-filled.png" });
-await checkout.getByText("Continue", { exact: true }).last().click({ force: true });
+await checkout.locator('input[name="card.cvv"], input[placeholder*="CVV" i]').first().press("Tab").catch(() => {});
+await page.waitForTimeout(1000);
+// The pay button is a real button; clicking it by role also works when the contact-details sheet is on top of the card form.
+await checkout.getByRole("button", { name: /^continue$/i }).last().click({ timeout: 15000 }).catch(async () => { await checkout.getByText("Continue", { exact: true }).last().click({ force: true }); });
+await page.waitForTimeout(3000);
+await checkout.getByRole("button", { name: /^continue$/i }).last().click({ timeout: 8000 }).catch(() => {});
 await checkout.getByText("Maybe later", { exact: true }).first().click({ force: true, timeout: 8000 }).catch(() => {});
 await page.waitForTimeout(4000);
 await page.screenshot({ path: "/out/hire-05d-after-card.png" });
@@ -117,7 +139,7 @@ await success.click({ timeout: 30000 }).catch(() => {});
 // 5. The platform carries the Hire on: the customer lands on the new agent's page
 await page.waitForURL((u) => /^\/relationships\/[0-9a-f-]{36}/.test(u.pathname), { timeout: 90000 }).catch(() => {});
 const relationship = (page.url().match(/relationships\/([0-9a-f-]{36})/) ?? [])[1];
-await record("landed-on-agent", Boolean(relationship), { relationship });
+await record("landed-on-agent", Boolean(relationship), { relationship, providerFailure: calls.find((c) => c.path.startsWith("razorpay")) ?? null });
 
 // The invoice is checked in the hiresetup journey: Billing says "Not started yet" until setup ends, so it cannot be judged here.
 await finish(null);

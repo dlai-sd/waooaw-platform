@@ -12,6 +12,9 @@ export function pickUser(run, fallback = "A") {
   return user;
 }
 
+// The customer a script was limited to, or empty for all of them.
+export const walkUserLabel = () => process.env.WALK_USER || "";
+
 function b32(text) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
@@ -38,13 +41,17 @@ export function hasState(url) {
   }
 }
 
-export const needsRetry = (started) => started.status === 503 || !started.url || !hasState(started.url);
+export const needsRetry = (started) => started.status === 503 || started.status === 429 || !started.url || !hasState(started.url);
 
 // Starts the plain Keycloak provider the way NextAuth's own form does. The page must already be on the product origin.
-export async function startSignIn(page, { callbackUrl = "/home", retryDelayMs = 1500 } = {}) {
-  const csrfToken = await page.evaluate(async () => (await (await fetch("/api/auth/csrf")).json()).csrfToken);
-  const start = () =>
-    page.evaluate(
+export async function startSignIn(page, { callbackUrl = "/home", retryDelaysMs = [1500, 5000, 15000] } = {}) {
+  // WC-190: a start answers a csrf-rejected URL (no state) when the page's own csrf fetch races ours and the cookie ends up
+  // holding the other token, so every attempt, a retry included, reads a fresh token. The page first settles so its own
+  // requests are done; a 429 (too many starts in a short time) is answered by waiting longer, not by hurrying.
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  const start = async () => {
+    const csrfToken = await page.evaluate(async () => (await (await fetch("/api/auth/csrf")).json()).csrfToken);
+    return page.evaluate(
       async ({ csrfToken: token, callbackUrl: callback }) => {
         const r = await fetch("/api/auth/signin/keycloak", {
           method: "POST",
@@ -56,12 +63,14 @@ export async function startSignIn(page, { callbackUrl = "/home", retryDelayMs = 
       },
       { csrfToken, callbackUrl },
     );
+  };
   let started = await start();
   let attempts = 1;
-  if (needsRetry(started)) {
-    await page.waitForTimeout(retryDelayMs);
+  for (const delay of retryDelaysMs) {
+    if (!needsRetry(started)) break;
+    await page.waitForTimeout(delay);
     started = await start();
-    attempts = 2;
+    attempts += 1;
   }
   return { ...started, attempts, ok: Boolean(started.url) && hasState(started.url) };
 }

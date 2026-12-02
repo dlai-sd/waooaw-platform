@@ -157,6 +157,24 @@ export const resolveBlocked = (outboxId: string, action: ResolveAction, reason: 
     crypto.randomUUID()
   );
 
+// Founder repair for a registered customer whose sign-in changed (WC-190): binds the account to the new sign-in.
+export const relinkSignIn = (registrationId: string) =>
+  call<{ outcome: string }>('POST', `customers/${encodeURIComponent(registrationId)}/relink-sign-in`, {
+    schemaVersion: '1.0.0',
+  });
+
+export const relinkOutcomeCopy: Record<string, string> = {
+  RELINKED: 'Done. The customer can sign in again and will be recognised. Ask them to refresh the page.',
+  ALREADY_CURRENT: 'Nothing to do: this customer is already linked to their current sign-in.',
+  NO_NEW_SIGN_IN:
+    'No new sign-in was found for this customer. Ask them to sign in once with the same Google account, then try again.',
+  AMBIGUOUS_SIGN_IN: 'More than one sign-in matches this customer. Nothing was changed; this needs a manual check.',
+  NEW_SIGN_IN_ALREADY_BOUND:
+    "The customer's new sign-in already belongs to another account. Nothing was changed; this needs a manual check.",
+  NOT_ELIGIBLE: 'This customer cannot be re-linked from here. Nothing was changed.',
+  SIGN_IN_LOOKUP_UNAVAILABLE: 'The sign-in service did not answer. Nothing was changed. Try again shortly.',
+};
+
 export const operationsCopy = {
   loadFailed: 'This could not be loaded right now. Nothing was changed.',
   forbidden: 'You do not have access to this view.',
