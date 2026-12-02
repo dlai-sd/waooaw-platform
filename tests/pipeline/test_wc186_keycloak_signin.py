@@ -39,6 +39,8 @@ def test_the_migration_job_keeps_users_around_the_import() -> None:
     assert "is missing after the import" in script
     # WC-190 R002: the platform binds a customer to the Keycloak user id, so a kept user must keep it.
     assert "no longer has its id after the import" in script
+    # Only users read out of the existing realm are compared (a seed user is new), and the expansions are escaped for Terraform.
+    assert 'if [ "$index" -lt "$kept" ]' in script and "index=$${file##*waooaw-users-}" in script
     # A seed user is added only when no user with that username or email exists.
     assert "add_seed_user" in script and "already exists; the existing user and its credentials are kept" in script
 
