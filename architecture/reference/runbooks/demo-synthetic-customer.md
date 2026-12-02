@@ -109,6 +109,13 @@ customer's stored Google subject and binds the same account to it. If the custom
 recreated, the answer is "No new sign-in was found": ask them to sign in once with the same Google account, then press it again.
 Every other answer changes nothing and says why.
 
+Prefer restoring the original id (WC-192): a re-link to a NEW id leaves the customer's profile and settings under the original id,
+so Profile, Settings and the layout answer 404 (log `IDENTITY_RESOURCE_NOT_ACCESSIBLE` on `/api/v1/identity/profile`). Instead,
+create the Keycloak user again with its ORIGINAL id (`kcadm create partialImport` with `"id"` and the Google
+`federatedIdentities` link; the original id is the registered subject shown by the earlier re-link log or the platform record)
+and press "Re-link sign-in": when Keycloak holds the original id, the original sign-in is turned back on and the answer is "the
+customer's original sign-in is back on".
+
 ## Secrets the Founder can see and check
 
 Azure Key Vault screen (Founder, Azure sign-in): lists the secret names with their type, last update and who wrote them; an

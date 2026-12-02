@@ -14,6 +14,7 @@ public enum SignInRelinkOutcome
     NoNewSignIn,
     Ambiguous,
     NewSignInAlreadyBound,
+    Restored,
     Unavailable,
 }
 
@@ -27,7 +28,9 @@ public interface ISignInRelink
 /// created again, so the sign-in subject the platform bound is no longer the one Keycloak issues. The customer's Google
 /// subject did not change: the platform asks Keycloak which user holds that federated link now, and when exactly one
 /// enabled, email-verified user does, retires the old binding and binds the same login method and account to it
-/// (identity.operator_relink_sign_in). Nothing is changed when the answer is not unambiguous.
+/// (identity.operator_relink_sign_in). When Keycloak holds the customer's ORIGINAL id again, the original binding is
+/// turned back on instead (WC-192), which keeps the profile and settings the customer registered with. Nothing is changed
+/// when the answer is not unambiguous.
 /// </summary>
 public sealed class SignInRelinkService(
     IDbContextFactory<IdentityDbContext> factory,
@@ -55,7 +58,7 @@ public sealed class SignInRelinkService(
             return SignInRelinkOutcome.NotEligible;
 
         var login = await ReadLoginMethodAsync(db, actor, cancellationToken);
-        if (login is null || login.Status != "ACTIVE")
+        if (login is null)
             return SignInRelinkOutcome.NotEligible;
 
         BrokerUserLookup lookup;
@@ -83,8 +86,12 @@ public sealed class SignInRelinkService(
         var newSubject = users[0].UserId;
         if (string.IsNullOrWhiteSpace(newSubject))
             return SignInRelinkOutcome.Ambiguous;
-        if (newSubject == actor.ActorSubject)
+        // Keycloak holds the customer's original id again (WC-192): an ACTIVE binding needs nothing; a RETIRED one is
+        // turned back on. A different id can only be re-linked from an ACTIVE binding.
+        if (newSubject == actor.ActorSubject && login.Status == "ACTIVE")
             return SignInRelinkOutcome.AlreadyCurrent;
+        if (newSubject != actor.ActorSubject && login.Status != "ACTIVE")
+            return SignInRelinkOutcome.NotEligible;
 
         var correlation = Guid.NewGuid();
         var outcome = await db
@@ -105,6 +112,7 @@ public sealed class SignInRelinkService(
         return outcome switch
         {
             "RELINKED" => SignInRelinkOutcome.Relinked,
+            "RESTORED" => SignInRelinkOutcome.Restored,
             "ALREADY_CURRENT" => SignInRelinkOutcome.AlreadyCurrent,
             "NEW_SIGN_IN_ALREADY_BOUND" => SignInRelinkOutcome.NewSignInAlreadyBound,
             _ => SignInRelinkOutcome.NotEligible,
