@@ -1,0 +1,101 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-193
+contract_path: work-contracts/WC-193-public-home-page-midnight-template.md
+contract_digest: e2a9ab6c4dc0499dc21669a22b7fcdbfbe22839b7eaa7c85b6702b620d3cd824
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (tsc, eslint, jest, biome), Playwright with axe, right-to-left, reduced-motion, layout-shift and screenshots at 390, 1366, 1920 and 2560px in both themes, then the Demo view after a Founder-started deployment'
+  initial_state: expected-fail
+  dependencies: 'Founder authorization of implementation for the current session; ratified amendment architecture/reference/ux/public-home-theme-amendment.md'
+  residual_risk: 'Other public pages inherit the midnight theme through tokens; they are checked by the existing axe and screenshot tests in both themes, not redesigned'
+  completion_rule: 'The tests pass at the head recorded in the pull request body and the Founder has seen the home page on Demo'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC193-R001
+    source: 'WC-193 Canonical Requirement Index, R001'
+    observable_outcome: 'The public shell and home render the midnight design on tokens with a complete light variant; the CTA colour and sector colours are tokens used only for their stated purpose'
+    test_path_or_plan: 'Token test (no hardcoded colour in public components, CTA and sector tokens used only where allowed, both theme values present); screenshots in both themes'
+    evidence_refs:
+      - web/config/theme.ts
+      - web/app/globals.css
+
+  - <<: *defaults
+    requirement_id: WC193-R002
+    source: 'WC-193 Canonical Requirement Index, R002'
+    observable_outcome: 'The home composition is the approved one, with the approved headline, four hero tabs without title bar or caption text, four feature sections and the final action, all text from catalogues and typed content'
+    test_path_or_plan: 'Jest component tests of the home composition and catalogue-only text; Playwright flow through the four tabs'
+    evidence_refs:
+      - web/app/(public)/page.tsx
+      - web/components/public/PublicExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC193-R003
+    source: 'WC-193 Canonical Requirement Index, R003'
+    observable_outcome: 'No viewport-unit or clamp type, zero letter spacing, nothing below 12px, one 1200px container, no horizontal overflow at 360 to 2560px, logical properties only, right-to-left intact'
+    test_path_or_plan: 'Style lint test over public CSS; Playwright overflow checks at six widths; right-to-left screenshot'
+    evidence_refs:
+      - web/app/globals.css
+      - web/tests/e2e/wc078-public-acquisition.spec.ts
+
+  - <<: *defaults
+    requirement_id: WC193-R004
+    source: 'WC-193 Canonical Requirement Index, R004'
+    observable_outcome: 'No serious or critical axe violation in either theme; keyboard operation, focus, ARIA tabs, 44px targets, skip link first'
+    test_path_or_plan: 'Playwright with axe in both themes; keyboard test of the tab set and demonstration controls'
+    evidence_refs:
+      - web/tests/e2e/wc078-public-acquisition.spec.ts
+
+  - <<: *defaults
+    requirement_id: WC193-R005
+    source: 'WC-193 Canonical Requirement Index, R005'
+    observable_outcome: 'Captions and the tuning demonstration have a Pause, stop on hover and focus, are static under reduced motion, and the demonstration stops on first interaction'
+    test_path_or_plan: 'Playwright with reduced motion on and off; jest tests of the islands'
+    evidence_refs:
+      - web/components/public/PublicExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC193-R006
+    source: 'WC-193 Canonical Requirement Index, R006'
+    observable_outcome: 'First render at most 200KB compressed, initial JavaScript at most 125KB gzipped, layout shift at most 0.10, LCP at most 2.5s, hidden tab images not fetched before first use'
+    test_path_or_plan: 'Existing public performance qualification extended to the new home; network log of image requests'
+    evidence_refs:
+      - web/tests/e2e/wc078-public-acquisition.spec.ts
+
+  - <<: *defaults
+    requirement_id: WC193-R007
+    source: 'WC-193 Canonical Requirement Index, R007'
+    observable_outcome: 'Only Digital Marketing is available, the others read Joining soon, the price teaser comes from typed config, and no testimonial, rating, outcome figure, customer count, duration or trial term appears; every factual line is verified or reworded'
+    test_path_or_plan: 'Jest test of prohibited-claim patterns over home copy and catalogue; claim check recorded in the pull request body'
+    evidence_refs:
+      - web/lib/professional-journey-content.ts
+      - web/config/marketing.ts
+
+  - <<: *defaults
+    requirement_id: WC193-R008
+    source: 'WC-193 Canonical Requirement Index, R008'
+    observable_outcome: 'The auth routes, auth modal, login and registration components, their tests and the middleware have no diff, and their existing tests pass; the auth dialog is legible over the midnight home'
+    test_path_or_plan: 'git diff path check in the pull request body; existing auth tests; Playwright opens the dialog from the new header'
+    evidence_refs:
+      - web/tests/e2e/wc078-public-acquisition.spec.ts
+
+  - <<: *defaults
+    requirement_id: WC193-R009
+    source: 'WC-193 Canonical Requirement Index, R009'
+    observable_outcome: 'Single public address, CIN, address, Grievance Officer, legal links and cookie preferences unchanged; Platform DNA absent from home and present on other public pages'
+    test_path_or_plan: 'Existing footer, legal and consent tests; replaced Platform DNA assertion (home absent, another public page present)'
+    evidence_refs:
+      - web/components/public/PublicExperience.test.tsx
+      - web/components/public/PublicFooter.tsx
+
+  - <<: *defaults
+    requirement_id: WC193-R010
+    source: 'WC-193 Canonical Requirement Index, R010'
+    observable_outcome: 'The web gate passes and screenshots at four widths in both themes are attached, then the Founder sees the page on Demo'
+    test_path_or_plan: 'Docker web gate and Playwright run together once; Demo view after a Founder-started deployment'
+    evidence_refs:
+      - work-contracts/WC-193-public-home-page-midnight-template.md
