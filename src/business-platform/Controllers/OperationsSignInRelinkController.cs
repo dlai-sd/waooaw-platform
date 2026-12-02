@@ -43,8 +43,8 @@ public sealed class OperationsSignInRelinkController(ISignInRelink relink, TimeP
         return outcome switch
         {
             SignInRelinkOutcome.Relinked
-                or SignInRelinkOutcome.Restored
-                or SignInRelinkOutcome.AlreadyCurrent => Ok(
+            or SignInRelinkOutcome.Restored
+            or SignInRelinkOutcome.AlreadyCurrent => Ok(
                 new { schemaVersion = "1.0.0", outcome = code }
             ),
             SignInRelinkOutcome.Unavailable => StatusCode(503, new { code }),

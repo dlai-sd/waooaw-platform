@@ -27,7 +27,8 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
     private const string Restore =
         "infrastructure/postgres/init/99zzzzzzzz-wc192-01-sign-in-restore.sql";
     private const string Issuer = "https://auth.demo.waooaw.com/realms/waooaw";
-    private const string Digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    private const string Digest =
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     private static readonly Guid Registration = Guid.Parse("11111111-1111-1111-1111-111111111111");
     private static readonly Guid Account = Guid.Parse("22222222-2222-2222-2222-222222222222");
     private static readonly Guid LoginMethod = Guid.Parse("33333333-3333-3333-3333-333333333333");
@@ -169,7 +170,11 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
         return value is null or DBNull ? default : (T)value;
     }
 
-    private Task<string?> RelinkAsync(string oldSubject, string newSubject, string digest = Digest) =>
+    private Task<string?> RelinkAsync(
+        string oldSubject,
+        string newSubject,
+        string digest = Digest
+    ) =>
         ScalarAsync<string>(
             RuntimeConnectionString,
             $"SELECT identity.operator_relink_sign_in('{Issuer}', '{oldSubject}', '{newSubject}', '{digest}', gen_random_uuid())"
@@ -282,7 +287,10 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
         // The application role still sees no binding without naming an actor.
         await using var connection = new NpgsqlConnection(RuntimeConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand("SELECT count(*) FROM identity.actor_bindings", connection);
+        await using var command = new NpgsqlCommand(
+            "SELECT count(*) FROM identity.actor_bindings",
+            connection
+        );
         Assert.Equal(0L, await command.ExecuteScalarAsync());
     }
 
@@ -291,7 +299,9 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
     {
         Assert.Equal("ALREADY_CURRENT", await RelinkAsync("old-sub", "old-sub"));
         Assert.Equal("NO_ACTIVE_BINDING", await RelinkAsync("unknown-sub", "brand-new-sub"));
-        await Assert.ThrowsAsync<PostgresException>(() => RelinkAsync("old-sub", "x-sub", "not-a-digest"));
+        await Assert.ThrowsAsync<PostgresException>(() =>
+            RelinkAsync("old-sub", "x-sub", "not-a-digest")
+        );
         Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
         Assert.Null(await StatusOfAsync("x-sub"));
     }
@@ -346,17 +356,30 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
     [Fact]
     public async Task TheServiceChangesNothingWhenKeycloakDoesNotGiveOneUsableUser()
     {
-        var service = (IBrokerUserLookup keycloak) => Service(keycloak).RelinkAsync(Registration, CancellationToken.None);
+        var service = (IBrokerUserLookup keycloak) =>
+            Service(keycloak).RelinkAsync(Registration, CancellationToken.None);
 
         Assert.Equal(SignInRelinkOutcome.NoNewSignIn, await service(new FakeKeycloak()));
         Assert.Equal(
             SignInRelinkOutcome.NoNewSignIn,
             await service(new FakeKeycloak(User("a", enabled: false), User("b", verified: false)))
         );
-        Assert.Equal(SignInRelinkOutcome.Ambiguous, await service(new FakeKeycloak(User("a"), User("b"))));
-        Assert.Equal(SignInRelinkOutcome.AlreadyCurrent, await service(new FakeKeycloak(User("old-sub"))));
-        Assert.Equal(SignInRelinkOutcome.Unavailable, await service(new FakeKeycloak { Fails = true }));
-        Assert.Equal(SignInRelinkOutcome.NewSignInAlreadyBound, await service(new FakeKeycloak(User("other-sub"))));
+        Assert.Equal(
+            SignInRelinkOutcome.Ambiguous,
+            await service(new FakeKeycloak(User("a"), User("b")))
+        );
+        Assert.Equal(
+            SignInRelinkOutcome.AlreadyCurrent,
+            await service(new FakeKeycloak(User("old-sub")))
+        );
+        Assert.Equal(
+            SignInRelinkOutcome.Unavailable,
+            await service(new FakeKeycloak { Fails = true })
+        );
+        Assert.Equal(
+            SignInRelinkOutcome.NewSignInAlreadyBound,
+            await service(new FakeKeycloak(User("other-sub")))
+        );
         Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
     }
 
@@ -365,22 +388,26 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
     {
         Assert.Equal(
             SignInRelinkOutcome.Relinked,
-            await Service(new FakeKeycloak(User("new-sub"))).RelinkAsync(Registration, CancellationToken.None)
+            await Service(new FakeKeycloak(User("new-sub")))
+                .RelinkAsync(Registration, CancellationToken.None)
         );
         // The registration still names the original id; a re-link to a different id is no longer possible from a retired binding.
         Assert.Equal(
             SignInRelinkOutcome.NotEligible,
-            await Service(new FakeKeycloak(User("third-sub"))).RelinkAsync(Registration, CancellationToken.None)
+            await Service(new FakeKeycloak(User("third-sub")))
+                .RelinkAsync(Registration, CancellationToken.None)
         );
 
-        var restored = await Service(new FakeKeycloak(User("old-sub"))).RelinkAsync(Registration, CancellationToken.None);
+        var restored = await Service(new FakeKeycloak(User("old-sub")))
+            .RelinkAsync(Registration, CancellationToken.None);
 
         Assert.Equal(SignInRelinkOutcome.Restored, restored);
         Assert.Equal("ACTIVE", await StatusOfAsync("old-sub"));
         Assert.Equal("RETIRED", await StatusOfAsync("new-sub"));
         Assert.Equal(
             SignInRelinkOutcome.AlreadyCurrent,
-            await Service(new FakeKeycloak(User("old-sub"))).RelinkAsync(Registration, CancellationToken.None)
+            await Service(new FakeKeycloak(User("old-sub")))
+                .RelinkAsync(Registration, CancellationToken.None)
         );
     }
 
@@ -392,7 +419,8 @@ public sealed class SignInRelinkPostgresTests : IAsyncLifetime
             "SELECT registration_id FROM identity.registrations WHERE actor_subject = 'visitor-sub'"
         );
 
-        var outcome = await Service(new FakeKeycloak(User("new-sub"))).RelinkAsync(visitor, CancellationToken.None);
+        var outcome = await Service(new FakeKeycloak(User("new-sub")))
+            .RelinkAsync(visitor, CancellationToken.None);
 
         Assert.Equal(SignInRelinkOutcome.NotEligible, outcome);
     }

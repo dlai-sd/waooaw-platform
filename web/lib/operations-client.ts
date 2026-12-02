@@ -165,7 +165,8 @@ export const relinkSignIn = (registrationId: string) =>
 
 export const relinkOutcomeCopy: Record<string, string> = {
   RELINKED: 'Done. The customer can sign in again and will be recognised. Ask them to refresh the page.',
-  RESTORED: "Done. The customer's original sign-in is back on, with their profile and settings. Ask them to refresh the page.",
+  RESTORED:
+    "Done. The customer's original sign-in is back on, with their profile and settings. Ask them to refresh the page.",
   ALREADY_CURRENT: 'Nothing to do: this customer is already linked to their current sign-in.',
   NO_NEW_SIGN_IN:
     'No new sign-in was found for this customer. Ask them to sign in once with the same Google account, then try again.',
