@@ -713,8 +713,9 @@ public sealed class ConversationRuntimeEventIngestion(
             execution.ProcessingState = input.ProcessingState = "RUNNING";
         else if (value.EventType == "evidence.recorded")
         {
-            // PR evidence is not CE confirmation; the customer projection remains pending.
-            if (reply is not null)
+            // Runtime evidence is not Constitutional Engine confirmation (WC-191 records that separately),
+            // so it never changes a reply that the engine has already recorded.
+            if (reply is not null && reply.EvidenceState != "RECORDED")
                 reply.EvidenceState = "PENDING";
         }
         conversation.UpdatedAt = now;

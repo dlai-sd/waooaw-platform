@@ -117,3 +117,14 @@ is shown in full; a credential is shown as its last four characters, length and 
 dashboard without showing it); "Show full value" needs a fresh Google or multi-factor sign-in and writes one audit line (name
 and version, never the value); "Test Razorpay keys" makes one read-only call to Razorpay with the pair in the vault and says what
 it answered. A changed value reaches an app only when that app restarts or is deployed again.
+
+## Evidence of a professional reply (WC-191)
+
+After a professional's reply finishes, the Business Platform asks the Constitutional Engine to record it (`PROFESSIONAL_REPLY`,
+Executed, the reply's message id as the action instance id, a fingerprint and no reply text). The reply label changes from
+"Evidence pending" to "Evidence recorded" within a few seconds; a customer who has the conversation open sees it without a
+reload. When the engine is unavailable the reply is unchanged and the label stays pending while the recording is retried
+(30 seconds, doubling, at most every hour). To check a reply on Demo: send a Trial message, wait for the answer, and confirm the
+label; log line `Professional reply evidence recorded` carries the message id and the engine record id, and
+`Professional reply evidence not recorded; will retry` carries the attempt count. Replies that were stopped or cancelled, and
+system notices, are not recorded.

@@ -982,6 +982,10 @@ builder.Services.AddScoped<IConversationExecutionReconciliationGateway>(services
 builder.Services.AddSingleton<ConversationRuntimeWorkScope>();
 builder.Services.AddScoped<ConversationRuntimeWorkDirectory>();
 builder.Services.AddScoped<ConversationRuntimeEventWorker>();
+builder.Services.AddScoped<IReplyEvidenceGateway, RelationshipConstitutionalGateway>();
+builder.Services.AddScoped<ConversationReplyEvidenceDirectory>();
+builder.Services.AddScoped<ConversationReplyEvidenceService>();
+builder.Services.AddHostedService<ConversationReplyEvidenceHostedService>();
 builder.Services.AddHostedService<ConversationRuntimeEventHostedService>();
 builder.Services.AddSingleton<ConversationBatchWorkScope>();
 builder.Services.AddSingleton<WorkflowTenantScope>();
