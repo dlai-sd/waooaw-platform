@@ -91,6 +91,8 @@ async function readProblem(response: Response): Promise<string> {
 }
 
 const SKILL_REQUIRED_TITLE = 'Enable a skill first.';
+const EVIDENCE_RECHECK_MS = 8000;
+const EVIDENCE_RECHECK_LIMIT = 8;
 
 class SendRefused extends Error {
   constructor(
@@ -309,7 +311,7 @@ export function ConversationExperience({
   }, [relationshipId]);
 
   const fetchTimeline = useCallback(
-    async (options?: { cursor?: string; afterCursor?: string }) => {
+    async (options?: { cursor?: string; afterCursor?: string; refresh?: boolean }) => {
       const search = new URLSearchParams({ limit: '40' });
       if (options?.cursor) search.set('cursor', options.cursor);
       if (options?.afterCursor) search.set('afterCursor', options.afterCursor);
@@ -318,7 +320,10 @@ export function ConversationExperience({
       });
       if (!response.ok) throw new Error(await readProblem(response));
       const page = ConversationTimelinePageV1FromJSON(await response.json());
-      setMessages((current) => mergeMessages(options?.cursor || options?.afterCursor ? current : [], page.items));
+      setMessages((current) =>
+        mergeMessages(options?.cursor || options?.afterCursor || options?.refresh ? current : [], page.items)
+      );
+      if (options?.refresh) return page;
       setAuthoritativeCursor(page.authoritativeCursor);
       setNextCursor(page.nextCursor);
       setUnreadBoundary(page.unreadBoundaryMessageId);
@@ -339,6 +344,30 @@ export function ConversationExperience({
     },
     [relationshipId]
   );
+
+  const evidenceWaitingFor = messages
+    .filter(
+      (message) =>
+        message.actor === 'PROFESSIONAL' &&
+        (message.processingState === 'COMPLETED' || message.processingState === 'FAILED') &&
+        message.evidenceState === 'PENDING'
+    )
+    .map((message) => message.messageId)
+    .join(',');
+  const [evidenceRechecks, setEvidenceRechecks] = useState({ waitingFor: '', count: 0 });
+
+  // The Constitutional Engine records a finished reply a few seconds after it is saved, so re-read the latest
+  // messages a bounded number of times until the label can say "Evidence recorded".
+  useEffect(() => {
+    if (!evidenceWaitingFor || relationshipStopped) return;
+    const count = evidenceRechecks.waitingFor === evidenceWaitingFor ? evidenceRechecks.count : 0;
+    if (count >= EVIDENCE_RECHECK_LIMIT) return;
+    const timer = setTimeout(() => {
+      setEvidenceRechecks({ waitingFor: evidenceWaitingFor, count: count + 1 });
+      void fetchTimeline({ refresh: true }).catch(() => setConnection('reconnecting'));
+    }, EVIDENCE_RECHECK_MS);
+    return () => clearTimeout(timer);
+  }, [evidenceWaitingFor, evidenceRechecks, fetchTimeline, relationshipStopped]);
 
   const submit = useCallback(
     async (contribution: QueuedContribution, cursor: string) => {

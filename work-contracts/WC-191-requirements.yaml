@@ -1,0 +1,58 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-191
+contract_path: work-contracts/WC-191-professional-reply-evidence-recorded-by-the-constitutional-engine.md
+contract_digest: a55cbf507fa803c472ab1fc22409da830d402277968c0a778f9402d7a50db9a7
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker tests run together once (Business Platform tests with real PostgreSQL, web jest), then one Trial message on Demo after a Founder-started deployment'
+  initial_state: expected-fail
+  dependencies: 'Founder authorization of implementation for the current session (given 2026-12-02); a Founder-started Demo deployment for the live proof'
+  residual_risk: 'The Constitutional Engine call is exercised against a fake gateway in Docker and against the real engine only on Demo; the back-fill reaches only tenants that appear in the runtime work directory'
+  completion_rule: 'The tests pass at the head recorded in the pull request body and a Demo Trial reply shows "Evidence recorded"'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC191-R001
+    source: 'WC-191 Canonical Requirement Index, R001'
+    observable_outcome: 'A finished professional reply is recorded once in the Constitutional Engine without its text and the message says recorded with the engine record id'
+    test_path_or_plan: 'ConversationReplyEvidenceTests (fingerprint, no text, once, only finished professional replies, tenant of the entry); Demo: send a Trial message and read the label'
+    evidence_refs:
+      - tests/business-platform.Tests/Conversation/ConversationReplyEvidenceTests.cs
+
+  - <<: *defaults
+    requirement_id: WC191-R002
+    source: 'WC-191 Canonical Requirement Index, R002'
+    observable_outcome: 'An engine outage never changes or delays a reply; the recording is retried until it succeeds'
+    test_path_or_plan: 'ConversationReplyEvidenceTests (outage leaves the reply pending, later retry records it); ConversationReplyEvidencePostgresTests (lease grows and is capped at one hour)'
+    evidence_refs:
+      - tests/business-platform.Tests/Conversation/ConversationReplyEvidenceTests.cs
+      - tests/business-platform.Tests/Conversation/ConversationReplyEvidencePostgresTests.cs
+
+  - <<: *defaults
+    requirement_id: WC191-R003
+    source: 'WC-191 Canonical Requirement Index, R003'
+    observable_outcome: 'The database lists finished pending replies, clears recorded ones, hands out one entry at a time, keeps the list from the application role and back-fills old replies'
+    test_path_or_plan: 'ConversationReplyEvidencePostgresTests with real PostgreSQL, row security and the migration applied twice'
+    evidence_refs:
+      - tests/business-platform.Tests/Conversation/ConversationReplyEvidencePostgresTests.cs
+      - infrastructure/postgres/init/99zzzzzzzz-wc191-01-reply-evidence-work.sql
+
+  - <<: *defaults
+    requirement_id: WC191-R004
+    source: 'WC-191 Canonical Requirement Index, R004'
+    observable_outcome: 'An open conversation shows "Evidence recorded" without a reload and stops re-reading afterwards'
+    test_path_or_plan: 'ConversationExperience.test.tsx (fake timers); Demo: watch the label after a reply'
+    evidence_refs:
+      - web/components/conversation/ConversationExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC191-R005
+    source: 'WC-191 Canonical Requirement Index, R005'
+    observable_outcome: 'The recording works inside the tenant of its entry only and logs the message id and outcome, never reply text'
+    test_path_or_plan: 'ConversationReplyEvidenceTests (another tenant is not recordable, content holds no reply text)'
+    evidence_refs:
+      - tests/business-platform.Tests/Conversation/ConversationReplyEvidenceTests.cs

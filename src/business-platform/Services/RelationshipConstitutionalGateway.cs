@@ -43,7 +43,23 @@ public interface IRelationshipConstitutionalGateway
 
 public sealed class ConstitutionalActionDeniedException(string reason) : Exception(reason);
 
-public sealed class RelationshipConstitutionalGateway : IRelationshipConstitutionalGateway
+/// <summary>Records an action that already happened (state Executed), without asking for approval.</summary>
+public interface IReplyEvidenceGateway
+{
+    Task<Guid> RecordExecutedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string professionalType,
+        string actionType,
+        Guid actionInstanceId,
+        object executedContent,
+        CancellationToken cancellationToken
+    );
+}
+
+public sealed class RelationshipConstitutionalGateway
+    : IRelationshipConstitutionalGateway,
+        IReplyEvidenceGateway
 {
     private static readonly TimeSpan ConstitutionalTimeout = TimeSpan.FromSeconds(5);
 
@@ -170,5 +186,50 @@ public sealed class RelationshipConstitutionalGateway : IRelationshipConstitutio
             );
             throw;
         }
+    }
+
+    public async Task<Guid> RecordExecutedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string professionalType,
+        string actionType,
+        Guid actionInstanceId,
+        object executedContent,
+        CancellationToken cancellationToken
+    )
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(ConstitutionalTimeout);
+        var endpoint =
+            _configuration["ConstitutionalEngine:GrpcUrl"]
+            ?? throw new InvalidOperationException(
+                "ConstitutionalEngine:GrpcUrl is not configured."
+            );
+        using var channel = GrpcChannel.ForAddress(endpoint);
+        var client = new ConstitutionalService.ConstitutionalServiceClient(channel);
+        var headers = new Metadata { { "x-tenant-id", tenantId.ToString("D") } };
+        var content = JsonSerializer.Serialize(executedContent);
+        // The engine is idempotent on (action instance id, state), so a retry returns the same record.
+        var evidence = await client.RecordEvidenceAsync(
+            new RecordEvidenceRequest
+            {
+                ActionInstanceId = actionInstanceId.ToString("D"),
+                ContractId = relationshipId.ToString("D"),
+                ProfessionalId = professionalType,
+                ActionType = actionType,
+                State = EvidenceState.Executed,
+                ProposedContent = content,
+                ExecutedContent = content,
+                DecisionSpaceVersion = 1,
+                ConstitutionalBasis = "C-023; C-059; C-063",
+            },
+            headers,
+            cancellationToken: timeout.Token
+        );
+        return Guid.TryParse(evidence.EvidenceRecordId, out var evidenceId)
+            ? evidenceId
+            : throw new InvalidOperationException(
+                "Constitutional Engine returned an invalid evidence identifier."
+            );
     }
 }

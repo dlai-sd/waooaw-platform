@@ -383,6 +383,47 @@ describe('ConversationExperience', () => {
     );
   });
 
+  it('re-reads a finished reply that is still pending until the engine has recorded it, then stops', async () => {
+    jest.useFakeTimers();
+    try {
+      const finished = message({
+        processingState: 'COMPLETED',
+        partial: false,
+        completionReason: 'COMPLETE',
+        cards: [],
+      });
+      let reads = 0;
+      const mock = installFetch(() => {
+        reads += 1;
+        return jsonResponse(
+          timeline([
+            reads < 2
+              ? finished
+              : message({
+                  ...finished,
+                  evidenceState: 'RECORDED',
+                  evidenceRecordId: 'e2d02f31-b25f-46e7-bec5-a0cb206c0aaa',
+                }),
+          ])
+        );
+      });
+      render(<ConversationExperience relationshipId={relationshipId} />);
+
+      expect(await screen.findByText('Evidence pending')).toBeVisible();
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(8000);
+      });
+      expect(await screen.findByText('Evidence recorded')).toBeVisible();
+      const readsWhenRecorded = apiCalls(mock).length;
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(60000);
+      });
+      expect(apiCalls(mock).length).toBe(readsWhenRecorded);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('never reports recorded evidence without a non-null evidence record identity', async () => {
     installFetch(() =>
       jsonResponse(
