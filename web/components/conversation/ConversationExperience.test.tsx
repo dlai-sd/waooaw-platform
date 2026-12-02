@@ -386,7 +386,12 @@ describe('ConversationExperience', () => {
   it('re-reads a finished reply that is still pending until the engine has recorded it, then stops', async () => {
     jest.useFakeTimers();
     try {
-      const finished = message({ processingState: 'COMPLETED', partial: false, completionReason: 'COMPLETE', cards: [] });
+      const finished = message({
+        processingState: 'COMPLETED',
+        partial: false,
+        completionReason: 'COMPLETE',
+        cards: [],
+      });
       let reads = 0;
       const mock = installFetch(() => {
         reads += 1;
@@ -394,7 +399,11 @@ describe('ConversationExperience', () => {
           timeline([
             reads < 2
               ? finished
-              : message({ ...finished, evidenceState: 'RECORDED', evidenceRecordId: 'e2d02f31-b25f-46e7-bec5-a0cb206c0aaa' }),
+              : message({
+                  ...finished,
+                  evidenceState: 'RECORDED',
+                  evidenceRecordId: 'e2d02f31-b25f-46e7-bec5-a0cb206c0aaa',
+                }),
           ])
         );
       });

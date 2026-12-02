@@ -96,7 +96,10 @@ public sealed class ConversationReplyEvidenceService(
             return ReplyEvidenceOutcome.NotRecordable;
         if (reply.EvidenceState == "RECORDED")
             return ReplyEvidenceOutcome.AlreadyRecorded;
-        if (reply.ProcessingState is not ("COMPLETED" or "FAILED") || reply.EvidenceState != "PENDING")
+        if (
+            reply.ProcessingState is not ("COMPLETED" or "FAILED")
+            || reply.EvidenceState != "PENDING"
+        )
             return ReplyEvidenceOutcome.NotRecordable;
 
         await using var relationshipDb = await relationships.CreateDbContextAsync(

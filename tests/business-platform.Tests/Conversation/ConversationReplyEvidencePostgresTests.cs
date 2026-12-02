@@ -49,9 +49,12 @@ public sealed class ConversationReplyEvidencePostgresTests
         );
         Assert.Equal(2, (await fixture.ClaimAsync(app))!.Value.Attempts);
         Assert.True(
-            (long)(await fixture.ScalarAsync(
-                "SELECT extract(epoch FROM next_attempt_at - now())::bigint FROM business.conversation_reply_evidence_work"
-            ))! >= 50
+            (long)
+                (
+                    await fixture.ScalarAsync(
+                        "SELECT extract(epoch FROM next_attempt_at - now())::bigint FROM business.conversation_reply_evidence_work"
+                    )
+                )! >= 50
         );
 
         await using var read = new NpgsqlCommand(
@@ -75,9 +78,12 @@ public sealed class ConversationReplyEvidencePostgresTests
 
         await fixture.ClaimAsync(app);
 
-        var seconds = (long)(await fixture.ScalarAsync(
-            "SELECT extract(epoch FROM next_attempt_at - now())::bigint FROM business.conversation_reply_evidence_work"
-        ))!;
+        var seconds = (long)
+            (
+                await fixture.ScalarAsync(
+                    "SELECT extract(epoch FROM next_attempt_at - now())::bigint FROM business.conversation_reply_evidence_work"
+                )
+            )!;
         Assert.InRange(seconds, 3500, 3600);
     }
 
@@ -203,24 +209,30 @@ public sealed class ConversationReplyEvidencePostgresTests
                 INSERT INTO business.conversation_messages
                     (message_id, tenant_id, relationship_id, environment, actor, processing_state, evidence_state, evidence_record_id)
                 VALUES ('{id}', '{Tenant}', '{Relationship}', 'Demo', '{actor}', '{processingState}',
-                    '{(recorded ? "RECORDED" : "PENDING")}', {(recorded ? "gen_random_uuid()" : "NULL")})
+                    '{(recorded ? "RECORDED" : "PENDING")}', {(
+                    recorded ? "gen_random_uuid()" : "NULL"
+                )})
                 """
             );
             return id;
         }
 
         public async Task<long> WorkCountAsync(Guid? message = null) =>
-            (long)(
-                await ScalarAsync(
-                    message is null
-                        ? "SELECT count(*) FROM business.conversation_reply_evidence_work"
-                        : $"SELECT count(*) FROM business.conversation_reply_evidence_work WHERE message_id = '{message}'"
-                )
-            )!;
+            (long)
+                (
+                    await ScalarAsync(
+                        message is null
+                            ? "SELECT count(*) FROM business.conversation_reply_evidence_work"
+                            : $"SELECT count(*) FROM business.conversation_reply_evidence_work WHERE message_id = '{message}'"
+                    )
+                )!;
 
-        public async Task<(Guid MessageId, Guid TenantId, Guid RelationshipId, int Attempts)?> ClaimAsync(
-            NpgsqlConnection app
-        )
+        public async Task<(
+            Guid MessageId,
+            Guid TenantId,
+            Guid RelationshipId,
+            int Attempts
+        )?> ClaimAsync(NpgsqlConnection app)
         {
             await using var command = new NpgsqlCommand(
                 "SELECT message_id, tenant_id, relationship_id, attempts FROM business.claim_conversation_reply_evidence_work('Demo')",
