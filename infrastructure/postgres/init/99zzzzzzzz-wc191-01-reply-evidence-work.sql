@@ -56,8 +56,7 @@ END
 $function$;
 ALTER FUNCTION business.sync_conversation_reply_evidence_work() OWNER TO bp_owner;
 REVOKE ALL ON FUNCTION business.sync_conversation_reply_evidence_work() FROM PUBLIC;
-DROP TRIGGER IF EXISTS conversation_reply_evidence_work_sync ON business.conversation_messages;
-CREATE TRIGGER conversation_reply_evidence_work_sync
+CREATE OR REPLACE TRIGGER conversation_reply_evidence_work_sync
 AFTER INSERT OR UPDATE ON business.conversation_messages
 FOR EACH ROW WHEN (NEW.actor = 'PROFESSIONAL')
 EXECUTE FUNCTION business.sync_conversation_reply_evidence_work();
