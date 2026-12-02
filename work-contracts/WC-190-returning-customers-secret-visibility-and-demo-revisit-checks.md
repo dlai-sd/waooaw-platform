@@ -72,7 +72,7 @@
 
 ## Authority And Scope
 
-In scope, Demo and the repository: the requirements above. Out of scope: the full workspace redesign (WC-188 D14), the Constitutional Engine confirmation of professional replies (R010), a guessed fix for the Razorpay 500 (the cause is not proved), a restart button for apps that use a changed secret (needs Azure management permission that the Key Vault sign-in does not carry), and any Production change. Nothing here authorizes a deployment, a Start, provider activation or a pull request merge; the Founder starts every deployment and merges every pull request. The re-link changes identity data, so it is Founder-only with a fresh step-up, writes no secret and logs only the registration id, the outcome and a correlation id.
+In scope, Demo and the repository: the requirements above, and one dependency override (`ws` 8.23.0 in `web/package.json` and the lockfile) because the TypeScript dependency scan failed on a new high advisory (GHSA-37g9-w4hg-h9qr, in the test tool `jsdom`) that WC-190 did not cause and that would block every pull request; the Founder asked for it in this pull request (2026-12-02). Out of scope: the full workspace redesign (WC-188 D14), the Constitutional Engine confirmation of professional replies (R010), a guessed fix for the Razorpay 500 (the cause is not proved), a restart button for apps that use a changed secret (needs Azure management permission that the Key Vault sign-in does not carry), and any Production change. Nothing here authorizes a deployment, a Start, provider activation or a pull request merge; the Founder starts every deployment and merges every pull request. The re-link changes identity data, so it is Founder-only with a fresh step-up, writes no secret and logs only the registration id, the outcome and a correlation id.
 
 ## Stop Conditions
 
@@ -84,9 +84,9 @@ In scope, Demo and the repository: the requirements above. Out of scope: the ful
 
 | Id | Question |
 |---|---|
-| Q1 (R010) | Professional replies stay "Evidence pending" because nothing confirms them. Should the Constitutional Engine confirm each reply (design and cost), or should the customer wording change to say what pending means? |
-| Q2 (R001) | The Demo customers wiped before 2026-11-30 who never signed in again have no new sign-in to link. They need to sign in once with the same Google account; then the re-link works. Decide whether any customer older than that is worth repairing or should be reset |
-| Q3 (R003) | The reveal audit line carries the secret name and version. Key Vault diagnostics (which would also record who) are not enabled; enabling them is an infrastructure change for a later contract |
+| Q1 (R010) | Open. Option A, the Constitutional Engine confirms each reply: customer messages already pass through the engine once each (`AuthorizeAndRecordAsync` in `ConversationService`), so a reply would add one more engine call and one stored row; no external per-call charge, the engine app already runs, the cost is the design and the build. Option B, the label says honestly what pending means, costs nothing |
+| Q2 (R001) | Decided 2026-12-02: repair, not reset. Three real Founder-side accounts are affected or to be checked: Rupali Khandge (registered 2026-11-28), the registered Yogesh Khandge (2026-11-27, a Gmail address ending @gmail.com, number ending 3575), and yogeshk7377@gmail.com (a Keycloak user created 2026-12-01 12:57 UTC with a Google link, no platform account). yogeshkhandge@gmail.com has no Keycloak user, so it has not signed in since the wipe: it signs in once, then is re-linked if it is the registered Yogesh. After this is deployed the Founder presses "Re-link sign-in" on each Registered row; the answer says what was found |
+| Q3 (R003) | Decided 2026-12-02: kept aside as technical debt (one Founder only, no plan to add more). The reveal audit line carries the secret name and version; turning on Key Vault diagnostics to record who is a later infrastructure change |
 
 ## Implementation Record
 

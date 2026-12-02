@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-190
 contract_path: work-contracts/WC-190-returning-customers-secret-visibility-and-demo-revisit-checks.md
-contract_digest: 423fc3a44c2c283123819f434ba883c00414d34f2424cfbc6d8d4bcabc4a1514
+contract_digest: dd283f2eb68625fb4f0f3333b07dd8e583bfd87f2c2bb28acfccb4ad9cd69933
 implementation_scope: true
 result: PLANNED
 
