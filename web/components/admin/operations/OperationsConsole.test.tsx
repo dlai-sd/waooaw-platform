@@ -673,10 +673,18 @@ describe('OperationsConsole', () => {
 });
 
 describe('re-linking a registered customer whose sign-in changed (WC-190)', () => {
-  const registered = { ...customer, status: 'REGISTERED', registrationState: 'Completed', registeredAt: '2026-11-25T10:00:00Z' };
+  const registered = {
+    ...customer,
+    status: 'REGISTERED',
+    registrationState: 'Completed',
+    registeredAt: '2026-11-25T10:00:00Z',
+  };
   const routes = (reply: Reply) => ({
     ...baseRoutes,
-    'operations/customers': { status: 200, body: { items: [registered, { ...customer, registrationId: 'x' }], nextCursor: null } },
+    'operations/customers': {
+      status: 200,
+      body: { items: [registered, { ...customer, registrationId: 'x' }], nextCursor: null },
+    },
     [`${registered.registrationId}/relink-sign-in`]: reply,
   });
 
@@ -719,6 +727,8 @@ describe('re-linking a registered customer whose sign-in changed (WC-190)', () =
 
     const step = await screen.findByRole('button', { name: 'Confirm step-up' });
     expect(step).toHaveAttribute('data-key', 'operations.relink');
-    expect(JSON.parse(step.getAttribute('data-payload') ?? '{}')).toEqual({ registrationId: registered.registrationId });
+    expect(JSON.parse(step.getAttribute('data-payload') ?? '{}')).toEqual({
+      registrationId: registered.registrationId,
+    });
   });
 });

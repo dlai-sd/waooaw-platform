@@ -18,7 +18,8 @@ type Detail = { name: string; version?: string; view: VaultValueView; versions: 
 
 const checkText: Record<RazorpayCheck['result'], string> = {
   OK: 'the pair in the vault is accepted.',
-  AUTH_FAILED: 'Razorpay refused this key pair. Check the key id and secret in the vault against the Razorpay dashboard.',
+  AUTH_FAILED:
+    'Razorpay refused this key pair. Check the key id and secret in the vault against the Razorpay dashboard.',
   PROVIDER_ERROR: 'Razorpay answered with an error. This is on their side or with the account, not with the keys.',
   TIMEOUT: 'Razorpay did not answer in time.',
   UNREACHABLE: 'Razorpay could not be reached from the portal.',
@@ -43,7 +44,11 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
     const azureAccessToken = await token.current();
     return fetch(path, {
       ...init,
-      headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${azureAccessToken}`, 'Content-Type': 'application/json' },
+      headers: {
+        ...(init?.headers ?? {}),
+        Authorization: `Bearer ${azureAccessToken}`,
+        'Content-Type': 'application/json',
+      },
     });
   }
 
@@ -98,7 +103,8 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
         setNeedsStepUp(name);
         return;
       }
-      if (!response.ok || typeof body.value !== 'string') throw new Error(body.title ?? 'The secret could not be revealed.');
+      if (!response.ok || typeof body.value !== 'string')
+        throw new Error(body.title ?? 'The secret could not be revealed.');
       setReturnedFor(null);
       setRevealed({ name, value: body.value });
     } catch (error) {
@@ -112,8 +118,8 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
         <div>
           <h2 id="key-vault-secrets-title">Secrets in this vault</h2>
           <p>
-            Names, versions and when they changed. Identifiers such as key ids are shown in full; a credential shows its last
-            four characters and a fingerprint. Showing a credential in full needs a fresh sign-in and is logged.
+            Names, versions and when they changed. Identifiers such as key ids are shown in full; a credential shows its
+            last four characters and a fingerprint. Showing a credential in full needs a fresh sign-in and is logged.
           </p>
         </div>
       </header>
@@ -125,10 +131,10 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
         Test Razorpay keys
       </button>
       {check ? (
-        <p role="status">
+        <output>
           Razorpay {check.mode} mode, key {check.keyId}: {checkText[check.result]}
           {check.httpStatus ? ` (HTTP ${check.httpStatus}, ${check.latencyMs} ms)` : ` (${check.latencyMs} ms)`}
-        </p>
+        </output>
       ) : null}
       {message ? (
         <p className="error-copy" role="alert">
@@ -154,7 +160,9 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
                   <th scope="row">{item.name}</th>
                   <td>{item.kind === 'identifier' ? 'Identifier' : 'Credential'}</td>
                   <td>{when(item.updatedAt ?? item.createdAt)}</td>
-                  <td>{item.updatedVia === 'waooaw-customer-portal' ? 'This screen' : (item.updatedVia ?? 'Deployment')}</td>
+                  <td>
+                    {item.updatedVia === 'waooaw-customer-portal' ? 'This screen' : (item.updatedVia ?? 'Deployment')}
+                  </td>
                   <td>
                     <button
                       aria-label={`Details of ${item.name}`}
@@ -220,8 +228,8 @@ export function AzureKeyVaultSecrets({ adminEmail, clientId, tenantId }: AzureVa
             </ul>
           ) : null}
           <p>
-            A changed value reaches an app only when that app restarts or is deployed again; the app keeps the value it read
-            at its last start.
+            A changed value reaches an app only when that app restarts or is deployed again; the app keeps the value it
+            read at its last start.
           </p>
         </section>
       ) : null}

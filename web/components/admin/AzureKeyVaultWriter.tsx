@@ -70,7 +70,9 @@ export function AzureKeyVaultWriter({
       if (!response.ok) throw new Error(outcome.title ?? 'Azure Key Vault could not save the secret.');
       form.reset();
       setStatus('saved');
-      setMessage(`Saved ${name} to ${environment}. Apps read a changed secret when they next restart or are deployed; open Secrets below to check the new version.`);
+      setMessage(
+        `Saved ${name} to ${environment}. Apps read a changed secret when they next restart or are deployed; open Secrets below to check the new version.`
+      );
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : 'Azure Key Vault could not save the secret.');

@@ -20,7 +20,12 @@ describe('key vault view', () => {
   it('treats identifiers as readable and everything else as a credential', () => {
     for (const name of ['razorpay-test-key-id', 'google-client-id', 'meta-app-id', 'billing-api-url'])
       expect(secretKind(name)).toBe('identifier');
-    for (const name of ['razorpay-test-key-secret', 'razorpay-test-webhook-secret', 'db-billing-runtime', 'keycloak-password'])
+    for (const name of [
+      'razorpay-test-key-secret',
+      'razorpay-test-webhook-secret',
+      'db-billing-runtime',
+      'keycloak-password',
+    ])
       expect(secretKind(name)).toBe('secret');
   });
 
@@ -66,7 +71,12 @@ describe('key vault view', () => {
     const credential = viewValue('razorpay-test-key-secret', 'super-secret-value-1234');
 
     expect(identifier).toMatchObject({ kind: 'identifier', value: 'rzp_test_Abc123', length: 15 });
-    expect(credential).toEqual({ kind: 'secret', lastFour: '1234', length: 23, fingerprint: fingerprint('super-secret-value-1234') });
+    expect(credential).toEqual({
+      kind: 'secret',
+      lastFour: '1234',
+      length: 23,
+      fingerprint: fingerprint('super-secret-value-1234'),
+    });
     expect(JSON.stringify(credential)).not.toContain('super-secret');
     expect(viewValue('short-secret', 'abc')).toMatchObject({ kind: 'secret', lastFour: '' });
     expect(fingerprint('x')).toMatch(/^sha256:[0-9a-f]{8}$/);

@@ -535,7 +535,9 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
           </button>
         ))}
       </div>
-      <output aria-live="polite">{resumingResolve || resumingAcknowledge || resumingRelink ? stepUpResumingText : (notice ?? '')}</output>
+      <output aria-live="polite">
+        {resumingResolve || resumingAcknowledge || resumingRelink ? stepUpResumingText : (notice ?? '')}
+      </output>
       {error ? <p role="alert">{error}</p> : null}
       {stepUp ? (
         <>

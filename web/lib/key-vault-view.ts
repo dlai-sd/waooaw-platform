@@ -105,7 +105,10 @@ function claimsOf(token: string): Claims | undefined {
 
 // The same freshness the Business Platform asks of a Founder write: a sign-in within five minutes that is either a fresh
 // Google sign-in (ADR-060) or a multi-factor one.
-export function hasFreshFounderSignIn(accessToken: string, nowSeconds: number = Math.floor(Date.now() / 1000)): boolean {
+export function hasFreshFounderSignIn(
+  accessToken: string,
+  nowSeconds: number = Math.floor(Date.now() / 1000)
+): boolean {
   const claims = claimsOf(accessToken);
   if (!claims || typeof claims.auth_time !== 'number') return false;
   if (claims.auth_time > nowSeconds + 30 || nowSeconds - claims.auth_time > 300) return false;

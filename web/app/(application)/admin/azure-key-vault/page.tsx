@@ -27,7 +27,9 @@ export default async function AzureKeyVaultPage() {
       <header className="portal-heading">
         <p className="eyebrow">Azure administration</p>
         <h1 id="key-vault-title">Azure Key Vault</h1>
-        <p>Add or overwrite a secret, see which secrets exist and when they changed, and show a value when it is needed.</p>
+        <p>
+          Add or overwrite a secret, see which secrets exist and when they changed, and show a value when it is needed.
+        </p>
       </header>
       <AzureKeyVaultWriter
         adminEmail={keyVaultAdminEmail()}

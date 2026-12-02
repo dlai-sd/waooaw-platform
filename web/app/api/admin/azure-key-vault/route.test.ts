@@ -136,16 +136,22 @@ test('lists secret names with when they changed, following the vault paging, and
 });
 
 test('shows an identifier in full and masks a credential, with the version history', async () => {
-  global.fetch = jest.fn().mockImplementation(async (url: string) =>
-    String(url).includes('/versions')
-      ? new Response(JSON.stringify({ value: [{ id: `${vault}/secrets/x/${version}`, attributes: { created: 5 } }] }))
-      : new Response(
-          JSON.stringify({ id: `${vault}/secrets/x/${version}`, value: 'rzp_test_Abc123-secret-material-9876' })
-        )
-  );
+  global.fetch = jest
+    .fn()
+    .mockImplementation(async (url: string) =>
+      String(url).includes('/versions')
+        ? new Response(JSON.stringify({ value: [{ id: `${vault}/secrets/x/${version}`, attributes: { created: 5 } }] }))
+        : new Response(
+            JSON.stringify({ id: `${vault}/secrets/x/${version}`, value: 'rzp_test_Abc123-secret-material-9876' })
+          )
+    );
 
   const credential = await GET(getRequest('?name=razorpay-test-key-secret'));
-  const credentialBody = (await credential.json()) as { version: string; view: Record<string, unknown>; versions: unknown[] };
+  const credentialBody = (await credential.json()) as {
+    version: string;
+    view: Record<string, unknown>;
+    versions: unknown[];
+  };
 
   expect(credentialBody.version).toBe(version);
   expect(credentialBody.view).toMatchObject({ kind: 'secret', lastFour: '9876' });
@@ -179,5 +185,10 @@ test('a write reports the version Azure created', async () => {
 
   const response = await POST(request({ name: 'razorpay-test-key-secret', value: 'sensitive-value' }));
 
-  expect(await response.json()).toEqual({ name: 'razorpay-test-key-secret', environment: 'demo', status: 'SAVED', version });
+  expect(await response.json()).toEqual({
+    name: 'razorpay-test-key-secret',
+    environment: 'demo',
+    status: 'SAVED',
+    version,
+  });
 });

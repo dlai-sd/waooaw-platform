@@ -36,7 +36,13 @@ const list = {
   environment: 'demo',
   items: [
     { name: 'razorpay-test-key-id', kind: 'identifier', enabled: true, updatedAt: '2026-12-01T10:00:00Z' },
-    { name: 'razorpay-test-key-secret', kind: 'secret', enabled: true, updatedAt: '2026-12-01T10:05:00Z', updatedVia: 'waooaw-customer-portal' },
+    {
+      name: 'razorpay-test-key-secret',
+      kind: 'secret',
+      enabled: true,
+      updatedAt: '2026-12-01T10:05:00Z',
+      updatedVia: 'waooaw-customer-portal',
+    },
   ],
 };
 
@@ -66,7 +72,10 @@ test('lists the secrets with their type and who wrote them, using the administra
 });
 
 test('shows a credential as its last four characters and keeps the full value hidden until it is asked for', async () => {
-  install({ '/api/admin/azure-key-vault': { body: list }, '/api/admin/azure-key-vault?name=razorpay-test-key-secret': { body: credential } });
+  install({
+    '/api/admin/azure-key-vault': { body: list },
+    '/api/admin/azure-key-vault?name=razorpay-test-key-secret': { body: credential },
+  });
   render(<AzureKeyVaultSecrets {...props} />);
   await openCredential();
 
@@ -80,7 +89,12 @@ test('shows an identifier in full', async () => {
   install({
     '/api/admin/azure-key-vault': { body: list },
     '/api/admin/azure-key-vault?name=razorpay-test-key-id': {
-      body: { name: 'razorpay-test-key-id', version, view: { kind: 'identifier', value: 'rzp_test_Abc', length: 12, fingerprint: 'sha256:1' }, versions: [] },
+      body: {
+        name: 'razorpay-test-key-id',
+        version,
+        view: { kind: 'identifier', value: 'rzp_test_Abc', length: 12, fingerprint: 'sha256:1' },
+        versions: [],
+      },
     },
   });
   render(<AzureKeyVaultSecrets {...props} />);
@@ -93,7 +107,10 @@ test('shows an identifier in full', async () => {
 
 test('a full reveal asks for a fresh sign-in when the server says the sign-in is too old, and remembers the secret', async () => {
   install({
-    '/api/admin/azure-key-vault/reveal': { status: 403, body: { code: 'STEP_UP_REQUIRED', title: 'Sign in again to reveal a secret.' } },
+    '/api/admin/azure-key-vault/reveal': {
+      status: 403,
+      body: { code: 'STEP_UP_REQUIRED', title: 'Sign in again to reveal a secret.' },
+    },
     '/api/admin/azure-key-vault': { body: list },
     '/api/admin/azure-key-vault?name=razorpay-test-key-secret': { body: credential },
   });
@@ -109,7 +126,9 @@ test('a full reveal asks for a fresh sign-in when the server says the sign-in is
 
 test('a full reveal shows the value once and can be hidden again', async () => {
   install({
-    '/api/admin/azure-key-vault/reveal': { body: { name: 'razorpay-test-key-secret', version, value: 'the-full-value' } },
+    '/api/admin/azure-key-vault/reveal': {
+      body: { name: 'razorpay-test-key-secret', version, value: 'the-full-value' },
+    },
     '/api/admin/azure-key-vault': { body: list },
     '/api/admin/azure-key-vault?name=razorpay-test-key-secret': { body: credential },
   });
@@ -126,7 +145,14 @@ test('a full reveal shows the value once and can be hidden again', async () => {
 test('tests the Razorpay keys in the vault and says what Razorpay answered', async () => {
   install({
     '/razorpay-check': {
-      body: { provider: 'razorpay', result: 'AUTH_FAILED', httpStatus: 401, latencyMs: 120, mode: 'test', keyId: 'rzp_test_Abc' },
+      body: {
+        provider: 'razorpay',
+        result: 'AUTH_FAILED',
+        httpStatus: 401,
+        latencyMs: 120,
+        mode: 'test',
+        keyId: 'rzp_test_Abc',
+      },
     },
   });
   render(<AzureKeyVaultSecrets {...props} />);

@@ -290,9 +290,9 @@ def provisioner_token() -> str:
 
 def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[[float], None] = time.sleep) -> list[list[str]]:
     """Runs JOB_SCRIPT as a one-off job in the Demo Container Apps environment and returns its SYN lines."""
-    parameters = json.loads((REPOSITORY_ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").read_text())[
-        "parameters"
-    ]
+    parameters = json.loads(
+        (REPOSITORY_ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").read_text()
+    )["parameters"]
     image = parameters["runnerImage"]["value"]
     identity = (
         f"/subscriptions/{SUBSCRIPTION}/resourceGroups/{RESOURCE_GROUP}"

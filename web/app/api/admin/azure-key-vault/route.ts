@@ -125,7 +125,10 @@ async function GETHandler(request: NextRequest) {
     );
   }
   if (!isValidSecretName(name))
-    return NextResponse.json({ title: 'Secret name is invalid.' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      { title: 'Secret name is invalid.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
   const [current, versions] = await Promise.all([
     vaultGet(call, `/secrets/${encodeURIComponent(name)}?api-version=7.4`),
     vaultGet(call, `/secrets/${encodeURIComponent(name)}/versions?api-version=7.4&maxresults=25`),

@@ -29,7 +29,10 @@ async function POSTHandler(request: NextRequest): Promise<Response> {
   const keySecret = await secretValue(call, razorpayKeySecretSecret);
   if (typeof keySecret !== 'string') return keySecret;
   const check = await checkRazorpayKeys(keyId.trim(), keySecret.trim());
-  return NextResponse.json({ provider: 'razorpay', checkedAt: new Date().toISOString(), ...check }, { headers: noStore });
+  return NextResponse.json(
+    { provider: 'razorpay', checkedAt: new Date().toISOString(), ...check },
+    { headers: noStore }
+  );
 }
 
 export const POST = withServerFailureBoundary('web.admin.azure.key.vault.razorpay_check_failed', POSTHandler);

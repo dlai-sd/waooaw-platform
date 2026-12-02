@@ -24,7 +24,9 @@ describe('the workspace layout follows the width of the workspace', () => {
   });
 
   it('drops to one column when the workspace is narrower than 40rem', () => {
-    expect(css).toMatch(/@container \(max-width: 40rem\) \{\s*\.op-body\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/);
+    expect(css).toMatch(
+      /@container \(max-width: 40rem\) \{\s*\.op-body\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/
+    );
   });
 });
 
@@ -37,6 +39,15 @@ describe('Emergency Stop is a small quiet control', () => {
   });
 
   it('turns red only when it is used or about to be', () => {
-    expect(css).toMatch(/\.stop-control\[data-state="confirmed"\] button,\s*\.stop-control\[data-state="failed"\] button\s*\{[^}]*color:\s*var\(--stop\)/);
+    expect(css).toMatch(
+      /\.stop-control\[data-state="confirmed"\] button,\s*\.stop-control\[data-state="failed"\] button\s*\{[^}]*color:\s*var\(--stop\)/
+    );
+  });
+});
+
+describe('the stylesheet stays well formed', () => {
+  it('has as many closing braces as opening ones', () => {
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(stripped.split('{').length).toBe(stripped.split('}').length);
   });
 });

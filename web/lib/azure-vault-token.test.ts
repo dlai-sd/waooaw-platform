@@ -18,7 +18,8 @@ jest.mock('@azure/msal-browser', () => ({
   })),
 }));
 
-const source = () => azureVaultTokenSource({ adminEmail: 'yogesh.khandge@dlaisd.com', clientId: 'client', tenantId: 'tenant' });
+const source = () =>
+  azureVaultTokenSource({ adminEmail: 'yogesh.khandge@dlaisd.com', clientId: 'client', tenantId: 'tenant' });
 
 beforeEach(() => {
   jest.clearAllMocks();

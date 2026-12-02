@@ -14,10 +14,16 @@ jest.mock('@/lib/key-vault-admin', () => ({
   keyVaultTarget: jest.fn(),
 }));
 
-const target = { clientId: 'c', environment: 'demo' as const, tenantId: 't', vaultUrl: 'https://kv-waooaw-demo.vault.azure.net' };
+const target = {
+  clientId: 'c',
+  environment: 'demo' as const,
+  tenantId: 't',
+  vaultUrl: 'https://kv-waooaw-demo.vault.azure.net',
+};
 const version = 'd'.repeat(32);
 const now = Math.floor(Date.now() / 1000);
-const portalToken = (claims: Record<string, unknown>) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
+const portalToken = (claims: Record<string, unknown>) =>
+  `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
 
 function request(body: unknown, origin = 'https://portal.example') {
   return {
@@ -35,7 +41,9 @@ beforeEach(() => {
   jest.mocked(keyVaultTarget).mockReturnValue(target);
   global.fetch = jest
     .fn()
-    .mockResolvedValue(new Response(JSON.stringify({ id: `${target.vaultUrl}/secrets/x/${version}`, value: 'the-full-value' })));
+    .mockResolvedValue(
+      new Response(JSON.stringify({ id: `${target.vaultUrl}/secrets/x/${version}`, value: 'the-full-value' }))
+    );
 });
 
 test('shows the full value after a fresh sign-in and logs the name and version, never the value', async () => {

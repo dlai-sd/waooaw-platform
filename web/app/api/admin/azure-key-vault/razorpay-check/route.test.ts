@@ -14,7 +14,12 @@ jest.mock('@/lib/key-vault-admin', () => ({
   keyVaultTarget: jest.fn(),
 }));
 
-const target = { clientId: 'c', environment: 'demo' as const, tenantId: 't', vaultUrl: 'https://kv-waooaw-demo.vault.azure.net' };
+const target = {
+  clientId: 'c',
+  environment: 'demo' as const,
+  tenantId: 't',
+  vaultUrl: 'https://kv-waooaw-demo.vault.azure.net',
+};
 
 function request(origin = 'https://portal.example') {
   return {
@@ -43,7 +48,13 @@ test('reads the key pair from the vault, asks Razorpay once, and returns only th
 
   expect(response.status).toBe(200);
   const body = await response.json();
-  expect(body).toMatchObject({ provider: 'razorpay', result: 'PROVIDER_ERROR', httpStatus: 500, mode: 'test', keyId: 'rzp_test_Abc' });
+  expect(body).toMatchObject({
+    provider: 'razorpay',
+    result: 'PROVIDER_ERROR',
+    httpStatus: 500,
+    mode: 'test',
+    keyId: 'rzp_test_Abc',
+  });
   expect(JSON.stringify(body)).not.toContain('very-secret');
 });
 
