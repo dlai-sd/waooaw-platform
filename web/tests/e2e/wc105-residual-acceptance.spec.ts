@@ -104,7 +104,7 @@ test('WC105-R022 R023: acquired DMA relationships persist, isolate, verify a goa
   await expect(conversation.getByText('Evidence pending', { exact: true })).toBeVisible();
 });
 
-test('WC105-R024 R025 R026: feature rail, trust copy, and enlarged logo remain usable across presentation modes', async ({
+test('WC105-R025 R026 WC193-R003: home copy, logo and layout remain usable across presentation modes', async ({
   context,
   page,
 }, testInfo) => {
@@ -114,23 +114,19 @@ test('WC105-R024 R025 R026: feature rail, trust copy, and enlarged logo remain u
   );
   await context.clearCookies();
   const viewports = [
-    { width: 1440, height: 900, logoWidth: 108, logoHeight: 108 },
-    { width: 390, height: 844, logoWidth: 66, logoHeight: 66 },
+    { width: 1440, height: 900, logoWidth: 84, logoHeight: 84 },
+    { width: 390, height: 844, logoWidth: 56, logoHeight: 56 },
   ];
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(page.getByText('Control remains yours.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Trust grows when you can see the work')).toBeVisible();
-    await expect(page.getByText('How your professional works with you')).toBeVisible();
-    await expect(page.getByText('Clear rules. Your business stays in control.')).toBeVisible();
-    await expect(page.getByText('Work with your WAOOAW professional on WhatsApp')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'An expert who never goes off-script.' })).toBeVisible();
+    await expect(page.getByText('Every action and result is written down.')).toBeVisible();
+    await expect(page.getByText('Chat on WhatsApp. Steer on the web. Phone or computer.')).toBeAttached();
     const logo = page.getByRole('link', { name: 'WAOOAW home' }).locator('img');
     const logoBox = await logo.boundingBox();
     expect(logoBox?.width).toBeCloseTo(viewport.logoWidth, 0);
     expect(logoBox?.height).toBeCloseTo(viewport.logoHeight, 0);
-    await page.getByRole('button', { name: 'Next platform feature' }).click();
-    await expect(page.getByText('Built for real business growth')).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
     ).toBe(true);
@@ -141,11 +137,10 @@ test('WC105-R024 R025 R026: feature rail, trust copy, and enlarged logo remain u
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
   });
-  await expect(page.getByText('Trust grows when you can see the work')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next platform feature' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'An expert who never goes off-script.' })).toBeVisible();
   const zoomedLogoBox = await page.getByRole('link', { name: 'WAOOAW home' }).locator('img').boundingBox();
-  expect(zoomedLogoBox?.width).toBeCloseTo(66, 0);
-  expect(zoomedLogoBox?.height).toBeCloseTo(66, 0);
+  expect(zoomedLogoBox?.width).toBeCloseTo(56, 0);
+  expect(zoomedLogoBox?.height).toBeCloseTo(56, 0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true
   );
@@ -153,11 +148,7 @@ test('WC105-R024 R025 R026: feature rail, trust copy, and enlarged logo remain u
   await context.addCookies([{ name: 'waooaw-locale', value: 'ur', domain: '127.0.0.1', path: '/' }]);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('region', { name: 'Platform features' })).toBeVisible();
-  await expect(page.getByText('کام نظر آئے تو اعتماد بڑھتا ہے')).toBeVisible();
-  await expect(page.getByText('واضح اصول۔ آپ کے کاروبار کا اختیار آپ کے پاس رہتا ہے۔')).toBeVisible();
-  await expect(page.getByText('ثبوت سے اعتماد بڑھتا ہے')).toHaveCount(0);
-  await expect(page.getByText('تحریری آئین کے تحت')).toHaveCount(0);
+  await expect(page.getByRole('tablist', { name: 'Preview' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true
   );

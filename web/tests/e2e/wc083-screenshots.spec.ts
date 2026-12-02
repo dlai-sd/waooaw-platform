@@ -48,7 +48,7 @@ test('WC083-VIS-01: capture reviewed authentication states', async ({ page }) =>
   await setPreferences(page, 'en', 'dark');
   await page.reload();
   await page.goto('/');
-  await page.locator('a.secondary-link[href^="/register"]').first().click();
+  await page.locator('main a.pm-btn-cta[href^="/register"]').first().click();
   await expect(page.getByRole('dialog', { name: 'Create your WAOOAW account' })).toBeVisible();
   await waitForBrandLogo(page);
   await page.screenshot({ animations: 'disabled', path: path.join(screenshotDir, 'register-desktop-dark.png') });
@@ -59,7 +59,7 @@ test('WC083-VIS-01: capture reviewed authentication states', async ({ page }) =>
   await setPreferences(page, 'ur', 'dark');
   await page.reload();
   await page.goto('/');
-  await page.locator('a.secondary-link[href^="/register"]').first().click();
+  await page.locator('main a.pm-btn-cta[href^="/register"]').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await waitForBrandLogo(page);
   await page.screenshot({ animations: 'disabled', path: path.join(screenshotDir, 'register-mobile-rtl-dark.png') });
@@ -70,7 +70,7 @@ test('WC083-VIS-01: capture reviewed authentication states', async ({ page }) =>
   await setPreferences(page, 'en', 'light');
   await page.reload();
   await page.goto('/');
-  await page.locator('a.secondary-link[href^="/register"]').first().click();
+  await page.locator('main a.pm-btn-cta[href^="/register"]').first().click();
   await expect(page.getByRole('button', { name: 'Sign up with Apple (Unavailable)' })).toBeDisabled();
   await waitForBrandLogo(page);
   await page.screenshot({ animations: 'disabled', path: path.join(screenshotDir, 'providers-readiness-tablet.png') });

@@ -93,23 +93,19 @@ async function reopenConsentPreferences(page: Page): Promise<void> {
 }
 
 async function establishJourneyState(page: Page, kase: ScreenshotCase): Promise<void> {
-  const showcase = page.locator('.journey-showcase');
-  await showcase.waitFor({ state: 'visible' });
-  await showcase.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
+  // WC-193: the hero is four tabs (Welcome, Hire, Onboard, Run); the manifest's professional and stage pick which tab shows.
+  const tablist = page.getByRole('tablist', { name: 'Preview' });
+  await tablist.waitFor({ state: 'visible' });
+  await tablist.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
   if (kase.professional && kase.stage) {
     const legacyProfessionals = ['agricultural-advisor', 'digital-marketing-professional'] as const;
     const legacyStages = ['opening', 'business', 'goals', 'agreement', 'ready', 'working'] as const;
-    const scenes = ['agricultural-advisory', 'digital-marketing', 'private-tutoring', 'trading-advisory'] as const;
+    const tabNames = ['Welcome', 'Hire', 'Onboard', 'Run'] as const;
     const caseIndex =
       legacyProfessionals.indexOf(kase.professional) * legacyStages.length + legacyStages.indexOf(kase.stage);
-    const targetIndex = caseIndex % scenes.length;
-    for (let index = 0; index < targetIndex; index += 1) {
-      await page.getByRole('button', { name: 'Next professional' }).click();
-      await expect(showcase).toHaveAttribute('data-transport', 'settled', { timeout: 3_000 });
-    }
-    await expect(showcase).toHaveAttribute('data-professional', scenes[targetIndex]);
-  } else {
-    await expect(showcase).toHaveAttribute('data-transport', 'settled');
+    const target = tabNames[caseIndex % tabNames.length];
+    await tablist.getByRole('tab', { name: target }).click();
+    await expect(tablist.getByRole('tab', { name: target })).toHaveAttribute('aria-selected', 'true');
   }
 }
 

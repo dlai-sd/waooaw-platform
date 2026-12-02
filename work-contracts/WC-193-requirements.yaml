@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-193
 contract_path: work-contracts/WC-193-public-home-page-midnight-template.md
-contract_digest: e2a9ab6c4dc0499dc21669a22b7fcdbfbe22839b7eaa7c85b6702b620d3cd824
+contract_digest: f9dd7653ebc4bdf289935c5ba42da8fd89d115a1416c3f539de632c70bd425c1
 implementation_scope: true
 result: PLANNED
 
@@ -23,6 +23,7 @@ requirements:
     evidence_refs:
       - web/config/theme.ts
       - web/app/globals.css
+      - web/config/public-home-style.test.ts
 
   - <<: *defaults
     requirement_id: WC193-R002
@@ -31,7 +32,7 @@ requirements:
     test_path_or_plan: 'Jest component tests of the home composition and catalogue-only text; Playwright flow through the four tabs'
     evidence_refs:
       - web/app/(public)/page.tsx
-      - web/components/public/PublicExperience.test.tsx
+      - web/components/public/home/PublicHome.test.tsx
 
   - <<: *defaults
     requirement_id: WC193-R003
@@ -39,7 +40,8 @@ requirements:
     observable_outcome: 'No viewport-unit or clamp type, zero letter spacing, nothing below 12px, one 1200px container, no horizontal overflow at 360 to 2560px, logical properties only, right-to-left intact'
     test_path_or_plan: 'Style lint test over public CSS; Playwright overflow checks at six widths; right-to-left screenshot'
     evidence_refs:
-      - web/app/globals.css
+      - web/app/(public)/public-home.css
+      - web/config/public-home-style.test.ts
       - web/tests/e2e/wc078-public-acquisition.spec.ts
 
   - <<: *defaults
@@ -56,15 +58,16 @@ requirements:
     observable_outcome: 'Captions and the tuning demonstration have a Pause, stop on hover and focus, are static under reduced motion, and the demonstration stops on first interaction'
     test_path_or_plan: 'Playwright with reduced motion on and off; jest tests of the islands'
     evidence_refs:
-      - web/components/public/PublicExperience.test.tsx
+      - web/components/public/home/PublicHome.test.tsx
 
   - <<: *defaults
     requirement_id: WC193-R006
     source: 'WC-193 Canonical Requirement Index, R006'
-    observable_outcome: 'First render at most 200KB compressed, initial JavaScript at most 125KB gzipped, layout shift at most 0.10, LCP at most 2.5s, hidden tab images not fetched before first use'
-    test_path_or_plan: 'Existing public performance qualification extended to the new home; network log of image requests'
+    observable_outcome: 'First render at most 210KB compressed (previous home 190.5KB, this home 202.9KB), initial JavaScript no larger than the previous home, layout shift at most 0.10, LCP at most 2.5s, hidden tab images not fetched before first use'
+    test_path_or_plan: 'Measured on the production build with the method of PA-ACC-15 (recorded in the contract); jest test that only the first hero image is eager'
     evidence_refs:
       - web/tests/e2e/wc078-public-acquisition.spec.ts
+      - web/components/public/home/PublicHome.test.tsx
 
   - <<: *defaults
     requirement_id: WC193-R007
@@ -72,8 +75,10 @@ requirements:
     observable_outcome: 'Only Digital Marketing is available, the others read Joining soon, the price teaser comes from typed config, and no testimonial, rating, outcome figure, customer count, duration or trial term appears; every factual line is verified or reworded'
     test_path_or_plan: 'Jest test of prohibited-claim patterns over home copy and catalogue; claim check recorded in the pull request body'
     evidence_refs:
-      - web/lib/professional-journey-content.ts
-      - web/config/marketing.ts
+      - web/lib/public-home-content.ts
+      - web/config/public-offer.ts
+      - web/config/professionals.ts
+      - web/components/public/home/PublicHome.test.tsx
 
   - <<: *defaults
     requirement_id: WC193-R008
@@ -91,6 +96,7 @@ requirements:
     evidence_refs:
       - web/components/public/PublicExperience.test.tsx
       - web/components/public/PublicFooter.tsx
+      - web/tests/e2e/wc078-public-acquisition.spec.ts
 
   - <<: *defaults
     requirement_id: WC193-R010

@@ -45,7 +45,7 @@ test('WC083-AUTH-01: a public auth command opens a route-backed dialog and Escap
 }) => {
   await page.goto('/');
   const desktopLogin = page.getByRole('link', { name: 'Log in' });
-  const compactRegister = page.locator('a.secondary-link[href="/register"]').first();
+  const compactRegister = page.locator('main a.pm-btn-cta[href="/register"]').first();
   const trigger = (await desktopLogin.isVisible()) ? desktopLogin : compactRegister;
   const dialogName = (await desktopLogin.isVisible()) ? 'Log in to WAOOAW' : 'Create your WAOOAW account';
   await trigger.focus();
@@ -55,7 +55,7 @@ test('WC083-AUTH-01: a public auth command opens a route-backed dialog and Escap
   const dialog = page.getByRole('dialog', { name: dialogName });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'WAOOAW' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Grow your business with WAOOAW AI professionals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hire. Tune. Work. Trust.' })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/$/);
@@ -95,7 +95,7 @@ test.describe('registration broker session reset', () => {
 
   test('WC123-AUTH-UI-03: intercepted Register clears stale SSO before provider handoff', async ({ page }) => {
     await page.goto('/');
-    await page.locator('a.secondary-link[href="/register"]').first().click();
+    await page.locator('main a.pm-btn-cta[href="/register"]').first().click();
 
     const authDialog = page.getByRole('dialog', { name: 'Create your WAOOAW account' });
     await expect(authDialog).toBeVisible();
@@ -142,13 +142,13 @@ test('WC092-AUTH-01: login uses no preliminary dialog before the auth route reso
   );
 
   const desktopLogin = page.getByRole('link', { name: 'Log in' });
-  const compactRegister = page.locator('a.secondary-link[href="/register"]').first();
+  const compactRegister = page.locator('main a.pm-btn-cta[href="/register"]').first();
   const trigger = (await desktopLogin.isVisible()) ? desktopLogin : compactRegister;
   const dialogName = (await desktopLogin.isVisible()) ? 'Log in to WAOOAW' : 'Create your WAOOAW account';
   const navigation = trigger.click();
   await routeRequested;
 
-  await expect(page.getByRole('heading', { name: 'Grow your business with WAOOAW AI professionals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hire. Tune. Work. Trust.' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   releaseRoute();
@@ -163,7 +163,7 @@ test('login loading and provider states keep identical customer-visible geometry
   await page.goto('/');
 
   const desktopLogin = page.getByRole('link', { name: 'Log in' });
-  const compactRegister = page.locator('a.secondary-link[href="/register"]').first();
+  const compactRegister = page.locator('main a.pm-btn-cta[href="/register"]').first();
   const loginJourney = await desktopLogin.isVisible();
   await (loginJourney ? desktopLogin : compactRegister).click();
   const dialog = page.getByRole('dialog', {
@@ -235,7 +235,7 @@ test('login loading and provider states keep identical customer-visible geometry
 
 test('WC083-AUTH-02: backdrop dismissal returns to the originating public route', async ({ page }) => {
   await page.goto('/');
-  await page.locator('a.secondary-link[href="/register"]').first().click();
+  await page.locator('main a.pm-btn-cta[href="/register"]').first().click();
   const dialog = page.getByRole('dialog', { name: 'Create your WAOOAW account' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'WAOOAW' })).toBeVisible();
@@ -434,7 +434,7 @@ test('WC083-AUTH-04: modal is accessible, reduced-motion safe, responsive, and R
     { name: 'waooaw-theme', value: 'dark', url: baseURL },
   ]);
   await page.goto('/');
-  await page.locator('a.secondary-link[href="/register"]').first().click();
+  await page.locator('main a.pm-btn-cta[href="/register"]').first().click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();

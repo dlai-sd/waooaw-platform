@@ -1,19 +1,16 @@
 // Implements: work-contracts/WC-078-public-acquisition-experience-plan.md §Approved Landing Composition
 // Implements: architecture/reference/ux/wc-078-visual-experience-implementation-plan.md §7, §9, §10 (WC-03, WC-04, WC-02, WC-05)
 // Constitutional basis: C-002 (Evidence Integrity), C-059 (Implementation Traceability), C-063 (Data Minimisation)
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AnnouncementBar } from './AnnouncementBar';
 import { ConsentController, cookiePreferencesReopenEvent } from './ConsentController';
 import { CookiePreferencesTrigger } from './CookiePreferencesTrigger';
 import { InformationPage } from './InformationPage';
-import { PlatformFeatureRail } from './PlatformFeatureRail';
-import { ProfessionalJourneyShowcase } from './ProfessionalJourneyShowcase';
 import { PublicCatalogue } from './PublicCatalogue';
 import { PublicFooter } from './PublicFooter';
 import { Brand } from '@/components/shell/Brand';
 import { listPublicProfessionals } from '@/config/professionals';
 import { getMessages } from '@/lib/i18n';
-import { getProfessionalJourneyContent } from '@/lib/professional-journey-content';
 
 class IntersectionObserverStub implements IntersectionObserver {
   readonly root = null;
@@ -60,109 +57,6 @@ describe('public acquisition components', () => {
       disconnect() {}
     } as unknown as typeof ResizeObserver;
     stubMatchMedia(false);
-  });
-
-  it('renders the exact approved hero copy and four professional orbit cards', () => {
-    const content = getProfessionalJourneyContent('en');
-    expect(content.heroTitle).toBe('Grow your business with WAOOAW AI professionals');
-    expect(content.heroSubtitle).toBe(
-      'Guide the work in just ten minutes a day. Spend more time growing your business.'
-    );
-    const { container } = render(<ProfessionalJourneyShowcase content={content} />);
-    expect(container.querySelectorAll('.orbit-card')).toHaveLength(4);
-    expect(container.querySelectorAll('.orbit-card.front')).toHaveLength(1);
-    expect(container.querySelector('.orbit-card.front')).toHaveTextContent('Digital Marketing Agent');
-    expect(container.querySelector('.orbit-card.front')).toHaveTextContent('Digital Marketing on fire');
-    expect(container.querySelector('.orbit-card.front')).toHaveTextContent(
-      'Watch chaos turn into clarity - You only step in when it matters.'
-    );
-    expect(container.querySelector('.orbit-card.front')).not.toHaveTextContent('Before WAOOAW');
-    expect(container.querySelector('.orbit-card.front')).toHaveTextContent('With WAOOAW - order & results');
-  });
-
-  it('exposes semantic previous, next, card, and scene controls', () => {
-    render(<ProfessionalJourneyShowcase content={getProfessionalJourneyContent('en')} />);
-    expect(screen.getByRole('button', { name: 'Previous professional' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Next professional' })).toBeVisible();
-    expect(screen.getAllByRole('button', { name: /^Bring .+ to front$/ })).toHaveLength(4);
-    expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(4);
-  });
-
-  it('keeps manual previous and next navigation directional', () => {
-    const { container } = render(<ProfessionalJourneyShowcase content={getProfessionalJourneyContent('en')} />);
-    const next = screen.getByRole('button', { name: 'Next professional' });
-    const previous = screen.getByRole('button', { name: 'Previous professional' });
-    fireEvent.click(next);
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('02 / 04');
-    fireEvent.click(previous);
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('01 / 04');
-  });
-
-  it('selects a professional through card and dot controls', () => {
-    const { container } = render(<ProfessionalJourneyShowcase content={getProfessionalJourneyContent('en')} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Bring Private Tutor to front' }));
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('03 / 04');
-    fireEvent.click(screen.getByRole('button', { name: 'Show Share Market Trading Expert' }));
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('04 / 04');
-  });
-
-  it('does not autoplay when reduced motion is requested', () => {
-    jest.useFakeTimers();
-    stubMatchMedia(true);
-    const { container } = render(<ProfessionalJourneyShowcase content={getProfessionalJourneyContent('en')} />);
-    act(() => jest.advanceTimersByTime(6000));
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('01 / 04');
-    jest.useRealTimers();
-  });
-
-  it('autoplays left-to-right every ten seconds', () => {
-    jest.useFakeTimers();
-    const { container } = render(<ProfessionalJourneyShowcase content={getProfessionalJourneyContent('en')} />);
-    act(() => jest.advanceTimersByTime(9999));
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('01 / 04');
-    act(() => jest.advanceTimersByTime(1));
-    expect(container.querySelector('.orbit-footer')).toHaveTextContent('04 / 04');
-    jest.useRealTimers();
-  });
-
-  it('presents the three platform features one at a time with directional controls', () => {
-    const { container } = render(<PlatformFeatureRail />);
-    expect(screen.getByText('Work with your WAOOAW professional on WhatsApp')).toBeVisible();
-    expect(screen.getByText(/governed records remain connected to the professional relationship/)).toBeVisible();
-    expect(container.querySelectorAll('.platform-feature-card')).toHaveLength(3);
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('01 / 03');
-    fireEvent.click(screen.getByRole('button', { name: 'Next platform feature' }));
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('02 / 03');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous platform feature' }));
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('01 / 03');
-  });
-
-  it('supports keyboard and swipe navigation and pauses after interaction', () => {
-    jest.useFakeTimers();
-    const { container } = render(<PlatformFeatureRail />);
-    const rail = screen.getByRole('region', { name: 'Platform features' });
-    fireEvent.keyDown(rail, { key: 'ArrowRight' });
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('02 / 03');
-    fireEvent.touchStart(rail, { touches: [{ clientX: 200 }] });
-    fireEvent.touchEnd(rail, { changedTouches: [{ clientX: 100 }] });
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('03 / 03');
-    fireEvent.pointerLeave(rail);
-    act(() => jest.advanceTimersByTime(7000));
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('03 / 03');
-    jest.useRealTimers();
-  });
-
-  it('autoplays platform features unless reduced motion is requested', () => {
-    jest.useFakeTimers();
-    const { container, unmount } = render(<PlatformFeatureRail />);
-    act(() => jest.advanceTimersByTime(7000));
-    expect(container.querySelector('.platform-feature-controls')).toHaveTextContent('02 / 03');
-    unmount();
-    stubMatchMedia(true);
-    const reduced = render(<PlatformFeatureRail />);
-    act(() => jest.advanceTimersByTime(7000));
-    expect(reduced.container.querySelector('.platform-feature-controls')).toHaveTextContent('01 / 03');
-    jest.useRealTimers();
   });
 
   it('uses plain business language for trust and control', () => {
@@ -308,33 +202,6 @@ describe('public acquisition components', () => {
     expect(screen.getByText('Update your optional categories. Necessary preferences remain on.')).toBeVisible();
   });
 
-  it('names Yashus, DLAI Satellite Data, and WAOOAW with their roles in Platform DNA', () => {
-    render(
-      <section className="platform-dna">
-        <dl>
-          <div>
-            <dt>Yashus</dt>
-            <dd>Product and experience foundation</dd>
-          </div>
-          <div>
-            <dt>DLAI Satellite Data</dt>
-            <dd>Technology and operating company</dd>
-          </div>
-          <div>
-            <dt>WAOOAW</dt>
-            <dd>Constitutionally governed digital professionals</dd>
-          </div>
-        </dl>
-      </section>
-    );
-    expect(screen.getByText('Yashus').nextElementSibling).toHaveTextContent('Product and experience foundation');
-    expect(screen.getByText('DLAI Satellite Data').nextElementSibling).toHaveTextContent(
-      'Technology and operating company'
-    );
-    expect(screen.getByText('WAOOAW').nextElementSibling).toHaveTextContent(
-      'Constitutionally governed digital professionals'
-    );
-  });
   it('offers equally direct accept and reject choices', async () => {
     render(<ConsentController />);
     await waitFor(() => expect(screen.getByRole('complementary', { name: 'Cookie preferences' })).toBeVisible());

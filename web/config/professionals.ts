@@ -15,6 +15,8 @@ export type PublicProfessional = Readonly<{
   publicationState: ProfessionalPublicationState;
   modifiedAt: string;
   approvalReference: string;
+  // WC-193: "available" is hireable today; "joining-soon" is shown on the home page without a Hire action.
+  availability: 'available' | 'joining-soon';
 }>;
 
 const catalogue: readonly PublicProfessional[] = [
@@ -30,6 +32,7 @@ const catalogue: readonly PublicProfessional[] = [
     publicationState: 'published',
     modifiedAt: '2026-08-30',
     approvalReference: 'architecture/reference/agents/digital-marketing-agent.md',
+    availability: 'available',
   },
   {
     slug: 'agricultural-advisory',
@@ -43,6 +46,7 @@ const catalogue: readonly PublicProfessional[] = [
     publicationState: 'published',
     modifiedAt: '2026-08-30',
     approvalReference: 'architecture/reference/agents/agricultural-advisor-agent.md',
+    availability: 'joining-soon',
   },
   {
     slug: 'trading-advisory',
@@ -56,6 +60,7 @@ const catalogue: readonly PublicProfessional[] = [
     publicationState: 'published',
     modifiedAt: '2026-08-30',
     approvalReference: 'architecture/reference/agents/trading-professional-agent.md',
+    availability: 'joining-soon',
   },
   {
     slug: 'private-tutoring',
@@ -69,6 +74,7 @@ const catalogue: readonly PublicProfessional[] = [
     publicationState: 'published',
     modifiedAt: '2026-08-30',
     approvalReference: 'architecture/reference/agents/private-tutor-agent.md',
+    availability: 'joining-soon',
   },
 ];
 
