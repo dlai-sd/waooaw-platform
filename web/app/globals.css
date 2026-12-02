@@ -837,19 +837,31 @@ h1 {
   inset-block-end: 1rem;
   z-index: 20;
 }
+/* WC-190 R006: Emergency Stop is a small, quiet control, not a large red button that draws the eye; it turns red only when it is used. */
 .stop-control button {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
-  min-width: 56px;
-  min-height: 56px;
-  padding: .75rem 1rem;
-  border: 0;
-  border-radius: 6px;
-  color: white;
-  background: var(--stop);
-  box-shadow: 0 6px 20px rgb(92 17 17 / 28%);
+  gap: .4rem;
+  min-width: 0;
+  min-height: 32px;
+  padding: .3rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: .8rem;
+  box-shadow: none;
   cursor: pointer;
+}
+.stop-control button:not(:disabled):hover,
+.stop-control button:not(:disabled):focus-visible {
+  color: var(--stop);
+  border-color: var(--stop);
+}
+.stop-control[data-state="confirmed"] button,
+.stop-control[data-state="failed"] button {
+  color: var(--stop);
+  border-color: var(--stop);
 }
 .form-hint {
   margin: 0;
@@ -2362,7 +2374,7 @@ select:focus-visible,
 .app-shell-customer :where(.portal-page, .workspace-shell, .content-page, .state-view) {
   padding-block-start: 1em !important;
 }
-/* WC-168 R010: the fixed Emergency Stop button is 56px tall plus 1rem inset, so content ends clear of it and never sits under it. */
+/* WC-168 R010: the fixed Emergency Stop control has an inset, so content ends clear of it and never sits under it. */
 .app-shell-customer :where(.portal-page, .workspace-shell, .content-page, .state-view) {
   padding-block-end: 6rem;
 }
@@ -7235,6 +7247,30 @@ dialog.workbench-section {
   .op-dock {
     grid-column: 1 / -1;
     position: static;
+  }
+}
+
+/* WC-190 R006: the layout follows the width of the workspace, not of the window. With the conversation panel open the workspace is
+   about 620px wide on a 1366px screen; three columns (18rem + 16rem minimum) left the calendar no width and its layers panel was
+   drawn under the conversation dock. */
+.op-shell {
+  container-type: inline-size;
+}
+
+@container (max-width: 63.99rem) {
+  .op-body {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  }
+
+  .op-dock {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@container (max-width: 40rem) {
+  .op-body {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,0 +1,112 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-190
+contract_path: work-contracts/WC-190-returning-customers-secret-visibility-and-demo-revisit-checks.md
+contract_digest: dd283f2eb68625fb4f0f3333b07dd8e583bfd87f2c2bb28acfccb4ad9cd69933
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker tests run together once (Business Platform tests with real PostgreSQL, web jest, pipeline pytest), then the Demo revisit walk after a Founder-started deployment'
+  initial_state: expected-fail
+  dependencies: 'Founder authorization of implementation for the current session (given 2026-12-02); a Founder-started Demo deployment for the live proof'
+  residual_risk: 'The live proof needs a deployment and a Demo walk; the Keycloak lookup of a user by provider subject is exercised against a fake in Docker and against the real Keycloak only on Demo'
+  completion_rule: 'The tests pass at the head recorded in the pull request body and the matching Demo step returned the expected result'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC190-R001
+    source: 'WC-190 Canonical Requirement Index, R001'
+    observable_outcome: 'The Founder re-links a registered customer to the new sign-in and the customer is recognised; every ambiguous case changes nothing'
+    test_path_or_plan: 'SignInRelinkPostgresTests (real tables, row security, both migrations applied twice), OperationsSignInRelinkControllerTests, OperationsConsole relink tests, oversight-proxy allow-list tests; Demo: re-link one affected customer and sign in'
+    evidence_refs:
+      - tests/business-platform.Tests/SignInRelinkPostgresTests.cs
+      - tests/business-platform.Tests/OperationsSignInRelinkControllerTests.cs
+      - web/components/admin/operations/OperationsConsole.test.tsx
+      - web/lib/oversight-proxy.test.ts
+
+  - <<: *defaults
+    requirement_id: WC190-R002
+    source: 'WC-190 Canonical Requirement Index, R002'
+    observable_outcome: 'A deployment stops when a kept user loses its Keycloak id'
+    test_path_or_plan: 'tests/pipeline/test_wc186_keycloak_signin.py asserts the id check in the migration job; Demo: the next deployment log shows the job passing'
+    evidence_refs:
+      - tests/pipeline/test_wc186_keycloak_signin.py
+
+  - <<: *defaults
+    requirement_id: WC190-R003
+    source: 'WC-190 Canonical Requirement Index, R003'
+    observable_outcome: 'The Founder sees which secrets exist, when they changed and which version is current, reads identifiers in full, sees a credential masked, and shows it in full only after a fresh sign-in with an audit line'
+    test_path_or_plan: 'web route tests for list, detail, reveal and write; view-helper tests; component tests; Demo: list and reveal on the Key Vault screen'
+    evidence_refs:
+      - web/app/api/admin/azure-key-vault/route.test.ts
+      - web/app/api/admin/azure-key-vault/reveal/route.test.ts
+      - web/lib/key-vault-view.test.ts
+      - web/lib/azure-vault-token.test.ts
+      - web/components/admin/AzureKeyVaultSecrets.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC190-R004
+    source: 'WC-190 Canonical Requirement Index, R004'
+    observable_outcome: 'The Founder can test the Razorpay key pair in the vault and is told what Razorpay answered, never a secret'
+    test_path_or_plan: 'web route and helper tests; Demo: press Test Razorpay keys'
+    evidence_refs:
+      - web/lib/razorpay-check.test.ts
+      - web/app/api/admin/azure-key-vault/razorpay-check/route.test.ts
+      - web/components/admin/AzureKeyVaultSecrets.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC190-R005
+    source: 'WC-190 Canonical Requirement Index, R005'
+    observable_outcome: 'Persistent customers survive a normal clean-up, a changed Keycloak id is named, and the revisit journey proves each is still recognised'
+    test_path_or_plan: 'tests/pipeline/test_demo_synthetic_customer.py and test_wc188_demo_walk_scripts.py; Demo: create persistent customers, set their states, verify-persistent and JOURNEY=revisit'
+    evidence_refs:
+      - tests/pipeline/test_demo_synthetic_customer.py
+      - tests/pipeline/test_wc188_demo_walk_scripts.py
+      - tests/demo-customer-walk/revisit.mjs
+
+  - <<: *defaults
+    requirement_id: WC190-R006
+    source: 'WC-190 Canonical Requirement Index, R006'
+    observable_outcome: 'The conversation dock no longer covers the calendar layers panel and Emergency Stop is a small quiet control'
+    test_path_or_plan: 'EmergencyStop component test, CSS contract test, Demo walk layout check at 1366x900'
+    evidence_refs:
+      - web/components/constitutional/EmergencyStop.test.tsx
+      - web/tests/contracts/wc190-layout-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC190-R007
+    source: 'WC-190 Canonical Requirement Index, R007'
+    observable_outcome: 'The walk sign-in start reads a fresh csrf token each attempt and the start log says whether the csrf was rejected'
+    test_path_or_plan: 'nextauth route test for the log field, pipeline test for the helper'
+    evidence_refs:
+      - web/app/api/auth/[...nextauth]/route.test.ts
+      - tests/pipeline/test_wc188_demo_walk_scripts.py
+
+  - <<: *defaults
+    requirement_id: WC190-R008
+    source: 'WC-190 Canonical Requirement Index, R008'
+    observable_outcome: 'The Hire walk reaches the payment step and records a provider failure; the page walk skips a route that needs a contract id'
+    test_path_or_plan: 'pipeline test of the script contents; Demo walk hire'
+    evidence_refs:
+      - tests/pipeline/test_wc188_demo_walk_scripts.py
+
+  - <<: *defaults
+    requirement_id: WC190-R009
+    source: 'WC-190 Canonical Requirement Index, R009'
+    observable_outcome: 'The launcher runs the utility from the repository root and the utility finds its parameters file'
+    test_path_or_plan: 'pipeline tests of the launcher arguments and the utility path'
+    evidence_refs:
+      - tests/pipeline/test_wc188_demo_walk_scripts.py
+      - tests/pipeline/test_demo_synthetic_customer.py
+
+  - <<: *defaults
+    requirement_id: WC190-R010
+    source: 'WC-190 Canonical Requirement Index, R010'
+    observable_outcome: 'The evidence of a professional reply is confirmed by the Constitutional Engine, or the wording says what pending means, as the Founder decides'
+    test_path_or_plan: 'A Founder decision (Open Question Q1), then its own Work Contract'
+    initial_state: Founder-reserved
+    result: FOUNDER_RESERVED
+    evidence_refs:
+      - work-contracts/WC-190-returning-customers-secret-visibility-and-demo-revisit-checks.md

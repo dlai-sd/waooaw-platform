@@ -43,7 +43,7 @@ AUTONOMOUS_HALT: false
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
 Last update: 2026-12-01 — WC-187 Live Hire walk on Demo, forward fixes delivered
 Latest completed sprint: WC-187 — Live Hire walk on Demo, forward fixes (PR #679 merged as 56c5a90a1e)
-Latest recorded Work Contract: WC-189 — Release Qualification Must Not Fail On An Unpinned Transitive Dependency (no merged PR recorded)
+Latest recorded Work Contract: WC-190 — Returning Customers, Secret Visibility And Demo Revisit Checks (no merged PR recorded)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 60 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)

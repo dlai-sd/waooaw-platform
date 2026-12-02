@@ -19,6 +19,7 @@ const inputParsers: Record<string, string[]> = {
   'lib/consent.ts': ['parseConsentCookie'],
   'lib/same-origin-request.ts': ['normalizedOrigin'],
   'lib/key-vault-admin.ts': ['claimsFromToken'],
+  'lib/key-vault-view.ts': ['claimsOf'],
   'app/api/admin/azure-key-vault/route.ts': ['sameOrigin'],
   'app/api/acquisition/events/route.ts': ['POSTHandler'],
   'config/public-config.ts': ['validatePublicConfiguration'],

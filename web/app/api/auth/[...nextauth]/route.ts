@@ -159,6 +159,7 @@ async function authenticatedResponse(...args: Parameters<typeof handler>) {
           protocolCookieCount: Object.keys(protocolCookies).length,
           returnedPath: authorization.pathname,
           returnedErrorCode: safeErrorCode(authorization.searchParams.get('error')),
+          csrfRejected: authorization.searchParams.get('csrf') === 'true',
           csrfCookiePresent: request.cookies.getAll().some((cookie) => cookie.name.endsWith('next-auth.csrf-token')),
         })
       );

@@ -47,7 +47,8 @@ def test_wrapper_runs_the_utility_in_the_azure_cli_image_as_the_calling_user(tmp
     assert f"{tmp_path / 'azure-config'}:/azure-config" in docker
     assert f"{tmp_path / 'private'}:/synthetic-customers" in docker
     assert docker[docker.index("--entrypoint") + 1] == "python3"
-    assert docker[-3:] == ["mcr.microsoft.com/azure-cli", "demo_synthetic_customer.py", "list"]
+    assert docker[-3:] == ["mcr.microsoft.com/azure-cli", "scripts/demo_synthetic_customer.py", "list"]
+    assert f"{ROOT}:/repo:ro" in docker and docker[docker.index("-w") + 1] == "/repo"
 
 
 def test_wrapper_mounts_the_harness_folder_and_rewrites_the_argument(tmp_path: Path) -> None:
@@ -115,3 +116,46 @@ def test_first_message_fails_unless_the_send_is_2xx_and_a_reply_appears() -> Non
 
     assert "isSend" in text and "sends[0].status >= 200 && sends[0].status < 300" in text
     assert "const ok = accepted && replied" in text
+
+
+# WC-190 R007, R008, R009: the walk scripts follow the screens, and the launcher runs the utility from the repository root.
+def test_every_sign_in_attempt_reads_a_fresh_csrf_token_and_waits_longer_after_a_429() -> None:
+    signin = (WALK / "signin.mjs").read_text()
+    start = signin.split("export async function startSignIn", 1)[1].split("export async function completeSignIn", 1)[0]
+
+    assert start.count('fetch("/api/auth/csrf")') == 1 and "const start = async () =>" in start
+    # The one csrf read sits inside start(), which the first attempt and every retry call.
+    assert start.index('fetch("/api/auth/csrf")') < start.index("let started = await start();")
+    assert "started.status === 429" in signin and "retryDelaysMs = [1500, 5000, 15000]" in start
+    assert 'waitForLoadState("networkidle"' in start
+
+
+def test_the_hire_walk_waits_for_the_billing_form_and_clicks_continue_by_role() -> None:
+    hire = (WALK / "hire.mjs").read_text()
+
+    assert "Loading your billing details" in hire and 'form[aria-label="Billing details"]' in hire
+    assert 'getByRole("button", { name: /save billing details/i })' in hire
+    assert 'getByRole("button", { name: /^continue$/i })' in hire
+    assert "providerFailure" in hire and "payments\\/create" in hire
+    assert "/employment-contract" not in (WALK / "walk.mjs").read_text()
+
+
+def test_the_utility_finds_its_parameters_file_from_its_own_location_and_the_launcher_runs_from_the_repository_root() -> None:
+    utility = (ROOT / "scripts/demo_synthetic_customer.py").read_text()
+    launcher = WRAPPER.read_text()
+
+    assert 'REPOSITORY_ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json"' in utility
+    assert 'Path("infrastructure/deployment-stacks' not in utility
+    assert '-v "$REPO:/repo:ro"' in launcher and "-w /repo" in launcher
+    assert (ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").exists()
+
+
+def test_the_revisit_journey_is_wired_into_the_walk_launcher_and_uses_the_shared_sign_in() -> None:
+    launcher = (ROOT / "scripts/run_demo_customer_walk.sh").read_text()
+    revisit = (WALK / "revisit.mjs").read_text()
+
+    assert 'elif [ "$JOURNEY" = revisit ]; then node revisit.mjs;' in launcher
+    assert 'from "./signin.mjs"' in revisit and 'run.persistent !== true' in revisit
+    for state in ("registered", "trial", "hire", "paused"):
+        assert f'"{state}"' in revisit or f"{state}:" in revisit
+    assert "/api/provider-connections" in revisit and "create your account to continue" in revisit

@@ -31,6 +31,7 @@ export const operationsRoutes: readonly Route[] = [
   { method: 'POST', pattern: new RegExp(`^blocked-messages/${id}/resolve$`) },
   { method: 'GET', pattern: /^pages$/ },
   { method: 'GET', pattern: /^customers$/ },
+  { method: 'POST', pattern: new RegExp(`^customers/${id}/relink-sign-in$`) },
   { method: 'POST', pattern: new RegExp(`^pages/${code}/acknowledge$`) },
   { method: 'GET', pattern: new RegExp(`^relationships/${id}/work-timeline$`) },
   { method: 'GET', pattern: new RegExp(`^relationships/${id}/spend-chain$`) },

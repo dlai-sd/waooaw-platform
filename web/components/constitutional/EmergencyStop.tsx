@@ -50,14 +50,14 @@ export function EmergencyStop({ contractId, activeSessionIds }: EmergencyStopPro
     : 'No active work to stop';
 
   return (
-    <div className="stop-control" aria-live="polite">
+    <div className="stop-control" aria-live="polite" data-state={status}>
       <button
         type="button"
         aria-label={ready && status === 'idle' ? 'Stop all agent work now' : message}
         onClick={stop}
         disabled={!ready || status === 'stopping' || status === 'confirmed'}
       >
-        <CircleStop aria-hidden="true" size={22} />
+        <CircleStop aria-hidden="true" size={16} />
         {message}
       </button>
     </div>

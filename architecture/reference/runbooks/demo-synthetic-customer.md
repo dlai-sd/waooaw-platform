@@ -39,6 +39,7 @@ Add `--harness-private DIR` to also write `run-state.json` so the journey harnes
 | `JOURNEY=firstmessage REL=<relationship> scripts/run_demo_customer_walk.sh` | Sends a first message. Exits 1 unless the send request itself is 2xx and a reply from the professional appears (later read acknowledgements do not count). |
 | `JOURNEY=hire`, then `JOURNEY=hiresetup REL=<relationship>`, then `JOURNEY=lifecycle ACTION=Pause\|Resume\|"Change plan"\|"End this Hire"` | The paid Hire, its setup, and the lifecycle actions. The Billing invoice row is checked at the end of `hiresetup` (Billing says "Not started yet" until setup ends); `lifecycle` waits for the Billing heading and exits 1 when the state after the action (Paused, Active, Ending or Ended) is not shown. |
 | `scripts/run_acceptance_with_synthetic_customers.sh JOURNEY` | Runs one customer-journey-acceptance journey locally in Docker against those customers; it reads the Key Vault secrets with `az` and `jq` through the same wrapper. |
+| `JOURNEY=revisit scripts/run_demo_customer_walk.sh <persistent run file>` | Signs in again as each persistent customer and checks the platform still knows them: not shown as a visitor, and a Trial agent, an Active Hire or a Paused Hire is still there as its state says. Exit 1 when one is not recognised or has lost something. |
 
 `WALK_USER` picks the customer (`A` or `B`); the wrapper passes it empty when unset and every script then uses its own default
 (one shared helper, `tests/demo-customer-walk/signin.mjs`, which also signs in: one csrf fetch, one retry when the start answers 503 or
@@ -80,3 +81,39 @@ is registered as synthetic, Business Platform answers the WhatsApp registration 
   so two throwaway customers never share a number.
 - `JOURNEY=register scripts/run_demo_customer_walk.sh` enters that number and the code, confirms it and completes registration.
 - The real WhatsApp delivery (`waooaw_registration_otp`) is a separate, Founder-approved live check with a real number.
+
+## Returning customers (persistent customers)
+
+Throwaway customers are created and deleted in one run, so they can never show what a deployment or a restart does to a person
+who registered earlier. Persistent customers can (WC-190). They are kept by `delete --all` and checked after every deployment.
+
+```bash
+scripts/run_demo_synthetic_customer.sh create --persistent --count 4   # run id persistent01; states A registered, B trial, C hire, D paused
+# Put each in its state once, with the walk journeys (WALK_USER picks the customer):
+#   A: JOURNEY=register          B: JOURNEY=register then JOURNEY=trial
+#   C: JOURNEY=register, JOURNEY=hire, JOURNEY=hiresetup REL=<relationship>      D: as C, then JOURNEY=lifecycle ACTION=Pause
+# After every deployment and every Start:
+scripts/run_demo_synthetic_customer.sh verify-persistent               # same Keycloak user id for each? exit 1 when one changed or is missing
+JOURNEY=revisit scripts/run_demo_customer_walk.sh /workspaces/.synthetic-customers/persistent01.json test-results/revisit
+scripts/run_demo_synthetic_customer.sh delete --all --include-persistent   # only when the Founder wants them gone
+```
+
+Why the id check matters: the platform binds a customer to the Keycloak user id (`sub`). A deployment that deletes and
+recreates a user gives it a new id, and the registered customer is then shown as a visitor (the log says
+`Customer session decision kind=registration-required`). The Keycloak migration job now stops a deployment that changes the id
+of a kept user; `verify-persistent` and the revisit journey prove it from the outside.
+
+When it happens to a real Demo customer: the Founder opens Operations, Customers, finds the customer, and presses
+"Re-link sign-in" (a fresh sign-in is asked first). The platform asks Keycloak which one enabled, email-verified user holds the
+customer's stored Google subject and binds the same account to it. If the customer has not signed in since the user was
+recreated, the answer is "No new sign-in was found": ask them to sign in once with the same Google account, then press it again.
+Every other answer changes nothing and says why.
+
+## Secrets the Founder can see and check
+
+Azure Key Vault screen (Founder, Azure sign-in): lists the secret names with their type, last update and who wrote them; an
+identifier (a name ending in `key-id`, `client-id`, `app-id`, `account-id`, `tenant-id`, `username`, `url`, `host` or `domain`)
+is shown in full; a credential is shown as its last four characters, length and a fingerprint (to compare with a provider
+dashboard without showing it); "Show full value" needs a fresh Google or multi-factor sign-in and writes one audit line (name
+and version, never the value); "Test Razorpay keys" makes one read-only call to Razorpay with the pair in the vault and says what
+it answered. A changed value reaches an app only when that app restarts or is deployed again.

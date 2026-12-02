@@ -534,6 +534,13 @@ builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.Operations.ICustomerDirectory,
     Waooaw.BusinessPlatform.Services.Operations.CustomerDirectoryService
 >();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.Operations.ISignInRelink,
+    Waooaw.BusinessPlatform.Services.Operations.SignInRelinkService
+>();
+builder.Services.AddTransient<IBrokerUserLookup>(provider =>
+    provider.GetRequiredService<VerifiedIdentityProofAdapter>()
+);
 builder.Services.AddSingleton<
     Waooaw.BusinessPlatform.Services.Operations.ISpendChainReader,
     Waooaw.BusinessPlatform.Services.Operations.UnavailableSpendChainReader

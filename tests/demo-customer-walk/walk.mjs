@@ -46,7 +46,7 @@ for (const path of ["/api/identity/session", "/api/identity/account", "/api/iden
 }
 const authKeys = await page.evaluate(async () => { const x = await (await fetch("/api/auth/session")).json(); return { keys: Object.keys(x), authenticated: x.authenticated, founder: x.founder, error: x.error }; });
 findings.push({ page: "/api/auth/session", ...authKeys });
-const routes = ["/home", "/marketplace", "/professionals/mine", "/profile", "/settings", "/alerts", "/connections", "/billing", "/employment-contract", "/admin/operations", "/founder", "/admin/pricing"];
+const routes = ["/home", "/marketplace", "/professionals/mine", "/profile", "/settings", "/alerts", "/connections", "/billing", "/admin/operations", "/founder", "/admin/pricing"];
 let n = 1;
 for (const route of routes) {
   current = route;

@@ -17,6 +17,8 @@ import {
   readResolutions,
   readSpendChain,
   readTimeline,
+  relinkOutcomeCopy,
+  relinkSignIn,
   resolveBlocked,
   type BlockedMessage,
   type CustomerEntry,
@@ -107,6 +109,7 @@ type TabId = 'overview' | 'blocked' | 'pages' | 'customers' | 'work';
 
 const resolveKey = 'operations.resolve';
 const acknowledgeKey = 'operations.acknowledge';
+const relinkKey = 'operations.relink';
 
 // Each read is loading, loaded or failed on its own, so a failed read is never shown as an empty list.
 type Remote<T> =
@@ -246,7 +249,7 @@ function ChainLookup() {
 }
 
 // Who has signed in and who has registered: the latest ten first, filtered, one page at a time by cursor.
-function CustomersPanel() {
+function CustomersPanel({ onRelink }: { onRelink: (registrationId: string) => void }) {
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [status, setStatus] = useState<CustomerStatus | ''>('');
@@ -339,6 +342,7 @@ function CustomersPanel() {
                 <th scope="col">First seen</th>
                 <th scope="col">Last active</th>
                 <th scope="col">Registered</th>
+                <th scope="col">Sign-in</th>
               </tr>
             </thead>
             <tbody>
@@ -351,6 +355,20 @@ function CustomersPanel() {
                   <td>{when(customer.firstSeenAt)}</td>
                   <td>{when(customer.lastActiveAt)}</td>
                   <td>{customer.registeredAt ? when(customer.registeredAt) : '-'}</td>
+                  <td>
+                    {customer.status === 'REGISTERED' ? (
+                      <button
+                        aria-label={`Re-link sign-in for ${customer.displayName || 'this customer'}`}
+                        className="secondary-link"
+                        onClick={() => onRelink(customer.registrationId)}
+                        type="button"
+                      >
+                        Re-link sign-in
+                      </button>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -436,6 +454,23 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
     else setError(result.reason === 'forbidden' ? copy.forbidden : copy.failed);
   }
 
+  async function relink(registrationId: string) {
+    setNotice(undefined);
+    setError(undefined);
+    setStepUp(null);
+    const result = await relinkSignIn(registrationId);
+    if (result.ok) setNotice(relinkOutcomeCopy[result.data.outcome] ?? relinkOutcomeCopy.NOT_ELIGIBLE);
+    else if (result.reason === 'step-up') setStepUp({ key: relinkKey, payload: { registrationId } });
+    else if (result.reason === 'forbidden') setError(copy.forbidden);
+    else setError(relinkOutcomeCopy[result.code ?? ''] ?? copy.failed);
+  }
+
+  const resumingRelink = useResumeAfterStepUp<{ registrationId?: unknown }>(relinkKey, async (payload) => {
+    if (typeof payload.registrationId !== 'string' || !idPattern.test(payload.registrationId)) return;
+    setTab('customers');
+    await relink(payload.registrationId);
+  });
+
   const resumingResolve = useResumeAfterStepUp<unknown>(resolveKey, async (payload) => {
     const pending = asPendingResolve(payload);
     if (!pending) return;
@@ -500,7 +535,9 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
           </button>
         ))}
       </div>
-      <output aria-live="polite">{resumingResolve || resumingAcknowledge ? stepUpResumingText : (notice ?? '')}</output>
+      <output aria-live="polite">
+        {resumingResolve || resumingAcknowledge || resumingRelink ? stepUpResumingText : (notice ?? '')}
+      </output>
       {error ? <p role="alert">{error}</p> : null}
       {stepUp ? (
         <>
@@ -697,7 +734,7 @@ export function OperationsConsole({ canResolve }: { canResolve: boolean }) {
             </ul>
           </section>
         ) : null}
-        {tab === 'customers' ? <CustomersPanel /> : null}
+        {tab === 'customers' ? <CustomersPanel onRelink={(registrationId) => void relink(registrationId)} /> : null}
         {tab === 'work' ? <ChainLookup /> : null}
       </div>
     </div>
