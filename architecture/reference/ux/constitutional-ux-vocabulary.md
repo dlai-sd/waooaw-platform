@@ -9,6 +9,8 @@
 
 ---
 
+> **Amended 2026-12-02 (WC-193):** the logged-out public home page follows `public-home-theme-amendment.md`, which amends sections 2.3, 2.5, 2.6, 3.2, 3.3, 4.0, 6.1, 9.3 and 10.1 for that surface. Read the amendment before applying those sections to public pages.
+
 ## Purpose
 
 This document defines the visual, interaction, language, and constitutional vocabulary for the WAOOAW customer portal. It is the single reference that governs every design decision — from a button label to a color token to the way the platform communicates its constitutional principles to a farmer in Vidarbha.

@@ -27,7 +27,7 @@ const expectedKeys = {
     'publicNavigation',
     'footerGroups',
   ],
-  theme: ['brandBlue', 'brandGreen', 'brandOrange', 'brandNavy', 'radius', 'duration'],
+  theme: ['brandBlue', 'brandGreen', 'brandOrange', 'brandNavy', 'cta', 'sector', 'radius', 'duration'],
   marketing: ['policyVersion', 'attributionWindowMinutes', 'ga4', 'serverGtm', 'meta'],
 };
 
@@ -62,9 +62,15 @@ export function validatePublicConfiguration(configuration: PublicConfiguration):
     new Set(navigation.map(({ href }) => href)).size !== navigation.length
   )
     errors.push('NAVIGATION_INVALID');
-  const colorValues = Object.entries(configuration.theme)
-    .filter(([key]) => key.startsWith('brand'))
-    .map(([, value]) => value);
+  const colorValues = [
+    ...Object.entries(configuration.theme)
+      .filter(([key]) => key.startsWith('brand'))
+      .map(([, value]) => value),
+    ...Object.values((configuration.theme.cta ?? {}) as Record<string, unknown>),
+    ...Object.values((configuration.theme.sector ?? {}) as Record<string, Record<string, unknown>>).flatMap((value) =>
+      Object.values(value)
+    ),
+  ];
   if (colorValues.some((value) => typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)))
     errors.push('THEME_COLOR_INVALID');
   const localeKeys = Object.keys(configuration.messages).sort();

@@ -87,7 +87,7 @@ test('WC094-A01: logout clears WAOOAW state and returns through Keycloak to the 
 
   await expect.poll(() => logoutContinuationStatus).toBe(303);
   await expect(page).toHaveURL(`${baseURL}/`);
-  await expect(page.getByRole('heading', { name: 'Grow your business with WAOOAW AI professionals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hire. Tune. Work. Trust.' })).toBeVisible();
   await expect
     .poll(async () => context.cookies())
     .toEqual(

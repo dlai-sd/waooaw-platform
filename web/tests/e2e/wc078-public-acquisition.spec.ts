@@ -30,149 +30,115 @@ test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: 'waooaw-locale', value: 'en', url: baseURL }]);
 });
 
-test('WC093-A02 WC093-A03 WC093-A08: orbit renders four cards with reduced motion, responsive controls, and RTL safety', async ({
+test('WC193-R002 R003 R005: home renders the approved composition with reduced motion, compact layout, and RTL safety', async ({
   context,
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Grow your business with WAOOAW AI professionals' })).toBeVisible();
-  const orbit = page.getByRole('main').locator('.orbit-showcase');
-  await expect(orbit).toBeVisible();
-  await expect(orbit.locator('.orbit-card')).toHaveCount(4);
-  await expect(orbit.locator('.orbit-card.front')).toHaveCount(1);
-  await expect(orbit.locator('.orbit-card.front')).toContainText('Digital Marketing Agent');
-  await expect(page.getByRole('button', { name: 'Previous professional' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next professional' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next professional' }).press('Enter');
-  await expect(orbit.locator('.orbit-card.front')).toContainText('Agriculture AI Expert');
-  const compactGeometry = await orbit.evaluate((node) => {
-    const cards = [...node.querySelectorAll('.orbit-card')];
-    const front = node.querySelector('.orbit-card.front');
-    if (!(front instanceof HTMLElement)) throw new Error('Front orbit card is required');
-    const frontRect = front.getBoundingClientRect();
-    const contentBottom = Math.max(...[...front.children].map((child) => child.getBoundingClientRect().bottom));
-    return {
-      cardHeights: cards.map((card) => (card instanceof HTMLElement ? card.offsetHeight : 0)),
-      contentClipped: contentBottom > frontRect.bottom - 12,
-    };
-  });
-  expect(new Set(compactGeometry.cardHeights).size).toBe(1);
-  expect(compactGeometry.contentClipped).toBe(false);
+  await expect(page.getByRole('heading', { level: 1, name: 'Hire. Tune. Work. Trust.' })).toBeVisible();
+  for (const name of ['Welcome', 'Hire', 'Onboard', 'Run']) await expect(page.getByRole('tab', { name })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Welcome' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Illustrative preview')).toHaveCount(0);
+  for (const heading of [
+    'One platform. Many professions.',
+    'You steer. It works.',
+    'WhatsApp for the work. The web for the wheel.',
+    'An expert who never goes off-script.',
+  ])
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause scrolling captions' })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
     false
   );
-  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc093-orbit-mobile-reduced.png') });
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc193-home-compact-reduced.png') });
   await page.setViewportSize({ width: 768, height: 1024 });
-  await expect(page.getByRole('button', { name: 'Previous professional' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Next professional' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
     false
   );
   await context.addCookies([{ name: 'waooaw-locale', value: 'ur', url: baseURL }]);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('main').locator('.orbit-card.front')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Welcome' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(
     false
   );
 });
 
-test('WC093-A01 WC093-A03 WC093-A04 WC093-A05: laptop orbit navigates left-to-right with quiet theme controls and no sticky edge', async ({
+test('WC193-R002 R004 R005: hero tabs, captions pause and the tuning demonstration are operable on a laptop', async ({
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.setViewportSize({ width: 1365, height: 617 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Reject optional' }).click();
-  const intro = page.locator('.public-intro-wc078');
-  const orbit = page.getByRole('main').locator('.orbit-showcase');
-  const front = orbit.locator('.orbit-card.front');
-  const previous = page.getByRole('button', { name: 'Previous professional' });
-  const next = page.getByRole('button', { name: 'Next professional' });
-  await expect(front).toContainText('Digital Marketing Agent');
-  await previous.click();
-  await expect(front).toContainText('Share Market Trading Expert');
-  await next.click();
-  await expect(front).toContainText('Digital Marketing Agent');
-  const geometry = await intro.evaluate((node) => {
-    const introRect = node.getBoundingClientRect();
-    const orbitElement = node.querySelector('.orbit-showcase');
-    const stageElement = node.querySelector('.orbit-stage');
-    const frontElement = node.querySelector('.orbit-card.front');
-    const backElement = node.querySelector('.orbit-card.back');
-    const commandElement = node.querySelector('.command-row');
-    if (!orbitElement || !stageElement || !frontElement || !backElement || !commandElement)
-      throw new Error('Hero geometry elements are required');
-    const orbitRect = orbitElement.getBoundingClientRect();
-    const frontRect = frontElement.getBoundingClientRect();
-    const commandRect = commandElement.getBoundingClientRect();
-    return {
-      bottom: introRect.bottom,
-      cardHeights: [...node.querySelectorAll('.orbit-card')].map((card) =>
-        card instanceof HTMLElement ? card.offsetHeight : 0
-      ),
-      frontWidthRatio: (frontElement as HTMLElement).offsetWidth / (stageElement as HTMLElement).clientWidth,
-      rearOpacity: Number((backElement as HTMLElement).style.opacity),
-      showcaseOffsetHeight: (orbitElement as HTMLElement).offsetHeight,
-      showcaseTranslateY: new DOMMatrixReadOnly(getComputedStyle(orbitElement).transform).m42,
-      commandCollision:
-        commandRect.left < frontRect.right &&
-        commandRect.right > frontRect.left &&
-        commandRect.top < frontRect.bottom &&
-        commandRect.bottom > frontRect.top,
-      orbitLeft: orbitRect.left,
-      orbitRight: orbitRect.right,
-      viewportWidth: document.documentElement.clientWidth,
-    };
-  });
-  expect(geometry.bottom).toBeLessThanOrEqual(618);
-  expect(new Set(geometry.cardHeights).size).toBe(1);
-  expect(geometry.frontWidthRatio).toBeCloseTo(1.1232, 3);
-  expect(geometry.rearOpacity).toBeCloseTo(0.352, 3);
-  expect(geometry.showcaseTranslateY / geometry.showcaseOffsetHeight).toBeCloseTo(0.2, 2);
-  expect(geometry.commandCollision).toBe(false);
-  expect(geometry.orbitLeft).toBeGreaterThanOrEqual(0);
-  expect(geometry.orbitRight).toBeLessThanOrEqual(geometry.viewportWidth);
-  for (const control of [previous, next]) {
-    const background = await control.evaluate((element) => getComputedStyle(element).backgroundColor);
-    expect(background).not.toBe('rgb(0, 0, 0)');
-    expect(background, 'orbit controls must retain a translucent alpha channel').toMatch(
-      /(?:rgba\([^)]*,\s*0?\.[0-9]+\)|\/\s*0?\.[0-9]+\))/
-    );
-  }
-  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc093-home-laptop-light.png') });
+  const tabs = page.getByRole('tablist', { name: 'Preview' });
+  await expect(tabs.getByRole('tab')).toHaveCount(4);
+  await page.getByRole('tab', { name: 'Welcome' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Hire' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Hire' }).getByRole('img')).toBeVisible();
+  expect(
+    await page
+      .getByRole('tabpanel', { name: 'Hire' })
+      .getByRole('img')
+      .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)
+  ).toBe(true);
+  await page.getByRole('tab', { name: 'Run' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Run' })).toContainText('Run your business');
+
+  const pause = page.getByRole('button', { name: 'Pause scrolling captions' });
+  await pause.click();
+  await expect(page.getByRole('button', { name: 'Resume scrolling captions' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pm-captions-track')).toHaveCSS('animation-play-state', 'paused');
+
+  const tune = page.getByRole('region', { name: 'Illustrative tuning panel' });
+  await tune.scrollIntoViewIfNeeded();
+  await tune.getByRole('button', { name: 'Bookings' }).click();
+  await expect(tune.getByRole('button', { name: 'Bookings' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tune).toContainText('You’re in control');
+  await tune.getByRole('checkbox', { name: 'Ad boost' }).check();
+  await expect(tune).toContainText('Ad boost proposed for your approval');
+
+  await page.getByRole('button', { name: 'See the preview above ↑' }).click();
+  await expect(page.getByRole('tab', { name: 'Run' })).toHaveAttribute('aria-selected', 'true');
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc193-home-laptop.png') });
+
   const html = page.locator('html');
   const initialTheme = await html.getAttribute('data-theme');
   await page.getByRole('button', { name: new RegExp(`${messages.en.darkTheme}|${messages.en.lightTheme}`) }).click();
   await expect.poll(() => html.getAttribute('data-theme')).not.toBe(initialTheme);
-  expect(await next.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgb(0, 0, 0)');
-  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc093-home-laptop-dark.png') });
+  await page.screenshot({ animations: 'disabled', path: testInfo.outputPath('wc193-home-laptop-other-theme.png') });
   await page.evaluate(() => scrollTo(0, 500));
   await expect(page.locator('html')).toHaveAttribute('data-header-scrolled', 'true');
   await page.evaluate(() => scrollTo(0, 0));
   await expect(page.locator('html')).toHaveAttribute('data-header-scrolled', 'false');
-  expect(await page.locator('.top-bar').evaluate((element) => getComputedStyle(element).borderBottomWidth)).toBe('0px');
 });
 
-test('VRA-09: hero and final CTAs share one truthful primary/secondary command hierarchy', async ({ page }) => {
+test('VRA-09 WC193-R001: every acquisition command uses the one CTA colour and no other command does', async ({
+  page,
+}) => {
   await page.goto('/');
-  const primaries = page.locator('a.primary-link[href="/professionals"]');
-  const secondaries = page.locator('a.secondary-link[href="/register"]');
-  await expect(primaries).toHaveCount(2);
-  await expect(secondaries).toHaveCount(2);
-  for (const link of await primaries.all())
-    expect(await link.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
-  for (const link of await secondaries.all())
-    expect(await link.evaluate((element) => getComputedStyle(element).borderStyle)).toBe('solid');
+  const ctas = page.locator('a.pm-btn-cta');
+  await expect(ctas).toHaveCount(4);
+  const colours = new Set<string>();
+  for (const link of await ctas.all()) {
+    await expect(link).toHaveAttribute('href', '/register');
+    colours.add(await link.evaluate((element) => getComputedStyle(element).backgroundColor));
+  }
+  expect(colours.size).toBe(1);
+  const ctaColour = [...colours][0];
+  for (const ghost of await page.locator('a.pm-btn-ghost').all())
+    expect(await ghost.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(ctaColour);
 });
 
-test('VRA-07: Platform DNA names Yashus, DLAI Satellite Data, and WAOOAW with visible roles', async ({ page }) => {
+test('WC193-R009: home has no Platform DNA band and About still tells the lineage', async ({ page }) => {
   await page.goto('/');
-  const dna = page.locator('.platform-dna');
-  await expect(dna).toBeVisible();
-  for (const name of ['Yashus', 'DLAI Satellite Data', 'WAOOAW']) await expect(dna).toContainText(name);
+  await expect(page.getByRole('heading', { name: 'Built through a connected institutional lineage.' })).toHaveCount(0);
+  await expect(page.locator('.platform-dna')).toHaveCount(0);
+  await page.goto('/about');
+  await expect(page.getByRole('main')).toContainText('Platform DNA');
 });
 
 test('VR-05 regression, VRA-02: cookie preferences remain reachable from the footer and no duplicate getting-started heading renders', async ({
@@ -349,7 +315,11 @@ test('PA-ACC-16: keyboard and axe checks pass across the public acquisition surf
     await skipLink.press('Enter');
     await expect(page.locator('#main-content')).toBeFocused();
     await page.locator('body').evaluate(async () => {
-      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+      // WC-193 (A7): the pausable capability captions loop forever; only finite animations must settle.
+      const finite = document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY);
+      await Promise.allSettled(finite.map((animation) => animation.finished));
     });
     const results = await new AxeBuilder({ page }).analyze();
     expect(
@@ -422,10 +392,6 @@ test('PA-ACC-05 PA-ACC-14: locale, theme, security headers, and PWA policy are c
 });
 
 test('PA-ACC-02 PA-ACC-08: legal source and sole-contact projection render in production', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Built through a connected institutional lineage.' })).toBeVisible();
-  await expect(page.locator('.platform-dna')).toContainText('Yashus');
-  await expect(page.locator('.platform-dna')).toContainText('DLAI Satellite Data');
   await page.goto('/privacy');
   await expect(
     page.getByRole('heading', { name: 'The Three-Ledger Model — Your Constitutional Ownership' })

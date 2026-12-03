@@ -12,6 +12,8 @@
 
 This contract maps the ratified WAOOAW visual vocabulary into the public, authentication, customer, Founder, and shared-system surfaces defined by WC-034. It does not replace the constitutional UX vocabulary. If this contract, a static HTML design input, or a component example conflicts with that vocabulary, the vocabulary controls.
 
+> **Amended 2026-12-02 (WC-193):** `public-home-theme-amendment.md` adds the midnight public theme, the `--color-cta` and sector colour tokens, the Feature heading type role, WebP hero illustrations, a user-activated tab set and pausable captions for the logged-out public home. The approved template is `architecture/reference/ux/home-template/`.
+
 ## Static HTML Review Status
 
 | Artifact | Founder decision | Architecture treatment |

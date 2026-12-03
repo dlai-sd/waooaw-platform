@@ -6,6 +6,7 @@ import { AcquisitionController } from '@/components/public/AcquisitionController
 import { ConsentController } from '@/components/public/ConsentController';
 import { AppShell } from '@/components/shell/AppShell';
 import { getRequestI18n } from '@/lib/i18n-server';
+import './public-home.css';
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const { messages } = await getRequestI18n();

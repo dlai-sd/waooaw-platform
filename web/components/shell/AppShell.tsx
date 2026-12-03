@@ -5,11 +5,10 @@ import { AnnouncementBar } from '@/components/public/AnnouncementBar';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { siteConfig } from '@/config/site';
 import type { Messages } from '@/lib/i18n';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Brand } from './Brand';
 import { ExperienceControls } from './ExperienceControls';
-import { HeaderScrollState } from './HeaderScrollState';
+import { PublicHeader } from './PublicHeader';
 
 type ShellVariant = 'public' | 'auth' | 'customer' | 'founder';
 
@@ -35,37 +34,20 @@ export function AppShell({
   variant: ShellVariant;
 }) {
   const publicLinks = siteConfig.publicNavigation;
-  const hasTopBar = variant === 'public' || variant === 'auth';
+  const hasTopBar = variant === 'auth';
   return (
     <>
-      <div className={`app-shell app-shell-${variant}`}>
+      <div className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}`}>
         <a className="skip-link" href="#main-content">
           {messages.skipToContent}
         </a>
         {variant === 'public' ? <AnnouncementBar announcement={siteConfig.announcement} /> : null}
+        {variant === 'public' ? <PublicHeader links={publicLinks} messages={messages} /> : null}
         {hasTopBar ? (
           <header className="top-bar">
-            {variant === 'public' ? <HeaderScrollState /> : null}
             <Brand />
-            {variant === 'public' ? (
-              <nav aria-label={messages.publicNavigation}>
-                {publicLinks.map((link) => (
-                  <a key={link.href} href={link.href}>
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
-            ) : null}
             <div className="top-actions">
               <ExperienceControls messages={messages} />
-              {variant === 'public' ? (
-                <>
-                  <Link href="/login">{messages.login}</Link>
-                  <Link className="primary-link" href="/register">
-                    {messages.register}
-                  </Link>
-                </>
-              ) : null}
               {headerStatus}
             </div>
           </header>

@@ -54,6 +54,42 @@
   --color-surface-translucent: rgb(17 24 32 / 88%);
 }
 
+/* WC-193 public home tokens (amendments A1 to A3): light values here, midnight values in the dark block below. */
+:root {
+  --color-cta: #b45f00;
+  --color-cta-text: #ffffff;
+  --color-sector-marketing: #1a66c2;
+  --color-sector-farming: #1b6b17;
+  --color-sector-learning: #0f766e;
+  --color-sector-markets: #5b3fb0;
+  --public-stage: #f4f7fb;
+  --public-panel: #ffffff;
+  --public-panel-raised: #eef3f9;
+  --public-line: #cfdae6;
+  --public-ink: #1e3352;
+  --public-muted: #4b5f74;
+  --public-accent: #1a66c2;
+  --public-on-image: #f1f5f9;
+  --public-image-scrim: #070a12;
+}
+:root[data-theme="dark"] {
+  --color-cta: #ff9f1c;
+  --color-cta-text: #1a0f00;
+  --color-sector-marketing: #6aa8ff;
+  --color-sector-farming: #6cd55a;
+  --color-sector-learning: #2dd4bf;
+  --color-sector-markets: #b79cff;
+  --public-stage: #070a12;
+  --public-panel: #0e1424;
+  --public-panel-raised: #131b30;
+  --public-line: #26304a;
+  --public-ink: #eef2f8;
+  --public-muted: #a3afc4;
+  --public-accent: #8bbcff;
+  --public-on-image: #f1f5f9;
+  --public-image-scrim: #070a12;
+}
+
 @media (max-width: 720px) {
   .workspace-families {
     grid-template-columns: 1fr;
