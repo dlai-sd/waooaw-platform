@@ -889,6 +889,7 @@ builder
     .Bind(builder.Configuration.GetSection(AcceptanceSyntheticOptions.SectionName))
     .ValidateOnStart();
 builder.Services.AddSingleton<ISyntheticAcceptanceRegistry, PostgresSyntheticAcceptanceRegistry>();
+builder.Services.AddScoped<AcceptanceOperationSeeder>();
 builder.Services.AddSingleton<ISyntheticVerificationCode, SyntheticVerificationCode>();
 builder.Services.AddSingleton<SyntheticTenantInheritance>();
 builder.Services.AddSingleton<ISyntheticDeliveryGate, SyntheticDeliveryGate>();
@@ -1237,6 +1238,26 @@ builder.Services.AddScoped<
     Waooaw.BusinessPlatform.Services.AgentOperation.PolicyOperationAlertSink
 >();
 builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.AgentOperationService>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.AgentOperation.IOperationCallerFactory,
+    Waooaw.BusinessPlatform.Services.AgentOperation.WorkbenchOperationCallerFactory
+>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.AgentOperation.IPlanSnapshotSource,
+    Waooaw.BusinessPlatform.Services.AgentOperation.OperationPlanSnapshotSource
+>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.AgentOperation.IOperationConversationNotice,
+    Waooaw.BusinessPlatform.Services.AgentOperation.ConversationOperationNotice
+>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.AgentOperation.IPlanChannelEnvironment,
+    Waooaw.BusinessPlatform.Services.AgentOperation.WorkbenchPlanChannelEnvironment
+>();
+builder.Services.AddScoped<
+    Waooaw.BusinessPlatform.Services.AgentOperation.IWhatsAppPlanChannel,
+    Waooaw.BusinessPlatform.Services.AgentOperation.WhatsAppPlanChannel
+>();
 builder.Services.AddScoped<IWorkbenchWhatsAppResponder, WorkbenchWhatsAppResponder>();
 
 // ── Voice Contributions — WC-062 / GOAL-005 F6 ─────────────────────────────

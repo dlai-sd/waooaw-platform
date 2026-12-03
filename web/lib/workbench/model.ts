@@ -103,6 +103,7 @@ function themePage(node: ItemView, kind: 'themeMonth' | 'themeWeek', week?: numb
     lockedVersion: node.approvedVersionNo,
     readOnly: false,
     itemIds: [node.itemId],
+    channel: node.updatedChannel,
     week,
   };
 }
@@ -120,6 +121,7 @@ function postPage(post: ItemView): WbPage {
     lockedVersion: post.approvedVersionNo,
     readOnly: false,
     itemIds: [post.itemId],
+    channel: post.updatedChannel,
     date,
   };
 }

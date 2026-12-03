@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C6-05
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007
 // Constitutional basis: C-001, C-059, C-063, ADR-051
 
 import { render, screen } from '@testing-library/react';
@@ -47,6 +48,11 @@ jest.mock('@/lib/api/operation', () => ({ getOperationFrame: jest.fn() }));
 jest.mock('@/components/customer-workbench/CustomerWorkbench', () => ({
   CustomerWorkbench: (props: { relationshipId: string; today: string }) => (
     <output data-testid="customer-workbench">{`${props.relationshipId}|${props.today.length}`}</output>
+  ),
+}));
+jest.mock('@/components/customer-workbench/HandoffEntry', () => ({
+  HandoffEntry: (props: { relationshipId: string; token: string; today: string }) => (
+    <output data-testid="handoff-entry">{`${props.relationshipId}|${props.token}|${props.today.length}`}</output>
   ),
 }));
 jest.mock('@/components/relationships/RelationshipWorkspace', () => ({
@@ -118,6 +124,27 @@ describe('relationship page', () => {
 
     render(await RelationshipPage({ params, searchParams: Promise.resolve({ surface: 'overview' }) }));
     expect(screen.getByTestId('workbench')).toBeInTheDocument();
+  });
+
+  it('hands a one-time link to the browser to redeem when the agent declares its modes, and never opens the old shell first', async () => {
+    arrange('ACTIVE', { state: 'available', snapshot: {} as never });
+    jest.mocked(getOperationFrame).mockResolvedValueOnce({ modes: [] } as never);
+
+    render(await RelationshipPage({ params, searchParams: Promise.resolve({ handoff: 'h-test' }) }));
+
+    expect(screen.getByTestId('handoff-entry')).toHaveTextContent(`${relationshipId}|h-test|10`);
+    expect(screen.queryByTestId('workbench')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('customer-workbench')).not.toBeInTheDocument();
+  });
+
+  it('keeps a one-time link on the old workbench when the agent declares no modes', async () => {
+    arrange('ACTIVE', { state: 'available', snapshot: {} as never });
+    jest.mocked(getOperationFrame).mockResolvedValueOnce(null);
+
+    render(await RelationshipPage({ params, searchParams: Promise.resolve({ handoff: 'h-test' }) }));
+
+    expect(screen.getByTestId('workbench')).toHaveTextContent(`${relationshipId}|h-test|Workbench`);
+    expect(screen.queryByTestId('handoff-entry')).not.toBeInTheDocument();
   });
 
   it('ignores a repeated handoff parameter and uses the customer language', async () => {

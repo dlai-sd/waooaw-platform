@@ -10,8 +10,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,12 +39,17 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
 
     public void Dispose() => _signer.Dispose();
 
-    private async Task<(WebApplication App, HttpClient Client)> HostAsync(bool enabled)
+    private async Task<(WebApplication App, HttpClient Client)> HostAsync(
+        bool enabled,
+        AcceptanceOperationSeeder? seeder = null
+    )
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
-        builder.Services.AddControllers().AddApplicationPart(typeof(AcceptanceSyntheticController).Assembly);
+        builder
+            .Services.AddControllers()
+            .AddApplicationPart(typeof(AcceptanceSyntheticController).Assembly);
         builder
             .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -59,8 +64,12 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
                 };
             });
         builder.Services.AddAuthorization();
-        builder.Services.AddSingleton(Options.Create(new AcceptanceSyntheticOptions { Enabled = enabled }));
+        builder.Services.AddSingleton(
+            Options.Create(new AcceptanceSyntheticOptions { Enabled = enabled })
+        );
         builder.Services.AddSingleton<ISyntheticAcceptanceRegistry>(_registry);
+        if (seeder is not null)
+            builder.Services.AddSingleton(seeder);
         var app = builder.Build();
         app.UseRouting();
         app.UseAuthentication();
@@ -70,7 +79,10 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
             context =>
                 !context.Items.ContainsKey(CustomerMembershipMiddleware.JourneyItem)
                 && !context.Items.ContainsKey(CustomerMembershipMiddleware.StaffItem)
-                && context.GetEndpoint()?.Metadata.GetMetadata<AcceptanceProvisionerRouteAttribute>() is null,
+                && context
+                    .GetEndpoint()
+                    ?.Metadata.GetMetadata<AcceptanceProvisionerRouteAttribute>()
+                    is null,
             branch => branch.UseTenantIsolation()
         );
         app.MapControllers();
@@ -85,13 +97,30 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         params Claim[] extra
     )
     {
-        var claims = new List<Claim> { new("sub", "svc-acceptance-provisioner"), new("azp", client) };
+        var claims = new List<Claim>
+        {
+            new("sub", "svc-acceptance-provisioner"),
+            new("azp", client),
+        };
         if (realmAccess is not null)
         {
             // A malformed claim can only travel as a string; a well-formed one travels as a JSON object like Keycloak's.
             var wellFormed = true;
-            try { JsonDocument.Parse(realmAccess).Dispose(); } catch (JsonException) { wellFormed = false; }
-            claims.Add(new Claim("realm_access", realmAccess, wellFormed ? JsonClaimValueTypes.Json : ClaimValueTypes.String));
+            try
+            {
+                JsonDocument.Parse(realmAccess).Dispose();
+            }
+            catch (JsonException)
+            {
+                wellFormed = false;
+            }
+            claims.Add(
+                new Claim(
+                    "realm_access",
+                    realmAccess,
+                    wellFormed ? JsonClaimValueTypes.Json : ClaimValueTypes.String
+                )
+            );
         }
         claims.AddRange(extra);
         var now = DateTime.UtcNow;
@@ -101,7 +130,10 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
             claims,
             now.AddSeconds(-1),
             now.AddMinutes(10),
-            new SigningCredentials(new RsaSecurityKey(signer ?? _signer), SecurityAlgorithms.RsaSha256)
+            new SigningCredentials(
+                new RsaSecurityKey(signer ?? _signer),
+                SecurityAlgorithms.RsaSha256
+            )
         );
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
@@ -123,9 +155,13 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
     }
 
     private static async Task<string> CodeAsync(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("code").GetString()!;
+        JsonDocument
+            .Parse(await response.Content.ReadAsStringAsync())
+            .RootElement.GetProperty("code")
+            .GetString()!;
 
-    private static string SubjectPath(string runId = RunId) => $"/internal/v1/acceptance/runs/{runId}/synthetic-subjects";
+    private static string SubjectPath(string runId = RunId) =>
+        $"/internal/v1/acceptance/runs/{runId}/synthetic-subjects";
 
     private static string SubjectBody(string subject = Subject) => $"{{\"subject\":\"{subject}\"}}";
 
@@ -142,17 +178,40 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         {
             foreach (var body in new[] { SubjectBody(), "not json", "{\"unknown\":1}" })
             {
-                using var response = await SendAsync(client, HttpMethod.Post, SubjectPath(), token, body);
+                using var response = await SendAsync(
+                    client,
+                    HttpMethod.Post,
+                    SubjectPath(),
+                    token,
+                    body
+                );
                 Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
                 Assert.Equal("ACCEPTANCE_SYNTHETIC_DISABLED", await CodeAsync(response));
             }
-            using var recipient = await SendAsync(client, HttpMethod.Put, $"/internal/v1/acceptance/runs/{RunId}/sandbox-recipients", token, "{}");
+            using var recipient = await SendAsync(
+                client,
+                HttpMethod.Put,
+                $"/internal/v1/acceptance/runs/{RunId}/sandbox-recipients",
+                token,
+                "{}"
+            );
             Assert.Equal(HttpStatusCode.NotFound, recipient.StatusCode);
-            using var delete = await SendAsync(client, HttpMethod.Delete, $"/internal/v1/acceptance/runs/{RunId}", token);
+            using var delete = await SendAsync(
+                client,
+                HttpMethod.Delete,
+                $"/internal/v1/acceptance/runs/{RunId}",
+                token
+            );
             Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
         }
         // A customer never reaches the route at all, and nothing was written.
-        using var refused = await SendAsync(client, HttpMethod.Post, SubjectPath(), customer, SubjectBody());
+        using var refused = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            customer,
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         Assert.Equal(0, _registry.Calls);
     }
@@ -163,30 +222,65 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         var (app, client) = await HostAsync(enabled: true);
         await using var _ = app;
 
-        using var created = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), SubjectBody());
+        using var created = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            Token(),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        Assert.Equal((Issuer, Subject, RunId, "svc-acceptance-provisioner"), _registry.Subjects.Single());
+        Assert.Equal(
+            (Issuer, Subject, RunId, "svc-acceptance-provisioner"),
+            _registry.Subjects.Single()
+        );
 
         // A body cannot name the issuer, a tenant or a marker.
-        foreach (var body in new[]
+        foreach (
+            var body in new[]
+            {
+                $"{{\"subject\":\"{Subject}\",\"issuer\":\"https://attacker.invalid\"}}",
+                $"{{\"subject\":\"{Subject}\",\"synthetic\":true,\"tenantId\":\"{Guid.NewGuid()}\"}}",
+            }
+        )
         {
-            $"{{\"subject\":\"{Subject}\",\"issuer\":\"https://attacker.invalid\"}}",
-            $"{{\"subject\":\"{Subject}\",\"synthetic\":true,\"tenantId\":\"{Guid.NewGuid()}\"}}",
-        })
-        {
-            using var forged = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), body);
+            using var forged = await SendAsync(
+                client,
+                HttpMethod.Post,
+                SubjectPath(),
+                Token(),
+                body
+            );
             Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
         }
         Assert.Single(_registry.Subjects);
 
         _registry.SubjectResult = SyntheticSubjectRegistration.AlreadyRegistered;
-        using var repeated = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), SubjectBody());
+        using var repeated = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            Token(),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.NoContent, repeated.StatusCode);
         _registry.SubjectResult = SyntheticSubjectRegistration.RunConflict;
-        using var conflict = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), SubjectBody());
+        using var conflict = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            Token(),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
         _registry.SubjectResult = SyntheticSubjectRegistration.LimitReached;
-        using var limited = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), SubjectBody());
+        using var limited = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            Token(),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     }
 
@@ -200,7 +294,13 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         await using var _ = app;
         using var response = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(), body);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        using var badRun = await SendAsync(client, HttpMethod.Post, SubjectPath("bad"), Token(), SubjectBody());
+        using var badRun = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath("bad"),
+            Token(),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.BadRequest, badRun.StatusCode);
         Assert.Equal(0, _registry.Calls);
     }
@@ -212,34 +312,80 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         await using var _ = app;
         var recipientPath = $"/internal/v1/acceptance/runs/{RunId}/sandbox-recipients";
 
-        using var accepted = await SendAsync(client, HttpMethod.Put, recipientPath, Token(), "{\"recipient\":\"+15550001234\"}");
+        using var accepted = await SendAsync(
+            client,
+            HttpMethod.Put,
+            recipientPath,
+            Token(),
+            "{\"recipient\":\"+15550001234\"}"
+        );
         Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
-        Assert.Equal((RunId, "+15550001234", "svc-acceptance-provisioner"), _registry.Recipients.Single());
-        foreach (var body in new[] { "{\"recipient\":\"15550001234\"}", "{}", "{\"recipient\":\"+15550001234\",\"tenantId\":\"x\"}" })
+        Assert.Equal(
+            (RunId, "+15550001234", "svc-acceptance-provisioner"),
+            _registry.Recipients.Single()
+        );
+        foreach (
+            var body in new[]
+            {
+                "{\"recipient\":\"15550001234\"}",
+                "{}",
+                "{\"recipient\":\"+15550001234\",\"tenantId\":\"x\"}",
+            }
+        )
         {
-            using var invalid = await SendAsync(client, HttpMethod.Put, recipientPath, Token(), body);
+            using var invalid = await SendAsync(
+                client,
+                HttpMethod.Put,
+                recipientPath,
+                Token(),
+                body
+            );
             Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         }
         _registry.RecipientResult = SandboxRecipientRegistration.LimitReached;
-        using var limited = await SendAsync(client, HttpMethod.Put, recipientPath, Token(), "{\"recipient\":\"+15550004321\"}");
+        using var limited = await SendAsync(
+            client,
+            HttpMethod.Put,
+            recipientPath,
+            Token(),
+            "{\"recipient\":\"+15550004321\"}"
+        );
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
 
-        using var deactivated = await SendAsync(client, HttpMethod.Delete, $"/internal/v1/acceptance/runs/{RunId}", Token());
+        using var deactivated = await SendAsync(
+            client,
+            HttpMethod.Delete,
+            $"/internal/v1/acceptance/runs/{RunId}",
+            Token()
+        );
         Assert.Equal(HttpStatusCode.OK, deactivated.StatusCode);
         var counts = JsonDocument.Parse(await deactivated.Content.ReadAsStringAsync()).RootElement;
         Assert.Equal(2, counts.GetProperty("deactivatedSubjects").GetInt32());
         Assert.Equal(1, counts.GetProperty("deactivatedRecipients").GetInt32());
-        using var badRun = await SendAsync(client, HttpMethod.Delete, "/internal/v1/acceptance/runs/bad", Token());
+        using var badRun = await SendAsync(
+            client,
+            HttpMethod.Delete,
+            "/internal/v1/acceptance/runs/bad",
+            Token()
+        );
         Assert.Equal(HttpStatusCode.BadRequest, badRun.StatusCode);
         Assert.Equal([RunId], _registry.Deactivated);
 
-        foreach (var (method, path, body) in new[]
+        foreach (
+            var (method, path, body) in new[]
+            {
+                (HttpMethod.Put, recipientPath, "{\"recipient\":\"+15550001234\"}"),
+                (HttpMethod.Delete, $"/internal/v1/acceptance/runs/{RunId}", null),
+            }
+        )
         {
-            (HttpMethod.Put, recipientPath, "{\"recipient\":\"+15550001234\"}"),
-            (HttpMethod.Delete, $"/internal/v1/acceptance/runs/{RunId}", null),
-        })
-        {
-            using var refused = await SendAsync(client, method, path, Token(client: "waooaw-web"), body);
+            using var refused = await SendAsync(
+                client,
+                method,
+                path,
+                Token(client: "waooaw-web"),
+                body
+            );
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         }
     }
@@ -256,26 +402,74 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
             // A customer holds no such role, and a customer's own client is refused before the route runs.
             ["customer client"] = Token(client: "waooaw-web", realmAccess: Role),
             ["mobile client"] = Token(client: "waooaw-mobile", realmAccess: Role),
-            ["customer, no role"] = Token(client: "waooaw-web", realmAccess: "{\"roles\":[\"customer\"]}"),
-            ["other client holding the role"] = Token(client: "waooaw-admin-cli", realmAccess: Role),
-            ["provisioner client without the role"] = Token(realmAccess: "{\"roles\":[\"customer\",\"pricing_admin\"]}"),
+            ["customer, no role"] = Token(
+                client: "waooaw-web",
+                realmAccess: "{\"roles\":[\"customer\"]}"
+            ),
+            ["other client holding the role"] = Token(
+                client: "waooaw-admin-cli",
+                realmAccess: Role
+            ),
+            ["provisioner client without the role"] = Token(
+                realmAccess: "{\"roles\":[\"customer\",\"pricing_admin\"]}"
+            ),
             ["provisioner client, no realm_access"] = Token(realmAccess: null),
-            ["role outside realm_access"] = Token(realmAccess: null, extra: [new Claim("roles", "acceptance-provisioner"), new Claim("role", "acceptance-provisioner")]),
-            ["self-claimed roles"] = Token(extra: new Claim("waooaw_roles", "acceptance-provisioner")),
+            ["role outside realm_access"] = Token(
+                realmAccess: null,
+                extra:
+                [
+                    new Claim("roles", "acceptance-provisioner"),
+                    new Claim("role", "acceptance-provisioner"),
+                ]
+            ),
+            ["self-claimed roles"] = Token(
+                extra: new Claim("waooaw_roles", "acceptance-provisioner")
+            ),
             ["malformed realm_access"] = Token(realmAccess: "{\"roles\":"),
             ["non-array roles"] = Token(realmAccess: "{\"roles\":\"acceptance-provisioner\"}"),
             ["non-object realm_access"] = Token(realmAccess: "[\"acceptance-provisioner\"]"),
-            ["similar role"] = Token(realmAccess: "{\"roles\":[\"Acceptance-Provisioner\",\"acceptance-provisioner-x\",1]}"),
-            ["customer with a forged marker and tenant"] = Token(client: "waooaw-web", realmAccess: Role, extra: [new Claim("tenant_id", Guid.NewGuid().ToString()), new Claim("synthetic", "true")]),
+            ["similar role"] = Token(
+                realmAccess: "{\"roles\":[\"Acceptance-Provisioner\",\"acceptance-provisioner-x\",1]}"
+            ),
+            ["customer with a forged marker and tenant"] = Token(
+                client: "waooaw-web",
+                realmAccess: Role,
+                extra:
+                [
+                    new Claim("tenant_id", Guid.NewGuid().ToString()),
+                    new Claim("synthetic", "true"),
+                ]
+            ),
         };
         foreach (var (name, token) in refused)
         {
-            using var response = await SendAsync(client, HttpMethod.Post, SubjectPath(), token, SubjectBody());
-            Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{name}: {response.StatusCode}");
+            using var response = await SendAsync(
+                client,
+                HttpMethod.Post,
+                SubjectPath(),
+                token,
+                SubjectBody()
+            );
+            Assert.True(
+                response.StatusCode == HttpStatusCode.Forbidden,
+                $"{name}: {response.StatusCode}"
+            );
         }
-        using var anonymous = await SendAsync(client, HttpMethod.Post, SubjectPath(), null, SubjectBody());
+        using var anonymous = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            null,
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
-        using var forgedSignature = await SendAsync(client, HttpMethod.Post, SubjectPath(), Token(signer: otherSigner), SubjectBody());
+        using var forgedSignature = await SendAsync(
+            client,
+            HttpMethod.Post,
+            SubjectPath(),
+            Token(signer: otherSigner),
+            SubjectBody()
+        );
         Assert.Equal(HttpStatusCode.Unauthorized, forgedSignature.StatusCode);
         Assert.Equal(0, _registry.Calls);
     }
@@ -287,7 +481,10 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
             Waooaw.BusinessPlatform.Services.PlatformAccess.PlatformRoles.AcceptanceProvisioner,
             Waooaw.BusinessPlatform.Services.PlatformAccess.PlatformRoles.Requestable
         );
-        Assert.Equal("acceptance-provisioner", Waooaw.BusinessPlatform.Services.PlatformAccess.PlatformRoles.AcceptanceProvisioner);
+        Assert.Equal(
+            "acceptance-provisioner",
+            Waooaw.BusinessPlatform.Services.PlatformAccess.PlatformRoles.AcceptanceProvisioner
+        );
     }
 
     [Theory]
@@ -297,37 +494,175 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
     [InlineData("local", true, true)]
     [InlineData("prod", true, false)]
     [InlineData("prod", false, true)]
-    public void WC159_R001_ProductionRefusesToStartWithTheRegistryEnabled(string? environment, bool enabled, bool valid)
+    public void WC159_R001_ProductionRefusesToStartWithTheRegistryEnabled(
+        string? environment,
+        bool enabled,
+        bool valid
+    )
     {
         var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["IdentityEnvironment:Environment"] = environment })
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["IdentityEnvironment:Environment"] = environment,
+                }
+            )
             .Build();
-        var result = new AcceptanceSyntheticOptionsValidator(configuration).Validate(null, new AcceptanceSyntheticOptions { Enabled = enabled });
+        var result = new AcceptanceSyntheticOptionsValidator(configuration).Validate(
+            null,
+            new AcceptanceSyntheticOptions { Enabled = enabled }
+        );
         Assert.Equal(valid, result.Succeeded);
+    }
+
+    [Fact]
+    public async Task WC196_R013_TheSeedAndOutboundRoutesAnswerForARegisteredRunAndRefuseAnythingElse()
+    {
+        var harness = new Waooaw.BusinessPlatform.Tests.AgentOperation.Harness(profileGate: true);
+        _registry.TenantRuns[Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Tenant] = RunId;
+        var seeder = new AcceptanceOperationSeeder(
+            _registry,
+            new Waooaw.BusinessPlatform.Tests.AgentOperation.FakeCallerFactory(harness.Caller),
+            harness.Service,
+            new Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness.ConversationFitnessDbFactory(
+                Guid.NewGuid().ToString("N")
+            ),
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(
+                    new Dictionary<string, string?> { ["IdentityEnvironment:Environment"] = "demo" }
+                )
+                .Build()
+        );
+        var (app, client) = await HostAsync(enabled: true, seeder);
+        await using var _ = app;
+        var token = Token();
+        var tenant = Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Tenant;
+        var relationship = Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Relationship;
+        var body =
+            $"{{\"tenantId\":\"{tenant}\",\"relationshipId\":\"{relationship}\",\"participantId\":\"{harness.Caller.ParticipantId}\",\"labels\":[\"Dental clinic\"],\"items\":[{{\"key\":\"s1\",\"kind\":\"CONTENT\",\"title\":\"Festival post\"}}]}}";
+        var path = $"/internal/v1/acceptance/runs/{RunId}";
+
+        var refused = await SendAsync(
+            client,
+            HttpMethod.Post,
+            $"{path}/operation-seed",
+            token,
+            body.Replace("\"labels\":[\"Dental clinic\"],", string.Empty)
+        );
+        var seeded = await SendAsync(
+            client,
+            HttpMethod.Post,
+            $"{path}/operation-seed",
+            token,
+            body
+        );
+        var foreign = await SendAsync(
+            client,
+            HttpMethod.Post,
+            $"{path}/operation-seed",
+            token,
+            body.Replace(tenant.ToString(), Guid.NewGuid().ToString())
+        );
+        var badRun = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/internal/v1/acceptance/runs/x/operation-seed",
+            token,
+            body
+        );
+        var read = await SendAsync(
+            client,
+            HttpMethod.Get,
+            $"{path}/whatsapp-outbound?tenantId={tenant}",
+            token
+        );
+        var noTenant = await SendAsync(client, HttpMethod.Get, $"{path}/whatsapp-outbound", token);
+        var foreignRead = await SendAsync(
+            client,
+            HttpMethod.Get,
+            $"{path}/whatsapp-outbound?tenantId={Guid.NewGuid()}&limit=3",
+            token
+        );
+
+        Assert.Equal(HttpStatusCode.OK, seeded.StatusCode);
+        Assert.Equal(
+            1,
+            JsonDocument
+                .Parse(await seeded.Content.ReadAsStringAsync())
+                .RootElement.GetProperty("itemsStored")
+                .GetInt32()
+        );
+        Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+        Assert.Equal("ACCEPTANCE_TENANT_NOT_IN_RUN", await CodeAsync(foreign));
+        Assert.Equal(HttpStatusCode.BadRequest, badRun.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal(
+            0,
+            JsonDocument
+                .Parse(await read.Content.ReadAsStringAsync())
+                .RootElement.GetProperty("messages")
+                .GetArrayLength()
+        );
+        Assert.Equal(HttpStatusCode.BadRequest, noTenant.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, foreignRead.StatusCode);
     }
 
     [Fact]
     public void WC159_R002_UnauthenticatedOrIncompletePrincipalsAreNeverProvisioners()
     {
         Assert.False(AcceptanceProvisionerAuthority.TryResolve(null, out _));
-        Assert.False(AcceptanceProvisionerAuthority.TryResolve(new ClaimsPrincipal(new ClaimsIdentity()), out _));
+        Assert.False(
+            AcceptanceProvisionerAuthority.TryResolve(
+                new ClaimsPrincipal(new ClaimsIdentity()),
+                out _
+            )
+        );
         const string Role = "{\"roles\":[\"acceptance-provisioner\"]}";
-        static ClaimsPrincipal Principal(params Claim[] claims) => new(new ClaimsIdentity(claims, "Test"));
+        static ClaimsPrincipal Principal(params Claim[] claims) =>
+            new(new ClaimsIdentity(claims, "Test"));
         var good = new[]
         {
             new Claim("iss", Issuer),
             new Claim("azp", AcceptanceProvisionerAuthority.ClientId),
             new Claim("realm_access", Role),
         };
-        Assert.True(AcceptanceProvisionerAuthority.TryResolve(Principal(good), out var withoutSubject));
+        Assert.True(
+            AcceptanceProvisionerAuthority.TryResolve(Principal(good), out var withoutSubject)
+        );
         Assert.Equal(AcceptanceProvisionerAuthority.ClientId, withoutSubject!.Principal);
-        Assert.True(AcceptanceProvisionerAuthority.TryResolve(Principal([.. good, new Claim(ClaimTypes.NameIdentifier, new string('s', 200))]), out var mapped));
+        Assert.True(
+            AcceptanceProvisionerAuthority.TryResolve(
+                Principal([.. good, new Claim(ClaimTypes.NameIdentifier, new string('s', 200))]),
+                out var mapped
+            )
+        );
         Assert.Equal(128, mapped!.Principal.Length);
         // Two different issuers or clients, an empty or oversized issuer: the token is ambiguous and refused.
-        Assert.False(AcceptanceProvisionerAuthority.TryResolve(Principal([.. good, new Claim("iss", "https://other.invalid")]), out _));
-        Assert.False(AcceptanceProvisionerAuthority.TryResolve(Principal([.. good, new Claim("azp", "waooaw-web")]), out _));
-        Assert.False(AcceptanceProvisionerAuthority.TryResolve(Principal(good[1], good[2], new Claim("iss", " ")), out _));
-        Assert.False(AcceptanceProvisionerAuthority.TryResolve(Principal(good[1], good[2], new Claim("iss", new string('i', 257))), out _));
+        Assert.False(
+            AcceptanceProvisionerAuthority.TryResolve(
+                Principal([.. good, new Claim("iss", "https://other.invalid")]),
+                out _
+            )
+        );
+        Assert.False(
+            AcceptanceProvisionerAuthority.TryResolve(
+                Principal([.. good, new Claim("azp", "waooaw-web")]),
+                out _
+            )
+        );
+        Assert.False(
+            AcceptanceProvisionerAuthority.TryResolve(
+                Principal(good[1], good[2], new Claim("iss", " ")),
+                out _
+            )
+        );
+        Assert.False(
+            AcceptanceProvisionerAuthority.TryResolve(
+                Principal(good[1], good[2], new Claim("iss", new string('i', 257))),
+                out _
+            )
+        );
         Assert.False(AcceptanceProvisionerAuthority.TryResolve(Principal(good[1], good[2]), out _));
     }
 }

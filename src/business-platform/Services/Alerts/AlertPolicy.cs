@@ -80,7 +80,8 @@ public sealed record AlertEvent(
     string DueMeaning,
     string Category = "GENERAL",
     string DestinationSurface = "ALERTS",
-    string? DestinationSubjectId = null
+    string? DestinationSubjectId = null,
+    bool OutsideServiceWindow = false
 );
 
 public static class WhatsAppDecisions

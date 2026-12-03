@@ -41,7 +41,8 @@ public sealed record AlertSendRequest(
     Guid AlertId,
     string AlertClass,
     string Signal,
-    bool SandboxOnly
+    bool SandboxOnly,
+    bool RequiresTemplate = false
 );
 
 /// <summary>Delivers one proactive message. The real adapter needs the authorized thread rate and an approved template.</summary>
@@ -199,7 +200,13 @@ public sealed class AlertPolicyService(
         }
 
         if (decision is WhatsAppDecisions.Send or WhatsAppDecisions.SendUncounted)
-            decision = await SendAsync(db, record, decision, cancellationToken);
+            decision = await SendAsync(
+                db,
+                record,
+                decision,
+                alert.OutsideServiceWindow,
+                cancellationToken
+            );
         await RecordAsync(db, record, decision, cancellationToken);
         return new AlertOutcome(record.AlertId, false, escalated, alertClass, decision);
     }
@@ -208,6 +215,7 @@ public sealed class AlertPolicyService(
         EmploymentRelationshipDbContext db,
         CustomerAlert record,
         string decision,
+        bool outsideServiceWindow,
         CancellationToken cancellationToken
     )
     {
@@ -231,7 +239,8 @@ public sealed class AlertPolicyService(
                 record.AlertId,
                 record.AlertClass,
                 record.Category,
-                options.Value.SandboxRecipientsOnly
+                options.Value.SandboxRecipientsOnly,
+                outsideServiceWindow
             ),
             cancellationToken
         );

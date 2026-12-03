@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -186,10 +187,37 @@ public sealed class ConversationContextProfileService(
     IDbContextFactory<ConversationStoreDbContext> conversationFactory,
     IDbContextFactory<EmploymentRelationshipDbContext> relationshipFactory,
     ConversationalEmploymentService employmentService,
-    IOptions<Wc120ConversationOptions>? options = null
+    IOptions<Wc120ConversationOptions>? options = null,
+    IPlanSnapshotSource? planSnapshots = null
 ) : IConversationReferenceResolver
 {
     private readonly Wc120ConversationOptions _options = options?.Value ?? new();
+
+    /// <summary>The plan state both channels and the agent read (WC196-R002); it never blocks the conversation when the plan cannot be read.</summary>
+    private async Task<OperationPlanSnapshot> ReadPlanSnapshotAsync(
+        Guid tenantId,
+        Guid participantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (planSnapshots is null)
+            return OperationPlanSnapshot.Unavailable;
+        try
+        {
+            return await planSnapshots.GetAsync(
+                tenantId,
+                participantId,
+                relationshipId,
+                cancellationToken
+            );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return OperationPlanSnapshot.Unavailable;
+        }
+    }
+
     private static readonly IReadOnlyDictionary<string, string> CommandSchemas = new Dictionary<
         string,
         string
@@ -291,6 +319,16 @@ public sealed class ConversationContextProfileService(
                 )
             );
         }
+        var planSnapshot = await ReadPlanSnapshotAsync(
+            tenantId,
+            participantId,
+            relationshipId,
+            cancellationToken
+        );
+        if (planSnapshot.Available)
+            sourceVersions.Add(
+                new("OPERATION_PLAN", relationshipId.ToString("D"), planSnapshot.Version)
+            );
         var policyVersion = ConfiguredOrFallback(
             _options.PolicyVersion,
             workspace.WorkspaceVersion
@@ -510,23 +548,48 @@ public sealed class ConversationContextProfileService(
             .ThenBy(value => value.Revision)
             .ToListAsync(cancellationToken);
         var now = DateTimeOffset.UtcNow;
+        var profileItems = observations
+            .Select(value => new ContextProfileItemV1(
+                value.ObservationId,
+                value.SubjectType,
+                value.ObservationType,
+                value.ExpiresAt <= now ? "STALE" : value.Status,
+                JsonSerializer.Deserialize<JsonElement>(value.ValueJson),
+                value.SourceType,
+                value.SourceVersion,
+                value.RecordedAt,
+                value.ExpiresAt,
+                value.SupersedesObservationId
+            ))
+            .ToList();
+        var plan = await ReadPlanSnapshotAsync(
+            tenantId,
+            participantId,
+            relationshipId,
+            cancellationToken
+        );
+        if (plan.Available)
+            profileItems.Add(
+                new ContextProfileItemV1(
+                    DeterministicGuid($"{tenantId:D}:{relationshipId:D}:OPERATION_PLAN"),
+                    "EMPLOYMENT_RELATIONSHIP",
+                    "OPERATION_PLAN_SNAPSHOT",
+                    "CURRENT",
+                    JsonSerializer.SerializeToElement(
+                        plan,
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                    ),
+                    "OPERATION",
+                    plan.Version,
+                    now,
+                    null,
+                    null
+                )
+            );
         return new ContextProfileV1(
             observations.Count == 0 ? 1 : observations.Max(value => value.Revision),
             relationshipId,
-            observations
-                .Select(value => new ContextProfileItemV1(
-                    value.ObservationId,
-                    value.SubjectType,
-                    value.ObservationType,
-                    value.ExpiresAt <= now ? "STALE" : value.Status,
-                    JsonSerializer.Deserialize<JsonElement>(value.ValueJson),
-                    value.SourceType,
-                    value.SourceVersion,
-                    value.RecordedAt,
-                    value.ExpiresAt,
-                    value.SupersedesObservationId
-                ))
-                .ToList(),
+            profileItems,
             now
         );
     }

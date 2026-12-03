@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R007, R013, R030, R031
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
 // Constitutional basis: C-001, C-023, C-042, C-059, C-063
 
 export type ModeId = 'INDUCT' | 'GOALS' | 'OPERATIONS';
@@ -120,6 +121,7 @@ export type ItemView = {
   componentId?: string | null;
   payload: Record<string, unknown>;
   updatedAt: string;
+  updatedChannel?: 'WEB' | 'WHATSAPP';
 };
 export type LimitView = {
   componentId: string;

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-174
 contract_path: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md
-contract_digest: b1e5320ea76df2f902fb8decca80af0758e6bb49a2262bf601fbf45c4e609535
+contract_digest: 3dd49fada0319d88003128289b2d999e9ba2f3f5e4681a741e66c0d517facab6
 implementation_scope: true
 result: PLANNED
 

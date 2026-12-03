@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R010, R011, R012, R014
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R008
 // Constitutional basis: C-001, C-002, C-042, C-063
 // Check, save and lock for every text page. Each page kind turns its text back into the calls the platform already has
 // (edit, approve, accept, hide, create, confirm a label, answer a platform). Nothing is decided here without the customer's
@@ -41,9 +42,21 @@ export type ActionContext = {
   model: WorkbenchModel;
 };
 
-export type ActionResult = { ok: true; note: string } | { ok: false; message: string };
+export type ActionResult = { ok: true; note: string } | { ok: false; message: string; conflict?: true };
+
+export const CHANGED_MESSAGE = 'This changed after you opened it. Review the new version and approve again.';
+
+class VersionConflict extends Error {
+  constructor() {
+    super(CHANGED_MESSAGE);
+  }
+}
 
 const fail = (message: string): ActionResult => ({ ok: false, message });
+const failed = (error: unknown): ActionResult =>
+  error instanceof VersionConflict
+    ? { ok: false, message: error.message, conflict: true }
+    : fail(error instanceof Error ? error.message : 'That did not work. Nothing was changed.');
 const done = (note: string): ActionResult => ({ ok: true, note });
 
 export function runCheck(
@@ -76,7 +89,10 @@ const itemOf = (ctx: ActionContext, id: string) => ctx.items.find((item) => item
 
 async function must<T>(call: Promise<OperationResult<T>>): Promise<T> {
   const result = await call;
-  if (!result.ok) throw new Error(problemText(result.problem));
+  if (!result.ok) {
+    if (result.problem.code === 'OPERATION_CONFLICT') throw new VersionConflict();
+    throw new Error(problemText(result.problem));
+  }
   return result.data;
 }
 
@@ -155,7 +171,7 @@ export async function savePage(page: WbPage, text: string, ctx: ActionContext): 
         return fail('Use Approve & lock for this page.');
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : 'That did not work. Nothing was changed.');
+    return failed(error);
   }
 }
 
@@ -222,7 +238,7 @@ export async function lockPage(page: WbPage, text: string, ctx: ActionContext): 
         return fail('That page is read only.');
     }
   } catch (error) {
-    return fail(error instanceof Error ? error.message : 'That did not work. Nothing was changed.');
+    return failed(error);
   }
 }
 
@@ -240,6 +256,7 @@ export type BatchResult = {
   locked: string[];
   stoppedAt: { page: WbPage; check: CheckResult } | null;
   message: string | null;
+  conflict: boolean;
 };
 
 // "Check and approve all my suggestions": lock every draft page of the stage that passes Check, in order, and stop at the
@@ -254,10 +271,11 @@ export async function lockAllPassing(
     if (page.state !== 'draft' || page.readOnly) continue;
     const text = texts[page.id] ?? page.text;
     const check = runCheck(page, text, ctx);
-    if (check.errors.length) return { locked, stoppedAt: { page, check }, message: null };
+    if (check.errors.length) return { locked, stoppedAt: { page, check }, message: null, conflict: false };
     const result = await lockPage(page, text, ctx);
-    if (!result.ok) return { locked, stoppedAt: { page, check }, message: result.message };
+    if (!result.ok)
+      return { locked, stoppedAt: { page, check }, message: result.message, conflict: result.conflict === true };
     locked.push(page.id);
   }
-  return { locked, stoppedAt: null, message: null };
+  return { locked, stoppedAt: null, message: null, conflict: false };
 }

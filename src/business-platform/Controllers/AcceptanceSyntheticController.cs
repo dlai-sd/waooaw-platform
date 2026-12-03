@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -161,6 +162,58 @@ public sealed partial class AcceptanceSyntheticController(ISyntheticAcceptanceRe
                 "ACCEPTANCE_REGISTRY_LIMIT"
             )
             : NoContent();
+    }
+
+    [HttpPost("operation-seed")]
+    [RequestSizeLimit(16384)]
+    public async Task<IActionResult> SeedOperationAsync(
+        string runId,
+        [FromBody] SeedOperationRequest request,
+        [FromServices] AcceptanceOperationSeeder seeder,
+        CancellationToken ct
+    )
+    {
+        if (!RunIdPattern().IsMatch(runId))
+            return Invalid("runId is required.");
+        try
+        {
+            return Ok(await seeder.SeedAsync(runId, request, ct));
+        }
+        catch (AcceptanceSeedException failure)
+        {
+            return AcceptanceProblem.Create(failure.Status, failure.Code);
+        }
+        catch (AgentOperationException failure)
+        {
+            return AcceptanceProblem.Create(failure.Status, failure.Code, failure.Message);
+        }
+    }
+
+    [HttpGet("whatsapp-outbound")]
+    public async Task<IActionResult> ReadOutboundAsync(
+        string runId,
+        [FromQuery] Guid tenantId,
+        [FromQuery] int limit,
+        [FromServices] AcceptanceOperationSeeder seeder,
+        CancellationToken ct
+    )
+    {
+        if (!RunIdPattern().IsMatch(runId) || tenantId == Guid.Empty)
+            return Invalid("runId and tenantId are required.");
+        try
+        {
+            var messages = await seeder.ReadOutboundAsync(
+                runId,
+                tenantId,
+                limit == 0 ? 20 : limit,
+                ct
+            );
+            return Ok(new { messages });
+        }
+        catch (AcceptanceSeedException failure)
+        {
+            return AcceptanceProblem.Create(failure.Status, failure.Code);
+        }
     }
 
     [HttpDelete]

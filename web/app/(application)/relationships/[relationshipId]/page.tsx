@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C6-05
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007
 // Constitutional basis: C-001, C-059, ADR-051
 
 import { redirect } from 'next/navigation';
@@ -21,6 +22,7 @@ import { getWorkbench } from '@/lib/api/workbench';
 import { getOperationFrame } from '@/lib/api/operation';
 import { workbenchMessages } from '@/lib/workbench-i18n';
 import { CustomerWorkbench } from '@/components/customer-workbench/CustomerWorkbench';
+import { HandoffEntry } from '@/components/customer-workbench/HandoffEntry';
 import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
 import { HireProgress } from '@/components/billing/HireProgress';
 
@@ -86,23 +88,32 @@ export default async function RelationshipPage({
   if (workbench.state === 'available') {
     const { locale } = await getRequestI18n();
     const mode = query?.mode;
+    const handoffToken = typeof handoff === 'string' ? handoff : undefined;
     // An old link (a named workbench surface or a handoff) keeps opening the workbench; otherwise an agent that declares
-    // its modes opens on its calendar with its mode menu beside it.
-    const legacyLink = (typeof surface === 'string' && typeof mode !== 'string') || typeof handoff === 'string';
-    const frame = legacyLink ? null : await getOperationFrame(relationshipId, accessToken);
-    if (frame) {
+    // its modes opens on its calendar with its mode menu beside it. A handoff is the exception when the agent declares
+    // its modes: it is redeemed in the browser, which then opens the calendar at the plan item or the old workbench.
+    const surfaceLink = typeof surface === 'string' && typeof mode !== 'string';
+    const frame = surfaceLink && !handoffToken ? null : await getOperationFrame(relationshipId, accessToken);
+    const today = new Date().toISOString().slice(0, 10);
+    if (frame && handoffToken) {
       return (
-        <CustomerWorkbench
-          initialFrame={frame}
+        <HandoffEntry
+          copy={workbenchMessages(locale)}
+          frame={frame}
+          initial={workbench.snapshot}
           relationshipId={relationshipId}
-          today={new Date().toISOString().slice(0, 10)}
+          today={today}
+          token={handoffToken}
         />
       );
+    }
+    if (frame) {
+      return <CustomerWorkbench initialFrame={frame} relationshipId={relationshipId} today={today} />;
     }
     return (
       <WorkbenchShell
         copy={workbenchMessages(locale)}
-        handoffToken={typeof handoff === 'string' ? handoff : undefined}
+        handoffToken={handoffToken}
         initial={workbench.snapshot}
         initialSurface={typeof surface === 'string' ? surface : undefined}
         operationHref={`/relationships/${encodeURIComponent(relationshipId)}`}

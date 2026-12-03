@@ -141,13 +141,26 @@ describe('Approve & lock', () => {
   it('reports the platform reason when it refuses, and changes nothing else', async () => {
     const ctx = context();
     installOperationFetch([
+      ['POST items/p1/approve', () => respond(403, { code: 'OPERATION_FORBIDDEN', detail: 'Not yours.' })],
+    ]);
+    const result = await lockPage(pageById(ctx.model, 'post:p1'), 'Title: Tip\nBrush gently.', ctx);
+    expect(result).toEqual({ ok: false, message: 'Not yours.' });
+  });
+
+  it('says in plain words that the page changed after it was opened, and approves nothing', async () => {
+    const ctx = context();
+    installOperationFetch([
       [
         'POST items/p1/approve',
         () => respond(409, { code: 'OPERATION_CONFLICT', detail: 'That is not the version you are looking at.' }),
       ],
     ]);
     const result = await lockPage(pageById(ctx.model, 'post:p1'), 'Title: Tip\nBrush gently.', ctx);
-    expect(result).toEqual({ ok: false, message: 'That is not the version you are looking at.' });
+    expect(result).toEqual({
+      ok: false,
+      message: 'This changed after you opened it. Review the new version and approve again.',
+      conflict: true,
+    });
   });
 
   it('events: hides removed lines, adds the customer own, then accepts what is still a suggestion', async () => {

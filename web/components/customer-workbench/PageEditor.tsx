@@ -48,6 +48,9 @@ export function PageEditor(props: EditorProps) {
         >
           {stateLabel(page, props.editing)}
         </span>
+        {page.state === 'locked' && !props.editing && page.channel === 'WHATSAPP' ? (
+          <span className="wb-hint">Approved on WhatsApp</span>
+        ) : null}
         {!page.readOnly ? (
           <div className="wb-editor-actions">
             {page.state === 'locked' && !props.editing ? (

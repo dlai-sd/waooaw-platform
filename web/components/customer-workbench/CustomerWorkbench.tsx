@@ -1,11 +1,12 @@
 'use client';
 
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R001 to R014, R017, R018
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
 // Constitutional basis: C-001, C-002, C-023, C-042, C-063
 // The customer workbench of an agent relationship: status counts, the plan table, one text page in the editor, and the
 // panel chrome (stage rail, opening, section row) shown around the platform conversation in the dock.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRegisterPanelSlots } from '@/components/conversation/PanelSlots';
 import { operationApi, shiftMonth, type LayerView, type OperationFrame } from '@/lib/agent-operation';
 import { lockAllPassing, lockPage, runCheck, savePage, type ActionContext } from '@/lib/workbench/actions';
@@ -21,6 +22,7 @@ type Props = {
   relationshipId: string;
   initialFrame: OperationFrame;
   today: string;
+  focusItemId?: string | null;
 };
 
 const STAGE_TITLES: Record<StageNo, string> = { 1: 'Get to know my business', 2: 'Set my goals', 3: 'Run and improve' };
@@ -41,7 +43,7 @@ const inStage = (page: WbPage, stage: StageNo): boolean =>
       ? ['events', 'themeMonth', 'themeWeek', 'post', 'goals'].includes(page.kind)
       : false;
 
-export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props) {
+export function CustomerWorkbench({ relationshipId, initialFrame, today, focusItemId }: Props) {
   const [cursor, setCursor] = useState({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) });
   const { frame, data, failed, reload } = useWorkbenchData(relationshipId, initialFrame, cursor.year, cursor.month);
   const model = useMemo(
@@ -58,6 +60,7 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props
   const [openWeek, setOpenWeek] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const main = useRef<HTMLElement>(null);
+  const focused = useRef(false);
 
   const stage: StageNo = !model ? 2 : !model.profileLocked ? 1 : (stageChoice ?? model.stage);
   const selectedId = selected === undefined ? (model?.nextPageId ?? null) : selected;
@@ -99,13 +102,26 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props
     [model]
   );
 
+  useEffect(() => {
+    if (!focusItemId || focused.current || !model) return;
+    focused.current = true;
+    const target = model.pages.find((candidate) => candidate.itemIds.includes(focusItemId));
+    if (target) open(target.id);
+    else setNotice('That item is not in this month. Use the month arrows to find it.');
+  }, [focusItemId, model, open]);
+
   async function refreshAfter(note: string) {
     setNotice(note);
     await reload();
   }
 
+  // After a refused version the page shows what the platform now holds, not the text that was typed against the old one.
+  function forgetText(ids: string[]) {
+    setTexts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+  }
+
   async function runAction(
-    action: () => Promise<{ ok: true; note: string } | { ok: false; message: string }>,
+    action: () => Promise<{ ok: true; note: string } | { ok: false; message: string; conflict?: true }>,
     target: WbPage
   ) {
     setBusy(true);
@@ -121,6 +137,11 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props
       await refreshAfter(result.note);
     } else {
       setCheck({ pageId: target.id, result: { errors: [result.message], warns: [], oks: [] } });
+      if (result.conflict) {
+        forgetText([target.id]);
+        setEditing((current) => ({ ...current, [target.id]: false }));
+        await reload();
+      }
     }
   }
 
@@ -134,7 +155,8 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props
       ctx
     );
     setBusy(false);
-    setTexts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !batch.locked.includes(id))));
+    const dropped = batch.conflict && batch.stoppedAt ? [...batch.locked, batch.stoppedAt.page.id] : batch.locked;
+    setTexts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !dropped.includes(id))));
     if (batch.stoppedAt) {
       setSelected(batch.stoppedAt.page.id);
       setCheck({
@@ -171,8 +193,14 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today }: Props
         : `Approved ${batch.locked.length} post${batch.locked.length === 1 ? '' : 's'}.`
     );
     if (batch.stoppedAt) {
-      setSelected(batch.stoppedAt.page.id);
-      setCheck({ pageId: batch.stoppedAt.page.id, result: batch.stoppedAt.check });
+      const stopped = batch.stoppedAt.page.id;
+      setSelected(stopped);
+      setCheck({
+        pageId: stopped,
+        result: batch.message ? { errors: [batch.message], warns: [], oks: [] } : batch.stoppedAt.check,
+      });
+      if (batch.conflict)
+        setTexts((current) => Object.fromEntries(Object.entries(current).filter(([id]) => id !== stopped)));
     }
     await reload();
   }, [context, model, texts, reload]);
