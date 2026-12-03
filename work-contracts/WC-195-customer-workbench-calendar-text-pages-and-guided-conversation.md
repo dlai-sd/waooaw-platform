@@ -141,6 +141,15 @@ In scope: `web/` customer workspace routes and components for an agent relations
 | R4 | R001 and R018 were measured in Chromium on the static mock-up and are covered on the built page by Jest and style tests only. The existing end-to-end fixtures serve no operation API, so a browser run of the built page waits for the Demo read-back (R019) |
 | R5 | The daily alert links to the first stage (`?mode=INDUCT`), not to the first open item inside it; the opened workbench shows the first open item in the editor |
 
+## Founder Decisions On The Open Points (2026-12-03)
+
+| Id | Founder answer | Effect |
+|---|---|---|
+| R1 | One conversation for now; a stage tag on messages later, as its own small contract | R007 stands as built |
+| Corrections | Accepted: the platform already had voice and a per-customer width preference | Nothing to change; the build reuses both |
+| Quick questions, goals | Quick questions stay out; goals stay inside the theme pages | R008 stands as built; no new goal store |
+| R4, R019 | Merge after review, then the Founder starts the Demo deployment; the browser check and the returning-customer read-back run on the live page | R001, R018 and R019 stay open until that read-back |
+
 ## Implementation Record
 
 | Date | Item | Result |

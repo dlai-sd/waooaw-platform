@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-195
 contract_path: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md
-contract_digest: 7a6fac6ea138a6547b7e0c745f2ae80376cf3d087fd0a0311bc6ee4b3ff4e92f
+contract_digest: 14a787abc6ae1235ae5ebfc8d8c7eb6aad081f43d1cd23658b535acee842e86a
 implementation_scope: true
 result: PLANNED
 
