@@ -1,0 +1,137 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-195
+contract_path: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md
+contract_digest: c90ba1f6ec911e6dd192468efa73cd66343bc2edea464145e3b9b3a2e2b4d9de
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (tsc, biome, next lint, jest), Chromium on the production build (layout, scroll, keyboard, axe at 360, 768 and 1440 in light and dark), Business Platform tests for versions, checks, the gate and the alert, and a Demo read-back with a synthetic returning customer'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the session that starts it; answers to Q1 to Q6 in the contract; WC-174 groomed contracts for modes, events and R017 versions'
+  residual_risk: 'Real event sources and speech services have outside lead times and Founder decisions; the design was checked only as a static mock-up with invented data'
+  completion_rule: 'The tests pass at the head recorded in the pull request body, and the Demo read-back named in the row'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC195-R001
+    source: 'WC-195 Canonical Requirement Index, R001'
+    observable_outcome: 'At 1366x660, 1366x768 and 1920x1080 the desktop page does not scroll as a whole and the conversation text box is fully visible'
+    test_path_or_plan: 'Chromium layout test measuring page scroll and text box position at three viewport sizes'
+
+  - <<: *defaults
+    requirement_id: WC195-R002
+    source: 'WC-195 Canonical Requirement Index, R002'
+    observable_outcome: 'The four status counts equal the owners counts and each opens its section'
+    test_path_or_plan: 'Jest test of the counts from fixture data; Chromium click test'
+
+  - <<: *defaults
+    requirement_id: WC195-R003
+    source: 'WC-195 Canonical Requirement Index, R003'
+    observable_outcome: 'The Plan table has a month row and week rows, one week open at a time, a pinned header, and cells that open their text page'
+    test_path_or_plan: 'Jest tests of the table; Chromium test of the accordion, pinned header and cell navigation'
+
+  - <<: *defaults
+    requirement_id: WC195-R004
+    source: 'WC-195 Canonical Requirement Index, R004'
+    observable_outcome: 'The editor opens the recommended next item on load, keeps its header pinned, scrolls only the text box, and a locked page is read only'
+    test_path_or_plan: 'Jest tests of the editor states; Chromium test of pinned header and text box scroll'
+
+  - <<: *defaults
+    requirement_id: WC195-R005
+    source: 'WC-195 Canonical Requirement Index, R005'
+    observable_outcome: 'The height handle resizes by drag and arrow keys, resets on double-click and keeps both parts visible'
+    test_path_or_plan: 'Chromium drag, keyboard and reset tests'
+
+  - <<: *defaults
+    requirement_id: WC195-R006
+    source: 'WC-195 Canonical Requirement Index, R006'
+    observable_outcome: 'The stage rail shows three stages, marks the current one, greys later ones with a reason until the profile is locked, and the panel folds'
+    test_path_or_plan: 'Jest tests of the rail states; Chromium test of fold and locked stages'
+
+  - <<: *defaults
+    requirement_id: WC195-R007
+    source: 'WC-195 Canonical Requirement Index, R007'
+    observable_outcome: 'Each stage keeps its own durable thread across stage changes and across web and WhatsApp'
+    test_path_or_plan: 'Business Platform conversation tests per stage; hand-off test with WhatsApp'
+
+  - <<: *defaults
+    requirement_id: WC195-R008
+    source: 'WC-195 Canonical Requirement Index, R008'
+    observable_outcome: 'The thread opens with Goal, Plan and Now and one text action, is one line when nothing is waiting, and quick questions follow the open item'
+    test_path_or_plan: 'Jest tests of the opening for each stage and for the repeat visit'
+
+  - <<: *defaults
+    requirement_id: WC195-R009
+    source: 'WC-195 Canonical Requirement Index, R009'
+    observable_outcome: 'The section row opens each section upward, closes on item choice, Escape or outside click, and folds to the menu icon on a phone'
+    test_path_or_plan: 'Jest and Chromium tests at 1366 and 390 wide'
+
+  - <<: *defaults
+    requirement_id: WC195-R010
+    source: 'WC-195 Canonical Requirement Index, R010'
+    observable_outcome: 'Each page type has its grammar and checks, and Check returns errors, warnings and passes without calling a model'
+    test_path_or_plan: 'Jest tests of the checks for every page type with good and bad fixtures'
+
+  - <<: *defaults
+    requirement_id: WC195-R011
+    source: 'WC-195 Canonical Requirement Index, R011'
+    observable_outcome: 'Approve & lock records a numbered version with who, when and the changed text; the agent reads only locked versions; an edit starts the next draft and leaves the locked one in force'
+    test_path_or_plan: 'Business Platform tests of version records and of the agent read path'
+
+  - <<: *defaults
+    requirement_id: WC195-R012
+    source: 'WC-195 Canonical Requirement Index, R012'
+    observable_outcome: 'A failing page cannot be locked; approve-all locks only passing pages and opens the first failing one with its errors'
+    test_path_or_plan: 'Business Platform and Jest tests of approve-all with mixed fixtures'
+
+  - <<: *defaults
+    requirement_id: WC195-R013
+    source: 'WC-195 Canonical Requirement Index, R013'
+    observable_outcome: 'Events show a trust mark by shape and word, a source, a last-checked time and a why line; religion and politics start off and always need approval'
+    test_path_or_plan: 'Jest tests of the marks; Business Platform tests of trust computation from sources; accessibility test for non-colour meaning'
+
+  - <<: *defaults
+    requirement_id: WC195-R014
+    source: 'WC-195 Canonical Requirement Index, R014'
+    observable_outcome: 'A customer event added from the editor, the section row or chat is marked mine, has the same states as an agent event and is never changed by the agent'
+    test_path_or_plan: 'Business Platform tests of customer-owned events; Jest tests of the three entry points'
+
+  - <<: *defaults
+    requirement_id: WC195-R015
+    source: 'WC-195 Canonical Requirement Index, R015'
+    observable_outcome: 'With fewer than six locked profile items the agent produces no plan, draft or post and a daily in-app alert links to the first open item; with all six locked work starts from the locked versions'
+    test_path_or_plan: 'Business Platform tests of the gate and the daily alert; Demo read-back'
+
+  - <<: *defaults
+    requirement_id: WC195-R016
+    source: 'WC-195 Canonical Requirement Index, R016'
+    observable_outcome: 'Voice input in English, Hindi and Marathi fills the text box and never sends; the microphone is absent where no speech service is decided'
+    test_path_or_plan: 'Jest tests with a fake recogniser; Founder decision Q3 recorded before the slice starts'
+    initial_state: blocked
+
+  - <<: *defaults
+    requirement_id: WC195-R017
+    source: 'WC-195 Canonical Requirement Index, R017'
+    observable_outcome: 'Base text 15px, labels 12px, regular weight except titles and the selected item, and the send arrow is the only filled control in the panel'
+    test_path_or_plan: 'Style test of the panel and workspace tokens; Chromium computed-style checks'
+
+  - <<: *defaults
+    requirement_id: WC195-R018
+    source: 'WC-195 Canonical Requirement Index, R018'
+    observable_outcome: 'Controls are keyboard operable with 44px targets, handles are focusable separators, status is never colour only, and axe passes at 360, 768 and 1440 in light and dark'
+    test_path_or_plan: 'Playwright with axe at three widths in both themes; keyboard walk-through test'
+
+  - <<: *defaults
+    requirement_id: WC195-R019
+    source: 'WC-195 Canonical Requirement Index, R019'
+    observable_outcome: 'A synthetic returning customer signs in on Demo, sees the locked profile and plan, edits and locks a page, adds an event by chat and sees the new version in use'
+    test_path_or_plan: 'Demo synthetic returning-customer walk (WC-190 utility extended); recorded read-back'
+
+  - <<: *defaults
+    requirement_id: WC195-R020
+    source: 'WC-195 Canonical Requirement Index, R020'
+    observable_outcome: 'The login and registration screens, public pages, hire and billing flows, Keycloak and Terraform have no diff'
+    test_path_or_plan: 'Diff check of the named paths in the pull request body'
