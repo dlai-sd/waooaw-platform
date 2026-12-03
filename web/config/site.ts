@@ -33,7 +33,7 @@ export const siteConfig = {
   publicNavigation: [
     { href: '/', label: 'Home' },
     { href: '/professionals', label: 'Professionals' },
-    { href: '/blogs', label: 'Insights' },
+    { href: '/blogs', label: 'Blog' },
     { href: '/about', label: 'About' },
   ],
   footerGroups: [
@@ -41,7 +41,7 @@ export const siteConfig = {
       label: 'Platform',
       links: [
         { href: '/professionals', label: 'Professionals' },
-        { href: '/blogs', label: 'Insights' },
+        { href: '/blogs', label: 'Blog' },
         { href: '/constitution', label: 'Constitution' },
       ],
     },

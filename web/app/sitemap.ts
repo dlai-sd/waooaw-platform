@@ -21,10 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/refund',
     '/grievance',
   ];
+  // Pages whose content changed on these dates carry them; the rest keep the date of their last real change.
+  const modified: Record<string, string> = { '': '2026-12-03', '/blogs': '2026-12-03' };
   return [
     ...fixed.map((path) => ({
       url: absoluteUrl(path || '/'),
-      lastModified: '2026-08-30',
+      lastModified: modified[path] ?? '2026-08-30',
     })),
     ...listPublicProfessionals().map(({ slug, modifiedAt }) => ({
       url: absoluteUrl(`/professionals/${slug}`),

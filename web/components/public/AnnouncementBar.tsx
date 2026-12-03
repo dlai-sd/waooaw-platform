@@ -5,8 +5,13 @@
 
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { announcementCookieName } from '@/lib/announcement';
 
 const storageKey = 'waooaw-announcement';
+
+function rememberDismissal(revision: string) {
+  document.cookie = `${announcementCookieName}=${encodeURIComponent(revision)}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+}
 
 export type PublicAnnouncement = Readonly<{
   enabled: boolean;
@@ -32,16 +37,26 @@ function readDismissal(): Dismissal | null {
   }
 }
 
-export function AnnouncementBar({ announcement }: { announcement: PublicAnnouncement }) {
+export function AnnouncementBar({
+  announcement,
+  initiallyDismissed = false,
+}: {
+  announcement: PublicAnnouncement;
+  initiallyDismissed?: boolean;
+}) {
   const active = announcement.enabled && announcement.headline.length > 0;
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(initiallyDismissed);
   const barRef = useRef<HTMLDivElement>(null);
   const visible = active && !dismissed;
 
-  // Dismissal is decided after mount only; it reads no identity or consent state, only campaign revision.
+  // The server already knows a dismissal from the cookie. Only a visitor who dismissed before the cookie existed is
+  // migrated here, once; it reads no identity or consent state, only the campaign revision.
   useEffect(() => {
-    if (active) setDismissed(readDismissal()?.campaignRevision === announcement.revision);
-  }, [active, announcement.revision]);
+    if (!active) return;
+    const earlier = readDismissal()?.campaignRevision === announcement.revision;
+    if (earlier && !initiallyDismissed) rememberDismissal(announcement.revision);
+    setDismissed(initiallyDismissed || earlier);
+  }, [active, announcement.revision, initiallyDismissed]);
 
   useEffect(() => {
     function updateOffset() {
@@ -63,6 +78,7 @@ export function AnnouncementBar({ announcement }: { announcement: PublicAnnounce
       storageKey,
       JSON.stringify({ campaignRevision: announcement.revision, dismissed: true })
     );
+    rememberDismissal(announcement.revision);
     setDismissed(true);
   }
 

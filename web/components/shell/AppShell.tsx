@@ -13,6 +13,7 @@ import { PublicHeader } from './PublicHeader';
 type ShellVariant = 'public' | 'auth' | 'customer' | 'founder';
 
 export function AppShell({
+  announcementDismissed = false,
   applicationControls,
   bottomNavigation,
   children,
@@ -23,6 +24,7 @@ export function AppShell({
   stopControl,
   variant,
 }: {
+  announcementDismissed?: boolean;
   applicationControls?: ReactNode;
   bottomNavigation?: ReactNode;
   children: ReactNode;
@@ -41,7 +43,9 @@ export function AppShell({
         <a className="skip-link" href="#main-content">
           {messages.skipToContent}
         </a>
-        {variant === 'public' ? <AnnouncementBar announcement={siteConfig.announcement} /> : null}
+        {variant === 'public' ? (
+          <AnnouncementBar announcement={siteConfig.announcement} initiallyDismissed={announcementDismissed} />
+        ) : null}
         {variant === 'public' ? <PublicHeader links={publicLinks} messages={messages} /> : null}
         {hasTopBar ? (
           <header className="top-bar">

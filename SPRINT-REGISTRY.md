@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-02 · **Version:** 1.45.0 · **Work Contracts:** 184 Work Contracts recorded · 124 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-03 · **Version:** 1.45.0 · **Work Contracts:** 185 Work Contracts recorded · 124 with merged-PR evidence · 61 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,6 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
+| WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | none recorded |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
 | WC-192 | Relinked Customer Restore And Account Close | BUILT and tested in Docker together (restore); account close NOT built, see Open Questions; the live proof is a Founder- | none recorded |
 | WC-191 | Professional Reply Evidence Recorded By The Constitutional Engine | BUILT and tested in Docker together; the live proof is a Founder-started deployment followed by one Trial message on Dem | none recorded |

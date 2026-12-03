@@ -22,7 +22,7 @@ const withPWA = withPWAInit({
         handler: 'NetworkOnly',
       },
       {
-        urlPattern: /\/_next\/static\/|\/waooaw-platform-logo\.png$|\/icon(?:\?.*)?$/,
+        urlPattern: /\/_next\/static\/|\/waooaw-platform-logo\.png$|\/icons\/[a-z0-9-]+\.png$/,
         handler: 'CacheFirst',
         options: {
           cacheName: 'waooaw-static-shell-v1',

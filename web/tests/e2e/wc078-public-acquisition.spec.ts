@@ -133,6 +133,63 @@ test('VRA-09 WC193-R001: every acquisition command uses the one CTA colour and n
     expect(await ghost.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(ctaColour);
 });
 
+test('WC194-R001 R002: a returning visitor gets no bars and the page does not move after it loads', async ({
+  context,
+  page,
+}) => {
+  const consent = encodeURIComponent(
+    JSON.stringify({
+      policyVersion: '2026-08-30',
+      necessary: true,
+      analytics: false,
+      advertising: false,
+      updatedAt: new Date().toISOString(),
+    })
+  );
+  await context.addCookies([
+    { name: 'waooaw-announcement', value: 'free-trial-2026-09', url: baseURL },
+    { name: 'waooaw_consent', value: consent, url: baseURL },
+  ]);
+  await page.addInitScript(() => {
+    const state = { shift: 0 };
+    Object.defineProperty(window, '__wc194', { value: state });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<PerformanceEntry & { hadRecentInput: boolean; value: number }>)
+        if (!entry.hadRecentInput) state.shift += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  const firstHtml = await (await page.request.get('/')).text();
+  expect(firstHtml).not.toContain('aria-label="Announcement"');
+  expect(firstHtml).not.toContain('consent-banner');
+  await page.goto('/');
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole('region', { name: 'Announcement' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __wc194: { shift: number } }).__wc194.shift)).toBe(0);
+});
+
+test('WC194-R003: a completed sign-out returns to the home page, while the login launcher still opens', async ({
+  page,
+}) => {
+  await page.goto('/login?state=waooaw-home-after-logout');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Hire. Tune. Work. Trust.' })).toBeVisible();
+});
+
+test('WC194-R004 R005 R006 R007: tab icons, Blog label, share card and price data are in place', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="icon"][href="/icons/icon-32.png"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/icons/apple-touch-icon.png');
+  await expect(page.locator('link[hreflang]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/waooaw-share\.jpg$/);
+  await expect(page.locator('.pm-menu nav a[href="/blogs"]').first()).toHaveText('Blog');
+  await expect(page.locator('a', { hasText: 'Insights' })).toHaveCount(0);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '[]');
+  expect(data.map((item: { '@type': string }) => item['@type'])).toEqual(['Organization', 'WebSite', 'Service']);
+  expect(data[2].offers.priceSpecification).toMatchObject({ minPrice: 2000, valueAddedTaxIncluded: true });
+  for (const file of ['/icons/icon-32.png', '/icons/icon-192.png', '/og/waooaw-share.jpg'])
+    expect((await page.request.get(file)).status()).toBe(200);
+});
+
 test('WC193-R009: home has no Platform DNA band and About still tells the lineage', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Built through a connected institutional lineage.' })).toHaveCount(0);

@@ -7,7 +7,7 @@ const english = {
   skipToContent: 'Skip to main content',
   publicNavigation: 'Public navigation',
   professionals: 'Professionals',
-  blogs: 'Insights',
+  blogs: 'Blog',
   login: 'Log in',
   register: 'Register',
   language: 'Language',

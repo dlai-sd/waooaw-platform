@@ -9,7 +9,13 @@ export type HomeTab = Readonly<{
   id: string;
   label: string;
   sector: SectorKey;
-  image: Readonly<{ src448: string; src768: string; alt: string }>;
+  image: Readonly<{
+    src448: string;
+    src768: string;
+    // The same illustration drawn for the light theme.
+    light: Readonly<{ src448: string; src768: string }>;
+    alt: string;
+  }>;
   title: string;
   line: string;
 }>;
@@ -47,6 +53,7 @@ export const homeContent = {
       image: {
         src448: '/landing/hero-1-448.webp',
         src768: '/landing/hero-1-768.webp',
+        light: { src448: '/landing/hero-1-light-448.webp', src768: '/landing/hero-1-light-768.webp' },
         alt: 'Four expert AI professionals for marketing, farming, learning and markets, standing side by side',
       },
       title: 'Welcome to WAOOAW',
@@ -59,6 +66,7 @@ export const homeContent = {
       image: {
         src448: '/landing/hero-2-448.webp',
         src768: '/landing/hero-2-768.webp',
+        light: { src448: '/landing/hero-2-light-448.webp', src768: '/landing/hero-2-light-768.webp' },
         alt: 'A hand picking one AI professional card from a row, with a tick and a quick-start ticket',
       },
       title: 'Hire on the spot',
@@ -71,6 +79,7 @@ export const homeContent = {
       image: {
         src448: '/landing/hero-3-448.webp',
         src768: '/landing/hero-3-768.webp',
+        light: { src448: '/landing/hero-3-light-448.webp', src768: '/landing/hero-3-light-768.webp' },
         alt: 'A friendly AI assistant taking in business documents, a shop, a logo and brand colours while tuning its own dials',
       },
       title: 'It onboards itself',
@@ -83,6 +92,7 @@ export const homeContent = {
       image: {
         src448: '/landing/hero-4-448.webp',
         src768: '/landing/hero-4-768.webp',
+        light: { src448: '/landing/hero-4-light-448.webp', src768: '/landing/hero-4-light-768.webp' },
         alt: 'A phone with a chat, a laptop with a calendar dashboard and a tablet, all connected',
       },
       title: 'Run your business',

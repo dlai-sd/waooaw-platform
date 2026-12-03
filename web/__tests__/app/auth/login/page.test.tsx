@@ -14,12 +14,14 @@ beforeEach(() => {
   });
 });
 
-it('keeps a completed normal logout on the login page', async () => {
-  await LoginPage({
-    searchParams: Promise.resolve({ state: 'waooaw-home-after-logout' }),
-  });
+it('returns a completed normal logout to the public home page', async () => {
+  await expect(
+    LoginPage({
+      searchParams: Promise.resolve({ state: 'waooaw-home-after-logout' }),
+    })
+  ).rejects.toThrow('NEXT_REDIRECT');
 
-  expect(redirect).not.toHaveBeenCalled();
+  expect(redirect).toHaveBeenCalledWith('/');
   expect(LoginView).not.toHaveBeenCalled();
 });
 

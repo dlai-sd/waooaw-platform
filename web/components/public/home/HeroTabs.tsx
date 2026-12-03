@@ -69,16 +69,30 @@ export function HeroTabs({ label, tabs }: { label: string; tabs: readonly HomeTa
             key={tab.id}
             role="tabpanel"
           >
+            {/* Both drawings are in the page; the theme CSS shows one, and the hidden one is never fetched. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               {...({ fetchpriority: index === 0 ? 'high' : 'low' } as Record<string, string>)}
               alt={tab.image.alt}
+              className="pm-img-dark"
               decoding="async"
               height={768}
               loading={index === 0 ? 'eager' : 'lazy'}
               sizes="(max-width: 1020px) 90vw, 420px"
               src={tab.image.src768}
               srcSet={`${tab.image.src448} 448w, ${tab.image.src768} 768w`}
+              width={768}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt={tab.image.alt}
+              className="pm-img-light"
+              decoding="async"
+              height={768}
+              loading="lazy"
+              sizes="(max-width: 1020px) 90vw, 420px"
+              src={tab.image.light.src768}
+              srcSet={`${tab.image.light.src448} 448w, ${tab.image.light.src768} 768w`}
               width={768}
             />
             <p className="pm-caption">

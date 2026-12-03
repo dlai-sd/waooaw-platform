@@ -1,0 +1,103 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-194
+contract_path: work-contracts/WC-194-public-page-polish-signout-home-and-search-basics.md
+contract_digest: f25cf379f9489a5d7bbdcbb15e0d15bbab7c35167604f98ec990de54195879a3
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (tsc, biome, next lint, jest) and Chromium on the production build (layout shift, redirect, icons, metadata)'
+  initial_state: expected-fail
+  dependencies: 'Founder authorization of implementation (given 2026-12-03)'
+  residual_risk: 'Search-engine behaviour (indexing, rich results) can only be seen after deployment and Search Console verification'
+  completion_rule: 'The tests pass at the head recorded in the pull request body'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC194-R001
+    source: 'WC-194 Canonical Requirement Index, R001'
+    observable_outcome: 'With the remembered cookies the first HTML has no announcement bar and no cookie banner, and layout shift is 0'
+    test_path_or_plan: 'Jest tests of AnnouncementBar and ConsentController initial state; Chromium layout-shift measurement with the bar dismissed and open'
+    evidence_refs:
+      - web/components/public/PublicExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC194-R002
+    source: 'WC-194 Canonical Requirement Index, R002'
+    observable_outcome: 'Dismissing sets the cookie to the campaign revision, another revision shows the bar, a legacy localStorage dismissal migrates'
+    test_path_or_plan: 'Jest tests of AnnouncementBar'
+    evidence_refs:
+      - web/components/public/PublicExperience.test.tsx
+      - web/components/public/AnnouncementBar.tsx
+
+  - <<: *defaults
+    requirement_id: WC194-R003
+    source: 'WC-194 Canonical Requirement Index, R003'
+    observable_outcome: 'The home-after-logout state redirects to the home page and the other login states are unchanged'
+    test_path_or_plan: 'Jest test of the login page; Chromium request to /login?state=waooaw-home-after-logout'
+    evidence_refs:
+      - web/__tests__/app/auth/login/page.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC194-R004
+    source: 'WC-194 Canonical Requirement Index, R004'
+    observable_outcome: 'Transparent PNG icons from the approved logo exist and are referenced; the old icon route is removed'
+    test_path_or_plan: 'Jest test of the icon files (size, alpha) and the manifest; Chromium request for each icon'
+    evidence_refs:
+      - web/config/public-seo.test.ts
+      - web/app/manifest.ts
+
+  - <<: *defaults
+    requirement_id: WC194-R005
+    source: 'WC-194 Canonical Requirement Index, R005'
+    observable_outcome: 'Nav, footer and blog page say Blog; the URL stays /blogs'
+    test_path_or_plan: 'Jest tests of the header and site config'
+    evidence_refs:
+      - web/config/site.ts
+      - web/components/public/home/PublicHome.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC194-R006
+    source: 'WC-194 Canonical Requirement Index, R006'
+    observable_outcome: 'New home title and description, a 1200x630 share card under 150KB used for Open Graph and Twitter, no hreflang'
+    test_path_or_plan: 'Jest tests of publicMetadata and the share card; Chromium reads the head of the home page'
+    evidence_refs:
+      - web/config/public-seo.test.ts
+      - web/lib/public-seo.ts
+
+  - <<: *defaults
+    requirement_id: WC194-R007
+    source: 'WC-194 Canonical Requirement Index, R007'
+    observable_outcome: 'The home page JSON-LD carries a Service with an Offer from the typed offer config and no rating or review'
+    test_path_or_plan: 'Jest test of the structured-data builder'
+    evidence_refs:
+      - web/config/public-seo.test.ts
+      - web/lib/public-seo.ts
+
+  - <<: *defaults
+    requirement_id: WC194-R008
+    source: 'WC-194 Canonical Requirement Index, R008'
+    observable_outcome: 'Google and Bing verification tags appear only when their environment variables are set'
+    test_path_or_plan: 'Jest test of the verification metadata builder'
+    evidence_refs:
+      - web/config/public-seo.test.ts
+
+  - <<: *defaults
+    requirement_id: WC194-R009
+    source: 'WC-194 Canonical Requirement Index, R009'
+    observable_outcome: 'No diff in the login and registration screens, Keycloak settings, the logout route, the signed-in applications and middleware'
+    test_path_or_plan: 'git diff path check recorded in the pull request body; existing auth tests'
+    evidence_refs:
+      - work-contracts/WC-194-public-page-polish-signout-home-and-search-basics.md
+
+  - <<: *defaults
+    requirement_id: WC194-R010
+    source: 'WC-194 Canonical Requirement Index, R010'
+    observable_outcome: 'The light theme shows the light illustrations and the dark theme the dark ones, the other drawing is not downloaded, the caption is readable in both'
+    test_path_or_plan: 'Jest test that every tab carries a dark and a lazy light image; Chromium screenshots of all four tabs in both themes'
+    evidence_refs:
+      - web/components/public/home/PublicHome.test.tsx
+      - web/components/public/home/HeroTabs.tsx
+      - web/lib/public-home-content.ts
