@@ -15,6 +15,8 @@ export default async function LoginPage({
   searchParams?: Promise<LoginSearchParams>;
 }) {
   const resolvedSearchParams = await searchParams;
+  // A completed normal sign-out returns to the public home page; the login page is only a launcher.
+  if (resolvedSearchParams?.state === 'waooaw-home-after-logout') redirect('/');
   if (resolvedSearchParams?.state === 'waooaw-register-after-logout:GOOGLE')
     redirect('/register?sessionReset=1&provider=GOOGLE');
   if (resolvedSearchParams?.state === 'waooaw-register-after-logout:FACEBOOK')

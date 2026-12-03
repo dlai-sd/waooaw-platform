@@ -9,8 +9,8 @@ import { consentCookieName, createConsentPreference, optionalConsent, parseConse
 const optionalCookieNames = ['_ga', '_gid', '_fbp', '_fbc'];
 export const cookiePreferencesReopenEvent = 'waooaw:cookie-preferences:open';
 
-export function ConsentController() {
-  const [saved, setSaved] = useState(false);
+export function ConsentController({ initiallySaved = false }: { initiallySaved?: boolean }) {
+  const [saved, setSaved] = useState(initiallySaved);
   const [reopened, setReopened] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [advertising, setAdvertising] = useState(false);
@@ -24,7 +24,7 @@ export function ConsentController() {
     setPrivacySignal(signal);
     setAnalytics(allowed.analytics);
     setAdvertising(allowed.advertising);
-    setSaved(stored !== null || signal);
+    setSaved((current) => current || stored !== null || signal);
   }, []);
   useEffect(() => {
     function reopen() {

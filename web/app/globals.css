@@ -69,8 +69,8 @@
   --public-ink: #1e3352;
   --public-muted: #4b5f74;
   --public-accent: #1a66c2;
-  --public-on-image: #f1f5f9;
-  --public-image-scrim: #070a12;
+  --public-on-image: #1e3352;
+  --public-image-scrim: #f4f7fb;
 }
 :root[data-theme="dark"] {
   --color-cta: #ff9f1c;

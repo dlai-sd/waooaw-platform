@@ -343,7 +343,7 @@
   border: 1px solid var(--public-line);
   border-radius: 28px;
   background: var(--public-image-scrim);
-  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-image-scrim) 40%, transparent), 0 0 64px
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-ink) 28%, transparent), 0 0 64px
     color-mix(in srgb, var(--pm-c) 16%, transparent);
 }
 .pm-pane {
@@ -358,6 +358,10 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+:root[data-theme="dark"] .pm-pane .pm-img-light,
+:root[data-theme="light"] .pm-pane .pm-img-dark {
+  display: none;
 }
 .pm-caption {
   position: absolute;
@@ -569,7 +573,7 @@
   border: 1px solid var(--public-line);
   border-radius: 22px;
   background: var(--public-panel);
-  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-image-scrim) 28%, transparent);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-ink) 18%, transparent);
 }
 .pm-tune-head {
   display: flex;

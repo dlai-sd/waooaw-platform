@@ -6,8 +6,8 @@ import { listPublishedArticles } from '@/config/blogs';
 import { publicMetadata } from '@/lib/public-seo';
 
 export const metadata: Metadata = publicMetadata(
-  'Insights | WAOOAW',
-  'Research and practical guidance about governed digital professionals.',
+  'Blog | WAOOAW',
+  'Plain-language guides on governed digital professionals: visible scope, reviewable work, and control that stays with you.',
   '/blogs'
 );
 
@@ -15,8 +15,8 @@ export default function BlogsPage() {
   return (
     <div className="public-document article-index">
       <header>
-        <p className="eyebrow">Research and guidance</p>
-        <h1>Insights</h1>
+        <p className="eyebrow">Guides and articles</p>
+        <h1>Blog</h1>
         <p>Practical thinking about governed autonomy, evidence, and professional work.</p>
       </header>
       {listPublishedArticles().map((article) => (

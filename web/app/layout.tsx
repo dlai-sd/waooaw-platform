@@ -19,6 +19,7 @@ import { OfflineNotice } from '@/components/shell/OfflineNotice';
 import { AuthJourney } from '@/components/auth/AuthJourney';
 import { AuthSessionProvider } from '@/components/auth/AuthSessionProvider';
 import { directionForLocale, resolveLocale, resolveTheme } from '@/lib/preferences';
+import { homeDescription, homeTitle, shareImage, verificationMetadata } from '@/lib/public-seo';
 import './globals.css';
 
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Server and Client Rendering Rules
@@ -87,18 +88,27 @@ const fontVariables = [
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.canonicalOrigin),
-  title: { default: 'WAOOAW | Governed digital professionals', template: '%s' },
-  description:
-    'Employ a governed digital professional with visible scope, reviewable work, and control that remains yours.',
+  title: { default: homeTitle, template: '%s' },
+  description: homeDescription,
   manifest: '/manifest.webmanifest',
   alternates: { canonical: '/' },
+  icons: {
+    icon: [
+      { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  verification: verificationMetadata(),
   openGraph: {
     title: 'WAOOAW',
-    description: 'Governed digital professionals for practical work.',
+    description: homeDescription,
     url: '/',
     siteName: 'WAOOAW',
     type: 'website',
+    images: [shareImage],
   },
+  twitter: { card: 'summary_large_image', title: 'WAOOAW', description: homeDescription, images: [shareImage.url] },
 };
 
 export const viewport: Viewport = { themeColor: '#1e3352', width: 'device-width', initialScale: 1 };

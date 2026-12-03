@@ -11,6 +11,7 @@ import { PublicFooter } from './PublicFooter';
 import { Brand } from '@/components/shell/Brand';
 import { listPublicProfessionals } from '@/config/professionals';
 import { getMessages } from '@/lib/i18n';
+import { announcementCookieName } from '@/lib/announcement';
 
 class IntersectionObserverStub implements IntersectionObserver {
   readonly root = null;
@@ -46,6 +47,7 @@ function stubMatchMedia(reduced: boolean) {
 describe('public acquisition components', () => {
   beforeEach(() => {
     document.cookie = 'waooaw_consent=; Max-Age=0; Path=/';
+    document.cookie = `${announcementCookieName}=; Max-Age=0; Path=/`;
     window.localStorage.clear();
     document.documentElement.style.removeProperty('--announcement-offset');
     global.fetch = jest.fn(async () => ({ ok: true }) as Response);
@@ -145,6 +147,43 @@ describe('public acquisition components', () => {
       />
     );
     expect(screen.getByRole('region', { name: 'Announcement' })).toBeVisible();
+  });
+
+  it('draws no bar at all when the server already knows it was dismissed, and never touches the page offset', () => {
+    const { container } = render(
+      <AnnouncementBar
+        announcement={{ enabled: true, headline: 'Notice', detail: '', ctaLabel: '', href: '', revision: 'r1' }}
+        initiallyDismissed
+      />
+    );
+    expect(container).toBeEmptyDOMElement();
+    expect(document.documentElement.style.getPropertyValue('--announcement-offset')).toBe('0px');
+  });
+
+  it('remembers the closed campaign revision in a cookie the server can read', () => {
+    render(
+      <AnnouncementBar
+        announcement={{ enabled: true, headline: 'Notice', detail: '', ctaLabel: '', href: '', revision: 'r1' }}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss announcement' }));
+    expect(document.cookie).toContain(`${announcementCookieName}=r1`);
+  });
+
+  it('moves an earlier localStorage dismissal to the cookie once', () => {
+    window.localStorage.setItem('waooaw-announcement', JSON.stringify({ campaignRevision: 'r1', dismissed: true }));
+    render(
+      <AnnouncementBar
+        announcement={{ enabled: true, headline: 'Notice', detail: '', ctaLabel: '', href: '', revision: 'r1' }}
+      />
+    );
+    expect(screen.queryByRole('region', { name: 'Announcement' })).not.toBeInTheDocument();
+    expect(document.cookie).toContain(`${announcementCookieName}=r1`);
+  });
+
+  it('draws no cookie banner when the server already knows a consent choice was saved', () => {
+    const { container } = render(<ConsentController initiallySaved />);
+    expect(container.querySelector('.consent-banner')).toBeNull();
   });
 
   it('renders no announcement and no stored offset when the campaign is disabled', () => {

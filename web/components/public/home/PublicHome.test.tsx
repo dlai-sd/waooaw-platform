@@ -104,8 +104,10 @@ describe('hero tabs', () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual(['Welcome', 'Hire', 'Onboard', 'Run']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(tabs[1]).toHaveAttribute('tabindex', '-1');
-    const images = document.querySelectorAll('img');
+    const images = document.querySelectorAll('img.pm-img-dark');
     expect(images).toHaveLength(4);
+    expect(document.querySelectorAll('img.pm-img-light')).toHaveLength(4);
+    for (const light of document.querySelectorAll('img.pm-img-light')) expect(light).toHaveAttribute('loading', 'lazy');
     expect(images[0]).toHaveAttribute('loading', 'eager');
     expect(images[0]).toHaveAttribute('fetchpriority', 'high');
     expect(images[1]).toHaveAttribute('fetchpriority', 'low');
@@ -270,7 +272,7 @@ describe('public header', () => {
       within(navigation)
         .getAllByRole('link')
         .map((link) => link.textContent)
-    ).toEqual(['Home', 'Professionals', 'Insights', 'About']);
+    ).toEqual(['Home', 'Professionals', 'Blog', 'About']);
     const toggle = screen.getByRole('button', { name: 'Menu' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(toggle);
