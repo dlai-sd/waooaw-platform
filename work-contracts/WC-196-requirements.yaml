@@ -1,0 +1,122 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-196
+contract_path: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md
+contract_digest: 4c584404510ca0421cb0957e4c6d6edecfad484ca6b90c708ebbf569b09b9062
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker Business Platform unit and database tests, Docker web Jest, pipeline validation tests; J1 to J9 synthetic switch journeys on Demo after a Founder-started deployment'
+  initial_state: new
+  dependencies: 'Founder go for the build session (implementation gate); PR #687 (WC-195) is merged; Founder submission of the Meta utility template and thread rate for the R005 template path'
+  residual_risk: 'Contract only. Nothing is built or run. Slice 0 may move an item type to web-only if ADR-023 classes it higher'
+  completion_rule: 'The tests pass at the head recorded in the build pull request body, and the Demo journeys named in the row are read back and recorded in the acceptance evidence ledger'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC196-R001
+    source: 'WC-196 Canonical Requirement Index, R001'
+    observable_outcome: 'A plan read or decision on one channel is visible on the other on its next read; no channel holds its own copy'
+    test_path_or_plan: 'Slice 0 confirmation; Business Platform tests that both channel readers use the one frame; J1 and J2'
+
+  - <<: *defaults
+    requirement_id: WC196-R002
+    source: 'WC-196 Canonical Requirement Index, R002'
+    observable_outcome: 'Both channels receive one bounded plan snapshot in the conversation context; the agent acts only on approved versions; the snapshot holds no credentials or sensitive items'
+    test_path_or_plan: 'Business Platform tests of the context profile for WEB and WHATSAPP, a size bound test and a no-sensitive-content test'
+
+  - <<: *defaults
+    requirement_id: WC196-R003
+    source: 'WC-196 Canonical Requirement Index, R003'
+    observable_outcome: 'PLAN, STATUS, NEXT, PENDING and their Hindi and Marathi forms return the next three items with numbers, state and one link; empty and unreadable cases answer honestly'
+    test_path_or_plan: 'Business Platform tests of the plan reply in three languages and of the empty and failure cases; J1'
+
+  - <<: *defaults
+    requirement_id: WC196-R004
+    source: 'WC-196 Canonical Requirement Index, R004'
+    observable_outcome: 'APPROVE <number> approves a Tier 1 item at once and a Tier 2 item after YES, on the shown version, with channel and provider message id recorded as evidence'
+    test_path_or_plan: 'Business Platform tests of both tiers, the YES step, the evidence row and idempotency; J1, J2 and J8'
+
+  - <<: *defaults
+    requirement_id: WC196-R005
+    source: 'WC-196 Canonical Requirement Index, R005'
+    observable_outcome: 'One ACTION_REQUIRED alert per relationship per UTC day for waiting plan items reaches portal and WhatsApp outside quiet hours; outside the 24-hour window it uses the template or stays in the portal with the reason recorded'
+    test_path_or_plan: 'Business Platform tests of the signal, dedupe, quiet hours and window handling; J7'
+    initial_state: blocked
+    dependencies: 'Founder submits the Meta utility template and authorizes the thread rate (G7); the proactive gate is closed today'
+
+  - <<: *defaults
+    requirement_id: WC196-R006
+    source: 'WC-196 Canonical Requirement Index, R006'
+    observable_outcome: 'A profile-gate refusal posts one plain notice per UTC day into the shared conversation; the portal alert is unchanged'
+    test_path_or_plan: 'Business Platform tests of the refusal path and the once-per-day rule; J4'
+
+  - <<: *defaults
+    requirement_id: WC196-R007
+    source: 'WC-196 Canonical Requirement Index, R007'
+    observable_outcome: 'A WhatsApp link opens the workbench at the named item; legacy surface links open the legacy shell; expired, used or foreign links fail plainly'
+    test_path_or_plan: 'Web Jest tests of the page handoff handling and Business Platform tests of the link and redemption; J1'
+
+  - <<: *defaults
+    requirement_id: WC196-R008
+    source: 'WC-196 Canonical Requirement Index, R008'
+    observable_outcome: 'A decision on a version that has changed is refused with the new first lines and number; nothing is approved'
+    test_path_or_plan: 'Business Platform tests of the stale version on WhatsApp and on the web; J3'
+
+  - <<: *defaults
+    requirement_id: WC196-R009
+    source: 'WC-196 Canonical Requirement Index, R009'
+    observable_outcome: 'Every WhatsApp refusal says what happened and what to do next; Emergency Stop and a stopped relationship stop approvals on both channels'
+    test_path_or_plan: 'Business Platform tests of each refusal reply and of the stop fence; J5 and J6'
+
+  - <<: *defaults
+    requirement_id: WC196-R010
+    source: 'WC-196 Canonical Requirement Index, R010'
+    observable_outcome: 'Replies are text only, in the customer language, at most 700 characters, with no agent name, internal id or sensitive item'
+    test_path_or_plan: 'Business Platform tests of the renderer length, language and content rules'
+
+  - <<: *defaults
+    requirement_id: WC196-R011
+    source: 'WC-196 Canonical Requirement Index, R011'
+    observable_outcome: 'A number not bound to the relationship gets no plan information; guest and visitor flows are unchanged'
+    test_path_or_plan: 'Business Platform tests of the unbound number and of the unchanged guest and visitor replies'
+
+  - <<: *defaults
+    requirement_id: WC196-R012
+    source: 'WC-196 Canonical Requirement Index, R012'
+    observable_outcome: 'Journeys J1 to J9 run with a synthetic customer on web and WhatsApp, each on one tenant and run, cleaned up, with evidence recorded'
+    test_path_or_plan: 'Demo synthetic switch journeys after a Founder-started deployment; results in the acceptance evidence ledger'
+    initial_state: blocked
+    dependencies: 'Build merged and deployed by the Founder; seeding route (R013) and driver (R014) built'
+
+  - <<: *defaults
+    requirement_id: WC196-R013
+    source: 'WC-196 Canonical Requirement Index, R013'
+    observable_outcome: 'A Demo-only seeding route, for synthetic subjects of a registered run only, writes profile labels and a small plan with a synthetic origin; it is absent when acceptance mode is off and in UAT and Production'
+    test_path_or_plan: 'Business Platform tests of the route, the registered-run restriction and its absence in the UAT and Production profiles'
+
+  - <<: *defaults
+    requirement_id: WC196-R014
+    source: 'WC-196 Canonical Requirement Index, R014'
+    observable_outcome: 'The driver signs inbound deliveries with the test secret, sends only from the sandbox number, never calls Meta and reads the recorded outbound text through an acceptance-only route'
+    test_path_or_plan: 'Pipeline and Business Platform tests of the signing, the sandbox-only rule and the read route'
+
+  - <<: *defaults
+    requirement_id: WC196-R015
+    source: 'WC-196 Canonical Requirement Index, R015'
+    observable_outcome: 'The runbook, the agent operation acceptance plan and the S28 spec describe and run J1 to J9; WC-195 R019 is satisfied by J9'
+    test_path_or_plan: 'Pipeline validation tests of the plan and spec files; Demo read-back of J9'
+
+  - <<: *defaults
+    requirement_id: WC196-R016
+    source: 'WC-196 Canonical Requirement Index, R016'
+    observable_outcome: 'The governance updates G1 to G8 are made or routed to their owners and the Founder is told which; no article of the Constitution is edited'
+    test_path_or_plan: 'Diff check in the build pull request body that constitution/CONSTITUTION.md and GENESIS.md are unchanged; list of routed items'
+
+  - <<: *defaults
+    requirement_id: WC196-R017
+    source: 'WC-196 Canonical Requirement Index, R017'
+    observable_outcome: 'Keycloak, Terraform, billing, hire flows, public pages, registration and login screens, guest and visitor flows and the provider transport have no diff'
+    test_path_or_plan: 'Diff check of the named paths in the build pull request body'
