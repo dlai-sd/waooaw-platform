@@ -37,8 +37,16 @@ describe('public home stylesheet follows the amended UX standard', () => {
 
   it('keeps commands, tabs and toggles at least 44px tall', () => {
     for (const selector of ['.pm-btn', '.pm-tab', '.pm-segment button', '.pm-toggles span', '.pm-footer a']) {
-      const rule = new RegExp(`${selector.replace(/[.[\]]/g, '\\$&')}[^{]*\\{[^}]*min-block-size:\\s*44px`).test(css);
-      expect(rule).toBe(true);
+      const block = css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('}')
+        .find((part) =>
+          part
+            .split('{')[0]
+            .split(',')
+            .some((name) => name.trim() === selector)
+        );
+      expect(block).toMatch(/min-block-size:\s*44px/);
     }
   });
 
