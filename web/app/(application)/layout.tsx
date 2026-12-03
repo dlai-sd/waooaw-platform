@@ -15,6 +15,8 @@ import { getServerAccessToken } from '@/lib/server-auth';
 import { logServerFailure } from '@/lib/server-failure';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
+import './workbench.css';
+import './workbench-panel.css';
 
 export default async function ApplicationLayout({ children }: { children: ReactNode }) {
   const accessToken = await getServerAccessToken();

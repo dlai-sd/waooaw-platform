@@ -15,6 +15,7 @@ import {
   listEmploymentRelationships,
 } from '@/lib/api/relationships';
 import { getWorkbench } from '@/lib/api/workbench';
+import { getOperationFrame } from '@/lib/api/operation';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getServerAccessToken } from '@/lib/server-auth';
 
@@ -40,6 +41,12 @@ jest.mock('@/lib/api/professionals', () => ({ getProfessionalDisclosure: jest.fn
 jest.mock('@/components/workbench/WorkbenchShell', () => ({
   WorkbenchShell: (props: { relationshipId: string; handoffToken?: string; copy: { title: string } }) => (
     <output data-testid="workbench">{`${props.relationshipId}|${props.handoffToken ?? 'none'}|${props.copy.title}`}</output>
+  ),
+}));
+jest.mock('@/lib/api/operation', () => ({ getOperationFrame: jest.fn() }));
+jest.mock('@/components/customer-workbench/CustomerWorkbench', () => ({
+  CustomerWorkbench: (props: { relationshipId: string; today: string }) => (
+    <output data-testid="customer-workbench">{`${props.relationshipId}|${props.today.length}`}</output>
   ),
 }));
 jest.mock('@/components/relationships/RelationshipWorkspace', () => ({
@@ -98,6 +105,19 @@ describe('relationship page', () => {
     expect(screen.getByTestId('workbench')).toHaveTextContent(`${relationshipId}|h-token|Workbench`);
     expect(screen.queryByTestId('legacy-workspace')).not.toBeInTheDocument();
     expect(getWorkbench).toHaveBeenCalledWith(relationshipId, 'token');
+  });
+
+  it('opens the customer workbench when the agent declares its modes, and keeps the old link on the old workbench', async () => {
+    arrange('ACTIVE', { state: 'available', snapshot: {} as never });
+    jest.mocked(getOperationFrame).mockResolvedValueOnce({ modes: [] } as never);
+
+    render(await RelationshipPage({ params }));
+
+    expect(screen.getByTestId('customer-workbench')).toHaveTextContent(`${relationshipId}|10`);
+    expect(screen.queryByTestId('workbench')).not.toBeInTheDocument();
+
+    render(await RelationshipPage({ params, searchParams: Promise.resolve({ surface: 'overview' }) }));
+    expect(screen.getByTestId('workbench')).toBeInTheDocument();
   });
 
   it('ignores a repeated handoff parameter and uses the customer language', async () => {

@@ -3,7 +3,7 @@
 **Document type:** Architecture Reference - UX specification
 **Office:** Platform IT Expert (INST-010), on Founder instruction
 **Work Contract:** WC-195
-**Status:** PROPOSED. The Founder approved the static mock-up (`workbench-mockup-v4/`) in the 2026-12-03 session. This document turns it into rules. It is not an implementation authorization.
+**Status:** BUILT in WC-195 (one pull request). The Founder approved the static mock-up (`workbench-mockup-v4/`) in the 2026-12-03 session; this document is the rule set the build follows. Where the build differs from the mock-up the difference is listed in section 8.
 **Replaces for the customer workspace:** layout and conversation rules of WC-174 R005, R027, R028 (placement only), R029 and R031, once the Founder confirms that in WC-195 question Q1.
 **Constitutional basis:** C-001, C-002, C-042, C-048, C-059, C-063
 
@@ -68,9 +68,9 @@ Stages 2 and 3 are greyed until stage 1 is approved, with the reason in the tool
 |---|---|
 | Opening | Three short lines. **Goal** (the business result, with a number), **Plan** (the path in one line), **Now** (the next item with its reason). One text action follows: "Check and approve this item →", and a second link to approve all passing suggestions |
 | Tone | Recommends, with a reason tied to the goal. Never asks the customer to "confirm" without saying why. Confirmations are one short sentence |
-| Focus | The thread follows the item open in the editor. Quick questions change with the item: a post gets Shorter, Different photo, Reschedule; a week gets Change focus, Why this week |
+| Focus | The conversation panel follows the stage. Opening a page from the table, the section row or a link changes the stage when the page belongs to another one. Each stage has its own opening and section row; the messages stay in the one durable platform conversation (ADR-052) |
 | Repeat visits | The same three lines. When nothing is waiting: one line, for example "All on track. Next post goes out tomorrow 10:00" |
-| Input | Enter sends, Alt+Enter and Shift+Enter add a line. A language button (EN, हि, मरा) and a microphone. The microphone fills the text box for the customer to read and send; it never sends by itself |
+| Input | Enter sends, Alt+Enter and Shift+Enter add a line (workbench panel only). Voice is the platform's voice contribution (English, Hindi, Marathi, with the customer's consent and a transcript the customer checks before it is sent); it never sends by itself |
 | Buttons | The send arrow is the only filled control. Everything else is a text link or an outline button |
 
 ### 4.1 Section row
@@ -96,7 +96,7 @@ Every item is a plain-text page the customer can read aloud, edit, check and loc
 | Profile items | Short free text | Long enough to use |
 | Results | Read only | None; written by the agent two days after publication |
 
-**Check** reports errors, warnings and passes in plain words. **Approve & lock** runs Check, then freezes a numbered version. Only locked versions are used by the agent. **Edit as new version** starts the next draft and keeps the locked one in force until it is approved. An agent suggestion shows as one line with Accept and Reject; a reject keeps the customer's text.
+**Check** reports errors, warnings and passes in plain words. **Approve & lock** runs Check, then writes what changed and approves the exact version through the platform's existing approval (events are accepted, profile items are confirmed). Only approved versions are used by the agent. **Edit as new version** starts the next draft and keeps the approved one in force until the new one is approved. An agent's draft is the page itself, in Draft state; the customer edits it and locks it. **Save draft** keeps an edit without approving it.
 
 ## 6. Calendar Events
 
@@ -120,15 +120,26 @@ Every item is a plain-text page the customer can read aloud, edit, check and loc
 | Order and focus | Table, editor, then panel; the handles are focusable separators with arrow-key support |
 | Language | English first; Hindi and Marathi next for labels, pages and voice; text pages keep the customer's language |
 
-## 8. What The Mock-Up Does Not Prove
+## 8. Where The Build Differs From The Mock-Up
 
-The mock-up uses invented Pune dental data, a simulated microphone and stored sample sentences, a browser-only saved width and no server. Real behaviour (versions, event research, alerts, voice recognition, speech to text in three languages, per-customer settings) needs the build in WC-195 and the platform contracts it names.
+The mock-up used invented Pune dental data, a simulated microphone, a browser-only saved width and no server. The build reads the platform's items and differs in these ways, all recorded in WC-195:
+
+| Mock-up | Build |
+|---|---|
+| One thread per stage | One durable platform conversation (ADR-052); each stage has its own opening and section row |
+| Quick questions that change with the open item | Not built; the customer types or speaks in the conversation |
+| Agent suggestion with Accept and Reject on a page | The agent's draft is the page itself, in Draft state |
+| Simulated microphone and a language button | The platform's existing voice contribution, unchanged |
+| Width saved in the browser | Saved in the browser (exact pixels) and in the existing per-customer layout preference (35 to 75 percent), best effort |
+| Goals as their own page | `goals.md` is a compiled view; its lines are written back into the month and week theme pages, because only plan nodes and content can be approved |
+| Results as per-post evaluation | One read-only page for the latest result report the agent produced |
+| Month and week events from sample data | The agent's events from the platform, with trust marks derived from origin, layer and source list |
 
 ## 9. Open Points
 
 | Point | Status |
 |---|---|
 | Event source types | Founder chose "listed source types first, widen later"; the list needs the Founder's final words |
-| Month goal | Both an outcome and an activity, shown side by side. Needs confirmation |
-| Voice | A browser speech service is not part of the platform today; WC-195 names the decision |
 | Stage 1 on a short screen | The editor is about five lines tall at 660px height. A collapsible status row is the fallback |
+| Stage tag on messages | If the Founder wants one history per stage, messages need a stage tag: a separate contract |
+| Chromium proof of the real page | The layout rules (no page scroll at three sizes, axe at three widths) were measured on the mock-up and are covered in the build by style and component tests; a browser run on the built page waits for the Demo read-back |

@@ -4,6 +4,7 @@
 // Constitutional basis: C-001 (Human Override), C-023 (Evidence First), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import {
+  ArrowUp,
   Ban,
   Check,
   CircleAlert,
@@ -15,7 +16,7 @@ import {
   Square,
   WifiOff,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { ConversationMessageV1 } from '@/lib/api/generated/models/ConversationMessageV1';
 import { ConversationExecutionStatusV1FromJSON } from '@/lib/api/generated/models/ConversationExecutionStatusV1';
 import { ConversationReconciliationOutcomeV1FromJSON } from '@/lib/api/generated/models/ConversationReconciliationOutcomeV1';
@@ -57,6 +58,10 @@ interface ConversationExperienceProps {
   relationshipId: string;
   locale?: string;
   relationshipStopped?: boolean;
+  variant?: 'workbench';
+  heading?: string;
+  top?: ReactNode;
+  aboveComposer?: ReactNode;
 }
 
 type ConnectionState = 'connecting' | 'live' | 'offline' | 'reconnecting' | 'stopped';
@@ -255,7 +260,12 @@ export function ConversationExperience({
   relationshipId,
   locale = 'en-IN',
   relationshipStopped = false,
+  variant,
+  heading,
+  top,
+  aboveComposer,
 }: ConversationExperienceProps) {
+  const workbench = variant === 'workbench';
   const [messages, setMessages] = useState<ConversationMessageV1[]>([]);
   const [authoritativeCursor, setAuthoritativeCursor] = useState('');
   const [nextCursor, setNextCursor] = useState<string>();
@@ -273,6 +283,15 @@ export function ConversationExperience({
   const [recoveringMessageId, setRecoveringMessageId] = useState<string>();
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const draftField = useRef<HTMLTextAreaElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the field is re-measured whenever the draft changes
+  useEffect(() => {
+    const field = draftField.current;
+    if (!workbench || !field) return;
+    field.style.blockSize = 'auto';
+    field.style.blockSize = `${field.scrollHeight}px`;
+  }, [draft, workbench]);
 
   useEffect(() => {
     let active = true;
@@ -593,6 +612,21 @@ export function ConversationExperience({
     else localStorage.removeItem(storageKey(relationshipId, 'draft'));
   }
 
+  function draftKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!workbench || event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+    if (event.altKey) {
+      event.preventDefault();
+      const field = event.currentTarget;
+      const caret = field.selectionStart + 1;
+      updateDraft(`${draft.slice(0, field.selectionStart)}\n${draft.slice(field.selectionEnd)}`);
+      requestAnimationFrame(() => field.setSelectionRange(caret, caret));
+      return;
+    }
+    if (event.shiftKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (connection !== 'stopped') void sendMessage();
+  }
+
   async function sendMessage() {
     const text = draft.trim();
     if (!text || !selectedSkillId || sending || queued) return;
@@ -725,18 +759,25 @@ export function ConversationExperience({
 
   let previousDate = '';
   let previousChannel = '';
+  const compactSkill = workbench && conversationSkills.length === 1;
+  const sendLabel = queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send';
   return (
-    <section className="conversation-experience" aria-labelledby="conversation-title">
+    <section
+      className="conversation-experience"
+      aria-labelledby="conversation-title"
+      data-variant={workbench ? 'workbench' : undefined}
+    >
       <header className="conversation-heading">
         <div>
-          <p className="section-label">Conversation</p>
-          <h2 id="conversation-title">Work with your professional</h2>
+          {workbench ? null : <p className="section-label">Conversation</p>}
+          <h2 id="conversation-title">{workbench && heading ? heading : 'Work with your professional'}</h2>
         </div>
         <span className={`connection-state connection-${connection}`}>
           {connection === 'offline' ? <WifiOff aria-hidden="true" size={16} /> : null}
           {connection.replaceAll('_', ' ')}
         </span>
       </header>
+      {workbench ? top : null}
 
       {nextCursor ? (
         <button className="load-older" onClick={() => void fetchTimeline({ cursor: nextCursor })} type="button">
@@ -842,8 +883,14 @@ export function ConversationExperience({
           </output>
         ) : (
           <>
-            <label htmlFor={`conversation-skill-${relationshipId}`}>Skill for this message</label>
+            <label
+              className={compactSkill ? 'visually-hidden' : undefined}
+              htmlFor={`conversation-skill-${relationshipId}`}
+            >
+              Skill for this message
+            </label>
             <select
+              className={compactSkill ? 'visually-hidden' : undefined}
               disabled={connection === 'stopped' || sending || Boolean(queued) || !skillsLoaded}
               id={`conversation-skill-${relationshipId}`}
               onChange={(event) => setSelectedSkillId(event.target.value)}
@@ -861,21 +908,28 @@ export function ConversationExperience({
             </select>
           </>
         )}
-        <label htmlFor={`conversation-draft-${relationshipId}`}>Message your professional</label>
+        {workbench && aboveComposer ? <div className="wb-above-composer">{aboveComposer}</div> : null}
+        <label className={workbench ? 'visually-hidden' : undefined} htmlFor={`conversation-draft-${relationshipId}`}>
+          Message your professional
+        </label>
         <textarea
           disabled={connection === 'stopped'}
           id={`conversation-draft-${relationshipId}`}
           maxLength={32000}
           onChange={(event) => updateDraft(event.target.value)}
+          onKeyDown={draftKeyDown}
           placeholder="Describe the outcome you need"
-          rows={3}
+          ref={draftField}
+          rows={workbench ? 1 : 3}
           value={draft}
         />
         <div className="composer-commands">
           <span>
             {connection === 'offline' || queued
               ? 'Draft retained on this device until reconciliation.'
-              : 'Enter sends only with the Send button.'}
+              : workbench
+                ? 'Enter sends · Alt+Enter new line'
+                : 'Enter sends only with the Send button.'}
           </span>
           {executionId ? (
             <button className="cancel-command" onClick={() => void cancel()} type="button">
@@ -884,16 +938,19 @@ export function ConversationExperience({
             </button>
           ) : null}
           <button
+            aria-label={workbench ? sendLabel : undefined}
             className="send-command"
             disabled={!draft.trim() || !selectedSkillId || sending || Boolean(queued) || connection === 'stopped'}
             type="submit"
           >
             {sending ? (
               <LoaderCircle aria-hidden="true" className="spin" size={18} />
+            ) : workbench ? (
+              <ArrowUp aria-hidden="true" size={20} />
             ) : (
               <Send aria-hidden="true" size={18} />
             )}
-            {queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send'}
+            {workbench ? null : sendLabel}
           </button>
         </div>
       </form>

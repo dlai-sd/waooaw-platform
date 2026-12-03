@@ -70,6 +70,17 @@ describe('AlertInbox', () => {
       '/relationships/22222222-2222-4222-8222-222222222222?surface=decisions'
     );
     expect(alertHref(alert())).toBe('/relationships/22222222-2222-4222-8222-222222222222?surface=overview');
+    expect(
+      alertHref(
+        alert({
+          destination: {
+            surface: 'RELATIONSHIP',
+            relationshipId: '22222222-2222-4222-8222-222222222222',
+            subjectId: 'INDUCT',
+          },
+        })
+      )
+    ).toBe('/relationships/22222222-2222-4222-8222-222222222222?mode=INDUCT');
     expect(alertHref(alert({ relationshipId: null, destination: { surface: 'BILLING' } }))).toBe('/billing');
     expect(alertHref(alert({ relationshipId: null, destination: { surface: 'UNKNOWN' } }))).toBe('/home');
   });

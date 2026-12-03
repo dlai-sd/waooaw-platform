@@ -3,7 +3,7 @@
 // Implements: work-contracts/WC-099-demo-customer-journey-and-application-shell-remediation.md §5.5 Guide Workspace And Configuration
 // Constitutional basis: C-001 (Human Override), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
-import { MessageSquare, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { ArrowLeft, MessageSquare, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import {
   useEffect,
@@ -15,7 +15,42 @@ import {
 } from 'react';
 import type { PortalInteractionSurfaceV1 } from '@/lib/api/generated/models/PortalInteractionSurfaceV1';
 import { ConversationExperience } from './ConversationExperience';
+import { usePanelSlots } from './PanelSlots';
 import { PortalGuideExperience } from './PortalGuideExperience';
+
+const MIN_WIDTH = 320;
+const DEFAULT_WIDTH_PERCENT = 40;
+const WIDTH_STORAGE_KEY = 'waooaw:conversation-width-px';
+
+function maxPanelWidth() {
+  return Math.max(560, Math.floor(window.innerWidth * 0.45));
+}
+
+function clampWidth(width: number) {
+  return Math.min(maxPanelWidth(), Math.max(MIN_WIDTH, width));
+}
+
+function percentWidth(percent: number) {
+  return clampWidth((window.innerWidth * percent) / 100);
+}
+
+function storedWidth() {
+  const stored = Number(localStorage.getItem(WIDTH_STORAGE_KEY));
+  return Number.isFinite(stored) && stored >= MIN_WIDTH && stored <= maxPanelWidth() ? stored : undefined;
+}
+
+// Best effort: the per-customer preference is a convenience, so a failed or skipped save is silent.
+function sendWidthPercent(percent: number) {
+  try {
+    fetch('/api/identity/workspace-layout', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversationWidthPercent: Math.min(75, Math.max(35, Math.round(percent))) }),
+    }).catch(() => undefined);
+  } catch {
+    // Ignored on purpose.
+  }
+}
 
 export function routeContext(pathname: string): {
   surface: PortalInteractionSurfaceV1;
@@ -59,7 +94,14 @@ export function PersistentConversationDock({
   const context = routeContext(pathname);
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(400);
+  const [maxWidth, setMaxWidth] = useState(560);
+  const slots = usePanelSlots();
+  const workbench = Boolean(context.relationshipId && slots && slots.relationshipId === context.relationshipId);
   const dragStart = useRef<{ pointerX: number; width: number }>();
+  const latestWidth = useRef(width);
+  latestWidth.current = width;
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const pendingPercent = useRef<number>();
   const closeButton = useRef<HTMLButtonElement>(null);
   const dock = useRef<HTMLElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -67,8 +109,21 @@ export function PersistentConversationDock({
 
   useEffect(() => {
     setOpen(localStorage.getItem('waooaw:conversation-open') === 'true');
-    setWidth(Math.min(560, Math.max(320, (window.innerWidth * conversationWidthPercent) / 100)));
+    setWidth(storedWidth() ?? percentWidth(conversationWidthPercent));
   }, [conversationWidthPercent]);
+  useEffect(
+    () => () => {
+      clearTimeout(saveTimer.current);
+      if (pendingPercent.current !== undefined) sendWidthPercent(pendingPercent.current);
+    },
+    []
+  );
+  useEffect(() => {
+    const updateBound = () => setMaxWidth(maxPanelWidth());
+    updateBound();
+    window.addEventListener('resize', updateBound);
+    return () => window.removeEventListener('resize', updateBound);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const handleSheetKey = (event: KeyboardEvent) => {
@@ -119,7 +174,9 @@ export function PersistentConversationDock({
       setBoundedWidth(dragStart.current.width + (dragStart.current.pointerX - event.clientX) * direction);
     }
     function stopWindowResize() {
+      const start = dragStart.current;
       dragStart.current = undefined;
+      if (start && start.width !== latestWidth.current) persistWidth(latestWidth.current);
     }
     function continueMouseResize(event: MouseEvent) {
       if (!dragStart.current) return;
@@ -155,9 +212,33 @@ export function PersistentConversationDock({
     });
   }
 
-  function setBoundedWidth(nextWidth: number) {
-    const boundedWidth = Math.min(560, Math.max(320, nextWidth));
+  function setBoundedWidth(nextWidth: number, persist = false) {
+    const boundedWidth = clampWidth(nextWidth);
+    latestWidth.current = boundedWidth;
     setWidth(boundedWidth);
+    if (persist) persistWidth(boundedWidth);
+  }
+
+  function persistWidth(value: number) {
+    localStorage.setItem(WIDTH_STORAGE_KEY, String(Math.round(value)));
+    scheduleWidthSave((value / window.innerWidth) * 100);
+  }
+
+  function resetWidth() {
+    localStorage.removeItem(WIDTH_STORAGE_KEY);
+    setWidth(percentWidth(DEFAULT_WIDTH_PERCENT));
+    scheduleWidthSave(DEFAULT_WIDTH_PERCENT);
+  }
+
+  // Debounced so a burst of key presses is one save; a pending save is sent, not lost, when the dock unmounts.
+  function scheduleWidthSave(percent: number) {
+    pendingPercent.current = percent;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveTimer.current = undefined;
+      pendingPercent.current = undefined;
+      sendWidthPercent(percent);
+    }, 400);
   }
 
   function startResize(event: ReactPointerEvent<HTMLDivElement>) {
@@ -198,6 +279,7 @@ export function PersistentConversationDock({
         className="persistent-conversation"
         data-open={open}
         data-reduce-motion={reduceMotion}
+        data-variant={workbench ? 'workbench' : undefined}
         id="persistent-conversation"
         ref={dock}
         style={{ '--guide-width': `${width}px` } as CSSProperties}
@@ -205,16 +287,17 @@ export function PersistentConversationDock({
         <div
           aria-label="Resize Guide"
           aria-orientation="vertical"
-          aria-valuemax={560}
-          aria-valuemin={320}
+          aria-valuemax={maxWidth}
+          aria-valuemin={MIN_WIDTH}
           aria-valuenow={width}
           className="conversation-resizer"
+          onDoubleClick={resetWidth}
           onKeyDown={(event) => {
             const direction = document.documentElement.dir === 'rtl' ? -1 : 1;
-            if (event.key === 'Home') setBoundedWidth(320);
-            else if (event.key === 'End') setBoundedWidth(560);
-            else if (event.key === 'ArrowLeft') setBoundedWidth(width + 16 * direction);
-            else if (event.key === 'ArrowRight') setBoundedWidth(width - 16 * direction);
+            if (event.key === 'Home') setBoundedWidth(MIN_WIDTH, true);
+            else if (event.key === 'End') setBoundedWidth(maxPanelWidth(), true);
+            else if (event.key === 'ArrowLeft') setBoundedWidth(width + 16 * direction, true);
+            else if (event.key === 'ArrowRight') setBoundedWidth(width - 16 * direction, true);
             else return;
             event.preventDefault();
           }}
@@ -223,17 +306,43 @@ export function PersistentConversationDock({
           role="separator"
           tabIndex={0}
         />
-        <button
-          aria-label="Close conversation"
-          className="icon-command conversation-close"
-          onClick={closeDock}
-          ref={closeButton}
-          type="button"
-        >
-          <PanelRightClose aria-hidden="true" size={20} />
-        </button>
+        {workbench && slots ? (
+          <div className="wb-rail-column">
+            <button
+              aria-label="Close conversation"
+              className="icon-command conversation-close wb-rail-fold"
+              onClick={closeDock}
+              ref={closeButton}
+              type="button"
+            >
+              <ArrowLeft aria-hidden="true" size={20} />
+            </button>
+            <nav aria-label="Stages">{slots.rail}</nav>
+          </div>
+        ) : (
+          <button
+            aria-label="Close conversation"
+            className="icon-command conversation-close"
+            onClick={closeDock}
+            ref={closeButton}
+            type="button"
+          >
+            <PanelRightClose aria-hidden="true" size={20} />
+          </button>
+        )}
         {context.relationshipId ? (
-          <ConversationExperience key={context.relationshipId} relationshipId={context.relationshipId} />
+          workbench && slots ? (
+            <ConversationExperience
+              aboveComposer={slots.aboveComposer}
+              heading={slots.stageTitle}
+              key={context.relationshipId}
+              relationshipId={context.relationshipId}
+              top={slots.top}
+              variant="workbench"
+            />
+          ) : (
+            <ConversationExperience key={context.relationshipId} relationshipId={context.relationshipId} />
+          )
         ) : (
           <PortalGuideExperience currentSurface={context.surface} locale={locale} />
         )}

@@ -1,0 +1,419 @@
+/* WC-195 customer workbench: styles for the main area (status counts, plan table, editor, handles). Owned by the workbench components.
+   Tokens come from globals.css so light and dark both work. Logical properties only; no hard-coded colours. */
+
+.wb {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  block-size: 100dvh;
+  min-block-size: 0;
+  padding: 1rem;
+  overflow: hidden;
+  font-size: .9375rem;
+}
+.wb :where(button, p, span, th, td, label, summary, strong, input, textarea) {
+  font-weight: 400;
+}
+.wb :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.wb :is(button, input, textarea, summary):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.wb-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Status counts */
+.wb-status {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+  padding: .35rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.wb-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  min-block-size: 44px;
+  padding: .3rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--color-surface-subtle);
+  text-align: start;
+  cursor: pointer;
+}
+.wb-count > :first-child {
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.wb-count:hover {
+  border-color: var(--blue);
+}
+@container (max-width: 760px) {
+  .wb-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 640px) {
+  .wb-table :is(th, td):nth-child(4) {
+    display: none;
+  }
+}
+
+/* Plan table */
+.wb-plan {
+  flex: none;
+  max-block-size: var(--wb-plan-max, 46%);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.wb-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.wb-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  padding: .3rem .75rem;
+  color: var(--muted);
+  background: var(--color-surface-strong);
+  font-size: .8125rem;
+  text-align: start;
+}
+.wb-table :is(th, td) {
+  padding: 0 .75rem;
+  border-block-end: 1px solid var(--line);
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-table tbody :is(th, td) {
+  block-size: 36px;
+}
+.wb-table :is(th, td):first-child {
+  inline-size: 8rem;
+}
+.wb-table :is(th, td):last-child {
+  inline-size: 10.5rem;
+}
+.wb-row-month {
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+}
+.wb-table tbody .wb-row-strip > td {
+  block-size: auto;
+  padding: 0;
+  overflow: visible;
+  white-space: normal;
+}
+.wb-link,
+.wb-toggle {
+  display: block;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-link:hover,
+.wb-link[aria-current="true"] {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.wb-mini {
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wb-state {
+  display: inline-block;
+  padding: .05rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+.wb-state-ok {
+  color: var(--green);
+  border-color: currentcolor;
+}
+.wb-state-sug {
+  color: var(--orange);
+  border-color: currentcolor;
+}
+.wb-state-rev {
+  color: var(--blue);
+  border-color: currentcolor;
+}
+
+/* Week strip */
+.wb-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--surface);
+}
+.wb-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+  min-block-size: 84px;
+  padding: .3rem;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+}
+.wb-day-out {
+  opacity: 0.45;
+}
+.wb-day-name {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.wb-day-today .wb-day-name {
+  color: var(--blue);
+}
+.wb-event {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 24px;
+  padding: 1px 6px;
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 3px solid var(--blue);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  font-size: .75rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-event-verified {
+  border-inline-start-color: var(--green);
+}
+.wb-event-check {
+  border-inline-start-color: var(--orange);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--ink) 10%, transparent) 6px 8px
+  );
+}
+.wb-event-computed {
+  border-inline-start-color: var(--muted);
+}
+.wb-event-mine {
+  border-inline-start-color: var(--ink);
+}
+.wb-post {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  background: none;
+  font-size: .75rem;
+  text-align: start;
+  cursor: pointer;
+}
+.wb-post::before {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.wb-post-ok::before {
+  background: var(--green);
+}
+
+/* Splitter and editor */
+.wb-splitter {
+  position: relative;
+  flex: none;
+  block-size: 12px;
+  cursor: row-resize;
+  touch-action: none;
+}
+.wb-splitter::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline: 40%;
+  block-size: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.wb-splitter:hover::before,
+.wb-splitter:focus-visible::before {
+  background: var(--muted);
+}
+.wb-notice {
+  flex: none;
+  margin: 0;
+  padding: .3rem .8rem;
+  border-inline-start: 3px solid var(--blue);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.wb-editor {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-block-size: 0;
+  padding: .6rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.wb-editor-empty {
+  flex: none;
+  border-style: dashed;
+  color: var(--muted);
+}
+.wb-editor-empty p {
+  margin: 0;
+}
+.wb-editor > * {
+  flex: none;
+}
+.wb-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+}
+.wb-file {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: .9375rem;
+  font-weight: 600;
+}
+.wb-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-inline-start: auto;
+}
+.wb-btn {
+  min-block-size: 44px;
+  padding: .3rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.wb-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.wb-btn-strong {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+.wb-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.wb-editor .wb-text {
+  flex: 1 1 0;
+  min-block-size: 5rem;
+  inline-size: 100%;
+  padding: .7rem .9rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--color-surface-subtle);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: .9375rem;
+  line-height: 1.6;
+  resize: none;
+}
+.wb-text[readonly] {
+  border-style: dashed;
+}
+.wb-check {
+  display: grid;
+  gap: .15rem;
+  max-block-size: 7rem;
+  overflow-y: auto;
+}
+.wb-check p {
+  margin: 0;
+}
+.wb-check-bad {
+  color: var(--color-error);
+}
+.wb-check-warn {
+  color: var(--orange);
+}
+.wb-check-ok {
+  color: var(--green);
+}
+.wb-check-next {
+  color: var(--muted);
+}
+
+/* Phone: the page scrolls normally; the dock becomes a sheet */
+@media (max-width: 899px) {
+  .wb {
+    block-size: auto;
+    overflow: visible;
+  }
+  .wb-plan {
+    max-block-size: none;
+  }
+  .wb-splitter {
+    display: none;
+  }
+  .wb-table :is(th, td):nth-child(2),
+  .wb-table :is(th, td):nth-child(4) {
+    display: none;
+  }
+  .wb-strip {
+    grid-template-columns: repeat(7, minmax(4.5rem, 1fr));
+    overflow-x: auto;
+  }
+  .wb-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-editor {
+    flex: none;
+  }
+  .wb-editor .wb-text {
+    min-block-size: 12rem;
+  }
+}

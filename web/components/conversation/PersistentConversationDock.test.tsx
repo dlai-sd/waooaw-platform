@@ -1,23 +1,62 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { type PanelSlots, PanelSlotsProvider, useRegisterPanelSlots } from './PanelSlots';
 import { ConversationContextAction, PersistentConversationDock, routeContext } from './PersistentConversationDock';
 
 const mockUsePathname = jest.fn();
 jest.mock('next/navigation', () => ({ usePathname: () => mockUsePathname() }));
 jest.mock('./ConversationExperience', () => ({
-  ConversationExperience: ({ relationshipId }: { relationshipId: string }) => <div>Professional {relationshipId}</div>,
+  ConversationExperience: ({
+    relationshipId,
+    variant,
+    heading,
+    top,
+    aboveComposer,
+  }: {
+    relationshipId: string;
+    variant?: string;
+    heading?: string;
+    top?: ReactNode;
+    aboveComposer?: ReactNode;
+  }) => (
+    <div>
+      Professional {relationshipId}
+      {variant ? <span data-testid="experience-variant">{`${variant}:${heading}`}</span> : null}
+      {top}
+      {aboveComposer}
+    </div>
+  ),
 }));
 jest.mock('./PortalGuideExperience', () => ({
   PortalGuideExperience: ({ currentSurface }: { currentSurface: string }) => <div>Guide {currentSurface}</div>,
 }));
 
+function Publisher({ slots }: { slots: PanelSlots | null }) {
+  useRegisterPanelSlots(slots);
+  return null;
+}
+
+function workbenchSlots(relationshipId = 'relationship-one'): PanelSlots {
+  return {
+    relationshipId,
+    stageTitle: 'Plan the next steps',
+    rail: <button type="button">Stage one</button>,
+    top: <p>Brief slot</p>,
+    aboveComposer: <p>Sections slot</p>,
+  };
+}
+
 describe('PersistentConversationDock', () => {
   beforeEach(() => {
     localStorage.clear();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true } as Response);
     mockUsePathname.mockReturnValue('/marketplace');
     Object.defineProperty(window, 'PointerEvent', { configurable: true, value: MouseEvent });
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1000 });
     window.matchMedia = jest.fn().mockReturnValue({ matches: false });
   });
+
+  afterEach(() => jest.useRealTimers());
 
   it('opens the persistent Guide scope without a competing launcher and restores focus on Escape', async () => {
     render(<PersistentConversationDock />);
@@ -124,5 +163,146 @@ describe('PersistentConversationDock', () => {
     expect(close).toHaveFocus();
     fireEvent.keyDown(window, { key: 'Tab' });
     expect(close).toHaveFocus();
+  });
+
+  it('adds the stage rail and workbench slots only when the page publishes for this relationship', () => {
+    mockUsePathname.mockReturnValue('/relationships/relationship-one');
+    const { rerender } = render(
+      <PanelSlotsProvider>
+        <Publisher slots={workbenchSlots()} />
+        <PersistentConversationDock />
+      </PanelSlotsProvider>
+    );
+    const dock = screen.getByRole('complementary', { name: 'Professional conversation' });
+
+    expect(dock).toHaveAttribute('data-variant', 'workbench');
+    const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
+    expect(stages.getByRole('button', { name: 'Stage one' })).toBeVisible();
+    expect(screen.getByTestId('experience-variant')).toHaveTextContent('workbench:Plan the next steps');
+    expect(screen.getByText('Brief slot')).toBeVisible();
+    expect(screen.getByText('Sections slot')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Close conversation' })).toHaveClass('wb-rail-fold');
+
+    rerender(
+      <PanelSlotsProvider>
+        <Publisher slots={workbenchSlots('another-relationship')} />
+        <PersistentConversationDock />
+      </PanelSlotsProvider>
+    );
+    expect(dock).not.toHaveAttribute('data-variant');
+    expect(screen.queryByRole('navigation', { name: 'Stages' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('experience-variant')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close conversation' })).not.toHaveClass('wb-rail-fold');
+  });
+
+  it('keeps the plain Guide on routes that are not a relationship', () => {
+    render(
+      <PanelSlotsProvider>
+        <Publisher slots={workbenchSlots()} />
+        <PersistentConversationDock />
+      </PanelSlotsProvider>
+    );
+
+    expect(screen.getByRole('complementary', { name: 'WAOOAW Guide' })).not.toHaveAttribute('data-variant');
+    expect(screen.queryByRole('navigation', { name: 'Stages' })).not.toBeInTheDocument();
+  });
+
+  describe('panel width', () => {
+    const openSeparator = () => {
+      // The dock may already be open from an earlier test; open it only when the launcher is showing.
+      const launcher = screen.queryByRole('button', { name: /Ask about professionals/ });
+      if (launcher) fireEvent.click(launcher);
+      return screen.getByRole('separator', { name: 'Resize Guide' });
+    };
+    const lastSavedPercent = () => {
+      const [url, init] = jest.mocked(global.fetch).mock.calls.at(-1) ?? [];
+      expect(url).toBe('/api/identity/workspace-layout');
+      expect(init).toEqual(expect.objectContaining({ method: 'PUT' }));
+      return JSON.parse(String(init?.body)).conversationWidthPercent;
+    };
+
+    it('stores a keyboard resize as pixels at once and as a debounced percent preference', () => {
+      jest.useFakeTimers();
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+
+      fireEvent.keyDown(separator, { key: 'End' });
+      expect(localStorage.getItem('waooaw:conversation-width-px')).toBe('560');
+      expect(global.fetch).not.toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(400));
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(lastSavedPercent()).toBe(56);
+    });
+
+    it('clamps the saved percent into the range the account accepts', () => {
+      jest.useFakeTimers();
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+
+      fireEvent.keyDown(separator, { key: 'Home' });
+      expect(localStorage.getItem('waooaw:conversation-width-px')).toBe('320');
+      act(() => jest.advanceTimersByTime(400));
+      expect(lastSavedPercent()).toBe(35);
+    });
+
+    it('stays silent when saving the preference fails', () => {
+      jest.useFakeTimers();
+      global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+
+      fireEvent.keyDown(separator, { key: 'End' });
+      expect(() => act(() => jest.advanceTimersByTime(400))).not.toThrow();
+      expect(separator).toHaveAttribute('aria-valuenow', '560');
+    });
+
+    it('stores a pointer resize when the drag is released', () => {
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+      Object.assign(separator, { setPointerCapture: jest.fn(), hasPointerCapture: () => true });
+
+      fireEvent.pointerDown(separator, { clientX: 700, pointerId: 1 });
+      fireEvent.pointerMove(separator, { clientX: 620, pointerId: 1 });
+      expect(localStorage.getItem('waooaw:conversation-width-px')).toBeNull();
+      fireEvent.pointerUp(separator, { pointerId: 1 });
+
+      expect(localStorage.getItem('waooaw:conversation-width-px')).toBe('480');
+    });
+
+    it('resets to the default percent and clears the saved width on double click', () => {
+      jest.useFakeTimers();
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+      fireEvent.keyDown(separator, { key: 'End' });
+      expect(separator).toHaveAttribute('aria-valuenow', '560');
+
+      fireEvent.doubleClick(separator);
+
+      expect(separator).toHaveAttribute('aria-valuenow', '400');
+      expect(localStorage.getItem('waooaw:conversation-width-px')).toBeNull();
+      act(() => jest.advanceTimersByTime(400));
+      expect(lastSavedPercent()).toBe(40);
+    });
+
+    it('restores a saved pixel width inside the bounds and ignores one outside', () => {
+      localStorage.setItem('waooaw:conversation-width-px', '480');
+      const { unmount } = render(<PersistentConversationDock />);
+      expect(openSeparator()).toHaveAttribute('aria-valuenow', '480');
+      unmount();
+
+      localStorage.setItem('waooaw:conversation-width-px', '5000');
+      render(<PersistentConversationDock />);
+      expect(openSeparator()).toHaveAttribute('aria-valuenow', '400');
+    });
+
+    it('lets the panel grow to 45% of a wide window', () => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 2000 });
+      render(<PersistentConversationDock />);
+      const separator = openSeparator();
+
+      expect(separator).toHaveAttribute('aria-valuemax', '900');
+      fireEvent.keyDown(separator, { key: 'End' });
+      expect(separator).toHaveAttribute('aria-valuenow', '900');
+    });
   });
 });

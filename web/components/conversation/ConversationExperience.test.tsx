@@ -1001,4 +1001,94 @@ describe('ConversationExperience', () => {
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByText('WAOOAW')).toBeVisible();
   });
+
+  describe('workbench variant', () => {
+    const accepted = () =>
+      jsonResponse({
+        schemaVersion: '1.0',
+        outcome: 'ACCEPTED',
+        message: message({
+          actor: 'CUSTOMER',
+          clientMessageId: '51885e4d-53ac-4abf-ad77-58cd127a3dc4',
+          cards: [],
+          partial: false,
+        }),
+        executionId: '3ead2d21-f908-40b5-9510-b1e77f516d7e',
+        authoritativeCursor: 'authoritative-cursor-0002',
+        replayed: false,
+      });
+    const posts = (mock: FetchMock) => apiCalls(mock).filter(([, init]) => init?.method === 'POST');
+    const workbench = (
+      <ConversationExperience
+        aboveComposer={<div>Sections row</div>}
+        heading="Plan the next steps"
+        relationshipId={relationshipId}
+        top={<div>Brief block</div>}
+        variant="workbench"
+      />
+    );
+
+    it('shows the stage heading, the top and above-composer slots, and a compact icon-only composer', async () => {
+      installFetch(async () => jsonResponse(timeline([])));
+      render(workbench);
+
+      expect(await screen.findByRole('heading', { name: 'Plan the next steps' })).toBeVisible();
+      expect(screen.queryByText('Work with your professional')).not.toBeInTheDocument();
+      expect(screen.queryByText('Conversation')).not.toBeInTheDocument();
+      expect(screen.getByText('Brief block')).toBeVisible();
+      const draft = screen.getByLabelText('Message your professional');
+      expect(screen.getByText('Sections row').compareDocumentPosition(draft)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(screen.getByText('Enter sends · Alt+Enter new line')).toBeVisible();
+      const send = screen.getByRole('button', { name: 'Send' });
+      expect(send).toHaveTextContent('');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveClass('visually-hidden'));
+      expect(screen.getByText('Skill for this message')).toHaveClass('visually-hidden');
+    });
+
+    it('sends on Enter but only inserts a new line on Alt+Enter and Shift+Enter', async () => {
+      const mock = installFetch(async (_url, init) =>
+        init?.method === 'POST' ? accepted() : jsonResponse(timeline([]))
+      );
+      render(workbench);
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+
+      fireEvent.change(draft, { target: { value: 'Line one' } });
+      fireEvent.keyDown(draft, { key: 'Enter', altKey: true });
+      expect(draft).toHaveValue('Line one\n');
+      expect(fireEvent.keyDown(draft, { key: 'Enter', shiftKey: true })).toBe(true);
+      expect(posts(mock)).toHaveLength(0);
+
+      fireEvent.change(draft, { target: { value: 'Please summarize today.' } });
+      fireEvent.keyDown(draft, { key: 'Enter' });
+      await waitFor(() => expect(posts(mock)).toHaveLength(1));
+      expect(JSON.parse(String(posts(mock)[0][1]?.body))).toEqual(
+        expect.objectContaining({ action: 'send', text: 'Please summarize today.' })
+      );
+    });
+
+    it('does not send an empty draft on Enter', async () => {
+      const mock = installFetch(async () => jsonResponse(timeline([])));
+      render(workbench);
+      const draft = await screen.findByLabelText('Message your professional');
+      await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveValue('campaign_planning'));
+
+      fireEvent.keyDown(draft, { key: 'Enter' });
+      expect(posts(mock)).toHaveLength(0);
+    });
+  });
+
+  it('keeps Enter from sending in the default variant', async () => {
+    const mock = installFetch(async () => jsonResponse(timeline([])));
+    render(<ConversationExperience relationshipId={relationshipId} />);
+    const draft = await screen.findByLabelText('Message your professional');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled());
+
+    fireEvent.change(draft, { target: { value: 'Please summarize today.' } });
+    fireEvent.keyDown(draft, { key: 'Enter' });
+
+    expect(apiCalls(mock).filter(([, init]) => init?.method === 'POST')).toHaveLength(0);
+    expect(screen.getByText('Enter sends only with the Send button.')).toBeVisible();
+    expect(screen.getByText('Work with your professional')).toBeVisible();
+  });
 });

@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R006, R007, R013, R015, R017, R018, R021, R028, R030, R032, R036
+// Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Text.Json;
@@ -11,7 +12,9 @@ namespace Waooaw.BusinessPlatform.Tests.AgentOperation;
 
 internal sealed class FixedClock(DateTimeOffset now) : TimeProvider
 {
-    public override DateTimeOffset GetUtcNow() => now;
+    public DateTimeOffset Value { get; set; } = now;
+
+    public override DateTimeOffset GetUtcNow() => Value;
 }
 
 internal sealed class FakeRelationships : IOperationRelationshipSource
@@ -26,17 +29,47 @@ internal sealed class FakeLimits : IOperationPackageLimits
 {
     public Dictionary<string, int>? Remaining { get; set; } = new() { ["SOCIAL_PUBLICATION"] = 2 };
 
-    public Task<IReadOnlyDictionary<string, int>?> RemainingAsync(OperationCaller caller, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyDictionary<string, int>?>(Remaining);
+    public Task<IReadOnlyDictionary<string, int>?> RemainingAsync(
+        OperationCaller caller,
+        CancellationToken ct
+    ) => Task.FromResult<IReadOnlyDictionary<string, int>?>(Remaining);
 }
 
+internal sealed record RaisedAlert(
+    string Signal,
+    string Period,
+    string Meaning,
+    string Surface,
+    string? Subject
+);
+
+/// <summary>Like the alert policy, a repeat of the same tenant, relationship, signal and period is one alert.</summary>
 internal sealed class FakeAlerts : IOperationAlertSink
 {
-    public List<string> Signals { get; } = [];
+    private readonly HashSet<string> keys = [];
 
-    public Task RaiseAsync(Guid tenantId, Guid relationshipId, string signal, string severity, string period, string meaning, CancellationToken ct)
+    public List<string> Signals { get; } = [];
+    public List<RaisedAlert> Raised { get; } = [];
+
+    public Task RaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string signal,
+        string severity,
+        string period,
+        string meaning,
+        CancellationToken ct,
+        string destinationSurface = "ALERTS",
+        string? destinationSubjectId = null
+    )
     {
-        Signals.Add(signal);
+        if (keys.Add($"{tenantId:N}:{relationshipId:N}:{signal}:{period}"))
+        {
+            Signals.Add(signal);
+            Raised.Add(
+                new RaisedAlert(signal, period, meaning, destinationSurface, destinationSubjectId)
+            );
+        }
         return Task.CompletedTask;
     }
 }
@@ -51,14 +84,23 @@ internal sealed class FakeConnections : ICustomerConnectionInterface
     public Task<IReadOnlyList<ConnectionFacts>> ListAsync(Guid tenantId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<ConnectionFacts>>(Facts.ToArray());
 
-    public Task<ConnectedPost> PublishAsync(Guid tenantId, Guid actorId, Guid connectionId, string message, string approvalNote, CancellationToken ct)
+    public Task<ConnectedPost> PublishAsync(
+        Guid tenantId,
+        Guid actorId,
+        Guid connectionId,
+        string message,
+        string approvalNote,
+        CancellationToken ct
+    )
     {
         if (NeedsRepairOnPublish)
             throw new ConnectionNeedsRepairException();
         if (Explode)
             throw new InvalidOperationException("boom");
         Messages.Add(message);
-        return Task.FromResult(new ConnectedPost($"post-{Messages.Count}", DateTimeOffset.UnixEpoch));
+        return Task.FromResult(
+            new ConnectedPost($"post-{Messages.Count}", DateTimeOffset.UnixEpoch)
+        );
     }
 }
 
@@ -73,35 +115,124 @@ internal sealed class Harness
     public FakeLimits Limits { get; } = new();
     public FakeAlerts Alerts { get; } = new();
     public FakeConnections Connections { get; } = new();
+    public FixedClock Clock { get; } = new(Now);
     public AgentOperationService Service { get; }
-    public OperationCaller Caller { get; } = new(Tenant, Relationship, Guid.NewGuid(), "customer", "customer_owner");
+    public OperationCaller Caller { get; } =
+        new(Tenant, Relationship, Guid.NewGuid(), "customer", "customer_owner");
     public ExperienceDeclaration Declaration { get; }
 
-    public Harness(bool legacy = false)
+    /// <param name="profileGate">Turns on the WC195-R015 rule that holds back agent plans until the business profile is complete; the older cases exercise other rules and leave it off.</param>
+    public Harness(bool legacy = false, bool profileGate = false)
     {
-        var manifest = JsonNode.Parse(File.ReadAllText(RepositoryPaths.Resolve("src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json")))!;
+        var manifest = JsonNode.Parse(
+            File.ReadAllText(
+                RepositoryPaths.Resolve(
+                    "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json"
+                )
+            )
+        )!;
         if (legacy)
-            foreach (var name in new[] { "modes", "eventLayers", "planLevels", "platforms", "views" })
+            foreach (
+                var name in new[] { "modes", "eventLayers", "planLevels", "platforms", "views" }
+            )
                 manifest["experience"]!.AsObject().Remove(name);
-        Declaration = ExperienceManifestScanner.Scan(JsonSerializer.SerializeToElement(manifest)).Declaration!;
+        Declaration = ExperienceManifestScanner
+            .Scan(JsonSerializer.SerializeToElement(manifest))
+            .Declaration!;
         Relationships.Value = new OperationRelationship("TEST_PROFESSIONAL", false, Declaration);
-        Service = new AgentOperationService(Store, Relationships, Limits, Connections, Alerts, new FixedClock(Now));
+        Service = new AgentOperationService(
+            Store,
+            Relationships,
+            Limits,
+            Connections,
+            Alerts,
+            Clock,
+            profileGate
+        );
     }
 
     public static JsonElement Pay(object value) => JsonSerializer.SerializeToElement(value);
 
-    public static OperationProposal Event(string key, string layer, string title = "A festival", int day = 10) =>
-        new(key, "EVENT", layer, null, null, title, null, new DateOnly(2026, 12, day), null, "https://example.org/source", "Fits the business.", 0.8, null, null, null);
+    public static OperationProposal Event(
+        string key,
+        string layer,
+        string title = "A festival",
+        int day = 10
+    ) =>
+        new(
+            key,
+            "EVENT",
+            layer,
+            null,
+            null,
+            title,
+            null,
+            new DateOnly(2026, 12, day),
+            null,
+            "https://example.org/source",
+            "Fits the business.",
+            0.8,
+            null,
+            null,
+            null
+        );
 
     public static OperationProposal Label(string key, string title) =>
-        new(key, "PROFILE_LABEL", null, null, null, title, null, null, null, null, "Found on a public page.", 0.6, null, null, Pay(new { group = "Business" }));
+        new(
+            key,
+            "PROFILE_LABEL",
+            null,
+            null,
+            null,
+            title,
+            null,
+            null,
+            null,
+            null,
+            "Found on a public page.",
+            0.6,
+            null,
+            null,
+            Pay(new { group = "Business" })
+        );
 
     public static OperationProposal Content(string key, bool checksPass = true) =>
-        new(key, "CONTENT", null, null, null, $"Festival post {key}", "Happy festival from the clinic.", null, null, null, null, null, "FACEBOOK", "SOCIAL_PUBLICATION",
-            Pay(new { reviewChecks = new[] { new { checkId = "CLAIMS", passed = checksPass } } }));
+        new(
+            key,
+            "CONTENT",
+            null,
+            null,
+            null,
+            $"Festival post {key}",
+            "Happy festival from the clinic.",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "FACEBOOK",
+            "SOCIAL_PUBLICATION",
+            Pay(new { reviewChecks = new[] { new { checkId = "CLAIMS", passed = checksPass } } })
+        );
 
     public static OperationProposal Node(string key, string level, string? parent) =>
-        new(key, "PLAN_NODE", null, level, parent, $"{level} {key}", null, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), null, null, null, null, null, null);
+        new(
+            key,
+            "PLAN_NODE",
+            null,
+            level,
+            parent,
+            $"{level} {key}",
+            null,
+            new DateOnly(2026, 12, 1),
+            new DateOnly(2026, 12, 31),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
 
     public Task<ProposalOutcome> ProposeAsync(params OperationProposal[] proposals) =>
         Service.ProposeAsync(Caller, proposals, CancellationToken.None);
@@ -110,32 +241,109 @@ internal sealed class Harness
     {
         var outcome = await ProposeAsync(proposal);
         Assert.Equal(1, outcome.Stored);
-        return (await Service.ListAsync(Caller, proposal.Kind, CancellationToken.None)).Single(item => item.Title == proposal.Title);
+        return (await Service.ListAsync(Caller, proposal.Kind, CancellationToken.None)).Single(
+            item => item.Title == proposal.Title
+        );
     }
 
-    public Task<ItemView> CreateAsync(string kind, string title, string? layer = null, string? level = null, Guid? parent = null, DateOnly? start = null, string? platform = null, string? component = null, Guid? key = null, string? route = null) =>
-        Service.CreateItemAsync(Caller, key ?? Guid.NewGuid(), new CreateItemRequest(kind, layer, level, parent, title, null, start, null, platform, component, route), CancellationToken.None);
+    public Task<ItemView> CreateAsync(
+        string kind,
+        string title,
+        string? layer = null,
+        string? level = null,
+        Guid? parent = null,
+        DateOnly? start = null,
+        string? platform = null,
+        string? component = null,
+        Guid? key = null,
+        string? route = null
+    ) =>
+        Service.CreateItemAsync(
+            Caller,
+            key ?? Guid.NewGuid(),
+            new CreateItemRequest(
+                kind,
+                layer,
+                level,
+                parent,
+                title,
+                null,
+                start,
+                null,
+                platform,
+                component,
+                route
+            ),
+            CancellationToken.None
+        );
 
     /// <summary>Induct and Goals ready, a connected Facebook account, and an approved top-level theme.</summary>
     public async Task ReadyAsync(string connectedAccount = "page-1")
     {
         await Service.ProposeAsync(Caller, [Label("l1", "Dental clinic")], CancellationToken.None);
-        var label = (await Service.ListAsync(Caller, "PROFILE_LABEL", CancellationToken.None)).Single();
+        var label = (
+            await Service.ListAsync(Caller, "PROFILE_LABEL", CancellationToken.None)
+        ).Single();
         await Service.ConfirmLabelAsync(Caller, label.ItemId, null, null, CancellationToken.None);
         foreach (var platform in Declaration.Platforms)
-            await Service.AnswerPlatformAsync(Caller, platform.PlatformId, platform.PlatformId == "FACEBOOK" ? "PRESENT" : "NOT_PRESENT", null, CancellationToken.None);
+            await Service.AnswerPlatformAsync(
+                Caller,
+                platform.PlatformId,
+                platform.PlatformId == "FACEBOOK" ? "PRESENT" : "NOT_PRESENT",
+                null,
+                CancellationToken.None
+            );
         foreach (var skill in Declaration.Cadence.Select(cadence => cadence.SkillId))
-            await Service.SetGoalAsync(Caller, skill, new GoalRequest("None yet", "10 posts", "PLATFORM_OWNER_RECORD", "MONTHLY", "CUSTOMER_APPROVAL"), null, CancellationToken.None);
+            await Service.SetGoalAsync(
+                Caller,
+                skill,
+                new GoalRequest(
+                    "None yet",
+                    "10 posts",
+                    "PLATFORM_OWNER_RECORD",
+                    "MONTHLY",
+                    "CUSTOMER_APPROVAL"
+                ),
+                null,
+                CancellationToken.None
+            );
         var theme = await CreateAsync("PLAN_NODE", "December theme", level: "MASTER_THEME");
-        await Service.ApproveAsync(Caller, theme.ItemId, theme.VersionNo, null, CancellationToken.None);
-        Connections.Facts.Add(new ConnectionFacts(Guid.NewGuid(), "META_FACEBOOK", "CONNECTED", connectedAccount, "Test page"));
-        await Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { SandboxAccountIds = [connectedAccount] }, CancellationToken.None);
+        await Service.ApproveAsync(
+            Caller,
+            theme.ItemId,
+            theme.VersionNo,
+            null,
+            CancellationToken.None
+        );
+        Connections.Facts.Add(
+            new ConnectionFacts(
+                Guid.NewGuid(),
+                "META_FACEBOOK",
+                "CONNECTED",
+                connectedAccount,
+                "Test page"
+            )
+        );
+        await Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                SandboxAccountIds = [connectedAccount],
+            },
+            CancellationToken.None
+        );
     }
 
     public async Task<ItemView> ApprovedContentAsync(string key = "c1")
     {
         var content = await ProposeOneAsync(Content(key));
-        return await Service.ApproveAsync(Caller, content.ItemId, content.VersionNo, null, CancellationToken.None);
+        return await Service.ApproveAsync(
+            Caller,
+            content.ItemId,
+            content.VersionNo,
+            null,
+            CancellationToken.None
+        );
     }
 
     public async Task<AgentOperationException> RefusedAsync(Func<Task> action)
@@ -152,7 +360,11 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness(legacy: true);
 
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
 
         Assert.False(frame.ModesDeclared);
         Assert.Empty(frame.Modes);
@@ -163,23 +375,56 @@ public sealed class AgentOperationServiceTests
     public async Task InductionReadinessMovesFromNotStartedThroughConfirmationAndPlatformAnswersToReady()
     {
         var harness = new Harness();
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, "INDUCT", CancellationToken.None);
-        Assert.Equal("NOT_STARTED", frame.Modes.Single(mode => mode.Mode.ModeId == "INDUCT").Readiness.State);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
+        Assert.Equal(
+            "NOT_STARTED",
+            frame.Modes.Single(mode => mode.Mode.ModeId == "INDUCT").Readiness.State
+        );
         Assert.Equal("OPEN_CONVERSATION", frame.Next!.Command);
 
         await harness.ProposeAsync(Harness.Label("l1", "Dental clinic"));
-        frame = await harness.Service.GetFrameAsync(harness.Caller, "INDUCT", CancellationToken.None);
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
         Assert.Equal("CONFIRM_LABELS", frame.Next!.Command);
 
-        var label = (await harness.Service.ListAsync(harness.Caller, "PROFILE_LABEL", CancellationToken.None)).Single();
-        await harness.Service.ConfirmLabelAsync(harness.Caller, label.ItemId, null, null, CancellationToken.None);
-        frame = await harness.Service.GetFrameAsync(harness.Caller, "INDUCT", CancellationToken.None);
+        var label = (
+            await harness.Service.ListAsync(harness.Caller, "PROFILE_LABEL", CancellationToken.None)
+        ).Single();
+        await harness.Service.ConfirmLabelAsync(
+            harness.Caller,
+            label.ItemId,
+            null,
+            null,
+            CancellationToken.None
+        );
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
         Assert.Equal("ANSWER_PLATFORM", frame.Next!.Command);
         Assert.Equal("FACEBOOK", frame.Next.Target);
 
         foreach (var platform in harness.Declaration.Platforms)
-            await harness.Service.AnswerPlatformAsync(harness.Caller, platform.PlatformId, "NOT_PRESENT", null, CancellationToken.None);
-        frame = await harness.Service.GetFrameAsync(harness.Caller, "INDUCT", CancellationToken.None);
+            await harness.Service.AnswerPlatformAsync(
+                harness.Caller,
+                platform.PlatformId,
+                "NOT_PRESENT",
+                null,
+                CancellationToken.None
+            );
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
         var induct = frame.Modes.Single(mode => mode.Mode.ModeId == "INDUCT").Readiness;
         Assert.Equal("READY", induct.State);
         Assert.Equal(induct.Total, induct.Done);
@@ -192,16 +437,35 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
 
         // Opening the Goals and Operations screens needs nothing; a plan can be read and a mode remembered.
-        await harness.Service.SetModeAsync(harness.Caller, "GOALS", "plan_tree", CancellationToken.None);
+        await harness.Service.SetModeAsync(
+            harness.Caller,
+            "GOALS",
+            "plan_tree",
+            CancellationToken.None
+        );
         var tree = await harness.Service.GetPlanTreeAsync(harness.Caller, CancellationToken.None);
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
         Assert.Empty(tree.Nodes);
         Assert.Equal("GOALS", frame.LastMode);
         Assert.Equal("plan_tree", frame.LastSurface);
 
         // Scheduling is the side effect and explains which mode to finish.
         var content = await harness.ApprovedContentAsync();
-        var refused = await harness.RefusedAsync(() => harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None));
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                content.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 5),
+                null,
+                CancellationToken.None
+            )
+        );
         Assert.Equal(AgentOperationCodes.GateBlocked, refused.Code);
         Assert.Equal("INDUCT", refused.NextMode);
     }
@@ -210,7 +474,11 @@ public sealed class AgentOperationServiceTests
     public async Task ASensitiveLayerStartsOffAndNothingIsSuggestedOnALayerTheCustomerHasOff()
     {
         var harness = new Harness();
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
         Assert.True(frame.Layers.Single(layer => layer.LayerId == "FESTIVAL").On);
         Assert.False(frame.Layers.Single(layer => layer.LayerId == "RELIGION").On);
         Assert.False(frame.Layers.Single(layer => layer.LayerId == "POLITICS").On);
@@ -219,12 +487,33 @@ public sealed class AgentOperationServiceTests
         Assert.Equal(0, off.Stored);
         Assert.Equal(AgentOperationCodes.LayerOff, off.Refused.Single().Code);
 
-        await harness.Service.SetLayerAsync(harness.Caller, "RELIGION", true, "TOOL", CancellationToken.None);
+        await harness.Service.SetLayerAsync(
+            harness.Caller,
+            "RELIGION",
+            true,
+            "TOOL",
+            CancellationToken.None
+        );
         Assert.Equal(1, (await harness.ProposeAsync(Harness.Event("e1", "RELIGION"))).Stored);
 
-        await harness.Service.SetLayerAsync(harness.Caller, "RELIGION", false, "TOOL", CancellationToken.None);
-        Assert.Equal(AgentOperationCodes.LayerOff, (await harness.ProposeAsync(Harness.Event("e2", "RELIGION"))).Refused.Single().Code);
-        var calendar = await harness.Service.GetCalendarAsync(harness.Caller, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), false, CancellationToken.None);
+        await harness.Service.SetLayerAsync(
+            harness.Caller,
+            "RELIGION",
+            false,
+            "TOOL",
+            CancellationToken.None
+        );
+        Assert.Equal(
+            AgentOperationCodes.LayerOff,
+            (await harness.ProposeAsync(Harness.Event("e2", "RELIGION"))).Refused.Single().Code
+        );
+        var calendar = await harness.Service.GetCalendarAsync(
+            harness.Caller,
+            new DateOnly(2026, 12, 1),
+            new DateOnly(2026, 12, 31),
+            false,
+            CancellationToken.None
+        );
         Assert.DoesNotContain(calendar.Entries, entry => entry.Layer == "RELIGION");
     }
 
@@ -232,18 +521,51 @@ public sealed class AgentOperationServiceTests
     public async Task TheCustomerChoosesLayersAndAddsOwnLayerAndOwnEventsThatAlwaysShow()
     {
         var harness = new Harness();
-        var layer = await harness.Service.AddCustomLayerAsync(harness.Caller, "Family dates", Guid.NewGuid(), CancellationToken.None);
-        var unknown = await harness.RefusedAsync(() => harness.Service.SetLayerAsync(harness.Caller, "NOT_A_LAYER", true, "TOOL", CancellationToken.None));
-        await harness.Service.SetLayerAsync(harness.Caller, "FESTIVAL", false, "ASKED", CancellationToken.None);
+        var layer = await harness.Service.AddCustomLayerAsync(
+            harness.Caller,
+            "Family dates",
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+        var unknown = await harness.RefusedAsync(() =>
+            harness.Service.SetLayerAsync(
+                harness.Caller,
+                "NOT_A_LAYER",
+                true,
+                "TOOL",
+                CancellationToken.None
+            )
+        );
+        await harness.Service.SetLayerAsync(
+            harness.Caller,
+            "FESTIVAL",
+            false,
+            "ASKED",
+            CancellationToken.None
+        );
 
-        var own = await harness.CreateAsync("EVENT", "Clinic anniversary", layer: "FESTIVAL", start: new DateOnly(2026, 12, 12));
-        var calendar = await harness.Service.GetCalendarAsync(harness.Caller, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), false, CancellationToken.None);
+        var own = await harness.CreateAsync(
+            "EVENT",
+            "Clinic anniversary",
+            layer: "FESTIVAL",
+            start: new DateOnly(2026, 12, 12)
+        );
+        var calendar = await harness.Service.GetCalendarAsync(
+            harness.Caller,
+            new DateOnly(2026, 12, 1),
+            new DateOnly(2026, 12, 31),
+            false,
+            CancellationToken.None
+        );
 
         Assert.StartsWith("CUSTOM_", layer.LayerId);
         Assert.Equal(AgentOperationCodes.UnknownLayer, unknown.Code);
         Assert.Equal("CUSTOMER_OWNED", own.AuthorState);
         Assert.Contains(calendar.Entries, entry => entry.ItemId == own.ItemId);
-        Assert.Contains(calendar.Layers, value => value.LayerId == layer.LayerId && value.On && value.Custom);
+        Assert.Contains(
+            calendar.Layers,
+            value => value.LayerId == layer.LayerId && value.On && value.Custom
+        );
     }
 
     [Fact]
@@ -251,16 +573,30 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL", "Diwali"));
-        var suggestion = (await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)).Single();
+        var suggestion = (
+            await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)
+        ).Single();
         Assert.True(suggestion.IsSuggestion);
         Assert.Equal("SUGGESTED", suggestion.State);
 
-        await harness.Service.HandOverAsync(harness.Caller, suggestion.ItemId, null, CancellationToken.None);
+        await harness.Service.HandOverAsync(
+            harness.Caller,
+            suggestion.ItemId,
+            null,
+            CancellationToken.None
+        );
         var again = await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL", "Diwali"));
         Assert.Equal(AgentOperationCodes.CustomerOwned, again.Refused.Single().Code);
 
-        await harness.Service.TakeBackAsync(harness.Caller, suggestion.ItemId, null, CancellationToken.None);
-        var item = (await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)).Single();
+        await harness.Service.TakeBackAsync(
+            harness.Caller,
+            suggestion.ItemId,
+            null,
+            CancellationToken.None
+        );
+        var item = (
+            await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)
+        ).Single();
         Assert.Equal("CUSTOMER_EDITED", item.AuthorState);
         Assert.False(item.IsSuggestion);
     }
@@ -270,15 +606,51 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL", "Diwali"));
-        var item = (await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)).Single();
+        var item = (
+            await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)
+        ).Single();
 
-        var accepted = await harness.Service.AcceptAsync(harness.Caller, item.ItemId, null, CancellationToken.None);
-        var edited = await harness.Service.EditAsync(harness.Caller, item.ItemId, new EditItemRequest("Diwali week", null, null, null, accepted.VersionNo), null, CancellationToken.None);
-        var undone = await harness.Service.UndoAsync(harness.Caller, item.ItemId, CancellationToken.None);
-        var hidden = await harness.Service.HideAsync(harness.Caller, item.ItemId, null, CancellationToken.None);
-        var calendar = await harness.Service.GetCalendarAsync(harness.Caller, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), false, CancellationToken.None);
-        var restored = await harness.Service.RestoreAsync(harness.Caller, item.ItemId, CancellationToken.None);
-        var versions = await harness.Service.VersionsAsync(harness.Caller, item.ItemId, CancellationToken.None);
+        var accepted = await harness.Service.AcceptAsync(
+            harness.Caller,
+            item.ItemId,
+            null,
+            CancellationToken.None
+        );
+        var edited = await harness.Service.EditAsync(
+            harness.Caller,
+            item.ItemId,
+            new EditItemRequest("Diwali week", null, null, null, accepted.VersionNo),
+            null,
+            CancellationToken.None
+        );
+        var undone = await harness.Service.UndoAsync(
+            harness.Caller,
+            item.ItemId,
+            CancellationToken.None
+        );
+        var hidden = await harness.Service.HideAsync(
+            harness.Caller,
+            item.ItemId,
+            null,
+            CancellationToken.None
+        );
+        var calendar = await harness.Service.GetCalendarAsync(
+            harness.Caller,
+            new DateOnly(2026, 12, 1),
+            new DateOnly(2026, 12, 31),
+            false,
+            CancellationToken.None
+        );
+        var restored = await harness.Service.RestoreAsync(
+            harness.Caller,
+            item.ItemId,
+            CancellationToken.None
+        );
+        var versions = await harness.Service.VersionsAsync(
+            harness.Caller,
+            item.ItemId,
+            CancellationToken.None
+        );
 
         Assert.Equal("ACCEPTED", accepted.State);
         Assert.Equal("Diwali week", edited.Title);
@@ -287,7 +659,15 @@ public sealed class AgentOperationServiceTests
         Assert.Empty(calendar.Entries);
         Assert.Equal("ACCEPTED", restored.State);
         Assert.Equal(6, versions.Count);
-        var stale = await harness.RefusedAsync(() => harness.Service.EditAsync(harness.Caller, item.ItemId, new EditItemRequest("x", null, null, null, 1), null, CancellationToken.None));
+        var stale = await harness.RefusedAsync(() =>
+            harness.Service.EditAsync(
+                harness.Caller,
+                item.ItemId,
+                new EditItemRequest("x", null, null, null, 1),
+                null,
+                CancellationToken.None
+            )
+        );
         Assert.Equal(AgentOperationCodes.Conflict, stale.Code);
     }
 
@@ -297,11 +677,25 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         var key = Guid.NewGuid();
 
-        var first = await harness.CreateAsync("NOTE", "Remember the banner", key: key, route: "ASKED");
-        var replay = await harness.CreateAsync("NOTE", "Remember the banner", key: key, route: "ASKED");
+        var first = await harness.CreateAsync(
+            "NOTE",
+            "Remember the banner",
+            key: key,
+            route: "ASKED"
+        );
+        var replay = await harness.CreateAsync(
+            "NOTE",
+            "Remember the banner",
+            key: key,
+            route: "ASKED"
+        );
 
         Assert.Equal(first.ItemId, replay.ItemId);
-        var share = await harness.Service.GetShareAsync(DateOnly.FromDateTime(Harness.Now.UtcDateTime), DateOnly.FromDateTime(Harness.Now.UtcDateTime), CancellationToken.None);
+        var share = await harness.Service.GetShareAsync(
+            DateOnly.FromDateTime(Harness.Now.UtcDateTime),
+            DateOnly.FromDateTime(Harness.Now.UtcDateTime),
+            CancellationToken.None
+        );
         Assert.Equal(1, share.Days.Single().Asked);
     }
 
@@ -310,19 +704,30 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ProposeAsync(Harness.Node("master", "MASTER_THEME", null));
-        var master = (await harness.Service.ListAsync(harness.Caller, "PLAN_NODE", CancellationToken.None)).Single();
+        var master = (
+            await harness.Service.ListAsync(harness.Caller, "PLAN_NODE", CancellationToken.None)
+        ).Single();
 
         var early = await harness.ProposeAsync(Harness.Node("week1", "WEEKLY_THEME", "master"));
         Assert.Equal(AgentOperationCodes.ParentNotApproved, early.Refused.Single().Code);
 
-        await harness.Service.ApproveAsync(harness.Caller, master.ItemId, master.VersionNo, null, CancellationToken.None);
+        await harness.Service.ApproveAsync(
+            harness.Caller,
+            master.ItemId,
+            master.VersionNo,
+            null,
+            CancellationToken.None
+        );
         var later = await harness.ProposeAsync(Harness.Node("week1", "WEEKLY_THEME", "master"));
         Assert.Equal(1, later.Stored);
 
         var skipped = await harness.ProposeAsync(Harness.Node("story1", "STORY", "master"));
         Assert.Equal(AgentOperationCodes.Invalid, skipped.Refused.Single().Code);
         var tree = await harness.Service.GetPlanTreeAsync(harness.Caller, CancellationToken.None);
-        Assert.Equal(new[] { "MASTER_THEME", "WEEKLY_THEME" }, tree.Nodes.Select(node => node.LevelId));
+        Assert.Equal(
+            new[] { "MASTER_THEME", "WEEKLY_THEME" },
+            tree.Nodes.Select(node => node.LevelId)
+        );
         Assert.Equal(4, tree.Levels.Count);
     }
 
@@ -331,9 +736,18 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         var master = await harness.CreateAsync("PLAN_NODE", "Mine", level: "MASTER_THEME");
-        var week = await harness.CreateAsync("PLAN_NODE", "Week one", level: "WEEKLY_THEME", parent: master.ItemId);
-        var orphan = await harness.RefusedAsync(() => harness.CreateAsync("PLAN_NODE", "Lost", level: "WEEKLY_THEME"));
-        var wrongLevel = await harness.RefusedAsync(() => harness.CreateAsync("PLAN_NODE", "Wrong", level: "STORY", parent: master.ItemId));
+        var week = await harness.CreateAsync(
+            "PLAN_NODE",
+            "Week one",
+            level: "WEEKLY_THEME",
+            parent: master.ItemId
+        );
+        var orphan = await harness.RefusedAsync(() =>
+            harness.CreateAsync("PLAN_NODE", "Lost", level: "WEEKLY_THEME")
+        );
+        var wrongLevel = await harness.RefusedAsync(() =>
+            harness.CreateAsync("PLAN_NODE", "Wrong", level: "STORY", parent: master.ItemId)
+        );
 
         Assert.Equal("CUSTOMER_OWNED", week.AuthorState);
         Assert.Equal("DRAFT", week.State);
@@ -347,10 +761,36 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         var content = await harness.ProposeOneAsync(Harness.Content("c1"));
 
-        var stale = await harness.RefusedAsync(() => harness.Service.ApproveAsync(harness.Caller, content.ItemId, content.VersionNo + 3, null, CancellationToken.None));
-        var approved = await harness.Service.ApproveAsync(harness.Caller, content.ItemId, content.VersionNo, null, CancellationToken.None);
-        var replay = await harness.Service.ApproveAsync(harness.Caller, content.ItemId, approved.VersionNo, null, CancellationToken.None);
-        var edited = await harness.Service.EditAsync(harness.Caller, content.ItemId, new EditItemRequest(null, "A new line.", null, null, approved.VersionNo), null, CancellationToken.None);
+        var stale = await harness.RefusedAsync(() =>
+            harness.Service.ApproveAsync(
+                harness.Caller,
+                content.ItemId,
+                content.VersionNo + 3,
+                null,
+                CancellationToken.None
+            )
+        );
+        var approved = await harness.Service.ApproveAsync(
+            harness.Caller,
+            content.ItemId,
+            content.VersionNo,
+            null,
+            CancellationToken.None
+        );
+        var replay = await harness.Service.ApproveAsync(
+            harness.Caller,
+            content.ItemId,
+            approved.VersionNo,
+            null,
+            CancellationToken.None
+        );
+        var edited = await harness.Service.EditAsync(
+            harness.Caller,
+            content.ItemId,
+            new EditItemRequest(null, "A new line.", null, null, approved.VersionNo),
+            null,
+            CancellationToken.None
+        );
 
         Assert.Equal(AgentOperationCodes.Conflict, stale.Code);
         Assert.True(approved.IsApproved);
@@ -376,21 +816,56 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         await harness.ReadyAsync();
         var content = await harness.ApprovedContentAsync();
-        var slot = await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
         Assert.Equal("SCHEDULED", slot.State);
 
-        var noAuthority = await harness.RefusedAsync(() => harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None));
+        var noAuthority = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
         Assert.Equal(AgentOperationCodes.PublishAuthorityMissing, noAuthority.Code);
 
-        await harness.Service.SetPublishAuthorityAsync(harness.Caller, true, CancellationToken.None);
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default, CancellationToken.None);
-        var notSandbox = await harness.RefusedAsync(() => harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None));
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            true,
+            CancellationToken.None
+        );
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default,
+            CancellationToken.None
+        );
+        var notSandbox = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
         Assert.Equal(AgentOperationCodes.SandboxOnly, notSandbox.Code);
         Assert.Empty(harness.Connections.Messages);
 
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { SandboxAccountIds = ["page-1"] }, CancellationToken.None);
-        var published = await harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None);
-        var again = await harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None);
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                SandboxAccountIds = ["page-1"],
+            },
+            CancellationToken.None
+        );
+        var published = await harness.Service.PublishAsync(
+            harness.Caller,
+            slot.ItemId,
+            CancellationToken.None
+        );
+        var again = await harness.Service.PublishAsync(
+            harness.Caller,
+            slot.ItemId,
+            CancellationToken.None
+        );
 
         Assert.Equal("PUBLISHED", published.State);
         Assert.Equal("PUBLISHED", again.State);
@@ -403,12 +878,32 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ReadyAsync();
-        await harness.Service.SetPublishAuthorityAsync(harness.Caller, true, CancellationToken.None);
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            true,
+            CancellationToken.None
+        );
         var content = await harness.ApprovedContentAsync();
-        var slot = await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
-        await harness.Service.EditAsync(harness.Caller, content.ItemId, new EditItemRequest(null, "Changed after approval.", null, null, content.VersionNo), null, CancellationToken.None);
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        await harness.Service.EditAsync(
+            harness.Caller,
+            content.ItemId,
+            new EditItemRequest(null, "Changed after approval.", null, null, content.VersionNo),
+            null,
+            CancellationToken.None
+        );
 
-        var refused = await harness.RefusedAsync(() => harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None));
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
 
         Assert.Equal(AgentOperationCodes.NotApproved, refused.Code);
         Assert.Empty(harness.Connections.Messages);
@@ -419,18 +914,38 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ReadyAsync();
-        await harness.Service.SetPublishAuthorityAsync(harness.Caller, true, CancellationToken.None);
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            true,
+            CancellationToken.None
+        );
         var content = await harness.ApprovedContentAsync();
-        var slot = await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
         harness.Connections.NeedsRepairOnPublish = true;
 
-        var refused = await harness.RefusedAsync(() => harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None));
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
 
         Assert.Equal(AgentOperationCodes.NotConnected, refused.Code);
         Assert.Contains("CONNECTION_NEEDS_REPAIR", harness.Alerts.Signals);
-        var failed = (await harness.Service.ListAsync(harness.Caller, "SLOT", CancellationToken.None)).Single();
+        var failed = (
+            await harness.Service.ListAsync(harness.Caller, "SLOT", CancellationToken.None)
+        ).Single();
         Assert.Equal("PUBLISH_FAILED", failed.State);
-        var attention = await harness.Service.GetAttentionAsync(new DateOnly(2026, 11, 25), new DateOnly(2026, 12, 2), CancellationToken.None);
+        var attention = await harness.Service.GetAttentionAsync(
+            new DateOnly(2026, 11, 25),
+            new DateOnly(2026, 12, 2),
+            CancellationToken.None
+        );
         Assert.Contains(attention, row => row.Metric == "PUBLISH_FAILED");
         Assert.Contains(attention, row => row.Metric == "CONNECTION_REPAIR");
     }
@@ -440,12 +955,26 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         await harness.ReadyAsync();
-        await harness.Service.SetPublishAuthorityAsync(harness.Caller, true, CancellationToken.None);
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            true,
+            CancellationToken.None
+        );
         var content = await harness.ApprovedContentAsync();
-        var slot = await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
         harness.Connections.Explode = true;
 
-        var refused = await harness.RefusedAsync(() => harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None));
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
 
         Assert.Equal(502, refused.Status);
         Assert.Contains("PUBLISH_FAILED", harness.Alerts.Signals);
@@ -459,14 +988,56 @@ public sealed class AgentOperationServiceTests
         var first = await harness.ApprovedContentAsync("c1");
         var second = await harness.ApprovedContentAsync("c2");
         var third = await harness.ApprovedContentAsync("c3");
-        await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), first.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
-        await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), second.ItemId, "FACEBOOK", new DateOnly(2026, 12, 6), null, CancellationToken.None);
+        await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            first.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            second.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 6),
+            null,
+            CancellationToken.None
+        );
 
-        var over = await harness.RefusedAsync(() => harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), third.ItemId, "FACEBOOK", new DateOnly(2026, 12, 7), null, CancellationToken.None));
+        var over = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                third.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 7),
+                null,
+                CancellationToken.None
+            )
+        );
         harness.Limits.Remaining = null;
-        var unknown = await harness.RefusedAsync(() => harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), third.ItemId, "FACEBOOK", new DateOnly(2026, 12, 7), null, CancellationToken.None));
+        var unknown = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                third.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 7),
+                null,
+                CancellationToken.None
+            )
+        );
         harness.Limits.Remaining = new() { ["SOCIAL_PUBLICATION"] = 2 };
-        var calendar = await harness.Service.GetCalendarAsync(harness.Caller, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), false, CancellationToken.None);
+        var calendar = await harness.Service.GetCalendarAsync(
+            harness.Caller,
+            new DateOnly(2026, 12, 1),
+            new DateOnly(2026, 12, 31),
+            false,
+            CancellationToken.None
+        );
 
         Assert.Equal(AgentOperationCodes.LimitReached, over.Code);
         Assert.Equal(AgentOperationCodes.LimitReached, unknown.Code);
@@ -483,8 +1054,20 @@ public sealed class AgentOperationServiceTests
         var content = await harness.ApprovedContentAsync();
         harness.Relationships.Value = harness.Relationships.Value! with { Stopped = true };
 
-        var schedule = await harness.RefusedAsync(() => harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None));
-        var propose = await harness.RefusedAsync(() => harness.ProposeAsync(Harness.Event("e1", "FESTIVAL")));
+        var schedule = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                content.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 5),
+                null,
+                CancellationToken.None
+            )
+        );
+        var propose = await harness.RefusedAsync(() =>
+            harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"))
+        );
 
         Assert.Equal(AgentOperationCodes.Stopped, schedule.Code);
         Assert.Equal(AgentOperationCodes.Stopped, propose.Code);
@@ -496,10 +1079,42 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         await harness.ReadyAsync();
         var content = await harness.ApprovedContentAsync();
-        var slot = await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
-        var moved = await harness.Service.MoveAsync(harness.Caller, content.ItemId, new DateOnly(2026, 12, 20), null, null, CancellationToken.None);
-        var stale = await harness.RefusedAsync(() => harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 6), null, CancellationToken.None));
-        var slotMoved = await harness.Service.MoveAsync(harness.Caller, slot.ItemId, new DateOnly(2026, 12, 8), null, null, CancellationToken.None);
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        var moved = await harness.Service.MoveAsync(
+            harness.Caller,
+            content.ItemId,
+            new DateOnly(2026, 12, 20),
+            null,
+            null,
+            CancellationToken.None
+        );
+        var stale = await harness.RefusedAsync(() =>
+            harness.Service.ScheduleAsync(
+                harness.Caller,
+                Guid.NewGuid(),
+                content.ItemId,
+                "FACEBOOK",
+                new DateOnly(2026, 12, 6),
+                null,
+                CancellationToken.None
+            )
+        );
+        var slotMoved = await harness.Service.MoveAsync(
+            harness.Caller,
+            slot.ItemId,
+            new DateOnly(2026, 12, 8),
+            null,
+            null,
+            CancellationToken.None
+        );
 
         Assert.False(moved.IsApproved);
         Assert.Equal(AgentOperationCodes.NotApproved, stale.Code);
@@ -510,10 +1125,34 @@ public sealed class AgentOperationServiceTests
     public async Task PlatformStatusIsPresentNotPresentConnectedNeedsRepairOrNotYetConnectableAndNothingTypedOrShownIsASecret()
     {
         var harness = new Harness();
-        var facebook = await harness.Service.AnswerPlatformAsync(harness.Caller, "FACEBOOK", "PRESENT", null, CancellationToken.None);
-        var instagram = await harness.Service.AnswerPlatformAsync(harness.Caller, "INSTAGRAM", "PRESENT", null, CancellationToken.None);
-        var youtube = await harness.Service.AnswerPlatformAsync(harness.Caller, "YOUTUBE", "PRESENT", null, CancellationToken.None);
-        var absent = await harness.Service.AnswerPlatformAsync(harness.Caller, "LINKEDIN", "NOT_PRESENT", null, CancellationToken.None);
+        var facebook = await harness.Service.AnswerPlatformAsync(
+            harness.Caller,
+            "FACEBOOK",
+            "PRESENT",
+            null,
+            CancellationToken.None
+        );
+        var instagram = await harness.Service.AnswerPlatformAsync(
+            harness.Caller,
+            "INSTAGRAM",
+            "PRESENT",
+            null,
+            CancellationToken.None
+        );
+        var youtube = await harness.Service.AnswerPlatformAsync(
+            harness.Caller,
+            "YOUTUBE",
+            "PRESENT",
+            null,
+            CancellationToken.None
+        );
+        var absent = await harness.Service.AnswerPlatformAsync(
+            harness.Caller,
+            "LINKEDIN",
+            "NOT_PRESENT",
+            null,
+            CancellationToken.None
+        );
         Assert.Equal("PRESENT", facebook.Presence);
         Assert.True(facebook.CanConnect);
         Assert.Equal("NOT_YET_CONNECTABLE", instagram.Presence);
@@ -521,17 +1160,65 @@ public sealed class AgentOperationServiceTests
         Assert.Equal("NOT_YET_CONNECTABLE", youtube.Presence);
         Assert.Equal("NOT_PRESENT", absent.Presence);
 
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { InstagramConnectEnabled = true }, CancellationToken.None);
-        Assert.Equal("PRESENT", (await harness.Service.AnswerPlatformAsync(harness.Caller, "INSTAGRAM", "PRESENT", null, CancellationToken.None)).Presence);
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                InstagramConnectEnabled = true,
+            },
+            CancellationToken.None
+        );
+        Assert.Equal(
+            "PRESENT",
+            (
+                await harness.Service.AnswerPlatformAsync(
+                    harness.Caller,
+                    "INSTAGRAM",
+                    "PRESENT",
+                    null,
+                    CancellationToken.None
+                )
+            ).Presence
+        );
 
-        harness.Connections.Facts.Add(new ConnectionFacts(Guid.NewGuid(), "META_FACEBOOK", "CONNECTED", "page-1", "Test page"));
-        Assert.Equal("CONNECTED_TESTED", (await harness.Service.TestPlatformAsync(harness.Caller, "FACEBOOK", CancellationToken.None)).Presence);
-        harness.Connections.Facts[0] = harness.Connections.Facts[0] with { Status = "NEEDS_REPAIR" };
-        var repair = await harness.Service.TestPlatformAsync(harness.Caller, "FACEBOOK", CancellationToken.None);
+        harness.Connections.Facts.Add(
+            new ConnectionFacts(Guid.NewGuid(), "META_FACEBOOK", "CONNECTED", "page-1", "Test page")
+        );
+        Assert.Equal(
+            "CONNECTED_TESTED",
+            (
+                await harness.Service.TestPlatformAsync(
+                    harness.Caller,
+                    "FACEBOOK",
+                    CancellationToken.None
+                )
+            ).Presence
+        );
+        harness.Connections.Facts[0] = harness.Connections.Facts[0] with
+        {
+            Status = "NEEDS_REPAIR",
+        };
+        var repair = await harness.Service.TestPlatformAsync(
+            harness.Caller,
+            "FACEBOOK",
+            CancellationToken.None
+        );
         Assert.Equal("NEEDS_REPAIR", repair.Presence);
         Assert.Contains("CONNECTION_NEEDS_REPAIR", harness.Alerts.Signals);
-        Assert.DoesNotContain("token", JsonSerializer.Serialize(repair), StringComparison.OrdinalIgnoreCase);
-        var badAnswer = await harness.RefusedAsync(() => harness.Service.AnswerPlatformAsync(harness.Caller, "FACEBOOK", "PASSWORD123", null, CancellationToken.None));
+        Assert.DoesNotContain(
+            "token",
+            JsonSerializer.Serialize(repair),
+            StringComparison.OrdinalIgnoreCase
+        );
+        var badAnswer = await harness.RefusedAsync(() =>
+            harness.Service.AnswerPlatformAsync(
+                harness.Caller,
+                "FACEBOOK",
+                "PASSWORD123",
+                null,
+                CancellationToken.None
+            )
+        );
         Assert.Equal(AgentOperationCodes.Invalid, badAnswer.Code);
     }
 
@@ -540,27 +1227,125 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         var skill = harness.Declaration.Cadence[0].SkillId;
-        var good = new GoalRequest("None yet", "10 posts", "PLATFORM_OWNER_RECORD", "MONTHLY", "CUSTOMER_APPROVAL");
-        var unknownSkill = await harness.RefusedAsync(() => harness.Service.SetGoalAsync(harness.Caller, "NOT_A_SKILL", good, null, CancellationToken.None));
-        var badCadence = await harness.RefusedAsync(() => harness.Service.SetGoalAsync(harness.Caller, skill, good with { Cadence = "WHENEVER" }, null, CancellationToken.None));
-        var badAuthority = await harness.RefusedAsync(() => harness.Service.SetGoalAsync(harness.Caller, skill, good with { AuthorityState = "ANYTHING" }, null, CancellationToken.None));
-        var markup = await harness.RefusedAsync(() => harness.Service.SetGoalAsync(harness.Caller, skill, good with { Target = "<script>" }, null, CancellationToken.None));
-        var set = await harness.Service.SetGoalAsync(harness.Caller, skill, good, null, CancellationToken.None);
+        var good = new GoalRequest(
+            "None yet",
+            "10 posts",
+            "PLATFORM_OWNER_RECORD",
+            "MONTHLY",
+            "CUSTOMER_APPROVAL"
+        );
+        var unknownSkill = await harness.RefusedAsync(() =>
+            harness.Service.SetGoalAsync(
+                harness.Caller,
+                "NOT_A_SKILL",
+                good,
+                null,
+                CancellationToken.None
+            )
+        );
+        var badCadence = await harness.RefusedAsync(() =>
+            harness.Service.SetGoalAsync(
+                harness.Caller,
+                skill,
+                good with
+                {
+                    Cadence = "WHENEVER",
+                },
+                null,
+                CancellationToken.None
+            )
+        );
+        var badAuthority = await harness.RefusedAsync(() =>
+            harness.Service.SetGoalAsync(
+                harness.Caller,
+                skill,
+                good with
+                {
+                    AuthorityState = "ANYTHING",
+                },
+                null,
+                CancellationToken.None
+            )
+        );
+        var markup = await harness.RefusedAsync(() =>
+            harness.Service.SetGoalAsync(
+                harness.Caller,
+                skill,
+                good with
+                {
+                    Target = "<script>",
+                },
+                null,
+                CancellationToken.None
+            )
+        );
+        var set = await harness.Service.SetGoalAsync(
+            harness.Caller,
+            skill,
+            good,
+            null,
+            CancellationToken.None
+        );
 
-        var proposal = new OperationProposal("g", "GOAL", null, null, null, "Goal", null, null, null, "SOURCE", null, null, null, null,
-            Harness.Pay(new { skillId = skill, baseline = "None yet", target = "20 posts", evidenceSource = "PLATFORM_OWNER_RECORD", cadence = "MONTHLY", authorityState = "CUSTOMER_APPROVAL" }));
+        var proposal = new OperationProposal(
+            "g",
+            "GOAL",
+            null,
+            null,
+            null,
+            "Goal",
+            null,
+            null,
+            null,
+            "SOURCE",
+            null,
+            null,
+            null,
+            null,
+            Harness.Pay(
+                new
+                {
+                    skillId = skill,
+                    baseline = "None yet",
+                    target = "20 posts",
+                    evidenceSource = "PLATFORM_OWNER_RECORD",
+                    cadence = "MONTHLY",
+                    authorityState = "CUSTOMER_APPROVAL",
+                }
+            )
+        );
         Assert.Equal(1, (await harness.ProposeAsync(proposal)).Stored);
-        var pending = (await harness.Service.ListAsync(harness.Caller, "GOAL", CancellationToken.None)).Single();
+        var pending = (
+            await harness.Service.ListAsync(harness.Caller, "GOAL", CancellationToken.None)
+        ).Single();
         Assert.Equal("PENDING_CONFIRMATION", pending.State);
         Assert.Equal("10 posts", pending.Payload.GetProperty("target").GetString());
 
-        var confirmed = await harness.Service.ConfirmGoalAsync(harness.Caller, skill, true, null, CancellationToken.None);
+        var confirmed = await harness.Service.ConfirmGoalAsync(
+            harness.Caller,
+            skill,
+            true,
+            null,
+            CancellationToken.None
+        );
 
-        Assert.All(new[] { unknownSkill, badCadence, badAuthority, markup }, failure => Assert.Equal(AgentOperationCodes.Invalid, failure.Code));
+        Assert.All(
+            new[] { unknownSkill, badCadence, badAuthority, markup },
+            failure => Assert.Equal(AgentOperationCodes.Invalid, failure.Code)
+        );
         Assert.Equal("CONFIRMED", set.State);
         Assert.Equal("CONFIRMED", confirmed.State);
         Assert.Equal("20 posts", confirmed.Payload.GetProperty("target").GetString());
-        Assert.Equal(3, (await harness.Service.VersionsAsync(harness.Caller, set.ItemId, CancellationToken.None)).Count);
+        Assert.Equal(
+            3,
+            (
+                await harness.Service.VersionsAsync(
+                    harness.Caller,
+                    set.ItemId,
+                    CancellationToken.None
+                )
+            ).Count
+        );
     }
 
     [Fact]
@@ -568,11 +1353,56 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         var skill = harness.Declaration.Cadence[0].SkillId;
-        await harness.Service.SetGoalAsync(harness.Caller, skill, new GoalRequest("None yet", "10 posts", "PLATFORM_OWNER_RECORD", "MONTHLY", "CUSTOMER_APPROVAL"), null, CancellationToken.None);
-        await harness.ProposeAsync(new OperationProposal("g", "GOAL", null, null, null, "Goal", null, null, null, "SOURCE", null, null, null, null,
-            Harness.Pay(new { skillId = skill, baseline = "None yet", target = "99 posts", evidenceSource = "PLATFORM_OWNER_RECORD", cadence = "MONTHLY", authorityState = "CUSTOMER_APPROVAL" })));
+        await harness.Service.SetGoalAsync(
+            harness.Caller,
+            skill,
+            new GoalRequest(
+                "None yet",
+                "10 posts",
+                "PLATFORM_OWNER_RECORD",
+                "MONTHLY",
+                "CUSTOMER_APPROVAL"
+            ),
+            null,
+            CancellationToken.None
+        );
+        await harness.ProposeAsync(
+            new OperationProposal(
+                "g",
+                "GOAL",
+                null,
+                null,
+                null,
+                "Goal",
+                null,
+                null,
+                null,
+                "SOURCE",
+                null,
+                null,
+                null,
+                null,
+                Harness.Pay(
+                    new
+                    {
+                        skillId = skill,
+                        baseline = "None yet",
+                        target = "99 posts",
+                        evidenceSource = "PLATFORM_OWNER_RECORD",
+                        cadence = "MONTHLY",
+                        authorityState = "CUSTOMER_APPROVAL",
+                    }
+                )
+            )
+        );
 
-        var declined = await harness.Service.ConfirmGoalAsync(harness.Caller, skill, false, null, CancellationToken.None);
+        var declined = await harness.Service.ConfirmGoalAsync(
+            harness.Caller,
+            skill,
+            false,
+            null,
+            CancellationToken.None
+        );
 
         Assert.Equal("CONFIRMED", declined.State);
         Assert.Equal("10 posts", declined.Payload.GetProperty("target").GetString());
@@ -584,15 +1414,59 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
         var skill = harness.Declaration.Cadence[0].SkillId;
-        await harness.Service.SetGoalAsync(harness.Caller, skill, new GoalRequest("None yet", "10 posts", "PLATFORM_OWNER_RECORD", "MONTHLY", "CUSTOMER_APPROVAL"), null, CancellationToken.None);
-        await harness.ProposeAsync(new OperationProposal("d", "DIGEST", null, null, null, "2026-12 digest", "Do more of the festival posts.", null, null, null, null, null, null, null,
-            Harness.Pay(new { goalChanges = new[] { new { skillId = skill, target = "12 posts" } }, behindPace = new[] { skill } })));
-        var digest = (await harness.Service.ListAsync(harness.Caller, "DIGEST", CancellationToken.None)).Single();
+        await harness.Service.SetGoalAsync(
+            harness.Caller,
+            skill,
+            new GoalRequest(
+                "None yet",
+                "10 posts",
+                "PLATFORM_OWNER_RECORD",
+                "MONTHLY",
+                "CUSTOMER_APPROVAL"
+            ),
+            null,
+            CancellationToken.None
+        );
+        await harness.ProposeAsync(
+            new OperationProposal(
+                "d",
+                "DIGEST",
+                null,
+                null,
+                null,
+                "2026-12 digest",
+                "Do more of the festival posts.",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                Harness.Pay(
+                    new
+                    {
+                        goalChanges = new[] { new { skillId = skill, target = "12 posts" } },
+                        behindPace = new[] { skill },
+                    }
+                )
+            )
+        );
+        var digest = (
+            await harness.Service.ListAsync(harness.Caller, "DIGEST", CancellationToken.None)
+        ).Single();
 
-        var accepted = await harness.Service.DecideDigestAsync(harness.Caller, digest.ItemId, true, CancellationToken.None);
+        var accepted = await harness.Service.DecideDigestAsync(
+            harness.Caller,
+            digest.ItemId,
+            true,
+            CancellationToken.None
+        );
 
         Assert.Equal("ACCEPTED", accepted.State);
-        var goal = (await harness.Service.ListAsync(harness.Caller, "GOAL", CancellationToken.None)).Single();
+        var goal = (
+            await harness.Service.ListAsync(harness.Caller, "GOAL", CancellationToken.None)
+        ).Single();
         Assert.Equal("12 posts", goal.Payload.GetProperty("target").GetString());
         Assert.Contains("GOAL_BEHIND_PACE", harness.Alerts.Signals);
     }
@@ -601,11 +1475,33 @@ public sealed class AgentOperationServiceTests
     public async Task PublicRegistryFindingsAreRefusedUntilTheFounderAllowsThem()
     {
         var harness = new Harness();
-        var finding = new OperationProposal("f1", "FINDING", null, null, null, "GST number", "Registered", null, null, "https://example.org/registry", "Public registry.", 0.7, null, null,
-            Harness.Pay(new { basis = "REGISTRY" }));
+        var finding = new OperationProposal(
+            "f1",
+            "FINDING",
+            null,
+            null,
+            null,
+            "GST number",
+            "Registered",
+            null,
+            null,
+            "https://example.org/registry",
+            "Public registry.",
+            0.7,
+            null,
+            null,
+            Harness.Pay(new { basis = "REGISTRY" })
+        );
 
         var off = await harness.ProposeAsync(finding);
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { RegistryReadsEnabled = true }, CancellationToken.None);
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                RegistryReadsEnabled = true,
+            },
+            CancellationToken.None
+        );
         var on = await harness.ProposeAsync(finding);
 
         Assert.Equal(AgentOperationCodes.NotEnabled, off.Refused.Single().Code);
@@ -616,22 +1512,50 @@ public sealed class AgentOperationServiceTests
     public async Task TheChatAllowanceDefaultsTo1000IsSetByTheFounderAndExplainsItsLimitPlainly()
     {
         var harness = new Harness();
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
         Assert.Equal(1000, frame.Chats.Allowed);
         Assert.Equal(1000, frame.Chats.Remaining);
 
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { ChatAllowanceDefault = 2 }, CancellationToken.None);
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                ChatAllowanceDefault = 2,
+            },
+            CancellationToken.None
+        );
         await harness.Service.RecordChatAsync(harness.Caller, CancellationToken.None);
         var last = await harness.Service.RecordChatAsync(harness.Caller, CancellationToken.None);
-        var limit = await harness.RefusedAsync(() => harness.Service.RecordChatAsync(harness.Caller, CancellationToken.None));
+        var limit = await harness.RefusedAsync(() =>
+            harness.Service.RecordChatAsync(harness.Caller, CancellationToken.None)
+        );
 
         Assert.True(last.Reached);
         Assert.Equal(AgentOperationCodes.ChatLimitReached, limit.Code);
         Assert.Contains("still available", limit.Message);
         Assert.Contains("CHAT_ALLOWANCE_LOW", harness.Alerts.Signals);
 
-        await harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { ChatAllowanceByProfessionalType = new Dictionary<string, int> { ["TEST_PROFESSIONAL"] = 5 } }, CancellationToken.None);
-        Assert.Equal(5, (await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)).Chats.Allowed);
+        await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default with
+            {
+                ChatAllowanceByProfessionalType = new Dictionary<string, int>
+                {
+                    ["TEST_PROFESSIONAL"] = 5,
+                },
+            },
+            CancellationToken.None
+        );
+        Assert.Equal(
+            5,
+            (await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None))
+                .Chats
+                .Allowed
+        );
     }
 
     [Theory]
@@ -642,7 +1566,16 @@ public sealed class AgentOperationServiceTests
     {
         var harness = new Harness();
 
-        var failure = await harness.RefusedAsync(() => harness.Service.SaveSettingsAsync("founder", AgentOperationSettings.Default with { ChatAllowanceDefault = allowance }, CancellationToken.None));
+        var failure = await harness.RefusedAsync(() =>
+            harness.Service.SaveSettingsAsync(
+                "founder",
+                AgentOperationSettings.Default with
+                {
+                    ChatAllowanceDefault = allowance,
+                },
+                CancellationToken.None
+            )
+        );
 
         Assert.Equal(AgentOperationCodes.Invalid, failure.Code);
     }
@@ -654,8 +1587,15 @@ public sealed class AgentOperationServiceTests
         await harness.CreateAsync("NOTE", "Asked for", route: "ASKED");
         await harness.CreateAsync("NOTE", "By tool", route: "TOOL");
         await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"));
-        var suggestion = (await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)).Single();
-        await harness.Service.AcceptAsync(harness.Caller, suggestion.ItemId, null, CancellationToken.None);
+        var suggestion = (
+            await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)
+        ).Single();
+        await harness.Service.AcceptAsync(
+            harness.Caller,
+            suggestion.ItemId,
+            null,
+            CancellationToken.None
+        );
         var day = DateOnly.FromDateTime(Harness.Now.UtcDateTime);
 
         var share = await harness.Service.GetShareAsync(day, day, CancellationToken.None);
@@ -665,7 +1605,11 @@ public sealed class AgentOperationServiceTests
         Assert.Equal((1, 1, 1), (today.Asked, today.Accepted, today.Tool));
         Assert.Equal(0.6667, share.AssistantShare);
         Assert.Equal(1, share.RelationshipsCounted);
-        Assert.All(counters, counter => Assert.DoesNotContain(Harness.Relationship.ToString("N"), counter.RelationshipRef));
+        Assert.All(
+            counters,
+            counter =>
+                Assert.DoesNotContain(Harness.Relationship.ToString("N"), counter.RelationshipRef)
+        );
         Assert.DoesNotContain("Asked for", JsonSerializer.Serialize(share));
     }
 
@@ -673,12 +1617,27 @@ public sealed class AgentOperationServiceTests
     public async Task ACustomerCanCreateEveryKindOfOwnItemAndTheConversationContextSeesThem()
     {
         var harness = new Harness();
-        await harness.CreateAsync("PLACEHOLDER", "Something for spring", start: new DateOnly(2026, 12, 20));
+        await harness.CreateAsync(
+            "PLACEHOLDER",
+            "Something for spring",
+            start: new DateOnly(2026, 12, 20)
+        );
         var note = await harness.CreateAsync("NOTE", "Ask about banners");
-        await harness.CreateAsync("CONTENT", "My own post", platform: "FACEBOOK", component: "SOCIAL_PUBLICATION");
+        await harness.CreateAsync(
+            "CONTENT",
+            "My own post",
+            platform: "FACEBOOK",
+            component: "SOCIAL_PUBLICATION"
+        );
         await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"));
 
-        var context = await harness.Service.GetContextAsync(harness.Caller, "GOALS", "MONTH", note.ItemId, CancellationToken.None);
+        var context = await harness.Service.GetContextAsync(
+            harness.Caller,
+            "GOALS",
+            "MONTH",
+            note.ItemId,
+            CancellationToken.None
+        );
 
         Assert.Equal(1, context.PendingSuggestions);
         Assert.Equal(3, context.CustomerOwned);
@@ -697,15 +1656,41 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         await harness.ReadyAsync();
         var content = await harness.ProposeOneAsync(Harness.Content("c1"));
-        var frame = await harness.Service.GetFrameAsync(harness.Caller, "OPERATIONS", CancellationToken.None);
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "OPERATIONS",
+            CancellationToken.None
+        );
         Assert.Equal("OPEN_APPROVALS", frame.Next!.Command);
 
-        await harness.Service.ApproveAsync(harness.Caller, content.ItemId, content.VersionNo, null, CancellationToken.None);
-        frame = await harness.Service.GetFrameAsync(harness.Caller, "OPERATIONS", CancellationToken.None);
+        await harness.Service.ApproveAsync(
+            harness.Caller,
+            content.ItemId,
+            content.VersionNo,
+            null,
+            CancellationToken.None
+        );
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "OPERATIONS",
+            CancellationToken.None
+        );
         Assert.Equal("OPEN_SCHEDULE", frame.Next!.Command);
 
-        await harness.Service.ScheduleAsync(harness.Caller, Guid.NewGuid(), content.ItemId, "FACEBOOK", new DateOnly(2026, 12, 5), null, CancellationToken.None);
-        frame = await harness.Service.GetFrameAsync(harness.Caller, "OPERATIONS", CancellationToken.None);
+        await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "OPERATIONS",
+            CancellationToken.None
+        );
         Assert.Equal("OPEN_PUBLISHED", frame.Next!.Command);
     }
 
@@ -715,8 +1700,117 @@ public sealed class AgentOperationServiceTests
         var harness = new Harness();
         harness.Relationships.Value = null;
 
-        var failure = await harness.RefusedAsync(() => harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None));
+        var failure = await harness.RefusedAsync(() =>
+            harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)
+        );
 
         Assert.Equal(404, failure.Status);
+    }
+
+    [Fact]
+    public async Task UntilTheBusinessProfileIsCompleteTheAgentAddsNoPlanDraftPostOrCalendarItemButProfileProposalsStillLand()
+    {
+        var harness = new Harness(profileGate: true);
+
+        var outcome = await harness.ProposeAsync(
+            Harness.Event("e1", "FESTIVAL"),
+            Harness.Content("c1"),
+            Harness.Node("master", "MASTER_THEME", null),
+            Harness.Label("l1", "Dental clinic")
+        );
+
+        Assert.Equal(1, outcome.Stored);
+        Assert.Equal(
+            new[] { "e1", "c1", "master" },
+            outcome.Refused.Select(refusal => refusal.ProposalKey)
+        );
+        Assert.All(
+            outcome.Refused,
+            refusal => Assert.Equal(AgentOperationCodes.GateBlocked, refusal.Code)
+        );
+        Assert.Empty(
+            await harness.Service.ListAsync(harness.Caller, "EVENT", CancellationToken.None)
+        );
+        Assert.Empty(
+            await harness.Service.ListAsync(harness.Caller, "CONTENT", CancellationToken.None)
+        );
+        Assert.Empty(
+            await harness.Service.ListAsync(harness.Caller, "PLAN_NODE", CancellationToken.None)
+        );
+        Assert.Single(
+            await harness.Service.ListAsync(harness.Caller, "PROFILE_LABEL", CancellationToken.None)
+        );
+    }
+
+    [Fact]
+    public async Task OnceTheBusinessProfileIsCompleteTheAgentProposesAsBefore()
+    {
+        var harness = new Harness(profileGate: true);
+        await harness.ReadyAsync();
+
+        var outcome = await harness.ProposeAsync(
+            Harness.Event("e1", "FESTIVAL"),
+            Harness.Content("c1")
+        );
+
+        Assert.Equal(2, outcome.Stored);
+        Assert.Empty(outcome.Refused);
+    }
+
+    [Fact]
+    public async Task TheCustomersOwnItemsAreNeverHeldBackByTheProfileRule()
+    {
+        var harness = new Harness(profileGate: true);
+
+        var theme = await harness.CreateAsync("PLAN_NODE", "Mine", level: "MASTER_THEME");
+        var festival = await harness.CreateAsync(
+            "EVENT",
+            "Clinic anniversary",
+            layer: "FESTIVAL",
+            start: new DateOnly(2026, 12, 12)
+        );
+        var note = await harness.CreateAsync("NOTE", "Ask about banners");
+
+        Assert.All(
+            new[] { theme, festival, note },
+            item => Assert.Equal("CUSTOMER_OWNED", item.AuthorState)
+        );
+    }
+
+    [Fact]
+    public async Task OneInAppAlertPerDayTellsTheCustomerToApproveTheProfileAndLinksToIt()
+    {
+        var harness = new Harness(profileGate: true);
+
+        await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"));
+
+        var today = Assert.Single(harness.Alerts.Raised);
+        Assert.Equal("PROFILE_INCOMPLETE", today.Signal);
+        Assert.Equal("2026-12-01", today.Period);
+        Assert.Equal("RELATIONSHIP", today.Surface);
+        Assert.Equal("INDUCT", today.Subject);
+        Assert.Contains("approve your business profile", today.Meaning);
+
+        harness.Clock.Value = Harness.Now.AddDays(1);
+        await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+
+        Assert.Equal(
+            new[] { "2026-12-01", "2026-12-02" },
+            harness.Alerts.Raised.Select(alert => alert.Period)
+        );
+    }
+
+    [Fact]
+    public async Task NoProfileAlertIsRaisedOnceTheProfileIsComplete()
+    {
+        var harness = new Harness(profileGate: true);
+        await harness.ReadyAsync();
+
+        await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None);
+        await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"));
+
+        Assert.DoesNotContain("PROFILE_INCOMPLETE", harness.Alerts.Signals);
     }
 }

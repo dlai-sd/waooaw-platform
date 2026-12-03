@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R006, R007, R013, R014, R015, R017, R018, R020, R021, R030, R031, R032, R036
+// Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
@@ -194,10 +195,25 @@ public sealed class AgentOperationService(
     IOperationPackageLimits limits,
     ICustomerConnectionInterface connections,
     IOperationAlertSink alerts,
-    TimeProvider clock
+    TimeProvider clock,
+    bool requireProfileFirst = true
 )
 {
     public const string SchemaVersion = "1.0";
+
+    /// <summary>What an agent may not add to the customer's calendar or plan until the business profile is complete (WC195-R015).</summary>
+    private static readonly IReadOnlySet<string> ProfileGatedKinds = new HashSet<string>(
+        StringComparer.Ordinal
+    )
+    {
+        OperationVocabulary.Kinds.PlanNode,
+        OperationVocabulary.Kinds.Content,
+        OperationVocabulary.Kinds.Slot,
+        OperationVocabulary.Kinds.Event,
+        OperationVocabulary.Kinds.Placeholder,
+        OperationVocabulary.Kinds.Goal,
+        OperationVocabulary.Kinds.Digest,
+    };
 
     private static readonly JsonElement EmptyPayload = JsonDocument.Parse("{}").RootElement.Clone();
     private static readonly IReadOnlySet<string> Cadences = new HashSet<string>(
@@ -324,6 +340,13 @@ public sealed class AgentOperationService(
         var readiness = OperationVocabulary
             .ModeIds.Select(id => ReadinessOf(id, declaration, items, platforms))
             .ToArray();
+        if (
+            requireProfileFirst
+            && !relationship.Stopped
+            && HasInduct(declaration)
+            && readiness.First(value => value.ModeId == "INDUCT").State != "READY"
+        )
+            await RaiseProfileIncompleteAsync(caller, ct);
         var modes = declaration
             .Modes.Select(item => new ModeView(
                 item,
@@ -368,6 +391,23 @@ public sealed class AgentOperationService(
             declaration.ApprovalModes.Select(mode => mode.Mode).ToArray()
         );
     }
+
+    private static bool HasInduct(ExperienceDeclaration declaration) =>
+        declaration.Modes.Any(mode => mode.ModeId == "INDUCT");
+
+    /// <summary>One in-app alert per relationship per UTC day while the business profile is incomplete (WC195-R015). The policy folds repeats by its dedup key.</summary>
+    private async Task RaiseProfileIncompleteAsync(OperationCaller caller, CancellationToken ct) =>
+        await alerts.RaiseAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            "PROFILE_INCOMPLETE",
+            "INFO",
+            $"{Today:yyyy-MM-dd}",
+            "I need to know your business before I can plan. Please approve your business profile.",
+            ct,
+            "RELATIONSHIP",
+            "INDUCT"
+        );
 
     private static ChatAllowanceView ChatsOf(
         AgentOperationSettings settings,
@@ -2359,7 +2399,9 @@ public sealed class AgentOperationService(
     /// <summary>
     /// Stores what an agent proposed as suggestions. Nothing is applied: a suggestion waits for the customer. A proposal
     /// is refused, with its reason, when it would reach a layer the customer has off, touch an item the customer owns,
-    /// skip an unapproved level, carry failed review checks or read a source the Founder has not allowed.
+    /// skip an unapproved level, carry failed review checks or read a source the Founder has not allowed. Until the
+    /// business profile is complete (INDUCT ready) plans, drafts, slots, events, placeholders, goals and digests are refused
+    /// with the gate code; profile labels, presence, findings and notes are still accepted (WC195-R015).
     /// </summary>
     public async Task<ProposalOutcome> ProposeAsync(
         OperationCaller caller,
@@ -2385,8 +2427,33 @@ public sealed class AgentOperationService(
         var items = (await store.ListAsync(caller.TenantId, caller.RelationshipId, ct)).ToList();
         var refused = new List<ProposalRefusal>();
         var stored = 0;
+        var profileIncomplete = false;
+        if (
+            requireProfileFirst
+            && HasInduct(declaration)
+            && proposals.Any(proposal => ProfileGatedKinds.Contains(proposal.Kind))
+        )
+        {
+            var platforms = BuildPlatforms(
+                declaration,
+                items,
+                await ConnectionsAsync(caller.TenantId, ct),
+                settings
+            );
+            profileIncomplete =
+                ReadinessOf("INDUCT", declaration, items, platforms).State != "READY";
+            if (profileIncomplete)
+                await RaiseProfileIncompleteAsync(caller, ct);
+        }
         foreach (var proposal in proposals)
         {
+            if (profileIncomplete && ProfileGatedKinds.Contains(proposal.Kind))
+            {
+                refused.Add(
+                    new ProposalRefusal(proposal.ProposalKey, AgentOperationCodes.GateBlocked)
+                );
+                continue;
+            }
             var code = Validate(
                 proposal,
                 caller.RelationshipId,

@@ -19,10 +19,8 @@ import { getServerAccessToken } from '@/lib/server-auth';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getWorkbench } from '@/lib/api/workbench';
 import { getOperationFrame } from '@/lib/api/operation';
-import type { ModeId } from '@/lib/agent-operation';
-import { operationMessages } from '@/lib/operation-i18n';
 import { workbenchMessages } from '@/lib/workbench-i18n';
-import { OperationWorkspace } from '@/components/operation/OperationWorkspace';
+import { CustomerWorkbench } from '@/components/customer-workbench/CustomerWorkbench';
 import { WorkbenchShell } from '@/components/workbench/WorkbenchShell';
 import { HireProgress } from '@/components/billing/HireProgress';
 
@@ -94,16 +92,10 @@ export default async function RelationshipPage({
     const frame = legacyLink ? null : await getOperationFrame(relationshipId, accessToken);
     if (frame) {
       return (
-        <OperationWorkspace
-          copy={operationMessages(locale)}
+        <CustomerWorkbench
           initialFrame={frame}
-          initialMode={
-            typeof mode === 'string' && ['INDUCT', 'GOALS', 'OPERATIONS'].includes(mode) ? (mode as ModeId) : null
-          }
-          initialSurface={typeof surface === 'string' ? surface : null}
           relationshipId={relationshipId}
           today={new Date().toISOString().slice(0, 10)}
-          workbenchHref={`/relationships/${encodeURIComponent(relationshipId)}?surface=overview`}
         />
       );
     }
