@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R010, R018, R022, R023, R034
+// Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Constitutional basis: C-001, C-023, C-059, C-063, C-083, C-084
 
 using Waooaw.BusinessPlatform.Infrastructure;
@@ -83,7 +84,9 @@ public interface IOperationAlertSink
         string severity,
         string period,
         string meaning,
-        CancellationToken ct
+        CancellationToken ct,
+        string destinationSurface = "ALERTS",
+        string? destinationSubjectId = null
     );
 }
 
@@ -96,7 +99,9 @@ public sealed class PolicyOperationAlertSink(AlertPolicyService policy) : IOpera
         string severity,
         string period,
         string meaning,
-        CancellationToken ct
+        CancellationToken ct,
+        string destinationSurface = "ALERTS",
+        string? destinationSubjectId = null
     ) =>
         await policy.RaiseAsync(
             new AlertEvent(
@@ -108,7 +113,8 @@ public sealed class PolicyOperationAlertSink(AlertPolicyService policy) : IOpera
                 period,
                 meaning,
                 Category: "OPERATION",
-                DestinationSurface: "ALERTS"
+                DestinationSurface: destinationSurface,
+                DestinationSubjectId: destinationSubjectId
             ),
             whatsAppConsent: false,
             stopReceived: false,

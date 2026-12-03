@@ -5,6 +5,7 @@ import { correlateFailureBody, readServerResponse, logServerFailure } from '@/li
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R013, WC105-R017
 // Constitutional basis: C-026 (Tenant Isolation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
+import { randomUUID } from 'node:crypto';
 import { cache } from 'react';
 import { IdentityApi } from '@/lib/api/generated/apis/IdentityApi';
 import type { IdentityProvider } from '@/lib/api/generated/models/IdentityProvider';
@@ -92,6 +93,28 @@ export async function getWorkspaceLayoutPreferences(accessToken: string): Promis
   return createIdentityApi(accessToken).getWorkspaceLayoutPreferences({
     cache: 'no-store',
   });
+}
+
+// Replaces only the conversation width and carries every other current preference forward unchanged.
+export async function replaceConversationWidthPercent(
+  accessToken: string,
+  conversationWidthPercent: number
+): Promise<WorkspaceLayoutPreferencesV1> {
+  const api = createIdentityApi(accessToken);
+  const current = await api.getWorkspaceLayoutPreferences({ cache: 'no-store' });
+  return api.replaceWorkspaceLayoutPreferences(
+    {
+      idempotencyKey: randomUUID(),
+      replaceWorkspaceLayoutPreferencesRequestV1: {
+        expectedVersion: current.preferenceVersion,
+        navigationVisibility: current.navigationVisibility,
+        progressVisibility: current.progressVisibility,
+        reduceMotion: current.reduceMotion,
+        conversationWidthPercent,
+      },
+    },
+    { cache: 'no-store' }
+  );
 }
 
 export async function listCustomerLoginMethods(accessToken: string): Promise<CustomerLoginMethodCollectionV1> {

@@ -1,0 +1,192 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-195
+contract_path: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md
+contract_digest: 14a787abc6ae1235ae5ebfc8d8c7eb6aad081f43d1cd23658b535acee842e86a
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (biome, tsc, next lint, Jest with coverage, production build), Business Platform unit tests for the profile gate and alert; a browser run of the built page and the Demo read-back with a synthetic returning customer follow a Founder-started deployment'
+  initial_state: new
+  dependencies: 'Founder authorization of the build (given 2026-12-03); Founder answers to Q1 to Q6 recorded in the contract'
+  residual_risk: 'The page was checked in Jest and in style tests on the built code and in Chromium only on the static mock-up; layout at real viewport sizes and the returning-customer walk are read back on Demo'
+  completion_rule: 'The tests pass at the head recorded in the pull request body, and the Demo read-back named in the row'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC195-R001
+    source: 'WC-195 Canonical Requirement Index, R001'
+    observable_outcome: 'At 1366x660, 1366x768 and 1920x1080 the desktop page does not scroll as a whole and the conversation text box is fully visible'
+    test_path_or_plan: 'Style test of the layout rules (fixed viewport height, internal scroll); Chromium measurement on the built page at three sizes after deployment (measured on the mock-up on 2026-12-03)'
+    evidence_refs:
+      - web/config/workbench-style.test.ts
+      - web/app/(application)/workbench.css
+
+  - <<: *defaults
+    requirement_id: WC195-R002
+    source: 'WC-195 Canonical Requirement Index, R002'
+    observable_outcome: 'The four status counts are computed once from the platform items and each opens its section'
+    test_path_or_plan: 'Jest tests of the model counts and of the status buttons'
+    evidence_refs:
+      - web/lib/workbench/model.test.ts
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R003
+    source: 'WC-195 Canonical Requirement Index, R003'
+    observable_outcome: 'The Plan table has a month row and week rows, one week open at a time, a pinned header, and cells that open their text page'
+    test_path_or_plan: 'Jest tests of the table, the accordion and the week status; style test of the pinned header'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+      - web/lib/workbench/model.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R004
+    source: 'WC-195 Canonical Requirement Index, R004'
+    observable_outcome: 'The editor opens the recommended next item on load, keeps its header actions pinned, scrolls only its text box, and a locked page is read only until "Edit as new version"'
+    test_path_or_plan: 'Jest tests of the editor states and of the recommended page'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+      - web/lib/workbench/model.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R005
+    source: 'WC-195 Canonical Requirement Index, R005'
+    observable_outcome: 'The height handle resizes by drag and arrow keys and resets on double-click; the conversation panel width handle does the same, with a larger limit, and the width is saved'
+    test_path_or_plan: 'Jest tests of both separators, including saved width and the BFF route'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+      - web/components/conversation/PersistentConversationDock.test.tsx
+      - web/app/api/identity/workspace-layout/route.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R006
+    source: 'WC-195 Canonical Requirement Index, R006'
+    observable_outcome: 'The stage rail shows three stages, marks the current one, greys later ones with a reason until the profile is approved, and the panel folds'
+    test_path_or_plan: 'Jest tests of the rail through the dock slots'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+      - web/components/conversation/PersistentConversationDock.test.tsx
+      - web/components/conversation/PanelSlots.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R007
+    source: 'WC-195 Canonical Requirement Index, R007'
+    observable_outcome: 'Each stage has its own opening and section row while the messages stay in the one durable platform conversation'
+    test_path_or_plan: 'Jest tests of the opening per stage; the conversation itself is unchanged'
+    evidence_refs:
+      - web/lib/workbench/model.test.ts
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R008
+    source: 'WC-195 Canonical Requirement Index, R008'
+    observable_outcome: 'The panel opens with Goal, Plan and Now and one text action, plus a link to check and approve all passing suggestions'
+    test_path_or_plan: 'Jest tests of the opening text for each stage'
+    evidence_refs:
+      - web/lib/workbench/model.test.ts
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R009
+    source: 'WC-195 Canonical Requirement Index, R009'
+    observable_outcome: 'The section row opens each section upward, closes on item choice, Escape or outside click, and folds to the menu icon on a phone'
+    test_path_or_plan: 'Jest tests of the row and its popup; style test of the phone rule'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+      - web/config/workbench-style.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R010
+    source: 'WC-195 Canonical Requirement Index, R010'
+    observable_outcome: 'Each page type has its grammar and checks, and Check returns errors, warnings and passes without any network call'
+    test_path_or_plan: 'Jest tests of the checks for every page type with good and bad fixtures, and a test that Check makes no call'
+    evidence_refs:
+      - web/lib/workbench/grammar.test.ts
+      - web/lib/workbench/actions.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R011
+    source: 'WC-195 Canonical Requirement Index, R011'
+    observable_outcome: 'Approve & lock writes the edit against the exact version and approves that version through the existing approval; events are accepted and profile items confirmed; an edit to a locked page is a new draft'
+    test_path_or_plan: 'Jest tests of the calls each page kind makes and of their order and bodies'
+    evidence_refs:
+      - web/lib/workbench/actions.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R012
+    source: 'WC-195 Canonical Requirement Index, R012'
+    observable_outcome: 'A failing page cannot be locked; approve-all locks only passing pages and opens the first failing one with its errors'
+    test_path_or_plan: 'Jest tests with mixed fixtures and a test that no write is made when Check fails'
+    evidence_refs:
+      - web/lib/workbench/actions.test.ts
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R013
+    source: 'WC-195 Canonical Requirement Index, R013'
+    observable_outcome: 'Events show a trust mark by shape and word derived in the web from origin, layer and source list; sensitive layers warn that posts need approval'
+    test_path_or_plan: 'Jest tests of the derivation, the marks and the sensitive-layer warning'
+    evidence_refs:
+      - web/lib/workbench/grammar.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R014
+    source: 'WC-195 Canonical Requirement Index, R014'
+    observable_outcome: 'A customer event added from the editor or the section row is created as the customer own and an agent event is never edited in place'
+    test_path_or_plan: 'Jest tests of the event diff and of the create call'
+    evidence_refs:
+      - web/lib/workbench/grammar.test.ts
+      - web/lib/workbench/actions.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R015
+    source: 'WC-195 Canonical Requirement Index, R015'
+    observable_outcome: 'While Induct is not READY the agent proposals of plan, content, slot, event, placeholder, goal and digest items are refused, customer items are not held back, and one in-app alert per relationship per UTC day links to the first stage'
+    test_path_or_plan: 'Business Platform unit tests of the gate and the alert; Jest test of the alert link'
+    evidence_refs:
+      - tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs
+      - web/components/portal/AlertInbox.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R016
+    source: 'WC-195 Canonical Requirement Index, R016'
+    observable_outcome: 'The panel keeps the platform voice contribution unchanged; no second microphone is added'
+    test_path_or_plan: 'Existing voice contribution tests still pass; the dock tests render the conversation with the voice block'
+    evidence_refs:
+      - web/components/conversation/VoiceContribution.test.tsx
+      - web/components/conversation/ConversationExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R017
+    source: 'WC-195 Canonical Requirement Index, R017'
+    observable_outcome: 'Base text 15px, labels 12px, regular weight except titles, and the send arrow is the only filled blue control in the composer and the main area'
+    test_path_or_plan: 'Style tests of both workbench stylesheets'
+    evidence_refs:
+      - web/config/workbench-style.test.ts
+
+  - <<: *defaults
+    requirement_id: WC195-R018
+    source: 'WC-195 Canonical Requirement Index, R018'
+    observable_outcome: 'Controls are keyboard operable with 44px targets, handles are focusable separators, status uses a word as well as colour; axe at 360, 768 and 1440 in light and dark passes on the built page'
+    test_path_or_plan: 'Jest and style tests now; Chromium with axe on the built page after deployment'
+    evidence_refs:
+      - web/config/workbench-style.test.ts
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC195-R019
+    source: 'WC-195 Canonical Requirement Index, R019'
+    observable_outcome: 'A synthetic returning customer signs in on Demo, sees the approved profile and plan, edits and locks a page, adds an event and sees the new version in use'
+    test_path_or_plan: 'Demo synthetic returning-customer walk (WC-190 utility extended) after a Founder-started deployment; recorded read-back'
+    initial_state: blocked
+
+  - <<: *defaults
+    requirement_id: WC195-R020
+    source: 'WC-195 Canonical Requirement Index, R020'
+    observable_outcome: 'The login and registration screens, public pages, hire and billing flows, Keycloak and Terraform have no diff'
+    test_path_or_plan: 'Diff check of the named paths in the pull request body'
+    evidence_refs:
+      - work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md

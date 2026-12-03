@@ -6,7 +6,7 @@ jest.mock('react', () => ({
 
 import { IdentityApi } from '@/lib/api/generated/apis/IdentityApi';
 import { ResponseError } from '@/lib/api/generated/runtime';
-import { getIdentitySession, listIdentityProviders } from './identity';
+import { getIdentitySession, listIdentityProviders, replaceConversationWidthPercent } from './identity';
 
 const session = {
   accountReference: 'account-ref',
@@ -190,5 +190,48 @@ describe('identity provider projection', () => {
     await expect(getIdentitySession('access-token')).resolves.toEqual({
       kind: 'expired',
     });
+  });
+});
+
+describe('conversation width preference', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('replaces only the width and carries the current preferences and version forward', async () => {
+    jest.spyOn(IdentityApi.prototype, 'getWorkspaceLayoutPreferences').mockResolvedValue({
+      schemaVersion: '1',
+      preferenceVersion: 7,
+      navigationVisibility: 'COLLAPSED',
+      progressVisibility: 'HIDDEN',
+      conversationWidthPercent: 40,
+      reduceMotion: true,
+      updatedAt: new Date('2026-09-08T08:00:00Z'),
+    });
+    const replace = jest.spyOn(IdentityApi.prototype, 'replaceWorkspaceLayoutPreferences').mockResolvedValue({
+      schemaVersion: '1',
+      preferenceVersion: 8,
+      navigationVisibility: 'COLLAPSED',
+      progressVisibility: 'HIDDEN',
+      conversationWidthPercent: 55,
+      reduceMotion: true,
+      updatedAt: new Date('2026-09-08T08:01:00Z'),
+    });
+
+    await expect(replaceConversationWidthPercent('access-token', 55)).resolves.toEqual(
+      expect.objectContaining({ conversationWidthPercent: 55 })
+    );
+
+    expect(replace).toHaveBeenCalledWith(
+      {
+        idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+        replaceWorkspaceLayoutPreferencesRequestV1: {
+          expectedVersion: 7,
+          navigationVisibility: 'COLLAPSED',
+          progressVisibility: 'HIDDEN',
+          reduceMotion: true,
+          conversationWidthPercent: 55,
+        },
+      },
+      expect.objectContaining({ cache: 'no-store' })
+    );
   });
 });

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAOOAW | Workbench (mock-up v4)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#editor">Skip to editor</a>
+
+  <div class="mock-bar" role="region" aria-label="Mock-up controls">
+    <strong>Mock-up v4 with sample data</strong>
+    <span>Dates and sources are illustrative, not real. </span>
+    <div class="seg" role="group" aria-label="Mock state">
+      <button type="button" data-state="ready" aria-pressed="true">Profile approved</button>
+      <button type="button" data-state="notready" aria-pressed="false">Profile not approved yet</button>
+    </div>
+  </div>
+
+  <header class="top">
+    <span class="avatar" aria-hidden="true">DM</span>
+    <div><strong>Digital Marketing</strong><small>for Mehta Dental Care · Pune</small></div>
+  </header>
+
+  <div class="app" id="app">
+    <main class="main" id="main">
+      <section class="status" id="status" aria-label="Status"></section>
+      <section id="plan" aria-label="Plan"></section>
+      <div class="split" id="split" role="separator" aria-orientation="horizontal" aria-label="Resize table and editor" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+      <section class="editor" id="editor" aria-label="Editor"></section>
+    </main>
+    <div class="vsplit" id="vsplit" role="separator" aria-orientation="vertical" aria-label="Resize the conversation panel" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+
+    <aside class="side" id="side" aria-label="Your agent">
+      <nav class="rail" id="rail" aria-label="Stages"></nav>
+      <div class="pane" id="pane">
+        <header class="phead"><h2 id="stage-title"></h2></header>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <form class="compose" id="compose">
+          <div class="popup" id="popup" role="region" aria-label="Section details" hidden></div>
+          <div class="menurow" id="menurow"></div>
+          <label class="vh" for="msg">Message to your agent</label>
+          <textarea id="msg" rows="1" placeholder="Ask or tell me…"></textarea>
+          <div class="cbtns">
+            <button class="icon" id="lang" type="button" aria-label="Voice language" title="Voice language">EN</button>
+            <button class="icon" id="mic" type="button" aria-label="Speak" title="Speak">🎤</button>
+            <button class="icon send" type="submit" aria-label="Send" title="Send (Enter)">⬆</button>
+          </div>
+          <p class="keys">Enter sends · Alt+Enter new line</p>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot"><span>Synced</span><button class="stop" type="button" role="switch" aria-checked="false" aria-label="Emergency Stop demonstration"><i></i> Emergency Stop</button></footer>
+  <script src="app.js"></script>
+</body>
+</html>

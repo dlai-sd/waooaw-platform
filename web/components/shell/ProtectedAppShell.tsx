@@ -34,6 +34,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccountSwitchCommand, SignOutCommand } from '@/components/auth/SignOutCommand';
 import { SessionValidityGuard } from '@/components/auth/SessionValidityGuard';
+import { PanelSlotsProvider } from '@/components/conversation/PanelSlots';
 import { PersistentConversationDock } from '@/components/conversation/PersistentConversationDock';
 import type { IdentitySession } from '@/lib/api/generated/models/IdentitySession';
 import type { WorkspaceLayoutPreferencesV1 } from '@/lib/api/generated/models/WorkspaceLayoutPreferencesV1';
@@ -299,7 +300,7 @@ export function ProtectedAppShell({
   );
 
   return (
-    <>
+    <PanelSlotsProvider>
       {identitySession ? <SessionValidityGuard /> : null}
       <AppShell
         applicationControls={
@@ -329,6 +330,6 @@ export function ProtectedAppShell({
       >
         {children}
       </AppShell>
-    </>
+    </PanelSlotsProvider>
   );
 }

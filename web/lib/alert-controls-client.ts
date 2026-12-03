@@ -68,6 +68,9 @@ export function setCategoryMute(category: string, muted: boolean): Promise<Contr
 export function alertHref(alert: Pick<InboxAlert, 'destination' | 'relationshipId' | 'alertClass'>): string {
   const relationshipId = alert.destination.relationshipId ?? alert.relationshipId;
   if (relationshipId) {
+    // The daily "tell me about your business" alert opens the first stage (WC-195 R015).
+    if (alert.destination.subjectId === 'INDUCT')
+      return `/relationships/${encodeURIComponent(relationshipId)}?mode=INDUCT`;
     const surface = alert.alertClass === 'ACTION_REQUIRED' || alert.alertClass === 'FLOOR' ? 'decisions' : 'overview';
     return `/relationships/${encodeURIComponent(relationshipId)}?surface=${surface}`;
   }
