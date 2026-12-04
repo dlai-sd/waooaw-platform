@@ -12,7 +12,9 @@ namespace Waooaw.BusinessPlatform.Services;
 
 public sealed class OperationalMandateResolver(
     IDbContextFactory<EmploymentRelationshipDbContext> relationshipFactory,
-    ConversationSkillCatalogue? skillCatalogue = null
+    ConversationSkillCatalogue? skillCatalogue = null,
+    Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? admissionRefresher =
+        null
 ) : IOperationalMandateResolver
 {
     /// <summary>
@@ -174,6 +176,7 @@ public sealed class OperationalMandateResolver(
             operationalPurpose,
             requireExisting: false,
             skillCatalogue,
+            admissionRefresher,
             cancellationToken
         );
     }
@@ -200,6 +203,7 @@ public sealed class OperationalMandateResolver(
             operationalPurpose,
             requireExisting: true,
             skillCatalogue,
+            null,
             cancellationToken
         );
 
@@ -214,6 +218,7 @@ public sealed class OperationalMandateResolver(
         string operationalPurpose,
         bool requireExisting,
         ConversationSkillCatalogue? catalogue,
+        Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
         CancellationToken cancellationToken
     )
     {
@@ -310,6 +315,7 @@ public sealed class OperationalMandateResolver(
                 constitutionalEvidenceId,
                 skillId,
                 operationalPurpose,
+                refresher,
                 cancellationToken
             );
         }
@@ -321,6 +327,12 @@ public sealed class OperationalMandateResolver(
             );
         }
 
+        if (refresher is not null)
+            await refresher.RefreshAsync(
+                tenantId,
+                relationship.ProfessionalAdmissionId.Value,
+                cancellationToken
+            );
         var admission = await db
             .AgentAdmissions.AsNoTracking()
             .SingleOrDefaultAsync(
@@ -698,6 +710,7 @@ public sealed class OperationalMandateResolver(
         Guid constitutionalEvidenceId,
         string skillId,
         string operationalPurpose,
+        Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher? refresher,
         CancellationToken cancellationToken
     )
     {
@@ -749,6 +762,12 @@ public sealed class OperationalMandateResolver(
             );
 
         var tenantId = relationship.TenantId;
+        if (refresher is not null)
+            await refresher.RefreshAsync(
+                tenantId,
+                relationship.ProfessionalAdmissionId!.Value,
+                cancellationToken
+            );
         var admission = await db
             .AgentAdmissions.AsNoTracking()
             .SingleOrDefaultAsync(

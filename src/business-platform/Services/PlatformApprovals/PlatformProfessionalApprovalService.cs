@@ -214,6 +214,12 @@ public sealed class PostgresPlatformProfessionalApprovalStore(
 /// approval no longer applies until the Founder approves again. A customer's workspace receives its own admission record
 /// from this decision when it first needs one, so the rest of the platform keeps reading workspace-scoped admissions.
 /// </summary>
+/// <summary>Moves an existing workspace admission to the release that is running now (see PlatformProfessionalApprovalService).</summary>
+public interface IWorkspaceAdmissionRefresher
+{
+    Task RefreshAsync(Guid tenantId, Guid admissionId, CancellationToken ct);
+}
+
 public sealed class PlatformProfessionalApprovalService(
     IProfessionalCatalog catalog,
     IPlatformProfessionalApprovalStore store,
@@ -222,7 +228,7 @@ public sealed class PlatformProfessionalApprovalService(
     WorkspaceRuntimeBindingService? bindings = null,
     IAgentPackageSource? packages = null,
     IConfiguration? configuration = null
-)
+) : IWorkspaceAdmissionRefresher
 {
     public const string WorkspacePolicyVersion = "founder-platform-approval-v1";
 
@@ -445,6 +451,46 @@ public sealed class PlatformProfessionalApprovalService(
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// A workspace admission records the image digest of the release that created it, and the adapter refuses a call unless
+    /// the admission names the exact image it runs. Each release deploys a new image, so a relationship created under an
+    /// earlier release would otherwise be refused (ADAPTER_BINDING_MISMATCH) until the customer started again. Before a
+    /// mandate is built, the admission is moved to the release that is running, through the same path that created it, so
+    /// the Founder's approval of the exact version is still required and nothing else about the admission changes.
+    /// </summary>
+    public async Task RefreshAsync(Guid tenantId, Guid admissionId, CancellationToken ct)
+    {
+        AgentAdmission? admission;
+        await using (var db = await dbFactory.CreateDbContextAsync(ct))
+        {
+            admission = await db
+                .AgentAdmissions.AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value => value.TenantId == tenantId && value.AdmissionId == admissionId,
+                    ct
+                );
+        }
+        // Only an active admission follows the release; a suspended or revoked one is never reactivated by a refresh.
+        if (
+            admission is null
+            || admission.PolicyVersion != WorkspacePolicyVersion
+            || admission.State != AgentAdmissionState.Active
+        )
+            return;
+        if (
+            ConfiguredArtifactDigest(admission.ProfessionalTypeId) is { } image
+            && image == admission.ArtifactDigest
+        )
+            return;
+        await EnsureWorkspaceAdmissionAsync(
+            tenantId,
+            admission.OwnerSubjectId,
+            admission.ProfessionalTypeId,
+            admission.ProfessionalVersion,
+            ct
+        );
     }
 
     private ProfessionalDisclosure FindDisclosure(

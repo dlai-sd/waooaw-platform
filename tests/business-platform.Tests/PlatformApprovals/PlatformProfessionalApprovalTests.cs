@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Moq;
 using Waooaw.BusinessPlatform.Controllers;
+using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.PlatformApprovals;
 using Xunit;
@@ -458,6 +459,87 @@ public sealed class PlatformProfessionalApprovalTests
                 )
             );
         }
+    }
+
+    [Fact]
+    public async Task AnExistingWorkspaceAdmissionFollowsTheReleaseButASuspendedOneIsNeverReactivated()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(value => value.ContentRootPath).Returns(FindBusinessPlatformRoot());
+        var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
+        var fixture = RepositoryPaths.Resolve(
+            "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json"
+        );
+        var source = new FileAgentPackageSource(Path.GetDirectoryName(fixture)!);
+        var store = new InMemoryPlatformProfessionalApprovalStore();
+        var clock = new FixedClock(Now);
+        PlatformProfessionalApprovalService ReleaseWithImage(string image) =>
+            new(
+                new ProfessionalCatalog(environment.Object),
+                store,
+                factory,
+                clock,
+                null,
+                source,
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            [$"AgentPackages:ArtifactDigests:{Type}"] = image,
+                        }
+                    )
+                    .Build()
+            );
+        var earlier = "sha256:" + new string('1', 64);
+        var current = "sha256:" + new string('2', 64);
+        var firstRelease = ReleaseWithImage(earlier);
+        await firstRelease.DecideAsync(
+            Type,
+            "1.0.0",
+            PlatformApprovalActions.Approve,
+            "founder-1",
+            null,
+            default
+        );
+        var tenant = Guid.NewGuid();
+        var admissionId = (
+            await firstRelease.EnsureWorkspaceAdmissionAsync(
+                tenant,
+                Guid.NewGuid(),
+                Type,
+                "1.0.0",
+                default
+            )
+        )!.Value;
+
+        await ReleaseWithImage(current).RefreshAsync(tenant, admissionId, default);
+
+        await using (var db = factory.CreateDbContext())
+        {
+            var refreshed = await db.AgentAdmissions.SingleAsync(value =>
+                value.AdmissionId == admissionId
+            );
+            Assert.Equal(current, refreshed.ArtifactDigest);
+            Assert.Equal(AgentAdmissionState.Active, refreshed.State);
+        }
+
+        await using (var db = factory.CreateDbContext())
+        {
+            var admission = await db.AgentAdmissions.SingleAsync(value =>
+                value.AdmissionId == admissionId
+            );
+            admission.State = AgentAdmissionState.Suspended;
+            await db.SaveChangesAsync();
+        }
+        await ReleaseWithImage("sha256:" + new string('3', 64))
+            .RefreshAsync(tenant, admissionId, default);
+
+        await using var after = factory.CreateDbContext();
+        var suspended = await after.AgentAdmissions.SingleAsync(value =>
+            value.AdmissionId == admissionId
+        );
+        Assert.Equal(AgentAdmissionState.Suspended, suspended.State);
+        Assert.Equal(current, suspended.ArtifactDigest);
     }
 
     [Fact]
