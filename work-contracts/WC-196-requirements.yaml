@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-196
 contract_path: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md
-contract_digest: 7e90a145ccf39fa47de7ea5582ff5856051cb7a2fd4a4bec067e8ae41ee35496
+contract_digest: fd954dec5d2d54fc8ef2242b9605133abf8078f2a4a1aa401e6a25764345a932
 implementation_scope: true
 result: PLANNED
 

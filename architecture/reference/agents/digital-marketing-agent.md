@@ -3978,8 +3978,6 @@ agent_communication_standard:
       - "ROI" as an acronym — say "what you're getting back" or the actual return in ₹
 ```
 
-> **Plan state is channel-neutral context (WC-196 R002, ADR-052).** Web and WhatsApp give the agent the same bounded plan snapshot as conversation context: profile readiness, the next open items, the versions last approved, and what the customer edited since the agent last looked. It carries ids, titles, versions and short heads only, never credentials or sensitive items. The agent acts on approved versions only. It never approves, locks or edits for the customer: it proposes through the existing gate, and the customer decides on either channel (a content item by WhatsApp `APPROVE <number> V<version>`; a month plan, a profile lock, a contract or a payment by the rules of ADR-023, on the web where those require it).
-
 ---
 
 ## 3.21 Campaign Theme Engine — Section 3.21 (C-055, v0.39.0)
