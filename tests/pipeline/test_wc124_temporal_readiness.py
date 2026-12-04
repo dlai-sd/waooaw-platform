@@ -192,6 +192,47 @@ def test_actual_sampler_refuses_occupied_or_unproven_pools_before_admitting_star
     assert "-z" not in calls.read_text()
 
 
+def test_actual_sampler_retries_connection_refusals_during_admission(tmp_path):
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    counter = tmp_path / "counter"
+    counter.write_text("0")
+    drained = "database,cl_active,cl_waiting,sv_active\nwaooaw_temporal,0,0,0\n"
+    psql = f"""#!/bin/sh
+n=$(($(cat "{counter}") + 1)); echo "$n" > "{counter}"
+if [ "$n" -le 2 ]; then
+  echo 'psql: error: server closed the connection unexpectedly' >&2
+  exit 2
+fi
+printf '%s' '{drained}'
+"""
+    for name, body in {
+        "psql": psql,
+        "sleep": "#!/bin/sh\nexit 0\n",
+        "tar": "#!/bin/sh\nexit 0\n",
+        "nc": "#!/bin/sh\nexit 0\n",
+    }.items():
+        target = commands / name
+        target.write_text(body)
+        target.chmod(0o755)
+    samples = tmp_path / "samples"
+    body = (
+        script("pool-sampler")
+        .replace("/tmp/pool-samples", str(samples))
+        .replace("/tmp/temporal-exited", str(tmp_path / "exited"))
+    )
+    subprocess.run(
+        ["sh", "-c", body],
+        env={**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "POSTGRES_PWD": "fixture", "POSTGRES_SEEDS": "fixture"},
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    log = (samples / "sampler.log").read_text()
+    assert "WC124_POOL_ADMISSION drained=true attempts=3" in log
+    assert "refusing overlapping startup" not in log
+
+
 def test_controller_cannot_start_temporal_before_pool_admission():
     controller = script("temporal-startup-qualification")
     assert controller.index('test "$(cat /tmp/pool-admission)" = ready') < controller.index(
