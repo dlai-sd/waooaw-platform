@@ -5,7 +5,7 @@ import { reading, unreadable } from "../lib/claim.ts";
 import { pick } from "../lib/platform.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import type { Run } from "./support/context.ts";
-import { bodyText, openProfessionalDisclosure, startTrial } from "./support/ui.ts";
+import { bodyText, openProfessionalDisclosure, settle, startTrial } from "./support/ui.ts";
 
 
 async function relationshipState(run: Run, page: Page, relationshipId: string): Promise<{ state?: string; evidenceCount?: number }> {
@@ -71,7 +71,7 @@ acceptanceStep("S4", { covers: ["AE-01-S06", "AE-01-S07", "PG-10"] }, async ({ c
   await page.goto(`/relationships/${relationshipId}`);
   const before = await relationshipState(run, page, relationshipId);
   await page.getByRole("button", { name: /accept exact monthly contract/i }).click();
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   const screen = await bodyText(page);
   const accepted = !(await page.getByRole("button", { name: /accept exact monthly contract/i }).isVisible()) && /accepted|contract/i.test(screen);
   const state = await relationshipState(run, page, relationshipId);

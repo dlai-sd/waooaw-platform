@@ -54,7 +54,7 @@ export function syntheticMobile(customer: SyntheticCustomer): string {
  * Completes the product's own registration for a signed-in synthetic customer (profile, WhatsApp number with the test code,
  * confirm), so the Trial and Hire commands are offered. Nothing happens for a customer who is already registered.
  */
-export async function completeRegistration(page: Page, customer: SyntheticCustomer): Promise<void> {
+export async function completeRegistration(page: Page, customer: SyntheticCustomer, mobile?: string): Promise<void> {
   await page.goto("/register?returnTo=%2Fmarketplace", { waitUntil: "domcontentloaded" });
   const name = page.locator('input[autocomplete="name"]');
   const phone = page.locator('input[type="tel"]');
@@ -76,7 +76,7 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
     await phone.waitFor({ state: "visible", timeout: 30_000 });
   }
   if (await phone.isVisible()) {
-    await phone.fill(syntheticMobile(customer));
+    await phone.fill(mobile ?? syntheticMobile(customer));
     await page.getByRole("button", { name: /send whatsapp verification code/i }).click();
     const code = page.locator('input[name="code"]');
     await code.waitFor({ state: "visible", timeout: 30_000 });
@@ -112,7 +112,13 @@ export async function openProfessionalDisclosure(page: Page, name: RegExp): Prom
   // The offer's Trial and Hire commands are on its marketplace card, so the journey starts from the card. (The card's "Open
   // expanded disclosure" link needs its offer query to resolve; it is not needed to start a trial or a hire.)
   await page.locator("li").filter({ has: page.getByRole("heading", { name }) }).first().waitFor({ state: "visible", timeout: 30_000 });
-  await page.waitForLoadState("networkidle");
+  await settle(page);
+}
+
+/** Waits for the page to be usable. The current web build keeps a connection open, so network idle may never come; it is only given a short window. */
+export async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState("domcontentloaded");
+  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
 }
 
 export async function acceptTerms(page: Page): Promise<void> {

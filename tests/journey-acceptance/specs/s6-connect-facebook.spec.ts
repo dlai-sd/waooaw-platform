@@ -6,7 +6,7 @@ import { readGrantedPermissions } from "../lib/meta.ts";
 import { pick } from "../lib/platform.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { connectFacebook, metaSandbox } from "./support/meta.ts";
-import { bodyText } from "./support/ui.ts";
+import { bodyText, settle } from "./support/ui.ts";
 
 acceptanceStep("S6", { covers: ["AE-02-S01", "PG-16", "WC149-R007", "WC149-R008", "WC149-R010"] }, async ({ customer, run }) => {
   requirePassed(run, "S2");
@@ -40,7 +40,7 @@ acceptanceStep("S6b", { covers: ["PG-16", "WC149-R008"] }, async ({ customer, ru
   await page.goto("/connections");
   await page.getByRole("button", { name: /^revoke/i }).first().click();
   await page.getByRole("button", { name: /^(revoke|confirm)/i }).last().click();
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   const screen = await bodyText(page);
   const listed = await run.platform(page, "/api/provider-connections");
   const first = Array.isArray(listed.json) ? (listed.json[0] as Record<string, unknown> | undefined) : undefined;

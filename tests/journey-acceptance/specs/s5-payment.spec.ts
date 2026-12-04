@@ -6,7 +6,7 @@ import { assertRazorpayTestMode, capturedTotal, readOrderPayments, signWebhook }
 import { BlockedByFlag } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { environment } from "./support/context.ts";
-import { acceptTerms, bodyText, captureCheckoutIdentifiers, openProfessionalDisclosure, payInSandboxCheckout } from "./support/ui.ts";
+import { acceptTerms, bodyText, captureCheckoutIdentifiers, openProfessionalDisclosure, payInSandboxCheckout, settle } from "./support/ui.ts";
 
 
 function razorpayCredentials(prefix: string): { keyId: string; keySecret: string } {
@@ -33,7 +33,7 @@ acceptanceStep("S5", { covers: ["AE-01-S08", "PG-11", "PG-12", "WC107-R013", "WC
   await page.getByRole("button", { name: /confirm contract funding/i }).click();
   await payInSandboxCheckout(page, "success");
   await page.getByRole("button", { name: /complete paid activation/i }).click({ timeout: 90_000 });
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   const screen = await bodyText(page);
   const active = /\bactive\b/i.test(screen);
   const state = pick((await run.platform(page, `/api/relationships/${relationshipId}/workbench/`)).json, ["lifecycleState", "state", "status"]);
@@ -90,7 +90,7 @@ acceptanceStep("S5b", { covers: ["PG-12", "WC107-R014"] }, async ({ customer, ru
   const ids = captureCheckoutIdentifiers(page);
   await page.getByRole("button", { name: /continue to razorpay/i }).click();
   await payInSandboxCheckout(page, "failure");
-  await page.waitForLoadState("networkidle");
+  await settle(page);
   const declinedActive = /\bactive\b/i.test(await bodyText(page)) && /payment (captured|successful)/i.test(await bodyText(page));
   const declinedState =
     ids.relationshipId === undefined ? undefined : pick((await run.platform(page, `/api/relationships/${ids.relationshipId}/workbench/`)).json, ["lifecycleState", "state", "status"]);

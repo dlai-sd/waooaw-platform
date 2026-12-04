@@ -20,6 +20,8 @@ export default defineConfig({
     trace: "off",
     video: "off",
     screenshot: "off",
+    actionTimeout: 45_000,
+    navigationTimeout: 60_000,
   },
   projects: [{ name: `customer-journey-${device}` }],
 });

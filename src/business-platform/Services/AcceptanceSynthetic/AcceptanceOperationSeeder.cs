@@ -60,7 +60,8 @@ public sealed class AcceptanceOperationSeeder(
     EmploymentRelationshipService relationships,
     AgentOperationService operation,
     IDbContextFactory<ConversationStoreDbContext> conversations,
-    IConfiguration configuration
+    IConfiguration configuration,
+    WorkflowTenantScope? tenantScope = null
 )
 {
     public const int MaximumLabels = 8;
@@ -102,15 +103,21 @@ public sealed class AcceptanceOperationSeeder(
             throw new AcceptanceSeedException(400, "ACCEPTANCE_REQUEST_INVALID");
         // The tenant is found server-side among the tenants labelled for this run, so a relationship of any other tenant,
         // and any real customer, can never be named; the web never exposes a tenant or participant identifier.
+        // Row security hides every tenant table unless the tenant is declared, and this route has no customer request tenant,
+        // so each lookup and the seeding itself run inside the tenant scope of a tenant already proven to belong to the run.
         Guid? tenantId = null;
         foreach (var candidate in await registry.FindRunTenantsAsync(runId, ct))
+        {
+            using var candidateScope = tenantScope?.Begin(candidate);
             if (await relationships.GetAsync(candidate, request.RelationshipId, ct) is not null)
             {
                 tenantId = candidate;
                 break;
             }
+        }
         if (tenantId is not { } tenant)
             throw new AcceptanceSeedException(403, "ACCEPTANCE_TENANT_NOT_IN_RUN");
+        using var seedScope = tenantScope?.Begin(tenant);
         var caller = new OperationCaller(
             tenant,
             request.RelationshipId,
@@ -254,6 +261,7 @@ public sealed class AcceptanceOperationSeeder(
     )
     {
         await RequireRunTenantAsync(runId, tenantId, ct);
+        using var readScope = tenantScope?.Begin(tenantId);
         await using var db = await conversations.CreateDbContextAsync(ct);
         var rows = await db
             .Messages.AsNoTracking()

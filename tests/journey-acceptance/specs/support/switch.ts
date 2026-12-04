@@ -9,7 +9,7 @@ import type { StepResult } from "../../lib/step.ts";
 import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
 import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
 import type { StepContext } from "./acceptance.ts";
-import { bodyText, startTrial } from "./ui.ts";
+import { bodyText, settle, startTrial } from "./ui.ts";
 
 export const OWNER = "(owner: Founder deploys, author reads back)";
 
@@ -160,7 +160,7 @@ export class Switch {
 
   async screen(path = ""): Promise<string> {
     await this.page.goto(`/relationships/${this.relationshipId}${path}`);
-    await this.page.waitForLoadState("networkidle");
+    await settle(this.page);
     return bodyText(this.page);
   }
 
@@ -185,6 +185,63 @@ export class Switch {
  * Opens one journey on the deployed build: the driver must be configured, the web must serve the operation frame and the
  * acceptance seeding route must exist. Each missing piece is a BLOCKED-BY-FLAG with its owner, never a failure (C-049).
  */
+/**
+ * Links the sandbox number to the customer's relationship the way a customer does: start the link in the portal, approve it,
+ * send the confirmation message from the number, then approve channel access for the relationship with consent.
+ * Customer A registered with the sandbox number, which is what the portal link asks for.
+ */
+async function linkSandboxNumber(context: StepContext, page: Page, relationshipId: string, config: DriverConfig, mark: (what: string) => void): Promise<void> {
+  const { run } = context;
+  await page.goto("/profile");
+  await settle(page);
+  if (await page.getByText(/whatsapp is connected to this relationship/i).isVisible().catch(() => false)) {
+    return;
+  }
+  await page.getByRole("button", { name: /start whatsapp link/i }).click();
+  await page.getByRole("button", { name: /approve linking this number/i }).click();
+  const confirmation = await page.getByLabel("WhatsApp confirmation message").inputValue();
+  mark("link started and approved in the portal");
+  let linked = false;
+  const sends = [confirmation, "YES", confirmation];
+  for (const [index, text] of sends.entries()) {
+    const sent = await sendInbound(run.fetchImpl, {
+      ...config,
+      sandboxNumbers: [config.sandboxNumber],
+      from: config.sandboxNumber,
+      messageId: `wamid.acc-${run.state.runId}-link-${index + 1}`,
+      text,
+    });
+    if (sent.status !== 200) {
+      throw new Error(`the WhatsApp webhook answered HTTP ${sent.status} for the link confirmation`);
+    }
+    await page.waitForTimeout(3000);
+    const check = page.getByRole("button", { name: /check link status/i });
+    if (await check.isVisible().catch(() => false)) {
+      await check.click();
+      await page.waitForTimeout(2000);
+    }
+    if (await page.getByText(/your number is linked/i).isVisible().catch(() => false)) {
+      linked = true;
+      break;
+    }
+  }
+  if (!linked) {
+    const seen = (await bodyText(page)).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`the sandbox number did not become linked: ${seen}`);
+  }
+  mark("number linked");
+  await page.locator("#whatsapp-relationship").selectOption(relationshipId);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: /approve whatsapp channel access/i }).click();
+  try {
+    await page.getByText(/whatsapp is connected to this relationship/i).waitFor({ state: "visible", timeout: 45_000 });
+  } catch (error) {
+    const seen = (await bodyText(page)).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`channel access was not approved: ${seen}`, { cause: error });
+  }
+  mark("channel approved");
+}
+
 export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
   const { config, missing } = driverConfig(process.env);
   if (config === undefined) {
@@ -192,9 +249,13 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   }
   const { run } = context;
   const { page } = await context.customer("A");
+  const mark = (what: string) => process.stderr.write(`[switch ${journey}] ${new Date().toISOString().slice(11, 19)} ${what}\n`);
+  mark("customer ready");
   const relationshipId = run.value("relationshipId") ?? (await startTrial(page, run.agent.offer)).relationshipId;
   run.setValue("relationshipId", relationshipId);
+  mark("trial started");
   const frame = await run.platform(page, `/api/relationships/${relationshipId}/operation/frame`);
+  mark(`frame ${frame.status}`);
   if (frame.status !== 200) {
     throw new BlockedByFlag(`the operation frame route answered HTTP ${frame.status}; this build is not deployed on Demo yet ${OWNER}`);
   }
@@ -203,7 +264,13 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
     throw new BlockedByFlag(`the acceptance provisioner token is not readable, so the plan cannot be seeded (owner: author)`);
   }
   const token = await provisioner.serviceToken();
+  mark("token read");
   await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
+  mark("recipient registered");
+  if (run.value("whatsappLinked") !== "yes") {
+    await linkSandboxNumber(context, page, relationshipId, config, mark);
+    run.setValue("whatsappLinked", "yes");
+  }
   const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
   // The web exposes no tenant or participant identifier (and should not), so the platform finds the synthetic tenant from the run
   // and the relationship, and returns the tenant id for the outbound read.

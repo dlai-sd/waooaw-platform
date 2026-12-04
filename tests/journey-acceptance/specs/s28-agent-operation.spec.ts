@@ -8,7 +8,7 @@ import type { WaitingItem } from "../lib/whatsapp.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { post, theme, withSwitch } from "./support/switch.ts";
 import type { WebItem } from "./support/switch.ts";
-import { bodyText, signIn, startTrial } from "./support/ui.ts";
+import { bodyText, settle, signIn, startTrial } from "./support/ui.ts";
 
 const MODES = ["INDUCT", "GOALS", "OPERATIONS"];
 
@@ -287,7 +287,7 @@ acceptanceStep("S28i", { covers: ["WC195-R019", "WC196-R001", "WC196-R012"] }, a
       const page = await returning.newPage();
       await signIn(page, customerA);
       await page.goto(`/relationships/${journey.relationshipId}`);
-      await page.waitForLoadState("networkidle");
+      await settle(page);
       const screen = await bodyText(page);
       const platform = await journey.item(title, page);
       const today = new Date().toISOString().slice(0, 10);
