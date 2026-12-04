@@ -7,7 +7,7 @@
 | Work Contract | WC-196 |
 | Office | Platform IT Expert (INST-010) |
 | Initiative | IB-198 |
-| Status | **PLANNED. Contract only; no code in this pull request.** The Founder said "yes" on 2026-12-03 to writing this contract and its governance updates. Building it needs a separate explicit Founder "go" (implementation gate) |
+| Status | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session ("implement all stories ... complete task and give me PR at end", with full authority to decide on industry practice and the constitution). Docker unit tests passed after all stories were built; the J1 to J9 journeys and the Meta template path (G7) are not yet run. See the Build Record at the end of this record |
 | Founder assignment | Current conversation, 2026-12-03: "We are committing to customer that they can switch between web and whatsapp as per their convenience. Is that happening?" then "yes. and testing it using synthetic customers so next testing include web and whatsapp testing. write detailed work contract with required constitutional updates" |
 | Roadmap note | Not an item of `ROADMAP.md` (Founder Resolution FR-006). It finishes two WC-174 rows that were groomed and never built (R028 and milestone M4). `ROADMAP.md` is not edited; tell the Founder if it should be listed there |
 | Baseline | `origin/main` at `cc7c8ae1` (merge of PR #687, WC-195, the customer workbench). This contract is written against the plan items, text pages and operation API that PR delivered. The code read in the Problem table was read on the PR #687 branch and is unchanged by the merge |
@@ -180,3 +180,52 @@ Only governance items; all technical choices above are made by this office.
 | 1 | Say "go" for the build session (implementation gate) | The constitution requires it |
 | 2 | Route G1 to G3 to the Enterprise Architect office, or tell me to propose their wording in the build pull request | ADRs are not written without that authority |
 | 3 | Submit the Meta utility template and authorize the thread rate (G7) | Account-owner-only |
+
+## Build Record (2026-12-03)
+
+The Founder gave the build go in the same session and delegated every governance and industry-practice decision. The build kept to one pull request and ran Docker validation after all slices, not after each story.
+
+### Slice 0 findings (read-only, written before building)
+
+| Question | Finding | Effect |
+|---|---|---|
+| ADR-023 tier of each item type | Routine content approval is Tier 1; campaign brief approval ("monthly campaign") is Tier 2 with an explicit YES; contract, payment and Emergency Stop reversal are Tier 4 | A content item is Tier 1; every plan node is treated as Tier 2. No item type moved to a higher tier, so the matrix stands |
+| Where a synthetic tenant's WhatsApp text is recorded | In the conversation store as messages with channel `WHATSAPP` and actor `SYSTEM` or `PROFESSIONAL`; delivery to a non-sandbox number is suppressed by `SyntheticDeliveryGate` after the row exists | The acceptance read route reads those rows |
+| How the relationship page redeems a handoff | A handoff already carries a purpose and an optional 1 to 128 character context reference; the web consumes it once through `/handoffs/consume` | A plan link uses purpose `WEB_WORKBENCH` and context reference `plan` or `plan:<item id>`; anything else stays a legacy link |
+
+### Decisions made in the build
+
+| Topic | Decision |
+|---|---|
+| Item numbers | A number is the item's place among all plan nodes and content of the relationship, oldest first. Items are never deleted, so a number never moves |
+| Naming the version | A decision always names the version: `APPROVE <number> V<version>`. Without it the reply shows the item and asks again. Tier 2 asks `YES <number> V<version>`, which is only accepted after the confirmation prompt; a bare YES approves nothing |
+| Evidence without a new table | A WhatsApp decision is recorded in the item's version history as the participant, the channel `WHATSAPP` and the provider message id, and is shown to the web as `updatedChannel` |
+| Stop fence | Approve now refuses a stopped relationship on the web as well as on WhatsApp (R009) |
+| Alert | `PLAN_AWAITING_APPROVAL` is raised HIGH (ACTION_REQUIRED) once per relationship per UTC day when the agent leaves items waiting. WhatsApp consent, a received STOP and the 24-hour window are now read from the customer's WhatsApp contact for every operation alert. The proactive sender is still closed, so today the alert is portal plus the recorded reason (stop condition for G7) |
+| Gate-halt notice | One plain message per UTC day is posted into the shared conversation when proposals are refused for the profile, and PLAN or STATUS on WhatsApp answers that the profile is needed |
+| Plan state for the agent | The conversation context carries an `OPERATION_PLAN` source version and the context profile carries one bounded `OPERATION_PLAN_SNAPSHOT` item (profile readiness, up to five waiting items, up to five last approved, up to five customer edits; titles and short heads only) |
+| Seeding and read routes | `operation-seed` and `whatsapp-outbound` under the acceptance run route, only for a tenant labelled for the named run and only where the environment is `local` or `demo`; both answer not-found otherwise |
+
+### Known limits to read back
+
+| Limit | Owner |
+|---|---|
+| R005 template path is blocked by G7 (template and thread rate); the alert is delivered as portal plus honest record | Founder |
+| R006: the notice is in the shared conversation, and WhatsApp PLAN or STATUS says the profile is needed; a push of the notice to WhatsApp inside the window is not built because the outbound publish path accepts only replies to an inbound message | Platform IT Expert, later iteration if the Founder wants the push |
+| R002: the snapshot is available through the conversation context and the context profile; the professional runtime is out of this contract's scope, so reading it there is a separate item | Platform IT Expert, later |
+| R012, R015: J1 to J9 are written and run only on Demo after a Founder-started deployment; Demo is off at night, so none was run. The driver needs `ACCEPTANCE_WHATSAPP_CALLBACK_ORIGIN`, `ACCEPTANCE_WHATSAPP_WABA_ID` and `ACCEPTANCE_WHATSAPP_PHONE_NUMBER_ID` added to the acceptance secrets before the first run | Founder deploys, author reads back |
+| R013: absence in UAT and Production is proved by a unit test of the environment rule and by the existing production refusal of the feature setting; a host-level test needs the database containers | Docker with database, at release qualification |
+| Database-backed Business Platform tests need container access and did not run in this session's Docker runner; every other Business Platform test, the web tests, type checks, lint and the journey harness tests ran | Release qualification |
+
+### Governance updates
+
+| # | Done or routed |
+|---|---|
+| G1 | Routed to the Enterprise Architect office through the Founder. Proposed wording for ADR-052: "Operation (plan) state is part of the channel-neutral conversation context. Every channel and the agent read one bounded snapshot of it: profile readiness, items waiting for the customer, last approved versions and customer edits, as titles, versions and short heads only. The agent acts on approved versions only and never approves, locks or edits for the customer." |
+| G2 | Routed to the Enterprise Architect office through the Founder. Proposed wording for ADR-023 examples: "Tier 1: approve a content item. Tier 2: approve a month plan or campaign brief, by an explicit YES that names the item and its version. Tier 4: lock a business profile, edit a long page, connect an account, contract and payment. No new tier; MPIN rules unchanged." |
+| G3 | Routed to the Enterprise Architect office through the Founder. Proposed wording for ADR-055 and ADR-056: "The synthetic tenant lane has a WhatsApp driver: signed inbound from the registered sandbox number, never a call to Meta, and a read of the recorded outbound text. The seeding and read routes are acceptance-only, bound to a registered run, and absent in UAT and Production." |
+| G4, G5, G6 | Done in this pull request (WC-174 status note, the runbook WhatsApp lane, the S28 plan and spec, the Digital Marketing Agent note) |
+| G7 | Founder: submit the Meta utility template for "plan waiting" and authorize `whatsapp_template_utility` on Pricing |
+| G8 | Refreshed by `scripts/run_platform_state_refresh.sh` before the final commit |
+
+`constitution/CONSTITUTION.md` and `constitution/GENESIS.md` are unchanged. `ROADMAP.md` is unchanged; WC-196 is still not an item there.

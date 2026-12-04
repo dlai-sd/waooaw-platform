@@ -1,8 +1,9 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002 to R012, R017
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
 // Constitutional basis: C-001, C-002, C-042, C-063
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PanelSlotsProvider, usePanelSlots } from '@/components/conversation/PanelSlots';
-import { frameFixture, installOperationFetch, item } from '@/components/operation/operation-test-data';
+import { frameFixture, installOperationFetch, item, respond } from '@/components/operation/operation-test-data';
 import { CustomerWorkbench } from './CustomerWorkbench';
 
 const node = (overrides: Parameters<typeof item>[0]) =>
@@ -56,8 +57,9 @@ const post = item({
   startDate: '2026-12-02',
 });
 
-function routes(frame = readyFrame()) {
+function routes(frame = readyFrame(), first: Parameters<typeof installOperationFetch>[0] = []) {
   return installOperationFetch([
+    ...first,
     ['GET frame', frame],
     ['GET plan-tree', { levels: frame.planLevels, nodes: [monthNode, weekNode] }],
     [
@@ -93,10 +95,10 @@ function DockView() {
   );
 }
 
-function renderWorkbench(frame = readyFrame()) {
+function renderWorkbench(frame = readyFrame(), focusItemId?: string) {
   return render(
     <PanelSlotsProvider>
-      <CustomerWorkbench initialFrame={frame} relationshipId="rel-1" today="2026-12-03" />
+      <CustomerWorkbench focusItemId={focusItemId} initialFrame={frame} relationshipId="rel-1" today="2026-12-03" />
       <DockView />
     </PanelSlotsProvider>
   );
@@ -214,5 +216,71 @@ describe('CustomerWorkbench', () => {
     expect(main.style.getPropertyValue('--wb-plan-max')).not.toBe('');
     fireEvent.doubleClick(splitter);
     expect(main.style.getPropertyValue('--wb-plan-max')).toBe('');
+  });
+
+  it.each([
+    ['a post', 'p1', /Edit post-/],
+    ['a week theme', 'w1', /Edit theme-week-1\.md/],
+  ])('opens %s the link names instead of the agent next page', async (_name, itemId, box) => {
+    routes();
+    renderWorkbench(readyFrame(), itemId);
+
+    expect(await screen.findByRole('textbox', { name: box })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Edit events.md' })).not.toBeInTheDocument();
+  });
+
+  it('says so and stays on the agent next page when the item the link names is not in view', async () => {
+    routes();
+    renderWorkbench(readyFrame(), 'gone');
+
+    expect(await screen.findByRole('textbox', { name: 'Edit events.md' })).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('That item is not in this month');
+  });
+
+  it('says in plain words that a page changed after it was opened, shows the new version and approves nothing', async () => {
+    const newer = { ...post, body: 'Sip warm water, then brush gently.', versionNo: 2 };
+    let current = post;
+    const calls = routes(readyFrame(), [
+      [
+        'POST items/p1/approve',
+        () => {
+          current = newer;
+          return respond(409, { code: 'OPERATION_CONFLICT', detail: 'Not that version.' });
+        },
+      ],
+      ['GET items?kind=CONTENT', () => [current]],
+    ]);
+    renderWorkbench(readyFrame(), 'p1');
+    const box = await screen.findByRole('textbox', { name: /Edit post-/ });
+    expect((box as HTMLTextAreaElement).value).toContain('Sip warm water.');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Approve & lock/ }));
+    });
+
+    expect(
+      await screen.findByText('This changed after you opened it. Review the new version and approve again.')
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect((screen.getByRole('textbox', { name: /Edit post-/ }) as HTMLTextAreaElement).value).toContain(
+        'then brush gently.'
+      )
+    );
+    expect(screen.getByText('Draft · version 2')).toBeInTheDocument();
+    expect(screen.queryByText(/Approved and locked/)).not.toBeInTheDocument();
+    expect(calls.filter((call) => call.path === 'items/p1/approve')).toHaveLength(1);
+  });
+
+  it.each([
+    ['WHATSAPP', true],
+    ['WEB', false],
+    [undefined, false],
+  ])('shows Approved on WhatsApp only for an item approved there (%s)', async (channel, shown) => {
+    const approved = { ...post, isApproved: true, approvedVersionNo: 1, state: 'APPROVED', updatedChannel: channel };
+    routes(readyFrame(), [['GET items?kind=CONTENT', [approved]]]);
+    renderWorkbench(readyFrame(), 'p1');
+
+    expect(await screen.findByText(/Locked · version 1/)).toBeInTheDocument();
+    expect(screen.queryByText('Approved on WhatsApp') !== null).toBe(shown);
   });
 });

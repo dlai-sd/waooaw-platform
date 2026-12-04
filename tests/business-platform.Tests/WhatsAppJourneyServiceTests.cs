@@ -1878,6 +1878,129 @@ public sealed class WhatsAppJourneyServiceTests
         );
     }
 
+    private sealed class ScriptedPlanChannel
+        : Waooaw.BusinessPlatform.Services.AgentOperation.IWhatsAppPlanChannel
+    {
+        public List<Waooaw.BusinessPlatform.Services.AgentOperation.PlanChannelRequest> Requests { get; } =
+        [];
+
+        public Task<Waooaw.BusinessPlatform.Services.AgentOperation.PlanChannelReply?> HandleAsync(
+            Waooaw.BusinessPlatform.Services.AgentOperation.PlanChannelRequest request,
+            CancellationToken ct
+        )
+        {
+            Requests.Add(request);
+            return Task.FromResult<Waooaw.BusinessPlatform.Services.AgentOperation.PlanChannelReply?>(
+                request.Command.Kind
+                == Waooaw.BusinessPlatform.Services.AgentOperation.PlanCommandKind.Approve
+                    ? new("Reply YES 2 V1 to confirm.", "CONFIRMATION_REQUIRED", true)
+                    : new("Approved: 2.", "ACCEPTED", false)
+            );
+        }
+    }
+
+    [Fact]
+    public async Task Wc196_PlanCommandsAreAnsweredByThePlanChannelAndATierTwoConfirmationIsRemembered()
+    {
+        var planChannel = new ScriptedPlanChannel();
+        var employment = new ConversationalEmploymentService();
+        var (service, factory, _) = Create(
+            relationshipGateway: new RecordingRelationshipConstitutionalGateway(),
+            enableEngagementWorkspace: true,
+            outboundEmployment: employment,
+            planChannel: planChannel
+        );
+        var now = DateTimeOffset.UtcNow;
+        var phone = "+919876543212";
+        var register = Body("wamid-plan-register", now, phone, "Show skills", "TIER_1_LOW_RISK");
+        await service.ReceiveAsync(register, Sign(register), now, CancellationToken.None);
+        await using var db = factory.CreateDbContext();
+        var tenantId = (await db.WhatsAppJourneyContacts.SingleAsync()).TenantId;
+        var relationshipId = Guid.NewGuid();
+        var participantId = Guid.NewGuid();
+        var evidenceId = Guid.NewGuid();
+        db.EmploymentRelationships.Add(
+            new EmploymentRelationship
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                AgentInstanceId = Guid.NewGuid(),
+                ProfessionalType = "DMA",
+                ProfessionalVersion = "1.0.0",
+                EvaluationIntentId = Guid.NewGuid(),
+                InitiatingParticipantId = participantId,
+                State = EmploymentRelationshipState.Active,
+                StateVersion = 3,
+            }
+        );
+        db.RelationshipParticipants.Add(
+            new RelationshipParticipant
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                ParticipantId = participantId,
+                Role = RelationshipParticipantRole.Employer,
+                BoundEvidenceId = evidenceId,
+            }
+        );
+        db.RelationshipStateHistory.Add(
+            new RelationshipStateHistory
+            {
+                TenantId = tenantId,
+                RelationshipId = relationshipId,
+                StateVersion = 3,
+                ToState = EmploymentRelationshipState.Active,
+                ActorParticipantId = participantId,
+                ActorRole = RelationshipParticipantRole.Employer,
+                CorrelationId = Guid.NewGuid(),
+                EvidenceId = evidenceId,
+            }
+        );
+        await db.SaveChangesAsync();
+        employment.RegisterWorkspace(
+            ConversationWhatsAppFitness.Wc120FitnessContext.Workspace(
+                tenantId,
+                relationshipId,
+                "workspace-1"
+            )
+        );
+        await service.AttachPhoneAsync(
+            tenantId,
+            relationshipId,
+            phone,
+            "conversation",
+            new PortalPhoneAttachProof(participantId, "TIER_4_PORTAL_FRESH", now, Guid.NewGuid()),
+            CancellationToken.None
+        );
+
+        async Task<WhatsAppJourneyReceipt> SayAsync(string id, string text, int seconds)
+        {
+            var body = Body(id, now.AddSeconds(seconds), phone, text, "TIER_1_LOW_RISK");
+            return await service.ReceiveAsync(
+                body,
+                Sign(body),
+                now.AddSeconds(seconds),
+                CancellationToken.None
+            );
+        }
+
+        var ask = await SayAsync("wamid-plan-approve", "APPROVE 2 V1", 1);
+        var yes = await SayAsync("wamid-plan-yes", "YES 2 V1", 2);
+        var pendingAfterYes = (
+            await factory.CreateDbContext().WhatsAppJourneyContacts.SingleAsync()
+        ).PendingMediumRiskConfirmation;
+
+        Assert.Equal("CONFIRMATION_REQUIRED", ask.Status);
+        Assert.Equal("Reply YES 2 V1 to confirm.", ask.Reply);
+        Assert.Equal("ACCEPTED", yes.Status);
+        Assert.Equal(2, planChannel.Requests.Count);
+        Assert.False(planChannel.Requests[0].ConfirmationPending);
+        Assert.True(planChannel.Requests[1].ConfirmationPending);
+        Assert.Equal("wamid-plan-yes", planChannel.Requests[1].ProviderMessageId);
+        Assert.Equal(participantId, planChannel.Requests[1].ParticipantId);
+        Assert.False(pendingAfterYes);
+    }
+
     [Fact]
     public async Task Wc121_StatusUsesSharedTruthAndEndSessionLeavesRelationshipActive()
     {
@@ -2011,7 +2134,8 @@ public sealed class WhatsAppJourneyServiceTests
         IWhatsAppCapabilityGate? capabilityGate = null,
         TimeProvider? clock = null,
         IdentityService? identity = null,
-        ConversationalEmploymentService? outboundEmployment = null
+        ConversationalEmploymentService? outboundEmployment = null,
+        Waooaw.BusinessPlatform.Services.AgentOperation.IWhatsAppPlanChannel? planChannel = null
     )
     {
         var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
@@ -2133,7 +2257,8 @@ public sealed class WhatsAppJourneyServiceTests
                 outboundContributions: outboundContributions,
                 clock: clock,
                 tenantExecutionScope: tenantExecutionScope,
-                identity: identity
+                identity: identity,
+                planChannel: planChannel
             ),
             factory,
             evidence

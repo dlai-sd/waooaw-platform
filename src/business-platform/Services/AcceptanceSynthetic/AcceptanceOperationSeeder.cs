@@ -1,0 +1,275 @@
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R013, R014
+// Constitutional basis: C-023, C-048, C-059, C-063, ADR-055
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.Workbench;
+
+namespace Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record SeedPlanItem(
+    string Key,
+    string Kind,
+    string? LevelId,
+    string Title,
+    string? Body
+);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record SeedOperationRequest(
+    Guid TenantId,
+    Guid RelationshipId,
+    Guid ParticipantId,
+    IReadOnlyList<string>? Labels,
+    IReadOnlyList<SeedPlanItem>? Items
+);
+
+public sealed record SeededPlanItem(
+    int Number,
+    Guid ItemId,
+    string Kind,
+    string Title,
+    int VersionNo
+);
+
+public sealed record SeedOperationResult(
+    int LabelsConfirmed,
+    int ItemsStored,
+    IReadOnlyList<SeededPlanItem> Items
+);
+
+public sealed record RecordedOutboundMessage(long Sequence, string Text, DateTimeOffset RecordedAt);
+
+/// <summary>A refusal the acceptance route turns into a problem response.</summary>
+public sealed class AcceptanceSeedException(int status, string code) : Exception(code)
+{
+    public int Status { get; } = status;
+    public string Code { get; } = code;
+}
+
+/// <summary>
+/// Writes the business profile and a small plan for one synthetic customer through the same operation commands the
+/// agent and the customer use, and reads back the text the platform recorded for WhatsApp. It exists only where the
+/// environment is local or demo, only for a tenant registered to the named run, and never for a real customer.
+/// </summary>
+public sealed class AcceptanceOperationSeeder(
+    ISyntheticAcceptanceRegistry registry,
+    IOperationCallerFactory callers,
+    AgentOperationService operation,
+    IDbContextFactory<ConversationStoreDbContext> conversations,
+    IConfiguration configuration
+)
+{
+    public const int MaximumLabels = 8;
+    public const int MaximumItems = 5;
+    public const int MaximumMessages = 50;
+    public const string OriginPrefix = "SYNTHETIC:";
+
+    public static bool SeedingAllowedIn(string? environment) => environment is "local" or "demo";
+
+    public bool SeedingAllowed =>
+        SeedingAllowedIn(configuration["IdentityEnvironment:Environment"]);
+
+    private async Task RequireRunTenantAsync(string runId, Guid tenantId, CancellationToken ct)
+    {
+        if (!SeedingAllowed)
+            throw new AcceptanceSeedException(404, "ACCEPTANCE_OPERATION_SEED_DISABLED");
+        if (
+            !string.Equals(
+                await registry.FindTenantRunAsync(tenantId, ct),
+                runId,
+                StringComparison.Ordinal
+            )
+        )
+            throw new AcceptanceSeedException(403, "ACCEPTANCE_TENANT_NOT_IN_RUN");
+    }
+
+    public async Task<SeedOperationResult> SeedAsync(
+        string runId,
+        SeedOperationRequest request,
+        CancellationToken ct
+    )
+    {
+        await RequireRunTenantAsync(runId, request.TenantId, ct);
+        var labels = request.Labels ?? [];
+        var items = request.Items ?? [];
+        if (labels.Count > MaximumLabels || items.Count > MaximumItems)
+            throw new AcceptanceSeedException(400, "ACCEPTANCE_REQUEST_INVALID");
+        var caller =
+            await callers.CreateAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ParticipantId,
+                ct
+            ) ?? throw new AcceptanceSeedException(404, "ACCEPTANCE_RELATIONSHIP_NOT_FOUND");
+        var frame = await operation.GetFrameAsync(caller, null, ct);
+        if (!frame.ModesDeclared)
+            throw new AcceptanceSeedException(409, "ACCEPTANCE_AGENT_DECLARES_NO_OPERATION");
+        var declaration = frame;
+        var origin = OriginPrefix + runId;
+        var confirmed = 0;
+        if (labels.Count > 0)
+        {
+            await operation.ProposeAsync(
+                caller,
+                labels
+                    .Select(
+                        (title, index) =>
+                            new OperationProposal(
+                                $"seed-label-{index + 1}",
+                                OperationVocabulary.Kinds.ProfileLabel,
+                                null,
+                                null,
+                                null,
+                                title,
+                                null,
+                                null,
+                                null,
+                                origin,
+                                "Synthetic acceptance seed.",
+                                1,
+                                null,
+                                null,
+                                JsonSerializer.SerializeToElement(new { group = "Business" })
+                            )
+                    )
+                    .ToArray(),
+                ct
+            );
+            foreach (
+                var label in (
+                    await operation.ListAsync(caller, OperationVocabulary.Kinds.ProfileLabel, ct)
+                ).Where(label => label.State == OperationVocabulary.States.Inferred)
+            )
+            {
+                await operation.ConfirmLabelAsync(caller, label.ItemId, null, null, ct);
+                confirmed++;
+            }
+            foreach (var platform in declaration.Platforms)
+                await operation.AnswerPlatformAsync(
+                    caller,
+                    platform.PlatformId,
+                    OperationVocabulary.Presence.NotPresent,
+                    null,
+                    ct
+                );
+        }
+        var stored = 0;
+        if (items.Count > 0)
+        {
+            var firstLevel = declaration.PlanLevels.FirstOrDefault()?.LevelId;
+            var platformId = declaration.Platforms.FirstOrDefault()?.PlatformId;
+            var proposals = new List<OperationProposal>();
+            foreach (var item in items)
+            {
+                var isContent = item.Kind == OperationVocabulary.Kinds.Content;
+                if (!isContent && item.Kind != OperationVocabulary.Kinds.PlanNode)
+                    throw new AcceptanceSeedException(400, "ACCEPTANCE_REQUEST_INVALID");
+                proposals.Add(
+                    new OperationProposal(
+                        item.Key,
+                        item.Kind,
+                        null,
+                        isContent ? null : item.LevelId ?? firstLevel,
+                        null,
+                        item.Title,
+                        item.Body,
+                        null,
+                        null,
+                        origin,
+                        "Synthetic acceptance seed.",
+                        null,
+                        isContent ? platformId : null,
+                        null,
+                        isContent
+                            ? JsonSerializer.SerializeToElement(
+                                new
+                                {
+                                    reviewChecks = new[]
+                                    {
+                                        new { checkId = "CLAIMS", passed = true },
+                                    },
+                                }
+                            )
+                            : null
+                    )
+                );
+            }
+            var outcome = await operation.ProposeAsync(caller, proposals, ct);
+            if (outcome.Refused.Count > 0)
+                throw new AcceptanceSeedException(
+                    409,
+                    "ACCEPTANCE_SEED_REFUSED_" + outcome.Refused[0].Code
+                );
+            stored = outcome.Stored;
+        }
+        var snapshot = await operation.GetPlanSnapshotAsync(caller, ct);
+        return new SeedOperationResult(
+            confirmed,
+            stored,
+            snapshot
+                .Waiting.Select(item => new SeededPlanItem(
+                    item.Number,
+                    item.ItemId,
+                    item.Kind,
+                    item.Title,
+                    item.VersionNo
+                ))
+                .ToArray()
+        );
+    }
+
+    /// <summary>What the platform recorded for WhatsApp replies to the tenant, oldest first; delivery to non-sandbox numbers is suppressed.</summary>
+    public async Task<IReadOnlyList<RecordedOutboundMessage>> ReadOutboundAsync(
+        string runId,
+        Guid tenantId,
+        int limit,
+        CancellationToken ct
+    )
+    {
+        await RequireRunTenantAsync(runId, tenantId, ct);
+        await using var db = await conversations.CreateDbContextAsync(ct);
+        var rows = await db
+            .Messages.AsNoTracking()
+            .Where(message =>
+                message.TenantId == tenantId
+                && message.Channel == "WHATSAPP"
+                && (message.Actor == "SYSTEM" || message.Actor == "PROFESSIONAL")
+            )
+            .OrderByDescending(message => message.Sequence)
+            .Take(Math.Clamp(limit, 1, MaximumMessages))
+            .ToListAsync(ct);
+        return rows.OrderBy(message => message.Sequence)
+            .Select(message => new RecordedOutboundMessage(
+                message.Sequence,
+                TextOf(message.ContentJson),
+                message.AcceptedAt
+            ))
+            .ToArray();
+    }
+
+    private static string TextOf(string contentJson)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(contentJson);
+            return string.Join(
+                "\n",
+                document
+                    .RootElement.EnumerateArray()
+                    .Select(block =>
+                        block.TryGetProperty("text", out var text) ? text.GetString() ?? "" : ""
+                    )
+                    .Where(text => text.Length > 0)
+            );
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
+    }
+}

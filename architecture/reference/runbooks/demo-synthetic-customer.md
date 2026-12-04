@@ -135,3 +135,60 @@ reload. When the engine is unavailable the reply is unchanged and the label stay
 label; log line `Professional reply evidence recorded` carries the message id and the engine record id, and
 `Professional reply evidence not recorded; will retry` carries the attempt count. Replies that were stopped or cancelled, and
 system notices, are not recorded.
+
+## WhatsApp lane (WC-196: channel parity, switch journeys J1 to J9)
+
+The acceptance harness drives the customer's WhatsApp side without a phone and without Meta. Implemented by
+`tests/journey-acceptance/lib/whatsapp.ts`; the journeys are steps `S28a` to `S28i` of
+`validation/acceptance/plans/slice-6-agent-operation-dma-journey.v1.yaml`, run by `tests/journey-acceptance/specs/s28-agent-operation.spec.ts`.
+
+**How the driver works.** It builds the Meta cloud-api inbound body (`messages[0]` with `from`, `id`, `timestamp`, `text.body`), signs the
+raw body with the environment's webhook secret (`X-Hub-Signature-256: sha256=<hex HMAC-SHA256>`) and posts it to
+`/api/v1/channels/whatsapp/webhook` on the WhatsApp callback host. The same provider message id always produces the same body and
+signature, so a repeated delivery is a real replay. It then reads what the platform recorded as the reply to the synthetic tenant (delivery
+to a non-sandbox number is suppressed, so the recorded text is the evidence).
+
+**Rules (never relaxed).**
+
+- The driver never calls Meta. It refuses a callback origin on a Meta domain (Graph, Facebook, WhatsApp, Meta) before sending anything.
+- It sends only from the registered sandbox number and refuses any other sender.
+- Nobody is asked for a real customer number or a code. The sandbox number and the webhook secret come from the acceptance Key Vault
+  (`acceptance-whatsapp-sandbox-recipient`, `acceptance-whatsapp-webhook-secret`) through `ACCEPTANCE_WHATSAPP_SANDBOX_RECIPIENT` and
+  `ACCEPTANCE_WHATSAPP_WEBHOOK_SECRET`; the callback origin, business-account id and phone-number id come from
+  `ACCEPTANCE_WHATSAPP_CALLBACK_ORIGIN`, `ACCEPTANCE_WHATSAPP_WABA_ID` and `ACCEPTANCE_WHATSAPP_PHONE_NUMBER_ID`. A missing name makes the step
+  BLOCKED-BY-FLAG naming it; no value is ever defaulted or committed.
+- The seeding route and the outbound-read route exist only when acceptance mode is on (Demo). They answer 404 when it is off, and they are absent in UAT
+  and Production; a Business Platform test proves it. A 404 from the seeding route makes the step BLOCKED-BY-FLAG.
+
+**Routes** (Keycloak token with realm role `acceptance-provisioner`, the same guard as the other acceptance routes):
+
+| Purpose | Route |
+|---|---|
+| Register the one sandbox recipient (existing) | `PUT /internal/v1/acceptance/runs/{runId}/sandbox-recipients` with `{"recipient":"+..."}`; done by each journey before it sends |
+| Seed the synthetic customer's profile labels and a small plan (synthetic origin) | `POST /internal/v1/acceptance/runs/{runId}/operation-seed` with tenant, relationship, participant, `labels` and `items` (kind `CONTENT` or `PLAN_NODE`); only for a tenant registered to that run |
+| Read the recorded WhatsApp replies | `GET /internal/v1/acceptance/runs/{runId}/whatsapp-outbound?tenantId=<id>&limit=20`, newest last |
+| End the run (cleanup, existing) | `DELETE /internal/v1/acceptance/runs/{runId}`: deactivates the run's synthetic subjects and recipients; the harness then removes the Keycloak users. Seeded items are hidden after each journey |
+
+**WhatsApp words used.** `PLAN` (also `STATUS`, `NEXT`, `PENDING`) lists up to three waiting items as `1. Title (v2) - needs approval`. `APPROVE <number> V<version>`
+approves a content item at once; for a plan node the platform asks `YES <number> V<version>` to confirm. A changed version is refused with the new version
+shown. `EMERGENCY STOP` stops. Contract and payment decisions are answered with the secure web link and change nothing.
+
+**The journeys.** One hired agent and its relationship are shared by the journeys of a run, so the run order is fixed: J7 and J4 first (no earlier
+customer message and the profile not yet confirmed), J1, J2, J3, J5, J8, J9, and J6 last (it stops the relationship). Each journey seeds its own uniquely titled
+items and hides them at the end.
+
+| Journey | Step | What it does | Expected readings |
+|---|---|---|---|
+| J1 | `S28a` | Lock the month theme on the web, `PLAN` and `APPROVE` item 1 on WhatsApp, open the web | WhatsApp lists the item with its version; the web shows it approved via WhatsApp; the platform records the version and channel `WHATSAPP` |
+| J2 | `S28b` | Approve on WhatsApp, edit the page on the web as a new version, `PLAN` again | The WhatsApp approval is kept; the next `PLAN` lists the new version as waiting |
+| J3 | `S28c` | Edit on the web, then approve the old version on WhatsApp | Refused with the new version shown; nothing approved |
+| J4 | `S28d` | Profile not confirmed: `STATUS` on WhatsApp and the web conversation | Both say the profile is needed; the profile mode is not ready. The agent-side refusal needs a signed workload call and is proved by Business Platform tests |
+| J5 | `S28e` | `APPROVE CONTRACT` and `PAY NOW` on WhatsApp | Each reply carries the secure link; no plan item changes |
+| J6 | `S28f` | Emergency Stop on the web, then approve on WhatsApp | Refused with a reply that says approvals are stopped; the item stays unapproved; the platform shows the relationship stopped |
+| J7 | `S28g` | Waiting plan item for a customer outside the 24-hour window | The portal alert is shown; WhatsApp carries the template text or the alert says why it was held; never silent |
+| J8 | `S28h` | The same signed `APPROVE` delivered twice with one message id | Approved once; no second approval reply; the platform item is not written again |
+| J9 | `S28i` | After J1, a separate second sign-in as the same customer (a returning customer, not a new one) | Sees the item approved via WhatsApp with version and channel. Satisfies WC-195 R019. The second-day leg is read only when this customer's state is from an earlier UTC day; on the same day the step is NOT-WITNESSED, never PASS |
+
+**Run it.** Only after the Founder has started a deployment that carries the build and the driver names above are available to the acceptance
+identity: `scripts/run_acceptance_with_synthetic_customers.sh slice-6-agent-operation-dma-journey`. Until then each journey reports BLOCKED-BY-FLAG with
+"(owner: Founder deploys, author reads back)". Results are read from the acceptance report, not from this page.

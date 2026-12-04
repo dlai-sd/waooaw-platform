@@ -2,6 +2,8 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Constitutional basis: C-001, C-023, C-059, C-063, C-083, C-084
 
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.Alerts;
 using Waooaw.BusinessPlatform.Services.Workbench;
@@ -90,8 +92,18 @@ public interface IOperationAlertSink
     );
 }
 
-public sealed class PolicyOperationAlertSink(AlertPolicyService policy) : IOperationAlertSink
+/// <summary>
+/// Raises operation alerts through the policy. WhatsApp consent, a received STOP and the 24-hour service window are read
+/// from the customer's WhatsApp contact (WC196-R005); the policy still decides quiet hours, allowance and the gate.
+/// </summary>
+public sealed class PolicyOperationAlertSink(
+    AlertPolicyService policy,
+    IDbContextFactory<EmploymentRelationshipDbContext>? dbFactory = null,
+    TimeProvider? clock = null
+) : IOperationAlertSink
 {
+    private static readonly TimeSpan ServiceWindow = TimeSpan.FromHours(24);
+
     public async Task RaiseAsync(
         Guid tenantId,
         Guid relationshipId,
@@ -102,7 +114,9 @@ public sealed class PolicyOperationAlertSink(AlertPolicyService policy) : IOpera
         CancellationToken ct,
         string destinationSurface = "ALERTS",
         string? destinationSubjectId = null
-    ) =>
+    )
+    {
+        var (consent, stopped, outside) = await ContactAsync(tenantId, ct);
         await policy.RaiseAsync(
             new AlertEvent(
                 AlertSources.AgentDeclared,
@@ -114,12 +128,123 @@ public sealed class PolicyOperationAlertSink(AlertPolicyService policy) : IOpera
                 meaning,
                 Category: "OPERATION",
                 DestinationSurface: destinationSurface,
-                DestinationSubjectId: destinationSubjectId
+                DestinationSubjectId: destinationSubjectId,
+                OutsideServiceWindow: outside
             ),
-            whatsAppConsent: false,
-            stopReceived: false,
+            whatsAppConsent: consent,
+            stopReceived: stopped,
             ct
         );
+    }
+
+    private async Task<(bool Consent, bool Stopped, bool OutsideWindow)> ContactAsync(
+        Guid tenantId,
+        CancellationToken ct
+    )
+    {
+        if (dbFactory is null)
+            return (false, false, false);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var contacts = await db
+                .WhatsAppJourneyContacts.AsNoTracking()
+                .Where(contact => contact.TenantId == tenantId)
+                .ToListAsync(ct);
+            var active = contacts
+                .Where(contact => contact.OptedOutAt is null)
+                .OrderByDescending(contact => contact.LastInboundAt)
+                .FirstOrDefault();
+            if (active is null)
+                return (false, contacts.Count > 0, false);
+            var now = (clock ?? TimeProvider.System).GetUtcNow();
+            return (true, false, now - active.LastInboundAt > ServiceWindow);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return (false, false, false);
+        }
+    }
+}
+
+/// <summary>Posts one plain message into the shared conversation, once for a key. A failure never blocks the caller (WC196-R006).</summary>
+public interface IOperationConversationNotice
+{
+    Task PostOnceAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string text,
+        string onceKey,
+        CancellationToken ct
+    );
+}
+
+public sealed class ConversationOperationNotice(
+    IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
+    ConversationOutboundContributionService contributions,
+    TimeProvider clock,
+    ILogger<ConversationOperationNotice> logger
+) : IOperationConversationNotice
+{
+    public async Task PostOnceAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string text,
+        string onceKey,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            var participant = await db
+                .RelationshipParticipants.AsNoTracking()
+                .Where(value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.Status == "ACTIVE"
+                )
+                .OrderBy(value => value.Role == RelationshipParticipantRole.Employer ? 0 : 1)
+                .Select(value => (Guid?)value.ParticipantId)
+                .FirstOrDefaultAsync(ct);
+            if (participant is null)
+                return;
+            var key = AgentOperationService.Derive(relationshipId, "conversation-notice", onceKey);
+            await contributions.CommitAsync(
+                tenantId,
+                participant.Value,
+                relationshipId,
+                new OutboundConversationContributionV1(
+                    "SYSTEM",
+                    "TEXT",
+                    "INFORM",
+                    text,
+                    "INDUCTION",
+                    null,
+                    "WEB",
+                    key,
+                    $"operation-notice:{key:D}",
+                    Convert.ToHexStringLower(
+                        System.Security.Cryptography.SHA256.HashData(
+                            System.Text.Encoding.UTF8.GetBytes(text)
+                        )
+                    ),
+                    false,
+                    null
+                ),
+                clock.GetUtcNow(),
+                ct
+            );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                "operation_notice_not_posted relationship={RelationshipHash} reason={Reason}",
+                OperationMetrics.RefOf(relationshipId),
+                exception.GetType().Name
+            );
+        }
+    }
 }
 
 public sealed record ConnectionFacts(

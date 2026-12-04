@@ -128,6 +128,7 @@ public sealed partial class WhatsAppJourneyService
     private readonly ILogger<WhatsAppJourneyService>? _logger;
     private readonly WhatsAppRelationshipStopAcknowledgementService? _stopAcknowledgements;
     private readonly Workbench.IWorkbenchWhatsAppResponder? _workbench;
+    private readonly AgentOperation.IWhatsAppPlanChannel? _planChannel;
 
     public WhatsAppJourneyService(
         IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
@@ -153,11 +154,13 @@ public sealed partial class WhatsAppJourneyService
         WhatsAppRelationshipRouting? relationshipRouting = null,
         ILogger<WhatsAppJourneyService>? logger = null,
         WhatsAppRelationshipStopAcknowledgementService? stopAcknowledgements = null,
-        Workbench.IWorkbenchWhatsAppResponder? workbench = null
+        Workbench.IWorkbenchWhatsAppResponder? workbench = null,
+        AgentOperation.IWhatsAppPlanChannel? planChannel = null
     )
     {
         _logger = logger;
         _workbench = workbench;
+        _planChannel = planChannel;
         _stopAcknowledgements = stopAcknowledgements;
         _dbFactory = dbFactory;
         _evidenceGateway = evidenceGateway;
@@ -884,6 +887,7 @@ public sealed partial class WhatsAppJourneyService
             string status;
             string reply;
             var journeyReply = false;
+            AgentOperation.PlanChannelReply? planReply = null;
             if (IsRecipientStopRequest(proof.Text))
             {
                 contact.OptedOutAt ??= receivedAt;
@@ -970,6 +974,34 @@ public sealed partial class WhatsAppJourneyService
                 status = "ACCEPTED";
                 reply =
                     $"WhatsApp session ended at {ended.EndedAt:O}. Your employment relationship and secure portal conversation remain active.";
+            }
+            else if (
+                binding is not null
+                && attachedRelationship is not null
+                && _planChannel is not null
+                && AgentOperation.WhatsAppPlanCommands.Parse(proof.Text) is { } planCommand
+                && (
+                    planReply = await _planChannel.HandleAsync(
+                        new AgentOperation.PlanChannelRequest(
+                            contact.TenantId,
+                            binding.RelationshipId,
+                            binding.ParticipantId,
+                            RelationshipRoleCodec.FromDatabase(binding.ParticipantRole),
+                            planCommand,
+                            proof.MessageId,
+                            contact.PendingMediumRiskConfirmation,
+                            proof.CorrelationId.ToString("D")
+                        ),
+                        cancellationToken
+                    )
+                )
+                    is not null
+            )
+            {
+                contact.PendingMediumRiskConfirmation = planReply.AwaitingConfirmation;
+                status = planReply.Status;
+                reply = planReply.Text;
+                journeyReply = true;
             }
             else if (
                 binding is not null

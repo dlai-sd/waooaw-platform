@@ -32,7 +32,8 @@ public sealed record ItemView(
     string? PlatformId,
     string? ComponentId,
     JsonElement Payload,
-    DateTimeOffset UpdatedAt
+    DateTimeOffset UpdatedAt,
+    string UpdatedChannel = OperationPlanRules.WebChannel
 );
 
 public sealed record NextStep(
@@ -196,7 +197,8 @@ public sealed class AgentOperationService(
     ICustomerConnectionInterface connections,
     IOperationAlertSink alerts,
     TimeProvider clock,
-    bool requireProfileFirst = true
+    bool requireProfileFirst = true,
+    IOperationConversationNotice? notices = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -260,7 +262,8 @@ public sealed class AgentOperationService(
             item.PlatformId,
             item.ComponentId,
             item.Payload,
-            item.UpdatedAt
+            item.UpdatedAt,
+            OperationPlanRules.ChannelOf(item.UpdatedBy)
         );
 
     /// <summary>A suggestion is an agent's proposal the customer has not accepted; it is shown and never applied (MD8).</summary>
@@ -408,6 +411,74 @@ public sealed class AgentOperationService(
             "RELATIONSHIP",
             "INDUCT"
         );
+
+    public const string PlanAwaitingApprovalSignal = "PLAN_AWAITING_APPROVAL";
+
+    /// <summary>One plain message per UTC day in the shared conversation while proposals are refused for the profile (WC196-R006).</summary>
+    private async Task PostProfileNoticeAsync(OperationCaller caller, CancellationToken ct)
+    {
+        if (notices is null)
+            return;
+        await notices.PostOnceAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            "I am waiting for your business profile before I can plan. Please confirm it in the workbench, or send STATUS here to see what is missing.",
+            $"profile-gate:{Today:yyyy-MM-dd}",
+            ct
+        );
+    }
+
+    /// <summary>The one bounded reading of the plan that both channels and the agent share (WC196-R001, R002).</summary>
+    public async Task<OperationPlanSnapshot> GetPlanSnapshotAsync(
+        OperationCaller caller,
+        CancellationToken ct
+    )
+    {
+        var (relationship, declaration) = await LoadAsync(caller, ct);
+        if (declaration.Modes.Count == 0)
+            return OperationPlanSnapshot.Unavailable;
+        var items = await store.ListAsync(caller.TenantId, caller.RelationshipId, ct);
+        var profileReady = true;
+        if (requireProfileFirst && HasInduct(declaration))
+        {
+            var platforms = BuildPlatforms(
+                declaration,
+                items,
+                await ConnectionsAsync(caller.TenantId, ct),
+                await store.GetSettingsAsync(ct)
+            );
+            profileReady = ReadinessOf("INDUCT", declaration, items, platforms).State == "READY";
+        }
+        return OperationPlanRules.Build(items, profileReady, relationship.Stopped);
+    }
+
+    /// <summary>The plan item a channel number names, or null. A number never moves, so it never names another item (WC196-R008).</summary>
+    public async Task<PlanSnapshotItem?> FindPlanItemAsync(
+        OperationCaller caller,
+        int number,
+        CancellationToken ct
+    )
+    {
+        await LoadAsync(caller, ct);
+        var items = await store.ListAsync(caller.TenantId, caller.RelationshipId, ct);
+        var numbers = OperationPlanRules.Number(items);
+        var item = items.FirstOrDefault(value =>
+            numbers.TryGetValue(value.ItemId, out var position) && position == number
+        );
+        return item is null
+            ? null
+            : new PlanSnapshotItem(
+                number,
+                item.ItemId,
+                item.Kind,
+                OperationPlanRules.Clip(item.Title, OperationPlanRules.TitleLimit),
+                OperationPlanRules.Clip(item.Body, OperationPlanRules.HeadLimit),
+                item.VersionNo,
+                item.State,
+                OperationPlanRules.IsWaiting(item),
+                OperationPlanRules.ChannelOf(item.UpdatedBy)
+            );
+    }
 
     private static ChatAllowanceView ChatsOf(
         AgentOperationSettings settings,
@@ -1503,6 +1574,13 @@ public sealed class AgentOperationService(
         CancellationToken ct
     )
     {
+        var (relationship, _) = await LoadAsync(caller, ct);
+        if (relationship.Stopped)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.Stopped,
+                "This relationship is stopped."
+            );
         var item = await RequireAsync(caller, itemId, ct);
         if (
             item.Kind
@@ -2443,7 +2521,10 @@ public sealed class AgentOperationService(
             profileIncomplete =
                 ReadinessOf("INDUCT", declaration, items, platforms).State != "READY";
             if (profileIncomplete)
+            {
                 await RaiseProfileIncompleteAsync(caller, ct);
+                await PostProfileNoticeAsync(caller, ct);
+            }
         }
         foreach (var proposal in proposals)
         {
@@ -2555,6 +2636,18 @@ public sealed class AgentOperationService(
             if (proposal.Kind == OperationVocabulary.Kinds.Digest)
                 await RaiseBehindPaceAsync(caller, payload, ct);
         }
+        if (stored > 0 && items.Any(OperationPlanRules.IsWaiting))
+            await alerts.RaiseAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                PlanAwaitingApprovalSignal,
+                "HIGH",
+                $"{Today:yyyy-MM-dd}",
+                "Your plan has items waiting for your approval.",
+                ct,
+                "RELATIONSHIP",
+                "OPERATIONS"
+            );
         return new ProposalOutcome(stored, refused);
     }
 

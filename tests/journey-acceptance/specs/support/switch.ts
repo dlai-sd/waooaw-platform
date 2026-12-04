@@ -1,0 +1,249 @@
+// Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R012, R013, R014
+// Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
+import type { Page } from "@playwright/test";
+import { Guards } from "../../lib/guards.ts";
+import { registerSandboxRecipient } from "../../lib/marker.ts";
+import { pick } from "../../lib/platform.ts";
+import { BlockedByFlag, recordFindings } from "../../lib/step.ts";
+import type { StepResult } from "../../lib/step.ts";
+import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
+import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
+import type { StepContext } from "./acceptance.ts";
+import { bodyText, startTrial } from "./ui.ts";
+
+export const OWNER = "(owner: Founder deploys, author reads back)";
+
+const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+export interface WebItem {
+  itemId: string;
+  kind: string;
+  title: string;
+  state: string;
+  versionNo: number;
+  approvedVersionNo: number;
+  isApproved: boolean;
+  updatedAt: string;
+  updatedChannel?: string;
+}
+
+export interface Frame {
+  stopped?: boolean;
+  modes?: Array<{ readiness?: { modeId?: string; state?: string } }>;
+}
+
+export interface Call {
+  status: number;
+  json?: unknown;
+}
+
+export const theme = (key: string, title: string): SeedItem => ({ key, kind: "PLAN_NODE", levelId: "MASTER_THEME", title, body: "Seeded month theme" });
+export const post = (key: string, title: string): SeedItem => ({ key, kind: "CONTENT", levelId: null, title, body: "Seeded draft post" });
+
+/** One synthetic subject of the run, its seeded plan, the web session and the WhatsApp driver, used by one journey. */
+export class Switch {
+  private counter = 0;
+  readonly context: StepContext;
+  readonly page: Page;
+  readonly journey: string;
+  readonly relationshipId: string;
+  readonly tenantId: string;
+  readonly titles: string[];
+  private readonly config: DriverConfig;
+  private readonly token: string;
+
+  constructor(
+    context: StepContext,
+    page: Page,
+    journey: string,
+    relationshipId: string,
+    tenantId: string,
+    config: DriverConfig,
+    token: string,
+    titles: string[],
+  ) {
+    this.context = context;
+    this.page = page;
+    this.journey = journey;
+    this.relationshipId = relationshipId;
+    this.tenantId = tenantId;
+    this.config = config;
+    this.token = token;
+    this.titles = titles;
+  }
+
+  private get base(): string {
+    return `/api/relationships/${this.relationshipId}/operation`;
+  }
+
+  async outbound(): Promise<OutboundMessage[]> {
+    const { run } = this.context;
+    const answer = await readOutbound(run.fetchImpl, { apiOrigin: run.profile.origins.api, runId: run.state.runId, tenantId: this.tenantId, token: this.token, limit: 50 });
+    return answer.messages;
+  }
+
+  async lastSequence(): Promise<number> {
+    return (await this.outbound()).reduce((highest, message) => Math.max(highest, message.sequence), 0);
+  }
+
+  /** Sends one signed inbound message from the sandbox number and returns the reply texts the platform recorded. */
+  async say(text: string, options: { messageId?: string; timestamp?: number; attempts?: number } = {}): Promise<string[]> {
+    const { run } = this.context;
+    const after = await this.lastSequence();
+    this.counter += 1;
+    const sent = await sendInbound(run.fetchImpl, {
+      ...this.config,
+      sandboxNumbers: [this.config.sandboxNumber],
+      from: this.config.sandboxNumber,
+      messageId: options.messageId ?? `wamid.acc-${run.state.runId}-${this.journey}-${this.counter}`,
+      text,
+      timestamp: options.timestamp,
+    });
+    if (sent.status !== 200) {
+      throw new Error(`the WhatsApp webhook answered HTTP ${sent.status} for a signed sandbox message`);
+    }
+    const replies = (await awaitReplies(() => this.outbound(), after, { attempts: options.attempts })).map((message) => message.text);
+    const guards = new Guards({ foreignIdentifiers: () => run.foreignIds, allowedEmailDomains: [run.profile.keycloak.email_domain, "waooaw.com"] });
+    for (const reply of replies) {
+      guards.observe("WhatsApp reply to the synthetic tenant", reply);
+    }
+    recordFindings(run.out, guards.findings());
+    return replies;
+  }
+
+  async call(method: string, path: string, body?: unknown): Promise<Call> {
+    return this.page.evaluate(
+      async ({ method: verb, url, payload }) => {
+        const response = await fetch(url, {
+          method: verb,
+          credentials: "same-origin",
+          headers: payload === undefined ? {} : { "Content-Type": "application/json" },
+          body: payload === undefined ? undefined : JSON.stringify(payload),
+        });
+        const json: unknown = await response.json().catch(() => undefined);
+        return { status: response.status, json };
+      },
+      { method, url: path, payload: body },
+    );
+  }
+
+  async items(page: Page = this.page): Promise<WebItem[]> {
+    const answer = await this.context.run.platform(page, `${this.base}/items`);
+    const list = Array.isArray(answer.json) ? answer.json : (answer.json as { items?: unknown[] } | undefined)?.items;
+    return Array.isArray(list) ? (list as WebItem[]) : [];
+  }
+
+  async item(title: string, page: Page = this.page): Promise<WebItem | undefined> {
+    return (await this.items(page)).find((candidate) => candidate.title === title);
+  }
+
+  async frame(): Promise<Frame | undefined> {
+    const answer = await this.context.run.platform(this.page, `${this.base}/frame`);
+    return answer.status === 200 ? (answer.json as Frame) : undefined;
+  }
+
+  async approveOnWeb(title: string): Promise<void> {
+    const found = await this.item(title);
+    const answer = found === undefined ? undefined : await this.call("POST", `${this.base}/items/${found.itemId}/approve`, { version: found.versionNo });
+    if (answer?.status !== 200) {
+      throw new Error(`the web approval of a seeded item answered HTTP ${answer?.status ?? "none (item missing)"}`);
+    }
+  }
+
+  async editOnWeb(title: string, body: string): Promise<void> {
+    const found = await this.item(title);
+    const answer = found === undefined ? undefined : await this.call("PATCH", `${this.base}/items/${found.itemId}`, { title: found.title, body, expectedVersion: found.versionNo });
+    if (answer?.status !== 200) {
+      throw new Error(`the web edit of a seeded item answered HTTP ${answer?.status ?? "none (item missing)"}`);
+    }
+  }
+
+  async screen(path = ""): Promise<string> {
+    await this.page.goto(`/relationships/${this.relationshipId}${path}`);
+    await this.page.waitForLoadState("networkidle");
+    return bodyText(this.page);
+  }
+
+  async stopOnWeb(): Promise<void> {
+    await this.page.goto(`/relationships/${this.relationshipId}`);
+    await this.page.getByRole("button", { name: /stop all agent work now/i }).click({ timeout: 30_000 });
+    await this.page.getByText(/emergency stop confirmed/i).waitFor({ timeout: 30_000 });
+  }
+
+  /** Seeded items are hidden afterwards so the next journey's numbered list holds only its own items. */
+  async finish(): Promise<void> {
+    for (const title of this.titles) {
+      const found = await this.item(title).catch(() => undefined);
+      if (found !== undefined) {
+        await this.call("POST", `${this.base}/items/${found.itemId}/hide`, {}).catch(() => undefined);
+      }
+    }
+  }
+}
+
+async function subjectIds(page: Page, context: StepContext, relationshipId: string): Promise<{ tenantId?: string; participantId?: string }> {
+  const { run } = context;
+  const sources = [
+    await run.platform(page, "/api/identity/account"),
+    await run.platform(page, `/api/relationships/${relationshipId}/workbench/`),
+    await run.platform(page, `/api/relationships/${relationshipId}/operation/context`),
+  ];
+  const first = (keys: string[]): string | undefined =>
+    sources.map((source) => pick(source.json, keys)).find((value): value is string => typeof value === "string" && IDENTIFIER.test(value));
+  return { tenantId: first(["tenantId"]), participantId: first(["participantId"]) };
+}
+
+/**
+ * Opens one journey on the deployed build: the driver must be configured, the web must serve the operation frame and the
+ * acceptance seeding route must exist. Each missing piece is a BLOCKED-BY-FLAG with its owner, never a failure (C-049).
+ */
+export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
+  const { config, missing } = driverConfig(process.env);
+  if (config === undefined) {
+    throw new BlockedByFlag(`the WhatsApp driver is not configured (${missing.join(", ")}) ${OWNER}`);
+  }
+  const { run } = context;
+  const { page } = await context.customer("A");
+  const relationshipId = run.value("relationshipId") ?? (await startTrial(page, run.agent.offer)).relationshipId;
+  run.setValue("relationshipId", relationshipId);
+  const frame = await run.platform(page, `/api/relationships/${relationshipId}/operation/frame`);
+  if (frame.status !== 200) {
+    throw new BlockedByFlag(`the operation frame route answered HTTP ${frame.status}; this build is not deployed on Demo yet ${OWNER}`);
+  }
+  const { tenantId, participantId } = await subjectIds(page, context, relationshipId);
+  const provisioner = run.provisioner();
+  if (tenantId === undefined || participantId === undefined || provisioner === undefined) {
+    throw new BlockedByFlag(`the tenant and participant identifiers or the provisioner token are not readable, so the plan cannot be seeded (owner: author)`);
+  }
+  const token = await provisioner.serviceToken();
+  await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
+  const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
+  const seeded = await seedPlan(run.fetchImpl, {
+    apiOrigin: run.profile.origins.api,
+    runId: run.state.runId,
+    token,
+    request: { tenantId, relationshipId, participantId, labels: plan.labels, items },
+  });
+  if (seeded.status === 404) {
+    throw new BlockedByFlag(`the acceptance seeding route answered 404: acceptance mode is off or this build is not deployed ${OWNER}`);
+  }
+  if (seeded.status !== 200 || seeded.itemsStored !== items.length) {
+    throw new Error(`the acceptance seeding route answered HTTP ${seeded.status} and stored ${seeded.itemsStored} of ${items.length} items`);
+  }
+  return new Switch(context, page, journey, relationshipId, tenantId, config, token, items.map((item) => item.title));
+}
+
+/** Runs a journey on a seeded subject and always tidies the seeded items, whatever the outcome. */
+export async function withSwitch(
+  context: StepContext,
+  journey: string,
+  plan: { labels: string[]; items: SeedItem[] },
+  body: (journeySwitch: Switch) => Promise<StepResult>,
+): Promise<StepResult> {
+  const journeySwitch = await openSwitch(context, journey, plan);
+  try {
+    return await body(journeySwitch);
+  } finally {
+    await journeySwitch.finish();
+  }
+}

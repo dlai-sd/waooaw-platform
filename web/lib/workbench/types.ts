@@ -23,6 +23,7 @@ export type WbPage = {
   lockedVersion: number;
   readOnly: boolean;
   itemIds: string[];
+  channel?: 'WEB' | 'WHATSAPP';
   week?: number;
   date?: string;
   // Present for profile groups and platforms: how many lines the page must keep.

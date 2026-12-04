@@ -20,6 +20,7 @@ guards:
 # Slice 6 (WC-174, Roadmap Iteration 5, AO-M1) follows a synthetic customer through Agent Operation. S28 is exercised
 # against the declared modes. S29 to S31 need a deployed Demo that carries this build, a tester account and the second
 # sealed image; each reports BLOCKED-BY-FLAG or NOT-COVERED with the named reason and its owner, never a pass.
+# S28a to S28i add the WC-196 channel-parity switch journeys J1 to J9 (web and WhatsApp).
 steps:
   - id: S28
     title: The Calendar is home and the three modes are declared by the agent
@@ -69,4 +70,119 @@ steps:
     preconditions: [fixture_image_deployed]
     proves:
       requirements: [WC174-R015, WC174-R025]
+  # WC-196 switch journeys J1 to J9. They run on the deployed Demo with one tester sandbox number, the acceptance seeding route and the
+  # recorded-outbound read route. J7 and J4 run first (no earlier customer message, profile not yet confirmed) and J6 last (it stops
+  # the relationship); each step reports BLOCKED-BY-FLAG with its owner until the build is deployed and the driver is configured.
+  - id: S28g
+    title: "J7: outside the 24-hour window the waiting-plan alert is templated or held honestly"
+    customer: A
+    stimulus: Seed one waiting plan item for a customer who has not messaged on WhatsApp, then read the portal alert and the recorded WhatsApp text.
+    claims:
+      - id: S28g-C1
+        statement: With plan items waiting and the 24-hour window closed, the portal shows the alert and WhatsApp either carries the approved template text or the alert says honestly why it was held; it is never silent.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R005, WC196-R009, WC196-R012]
+  - id: S28d
+    title: "J4: the business profile is not confirmed, so both channels say it is needed"
+    customer: A
+    stimulus: Seed a plan with no confirmed profile labels, send STATUS from the sandbox number and read the conversation on the web.
+    failure_path: true
+    claims:
+      - id: S28d-C1
+        statement: With the business profile not confirmed, WhatsApp STATUS says the profile is needed, the web conversation shows the notice and the platform shows the profile mode as not ready; the agent-side refusal is proved by Business Platform tests.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R003, WC196-R006, WC196-R009, WC196-R012]
+  - id: S28a
+    title: "J1: lock the plan on the web, see it and approve item 1 on WhatsApp, see it approved on the web"
+    customer: A
+    stimulus: Seed the profile labels and a small plan, approve the month theme on the web, send PLAN and APPROVE 1 from the sandbox number, then open the relationship page.
+    claims:
+      - id: S28a-C1
+        statement: The plan asked for on WhatsApp lists the waiting item with its version, APPROVE with that version approves it, and the web then shows it approved via WhatsApp with the version and channel recorded by the platform.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R001, WC196-R003, WC196-R004, WC196-R012, WC196-R013, WC196-R014]
+  - id: S28b
+    title: "J2: approve on WhatsApp, edit on the web as a new version, WhatsApp shows the new draft"
+    customer: A
+    stimulus: Approve a seeded item from WhatsApp, edit its text on the web, then send PLAN again.
+    claims:
+      - id: S28b-C1
+        statement: The WhatsApp approval is kept, the web edit is a new version, and the next PLAN reply lists that new version as waiting.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R001, WC196-R008, WC196-R012]
+  - id: S28c
+    title: "J3: a stale version approved on WhatsApp after a web edit is refused"
+    customer: A
+    stimulus: Read the plan on WhatsApp, edit the item on the web, then approve the version WhatsApp showed.
+    failure_path: true
+    claims:
+      - id: S28c-C1
+        statement: The approval of the old version is refused, the reply names the new version, and the platform approves nothing.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R008, WC196-R009, WC196-R012]
+  - id: S28e
+    title: "J5: a contract or payment decision on WhatsApp gets the secure link and changes nothing"
+    customer: A
+    stimulus: Send APPROVE CONTRACT and PAY NOW from the sandbox number and compare the plan before and after.
+    failure_path: true
+    claims:
+      - id: S28e-C1
+        statement: Each reply carries a secure link to the web and no plan item changes state or version.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R009, WC196-R012]
+  - id: S28h
+    title: "J8: the same webhook delivery repeated approves once"
+    customer: A
+    stimulus: Deliver the same signed APPROVE message, with the same provider message id, twice.
+    claims:
+      - id: S28h-C1
+        statement: The second delivery gives no second approval and the platform item is approved once and not written again.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R004, WC196-R009, WC196-R012]
+  - id: S28i
+    title: "J9: a returning customer does J1 across two sign-ins and two days (satisfies WC-195 R019)"
+    customer: A
+    stimulus: After J1 passed, sign in again in a separate browser session as the same customer and read the approved plan; repeat on the next UTC day.
+    claims:
+      - id: S28i-C1
+        statement: A returning customer, not a new one, signs in a second time and sees the item approved through WhatsApp with its version and channel; the second-day leg is read only when this customer's state is from an earlier UTC day.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC195-R019, WC196-R001, WC196-R012]
+  - id: S28f
+    title: "J6: Emergency Stop on the web stops approvals on WhatsApp"
+    customer: A
+    stimulus: Read the plan on WhatsApp, press Stop all agent work now on the web, then approve the item from WhatsApp.
+    failure_path: true
+    claims:
+      - id: S28f-C1
+        statement: The WhatsApp approval is refused with a reply that says approvals are stopped, the item stays unapproved and the platform shows the relationship stopped.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R009, WC196-R012]
 witness_exceptions: []
