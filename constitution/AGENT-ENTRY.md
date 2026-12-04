@@ -41,8 +41,8 @@ AUTONOMOUS_HALT: false
 
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
-Last update: 2026-12-04 — WC-196 Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing delivered
-Latest completed sprint: WC-196 — Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing (PR #691 merged as 984ceb7c58)
+Last update: 2026-12-04 — WC-124 Demo Deployment Remediation Plan delivered
+Latest completed sprint: WC-124 — Demo Deployment Remediation Plan (PR #692 merged as 242a557467)
 Latest recorded Work Contract: WC-196 — Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing (merged PR #691, PR #690, PR #689)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 60 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
