@@ -9,9 +9,12 @@ import type { StepResult } from "../../lib/step.ts";
 import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
 import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
 import type { StepContext } from "./acceptance.ts";
-import { bodyText, settle, startTrial } from "./ui.ts";
+import { bodyText, existingRelationshipId, settle, startTrial } from "./ui.ts";
 
 export const OWNER = "(owner: Founder deploys, author reads back)";
+
+/** Makes WhatsApp message ids unique per attempt, so a re-run on the same customers is not read as a replay with a different body. */
+const ATTEMPT = Date.now().toString(36);
 
 const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
@@ -95,7 +98,7 @@ export class Switch {
       ...this.config,
       sandboxNumbers: [this.config.sandboxNumber],
       from: this.config.sandboxNumber,
-      messageId: options.messageId ?? `wamid.acc-${run.state.runId}-${this.journey}-${this.counter}`,
+      messageId: options.messageId ?? `wamid.acc-${run.state.runId}-${this.journey}-${this.counter}-${ATTEMPT}`,
       text,
       timestamp: options.timestamp,
     });
@@ -198,17 +201,28 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
     return;
   }
   await page.getByRole("button", { name: /start whatsapp link/i }).click();
-  await page.getByRole("button", { name: /approve linking this number/i }).click();
-  const confirmation = await page.getByLabel("WhatsApp confirmation message").inputValue();
-  mark("link started and approved in the portal");
-  let linked = false;
-  const sends = [confirmation, "YES", confirmation];
+  const approve = page.getByRole("button", { name: /approve linking this number/i });
+  const alreadyLinked = page.getByText(/your number is linked/i);
+  try {
+    await approve.or(alreadyLinked).first().waitFor({ state: "visible", timeout: 45_000 });
+  } catch (error) {
+    const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
+    throw new Error(`the portal link did not start: ${section.replace(/\s+/g, " ").slice(0, 500)}`, { cause: error });
+  }
+  let linked = await alreadyLinked.isVisible().catch(() => false);
+  let confirmation = "";
+  if (!linked) {
+    await approve.click();
+    confirmation = await page.getByLabel("WhatsApp confirmation message").inputValue();
+    mark("link started and approved in the portal");
+  }
+  const sends = linked ? [] : [confirmation, "YES", confirmation];
   for (const [index, text] of sends.entries()) {
     const sent = await sendInbound(run.fetchImpl, {
       ...config,
       sandboxNumbers: [config.sandboxNumber],
       from: config.sandboxNumber,
-      messageId: `wamid.acc-${run.state.runId}-link-${index + 1}`,
+      messageId: `wamid.acc-${run.state.runId}-link-${index + 1}-${ATTEMPT}`,
       text,
     });
     if (sent.status !== 200) {
@@ -226,8 +240,8 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
     }
   }
   if (!linked) {
-    const seen = (await bodyText(page)).replace(/\s+/g, " ").slice(0, 300);
-    throw new Error(`the sandbox number did not become linked: ${seen}`);
+    const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
+    throw new Error(`the sandbox number did not become linked: ${section.replace(/\s+/g, " ").slice(0, 500)}`);
   }
   mark("number linked");
   await page.locator("#whatsapp-relationship").selectOption(relationshipId);
@@ -251,7 +265,7 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   const { page } = await context.customer("A");
   const mark = (what: string) => process.stderr.write(`[switch ${journey}] ${new Date().toISOString().slice(11, 19)} ${what}\n`);
   mark("customer ready");
-  const relationshipId = run.value("relationshipId") ?? (await startTrial(page, run.agent.offer)).relationshipId;
+  const relationshipId = run.value("relationshipId") ?? (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
   run.setValue("relationshipId", relationshipId);
   mark("trial started");
   const frame = await run.platform(page, `/api/relationships/${relationshipId}/operation/frame`);
