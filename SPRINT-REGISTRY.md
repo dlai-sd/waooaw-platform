@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #691, #690, #689 |
+| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #693, #691, #690, #689 |
 | WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #687 |
 | WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
@@ -253,7 +253,7 @@ whole Work Contract is complete).
 | WC-163 | Acceptance Coverage, Telemetry Witness And Closed Boundaries | IMPLEMENTATION_AUTHORIZED | #629 |
 | WC-162 | Customer Journey Acceptance Slice 2: Publish | IMPLEMENTATION_AUTHORIZED | #628 |
 | WC-160 | Customer Journey Acceptance Slice 1 Content | IMPLEMENTATION_AUTHORIZED | #627 |
-| WC-159 | Synthetic Acceptance Tenant Support | IMPLEMENTATION_AUTHORIZED | #637 |
+| WC-159 | Synthetic Acceptance Tenant Support | IMPLEMENTATION_AUTHORIZED | #693, #637 |
 | WC-158 | Customer Journey Acceptance Harness Core | IMPLEMENTATION_AUTHORIZED | #627 |
 | WC-157 | Customer Journey Acceptance Architecture | DRAFT FOR FOUNDER REVIEW - ARCHITECTURE ONLY - IMPLEMENTATION NOT AUTHORIZED | #626 |
 | WC-156 | Validation Runner Image Pull Retry | IN PROGRESS | #625 |

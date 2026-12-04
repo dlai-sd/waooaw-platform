@@ -483,8 +483,10 @@ test('R-015: Guide is a bounded desktop pane with pointer and keyboard resize', 
   const accountBox = await page.locator('.account-drawer summary').boundingBox();
   const guideBox = await guide.boundingBox();
   const stopBox = await page.locator('.stop-control:visible').boundingBox();
-  expect((accountBox?.x ?? 0) + (accountBox?.width ?? 0)).toBeLessThanOrEqual(guideBox?.x ?? 0);
+  // Account and Emergency Stop sit in the fixed top bar, above the panel, so neither covers it.
+  expect((accountBox?.y ?? 0) + (accountBox?.height ?? 0)).toBeLessThanOrEqual(guideBox?.y ?? 0);
   if (!guideBox || !stopBox) throw new Error('Guide control geometry is missing.');
+  expect(stopBox.y + stopBox.height).toBeLessThanOrEqual(guideBox.y);
   expectNoIntersection(guideBox, stopBox);
   await attachScreenshot(page, testInfo, 'guide-desktop-pane');
 });

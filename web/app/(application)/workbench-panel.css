@@ -92,8 +92,37 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* The collapse arrow points the way the panel will go: toward the edge it sits on (flipped for right-to-left). */
+:root[dir="rtl"] .persistent-conversation[data-variant="workbench"] .wb-rail-fold svg {
+  transform: scaleX(-1);
+}
+
+/* Approval tools: icon buttons under the stages, labelled by tooltip and screen-reader name */
+.persistent-conversation[data-variant="workbench"] .wb-rail-tools {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-block-start: .4rem;
+  padding-block-start: .5rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+}
+.persistent-conversation[data-variant="workbench"] .wb-rail-tool {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--blue);
+  background: none;
+  cursor: pointer;
+}
+.persistent-conversation[data-variant="workbench"] .wb-rail-tool:hover {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
 .persistent-conversation[data-variant="workbench"]
-  :is(.wb-rail-btn, .wb-rail-fold, .wb-section-btn, .wb-item, .wb-tool, .wb-link):focus-visible,
+  :is(.wb-rail-btn, .wb-rail-fold, .wb-rail-tool, .wb-section-btn, .wb-item, .wb-tool):focus-visible,
 .persistent-conversation[data-variant="workbench"] .conversation-composer textarea:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
@@ -143,51 +172,6 @@
   padding: .5rem 1rem;
   font-size: .75rem;
   text-transform: none;
-}
-
-/* Brief */
-.persistent-conversation[data-variant="workbench"] .wb-brief {
-  flex: none;
-  display: grid;
-  gap: .5rem;
-  max-block-size: 40%;
-  overflow-y: auto;
-  padding: .7rem 1rem;
-  border-block-end: 1px solid var(--line);
-}
-.persistent-conversation[data-variant="workbench"] .wb-brief-line {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: .5rem;
-  align-items: baseline;
-  margin: 0;
-  font-size: .9375rem;
-  line-height: 1.45;
-}
-.persistent-conversation[data-variant="workbench"] .wb-brief-key {
-  color: var(--muted);
-  font-size: .75rem;
-  text-transform: uppercase;
-}
-.persistent-conversation[data-variant="workbench"] .wb-brief-now {
-  padding-block: .1rem;
-  padding-inline: .6rem 0;
-  border-inline-start: 2px solid var(--blue);
-}
-.persistent-conversation[data-variant="workbench"] .wb-brief-now .wb-brief-key {
-  color: var(--blue);
-}
-.persistent-conversation[data-variant="workbench"] .wb-link {
-  min-block-size: 44px;
-  padding: 0 .4rem;
-  border: 0;
-  color: var(--blue);
-  background: none;
-  font-size: .9375rem;
-  text-align: start;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* Section row and its upward popup */
@@ -297,35 +281,6 @@
   cursor: pointer;
 }
 
-/* Voice: compact, same behaviour */
-.persistent-conversation[data-variant="workbench"] .voice-contribution {
-  flex: none;
-  gap: .35rem;
-  padding: .4rem 1rem;
-  border: 0;
-  border-block-start: 1px solid var(--line);
-  background: none;
-}
-.persistent-conversation[data-variant="workbench"] .voice-contribution .section-label {
-  display: none;
-}
-.persistent-conversation[data-variant="workbench"] .voice-heading h3 {
-  font-size: .9375rem;
-}
-.persistent-conversation[data-variant="workbench"] .voice-disclosure,
-.persistent-conversation[data-variant="workbench"] .voice-state {
-  font-size: .75rem;
-}
-.persistent-conversation[data-variant="workbench"] .voice-state {
-  min-inline-size: 0;
-  padding: .1rem .5rem;
-  border-radius: 999px;
-}
-.persistent-conversation[data-variant="workbench"] .voice-locale {
-  max-inline-size: none;
-  font-size: .75rem;
-}
-
 /* Compose: one auto-growing line, round send button, hint below */
 .persistent-conversation[data-variant="workbench"] .conversation-composer {
   flex: none;
@@ -400,9 +355,6 @@
 .persistent-conversation[data-variant="workbench"] .wb-popup-body {
   display: grid;
   gap: .25rem;
-}
-.persistent-conversation[data-variant="workbench"] .wb-brief-goal {
-  color: var(--ink);
 }
 .persistent-conversation[data-variant="workbench"] .wb-status-row {
   display: flex;

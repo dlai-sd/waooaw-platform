@@ -867,11 +867,10 @@ h1 {
     border-bottom: 1px solid var(--line);
   }
 }
+/* Emergency Stop lives in the fixed top bar (see .app-topbar), so it never floats over the page or the conversation panel. */
 .stop-control {
-  position: fixed;
-  inset-inline-end: 1rem;
-  inset-block-end: 1rem;
-  z-index: 20;
+  display: flex;
+  align-items: center;
 }
 /* WC-190 R006: Emergency Stop is a small, quiet control, not a large red button that draws the eye; it turns red only when it is used. */
 .stop-control button {
@@ -1202,131 +1201,47 @@ select:focus-visible,
   color: var(--color-error);
   background: var(--surface);
 }
-.voice-contribution {
-  display: grid;
-  gap: .75rem;
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-block-end: 0;
-  background: var(--color-surface-subtle);
-}
-.voice-heading,
-.voice-commands,
-.voice-confidence,
-.voice-meter,
-.voice-locale {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-}
-.voice-heading {
-  justify-content: space-between;
-}
-.voice-heading h3,
-.voice-heading p {
-  margin: 0;
-}
-.voice-state {
-  min-width: 7rem;
-  padding: .35rem .55rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  text-align: center;
-  text-transform: capitalize;
-}
-.voice-disclosure {
-  max-width: 68ch;
-  margin: 0;
+/* Dictation: one round mic button beside the send arrow; a short status line replaces the old voice panel. */
+.mic-command {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  min-block-size: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: var(--muted);
-  font-size: .85rem;
-  line-height: 1.5;
-}
-.voice-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: .55rem;
-  font-weight: 650;
-}
-.voice-consent input {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: 0 0 auto;
-}
-.voice-locale {
-  justify-content: space-between;
-  max-width: 24rem;
-}
-.voice-locale select {
-  min-height: 40px;
-  max-width: 12rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--ink);
-  background: var(--surface);
-}
-.voice-meter span {
-  width: 3rem;
-  font-variant-numeric: tabular-nums;
-}
-.voice-meter progress {
-  width: min(100%, 22rem);
-  height: .75rem;
-  accent-color: var(--color-brand-blue);
-}
-.voice-commands {
-  min-height: 44px;
-  flex-wrap: wrap;
-}
-.voice-commands button,
-.voice-review button {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .4rem;
-  padding: .55rem .75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--ink);
-  background: var(--surface);
+  background: none;
   cursor: pointer;
 }
-.voice-commands button:disabled,
-.voice-review button:disabled {
-  color: var(--muted);
+.mic-command:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--color-surface-subtle);
+}
+.mic-command:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.mic-command:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
-.voice-commands svg,
-.voice-review svg {
-  width: 18px;
-  height: 18px;
+.mic-command[data-state="recording"] {
+  color: var(--stop);
+  background: color-mix(in srgb, var(--stop) 14%, transparent);
 }
-.voice-delete {
-  color: var(--color-error) !important;
+.mic-timer {
+  align-self: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-.voice-contribution audio {
-  width: min(100%, 32rem);
-  min-height: 44px;
+.voice-note {
+  color: var(--muted);
 }
-.voice-review {
-  display: grid;
-  gap: .5rem;
-}
-.voice-review textarea {
-  width: 100%;
-  min-width: 0;
-  resize: vertical;
-  padding: .75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--ink);
-  background: var(--surface);
-  font: inherit;
-}
-.voice-confidence {
-  font-weight: 700;
-  text-transform: capitalize;
+.voice-note[data-kind="error"] {
+  color: var(--color-error);
 }
 
 .visually-hidden {
@@ -1362,9 +1277,11 @@ select:focus-visible,
 }
 .app-shell-customer,
 .app-shell-founder {
+  --topbar-height: 44px;
   position: relative;
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
-  grid-template-rows: minmax(100vh, 1fr);
+  grid-template-rows: minmax(calc(100vh - var(--topbar-height)), 1fr);
+  padding-block-start: var(--topbar-height);
   transition: grid-template-columns .18s ease;
 }
 /* The page column follows the navigation's real width so an open navigation never covers the page. */
@@ -1481,7 +1398,7 @@ select:focus-visible,
 .side-navigation {
   position: fixed;
   z-index: 50;
-  inset-block: 0;
+  inset-block: var(--topbar-height, 0px) 0;
   inset-inline-start: 0;
   width: 76px;
   display: grid;
@@ -1589,13 +1506,38 @@ select:focus-visible,
   clip: rect(0, 0, 0, 0);
 }
 .application-controls {
-  position: fixed;
-  z-index: 55;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
   display: flex;
   align-items: center;
   gap: .5rem;
+}
+/* One fixed bar along the top edge of the signed-in shell: the logo on the start side, the account control on the end side. */
+.app-topbar {
+  position: fixed;
+  z-index: 55;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--topbar-height, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: .75rem 1rem;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+.app-topbar .brand-link {
+  min-width: 0;
+  min-height: 0;
+}
+.app-topbar .brand-link img {
+  block-size: 30px;
+  inline-size: auto;
+}
+.app-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-inline-size: 0;
 }
 .account-assurance {
   display: flex;
@@ -1678,7 +1620,7 @@ select:focus-visible,
   width: var(--guide-width, 400px);
   min-width: 320px;
   max-width: 560px;
-  height: 100vh;
+  height: calc(100vh - var(--topbar-height, 0px));
   padding: .75rem;
   overflow: hidden;
   visibility: hidden;
@@ -1697,12 +1639,6 @@ select:focus-visible,
 }
 .app-shell-customer:has(.persistent-conversation[data-open="true"]) {
   grid-template-columns: var(--nav-width) minmax(480px, 1fr) auto;
-}
-.app-shell-customer:has(.persistent-conversation[data-open="true"]) .application-controls {
-  inset-inline-end: calc(560px + 1rem);
-}
-.app-shell-customer:has(.persistent-conversation[data-open="true"]) .stop-control {
-  inset-inline-end: calc(560px + 1rem);
 }
 .conversation-resizer {
   position: absolute;
@@ -3675,7 +3611,7 @@ select:focus-visible,
   }
   .side-navigation[data-expanded="true"] {
     position: fixed;
-    inset-block: 72px 0;
+    inset-block: var(--topbar-height, 72px) 0;
     inset-inline-start: 0;
     z-index: 50;
     width: min(184px, calc(100vw - 1rem));
@@ -3707,6 +3643,7 @@ select:focus-visible,
     width: min(100%, 34rem) !important;
     min-width: 0;
     max-width: none;
+    height: 100dvh;
     max-height: 100dvh;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -3725,13 +3662,6 @@ select:focus-visible,
     min-height: 0;
     max-height: none;
     overflow-y: auto;
-  }
-  .app-shell-customer:has(.persistent-conversation[data-open="true"]) .application-controls {
-    inset-inline-end: 1rem;
-  }
-  .app-shell-customer:has(.persistent-conversation[data-open="true"]) .stop-control {
-    inset-inline-end: 1rem;
-    z-index: 70;
   }
   .conversation-resizer {
     display: none;
@@ -4014,9 +3944,6 @@ select:focus-visible,
     background: transparent;
     font: inherit;
     font-size: .7rem;
-  }
-  .stop-control {
-    inset-block-end: 80px;
   }
   .workspace-shell {
     width: 100%;

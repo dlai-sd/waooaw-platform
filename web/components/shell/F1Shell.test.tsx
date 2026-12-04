@@ -243,6 +243,11 @@ describe('F1 shell primitives', () => {
     expect(screen.getByText('Account security: Verified')).toBeInTheDocument();
     expect(screen.queryByText('AAL2_ACCOUNT')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'No active work to stop' })).toBeDisabled();
+    // Logo, Emergency Stop and the account control share the one fixed top bar.
+    const topbar = container.querySelector('.app-topbar') as HTMLElement;
+    expect(within(topbar).getByRole('link', { name: 'WAOOAW home' })).toBeInTheDocument();
+    expect(within(topbar).getByRole('button', { name: 'No active work to stop' })).toBeInTheDocument();
+    expect(within(topbar).getByLabelText('Account')).toBeInTheDocument();
   });
 
   it('uses client navigation with active state and an accessible persisted rail', () => {

@@ -10,19 +10,16 @@ jest.mock('./ConversationExperience', () => ({
     relationshipId,
     variant,
     heading,
-    top,
     aboveComposer,
   }: {
     relationshipId: string;
     variant?: string;
     heading?: string;
-    top?: ReactNode;
     aboveComposer?: ReactNode;
   }) => (
     <div>
       Professional {relationshipId}
       {variant ? <span data-testid="experience-variant">{`${variant}:${heading}`}</span> : null}
-      {top}
       {aboveComposer}
     </div>
   ),
@@ -41,7 +38,7 @@ function workbenchSlots(relationshipId = 'relationship-one'): PanelSlots {
     relationshipId,
     stageTitle: 'Plan the next steps',
     rail: <button type="button">Stage one</button>,
-    top: <p>Brief slot</p>,
+    tools: <button type="button">Tool one</button>,
     aboveComposer: <p>Sections slot</p>,
   };
 }
@@ -179,7 +176,7 @@ describe('PersistentConversationDock', () => {
     const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
     expect(stages.getByRole('button', { name: 'Stage one' })).toBeVisible();
     expect(screen.getByTestId('experience-variant')).toHaveTextContent('workbench:Plan the next steps');
-    expect(screen.getByText('Brief slot')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Tool one' })).toBeVisible();
     expect(screen.getByText('Sections slot')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Close conversation' })).toHaveClass('wb-rail-fold');
 

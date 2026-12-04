@@ -12,7 +12,7 @@ function Page({ title }: { title: string }) {
     relationshipId: 'relationship-one',
     stageTitle: title,
     rail,
-    top: null,
+    tools: null,
     aboveComposer: null,
   });
   return null;

@@ -132,6 +132,15 @@ export interface TrialHandoff {
   setCookie: string;
 }
 
+/** The relationship id of a trial this customer already started (a re-run on the same customers), read from My Agents. */
+export async function existingRelationshipId(page: Page): Promise<string | undefined> {
+  await page.goto("/professionals/mine");
+  await settle(page);
+  const links = await page.locator('a[href^="/relationships/"]').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+  const found = links.map((href) => /^\/relationships\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/iu.exec(href)?.[1]).find((id) => id !== undefined);
+  return found?.toLowerCase();
+}
+
 /**
  * The customer path to a free trial: disclosure, review, accept the terms, confirm. The product answers with the new
  * relationship and sends the customer to My Agents, so the relationship id comes from that answer, not from the address.

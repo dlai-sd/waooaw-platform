@@ -3,7 +3,7 @@
 // Implements: work-contracts/WC-099-demo-customer-journey-and-application-shell-remediation.md §5.5 Guide Workspace And Configuration
 // Constitutional basis: C-001 (Human Override), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
-import { ArrowLeft, MessageSquare, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { ArrowRight, MessageSquare, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import {
   useEffect,
@@ -315,9 +315,10 @@ export function PersistentConversationDock({
               ref={closeButton}
               type="button"
             >
-              <ArrowLeft aria-hidden="true" size={20} />
+              <ArrowRight aria-hidden="true" size={20} />
             </button>
             <nav aria-label="Stages">{slots.rail}</nav>
+            {slots.tools}
           </div>
         ) : (
           <button
@@ -337,11 +338,15 @@ export function PersistentConversationDock({
               heading={slots.stageTitle}
               key={context.relationshipId}
               relationshipId={context.relationshipId}
-              top={slots.top}
               variant="workbench"
+              voiceLocale={locale}
             />
           ) : (
-            <ConversationExperience key={context.relationshipId} relationshipId={context.relationshipId} />
+            <ConversationExperience
+              key={context.relationshipId}
+              relationshipId={context.relationshipId}
+              voiceLocale={locale}
+            />
           )
         ) : (
           <PortalGuideExperience currentSurface={context.surface} locale={locale} />

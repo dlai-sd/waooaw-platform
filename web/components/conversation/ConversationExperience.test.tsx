@@ -1023,24 +1023,26 @@ describe('ConversationExperience', () => {
         aboveComposer={<div>Sections row</div>}
         heading="Plan the next steps"
         relationshipId={relationshipId}
-        top={<div>Brief block</div>}
         variant="workbench"
       />
     );
 
-    it('shows the stage heading, the top and above-composer slots, and a compact icon-only composer', async () => {
+    it('shows the stage heading and the above-composer slot, and a compact icon-only composer with a mic', async () => {
       installFetch(async () => jsonResponse(timeline([])));
       render(workbench);
 
       expect(await screen.findByRole('heading', { name: 'Plan the next steps' })).toBeVisible();
       expect(screen.queryByText('Work with your professional')).not.toBeInTheDocument();
       expect(screen.queryByText('Conversation')).not.toBeInTheDocument();
-      expect(screen.getByText('Brief block')).toBeVisible();
+      expect(screen.queryByText('Record a message')).not.toBeInTheDocument();
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
       const draft = screen.getByLabelText('Message your professional');
       expect(screen.getByText('Sections row').compareDocumentPosition(draft)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       expect(screen.getByText('Enter sends · Alt+Enter new line')).toBeVisible();
       const send = screen.getByRole('button', { name: 'Send' });
       expect(send).toHaveTextContent('');
+      const mic = screen.getByRole('button', { name: 'Speak your message' });
+      expect(mic.compareDocumentPosition(send)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       await waitFor(() => expect(screen.getByLabelText('Skill for this message')).toHaveClass('visually-hidden'));
       expect(screen.getByText('Skill for this message')).toHaveClass('visually-hidden');
     });

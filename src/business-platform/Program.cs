@@ -1215,6 +1215,10 @@ builder.Services.AddSingleton<
     Waooaw.BusinessPlatform.Services.PlatformApprovals.PostgresPlatformProfessionalApprovalStore
 >();
 builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.PlatformApprovals.PlatformProfessionalApprovalService>();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.PlatformApprovals.IWorkspaceAdmissionRefresher>(
+    services =>
+        services.GetRequiredService<Waooaw.BusinessPlatform.Services.PlatformApprovals.PlatformProfessionalApprovalService>()
+);
 builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PlatformApprovals.IAgentPackageSource>(
     _ => new Waooaw.BusinessPlatform.Services.PlatformApprovals.FileAgentPackageSource(
         Path.Combine(AppContext.BaseDirectory, "AgentPackages")

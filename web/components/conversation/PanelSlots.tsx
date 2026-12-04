@@ -9,7 +9,7 @@ export type PanelSlots = {
   relationshipId: string;
   stageTitle: string;
   rail: ReactNode;
-  top: ReactNode;
+  tools: ReactNode;
   aboveComposer: ReactNode;
 };
 
@@ -28,7 +28,7 @@ function sameSlots(left: PanelSlots | null, right: PanelSlots | null) {
     left.relationshipId === right.relationshipId &&
     left.stageTitle === right.stageTitle &&
     left.rail === right.rail &&
-    left.top === right.top &&
+    left.tools === right.tools &&
     left.aboveComposer === right.aboveComposer
   );
 }
