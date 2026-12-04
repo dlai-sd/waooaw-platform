@@ -8,7 +8,7 @@ import { BlockedByFlag, NotCovered, executeStep, readOutcomes, recordOutcome } f
 import type { StepResult } from "../../lib/step.ts";
 import { getRun } from "./context.ts";
 import type { Label, Run } from "./context.ts";
-import { signIn } from "./ui.ts";
+import { completeRegistration, signIn } from "./ui.ts";
 
 export interface StepContext {
   run: Run;
@@ -59,6 +59,7 @@ export function acceptanceStep(stepId: string, meta: StepMeta, body: (context: S
             throw new BlockedByFlag("synthetic customer is not provisioned");
           }
           await signIn(page, customer);
+          await completeRegistration(page, customer);
           await run.saveSession(browserContext, label);
         }
         return { page, context: browserContext };

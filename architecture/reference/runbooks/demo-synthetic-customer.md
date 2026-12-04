@@ -165,7 +165,7 @@ to a non-sandbox number is suppressed, so the recorded text is the evidence).
 | Purpose | Route |
 |---|---|
 | Register the one sandbox recipient (existing) | `PUT /internal/v1/acceptance/runs/{runId}/sandbox-recipients` with `{"recipient":"+..."}`; done by each journey before it sends |
-| Seed the synthetic customer's profile labels and a small plan (synthetic origin) | `POST /internal/v1/acceptance/runs/{runId}/operation-seed` with tenant, relationship, participant, `labels` and `items` (kind `CONTENT` or `PLAN_NODE`); only for a tenant registered to that run |
+| Seed the synthetic customer's profile labels and a small plan (synthetic origin) | `POST /internal/v1/acceptance/runs/{runId}/operation-seed` with `relationshipId`, `labels` and `items` (kind `CONTENT` or `PLAN_NODE`). The platform finds the tenant itself among the run's synthetic tenants (the web exposes no tenant or participant id) and returns its `tenantId` for the outbound read; a relationship outside the run answers 403 |
 | Read the recorded WhatsApp replies | `GET /internal/v1/acceptance/runs/{runId}/whatsapp-outbound?tenantId=<id>&limit=20`, newest last |
 | End the run (cleanup, existing) | `DELETE /internal/v1/acceptance/runs/{runId}`: deactivates the run's synthetic subjects and recipients; the harness then removes the Keycloak users. Seeded items are hidden after each journey |
 

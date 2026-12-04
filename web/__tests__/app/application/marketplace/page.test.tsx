@@ -98,7 +98,7 @@ it('uses the canonical disclosure route and preserves each available intent', as
   expect(screen.getByRole('button', { name: 'Review Hire' })).toBeEnabled();
   expect(screen.getByRole('link', { name: 'Open expanded disclosure' })).toHaveAttribute(
     'href',
-    '/marketplace/digital-marketing'
+    '/marketplace/digital-marketing?professionalType=DIGITAL_MARKETING_LOCAL_SERVICE&version=1.0.0&intent=trial'
   );
   expect(document.querySelector('a[href*="digital-marketing-local-service"]')).not.toBeInTheDocument();
   expect(screen.queryByText('DIGITAL_MARKETING_LOCAL_SERVICE')).not.toBeInTheDocument();

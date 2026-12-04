@@ -166,9 +166,7 @@ export interface SeedItem {
 }
 
 export interface SeedRequest {
-  tenantId: string;
   relationshipId: string;
-  participantId: string;
   labels: string[];
   items: SeedItem[];
 }
@@ -181,21 +179,21 @@ export interface SeededItem {
   versionNo: number;
 }
 
-/** Acceptance-only; the platform answers 404 when acceptance mode is off or this build lacks the route. */
+/** Acceptance-only; the platform answers 404 when acceptance mode is off or this build lacks the route. It finds the synthetic tenant itself and returns its id. */
 export async function seedPlan(
   fetchImpl: FetchLike,
   options: AcceptanceRouteOptions & { request: SeedRequest },
-): Promise<{ status: number; labelsConfirmed: number; itemsStored: number; items: SeededItem[] }> {
+): Promise<{ status: number; tenantId: string | undefined; labelsConfirmed: number; itemsStored: number; items: SeededItem[] }> {
   const response = await fetchImpl(`${options.apiOrigin}/internal/v1/acceptance/runs/${options.runId}/operation-seed`, {
     method: "POST",
     headers: authorised(options.token, { "Content-Type": "application/json" }),
     body: JSON.stringify(options.request),
   });
   if (response.status !== 200) {
-    return { status: response.status, labelsConfirmed: 0, itemsStored: 0, items: [] };
+    return { status: response.status, tenantId: undefined, labelsConfirmed: 0, itemsStored: 0, items: [] };
   }
-  const parsed = JSON.parse(await response.text()) as { labelsConfirmed?: number; itemsStored?: number; items?: SeededItem[] };
-  return { status: response.status, labelsConfirmed: parsed.labelsConfirmed ?? 0, itemsStored: parsed.itemsStored ?? 0, items: parsed.items ?? [] };
+  const parsed = JSON.parse(await response.text()) as { tenantId?: string; labelsConfirmed?: number; itemsStored?: number; items?: SeededItem[] };
+  return { status: response.status, tenantId: parsed.tenantId, labelsConfirmed: parsed.labelsConfirmed ?? 0, itemsStored: parsed.itemsStored ?? 0, items: parsed.items ?? [] };
 }
 
 /** Polls the recorded outbound text until something newer than `after` appears or the attempts run out. */

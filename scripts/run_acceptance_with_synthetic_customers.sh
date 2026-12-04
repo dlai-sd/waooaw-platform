@@ -2,7 +2,7 @@
 # Runs one customer-journey-acceptance journey locally in Docker, mirroring .github/workflows/customer-journey-acceptance.yaml,
 # against customers made by scripts/run_demo_synthetic_customer.sh create ... --harness-private DIR.
 # az and jq run through scripts/run_demo_synthetic_customer.sh (Azure CLI image, as the calling user); nothing runs from the host.
-# usage: run_acceptance_with_synthetic_customers.sh JOURNEY [desktop|mobile]   (env: HARNESS_PRIVATE, WAOOAW_AZURE_CONFIG_DIR, WAOOAW_RUNNER_PYTHON_IMAGE, WAOOAW_RUNNER_TYPESCRIPT_IMAGE)
+# usage: [PLAYWRIGHT_ARGS="-g S28a"] run_acceptance_with_synthetic_customers.sh JOURNEY [desktop|mobile]   (env: HARNESS_PRIVATE, WAOOAW_AZURE_CONFIG_DIR, WAOOAW_RUNNER_PYTHON_IMAGE, WAOOAW_RUNNER_TYPESCRIPT_IMAGE)
 set -uo pipefail
 J=$1; D=${2:-desktop}
 REPO=${REPO:-$PWD}
@@ -11,7 +11,7 @@ DOCKER_TOOLS="$HERE/run_demo_synthetic_customer.sh"
 export WAOOAW_AZURE_CONFIG_DIR=${WAOOAW_AZURE_CONFIG_DIR:-${AZURE_CONFIG_DIR:?set WAOOAW_AZURE_CONFIG_DIR to the folder that holds the Azure login}}
 PY=${WAOOAW_RUNNER_PYTHON_IMAGE:?set WAOOAW_RUNNER_PYTHON_IMAGE}
 TS=${WAOOAW_RUNNER_TYPESCRIPT_IMAGE:?set WAOOAW_RUNNER_TYPESCRIPT_IMAGE}
-OUT=${OUT_ROOT:-test-results/acceptance-local}/$J-$D; PRIVATE=${PRIVATE_ROOT:-/tmp/acceptance-private}/$J-$D
+OUT=${OUT_ROOT:-$REPO/test-results/acceptance-local}/$J-$D; PRIVATE=${PRIVATE_ROOT:-/tmp/acceptance-private}/$J-$D
 rm -rf "$OUT" "$PRIVATE"; mkdir -p "$OUT" "$PRIVATE"; chmod 0777 "$OUT"; chmod 0700 "$PRIVATE"; cp ${HARNESS_PRIVATE:?set HARNESS_PRIVATE to the directory used with --harness-private}/run-state.json "$PRIVATE/run-state.json"; chmod 600 "$PRIVATE/run-state.json"
 U="$(id -u):$(id -g)"
 docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -w /workspace "$PY" python scripts/acceptance_static_gates.py compile --journey "$J" --environment demo --out /out || { echo "COMPILE FAILED"; exit 2; }
@@ -29,7 +29,7 @@ echo "flags: effective-flags capture skipped locally"; echo '{}' > "$OUT/flags.j
 docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -w /workspace "$TS" node tests/journey-acceptance/run.ts probe --profile /out/profile.json --out /out; P=$?
 echo "probe exit $P"
 if [ $P = 0 ]; then
-  docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -v "$PRIVATE:/private" --env-file "$PRIVATE/run.env" -e ACCEPTANCE_OUT=/out -e ACCEPTANCE_PRIVATE=/private -e ACCEPTANCE_JOURNEY="$J" -e ACCEPTANCE_DEVICE="$D" -e HOME=/tmp -w /workspace "$TS" sh -c 'rm -rf /tmp/ja && cp -a /workspace/tests/journey-acceptance /tmp/ja && ln -s /opt/waooaw-web/node_modules /tmp/ja/node_modules && cd /tmp/ja && playwright test -c playwright.config.ts'
+  docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -v "$PRIVATE:/private" --env-file "$PRIVATE/run.env" -e ACCEPTANCE_OUT=/out -e ACCEPTANCE_PRIVATE=/private -e ACCEPTANCE_JOURNEY="$J" -e ACCEPTANCE_DEVICE="$D" -e PLAYWRIGHT_ARGS="${PLAYWRIGHT_ARGS:-}" -e HOME=/tmp -w /workspace "$TS" sh -c 'rm -rf /tmp/ja && cp -a /workspace/tests/journey-acceptance /tmp/ja && ln -s /opt/waooaw-web/node_modules /tmp/ja/node_modules && cd /tmp/ja && playwright test -c playwright.config.ts $PLAYWRIGHT_ARGS'
   echo "journey exit $?"
   echo "cleanup skipped (customers are removed with scripts/run_demo_synthetic_customer.sh delete)"
 fi

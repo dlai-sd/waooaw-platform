@@ -61,6 +61,12 @@ secrets:
     env: ACCEPTANCE_WHATSAPP_SANDBOX_RECIPIENT
   - name: acceptance-whatsapp-webhook-secret
     env: ACCEPTANCE_WHATSAPP_WEBHOOK_SECRET
+  - name: acceptance-whatsapp-callback-origin
+    env: ACCEPTANCE_WHATSAPP_CALLBACK_ORIGIN
+  - name: acceptance-whatsapp-waba-id
+    env: ACCEPTANCE_WHATSAPP_WABA_ID
+  - name: acceptance-whatsapp-phone-number-id
+    env: ACCEPTANCE_WHATSAPP_PHONE_NUMBER_ID
   - name: razorpay-test-key-id
     env: ACCEPTANCE_RAZORPAY_KEY_ID
   - name: razorpay-test-key-secret

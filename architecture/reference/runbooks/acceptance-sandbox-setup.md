@@ -39,6 +39,9 @@ never receives, prints or stores a value.
 | `acceptance-demo-coupon-code` | A test coupon code in the environment that gives a partial discount on the Digital Marketing hire, used only to validate the payable amount (never to pay) | Created by the Founder on the pricing admin screen |
 | `acceptance-whatsapp-sandbox-recipient` | Verified test recipient number (E.164) | Founder-controlled test handset |
 | `acceptance-whatsapp-webhook-secret` | App secret used to sign inbound webhook deliveries to this environment | Same Meta app that owns the environment's WhatsApp number (ADR-053) |
+| `acceptance-whatsapp-callback-origin` | The web address the environment's WhatsApp webhook is served from (the Business Platform's own address) | The environment's container app ingress; not a credential |
+| `acceptance-whatsapp-waba-id` | The business account id of the environment's WhatsApp number, which the platform checks on every signed inbound delivery | The `wabaId` field of the environment's `whatsapp-provider-binding`; an identifier, not a credential |
+| `acceptance-whatsapp-phone-number-id` | The phone-number id of the environment's WhatsApp number, checked the same way | The `phoneNumberId` field of the same binding; an identifier, not a credential |
 | `acceptance-keycloak-provisioner-client-secret` | Client secret for the `waooaw-acceptance-provisioner` client | Generated unseen by `scripts/acceptance_seed_secrets.sh keycloak-secret` (WC-167); the Founder enters no value. The Keycloak migration job reads it from this vault when the Demo realm is imported, so run the command before the Demo deployment that enables the provisioning client |
 
 The three existing Razorpay test secrets are reused by exact name and need no entry.

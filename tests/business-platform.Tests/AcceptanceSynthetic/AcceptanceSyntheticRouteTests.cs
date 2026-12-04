@@ -16,10 +16,12 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
 using Xunit;
 
@@ -520,9 +522,39 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
     {
         var harness = new Waooaw.BusinessPlatform.Tests.AgentOperation.Harness(profileGate: true);
         _registry.TenantRuns[Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Tenant] = RunId;
+        var relationshipFactory = new InMemoryEmploymentRelationshipFactory(
+            Guid.NewGuid().ToString("N")
+        );
+        using (var db = relationshipFactory.CreateDbContext())
+        {
+            db.EmploymentRelationships.Add(
+                new EmploymentRelationship
+                {
+                    TenantId = Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Tenant,
+                    RelationshipId = Waooaw
+                        .BusinessPlatform
+                        .Tests
+                        .AgentOperation
+                        .Harness
+                        .Relationship,
+                    AgentInstanceId = Guid.NewGuid(),
+                    ProfessionalType = "DMA",
+                    ProfessionalVersion = "1.0.0",
+                    EvaluationIntentId = Guid.NewGuid(),
+                    InitiatingParticipantId = Guid.NewGuid(),
+                    State = EmploymentRelationshipState.Active,
+                    StateVersion = 3,
+                }
+            );
+            db.SaveChanges();
+        }
         var seeder = new AcceptanceOperationSeeder(
             _registry,
-            new Waooaw.BusinessPlatform.Tests.AgentOperation.FakeCallerFactory(harness.Caller),
+            new EmploymentRelationshipService(
+                relationshipFactory,
+                new RecordingRelationshipConstitutionalGateway(),
+                NullLogger<EmploymentRelationshipService>.Instance
+            ),
             harness.Service,
             new Waooaw.BusinessPlatform.Tests.ConversationWhatsAppFitness.ConversationFitnessDbFactory(
                 Guid.NewGuid().ToString("N")
@@ -539,7 +571,7 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
         var tenant = Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Tenant;
         var relationship = Waooaw.BusinessPlatform.Tests.AgentOperation.Harness.Relationship;
         var body =
-            $"{{\"tenantId\":\"{tenant}\",\"relationshipId\":\"{relationship}\",\"participantId\":\"{harness.Caller.ParticipantId}\",\"labels\":[\"Dental clinic\"],\"items\":[{{\"key\":\"s1\",\"kind\":\"CONTENT\",\"title\":\"Festival post\"}}]}}";
+            $"{{\"relationshipId\":\"{relationship}\",\"labels\":[\"Dental clinic\"],\"items\":[{{\"key\":\"s1\",\"kind\":\"CONTENT\",\"title\":\"Festival post\"}}]}}";
         var path = $"/internal/v1/acceptance/runs/{RunId}";
 
         var refused = await SendAsync(
@@ -561,7 +593,7 @@ public sealed class AcceptanceSyntheticRouteTests : IDisposable
             HttpMethod.Post,
             $"{path}/operation-seed",
             token,
-            body.Replace(tenant.ToString(), Guid.NewGuid().ToString())
+            body.Replace(relationship.ToString(), Guid.NewGuid().ToString())
         );
         var badRun = await SendAsync(
             client,
