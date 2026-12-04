@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #690, #689 |
+| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #691, #690, #689 |
 | WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #687 |
 | WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
@@ -288,7 +288,7 @@ whole Work Contract is complete).
 | WC-127 | ACR Image Mirror And Image Home Choice | LOCALLY QUALIFIED AND LIVE-PROBED - exact-head PR preparation and Founder review/merge pending. | #566 |
 | WC-126 | Safe Web Server Failure Logging | LOCALLY QUALIFIED - exact-head PR preparation and Founder review/merge pending. | #604, #565 |
 | WC-125 | AI Office Cost And Effectiveness Analysis | GOVERNANCE IMPLEMENTATION IN PROGRESS — NOT UNIVERSAL RUNTIME ENFORCEMENT | #548 |
-| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 |
+| WC-124 | Demo Deployment Remediation Plan | LOCAL QUALIFICATION COMPLETE - PR PREPARATION IN PROGRESS | #692, #660, #640, #612, #595, #570, #564, #563, #562, #561, #560, #559, #558, #557, #556, #555, #554, #553, #552, #551, #550, #549, #547, #546, #545, #544, #541, #536, #535, #534, #533, #531, #528, #526, #524, #523, #522 |
 | WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 |
 | WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 |
 | WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 |

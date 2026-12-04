@@ -36,7 +36,12 @@ export async function signIn(page: Page, customer: SyntheticCustomer): Promise<v
     await page.locator("#otp").fill(totp(customer.otpSecret, Date.now()));
     await page.locator("#kc-login").click();
   }
-  await page.waitForURL((url) => !url.pathname.startsWith("/login") && !url.pathname.startsWith("/api/auth"), { timeout: 60_000 });
+  try {
+    await page.waitForURL((url) => !url.pathname.startsWith("/login") && !url.pathname.startsWith("/api/auth"), { timeout: 60_000, waitUntil: "commit" });
+  } catch (error) {
+    const seen = (await bodyText(page).catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`sign-in did not leave ${new URL(page.url()).pathname}: ${seen}`, { cause: error });
+  }
 }
 
 /** The customer's own fictitious number (+1555 range, as the walk uses); the platform answers a synthetic customer with its fixed test code and sends nothing. */
@@ -80,7 +85,12 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
     await finish.waitFor({ state: "visible", timeout: 30_000 });
   }
   await finish.click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 60_000 });
+  try {
+    await page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 60_000, waitUntil: "commit" });
+  } catch (error) {
+    const seen = (await bodyText(page).catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`registration did not finish on ${new URL(page.url()).pathname}: ${seen}`, { cause: error });
+  }
 }
 
 export async function signOut(page: Page): Promise<void> {
@@ -133,7 +143,7 @@ export async function startTrial(page: Page, offer: RegExp): Promise<TrialHandof
   if (body.relationshipId === undefined) {
     throw new Error(`the trial confirmation did not return a relationship (HTTP ${answer.status()})`);
   }
-  await page.waitForURL((url) => url.pathname.startsWith("/professionals/mine"), { timeout: 90_000 });
+  await page.waitForURL((url) => url.pathname.startsWith("/professionals/mine"), { timeout: 90_000, waitUntil: "commit" });
   return { relationshipId: body.relationshipId.toLowerCase(), setCookie: (await answer.allHeaders())["set-cookie"] ?? "" };
 }
 

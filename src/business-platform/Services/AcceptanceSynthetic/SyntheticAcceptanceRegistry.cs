@@ -23,6 +23,7 @@ public enum SandboxRecipientRegistration
     Created,
     AlreadyRegistered,
     LimitReached,
+    Ended,
 }
 
 public sealed record SyntheticRunDeactivation(int Subjects, int Recipients);
@@ -177,7 +178,8 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
             .Database.SqlQuery<bool>(
                 $"""
                 SELECT EXISTS (SELECT 1 FROM business.synthetic_sandbox_recipients
-                    WHERE run_id = {runId} AND recipient_digest = {digest} AND deactivated_at IS NULL) AS "Value"
+                    WHERE run_id = {runId} AND recipient_digest = {digest} AND deactivated_at IS NULL
+                    AND expires_at > {now}) AS "Value"
                 """
             )
             .SingleAsync(ct);
@@ -193,18 +195,22 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
             .SingleAsync(ct);
         if (registered >= MaximumRecipientsPerRun)
             return SandboxRecipientRegistration.LimitReached;
-        await db.Database.ExecuteSqlInterpolatedAsync(
+        // The application role may only set deactivated_at, so reactivation cannot extend the window: an expired
+        // registration is reported as ended instead of being reused.
+        var registeredRows = await db.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO business.synthetic_sandbox_recipients
                 (recipient_id, run_id, recipient_digest, registered_by, registered_at, expires_at)
             VALUES ({Guid.NewGuid()}, {runId}, {digest}, {registeredBy}, {now}, {now.Add(
                 RegistrationLifetime
             )})
-            ON CONFLICT (run_id, recipient_digest) DO UPDATE SET deactivated_at = NULL,
-                expires_at = EXCLUDED.expires_at
+            ON CONFLICT (run_id, recipient_digest) DO UPDATE SET deactivated_at = NULL
+                WHERE business.synthetic_sandbox_recipients.expires_at > {now}
             """,
             ct
         );
+        if (registeredRows == 0)
+            return SandboxRecipientRegistration.Ended;
         await transaction.CommitAsync(ct);
         return SandboxRecipientRegistration.Created;
     }

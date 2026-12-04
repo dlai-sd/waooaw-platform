@@ -344,6 +344,20 @@ public sealed class SyntheticAcceptanceRegistryPostgresTests : IAsyncLifetime
             )
         );
         Assert.True(await _registry.IsSandboxRecipientAsync(Run, digest, default));
+
+        // An expired registration is reported, not extended: the application role cannot update expires_at.
+        _time.Now = Start
+            .Add(PostgresSyntheticAcceptanceRegistry.RegistrationLifetime)
+            .AddMinutes(1);
+        Assert.Equal(
+            SandboxRecipientRegistration.Ended,
+            await _registry.RegisterSandboxRecipientAsync(
+                Run,
+                "+15550001234",
+                "provisioner",
+                default
+            )
+        );
     }
 
     [Fact]

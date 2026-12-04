@@ -156,12 +156,18 @@ public sealed partial class AcceptanceSyntheticController(ISyntheticAcceptanceRe
             Provisioner.Principal,
             ct
         );
-        return outcome == SandboxRecipientRegistration.LimitReached
-            ? AcceptanceProblem.Create(
+        return outcome switch
+        {
+            SandboxRecipientRegistration.LimitReached => AcceptanceProblem.Create(
                 StatusCodes.Status429TooManyRequests,
                 "ACCEPTANCE_REGISTRY_LIMIT"
-            )
-            : NoContent();
+            ),
+            SandboxRecipientRegistration.Ended => AcceptanceProblem.Create(
+                StatusCodes.Status409Conflict,
+                "ACCEPTANCE_RECIPIENT_ENDED"
+            ),
+            _ => NoContent(),
+        };
     }
 
     [HttpPost("operation-seed")]
