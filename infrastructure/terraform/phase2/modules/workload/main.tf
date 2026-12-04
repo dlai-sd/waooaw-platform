@@ -2051,10 +2051,15 @@ resource "azurerm_container_app_job" "temporal_startup_qualification" {
         export PGCONNECT_TIMEOUT=5
         drained=false
         for attempt in $(seq 1 12); do
-          psql --no-psqlrc --set ON_ERROR_STOP=1 \
+          # A job container can start before its network path to PgBouncer is ready; retry the
+          # connection inside the admission window instead of failing on the first refusal.
+          if ! psql --no-psqlrc --set ON_ERROR_STOP=1 \
             --host "$POSTGRES_SEEDS" --port 5432 --username temporal_runtime \
             --dbname pgbouncer --csv --command 'SHOW POOLS;' \
-            > "$out/admission-$attempt.csv" 2>> "$out/sampler.log"
+            > "$out/admission-$attempt.csv" 2>> "$out/sampler.log"; then
+            sleep 2
+            continue
+          fi
           if awk -F, '
             NR == 1 {
               for (i=1; i<=NF; i++) column[$i]=i
