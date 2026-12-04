@@ -44,7 +44,6 @@ import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
 import { AppShell } from './AppShell';
-import { Brand } from './Brand';
 import { ExperienceControls } from './ExperienceControls';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
 
@@ -231,7 +230,6 @@ export function ProtectedAppShell({
   const sideNavigation = (
     <aside className="side-navigation" data-expanded={navigationExpanded} id="customer-navigation">
       <div className="rail-brand">
-        <Brand compact={!navigationExpanded} />
         <button
           aria-controls="customer-navigation"
           aria-expanded={navigationExpanded}

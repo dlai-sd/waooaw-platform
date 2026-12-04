@@ -27,7 +27,7 @@ import {
   type ConversationTimelinePageV1,
 } from '@/lib/api/generated/models/ConversationTimelinePageV1';
 import type { GovernedConversationCardV1 } from '@/lib/api/generated/models/GovernedConversationCardV1';
-import { VoiceContribution } from './VoiceContribution';
+import { VoiceMic, type VoiceNote } from './VoiceMic';
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -57,10 +57,11 @@ function skillsUnavailableMessage(reason: string) {
 interface ConversationExperienceProps {
   relationshipId: string;
   locale?: string;
+  /** The language the customer works in; decides whether the mic is offered (English, Hindi and Marathi only). */
+  voiceLocale?: string;
   relationshipStopped?: boolean;
   variant?: 'workbench';
   heading?: string;
-  top?: ReactNode;
   aboveComposer?: ReactNode;
 }
 
@@ -259,13 +260,14 @@ function MessageStatus({ message }: { message: ConversationMessageV1 }) {
 export function ConversationExperience({
   relationshipId,
   locale = 'en-IN',
+  voiceLocale: voiceLanguage = 'en-IN',
   relationshipStopped = false,
   variant,
   heading,
-  top,
   aboveComposer,
 }: ConversationExperienceProps) {
   const workbench = variant === 'workbench';
+  const [voiceNote, setVoiceNote] = useState<VoiceNote>(null);
   const [messages, setMessages] = useState<ConversationMessageV1[]>([]);
   const [authoritativeCursor, setAuthoritativeCursor] = useState('');
   const [nextCursor, setNextCursor] = useState<string>();
@@ -777,7 +779,6 @@ export function ConversationExperience({
           {connection.replaceAll('_', ' ')}
         </span>
       </header>
-      {workbench ? top : null}
 
       {nextCursor ? (
         <button className="load-older" onClick={() => void fetchTimeline({ cursor: nextCursor })} type="button">
@@ -864,11 +865,6 @@ export function ConversationExperience({
         })}
       </div>
 
-      <VoiceContribution
-        relationshipId={relationshipId}
-        relationshipStopped={connection === 'stopped'}
-        textFallbackId={`conversation-draft-${relationshipId}`}
-      />
       <form
         className="conversation-composer"
         onSubmit={(event) => {
@@ -924,12 +920,18 @@ export function ConversationExperience({
           value={draft}
         />
         <div className="composer-commands">
-          <span>
-            {connection === 'offline' || queued
-              ? 'Draft retained on this device until reconciliation.'
-              : workbench
-                ? 'Enter sends · Alt+Enter new line'
-                : 'Enter sends only with the Send button.'}
+          <span
+            className={voiceNote ? 'voice-note' : undefined}
+            data-kind={voiceNote?.kind}
+            role={voiceNote ? (voiceNote.kind === 'error' ? 'alert' : 'status') : undefined}
+          >
+            {voiceNote
+              ? voiceNote.text
+              : connection === 'offline' || queued
+                ? 'Draft retained on this device until reconciliation.'
+                : workbench
+                  ? 'Enter sends · Alt+Enter new line'
+                  : 'Enter sends only with the Send button.'}
           </span>
           {executionId ? (
             <button className="cancel-command" onClick={() => void cancel()} type="button">
@@ -937,6 +939,16 @@ export function ConversationExperience({
               Cancel response
             </button>
           ) : null}
+          <VoiceMic
+            locale={voiceLanguage}
+            onNote={setVoiceNote}
+            onText={(text) => {
+              updateDraft(draft.trim() ? `${draft.trimEnd()} ${text}` : text);
+              draftField.current?.focus();
+            }}
+            relationshipId={relationshipId}
+            relationshipStopped={connection === 'stopped'}
+          />
           <button
             aria-label={workbench ? sendLabel : undefined}
             className="send-command"

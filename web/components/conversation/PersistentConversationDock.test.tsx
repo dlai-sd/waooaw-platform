@@ -10,19 +10,16 @@ jest.mock('./ConversationExperience', () => ({
     relationshipId,
     variant,
     heading,
-    top,
     aboveComposer,
   }: {
     relationshipId: string;
     variant?: string;
     heading?: string;
-    top?: ReactNode;
     aboveComposer?: ReactNode;
   }) => (
     <div>
       Professional {relationshipId}
       {variant ? <span data-testid="experience-variant">{`${variant}:${heading}`}</span> : null}
-      {top}
       {aboveComposer}
     </div>
   ),
@@ -41,7 +38,7 @@ function workbenchSlots(relationshipId = 'relationship-one'): PanelSlots {
     relationshipId,
     stageTitle: 'Plan the next steps',
     rail: <button type="button">Stage one</button>,
-    top: <p>Brief slot</p>,
+    tools: <button type="button">Tool one</button>,
     aboveComposer: <p>Sections slot</p>,
   };
 }
@@ -109,6 +106,17 @@ describe('PersistentConversationDock', () => {
     fireEvent.keyDown(separator, { key: 'Home' });
     expect(separator).toHaveAttribute('aria-valuenow', '320');
     expect(localStorage.getItem('waooaw:conversation-width')).toBeNull();
+  });
+
+  it('publishes the open panel width so the Stop control clears its edge, and removes it when closed', () => {
+    const { unmount } = render(<PersistentConversationDock />);
+    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: /Ask about professionals/ }));
+    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('400px');
+    fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize Guide' }), { key: 'Home' });
+    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('320px');
+    unmount();
+    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
   });
 
   it('resizes the desktop Guide by pointer movement', () => {
@@ -179,9 +187,10 @@ describe('PersistentConversationDock', () => {
     const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
     expect(stages.getByRole('button', { name: 'Stage one' })).toBeVisible();
     expect(screen.getByTestId('experience-variant')).toHaveTextContent('workbench:Plan the next steps');
-    expect(screen.getByText('Brief slot')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Tool one' })).toBeVisible();
     expect(screen.getByText('Sections slot')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Close conversation' })).toHaveClass('wb-rail-fold');
+    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
 
     rerender(
       <PanelSlotsProvider>

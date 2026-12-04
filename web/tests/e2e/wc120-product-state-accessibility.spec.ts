@@ -56,13 +56,12 @@ test('CE-FIT-10 presents consent and eligibility states accessibly', async ({ pa
 
 test('CE-FIT-11 presents voice and media states accessibly', async ({ page }) => {
   await openConversation(page);
-  const record = page.getByRole('button', { name: 'Record', exact: true });
-  await expect(record).toBeVisible();
-  await expect(record).toBeDisabled();
-  await page.getByLabel('I agree to record and transcribe this draft.').check();
-  await expect(record).toBeEnabled();
-  await record.focus();
-  await expect(record).toBeFocused();
+  const mic = page.getByRole('button', { name: 'Speak your message' });
+  await expect(mic).toBeVisible();
+  await expect(mic).toBeEnabled();
+  await mic.focus();
+  await expect(mic).toBeFocused();
+  await expect(page.getByLabel('I agree to record and transcribe this draft.')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Stop all agent work now' })).toBeVisible();
   expect(seriousOrCritical(await new AxeBuilder({ page }).analyze())).toEqual([]);
 });

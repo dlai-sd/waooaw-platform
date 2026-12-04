@@ -37,6 +37,9 @@ export function AppShell({
 }) {
   const publicLinks = siteConfig.publicNavigation;
   const hasTopBar = variant === 'auth';
+  // Signed-in pages get one fixed bar along the top edge for the logo and the account control, so neither floats over
+  // the page or the conversation panel. Room is left in it for more items.
+  const hasAppBar = variant === 'customer' || variant === 'founder';
   return (
     <>
       <div className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}`}>
@@ -56,8 +59,14 @@ export function AppShell({
             </div>
           </header>
         ) : null}
+        {hasAppBar ? (
+          <header className="app-topbar">
+            <Brand compact />
+            {applicationControls}
+          </header>
+        ) : null}
         {sideNavigation}
-        {applicationControls}
+        {hasAppBar ? null : applicationControls}
         <main className="main-content" id="main-content" tabIndex={-1}>
           {children}
         </main>

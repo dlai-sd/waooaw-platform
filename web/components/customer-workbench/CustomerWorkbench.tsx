@@ -4,7 +4,7 @@
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
 // Constitutional basis: C-001, C-002, C-023, C-042, C-063
 // The customer workbench of an agent relationship: status counts, the plan table, one text page in the editor, and the
-// panel chrome (stage rail, opening, section row) shown around the platform conversation in the dock.
+// panel chrome (stage rail and its tools, section row) shown around the platform conversation in the dock.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRegisterPanelSlots } from '@/components/conversation/PanelSlots';
@@ -14,7 +14,7 @@ import { fieldLine, isoDate } from '@/lib/workbench/grammar';
 import { buildModel, pageById } from '@/lib/workbench/model';
 import type { CheckResult, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
 import { PageEditor, HeightSplitter } from './PageEditor';
-import { BriefBlock, SectionRow, StageRail } from './PanelChrome';
+import { RailTools, SectionRow, StageRail } from './PanelChrome';
 import { PlanTable, StatusCounts } from './PlanTable';
 import { useWorkbenchData } from './useWorkbenchData';
 
@@ -261,14 +261,15 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
       stageTitle: STAGE_TITLES[stage],
       rail: (
         <StageRail
+          hints={{ 1: model.briefs[1].now, 2: model.briefs[2].now, 3: model.briefs[3].now }}
           onStage={changeStage}
           profileLocked={model.profileLocked}
           reason={model.unlockedStageReason}
           stage={stage}
         />
       ),
-      top: (
-        <BriefBlock
+      tools: (
+        <RailTools
           brief={model.briefs[stage]}
           canApproveAll={
             stage !== 3 && model.pages.some((candidate) => inStage(candidate, stage) && candidate.state === 'draft')

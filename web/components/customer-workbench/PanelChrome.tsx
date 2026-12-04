@@ -2,10 +2,11 @@
 
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R006, R008, R009, R013, R014
 // Constitutional basis: C-001, C-042, C-063
-// The three pieces the conversation dock shows around the platform conversation: the stage rail, the agent's opening
-// (Goal, Plan, Now) and the section row above the text box.
+// The pieces the conversation dock shows around the platform conversation: the stage rail with its approval tools, and
+// the section row above the text box.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FileCheck2, ListChecks } from 'lucide-react';
 import type { LayerView } from '@/lib/agent-operation';
 import type { Brief, SectionDef, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
 
@@ -19,26 +20,31 @@ export function StageRail({
   stage,
   profileLocked,
   reason,
+  hints,
   onStage,
 }: {
   stage: StageNo;
   profileLocked: boolean;
   reason: string;
+  /** What the agent will do at each stage; shown on hover and to screen readers instead of a text block above the chat. */
+  hints?: Partial<Record<StageNo, string>>;
   onStage: (stage: StageNo) => void;
 }) {
   return (
     <div className="wb-rail">
       {STAGES.map((entry) => {
         const locked = !profileLocked && entry.no > 1;
+        const hint = hints?.[entry.no];
+        const name = hint ? `${entry.full}. ${hint}` : entry.full;
         return (
           <button
             aria-current={stage === entry.no ? 'true' : undefined}
             aria-disabled={locked ? 'true' : undefined}
-            aria-label={locked ? `${entry.full}. ${reason}` : entry.full}
+            aria-label={locked ? `${entry.full}. ${reason}` : name}
             className="wb-rail-btn"
             key={entry.no}
             onClick={() => (locked ? onStage(1) : onStage(entry.no))}
-            title={locked ? reason : entry.full}
+            title={locked ? reason : name}
             type="button"
           >
             <span className="wb-rail-num">{entry.no}</span>
@@ -50,7 +56,8 @@ export function StageRail({
   );
 }
 
-export function BriefBlock({
+// The two approval commands that used to sit above the chat as text links: now icon tools on the left rail.
+export function RailTools({
   brief,
   openPageId,
   canApproveAll,
@@ -63,35 +70,38 @@ export function BriefBlock({
   onOpen: (pageId: string) => void;
   onApproveAll: () => void;
 }) {
-  const lines: [string, string, string][] = [
-    ['Goal', brief.goal, 'wb-brief-goal'],
-    ['Plan', brief.plan, 'wb-brief-plan'],
-    ['Now', brief.now, 'wb-brief-now'],
-  ];
-  const actionLabel =
+  const itemLabel =
     brief.actionPageId && brief.actionPageId === openPageId
-      ? 'Check and approve this item →'
+      ? 'Check and approve this item'
       : brief.actionLabel
-        ? `Open: ${brief.actionLabel} →`
+        ? `Open: ${brief.actionLabel}`
         : null;
+  if (!(itemLabel && brief.actionPageId) && !canApproveAll) return null;
   return (
-    <div className="wb-brief">
-      {lines.map(([key, text, className]) => (
-        <p className={`wb-brief-line ${className}`} key={key}>
-          <span className="wb-brief-key">{key}</span> {text}
-        </p>
-      ))}
-      {actionLabel && brief.actionPageId ? (
-        <button className="wb-link" onClick={() => brief.actionPageId && onOpen(brief.actionPageId)} type="button">
-          {actionLabel}
+    <nav aria-label="Tools" className="wb-rail-tools">
+      {itemLabel && brief.actionPageId ? (
+        <button
+          aria-label={itemLabel}
+          className="wb-rail-tool"
+          onClick={() => brief.actionPageId && onOpen(brief.actionPageId)}
+          title={itemLabel}
+          type="button"
+        >
+          <FileCheck2 aria-hidden="true" size={20} />
         </button>
       ) : null}
       {canApproveAll ? (
-        <button className="wb-link" onClick={onApproveAll} type="button">
-          Check and approve all my suggestions
+        <button
+          aria-label="Check and approve all my suggestions"
+          className="wb-rail-tool"
+          onClick={onApproveAll}
+          title="Check and approve all my suggestions"
+          type="button"
+        >
+          <ListChecks aria-hidden="true" size={20} />
         </button>
       ) : null}
-    </div>
+    </nav>
   );
 }
 

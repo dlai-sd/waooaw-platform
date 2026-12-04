@@ -89,7 +89,7 @@ function DockView() {
     <aside aria-label="Dock">
       <h2>{slots.stageTitle}</h2>
       <nav aria-label="Stages">{slots.rail}</nav>
-      {slots.top}
+      {slots.tools}
       {slots.aboveComposer}
     </aside>
   );
@@ -119,15 +119,18 @@ describe('CustomerWorkbench', () => {
     );
   });
 
-  it('opens the dock chrome: the stage, the opening in Goal, Plan and Now, and the section row with counts', async () => {
+  it('opens the dock chrome: the stage, the approval tools on the rail and the section row with counts', async () => {
     routes();
     renderWorkbench();
 
     const dock = await screen.findByRole('complementary', { name: 'Dock' });
     expect(within(dock).getByRole('heading', { name: 'Set my goals' })).toBeInTheDocument();
-    expect(within(dock).getByText('40 new patients booked')).toBeInTheDocument();
-    expect(within(dock).getByText(/Next: Events\./)).toBeInTheDocument();
-    expect(within(dock).getByRole('button', { name: 'Check and approve this item →' })).toBeInTheDocument();
+    expect(within(dock).queryByText('40 new patients booked')).not.toBeInTheDocument();
+    expect(within(dock).queryByText(/Next: Events\./)).not.toBeInTheDocument();
+    const tools = within(within(dock).getByRole('navigation', { name: 'Tools' }));
+    expect(tools.getByRole('button', { name: 'Check and approve this item' })).toBeInTheDocument();
+    expect(tools.getByRole('button', { name: 'Check and approve all my suggestions' })).toBeInTheDocument();
+    expect(within(dock).getByRole('button', { name: /^Set my goals\. .*Next: Events\./ })).toBeInTheDocument();
     for (const label of ['Events', 'Themes', 'Posts', 'Goals', 'Status'])
       expect(within(dock).getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
   });
