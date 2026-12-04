@@ -18,7 +18,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-04: WC-196 delivered (PR #689 merged as cd3c66bb71)
+Version:              v1.45.0 — state as of 2026-12-04: WC-196 delivered (PR #690 merged as e72a139c10)
 Epoch:                1 — Foundation
 Constitutional Claims: 97 ratified (gaps at C-087/C-092/C-093) | ADRs: 60
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
@@ -43,7 +43,7 @@ generates production-grade code, reviews its own PR, merges, and advances to the
 
 ```
 Last sprint:     WC-196 — Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing
-Sprint status:   DONE — 2026-12-04 · PR #689 merged as cd3c66bb71
+Sprint status:   DONE — 2026-12-04 · PR #690 merged as e72a139c10
 Next work:       constitution/PROJECT_STATE.md → Next Authorized Action · Production apply/activation prohibited
 Sprint registry: SPRINT-REGISTRY.md
 ```

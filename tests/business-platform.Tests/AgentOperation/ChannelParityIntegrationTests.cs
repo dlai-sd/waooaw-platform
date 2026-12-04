@@ -85,12 +85,36 @@ public sealed class ChannelParityIntegrationTests
         public AcceptanceOperationSeeder Seeder { get; }
         public const string Run = "run-2026-12-03-001";
 
-        public SeederRig(string environment = "demo", bool noRole = false)
+        public SeederRig(string environment = "demo", bool noRelationship = false)
         {
             Registry.TenantRuns[Harness.Tenant] = Run;
+            var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
+            if (!noRelationship)
+            {
+                using var db = factory.CreateDbContext();
+                db.EmploymentRelationships.Add(
+                    new EmploymentRelationship
+                    {
+                        TenantId = Harness.Tenant,
+                        RelationshipId = Harness.Relationship,
+                        AgentInstanceId = Guid.NewGuid(),
+                        ProfessionalType = "DMA",
+                        ProfessionalVersion = "1.0.0",
+                        EvaluationIntentId = Guid.NewGuid(),
+                        InitiatingParticipantId = Guid.NewGuid(),
+                        State = EmploymentRelationshipState.Active,
+                        StateVersion = 3,
+                    }
+                );
+                db.SaveChanges();
+            }
             Seeder = new AcceptanceOperationSeeder(
                 Registry,
-                new FakeCallerFactory(noRole ? null : Harness.Caller),
+                new EmploymentRelationshipService(
+                    factory,
+                    new RecordingRelationshipConstitutionalGateway(),
+                    NullLogger<EmploymentRelationshipService>.Instance
+                ),
                 Harness.Service,
                 Conversations,
                 Environment(environment)
@@ -100,7 +124,7 @@ public sealed class ChannelParityIntegrationTests
         public SeedOperationRequest Request(
             IReadOnlyList<string>? labels,
             IReadOnlyList<SeedPlanItem>? items
-        ) => new(Harness.Tenant, Harness.Relationship, Harness.Caller.ParticipantId, labels, items);
+        ) => new(Harness.Relationship, labels, items);
     }
 
     [Fact]
@@ -198,9 +222,9 @@ public sealed class ChannelParityIntegrationTests
     }
 
     [Fact]
-    public async Task SeedingRefusesAnUnknownParticipantTooManyItemsAndAnUnknownKind()
+    public async Task SeedingRefusesAnUnknownRelationshipTooManyItemsAndAnUnknownKind()
     {
-        var unknown = new SeederRig(noRole: true);
+        var unknown = new SeederRig(noRelationship: true);
         var rig = new SeederRig();
         var tooMany = Enumerable
             .Range(1, AcceptanceOperationSeeder.MaximumItems + 1)
@@ -225,7 +249,7 @@ public sealed class ChannelParityIntegrationTests
             )
         );
 
-        Assert.Equal(404, noRole.Status);
+        Assert.Equal(403, noRole.Status);
         Assert.Equal(400, many.Status);
         Assert.Equal(400, kind.Status);
     }
@@ -234,7 +258,11 @@ public sealed class ChannelParityIntegrationTests
     public async Task SeedingRefusesAnAgentThatDeclaresNoOperation()
     {
         var rig = new SeederRig();
-        rig.Harness.Relationships.Value = new OperationRelationship("TEST_PROFESSIONAL", false, null);
+        rig.Harness.Relationships.Value = new OperationRelationship(
+            "TEST_PROFESSIONAL",
+            false,
+            null
+        );
 
         var failure = await Assert.ThrowsAsync<AcceptanceSeedException>(() =>
             rig.Seeder.SeedAsync(SeederRig.Run, rig.Request(["x"], null), CancellationToken.None)

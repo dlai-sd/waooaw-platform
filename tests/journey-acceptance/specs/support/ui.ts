@@ -7,14 +7,23 @@ import { totp } from "../../lib/totp.ts";
 /** Signs in through the product's own entry and the real Keycloak form, including the OTP step-up when it is asked for. */
 export async function signIn(page: Page, customer: SyntheticCustomer): Promise<void> {
   await page.goto("/login");
-  const credentialEntry = page.getByRole("button", { name: /email|keycloak|continue with email/i }).first();
-  if (await credentialEntry.isEnabled({ timeout: 5000 }).catch(() => false)) {
-    await credentialEntry.click();
-  } else {
-    // The login page offers brokered providers; local synthetic users start from the same NextAuth Keycloak provider.
-    await page.goto("/api/auth/signin");
-    await page.getByRole("button", { name: /keycloak/i }).click();
+  // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
+  // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
+  // lands on the real Keycloak form.
+  const authorizationUrl = await page.evaluate(async () => {
+    const csrf = (await (await fetch("/api/auth/csrf")).json()) as { csrfToken?: string };
+    const response = await fetch("/api/auth/signin/keycloak", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ callbackUrl: "/home", waooawIntent: "LOGIN", csrfToken: csrf.csrfToken ?? "", json: "true" }),
+    });
+    const body = (await response.json().catch(() => null)) as { url?: string } | null;
+    return body?.url ?? `HTTP ${response.status}`;
+  });
+  if (!authorizationUrl.startsWith("http")) {
+    throw new Error(`the sign-in could not be started (${authorizationUrl})`);
   }
+  await page.goto(authorizationUrl);
   await page.locator("#username").fill(customer.username);
   await page.locator("#password").fill(customer.password);
   await page.locator("#kc-login").click();
@@ -28,6 +37,50 @@ export async function signIn(page: Page, customer: SyntheticCustomer): Promise<v
     await page.locator("#kc-login").click();
   }
   await page.waitForURL((url) => !url.pathname.startsWith("/login") && !url.pathname.startsWith("/api/auth"), { timeout: 60_000 });
+}
+
+/** The customer's own fictitious number (+1555 range, as the walk uses); the platform answers a synthetic customer with its fixed test code and sends nothing. */
+export function syntheticMobile(customer: SyntheticCustomer): string {
+  const digits = customer.userId.replace(/[^0-9a-f]/gi, "").slice(0, 7);
+  return `+1555${String(Number.parseInt(digits, 16) % 10_000_000).padStart(7, "0")}`;
+}
+
+/**
+ * Completes the product's own registration for a signed-in synthetic customer (profile, WhatsApp number with the test code,
+ * confirm), so the Trial and Hire commands are offered. Nothing happens for a customer who is already registered.
+ */
+export async function completeRegistration(page: Page, customer: SyntheticCustomer): Promise<void> {
+  await page.goto("/register?returnTo=%2Fmarketplace", { waitUntil: "domcontentloaded" });
+  const name = page.locator('input[autocomplete="name"]');
+  const phone = page.locator('input[type="tel"]');
+  const finish = page.getByRole("button", { name: /^register$/i });
+  const first = await Promise.race([
+    name.waitFor({ state: "visible", timeout: 20_000 }).then(() => "profile"),
+    phone.waitFor({ state: "visible", timeout: 20_000 }).then(() => "phone"),
+    finish.waitFor({ state: "visible", timeout: 20_000 }).then(() => "finish"),
+    page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 20_000 }).then(() => "done"),
+  ]).catch(() => "done");
+  if (first === "done") {
+    return;
+  }
+  if (first === "profile") {
+    await name.fill("Synthetic Customer");
+    await page.locator('input[autocomplete="organization"]').fill("Synthetic Test Clinic");
+    await page.locator("form input").last().fill("Dental clinic");
+    await page.getByRole("button", { name: /save and continue/i }).click();
+    await phone.waitFor({ state: "visible", timeout: 30_000 });
+  }
+  if (await phone.isVisible()) {
+    await phone.fill(syntheticMobile(customer));
+    await page.getByRole("button", { name: /send whatsapp verification code/i }).click();
+    const code = page.locator('input[name="code"]');
+    await code.waitFor({ state: "visible", timeout: 30_000 });
+    await code.fill("123456");
+    await page.getByRole("button", { name: /verify code/i }).click();
+    await finish.waitFor({ state: "visible", timeout: 30_000 });
+  }
+  await finish.click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/register"), { timeout: 60_000 });
 }
 
 export async function signOut(page: Page): Promise<void> {
@@ -46,8 +99,9 @@ export async function scriptVisibleState(page: Page): Promise<string> {
 
 export async function openProfessionalDisclosure(page: Page, name: RegExp): Promise<void> {
   await page.goto("/marketplace");
-  const card = page.locator("article, li, section").filter({ has: page.getByRole("heading", { name }) }).first();
-  await card.getByRole("link", { name: /open expanded disclosure/i }).click();
+  // The offer's Trial and Hire commands are on its marketplace card, so the journey starts from the card. (The card's "Open
+  // expanded disclosure" link needs its offer query to resolve; it is not needed to start a trial or a hire.)
+  await page.locator("li").filter({ has: page.getByRole("heading", { name }) }).first().waitFor({ state: "visible", timeout: 30_000 });
   await page.waitForLoadState("networkidle");
 }
 

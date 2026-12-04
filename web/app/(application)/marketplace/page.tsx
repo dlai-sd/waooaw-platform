@@ -198,7 +198,15 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
-                    <Link href={professional.disclosurePath}>Open expanded disclosure</Link>
+                    <Link
+                      href={`${professional.disclosurePath}?${new URLSearchParams({
+                        professionalType: professional.professionalType,
+                        version: professional.version,
+                        intent: professional.availableIntents.has('TRIAL') ? 'trial' : 'hire',
+                      })}`}
+                    >
+                      Open expanded disclosure
+                    </Link>
                   </details>
                   <DisclosureContinuation
                     disclosureRevision={professional.disclosureRevision}

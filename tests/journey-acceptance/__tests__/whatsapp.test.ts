@@ -109,13 +109,14 @@ test("readOutbound asks the acceptance route for the tenant's recorded text unde
 });
 
 test("seedPlan posts the run's seed body and reports an absent route as its status", async () => {
-  const request = { tenantId: "t", relationshipId: "r", participantId: "p", labels: ["Dental clinic"], items: [] };
-  const { fetchImpl, calls } = recorder(200, { labelsConfirmed: 1, itemsStored: 0, items: [] });
+  const request = { relationshipId: "r", labels: ["Dental clinic"], items: [] };
+  const { fetchImpl, calls } = recorder(200, { tenantId: "t-1", labelsConfirmed: 1, itemsStored: 0, items: [] });
   const seeded = await seedPlan(fetchImpl, { apiOrigin: "https://api.example.test", runId: "run-12345678", token: "tok", request });
   assert.equal(calls[0].method, "POST");
   assert.equal(calls[0].url, "https://api.example.test/internal/v1/acceptance/runs/run-12345678/operation-seed");
   assert.deepEqual(JSON.parse(calls[0].body ?? "{}"), request);
   assert.equal(seeded.labelsConfirmed, 1);
+  assert.equal(seeded.tenantId, "t-1");
   const absent = await seedPlan(recorder(404).fetchImpl, { apiOrigin: "https://api.example.test", runId: "run-12345678", token: "tok", request });
   assert.equal(absent.status, 404);
 });

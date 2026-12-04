@@ -21,9 +21,7 @@ public sealed record SeedPlanItem(
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record SeedOperationRequest(
-    Guid TenantId,
     Guid RelationshipId,
-    Guid ParticipantId,
     IReadOnlyList<string>? Labels,
     IReadOnlyList<SeedPlanItem>? Items
 );
@@ -37,6 +35,7 @@ public sealed record SeededPlanItem(
 );
 
 public sealed record SeedOperationResult(
+    Guid TenantId,
     int LabelsConfirmed,
     int ItemsStored,
     IReadOnlyList<SeededPlanItem> Items
@@ -58,7 +57,7 @@ public sealed class AcceptanceSeedException(int status, string code) : Exception
 /// </summary>
 public sealed class AcceptanceOperationSeeder(
     ISyntheticAcceptanceRegistry registry,
-    IOperationCallerFactory callers,
+    EmploymentRelationshipService relationships,
     AgentOperationService operation,
     IDbContextFactory<ConversationStoreDbContext> conversations,
     IConfiguration configuration
@@ -68,6 +67,7 @@ public sealed class AcceptanceOperationSeeder(
     public const int MaximumItems = 5;
     public const int MaximumMessages = 50;
     public const string OriginPrefix = "SYNTHETIC:";
+    public const string ActorPrefix = "ACCEPTANCE:";
 
     public static bool SeedingAllowedIn(string? environment) => environment is "local" or "demo";
 
@@ -94,18 +94,39 @@ public sealed class AcceptanceOperationSeeder(
         CancellationToken ct
     )
     {
-        await RequireRunTenantAsync(runId, request.TenantId, ct);
+        if (!SeedingAllowed)
+            throw new AcceptanceSeedException(404, "ACCEPTANCE_OPERATION_SEED_DISABLED");
         var labels = request.Labels ?? [];
         var items = request.Items ?? [];
         if (labels.Count > MaximumLabels || items.Count > MaximumItems)
             throw new AcceptanceSeedException(400, "ACCEPTANCE_REQUEST_INVALID");
-        var caller =
-            await callers.CreateAsync(
-                request.TenantId,
+        // The tenant is found server-side among the tenants labelled for this run, so a relationship of any other tenant,
+        // and any real customer, can never be named; the web never exposes a tenant or participant identifier.
+        Guid? tenantId = null;
+        foreach (var candidate in await registry.FindRunTenantsAsync(runId, ct))
+            if (await relationships.GetAsync(candidate, request.RelationshipId, ct) is not null)
+            {
+                tenantId = candidate;
+                break;
+            }
+        if (tenantId is not { } tenant)
+            throw new AcceptanceSeedException(403, "ACCEPTANCE_TENANT_NOT_IN_RUN");
+        var caller = new OperationCaller(
+            tenant,
+            request.RelationshipId,
+            Guid.Empty,
+            ActorPrefix + runId,
+            WorkbenchAudiences.FromRole(RelationshipParticipantRole.RelationshipManager),
+            new WorkbenchContext(
+                tenant,
                 request.RelationshipId,
-                request.ParticipantId,
-                ct
-            ) ?? throw new AcceptanceSeedException(404, "ACCEPTANCE_RELATIONSHIP_NOT_FOUND");
+                ActorPrefix + runId,
+                Guid.Empty,
+                RelationshipParticipantRole.RelationshipManager,
+                WorkbenchAudiences.FromRole(RelationshipParticipantRole.RelationshipManager),
+                Guid.NewGuid().ToString("D")
+            )
+        );
         var frame = await operation.GetFrameAsync(caller, null, ct);
         if (!frame.ModesDeclared)
             throw new AcceptanceSeedException(409, "ACCEPTANCE_AGENT_DECLARES_NO_OPERATION");
@@ -209,6 +230,7 @@ public sealed class AcceptanceOperationSeeder(
         }
         var snapshot = await operation.GetPlanSnapshotAsync(caller, ct);
         return new SeedOperationResult(
+            tenant,
             confirmed,
             stored,
             snapshot

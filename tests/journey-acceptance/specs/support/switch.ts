@@ -181,18 +181,6 @@ export class Switch {
   }
 }
 
-async function subjectIds(page: Page, context: StepContext, relationshipId: string): Promise<{ tenantId?: string; participantId?: string }> {
-  const { run } = context;
-  const sources = [
-    await run.platform(page, "/api/identity/account"),
-    await run.platform(page, `/api/relationships/${relationshipId}/workbench/`),
-    await run.platform(page, `/api/relationships/${relationshipId}/operation/context`),
-  ];
-  const first = (keys: string[]): string | undefined =>
-    sources.map((source) => pick(source.json, keys)).find((value): value is string => typeof value === "string" && IDENTIFIER.test(value));
-  return { tenantId: first(["tenantId"]), participantId: first(["participantId"]) };
-}
-
 /**
  * Opens one journey on the deployed build: the driver must be configured, the web must serve the operation frame and the
  * acceptance seeding route must exist. Each missing piece is a BLOCKED-BY-FLAG with its owner, never a failure (C-049).
@@ -210,27 +198,28 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   if (frame.status !== 200) {
     throw new BlockedByFlag(`the operation frame route answered HTTP ${frame.status}; this build is not deployed on Demo yet ${OWNER}`);
   }
-  const { tenantId, participantId } = await subjectIds(page, context, relationshipId);
   const provisioner = run.provisioner();
-  if (tenantId === undefined || participantId === undefined || provisioner === undefined) {
-    throw new BlockedByFlag(`the tenant and participant identifiers or the provisioner token are not readable, so the plan cannot be seeded (owner: author)`);
+  if (provisioner === undefined) {
+    throw new BlockedByFlag(`the acceptance provisioner token is not readable, so the plan cannot be seeded (owner: author)`);
   }
   const token = await provisioner.serviceToken();
   await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
   const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
+  // The web exposes no tenant or participant identifier (and should not), so the platform finds the synthetic tenant from the run
+  // and the relationship, and returns the tenant id for the outbound read.
   const seeded = await seedPlan(run.fetchImpl, {
     apiOrigin: run.profile.origins.api,
     runId: run.state.runId,
     token,
-    request: { tenantId, relationshipId, participantId, labels: plan.labels, items },
+    request: { relationshipId, labels: plan.labels, items },
   });
   if (seeded.status === 404) {
     throw new BlockedByFlag(`the acceptance seeding route answered 404: acceptance mode is off or this build is not deployed ${OWNER}`);
   }
-  if (seeded.status !== 200 || seeded.itemsStored !== items.length) {
+  if (seeded.status !== 200 || seeded.tenantId === undefined || seeded.itemsStored !== items.length) {
     throw new Error(`the acceptance seeding route answered HTTP ${seeded.status} and stored ${seeded.itemsStored} of ${items.length} items`);
   }
-  return new Switch(context, page, journey, relationshipId, tenantId, config, token, items.map((item) => item.title));
+  return new Switch(context, page, journey, relationshipId, seeded.tenantId, config, token, items.map((item) => item.title));
 }
 
 /** Runs a journey on a seeded subject and always tidies the seeded items, whatever the outcome. */

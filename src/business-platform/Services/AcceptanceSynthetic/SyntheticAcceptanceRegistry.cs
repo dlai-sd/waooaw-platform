@@ -81,6 +81,9 @@ public interface ISyntheticAcceptanceRegistry
     /// <summary>The run a tenant belongs to when it was labelled synthetic at creation; null for every real customer.</summary>
     Task<string?> FindTenantRunAsync(Guid tenantId, CancellationToken ct);
 
+    /// <summary>The tenants labelled synthetic for one run; empty for an unknown run.</summary>
+    Task<IReadOnlyList<Guid>> FindRunTenantsAsync(string runId, CancellationToken ct);
+
     Task<bool> IsSandboxRecipientAsync(string runId, string recipientDigest, CancellationToken ct);
 
     Task RecordSuppressionAsync(
@@ -265,6 +268,19 @@ public sealed class PostgresSyntheticAcceptanceRegistry(
                     .SingleOrDefaultAsync(ct);
             }
         );
+
+    public async Task<IReadOnlyList<Guid>> FindRunTenantsAsync(string runId, CancellationToken ct)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db
+            .Database.SqlQuery<Guid>(
+                $"""
+                SELECT tenant_id AS "Value" FROM business.synthetic_tenants
+                WHERE run_id = {runId}
+                """
+            )
+            .ToListAsync(ct);
+    }
 
     public async Task<bool> IsSandboxRecipientAsync(
         string runId,
