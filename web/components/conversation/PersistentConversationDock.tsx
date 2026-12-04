@@ -119,15 +119,6 @@ export function PersistentConversationDock({
     []
   );
   useEffect(() => {
-    // The shell positions the Stop control from the real panel edge instead of a fixed guess.
-    const root = document.documentElement;
-    if (open) root.style.setProperty('--conversation-offset', `${workbench ? width : Math.min(width, 560)}px`);
-    else root.style.removeProperty('--conversation-offset');
-    return () => {
-      root.style.removeProperty('--conversation-offset');
-    };
-  }, [open, width, workbench]);
-  useEffect(() => {
     const updateBound = () => setMaxWidth(maxPanelWidth());
     updateBound();
     window.addEventListener('resize', updateBound);

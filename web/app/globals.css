@@ -867,11 +867,10 @@ h1 {
     border-bottom: 1px solid var(--line);
   }
 }
+/* Emergency Stop lives in the fixed top bar (see .app-topbar), so it never floats over the page or the conversation panel. */
 .stop-control {
-  position: fixed;
-  inset-inline-end: 1rem;
-  inset-block-end: 1rem;
-  z-index: 20;
+  display: flex;
+  align-items: center;
 }
 /* WC-190 R006: Emergency Stop is a small, quiet control, not a large red button that draws the eye; it turns red only when it is used. */
 .stop-control button {
@@ -1534,6 +1533,12 @@ select:focus-visible,
   block-size: 30px;
   inline-size: auto;
 }
+.app-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-inline-size: 0;
+}
 .account-assurance {
   display: flex;
   align-items: center;
@@ -1634,10 +1639,6 @@ select:focus-visible,
 }
 .app-shell-customer:has(.persistent-conversation[data-open="true"]) {
   grid-template-columns: var(--nav-width) minmax(480px, 1fr) auto;
-}
-/* The conversation width is published as --conversation-offset by the dock, so the Stop control clears the real panel edge. */
-.app-shell-customer:has(.persistent-conversation[data-open="true"]) .stop-control {
-  inset-inline-end: calc(var(--conversation-offset, 560px) + 1rem);
 }
 .conversation-resizer {
   position: absolute;
@@ -3662,10 +3663,6 @@ select:focus-visible,
     max-height: none;
     overflow-y: auto;
   }
-  .app-shell-customer:has(.persistent-conversation[data-open="true"]) .stop-control {
-    inset-inline-end: 1rem;
-    z-index: 70;
-  }
   .conversation-resizer {
     display: none;
   }
@@ -3947,9 +3944,6 @@ select:focus-visible,
     background: transparent;
     font: inherit;
     font-size: .7rem;
-  }
-  .stop-control {
-    inset-block-end: 80px;
   }
   .workspace-shell {
     width: 100%;

@@ -62,7 +62,10 @@ export function AppShell({
         {hasAppBar ? (
           <header className="app-topbar">
             <Brand compact />
-            {applicationControls}
+            <div className="app-topbar-end">
+              {stopControl}
+              {applicationControls}
+            </div>
           </header>
         ) : null}
         {sideNavigation}
@@ -72,7 +75,7 @@ export function AppShell({
         </main>
         {conversationWorkspace}
         {variant === 'public' ? <PublicFooter /> : null}
-        {stopControl}
+        {hasAppBar ? null : stopControl}
         {bottomNavigation}
       </div>
     </>

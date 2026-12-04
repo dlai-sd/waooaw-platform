@@ -108,17 +108,6 @@ describe('PersistentConversationDock', () => {
     expect(localStorage.getItem('waooaw:conversation-width')).toBeNull();
   });
 
-  it('publishes the open panel width so the Stop control clears its edge, and removes it when closed', () => {
-    const { unmount } = render(<PersistentConversationDock />);
-    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
-    fireEvent.click(screen.getByRole('button', { name: /Ask about professionals/ }));
-    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('400px');
-    fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize Guide' }), { key: 'Home' });
-    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('320px');
-    unmount();
-    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
-  });
-
   it('resizes the desktop Guide by pointer movement', () => {
     render(<PersistentConversationDock />);
     fireEvent.click(screen.getByRole('button', { name: /Ask about professionals/ }));
@@ -190,7 +179,6 @@ describe('PersistentConversationDock', () => {
     expect(screen.getByRole('button', { name: 'Tool one' })).toBeVisible();
     expect(screen.getByText('Sections slot')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Close conversation' })).toHaveClass('wb-rail-fold');
-    expect(document.documentElement.style.getPropertyValue('--conversation-offset')).toBe('');
 
     rerender(
       <PanelSlotsProvider>
