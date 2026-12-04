@@ -200,6 +200,15 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
   if (await page.getByText(/whatsapp is connected to this relationship/i).isVisible().catch(() => false)) {
     return;
   }
+  // The platform confirms a WhatsApp link only during guest service hours (09:00 to 21:00 India time) and answers "we are closed"
+  // at other times. That is a product rule, so the run says so instead of failing, and spends none of the portal's link allowance.
+  const indiaMinutes = (() => {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    return Number(parts.find((part) => part.type === "hour")?.value) * 60 + Number(parts.find((part) => part.type === "minute")?.value);
+  })();
+  if (indiaMinutes < 9 * 60 || indiaMinutes >= 21 * 60) {
+    throw new BlockedByFlag("the WhatsApp link can only be confirmed during guest service hours, 09:00 to 21:00 India time (03:30 to 15:30 UTC); run again then (owner: author)");
+  }
   await page.getByRole("button", { name: /start whatsapp link/i }).click();
   const approve = page.getByRole("button", { name: /approve linking this number/i });
   const alreadyLinked = page.getByText(/your number is linked/i);
