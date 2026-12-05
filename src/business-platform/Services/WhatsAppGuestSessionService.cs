@@ -846,12 +846,15 @@ public sealed class WhatsAppGuestSessionService(
             );
             return WhatsAppAccountLinkInstruction.ConfirmedNotice;
         }
-        catch (IdentityActionDeniedException)
+        catch (Exception exception)
+            when (exception is IdentityActionDeniedException or IdentityResourceNotFoundException)
         {
-            return WhatsAppAccountLinkInstruction.DeniedNotice;
-        }
-        catch (IdentityResourceNotFoundException)
-        {
+            // Name the refusing check (exception type and code location only, never message content or a phone number).
+            logger?.LogWarning(
+                "WhatsApp account link not confirmed: {Reason} at {Site}",
+                exception.GetType().Name,
+                exception.StackTrace?.Split('\n', 2)[0].Trim()
+            );
             return WhatsAppAccountLinkInstruction.DeniedNotice;
         }
     }
