@@ -664,6 +664,11 @@ public sealed class WhatsAppGuestSessionService(
                 }
                 await noticeTransaction.CommitAsync(ct);
             }
+            logger?.LogInformation(
+                "WhatsApp guest consent step: renewal={Renewal} recorded={Recorded}",
+                renewalRequired,
+                consentedThisMessage
+            );
             return new(
                 proof.MessageId,
                 renewalRequired ? "CONSENT_REQUIRED"
@@ -844,6 +849,7 @@ public sealed class WhatsAppGuestSessionService(
                 proof,
                 ct
             );
+            logger?.LogInformation("WhatsApp account link confirmed");
             return WhatsAppAccountLinkInstruction.ConfirmedNotice;
         }
         catch (Exception exception)

@@ -232,8 +232,8 @@ async function linkSandboxNumber(
     mark("link started and approved in the portal");
   }
   // The portal limits link actions to 10 per hour per address, so: the consent question and answer, the confirmation, then a few
-  // spaced status checks (and one repeat of the confirmation, which the platform treats as a safe replay) rather than a check per message.
-  const sends = linked ? [] : [confirmation, "YES", confirmation];
+  // spaced status checks (the Demo activation also admits only 6 inbound messages a minute, so sends are paced 11 s apart) (and one repeat of the confirmation, which the platform treats as a safe replay) rather than a check per message.
+  const sends = linked ? [] : [confirmation, "YES"];
   const send = async (text: string, index: number) => {
     const sent = await sendInbound(run.fetchImpl, {
       ...config,
@@ -248,9 +248,14 @@ async function linkSandboxNumber(
   };
   for (const [index, text] of sends.entries()) {
     await send(text, index + 1);
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(11_000);
   }
-  for (const waitMs of linked ? [] : [2000, 6000, 12000]) {
+  // Two exchanges fill the activation's 6-events-a-minute budget (a third message gets a rate-limit notice, not the confirmation), so the confirmation waits out the minute.
+  if (!linked) {
+    await page.waitForTimeout(62_000);
+    await send(confirmation, 3);
+  }
+  for (const waitMs of linked ? [] : [3000, 8000, 20_000]) {
     await page.waitForTimeout(waitMs);
     const check = page.getByRole("button", { name: /check link status/i });
     if (await check.isVisible().catch(() => false)) {
@@ -261,9 +266,6 @@ async function linkSandboxNumber(
       linked = true;
       break;
     }
-    if (waitMs === 6000) {
-      await send(confirmation, 4);
-    }
   }
   if (!linked) {
     const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
@@ -272,11 +274,16 @@ async function linkSandboxNumber(
   mark("number linked");
   await page.locator("#whatsapp-relationship").selectOption(relationshipId);
   await page.getByRole("checkbox").check();
+  const attached = page.waitForResponse((reply) => reply.request().method() === "POST" && reply.url().includes("whatsapp-channel"), { timeout: 45_000 });
   await page.getByRole("button", { name: /approve whatsapp channel access/i }).click();
+  const answer = await attached.catch(() => undefined);
+  if (answer !== undefined && !answer.ok()) {
+    throw new Error(`channel access was refused: HTTP ${answer.status()} ${(await answer.text().catch(() => "")).slice(0, 300)}`);
+  }
   try {
     await page.getByText(/whatsapp is connected to this relationship/i).waitFor({ state: "visible", timeout: 45_000 });
   } catch (error) {
-    const seen = (await bodyText(page)).replace(/\s+/g, " ").slice(0, 300);
+    const seen = (await page.locator('[role="alert"]').allInnerTexts().catch(() => [])).join(" | ").replace(/\s+/g, " ").slice(0, 400);
     throw new Error(`channel access was not approved: ${seen}`, { cause: error });
   }
   mark("channel approved");
