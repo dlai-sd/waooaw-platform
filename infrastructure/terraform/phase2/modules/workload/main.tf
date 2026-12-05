@@ -1136,7 +1136,8 @@ resource "azurerm_container_app" "pgbouncer" {
         # warm backends per role and release idle ones after 30 s. Run 39557651135 measured a healthy
         # Demo at 26 steady-state backends with 8/2 pools and a 300 s idle hold. Two per role was too few for
         # the Business Platform: its background workers and one webhook starved each other (query_wait_timeout,
-        # webhook 500) on 2026-12-05, so Demo allows four. Postgres B1ms allows 50 connections; the peak was 17.
+        # webhook 500) on 2026-12-05, so Demo allows four. Measured peaks: 17 to 21 backends at two per role, 24 at four
+        # (26 at six), inside the 25 usable Postgres slots.
         name  = "PGBOUNCER_DEFAULT_POOL_SIZE"
         value = var.environment == "demo" ? "4" : "80"
       }

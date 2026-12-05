@@ -97,8 +97,10 @@ def test_pgbouncer_is_digest_pinned_private_and_zero_idle() -> None:
     assert "max_waiting_clients" in workload
     assert "minimum_postgresql_headroom" in workload
     # Demo pools are sized for one replica per application; run 39557651135 measured 26 steady-state
-    # backends against 25 usable slots with the former 8/2 pools and 300 s idle hold.
-    assert 'value = var.environment == "demo" ? "2" : "80"' in workload
+    # backends against 25 usable slots with the former 8/2 pools and 300 s idle hold. Two per role then starved the
+    # Business Platform on 2026-12-05 (query_wait_timeout, webhook 500). Measured peaks on Demo: 17 to 21 backends
+    # at 2 per role, 24 to 26 at 6, 24 at 4; so 4 per role stays inside the 25 usable slots.
+    assert 'value = var.environment == "demo" ? "4" : "80"' in workload
     assert 'value = var.environment == "demo" ? "0" : "20"' in workload
     assert 'value = var.environment == "demo" ? "30" : "300"' in workload
     assert 'value = var.environment == "demo" ? "2" : "5"' in workload
