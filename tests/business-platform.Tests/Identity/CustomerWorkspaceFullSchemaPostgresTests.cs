@@ -18,7 +18,9 @@ public sealed class CustomerWorkspaceFullSchemaPostgresTests
         var initDirectory = Path.GetDirectoryName(
             RepositoryPaths.Resolve("infrastructure/postgres/init/01-schemas.sql")
         )!;
-        await using var postgres = new Testcontainers.PostgreSql.PostgreSqlBuilder("pgvector/pgvector:pg16")
+        await using var postgres = new Testcontainers.PostgreSql.PostgreSqlBuilder(
+            "pgvector/pgvector:pg16"
+        )
             .WithDatabase("waooaw")
             .WithUsername("waooaw")
             .WithPassword("synthetic-full-schema-password")
@@ -994,6 +996,44 @@ public sealed class CustomerWorkspaceFullSchemaPostgresTests
                 reassign.ExecuteNonQueryAsync()
             );
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, failure.SqlState);
+        }
+
+        // A web-only contribution (the profile notice, operation notices) is stored as NOT_REQUIRED; the WC-120 check refused it.
+        // Foreign keys are skipped for the probe rows; check constraints are not.
+        await using (
+            var replica = new NpgsqlCommand("SET session_replication_role = replica", connection)
+        )
+            await replica.ExecuteNonQueryAsync();
+        foreach (
+            var (state, accepted) in new[]
+            {
+                ("NOT_REQUIRED", true),
+                ("ACCEPTED", true),
+                ("BOGUS", false),
+            }
+        )
+        {
+            await using var insert = new NpgsqlCommand(
+                $"""
+                INSERT INTO business.conversation_messages
+                    (tenant_id, conversation_id, relationship_id, sequence, actor, channel, content_json,
+                     delivery_state, processing_state, evidence_state)
+                VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'SYSTEM', 'WEB', '[]'::jsonb,
+                     '{state}', 'COMPLETED', 'PENDING')
+                """,
+                connection
+            );
+            if (accepted)
+                Assert.Equal(1, await insert.ExecuteNonQueryAsync());
+            else
+                Assert.Equal(
+                    "conversation_messages_delivery_check",
+                    (
+                        await Assert.ThrowsAsync<PostgresException>(() =>
+                            insert.ExecuteNonQueryAsync()
+                        )
+                    ).ConstraintName
+                );
         }
     }
 }
