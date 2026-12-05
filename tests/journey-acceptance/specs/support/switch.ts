@@ -9,7 +9,7 @@ import type { StepResult } from "../../lib/step.ts";
 import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
 import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
 import type { StepContext } from "./acceptance.ts";
-import { bodyText, existingRelationshipId, settle, startTrial } from "./ui.ts";
+import { bodyText, existingRelationshipId, sandboxNumberFor, settle, startTrial } from "./ui.ts";
 
 export const OWNER = "(owner: Founder deploys, author reads back)";
 
@@ -193,7 +193,13 @@ export class Switch {
  * send the confirmation message from the number, then approve channel access for the relationship with consent.
  * Customer A registered with the sandbox number, which is what the portal link asks for.
  */
-async function linkSandboxNumber(context: StepContext, page: Page, relationshipId: string, config: DriverConfig, mark: (what: string) => void): Promise<void> {
+async function linkSandboxNumber(
+  context: StepContext,
+  page: Page,
+  relationshipId: string,
+  config: DriverConfig,
+  mark: (what: string) => void,
+): Promise<void> {
   const { run } = context;
   await page.goto("/profile");
   await settle(page);
@@ -225,32 +231,43 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
     confirmation = await page.getByLabel("WhatsApp confirmation message").inputValue();
     mark("link started and approved in the portal");
   }
+  // The portal limits link actions to 10 per hour per address, so: the consent question and answer, the confirmation, then a few
+  // spaced status checks (and one repeat of the confirmation, which the platform treats as a safe replay) rather than a check per message.
   const sends = linked ? [] : [confirmation, "YES", confirmation];
-  for (const [index, text] of sends.entries()) {
+  const send = async (text: string, index: number) => {
     const sent = await sendInbound(run.fetchImpl, {
       ...config,
       sandboxNumbers: [config.sandboxNumber],
       from: config.sandboxNumber,
-      messageId: `wamid.acc-${run.state.runId}-link-${index + 1}-${ATTEMPT}`,
+      messageId: `wamid.acc-${run.state.runId}-link-${index}-${ATTEMPT}`,
       text,
     });
     if (sent.status !== 200) {
       throw new Error(`the WhatsApp webhook answered HTTP ${sent.status} for the link confirmation`);
     }
-    await page.waitForTimeout(3000);
+  };
+  for (const [index, text] of sends.entries()) {
+    await send(text, index + 1);
+    await page.waitForTimeout(2500);
+  }
+  for (const waitMs of linked ? [] : [2000, 6000, 12000]) {
+    await page.waitForTimeout(waitMs);
     const check = page.getByRole("button", { name: /check link status/i });
     if (await check.isVisible().catch(() => false)) {
       await check.click();
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(1500);
     }
     if (await page.getByText(/your number is linked/i).isVisible().catch(() => false)) {
       linked = true;
       break;
     }
+    if (waitMs === 6000) {
+      await send(confirmation, 4);
+    }
   }
   if (!linked) {
     const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
-    throw new Error(`the sandbox number did not become linked: ${section.replace(/\s+/g, " ").slice(0, 500)}`);
+    throw new Error(`the sandbox number did not become linked; the portal showed: ${section.replace(/\s+/g, " ").slice(0, 300)}`);
   }
   mark("number linked");
   await page.locator("#whatsapp-relationship").selectOption(relationshipId);
@@ -266,11 +283,16 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
 }
 
 export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
-  const { config, missing } = driverConfig(process.env);
-  if (config === undefined) {
+  const { config: configured, missing } = driverConfig(process.env);
+  if (configured === undefined) {
     throw new BlockedByFlag(`the WhatsApp driver is not configured (${missing.join(", ")}) ${OWNER}`);
   }
   const { run } = context;
+  const customerA = run.state.customers.A;
+  if (customerA === undefined) {
+    throw new BlockedByFlag("synthetic customer is not provisioned");
+  }
+  const config: DriverConfig = { ...configured, sandboxNumber: sandboxNumberFor(customerA) };
   const { page } = await context.customer("A");
   const mark = (what: string) => process.stderr.write(`[switch ${journey}] ${new Date().toISOString().slice(11, 19)} ${what}\n`);
   mark("customer ready");
@@ -290,10 +312,6 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   mark("token read");
   await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
   mark("recipient registered");
-  if (run.value("whatsappLinked") !== "yes") {
-    await linkSandboxNumber(context, page, relationshipId, config, mark);
-    run.setValue("whatsappLinked", "yes");
-  }
   const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
   // The web exposes no tenant or participant identifier (and should not), so the platform finds the synthetic tenant from the run
   // and the relationship, and returns the tenant id for the outbound read.
@@ -309,7 +327,13 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   if (seeded.status !== 200 || seeded.tenantId === undefined || seeded.itemsStored !== items.length) {
     throw new Error(`the acceptance seeding route answered HTTP ${seeded.status} and stored ${seeded.itemsStored} of ${items.length} items`);
   }
-  return new Switch(context, page, journey, relationshipId, seeded.tenantId, config, token, items.map((item) => item.title));
+  const seededTenant = seeded.tenantId;
+  mark("plan seeded");
+  if (run.value("whatsappLinked") !== "yes") {
+    await linkSandboxNumber(context, page, relationshipId, config, mark);
+    run.setValue("whatsappLinked", "yes");
+  }
+  return new Switch(context, page, journey, relationshipId, seededTenant, config, token, items.map((item) => item.title));
 }
 
 /** Runs a journey on a seeded subject and always tidies the seeded items, whatever the outcome. */
