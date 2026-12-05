@@ -40,6 +40,11 @@ export interface Call {
   json?: unknown;
 }
 
+// The Demo activation admits 6 WhatsApp events a minute, replies included, and a message costs 2 to 3 of them, so the driver
+// lets a minute pass between messages. A message past the cap is refused with HTTP 503 whatever the product does.
+const MESSAGE_SPACING_MS = 62_000;
+let lastMessageAt = 0;
+
 export const theme = (key: string, title: string): SeedItem => ({ key, kind: "PLAN_NODE", levelId: "MASTER_THEME", title, body: "Seeded month theme" });
 export const post = (key: string, title: string): SeedItem => ({ key, kind: "CONTENT", levelId: null, title, body: "Seeded draft post" });
 
@@ -92,6 +97,9 @@ export class Switch {
   /** Sends one signed inbound message from the sandbox number and returns the reply texts the platform recorded. */
   async say(text: string, options: { messageId?: string; timestamp?: number; attempts?: number } = {}): Promise<string[]> {
     const { run } = this.context;
+    const wait = MESSAGE_SPACING_MS - (Date.now() - lastMessageAt);
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    lastMessageAt = Date.now();
     const after = await this.lastSequence();
     this.counter += 1;
     const sent = await sendInbound(run.fetchImpl, {

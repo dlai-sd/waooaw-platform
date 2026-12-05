@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -53,7 +54,8 @@ public sealed class RelationshipWorkspaceController(
     PerformanceReviewService? performanceReviews = null,
     IdentityService? identity = null,
     CustomerIdentityJourneyService? customerJourney = null,
-    WhatsAppJourneyService? whatsAppJourney = null
+    WhatsAppJourneyService? whatsAppJourney = null,
+    ISyntheticVerificationCode? syntheticCustomers = null
 ) : ControllerBase
 {
     private static readonly string[] SectionTypes =
@@ -75,7 +77,15 @@ public sealed class RelationshipWorkspaceController(
     {
         if (identity is null || customerJourney is null || whatsAppJourney is null)
             return WorkspaceProblem(503, "WHATSAPP_CHANNEL_BINDING_UNAVAILABLE");
-        if (!HasFreshAal3())
+        if (
+            !HasFreshAal3()
+            && !await SyntheticFreshSignIn.IsAsync(
+                User,
+                syntheticCustomers,
+                DateTimeOffset.UtcNow,
+                cancellationToken
+            )
+        )
             return WorkspaceProblem(403, "IDENTITY_STEP_UP_REQUIRED");
         if (request.IdentityAccountLinkId == Guid.Empty || !request.ConsentToRelationshipChannel)
             return WorkspaceProblem(400, "WHATSAPP_CHANNEL_CONSENT_REQUIRED");
@@ -134,16 +144,19 @@ public sealed class RelationshipWorkspaceController(
                 )
             );
         }
-        catch (IdentityResourceNotFoundException)
+        catch (IdentityResourceNotFoundException exception)
         {
+            LogChannelRefusal(exception);
             return WorkspaceProblem(404, "IDENTITY_RESOURCE_NOT_ACCESSIBLE");
         }
-        catch (IdentityActionDeniedException)
+        catch (IdentityActionDeniedException exception)
         {
+            LogChannelRefusal(exception);
             return WorkspaceProblem(404, "IDENTITY_RESOURCE_NOT_ACCESSIBLE");
         }
-        catch (ConstitutionalActionDeniedException)
+        catch (ConstitutionalActionDeniedException exception)
         {
+            LogChannelRefusal(exception);
             return WorkspaceProblem(403, "IDENTITY_ACTION_DENIED");
         }
         catch (KeyNotFoundException)
@@ -1531,6 +1544,16 @@ public sealed class RelationshipWorkspaceController(
 
     private bool TryGetParticipantId(out Guid participantId) =>
         CustomerParticipant.TryGetId(HttpContext, out participantId);
+
+    // Names the refusing check (exception type and first code location only, never message content, ids or a phone number).
+    private void LogChannelRefusal(Exception exception) =>
+        HttpContext
+            .RequestServices.GetService<ILogger<RelationshipWorkspaceController>>()
+            ?.LogWarning(
+                "WhatsApp channel approval refused: {Reason} at {Site}",
+                exception.GetType().Name,
+                exception.StackTrace?.Split('\n', 2)[0].Trim()
+            );
 
     private bool HasFreshAal3()
     {

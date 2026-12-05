@@ -712,7 +712,12 @@ public sealed class CustomerWorkspaceProvisioningService
         CancellationToken ct
     )
     {
-        var accountId = Guid.NewGuid();
+        var accountId =
+            _syntheticTenants is not null
+            && Guid.TryParse(proof.Actor.Subject, out var syntheticAccountId)
+            && await _syntheticTenants.IsSyntheticAsync(db, proof.Actor, ct)
+                ? syntheticAccountId
+                : Guid.NewGuid();
         var tenantId = Guid.NewGuid();
         while (tenantId == accountId)
             tenantId = Guid.NewGuid();

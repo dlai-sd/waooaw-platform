@@ -400,6 +400,24 @@ public sealed class SyntheticAcceptanceRegistryPostgresTests : IAsyncLifetime
             await ScalarAsync<long>("SELECT count(*) FROM business.synthetic_tenants")
         );
 
+        // The same registry answers "is this subject synthetic" for provisioning (current registrations only; off means no).
+        await using (var db = Factory().CreateDbContext())
+        {
+            Assert.True(
+                await inheritance.IsSyntheticAsync(db, Actor("subject-label-0001"), default)
+            );
+            Assert.False(
+                await inheritance.IsSyntheticAsync(db, Actor("subject-real-0001"), default)
+            );
+            Assert.False(
+                await inheritance.IsSyntheticAsync(db, Actor("subject-label-0002"), default)
+            );
+            Assert.False(
+                await Inheritance(enabled: false)
+                    .IsSyntheticAsync(db, Actor("subject-label-0001"), default)
+            );
+        }
+
         // An expired registration labels nothing, and labelling the same tenant twice keeps one row.
         _time.Now = Start
             .Add(PostgresSyntheticAcceptanceRegistry.RegistrationLifetime)
