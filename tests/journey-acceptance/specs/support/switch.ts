@@ -9,7 +9,7 @@ import type { StepResult } from "../../lib/step.ts";
 import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
 import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
 import type { StepContext } from "./acceptance.ts";
-import { bodyText, existingRelationshipId, sandboxNumberFor, settle, startTrial } from "./ui.ts";
+import { bodyText, existingRelationshipId, sandboxNumberFor, settle, signIn, startTrial } from "./ui.ts";
 
 export const OWNER = "(owner: Founder deploys, author reads back)";
 
@@ -292,6 +292,32 @@ async function linkSandboxNumber(
     throw new Error(`the sandbox number did not become linked; the portal showed: ${section.replace(/\s+/g, " ").slice(0, 300)}`);
   }
   mark("number linked");
+  // Approving channel access needs a sign-in made in the last 5 minutes (ADR-060 Amendment 1). The portal says so ("A fresh
+  // sign-in is required") and the customer signs in again; here that is a new browser context, which Keycloak always asks to sign in.
+  // Nothing reads the synthetic label to relax the check: the customer proves the fresh sign-in the way a real one does.
+  const customer = run.state.customers.A;
+  const savedLinkId = await page.evaluate(() => sessionStorage.getItem("waooaw:whatsapp-account-link-id"));
+  if (customer === undefined || savedLinkId === null) {
+    throw new Error("the linked number or the customer is not available for the channel approval");
+  }
+  const freshContext = await context.browser.newContext({ baseURL: run.profile.origins.web });
+  run.observe(freshContext, "A");
+  await run.correlate(freshContext);
+  try {
+    const fresh = await freshContext.newPage();
+    await signIn(fresh, customer);
+    await fresh.goto("/profile");
+    await fresh.evaluate((id) => sessionStorage.setItem("waooaw:whatsapp-account-link-id", id), savedLinkId);
+    await fresh.reload();
+    await settle(fresh);
+    await approveChannelAccess(fresh, relationshipId);
+  } finally {
+    await freshContext.close();
+  }
+  mark("channel approved");
+}
+
+async function approveChannelAccess(page: Page, relationshipId: string): Promise<void> {
   await page.locator("#whatsapp-relationship").selectOption(relationshipId);
   await page.getByRole("checkbox").check();
   const attached = page.waitForResponse((reply) => reply.request().method() === "POST" && reply.url().includes("whatsapp-channel"), { timeout: 45_000 });
@@ -306,7 +332,6 @@ async function linkSandboxNumber(
     const seen = (await page.locator('[role="alert"]').allInnerTexts().catch(() => [])).join(" | ").replace(/\s+/g, " ").slice(0, 400);
     throw new Error(`channel access was not approved: ${seen}`, { cause: error });
   }
-  mark("channel approved");
 }
 
 export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
