@@ -268,3 +268,22 @@ def test_the_provisioning_client_secret_is_read_from_the_acceptance_vault_by_the
     demo = (ROOT / "infrastructure/terraform/phase2/environments/demo/workload/main.tf").read_text(encoding="utf-8")
     assert "outputs.acceptance_key_vault_id" in demo and "outputs.acceptance_key_vault_uri" in demo
     assert "  acceptance_provisioner_enabled           = true\n" in demo
+
+
+def test_the_synthetic_idp_claim_exists_only_where_the_provisioner_is_enabled_and_only_demo_enables_it() -> None:
+    # ADR-060 Amendment 1: a fresh Google sign-in counts for a customer's channel approval, so the admin-only attribute that
+    # becomes the idp claim for a password-only synthetic user must never exist outside the Demo realm.
+    workload = ROOT / "infrastructure/terraform/phase2"
+    provisioner = (workload / "modules/workload/acceptance-provisioner.tf").read_text(encoding="utf-8")
+    mappers = provisioner.split("acceptance_synthetic_idp_mappers = ", 1)[1].split("\n  ] : []", 1)[0]
+    assert mappers.startswith("var.acceptance_provisioner_enabled ? [")
+    enabling = sorted(
+        str(path.relative_to(workload))
+        for path in workload.rglob("*.tf")
+        if "acceptance_provisioner_enabled" in path.read_text(encoding="utf-8") and "/modules/" not in str(path)
+    )
+    assert enabling == ["environments/demo/workload/main.tf"]
+    for environment in ("uat", "prod"):
+        for path in (workload / "environments" / environment).rglob("*"):
+            if path.is_file() and path.suffix in {".tf", ".tfvars"}:
+                assert "acceptance_provisioner_enabled" not in path.read_text(encoding="utf-8"), path

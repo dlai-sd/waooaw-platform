@@ -152,3 +152,23 @@ for the second.
 | F2 | The step-up start for a Google session carries `kc_idp_hint`, `prompt=select_account login`, `max_age=0` and no `acr_values`; for any other session it is unchanged |
 | F3 | The migration job never runs `kc.sh import --file ... --override true`, reads users out before it imports, checks the import on a throwaway database, and reads users back |
 | F4 | After two imports and after a database reset the Founder user keeps the same subject and sign-in |
+
+## Amendment 1 — Customer channel approval (2026-12-05, WC-196, Enterprise Architect ruling)
+
+§A is extended by one case. A signed-in customer holding the OWNER role on their own membership may approve WhatsApp channel
+access (ADR-023 Tier 4, portal) with a fresh Google sign-in: `auth_time` at most 5 minutes old, `idp` exactly `google`, and a
+verified email. The explicit `AAL3_FRESH` claim and a strong sign-in (assurance level 2 or 3 with a one-time-code, multi-factor
+or WebAuthn method) stay accepted. The rule applies only to that approval (`CustomerChannelApprovalStepUp`), never to lifecycle
+or payment actions, to any other customer action, or to any other role; `HasLifecycleStepUp` and the workspace actions that
+use `HasFreshAal3` are unchanged. The Keycloak flow is unchanged. The existing confirmed-phone-link check on the token subject
+stays.
+
+Residual risk: Google does not report whether 2-step verification was used, and `select_account` on a shared unlocked device
+is one click. The 5-minute window and the OWNER-only scope are the mitigations.
+
+Open gap (separate Work Contract): the workspace actions that use `HasFreshAal3` still need a claim no customer token carries.
+
+| ID | Added fitness check |
+|---|---|
+| F5 | `CustomerChannelApprovalStepUp` is true for a fresh Google sign-in of the OWNER with a verified email, a strong sign-in, or the explicit assurance; false for a stale sign-in, a fresh sign-in that is not Google, a non-OWNER, an unverified or missing email, another provider, or an assurance-2 claim without a strong method |
+| F6 | The Keycloak attribute `synthetic_idp` is admin-only and its mapper exists only where `acceptance_provisioner_enabled` is set, which only the Demo environment sets (`tests/pipeline/test_acceptance_infrastructure.py`) |

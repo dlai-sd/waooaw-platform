@@ -54,12 +54,12 @@ public sealed class WhatsAppRelationshipOutboxLeaseTests
         var candidate = new WhatsAppRelationshipRoute
         {
             ServiceTenantId = authority.TenantId, TenantId = Guid.NewGuid(),
-            BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(),
+            BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(), AccountId = Guid.NewGuid(),
             SenderHash = authority.RecipientBindingDigest,
         };
         var route = new WhatsAppCurrentRelationshipRoute(
             authority.TenantId, "demo", candidate.SenderHash, candidate.TenantId,
-            candidate.BindingId, Guid.NewGuid(), candidate.ActorId, "EMPLOYER", Guid.NewGuid(), 1);
+            candidate.BindingId, Guid.NewGuid(), candidate.AccountId, "EMPLOYER", Guid.NewGuid(), 1);
         await using (var directorySchema = new NpgsqlCommand(
             """
             CREATE ROLE bp_owner NOLOGIN NOBYPASSRLS;

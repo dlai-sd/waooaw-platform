@@ -274,7 +274,8 @@ public sealed class TenantDbConnectionInterceptorPostgresTests : IAsyncLifetime
         var candidate = new WhatsAppRelationshipRoute
         {
             ServiceTenantId = serviceTenant, TenantId = customerTenant,
-            BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(), SenderHash = new string('a', 64),
+            BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(), AccountId = Guid.NewGuid(),
+            SenderHash = new string('a', 64),
         };
         using var service = execution.Begin();
         await using var db = new TenantProbeDbContext(options);
@@ -284,7 +285,7 @@ public sealed class TenantDbConnectionInterceptorPostgresTests : IAsyncLifetime
             var authority = gate.RequireActive(DateTimeOffset.UtcNow);
             var route = new WhatsAppCurrentRelationshipRoute(
                 serviceTenant, authority.Environment, candidate.SenderHash, customerTenant,
-                candidate.BindingId, Guid.NewGuid(), candidate.ActorId, "EMPLOYER", Guid.NewGuid(), 1);
+                candidate.BindingId, Guid.NewGuid(), candidate.AccountId, "EMPLOYER", Guid.NewGuid(), 1);
             execution.ConfirmRelationshipRoute(route);
             Assert.Equal([customerTenant], await db.TenantProbes.Select(value => value.TenantId).ToArrayAsync());
             db.Add(new TenantProbe { Id = Guid.NewGuid(), TenantId = customerTenant, Value = "route-owned" });

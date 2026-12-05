@@ -99,6 +99,15 @@ only from the verified `(iss, sub)` membership (ADR-003), never from a caller-su
 - Residual risk: the provisioning client can act on any realm user at the Keycloak layer; the controls in
   item 2 reduce but do not remove that. Demo and UAT only.
 
+## Amendment 1 — Interim deviation removed (2026-12-05, WC-196, Enterprise Architect ruling)
+
+PR #695 let a registered synthetic customer pass the step-up check for WhatsApp channel approval and gave its account its identity
+subject as id. Reading the marker to relax a control breached decision 3 and 4 (the marker never skips a control). Both were
+acceptance-only, refused in Production, and are removed in IB-206. The synthetic customer now proves a fresh sign-in the way a
+real one does (the `idp=google` attribute set by the provisioner plus a sign-in in a new browser context), under ADR-060
+Amendment 1. No code outside the registry, metrics and delivery paths reads the marker. Evidence for such a run must say that
+the Google path was simulated by the provisioner attribute.
+
 ## Security And Exit
 
 The provisioning client holds `manage-users` and nothing else: no product, billing or deployment

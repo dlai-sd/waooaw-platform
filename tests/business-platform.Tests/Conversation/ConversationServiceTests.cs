@@ -2,6 +2,7 @@
 // constitutional_basis: C-001, C-005, C-023, C-026, C-049, C-059, C-063, C-076
 
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -1273,9 +1274,9 @@ public sealed class ConversationServiceTests
         );
         var durableEvent = Assert.Single(durableEvents);
         var controller = CreateController(context, context.TenantId, context.ParticipantId);
-        await using var responseBody = new MemoryStream();
+        using var streamCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await using var responseBody = new CancelAfterHeartbeatStream(streamCancellation);
         controller.Response.Body = responseBody;
-        using var streamCancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             controller.StreamAsync(context.RelationshipId, null, streamCancellation.Token)
@@ -1886,4 +1887,22 @@ public sealed class ConversationServiceTests
         Guid ParticipantId,
         Guid RelationshipId
     );
+
+    // Cancels once the first heartbeat frame is flushed, so the test does not depend on how fast the host runs.
+    private sealed class CancelAfterHeartbeatStream(CancellationTokenSource cancellation)
+        : MemoryStream
+    {
+        public override async Task FlushAsync(CancellationToken cancellationToken)
+        {
+            await base.FlushAsync(cancellationToken);
+            if (
+                Encoding
+                    .UTF8.GetString(ToArray())
+                    .Contains("event: heartbeat\n", StringComparison.Ordinal)
+            )
+            {
+                await cancellation.CancelAsync();
+            }
+        }
+    }
 }

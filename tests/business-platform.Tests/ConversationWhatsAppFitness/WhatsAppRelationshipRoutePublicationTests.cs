@@ -33,7 +33,10 @@ public sealed class WhatsAppRelationshipRoutePublicationTests
         Assert.Equal(binding.BoundEvidenceId, route.BoundEvidenceId);
         Assert.Equal(link, route.IdentityLinkId);
         Assert.Equal(proof.Actor!.Issuer, route.ActorIssuer);
-        Assert.Equal(binding.ParticipantId, route.ActorId);
+        // The identity subject and the participant (the membership account) are different ids for a real customer.
+        Assert.Equal(Guid.Parse(proof.Actor.Subject), route.ActorId);
+        Assert.NotEqual(route.ActorId, route.AccountId);
+        Assert.Equal(binding.ParticipantId, route.AccountId);
         Assert.Equal(proof.Membership!.AccountId, route.AccountId);
         Assert.Equal(proof.Membership.MembershipId, route.MembershipId);
         Assert.Equal(now, route.PublishedAt);
@@ -73,7 +76,7 @@ public sealed class WhatsAppRelationshipRoutePublicationTests
         var changedProof = proof with
         {
             Actor = change == "issuer"
-                ? new VerifiedCustomerActor("https://other.identity.test", binding.ParticipantId.ToString("D"))
+                ? new VerifiedCustomerActor("https://other.identity.test", proof.Actor!.Subject)
                 : proof.Actor,
             Membership = proof.Membership! with
             {
@@ -96,7 +99,7 @@ public sealed class WhatsAppRelationshipRoutePublicationTests
     [InlineData("membership")]
     [InlineData("tenant")]
     [InlineData("role")]
-    [InlineData("subject")]
+    [InlineData("subject-is-participant")]
     public async Task UnverifiedOrMismatchedPublicationHasNoEffect(string change)
     {
         var factory = new InMemoryEmploymentRelationshipFactory(Guid.NewGuid().ToString("N"));
@@ -105,12 +108,14 @@ public sealed class WhatsAppRelationshipRoutePublicationTests
         var original = Proof(binding);
         var proof = original with
         {
-            Actor = change == "actor" ? null : change == "subject"
-                ? new VerifiedCustomerActor(original.Actor!.Issuer, Guid.NewGuid().ToString("D"))
+            // Only the membership account is the participant: a subject that equals the participant proves nothing.
+            Actor = change == "actor" ? null : change == "subject-is-participant"
+                ? new VerifiedCustomerActor(original.Actor!.Issuer, binding.ParticipantId.ToString("D"))
                 : original.Actor,
             Membership = change == "membership" ? null : original.Membership! with
             {
                 TenantId = change == "tenant" ? Guid.NewGuid() : binding.TenantId,
+                AccountId = change == "subject-is-participant" ? Guid.NewGuid() : binding.ParticipantId,
                 Roles = change == "role" ? ["MANAGER"] : ["OWNER"],
             },
         };
@@ -139,9 +144,9 @@ public sealed class WhatsAppRelationshipRoutePublicationTests
 
     private static PortalPhoneAttachProof Proof(ChannelBinding binding) => new(
         binding.ParticipantId, "TIER_4_PORTAL_FRESH", DateTimeOffset.UtcNow, Guid.NewGuid(),
-        new VerifiedCustomerActor("https://identity.test", binding.ParticipantId.ToString("D")),
+        new VerifiedCustomerActor("https://identity.test", Guid.NewGuid().ToString("D")),
         new CustomerWorkspaceMembership(
-            AccountId: Guid.NewGuid(), TenantId: binding.TenantId,
+            AccountId: binding.ParticipantId, TenantId: binding.TenantId,
             MembershipId: Guid.NewGuid(), Roles: ["OWNER"])
     );
 }

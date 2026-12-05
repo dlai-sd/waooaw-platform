@@ -1400,7 +1400,7 @@ public sealed class WhatsAppJourneyServiceTests
             enableConversationService: true,
             identity: identity
         );
-        var participantId = Guid.Parse(actor.Subject);
+        var participantId = membership.AccountId;
         var relationshipId = Guid.NewGuid();
         await using (var seed = factory.CreateDbContext())
         {

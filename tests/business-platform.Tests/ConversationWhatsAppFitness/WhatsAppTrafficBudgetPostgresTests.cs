@@ -265,7 +265,7 @@ public sealed class WhatsAppTrafficBudgetPostgresTests
                 var candidate = new WhatsAppRelationshipRoute
                 {
                     ServiceTenantId = tenant, SenderHash = sender, TenantId = Guid.NewGuid(),
-                    BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(),
+                    BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(), AccountId = Guid.NewGuid(),
                 };
                 var row = new ConversationOutboxRecord
                 {
@@ -307,7 +307,7 @@ public sealed class WhatsAppTrafficBudgetPostgresTests
             using var customer = tenantScope.BeginRelationshipValidation(candidate);
             var current = new WhatsAppCurrentRelationshipRoute(
                 tenant, "demo", sender, candidate.TenantId, candidate.BindingId,
-                Assert.IsType<Guid>(request.RelationshipId), candidate.ActorId, "EVALUATOR",
+                Assert.IsType<Guid>(request.RelationshipId), candidate.AccountId, "EVALUATOR",
                 Assert.IsType<Guid>(request.ConversationId), 1);
             tenantScope.ConfirmRelationshipRoute(current);
             var mismatch = await Assert.ThrowsAsync<WhatsAppCapabilityUnavailableException>(() =>
@@ -352,7 +352,7 @@ public sealed class WhatsAppTrafficBudgetPostgresTests
             using var customer = tenantScope.BeginRelationshipValidation(candidate);
             var current = new WhatsAppCurrentRelationshipRoute(
                 tenant, "demo", sender, candidate.TenantId, candidate.BindingId,
-                Assert.IsType<Guid>(request.RelationshipId), candidate.ActorId, "EVALUATOR",
+                Assert.IsType<Guid>(request.RelationshipId), candidate.AccountId, "EVALUATOR",
                 Assert.IsType<Guid>(request.ConversationId), 1);
             tenantScope.ConfirmRelationshipRoute(current);
             var denied = await Assert.ThrowsAsync<WhatsAppCapabilityUnavailableException>(() =>
