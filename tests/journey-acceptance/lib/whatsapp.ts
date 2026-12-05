@@ -169,6 +169,7 @@ export interface SeedRequest {
   relationshipId: string;
   labels: string[];
   items: SeedItem[];
+  expectProfileGate?: boolean;
 }
 
 export interface SeededItem {
@@ -183,14 +184,20 @@ export interface SeededItem {
 export async function seedPlan(
   fetchImpl: FetchLike,
   options: AcceptanceRouteOptions & { request: SeedRequest },
-): Promise<{ status: number; tenantId: string | undefined; labelsConfirmed: number; itemsStored: number; items: SeededItem[] }> {
+): Promise<{ status: number; tenantId: string | undefined; labelsConfirmed: number; itemsStored: number; items: SeededItem[]; code?: string }> {
   const response = await fetchImpl(`${options.apiOrigin}/internal/v1/acceptance/runs/${options.runId}/operation-seed`, {
     method: "POST",
     headers: authorised(options.token, { "Content-Type": "application/json" }),
     body: JSON.stringify(options.request),
   });
   if (response.status !== 200) {
-    return { status: response.status, tenantId: undefined, labelsConfirmed: 0, itemsStored: 0, items: [] };
+    let code: string | undefined;
+    try {
+      code = (JSON.parse(await response.text()) as { code?: string }).code;
+    } catch {
+      code = undefined;
+    }
+    return { status: response.status, tenantId: undefined, labelsConfirmed: 0, itemsStored: 0, items: [], code };
   }
   const parsed = JSON.parse(await response.text()) as { tenantId?: string; labelsConfirmed?: number; itemsStored?: number; items?: SeededItem[] };
   return { status: response.status, tenantId: parsed.tenantId, labelsConfirmed: parsed.labelsConfirmed ?? 0, itemsStored: parsed.itemsStored ?? 0, items: parsed.items ?? [] };
