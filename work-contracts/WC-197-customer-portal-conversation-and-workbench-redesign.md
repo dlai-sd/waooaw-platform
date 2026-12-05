@@ -199,3 +199,33 @@ Direct executable evidence per requirement in the ledger: Docker web gate (biome
 - A model would read or decide for the customer without an approved version (C-048, C-063).
 - The selected ring cannot keep 3:1 contrast with the Founder's requested softness: stop and ask.
 - Implementation starts before the Founder authorizes it in the current session.
+
+## Implementation Record
+
+Founder authorized the build on 2026-12-05 ("you are authorized for implementation") with one rule: Docker testing runs once, after every story is written, and never after each story. A runbook addition from the Founder the same day: run synthetic customer testing on Docker after the mandatory engineering Docker tests. The Founder then added the left-behind parts of point 13 to this pull request (story S7), asking for surgical precision because it changes an API.
+
+| Story | Content | Requirements |
+|---|---|---|
+| S1 | Trial reply uses the customer's message and conversation progress, notice stated once; unread boundary counts only agent and system messages | R009, R010 |
+| S2 | Borderless messages, quiet status icon, suggestion chips, softer 2px selected ring, guide starter choices | R001, R006, R010, R011, R012 |
+| S3 | Logo 60px, navigation hidden until opened, four tools in the top bar | R002, R003, R013 |
+| S4 | "Open conversation" pending state, end date at the card's top right | R004, R005 |
+| S5 | Week status, status lists, editor tabs and sample text, wizard, Our Business, goal sheet, tuning panel | R006 to R008, R014 to R018 |
+| S7 | Customer-added business lines (one allowed item kind), per-platform detail rows and Add boxes, goal approval, tuning decisions, honest chat wording | R009, R015 to R017 |
+
+API changes, all additive: (1) the runtime start request gains an optional `inductionContext.answeredTurns` (runtime OpenAPI and schema); (2) the relationship summary gains `endsAt` and `endsKind` (Business Platform OpenAPI and generated client); (3) `POST items` accepts the kind `PROFILE_LABEL` for a customer, created unconfirmed. No table, migration, service or dependency was added; the DB already allows the kind.
+
+Where the build differs from the contract as written, so the Founder is not surprised:
+
+| Point | Built | Why |
+|---|---|---|
+| R003 | The three-line button is in the top bar beside the logo, not under it | The bar is 72px high and holds the 60px logo; a button under it would sit on the page |
+| R005 | The end date is the Trial's recorded expiry; for a Hire it is shown only when billing reports the Hire as ending | The platform holds no other authoritative end date for a running Hire |
+| R009 | The agent reads the customer's earlier-message count and asks the next open question. It does not claim to have noted the answer: it says to add it under Our Business | Saving a chat answer as a business fact needs the runtime to write to the Business Platform, a path that does not exist and is a separate decision |
+| R014 | The introduction text is platform wording for every agent, not read from one agent's manifest | Keeps agent-specific text out of the platform (WC-174 R033); what a given agent does is in its goal sheet |
+| R015 | A customer can add a business line through the existing create-item call (one more allowed kind); it starts unconfirmed and is approved on the profile page. Our Business has an Add box for every missing item, including each present platform's link, posting frequency and ad budget. PAN and financials are stored as typed and shown unmasked (Founder, Q3) | The agent's own induction question list is a closed, digest-pinned contract (17 requirements, set version 1.1.0, pinned by WC-116 and WC-174 tests); changing it is its own contract |
+| R015 | After "Check I have enough" a "Run my digital marketing assessment" button scores the ten areas of the agent's maturity assessment from the customer's own business lines by fixed rules, shows the lines used as evidence, uses no AI and saves nothing. "Business maturity assessment · Coming soon" is a separate button that does nothing until the Founder defines it | No platform call can run the agent's skills on demand today, and the agent's skill only adds up scores it is given. The rules are in the web code, a recorded exception to WC-174 R033 approved by the Founder on 2026-12-05; they move into the agent's own operation when it can be called. Local Ollama is ruled out for cost (Founder), so model-assisted scoring waits for the Founder Models list of WC-198 |
+| R016 | The goal sheet lists goals waiting for confirmation, each with "Approve goal: ..." that calls the existing goal decision; the sheet text is read-only | The platform approves goals per skill, not the sheet as one document |
+| R017 | Tune my performance shows suggested changes (the agent's digests with goal changes) with Approve and Decline through the existing digest decision, plus results and drafts waiting | Suggested changes exist only when the agent has produced a digest from results |
+
+The Founder Models registry and the customer model picker are WC-198, built in the same pull request.

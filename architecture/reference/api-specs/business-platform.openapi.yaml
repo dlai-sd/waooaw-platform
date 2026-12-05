@@ -7412,6 +7412,15 @@ components:
           format: date-time
           nullable: true
           description: The date a PAUSED Hire comes back, or the date an ENDING Hire ends.
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: WC-197 R005. The authoritative date this agent's Trial ends, or its ENDING Hire ends. Null when no end date is known. Clients must not derive it from local time.
+        endsKind:
+          type: string
+          nullable: true
+          description: TRIAL when endsAt is the end of the Trial, HIRE_ENDING when it is the end of a Hire billing reports as ending.
         nextActionLabel: { type: string, minLength: 1, maxLength: 80 }
         lastAuthoritativelyConfirmedAt: { type: string, format: date-time }
         resumeTarget: { $ref: "#/components/schemas/CustomerPortalDestinationV1" }

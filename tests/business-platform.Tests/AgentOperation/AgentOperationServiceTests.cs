@@ -672,6 +672,26 @@ public sealed class AgentOperationServiceTests
     }
 
     [Fact]
+    public async Task ACustomerCanAddABusinessLineThatWaitsForTheirConfirmation()
+    {
+        var harness = new Harness();
+
+        var created = await harness.CreateAsync("PROFILE_LABEL", "Annual revenue: 40 lakh");
+
+        Assert.Equal("PROFILE_LABEL", created.Kind);
+        Assert.Equal("INFERRED", created.State);
+        Assert.Equal("CUSTOMER_OWNED", created.AuthorState);
+        var confirmed = await harness.Service.ConfirmLabelAsync(
+            harness.Caller,
+            created.ItemId,
+            null,
+            null,
+            CancellationToken.None
+        );
+        Assert.Equal("CONFIRMED", confirmed.State);
+    }
+
+    [Fact]
     public async Task ACreateIsIdempotentAndCountedOnce()
     {
         var harness = new Harness();

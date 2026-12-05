@@ -1,5 +1,6 @@
 # Implements: architecture/reference/components/professional-runtime.md
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
+# Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # constitutional_basis: C-025 (PAAS exclusive), C-001 (Emergency Stop ≤250ms),
 #   C-059, C-063, ADR-015 (Temporal), ADR-018 (Emergency Stop signal)
 
@@ -434,6 +435,13 @@ def canonical_openapi() -> dict[str, Any]:
                         "operationalMandate": {"$ref": "#/components/schemas/OperationalMandateV1"},
                         "content": {"$ref": "#/components/schemas/ConversationExecutionTextV1"},
                         "activeGoalContextId": {"type": "string", "format": "uuid"},
+                        "inductionContext": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "description": "WC-197 R009. How many of the customer's earlier messages came before this one in the conversation.",
+                            "required": ["answeredTurns"],
+                            "properties": {"answeredTurns": {"type": "integer", "minimum": 0, "maximum": 10000}},
+                        },
                     },
                 },
                 "ProfessionalExecutionEventType": {

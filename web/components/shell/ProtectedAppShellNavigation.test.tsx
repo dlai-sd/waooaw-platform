@@ -13,8 +13,13 @@ jest.mock('@/components/conversation/PersistentConversationDock', () => ({ Persi
 jest.mock('./ExperienceControls', () => ({ ExperienceControls: () => null }));
 jest.mock('./RouteAwareEmergencyStop', () => ({ RouteAwareEmergencyStop: () => null }));
 jest.mock('./AppShell', () => ({
-  AppShell: ({ children, sideNavigation }: { children: ReactNode; sideNavigation: ReactNode }) => (
+  AppShell: ({
+    children,
+    sideNavigation,
+    navigationOpener,
+  }: { children: ReactNode; sideNavigation: ReactNode; navigationOpener?: ReactNode }) => (
     <>
+      {navigationOpener}
       {sideNavigation}
       <main>{children}</main>
     </>

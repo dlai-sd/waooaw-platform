@@ -1,4 +1,5 @@
 # Implements: architecture/reference/api-specs/professional-runtime.openapi.yaml §Conversation Execution
+# Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # constitutional_basis: C-023, C-059, C-063, C-076
 from __future__ import annotations
 
@@ -159,6 +160,12 @@ class OperationalMandateV1(AliasModel):
         return result
 
 
+class InductionContextV1(AliasModel):
+    """How many of the customer's earlier messages came before this one, so a Trial reply moves to the next question."""
+
+    answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
+
+
 class StartExecutionRequestV1(AliasModel):
     schema_version: Literal["1.0"] = Field(alias="schemaVersion")
     message_id: uuid.UUID = Field(alias="messageId")
@@ -167,6 +174,7 @@ class StartExecutionRequestV1(AliasModel):
     operational_mandate: OperationalMandateV1 = Field(alias="operationalMandate")
     content: ExecutionTextV1
     active_goal_context_id: uuid.UUID | None = Field(default=None, alias="activeGoalContextId")
+    induction_context: InductionContextV1 | None = Field(default=None, alias="inductionContext")
 
 
 class BatchExecutionSourceV1(AliasModel):

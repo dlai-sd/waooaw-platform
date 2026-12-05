@@ -1,0 +1,65 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-198
+contract_path: work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md
+contract_digest: f4d1da9e55871d66d95dc3d7e03897cf4982cbdcd12b02c3b7fd10f278ae63f4
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (biome, tsc, eslint, Jest with coverage, production build), Business Platform unit tests, idempotent init-chain lint and local run'
+  initial_state: new
+  dependencies: 'Founder direction of 2026-12-05; WC-148 provider credential registry; WC-197 in the same pull request'
+  residual_risk: 'No live provider is called; routing by the registry is a later contract'
+  completion_rule: 'The tests pass at the head recorded in the pull request body'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC198-R001
+    source: 'WC-198 Canonical Requirement Index, R001'
+    observable_outcome: 'business.llm_models exists with the listed columns and constraints, holds no secret, and the init file applies cleanly twice'
+    test_path_or_plan: 'Init-chain lint and local init run (apply, skip, forced re-apply)'
+    evidence_refs:
+      - infrastructure/postgres/init/99zzzzzzzz-wc198-01-llm-models.sql
+
+  - <<: *defaults
+    requirement_id: WC198-R002
+    source: 'WC-198 Canonical Requirement Index, R002'
+    observable_outcome: 'The Founder API lists, creates, updates and deletes models and refuses invalid input; setting a Trial default clears the previous one'
+    test_path_or_plan: 'Business Platform service and controller tests'
+    evidence_refs:
+      - src/business-platform/Services/LlmModelAdminService.cs
+
+  - <<: *defaults
+    requirement_id: WC198-R003
+    source: 'WC-198 Canonical Requirement Index, R003'
+    observable_outcome: 'A signed-in customer reads only enabled models with no endpoint or provider details'
+    test_path_or_plan: 'Business Platform service and controller tests'
+    evidence_refs:
+      - src/business-platform/Services/LlmModelAdminService.cs
+
+  - <<: *defaults
+    requirement_id: WC198-R004
+    source: 'WC-198 Canonical Requirement Index, R004'
+    observable_outcome: 'The Providers page has a Models tab that lists, adds, edits and deletes models in plain words with no secret on it'
+    test_path_or_plan: 'Jest tests of the tab'
+    evidence_refs:
+      - web/app/(application)/admin/providers/page.tsx
+
+  - <<: *defaults
+    requirement_id: WC198-R005
+    source: 'WC-198 Canonical Requirement Index, R005'
+    observable_outcome: 'The top-bar picker lists enabled models with name, version and cost level, remembers the choice in the browser and states that chat keeps the standard model for now'
+    test_path_or_plan: 'Jest tests of the picker'
+    evidence_refs:
+      - web/components/shell/ModelPicker.tsx
+      - web/app/api/models/route.ts
+
+  - <<: *defaults
+    requirement_id: WC198-R006
+    source: 'WC-198 Canonical Requirement Index, R006'
+    observable_outcome: 'No WC-198 story changes the AI Runtime, the Professional Runtime or a pinned inference binding'
+    test_path_or_plan: 'Diff scope check of the pull request'
+    evidence_refs:
+      - work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md

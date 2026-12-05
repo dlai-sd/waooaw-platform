@@ -1,4 +1,5 @@
 // Implements: architecture/reference/components/conversation-core.md § Public BP Contract; WC-134 R006
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R010
 // constitutional_basis: C-001, C-005, C-023, C-026, C-049, C-059, C-063
 
 using System.Diagnostics;
@@ -685,6 +686,7 @@ public sealed class ConversationService
                 value.TenantId == tenantId
                 && value.RelationshipId == relationshipId
                 && value.Sequence > readSequence
+                && value.Actor != "CUSTOMER"
             )
             .OrderBy(value => value.Sequence)
             .Select(value => (Guid?)value.MessageId)

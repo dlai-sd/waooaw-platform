@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-197
 contract_path: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md
-contract_digest: de5d8084fe59d8e6f76b5ac608fd9213e9bc8642346bf40ceedfb7031346249a
+contract_digest: 2d21e907411e62c60d8f3deabbcc6a2787a2542ac8c66506b3ce7853408ef33e
 implementation_scope: true
 result: PLANNED
 

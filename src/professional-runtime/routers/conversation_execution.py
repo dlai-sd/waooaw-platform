@@ -1,5 +1,6 @@
 # Implements: architecture/reference/components/conversation-core.md §4 Internal PR Execution and Stream Contract
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
+# Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # constitutional_basis: C-001, C-023, C-025, C-059, C-063, C-076; ADR-015, ADR-018, ADR-031
 from __future__ import annotations
 
@@ -582,14 +583,17 @@ async def _dispatch_trial_induction(
     correlation_id: uuid.UUID,
 ) -> None:
     """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action."""
+    answered_turns = body.induction_context.answered_turns if body.induction_context else 0
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
             execution_id=execution_id,
             idempotency_key=key,
             correlation_id=correlation_id,
+            customer_text=body.content.text,
+            answered_turns=answered_turns,
         )
-        text = render_reply(turn)
+        text = render_reply(turn, include_notice=answered_turns == 0)
     except TrialInductionError as error:
         logger.warning("Trial induction reply unavailable: code=%s adapter_code=%s", error.code, error.adapter_code)
         await handle.signal(

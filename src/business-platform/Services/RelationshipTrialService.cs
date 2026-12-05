@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-058-goal005-ae01-discover-trial-configure.md §WC058-04
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-04
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R005
 // constitutional_basis: C-023, C-026, C-049, C-059, C-088
 
 using System.Net;
@@ -410,6 +411,26 @@ public sealed class RelationshipTrialService(
             })
         );
         return statuses.ToDictionary(value => value.RelationshipId, value => value.Item2);
+    }
+
+    // WC197-R005: the end date the billing owner recorded when the Trial started; nothing is derived from the clock.
+    public async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> GetTrialEndDatesAsync(
+        Guid tenantId,
+        IReadOnlyCollection<Guid> relationshipIds,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var bindings = await db
+            .RelationshipTrialBindings.AsNoTracking()
+            .Where(value =>
+                value.TenantId == tenantId
+                && relationshipIds.Contains(value.RelationshipId)
+                && value.ExpiresAt != null
+            )
+            .Select(value => new { value.RelationshipId, ExpiresAt = value.ExpiresAt!.Value })
+            .ToArrayAsync(cancellationToken);
+        return bindings.ToDictionary(value => value.RelationshipId, value => value.ExpiresAt);
     }
 
     public async Task<RelationshipTrialResult> StartAsync(

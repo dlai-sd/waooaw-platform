@@ -2,6 +2,7 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-03
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-08
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-13
+// Implements: work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md WC198-R002
 // constitutional_basis: C-005, C-023, C-026, C-059
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
@@ -432,6 +433,7 @@ else
 }
 builder.Services.AddSingleton<IProviderCredentialTester, ProviderCredentialTester>();
 builder.Services.AddSingleton<IProviderCredentialAdminService, ProviderCredentialAdminService>();
+builder.Services.AddSingleton<ILlmModelAdminService, LlmModelAdminService>();
 if (
     workloadIdentity is not null
     && Uri.TryCreate(

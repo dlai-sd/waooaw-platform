@@ -432,3 +432,274 @@
     min-block-size: 12rem;
   }
 }
+
+/* WC197-R007: the status figures open a short list */
+.wb-count-wrap {
+  position: relative;
+  min-inline-size: 0;
+}
+.wb-count-wrap > .wb-count {
+  inline-size: 100%;
+}
+.wb-drop {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  display: grid;
+  gap: .15rem;
+  margin: .15rem 0 0;
+  padding: .4rem;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--color-surface-strong);
+  box-shadow: var(--shadow);
+  max-block-size: 14rem;
+  overflow-y: auto;
+}
+.wb-drop li {
+  display: grid;
+  gap: .1rem;
+}
+.wb-drop button {
+  min-block-size: 36px;
+  padding: .3rem .6rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.wb-drop button:hover {
+  background: var(--color-surface-subtle);
+}
+.wb-drop small {
+  padding-inline: .6rem;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.wb-state-link {
+  border: 0;
+  background: none;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* WC197-R013 to R017: the panels of the tools that replace the plan table */
+.wb-tool-panel {
+  flex: none;
+  display: grid;
+  gap: .6rem;
+  max-block-size: var(--wb-plan-max, 46%);
+  padding: .6rem .8rem;
+  overflow: auto;
+  border: 1px solid var(--wb-line);
+  border-radius: 14px;
+}
+.wb-steps {
+  display: flex;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+.wb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  padding: 0 .7rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-step[aria-current="step"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--surface));
+}
+.wb-step-no {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 999px;
+  background: var(--color-surface-strong);
+  font-size: .75rem;
+}
+.wb-step-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+.wb-step-arrow {
+  inline-size: 44px;
+  padding: 0;
+}
+.wb-step-title {
+  margin: 0 0 .3rem;
+  font-size: 1rem;
+}
+.wb-points {
+  display: grid;
+  gap: .3rem;
+  margin: 0 0 .5rem;
+  padding-inline-start: 1.1rem;
+}
+.wb-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.wb-business {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .15rem .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wb-business li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 32px;
+}
+.wb-business li[data-given="false"] {
+  color: var(--muted);
+}
+.wb-business small {
+  max-inline-size: 14rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: .75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-tune {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wb-measures {
+  margin: 0 0 .4rem;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+.wb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@container (max-inline-size: 640px) {
+  .wb-business,
+  .wb-tune {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* WC197-R018: open files as tabs */
+.wb-tabs-wrap {
+  flex: none;
+}
+.wb-tabs {
+  display: flex;
+  gap: .25rem;
+  overflow-x: auto;
+}
+.wb-tab-item {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px 10px 0 0;
+  background: none;
+}
+.wb-tab-item[data-active="true"] {
+  background: var(--color-surface-subtle);
+}
+.wb-tab {
+  min-block-size: 36px;
+  padding: 0 .3rem 0 .7rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-tab-item[data-active="true"] .wb-tab {
+  color: var(--ink);
+}
+.wb-tab-close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-end: .25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+.wb-tab-close:hover {
+  background: var(--color-surface-strong);
+}
+
+/* WC197-R015, R016, R017: adding a business line, approving a goal, deciding a suggested change */
+.wb-detail-add {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: .4rem;
+  padding-block-end: .25rem;
+}
+.wb-detail-add input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 0 .7rem;
+  border: 1px solid var(--wb-line);
+  border-radius: 10px;
+  background: var(--color-surface-subtle);
+}
+.wb-detail-add input:focus-visible {
+  outline: 2px solid var(--color-focus-soft);
+  outline-offset: 1px;
+}
+.wb-change {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.wb-actions {
+  display: flex;
+  gap: .4rem;
+  margin-block-start: .3rem;
+}
+
+/* WC197-R015: the maturity preview */
+.wb-assess {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.wb-assess [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.wb-report {
+  display: grid;
+  gap: .4rem;
+}
+.wb-evidence {
+  grid-column: 2 / -1;
+  max-inline-size: none;
+  white-space: normal;
+}

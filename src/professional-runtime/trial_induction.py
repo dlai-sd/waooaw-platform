@@ -1,6 +1,7 @@
 """Trial induction reply: the agent's deterministic induction turn, reached through its admitted adapter."""
 
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
+# Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Constitutional basis: C-023, C-035, C-059, C-063, C-071, C-079
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ INDUCTION_OPERATION = "INDUCTION_TURN"
 ADAPTER_SCHEMA_VERSION = "1.0.0"
 MAXIMUM_REPLY_CHARACTERS = 1200
 MAXIMUM_SENTENCE_CHARACTERS = 400
+MAXIMUM_CUSTOMER_TEXT_CHARACTERS = 2000
 SUMMARY_STATES = frozenset({"READY", "PARTIAL", "INCOMPLETE"})
 TRIAL_NOTICE = (
     "This is your Trial. Here I only ask questions and give advice: I do not use paid services, "
@@ -58,11 +60,11 @@ def _sentence(value: Any) -> str:
     return value.strip()
 
 
-def render_reply(turn: dict[str, Any]) -> str:
-    """Bounded words for the customer; refuses any turn that claims a side effect."""
+def render_reply(turn: dict[str, Any], *, include_notice: bool = True) -> str:
+    """Bounded words for the customer; refuses any turn that claims a side effect. The Trial notice is stated once."""
     if turn.get("kind") != INDUCTION_OPERATION or turn.get("sideEffects") != [] or turn.get("summaryState") not in SUMMARY_STATES:
         raise TrialInductionError("TRIAL_REPLY_INVALID")
-    parts = [TRIAL_NOTICE]
+    parts = [TRIAL_NOTICE] if include_notice else []
     if turn.get("opening") is not None:
         parts.append(_sentence(turn["opening"]))
     question = turn.get("nextQuestion")
@@ -96,8 +98,16 @@ class AdapterTrialInductionClient:
         execution_id: uuid.UUID,
         idempotency_key: uuid.UUID,
         correlation_id: uuid.UUID,
+        customer_text: str | None = None,
+        answered_turns: int = 0,
     ) -> dict[str, Any]:
-        payload = {"operation": INDUCTION_OPERATION, "engagementMode": "TRIAL"}
+        payload: dict[str, Any] = {
+            "operation": INDUCTION_OPERATION,
+            "engagementMode": "TRIAL",
+            "answeredTurns": answered_turns,
+        }
+        if customer_text:
+            payload["customerText"] = customer_text[:MAXIMUM_CUSTOMER_TEXT_CHARACTERS]
         deadline = mandate.deadline if mandate.deadline.tzinfo else mandate.deadline.replace(tzinfo=timezone.utc)
         envelope = {
             "schemaVersion": ADAPTER_SCHEMA_VERSION,

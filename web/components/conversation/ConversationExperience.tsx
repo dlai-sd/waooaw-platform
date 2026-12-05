@@ -207,52 +207,59 @@ function Card({
   );
 }
 
+// WC197-R011: when delivery, processing and evidence are all in order the message shows one quiet check; anything else is
+// said in words. Every label stays in the page for screen readers.
 function MessageStatus({ message }: { message: ConversationMessageV1 }) {
   const delivery =
     message.deliveryState === 'ACCEPTED'
-      ? { icon: CircleCheck, label: 'Accepted by WAOOAW' }
+      ? { icon: CircleCheck, label: 'Accepted by WAOOAW', ok: true }
       : message.deliveryState === 'LOCAL_ONLY'
-        ? { icon: Clock3, label: 'Unsent on this device' }
+        ? { icon: Clock3, label: 'Unsent on this device', ok: false }
         : {
             icon: CircleAlert,
             label: message.deliveryState === 'FAILED' ? 'Send failed' : 'Send outcome unresolved',
+            ok: false,
           };
   const processing =
     message.processingState === 'RUNNING' || message.processingState === 'QUEUED'
-      ? { icon: LoaderCircle, label: 'Professional processing' }
+      ? { icon: LoaderCircle, label: 'Professional processing', ok: false }
       : message.processingState === 'COMPLETED'
-        ? { icon: Check, label: 'Professional response complete' }
+        ? { icon: Check, label: 'Professional response complete', ok: true }
         : {
             icon: Ban,
             label: `Professional processing ${message.processingState.toLowerCase()}`,
+            ok: false,
           };
   const evidence =
     message.evidenceState === 'RECORDED' && Boolean(message.evidenceRecordId)
-      ? { icon: CircleCheck, label: 'Evidence recorded', className: 'recorded' }
+      ? { icon: CircleCheck, label: 'Evidence recorded', className: 'recorded', ok: true }
       : message.evidenceState === 'RECORDED'
         ? {
             icon: CircleAlert,
             label: 'Evidence pending verification',
             className: 'pending',
+            ok: false,
           }
         : message.evidenceState === 'PENDING'
-          ? { icon: Clock3, label: 'Evidence pending', className: 'pending' }
+          ? { icon: Clock3, label: 'Evidence pending', className: 'pending', ok: false }
           : {
               icon: CircleAlert,
               label: `Evidence ${message.evidenceState.toLowerCase().replaceAll('_', ' ')}`,
               className: '',
+              ok: false,
             };
+  const items = [{ ...delivery, className: '' }, { ...processing, className: '' }, evidence];
+  const allOk = items.every((item) => item.ok);
 
   return (
-    <div className="message-status" aria-label="Message status">
-      {[{ ...delivery, className: '' }, { ...processing, className: '' }, evidence].map(
-        ({ icon: Icon, label, className }) => (
-          <span className={className} key={label} title={label}>
-            <Icon aria-hidden="true" size={15} />
-            {label}
-          </span>
-        )
-      )}
+    <div className="message-status" aria-label="Message status" data-state={allOk ? 'ok' : 'attention'}>
+      {allOk ? <CircleCheck aria-hidden="true" className="message-status-ok" size={14} /> : null}
+      {items.map(({ icon: Icon, label, className, ok }) => (
+        <span className={`${className}${ok ? ' visually-hidden' : ''}`.trim()} key={label} title={label}>
+          {ok ? null : <Icon aria-hidden="true" size={15} />}
+          {label}
+        </span>
+      ))}
     </div>
   );
 }
@@ -347,7 +354,9 @@ export function ConversationExperience({
       if (options?.refresh) return page;
       setAuthoritativeCursor(page.authoritativeCursor);
       setNextCursor(page.nextCursor);
-      setUnreadBoundary(page.unreadBoundaryMessageId);
+      // The boundary is set once, when the conversation opens; messages that arrive while it is open are never "unread".
+      const opening = !options?.cursor && !options?.afterCursor;
+      if (opening) setUnreadBoundary(page.unreadBoundaryMessageId);
       const lastVisible = page.items.at(-1);
       if (page.unreadBoundaryMessageId && lastVisible) {
         void fetch(`/api/conversations/${encodeURIComponent(relationshipId)}`, {
@@ -813,17 +822,16 @@ export function ConversationExperience({
               ) : null}
               {showChannel ? <p className="channel-separator">{message.channel.toLowerCase()} channel</p> : null}
               {message.messageId === unreadBoundary ? <p className="unread-boundary">Unread messages</p> : null}
-              <article className={`conversation-message message-${message.actor.toLowerCase()}`}>
-                <div className="message-meta">
-                  <strong>
-                    {message.actor === 'CUSTOMER'
-                      ? 'You'
-                      : message.actor === 'PROFESSIONAL'
-                        ? 'Your professional'
-                        : 'WAOOAW'}
-                  </strong>
-                  <span>{message.channel}</span>
-                </div>
+              <article
+                aria-label={
+                  message.actor === 'CUSTOMER'
+                    ? 'Your message'
+                    : message.actor === 'PROFESSIONAL'
+                      ? 'Reply from your professional'
+                      : 'Message from WAOOAW'
+                }
+                className={`conversation-message message-${message.actor.toLowerCase()}`}
+              >
                 {message.content.map((block, index) => (
                   <p key={`${message.messageId}-${index}`}>{block.text}</p>
                 ))}

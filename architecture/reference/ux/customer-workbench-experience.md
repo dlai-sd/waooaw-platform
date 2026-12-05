@@ -60,6 +60,8 @@
 | 2 Set my goals | Events, Themes, Posts, Goals, Status | The agent's next draft in this order: events, month theme, weekly themes, posts, goals |
 | 3 Run and improve | Posts, Performance, Status | The latest result and the agent's one suggestion |
 
+*WC-197 (2026-12-05): the stage rail inside the conversation panel is replaced by four tools in the top bar, see section 10. The stages below stay as the logic behind Our Business, Set My Goals and Tune my performance.*
+
 Stages 2 and 3 are greyed until stage 1 is approved, with the reason in the tooltip. Each stage has its own thread. A change to an approved profile item creates a new version; the agent keeps working from the last approved version until the customer approves the new one.
 
 ## 4. The Conversation
@@ -143,3 +145,16 @@ The mock-up used invented Pune dental data, a simulated microphone, a browser-on
 | Stage 1 on a short screen | The editor is about five lines tall at 660px height. A collapsible status row is the fallback |
 | Stage tag on messages | If the Founder wants one history per stage, messages need a stage tag: a separate contract |
 | Chromium proof of the real page | The layout rules (no page scroll at three sizes, axe at three widths) were measured on the mock-up and are covered in the build by style and component tests; a browser run on the built page waits for the Demo read-back |
+
+## 10. Top-Bar Tools (WC-197)
+
+Four tools sit in the top bar between the logo and Emergency Stop, as one tab list: Who am I, Our Business, Set My Goals, Tune my performance. A tool fills the left work area; the conversation panel on the right is the same mounted panel for all four, so no message or draft is lost when the tool changes. The chosen tool is kept in the address (`?tool=`).
+
+| Tool | Top panel | Editor below |
+|---|---|---|
+| Who am I | Five-step introduction with a title on each step and arrows: who I am, induction, goals, tune my performance, what I never do without your approval | Empty until a file is opened |
+| Our Business | What the agent knows and still needs (competition, financials, location, prospective customers, offering and pricing, domain, legal form and PAN, website, posting frequency, ad budget, each social platform) and a deterministic "Check I have enough" | The profile pages |
+| Set My Goals | Status figures (each a list of what is behind it) and the plan table | The read-only goal sheet first, then events, themes, posts and goals |
+| Tune my performance | How I am doing, and what waits for approval | The latest result |
+
+Goals and tuning stay behind an approved business profile: asking for them early opens Our Business with the reason. The editor keeps several open files as tabs with a close button and a changed mark; an empty file shows sample lines. The navigation is hidden until the three-line button in the top bar opens it.

@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002 to R012, R017
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R007, R013 to R018
 // Constitutional basis: C-001, C-002, C-042, C-063
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PanelSlotsProvider, usePanelSlots } from '@/components/conversation/PanelSlots';
@@ -88,7 +89,6 @@ function DockView() {
   return (
     <aside aria-label="Dock">
       <h2>{slots.stageTitle}</h2>
-      <nav aria-label="Stages">{slots.rail}</nav>
       {slots.tools}
       {slots.aboveComposer}
     </aside>
@@ -105,11 +105,13 @@ function renderWorkbench(frame = readyFrame(), focusItemId?: string) {
 }
 
 describe('CustomerWorkbench', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/'));
+
   it('shows the counts, the plan table and the agent next page already open in the editor', async () => {
     routes();
     renderWorkbench();
 
-    expect(await screen.findByText('events.md')).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Edit events.md' })).toBeInTheDocument();
     const status = screen.getByRole('region', { name: 'Status' });
     expect(within(status).getByText('1 to accept')).toBeInTheDocument();
     expect(within(status).getByText('1 of 2 approved')).toBeInTheDocument();
@@ -124,26 +126,206 @@ describe('CustomerWorkbench', () => {
     renderWorkbench();
 
     const dock = await screen.findByRole('complementary', { name: 'Dock' });
-    expect(within(dock).getByRole('heading', { name: 'Set my goals' })).toBeInTheDocument();
+    expect(within(dock).getByRole('heading', { name: 'Set My Goals' })).toBeInTheDocument();
     expect(within(dock).queryByText('40 new patients booked')).not.toBeInTheDocument();
     expect(within(dock).queryByText(/Next: Events\./)).not.toBeInTheDocument();
     const tools = within(within(dock).getByRole('navigation', { name: 'Tools' }));
     expect(tools.getByRole('button', { name: 'Check and approve this item' })).toBeInTheDocument();
     expect(tools.getByRole('button', { name: 'Check and approve all my suggestions' })).toBeInTheDocument();
-    expect(within(dock).getByRole('button', { name: /^Set my goals\. .*Next: Events\./ })).toBeInTheDocument();
+    expect(within(dock).queryByRole('navigation', { name: 'Stages' })).not.toBeInTheDocument();
     for (const label of ['Events', 'Themes', 'Posts', 'Goals', 'Status'])
       expect(within(dock).getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
   });
 
-  it('greys later stages with the reason until the profile is approved', async () => {
+  it('falls back to Our Business with the reason when a later tool is asked for before the profile is approved', async () => {
+    window.history.replaceState(null, '', '/?tool=goals');
     routes(readyFrame(false));
     renderWorkbench(readyFrame(false));
 
     const dock = await screen.findByRole('complementary', { name: 'Dock' });
-    expect(within(dock).getByRole('heading', { name: 'Get to know my business' })).toBeInTheDocument();
-    const goals = within(dock).getByRole('button', { name: /Set my goals/ });
-    expect(goals).toHaveAttribute('aria-disabled', 'true');
-    expect(goals).toHaveAccessibleName(/Opens when your business profile is approved/);
+    expect(within(dock).getByRole('heading', { name: 'Our Business' })).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('Opens when your business profile is approved.');
+    expect(new URLSearchParams(window.location.search).get('tool')).toBe('business');
+  });
+
+  it('Who am I is a five-step introduction with titles, arrows and a way into the next tool', async () => {
+    window.history.replaceState(null, '', '/?tool=who');
+    routes();
+    renderWorkbench();
+
+    const panel = await screen.findByRole('region', { name: 'Who am I' });
+    const steps = within(within(panel).getByRole('list', { name: 'Steps' })).getAllByRole('button');
+    expect(steps.map((step) => step.textContent)).toEqual([
+      '1Who I am',
+      '2Induction',
+      '3Goals',
+      '4Tune my performance',
+      '5What I never do without your approval',
+    ]);
+    expect(within(panel).getByRole('heading', { name: 'Step 1 of 5: Who I am' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Previous step' })).toBeDisabled();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Next step' }));
+    expect(within(panel).getByRole('heading', { name: 'Step 2 of 5: Induction' })).toBeInTheDocument();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Go to Our Business' }));
+    expect(await screen.findByRole('region', { name: 'Our Business' })).toBeInTheDocument();
+    expect(new URLSearchParams(window.location.search).get('tool')).toBe('business');
+  });
+
+  it('Our Business says what is still needed, and checks sufficiency without calling the platform', async () => {
+    window.history.replaceState(null, '', '/?tool=business');
+    const calls = routes();
+    renderWorkbench();
+
+    const panel = await screen.findByRole('region', { name: 'Our Business' });
+    expect(within(panel).getByRole('list', { name: 'What I know' })).toBeInTheDocument();
+    const before = calls.length;
+    fireEvent.click(within(panel).getByRole('button', { name: 'Check I have enough' }));
+    expect(await within(panel).findByRole('status')).toHaveTextContent(
+      /Not enough yet\. Still needed: .*Business location/
+    );
+    expect(calls.length).toBe(before);
+  });
+
+  it('runs the digital marketing assessment only after enough is known, from the customer answers, and keeps business maturity coming soon', async () => {
+    window.history.replaceState(null, '', '/?tool=business');
+    routes();
+    renderWorkbench();
+    const panel = await screen.findByRole('region', { name: 'Our Business' });
+
+    expect(within(panel).getByRole('button', { name: 'Run my digital marketing assessment' })).toBeDisabled();
+    const coming = within(panel).getByRole('button', { name: /Business maturity assessment · Coming soon/ });
+    expect(coming).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(coming);
+    expect(within(panel).queryByRole('region', { name: 'Digital marketing assessment' })).not.toBeInTheDocument();
+  });
+
+  it('Tune my performance shows how the agent is doing and what waits for approval', async () => {
+    window.history.replaceState(null, '', '/?tool=tune');
+    routes();
+    renderWorkbench();
+
+    const panel = await screen.findByRole('region', { name: 'Tune my performance' });
+    expect(within(panel).getByText(/Results appear here after your first posts go out/)).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Events' })).toBeInTheDocument();
+  });
+
+  it('adds a business line through the platform, and it waits for the customer to approve it', async () => {
+    window.history.replaceState(null, '', '/?tool=business');
+    const calls = routes(readyFrame(), [
+      [
+        'POST items',
+        item({ itemId: 'new-1', kind: 'PROFILE_LABEL', title: 'Business location: Pune', state: 'INFERRED' }),
+      ],
+    ]);
+    renderWorkbench();
+    const panel = await screen.findByRole('region', { name: 'Our Business' });
+
+    const input = within(panel).getByRole('textbox', { name: 'Add Business location' });
+    fireEvent.change(input, { target: { value: 'Pune' } });
+    await act(async () => {
+      fireEvent.click(within(input.closest('form') as HTMLElement).getByRole('button', { name: 'Add' }));
+    });
+
+    await waitFor(() => expect(calls.some((call) => call.method === 'POST' && call.path === 'items')).toBe(true));
+    const created = calls.find((call) => call.method === 'POST' && call.path === 'items');
+    expect(created?.body).toMatchObject({ kind: 'PROFILE_LABEL', title: 'Business location: Pune' });
+    expect(await screen.findByRole('status')).toHaveTextContent('waits for your approval');
+  });
+
+  it('approves a goal waiting for confirmation from the goal sheet, through the existing goal decision', async () => {
+    window.history.replaceState(null, '', '/?tool=who');
+    const frame = readyFrame();
+    frame.goalSkills = [{ skillId: 'SKILL_ONE', state: 'PENDING_CONFIRMATION' }];
+    const calls = routes(frame, [['POST goals/SKILL_ONE/decision', item({ itemId: 'g1', kind: 'GOAL' })]]);
+    renderWorkbench(frame);
+    const panel = await screen.findByRole('region', { name: 'Who am I' });
+    fireEvent.click(within(panel).getByRole('button', { name: /Goals$/ }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Go to Set My Goals' }));
+
+    const sheet = (await screen.findByRole('textbox', { name: 'Edit goal-sheet.md' })) as HTMLTextAreaElement;
+    expect(sheet.value).toContain('Skill one: waiting for your confirmation');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Approve goal: Skill one' }));
+    });
+
+    await waitFor(() => expect(calls.some((call) => call.path === 'goals/SKILL_ONE/decision')).toBe(true));
+    expect(calls.find((call) => call.path === 'goals/SKILL_ONE/decision')?.body).toMatchObject({ accept: true });
+  });
+
+  it('shows a suggested change in Tune my performance and sends the customer decision to the platform', async () => {
+    window.history.replaceState(null, '', '/?tool=tune');
+    const digest = item({
+      itemId: 'd1',
+      kind: 'DIGEST',
+      title: 'Raise reach',
+      state: 'PROPOSED',
+      payload: { goalChanges: [{ skillId: 'SKILL_ONE', target: '600 reach' }] },
+    });
+    const calls = routes(readyFrame(), [
+      ['GET items?kind=DIGEST', [digest]],
+      ['POST digests/d1/decision', { ...digest, state: 'ACCEPTED' }],
+    ]);
+    renderWorkbench();
+    const panel = await screen.findByRole('region', { name: 'Tune my performance' });
+
+    expect(within(panel).getByText('Skill one: aim for 600 reach')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(within(panel).getByRole('button', { name: 'Approve Raise reach' }));
+    });
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === 'digests/d1/decision')?.body).toMatchObject({ accept: true })
+    );
+  });
+
+  it('each status figure opens a list of what is behind it, and sends the customer to onboarding when the profile is not approved', async () => {
+    routes();
+    const { unmount } = renderWorkbench();
+    await screen.findByRole('textbox', { name: 'Edit events.md' });
+    const status = screen.getByRole('region', { name: 'Status' });
+
+    fireEvent.click(within(status).getByRole('button', { name: /Themes/ }));
+    const list = within(status).getByRole('list', { name: 'Themes list' });
+    expect(within(list).getByRole('button', { name: 'Smile into the new year' })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(within(status).queryByRole('list', { name: 'Themes list' })).not.toBeInTheDocument();
+    unmount();
+
+    window.history.replaceState(null, '', '/?tool=goals');
+    routes(readyFrame(false));
+    renderWorkbench(readyFrame(false));
+    await screen.findByRole('heading', { name: 'Our Business' });
+    expect(screen.queryByRole('region', { name: 'Status' })).not.toBeInTheDocument();
+  });
+
+  it('opens files as tabs with a close button, and asks before closing a file with unsaved changes', async () => {
+    routes();
+    renderWorkbench();
+    const box = await screen.findByRole('textbox', { name: 'Edit events.md' });
+    const dock = await screen.findByRole('complementary', { name: 'Dock' });
+
+    fireEvent.click(within(dock).getByRole('button', { name: /^Posts/ }));
+    fireEvent.click(await within(dock).findByRole('button', { name: /^post-/ }));
+    const tabs = within(await screen.findByRole('tablist', { name: 'Open files' }));
+    expect(tabs.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'events.md',
+      expect.stringMatching(/^post-.*\.md$/),
+    ]);
+
+    fireEvent.click(tabs.getByRole('tab', { name: 'events.md' }));
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Edit events.md' }), {
+      target: { value: `${(box as HTMLTextAreaElement).value}\n26 Dec | Festivals | Boxing | mine` },
+    });
+    expect(tabs.getByRole('tab', { name: /events\.md.*unsaved/ })).toBeInTheDocument();
+    fireEvent.click(tabs.getByRole('button', { name: 'Close events.md' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Close events.md and lose your changes?');
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    fireEvent.click(tabs.getByRole('button', { name: 'Close events.md' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close and lose changes' }));
+    expect(tabs.queryByRole('tab', { name: /events\.md/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: /Edit post-/ })).toBeInTheDocument();
   });
 
   it('Check explains a broken line in plain words and Approve & lock refuses without calling the platform', async () => {
@@ -181,7 +363,7 @@ describe('CustomerWorkbench', () => {
     fireEvent.click(within(dock).getByRole('button', { name: /^Themes/ }));
     fireEvent.click(await within(dock).findByRole('button', { name: /Week 1 · Check-ups first/ }));
 
-    expect(await screen.findByText('theme-week-1.md')).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Edit theme-week-1.md' })).toBeInTheDocument();
     expect(within(dock).queryByRole('region', { name: 'Section details' })).not.toBeInTheDocument();
   });
 
@@ -200,7 +382,7 @@ describe('CustomerWorkbench', () => {
   it('opens one week at a time into its Monday to Sunday strip', async () => {
     routes();
     renderWorkbench();
-    await screen.findByText('events.md');
+    await screen.findByRole('textbox', { name: 'Edit events.md' });
 
     fireEvent.click(screen.getByRole('button', { name: /Week 1/ }));
     expect(screen.getByRole('button', { name: /Sensitive teeth/ })).toBeInTheDocument();
@@ -211,7 +393,7 @@ describe('CustomerWorkbench', () => {
   it('resizes the table against the editor by keyboard and resets on double-click', async () => {
     routes();
     const { container } = renderWorkbench();
-    await screen.findByText('events.md');
+    await screen.findByRole('textbox', { name: 'Edit events.md' });
     const splitter = screen.getByRole('separator', { name: 'Resize the table and the editor' });
     const main = container.querySelector('main') as HTMLElement;
 

@@ -1,10 +1,18 @@
 'use client';
 
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R004, R005, R010, R011, R012
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R006, R018
 // Constitutional basis: C-001, C-002, C-042, C-063
 
-import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import {
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { canSave } from '@/lib/workbench/actions';
+import { samplePlaceholder } from '@/lib/workbench/grammar';
 import type { CheckResult, WbPage } from '@/lib/workbench/types';
 
 type EditorProps = {
@@ -14,6 +22,8 @@ type EditorProps = {
   busy: boolean;
   check: CheckResult | null;
   hint: string | null;
+  tabs?: ReactNode;
+  onApproveGoal?: (skillId: string) => void;
   onText: (text: string) => void;
   onCheck: () => void;
   onSave: () => void;
@@ -34,6 +44,7 @@ export function PageEditor(props: EditorProps) {
   if (!page)
     return (
       <section aria-label="Editor" className="wb-editor wb-editor-empty">
+        {props.tabs}
         <p>Pick an item from the table or from the menu above the text box. It opens here as plain text.</p>
       </section>
     );
@@ -41,6 +52,7 @@ export function PageEditor(props: EditorProps) {
   const changed = props.text !== page.text;
   return (
     <section aria-label="Editor" className="wb-editor">
+      {props.tabs}
       <header className="wb-editor-head">
         <strong className="wb-file">{page.file}</strong>
         <span
@@ -50,6 +62,21 @@ export function PageEditor(props: EditorProps) {
         </span>
         {page.state === 'locked' && !props.editing && page.channel === 'WHATSAPP' ? (
           <span className="wb-hint">Approved on WhatsApp</span>
+        ) : null}
+        {page.goalActions?.length ? (
+          <div className="wb-editor-actions">
+            {page.goalActions.map((goal) => (
+              <button
+                className="wb-btn wb-btn-strong"
+                disabled={props.busy}
+                key={goal.skillId}
+                onClick={() => props.onApproveGoal?.(goal.skillId)}
+                type="button"
+              >
+                Approve goal: {goal.label}
+              </button>
+            ))}
+          </div>
         ) : null}
         {!page.readOnly ? (
           <div className="wb-editor-actions">
@@ -80,6 +107,7 @@ export function PageEditor(props: EditorProps) {
         aria-label={`Edit ${page.file}`}
         className="wb-text"
         onChange={(event) => props.onText(event.target.value)}
+        placeholder={samplePlaceholder(page.kind)}
         readOnly={readOnly}
         spellCheck={false}
         value={props.text}

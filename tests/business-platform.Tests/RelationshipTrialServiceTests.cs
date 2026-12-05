@@ -285,6 +285,35 @@ public sealed class RelationshipTrialServiceTests
     }
 
     [Fact]
+    public async Task TrialEndDatesAreTheOnesTheBillingOwnerRecordedAtStart()
+    {
+        var (service, _, _, gateway, relationship, tenantId, actorId) = await CreateAsync();
+        var startsAt = DateTimeOffset.UtcNow;
+        var trialId = Guid.NewGuid();
+        gateway.Wbe = new(trialId, startsAt, startsAt.AddDays(14));
+        gateway.Pr = new(trialId, "TRIAL_DEMONSTRATING", startsAt.AddDays(14));
+        await service.StartAsync(
+            tenantId,
+            relationship.RelationshipId,
+            actorId,
+            Guid.NewGuid(),
+            CancellationToken.None
+        );
+
+        var ends = await service.GetTrialEndDatesAsync(
+            tenantId,
+            [relationship.RelationshipId, Guid.NewGuid()],
+            CancellationToken.None
+        );
+
+        Assert.Single(ends);
+        Assert.Equal(
+            startsAt.AddDays(14).ToUnixTimeSeconds(),
+            ends[relationship.RelationshipId].ToUnixTimeSeconds()
+        );
+    }
+
+    [Fact]
     public async Task RelationshipListMarksActiveTrialUnresolvedWhenWbeStatusIsUnavailable()
     {
         var (service, _, _, gateway, relationship, tenantId, actorId) = await CreateAsync();

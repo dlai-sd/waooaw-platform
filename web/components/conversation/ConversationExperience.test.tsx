@@ -703,6 +703,38 @@ describe('ConversationExperience', () => {
     expect(localStorage.getItem(`waooaw:conversation:${relationshipId}:outbox`)).not.toBeNull();
   });
 
+  it('shows no sender names, marks a settled message with one quiet check, and says what needs attention in words', async () => {
+    const settled = message({
+      cards: [],
+      partial: false,
+      processingState: 'COMPLETED',
+      evidenceState: 'RECORDED',
+      evidenceRecordId: 'e2d02f31-b25f-46e7-bec5-a0cb206c0aaa',
+    });
+    const failed = message({
+      messageId: '4d8a1b9e-3a54-4d44-8f6a-0d1a39a0f001',
+      actor: 'CUSTOMER',
+      content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'Please plan my week.' }],
+      cards: [],
+      partial: false,
+      deliveryState: 'FAILED',
+      processingState: 'FAILED',
+    });
+    installFetch(() => jsonResponse(timeline([settled, failed])));
+    render(<ConversationExperience relationshipId={relationshipId} />);
+
+    expect(await screen.findByText('Please plan my week.')).toBeVisible();
+    expect(screen.queryByText('Your professional')).not.toBeInTheDocument();
+    expect(screen.queryByText('You')).not.toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Reply from your professional' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Your message' })).toBeInTheDocument();
+    const [settledStatus, failedStatus] = screen.getAllByLabelText('Message status');
+    expect(settledStatus).toHaveAttribute('data-state', 'ok');
+    expect(failedStatus).toHaveAttribute('data-state', 'attention');
+    expect(within(failedStatus).getByText('Send failed')).not.toHaveClass('visually-hidden');
+    expect(within(settledStatus).getByText('Evidence recorded')).toHaveClass('visually-hidden');
+  });
+
   it('advances read position when the timeline identifies an unread boundary', async () => {
     const fetchMock = jest
       .fn()
@@ -999,7 +1031,7 @@ describe('ConversationExperience', () => {
     render(<ConversationExperience relationshipId={relationshipId} />);
 
     expect(await screen.findByText(text)).toBeVisible();
-    expect(screen.getByText('WAOOAW')).toBeVisible();
+    expect(screen.getByRole('article', { name: 'Message from WAOOAW' })).toBeVisible();
   });
 
   describe('workbench variant', () => {

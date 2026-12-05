@@ -317,7 +317,7 @@ export function PersistentConversationDock({
             >
               <ArrowRight aria-hidden="true" size={20} />
             </button>
-            <nav aria-label="Stages">{slots.rail}</nav>
+            {slots.rail ? <nav aria-label="Stages">{slots.rail}</nav> : null}
             {slots.tools}
           </div>
         ) : (

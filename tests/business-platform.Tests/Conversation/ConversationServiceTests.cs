@@ -280,7 +280,7 @@ public sealed class ConversationServiceTests
     }
 
     [Fact]
-    public async Task Timeline_PaginatesInBothDirectionsAndReportsUnreadBoundary()
+    public async Task Timeline_PaginatesInBothDirectionsAndNeverCallsTheCustomersOwnMessagesUnread()
     {
         var context = await CreateContextAsync();
         var sent = new List<ConversationSubmissionV1>();
@@ -330,7 +330,7 @@ public sealed class ConversationServiceTests
             [sent[1].Message.MessageId, sent[2].Message.MessageId],
             latest.Items.Select(item => item.MessageId)
         );
-        Assert.Equal(sent[0].Message.MessageId, latest.UnreadBoundaryMessageId);
+        Assert.Null(latest.UnreadBoundaryMessageId);
         Assert.Single(older.Items);
         Assert.Equal(sent[0].Message.MessageId, older.Items[0].MessageId);
         Assert.Equal(
