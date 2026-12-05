@@ -190,7 +190,8 @@ export class Switch {
   async stopOnWeb(): Promise<void> {
     await this.page.goto(`/relationships/${this.relationshipId}`);
     await this.page.getByRole("button", { name: /stop all agent work now/i }).click({ timeout: 30_000 });
-    await this.page.getByText(/emergency stop confirmed/i).waitFor({ timeout: 30_000 });
+    // The confirmation shows twice (the disabled button and a screen-reader line), so the first match is enough.
+    await this.page.getByText(/emergency stop confirmed/i).first().waitFor({ timeout: 30_000 });
   }
 
   /** Seeded items are hidden afterwards so the next journey's numbered list holds only its own items. */
@@ -334,7 +335,7 @@ async function approveChannelAccess(page: Page, relationshipId: string): Promise
   }
 }
 
-export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
+export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[]; expectProfileGate?: boolean }): Promise<Switch> {
   const { config: configured, missing } = driverConfig(process.env);
   if (configured === undefined) {
     throw new BlockedByFlag(`the WhatsApp driver is not configured (${missing.join(", ")}) ${OWNER}`);
@@ -371,13 +372,15 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
     apiOrigin: run.profile.origins.api,
     runId: run.state.runId,
     token,
-    request: { relationshipId, labels: plan.labels, items },
+    request: { relationshipId, labels: plan.labels, items, ...(plan.expectProfileGate === true ? { expectProfileGate: true } : {}) },
   });
   if (seeded.status === 404) {
     throw new BlockedByFlag(`the acceptance seeding route answered 404: acceptance mode is off or this build is not deployed ${OWNER}`);
   }
-  if (seeded.status !== 200 || seeded.tenantId === undefined || seeded.itemsStored !== items.length) {
-    throw new Error(`the acceptance seeding route answered HTTP ${seeded.status} and stored ${seeded.itemsStored} of ${items.length} items`);
+  // J4 asks for the profile-gate refusal: the agent proposes a post, the platform refuses it and posts the notice, nothing is stored.
+  const expectedStored = plan.expectProfileGate === true ? 0 : items.length;
+  if (seeded.status !== 200 || seeded.tenantId === undefined || seeded.itemsStored !== expectedStored) {
+    throw new Error(`the acceptance seeding route answered HTTP ${seeded.status}${seeded.code === undefined ? "" : ` (${seeded.code})`} and stored ${seeded.itemsStored} of ${expectedStored} expected items`);
   }
   const seededTenant = seeded.tenantId;
   mark("plan seeded");
@@ -392,7 +395,7 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
 export async function withSwitch(
   context: StepContext,
   journey: string,
-  plan: { labels: string[]; items: SeedItem[] },
+  plan: { labels: string[]; items: SeedItem[]; expectProfileGate?: boolean },
   body: (journeySwitch: Switch) => Promise<StepResult>,
 ): Promise<StepResult> {
   const journeySwitch = await openSwitch(context, journey, plan);

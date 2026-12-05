@@ -181,6 +181,30 @@ public sealed class ChannelParityIntegrationTests
         );
     }
 
+    [Fact]
+    public async Task SeedingBeforeTheProfileIsConfirmedCanBeAskedToReportTheGateInsteadOfAnError()
+    {
+        var rig = new SeederRig();
+
+        var result = await rig.Seeder.SeedAsync(
+            SeederRig.Run,
+            rig.Request(null, [new SeedPlanItem("s1", "CONTENT", null, "Festival post", null)]) with
+            {
+                ExpectProfileGate = true,
+            },
+            CancellationToken.None
+        );
+
+        Assert.Equal(0, result.ItemsStored);
+        Assert.Empty(
+            await rig.Harness.Service.ListAsync(
+                rig.Harness.Caller,
+                "CONTENT",
+                CancellationToken.None
+            )
+        );
+    }
+
     [Theory]
     [InlineData("uat", 404, "ACCEPTANCE_OPERATION_SEED_DISABLED")]
     [InlineData("prod", 404, "ACCEPTANCE_OPERATION_SEED_DISABLED")]

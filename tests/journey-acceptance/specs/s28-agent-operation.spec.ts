@@ -69,7 +69,7 @@ acceptanceStep("S31", { covers: ["WC174-R015", "WC174-R025"] }, async () => {
 });
 
 // WC-196 switch journeys J1 to J9 (S28a to S28i). They share one hired agent and its relationship, so the order below is
-// deliberate: J7 and J4 first (no earlier customer message, profile not yet confirmed), J6 last (it stops the relationship).
+// deliberate: J4 first (the profile is not yet confirmed and nothing has been said), then J7 (its labels confirm the profile), J6 last (it stops the relationship).
 const LABELS = ["Dental clinic"];
 
 function entry(replies: string[], title: string): WaitingItem {
@@ -85,7 +85,7 @@ const stateOf = (items: WebItem[]): string => JSON.stringify(items.map((item) =>
 
 // J7: outside the 24-hour window the waiting-plan alert uses the template or is held honestly, never silent.
 acceptanceStep("S28g", { covers: ["WC196-R005", "WC196-R009", "WC196-R012"] }, async (context) =>
-  withSwitch(context, "J7", { labels: [], items: [post("one", "Post one")] }, async (journey) => {
+  withSwitch(context, "J7", { labels: LABELS, items: [post("one", "Post one")] }, async (journey) => {
     await awaitReplies(() => journey.outbound(), 0, { attempts: 3 });
     const recorded = (await journey.outbound()).filter((message) => /plan|approv|waiting/i.test(message.text));
     const screen = await journey.screen("?surface=alerts");
@@ -109,10 +109,10 @@ acceptanceStep("S28g", { covers: ["WC196-R005", "WC196-R009", "WC196-R012"] }, a
 // J4: with the business profile not confirmed the customer is told so on both channels. The agent-side refusal needs a signed
 // workload call, which the harness cannot make; the Business Platform tests prove it.
 acceptanceStep("S28d", { covers: ["WC196-R003", "WC196-R006", "WC196-R009", "WC196-R012"] }, async (context) =>
-  withSwitch(context, "J4", { labels: [], items: [post("one", "Post one")] }, async (journey) => {
+  withSwitch(context, "J4", { labels: [], items: [post("one", "Post one")], expectProfileGate: true }, async (journey) => {
     const profileState = (await journey.frame())?.modes?.find((mode) => mode.readiness?.modeId === "INDUCT")?.readiness?.state;
     if (profileState === "READY") {
-      throw new BlockedByFlag("this customer's business profile was confirmed by an earlier journey, so J4 cannot start: it needs fresh customers and runs second, after J7 (owner: author)");
+      throw new BlockedByFlag("this customer's business profile was confirmed by an earlier journey, so J4 cannot start: it needs fresh customers and runs first, before J7 (owner: author)");
     }
     const status = (await journey.say("STATUS")).join("\n");
     const screen = await journey.screen();

@@ -23,7 +23,8 @@ public sealed record SeedPlanItem(
 public sealed record SeedOperationRequest(
     Guid RelationshipId,
     IReadOnlyList<string>? Labels,
-    IReadOnlyList<SeedPlanItem>? Items
+    IReadOnlyList<SeedPlanItem>? Items,
+    bool? ExpectProfileGate = null
 );
 
 public sealed record SeededPlanItem(
@@ -228,7 +229,12 @@ public sealed class AcceptanceOperationSeeder(
                 );
             }
             var outcome = await operation.ProposeAsync(caller, proposals, ct);
-            if (outcome.Refused.Count > 0)
+            // The agent's refusal while the profile is unconfirmed is the behaviour J4 exercises: the refusal has already raised the
+            // profile signal and posted the notice, so the caller may ask for it to be reported as stored 0 instead of an error.
+            var expectedGate =
+                request.ExpectProfileGate == true
+                && outcome.Refused.All(refusal => refusal.Code == AgentOperationCodes.GateBlocked);
+            if (outcome.Refused.Count > 0 && !expectedGate)
                 throw new AcceptanceSeedException(
                     409,
                     "ACCEPTANCE_SEED_REFUSED_" + outcome.Refused[0].Code

@@ -121,6 +121,17 @@ test("seedPlan posts the run's seed body and reports an absent route as its stat
   assert.equal(absent.status, 404);
 });
 
+test("seedPlan reports the refusal code of a problem response", async () => {
+  const refused = await seedPlan(recorder(409, { code: "ACCEPTANCE_SEED_REFUSED_OPERATION_GATE_BLOCKED" }).fetchImpl, {
+    apiOrigin: "https://api.example.test",
+    runId: "run-12345678",
+    token: "tok",
+    request: { relationshipId: "r", labels: [], items: [] },
+  });
+  assert.equal(refused.status, 409);
+  assert.equal(refused.code, "ACCEPTANCE_SEED_REFUSED_OPERATION_GATE_BLOCKED");
+});
+
 test("replies are awaited until a newer one is recorded, and plan lines are read back", async () => {
   let reads = 0;
   const fresh = await awaitReplies(
