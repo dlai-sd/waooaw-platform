@@ -112,4 +112,54 @@ describe('PortalGuideExperience', () => {
     ]);
     expect(screen.queryByText(/Ask where to find agents/)).not.toBeInTheDocument();
   });
+
+  it('offers the three starting choices, and a choice asks the guide its question without touching the draft', async () => {
+    jest.mocked(global.fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        schemaVersion: '1.0',
+        scope: 'PORTAL',
+        outcome: 'ACCEPTED',
+        authoritativeCursor: 'cursor-2',
+        replayed: false,
+        customerMessage: {
+          schemaVersion: '1.0',
+          messageId: 'message-1',
+          sequence: 1,
+          actor: 'CUSTOMER',
+          content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'What is WAOOAW and how does it work?' }],
+          capabilities: [],
+          currentSurface: 'MY_AGENTS',
+          clientMessageId: 'client-1',
+          acceptedAt: '2026-08-10T12:01:00Z',
+        },
+        guideMessage: {
+          schemaVersion: '1.0',
+          messageId: 'message-2',
+          sequence: 2,
+          actor: 'GUIDE',
+          content: [{ schemaVersion: '1.0', blockType: 'TEXT', text: 'WAOOAW lets you employ digital professionals.' }],
+          capabilities: [],
+          currentSurface: 'MY_AGENTS',
+          acceptedAt: '2026-08-10T12:01:01Z',
+        },
+      }),
+    } as Response);
+    render(<PortalGuideExperience currentSurface="MY_AGENTS" />);
+    await screen.findByText(/Ask where to find agents/);
+
+    const starters = screen.getByRole('list', { name: 'Ways to start' });
+    expect(Array.from(starters.querySelectorAll('button')).map((button) => button.textContent)).toEqual([
+      'Interview an agent',
+      'Get to know an agent',
+      'Get to know WAOOAW',
+    ]);
+    fireEvent.change(screen.getByLabelText('Ask the Guide'), { target: { value: 'my own words' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get to know WAOOAW' }));
+
+    expect(await screen.findByText('WAOOAW lets you employ digital professionals.')).toBeVisible();
+    const request = jest.mocked(global.fetch).mock.calls[1];
+    expect(JSON.parse(String((request[1] as RequestInit).body)).text).toBe('What is WAOOAW and how does it work?');
+    expect(screen.getByLabelText('Ask the Guide')).toHaveValue('my own words');
+  });
 });

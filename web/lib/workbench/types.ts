@@ -1,11 +1,21 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002 to R012
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R007, R008, R015, R016
 // Constitutional basis: C-001, C-002, C-042, C-063
 
 import type { ItemView } from '@/lib/agent-operation';
 
 export type StageNo = 1 | 2 | 3;
 
-export type PageKind = 'profile' | 'platforms' | 'events' | 'themeMonth' | 'themeWeek' | 'post' | 'goals' | 'result';
+export type PageKind =
+  | 'profile'
+  | 'platforms'
+  | 'events'
+  | 'themeMonth'
+  | 'themeWeek'
+  | 'post'
+  | 'goals'
+  | 'sheet'
+  | 'result';
 
 export type PageState = 'draft' | 'locked' | 'report';
 
@@ -28,6 +38,8 @@ export type WbPage = {
   date?: string;
   // Present for profile groups and platforms: how many lines the page must keep.
   rows?: number;
+  // The goal sheet lists the goals waiting for the customer's confirmation.
+  goalActions?: GoalAction[];
 };
 
 export type SectionKey = 'profile' | 'events' | 'themes' | 'posts' | 'goals' | 'perf' | 'status';
@@ -72,7 +84,28 @@ export type SectionDef = {
   pageIds: string[];
 };
 
+// One thing the agent needs to know about the business, and whether the customer or the agent has already given it.
+// addPrefix is the start of the line the customer adds for this row; null when the row is answered another way (a platform's presence).
+export type BusinessRow = {
+  id: string;
+  label: string;
+  required: boolean;
+  given: boolean;
+  detail: string;
+  addPrefix: string | null;
+};
+
+export type GoalAction = { skillId: string; label: string };
+
+export type TuningAction = { id: string; title: string; changes: string[] };
+
+// What the maturity preview reads: the customer's business lines and the platforms the business is on.
+export type MaturityEvidence = { lines: string[]; platforms: string[] };
+
 export type WorkbenchModel = {
+  business: BusinessRow[];
+  evidence: MaturityEvidence;
+  tuning: TuningAction[];
   stage: StageNo;
   profileLocked: boolean;
   pages: WbPage[];

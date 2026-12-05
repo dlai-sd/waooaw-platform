@@ -2,6 +2,7 @@
 
 # Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R006, R008, R011, R013, R014, R016, R021
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
+# Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Implements: architecture/reference/agents/digital-marketing-agent.md §Skill 2 (content planning), §3.21 (theme cascade)
 # Constitutional basis: C-058, C-061, C-062, C-063, C-071, C-094
 
@@ -339,7 +340,27 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
     trust = payload.get("trust", {})
     if not isinstance(requirements, list) or not requirements:
         raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    first_turn = bool(payload.get("firstTurn", False))
+    answered_turns = payload.get("answeredTurns")
+    if answered_turns is not None and (
+        not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
+    ):
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
+    if answered_turns:
+        # WC197-R009: each earlier customer message answered one question, so the next open question is asked.
+        answered = 0
+        for item in sorted(
+            (
+                item
+                for item in requirements
+                if isinstance(item, dict) and item.get("mandatory") and item.get("state") != "CONFIRMED"
+            ),
+            key=lambda item: str(item.get("ref")),
+        ):
+            if answered == answered_turns:
+                break
+            item["state"] = "CONFIRMED"
+            answered += 1
+    first_turn = bool(payload.get("firstTurn", answered_turns is not None and answered_turns == 0))
     labels = []
     for finding in findings if isinstance(findings, list) else []:
         if not isinstance(finding, dict):
@@ -397,7 +418,9 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
         state = "INCOMPLETE"
     return {
         "kind": "INDUCTION_TURN",
-        "opening": "Here is what I already found about your business." if first_turn and labels else None,
+        "opening": "Here is what I already found about your business."
+        if first_turn and labels
+        else ("Thank you. To keep this, add it under Our Business." if answered_turns else None),
         "labels": labels,
         "nextQuestion": question,
         "summaryState": state,

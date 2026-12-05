@@ -14,6 +14,10 @@
   --color-text-muted: #52667a;
   --color-border: #d7e1eb;
   --color-focus: #1a66c2;
+  /* WC197-R006: the ring on a chosen text box. Lighter than --color-focus and still 3:1 or better against its surface. */
+  --color-focus-soft: #5a8bd0;
+  --color-bubble: #eef2f7;
+  --color-bubble-own: #e3eefb;
   --color-command-blue: #1a66c2;
   --color-error: #a82929;
   --color-override: #c51f2f;
@@ -41,6 +45,9 @@
   --color-text-muted: #b7c3cf;
   --color-border: #344454;
   --color-focus: #79b7ff;
+  --color-focus-soft: #4a86c8;
+  --color-bubble: #1a2430;
+  --color-bubble-own: #16304a;
   --color-error: #ff8585;
   --ink: var(--color-text);
   --muted: var(--color-text-muted);
@@ -966,9 +973,8 @@ select:focus-visible,
   min-height: 18rem;
   display: grid;
   align-content: start;
-  gap: .9rem;
+  gap: .6rem;
   padding: 1rem;
-  border: 1px solid var(--line);
   background: var(--surface);
 }
 .conversation-empty {
@@ -983,17 +989,10 @@ select:focus-visible,
 .conversation-separator {
   display: flex;
   align-items: center;
-  gap: .75rem;
-  margin: .25rem 0;
+  justify-content: center;
+  margin: .5rem 0 .25rem;
   color: var(--muted);
   font-size: .75rem;
-}
-.conversation-separator::before,
-.conversation-separator::after {
-  height: 1px;
-  flex: 1;
-  content: "";
-  background: var(--line);
 }
 .channel-separator {
   margin: .35rem 0;
@@ -1004,37 +1003,24 @@ select:focus-visible,
   text-transform: capitalize;
 }
 .unread-boundary {
-  margin: .5rem 0;
-  padding-block: .35rem;
-  border-block: 1px solid var(--color-brand-orange);
-  color: var(--orange);
-  font-size: .78rem;
-  font-weight: 800;
+  margin: .5rem 0 .25rem;
+  color: var(--muted);
+  font-size: .75rem;
   text-align: center;
 }
+/* WC197-R011: no borders, rules or sender names. A panel colour and the alignment tell the two speakers apart. */
 .conversation-message {
-  width: min(86%, 680px);
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--color-surface-subtle);
+  width: fit-content;
+  max-width: min(86%, 680px);
+  padding: .65rem .95rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-bubble);
   overflow-wrap: anywhere;
 }
 .message-customer {
   margin-inline-start: auto;
-  border-color: #9bc2ed;
-  background: #eff7ff;
-}
-:root[data-theme="dark"] .message-customer {
-  border-color: #315f8e;
-  background: #13263a;
-}
-.message-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: .75rem;
-  color: var(--muted);
-  font-size: .75rem;
+  background: var(--color-bubble-own);
 }
 .conversation-message > p {
   line-height: 1.55;
@@ -1044,10 +1030,12 @@ select:focus-visible,
   display: flex;
   flex-wrap: wrap;
   gap: .4rem .75rem;
-  padding-block-start: .6rem;
-  border-block-start: 1px solid var(--line);
+  padding-block-start: .35rem;
   color: var(--muted);
   font-size: .72rem;
+}
+.message-status-ok {
+  opacity: 0.6;
 }
 .message-status span {
   display: inline-flex;
@@ -1066,21 +1054,13 @@ select:focus-visible,
   color: var(--muted);
   font-size: .85rem;
 }
+/* WC197-R012: a suggested action floats under the message in its own panel colour, with no border. */
 .conversation-card {
-  margin-block-start: .75rem;
-  padding: .85rem;
-  border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--color-brand-blue);
-  background: var(--surface);
-}
-.conversation-card-plan {
-  border-inline-start-color: var(--color-brand-green);
-}
-.conversation-card-deliverable {
-  border-inline-start-color: var(--color-brand-orange);
-}
-.conversation-card-decision {
-  border-inline-start-color: var(--color-override);
+  margin-block-start: .6rem;
+  padding: .75rem .9rem;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface));
 }
 .conversation-card-heading,
 .card-commands,
@@ -1119,11 +1099,11 @@ select:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: .4rem;
-  padding: .5rem .7rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  padding: .5rem .85rem;
+  border: 0;
+  border-radius: 999px;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--color-bubble);
   cursor: pointer;
 }
 .card-commands button:disabled {
@@ -1160,9 +1140,11 @@ select:focus-visible,
   font: inherit;
   line-height: 1.5;
 }
-.conversation-composer textarea:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+.conversation-composer textarea:focus-visible,
+.portal-guide textarea:focus-visible {
+  outline: 2px solid var(--color-focus-soft);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--color-focus-soft) 6%, var(--surface));
 }
 .composer-commands {
   justify-content: flex-end;
@@ -1277,7 +1259,9 @@ select:focus-visible,
 }
 .app-shell-customer,
 .app-shell-founder {
-  --topbar-height: 44px;
+  /* WC197-R002: the logo is 60px high, so the bar is 72px. The rail, the page and the workbench height all read this. */
+  --topbar-height: 72px;
+  --nav-width: 0px;
   position: relative;
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
   grid-template-rows: minmax(calc(100vh - var(--topbar-height)), 1fr);
@@ -1410,6 +1394,10 @@ select:focus-visible,
   background: var(--surface);
   transition: width .18s ease;
 }
+/* WC197-R003: hidden fully until asked for; the page uses the whole width. */
+.side-navigation:not([data-expanded="true"]) {
+  display: none;
+}
 .rail-brand {
   display: grid;
   justify-items: center;
@@ -1530,8 +1518,52 @@ select:focus-visible,
   min-height: 0;
 }
 .app-topbar .brand-link img {
-  block-size: 30px;
+  block-size: 60px;
   inline-size: auto;
+}
+.app-topbar-start {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-inline-size: 0;
+}
+.navigation-opener {
+  flex: 0 0 auto;
+}
+/* WC197-R013: the four workbench tools sit between the logo and Emergency Stop. */
+.work-tools {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: .25rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+.work-tool {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  padding: 0 .9rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.work-tool:hover {
+  background: var(--color-surface-subtle);
+}
+.work-tool[aria-selected="true"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--surface));
+}
+.work-tool:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .app-topbar-end {
   display: flex;
@@ -1666,7 +1698,7 @@ select:focus-visible,
 .portal-guide {
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
   gap: .5rem;
   overflow: hidden;
 }
@@ -1693,15 +1725,38 @@ select:focus-visible,
   overflow-y: auto;
 }
 .guide-message {
-  padding: .75rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
+  width: fit-content;
+  max-width: 92%;
+  padding: .65rem .95rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-bubble);
   overflow-wrap: anywhere;
 }
 .guide-message-customer {
-  margin-inline-start: 2rem;
-  border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+  margin-inline-start: auto;
+  background: var(--color-bubble-own);
+}
+.guide-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-starters button {
+  min-height: 40px;
+  padding: .5rem .95rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--color-bubble);
+  cursor: pointer;
+}
+.guide-starters button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
 }
 .portal-guide form {
   display: grid;
@@ -2912,11 +2967,28 @@ select:focus-visible,
   list-style: none;
 }
 .agent-dashboard > li {
+  position: relative;
   min-width: 0;
   padding: .8rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
+}
+/* WC197-R005: the end date sits in the top corner of the card. */
+.agent-end-date {
+  position: absolute;
+  inset-block-start: .6rem;
+  inset-inline-end: .8rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.agent-dashboard > li > .portal-item-heading {
+  padding-inline-end: 12rem;
+}
+.primary-link[data-opening="true"] {
+  opacity: 0.85;
+  cursor: progress;
 }
 .agent-dashboard > li[data-selected="true"] {
   border-color: var(--blue);
@@ -3603,11 +3675,11 @@ select:focus-visible,
   }
   .app-shell-customer,
   .app-shell-founder {
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 0px minmax(0, 1fr);
   }
   .app-shell-customer:has(.side-navigation[data-expanded="true"]),
   .app-shell-founder:has(.side-navigation[data-expanded="true"]) {
-    --nav-width: 76px;
+    --nav-width: 0px;
   }
   .side-navigation[data-expanded="true"] {
     position: fixed;
@@ -3633,7 +3705,7 @@ select:focus-visible,
     overflow-wrap: anywhere;
   }
   .app-shell-customer:has(.persistent-conversation[data-open="true"]) {
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 0px minmax(0, 1fr);
   }
   .persistent-conversation {
     position: fixed;
@@ -7293,4 +7365,103 @@ dialog.workbench-section {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+/* WC198-R005: the model picker in the top bar */
+.model-picker {
+  position: relative;
+}
+.model-picker-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.model-picker-button:hover {
+  background: var(--color-surface-subtle);
+}
+.model-picker-menu {
+  position: absolute;
+  z-index: 70;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: min(22rem, 90vw);
+  padding: .5rem;
+  border-radius: 14px;
+  background: var(--color-surface-strong);
+  box-shadow: var(--shadow);
+}
+.model-picker-list {
+  display: grid;
+  gap: .2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.model-picker-list button {
+  display: grid;
+  gap: .1rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .4rem .7rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.model-picker-list button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 11%, var(--surface));
+}
+.model-picker-note {
+  margin: .5rem .3rem 0;
+  color: var(--muted);
+  font-size: .75rem;
+}
+/* WC198-R004: the Models tab on the Founder Providers page */
+.providers-tabs {
+  display: flex;
+  gap: .25rem;
+}
+.providers-tab {
+  min-block-size: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+.providers-tab[aria-selected="true"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--surface));
+}
+.models-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.models-table :is(th, td) {
+  padding: .5rem .6rem;
+  text-align: start;
+  vertical-align: top;
+}
+.models-form {
+  display: grid;
+  gap: .6rem;
+  max-inline-size: 36rem;
+}
+.models-form label {
+  display: grid;
+  gap: .2rem;
+}
+.models-form .models-check {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
 }

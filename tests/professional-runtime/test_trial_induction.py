@@ -172,3 +172,18 @@ def test_workload_identity_comes_from_the_runtime_credentials_only_when_it_is_a_
     manifest.write_text(json.dumps({"workloads": {"professional-runtime": {"identity_uri": "https://example.test"}}}))
     assert workload_uri_from_credentials(tmp_path) is None
     assert workload_uri_from_credentials(tmp_path / "missing") is None
+
+
+def test_the_trial_notice_is_stated_only_on_the_first_reply() -> None:
+    turn = {
+        "kind": "INDUCTION_TURN",
+        "opening": "Thank you. To keep this, add it under Our Business.",
+        "nextQuestion": {"text": "Please tell me about your business domain."},
+        "summaryState": "INCOMPLETE",
+        "sideEffects": [],
+    }
+
+    reply = render_reply(turn, include_notice=False)
+
+    assert TRIAL_NOTICE not in reply
+    assert reply == "Thank you. To keep this, add it under Our Business.\n\nPlease tell me about your business domain."

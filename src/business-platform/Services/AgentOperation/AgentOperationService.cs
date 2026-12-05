@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R006, R007, R013, R014, R015, R017, R018, R020, R021, R030, R031, R032, R036
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
@@ -1303,9 +1304,13 @@ public sealed class AgentOperationService(
             request.Body?.Trim(),
             request.StartDate,
             request.EndDate,
-            request.Kind == OperationVocabulary.Kinds.Event
-                ? OperationVocabulary.States.CustomerAdded
-                : OperationVocabulary.States.Draft,
+            request.Kind switch
+            {
+                OperationVocabulary.Kinds.Event => OperationVocabulary.States.CustomerAdded,
+                // Like an agent's label, a line the customer adds still waits for their own confirmation.
+                OperationVocabulary.Kinds.ProfileLabel => OperationVocabulary.States.Inferred,
+                _ => OperationVocabulary.States.Draft,
+            },
             OperationVocabulary.AuthorStates.CustomerOwned,
             1,
             0,

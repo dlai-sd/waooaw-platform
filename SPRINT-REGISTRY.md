@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-05 · **Version:** 1.45.0 · **Work Contracts:** 187 Work Contracts recorded · 128 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-05 · **Version:** 1.45.0 · **Work Contracts:** 189 Work Contracts recorded · 128 with merged-PR evidence · 61 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,9 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #696, #695, #694, #693, #691, #690, #689 |
+| WC-198 | Founder Models Registry And Customer Model Picker | **IN BUILD in the same pull request as WC-197, on the Founder's direction of 2026-12-05 ("Models contract and wiring goe | none recorded |
+| WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | none recorded |
+| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #697, #696, #695, #694, #693, #691, #690, #689 |
 | WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #694, #687 |
 | WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
@@ -292,7 +294,7 @@ whole Work Contract is complete).
 | WC-123 | Authentication and Authorization Simplification Implementation | AUTHOR REVIEW PASS - AUTHZ-GATE-01 RESOLVED - IMPLEMENTATION AUTHORITY REQUIRED | #641, #564, #518, #516, #512, #511, #510, #509, #508, #507, #506 |
 | WC-122 | Authentication and Authorization Simplification | AUTHOR CANDIDATE - IMPLEMENTATION BLOCKED | #506 |
 | WC-121 | Customer Engagement Workspace Implementation | AUTHOR REVIEW PASS - SPECIALIST-INTEGRATED CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION BLOCKED | #516, #515, #514, #513, #512, #503, #502 |
-| WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #641, #577, #576, #575, #574, #501, #500 |
+| WC-120 | Channel-Neutral Conversation And WhatsApp Implementation | CURRENT-SESSION IMPLEMENTATION AUTHORIZED - DEMO SCOPE INCLUDED; EXACT PROTECTED INPUTS AND CANDIDATE QUALIFICATION PEND | #697, #641, #577, #576, #575, #574, #501, #500 |
 | WC-119 | Authentication Session Account-Switch Recovery | IMPLEMENTATION AUTHORIZED - SOURCE, TESTS, AND UNMERGED PR | #497 |
 | WC-118 | DMA Packages C/D/E Paid Demand, Search, Lifecycle, And Advanced Capabilities | CANDIDATE FOR FOUNDER REVIEW - IMPLEMENTATION, DEPLOYMENT, PROVIDER CONNECTION, EXTERNAL ACTION, CUSTOMER TRAFFIC, AND A | #496, #495 |
 | WC-117 | DMA Packages B1/B2 Content Production, Social Publication, And Measurement | FOUNDER ACCEPTED - CURRENT-SESSION IMPLEMENTATION AUTHORIZED 2026-10-09 - DEPLOYMENT, PROVIDER CONNECTION, PUBLICATION, | #494, #493 |

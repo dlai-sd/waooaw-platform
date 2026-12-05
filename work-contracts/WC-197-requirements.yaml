@@ -1,0 +1,191 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-197
+contract_path: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md
+contract_digest: 2d21e907411e62c60d8f3deabbcc6a2787a2542ac8c66506b3ce7853408ef33e
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (biome, tsc, next lint, Jest with coverage, production build); Business Platform, Professional Runtime and DMA adapter unit tests where named; a Demo read-back with a synthetic returning customer follows a Founder-started deployment'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session; Founder answers to Q1 to Q8 recorded in the contract (given 2026-12-05); build authorization still needed'
+  residual_risk: 'Layout and visual weight are proven in Jest and style tests; real viewport behaviour and the returning-customer walk are read back on Demo'
+  completion_rule: 'The tests pass at the head recorded in the pull request body, and the Demo read-back named in the row'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC197-R001
+    source: 'WC-197 Canonical Requirement Index, R001'
+    observable_outcome: 'The guide dock shows starter choices from content, keeps its scope notice and performs no professional work'
+    test_path_or_plan: 'Jest tests of the guide choices and the scope notice'
+    evidence_refs:
+      - web/components/conversation/PortalGuideExperience.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R002
+    source: 'WC-197 Canonical Requirement Index, R002'
+    observable_outcome: 'The signed-in top bar logo is 60px high and the bar, rail and workbench offsets follow without overlap'
+    test_path_or_plan: 'Style test of the logo size and the shared top bar height variable; axe and layout read-back at 360, 768 and 1440'
+    evidence_refs:
+      - web/app/globals.css
+      - web/components/shell/Brand.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R003
+    source: 'WC-197 Canonical Requirement Index, R003'
+    observable_outcome: 'The rail shows a three-line button when collapsed and a left arrow when expanded, reflows the page and keeps its saved state'
+    test_path_or_plan: 'Jest tests of the toggle icons, aria-expanded and the saved state'
+    evidence_refs:
+      - web/components/shell/ProtectedAppShell.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R004
+    source: 'WC-197 Canonical Requirement Index, R004'
+    observable_outcome: 'Open conversation disables on the first click, shows a spinner and Opening, sets aria-busy and starts one navigation'
+    test_path_or_plan: 'Jest test that two clicks start one navigation and the pending state is announced'
+    evidence_refs:
+      - web/app/(application)/professionals/mine/page.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R005
+    source: 'WC-197 Canonical Requirement Index, R005'
+    observable_outcome: 'The relationship summary carries the authoritative end date and kind and the agent card shows it at the top right for Trial and hired agents'
+    test_path_or_plan: 'Business Platform unit tests of the summary field from the billing owner data; Jest test of the card badge; contract test that the client does not compute the date'
+    evidence_refs:
+      - src/business-platform/Controllers/EmploymentRelationshipsController.cs
+      - web/app/(application)/professionals/mine/page.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R006
+    source: 'WC-197 Canonical Requirement Index, R006'
+    observable_outcome: 'The selected ring on the composer and the editor text box is lighter and stays at 3:1 contrast in light and dark'
+    test_path_or_plan: 'Style test of the ring tokens with a computed contrast check in both themes'
+    evidence_refs:
+      - web/app/globals.css
+      - web/app/(application)/workbench.css
+
+  - <<: *defaults
+    requirement_id: WC197-R007
+    source: 'WC-197 Canonical Requirement Index, R007'
+    observable_outcome: 'Events, Themes, Posts and Performance are menus listing items, and show Complete onboarding when the profile is not locked'
+    test_path_or_plan: 'Jest tests of the menus, keyboard use and the onboarding entry'
+    evidence_refs:
+      - web/components/customer-workbench/PlanTable.tsx
+      - web/lib/workbench/model.ts
+
+  - <<: *defaults
+    requirement_id: WC197-R008
+    source: 'WC-197 Canonical Requirement Index, R008'
+    observable_outcome: 'Week status reflects the profile state and the agent activity instead of always Waiting for theme'
+    test_path_or_plan: 'Model tests of every week status for each profile and theme state'
+    evidence_refs:
+      - web/lib/workbench/model.ts
+      - web/lib/workbench/model.test.ts
+
+  - <<: *defaults
+    requirement_id: WC197-R009
+    source: 'WC-197 Canonical Requirement Index, R009'
+    observable_outcome: 'A Trial reply answers the customer message from the current profile state, shows the Trial notice once, and does not repeat the question after an answer'
+    test_path_or_plan: 'Professional Runtime tests of the turn payload and the notice; DMA adapter tests of the next question from confirmed requirements'
+    evidence_refs:
+      - src/professional-runtime/trial_induction.py
+      - src/digital-marketing-agent/digital_marketing/operation.py
+
+  - <<: *defaults
+    requirement_id: WC197-R010
+    source: 'WC-197 Canonical Requirement Index, R010'
+    observable_outcome: 'The unread boundary counts only agent and system messages, is set once on load, is cleared when read and never shows above the customer message'
+    test_path_or_plan: 'Business Platform test of the boundary query; Jest test of the boundary label (a failing test first reproduces the report)'
+    evidence_refs:
+      - src/business-platform/Services/ConversationService.cs
+      - web/components/conversation/ConversationExperience.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R011
+    source: 'WC-197 Canonical Requirement Index, R011'
+    observable_outcome: 'Messages have no borders, rules or sender names, the customer message is right-aligned in a tinted panel, and delivery and evidence state stay recorded with failures shown in words'
+    test_path_or_plan: 'Jest tests of the message markup and the accessible names; style test that no message rule or border remains; evidence state test'
+    evidence_refs:
+      - web/components/conversation/ConversationExperience.tsx
+      - web/components/conversation/ConversationExperience.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R012
+    source: 'WC-197 Canonical Requirement Index, R012'
+    observable_outcome: 'Suggested actions appear as borderless chips with a link and their own background'
+    test_path_or_plan: 'Jest test of the chips and a style test of the missing border'
+    evidence_refs:
+      - web/components/conversation/ConversationExperience.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R013
+    source: 'WC-197 Canonical Requirement Index, R013'
+    observable_outcome: 'Four tools sit in the top bar as an accessible tab list, the conversation panel stays mounted across tools, and phones scroll the tools'
+    test_path_or_plan: 'Jest tests of the tab list, keyboard use and the persistent conversation; update of the UX document and mock-up'
+    evidence_refs:
+      - web/components/shell/ProtectedAppShell.tsx
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+      - architecture/reference/ux/customer-workbench-experience.md
+
+  - <<: *defaults
+    requirement_id: WC197-R014
+    source: 'WC-197 Canonical Requirement Index, R014'
+    observable_outcome: 'Who am I shows a five-step horizontal wizard with titles and arrows, its text declared by the agent'
+    test_path_or_plan: 'Jest tests of the wizard navigation and of the declared text source; test that the platform holds no DMA-only text'
+    evidence_refs:
+      - src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R015
+    source: 'WC-197 Canonical Requirement Index, R015'
+    observable_outcome: 'Our Business captures the listed dimensions, checks sufficiency deterministically, runs the two maturity assessments when adequate, and follows D06 for sensitive items'
+    test_path_or_plan: 'DMA adapter tests of the requirement list and the sufficiency check; Jest tests of the capture pages; sensitive item purpose test'
+    evidence_refs:
+      - src/digital-marketing-agent/digital_marketing/operation.py
+      - web/lib/workbench/model.ts
+
+  - <<: *defaults
+    requirement_id: WC197-R016
+    source: 'WC-197 Canonical Requirement Index, R016'
+    observable_outcome: 'Set My Goals shows a goal sheet generated from package entitlements and published skills with Included and Not included lists, approved and locked as a version'
+    test_path_or_plan: 'Jest tests of the sheet generation from entitlements and skills, and a test that no inclusion or exclusion is typed in code'
+    evidence_refs:
+      - web/lib/workbench/model.ts
+      - web/lib/workbench/grammar.ts
+
+  - <<: *defaults
+    requirement_id: WC197-R017
+    source: 'WC-197 Canonical Requirement Index, R017'
+    observable_outcome: 'Tune my performance shows measures and approvable tuning actions from the existing digests and proposals'
+    test_path_or_plan: 'Jest tests of the measures and the approval of a tuning action'
+    evidence_refs:
+      - web/lib/workbench/model.ts
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R018
+    source: 'WC-197 Canonical Requirement Index, R018'
+    observable_outcome: 'The editor keeps several open files as tabs with name, close button and changed-mark, asks before closing unsaved text and shows sample guidance in an empty page'
+    test_path_or_plan: 'Jest tests of open, switch, close, unsaved confirmation and sample text'
+    evidence_refs:
+      - web/components/customer-workbench/PageEditor.tsx
+      - web/components/customer-workbench/CustomerWorkbench.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC197-R019
+    source: 'WC-197 Canonical Requirement Index, R019'
+    observable_outcome: 'Every new control is keyboard operable with 44px targets, status is not colour only, and the pages pass axe at 360, 768 and 1440 in light and dark'
+    test_path_or_plan: 'Jest accessibility tests and the existing axe end-to-end checks'
+    evidence_refs:
+      - web/tests/e2e/wc120-product-state-accessibility.spec.ts
+
+  - <<: *defaults
+    requirement_id: WC197-R020
+    source: 'WC-197 Canonical Requirement Index, R020'
+    observable_outcome: 'Public pages, login, hire and billing flows, Keycloak and Terraform have no diff'
+    test_path_or_plan: 'Diff scope check of the pull request'
+    evidence_refs:
+      - work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md

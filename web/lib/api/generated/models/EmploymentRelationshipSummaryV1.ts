@@ -181,6 +181,18 @@ export interface EmploymentRelationshipSummaryV1 {
    */
   commercialStateUntil?: Date;
   /**
+   * WC-197 R005. The authoritative date this agent's Trial ends, or its ENDING Hire ends. Null when no end date is known. Clients must not derive it from local time.
+   * @type {Date}
+   * @memberof EmploymentRelationshipSummaryV1
+   */
+  endsAt?: Date;
+  /**
+   * TRIAL when endsAt is the end of the Trial, HIRE_ENDING when it is the end of a Hire billing reports as ending.
+   * @type {string}
+   * @memberof EmploymentRelationshipSummaryV1
+   */
+  endsKind?: string;
+  /**
    *
    * @type {string}
    * @memberof EmploymentRelationshipSummaryV1
@@ -376,6 +388,8 @@ export function EmploymentRelationshipSummaryV1FromJSONTyped(
       json["commercialStateUntil"] == null
         ? undefined
         : new Date(json["commercialStateUntil"]),
+    endsAt: json["endsAt"] == null ? undefined : new Date(json["endsAt"]),
+    endsKind: json["endsKind"] == null ? undefined : json["endsKind"],
     nextActionLabel: json["nextActionLabel"],
     lastAuthoritativelyConfirmedAt: new Date(
       json["lastAuthoritativelyConfirmedAt"],
@@ -428,6 +442,8 @@ export function EmploymentRelationshipSummaryV1ToJSONTyped(
       value["commercialStateUntil"] == null
         ? undefined
         : value["commercialStateUntil"].toISOString(),
+    endsAt: value["endsAt"] == null ? undefined : value["endsAt"].toISOString(),
+    endsKind: value["endsKind"],
     nextActionLabel: value["nextActionLabel"],
     lastAuthoritativelyConfirmedAt:
       value["lastAuthoritativelyConfirmedAt"].toISOString(),

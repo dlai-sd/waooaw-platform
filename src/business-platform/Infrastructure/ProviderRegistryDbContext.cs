@@ -1,5 +1,6 @@
 // Implements: adr/ADR-042-provider-registry-constitutional-tool-gateway.md §1
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R001
+// Implements: work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md WC198-R001
 // constitutional_basis: C-031 (ADR on file), C-041 (tool authorization), C-059 (traceability)
 
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ public sealed class ProviderRegistryDbContext : DbContext
     public DbSet<ProviderConfig> ProviderConfigs => Set<ProviderConfig>();
     public DbSet<ProviderCredentialVersion> ProviderCredentialVersions =>
         Set<ProviderCredentialVersion>();
+    public DbSet<LlmModel> LlmModels => Set<LlmModel>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +43,24 @@ public sealed class ProviderRegistryDbContext : DbContext
             e.Property(p => p.ActiveCredentialVersionId)
                 .HasColumnName("active_credential_version_id");
             e.HasIndex(p => new { p.TenantId, p.ProviderName }).IsUnique();
+        });
+
+        modelBuilder.Entity<LlmModel>(e =>
+        {
+            e.ToTable("llm_models", "business");
+            e.HasKey(m => m.ModelId);
+            e.Property(m => m.ModelId).HasColumnName("model_id");
+            e.Property(m => m.ProviderId).HasColumnName("provider_id");
+            e.Property(m => m.DisplayName).HasColumnName("display_name");
+            e.Property(m => m.Version).HasColumnName("version");
+            e.Property(m => m.EndpointUrl).HasColumnName("endpoint_url");
+            e.Property(m => m.CostTier).HasColumnName("cost_tier");
+            e.Property(m => m.Enabled).HasColumnName("enabled");
+            e.Property(m => m.TrialDefault).HasColumnName("trial_default");
+            e.Property(m => m.Guidance).HasColumnName("guidance");
+            e.Property(m => m.CreatedAt).HasColumnName("created_at");
+            e.Property(m => m.UpdatedAt).HasColumnName("updated_at");
+            e.Property(m => m.UpdatedBy).HasColumnName("updated_by");
         });
 
         modelBuilder.Entity<ProviderCredentialVersion>(e =>
@@ -111,4 +131,21 @@ public static class ProviderCredentialStatuses
 {
     public const string Active = "ACTIVE";
     public const string Superseded = "SUPERSEDED";
+}
+
+/// <summary>One model the Founder has listed. It names a provider; the provider's credential is held in Key Vault, never here.</summary>
+public sealed class LlmModel
+{
+    public Guid ModelId { get; init; } = Guid.NewGuid();
+    public Guid ProviderId { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
+    public string Version { get; set; } = string.Empty;
+    public string? EndpointUrl { get; set; }
+    public string CostTier { get; set; } = "FREE";
+    public bool Enabled { get; set; }
+    public bool TrialDefault { get; set; }
+    public string? Guidance { get; set; }
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? UpdatedBy { get; set; }
 }

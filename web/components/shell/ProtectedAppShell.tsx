@@ -12,7 +12,6 @@ import {
   Bell,
   Bot,
   ChevronLeft,
-  ChevronRight,
   CircleUserRound,
   CreditCard,
   KeyRound,
@@ -46,6 +45,8 @@ import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink
 import { AppShell } from './AppShell';
 import { ExperienceControls } from './ExperienceControls';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
+import { ModelPicker } from './ModelPicker';
+import { WorkbenchTools } from './WorkbenchTools';
 
 export interface StopContext {
   contractId: string;
@@ -100,7 +101,10 @@ export function ProtectedAppShell({
 }) {
   const pathname = usePathname();
   const [navigationExpanded, setNavigationExpanded] = useState(workspaceLayout?.navigationVisibility === 'VISIBLE');
-  const navigationToggle = useRef<HTMLButtonElement>(null);
+  const navigationOpener = useRef<HTMLButtonElement>(null);
+  const navigationHide = useRef<HTMLButtonElement>(null);
+  // The navigation is hidden until it is asked for; focus follows the control that changed it.
+  const moveFocus = useRef<'opener' | 'hide' | null>(null);
   const accountDrawer = useRef<HTMLDetailsElement>(null);
   const accountToggle = useRef<HTMLElement>(null);
   const portal = portalMessages[locale];
@@ -132,12 +136,18 @@ export function ProtectedAppShell({
     if (!navigationExpanded) return;
     function collapse(event: KeyboardEvent) {
       if (event.key !== 'Escape') return;
+      moveFocus.current = 'opener';
       setNavigationExpanded(false);
       localStorage.setItem('waooaw:navigation-expanded', 'false');
-      navigationToggle.current?.focus();
     }
     window.addEventListener('keydown', collapse);
     return () => window.removeEventListener('keydown', collapse);
+  }, [navigationExpanded]);
+  useEffect(() => {
+    const target = moveFocus.current;
+    if (!target) return;
+    moveFocus.current = null;
+    (target === 'opener' ? navigationOpener : navigationHide).current?.focus();
   }, [navigationExpanded]);
   // The shell stays mounted across page changes, so an open Account menu has to be closed when the route changes.
   useEffect(() => {
@@ -164,6 +174,7 @@ export function ProtectedAppShell({
   }, []);
 
   function toggleNavigation() {
+    moveFocus.current = navigationExpanded ? 'opener' : 'hide';
     setNavigationExpanded((expanded) => {
       localStorage.setItem('waooaw:navigation-expanded', String(!expanded));
       return !expanded;
@@ -230,21 +241,19 @@ export function ProtectedAppShell({
   const sideNavigation = (
     <aside className="side-navigation" data-expanded={navigationExpanded} id="customer-navigation">
       <div className="rail-brand">
-        <button
-          aria-controls="customer-navigation"
-          aria-expanded={navigationExpanded}
-          aria-label={navigationExpanded ? 'Collapse navigation' : 'Expand navigation'}
-          className="icon-command navigation-toggle"
-          onClick={toggleNavigation}
-          ref={navigationToggle}
-          type="button"
-        >
-          {navigationExpanded ? (
+        {navigationExpanded ? (
+          <button
+            aria-controls="customer-navigation"
+            aria-expanded="true"
+            aria-label="Collapse navigation"
+            className="icon-command navigation-toggle"
+            onClick={toggleNavigation}
+            ref={navigationHide}
+            type="button"
+          >
             <ChevronLeft aria-hidden="true" size={20} />
-          ) : (
-            <ChevronRight aria-hidden="true" size={20} />
-          )}
-        </button>
+          </button>
+        ) : null}
       </div>
       <nav aria-label={variant === 'founder' ? messages.founderNavigation : messages.customerNavigation}>
         {renderLinks(links)}
@@ -257,6 +266,20 @@ export function ProtectedAppShell({
       ) : null}
       <ExperienceControls messages={messages} />
     </aside>
+  );
+  // WC197-R003: the navigation is hidden by default. Three lines in the top bar open it; the arrow inside it hides it again.
+  const opener = navigationExpanded ? null : (
+    <button
+      aria-controls="customer-navigation"
+      aria-expanded="false"
+      aria-label="Expand navigation"
+      className="icon-command navigation-opener"
+      onClick={toggleNavigation}
+      ref={navigationOpener}
+      type="button"
+    >
+      <Menu aria-hidden="true" size={22} />
+    </button>
   );
   const bottomNavigation = (
     <nav
@@ -322,8 +345,11 @@ export function ProtectedAppShell({
           ) : null
         }
         messages={messages}
+        navigationOpener={opener}
         sideNavigation={sideNavigation}
         stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
+        modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
+        workTools={variant === 'customer' ? <WorkbenchTools /> : null}
         variant={variant}
       >
         {children}

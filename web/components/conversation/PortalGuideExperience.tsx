@@ -2,6 +2,7 @@
 
 // Implements: work-contracts/WC-096-conversational-customer-portal.md §5
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R005, WC105-R015
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R001, R011
 // Constitutional basis: C-026 (Tenant Isolation), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
 import { ArrowUp, LoaderCircle } from 'lucide-react';
@@ -11,6 +12,7 @@ import type { PortalInteractionMessageV1 } from '@/lib/api/generated/models/Port
 import { PortalInteractionSubmissionV1FromJSON } from '@/lib/api/generated/models/PortalInteractionSubmissionV1';
 import { PortalInteractionTimelinePageV1FromJSON } from '@/lib/api/generated/models/PortalInteractionTimelinePageV1';
 import type { PortalInteractionSurfaceV1 } from '@/lib/api/generated/models/PortalInteractionSurfaceV1';
+import { PORTAL_GUIDE_STARTERS } from '@/lib/portal-guide-starters';
 
 const draftKey = 'waooaw:conversation:portal:draft';
 
@@ -60,8 +62,8 @@ export function PortalGuideExperience({
     else localStorage.removeItem(draftKey);
   }
 
-  async function send() {
-    const text = draft.trim();
+  async function send(starter?: string) {
+    const text = (starter ?? draft).trim();
     if (!text || sending) return;
     setSending(true);
     setError('');
@@ -84,7 +86,7 @@ export function PortalGuideExperience({
       const submission = PortalInteractionSubmissionV1FromJSON(await response.json());
       setMessages((current) => [...current, submission.customerMessage, submission.guideMessage]);
       setCursor(submission.authoritativeCursor);
-      updateDraft('');
+      if (!starter) updateDraft('');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The Guide response is unresolved.');
     } finally {
@@ -117,8 +119,11 @@ export function PortalGuideExperience({
           </p>
         ) : null}
         {messages.map((message) => (
-          <article className={`guide-message guide-message-${message.actor.toLowerCase()}`} key={message.messageId}>
-            <strong>{message.actor === 'CUSTOMER' ? 'You' : 'WAOOAW Guide'}</strong>
+          <article
+            aria-label={message.actor === 'CUSTOMER' ? 'Your message' : 'Reply from the guide'}
+            className={`guide-message guide-message-${message.actor.toLowerCase()}`}
+            key={message.messageId}
+          >
             {message.content.map((block, index) => (
               <p key={`${message.messageId}-${index}`}>{block.text}</p>
             ))}
@@ -139,6 +144,15 @@ export function PortalGuideExperience({
           {error}
         </p>
       ) : null}
+      <ul aria-label="Ways to start" className="guide-starters">
+        {PORTAL_GUIDE_STARTERS.map((starter) => (
+          <li key={starter.id}>
+            <button disabled={sending} onClick={() => void send(starter.question)} type="button">
+              {starter.label}
+            </button>
+          </li>
+        ))}
+      </ul>
       <form
         onSubmit={(event) => {
           event.preventDefault();

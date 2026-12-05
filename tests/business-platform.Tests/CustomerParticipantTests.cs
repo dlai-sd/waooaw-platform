@@ -18,6 +18,7 @@ public sealed class CustomerParticipantTests
         "PricingAdminController.cs",
         "FounderController.cs",
         "ProviderCredentialAdminController.cs",
+        "LlmModelAdminController.cs",
         "OperationsController.cs",
         "OperationsDataRequestsController.cs",
         "ChannelNeutralConversationController.cs",

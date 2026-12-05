@@ -24,15 +24,16 @@ describe('protected shell navigation never covers the page', () => {
     );
   });
 
-  it('keeps the collapsed rail width as the default page column', () => {
-    expect(css).toMatch(/--nav-width:\s*76px;/);
+  it('keeps the page column full width while the navigation is hidden, which is its default', () => {
+    expect(declarationsOf('.app-shell-customer,\n.app-shell-founder')).toContain('--nav-width: 0px;');
+    expect(css).toMatch(/\.side-navigation:not\(\[data-expanded="true"\]\)\s*\{\s*display:\s*none/);
     expect(declarationsOf('.side-navigation')).toContain('width: 76px;');
   });
 
   it('keeps the small-screen overlay from pushing the page', () => {
     const mobile = css.slice(css.indexOf('@media (max-width: 899px)'));
     expect(mobile).toMatch(
-      /\.app-shell-customer:has\(\.side-navigation\[data-expanded="true"\]\),\s*\.app-shell-founder:has\(\.side-navigation\[data-expanded="true"\]\)\s*\{\s*--nav-width:\s*76px;/
+      /\.app-shell-customer:has\(\.side-navigation\[data-expanded="true"\]\),\s*\.app-shell-founder:has\(\.side-navigation\[data-expanded="true"\]\)\s*\{\s*--nav-width:\s*0px;/
     );
   });
 });

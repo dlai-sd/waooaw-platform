@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R006
+// Implements: work-contracts/WC-198-founder-models-registry-and-customer-model-picker.md WC198-R004
 // Constitutional basis: C-023, C-059, C-063, C-083
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { providerCall } from '@/lib/provider-admin-call';
 import { fallbackProvidersFrom, problemText, type ProviderSummary } from '@/lib/provider-admin-client';
 import { findPendingStepUp } from '@/lib/step-up-resume';
 import { AddProviderForm } from './AddProviderForm';
+import { ModelsTab } from './ModelsTab';
 import { ProviderList } from './ProviderList';
 import { ProviderPanel } from './ProviderPanel';
 
@@ -23,6 +25,7 @@ export function ProvidersWorkspace({ initialProviders }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [userSelected, setUserSelected] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'providers' | 'models'>('providers');
   const reopened = useRef(false);
 
   // After the step-up sign-in the page reloads on the list; reopen the provider whose action was interrupted.
@@ -77,27 +80,46 @@ export function ProvidersWorkspace({ initialProviders }: Props) {
 
   return (
     <div className="workbench-stack">
-      {errorNote}
-      <p className="workbench-hint">
-        {providers.length === 0
-          ? 'No providers are registered yet. Add one to get started.'
-          : 'Select a provider to test and save its value, or to roll back to an earlier version.'}
-      </p>
-      <ProviderList
-        onSelect={(id) => {
-          setSelectedId(id);
-          setUserSelected(true);
-        }}
-        providers={providers}
-        selectedId={selectedId}
-      />
-      <AddProviderForm
-        onCreated={(provider) => {
-          setProviders((current) => [...current.filter((entry) => entry.id !== provider.id), provider]);
-          setSelectedId(provider.id);
-          setUserSelected(true);
-        }}
-      />
+      <div aria-label="Providers sections" className="providers-tabs" role="tablist">
+        {(['providers', 'models'] as const).map((entry) => (
+          <button
+            aria-selected={tab === entry}
+            className="providers-tab"
+            key={entry}
+            onClick={() => setTab(entry)}
+            role="tab"
+            type="button"
+          >
+            {entry === 'providers' ? 'Providers' : 'Models'}
+          </button>
+        ))}
+      </div>
+      {tab === 'models' ? <ModelsTab providers={providers} /> : null}
+      {tab === 'providers' ? (
+        <>
+          {errorNote}
+          <p className="workbench-hint">
+            {providers.length === 0
+              ? 'No providers are registered yet. Add one to get started.'
+              : 'Select a provider to test and save its value, or to roll back to an earlier version.'}
+          </p>
+          <ProviderList
+            onSelect={(id) => {
+              setSelectedId(id);
+              setUserSelected(true);
+            }}
+            providers={providers}
+            selectedId={selectedId}
+          />
+          <AddProviderForm
+            onCreated={(provider) => {
+              setProviders((current) => [...current.filter((entry) => entry.id !== provider.id), provider]);
+              setSelectedId(provider.id);
+              setUserSelected(true);
+            }}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

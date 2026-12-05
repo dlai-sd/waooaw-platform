@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R007, R013, R015, R030, R036
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Text.Json;
@@ -37,6 +38,7 @@ public static class OperationVocabulary
             Note,
         };
 
+        // WC197-R015: the customer may add a line about their own business (a profile label) as well as calendar items.
         public static readonly IReadOnlySet<string> CustomerCreatable = new HashSet<string>(
             StringComparer.Ordinal
         )
@@ -47,6 +49,7 @@ public static class OperationVocabulary
             Content,
             Slot,
             Note,
+            ProfileLabel,
         };
 
         public static readonly IReadOnlySet<string> AgentProposable = new HashSet<string>(

@@ -122,8 +122,7 @@
   background: color-mix(in srgb, var(--blue) 14%, transparent);
 }
 .persistent-conversation[data-variant="workbench"]
-  :is(.wb-rail-btn, .wb-rail-fold, .wb-rail-tool, .wb-section-btn, .wb-item, .wb-tool):focus-visible,
-.persistent-conversation[data-variant="workbench"] .conversation-composer textarea:focus-visible {
+  :is(.wb-rail-btn, .wb-rail-fold, .wb-rail-tool, .wb-section-btn, .wb-item, .wb-tool):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }

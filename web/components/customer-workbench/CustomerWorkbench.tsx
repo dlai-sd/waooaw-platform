@@ -2,6 +2,7 @@
 
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R001 to R014, R017, R018
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R007, R013 to R018
 // Constitutional basis: C-001, C-002, C-023, C-042, C-063
 // The customer workbench of an agent relationship: status counts, the plan table, one text page in the editor, and the
 // panel chrome (stage rail and its tools, section row) shown around the platform conversation in the dock.
@@ -11,11 +12,14 @@ import { useRegisterPanelSlots } from '@/components/conversation/PanelSlots';
 import { operationApi, shiftMonth, type LayerView, type OperationFrame } from '@/lib/agent-operation';
 import { lockAllPassing, lockPage, runCheck, savePage, type ActionContext } from '@/lib/workbench/actions';
 import { fieldLine, isoDate } from '@/lib/workbench/grammar';
+import { setWorkTool, useWorkTool, type WorkTool } from '@/lib/workbench/tool';
 import { buildModel, pageById } from '@/lib/workbench/model';
 import type { CheckResult, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
 import { PageEditor, HeightSplitter } from './PageEditor';
-import { RailTools, SectionRow, StageRail } from './PanelChrome';
+import { EditorTabs } from './EditorTabs';
+import { RailTools, SectionRow } from './PanelChrome';
 import { PlanTable, StatusCounts } from './PlanTable';
+import { BusinessPanel, TunePanel, WhoAmIPanel } from './ToolPanels';
 import { useWorkbenchData } from './useWorkbenchData';
 
 type Props = {
@@ -25,7 +29,13 @@ type Props = {
   focusItemId?: string | null;
 };
 
-const STAGE_TITLES: Record<StageNo, string> = { 1: 'Get to know my business', 2: 'Set my goals', 3: 'Run and improve' };
+const TOOL_TITLES: Record<WorkTool, string> = {
+  who: 'Who am I',
+  business: 'Our Business',
+  goals: 'Set My Goals',
+  tune: 'Tune my performance',
+};
+const TOOL_OF_STAGE: Record<StageNo, WorkTool> = { 1: 'business', 2: 'goals', 3: 'tune' };
 
 const stageOfPage = (page: WbPage, current: StageNo): StageNo =>
   page.kind === 'profile' || page.kind === 'platforms'
@@ -58,11 +68,19 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState<SectionKey | 'all' | null>(null);
   const [openWeek, setOpenWeek] = useState<number | null>(null);
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const tool = useWorkTool();
   const [notice, setNotice] = useState('');
   const main = useRef<HTMLElement>(null);
   const focused = useRef(false);
 
-  const stage: StageNo = !model ? 2 : !model.profileLocked ? 1 : (stageChoice ?? model.stage);
+  const toolStage: StageNo | null = tool === 'business' ? 1 : tool === 'goals' ? 2 : tool === 'tune' ? 3 : null;
+  const stage: StageNo = !model ? 2 : !model.profileLocked ? 1 : (toolStage ?? stageChoice ?? model.stage);
+  const requestedTool: WorkTool = tool ?? (!model ? 'business' : TOOL_OF_STAGE[model.stage]);
+  const gated = Boolean(model && !model.profileLocked && (requestedTool === 'goals' || requestedTool === 'tune'));
+  const shownTool: WorkTool = gated ? 'business' : requestedTool;
+  const previousTool = useRef<WorkTool | null>(null);
+  const keepSelection = useRef(false);
   const selectedId = selected === undefined ? (model?.nextPageId ?? null) : selected;
   const page = model ? pageById(model, selectedId) : null;
   const text = page ? (texts[page.id] ?? page.text) : '';
@@ -91,7 +109,12 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
       setMenu(null);
       setCheck(null);
       setNotice('');
-      setStageChoice((current) => stageOfPage(target, current ?? model.stage));
+      const targetStage = stageOfPage(target, stageChoice ?? model.stage);
+      setStageChoice(targetStage);
+      if (tool !== 'who' && tool !== TOOL_OF_STAGE[targetStage]) {
+        keepSelection.current = true;
+        setWorkTool(TOOL_OF_STAGE[targetStage]);
+      }
       if (target.kind === 'themeWeek') setOpenWeek(model.weeks.find((week) => week.themeId === id)?.index ?? null);
       if (target.kind === 'post')
         setOpenWeek(
@@ -99,7 +122,7 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
             null
         );
     },
-    [model]
+    [model, stageChoice, tool]
   );
 
   useEffect(() => {
@@ -109,6 +132,45 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     if (target) open(target.id);
     else setNotice('That item is not in this month. Use the month arrows to find it.');
   }, [focusItemId, model, open]);
+
+  // The page in the editor is always one of the open files.
+  useEffect(() => {
+    if (!model || !selectedId || !pageById(model, selectedId)) return;
+    setOpenIds((current) => (current.includes(selectedId) ? current : [...current, selectedId]));
+  }, [model, selectedId]);
+
+  // The bar and the page agree on the tool. A tool that needs the approved profile falls back to Our Business and says why.
+  useEffect(() => {
+    if (!model) return;
+    if (tool !== shownTool) setWorkTool(shownTool);
+    if (gated) setNotice(model.unlockedStageReason);
+  }, [model, tool, shownTool, gated]);
+
+  // Choosing another tool opens that tool's own first page, unless a page was just opened on purpose.
+  useEffect(() => {
+    if (!model) return;
+    const before = previousTool.current;
+    previousTool.current = shownTool;
+    if (before === null || before === shownTool) return;
+    if (keepSelection.current) {
+      keepSelection.current = false;
+      return;
+    }
+    const first =
+      shownTool === 'business'
+        ? model.briefs[1].actionPageId
+        : shownTool === 'goals'
+          ? pageById(model, 'goal-sheet')
+            ? 'goal-sheet'
+            : model.briefs[2].actionPageId
+          : shownTool === 'tune'
+            ? model.briefs[3].actionPageId
+            : null;
+    setSelected(first ?? null);
+    setCheck(null);
+    setMenu(null);
+    setNotice('');
+  }, [shownTool, model]);
 
   async function refreshAfter(note: string) {
     setNotice(note);
@@ -228,23 +290,61 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     [relationshipId, cursor, frame.layers, reload, open]
   );
 
+  // WC197-R015: the customer adds a line about their own business; it waits for their approval on the profile page.
+  const addDetail = useCallback(
+    async (prefix: string, value: string): Promise<boolean> => {
+      const created = await operationApi.create(relationshipId, {
+        kind: 'PROFILE_LABEL',
+        title: `${prefix}: ${value}`,
+        route: 'TOOL',
+      });
+      if (!created.ok) {
+        setNotice(created.problem.detail ?? 'That did not work. Nothing was changed.');
+        return false;
+      }
+      setNotice(`Added “${prefix}”. It waits for your approval on the profile page.`);
+      await reload();
+      return true;
+    },
+    [relationshipId, reload]
+  );
+
+  const approveGoal = useCallback(
+    async (skillId: string) => {
+      setBusy(true);
+      const decided = await operationApi.decideGoal(relationshipId, skillId, true);
+      setBusy(false);
+      setNotice(
+        decided.ok
+          ? 'Goal approved. I work toward it from now on.'
+          : (decided.problem.detail ?? 'That did not work. Nothing was changed.')
+      );
+      if (decided.ok) await reload();
+    },
+    [relationshipId, reload]
+  );
+
+  const decideTuning = useCallback(
+    async (digestId: string, accept: boolean) => {
+      const decided = await operationApi.decideDigest(relationshipId, digestId, accept);
+      setNotice(
+        decided.ok
+          ? accept
+            ? 'Approved. I use these changes from now on.'
+            : 'Declined. I keep working as before.'
+          : (decided.problem.detail ?? 'That did not work. Nothing was changed.')
+      );
+      if (decided.ok) await reload();
+    },
+    [relationshipId, reload]
+  );
+
   const toggleLayer = useCallback(
     async (layer: LayerView) => {
       await operationApi.setLayer(relationshipId, layer.layerId, !layer.on);
       await reload();
     },
     [relationshipId, reload]
-  );
-
-  const changeStage = useCallback(
-    (next: StageNo) => {
-      setStageChoice(next);
-      setMenu(null);
-      const brief = model?.briefs[next];
-      setSelected(brief?.actionPageId ?? null);
-      setCheck(null);
-    },
-    [model]
   );
 
   const slots = useMemo(() => {
@@ -258,16 +358,8 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     ];
     return {
       relationshipId,
-      stageTitle: STAGE_TITLES[stage],
-      rail: (
-        <StageRail
-          hints={{ 1: model.briefs[1].now, 2: model.briefs[2].now, 3: model.briefs[3].now }}
-          onStage={changeStage}
-          profileLocked={model.profileLocked}
-          reason={model.unlockedStageReason}
-          stage={stage}
-        />
-      ),
+      stageTitle: TOOL_TITLES[shownTool],
+      rail: null,
       tools: (
         <RailTools
           brief={model.briefs[stage]}
@@ -298,11 +390,11 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
   }, [
     model,
     stage,
+    shownTool,
     selectedId,
     menu,
     frame.layers,
     relationshipId,
-    changeStage,
     open,
     approveStage,
     addEvent,
@@ -325,36 +417,69 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
   const hint =
     page?.kind === 'events' ? 'Edit the lines, then press Check. ? means one source only, ◐ computed, ★ yours.' : null;
 
+  const tabs = openIds.flatMap((id) => {
+    const tabPage = pageById(model, id);
+    return tabPage ? [{ id, file: tabPage.file, dirty: texts[id] !== undefined && texts[id] !== tabPage.text }] : [];
+  });
+  function closeTab(id: string) {
+    setOpenIds((current) => current.filter((entry) => entry !== id));
+    forgetText([id]);
+    setEditing((current) => ({ ...current, [id]: false }));
+    if (selectedId === id) {
+      setSelected(tabs.filter((tab) => tab.id !== id).at(-1)?.id ?? null);
+      setCheck(null);
+    }
+  }
+  const onboard = () => setWorkTool('business');
+
   return (
-    <main className="wb" data-has-item={page ? 'true' : 'false'} ref={main}>
-      <StatusCounts
-        counts={model.counts}
-        onOpen={(key) => {
-          setStageChoice(key === 'perf' ? 3 : 2);
-          setMenu(key === 'perf' ? 'perf' : key);
-        }}
-      />
-      <PlanTable
-        monthEvents={monthEvents}
-        monthGoal={outcome ? outcome.replace(/ booked.*/i, '') : '–'}
-        monthLabel={`${model.month.label.slice(0, 3)}-${String(model.month.year).slice(2)}`}
-        monthStatus={
-          model.pages.filter((candidate) => inStage(candidate, 2)).every((candidate) => candidate.state === 'locked')
-            ? 'Ready to run'
-            : 'Planning'
-        }
-        monthThemeTitle={monthPage?.title ?? '–'}
-        onOpen={open}
-        onShiftMonth={(by) => {
-          setCursor((current) => shiftMonth(current.year, current.month, by));
-          setSelected(null);
-          setOpenWeek(null);
-        }}
-        onToggleWeek={(index) => setOpenWeek((current) => (current === index ? null : index))}
-        openWeek={openWeek}
-        selectedId={selectedId}
-        weeks={model.weeks}
-      />
+    <main className="wb" data-has-item={page ? 'true' : 'false'} data-tool={shownTool} ref={main}>
+      {shownTool === 'who' ? (
+        <WhoAmIPanel onTool={setWorkTool} />
+      ) : shownTool === 'business' ? (
+        <BusinessPanel evidence={model.evidence} onAdd={addDetail} rows={model.business} />
+      ) : shownTool === 'tune' ? (
+        <TunePanel
+          onDecide={(id, accept) => void decideTuning(id, accept)}
+          onOpenPage={open}
+          pages={model.pages}
+          tuning={model.tuning}
+        />
+      ) : (
+        <>
+          <StatusCounts
+            counts={model.counts}
+            onOnboard={onboard}
+            onOpenPage={open}
+            pages={model.pages}
+            profileLocked={model.profileLocked}
+          />
+          <PlanTable
+            monthEvents={monthEvents}
+            monthGoal={outcome ? outcome.replace(/ booked.*/i, '') : '–'}
+            monthLabel={`${model.month.label.slice(0, 3)}-${String(model.month.year).slice(2)}`}
+            monthStatus={
+              model.pages
+                .filter((candidate) => inStage(candidate, 2))
+                .every((candidate) => candidate.state === 'locked')
+                ? 'Ready to run'
+                : 'Planning'
+            }
+            monthThemeTitle={monthPage?.title ?? '–'}
+            onOnboard={onboard}
+            onOpen={open}
+            onShiftMonth={(by) => {
+              setCursor((current) => shiftMonth(current.year, current.month, by));
+              setSelected(null);
+              setOpenWeek(null);
+            }}
+            onToggleWeek={(index) => setOpenWeek((current) => (current === index ? null : index))}
+            openWeek={openWeek}
+            selectedId={selectedId}
+            weeks={model.weeks}
+          />
+        </>
+      )}
       {page ? <HeightSplitter container={main} /> : null}
       {notice ? <output className="wb-notice">{notice}</output> : null}
       <PageEditor
@@ -362,6 +487,18 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
         check={check && check.pageId === page?.id ? check.result : null}
         editing={Boolean(page && editing[page.id])}
         hint={hint}
+        onApproveGoal={(skillId) => void approveGoal(skillId)}
+        tabs={
+          <EditorTabs
+            activeId={selectedId}
+            onClose={closeTab}
+            onSelect={(id) => {
+              setSelected(id);
+              setCheck(null);
+            }}
+            tabs={tabs}
+          />
+        }
         onCheck={() => {
           if (page && ctxNow) setCheck({ pageId: page.id, result: runCheck(page, text, ctxNow) });
         }}

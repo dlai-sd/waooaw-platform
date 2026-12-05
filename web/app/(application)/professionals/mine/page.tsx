@@ -9,9 +9,17 @@ import type { CustomerPortalDestinationV1 } from '@/lib/api/generated/models/Cus
 import { getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
-import { commercialStatus, setupLabel, setupNextStep, versionLabel, type SetupState } from '@/lib/my-agents-wording';
+import {
+  commercialStatus,
+  endDateLabel,
+  setupLabel,
+  setupNextStep,
+  versionLabel,
+  type SetupState,
+} from '@/lib/my-agents-wording';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { MyAgentsSelection } from './MyAgentsSelection';
+import { OpenAgentLink } from './OpenAgentLink';
 
 function resumeHref(destination: CustomerPortalDestinationV1): string {
   if (destination.relationshipId) return `/relationships/${encodeURIComponent(destination.relationshipId)}`;
@@ -82,6 +90,9 @@ export default async function MyProfessionalsPage() {
         <ul className="agent-dashboard">
           {page.items.map((item) => (
             <li data-relationship-id={item.relationshipId} key={item.relationshipId} tabIndex={-1}>
+              {item.endsAt ? (
+                <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
+              ) : null}
               <div className="portal-item-heading">
                 <Bot aria-hidden="true" size={22} />
                 <h2>{item.professionalDisplayName}</h2>
@@ -140,9 +151,7 @@ export default async function MyProfessionalsPage() {
                     item.lastAuthoritativelyConfirmedAt
                   )}
                 </span>
-                <Link className="primary-link" href={resumeHref(item.resumeTarget)} prefetch={false}>
-                  {item.nextActionLabel} <ArrowRight aria-hidden="true" size={18} />
-                </Link>
+                <OpenAgentLink href={resumeHref(item.resumeTarget)} label={item.nextActionLabel} />
               </footer>
             </li>
           ))}

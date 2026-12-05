@@ -22,6 +22,9 @@ export function AppShell({
   messages,
   sideNavigation,
   stopControl,
+  navigationOpener,
+  workTools,
+  modelPicker,
   variant,
 }: {
   announcementDismissed?: boolean;
@@ -33,6 +36,9 @@ export function AppShell({
   messages: Messages;
   sideNavigation?: ReactNode;
   stopControl?: ReactNode;
+  navigationOpener?: ReactNode;
+  workTools?: ReactNode;
+  modelPicker?: ReactNode;
   variant: ShellVariant;
 }) {
   const publicLinks = siteConfig.publicNavigation;
@@ -61,8 +67,13 @@ export function AppShell({
         ) : null}
         {hasAppBar ? (
           <header className="app-topbar">
-            <Brand compact />
+            <div className="app-topbar-start">
+              <Brand compact />
+              {navigationOpener}
+            </div>
+            {workTools}
             <div className="app-topbar-end">
+              {modelPicker}
               {stopControl}
               {applicationControls}
             </div>

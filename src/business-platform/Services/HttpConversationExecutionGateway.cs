@@ -1,10 +1,13 @@
 // Implements: architecture/reference/components/conversation-core.md §4 Internal PR Execution Contract
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 // constitutional_basis: C-005, C-023, C-026, C-059, C-063, C-079
 
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Waooaw.BusinessPlatform.Infrastructure;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -22,7 +25,8 @@ public interface IConversationBatchExecutionGateway
 
 public sealed partial class HttpConversationExecutionGateway(
     IHttpClientFactory httpClientFactory,
-    WorkloadIdentityClient? workloadIdentity = null
+    WorkloadIdentityClient? workloadIdentity = null,
+    IDbContextFactory<ConversationStoreDbContext>? stores = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -132,14 +136,46 @@ public sealed partial class HttpConversationExecutionGateway(
         string Language
     );
 
+    private sealed record InductionContext(int AnsweredTurns);
+
     private sealed record StartRequest(
         string SchemaVersion,
         Guid MessageId,
         int DecisionSpaceVersion,
         string Locale,
         OperationalMandateV1 OperationalMandate,
-        ExecutionText Content
+        ExecutionText Content,
+        InductionContext? InductionContext = null
     );
+
+    // WC197-R009: how many customer messages came before this one, so a Trial reply moves on to its next question.
+    private async Task<InductionContext?> InductionContextForAsync(
+        Guid conversationId,
+        Guid messageId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (stores is null)
+            return null;
+        await using var store = await stores.CreateDbContextAsync(cancellationToken);
+        var sequence = await store
+            .Messages.AsNoTracking()
+            .Where(value => value.MessageId == messageId && value.ConversationId == conversationId)
+            .Select(value => (long?)value.Sequence)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (sequence is null)
+            return null;
+        var earlier = await store
+            .Messages.AsNoTracking()
+            .CountAsync(
+                value =>
+                    value.ConversationId == conversationId
+                    && value.Actor == "CUSTOMER"
+                    && value.Sequence < sequence,
+                cancellationToken
+            );
+        return new InductionContext(earlier);
+    }
 
     private sealed record ExecutionReceipt(
         string SchemaVersion,
@@ -193,7 +229,8 @@ public sealed partial class HttpConversationExecutionGateway(
             operationalMandate.DecisionSpaceRevision,
             locale,
             operationalMandate,
-            new ExecutionText("1.0", "TEXT", content[0].Text, content[0].Language ?? locale)
+            new ExecutionText("1.0", "TEXT", content[0].Text, content[0].Language ?? locale),
+            await InductionContextForAsync(conversationId, messageId, cancellationToken)
         );
         var canonicalBody = AgentAdmissionCanonicalizer.Canonicalize(
             JsonSerializer.SerializeToElement(

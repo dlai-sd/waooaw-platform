@@ -1,7 +1,8 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002, R003, R004, R008, R009
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R008, R015, R016
 // Constitutional basis: C-001, C-002, C-042, C-063
 import { frameFixture, item } from '@/components/operation/operation-test-data';
-import { buildModel, groupOfLabel, pageById, type ModelInputs } from './model';
+import { assessBusiness, buildModel, groupOfLabel, pageById, type ModelInputs } from './model';
 
 const readyFrame = () => {
   const frame = frameFixture();
@@ -178,8 +179,111 @@ describe('the workbench model', () => {
     const model = buildModel(inputs({ nodes: [], posts: [] }));
     expect(pageById(model, 'theme-month')).toBeNull();
     expect(pageById(model, 'goals')).toBeNull();
-    expect(model.weeks[0].statusText).toBe('Waiting for theme');
+    expect(model.weeks[0].statusText).toBe('Ask the agent for a theme');
     expect(model.counts.themes).toBe('none yet');
+  });
+
+  it('tells the customer to complete onboarding, not to wait, while the business profile is not approved', () => {
+    const frame = readyFrame();
+    frame.modes = frame.modes.map((entry) =>
+      entry.mode.modeId === 'INDUCT'
+        ? { ...entry, readiness: { ...entry.readiness, state: 'IN_PROGRESS' as const } }
+        : entry
+    );
+    const model = buildModel(inputs({ frame, nodes: [], posts: [] }));
+    expect(model.profileLocked).toBe(false);
+    expect(model.weeks.every((week) => week.statusText === 'Complete onboarding')).toBe(true);
+  });
+
+  it('says the agent is preparing a week theme when the month theme exists but the week has none', () => {
+    const model = buildModel(inputs());
+    const empty = model.weeks.find((week) => !week.themeId);
+    expect(empty?.statusText).toBe('Agent preparing theme');
+  });
+
+  it('writes the goal sheet from the skills the platform holds and never from typed text', () => {
+    const frame = readyFrame();
+    frame.goalSkills = [
+      { skillId: 'SOCIAL_POSTING', state: 'CONFIRMED' },
+      { skillId: 'AD_BOOST', state: 'REJECTED' },
+    ];
+    const sheet = pageById(buildModel(inputs({ frame })), 'goal-sheet');
+    expect(sheet).toMatchObject({ kind: 'sheet', readOnly: true, file: 'goal-sheet.md' });
+    expect(sheet?.text).toContain('- Social posting: goal confirmed');
+    expect(sheet?.text).toContain('- Ad boost (you turned it off)');
+    expect(sheet?.text).toContain('not part of your plan');
+    frame.goalSkills = [];
+    expect(pageById(buildModel(inputs({ frame })), 'goal-sheet')).toBeNull();
+  });
+
+  it('lists what the agent still needs about the business and checks sufficiency without a model', () => {
+    const frame = readyFrame();
+    frame.platforms = frame.platforms.map((platform, index) => ({
+      ...platform,
+      presence: index === 0 ? 'UNANSWERED' : 'PRESENT',
+    }));
+    const model = buildModel(inputs({ frame }));
+    const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
+    expect(byId.domain.given).toBe(true);
+    expect(byId.location.given).toBe(false);
+    expect(byId[`platform:${frame.platforms[0].platformId}`].given).toBe(false);
+
+    const result = assessBusiness(model.business);
+    expect(result.enough).toBe(false);
+    expect(result.missing).toEqual(expect.arrayContaining(['Business location', frame.platforms[0].label]));
+    expect(assessBusiness(model.business.map((row) => ({ ...row, given: true })))).toEqual({
+      enough: true,
+      missing: [],
+    });
+  });
+
+  it('asks for the link, posting frequency and ad budget of every platform the business is on', () => {
+    const frame = readyFrame();
+    const model = buildModel(inputs({ frame }));
+    const platform = frame.platforms[0];
+    const rows = model.business.filter((row) => row.id.startsWith(`platform:${platform.platformId}:`));
+    expect(rows.map((row) => row.label)).toEqual([
+      `${platform.label} link`,
+      `${platform.label} posting frequency`,
+      `${platform.label} ad budget`,
+    ]);
+    expect(rows.map((row) => row.required)).toEqual([true, false, false]);
+    expect(rows.every((row) => row.addPrefix === row.label)).toBe(true);
+
+    const withLink = buildModel(
+      inputs({
+        frame,
+        labels: [item({ itemId: 'x', kind: 'PROFILE_LABEL', title: `${platform.label} link: https://example.org/a` })],
+      })
+    );
+    expect(withLink.business.find((row) => row.id === `platform:${platform.platformId}:link`)?.given).toBe(true);
+  });
+
+  it('lists goals waiting for confirmation on the goal sheet and suggested changes as tuning actions', () => {
+    const frame = readyFrame();
+    frame.goalSkills = [
+      { skillId: 'SOCIAL_POSTING', state: 'PENDING_CONFIRMATION' },
+      { skillId: 'LOCAL_SEARCH', state: 'CONFIRMED' },
+    ];
+    const model = buildModel(
+      inputs({
+        frame,
+        digests: [
+          item({
+            itemId: 'd1',
+            kind: 'DIGEST',
+            title: 'Raise reach',
+            state: 'PROPOSED',
+            payload: { goalChanges: [{ skillId: 'SOCIAL_POSTING', target: '600 reach' }] },
+          }),
+          item({ itemId: 'd2', kind: 'DIGEST', title: 'Old', state: 'ACCEPTED' }),
+        ],
+      })
+    );
+    expect(pageById(model, 'goal-sheet')?.goalActions).toEqual([
+      { skillId: 'SOCIAL_POSTING', label: 'Social posting' },
+    ]);
+    expect(model.tuning).toEqual([{ id: 'd1', title: 'Raise reach', changes: ['Social posting: aim for 600 reach'] }]);
   });
 
   it('files an unknown label group under Business and reads the latest result as a read-only page', () => {

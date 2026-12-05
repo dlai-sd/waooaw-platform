@@ -253,6 +253,18 @@ def test_induction_asks_exactly_one_new_question_and_explains_purpose_before_a_s
     assert after_purpose["nextQuestion"]["kind"] == "ASK"
 
 
+def test_each_answered_turn_moves_induction_to_the_next_question_instead_of_repeating_the_first() -> None:
+    first = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 0, "customerText": "hello"})
+    second = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 1, "customerText": "grow my clinic"})
+    third = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 2, "customerText": "Pune"})
+
+    refs = [turn["nextQuestion"]["requirementRef"] for turn in (first, second, third)]
+    assert len(set(refs)) == 3
+    assert first["opening"] is None and second["opening"] == "Thank you. To keep this, add it under Our Business."
+    with pytest.raises(SkillInputDenied):
+        induction_turn({"engagementMode": "TRIAL", "answeredTurns": -1})
+
+
 def test_induction_is_ready_only_when_every_platform_has_an_answer_and_nothing_is_unknown() -> None:
     done = [{"ref": "DMA-IND-004", "label": "Business identity", "state": "CONFIRMED", "mandatory": True}]
 

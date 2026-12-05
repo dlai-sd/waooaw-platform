@@ -1,11 +1,23 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R002, R003, R004, R008, R009
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R007, R008, R015, R016
 // Constitutional basis: C-001, C-002, C-042, C-063
 // Builds the workbench model (pages, week rows, counts, sections, the agent's opening for each stage) from the items the
 // platform already serves. Pure: the same inputs always give the same model, and every count is computed here once.
 
 import { monthGrid, type ItemView, type OperationFrame } from '@/lib/agent-operation';
 import { eventsText, fieldLine, goalsText, presenceWord, profileLine, shortDate, titledText } from './grammar';
-import type { Brief, Counts, SectionDef, StageNo, WbPage, WeekDay, WeekRow, WorkbenchModel } from './types';
+import type {
+  BusinessRow,
+  Brief,
+  Counts,
+  SectionDef,
+  StageNo,
+  TuningAction,
+  WbPage,
+  WeekDay,
+  WeekRow,
+  WorkbenchModel,
+} from './types';
 
 export type ModelInputs = {
   frame: OperationFrame;
@@ -157,8 +169,15 @@ function digestPage(digests: ItemView[]): WbPage | null {
   };
 }
 
-function weekStatus(theme: WbPage | undefined, posts: WbPage[]): { text: string; tone: WeekRow['statusTone'] } {
-  if (!theme) return { text: 'Waiting for theme', tone: 'soft' };
+// WC197-R008: "waiting for a theme" is only true once the business is known. Before that the customer is told what to do.
+function weekStatus(
+  theme: WbPage | undefined,
+  posts: WbPage[],
+  context: { profileLocked: boolean; monthThemeExists: boolean }
+): { text: string; tone: WeekRow['statusTone'] } {
+  if (!context.profileLocked) return { text: 'Complete onboarding', tone: 'sug' };
+  if (!theme)
+    return { text: context.monthThemeExists ? 'Agent preparing theme' : 'Ask the agent for a theme', tone: 'soft' };
   if (theme.state !== 'locked') return { text: 'Theme to approve', tone: 'sug' };
   if (posts.length === 0) return { text: 'Posts to plan', tone: 'soft' };
   if (posts.some((post) => post.state !== 'locked')) return { text: 'Posts to approve', tone: 'sug' };
@@ -186,6 +205,172 @@ function nextOf(pages: WbPage[], stage: StageNo): WbPage | null {
 
 const ratio = (done: number, total: number) => `${done} of ${total}`;
 
+const skillWords = (skillId: string) => {
+  const words = skillId.toLowerCase().replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+const GOAL_STATE_WORDS: Record<string, string> = {
+  CONFIRMED: 'goal confirmed',
+  PROPOSED: 'goal proposed, waiting for you',
+  PENDING_CONFIRMATION: 'waiting for your confirmation',
+  NOT_SET: 'goal not set yet',
+};
+
+// WC197-R016: the goal sheet is written from the skills the platform holds for this agent, never typed here. A skill
+// the customer rejected is listed as not included; anything not listed is not part of the plan.
+function goalSheetPage(frame: OperationFrame): WbPage | null {
+  const skills = frame.goalSkills ?? [];
+  if (skills.length === 0) return null;
+  const included = skills.filter((skill) => skill.state !== 'REJECTED');
+  const goalActions = skills
+    .filter((skill) => skill.state === 'PENDING_CONFIRMATION' || skill.state === 'PROPOSED')
+    .map((skill) => ({ skillId: skill.skillId, label: skillWords(skill.skillId) }));
+  const excluded = skills.filter((skill) => skill.state === 'REJECTED');
+  const lines = [
+    'Included in my plan',
+    ...(included.length
+      ? included.map(
+          (skill) => `- ${skillWords(skill.skillId)}: ${GOAL_STATE_WORDS[skill.state] ?? 'goal not set yet'}`
+        )
+      : ['- Nothing yet. Ask me in the chat to propose goals.']),
+    '',
+    'Not included',
+    ...(excluded.length
+      ? excluded.map((skill) => `- ${skillWords(skill.skillId)} (you turned it off)`)
+      : ['- Nothing you turned off.']),
+    '',
+    'Anything not listed here is not part of your plan, and I will not do it.',
+  ];
+  return {
+    id: 'goal-sheet',
+    kind: 'sheet',
+    title: 'Goal sheet',
+    file: 'goal-sheet.md',
+    text: lines.join('\n'),
+    state: 'report',
+    version: 1,
+    lockedVersion: 1,
+    readOnly: true,
+    itemIds: [],
+    goalActions,
+  };
+}
+
+// WC197-R015: what the agent needs to know about the business, checked against what is already given. Matching is on the
+// words of the profile lines the agent proposes and the customer confirms; each social platform is its own row.
+const BUSINESS_DIMENSIONS: { id: string; label: string; match: RegExp; required: boolean }[] = [
+  { id: 'competition', label: 'Competition', match: /compet|rival/i, required: false },
+  { id: 'financials', label: 'Financials', match: /financ|turnover|revenue|profit|annual sales/i, required: false },
+  { id: 'location', label: 'Business location', match: /location|city|address|area|locality/i, required: true },
+  {
+    id: 'customers',
+    label: 'Prospective customers',
+    match: /customer|audience|patient|client|demograph|age group/i,
+    required: true,
+  },
+  {
+    id: 'offering',
+    label: 'Offering and pricing',
+    match: /offering|service|product|price|pricing|fee/i,
+    required: true,
+  },
+  {
+    id: 'domain',
+    label: 'Domain and specialization',
+    match: /domain|special|industry|sector|dental|clinic|salon|school/i,
+    required: true,
+  },
+  {
+    id: 'legal',
+    label: 'Legal form, PAN and compliance',
+    match: /private limited|pvt|opc|llp|proprietor|partnership|\bpan\b|\bgst\b|registration|compliance/i,
+    required: true,
+  },
+  { id: 'website', label: 'Website', match: /website|https?:|www\./i, required: false },
+  {
+    id: 'frequency',
+    label: 'Posting frequency',
+    match: /posting|post(s)? (a|per|each)|frequency|per week|a week/i,
+    required: false,
+  },
+  {
+    id: 'adbudget',
+    label: 'Advertising budget',
+    match: /ad budget|advertis|ads\b|boost budget|marketing budget/i,
+    required: false,
+  },
+];
+
+function businessRows(inputs: ModelInputs): BusinessRow[] {
+  const lines = inputs.labels.filter((label) => label.state !== 'HIDDEN').map((label) => label.title);
+  const rows: BusinessRow[] = BUSINESS_DIMENSIONS.map((dimension) => {
+    const found = lines.find((line) => dimension.match.test(line));
+    return {
+      id: dimension.id,
+      label: dimension.label,
+      required: dimension.required,
+      given: Boolean(found),
+      detail: found ?? '',
+      addPrefix: dimension.label,
+    };
+  });
+  for (const platform of inputs.frame.platforms)
+    rows.push({
+      id: `platform:${platform.platformId}`,
+      label: platform.label,
+      required: true,
+      given: platform.presence !== 'UNANSWERED',
+      detail:
+        platform.presence === 'UNANSWERED'
+          ? ''
+          : `${presenceWord(platform.presence)}${platform.accountName ? ` · ${platform.accountName}` : ''}`,
+      addPrefix: null,
+    });
+  // A platform the business is on also needs its link, how often it posts and what is spent on ads there.
+  for (const platform of inputs.frame.platforms) {
+    if (presenceWord(platform.presence) !== 'present') continue;
+    for (const [suffix, required] of PLATFORM_DETAILS) {
+      const prefix = `${platform.label} ${suffix}`;
+      const found = lines.find((line) => line.toLowerCase().startsWith(prefix.toLowerCase()));
+      rows.push({
+        id: `platform:${platform.platformId}:${suffix}`,
+        label: prefix,
+        required,
+        given: Boolean(found),
+        detail: found ?? '',
+        addPrefix: prefix,
+      });
+    }
+  }
+  return rows;
+}
+
+const PLATFORM_DETAILS: [string, boolean][] = [
+  ['link', true],
+  ['posting frequency', false],
+  ['ad budget', false],
+];
+
+function tuningActions(digests: ItemView[]): TuningAction[] {
+  return digests
+    .filter((digest) => !['ACCEPTED', 'REJECTED', 'HIDDEN'].includes(digest.state))
+    .map((digest) => {
+      const changes = Array.isArray(digest.payload?.goalChanges)
+        ? (digest.payload.goalChanges as { skillId?: string; target?: string }[]).map(
+            (change) => `${skillWords(String(change.skillId ?? ''))}: aim for ${String(change.target ?? '')}`
+          )
+        : [];
+      return { id: digest.itemId, title: digest.title, changes };
+    });
+}
+
+/** The deterministic "do I have enough" check: names every required item still missing. No model is called. */
+export function assessBusiness(rows: BusinessRow[]): { enough: boolean; missing: string[] } {
+  const missing = rows.filter((row) => row.required && !row.given).map((row) => row.label);
+  return { enough: missing.length === 0, missing };
+}
+
 export function buildModel(inputs: ModelInputs): WorkbenchModel {
   const { frame, year, month, today } = inputs;
   const levels = frame.planLevels;
@@ -212,6 +397,9 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
   const posts = inputs.posts.filter((post) => !isHidden(post)).sort(byStart);
 
   const profile = profilePages(inputs);
+  const induct = frame.modes.find((entry) => entry.mode.modeId === 'INDUCT');
+  const profileLocked = induct ? induct.readiness.state === 'READY' : profile.every((page) => page.state !== 'draft');
+  const profileDone = profile.filter((page) => page.state === 'locked').length;
   const eventsPage: WbPage = {
     id: 'events',
     kind: 'events',
@@ -250,8 +438,10 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
       }
     : null;
   const result = digestPage(inputs.digests);
+  const sheet = goalSheetPage(frame);
   const pages = [
     ...profile,
+    ...(sheet ? [sheet] : []),
     eventsPage,
     ...(monthPage ? [monthPage] : []),
     ...weekPages,
@@ -269,7 +459,7 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
         return (node.startDate ?? '') >= from && (node.startDate ?? '') <= to;
       }) ?? weekPages[index];
     const weekPosts = postPages.filter((page) => (page.date ?? '') >= from && (page.date ?? '') <= to);
-    const status = weekStatus(themePageFor, weekPosts);
+    const status = weekStatus(themePageFor, weekPosts, { profileLocked, monthThemeExists: Boolean(monthPage) });
     const days: WeekDay[] = row.map((cell) => ({
       date: cell.date,
       day: cell.day,
@@ -327,10 +517,6 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
     posts: postPages.length === 0 ? 'none yet' : `${ratio(lockedPosts, postPages.length)} approved`,
     performance: result ? `${ratio(measured, digestRows.length)} measured` : 'none yet',
   };
-
-  const induct = frame.modes.find((entry) => entry.mode.modeId === 'INDUCT');
-  const profileLocked = induct ? induct.readiness.state === 'READY' : profile.every((page) => page.state !== 'draft');
-  const profileDone = profile.filter((page) => page.state === 'locked').length;
 
   const section = (key: SectionDef['key'], label: string, summary: string, ids: string[]): SectionDef => ({
     key,
@@ -424,6 +610,14 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
 
   const stage: StageNo = !profileLocked ? 1 : next2 ? 2 : 3;
   return {
+    business: businessRows(inputs),
+    evidence: {
+      lines: inputs.labels.filter((label) => label.state !== 'HIDDEN').map((label) => label.title),
+      platforms: inputs.frame.platforms
+        .filter((platform) => presenceWord(platform.presence) === 'present')
+        .map((platform) => platform.label),
+    },
+    tuning: tuningActions(inputs.digests),
     stage,
     profileLocked,
     pages,

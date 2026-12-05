@@ -362,3 +362,24 @@ export function checkKind(kind: PageKind): 'theme' | 'post' | 'goals' | 'profile
       return 'none';
   }
 }
+
+// WC197-R018: what an empty page shows, as a sample of the lines it expects. It is a placeholder, so it is never saved.
+export function samplePlaceholder(kind: PageKind): string {
+  switch (kind) {
+    case 'events':
+      return 'Sample, replace it with your own:\n25 Dec | Festivals | Christmas | mine';
+    case 'themeMonth':
+    case 'themeWeek':
+      return 'Sample, replace it with your own:\nSmile into the new year\nOutcome: 40 new patients booked\nWinter is here. Festive plans are coming.';
+    case 'post':
+      return 'Sample, replace it with your own:\nSensitive teeth\nSip warm water before you brush. Book a check-up this week.';
+    case 'goals':
+      return 'Sample, replace it with your own:\nOutcome: 40 new patients booked\nWeek 1: Reach 500 parents';
+    case 'profile':
+      return 'Sample, replace it with your own:\nFamily dental clinic in Pune\nOpen Monday to Saturday, 9am to 7pm';
+    case 'platforms':
+      return 'Sample, replace it with your own:\nInstagram | present\nFacebook | not present';
+    default:
+      return 'Nothing here yet.';
+  }
+}

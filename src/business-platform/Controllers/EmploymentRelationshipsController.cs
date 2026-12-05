@@ -1,5 +1,6 @@
 // Implements: architecture/reference/api-specs/business-platform.openapi.yaml §RelationshipCheckoutOutcome
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-04
+// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R005
 // Constitutional basis: C-005, C-023, C-026, C-059
 
 using System.Security.Claims;
@@ -237,7 +238,9 @@ public sealed record EmploymentRelationshipSummaryResponse(
     DateTimeOffset LastAuthoritativelyConfirmedAt,
     CustomerPortalDestinationResponse ResumeTarget,
     string? CommercialState = null,
-    DateTimeOffset? CommercialStateUntil = null
+    DateTimeOffset? CommercialStateUntil = null,
+    DateTimeOffset? EndsAt = null,
+    string? EndsKind = null
 );
 
 public sealed record EmploymentRelationshipCollectionResponse(
@@ -357,6 +360,13 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                     page.Items.Select(item => item.Relationship.RelationshipId).ToArray(),
                     cancellationToken
                 );
+            var trialEnds = _trials is null
+                ? new Dictionary<Guid, DateTimeOffset>()
+                : await _trials.GetTrialEndDatesAsync(
+                    tenantId,
+                    page.Items.Select(item => item.Relationship.RelationshipId).ToArray(),
+                    cancellationToken
+                );
             var lifecycles = await CommercialLifecyclesAsync(
                 tenantId,
                 participantId,
@@ -377,7 +387,10 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                             : item.TrialStatus,
                         item.EnabledSkillCount,
                         item.PendingSkillCount,
-                        lifecycles.GetValueOrDefault(item.Relationship.RelationshipId)
+                        lifecycles.GetValueOrDefault(item.Relationship.RelationshipId),
+                        trialEnds.TryGetValue(item.Relationship.RelationshipId, out var trialEnd)
+                            ? trialEnd
+                            : null
                     )
                 )
                 .ToArray();
@@ -1859,9 +1872,26 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         string? trialStatus,
         int enabledSkillCount,
         int pendingSkillCount,
-        CommercialLifecycle? commercial = null
+        CommercialLifecycle? commercial = null,
+        DateTimeOffset? trialEndsAt = null
     )
     {
+        // WC197-R005: the Trial's recorded end, or the end of a Hire billing reports as ending; never computed from the clock.
+        DateTimeOffset? endsAt = null;
+        string? endsKind = null;
+        if (
+            relationship.State == EmploymentRelationshipState.TrialActive
+            && trialEndsAt is not null
+        )
+        {
+            endsAt = trialEndsAt;
+            endsKind = "TRIAL";
+        }
+        else if (commercial is { State: CommercialLifecycle.Ending, Until: not null })
+        {
+            endsAt = commercial.Until;
+            endsKind = "HIRE_ENDING";
+        }
         var availability = relationship.State switch
         {
             EmploymentRelationshipState.Paused => "PAUSED",
@@ -1948,7 +1978,9 @@ public sealed class EmploymentRelationshipsController : ControllerBase
             relationship.UpdatedAt,
             new CustomerPortalDestinationResponse(resumeSurface, relationship.RelationshipId),
             commercial?.State,
-            commercial?.Until
+            commercial?.Until,
+            endsAt,
+            endsKind
         );
     }
 
