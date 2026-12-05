@@ -160,18 +160,3 @@ public sealed class LlmModelAdminController(ILlmModelAdminService models) : Cont
         };
     }
 }
-
-/// <summary>The models the Founder has switched on, as a signed-in customer may see them: no endpoint, no provider.</summary>
-[ApiController]
-[Authorize]
-[CustomerIdentityRoute(requiresMembership: true)]
-[Route("api/v1/models")]
-public sealed class CustomerModelsController(ILlmModelAdminService models) : ControllerBase
-{
-    [HttpGet]
-    public async Task<IActionResult> ListAsync(CancellationToken ct)
-    {
-        Response.Headers.CacheControl = "no-store";
-        return Ok(await models.ListEnabledAsync(ct));
-    }
-}
