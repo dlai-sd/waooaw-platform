@@ -6,7 +6,7 @@
 |---|---|
 | Work Contract | WC-197 |
 | Office | Platform IT Expert (INST-010) |
-| Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Written from a code review and an industry review on 2026-12-05. No `web/` or `src/` file is changed by this contract |
+| Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05). Written from a code review and an industry review on 2026-12-05. No `web/` or `src/` file is changed by this contract |
 | Founder assignment | Current conversation, 2026-12-05: "improve work bench" with fourteen defects and enhancement requests, and the instruction to analyse each, find the fix, and review modern startup platforms that use conversation and AI automation |
 | Roadmap note | Not an item of `ROADMAP.md` (Founder Resolution FR-006). It refines the customer-facing part of WC-174 and replaces parts of WC-195 (see Relation To WC-195). `ROADMAP.md` is not edited. The Founder is told before the build starts if this should be listed there |
 | Baseline | `origin/main` at `5a12fbd0` (merge of PR #697) |
@@ -26,7 +26,7 @@ Each row is a finding from code review. "Root cause" means read in the code at t
 |---|---|---|---|
 | 1 | The portal guide dock (`PortalGuideExperience.tsx`) is a plain text box with a scope notice and no starting choices. The DMA visitor conversation has labelled choices (Interview, Hire, Callback, show value) held as content in `VisitorContent.cs`. No web component reuses that pattern. The Founder's exact reference screen is not in the repository | Add starter choices (Interview an agent, Get to know an agent, Get to know WAOOAW) to the guide dock, held as content, not code. Keep the guide's limit: it explains and navigates, it never acts as a professional | R001 |
 | 2 | The signed-in top bar logo is `Brand compact`: image attributes 66, CSS height 30px (`globals.css` `.app-topbar .brand-link img`) inside a 44px bar (`--topbar-height`). The 256px source file stays sharp at 60px | Logo 60px high; `--topbar-height` rises to 72px. The side rail, page grid and the workbench height calculation all read that variable, so they follow. Check the 360px phone layout | R002 |
-| 3 | A rail already exists (76px icons, expands, chevron toggle, saved in `localStorage` and the layout preference) but the toggle is a chevron, not three lines, and sits beside the logo | Collapsed state shows a three-line menu button under the logo; expanded shows a left arrow that returns to the icon rail. Same two states, same saved preference, clearer controls. Page content reflows | R003 |
+| 3 | A rail already exists (76px icons, expands, chevron toggle, saved in `localStorage` and the layout preference) but the toggle is a chevron, not three lines, and sits beside the logo | The rail is hidden fully by default (Q8). A three-line menu button under the logo opens it; a left arrow in the open rail hides it again and gives the whole width to the work area. The saved preference keeps the choice. Phones keep their bottom navigation | R003 |
 | 4 | "Open conversation" is a `Link` with `prefetch={false}` to a server-rendered route. Navigation shows nothing until the page arrives, so it feels dead and invites repeat clicks | A small client link that uses Next's `useLinkStatus`: on first click the button disables, shows a spinner and "Opening...", and sets `aria-busy`. Add a route `loading.tsx` skeleton | R004 |
 | 5 | `EmploymentRelationshipSummaryV1` has `trialStatus` and `commercialStateUntil`, but no trial end or service end date. The date lives with the billing owner (WBE trial status, billing period end), and the contract says clients must not derive expiry from local time | Add `endsAt` and `endsKind` (TRIAL or PERIOD) to the summary, filled by the billing owner's reconciled data; show "Trial ends 12 Dec 2026 - 7 days left" at the card's top right. Regenerate the client | R005 |
 | 6 | The chat composer and the editor text box use a 3px solid blue focus outline (`globals.css`, `workbench.css`). A literal 50 percent transparent blue on white is about 2.2:1 and fails the WCAG 1.4.11 3:1 rule | Halve the visual weight with a thinner 2px ring and a softer blue token chosen to keep 3:1 on light and dark themes, plus a faint tint inside the box. A contrast test fails the build if it drops under 3:1. Founder confirms (Q4) | R006 |
@@ -60,7 +60,7 @@ Interpretation to confirm (Q1): the Founder wrote "panels on right" meaning the 
 | 2 | Induction | How the agent learns the business and what it will ask (see Our Business) |
 | 3 | Goals | How goals follow the package and the published skills, with what is not included |
 | 4 | Tune my performance | How the owner directs the agent for better results |
-| 5 | **Not given by the Founder** (Q2) | Proposed default: "What I never do without you": approvals, the Trial limits, Emergency Stop |
+| 5 | What I never do without your approval (Founder, Q2) | You stay in control: approvals before anything is posted or spent, the Trial limits and Emergency Stop |
 
 The wizard text is declared by the agent (the employment interface manifest the agent already ships), not typed into the platform. A DMA-only sentence in platform code breaks WC-174 R033, so it is a stop condition.
 
@@ -70,7 +70,7 @@ Fine-grained capture, one question at a time through the conversation and also a
 
 "Check I have enough": a deterministic check (no model) that names the missing mandatory items. If adequate, it runs the digital marketing maturity and business maturity assessments through the agent's maturity skill (`MARKET_RESEARCH_AND_MATURITY` exists in the DMA adapter), and shows both results for the customer to correct.
 
-Risk to decide (Q3): PAN and financials are sensitive personal or business data (DPDPA). Recommendation: optional, asked only after the purpose is explained (D06), stored as given with the existing sensitive-item controls, never shown in full in the chat.
+Founder decision (Q3): PAN and financials are collected and shown to the customer as given, not masked, because they are used for search. The purpose is still explained before they are asked (D06), they use the existing sensitive-item storage controls, and using them to search public registries stays behind the Founder's lawful-use decision already in the platform (`LAWFUL_BASIS_NOT_DECIDED`); until that decision is made they are stored but not searched.
 
 ### Set My Goals
 
@@ -129,12 +129,12 @@ No new table, service or dependency is expected. Exception to confirm: R005 chan
 
 ## Slices And Pull Requests
 
-Memory of the CI process says one pull request per round. Recommended: two rounds.
+Founder decision (Q6): one pull request for the whole contract, built in the order below, with Docker validation run once at the end.
 
-| Round | Content | Requirements |
+| Order | Content | Requirements |
 |---|---|---|
-| 1 Quick defects | Chat fixes, logo, rail, button feedback, end date, focus, dropdowns, week status, editor tabs | R001 to R012, R018, R019 |
-| 2 Four tools | Top-bar tools, wizard, Our Business detail and maturity, goal sheet, tuning | R013 to R017, R019 |
+| First | Chat fixes, logo, rail, button feedback, end date, focus, dropdowns, week status, editor tabs | R001 to R012, R018, R019 |
+| Then | Top-bar tools, wizard, Our Business detail and maturity, goal sheet, tuning (version one) | R013 to R017, R019 |
 
 ## Canonical Requirement Index
 
@@ -142,7 +142,7 @@ Memory of the CI process says one pull request per round. Recommended: two round
 |---|---|
 | WC197-R001 | The guide dock offers starter choices (Interview an agent, Get to know an agent, Get to know WAOOAW) held as content, keeps its scope notice, and does not act as a professional |
 | WC197-R002 | The signed-in top bar logo is 60px high (double); the bar height, rail offset and workbench height follow; nothing overlaps at 360, 768 and 1440 |
-| WC197-R003 | The rail shows a three-line button when collapsed to icons and a left arrow when expanded; the page reflows; the state is saved as today |
+| WC197-R003 | The rail is hidden by default; a three-line button under the logo opens it and a left arrow hides it completely; the page reflows to use the freed width; the choice is saved as today |
 | WC197-R004 | "Open conversation" disables on the first click, shows a spinner and "Opening...", sets `aria-busy`, and cannot start two navigations |
 | WC197-R005 | The relationship summary carries the authoritative end date and its kind; the card shows it at the top right for Trial and hired agents; the client never computes it from local time |
 | WC197-R006 | The chat composer and editor text box show a lighter selected ring (thinner, softer blue, faint tint) that stays at 3:1 contrast in light and dark, proven by a test |
@@ -171,21 +171,21 @@ In scope: `web/` shell, conversation, customer workbench and My Agents component
 |---|---|
 | Founder list of fourteen points | Given 2026-12-05 |
 | WC-195 build and UX document | Merged |
-| Founder reference for the DMA chat window (Q7) | Needed: the screen is not in the repository |
-| Founder answers Q1 to Q7 | Open |
+| Founder reference for the DMA chat window (Q7) | Answered: the public visitor conversation |
+| Founder answers Q1 to Q8 | Given 2026-12-05 (see Founder Decisions) |
 
-## Open Questions For The Founder
+## Founder Decisions (2026-12-05)
 
-| Id | Question | Recommended default |
+| Id | Founder answer | Effect |
 |---|---|---|
-| Q1 | Is the left work area two panels (wizard or content, then editor), and may four top-bar tools replace the WC-195 stage rail? | Yes |
-| Q2 | Step 5 of the wizard was not described. What is it? | "What I never do without you" |
-| Q3 | PAN and financials: collect them, and how? | Optional, asked after the purpose, masked in chat |
-| Q4 | Selected ring "50 percent": accept a thinner softer ring that keeps 3:1 contrast instead of literal 50 percent transparency? | Yes (literal 50 percent fails WCAG 1.4.11) |
-| Q5 | May delivery and evidence chips become one quiet icon, with failures always in words? | Yes |
-| Q6 | One pull request or two rounds? Is Tune my performance version one only (existing digests)? | Two rounds; version one |
-| Q7 | Which screen is "DMA's chat window" for point 1: the public visitor chat or WhatsApp? | The visitor conversation choices |
-| Q8 | Point 3: collapse to icons (recommended) or hide fully with only the three lines? | Icons |
+| Q1 | Yes: with a top-bar item chosen, the chat stays on the right; the left area has the content panel on top (where the monthly calendar sits today) and the file editor below; the Know / Goals / Run buttons leave the chat | R013 as written |
+| Q2 | Wizard step 5: what the agent will never do without your approval (you stay in control, Emergency Stop, Trial limits) | R014 as written |
+| Q3 | Collect PAN and financials; no masking, because they are used for search | Recorded in Our Business; the lawful-use gate for registry search stays |
+| Q4 | Author's decision from the Founder's inputs: a 2px ring in a softer blue at about half the visual weight of today's, held at 3:1 contrast in light and dark by a test; a literal 50 percent transparency is not used because it fails the contrast rule | R006 as written |
+| Q5 | Author's decision: delivery and evidence chips become one quiet icon per message with a text alternative; failures, unsent messages and evidence pending are always shown in words | R011 as written |
+| Q6 | One pull request | Slices section |
+| Q7 | The public visitor conversation | R001: starter choices follow the visitor conversation's choices |
+| Q8 | Hide the rail fully | R003 as written |
 
 ## Definition Of Done
 

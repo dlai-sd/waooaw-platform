@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-197
 contract_path: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md
-contract_digest: a7ca5b86dc0ccf73115f1ee7b6458efd985b59a151bccfbc6aaada6039148df2
+contract_digest: de5d8084fe59d8e6f76b5ac608fd9213e9bc8642346bf40ceedfb7031346249a
 implementation_scope: true
 result: PLANNED
 
@@ -9,7 +9,7 @@ requirement_defaults: &defaults
   component_owner: Platform IT Expert (INST-010)
   evidence_class: 'Docker web gate (biome, tsc, next lint, Jest with coverage, production build); Business Platform, Professional Runtime and DMA adapter unit tests where named; a Demo read-back with a synthetic returning customer follows a Founder-started deployment'
   initial_state: new
-  dependencies: 'Founder authorization of the build in the current session; Founder answers to Q1 to Q8 recorded in the contract'
+  dependencies: 'Founder authorization of the build in the current session; Founder answers to Q1 to Q8 recorded in the contract (given 2026-12-05); build authorization still needed'
   residual_risk: 'Layout and visual weight are proven in Jest and style tests; real viewport behaviour and the returning-customer walk are read back on Demo'
   completion_rule: 'The tests pass at the head recorded in the pull request body, and the Demo read-back named in the row'
   result: PLANNED
