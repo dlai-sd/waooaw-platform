@@ -145,7 +145,8 @@ export class Switch {
   }
 
   async item(title: string, page: Page = this.page): Promise<WebItem | undefined> {
-    return (await this.items(page)).find((candidate) => candidate.title === title);
+    // A repeated attempt on the same customer leaves hidden items of the same title; only the visible one is the journey's own.
+    return (await this.items(page)).find((candidate) => candidate.title === title && candidate.state !== "HIDDEN");
   }
 
   async frame(): Promise<Frame | undefined> {
@@ -173,6 +174,18 @@ export class Switch {
     await this.page.goto(`/relationships/${this.relationshipId}${path}`);
     await settle(this.page);
     return bodyText(this.page);
+  }
+
+  /** Opens one post the way a customer does (the Posts section, then the page) and returns what the screen then says. */
+  async openPost(title: string, page: Page = this.page): Promise<string> {
+    await page.goto(`/relationships/${this.relationshipId}`);
+    await settle(page);
+    const posts = page.getByRole("button", { name: /^posts/i }).first();
+    if (await posts.isVisible().catch(() => false)) await posts.click();
+    const entry = page.getByText(title, { exact: false }).first();
+    if (await entry.isVisible({ timeout: 8000 }).catch(() => false)) await entry.click();
+    await page.waitForTimeout(1500);
+    return bodyText(page);
   }
 
   async stopOnWeb(): Promise<void> {
@@ -327,7 +340,7 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   mark("token read");
   await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
   mark("recipient registered");
-  const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
+  const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}-${ATTEMPT}`, title: `${journey} ${item.title}` }));
   // The web exposes no tenant or participant identifier (and should not), so the platform finds the synthetic tenant from the run
   // and the relationship, and returns the tenant id for the outbound read.
   const seeded = await seedPlan(run.fetchImpl, {

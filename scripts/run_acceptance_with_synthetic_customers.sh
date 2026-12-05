@@ -35,5 +35,7 @@ if [ $P = 0 ]; then
 fi
 docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -v "$PRIVATE:/private" -w /workspace "$TS" node tests/journey-acceptance/run.ts finalize --plan /out/plan.json --profile /out/profile.json --out /out --private-dir /private --commit "$(git -C $REPO rev-parse HEAD)" --device "$D"
 echo "finalize exit $?"
+# Keep the run values (such as "already linked") for the next invocation on the same customers.
+cp "$PRIVATE/run-state.json" "$HARNESS_PRIVATE/run-state.json" 2>/dev/null || true
 rm -rf "$PRIVATE"
 echo "DONE $J $D"

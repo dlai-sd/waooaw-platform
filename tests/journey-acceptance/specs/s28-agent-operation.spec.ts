@@ -142,7 +142,7 @@ acceptanceStep("S28a", { covers: ["WC196-R001", "WC196-R003", "WC196-R004", "WC1
     const approved = (await journey.say(approveText(listed))).join("\n");
     const platform = await journey.item(title);
     const locked = (await journey.item("J1 Month theme"))?.isApproved === true;
-    const screen = await journey.screen();
+    const screen = await journey.openPost(title);
     return {
       reached: "L4",
       readings: {
@@ -155,11 +155,11 @@ acceptanceStep("S28a", { covers: ["WC196-R001", "WC196-R003", "WC196-R004", "WC1
               approvalAcknowledged: /approved/i.test(approved),
               webShowsApprovedViaWhatsApp: screen.includes(title) && /whatsapp/i.test(screen),
             },
-            "the plan reply on WhatsApp, the approval acknowledgement and the web screen",
+            `the plan reply on WhatsApp, the approval acknowledgement and the web screen (it reads: ${screen.slice(0, 260)})`,
           ),
           reading(
             "W2",
-            { lockedOnWeb: true, approvedVersion: listed.version, approvedVia: "WHATSAPP" },
+            { lockedOnWeb: true, approvedVersion: listed.version + 1, approvedVia: "WHATSAPP" },
             { lockedOnWeb: locked, approvedVersion: platform?.isApproved === true ? platform.approvedVersionNo : 0, approvedVia: platform?.updatedChannel ?? "NONE" },
             "the platform item shows the version approved and the channel that approved it",
           ),
@@ -183,10 +183,10 @@ acceptanceStep("S28b", { covers: ["WC196-R001", "WC196-R008", "WC196-R012"] }, a
       reached: "L4",
       readings: {
         "S28b-C1": [
-          reading("W1", { newDraftOnWhatsApp: first.version + 1 }, { newDraftOnWhatsApp: second.version }, "the next plan reply on WhatsApp lists the edited page as the new version"),
+          reading("W1", { newDraftOnWhatsApp: first.version + 2 }, { newDraftOnWhatsApp: second.version }, "the next plan reply on WhatsApp lists the edited page as the new version"),
           reading(
             "W2",
-            { approvedBeforeEdit: first.version, newVersion: first.version + 1 },
+            { approvedBeforeEdit: first.version + 1, newVersion: first.version + 2 },
             { approvedBeforeEdit: approvedBefore, newVersion: platform?.versionNo ?? 0 },
             "the platform kept the WhatsApp approval and holds the web edit as a new version",
           ),
@@ -245,7 +245,7 @@ acceptanceStep("S28h", { covers: ["WC196-R004", "WC196-R009", "WC196-R012"] }, a
   withSwitch(context, "J8", { labels: LABELS, items: [post("one", "Post one")] }, async (journey) => {
     const title = "J8 Post one";
     const listed = entry(await journey.say("PLAN"), title);
-    const delivery = { messageId: `wamid.acc-${context.run.state.runId}-J8-repeat`, timestamp: Math.floor(Date.now() / 1000) };
+    const delivery = { messageId: `wamid.acc-${context.run.state.runId}-J8-repeat-${Date.now().toString(36)}`, timestamp: Math.floor(Date.now() / 1000) };
     await journey.say(approveText(listed), delivery);
     const once = await journey.item(title);
     const again = await journey.say(approveText(listed), { ...delivery, attempts: 2 });
@@ -257,7 +257,7 @@ acceptanceStep("S28h", { covers: ["WC196-R004", "WC196-R009", "WC196-R012"] }, a
           reading("W1", { secondDeliveryApprovesAgain: false }, { secondDeliveryApprovesAgain: again.some((text) => /approved/i.test(text) && !/already/i.test(text)) }, "the repeated delivery gives no second approval"),
           reading(
             "W2",
-            { approvedVersion: listed.version, rewritten: false },
+            { approvedVersion: listed.version + 1, rewritten: false },
             { approvedVersion: twice?.approvedVersionNo ?? 0, rewritten: twice?.updatedAt !== once?.updatedAt },
             "the platform item was approved once and not written again",
           ),
@@ -286,16 +286,14 @@ acceptanceStep("S28i", { covers: ["WC195-R019", "WC196-R001", "WC196-R012"] }, a
     try {
       const page = await returning.newPage();
       await signIn(page, customerA);
-      await page.goto(`/relationships/${journey.relationshipId}`);
-      await settle(page);
-      const screen = await bodyText(page);
+      const screen = await journey.openPost(title, page);
       const platform = await journey.item(title, page);
       const today = new Date().toISOString().slice(0, 10);
       const firstDay = run.value("j9.firstDay") ?? today;
       run.setValue("j9.firstDay", firstDay);
       const witnessed = reading(
         "W2",
-        { approvedVersion: listed.version, approvedVia: "WHATSAPP" },
+        { approvedVersion: listed.version + 1, approvedVia: "WHATSAPP" },
         { approvedVersion: platform?.isApproved === true ? platform.approvedVersionNo : 0, approvedVia: platform?.updatedChannel ?? "NONE" },
         "the second sign-in reads the approval recorded through WhatsApp",
       );

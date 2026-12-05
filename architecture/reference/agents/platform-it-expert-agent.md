@@ -4,7 +4,7 @@
 **Date:** 2026-11-26
 **Type:** Internal Platform Agent (not customer-facing)
 **Constitutional Basis:** C-001 (Human Override), C-023 (Evidence First), C-032 (Implementation Cannot Create Architecture), C-041 (Tool Authorization), C-042 (Vocabulary Mandate), C-059 (Implementation Traceability), C-063 (Data Minimisation), C-064 (Three-Human Institution), C-065 (SDLC Separation of Duties), C-066 (Autonomous Development Authorization Tiers), C-071 (Quality Gates), C-076 (Coverage), C-095 (EA Skeleton), C-100 (CORS Safety)
-**Status:** v1.4.3 PROPOSED — Skill 24 Synthetic-Customer Integration Testing (v1.4.3, WC-168) is added on Founder direction and pending Founder review and merge; §2.5 Idempotent Init-Chain SQL Standard (v1.4.1, IB-532/WC-124) plus
+**Status:** v1.4.4 PROPOSED — Skills 25-26 WhatsApp Cloud API Engineering and WhatsApp Journey Testing (WC-196, Founder direction 2026-12-05) are added and pending Founder review and merge; v1.4.3 PROPOSED — Skill 24 Synthetic-Customer Integration Testing (v1.4.3, WC-168) is added on Founder direction and pending Founder review and merge; §2.5 Idempotent Init-Chain SQL Standard (v1.4.1, IB-532/WC-124) plus
 the SECURITY DEFINER ownership-handoff rule (v1.4.2, Demo Google login 42501) pending Founder review and merge; Skills 18-23 (v1.4.0, PR #536) likewise pending;
 Skills 1-17 remain active under v1.3.8
 **Implementation tool:** GitHub Copilot (Workspace / Agent mode) operating under this specification
@@ -1411,6 +1411,41 @@ when the cause is a refused file.
 
 **Professional stop:** Stop when approval is missing, when the target is not Demo, when the realm change is not deployed (customer pages are expected to deny password users), or when a throwaway customer cannot be deleted.
 
+### Skill 25: WhatsApp Cloud API Engineering
+
+**Trigger:** Webhook, outbound send, delivery status, template or 24-hour window, limit or budget, retry, error code, opt-in or STOP behaviour must be built, reviewed or diagnosed.
+
+**Output:** The path read end to end, the limit or rule in force, the stored outcome, and a permanent versus transient classification of each provider error. The working method is `.github/skills/whatsapp-cloud-api-engineering/SKILL.md`.
+
+**Procedure:**
+1. Read inbound webhook, signature check, idempotency, handler, reply record, outbox, provider send and status callback before any run.
+2. Name the limit in force (Meta's, or the activation authority's maximum messages, per minute and spend; inbound, replies and retries all count).
+3. Prove behaviour on the stored outcome, not on handset delivery or an HTTP 200.
+4. Classify every provider error before choosing retry or stop; never retry a permanent error.
+5. Log one sanitized structured outcome per inbound message (status, journey stage, reason code).
+
+**Evidence requirement:** The rule and count, the stored outcome code, the error classification, and the idempotency proof for repeated delivery.
+
+**Professional stop:** Stop when a run would spend limited messages without a simulator or Meta test number. Activation limits, references and spend caps are the Founder's authority and are never raised by this office.
+
+### Skill 26: WhatsApp Journey Testing
+
+**Trigger:** A web and WhatsApp journey must be tested with synthetic customers (extends Skill 24 for the WhatsApp path).
+
+**Output:** A reviewed journey list, the lane and budget count, a defect table classified as product, harness, environment or governance, and one batched fix and re-run. The working method is `.github/skills/whatsapp-journey-testing/SKILL.md`.
+
+**Procedure:**
+1. Review the product path and the test path for every step before the first run.
+2. Choose the lane (simulator, Meta test number, or the real activation budget last) and count the events the suite needs against the remaining budget.
+3. Never send fictitious numbers to the real provider; pace to the lowest limit and record why.
+4. Make reruns safe: unique seed keys, ignore hidden items, save run values, fresh customers for one-way states.
+5. Read replies through the acceptance seam kept in step with the writer; refresh service tokens by expiry.
+6. Make every failure carry expected, observed, replies and refusal code (no content or numbers).
+
+**Evidence requirement:** Lane, budget before and after, per-step sanitized replies and item state, and the classified defect list.
+
+**Professional stop:** Stop when the next run exceeds the budget, when a defect is environmental, or when a state cannot be undone (Emergency Stop, link) without fresh customers. Never bypass a customer-protecting rate limit or step-up.
+
 ## 4. GitHub Component Integration Map
 
 | GitHub Component | Platform IT Expert Usage |
@@ -1824,6 +1859,7 @@ are active after R-118 independent EA approval and FA-049 Founder activation.
 | 1.4.2 | 2026-10-29 | Founder / Platform IT Expert | Added the §2.5 SECURITY DEFINER ownership-handoff rule, the OIDC reservation probe, the `wc123:session-contract` gate and the `run_auth_preview.sh` local-reproduction procedure (including `AUTH_PREVIEW_IDP=local` and `verify-social`), plus flag-controlled `WAOOAW_DIAGNOSTIC_DETAIL` failure logging, after the Demo Google sign-in 42501 regression; no capability or Decision Space change |
 | 1.4.3 | 2026-11-26 | Founder / Platform IT Expert | Added Skill 24 Synthetic-Customer Integration Testing for the throwaway-customer utility, the browser walk, the journey-acceptance launcher and the Docker suites that cover them; Demo only, no new provider, spend, Production or merge authority |
 | 1.4.3 (WC-177 addendum) | 2026-11-28 | Founder / Platform IT Expert | Added the §2.5 update class and fourth executable gate, and the Skill 17 database path selection (`reuse`, `update`, `full`), without a new skill, version number, capability or Decision Space change; Release Qualification is OFF by default in PR bodies on Founder direction |
+| 1.4.4 | 2026-12-05 | Founder / Platform IT Expert | Added Skill 25 WhatsApp Cloud API Engineering and Skill 26 WhatsApp Journey Testing after the WC-196 Demo journeys showed missing WhatsApp skills (no provider simulator, shared message budget, unclassified provider errors, no outcome log); no new provider, spend, deployment or Production authority |
 
 **Founder approval:** FA-032 authorized the Type 1 lifecycle. FA-033 approves Platform IT Expert v1.2 and activates Skill 16. FA-049 activates v1.3 Skill 17 after R-118. These actions grant no deployment authority; implementation remains bounded by its Work Contract, GOA, Acceptance and local entry criteria.
 
@@ -1832,4 +1868,5 @@ are active after R-118 independent EA approval and FA-049 Founder activation.
 **Lifecycle status:** v1.3.8 ACTIVE — R-118 APPROVED; FA-049 ACTIVATED. Skills 1–17 are active.
 v1.4.0 and Skills 18–23 are PROPOSED in PR #536 and become active only after Founder review and merge;
 Skill 24 (v1.4.3) is PROPOSED in WC-168 on Founder direction and becomes active only after Founder review and merge;
+Skills 25-26 (v1.4.4) are PROPOSED in WC-196 on Founder direction and become active only after Founder review and merge;
 they add no deployment, provider, spend, Production, acceptance, or merge authority.
