@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-04 · **Version:** 1.45.0 · **Work Contracts:** 187 Work Contracts recorded · 127 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-04 · **Version:** 1.45.0 · **Work Contracts:** 187 Work Contracts recorded · 128 with merged-PR evidence · 59 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,15 +218,15 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #693, #691, #690, #689 |
-| WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #687 |
+| WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #694, #693, #691, #690, #689 |
+| WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #694, #687 |
 | WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |
 | WC-193 | Public Home Page Replacement With The Approved Midnight Template | BUILT and tested in Docker (home route, public header and footer, tests, measurements); the Demo view waits for a Founde | none recorded |
 | WC-192 | Relinked Customer Restore And Account Close | BUILT and tested in Docker together (restore); account close NOT built, see Open Questions; the live proof is a Founder- | none recorded |
 | WC-191 | Professional Reply Evidence Recorded By The Constitutional Engine | BUILT and tested in Docker together; the live proof is a Founder-started deployment followed by one Trial message on Dem | none recorded |
 | WC-190 | Returning Customers, Secret Visibility And Demo Revisit Checks | BUILT and tested in Docker together; the live proof is a Founder-started deployment followed by the Demo revisit walk (s | none recorded |
 | WC-189 | Release Qualification Must Not Fail On An Unpinned Transitive Dependency | BUILT and tested in Docker; no live step is needed (test runner only) | none recorded |
-| WC-188 | Demo Walk 4 - Defects After The WC-187 Deployment, Start/Stop Image Source And Test Script Drift | DRAFT FOR FOUNDER REVIEW | none recorded |
+| WC-188 | Demo Walk 4 - Defects After The WC-187 Deployment, Start/Stop Image Source And Test Script Drift | DRAFT FOR FOUNDER REVIEW | #694 |
 | WC-187 | Live Hire walk on Demo, forward fixes | IN PROGRESS | #679 |
 | WC-186 | Hire End To End: Customer And Founder Journeys, Groomed For Production Readiness | BUILT IN ONE PULL REQUEST AT THE FOUNDER'S REQUEST (all stories except those listed as not built or partial in "Implemen | #678 |
 | WC-185 | The Founder Switches On The Six Starter Components | BUILT and tested in Docker; live read-back needs a Founder-started deployment | #675 |

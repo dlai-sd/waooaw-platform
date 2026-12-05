@@ -110,6 +110,10 @@ acceptanceStep("S28g", { covers: ["WC196-R005", "WC196-R009", "WC196-R012"] }, a
 // workload call, which the harness cannot make; the Business Platform tests prove it.
 acceptanceStep("S28d", { covers: ["WC196-R003", "WC196-R006", "WC196-R009", "WC196-R012"] }, async (context) =>
   withSwitch(context, "J4", { labels: [], items: [post("one", "Post one")] }, async (journey) => {
+    const profileState = (await journey.frame())?.modes?.find((mode) => mode.readiness?.modeId === "INDUCT")?.readiness?.state;
+    if (profileState === "READY") {
+      throw new BlockedByFlag("this customer's business profile was confirmed by an earlier journey, so J4 cannot start: it needs fresh customers and runs second, after J7 (owner: author)");
+    }
     const status = (await journey.say("STATUS")).join("\n");
     const screen = await journey.screen();
     const induct = (await journey.frame())?.modes?.find((mode) => mode.readiness?.modeId === "INDUCT")?.readiness?.state;
@@ -139,10 +143,11 @@ acceptanceStep("S28a", { covers: ["WC196-R001", "WC196-R003", "WC196-R004", "WC1
     await journey.approveOnWeb("J1 Month theme");
     const plan = await journey.say("PLAN");
     const listed = entry(plan, title);
-    const approved = (await journey.say(approveText(listed))).join("\n");
+    const approvedReplies = await journey.say(approveText(listed));
+    const approved = approvedReplies.join("\n");
     const platform = await journey.item(title);
     const locked = (await journey.item("J1 Month theme"))?.isApproved === true;
-    const screen = await journey.openPost(title);
+    const screen = await journey.openLink(approvedReplies);
     return {
       reached: "L4",
       readings: {
@@ -153,9 +158,9 @@ acceptanceStep("S28a", { covers: ["WC196-R001", "WC196-R003", "WC196-R004", "WC1
             {
               planShownOnWhatsApp: /needs approval/i.test(plan.join("\n")) && /approve \d+ v\d+/i.test(plan.join("\n")),
               approvalAcknowledged: /approved/i.test(approved),
-              webShowsApprovedViaWhatsApp: screen.includes(title) && /whatsapp/i.test(screen),
+              webShowsApprovedViaWhatsApp: /locked/i.test(screen) && /approved on whatsapp/i.test(screen),
             },
-            `the plan reply on WhatsApp, the approval acknowledgement and the web screen (it reads: ${screen.slice(0, 260)})`,
+            `the plan reply on WhatsApp, the approval acknowledgement and the web screen (it ends: ${screen.replace(/\s+/g, " ").slice(-420)})`,
           ),
           reading(
             "W2",
@@ -275,7 +280,7 @@ acceptanceStep("S28i", { covers: ["WC195-R019", "WC196-R001", "WC196-R012"] }, a
     const title = "J9 Post one";
     await journey.approveOnWeb("J9 Month theme");
     const listed = entry(await journey.say("PLAN"), title);
-    await journey.say(approveText(listed));
+    const approvedReplies = await journey.say(approveText(listed));
     const customerA = run.state.customers.A;
     if (customerA === undefined) {
       throw new BlockedByFlag("synthetic customer is not provisioned");
@@ -286,7 +291,7 @@ acceptanceStep("S28i", { covers: ["WC195-R019", "WC196-R001", "WC196-R012"] }, a
     try {
       const page = await returning.newPage();
       await signIn(page, customerA);
-      const screen = await journey.openPost(title, page);
+      const screen = await journey.openLink(approvedReplies, page);
       const platform = await journey.item(title, page);
       const today = new Date().toISOString().slice(0, 10);
       const firstDay = run.value("j9.firstDay") ?? today;
@@ -301,7 +306,7 @@ acceptanceStep("S28i", { covers: ["WC195-R019", "WC196-R001", "WC196-R012"] }, a
         reached: "L4",
         readings: {
           "S28i-C1": [
-            reading("W1", { returningSeesApproval: true }, { returningSeesApproval: screen.includes(title) && /whatsapp/i.test(screen) }, "the second sign-in shows the page approved via WhatsApp"),
+            reading("W1", { returningSeesApproval: true }, { returningSeesApproval: /locked/i.test(screen) && /approved on whatsapp/i.test(screen) }, "the second sign-in shows the page approved via WhatsApp"),
             witnessed.holds === true && firstDay >= today
               ? unreadable("W2", "the second-day leg needs this customer's state from an earlier UTC day; re-run J9 on the next day (owner: author)")
               : witnessed,

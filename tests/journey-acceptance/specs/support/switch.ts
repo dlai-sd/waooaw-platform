@@ -176,15 +176,14 @@ export class Switch {
     return bodyText(this.page);
   }
 
-  /** Opens one post the way a customer does (the Posts section, then the page) and returns what the screen then says. */
-  async openPost(title: string, page: Page = this.page): Promise<string> {
-    await page.goto(`/relationships/${this.relationshipId}`);
+  /** Follows the link a WhatsApp reply carries, as a customer does, and returns what the web then says about that item. */
+  async openLink(replies: string[], page: Page = this.page): Promise<string> {
+    const link = replies.join("\n").match(/https?:\/\/[^\s]+/)?.[0];
+    if (link === undefined) return "";
+    const target = new URL(link);
+    await page.goto(`${target.pathname}${target.search}`);
     await settle(page);
-    const posts = page.getByRole("button", { name: /^posts/i }).first();
-    if (await posts.isVisible().catch(() => false)) await posts.click();
-    const entry = page.getByText(title, { exact: false }).first();
-    if (await entry.isVisible({ timeout: 8000 }).catch(() => false)) await entry.click();
-    await page.waitForTimeout(1500);
+    await page.getByText(/approved on whatsapp/i).first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => undefined);
     return bodyText(page);
   }
 

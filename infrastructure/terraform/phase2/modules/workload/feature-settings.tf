@@ -70,6 +70,8 @@ locals {
     "business-platform" = merge(
       {
         Workbench__Enabled                           = tostring(var.feature_settings.workbench_enabled)
+        # The web address WhatsApp replies link to (the plan, the item, the secure portal). Unset, no reply carried a link.
+        Workbench__HandoffBaseUrl                    = local.service_urls.web
         Protocol__WhatsAppStopAcknowledgementEnabled = tostring(var.feature_settings.whatsapp_stop_acknowledgement_enabled)
         AcceptanceSyntheticTenants__Enabled          = tostring(var.feature_settings.acceptance_synthetic_tenants_enabled)
         EmploymentProtocol__GateId                   = "conversational-employment-candidate-v1"
