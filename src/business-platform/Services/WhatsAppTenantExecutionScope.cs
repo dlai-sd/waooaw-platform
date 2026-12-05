@@ -96,7 +96,7 @@ public sealed class WhatsAppTenantExecutionScope(
             || candidate.ServiceTenantId != route.ServiceTenantId
             || candidate.TenantId != route.TenantId
             || candidate.BindingId != route.BindingId
-            || candidate.ActorId != route.ParticipantId
+            || candidate.AccountId != route.ParticipantId
             || candidate.SenderHash != route.SenderHash
             || route.RelationshipId == Guid.Empty
             || route.ConversationId == Guid.Empty

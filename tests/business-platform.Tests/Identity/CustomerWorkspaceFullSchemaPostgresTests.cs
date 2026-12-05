@@ -662,7 +662,8 @@ public sealed class CustomerWorkspaceFullSchemaPostgresTests
                 SenderHash = new string('b', 64),
                 TenantId = tenantA,
                 BindingId = deliveryBinding,
-                ActorId = deliveryActor,
+                ActorId = Guid.NewGuid(),
+                AccountId = deliveryActor,
                 BoundEvidenceId = deliveryEvidence,
             };
             var status = new WhatsAppProviderStatusEvent(
@@ -752,7 +753,8 @@ public sealed class CustomerWorkspaceFullSchemaPostgresTests
                     SenderHash = route.SenderHash,
                     TenantId = mutation == "tenant" ? tenantB : route.TenantId,
                     BindingId = mutation == "binding" ? Guid.NewGuid() : route.BindingId,
-                    ActorId = mutation == "actor" ? Guid.NewGuid() : route.ActorId,
+                    ActorId = route.ActorId,
+                    AccountId = mutation == "actor" ? Guid.NewGuid() : route.AccountId,
                     BoundEvidenceId =
                         mutation == "evidence" ? Guid.NewGuid() : route.BoundEvidenceId,
                 };

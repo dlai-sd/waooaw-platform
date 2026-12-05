@@ -257,7 +257,7 @@ public sealed class WhatsAppDeliveryObservationRouting(
                     AND o.tenant_id = {route.TenantId} AND o.recipient_binding_digest = {route.SenderHash}
                     AND o.portal_context_id IS NULL
                     AND b.binding_id = {route.BindingId} AND b.channel = 'WHATSAPP'
-                    AND b.external_subject_hash = {route.SenderHash} AND b.participant_id = {route.ActorId}
+                    AND b.external_subject_hash = {route.SenderHash} AND b.participant_id = {route.AccountId}
                     AND b.bound_evidence_id = {route.BoundEvidenceId}
                     AND b.conversation_id = o.conversation_id::text
                 FOR SHARE OF o, b
@@ -716,7 +716,7 @@ public sealed class WhatsAppRelationshipRouting(
                 ct
             );
             await db.Database.ExecuteSqlInterpolatedAsync(
-                $"SELECT binding_id FROM business.relationship_participants WHERE tenant_id = {candidate.TenantId} AND relationship_id = {binding.RelationshipId} AND participant_id = {candidate.ActorId} FOR SHARE",
+                $"SELECT binding_id FROM business.relationship_participants WHERE tenant_id = {candidate.TenantId} AND relationship_id = {binding.RelationshipId} AND participant_id = {candidate.AccountId} FOR SHARE",
                 ct
             );
             await db.Database.ExecuteSqlInterpolatedAsync(
@@ -740,7 +740,7 @@ public sealed class WhatsAppRelationshipRouting(
             binding.RelationshipId != relationshipId
             || binding.Channel != "WHATSAPP"
             || binding.ExternalSubjectHash != candidate.SenderHash
-            || binding.ParticipantId != candidate.ActorId
+            || binding.ParticipantId != candidate.AccountId
             || binding.BoundEvidenceId != candidate.BoundEvidenceId
             || binding.BoundAt is null
             || binding.BoundAt > now
@@ -777,7 +777,7 @@ public sealed class WhatsAppRelationshipRouting(
                     value =>
                         value.TenantId == candidate.TenantId
                         && value.RelationshipId == binding.RelationshipId
-                        && value.ParticipantId == candidate.ActorId
+                        && value.ParticipantId == candidate.AccountId
                         && value.Status == "ACTIVE"
                         && value.RevokedAt == null
                         && value.BoundAt <= now

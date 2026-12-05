@@ -2669,7 +2669,8 @@ public sealed partial class WhatsAppJourneyService
             if (
                 proof.Actor is null
                 || proof.Membership is null
-                || proof.Actor.Subject != proof.ParticipantId.ToString("D")
+                // The participant is the membership account (a generated id), not the identity subject.
+                || proof.Membership.AccountId != proof.ParticipantId
                 || proof.Membership.TenantId != relationship.TenantId
             )
                 throw new IdentityActionDeniedException("IDENTITY_ACTION_DENIED");

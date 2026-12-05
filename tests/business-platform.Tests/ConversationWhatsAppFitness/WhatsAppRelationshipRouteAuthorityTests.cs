@@ -77,7 +77,7 @@ public sealed class WhatsAppRelationshipRouteAuthorityTests
         };
         var participant = new RelationshipParticipant
         {
-            TenantId = tenant, RelationshipId = relationship.RelationshipId, ParticipantId = actorId,
+            TenantId = tenant, RelationshipId = relationship.RelationshipId, ParticipantId = account,
             Role = change == "participant-role" ? RelationshipParticipantRole.Evaluator : RelationshipParticipantRole.Employer,
             Status = change == "revoked-participant" ? "REVOKED" : "ACTIVE",
             BoundEvidenceId = Guid.NewGuid(), BoundAt = now.AddMinutes(-1),
@@ -87,7 +87,7 @@ public sealed class WhatsAppRelationshipRouteAuthorityTests
         var binding = new ChannelBinding
         {
             TenantId = tenant, RelationshipId = relationship.RelationshipId,
-            ParticipantId = change == "binding-actor" ? Guid.NewGuid() : actorId,
+            ParticipantId = change == "binding-actor" ? Guid.NewGuid() : account,
             ParticipantRole = "EMPLOYER", Channel = "WHATSAPP",
             Status = change == "revoked-binding" ? "REVOKED" : "ACTIVE",
             ExternalSubjectHash = change == "binding-destination" ? new string('c', 64) : sender,
@@ -108,7 +108,7 @@ public sealed class WhatsAppRelationshipRouteAuthorityTests
             db.Add(new ChannelBinding
             {
                 TenantId = tenant, RelationshipId = relationship.RelationshipId,
-                ParticipantId = actorId, ParticipantRole = "EMPLOYER", Channel = "WHATSAPP",
+                ParticipantId = account, ParticipantRole = "EMPLOYER", Channel = "WHATSAPP",
                 Status = "ACTIVE", ExternalSubjectHash = sender,
             });
         await db.SaveChangesAsync();
@@ -131,7 +131,7 @@ public sealed class WhatsAppRelationshipRouteAuthorityTests
             Assert.Equal(serviceTenant, current.ServiceTenantId);
             Assert.Equal("test", current.Environment);
             Assert.Equal(relationship.RelationshipId, current.RelationshipId);
-            Assert.Equal(actorId, current.ParticipantId);
+            Assert.Equal(account, current.ParticipantId);
             Assert.Equal("EMPLOYER", current.ParticipantRole);
             Assert.Equal(conversation, current.ConversationId);
             Assert.Equal(7, current.RelationshipVersion);

@@ -95,6 +95,7 @@ public sealed class WhatsAppRelationshipSafetyRoutingPostgresTests
                 "infrastructure/postgres/init/91-wc134-whatsapp-relationship-route-directory.sql",
                 "infrastructure/postgres/init/92-wc134-whatsapp-outbox-work-directory.sql",
                 "infrastructure/postgres/init/93-wc134-whatsapp-route-renewal.sql",
+                "infrastructure/postgres/init/99zzzzzzzz-wc196-01-whatsapp-route-participant-by-account.sql",
             }
         )
         {
@@ -132,10 +133,10 @@ public sealed class WhatsAppRelationshipSafetyRoutingPostgresTests
             TenantId = tenant,
             SenderHash = sender,
             BindingId = old.BindingId,
-            ActorId = actor,
+            ActorId = Guid.NewGuid(),
             ActorIssuer = "https://identity.test",
             IdentityLinkId = Guid.NewGuid(),
-            AccountId = Guid.NewGuid(),
+            AccountId = actor,
             MembershipId = Guid.NewGuid(),
             BoundEvidenceId = old.BoundEvidenceId!.Value,
             PublishedAt = now.AddHours(-1),
@@ -260,7 +261,7 @@ public sealed class WhatsAppRelationshipSafetyRoutingPostgresTests
             "TIER_4_PORTAL_FRESH",
             now,
             Guid.NewGuid(),
-            new VerifiedCustomerActor(route.ActorIssuer, target.ParticipantId.ToString("D")),
+            new VerifiedCustomerActor(route.ActorIssuer, route.ActorId.ToString("D")),
             new CustomerWorkspaceMembership(
                 AccountId: change == "other-account" ? Guid.NewGuid() : route.AccountId,
                 TenantId: tenant,
@@ -643,10 +644,10 @@ public sealed class WhatsAppRelationshipSafetyRoutingPostgresTests
             TenantId = relationship.TenantId,
             SenderHash = authority.RecipientBindingDigest,
             BindingId = binding.BindingId,
-            ActorId = participant.ParticipantId,
+            ActorId = Guid.NewGuid(),
             ActorIssuer = "fixture-no-identity",
             IdentityLinkId = Guid.NewGuid(),
-            AccountId = Guid.NewGuid(),
+            AccountId = participant.ParticipantId,
             MembershipId = Guid.NewGuid(),
             BoundEvidenceId = change == "wrong-evidence-stop" ? Guid.NewGuid() : channelEvidence,
             PublishedAt = now.AddMinutes(-5),

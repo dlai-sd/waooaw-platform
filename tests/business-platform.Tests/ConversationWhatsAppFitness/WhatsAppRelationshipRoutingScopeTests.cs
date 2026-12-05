@@ -139,7 +139,8 @@ public sealed class WhatsAppRelationshipRoutingScopeTests
                     db.Add(new WhatsAppRelationshipRoute
                     {
                         ServiceTenantId = authority.TenantId, SenderHash = authority.RecipientBindingDigest,
-                        TenantId = context.TenantId, BindingId = Guid.NewGuid(), ActorId = context.ParticipantId,
+                        TenantId = context.TenantId, BindingId = Guid.NewGuid(), ActorId = Guid.NewGuid(),
+                        AccountId = context.ParticipantId,
                     });
                     await db.SaveChangesAsync(ct);
                 }
@@ -212,7 +213,8 @@ public sealed class WhatsAppRelationshipRoutingScopeTests
             var candidate = new WhatsAppRelationshipRoute
             {
                 ServiceTenantId = authority.TenantId, SenderHash = authority.RecipientBindingDigest,
-                TenantId = context.TenantId, BindingId = binding.BindingId, ActorId = context.ParticipantId,
+                TenantId = context.TenantId, BindingId = binding.BindingId, ActorId = Guid.NewGuid(),
+                AccountId = context.ParticipantId,
             };
             var route = new WhatsAppCurrentRelationshipRoute(
                 authority.TenantId, authority.Environment, candidate.SenderHash, context.TenantId,
@@ -381,7 +383,7 @@ public sealed class WhatsAppRelationshipRoutingScopeTests
         var candidate = new WhatsAppRelationshipRoute
         {
             ServiceTenantId = authority.TenantId, SenderHash = authority.RecipientBindingDigest,
-            TenantId = context.TenantId, BindingId = binding.BindingId, ActorId = context.ParticipantId,
+            TenantId = context.TenantId, BindingId = binding.BindingId, ActorId = Guid.NewGuid(), AccountId = context.ParticipantId,
         };
         var expected = new WhatsAppCurrentRelationshipRoute(
             authority.TenantId, authority.Environment, candidate.SenderHash, context.TenantId,
@@ -675,7 +677,8 @@ public sealed class WhatsAppRelationshipRoutingScopeTests
             candidate = new WhatsAppRelationshipRoute
             {
                 ServiceTenantId = candidate.ServiceTenantId, TenantId = candidate.TenantId,
-                SenderHash = candidate.SenderHash, ActorId = Guid.NewGuid(), BindingId = candidate.BindingId,
+                SenderHash = candidate.SenderHash, ActorId = candidate.ActorId, AccountId = Guid.NewGuid(),
+                BindingId = candidate.BindingId,
             };
         using var service = scope.Begin();
         var called = false;
@@ -1002,12 +1005,12 @@ public sealed class WhatsAppRelationshipRoutingScopeTests
     private static WhatsAppRelationshipRoute Candidate(WhatsAppActivationAuthority authority) => new()
     {
         ServiceTenantId = authority.TenantId, TenantId = Guid.NewGuid(), BindingId = Guid.NewGuid(),
-        ActorId = Guid.NewGuid(), SenderHash = authority.RecipientBindingDigest,
+        ActorId = Guid.NewGuid(), AccountId = Guid.NewGuid(), SenderHash = authority.RecipientBindingDigest,
     };
 
     private static WhatsAppCurrentRelationshipRoute Route(WhatsAppRelationshipRoute candidate, string environment) =>
         new(candidate.ServiceTenantId, environment, candidate.SenderHash, candidate.TenantId,
-            candidate.BindingId, Guid.NewGuid(), candidate.ActorId, "EMPLOYER", Guid.NewGuid(), 1);
+            candidate.BindingId, Guid.NewGuid(), candidate.AccountId, "EMPLOYER", Guid.NewGuid(), 1);
 
     private sealed class Gate(WhatsAppActivationAuthority authority) : IWhatsAppCapabilityGate
     {

@@ -307,10 +307,11 @@ public sealed class WhatsAppAttachmentPostgresTests(CustomerPhoneChangeSchemaFix
         var digest = participantId.ToString("N") + participantId.ToString("N");
         var actor = new VerifiedCustomerActor(
             "https://synthetic.invalid/attachment-owner",
-            participantId.ToString("D")
+            Guid.NewGuid().ToString("D")
         );
+        // The participant is the membership account, a different id from the identity subject.
         var membership = new CustomerWorkspaceMembership(
-            Guid.NewGuid(),
+            participantId,
             tenant,
             Guid.NewGuid(),
             ["OWNER"]

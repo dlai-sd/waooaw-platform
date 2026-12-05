@@ -17,29 +17,6 @@ public sealed class SyntheticTenantInheritance(
     ILogger<SyntheticTenantInheritance> logger
 )
 {
-    // Acceptance stop-gap (WC-196): the WhatsApp channel route treats the identity subject as the participant id, while a customer's
-    // account is a generated id, so the route can never match. A registered synthetic customer's account takes its subject as id.
-    // Remove when the route stores the participant id on its own.
-    public async Task<bool> IsSyntheticAsync(
-        DbContext db,
-        VerifiedCustomerActor actor,
-        CancellationToken ct
-    )
-    {
-        if (!options.Value.Enabled)
-            return false;
-        var now = clock.GetUtcNow();
-        return await db
-            .Database.SqlQuery<int>(
-                $"""
-                SELECT 1 AS "Value" FROM business.synthetic_subjects AS subject
-                WHERE subject.issuer = {actor.Issuer} AND subject.subject = {actor.Subject}
-                  AND subject.deactivated_at IS NULL AND subject.expires_at > {now}
-                """
-            )
-            .AnyAsync(ct);
-    }
-
     public async Task InheritAsync(
         DbContext db,
         VerifiedCustomerActor actor,

@@ -35,12 +35,13 @@ internal static class WhatsAppRelationshipRoutePublication
             )
             || proof.Actor is not { } actor
             || !Guid.TryParse(actor.Subject, out var actorId)
-            || actorId != binding.ParticipantId
-            || actorId != proof.ParticipantId
             || string.IsNullOrWhiteSpace(actor.Issuer)
             || actor.Issuer.Length > 2048
             || proof.Membership is not { } membership
             || membership.TenantId != binding.TenantId
+            // The participant is the membership account (a generated id), never the identity subject kept in actor_id.
+            || membership.AccountId != binding.ParticipantId
+            || membership.AccountId != proof.ParticipantId
             || membership.AccountId == Guid.Empty
             || membership.MembershipId == Guid.Empty
             || !membership.Roles.SequenceEqual(["OWNER"])

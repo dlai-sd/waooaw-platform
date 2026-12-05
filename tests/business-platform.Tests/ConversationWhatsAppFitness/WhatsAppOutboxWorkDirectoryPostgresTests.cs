@@ -75,6 +75,7 @@ public sealed class WhatsAppOutboxWorkDirectoryPostgresTests
                 "infrastructure/postgres/init/91-wc134-whatsapp-relationship-route-directory.sql",
                 "infrastructure/postgres/init/92-wc134-whatsapp-outbox-work-directory.sql",
                 "infrastructure/postgres/init/93-wc134-whatsapp-route-renewal.sql",
+                "infrastructure/postgres/init/99zzzzzzzz-wc196-01-whatsapp-route-participant-by-account.sql",
             }
         )
         {
@@ -104,7 +105,7 @@ public sealed class WhatsAppOutboxWorkDirectoryPostgresTests
                     (service_tenant_id, sender_hash, tenant_id, binding_id, identity_link_id, actor_issuer,
                      actor_id, account_id, membership_id, bound_evidence_id, published_at)
                 VALUES (@service, @sender, @tenant, @binding, gen_random_uuid(), 'fixture',
-                    @actor, gen_random_uuid(), gen_random_uuid(), @evidence, now());
+                    gen_random_uuid(), @actor, gen_random_uuid(), @evidence, now());
                 """,
                 owner
             )
@@ -275,7 +276,8 @@ public sealed class WhatsAppOutboxWorkDirectoryPostgresTests
                 TenantId = tenant,
                 SenderHash = sender,
                 BindingId = binding,
-                ActorId = actor,
+                ActorId = Guid.NewGuid(),
+                AccountId = actor,
             };
             using (scope.BeginRelationshipValidation(routeCandidate))
             {

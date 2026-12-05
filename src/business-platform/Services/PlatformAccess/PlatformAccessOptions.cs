@@ -151,14 +151,14 @@ public static class PlatformRoles
     public static bool HasStepUp(ClaimsPrincipal user, DateTimeOffset now) =>
         HasFreshSignIn(user, now) && (HasStrongMethod(user) || IsFounderGoogleSignIn(user));
 
-    private static bool HasFreshSignIn(ClaimsPrincipal user, DateTimeOffset now) =>
+    internal static bool HasFreshSignIn(ClaimsPrincipal user, DateTimeOffset now) =>
         user.FindFirstValue("auth_time") is string authTime
         && long.TryParse(authTime, out var authenticatedAt)
         && now - DateTimeOffset.FromUnixTimeSeconds(authenticatedAt) is var age
         && age >= TimeSpan.FromSeconds(-30)
         && age <= TimeSpan.FromMinutes(5);
 
-    private static bool HasStrongMethod(ClaimsPrincipal user) =>
+    internal static bool HasStrongMethod(ClaimsPrincipal user) =>
         (user.FindFirstValue("acr") ?? user.FindFirstValue(MappedAcr))
             is "2"
                 or "3"
@@ -167,6 +167,14 @@ public static class PlatformRoles
         && user.Claims.Where(claim => claim.Type is "amr" or MappedAmr)
             .SelectMany(claim => claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             .Any(method => method is "mfa" or "otp" or "webauthn");
+
+    // A brokered Google sign-in, from the idp claim alone (the Founder role is a separate check in IsFounderGoogleSignIn).
+    internal static bool IsGoogleSignIn(ClaimsPrincipal user) =>
+        string.Equals(
+            user.FindFirstValue("idp") ?? user.FindFirstValue(MappedIdp),
+            "google",
+            StringComparison.Ordinal
+        );
 
     // The idp claim is set by Keycloak from its own session record of a brokered Google sign-in. The Founder role comes
     // only from the platform access list (PlatformRoleClaimsTransformation), matched on verified email and subject.

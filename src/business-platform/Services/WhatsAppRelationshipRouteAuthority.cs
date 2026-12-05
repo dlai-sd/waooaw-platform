@@ -126,7 +126,7 @@ internal static class WhatsAppRelationshipRouteAuthority
                 ct
             );
             await db.Database.ExecuteSqlInterpolatedAsync(
-                $"SELECT binding_id FROM business.relationship_participants WHERE tenant_id = {route.TenantId} AND relationship_id = {binding.RelationshipId} AND participant_id = {route.ActorId} FOR SHARE",
+                $"SELECT binding_id FROM business.relationship_participants WHERE tenant_id = {route.TenantId} AND relationship_id = {binding.RelationshipId} AND participant_id = {route.AccountId} FOR SHARE",
                 ct
             );
             await db.Database.ExecuteSqlInterpolatedAsync(
@@ -150,7 +150,7 @@ internal static class WhatsAppRelationshipRouteAuthority
             || binding.Channel != "WHATSAPP"
             || binding.Status != "ACTIVE"
             || binding.ExternalSubjectHash != senderHash
-            || binding.ParticipantId != route.ActorId
+            || binding.ParticipantId != route.AccountId
             || binding.BoundEvidenceId != route.BoundEvidenceId
             || binding.BoundAt is null
             || binding.BoundAt > now
@@ -173,7 +173,7 @@ internal static class WhatsAppRelationshipRouteAuthority
             .Where(value =>
                 value.TenantId == route.TenantId
                 && value.RelationshipId == binding.RelationshipId
-                && value.ParticipantId == route.ActorId
+                && value.ParticipantId == route.AccountId
                 && value.Status == "ACTIVE"
             )
             .Take(2)
