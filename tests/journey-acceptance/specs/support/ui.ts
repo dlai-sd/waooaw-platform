@@ -51,6 +51,17 @@ export function syntheticMobile(customer: SyntheticCustomer): string {
 }
 
 /**
+ * The number the WhatsApp journeys speak from for one run. The platform lets one verified number belong to one account only
+ * (DUPLICATE_RESOLUTION_REQUIRED), and its records are never deleted, so a fixed number works for the first run and is refused
+ * for every later one. The driver only posts signed messages and needs no real phone, so each run uses its customer A's own
+ * fictitious number, which also means no real person is ever messaged. ACCEPTANCE_WHATSAPP_SANDBOX_MODE=fixed keeps the vault number.
+ */
+export function sandboxNumberFor(customerA: SyntheticCustomer, env: Record<string, string | undefined> = process.env): string {
+  const fixed = env.ACCEPTANCE_WHATSAPP_SANDBOX_MODE === "fixed" ? env.ACCEPTANCE_WHATSAPP_SANDBOX_RECIPIENT : undefined;
+  return fixed && fixed !== "" ? fixed : syntheticMobile(customerA);
+}
+
+/**
  * Completes the product's own registration for a signed-in synthetic customer (profile, WhatsApp number with the test code,
  * confirm), so the Trial and Hire commands are offered. Nothing happens for a customer who is already registered.
  */

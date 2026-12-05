@@ -14,6 +14,7 @@ public enum PlanCommandKind
     Show,
     Approve,
     Confirm,
+    SecureOnly,
 }
 
 /// <summary>What a customer asked for on WhatsApp about the plan. A decision always names the item number and its version.</summary>
@@ -123,6 +124,13 @@ public static partial class WhatsAppPlanCommands
     )]
     private static partial Regex ConfirmPattern();
 
+    // A contract or a payment is Tier 4 (ADR-023): never decided on WhatsApp, so these exact short requests get the secure link.
+    [GeneratedRegex(
+        @"^(?:(?:APPROVE|ACCEPT|SIGN|CONFIRM)\s+(?:THE\s+|MY\s+|THIS\s+)?(?:CONTRACT|PAYMENT)|PAY(?:\s+NOW)?|PAYMENT|MAKE\s+(?:A\s+)?PAYMENT)$",
+        RegexOptions.CultureInvariant
+    )]
+    private static partial Regex SecureOnlyPattern();
+
     public static string LanguageOf(string text)
     {
         var devanagari = text.Any(character => character is >= '\u0900' and <= '\u097F');
@@ -166,6 +174,8 @@ public static partial class WhatsAppPlanCommands
                 int.Parse(confirm.Groups[2].Value),
                 confirm.Groups[3].Success ? int.Parse(confirm.Groups[3].Value) : null
             );
+        if (SecureOnlyPattern().IsMatch(normalized))
+            return new PlanCommand(PlanCommandKind.SecureOnly, language);
         if (
             ShowWords.Contains(normalized)
             || normalized.Contains("STATUS", StringComparison.Ordinal)
@@ -226,9 +236,17 @@ public sealed class WhatsAppPlanChannel(
             var snapshot = await operation.GetPlanSnapshotAsync(caller, ct);
             if (!snapshot.Available)
                 return null;
-            return request.Command.Kind == PlanCommandKind.Show
-                ? await ShowAsync(context, snapshot, language, ct)
-                : await DecideAsync(request, caller, context, snapshot, ct);
+            return request.Command.Kind switch
+            {
+                PlanCommandKind.Show => await ShowAsync(context, snapshot, language, ct),
+                PlanCommandKind.SecureOnly => Reply(
+                    PlanText.SecureOnly(language),
+                    await LinkAsync(context, null, ct),
+                    "SECURE_PORTAL_REQUIRED",
+                    false
+                ),
+                _ => await DecideAsync(request, caller, context, snapshot, ct),
+            };
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -440,6 +458,14 @@ internal static class PlanText
             "I need you to confirm your business profile before I can plan. Please do it in the workbench.",
             "योजना बनाने से पहले मुझे आपके व्यवसाय की प्रोफ़ाइल की पुष्टि चाहिए। कृपया वर्कबेंच में करें।",
             "योजना करण्यापूर्वी मला तुमच्या व्यवसाय प्रोफाइलची पुष्टी हवी आहे. कृपया वर्कबेंचमध्ये करा."
+        );
+
+    public static string SecureOnly(string language) =>
+        Pick(
+            language,
+            "A contract or a payment is never decided on WhatsApp. Nothing was changed. Review it and decide in the secure portal.",
+            "अनुबंध या भुगतान का फ़ैसला WhatsApp पर कभी नहीं होता। कुछ भी बदला नहीं गया। सुरक्षित पोर्टल में देखें और तय करें।",
+            "करार किंवा पैसे भरण्याचा निर्णय WhatsApp वर कधीही होत नाही. काहीही बदललेले नाही. सुरक्षित पोर्टलमध्ये पाहा आणि ठरवा."
         );
 
     public static string Stopped(string language) =>

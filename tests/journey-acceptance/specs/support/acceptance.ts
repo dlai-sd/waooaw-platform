@@ -8,7 +8,7 @@ import { BlockedByFlag, NotCovered, executeStep, readOutcomes, recordOutcome } f
 import type { StepResult } from "../../lib/step.ts";
 import { getRun } from "./context.ts";
 import type { Label, Run } from "./context.ts";
-import { completeRegistration, signIn } from "./ui.ts";
+import { completeRegistration, sandboxNumberFor, signIn } from "./ui.ts";
 
 export interface StepContext {
   run: Run;
@@ -59,9 +59,9 @@ export function acceptanceStep(stepId: string, meta: StepMeta, body: (context: S
             throw new BlockedByFlag("synthetic customer is not provisioned");
           }
           await signIn(page, customer);
-          // Customer A holds the run's sandbox number (when configured) so a WhatsApp message from it reaches A's relationship;
-          // the platform answers a synthetic customer with its fixed test code and sends no verification message.
-          await completeRegistration(page, customer, label === "A" ? process.env.ACCEPTANCE_WHATSAPP_SANDBOX_RECIPIENT || undefined : undefined);
+          // Customer A registers with the run's sandbox number so a WhatsApp message from it reaches A's relationship (see
+          // sandboxNumberFor); the platform answers a synthetic customer with its fixed test code and sends no verification message.
+          await completeRegistration(page, customer, label === "A" ? sandboxNumberFor(customer) : undefined);
           await run.saveSession(browserContext, label);
         }
         return { page, context: browserContext };

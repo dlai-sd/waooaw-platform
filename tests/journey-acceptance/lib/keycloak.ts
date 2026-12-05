@@ -48,6 +48,7 @@ export class Provisioner {
   private readonly config: ProvisionerConfig;
   private readonly fetchImpl: FetchLike;
   private token: string | undefined;
+  private tokenExpiresAt = 0;
   readonly touched: string[] = [];
 
   constructor(config: ProvisionerConfig, fetchImpl: FetchLike) {
@@ -75,7 +76,7 @@ export class Provisioner {
   }
 
   private async accessToken(): Promise<string> {
-    if (this.token !== undefined) {
+    if (this.token !== undefined && Date.now() < this.tokenExpiresAt) {
       return this.token;
     }
     const form = new URLSearchParams({
@@ -92,7 +93,10 @@ export class Provisioner {
     if (!response.ok) {
       throw new ProvisionerRefusal(`provisioning client could not authenticate (HTTP ${response.status})`);
     }
-    this.token = (JSON.parse(text) as { access_token: string }).access_token;
+    const issued = JSON.parse(text) as { access_token: string; expires_in?: number };
+    this.token = issued.access_token;
+    // A service token lives for minutes; refresh it 20 seconds early so a long journey never sends an expired one.
+    this.tokenExpiresAt = Date.now() + Math.max(0, (issued.expires_in ?? 60) - 20) * 1000;
     return this.token;
   }
 

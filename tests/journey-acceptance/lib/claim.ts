@@ -24,7 +24,9 @@ export function defineClaim(definition: ClaimDefinition): ClaimDefinition {
 
 /** Builds a reading by comparing what the witness saw with what the claim expects. */
 export function reading(witness: WitnessId, expected: unknown, actual: unknown, detail = ""): WitnessReading {
-  return { witness, readable: true, holds: stable(expected) === stable(actual), detail };
+  const holds = stable(expected) === stable(actual);
+  // A disagreement carries what was expected and what was observed (flags, numbers and channel names only), so the report explains itself.
+  return { witness, readable: true, holds, detail: holds ? detail : `${detail} [expected ${stable(expected)}; observed ${stable(actual)}]`.slice(0, 700) };
 }
 
 export function unreadable(witness: WitnessId, detail: string): WitnessReading {

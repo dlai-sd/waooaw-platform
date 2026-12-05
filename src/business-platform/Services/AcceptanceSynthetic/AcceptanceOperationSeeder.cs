@@ -282,6 +282,12 @@ public sealed class AcceptanceOperationSeeder(
             .ToArray();
     }
 
+    // Blocks are stored by more than one writer, some camelCase and some PascalCase.
+    private static string TextOfBlock(JsonElement block) =>
+        block.TryGetProperty("text", out var lower) ? lower.GetString() ?? ""
+        : block.TryGetProperty("Text", out var upper) ? upper.GetString() ?? ""
+        : "";
+
     private static string TextOf(string contentJson)
     {
         try
@@ -291,9 +297,7 @@ public sealed class AcceptanceOperationSeeder(
                 "\n",
                 document
                     .RootElement.EnumerateArray()
-                    .Select(block =>
-                        block.TryGetProperty("text", out var text) ? text.GetString() ?? "" : ""
-                    )
+                    .Select(block => TextOfBlock(block))
                     .Where(text => text.Length > 0)
             );
         }

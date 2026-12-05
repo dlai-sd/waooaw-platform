@@ -664,6 +664,11 @@ public sealed class WhatsAppGuestSessionService(
                 }
                 await noticeTransaction.CommitAsync(ct);
             }
+            logger?.LogInformation(
+                "WhatsApp guest consent step: renewal={Renewal} recorded={Recorded}",
+                renewalRequired,
+                consentedThisMessage
+            );
             return new(
                 proof.MessageId,
                 renewalRequired ? "CONSENT_REQUIRED"
@@ -844,14 +849,18 @@ public sealed class WhatsAppGuestSessionService(
                 proof,
                 ct
             );
+            logger?.LogInformation("WhatsApp account link confirmed");
             return WhatsAppAccountLinkInstruction.ConfirmedNotice;
         }
-        catch (IdentityActionDeniedException)
+        catch (Exception exception)
+            when (exception is IdentityActionDeniedException or IdentityResourceNotFoundException)
         {
-            return WhatsAppAccountLinkInstruction.DeniedNotice;
-        }
-        catch (IdentityResourceNotFoundException)
-        {
+            // Name the refusing check (exception type and code location only, never message content or a phone number).
+            logger?.LogWarning(
+                "WhatsApp account link not confirmed: {Reason} at {Site}",
+                exception.GetType().Name,
+                exception.StackTrace?.Split('\n', 2)[0].Trim()
+            );
             return WhatsAppAccountLinkInstruction.DeniedNotice;
         }
     }

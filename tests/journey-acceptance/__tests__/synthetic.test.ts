@@ -143,6 +143,27 @@ test("the admin-event audit reports any user touched that this run does not own"
   await assert.rejects(new Provisioner(config, failing).outsideTouches(since, []), ProvisionerRefusal);
 });
 
+test("the service token is reused while it lives and fetched again once it has expired", async () => {
+  let issued = 0;
+  const fetchImpl: FetchLike = async () => {
+    issued += 1;
+    return respond(200, { access_token: `token-${issued}`, expires_in: 60 });
+  };
+  const provisioner = new Provisioner(config, fetchImpl);
+  const realNow = Date.now;
+  let now = realNow();
+  Date.now = () => now;
+  try {
+    assert.equal(await provisioner.serviceToken(), "token-1");
+    now += 30_000;
+    assert.equal(await provisioner.serviceToken(), "token-1");
+    now += 20_000;
+    assert.equal(await provisioner.serviceToken(), "token-2");
+  } finally {
+    Date.now = realNow;
+  }
+});
+
 test("authentication and creation failures stop the run", async () => {
   const noAuth: FetchLike = async () => respond(401);
   await assert.rejects(new Provisioner(config, noAuth).createCustomer("run-0123456789", "a"), /could not authenticate/);

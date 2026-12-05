@@ -114,6 +114,10 @@ public sealed class ChannelParityTests
     [InlineData("approve #2 v3", PlanCommandKind.Approve, "en")]
     [InlineData("मंजूर 2 V3", PlanCommandKind.Approve, "mr")]
     [InlineData("YES 2 V3", PlanCommandKind.Confirm, "en")]
+    [InlineData("APPROVE CONTRACT", PlanCommandKind.SecureOnly, "en")]
+    [InlineData("approve the contract", PlanCommandKind.SecureOnly, "en")]
+    [InlineData("Pay now!", PlanCommandKind.SecureOnly, "en")]
+    [InlineData("payment", PlanCommandKind.SecureOnly, "en")]
     public void CommandsAreReadInThreeLanguages(string text, PlanCommandKind kind, string language)
     {
         var command = WhatsAppPlanCommands.Parse(text);
@@ -125,11 +129,33 @@ public sealed class ChannelParityTests
 
     [Theory]
     [InlineData("plan a post for diwali")]
-    [InlineData("approve the contract")]
+    [InlineData("please pay the invoice for diwali posters")]
     [InlineData("YES")]
     [InlineData("hello")]
     public void OrdinaryConversationIsNotAPlanCommand(string text) =>
         Assert.Null(WhatsAppPlanCommands.Parse(text));
+
+    [Fact]
+    public async Task AContractOrPaymentRequestGetsTheSecureLinkAndChangesNothing()
+    {
+        var rig = new Rig();
+        await rig.ReadyWithContentAsync("a");
+        var before = await rig.Service.GetPlanSnapshotAsync(rig.Caller, CancellationToken.None);
+
+        var contract = await rig.SayAsync("APPROVE CONTRACT", "m-1");
+        var payment = await rig.SayAsync("PAY NOW", "m-2");
+        var after = await rig.Service.GetPlanSnapshotAsync(rig.Caller, CancellationToken.None);
+
+        foreach (var reply in new[] { contract, payment })
+        {
+            Assert.Equal("SECURE_PORTAL_REQUIRED", reply!.Status);
+            Assert.False(reply.AwaitingConfirmation);
+            Assert.Contains("never decided on WhatsApp", reply.Text);
+            Assert.Contains("https://", reply.Text);
+        }
+        Assert.Equal(before.WaitingCount, after.WaitingCount);
+        Assert.Equal(before.Waiting.Single().VersionNo, after.Waiting.Single().VersionNo);
+    }
 
     [Fact]
     public async Task TheSnapshotIsBoundedNumberedAndKeepsItsNumbersWhenOneItemIsApproved()

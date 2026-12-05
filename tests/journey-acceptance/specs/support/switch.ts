@@ -9,7 +9,7 @@ import type { StepResult } from "../../lib/step.ts";
 import { awaitReplies, driverConfig, readOutbound, seedPlan, sendInbound } from "../../lib/whatsapp.ts";
 import type { DriverConfig, OutboundMessage, SeedItem } from "../../lib/whatsapp.ts";
 import type { StepContext } from "./acceptance.ts";
-import { bodyText, existingRelationshipId, settle, startTrial } from "./ui.ts";
+import { bodyText, existingRelationshipId, sandboxNumberFor, settle, startTrial } from "./ui.ts";
 
 export const OWNER = "(owner: Founder deploys, author reads back)";
 
@@ -40,6 +40,11 @@ export interface Call {
   json?: unknown;
 }
 
+// The Demo activation admits 6 WhatsApp events a minute, replies included, and a message costs 2 to 3 of them, so the driver
+// lets a minute pass between messages. A message past the cap is refused with HTTP 503 whatever the product does.
+const MESSAGE_SPACING_MS = 62_000;
+let lastMessageAt = 0;
+
 export const theme = (key: string, title: string): SeedItem => ({ key, kind: "PLAN_NODE", levelId: "MASTER_THEME", title, body: "Seeded month theme" });
 export const post = (key: string, title: string): SeedItem => ({ key, kind: "CONTENT", levelId: null, title, body: "Seeded draft post" });
 
@@ -53,7 +58,7 @@ export class Switch {
   readonly tenantId: string;
   readonly titles: string[];
   private readonly config: DriverConfig;
-  private readonly token: string;
+  private readonly token: () => Promise<string>;
 
   constructor(
     context: StepContext,
@@ -62,7 +67,7 @@ export class Switch {
     relationshipId: string,
     tenantId: string,
     config: DriverConfig,
-    token: string,
+    token: () => Promise<string>,
     titles: string[],
   ) {
     this.context = context;
@@ -81,7 +86,7 @@ export class Switch {
 
   async outbound(): Promise<OutboundMessage[]> {
     const { run } = this.context;
-    const answer = await readOutbound(run.fetchImpl, { apiOrigin: run.profile.origins.api, runId: run.state.runId, tenantId: this.tenantId, token: this.token, limit: 50 });
+    const answer = await readOutbound(run.fetchImpl, { apiOrigin: run.profile.origins.api, runId: run.state.runId, tenantId: this.tenantId, token: await this.token(), limit: 50 });
     return answer.messages;
   }
 
@@ -92,6 +97,9 @@ export class Switch {
   /** Sends one signed inbound message from the sandbox number and returns the reply texts the platform recorded. */
   async say(text: string, options: { messageId?: string; timestamp?: number; attempts?: number } = {}): Promise<string[]> {
     const { run } = this.context;
+    const wait = MESSAGE_SPACING_MS - (Date.now() - lastMessageAt);
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    lastMessageAt = Date.now();
     const after = await this.lastSequence();
     this.counter += 1;
     const sent = await sendInbound(run.fetchImpl, {
@@ -137,7 +145,8 @@ export class Switch {
   }
 
   async item(title: string, page: Page = this.page): Promise<WebItem | undefined> {
-    return (await this.items(page)).find((candidate) => candidate.title === title);
+    // A repeated attempt on the same customer leaves hidden items of the same title; only the visible one is the journey's own.
+    return (await this.items(page)).find((candidate) => candidate.title === title && candidate.state !== "HIDDEN");
   }
 
   async frame(): Promise<Frame | undefined> {
@@ -167,6 +176,17 @@ export class Switch {
     return bodyText(this.page);
   }
 
+  /** Follows the link a WhatsApp reply carries, as a customer does, and returns what the web then says about that item. */
+  async openLink(replies: string[], page: Page = this.page): Promise<string> {
+    const link = replies.join("\n").match(/https?:\/\/[^\s]+/)?.[0];
+    if (link === undefined) return "";
+    const target = new URL(link);
+    await page.goto(`${target.pathname}${target.search}`);
+    await settle(page);
+    await page.getByText(/approved on whatsapp/i).first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => undefined);
+    return bodyText(page);
+  }
+
   async stopOnWeb(): Promise<void> {
     await this.page.goto(`/relationships/${this.relationshipId}`);
     await this.page.getByRole("button", { name: /stop all agent work now/i }).click({ timeout: 30_000 });
@@ -193,7 +213,13 @@ export class Switch {
  * send the confirmation message from the number, then approve channel access for the relationship with consent.
  * Customer A registered with the sandbox number, which is what the portal link asks for.
  */
-async function linkSandboxNumber(context: StepContext, page: Page, relationshipId: string, config: DriverConfig, mark: (what: string) => void): Promise<void> {
+async function linkSandboxNumber(
+  context: StepContext,
+  page: Page,
+  relationshipId: string,
+  config: DriverConfig,
+  mark: (what: string) => void,
+): Promise<void> {
   const { run } = context;
   await page.goto("/profile");
   await settle(page);
@@ -225,23 +251,36 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
     confirmation = await page.getByLabel("WhatsApp confirmation message").inputValue();
     mark("link started and approved in the portal");
   }
-  const sends = linked ? [] : [confirmation, "YES", confirmation];
-  for (const [index, text] of sends.entries()) {
+  // The portal limits link actions to 10 per hour per address, so: the consent question and answer, the confirmation, then a few
+  // spaced status checks (the Demo activation also admits only 6 inbound messages a minute, so sends are paced 11 s apart) (and one repeat of the confirmation, which the platform treats as a safe replay) rather than a check per message.
+  const sends = linked ? [] : [confirmation, "YES"];
+  const send = async (text: string, index: number) => {
     const sent = await sendInbound(run.fetchImpl, {
       ...config,
       sandboxNumbers: [config.sandboxNumber],
       from: config.sandboxNumber,
-      messageId: `wamid.acc-${run.state.runId}-link-${index + 1}-${ATTEMPT}`,
+      messageId: `wamid.acc-${run.state.runId}-link-${index}-${ATTEMPT}`,
       text,
     });
     if (sent.status !== 200) {
       throw new Error(`the WhatsApp webhook answered HTTP ${sent.status} for the link confirmation`);
     }
-    await page.waitForTimeout(3000);
+  };
+  for (const [index, text] of sends.entries()) {
+    await send(text, index + 1);
+    await page.waitForTimeout(11_000);
+  }
+  // Two exchanges fill the activation's 6-events-a-minute budget (a third message gets a rate-limit notice, not the confirmation), so the confirmation waits out the minute.
+  if (!linked) {
+    await page.waitForTimeout(62_000);
+    await send(confirmation, 3);
+  }
+  for (const waitMs of linked ? [] : [3000, 8000, 20_000]) {
+    await page.waitForTimeout(waitMs);
     const check = page.getByRole("button", { name: /check link status/i });
     if (await check.isVisible().catch(() => false)) {
       await check.click();
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(1500);
     }
     if (await page.getByText(/your number is linked/i).isVisible().catch(() => false)) {
       linked = true;
@@ -250,27 +289,37 @@ async function linkSandboxNumber(context: StepContext, page: Page, relationshipI
   }
   if (!linked) {
     const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
-    throw new Error(`the sandbox number did not become linked: ${section.replace(/\s+/g, " ").slice(0, 500)}`);
+    throw new Error(`the sandbox number did not become linked; the portal showed: ${section.replace(/\s+/g, " ").slice(0, 300)}`);
   }
   mark("number linked");
   await page.locator("#whatsapp-relationship").selectOption(relationshipId);
   await page.getByRole("checkbox").check();
+  const attached = page.waitForResponse((reply) => reply.request().method() === "POST" && reply.url().includes("whatsapp-channel"), { timeout: 45_000 });
   await page.getByRole("button", { name: /approve whatsapp channel access/i }).click();
+  const answer = await attached.catch(() => undefined);
+  if (answer !== undefined && !answer.ok()) {
+    throw new Error(`channel access was refused: HTTP ${answer.status()} ${(await answer.text().catch(() => "")).slice(0, 300)}`);
+  }
   try {
     await page.getByText(/whatsapp is connected to this relationship/i).waitFor({ state: "visible", timeout: 45_000 });
   } catch (error) {
-    const seen = (await bodyText(page)).replace(/\s+/g, " ").slice(0, 300);
+    const seen = (await page.locator('[role="alert"]').allInnerTexts().catch(() => [])).join(" | ").replace(/\s+/g, " ").slice(0, 400);
     throw new Error(`channel access was not approved: ${seen}`, { cause: error });
   }
   mark("channel approved");
 }
 
 export async function openSwitch(context: StepContext, journey: string, plan: { labels: string[]; items: SeedItem[] }): Promise<Switch> {
-  const { config, missing } = driverConfig(process.env);
-  if (config === undefined) {
+  const { config: configured, missing } = driverConfig(process.env);
+  if (configured === undefined) {
     throw new BlockedByFlag(`the WhatsApp driver is not configured (${missing.join(", ")}) ${OWNER}`);
   }
   const { run } = context;
+  const customerA = run.state.customers.A;
+  if (customerA === undefined) {
+    throw new BlockedByFlag("synthetic customer is not provisioned");
+  }
+  const config: DriverConfig = { ...configured, sandboxNumber: sandboxNumberFor(customerA) };
   const { page } = await context.customer("A");
   const mark = (what: string) => process.stderr.write(`[switch ${journey}] ${new Date().toISOString().slice(11, 19)} ${what}\n`);
   mark("customer ready");
@@ -290,11 +339,7 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   mark("token read");
   await registerSandboxRecipient(run.fetchImpl, run.profile.origins.api, token, run.state.runId, config.sandboxNumber);
   mark("recipient registered");
-  if (run.value("whatsappLinked") !== "yes") {
-    await linkSandboxNumber(context, page, relationshipId, config, mark);
-    run.setValue("whatsappLinked", "yes");
-  }
-  const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}`, title: `${journey} ${item.title}` }));
+  const items = plan.items.map((item) => ({ ...item, key: `${journey.toLowerCase()}-${item.key}-${ATTEMPT}`, title: `${journey} ${item.title}` }));
   // The web exposes no tenant or participant identifier (and should not), so the platform finds the synthetic tenant from the run
   // and the relationship, and returns the tenant id for the outbound read.
   const seeded = await seedPlan(run.fetchImpl, {
@@ -309,7 +354,13 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
   if (seeded.status !== 200 || seeded.tenantId === undefined || seeded.itemsStored !== items.length) {
     throw new Error(`the acceptance seeding route answered HTTP ${seeded.status} and stored ${seeded.itemsStored} of ${items.length} items`);
   }
-  return new Switch(context, page, journey, relationshipId, seeded.tenantId, config, token, items.map((item) => item.title));
+  const seededTenant = seeded.tenantId;
+  mark("plan seeded");
+  if (run.value("whatsappLinked") !== "yes") {
+    await linkSandboxNumber(context, page, relationshipId, config, mark);
+    run.setValue("whatsappLinked", "yes");
+  }
+  return new Switch(context, page, journey, relationshipId, seededTenant, config, () => provisioner.serviceToken(), items.map((item) => item.title));
 }
 
 /** Runs a journey on a seeded subject and always tidies the seeded items, whatever the outcome. */
