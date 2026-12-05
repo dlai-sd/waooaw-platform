@@ -294,7 +294,13 @@ public sealed class ChannelParityIntegrationTests
                 Row(2, "PROFESSIONAL", "WHATSAPP", "[{\"text\":\"first reply\"},{\"kind\":\"x\"}]"),
                 Row(4, "CUSTOMER", "WHATSAPP", "[{\"text\":\"customer words\"}]"),
                 Row(5, "SYSTEM", "WEB", "[{\"text\":\"portal only\"}]"),
-                Row(6, "SYSTEM", "WHATSAPP", "not json")
+                Row(6, "SYSTEM", "WHATSAPP", "not json"),
+                Row(
+                    7,
+                    "SYSTEM",
+                    "WHATSAPP",
+                    "[{\"SchemaVersion\":\"1.0\",\"Text\":\"stored reply\"}]"
+                )
             );
             await db.SaveChangesAsync();
         }
@@ -312,9 +318,12 @@ public sealed class ChannelParityIntegrationTests
             CancellationToken.None
         );
 
-        Assert.Equal(["first reply", "second reply", ""], all.Select(message => message.Text));
-        Assert.Equal([2L, 3L, 6L], all.Select(message => message.Sequence));
-        Assert.Equal([6L], newest.Select(message => message.Sequence));
+        Assert.Equal(
+            ["first reply", "second reply", "", "stored reply"],
+            all.Select(message => message.Text)
+        );
+        Assert.Equal([2L, 3L, 6L, 7L], all.Select(message => message.Sequence));
+        Assert.Equal([7L], newest.Select(message => message.Sequence));
     }
 
     [Fact]

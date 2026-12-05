@@ -75,7 +75,7 @@ const LABELS = ["Dental clinic"];
 function entry(replies: string[], title: string): WaitingItem {
   const found = waitingItems(replies.join("\n")).find((candidate) => candidate.title === title);
   if (found === undefined) {
-    throw new Error(`the WhatsApp plan reply did not list the seeded item ${title}`);
+    throw new Error(`the WhatsApp plan reply did not list the seeded item ${title}; the replies were: ${JSON.stringify(replies).slice(0, 500)}`);
   }
   return found;
 }

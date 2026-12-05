@@ -58,7 +58,7 @@ export class Switch {
   readonly tenantId: string;
   readonly titles: string[];
   private readonly config: DriverConfig;
-  private readonly token: string;
+  private readonly token: () => Promise<string>;
 
   constructor(
     context: StepContext,
@@ -67,7 +67,7 @@ export class Switch {
     relationshipId: string,
     tenantId: string,
     config: DriverConfig,
-    token: string,
+    token: () => Promise<string>,
     titles: string[],
   ) {
     this.context = context;
@@ -86,7 +86,7 @@ export class Switch {
 
   async outbound(): Promise<OutboundMessage[]> {
     const { run } = this.context;
-    const answer = await readOutbound(run.fetchImpl, { apiOrigin: run.profile.origins.api, runId: run.state.runId, tenantId: this.tenantId, token: this.token, limit: 50 });
+    const answer = await readOutbound(run.fetchImpl, { apiOrigin: run.profile.origins.api, runId: run.state.runId, tenantId: this.tenantId, token: await this.token(), limit: 50 });
     return answer.messages;
   }
 
@@ -348,7 +348,7 @@ export async function openSwitch(context: StepContext, journey: string, plan: { 
     await linkSandboxNumber(context, page, relationshipId, config, mark);
     run.setValue("whatsappLinked", "yes");
   }
-  return new Switch(context, page, journey, relationshipId, seededTenant, config, token, items.map((item) => item.title));
+  return new Switch(context, page, journey, relationshipId, seededTenant, config, () => provisioner.serviceToken(), items.map((item) => item.title));
 }
 
 /** Runs a journey on a seeded subject and always tidies the seeded items, whatever the outcome. */
