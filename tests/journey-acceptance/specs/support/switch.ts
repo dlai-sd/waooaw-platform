@@ -236,6 +236,14 @@ async function linkSandboxNumber(
   if (indiaMinutes < 9 * 60 || indiaMinutes >= 21 * 60) {
     throw new BlockedByFlag("the WhatsApp link can only be confirmed during guest service hours, 09:00 to 21:00 India time (03:30 to 15:30 UTC); run again then (owner: author)");
   }
+  const linkCalls: string[] = [];
+  page.on("response", (response) => {
+    if (!response.url().includes("account-link")) return;
+    void response
+      .text()
+      .then((body) => linkCalls.push(`${response.request().method()} ${new URL(response.url()).pathname} ${response.status()} ${body.replace(/\s+/g, " ").slice(0, 200)}`))
+      .catch(() => undefined);
+  });
   await page.getByRole("button", { name: /start whatsapp link/i }).click();
   const approve = page.getByRole("button", { name: /approve linking this number/i });
   const alreadyLinked = page.getByText(/your number is linked/i);
@@ -243,7 +251,11 @@ async function linkSandboxNumber(
     await approve.or(alreadyLinked).first().waitFor({ state: "visible", timeout: 45_000 });
   } catch (error) {
     const section = await page.locator('section[aria-labelledby="whatsapp-link-heading"]').innerText().catch(() => "");
-    throw new Error(`the portal link did not start: ${section.replace(/\s+/g, " ").slice(0, 500)}`, { cause: error });
+    // The portal's own words come after the phone-change block, so the answer of the link call is what names the cause.
+    throw new Error(
+      `the portal link did not start: link call answers [${linkCalls.join("; ") || "none seen"}]; ${section.replace(/\s+/g, " ").slice(-400)}`,
+      { cause: error },
+    );
   }
   let linked = await alreadyLinked.isVisible().catch(() => false);
   let confirmation = "";
@@ -254,13 +266,15 @@ async function linkSandboxNumber(
   }
   // The portal limits link actions to 10 per hour per address, so: the consent question and answer, the confirmation, then a few
   // spaced status checks (the Demo activation also admits only 6 inbound messages a minute, so sends are paced 11 s apart) (and one repeat of the confirmation, which the platform treats as a safe replay) rather than a check per message.
+  // One id per link attempt: journeys of one run each try the link, and a repeated id with a new confirmation text is a conflict.
+  const linkNonce = Math.random().toString(36).slice(2, 8);
   const sends = linked ? [] : [confirmation, "YES"];
   const send = async (text: string, index: number) => {
     const sent = await sendInbound(run.fetchImpl, {
       ...config,
       sandboxNumbers: [config.sandboxNumber],
       from: config.sandboxNumber,
-      messageId: `wamid.acc-${run.state.runId}-link-${index}-${ATTEMPT}`,
+      messageId: `wamid.acc-${run.state.runId}-link-${index}-${ATTEMPT}-${linkNonce}`,
       text,
     });
     if (sent.status !== 200) {
