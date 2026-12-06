@@ -265,7 +265,13 @@ async function completeCallback(
     return failed(request, 'unavailable', provider);
   }
   if (upstream.status === 400) {
-    const payload = await upstream.json().catch(() => null);
+    const payload = (await readServerResponse(
+      upstream,
+      'web.provider_connections.callback_response_invalid',
+      null
+    )) as {
+      code?: string;
+    } | null;
     if (payload?.code === 'CONNECTION_NO_LASTING_ACCESS') return failed(request, 'failed', provider);
     if (payload?.code === 'CONNECTION_NO_ACCOUNT') return failed(request, 'no_account', provider);
   }
