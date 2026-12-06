@@ -24,8 +24,19 @@ public sealed class YouTubeConnectionOptions
 
     public string RedirectUri { get; init; } = string.Empty;
 
+    /// <summary>Connect is offered only after Google's app verification is recorded as done (WC199-R016).</summary>
+    public bool VerificationRecorded { get; init; }
+
     public static YouTubeConnectionOptions From(IConfiguration configuration) =>
-        new() { RedirectUri = configuration[$"{SectionName}:RedirectUri"]?.Trim() ?? string.Empty };
+        new()
+        {
+            RedirectUri = configuration[$"{SectionName}:RedirectUri"]?.Trim() ?? string.Empty,
+            VerificationRecorded =
+                bool.TryParse(
+                    configuration[$"{SectionName}:VerificationRecorded"],
+                    out var recorded
+                ) && recorded,
+        };
 
     public Uri? RedirectUriValue =>
         Uri.TryCreate(RedirectUri, UriKind.Absolute, out var uri)
@@ -83,6 +94,9 @@ public enum YouTubeFailure
 
     /// <summary>Google could not be reached, timed out or failed on its side.</summary>
     Unavailable,
+
+    /// <summary>The Google account has no YouTube channel, or the link names none.</summary>
+    NoChannel,
 }
 
 /// <summary>A Google failure. The message is fixed text: Google error bodies are never copied into it.</summary>
@@ -119,6 +133,20 @@ public interface IYouTubeClient
     );
 
     Task RevokeAsync(string token, CancellationToken ct);
+
+    /// <summary>Public channel lookup with WAOOAW's own API key: a channel id, an @handle, or a youtube.com link.</summary>
+    Task<YouTubeChannel> FindPublicChannelAsync(
+        string apiKey,
+        string reference,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<YouTubeVideo>> GetLatestPublicVideosAsync(
+        string apiKey,
+        string uploadsPlaylistId,
+        int count,
+        CancellationToken ct
+    );
 }
 
 /// <summary>
@@ -131,6 +159,9 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
 
     [GeneratedRegex("^[A-Za-z0-9_-]{1,64}$")]
     private static partial Regex IdPattern();
+
+    [GeneratedRegex("^@[A-Za-z0-9._-]{3,100}$")]
+    private static partial Regex HandlePattern();
 
     public async Task<YouTubeTokens> ExchangeCodeAsync(
         string clientId,
@@ -192,12 +223,17 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
             null,
             ct
         );
+        return ParseChannel(document);
+    }
+
+    private static YouTubeChannel ParseChannel(JsonDocument document)
+    {
         if (
             !document.RootElement.TryGetProperty("items", out var items)
             || items.ValueKind != JsonValueKind.Array
             || items.GetArrayLength() == 0
         )
-            throw new YouTubeApiException(YouTubeFailure.Rejected);
+            throw new YouTubeApiException(YouTubeFailure.NoChannel);
         var channel = items[0];
         var id = Text(channel, "id");
         var title = channel.TryGetProperty("snippet", out var snippet)
@@ -220,8 +256,77 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
         return new YouTubeChannel(id, title.Length > 200 ? title[..200] : title, uploads);
     }
 
-    public async Task<IReadOnlyList<YouTubeVideo>> GetLatestVideosAsync(
+    public Task<IReadOnlyList<YouTubeVideo>> GetLatestVideosAsync(
         string accessToken,
+        string uploadsPlaylistId,
+        int count,
+        CancellationToken ct
+    ) => LatestVideosAsync(accessToken, null, uploadsPlaylistId, count, ct);
+
+    public Task<IReadOnlyList<YouTubeVideo>> GetLatestPublicVideosAsync(
+        string apiKey,
+        string uploadsPlaylistId,
+        int count,
+        CancellationToken ct
+    ) => LatestVideosAsync(null, apiKey, uploadsPlaylistId, count, ct);
+
+    public async Task<YouTubeChannel> FindPublicChannelAsync(
+        string apiKey,
+        string reference,
+        CancellationToken ct
+    )
+    {
+        var lookup = ChannelLookup(reference);
+        if (lookup is null)
+            throw new YouTubeApiException(YouTubeFailure.Rejected);
+        using var document = await SendAsync(
+            HttpMethod.Get,
+            YouTubeConnectionOptions.ApiHost,
+            $"/youtube/v3/channels?part=snippet,contentDetails&{lookup}",
+            null,
+            null,
+            ct,
+            apiKey: apiKey
+        );
+        return ParseChannel(document);
+    }
+
+    // A channel id (UC...), an @handle, or a youtube.com link in any of those shapes. Anything else is refused.
+    private static string? ChannelLookup(string reference)
+    {
+        var text = reference.Trim();
+        if (text.Length is 0 or > 200)
+            return null;
+        if (
+            Uri.TryCreate(
+                text.Contains("://") ? text : $"https://{text}",
+                UriKind.Absolute,
+                out var uri
+            ) && uri.Host.EndsWith("youtube.com", StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length >= 2 && segments[0] == "channel")
+                text = segments[1];
+            else if (segments.Length >= 1 && segments[0].StartsWith('@'))
+                text = segments[0];
+            else if (segments.Length >= 2 && segments[0] == "user")
+                return IdPattern().IsMatch(segments[1])
+                    ? $"forUsername={Uri.EscapeDataString(segments[1])}"
+                    : null;
+            else
+                return null;
+        }
+        if (text.StartsWith('@'))
+            return HandlePattern().IsMatch(text) ? $"forHandle={Uri.EscapeDataString(text)}" : null;
+        return text.StartsWith("UC", StringComparison.Ordinal) && IdPattern().IsMatch(text)
+            ? $"id={Uri.EscapeDataString(text)}"
+            : null;
+    }
+
+    private async Task<IReadOnlyList<YouTubeVideo>> LatestVideosAsync(
+        string? accessToken,
+        string? apiKey,
         string uploadsPlaylistId,
         int count,
         CancellationToken ct
@@ -235,7 +340,8 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
             $"/youtube/v3/playlistItems?part=contentDetails&maxResults={count}&playlistId={Uri.EscapeDataString(uploadsPlaylistId)}",
             accessToken,
             null,
-            ct
+            ct,
+            apiKey: apiKey
         );
         var ids = new List<string>();
         if (
@@ -258,7 +364,8 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
             $"/youtube/v3/videos?part=snippet,statistics&id={string.Join(',', ids)}",
             accessToken,
             null,
-            ct
+            ct,
+            apiKey: apiKey
         );
         var byId = new Dictionary<string, YouTubeVideo>();
         if (
@@ -317,7 +424,8 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
         string? bearer,
         Dictionary<string, string>? form,
         CancellationToken ct,
-        bool allowEmptyBody = false
+        bool allowEmptyBody = false,
+        string? apiKey = null
     )
     {
         var uri = new Uri($"https://{host}{pathAndQuery}");
@@ -328,6 +436,8 @@ public sealed partial class YouTubeApiClient(HttpClient http) : IYouTubeClient
             request.Content = new FormUrlEncodedContent(form);
         if (bearer is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        if (apiKey is not null)
+            request.Headers.Add("x-goog-api-key", apiKey);
         try
         {
             using var response = await http.SendAsync(

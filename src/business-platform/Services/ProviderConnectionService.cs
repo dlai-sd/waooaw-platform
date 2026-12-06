@@ -20,7 +20,8 @@ public sealed record ProviderConnectionSummary(
     IReadOnlyList<string> Scopes,
     DateTimeOffset? ExpiresAt,
     DateTimeOffset ConnectedAt,
-    DateTimeOffset? LastVerifiedAt = null
+    DateTimeOffset? LastVerifiedAt = null,
+    string? LastFailureCode = null
 );
 
 public sealed record ProviderConnectionStart(string AuthorizationUrl, DateTimeOffset ExpiresAt);
@@ -602,7 +603,8 @@ public sealed partial class ProviderConnectionService(
             row.Scopes,
             row.ExpiresAt,
             row.ConnectedAt,
-            row.LastVerifiedAt
+            row.LastVerifiedAt,
+            row.LastFailureCode
         );
 
     private static string Digest(string state) =>

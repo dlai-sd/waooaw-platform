@@ -16,6 +16,7 @@ import type { MaturityResult } from '@/lib/workbench/maturity';
 import { setWorkTool, useWorkTool, type WorkTool } from '@/lib/workbench/tool';
 import { buildModel, pageById } from '@/lib/workbench/model';
 import type { CheckResult, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
+import { SocialAccountsSection } from '@/components/connections/SocialAccountsSection';
 import { PageEditor, HeightSplitter } from './PageEditor';
 import { EditorTabs } from './EditorTabs';
 import { RailTools, SectionRow } from './PanelChrome';
@@ -467,14 +468,17 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
       {shownTool === 'who' ? (
         <WhoAmIPanel onTool={setWorkTool} />
       ) : shownTool === 'business' ? (
-        <BusinessPanel
-          evidence={model.evidence}
-          onAdd={addDetail}
-          onAnswerPlatform={answerPlatform}
-          onSaveMaturity={saveMaturity}
-          rows={model.business}
-          saved={frame.maturity ?? null}
-        />
+        <>
+          <SocialAccountsSection />
+          <BusinessPanel
+            evidence={model.evidence}
+            onAdd={addDetail}
+            onAnswerPlatform={answerPlatform}
+            onSaveMaturity={saveMaturity}
+            rows={model.business}
+            saved={frame.maturity ?? null}
+          />
+        </>
       ) : shownTool === 'tune' ? (
         <TunePanel
           onDecide={(id, accept) => void decideTuning(id, accept)}

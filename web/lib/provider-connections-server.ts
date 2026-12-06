@@ -23,9 +23,19 @@ const connectionRoutes: readonly ConnectionRoute[] = [
   { operationId: 'startMetaConnection', method: 'POST', pattern: /^meta\/start$/ },
   { operationId: 'revokeConnection', method: 'POST', pattern: new RegExp(`^${uuid}/revoke$`) },
   { operationId: 'publishPost', method: 'POST', pattern: new RegExp(`^${uuid}/publish$`) },
-  { operationId: 'startYouTubeConnection', method: 'POST', pattern: /^youtube\/start$/ },
-  { operationId: 'testYouTubeConnection', method: 'POST', pattern: new RegExp(`^youtube/${uuid}/test$`) },
-  { operationId: 'revokeYouTubeConnection', method: 'POST', pattern: new RegExp(`^youtube/${uuid}/revoke$`) },
+  { operationId: 'listPlatforms', method: 'GET', pattern: /^platforms$/ },
+  { operationId: 'startPlatformConnection', method: 'POST', pattern: /^(youtube|linkedin)\/start$/ },
+  {
+    operationId: 'testPlatformConnection',
+    method: 'POST',
+    pattern: new RegExp(`^(facebook|instagram|youtube|linkedin)/${uuid}/test$`),
+  },
+  {
+    operationId: 'revokePlatformConnection',
+    method: 'POST',
+    pattern: new RegExp(`^(youtube|linkedin)/${uuid}/revoke$`),
+  },
+  { operationId: 'readPublicYouTube', method: 'POST', pattern: /^youtube\/public$/ },
 ];
 
 export function connectionRouteFor(method: string, segments: readonly string[]): ConnectionRoute | undefined {
@@ -72,6 +82,12 @@ const knownProblems: Record<string, string> = {
   CONNECTION_RATE_LIMITED: 'Too many requests. Wait before trying again.',
   CONNECTION_UNAVAILABLE: 'Connections are temporarily unavailable.',
   CONNECTION_READ_REFUSED: 'The provider did not return the account data.',
+  CONNECTION_NO_ACCOUNT: 'There is no account to connect there.',
+  CONNECTION_NO_LASTING_ACCESS: 'The provider did not give lasting access.',
+  CONNECTION_QUOTA_REACHED: 'The daily limit for this platform is reached.',
+  CONNECTION_CAPABILITY_MISSING: 'This platform does not support that yet.',
+  CONNECTION_NOT_OFFERED: 'This platform is not available to connect yet.',
+  CONNECTION_PROVIDER_UNAVAILABLE: 'The provider could not be reached.',
   CONNECTION_PROVIDER_NOT_CONFIGURED: 'This connection is not switched on yet.',
 };
 
@@ -163,6 +179,7 @@ export async function proxyProviderConnections(
 
 const callbackErrors = [
   'denied',
+  'no_account',
   'invalid_request',
   'state_invalid',
   'signin_required',
@@ -186,11 +203,19 @@ function failed(request: NextRequest, error: CallbackError, provider: CallbackPr
   return callbackRedirect(request, provider === 'meta' ? `error=${error}` : `error=${error}&provider=${provider}`);
 }
 
-type CallbackProvider = 'meta' | 'youtube';
+type CallbackProvider = 'meta' | 'youtube' | 'linkedin';
 
 // The Meta redirect URI target. It only ever redirects to /connections with a fixed code; the OAuth code and provider messages are never echoed.
 export async function completeMetaCallback(request: NextRequest, accessToken: string | undefined): Promise<Response> {
   return completeCallback(request, accessToken, 'meta');
+}
+
+// The LinkedIn redirect URI target: /api/provider-connections/linkedin/callback.
+export async function completeLinkedInCallback(
+  request: NextRequest,
+  accessToken: string | undefined
+): Promise<Response> {
+  return completeCallback(request, accessToken, 'linkedin');
 }
 
 // The YouTube redirect URI target: /api/provider-connections/youtube/callback.
@@ -242,6 +267,7 @@ async function completeCallback(
   if (upstream.status === 400) {
     const payload = await upstream.json().catch(() => null);
     if (payload?.code === 'CONNECTION_NO_LASTING_ACCESS') return failed(request, 'failed', provider);
+    if (payload?.code === 'CONNECTION_NO_ACCOUNT') return failed(request, 'no_account', provider);
   }
   if (upstream.status === 400 || upstream.status === 404 || upstream.status === 409 || upstream.status === 410) {
     return failed(request, 'state_invalid', provider);

@@ -52,9 +52,12 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
     {
         var options = new MetaConnectionOptions
         {
-            RedirectUri = configured ? "https://app.waooaw.test/api/provider-connections/meta/callback" : "",
+            RedirectUri = configured
+                ? "https://app.waooaw.test/api/provider-connections/meta/callback"
+                : "",
         };
-        _vault.Secrets["provider-meta-ref"] = $$"""{"appId":"1234567890","appSecret":"{{AppSecret}}"}""";
+        _vault.Secrets["provider-meta-ref"] =
+            $$"""{"appId":"1234567890","appSecret":"{{AppSecret}}"}""";
         return new ProviderConnectionService(
             new PooledDbContextFactory<CustomerConnectionsDbContext>(
                 new DbContextOptionsBuilder<CustomerConnectionsDbContext>()
@@ -161,12 +164,7 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
         _clock.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
 
         var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
-            service.CompleteMetaAsync(
-                _tenant,
-                _actor,
-                new("auth-code-1", StateOf(start)),
-                default
-            )
+            service.CompleteMetaAsync(_tenant, _actor, new("auth-code-1", StateOf(start)), default)
         );
 
         failure.Code.Should().Be("CONNECTION_STATE_INVALID");
@@ -197,7 +195,10 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
     [Theory]
     [InlineData("short", "auth-code-1")]
     [InlineData("", "")]
-    public async Task MalformedCallbackBodiesAreRefusedWithoutTouchingState(string state, string code)
+    public async Task MalformedCallbackBodiesAreRefusedWithoutTouchingState(
+        string state,
+        string code
+    )
     {
         var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
             Service().CompleteMetaAsync(_tenant, _actor, new(code, state), default)
@@ -278,7 +279,11 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
         );
 
         result.ProviderPostId.Should().Be("987654321_555");
-        _graph.Published.Should().ContainSingle().Which.Should().Be(("987654321", PageToken, "Hello from WAOOAW"));
+        _graph
+            .Published.Should()
+            .ContainSingle()
+            .Which.Should()
+            .Be(("987654321", PageToken, "Hello from WAOOAW"));
         _vault.Reads.Should().Contain($"customer-connection-{connection.Id}");
         (JsonSerializer.Serialize(result) + _logger.Text)
             .Should()
@@ -322,9 +327,21 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
         var service = Service();
         var connection = await ConnectAsync(service);
 
-        await service.PublishAsync(_tenant, _actor, connection.Id, Publish(new string('a', 2000)), default);
+        await service.PublishAsync(
+            _tenant,
+            _actor,
+            connection.Id,
+            Publish(new string('a', 2000)),
+            default
+        );
         var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
-            service.PublishAsync(_tenant, _actor, connection.Id, Publish(new string('a', 2001)), default)
+            service.PublishAsync(
+                _tenant,
+                _actor,
+                connection.Id,
+                Publish(new string('a', 2001)),
+                default
+            )
         );
 
         failure.Code.Should().Be("CONNECTION_INVALID");
@@ -496,11 +513,12 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
 
     private sealed class FakeResolver : IProviderCredentialResolver
     {
-        public Task<ResolvedProviderCredential?> ResolveAsync(string providerName, CancellationToken ct) =>
+        public Task<ResolvedProviderCredential?> ResolveAsync(
+            string providerName,
+            CancellationToken ct
+        ) =>
             Task.FromResult<ResolvedProviderCredential?>(
-                providerName == "meta"
-                    ? new("meta", "provider-meta-ref", "v1", "bearer")
-                    : null
+                providerName == "meta" ? new("meta", "provider-meta-ref", "v1", "bearer") : null
             );
     }
 
@@ -518,7 +536,11 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
             return Task.FromResult($"version{++_counter:D8}");
         }
 
-        public Task<string?> GetSecretAsync(string secretName, string? version, CancellationToken ct)
+        public Task<string?> GetSecretAsync(
+            string secretName,
+            string? version,
+            CancellationToken ct
+        )
         {
             Reads.Add(secretName);
             return Task.FromResult(Secrets.GetValueOrDefault(secretName));
@@ -534,6 +556,20 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
 
     private sealed class FakeGraph : IMetaGraphClient
     {
+        public Task<IReadOnlyList<MetaPost>> ReadPagePostsAsync(
+            string pageId,
+            string pageToken,
+            int count,
+            CancellationToken ct
+        ) => Task.FromResult<IReadOnlyList<MetaPost>>([]);
+
+        public Task<IReadOnlyList<MetaPost>> ReadInstagramMediaAsync(
+            string pageId,
+            string pageToken,
+            int count,
+            CancellationToken ct
+        ) => Task.FromResult<IReadOnlyList<MetaPost>>([]);
+
         public List<string> ExchangedCodes { get; } = [];
         public List<string> ExtendedTokens { get; } = [];
         public List<(string PageId, string Token, string Message)> Published { get; } = [];
@@ -562,8 +598,13 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
             return Task.FromResult(UserToken);
         }
 
-        public Task<IReadOnlyList<MetaPage>> ListPagesAsync(string userToken, CancellationToken ct) =>
-            Task.FromResult<IReadOnlyList<MetaPage>>([new("987654321", "Synthetic Page", PageToken)]);
+        public Task<IReadOnlyList<MetaPage>> ListPagesAsync(
+            string userToken,
+            CancellationToken ct
+        ) =>
+            Task.FromResult<IReadOnlyList<MetaPage>>([
+                new("987654321", "Synthetic Page", PageToken),
+            ]);
 
         public Task<string> PublishAsync(
             string pageId,

@@ -278,8 +278,10 @@ public interface ICustomerConnectionInterface
 }
 
 /// <summary>The as-built custody (WC-149) behind the interface: a Meta Page connection held in the platform's key custody.</summary>
-public sealed class ProviderCustodyConnectionInterface(IProviderConnectionService custody)
-    : ICustomerConnectionInterface
+public sealed class ProviderCustodyConnectionInterface(
+    IProviderConnectionService custody,
+    ISocialConnectionService social
+) : ICustomerConnectionInterface
 {
     public const string InstagramPublishScope = "instagram_content_publish";
 
@@ -287,6 +289,21 @@ public sealed class ProviderCustodyConnectionInterface(IProviderConnectionServic
     {
         var connections = await custody.ListAsync(tenantId, ct);
         var facts = new List<ConnectionFacts>();
+        foreach (
+            var connection in connections.Where(connection =>
+                connection.Provider == "linkedin"
+                && connection.Status != CustomerConnectionStatuses.Revoked
+            )
+        )
+            facts.Add(
+                new ConnectionFacts(
+                    connection.Id,
+                    "LINKEDIN",
+                    connection.Status,
+                    connection.AccountId,
+                    connection.AccountName
+                )
+            );
         foreach (
             var connection in connections.Where(connection =>
                 connection.Provider == ProviderConnectionService.MetaProvider
@@ -328,13 +345,20 @@ public sealed class ProviderCustodyConnectionInterface(IProviderConnectionServic
     {
         try
         {
-            var result = await custody.PublishAsync(
-                tenantId,
-                actorId,
-                connectionId,
-                new ProviderConnectionPublishRequest(message, true, approvalNote),
-                ct
+            // Meta keeps its WC-149 path; every other platform posts through its adapter, with an idempotency key and evidence.
+            var other = (await custody.ListAsync(tenantId, ct) ?? []).Any(connection =>
+                connection.Id == connectionId
+                && connection.Provider != ProviderConnectionService.MetaProvider
             );
+            var result = other
+                ? await social.PublishAsync(tenantId, actorId, connectionId, message, ct)
+                : await custody.PublishAsync(
+                    tenantId,
+                    actorId,
+                    connectionId,
+                    new ProviderConnectionPublishRequest(message, true, approvalNote),
+                    ct
+                );
             return new ConnectedPost(result.ProviderPostId, result.PublishedAt);
         }
         catch (ProviderConnectionException failure)

@@ -80,6 +80,9 @@ public enum MetaGraphFailure
 
     /// <summary>Graph could not be reached, timed out or failed on its side.</summary>
     Unavailable,
+
+    /// <summary>The Page has no linked Instagram business account.</summary>
+    NoInstagramAccount,
 }
 
 /// <summary>A Graph failure. The message is fixed text: Graph error bodies are never copied into it.</summary>
@@ -89,8 +92,32 @@ public sealed class MetaGraphException(MetaGraphFailure failure)
     public MetaGraphFailure Failure { get; } = failure;
 }
 
+/// <summary>A Page post or Instagram media item with the counts Graph gives. A count Graph does not return is null.</summary>
+public sealed record MetaPost(
+    string Id,
+    string Text,
+    DateTimeOffset? CreatedAt,
+    long? Likes,
+    long? Comments,
+    long? Shares
+);
+
 public interface IMetaGraphClient
 {
+    Task<IReadOnlyList<MetaPost>> ReadPagePostsAsync(
+        string pageId,
+        string pageToken,
+        int count,
+        CancellationToken ct
+    );
+
+    Task<IReadOnlyList<MetaPost>> ReadInstagramMediaAsync(
+        string pageId,
+        string pageToken,
+        int count,
+        CancellationToken ct
+    );
+
     Task<string> ExchangeCodeAsync(
         string appId,
         string appSecret,
@@ -208,6 +235,128 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
         }
         return pages;
     }
+
+    public async Task<IReadOnlyList<MetaPost>> ReadPagePostsAsync(
+        string pageId,
+        string pageToken,
+        int count,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(pageId) || count is < 1 or > 25)
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        using var document = await SendAsync(
+            HttpMethod.Get,
+            $"{pageId}/posts?fields=id,message,created_time,shares,reactions.summary(true).limit(0),comments.summary(true).limit(0)&limit={count}",
+            pageToken,
+            null,
+            ct
+        );
+        var posts = new List<MetaPost>();
+        foreach (var entry in Entries(document))
+        {
+            var id = Text(entry, "id");
+            if (id is not { Length: > 0 and <= 128 })
+                continue;
+            posts.Add(
+                new MetaPost(
+                    id,
+                    Text(entry, "message") ?? string.Empty,
+                    Time(Text(entry, "created_time")),
+                    Summary(entry, "reactions"),
+                    Summary(entry, "comments"),
+                    entry.TryGetProperty("shares", out var shares) ? Number(shares, "count") : null
+                )
+            );
+        }
+        return posts;
+    }
+
+    public async Task<IReadOnlyList<MetaPost>> ReadInstagramMediaAsync(
+        string pageId,
+        string pageToken,
+        int count,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(pageId) || count is < 1 or > 25)
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        string? instagramId;
+        using (
+            var page = await SendAsync(
+                HttpMethod.Get,
+                $"{pageId}?fields=instagram_business_account",
+                pageToken,
+                null,
+                ct
+            )
+        )
+            instagramId = page.RootElement.TryGetProperty(
+                "instagram_business_account",
+                out var account
+            )
+                ? Text(account, "id")
+                : null;
+        if (instagramId is null || !IdPattern().IsMatch(instagramId))
+            throw new MetaGraphException(MetaGraphFailure.NoInstagramAccount);
+        using var document = await SendAsync(
+            HttpMethod.Get,
+            $"{instagramId}/media?fields=id,caption,timestamp,like_count,comments_count&limit={count}",
+            pageToken,
+            null,
+            ct
+        );
+        var posts = new List<MetaPost>();
+        foreach (var entry in Entries(document))
+        {
+            var id = Text(entry, "id");
+            if (id is not { Length: > 0 and <= 128 })
+                continue;
+            posts.Add(
+                new MetaPost(
+                    id,
+                    Text(entry, "caption") ?? string.Empty,
+                    Time(Text(entry, "timestamp")),
+                    Count(entry, "like_count"),
+                    Count(entry, "comments_count"),
+                    null
+                )
+            );
+        }
+        return posts;
+    }
+
+    private static IEnumerable<JsonElement> Entries(JsonDocument document) =>
+        document.RootElement.TryGetProperty("data", out var data)
+        && data.ValueKind == JsonValueKind.Array
+            ? data.EnumerateArray()
+            : [];
+
+    private static DateTimeOffset? Time(string? value) =>
+        DateTimeOffset.TryParse(
+            value,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal,
+            out var parsed
+        )
+            ? parsed
+            : null;
+
+    private static long? Count(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object
+        && element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt64(out var number)
+            ? number
+            : null;
+
+    private static long? Number(JsonElement element, string name) => Count(element, name);
+
+    private static long? Summary(JsonElement entry, string name) =>
+        entry.TryGetProperty(name, out var block)
+        && block.TryGetProperty("summary", out var summary)
+            ? Count(summary, "total_count")
+            : null;
 
     public async Task<string> PublishAsync(
         string pageId,

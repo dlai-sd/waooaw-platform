@@ -68,7 +68,7 @@ You may connect your YouTube channel so that your WaooaW Expert can see how your
 | Your latest videos: title, publish date, a short excerpt of the description, and view, like and comment counts | To show you the connection works and to let your Expert report how your videos perform | Shown to you when you press Test connection; not stored by the connection itself |
 | A long-lived access key issued by Google (a refresh token) | To read the above again without asking you to sign in each time | Held only in our private secret store (Azure Key Vault). It is never shown to you, to your Expert or to any AI model, and never written to our logs or database |
 
-We request only the read-only YouTube permission (`youtube.readonly`). WAOOAW cannot post, edit, delete or comment on anything on your channel.
+Today we request only the read-only YouTube permission (`youtube.readonly`), so this connection can view but cannot post, edit, delete or comment on anything on your channel. If WAOOAW later offers posting to YouTube, it will be a separate permission that you approve at that time, and it will publish only content you have approved.
 
 WAOOAW's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. In particular:
 
@@ -80,6 +80,15 @@ WAOOAW's use and transfer to any other app of information received from Google A
 By using YouTube features you also agree to be bound by the [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy).
 
 **Disconnecting.** You can disconnect YouTube at any time from the Connections page. We then delete the stored access key and ask Google to withdraw the permission. You can also remove WAOOAW's access yourself at [Google permissions](https://myaccount.google.com/permissions). To have the remaining channel name and identifier deleted, use the data deletion process in Section 8.3 of this Policy.
+
+### 2.5 Your Other Connected Social Accounts (Facebook, Instagram and LinkedIn)
+
+You may also connect a Facebook Page (which also lets WAOOAW read the Instagram business account linked to it) and a LinkedIn profile. Each is a separate choice that you make on the provider's own consent screen, and you can disconnect it at any time.
+
+- **What we read:** the latest posts with the counts the platform gives us (for example likes, comments and shares), so your WaooaW Expert can report how your posts perform. We keep these numbers in a bounded record for 90 days and then delete them.
+- **What we post:** only content that you have approved, at the time you approved, and never while your relationship with your WaooaW Expert is under Emergency Stop.
+- **Your access key:** held only in our private secret store. It is never shown to you, your Expert or any AI model, and never written to our logs or database. We check it daily and, where the platform allows, renew it before it ends. If the platform stops accepting it, we tell you once and ask you to reconnect.
+- **Limits:** we stay within each platform's published usage limits.
 
 ---
 

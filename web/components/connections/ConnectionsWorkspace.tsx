@@ -83,9 +83,10 @@ export function ConnectionsWorkspace({ initialNotice = null, staff = false }: Pr
   }
 
   const connections =
-    load.kind === 'ready' ? load.connections.filter((connection) => connection.provider !== 'youtube') : [];
+    load.kind === 'ready' ? load.connections.filter((connection) => connection.provider === 'meta') : [];
   const canConnect = !connections.some(
-    (connection) => connection.status === 'CONNECTED' || connection.status === 'NEEDS_REPAIR'
+    (connection) =>
+      connection.status === 'CONNECTED' || connection.status === 'EXPIRING' || connection.status === 'NEEDS_REPAIR'
   );
   return (
     <div className="workbench-stack">
@@ -153,7 +154,11 @@ export function ConnectionsWorkspace({ initialNotice = null, staff = false }: Pr
         </div>
       ) : null}
       {load.kind === 'ready' && connections.length === 0 ? (
-        <p className="workbench-hint">You have not connected any accounts yet. Connect Facebook to get started.</p>
+        <p className="workbench-hint">
+          {load.connections.length === 0
+            ? 'You have not connected any accounts yet. Connect Facebook to get started.'
+            : 'Facebook is not connected yet. Connect Facebook to let your agent publish posts you approve.'}
+        </p>
       ) : null}
       {connections.length > 0 ? (
         <ul aria-label="Connected accounts" className="connections-list">

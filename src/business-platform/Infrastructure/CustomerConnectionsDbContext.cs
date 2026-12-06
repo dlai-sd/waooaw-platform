@@ -8,6 +8,7 @@ namespace Waooaw.BusinessPlatform.Infrastructure;
 public static class CustomerConnectionStatuses
 {
     public const string Connected = "CONNECTED";
+    public const string Expiring = "EXPIRING";
     public const string NeedsRepair = "NEEDS_REPAIR";
     public const string Revoked = "REVOKED";
 }
@@ -29,6 +30,61 @@ public sealed class CustomerProviderConnection
     public DateTimeOffset? RevokedAt { get; set; }
     public Guid CreatedBy { get; set; }
     public DateTimeOffset? LastVerifiedAt { get; set; }
+    public string? LastFailureCode { get; set; }
+    public DateTimeOffset? LastCheckedAt { get; set; }
+}
+
+/// <summary>One post's numbers as normalized by an adapter, never the provider's raw payload. It expires and is purged.</summary>
+public sealed class SocialPerformanceSnapshot
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid ConnectionId { get; set; }
+    public string Platform { get; set; } = string.Empty;
+    public string PostId { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Excerpt { get; set; } = string.Empty;
+    public DateTimeOffset? PublishedAt { get; set; }
+    public long? Views { get; set; }
+    public long? Likes { get; set; }
+    public long? Comments { get; set; }
+    public long? Shares { get; set; }
+    public DateTimeOffset FetchedAt { get; set; }
+    public DateOnly FetchedOn { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+}
+
+public static class SocialCallOperations
+{
+    public const string Connect = "CONNECT";
+    public const string Read = "READ";
+    public const string Publish = "PUBLISH";
+    public const string Renew = "RENEW";
+    public const string Revoke = "REVOKE";
+    public const string PublicRead = "PUBLIC_READ";
+    public const string Check = "CHECK";
+}
+
+public static class SocialCallOutcomes
+{
+    public const string Ok = "OK";
+    public const string Refused = "REFUSED";
+    public const string Failed = "FAILED";
+}
+
+/// <summary>The evidence of one call made for a connection, and what the per-connection daily budget counts.</summary>
+public sealed class SocialConnectionCall
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid? ConnectionId { get; set; }
+    public string Platform { get; set; } = string.Empty;
+    public string Operation { get; set; } = string.Empty;
+    public string Outcome { get; set; } = string.Empty;
+    public string? FailureCode { get; set; }
+    public string? IdempotencyKey { get; set; }
+    public string? Reference { get; set; }
+    public DateTimeOffset CalledAt { get; set; }
 }
 
 /// <summary>A single-use OAuth state, stored only as its SHA-256 digest and bound to one tenant and actor.</summary>
@@ -50,6 +106,8 @@ public sealed class CustomerConnectionsDbContext : DbContext
 
     public DbSet<CustomerProviderConnection> Connections => Set<CustomerProviderConnection>();
     public DbSet<ProviderConnectionState> States => Set<ProviderConnectionState>();
+    public DbSet<SocialPerformanceSnapshot> Snapshots => Set<SocialPerformanceSnapshot>();
+    public DbSet<SocialConnectionCall> Calls => Set<SocialConnectionCall>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -71,6 +129,8 @@ public sealed class CustomerConnectionsDbContext : DbContext
             e.Property(c => c.RevokedAt).HasColumnName("revoked_at");
             e.Property(c => c.CreatedBy).HasColumnName("created_by");
             e.Property(c => c.LastVerifiedAt).HasColumnName("last_verified_at");
+            e.Property(c => c.LastFailureCode).HasColumnName("last_failure_code");
+            e.Property(c => c.LastCheckedAt).HasColumnName("last_checked_at");
         });
 
         modelBuilder.Entity<ProviderConnectionState>(e =>
@@ -84,6 +144,43 @@ public sealed class CustomerConnectionsDbContext : DbContext
             e.Property(s => s.CreatedAt).HasColumnName("created_at");
             e.Property(s => s.ExpiresAt).HasColumnName("expires_at");
             e.Property(s => s.ConsumedAt).HasColumnName("consumed_at");
+        });
+
+        modelBuilder.Entity<SocialPerformanceSnapshot>(e =>
+        {
+            e.ToTable("social_performance_snapshots", "business");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TenantId).HasColumnName("tenant_id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Platform).HasColumnName("platform");
+            e.Property(x => x.PostId).HasColumnName("post_id");
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.Excerpt).HasColumnName("excerpt");
+            e.Property(x => x.PublishedAt).HasColumnName("published_at");
+            e.Property(x => x.Views).HasColumnName("views");
+            e.Property(x => x.Likes).HasColumnName("likes");
+            e.Property(x => x.Comments).HasColumnName("comments");
+            e.Property(x => x.Shares).HasColumnName("shares");
+            e.Property(x => x.FetchedAt).HasColumnName("fetched_at");
+            e.Property(x => x.FetchedOn).HasColumnName("fetched_on");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+        });
+
+        modelBuilder.Entity<SocialConnectionCall>(e =>
+        {
+            e.ToTable("social_connection_calls", "business");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TenantId).HasColumnName("tenant_id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Platform).HasColumnName("platform");
+            e.Property(x => x.Operation).HasColumnName("operation");
+            e.Property(x => x.Outcome).HasColumnName("outcome");
+            e.Property(x => x.FailureCode).HasColumnName("failure_code");
+            e.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key");
+            e.Property(x => x.Reference).HasColumnName("reference");
+            e.Property(x => x.CalledAt).HasColumnName("called_at");
         });
     }
 }

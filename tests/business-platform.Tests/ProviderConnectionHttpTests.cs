@@ -232,7 +232,8 @@ public sealed class ProviderConnectionsControllerTests
             http.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
         return new(
             _service.Object,
-            new Mock<IYouTubeConnectionService>(MockBehavior.Strict).Object,
+            new Mock<ISocialConnectionService>(MockBehavior.Strict).Object,
+            new Mock<IYouTubePublicReadService>(MockBehavior.Strict).Object,
             NullLogger<ProviderConnectionsController>.Instance
         )
         {

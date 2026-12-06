@@ -10,31 +10,27 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
 SET LOCAL ROLE bp_owner;
 
-SELECT set_config(
-  'waooaw.youtube_connection_was_forced',
-  COALESCE((
-    SELECT relforcerowsecurity::text
-    FROM pg_class
-    WHERE oid = to_regclass('business.provider_configs')
-  ), 'false'),
-  true
-);
-
-DO $youtube_connection_rls$
+-- One block: the provider table's forced row security is lifted for the single insert and restored in the same block,
+-- so no setting has to survive between statements (a full init chain runs this file without a wrapping transaction).
+DO $youtube_connection_provider$
+DECLARE
+    forced boolean;
 BEGIN
-  IF current_setting('waooaw.youtube_connection_was_forced')::boolean THEN
-    EXECUTE 'ALTER TABLE business.provider_configs NO FORCE ROW LEVEL SECURITY';
-  END IF;
+    SELECT relforcerowsecurity INTO forced FROM pg_class WHERE oid = to_regclass('business.provider_configs');
+    IF forced THEN
+        EXECUTE 'ALTER TABLE business.provider_configs NO FORCE ROW LEVEL SECURITY';
+    END IF;
+    INSERT INTO business.provider_configs
+        (tenant_id, provider_name, auth_method, mcp_server_url, scope_set, vault_path_key, display_name, category)
+    VALUES
+        (NULL, 'youtube', 'API_KEY', NULL, ARRAY['youtube.readonly']::TEXT[], 'providers/platform/youtube',
+         'YouTube (Google)', 'AGENT_API')
+    ON CONFLICT (provider_name) WHERE tenant_id IS NULL DO NOTHING;
+    IF forced THEN
+        EXECUTE 'ALTER TABLE business.provider_configs FORCE ROW LEVEL SECURITY';
+    END IF;
 END
-$youtube_connection_rls$;
-
-INSERT INTO business.provider_configs
-    (tenant_id, provider_name, auth_method, mcp_server_url, scope_set, vault_path_key,
-     display_name, category)
-VALUES
-    (NULL, 'youtube', 'API_KEY', NULL, ARRAY['youtube.readonly']::TEXT[], 'providers/platform/youtube',
-     'YouTube (Google)', 'AGENT_API')
-ON CONFLICT (provider_name) WHERE tenant_id IS NULL DO NOTHING;
+$youtube_connection_provider$;
 
 DO $youtube_connection_checks$
 DECLARE
@@ -86,10 +82,3 @@ ALTER TABLE business.customer_provider_connections
 
 GRANT UPDATE (last_verified_at) ON business.customer_provider_connections TO business_app;
 
-DO $youtube_connection_rls$
-BEGIN
-  IF current_setting('waooaw.youtube_connection_was_forced')::boolean THEN
-    EXECUTE 'ALTER TABLE business.provider_configs FORCE ROW LEVEL SECURITY';
-  END IF;
-END
-$youtube_connection_rls$;
