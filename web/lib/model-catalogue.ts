@@ -38,7 +38,10 @@ const OPENAI = 'https://developers.openai.com/api/docs/pricing';
 const XAI = 'https://docs.grok.com/developers/models';
 const GOOGLE = 'https://aistudio.google.com/docs/pricing';
 const SARVAM = 'https://docs.sarvam.ai/api/getting-started/pricing';
+const GOOGLE_API = 'https://generativelanguage.googleapis.com/v1beta';
 
+// The cost level always follows the listed price. A free tier is only a note, because it can stop applying to an account that
+// has paid in, and the provider decides that, not this list.
 const usd = (
   providerName: string,
   endpointUrl: string,
@@ -47,7 +50,8 @@ const usd = (
   displayName: string,
   inputPerMillion: number,
   outputPerMillion: number,
-  note: string
+  note: string,
+  freeTierListed = false
 ): CatalogueModel => ({
   id,
   displayName,
@@ -57,7 +61,9 @@ const usd = (
   inputPerMillion,
   outputPerMillion,
   costTier: costTierForUsd(outputPerMillion),
-  guidance: `${note} Provider price: $${inputPerMillion} in, $${outputPerMillion} out per million tokens.`,
+  guidance: `${note} Provider price: $${inputPerMillion} in, $${outputPerMillion} out per million tokens.${
+    freeTierListed ? ' The provider also lists a limited free tier.' : ''
+  }`,
   source,
   checkedOn: CHECKED,
 });
@@ -138,7 +144,7 @@ export const MODEL_CATALOGUE: CatalogueModel[] = [
   usd('xai', 'https://api.x.ai/v1', XAI, 'grok-4.7', 'Grok 4.7', 2, 6, "The provider's most capable Grok model."),
   usd(
     'google',
-    'https://generativelanguage.googleapis.com/v1beta',
+    GOOGLE_API,
     GOOGLE,
     'gemini-4-carbon',
     'Gemini 4 Carbon',
@@ -146,22 +152,73 @@ export const MODEL_CATALOGUE: CatalogueModel[] = [
     20,
     'Strongest Gemini reasoning; paid tier only.'
   ),
-  {
-    // The one entry with a provider-published free tier: free of charge with limited rates, and Google may use free-tier content.
-    ...usd(
-      'google',
-      'https://generativelanguage.googleapis.com/v1beta',
-      GOOGLE,
-      'gemini-4-hydrogen',
-      'Gemini 4 Hydrogen',
-      1.5,
-      7.5,
-      'Free tier with limited rates; Google may use free-tier content to improve its products.'
-    ),
-    costTier: 'FREE',
-    guidance:
-      'Free tier with rate limits; Google may use free-tier content to improve its products. Paid: $1.5 in, $7.5 out per million tokens.',
-  },
+  usd('google', GOOGLE_API, GOOGLE, 'gemini-4-hydrogen', 'Gemini 4 Hydrogen', 1.5, 7.5, 'Strong everyday model.', true),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-3.8-flash',
+    'Gemini 3.8 Flash',
+    0.75,
+    3.75,
+    'Fast and capable; price to 31 Dec 2026.',
+    true
+  ),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-3.6-flash',
+    'Gemini 3.6 Flash',
+    0.75,
+    3.75,
+    'Fast and capable; price to 31 Dec 2026.',
+    true
+  ),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-3.5-flash-lite',
+    'Gemini 3.5 Flash-Lite',
+    0.3,
+    2.5,
+    'Small, fast and low cost.',
+    true
+  ),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-3.1-flash-lite',
+    'Gemini 3.1 Flash-Lite',
+    0.25,
+    1.5,
+    'Small, fast and low cost.',
+    true
+  ),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-3-flash-preview',
+    'Gemini 3 Flash Preview',
+    0.5,
+    3,
+    'Fast; a preview model.',
+    true
+  ),
+  usd(
+    'google',
+    GOOGLE_API,
+    GOOGLE,
+    'gemini-2.5-flash-lite',
+    'Gemini 2.5 Flash-Lite',
+    0.1,
+    0.4,
+    'Smallest and cheapest Gemini.',
+    true
+  ),
   {
     id: 'sarvam-105b',
     displayName: 'Sarvam 105B',
@@ -196,10 +253,39 @@ export type LiveModel = { id: string; displayName: string | null };
 export type KnownModel = {
   id: string;
   label: string;
+  kind: ModelKind;
   /** Present only when a reviewed entry with a published price matches this model id. */
   reviewed?: CatalogueModel;
   fill: Partial<ReturnType<typeof draftFromCatalogue>>;
 };
+
+export type ModelKind = 'TEXT' | 'IMAGE' | 'VOICE' | 'VIDEO' | 'AGENT' | 'EMBEDDING' | 'OTHER';
+
+export const MODEL_KINDS: { value: ModelKind; label: string }[] = [
+  { value: 'TEXT', label: 'Chat and writing' },
+  { value: 'IMAGE', label: 'Image creation' },
+  { value: 'VOICE', label: 'Voice and audio' },
+  { value: 'VIDEO', label: 'Video' },
+  { value: 'AGENT', label: 'Agents and research' },
+  { value: 'EMBEDDING', label: 'Search (embeddings)' },
+  { value: 'OTHER', label: 'Other' },
+];
+
+// A provider's model list says nothing about what a model is for, so the kind is read from the model's own id. Anything that
+// matches no other kind is taken as chat and writing, which is what WAOOAW conversations use.
+const KIND_RULES: [ModelKind, RegExp][] = [
+  ['AGENT', /antigravity|deep-research|computer-use|robotics|(^|[-_.])agent/],
+  ['EMBEDDING', /embed/],
+  ['VIDEO', /(^|[-_.])veo|video/],
+  ['IMAGE', /image|imagen|dall-e|banana/],
+  ['VOICE', /tts|(^|[-_.])live([-_.]|$)|audio|transcribe|whisper|speech|voice|translate|realtime/],
+  ['OTHER', /lyria|genie|moderation|guard/],
+];
+
+export function modelKindOf(id: string): ModelKind {
+  const name = id.toLowerCase();
+  return KIND_RULES.find(([, pattern]) => pattern.test(name))?.[0] ?? 'TEXT';
+}
 
 // With a live list the provider decides which models exist; a reviewed entry adds the price and cost level for the same id.
 // A live model with no reviewed entry fills name, version and address only, because a model list carries no price.
@@ -209,6 +295,7 @@ export function knownModelsFrom(providerName: string | undefined, live: LiveMode
     return reviewed.map((model) => ({
       id: model.id,
       label: `${model.displayName} (${model.id})`,
+      kind: modelKindOf(model.id),
       reviewed: model,
       fill: draftFromCatalogue(model),
     }));
@@ -218,6 +305,7 @@ export function knownModelsFrom(providerName: string | undefined, live: LiveMode
     return {
       id: entry.id,
       label: `${match?.displayName ?? entry.displayName ?? entry.id} (${entry.id})`,
+      kind: modelKindOf(entry.id),
       reviewed: match,
       fill: match
         ? draftFromCatalogue(match)

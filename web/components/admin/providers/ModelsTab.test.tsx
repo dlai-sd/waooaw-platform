@@ -68,12 +68,40 @@ describe('ModelsTab', () => {
     expect(Array.from(known.options).map((option) => option.value)).toEqual(['', 'gemini-4-hydrogen', 'gemini-9-new']);
 
     fireEvent.change(known, { target: { value: 'gemini-4-hydrogen' } });
-    expect(screen.getByLabelText('Cost level')).toHaveValue('FREE');
+    expect(screen.getByLabelText('Cost level')).toHaveValue('MEDIUM');
 
     fireEvent.change(known, { target: { value: 'gemini-9-new' } });
     expect(screen.getByLabelText('Name')).toHaveValue('Gemini 9 New');
     expect(screen.getByLabelText('Version')).toHaveValue('gemini-9-new');
     expect(screen.getByText(/lists no price, so set the cost level yourself/)).toBeInTheDocument();
+  });
+
+  it('groups the live list by kind, so chat models are not mixed with image, voice and agent models', async () => {
+    const live = {
+      providerName: 'google',
+      models: [
+        { id: 'gemini-3.1-flash-lite', displayName: 'Gemini 3.1 Flash-Lite' },
+        { id: 'gemini-3.1-flash-image', displayName: 'Nano Banana 2' },
+        { id: 'gemini-2.5-flash-preview-tts', displayName: 'Gemini 2.5 Flash Preview TTS' },
+        { id: 'antigravity-preview-05-2026', displayName: 'Antigravity Agent Preview' },
+      ],
+    };
+    global.fetch = jest.fn((url: RequestInfo | URL) =>
+      String(url).includes('/provider-list/p-llm') ? respond(200, live) : respond(200, [model])
+    ) as typeof fetch;
+    render(<ModelsTab providers={providers} />);
+    await screen.findByText(/own list, read just now/);
+    const optionsOf = (label: string) =>
+      Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((option) => option.value);
+
+    expect(optionsOf('Known model')).toEqual(['', 'gemini-3.1-flash-lite']);
+    expect(screen.getByRole('option', { name: 'Chat and writing (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Voice and audio (1)' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Kind of model'), { target: { value: 'AGENT' } });
+    expect(optionsOf('Known model')).toEqual(['', 'antigravity-preview-05-2026']);
+    fireEvent.change(screen.getByLabelText('Kind of model'), { target: { value: 'IMAGE' } });
+    expect(optionsOf('Known model')).toEqual(['', 'gemini-3.1-flash-image']);
   });
 
   it('says why the live list is missing and shows the reviewed list instead', async () => {

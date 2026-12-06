@@ -18,7 +18,7 @@ import {
   type ModelSummary,
 } from '@/lib/model-admin-client';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
-import { knownModelsFrom, type LiveModel } from '@/lib/model-catalogue';
+import { knownModelsFrom, MODEL_KINDS, type LiveModel, type ModelKind } from '@/lib/model-catalogue';
 import { stepUpSignedInText, useResumeAfterStepUp } from '@/lib/step-up-resume';
 
 type Draft = {
@@ -117,9 +117,11 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   const [choice, setChoice] = useState('');
+  const [kind, setKind] = useState<ModelKind>('TEXT');
   const [live, setLive] = useState<{ models: LiveModel[] | null; note: string }>({ models: null, note: '' });
   const provider = llmProviders.find((entry) => entry.id === draft.providerId);
   const knownModels = knownModelsFrom(provider?.providerName, live.models);
+  const kindModels = knownModels.filter((model) => model.kind === kind);
   const chosen = knownModels.find((model) => model.id === choice);
 
   // The provider's own current list is read with the key saved for it; without one the reviewed list is shown instead.
@@ -350,10 +352,33 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
         {!editing && knownModels.length > 0 ? (
           <div className="models-field">
             <label>
+              Kind of model
+              <select
+                onChange={(event) => {
+                  setKind(event.target.value as ModelKind);
+                  setChoice('');
+                }}
+                value={kind}
+              >
+                {MODEL_KINDS.map((entry) => (
+                  <option key={entry.value} value={entry.value}>
+                    {entry.label} ({knownModels.filter((model) => model.kind === entry.value).length})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small className="workbench-hint">
+              Grouped by what the model’s name says it is for. WAOOAW conversations use chat and writing models.
+            </small>
+          </div>
+        ) : null}
+        {!editing && knownModels.length > 0 ? (
+          <div className="models-field">
+            <label>
               Known model
               <select onChange={(event) => chooseKnown(event.target.value)} value={choice}>
                 <option value="">I will type it myself</option>
-                {knownModels.map((model) => (
+                {kindModels.map((model) => (
                   <option key={model.id} value={model.id}>
                     {model.label}
                   </option>
