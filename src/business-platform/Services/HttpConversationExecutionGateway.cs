@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.AgentOperation;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -26,7 +27,8 @@ public interface IConversationBatchExecutionGateway
 public sealed partial class HttpConversationExecutionGateway(
     IHttpClientFactory httpClientFactory,
     WorkloadIdentityClient? workloadIdentity = null,
-    IDbContextFactory<ConversationStoreDbContext>? stores = null
+    IDbContextFactory<ConversationStoreDbContext>? stores = null,
+    ChatFieldCapture? chatFieldCapture = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -210,6 +212,18 @@ public sealed partial class HttpConversationExecutionGateway(
             || executionId == Guid.Empty
         )
             throw new ConversationExecutionUnavailableException();
+        // The customer's answer to the question the agent just asked is saved to that question's field, to be confirmed.
+        if (chatFieldCapture is not null && stores is not null)
+            await chatFieldCapture.CaptureAsync(
+                stores,
+                conversationId,
+                messageId,
+                operationalMandate.TenantId,
+                relationshipId,
+                operationalMandate.ActorId,
+                content[0].Text,
+                cancellationToken
+            );
         var runtimeExecutionId = ConversationExecutionIdentity.Create(
             operationalMandate.TenantId,
             relationshipId,

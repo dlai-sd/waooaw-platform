@@ -945,6 +945,7 @@ builder
     .ConfigurePrimaryHttpMessageHandler(services =>
         services.GetRequiredService<WorkloadIdentityClient>().CreateHandler("professional-runtime")
     );
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.ChatFieldCapture>();
 builder.Services.AddScoped<HttpConversationExecutionGateway>();
 builder.Services.AddScoped<IConversationExecutionGateway>(services =>
     services.GetRequiredService<HttpConversationExecutionGateway>()

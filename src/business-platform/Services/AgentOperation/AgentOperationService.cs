@@ -90,6 +90,16 @@ public sealed record LimitView(
 
 public sealed record GoalSkillView(string SkillId, string State, ItemView? Goal);
 
+/// <summary>One entry of the shared profile field list, as the screens read it.</summary>
+public sealed record ProfileFieldView(
+    string FieldId,
+    string Label,
+    string Group,
+    bool Required,
+    bool Sensitive,
+    string? AgentRef
+);
+
 public sealed record OperationFrame(
     string SchemaVersion,
     bool ModesDeclared,
@@ -107,7 +117,8 @@ public sealed record OperationFrame(
     bool Stopped,
     DateTimeOffset GeneratedAt,
     IReadOnlyList<GoalSkillView> GoalSkills,
-    IReadOnlyList<string> ApprovalModes
+    IReadOnlyList<string> ApprovalModes,
+    IReadOnlyList<ProfileFieldView> ProfileFields
 );
 
 public sealed record CalendarView(
@@ -150,7 +161,8 @@ public sealed record CreateItemRequest(
     DateOnly? EndDate,
     string? PlatformId,
     string? ComponentId,
-    string? Route
+    string? Route,
+    string? FieldId = null
 );
 
 public sealed record EditItemRequest(
@@ -392,7 +404,17 @@ public sealed class AgentOperationService(
                     );
                 })
                 .ToArray(),
-            declaration.ApprovalModes.Select(mode => mode.Mode).ToArray()
+            declaration.ApprovalModes.Select(mode => mode.Mode).ToArray(),
+            ProfileFieldCatalog
+                .Fields.Select(field => new ProfileFieldView(
+                    field.FieldId,
+                    field.Label,
+                    field.Group,
+                    field.Required,
+                    field.Sensitive,
+                    field.AgentRef
+                ))
+                .ToArray()
         );
     }
 
@@ -629,8 +651,18 @@ public sealed class AgentOperationService(
                 var answered = platforms.Count(platform =>
                     platform.Presence != OperationVocabulary.Presence.Unanswered
                 );
-                var total = labels.Length + platforms.Count;
-                var done = confirmed + answered;
+                // The one shared list decides what the profile still needs: every required field has a line, then every line is confirmed.
+                var requiredFields = ProfileFieldCatalog
+                    .Fields.Where(field => field.Required)
+                    .ToArray();
+                var requiredConfirmed = requiredFields.Count(field =>
+                    labels.Any(item =>
+                        item.State == OperationVocabulary.States.Confirmed
+                        && ProfileFieldCatalog.FieldOf(item.Payload)?.FieldId == field.FieldId
+                    )
+                );
+                var total = requiredFields.Length + platforms.Count;
+                var done = requiredConfirmed + answered;
                 var line = $"{done} of {total} items confirmed";
                 if (labels.Length == 0)
                     return new ModeReadiness(
@@ -667,6 +699,27 @@ public sealed class AgentOperationService(
                 var unanswered = platforms.FirstOrDefault(platform =>
                     platform.Presence == OperationVocabulary.Presence.Unanswered
                 );
+                var missingField = requiredFields.FirstOrDefault(field =>
+                    !labels.Any(item =>
+                        ProfileFieldCatalog.FieldOf(item.Payload)?.FieldId == field.FieldId
+                    )
+                );
+                if (missingField is not null)
+                    return new ModeReadiness(
+                        modeId,
+                        "IN_PROGRESS",
+                        done,
+                        total,
+                        line,
+                        Step(
+                            modeId,
+                            "OP_NEXT_ANSWER_FIELD",
+                            $"Tell me about your {missingField.Label.ToLowerInvariant()}.",
+                            "Answer",
+                            "OPEN_CONVERSATION",
+                            missingField.FieldId
+                        )
+                    );
                 if (unanswered is not null)
                     return new ModeReadiness(
                         modeId,
@@ -1287,6 +1340,50 @@ public sealed class AgentOperationService(
                 "An event needs a date."
             );
 
+        ProfileField? field = null;
+        if (request.FieldId is not null)
+        {
+            field =
+                request.Kind == OperationVocabulary.Kinds.ProfileLabel
+                    ? ProfileFieldCatalog.ById(request.FieldId)
+                    : null;
+            if (field is null)
+                throw new AgentOperationException(
+                    400,
+                    AgentOperationCodes.Invalid,
+                    "That field is not available."
+                );
+            // One line per field: giving it again corrects the line, which then waits for confirmation again.
+            var line = items.FirstOrDefault(value =>
+                value.Kind == OperationVocabulary.Kinds.ProfileLabel
+                && value.State != OperationVocabulary.States.Hidden
+                && ProfileFieldCatalog.FieldOf(value.Payload)?.FieldId == field.FieldId
+            );
+            if (line is not null)
+            {
+                // The same answer arriving again (a retried message) changes nothing.
+                if (
+                    line.Title == request.Title.Trim()
+                    && line.State == OperationVocabulary.States.Inferred
+                )
+                    return View(line);
+                return View(
+                    await SaveNextAsync(
+                        line,
+                        value =>
+                            value with
+                            {
+                                Title = request.Title.Trim(),
+                                State = OperationVocabulary.States.Inferred,
+                                Payload = ProfileFieldCatalog.PayloadFor(field),
+                            },
+                        caller.Actor,
+                        ct
+                    )
+                );
+            }
+        }
+
         var itemId = Derive(caller.RelationshipId, "create", key.ToString("N"));
         var existing = await store.GetAsync(caller.TenantId, caller.RelationshipId, itemId, ct);
         if (existing is not null)
@@ -1320,7 +1417,7 @@ public sealed class AgentOperationService(
             null,
             request.PlatformId,
             request.ComponentId,
-            EmptyPayload,
+            field is null ? EmptyPayload : ProfileFieldCatalog.PayloadFor(field),
             now,
             now,
             caller.Actor
