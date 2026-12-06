@@ -1,12 +1,14 @@
+-- wc177-apply: update
 -- Implements: work-contracts/WC-199-generic-social-platform-connections.md WC199-R002, WC199-R016
 -- Constitutional basis: C-023, C-059, C-063, C-083, C-084
 -- WC-199 YouTube proof of concept: (1) a YouTube provider row so the Founder can enter the Google OAuth client
 -- (JSON clientId and clientSecret) on the provider screen, kept in Key Vault and never here; (2) the customer
 -- connection tables accept the youtube provider and a channel id, and record when a connection was last verified.
--- Idempotent: Demo re-applies every init file at BP startup, and a row the Founder already changed is left alone.
-BEGIN;
+-- Idempotent: a row the Founder already changed is left alone. The update job wraps this file in one transaction,
+-- so it carries no BEGIN or COMMIT.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
+SET LOCAL ROLE bp_owner;
 
 SELECT set_config(
   'waooaw.youtube_connection_was_forced',
@@ -21,14 +23,10 @@ SELECT set_config(
 DO $youtube_connection_rls$
 BEGIN
   IF current_setting('waooaw.youtube_connection_was_forced')::boolean THEN
-    EXECUTE 'SET LOCAL ROLE bp_owner';
     EXECUTE 'ALTER TABLE business.provider_configs NO FORCE ROW LEVEL SECURITY';
-    EXECUTE 'RESET ROLE';
   END IF;
 END
 $youtube_connection_rls$;
-
-SET LOCAL ROLE bp_owner;
 
 INSERT INTO business.provider_configs
     (tenant_id, provider_name, auth_method, mcp_server_url, scope_set, vault_path_key,
@@ -88,16 +86,10 @@ ALTER TABLE business.customer_provider_connections
 
 GRANT UPDATE (last_verified_at) ON business.customer_provider_connections TO business_app;
 
-RESET ROLE;
-
 DO $youtube_connection_rls$
 BEGIN
   IF current_setting('waooaw.youtube_connection_was_forced')::boolean THEN
-    EXECUTE 'SET LOCAL ROLE bp_owner';
     EXECUTE 'ALTER TABLE business.provider_configs FORCE ROW LEVEL SECURITY';
-    EXECUTE 'RESET ROLE';
   END IF;
 END
 $youtube_connection_rls$;
-
-COMMIT;
