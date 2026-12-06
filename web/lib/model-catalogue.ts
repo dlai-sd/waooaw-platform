@@ -147,6 +147,22 @@ export const MODEL_CATALOGUE: CatalogueModel[] = [
     'Strongest Gemini reasoning; paid tier only.'
   ),
   {
+    // The one entry with a provider-published free tier: free of charge with limited rates, and Google may use free-tier content.
+    ...usd(
+      'google',
+      'https://generativelanguage.googleapis.com/v1beta',
+      GOOGLE,
+      'gemini-4-hydrogen',
+      'Gemini 4 Hydrogen',
+      1.5,
+      7.5,
+      'Free tier with limited rates; Google may use free-tier content to improve its products.'
+    ),
+    costTier: 'FREE',
+    guidance:
+      'Free tier with rate limits; Google may use free-tier content to improve its products. Paid: $1.5 in, $7.5 out per million tokens.',
+  },
+  {
     id: 'sarvam-105b',
     displayName: 'Sarvam 105B',
     providerName: 'sarvam',

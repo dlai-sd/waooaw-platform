@@ -22,7 +22,10 @@ describe('the model catalogue the Founder picks from', () => {
     expect(costTierForUsd(10)).toBe('MEDIUM');
     expect(costTierForUsd(15)).toBe('MEDIUM');
     expect(costTierForUsd(20)).toBe('HIGH');
-    for (const model of MODEL_CATALOGUE.filter((entry) => entry.currency === 'USD')) {
+    expect(MODEL_CATALOGUE.filter((entry) => entry.costTier === 'FREE').map((entry) => entry.id)).toEqual([
+      'gemini-4-hydrogen',
+    ]);
+    for (const model of MODEL_CATALOGUE.filter((entry) => entry.currency === 'USD' && entry.costTier !== 'FREE')) {
       expect(model.costTier).toBe(costTierForUsd(model.outputPerMillion));
       expect(model.guidance).toContain(`$${model.inputPerMillion} in, $${model.outputPerMillion} out`);
     }
