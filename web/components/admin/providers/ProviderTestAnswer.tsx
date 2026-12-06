@@ -92,16 +92,22 @@ export function ProviderTestAnswer({ provider, fallbackCandidates }: Props) {
         <label>
           Model (optional)
           <input
+            aria-describedby={`${ids}-model-hint`}
             autoCapitalize="off"
             autoComplete="off"
             disabled={busy}
             maxLength={128}
             onChange={(event) => setModel(event.target.value)}
+            placeholder="for example gemini-4-hydrogen"
             spellCheck={false}
             type="text"
             value={model}
           />
         </label>
+        <p className="workbench-hint" id={`${ids}-model-hint`}>
+          Type a model name only, with no spaces, or leave it empty. The question asked is fixed; you cannot type your
+          own question here.
+        </p>
         {fallbackCandidates.length > 0 ? (
           <fieldset className="providers-fallbacks">
             <legend>Fallback providers (optional)</legend>

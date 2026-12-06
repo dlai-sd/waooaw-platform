@@ -2,10 +2,15 @@
 // Constitutional basis: C-023, C-051, C-059, C-063
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
-import { ModelsTab } from './ModelsTab';
+import { savePendingStepUp } from '@/lib/step-up-resume';
+import { ModelsTab, modelsStepUpKey } from './ModelsTab';
 
 jest.mock('@/components/admin/StepUpCommand', () => ({
-  StepUpCommand: () => <button type="button">Confirm with multi-factor sign-in</button>,
+  StepUpCommand: ({ payload }: { payload?: unknown }) => (
+    <button data-payload={JSON.stringify(payload ?? {})} type="button">
+      Confirm with multi-factor sign-in
+    </button>
+  ),
 }));
 
 const providers = [
@@ -34,6 +39,7 @@ function respond(status: number, body: unknown) {
 
 describe('ModelsTab', () => {
   beforeEach(() => {
+    window.sessionStorage.clear();
     global.fetch = jest.fn((url: RequestInfo | URL, init?: RequestInit) =>
       String(url).includes('/provider-list/')
         ? respond(409, { code: 'MODEL_LIST_NO_CREDENTIAL', detail: "Save this provider's key to see its live models." })
@@ -153,7 +159,46 @@ describe('ModelsTab', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('needs a fresh multi-factor sign-in');
-    expect(within(alert).getByRole('button', { name: 'Confirm with multi-factor sign-in' })).toBeInTheDocument();
+    const signIn = within(alert).getByRole('button', { name: 'Confirm with multi-factor sign-in' });
+    const remembered = JSON.parse(signIn.getAttribute('data-payload') ?? '{}');
+    expect(remembered).toMatchObject({ kind: 'save', editing: null, draft: { displayName: 'X', version: '1' } });
+  });
+
+  it('brings the form back after the sign-in, asks for one press, and then confirms the model was added', async () => {
+    savePendingStepUp(modelsStepUpKey, {
+      kind: 'save',
+      editing: null,
+      draft: {
+        providerId: 'p-llm',
+        displayName: 'Gemini 4 Hydrogen',
+        version: 'gemini-4-hydrogen',
+        endpointUrl: '',
+        costTier: 'FREE',
+        guidance: '',
+        enabled: true,
+        trialDefault: true,
+      },
+    });
+    render(<ModelsTab providers={providers} />);
+
+    expect(
+      await screen.findByText('You are signed in with extra security. Press Add model to continue.')
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 4 Hydrogen');
+    expect(screen.getByLabelText(/Switched on/)).toBeChecked();
+    expect(screen.getByLabelText(/Default for a free Trial/)).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add model' }));
+
+    expect(await screen.findByText('Added Gemini 4 Hydrogen.')).toBeInTheDocument();
+  });
+
+  it('brings a delete back after the sign-in so it needs only the confirming press', async () => {
+    savePendingStepUp(modelsStepUpKey, { kind: 'delete', modelId: 'm1', name: 'Gemini Flash' });
+    render(<ModelsTab providers={providers} />);
+
+    expect(await screen.findByRole('button', { name: 'Confirm delete Gemini Flash' })).toBeInTheDocument();
+    expect(screen.getByText(/Press Confirm delete Gemini Flash to continue/)).toBeInTheDocument();
   });
 
   it('fills name, version, address, cost level and note from a known model, which can still be changed', async () => {

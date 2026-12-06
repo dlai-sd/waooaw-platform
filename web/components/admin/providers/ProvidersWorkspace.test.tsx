@@ -95,6 +95,13 @@ test('an empty registry says so and an empty group points to Add provider', () =
   expect(screen.getAllByText('No providers here yet. Use Add provider below.')).toHaveLength(2);
 });
 
+test('after the step-up for a model change the Models tab opens, not the Providers list', async () => {
+  savePendingStepUp('models.tab', { kind: 'delete', modelId: 'm1', name: 'Gemini Flash' });
+  render(<ProvidersWorkspace initialProviders={[provider({ id: 'p1', providerName: 'google' })]} />);
+
+  expect(await screen.findByRole('tab', { name: 'Models', selected: true })).toBeInTheDocument();
+});
+
 test('after the step-up the provider whose action was interrupted is reopened', async () => {
   savePendingStepUp('providers.panel.p2', { providerId: 'p2', action: 'test' });
   global.fetch = jest.fn().mockResolvedValue(fakeResponse(200, []));

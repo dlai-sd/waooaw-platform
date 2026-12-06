@@ -6,7 +6,7 @@
 // Vault above), a version, an optional https endpoint, a cost level, and whether it is switched on or starts a Trial.
 // Nothing on this tab is a secret and nothing here changes how a live chat is answered.
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { StepUpCommand } from '@/components/admin/StepUpCommand';
 import {
   COST_TIERS,
@@ -19,6 +19,7 @@ import {
 } from '@/lib/model-admin-client';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
 import { knownModelsFrom, type LiveModel } from '@/lib/model-catalogue';
+import { stepUpSignedInText, useResumeAfterStepUp } from '@/lib/step-up-resume';
 
 type Draft = {
   providerId: string;
@@ -42,6 +43,47 @@ const emptyDraft = (providerId: string): Draft => ({
   trialDefault: false,
 });
 
+export const modelsStepUpKey = 'models.tab';
+
+// What a fresh sign-in interrupted: the form as the Founder filled it, or the model they were deleting. Choices only.
+type PendingAction =
+  | { kind: 'save'; editing: string | null; draft: Draft }
+  | { kind: 'delete'; modelId: string; name: string };
+
+const costTiers = COST_TIERS.map((entry) => entry.value) as string[];
+
+function draftFrom(value: unknown): Draft | null {
+  if (!value || typeof value !== 'object') return null;
+  const source = value as Record<string, unknown>;
+  const text = (key: string) => (typeof source[key] === 'string' ? (source[key] as string) : null);
+  const providerId = text('providerId');
+  const displayName = text('displayName');
+  const version = text('version');
+  const endpointUrl = text('endpointUrl');
+  const guidance = text('guidance');
+  const costTier = text('costTier');
+  if (
+    providerId === null ||
+    displayName === null ||
+    version === null ||
+    endpointUrl === null ||
+    guidance === null ||
+    costTier === null ||
+    !costTiers.includes(costTier)
+  )
+    return null;
+  return {
+    providerId,
+    displayName,
+    version,
+    endpointUrl,
+    guidance,
+    costTier: costTier as CostTier,
+    enabled: source.enabled === true,
+    trialDefault: source.trialDefault === true,
+  };
+}
+
 const tierLabel = (tier: CostTier) => COST_TIERS.find((entry) => entry.value === tier)?.label ?? tier;
 
 export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
@@ -53,6 +95,9 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ModelProblem | null>(null);
   const [notice, setNotice] = useState('');
+  const attempt = useRef<'save' | 'delete'>('save');
+  const deleting = useRef<{ modelId: string; name: string } | null>(null);
+  const messages = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     const result = await modelCall<ModelSummary[]>('GET', '');
@@ -123,6 +168,27 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
     });
   }
 
+  // The message sits above the table while the buttons are far below it, so bring it into view.
+  useEffect(() => {
+    if (problem || notice) messages.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }, [problem, notice]);
+
+  // A fresh sign-in reloads the page. The form (or the delete) comes back as it was; the Founder presses the button once more.
+  useResumeAfterStepUp<PendingAction>(modelsStepUpKey, (pending) => {
+    if (pending.kind === 'delete') {
+      if (typeof pending.modelId !== 'string') return;
+      setConfirmDelete(pending.modelId);
+      setNotice(stepUpSignedInText(`Confirm delete ${pending.name}`));
+      return;
+    }
+    const restored = draftFrom(pending.draft);
+    if (!restored) return;
+    const editingId = typeof pending.editing === 'string' ? pending.editing : null;
+    setEditing(editingId);
+    setDraft(restored);
+    setNotice(stepUpSignedInText(editingId ? 'Save model' : 'Add model'));
+  });
+
   function reset() {
     setEditing(null);
     setChoice('');
@@ -132,8 +198,10 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    attempt.current = 'save';
     setBusy(true);
     setProblem(null);
+    setNotice('');
     const body: ModelInput = {
       providerId: draft.providerId,
       displayName: draft.displayName,
@@ -158,7 +226,14 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
   }
 
   async function remove(modelId: string) {
+    attempt.current = 'delete';
+    deleting.current = {
+      modelId,
+      name: models?.find((entry) => entry.modelId === modelId)?.displayName ?? 'this model',
+    };
     setBusy(true);
+    setProblem(null);
+    setNotice('');
     const result = await modelCall<null>('DELETE', `/${modelId}`);
     setBusy(false);
     setConfirmDelete(null);
@@ -179,17 +254,28 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
         Customers see only the models you switch on, with the cost level. Chat keeps its standard model until routing by
         this list is switched on.
       </p>
-      {problem ? (
-        <div className="workbench-message workbench-message-error" role="alert">
-          {modelProblemText(problem)}
-          {problem.code === 'MODEL_STEP_UP_REQUIRED' ? <StepUpCommand pendingKey="models.tab" /> : null}
-        </div>
-      ) : null}
-      {notice ? (
-        <output aria-live="polite" className="workbench-message">
-          {notice}
-        </output>
-      ) : null}
+      <div ref={messages}>
+        {problem ? (
+          <div className="workbench-message workbench-message-error" role="alert">
+            {modelProblemText(problem)}
+            {problem.code === 'MODEL_STEP_UP_REQUIRED' ? (
+              <StepUpCommand
+                payload={
+                  attempt.current === 'delete' && deleting.current
+                    ? ({ kind: 'delete', ...deleting.current } satisfies PendingAction)
+                    : ({ kind: 'save', editing, draft } satisfies PendingAction)
+                }
+                pendingKey={modelsStepUpKey}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {notice ? (
+          <output aria-live="polite" className="workbench-message">
+            {notice}
+          </output>
+        ) : null}
+      </div>
       {models === null ? (
         <p aria-busy="true">Loading…</p>
       ) : models.length === 0 ? (
