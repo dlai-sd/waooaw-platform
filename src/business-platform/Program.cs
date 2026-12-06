@@ -434,6 +434,8 @@ else
 builder.Services.AddSingleton<IProviderCredentialTester, ProviderCredentialTester>();
 builder.Services.AddSingleton<IProviderCredentialAdminService, ProviderCredentialAdminService>();
 builder.Services.AddSingleton<ILlmModelAdminService, LlmModelAdminService>();
+builder.Services.AddSingleton<IProviderModelFetcher, ProviderModelFetcher>();
+builder.Services.AddSingleton<IProviderModelLister, ProviderModelLister>();
 if (
     workloadIdentity is not null
     && Uri.TryCreate(
