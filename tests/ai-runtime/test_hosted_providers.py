@@ -142,7 +142,9 @@ async def test_a_provider_failure_logs_only_the_status_and_short_codes(
     adapter = HOSTED_ADAPTERS["google"]
 
     with pytest.raises(HostedProviderError) as failure:
-        await adapter.complete(client_for(lambda request: httpx.Response(status, json=body)), KEY, PROMPT, "gemini-4-hydrogen", 64)
+        await adapter.complete(
+            client_for(lambda request: httpx.Response(status, json=body)), KEY, PROMPT, "gemini-4-hydrogen", 64
+        )
 
     assert failure.value.reason == "PROVIDER_ERROR"
     assert logged in caplog.text and "provider=google model=gemini-4-hydrogen" in caplog.text
