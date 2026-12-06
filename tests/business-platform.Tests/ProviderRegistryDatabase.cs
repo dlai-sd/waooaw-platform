@@ -16,6 +16,8 @@ internal sealed class ProviderRegistryDatabase : IAsyncDisposable
         "infrastructure/postgres/init/99zzzzzzzz-wc148-01-provider-credentials.sql";
     public const string ConnectionsInit =
         "infrastructure/postgres/init/99zzzzzzzz-wc149-01-customer-provider-connections.sql";
+    public const string GrokInit =
+        "infrastructure/postgres/init/99zzzzzzzz-wc199-01-grok-provider.sql";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
         .WithDatabase("provider_registry")

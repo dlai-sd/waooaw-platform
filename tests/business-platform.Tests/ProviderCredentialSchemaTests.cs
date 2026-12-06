@@ -93,6 +93,32 @@ public sealed class ProviderCredentialSchemaTests
     }
 
     [Fact]
+    public async Task GrokIsSeededOnceWithNoCredentialAndAFounderChangeSurvivesReapplying()
+    {
+        await using var db = await ProviderRegistryDatabase.CreateAsync();
+
+        await db.ApplyAsync(ProviderRegistryDatabase.GrokInit);
+        await db.ExecuteAsync(
+            "UPDATE business.provider_configs SET display_name = 'Grok by Founder' WHERE provider_name = 'xai'"
+        );
+        await db.ApplyAsync(ProviderRegistryDatabase.GrokInit);
+
+        (
+            await db.ScalarAsync<long>(
+                "SELECT count(*) FROM business.provider_configs WHERE tenant_id IS NULL AND provider_name = 'xai' "
+                    + "AND category = 'PLATFORM_LLM' AND vault_path_key = 'providers/platform/xai' "
+                    + "AND test_url = 'https://api.x.ai/v1/models' AND test_auth_scheme = 'BEARER' "
+                    + "AND display_name = 'Grok by Founder' AND active_credential_version_id IS NULL"
+            )
+        )
+            .Should()
+            .Be(1);
+        (await db.ScalarAsync<long>("SELECT count(*) FROM business.provider_credential_versions"))
+            .Should()
+            .Be(0);
+    }
+
+    [Fact]
     public async Task ReapplyingTheInitFileKeepsRowsAndRecordedVersions()
     {
         await using var db = await ProviderRegistryDatabase.CreateAsync();
