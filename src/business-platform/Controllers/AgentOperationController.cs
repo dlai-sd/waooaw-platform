@@ -117,6 +117,19 @@ public sealed class AgentOperationController(
             ct
         );
 
+    [HttpPut("maturity")]
+    public Task<IActionResult> SaveMaturityAsync(
+        Guid relationshipId,
+        [FromBody] SavedMaturity body,
+        CancellationToken ct
+    ) =>
+        RunAsync(
+            relationshipId,
+            false,
+            (caller, token) => operation.SaveMaturityAsync(caller, body, token),
+            ct
+        );
+
     [HttpGet("calendar")]
     public Task<IActionResult> CalendarAsync(
         Guid relationshipId,

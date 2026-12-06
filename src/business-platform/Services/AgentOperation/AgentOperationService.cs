@@ -97,7 +97,9 @@ public sealed record ProfileFieldView(
     string Group,
     bool Required,
     bool Sensitive,
-    string? AgentRef
+    string? AgentRef,
+    string Why = "",
+    string Example = ""
 );
 
 public sealed record OperationFrame(
@@ -118,7 +120,8 @@ public sealed record OperationFrame(
     DateTimeOffset GeneratedAt,
     IReadOnlyList<GoalSkillView> GoalSkills,
     IReadOnlyList<string> ApprovalModes,
-    IReadOnlyList<ProfileFieldView> ProfileFields
+    IReadOnlyList<ProfileFieldView> ProfileFields,
+    SavedMaturity? Maturity = null
 );
 
 public sealed record CalendarView(
@@ -412,9 +415,12 @@ public sealed class AgentOperationService(
                     field.Group,
                     field.Required,
                     field.Sensitive,
-                    field.AgentRef
+                    field.AgentRef,
+                    ProfileFieldGuidance.Of(field.FieldId)?.Why ?? "",
+                    ProfileFieldGuidance.Of(field.FieldId)?.Example ?? ""
                 ))
-                .ToArray()
+                .ToArray(),
+            state.Maturity
         );
     }
 
@@ -1124,6 +1130,46 @@ public sealed class AgentOperationService(
         await LoadAsync(caller, ct);
         var state = await store.GetStateAsync(caller.TenantId, caller.RelationshipId, Now, ct);
         await store.SaveStateAsync(state with { TourSeen = true, UpdatedAt = Now }, ct);
+    }
+
+    /// <summary>Keeps the rating the customer ran, as run, so it is still there after sign-out. The newest one replaces the last.</summary>
+    public async Task<SavedMaturity> SaveMaturityAsync(
+        OperationCaller caller,
+        SavedMaturity rating,
+        CancellationToken ct
+    )
+    {
+        if (
+            rating.State is not ("PUBLISHED" or "IN_PROGRESS")
+            || rating.AuditScore is < 0 or > 10
+            || rating.DisplayLevel is < 1 or > 10
+            || !System.Text.RegularExpressions.Regex.IsMatch(
+                rating.Coverage ?? "",
+                @"^\d{1,2}/\d{1,2}$"
+            )
+            || rating.Rows is null
+            || rating.Rows.Count is 0 or > 12
+            || rating.Rows.Any(row =>
+                string.IsNullOrWhiteSpace(row.Id)
+                || row.Id.Length > 40
+                || string.IsNullOrWhiteSpace(row.Label)
+                || row.Label.Length > 80
+                || row.Score is < 1 or > 10
+                || row.Evidence is null
+                || row.Evidence.Count > 6
+                || row.Evidence.Any(line => line is null || line.Length > 240)
+            )
+        )
+            throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                "That rating could not be saved."
+            );
+        await LoadAsync(caller, ct);
+        var saved = rating with { AssessedAt = Now };
+        var state = await store.GetStateAsync(caller.TenantId, caller.RelationshipId, Now, ct);
+        await store.SaveStateAsync(state with { Maturity = saved, UpdatedAt = Now }, ct);
+        return saved;
     }
 
     public async Task SetLayerAsync(

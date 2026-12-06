@@ -402,6 +402,86 @@ internal sealed class Harness
 public sealed class AgentOperationServiceTests
 {
     [Fact]
+    public async Task ASavedMaturityRatingComesBackWithTheFrameAndTheNewestReplacesTheLast()
+    {
+        var harness = new Harness();
+        Assert.Null(
+            (
+                await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)
+            ).Maturity
+        );
+        SavedMaturity Rating(double score) =>
+            new(
+                "PUBLISHED",
+                score,
+                (int)Math.Round(score),
+                "8/10",
+                [
+                    new SavedMaturityRow(
+                        "ONLINE_PRESENCE",
+                        "Online presence",
+                        6,
+                        ["Website: https://example.org"]
+                    ),
+                    new SavedMaturityRow("MEASUREMENT", "Measurement", null, []),
+                ],
+                DateTimeOffset.UnixEpoch
+            );
+
+        await harness.Service.SaveMaturityAsync(
+            harness.Caller,
+            Rating(4.5),
+            CancellationToken.None
+        );
+        await harness.Service.SaveMaturityAsync(
+            harness.Caller,
+            Rating(6.2),
+            CancellationToken.None
+        );
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
+
+        Assert.Equal(6.2, frame.Maturity!.AuditScore);
+        Assert.Equal(2, frame.Maturity.Rows.Count);
+        Assert.NotEqual(DateTimeOffset.UnixEpoch, frame.Maturity.AssessedAt);
+    }
+
+    [Theory]
+    [InlineData("MADE_UP", 5.0, "8/10")]
+    [InlineData("PUBLISHED", 11.0, "8/10")]
+    [InlineData("PUBLISHED", 5.0, "not-a-count")]
+    public async Task ARatingThatIsOutOfRangeIsRefusedAndNothingIsSaved(
+        string state,
+        double score,
+        string coverage
+    )
+    {
+        var harness = new Harness();
+        var rating = new SavedMaturity(
+            state,
+            score,
+            5,
+            coverage,
+            [new SavedMaturityRow("A", "Area", 5, [])],
+            DateTimeOffset.UnixEpoch
+        );
+
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.SaveMaturityAsync(harness.Caller, rating, CancellationToken.None)
+        );
+
+        Assert.Equal(400, refused.Status);
+        Assert.Null(
+            (
+                await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)
+            ).Maturity
+        );
+    }
+
+    [Fact]
     public async Task ADeclarationWithoutModesShowsNoModesAndKeepsTheLegacyMenu()
     {
         var harness = new Harness(legacy: true);
