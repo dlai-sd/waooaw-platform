@@ -18,6 +18,7 @@ import {
   type ModelSummary,
 } from '@/lib/model-admin-client';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
+import { draftFromCatalogue, modelsFor } from '@/lib/model-catalogue';
 
 type Draft = {
   providerId: string;
@@ -70,6 +71,16 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
+  const [choice, setChoice] = useState('');
+  const knownModels = modelsFor(llmProviders.find((provider) => provider.id === draft.providerId)?.providerName);
+  const chosen = knownModels.find((model) => model.id === choice);
+  // Choosing a known model fills the form; every filled value can still be changed before the model is added.
+  function chooseKnown(id: string) {
+    setChoice(id);
+    const model = knownModels.find((entry) => entry.id === id);
+    if (model) setDraft((current) => ({ ...current, ...draftFromCatalogue(model) }));
+  }
+
   function edit(model: ModelSummary) {
     setEditing(model.modelId);
     setNotice('');
@@ -88,6 +99,7 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
 
   function reset() {
     setEditing(null);
+    setChoice('');
     setDraft(emptyDraft(llmProviders[0]?.id ?? ''));
   }
 
@@ -208,7 +220,14 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
         <h2>{editing ? 'Edit model' : 'Add a model'}</h2>
         <label>
           Provider
-          <select onChange={(event) => set('providerId', event.target.value)} required value={draft.providerId}>
+          <select
+            onChange={(event) => {
+              set('providerId', event.target.value);
+              setChoice('');
+            }}
+            required
+            value={draft.providerId}
+          >
             {llmProviders.map((provider) => (
               <option key={provider.id} value={provider.id}>
                 {provider.displayName}
@@ -216,6 +235,26 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
             ))}
           </select>
         </label>
+        {!editing && knownModels.length > 0 ? (
+          <div className="models-field">
+            <label>
+              Known model
+              <select onChange={(event) => chooseKnown(event.target.value)} value={choice}>
+                <option value="">I will type it myself</option>
+                {knownModels.map((model) => (
+                  <option key={model.id} value={model.id}>
+                    {model.displayName} ({model.id})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small className="workbench-hint">
+              {chosen
+                ? `Filled from the provider's published documentation (${chosen.source}), read on ${chosen.checkedOn}. Check it, change anything, then add.`
+                : 'Pick one to fill the name, version, address, cost level and cost note. You can still change them.'}
+            </small>
+          </div>
+        ) : null}
         <label>
           Name
           <input

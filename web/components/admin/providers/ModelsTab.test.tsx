@@ -115,6 +115,23 @@ describe('ModelsTab', () => {
     expect(within(alert).getByRole('button', { name: 'Confirm with multi-factor sign-in' })).toBeInTheDocument();
   });
 
+  it('fills name, version, address, cost level and note from a known model, which can still be changed', async () => {
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+
+    fireEvent.change(screen.getByLabelText('Known model'), { target: { value: 'gemini-4-carbon' } });
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 4 Carbon');
+    expect(screen.getByLabelText('Version')).toHaveValue('gemini-4-carbon');
+    expect(screen.getByLabelText(/Endpoint address/)).toHaveValue('https://generativelanguage.googleapis.com/v1beta');
+    expect(screen.getByLabelText('Cost level')).toHaveValue('HIGH');
+    expect((screen.getByLabelText(/Cost guidance/) as HTMLInputElement).value).toContain('$4 in, $20 out');
+    expect(screen.getByText(/Filled from the provider's published documentation/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Cost level'), { target: { value: 'MEDIUM' } });
+    expect(screen.getByLabelText('Cost level')).toHaveValue('MEDIUM');
+  });
+
   it('explains that a language model provider must exist first', async () => {
     render(<ModelsTab providers={[providers[1]]} />);
 
