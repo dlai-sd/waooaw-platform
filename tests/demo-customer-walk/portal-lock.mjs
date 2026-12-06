@@ -52,8 +52,21 @@ if (await platformsText.isEditable().catch(() => false)) {
   log.push({ step: "platforms-already-locked", text: (await text()).slice(-300) });
 }
 await page.getByText(/your business|profile/i).last().click({ timeout: 3000 }).catch(() => {});
-await openPage("profile-business");
-await lockOpenPage("business");
+// Lines sit on the page of their field's group, so each page that has lines is approved and locked.
+for (const file of ["profile-business", "profile-audience", "profile-sources", "profile-brand"]) {
+  await page.getByRole("button", { name: "All sections" }).click({ timeout: 3000 }).catch(() => {});
+  await openPage(file);
+  const value = await page.locator("main.wb textarea").first().inputValue().catch(() => "");
+  if (!value.trim()) {
+    log.push({ step: `${file}-empty`, note: "no lines on this page" });
+    continue;
+  }
+  if (await page.getByText(/🔒 Locked/).count()) {
+    log.push({ step: `${file}-already-locked` });
+    continue;
+  }
+  await lockOpenPage(file.replace("profile-", ""));
+}
 
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.waitForTimeout(5000);

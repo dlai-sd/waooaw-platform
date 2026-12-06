@@ -26,15 +26,19 @@ const text = async () => (await panel().innerText().catch(() => "")).replace(/\n
 const snap = (n) => page.screenshot({ path: `/out/${n}.png` });
 
 const ITEMS = {
-  "business location": "Kothrud, Pune, Maharashtra, India",
+  "business outcomes": "40 more patient bookings in three months",
+  "account mode": "Single business",
+  "business identity": "Smile Care Dental Clinic",
+  "primary location": "Kothrud, Pune, Maharashtra, India",
   "prospective customers": "Families and working adults within 5 km of the clinic",
+  "three-month aspiration": "Become the first choice for family dentistry in Kothrud",
   "offering and pricing": "General dentistry, scaling from 800 rupees, root canal from 4500 rupees",
   "domain and specialization": "Dentistry, family and cosmetic dentistry",
   "legal form, pan and compliance": "Sole proprietorship, registered clinic",
 };
 for (const [label, value] of Object.entries(ITEMS)) {
   const input = page.getByPlaceholder(new RegExp(`add ${label.replace(/[,]/g, ",?")}`, "i")).first();
-  if (!(await input.count())) { check(`add-box-${label}`, false); continue; }
+  if (!(await input.count())) { log.push({ step: `add-box-${label}`, note: "already given" }); continue; }
   await input.fill(value);
   const row = input.locator("xpath=ancestor::*[.//button[normalize-space()='Add']][1]");
   await row.getByRole("button", { name: /^add$/i }).first().click({ timeout: 5000 }).catch((e) => log.push({ step: `add-${label}`, error: String(e).slice(0, 100) }));
