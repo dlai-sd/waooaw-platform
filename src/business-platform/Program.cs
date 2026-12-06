@@ -475,6 +475,18 @@ builder.Services.AddSingleton<IMetaGraphClient>(
 );
 builder.Services.AddSingleton<IProviderConnectionService, ProviderConnectionService>();
 
+// ── YouTube connection (WC-199 proof of concept) — the refresh token lives only in Key Vault ──
+builder.Services.AddSingleton(YouTubeConnectionOptions.From(builder.Configuration));
+builder.Services.AddSingleton<IYouTubeClient>(
+    new YouTubeApiClient(
+        new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            Timeout = TimeSpan.FromSeconds(20),
+        }
+    )
+);
+builder.Services.AddSingleton<IYouTubeConnectionService, YouTubeConnectionService>();
+
 // ── Skill Catalog DbContext — ADR-043 §2 ─────────────────────────────────────
 var skillCatalogConn =
     builder.Configuration.GetConnectionString("SkillCatalog")

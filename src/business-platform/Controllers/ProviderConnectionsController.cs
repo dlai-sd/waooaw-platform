@@ -21,6 +21,7 @@ namespace Waooaw.BusinessPlatform.Controllers;
 [Route("api/v1/provider-connections")]
 public sealed class ProviderConnectionsController(
     IProviderConnectionService connections,
+    IYouTubeConnectionService youtube,
     ILogger<ProviderConnectionsController> logger
 ) : ControllerBase
 {
@@ -46,6 +47,34 @@ public sealed class ProviderConnectionsController(
             {
                 var request = await ReadBodyAsync<ProviderConnectionCallbackRequest>(ct);
                 return Ok(await connections.CompleteMetaAsync(tenant, actor, request, ct));
+            }
+        );
+
+    [HttpPost("youtube/start")]
+    public Task<IActionResult> StartYouTubeAsync(CancellationToken ct) =>
+        RunAsync(async (tenant, actor) => Ok(await youtube.StartAsync(tenant, actor, ct)));
+
+    [HttpPost("youtube/callback")]
+    public Task<IActionResult> YouTubeCallbackAsync(CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                var request = await ReadBodyAsync<ProviderConnectionCallbackRequest>(ct);
+                return Ok(await youtube.CompleteAsync(tenant, actor, request, ct));
+            }
+        );
+
+    [HttpPost("youtube/{id:guid}/test")]
+    public Task<IActionResult> TestYouTubeAsync(Guid id, CancellationToken ct) =>
+        RunAsync(async (tenant, actor) => Ok(await youtube.TestAsync(tenant, actor, id, ct)));
+
+    [HttpPost("youtube/{id:guid}/revoke")]
+    public Task<IActionResult> RevokeYouTubeAsync(Guid id, CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                await youtube.DisconnectAsync(tenant, actor, id, ct);
+                return NoContent();
             }
         );
 

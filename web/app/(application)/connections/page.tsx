@@ -2,6 +2,7 @@
 // Constitutional basis: C-026, C-059, C-063
 
 import { ConnectionsWorkspace } from '@/components/connections/ConnectionsWorkspace';
+import { YouTubeConnectionPanel } from '@/components/connections/YouTubeConnectionPanel';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { noticeFromParams } from '@/lib/provider-connections-client';
 import { getServerAccessToken } from '@/lib/server-auth';
@@ -23,6 +24,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         </p>
       </header>
       <ConnectionsWorkspace initialNotice={noticeFromParams(await searchParams)} staff={staff} />
+      {staff ? null : <YouTubeConnectionPanel />}
     </section>
   );
 }

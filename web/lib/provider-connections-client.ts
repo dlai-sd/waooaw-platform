@@ -5,13 +5,31 @@ export type ConnectionStatus = 'CONNECTED' | 'NEEDS_REPAIR' | 'REVOKED';
 
 export type ProviderConnection = {
   id: string;
-  provider: 'meta';
+  provider: 'meta' | 'youtube';
   status: ConnectionStatus;
   accountName: string | null;
   accountId: string | null;
   scopes: string[];
   expiresAt: string | null;
   connectedAt: string | null;
+  lastVerifiedAt?: string | null;
+};
+
+export type YouTubeVideo = {
+  videoId: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string | null;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+};
+
+export type YouTubeTestResult = {
+  connectionId: string;
+  channelName: string;
+  verifiedAt: string;
+  videos: YouTubeVideo[];
 };
 
 export type ConnectionStart = { authorizationUrl: string; expiresAt: string };
@@ -48,6 +66,8 @@ const problemMessages: Record<string, string> = {
   CONNECTION_INVALID: 'The request was not valid. Check the post text and try again. Nothing was published.',
   CONNECTION_RATE_LIMITED: 'Too many requests in a minute. Wait and try again.',
   CONNECTION_UNAVAILABLE: 'Connections are temporarily unavailable. Nothing was changed. Try again shortly.',
+  CONNECTION_READ_REFUSED: 'Google did not return your videos. Nothing was changed. Try again shortly.',
+  CONNECTION_PROVIDER_NOT_CONFIGURED: 'This connection is not switched on yet. Nothing was changed.',
 };
 
 export function problemText(problem: ConnectionProblem, staff = false): string {
@@ -91,11 +111,36 @@ const errorNotices: Record<string, { kind: 'error'; text: string }> = {
   failed: { kind: 'error', text: 'Facebook could not be connected. Nothing was connected. Try again.' },
 };
 
+export const youtubeConnectedNotice = {
+  kind: 'success',
+  text: 'YouTube is connected. WAOOAW stores the access privately.',
+} as const;
+
+const youtubeErrorNotices: Record<string, { kind: 'error'; text: string }> = {
+  denied: { kind: 'error', text: 'YouTube was not connected because the request was cancelled or declined.' },
+  invalid_request: { kind: 'error', text: 'The Google response was not valid. Nothing was connected. Try again.' },
+  state_invalid: {
+    kind: 'error',
+    text: 'That connection attempt expired or was already used. Nothing was connected. Start again.',
+  },
+  signin_required: { kind: 'error', text: 'Sign in again, then connect YouTube.' },
+  unavailable: {
+    kind: 'error',
+    text: 'Connections are temporarily unavailable. Nothing was connected. Try again shortly.',
+  },
+  failed: {
+    kind: 'error',
+    text: 'YouTube could not be connected. Nothing was connected. Try again and allow access when Google asks.',
+  },
+};
+
 export function noticeFromParams(params: Record<string, string | string[] | undefined>) {
   const pick = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   if (pick(params.connected) === 'meta') return connectedNotice;
+  if (pick(params.connected) === 'youtube') return youtubeConnectedNotice;
   const error = pick(params.error);
-  return error !== undefined && Object.hasOwn(errorNotices, error) ? errorNotices[error] : null;
+  const notices = pick(params.provider) === 'youtube' ? youtubeErrorNotices : errorNotices;
+  return error !== undefined && Object.hasOwn(notices, error) ? notices[error] : null;
 }
 
 export function formatWhen(value: string | null | undefined): string {

@@ -19,7 +19,8 @@ public sealed record ProviderConnectionSummary(
     string AccountId,
     IReadOnlyList<string> Scopes,
     DateTimeOffset? ExpiresAt,
-    DateTimeOffset ConnectedAt
+    DateTimeOffset ConnectedAt,
+    DateTimeOffset? LastVerifiedAt = null
 );
 
 public sealed record ProviderConnectionStart(string AuthorizationUrl, DateTimeOffset ExpiresAt);
@@ -402,6 +403,12 @@ public sealed partial class ProviderConnectionService(
                 $"The message must be between 1 and {MaximumMessageLength} characters."
             );
         var connection = await FindAsync(tenantId, connectionId, ct);
+        if (connection.Provider != MetaProvider)
+            throw new ProviderConnectionException(
+                404,
+                "CONNECTION_NOT_FOUND",
+                "The connection was not found."
+            );
         switch (connection.Status)
         {
             case CustomerConnectionStatuses.Revoked:
@@ -594,7 +601,8 @@ public sealed partial class ProviderConnectionService(
             row.AccountId,
             row.Scopes,
             row.ExpiresAt,
-            row.ConnectedAt
+            row.ConnectedAt,
+            row.LastVerifiedAt
         );
 
     private static string Digest(string state) =>

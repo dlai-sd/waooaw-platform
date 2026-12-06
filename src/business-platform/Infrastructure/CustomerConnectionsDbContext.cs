@@ -28,6 +28,7 @@ public sealed class CustomerProviderConnection
     public DateTimeOffset ConnectedAt { get; set; }
     public DateTimeOffset? RevokedAt { get; set; }
     public Guid CreatedBy { get; set; }
+    public DateTimeOffset? LastVerifiedAt { get; set; }
 }
 
 /// <summary>A single-use OAuth state, stored only as its SHA-256 digest and bound to one tenant and actor.</summary>
@@ -69,6 +70,7 @@ public sealed class CustomerConnectionsDbContext : DbContext
             e.Property(c => c.ConnectedAt).HasColumnName("connected_at");
             e.Property(c => c.RevokedAt).HasColumnName("revoked_at");
             e.Property(c => c.CreatedBy).HasColumnName("created_by");
+            e.Property(c => c.LastVerifiedAt).HasColumnName("last_verified_at");
         });
 
         modelBuilder.Entity<ProviderConnectionState>(e =>

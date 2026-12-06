@@ -3,18 +3,18 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R008, WC149-R009, WC149-R010; work-contracts/WC-167-acceptance-demo-readiness.md WC167-R002
 // Constitutional basis: C-026, C-059, C-063
 
-import { Facebook, ShieldCheck } from 'lucide-react';
-import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { PricingMessage, type PricingNotice } from '@/components/admin/pricing/usePricingCommand';
 import { connectionCall } from '@/lib/provider-connections-call';
 import {
-  problemAction,
-  problemText,
   type ConnectionStart,
   type ProblemAction,
   type ProviderConnection,
+  problemAction,
+  problemText,
 } from '@/lib/provider-connections-client';
+import { Facebook, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConnectionCard } from './ConnectionCard';
 import { isSafeAuthorizationUrl, navigateTo } from './navigate';
 
@@ -82,7 +82,8 @@ export function ConnectionsWorkspace({ initialNotice = null, staff = false }: Pr
     void refresh().then(() => noticeRef.current?.focus());
   }
 
-  const connections = load.kind === 'ready' ? load.connections : [];
+  const connections =
+    load.kind === 'ready' ? load.connections.filter((connection) => connection.provider !== 'youtube') : [];
   const canConnect = !connections.some(
     (connection) => connection.status === 'CONNECTED' || connection.status === 'NEEDS_REPAIR'
   );

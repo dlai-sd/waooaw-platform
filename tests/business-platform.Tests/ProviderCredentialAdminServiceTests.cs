@@ -56,7 +56,7 @@ public sealed class ProviderCredentialAdminServiceTests : IAsyncLifetime
         providers
             .Select(p => p.ProviderName)
             .Should()
-            .BeEquivalentTo("openai", "anthropic", "google", "sarvam", "meta");
+            .BeEquivalentTo("openai", "anthropic", "google", "sarvam", "meta", "youtube");
         providers.Should().OnlyContain(p => p.Credential.Status == "NOT_SET");
         providers
             .Where(p => p.ProviderName != "meta")

@@ -3,9 +3,9 @@ import 'server-only';
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R007, WC149-R008, WC149-R009, WC149-R010; work-contracts/WC-167-acceptance-demo-readiness.md WC167-R002
 // Constitutional basis: C-026, C-059, C-063, C-083
 
-import { NextResponse, type NextRequest } from 'next/server';
 import { logServerFailure, readServerResponse } from '@/lib/server-failure';
 import { readRequestJson } from '@/lib/server-failure-boundary';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localhost:5001';
 const noStore = { 'Cache-Control': 'no-store' } as const;
@@ -17,12 +17,15 @@ const writeWindows = new Map<string, number[]>();
 
 type ConnectionRoute = { operationId: string; method: 'GET' | 'POST'; pattern: RegExp };
 
-// The four operations a customer can perform; the Meta callback has its own route. Nothing else is proxied.
+// The operations a customer can perform; each provider callback has its own route. Nothing else is proxied.
 const connectionRoutes: readonly ConnectionRoute[] = [
   { operationId: 'listConnections', method: 'GET', pattern: /^$/ },
   { operationId: 'startMetaConnection', method: 'POST', pattern: /^meta\/start$/ },
   { operationId: 'revokeConnection', method: 'POST', pattern: new RegExp(`^${uuid}/revoke$`) },
   { operationId: 'publishPost', method: 'POST', pattern: new RegExp(`^${uuid}/publish$`) },
+  { operationId: 'startYouTubeConnection', method: 'POST', pattern: /^youtube\/start$/ },
+  { operationId: 'testYouTubeConnection', method: 'POST', pattern: new RegExp(`^youtube/${uuid}/test$`) },
+  { operationId: 'revokeYouTubeConnection', method: 'POST', pattern: new RegExp(`^youtube/${uuid}/revoke$`) },
 ];
 
 export function connectionRouteFor(method: string, segments: readonly string[]): ConnectionRoute | undefined {
@@ -68,6 +71,8 @@ const knownProblems: Record<string, string> = {
   CONNECTION_INVALID: 'The request was not valid.',
   CONNECTION_RATE_LIMITED: 'Too many requests. Wait before trying again.',
   CONNECTION_UNAVAILABLE: 'Connections are temporarily unavailable.',
+  CONNECTION_READ_REFUSED: 'The provider did not return the account data.',
+  CONNECTION_PROVIDER_NOT_CONFIGURED: 'This connection is not switched on yet.',
 };
 
 // The identity layer refuses a signed-in person who has no active customer membership with these codes; the
@@ -177,23 +182,41 @@ function callbackRedirect(request: NextRequest, query: string): NextResponse {
   });
 }
 
-function failed(request: NextRequest, error: CallbackError): NextResponse {
-  return callbackRedirect(request, `error=${error}`);
+function failed(request: NextRequest, error: CallbackError, provider: CallbackProvider = 'meta'): NextResponse {
+  return callbackRedirect(request, provider === 'meta' ? `error=${error}` : `error=${error}&provider=${provider}`);
 }
+
+type CallbackProvider = 'meta' | 'youtube';
 
 // The Meta redirect URI target. It only ever redirects to /connections with a fixed code; the OAuth code and provider messages are never echoed.
 export async function completeMetaCallback(request: NextRequest, accessToken: string | undefined): Promise<Response> {
+  return completeCallback(request, accessToken, 'meta');
+}
+
+// The YouTube redirect URI target: /api/provider-connections/youtube/callback.
+export async function completeYouTubeCallback(
+  request: NextRequest,
+  accessToken: string | undefined
+): Promise<Response> {
+  return completeCallback(request, accessToken, 'youtube');
+}
+
+async function completeCallback(
+  request: NextRequest,
+  accessToken: string | undefined,
+  provider: CallbackProvider
+): Promise<Response> {
   const query = request.nextUrl.searchParams;
-  if (query.has('error') || query.has('error_reason')) return failed(request, 'denied');
-  if (!accessToken) return failed(request, 'signin_required');
+  if (query.has('error') || query.has('error_reason')) return failed(request, 'denied', provider);
+  if (!accessToken) return failed(request, 'signin_required', provider);
   const code = query.get('code') ?? '';
   const state = query.get('state') ?? '';
-  if (!codePattern.test(code) || !statePattern.test(state)) return failed(request, 'invalid_request');
-  if (!withinConnectionWriteLimit(subjectOf(accessToken))) return failed(request, 'unavailable');
+  if (!codePattern.test(code) || !statePattern.test(state)) return failed(request, 'invalid_request', provider);
+  if (!withinConnectionWriteLimit(subjectOf(accessToken))) return failed(request, 'unavailable', provider);
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${businessPlatformUrl}/api/v1/provider-connections/meta/callback`, {
+    upstream = await fetch(`${businessPlatformUrl}/api/v1/provider-connections/${provider}/callback`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -206,18 +229,22 @@ export async function completeMetaCallback(request: NextRequest, accessToken: st
     });
   } catch (error) {
     logServerFailure('web.provider_connections.callback_failed', error);
-    return failed(request, 'unavailable');
+    return failed(request, 'unavailable', provider);
   }
-  if (upstream.ok) return callbackRedirect(request, 'connected=meta');
-  if (upstream.status === 401 || upstream.status === 403) return failed(request, 'signin_required');
+  if (upstream.ok) return callbackRedirect(request, `connected=${provider}`);
+  if (upstream.status === 401 || upstream.status === 403) return failed(request, 'signin_required', provider);
   if (upstream.status >= 500) {
     logServerFailure('web.provider_connections.callback_failed', new Error('Callback failed'), {
       status: upstream.status,
     });
-    return failed(request, 'unavailable');
+    return failed(request, 'unavailable', provider);
+  }
+  if (upstream.status === 400) {
+    const payload = await upstream.json().catch(() => null);
+    if (payload?.code === 'CONNECTION_NO_LASTING_ACCESS') return failed(request, 'failed', provider);
   }
   if (upstream.status === 400 || upstream.status === 404 || upstream.status === 409 || upstream.status === 410) {
-    return failed(request, 'state_invalid');
+    return failed(request, 'state_invalid', provider);
   }
-  return failed(request, 'failed');
+  return failed(request, 'failed', provider);
 }

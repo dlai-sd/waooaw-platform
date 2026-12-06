@@ -85,7 +85,8 @@ public sealed class ProviderCredentialSchemaTests
                     "https://api.sarvam.ai/v1/chat/completions",
                     "SUBSCRIPTION_KEY",
                     false
-                )
+                ),
+                ("youtube", "AGENT_API", null, null, false)
             );
         (await db.ScalarAsync<long>("SELECT count(*) FROM business.provider_credential_versions"))
             .Should()
