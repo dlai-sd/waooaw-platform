@@ -597,6 +597,46 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.wb-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wb-why-btn {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: .3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.wb-why-btn:hover,
+.wb-why-btn[aria-expanded="true"] {
+  color: var(--blue);
+}
+/* The reason for a field takes the whole row under it, so it never squeezes the label or the value. */
+.wb-business li > .wb-why {
+  grid-column: 1 / -1;
+  margin: 0 0 .25rem;
+  padding: .35rem .6rem;
+  border-inline-start: 2px solid var(--blue);
+  color: var(--muted);
+  font-size: .8rem;
+}
+.wb-business li > .wb-why em {
+  display: block;
+  color: inherit;
+}
 .wb-tune {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

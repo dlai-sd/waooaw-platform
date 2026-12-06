@@ -29,7 +29,7 @@ describe('operationRouteAllowed', () => {
       ['GET', 'calendar'],
       ['GET', `items/${item}/versions`],
       ['PUT', 'mode'],
-      ['PUT', 'layers/RELIGION'],
+      ['PUT', 'maturity'],
       ['PUT', 'platforms/FACEBOOK/answer'],
       ['PUT', 'goals/SKILL_ONE'],
       ['PATCH', `items/${item}`],

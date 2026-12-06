@@ -97,6 +97,9 @@ export type BusinessRow = {
   fieldId?: string;
   /** The line for this field has been confirmed by the customer. */
   confirmed?: boolean;
+  /** Why the platform asks for this, and one example answer, in plain words. */
+  why?: string;
+  example?: string;
   /** Set on a social platform's own row, which the customer answers with present or not present. */
   platformId?: string;
 };

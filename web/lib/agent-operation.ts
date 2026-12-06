@@ -85,6 +85,17 @@ export type ProfileFieldView = {
   required: boolean;
   sensitive: boolean;
   agentRef?: string | null;
+  /** Why the platform asks, and one example answer, in plain words. */
+  why?: string;
+  example?: string;
+};
+export type SavedMaturityView = {
+  state: 'PUBLISHED' | 'IN_PROGRESS';
+  auditScore: number | null;
+  displayLevel: number | null;
+  coverage: string;
+  rows: { id: string; label: string; score: number | null; evidence: string[] }[];
+  assessedAt?: string;
 };
 export type OperationFrame = {
   schemaVersion: string;
@@ -106,6 +117,8 @@ export type OperationFrame = {
   approvalModes: string[];
   /** The one shared list of profile fields; the rows, the pages and the progress all read it. */
   profileFields?: ProfileFieldView[];
+  /** The digital marketing maturity rating the customer last ran, kept by the platform. */
+  maturity?: SavedMaturityView | null;
 };
 export type ItemView = {
   itemId: string;
@@ -224,6 +237,8 @@ export const operationApi = {
   setMode: (relationshipId: string, modeId: ModeId, surface?: string) =>
     call<{ ok: boolean }>(relationshipId, 'PUT', 'mode', { modeId, surface }),
   tourSeen: (relationshipId: string) => call<{ ok: boolean }>(relationshipId, 'POST', 'tour-seen'),
+  saveMaturity: (relationshipId: string, rating: SavedMaturityView) =>
+    call<SavedMaturityView>(relationshipId, 'PUT', 'maturity', rating),
   setLayer: (relationshipId: string, layerId: string, on: boolean) =>
     call<{ layerId: string; on: boolean }>(relationshipId, 'PUT', `layers/${id(layerId)}`, { on, route: 'TOOL' }),
   addLayer: (relationshipId: string, label: string) => call<LayerView>(relationshipId, 'POST', 'layers', { label }),

@@ -14,6 +14,85 @@ const row = (id: string, label: string, given: boolean, required = true): Busine
 });
 
 describe('BusinessPanel', () => {
+  it('explains why a field is asked, with an example, and can be collapsed to leave only its heading', () => {
+    const rows: BusinessRow[] = [
+      {
+        ...row('location', 'Primary location', false),
+        why: 'It tells me where your customers are.',
+        example: 'Viman Nagar, Pune.',
+      },
+      row('plain', 'Plain row', false),
+    ];
+    render(<BusinessPanel evidence={{ lines: [], platforms: [] }} onAdd={async () => true} rows={rows} />);
+
+    expect(screen.queryByText(/It tells me where your customers are/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Why do you ask about Plain row?' })).not.toBeInTheDocument();
+    const why = screen.getByRole('button', { name: 'Why do you ask about Primary location?' });
+    expect(why).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(why);
+    expect(screen.getByText(/It tells me where your customers are/)).toBeInTheDocument();
+    expect(screen.getByText('For example: Viman Nagar, Pune.')).toBeInTheDocument();
+    expect(why).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(why);
+    expect(screen.queryByText(/It tells me where your customers are/)).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: 'Help me understand our business' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByLabelText('What I know')).not.toBeVisible();
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText('What I know')).toBeVisible();
+  });
+
+  it('keeps the rating it runs and shows the saved one again with its date until a new one is run', async () => {
+    const save = jest.fn(async () => undefined);
+    const rows = [row('a', 'Business location', true)];
+    const lines = [
+      'Goal: 40 patients',
+      'Website: https://x.org',
+      'Google listing',
+      'Posting frequency: 3 a week',
+      'Booking by WhatsApp',
+      'Repeat patients',
+      'PAN: ABCDE1234F',
+    ];
+    const savedRating = {
+      state: 'PUBLISHED' as const,
+      auditScore: 5.4,
+      displayLevel: 5,
+      coverage: '8/10',
+      rows: [{ id: 'ONLINE_PRESENCE', label: 'Online presence', score: 6, evidence: ['Website: x'] }],
+      assessedAt: '2026-12-06T10:00:00Z',
+    };
+    const { rerender } = render(
+      <BusinessPanel evidence={{ lines: [], platforms: [] }} onAdd={async () => true} rows={rows} saved={savedRating} />
+    );
+
+    expect(screen.getByText('Digital marketing maturity: 5.4 of 10 (level 5)')).toBeInTheDocument();
+    expect(screen.getByText(/last run 6 Dec 2026/)).toBeInTheDocument();
+
+    rerender(
+      <BusinessPanel
+        evidence={{ lines, platforms: ['Instagram'] }}
+        onAdd={async () => true}
+        onSaveMaturity={save}
+        rows={rows}
+        saved={savedRating}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Check I have enough' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Run my digital marketing assessment' }));
+    });
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]).toEqual([expect.objectContaining({ coverage: expect.stringMatching(/^\d+\/10$/) })]);
+    expect(screen.queryByText(/last run/)).not.toBeInTheDocument();
+  });
+
   it('runs the digital marketing assessment after the sufficiency check passes and shows the evidence it used', () => {
     const rows = [row('a', 'Business location', true), row('b', 'Website', true, false)];
     render(

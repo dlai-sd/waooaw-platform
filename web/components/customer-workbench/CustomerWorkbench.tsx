@@ -12,6 +12,7 @@ import { useRegisterPanelSlots } from '@/components/conversation/PanelSlots';
 import { operationApi, shiftMonth, type LayerView, type OperationFrame } from '@/lib/agent-operation';
 import { lockAllPassing, lockPage, runCheck, savePage, type ActionContext } from '@/lib/workbench/actions';
 import { fieldLine, isoDate } from '@/lib/workbench/grammar';
+import type { MaturityResult } from '@/lib/workbench/maturity';
 import { setWorkTool, useWorkTool, type WorkTool } from '@/lib/workbench/tool';
 import { buildModel, pageById } from '@/lib/workbench/model';
 import type { CheckResult, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
@@ -325,6 +326,19 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     [relationshipId, reload]
   );
 
+  // The rating the customer runs is kept, so it is still there after sign-out.
+  const saveMaturity = useCallback(
+    async (rating: MaturityResult): Promise<void> => {
+      const kept = await operationApi.saveMaturity(relationshipId, rating);
+      if (!kept.ok) {
+        setNotice('The rating is shown here but could not be saved. Run it again to save it.');
+        return;
+      }
+      await reload();
+    },
+    [relationshipId, reload]
+  );
+
   const approveGoal = useCallback(
     async (skillId: string) => {
       setBusy(true);
@@ -457,7 +471,9 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
           evidence={model.evidence}
           onAdd={addDetail}
           onAnswerPlatform={answerPlatform}
+          onSaveMaturity={saveMaturity}
           rows={model.business}
+          saved={frame.maturity ?? null}
         />
       ) : shownTool === 'tune' ? (
         <TunePanel

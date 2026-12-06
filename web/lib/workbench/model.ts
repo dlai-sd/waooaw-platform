@@ -292,6 +292,8 @@ function businessRows(inputs: ModelInputs): BusinessRow[] {
       addPrefix: field.label,
       fieldId: field.fieldId,
       confirmed: line?.state === 'CONFIRMED',
+      why: field.why,
+      example: field.example,
     };
   });
   for (const platform of inputs.frame.platforms)
