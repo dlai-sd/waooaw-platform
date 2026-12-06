@@ -298,9 +298,12 @@ const PRESENCE_WORDS: Record<string, string> = {
 };
 
 export function presenceWord(presence: string): string {
+  // NOT_YET_CONNECTABLE is a "present" answer on a platform that cannot be connected yet; it is answered, not missing.
   return (
     PRESENCE_WORDS[presence] ??
-    (presence.startsWith('CONNECTED') || presence === 'NEEDS_REPAIR' ? 'present' : 'not answered')
+    (presence.startsWith('CONNECTED') || presence === 'NEEDS_REPAIR' || presence === 'NOT_YET_CONNECTABLE'
+      ? 'present'
+      : 'not answered')
   );
 }
 

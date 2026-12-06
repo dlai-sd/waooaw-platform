@@ -29,6 +29,7 @@ import {
   parseProfile,
   parseTitled,
   presenceFromWord,
+  presenceWord,
   setFieldLine,
 } from './grammar';
 import type { CheckResult, WbPage, WorkbenchModel } from './types';
@@ -228,7 +229,7 @@ export async function lockPage(page: WbPage, text: string, ctx: ActionContext): 
           if (
             platform &&
             answer &&
-            (platform.presence === 'UNANSWERED' || presenceWordOf(platform.presence) !== row.word.toLowerCase())
+            (platform.presence === 'UNANSWERED' || presenceWord(platform.presence) !== row.word.toLowerCase())
           )
             await must(operationApi.answerPlatform(ctx.relationshipId, platform.platformId, answer));
         }
@@ -240,16 +241,6 @@ export async function lockPage(page: WbPage, text: string, ctx: ActionContext): 
   } catch (error) {
     return failed(error);
   }
-}
-
-function presenceWordOf(presence: string): string {
-  return presence === 'PRESENT'
-    ? 'present'
-    : presence === 'NOT_PRESENT'
-      ? 'not present'
-      : presence === 'PUBLIC_ONLY'
-        ? 'public only'
-        : 'not answered';
 }
 
 export type BatchResult = {

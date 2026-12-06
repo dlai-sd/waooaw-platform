@@ -309,6 +309,21 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     [relationshipId, reload]
   );
 
+  // WC197-R015: the customer says whether the business is on a platform, with the platform call the Platforms page uses.
+  const answerPlatform = useCallback(
+    async (platformId: string, answer: 'PRESENT' | 'NOT_PRESENT'): Promise<boolean> => {
+      const answered = await operationApi.answerPlatform(relationshipId, platformId, answer);
+      if (!answered.ok) {
+        setNotice(answered.problem.detail ?? 'That did not work. Nothing was changed.');
+        return false;
+      }
+      setNotice('Noted. You can change it any time on the platforms page.');
+      await reload();
+      return true;
+    },
+    [relationshipId, reload]
+  );
+
   const approveGoal = useCallback(
     async (skillId: string) => {
       setBusy(true);
@@ -437,7 +452,12 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
       {shownTool === 'who' ? (
         <WhoAmIPanel onTool={setWorkTool} />
       ) : shownTool === 'business' ? (
-        <BusinessPanel evidence={model.evidence} onAdd={addDetail} rows={model.business} />
+        <BusinessPanel
+          evidence={model.evidence}
+          onAdd={addDetail}
+          onAnswerPlatform={answerPlatform}
+          rows={model.business}
+        />
       ) : shownTool === 'tune' ? (
         <TunePanel
           onDecide={(id, accept) => void decideTuning(id, accept)}

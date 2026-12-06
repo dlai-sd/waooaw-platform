@@ -127,7 +127,7 @@
   inline-size: 9.5rem;
 }
 .wb-table :is(th, td):last-child {
-  inline-size: 10.5rem;
+  inline-size: 13rem;
 }
 .wb-row-month {
   background: color-mix(in srgb, var(--blue) 8%, transparent);
@@ -168,6 +168,11 @@
 }
 .wb-state {
   display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  vertical-align: middle;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: .05rem .55rem;
   border: 0;
   border-radius: 999px;
@@ -605,6 +610,15 @@
   .wb-tune {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* On a narrow page the detail wraps under its label instead of squeezing the label into a few letters per line. */
+  .wb-business li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wb-business li small {
+    grid-column: 2;
+    max-inline-size: none;
+    white-space: normal;
+  }
 }
 
 /* WC197-R018: open files as tabs */
@@ -659,6 +673,13 @@
   display: flex;
   gap: .4rem;
   padding-block-end: .25rem;
+}
+/* A fieldset carries the platform question's group name; it has no frame of its own. */
+fieldset.wb-platform-answer {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0 .25rem;
+  border: 0;
 }
 .wb-detail-add input {
   flex: 1 1 0;

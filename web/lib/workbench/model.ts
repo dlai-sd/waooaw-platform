@@ -304,8 +304,17 @@ const BUSINESS_DIMENSIONS: { id: string; label: string; match: RegExp; required:
 
 function businessRows(inputs: ModelInputs): BusinessRow[] {
   const lines = inputs.labels.filter((label) => label.state !== 'HIDDEN').map((label) => label.title);
+  // A line the customer added starts with its own row's label, so it belongs to that row only; the word match is for
+  // the agent's lines and ignores a line that already belongs to another row (a customers line that says "clinic").
+  const prefixed = (line: string, label: string) => line.toLowerCase().startsWith(`${label.toLowerCase()}:`);
+  const platformLine = (line: string) =>
+    inputs.frame.platforms.some((platform) => line.toLowerCase().startsWith(`${platform.label.toLowerCase()} `));
+  const owned = (line: string) =>
+    platformLine(line) || BUSINESS_DIMENSIONS.some((dimension) => prefixed(line, dimension.label));
   const rows: BusinessRow[] = BUSINESS_DIMENSIONS.map((dimension) => {
-    const found = lines.find((line) => dimension.match.test(line));
+    const found =
+      lines.find((line) => prefixed(line, dimension.label)) ??
+      lines.find((line) => !owned(line) && dimension.match.test(line));
     return {
       id: dimension.id,
       label: dimension.label,
@@ -326,6 +335,7 @@ function businessRows(inputs: ModelInputs): BusinessRow[] {
           ? ''
           : `${presenceWord(platform.presence)}${platform.accountName ? ` · ${platform.accountName}` : ''}`,
       addPrefix: null,
+      platformId: platform.platformId,
     });
   // A platform the business is on also needs its link, how often it posts and what is spent on ads there.
   for (const platform of inputs.frame.platforms) {

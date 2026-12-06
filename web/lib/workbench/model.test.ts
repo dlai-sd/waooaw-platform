@@ -237,6 +237,40 @@ describe('the workbench model', () => {
     });
   });
 
+  it('keeps a customer-added line on its own row even when its words match another row', () => {
+    const model = buildModel(
+      inputs({
+        labels: [
+          item({
+            itemId: 'c',
+            kind: 'PROFILE_LABEL',
+            title: 'Prospective customers: Families within 5 km of the clinic',
+          }),
+        ],
+      })
+    );
+    const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
+    expect(byId.customers.given).toBe(true);
+    expect(byId.domain.given).toBe(false);
+  });
+
+  it('does not count a social platform link as the business website or posting frequency', () => {
+    const frame = readyFrame();
+    const platform = frame.platforms[0];
+    const model = buildModel(
+      inputs({
+        frame,
+        labels: [
+          item({ itemId: 'w', kind: 'PROFILE_LABEL', title: `${platform.label} link: https://example.org/a` }),
+          item({ itemId: 'f', kind: 'PROFILE_LABEL', title: `${platform.label} posting frequency: 3 a week` }),
+        ],
+      })
+    );
+    const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
+    expect(byId.website.given).toBe(false);
+    expect(byId.frequency.given).toBe(false);
+  });
+
   it('asks for the link, posting frequency and ad budget of every platform the business is on', () => {
     const frame = readyFrame();
     const model = buildModel(inputs({ frame }));

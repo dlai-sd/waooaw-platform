@@ -100,7 +100,12 @@ export function ProtectedAppShell({
   workspaceLayout?: WorkspaceLayoutPreferencesV1;
 }) {
   const pathname = usePathname();
-  const [navigationExpanded, setNavigationExpanded] = useState(workspaceLayout?.navigationVisibility === 'VISIBLE');
+  // WC197-R003: hidden until the customer opens it. The stored VISIBLE is only the server default (nothing writes it),
+  // so the choice that counts is the one this browser saved when the customer last opened or hid the navigation.
+  const [navigationExpanded, setNavigationExpanded] = useState(false);
+  useEffect(() => {
+    if (localStorage.getItem('waooaw:navigation-expanded') === 'true') setNavigationExpanded(true);
+  }, []);
   const navigationOpener = useRef<HTMLButtonElement>(null);
   const navigationHide = useRef<HTMLButtonElement>(null);
   // The navigation is hidden until it is asked for; focus follows the control that changed it.

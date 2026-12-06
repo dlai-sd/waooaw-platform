@@ -93,6 +93,8 @@ export type BusinessRow = {
   given: boolean;
   detail: string;
   addPrefix: string | null;
+  /** Set on a social platform's own row, which the customer answers with present or not present. */
+  platformId?: string;
 };
 
 export type GoalAction = { skillId: string; label: string };

@@ -49,6 +49,25 @@ describe('BusinessPanel', () => {
     expect(within(report).getByText(/No AI was\s+used/)).toBeInTheDocument();
   });
 
+  it('lets the customer answer whether the business is on a platform from its own row', () => {
+    const answer = jest.fn(async () => true);
+    render(
+      <BusinessPanel
+        evidence={{ lines: [], platforms: [] }}
+        onAdd={async () => true}
+        onAnswerPlatform={answer}
+        rows={[{ ...row('platform:p1', 'Facebook', false), addPrefix: null, platformId: 'p1' }]}
+      />
+    );
+    const group = screen.getByRole('group', { name: 'Is your business on Facebook?' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Not on it' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'We are on it' }));
+    expect(answer.mock.calls).toEqual([
+      ['p1', 'NOT_PRESENT'],
+      ['p1', 'PRESENT'],
+    ]);
+  });
+
   it('says what is still missing and keeps the assessment off while something required is missing', () => {
     render(
       <BusinessPanel

@@ -186,11 +186,13 @@ function AddDetail({
 export function BusinessPanel({
   rows,
   onAdd,
+  onAnswerPlatform,
   evidence,
 }: {
   rows: BusinessRow[];
   evidence: MaturityEvidence;
   onAdd: (prefix: string, value: string) => Promise<boolean>;
+  onAnswerPlatform?: (platformId: string, answer: 'PRESENT' | 'NOT_PRESENT') => Promise<boolean>;
 }) {
   const [result, setResult] = useState<ReturnType<typeof assessBusiness> | null>(null);
   const [assessment, setAssessment] = useState<MaturityResult | null>(null);
@@ -211,6 +213,24 @@ export function BusinessPanel({
             <span>{row.label}</span>
             <small>{row.given ? row.detail || 'Given' : row.required ? 'Needed' : 'Helpful'}</small>
             {!row.given && row.addPrefix !== null ? <AddDetail onAdd={onAdd} row={row} /> : null}
+            {!row.given && row.platformId && onAnswerPlatform ? (
+              <fieldset className="wb-detail-add wb-platform-answer" aria-label={`Is your business on ${row.label}?`}>
+                <button
+                  className="wb-btn"
+                  onClick={() => void onAnswerPlatform(row.platformId as string, 'PRESENT')}
+                  type="button"
+                >
+                  We are on it
+                </button>
+                <button
+                  className="wb-btn"
+                  onClick={() => void onAnswerPlatform(row.platformId as string, 'NOT_PRESENT')}
+                  type="button"
+                >
+                  Not on it
+                </button>
+              </fieldset>
+            ) : null}
           </li>
         ))}
       </ul>

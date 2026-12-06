@@ -3950,8 +3950,30 @@ select:focus-visible,
   .side-navigation {
     display: none;
   }
-  .main-content {
+  .main-content,
+  .app-shell-customer .main-content,
+  .app-shell-founder .main-content {
     grid-column: 1;
+  }
+  /* WC197-R013: on a phone the four tools get their own row under the logo and controls, so they stay reachable. */
+  .app-shell-customer:has(.work-tools) {
+    --topbar-height: 120px;
+  }
+  .app-topbar:has(.work-tools) {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+  .app-topbar:has(.work-tools) .app-topbar-start {
+    order: 1;
+  }
+  .app-topbar:has(.work-tools) .app-topbar-end {
+    order: 2;
+  }
+  .app-topbar .work-tools {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
   }
   .public-intro {
     grid-template-columns: minmax(0, 1fr);
