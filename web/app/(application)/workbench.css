@@ -571,6 +571,9 @@
   padding: 0;
   list-style: none;
 }
+.wb-business[hidden] {
+  display: none;
+}
 .wb-business li {
   display: grid;
   grid-template-columns: auto minmax(0, 11rem) minmax(0, 1fr) auto;
