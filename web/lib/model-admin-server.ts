@@ -14,9 +14,10 @@ const maximumBodyLength = 4096;
 
 type ModelRoute = { method: 'GET' | 'POST' | 'PATCH' | 'DELETE'; pattern: RegExp };
 
-// The four operations of the Founder's model list; nothing else is ever proxied.
+// The Founder's model list operations and the provider's live model list; nothing else is ever proxied.
 const modelRoutes: readonly ModelRoute[] = [
   { method: 'GET', pattern: /^$/ },
+  { method: 'GET', pattern: new RegExp(`^provider-list/${uuid}$`) },
   { method: 'POST', pattern: /^$/ },
   { method: 'PATCH', pattern: new RegExp(`^${uuid}$`) },
   { method: 'DELETE', pattern: new RegExp(`^${uuid}$`) },

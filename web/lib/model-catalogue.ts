@@ -189,3 +189,44 @@ export const draftFromCatalogue = (model: CatalogueModel) => ({
   costTier: model.costTier,
   guidance: model.guidance,
 });
+
+/** A model the provider itself lists right now (its id and, where it gives one, its name). */
+export type LiveModel = { id: string; displayName: string | null };
+
+export type KnownModel = {
+  id: string;
+  label: string;
+  /** Present only when a reviewed entry with a published price matches this model id. */
+  reviewed?: CatalogueModel;
+  fill: Partial<ReturnType<typeof draftFromCatalogue>>;
+};
+
+// With a live list the provider decides which models exist; a reviewed entry adds the price and cost level for the same id.
+// A live model with no reviewed entry fills name, version and address only, because a model list carries no price.
+export function knownModelsFrom(providerName: string | undefined, live: LiveModel[] | null): KnownModel[] {
+  const reviewed = modelsFor(providerName);
+  if (live === null)
+    return reviewed.map((model) => ({
+      id: model.id,
+      label: `${model.displayName} (${model.id})`,
+      reviewed: model,
+      fill: draftFromCatalogue(model),
+    }));
+  const endpointUrl = reviewed[0]?.endpointUrl;
+  return live.map((entry) => {
+    const match = reviewed.find((model) => model.id === entry.id);
+    return {
+      id: entry.id,
+      label: `${match?.displayName ?? entry.displayName ?? entry.id} (${entry.id})`,
+      reviewed: match,
+      fill: match
+        ? draftFromCatalogue(match)
+        : {
+            displayName: (entry.displayName ?? entry.id).slice(0, 80),
+            version: entry.id,
+            guidance: '',
+            ...(endpointUrl ? { endpointUrl } : {}),
+          },
+    };
+  });
+}

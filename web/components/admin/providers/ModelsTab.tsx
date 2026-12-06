@@ -18,7 +18,7 @@ import {
   type ModelSummary,
 } from '@/lib/model-admin-client';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
-import { draftFromCatalogue, modelsFor } from '@/lib/model-catalogue';
+import { knownModelsFrom, type LiveModel } from '@/lib/model-catalogue';
 
 type Draft = {
   providerId: string;
@@ -72,13 +72,39 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
   const [choice, setChoice] = useState('');
-  const knownModels = modelsFor(llmProviders.find((provider) => provider.id === draft.providerId)?.providerName);
+  const [live, setLive] = useState<{ models: LiveModel[] | null; note: string }>({ models: null, note: '' });
+  const provider = llmProviders.find((entry) => entry.id === draft.providerId);
+  const knownModels = knownModelsFrom(provider?.providerName, live.models);
   const chosen = knownModels.find((model) => model.id === choice);
+
+  // The provider's own current list is read with the key saved for it; without one the reviewed list is shown instead.
+  useEffect(() => {
+    if (!draft.providerId) return;
+    let current = true;
+    setLive({ models: null, note: '' });
+    void modelCall<{ models: LiveModel[] }>('GET', `/provider-list/${draft.providerId}`).then((result) => {
+      if (!current) return;
+      if (result.ok && Array.isArray(result.data?.models)) {
+        setLive({ models: result.data.models, note: '' });
+      } else {
+        const why = result.ok
+          ? undefined
+          : result.problem.code === 'MODEL_LIST_NO_CREDENTIAL'
+            ? result.problem.detail
+            : modelProblemText(result.problem);
+        setLive({ models: null, note: `${why ?? 'The live list could not be read.'} Showing the reviewed list.` });
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [draft.providerId]);
+
   // Choosing a known model fills the form; every filled value can still be changed before the model is added.
   function chooseKnown(id: string) {
     setChoice(id);
     const model = knownModels.find((entry) => entry.id === id);
-    if (model) setDraft((current) => ({ ...current, ...draftFromCatalogue(model) }));
+    if (model) setDraft((current) => ({ ...current, ...model.fill }));
   }
 
   function edit(model: ModelSummary) {
@@ -243,15 +269,20 @@ export function ModelsTab({ providers }: { providers: ProviderSummary[] }) {
                 <option value="">I will type it myself</option>
                 {knownModels.map((model) => (
                   <option key={model.id} value={model.id}>
-                    {model.displayName} ({model.id})
+                    {model.label}
                   </option>
                 ))}
               </select>
             </label>
             <small className="workbench-hint">
-              {chosen
-                ? `Filled from the provider's published documentation (${chosen.source}), read on ${chosen.checkedOn}. Check it, change anything, then add.`
-                : 'Pick one to fill the name, version, address, cost level and cost note. You can still change them.'}
+              {chosen?.reviewed
+                ? `Filled from the provider's published documentation (${chosen.reviewed.source}), read on ${chosen.reviewed.checkedOn}. Check it, change anything, then add.`
+                : chosen
+                  ? 'Name, version and address are filled from the provider’s live list. It lists no price, so set the cost level yourself.'
+                  : live.models
+                    ? `This is ${provider?.displayName ?? 'the provider'}’s own list, read just now. Pick one to fill the form; you can still change it.`
+                    : live.note ||
+                      'Pick one to fill the name, version, address, cost level and cost note. You can still change them.'}
             </small>
           </div>
         ) : null}

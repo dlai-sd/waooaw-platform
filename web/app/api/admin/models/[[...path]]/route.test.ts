@@ -61,12 +61,16 @@ describe('Founder model list proxy route', () => {
     expect((await POST(request('POST', '', '{"displayName":"A"}'), context([]))).status).toBe(200);
     expect((await PATCH(request('PATCH', modelId, '{"enabled":true}'), context([modelId]))).status).toBe(200);
     expect((await DELETE(request('DELETE', modelId), context([modelId]))).status).toBe(204);
+    expect((await GET(request('GET', `provider-list/${modelId}`), context(['provider-list', modelId]))).status).toBe(
+      200
+    );
 
     expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
       'GET http://localhost:5001/api/v1/admin/models',
       'POST http://localhost:5001/api/v1/admin/models',
       `PATCH http://localhost:5001/api/v1/admin/models/${modelId}`,
       `DELETE http://localhost:5001/api/v1/admin/models/${modelId}`,
+      `GET http://localhost:5001/api/v1/admin/models/provider-list/${modelId}`,
     ]);
   });
 

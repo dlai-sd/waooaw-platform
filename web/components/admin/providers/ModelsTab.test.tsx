@@ -34,9 +34,50 @@ function respond(status: number, body: unknown) {
 
 describe('ModelsTab', () => {
   beforeEach(() => {
-    global.fetch = jest.fn((_url: RequestInfo | URL, init?: RequestInit) =>
-      init?.method === 'GET' || init?.method === undefined ? respond(200, [model]) : respond(201, model)
+    global.fetch = jest.fn((url: RequestInfo | URL, init?: RequestInit) =>
+      String(url).includes('/provider-list/')
+        ? respond(409, { code: 'MODEL_LIST_NO_CREDENTIAL', detail: "Save this provider's key to see its live models." })
+        : init?.method === 'GET' || init?.method === undefined
+          ? respond(200, [model])
+          : respond(201, model)
     ) as typeof fetch;
+  });
+
+  it('lists the provider’s live models, fills a reviewed one with its price and a new one without', async () => {
+    const live = {
+      providerName: 'google',
+      models: [
+        { id: 'gemini-4-hydrogen', displayName: 'Gemini 4 Hydrogen' },
+        { id: 'gemini-9-new', displayName: 'Gemini 9 New' },
+      ],
+    };
+    global.fetch = jest.fn((url: RequestInfo | URL) =>
+      String(url).includes('/provider-list/p-llm') ? respond(200, live) : respond(200, [model])
+    ) as typeof fetch;
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+    await screen.findByText(/own list, read just now/);
+
+    const known = screen.getByLabelText('Known model') as HTMLSelectElement;
+    expect(Array.from(known.options).map((option) => option.value)).toEqual(['', 'gemini-4-hydrogen', 'gemini-9-new']);
+
+    fireEvent.change(known, { target: { value: 'gemini-4-hydrogen' } });
+    expect(screen.getByLabelText('Cost level')).toHaveValue('FREE');
+
+    fireEvent.change(known, { target: { value: 'gemini-9-new' } });
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 9 New');
+    expect(screen.getByLabelText('Version')).toHaveValue('gemini-9-new');
+    expect(screen.getByText(/lists no price, so set the cost level yourself/)).toBeInTheDocument();
+  });
+
+  it('says why the live list is missing and shows the reviewed list instead', async () => {
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+
+    expect(
+      await screen.findByText(/Save this provider's key to see its live models\. Showing the reviewed list\./)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Gemini 4 Carbon/ })).toBeInTheDocument();
   });
 
   it('lists the models in plain words and offers only language model providers when adding', async () => {
