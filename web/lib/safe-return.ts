@@ -1,7 +1,7 @@
 // Implements: architecture/reference/ux/hybrid-ui-acceptance-contract.md §UX-SHELL-04
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
-const allowedPath = /^\/(home|profile|settings|professionals\/mine|relationships\/[0-9a-f-]+)$/i;
+const allowedPath = /^\/(home|profile|settings|connections|professionals\/mine|relationships\/[0-9a-f-]+)$/i;
 const marketplaceParameters = new Set([
   'professionalType',
   'version',
