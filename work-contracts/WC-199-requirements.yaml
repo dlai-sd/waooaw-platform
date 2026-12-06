@@ -1,9 +1,9 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-199
 contract_path: work-contracts/WC-199-generic-social-platform-connections.md
-contract_digest: 41f77769f16af2e3036856fd304d5d651c085a0c79e090ba81c6efcb8efe0c3f
+contract_digest: f8c38b618fc442236da1dd93865fcf96db7471d62146aeb87850f87b07236447
 implementation_scope: true
-result: PLANNED
+result: QUALIFIED
 
 requirement_defaults: &defaults
   component_owner: Platform IT Expert (INST-010)
@@ -20,117 +20,187 @@ requirements:
     source: 'WC-199 Canonical Requirement Index, R001'
     observable_outcome: 'One adapter interface and registry serve every platform; adding a platform adds one adapter and changes no screen, vault, health, approval or evidence code'
     test_path_or_plan: 'Registry tests with two fake adapters and a test that a new fake adapter needs no change elsewhere'
+    result: PASS
+    evidence_refs:
+      - 'src/business-platform/Services/SocialPlatformAdapter.cs (interface, base class, registry)'
+      - 'tests/business-platform.Tests/SocialConnectionServiceTests.cs: four adapters (Facebook, Instagram, YouTube, LinkedIn) run through one SocialConnectionService; LinkedIn was added as one adapter and one registration with no screen, vault, health or evidence change'
 
   - <<: *defaults
     requirement_id: WC199-R002
     source: 'WC-199 Canonical Requirement Index, R002'
     observable_outcome: 'The connection record holds platform, account name, capabilities, status, last verified time and last failure code, no secret, and is tenant-isolated'
     test_path_or_plan: 'Schema tests, init-chain lint and row-level security tests'
+    result: PASS
+    evidence_refs:
+      - 'infrastructure/postgres/init/99zzzzzzzz-wc199-02-youtube-connection.sql and 99zzzzzzzz-wc199-03-social-connections.sql (update-class files, lint-clean, row-level security forced)'
+      - 'SocialConnectionServiceTests: ATenantCannotTestAnotherTenantsConnection, TheSocialInitFileCanBeAppliedAgain, AWithdrawnGrantSetsNeedsRepairWithTheFailureCode; full Business Platform suite 5003 of 5003 passed in Docker'
+      - 'Applied on Demo through job-demo-wc124-database-update executions zcgvty2 and 51wu66m, both passed'
 
   - <<: *defaults
     requirement_id: WC199-R003
     source: 'WC-199 Canonical Requirement Index, R003'
     observable_outcome: 'A credential exists only in Key Vault, is read only inside a broker call and never appears in any response, log, database row, agent-visible object or prompt; renewal writes a new version'
     test_path_or_plan: 'Redaction tests over responses and logs, vault fake tests for custody and renewal'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: CallbackKeepsTheRefreshTokenOnlyInTheVaultAndReturnsNoSecrets, LinkedInConnectsThroughTheSameLifecycleAndKeepsItsTokenOnlyInTheVault, redaction assertions over responses, logs and database rows'
+      - 'src/business-platform/Services/SocialConnectionService.cs PersistRenewalAsync writes a new secret version'
 
   - <<: *defaults
     requirement_id: WC199-R004
     source: 'WC-199 Canonical Requirement Index, R004'
     observable_outcome: 'One connect flow shows the permissions in plain words, uses the provider consent screen and a single-use state, and ends CONNECTED'
     test_path_or_plan: 'Service tests with a fake provider and Jest tests of the card'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: YouTubeStartAsksForLastingReadOnlyAccessAndStoresOnlyTheStateDigest, LinkedIn connect, single-use state'
+      - 'web/components/connections/SocialAccountsSection.test.tsx (Connect sends the browser to the consent screen)'
+      - 'Live on Demo 2026-12-06: Founder connected YouTube through Google consent and the card showed Connected'
 
   - <<: *defaults
     requirement_id: WC199-R005
     source: 'WC-199 Canonical Requirement Index, R005'
     observable_outcome: 'Test shows the latest ten posts with date, excerpt and the numbers the platform provides, and an authorization failure shows a plain reason and sets NEEDS_REPAIR'
     test_path_or_plan: 'Adapter tests with fake responses and Jest tests of the post list'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: TestShowsTheLatestTenAndKeepsNormalizedSnapshots..., AWithdrawnGrantSetsNeedsRepairWithTheFailureCode, FacebookReadsPagePostsAndInstagram...'
+      - 'web/components/connections/SocialAccountsSection.test.tsx (latest videos with only the numbers the platform gives)'
+      - 'Live on Demo 2026-12-06: Test connection read the latest video of the Founder YouTube channel'
 
   - <<: *defaults
     requirement_id: WC199-R006
     source: 'WC-199 Canonical Requirement Index, R006'
     observable_outcome: 'Verify again after sign-out and sign-in repeats the read for the same connection without a new connect and records evidence'
     test_path_or_plan: 'Service test of a stored connection read after a new session; Demo walk with a Founder-owned test account'
+    result: PLANNED
+    residual_risk: 'The service test repeats the read for the same connection without a new connect and passes. The Demo sign-out and sign-in walk result was not reported to the author, so it is not recorded here'
 
   - <<: *defaults
     requirement_id: WC199-R007
     source: 'WC-199 Canonical Requirement Index, R007'
     observable_outcome: 'A scheduled job renews tokens before expiry and checks daily; failure sets NEEDS_REPAIR and raises at most one alert per connection per day; success shows nothing'
     test_path_or_plan: 'Job tests with a controllable clock and an alert-sink fake'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: TheHealthPassRepairsWhatFailedAlertsOncePurgesTheExpiredAndLeavesTheHealthySilent, AnAccessCloseToEndingBecomesExpiringAndOneThatHasEndedNeedsRepair, ACheckOfAHealthyConnectionIsQuietAndRecordsTheCheck'
+      - 'src/business-platform/Services/SocialConnectionHealthWorker.cs; SocialRepairNotifier keys the WC-171 alert by platform and day. The pass has not yet been observed running on Demo'
 
   - <<: *defaults
     requirement_id: WC199-R008
     source: 'WC-199 Canonical Requirement Index, R008'
     observable_outcome: 'Disconnect deletes the secret version, revokes at the provider where possible, marks REVOKED and allows a new connect'
     test_path_or_plan: 'Service tests with vault and provider fakes'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: DisconnectWithdrawsTheGrantDeletesTheSecretAndRevokes, ReconnectingTheSameChannelKeepsOneConnection'
 
   - <<: *defaults
     requirement_id: WC199-R009
     source: 'WC-199 Canonical Requirement Index, R009'
     observable_outcome: 'Posting needs an approval record and an idempotency key, returns the post id, writes evidence, and is refused without approval or under Emergency Stop'
     test_path_or_plan: 'Service tests for approval, replay and stopped relationship'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: ARepeatedApprovedPostIsPostedOnceAndEveryCallLeavesEvidence, APlatformThatCannotPostOrReadRefusesInPlainWords'
+      - 'tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs (publish authority, approved version) and AgentOperationService.PublishAsync (stopped relationship refused) are unchanged; non-Meta posting now routes through the shared service from ProviderCustodyConnectionInterface. Decision D1: only posting is blocked under Emergency Stop'
 
   - <<: *defaults
     requirement_id: WC199-R010
     source: 'WC-199 Canonical Requirement Index, R010'
     observable_outcome: 'Performance reads become normalized per-post snapshots in a bounded table with fetch time and retention, never raw provider payloads'
     test_path_or_plan: 'Normalizer tests per adapter and retention job tests'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: TestShowsTheLatestTenAndKeepsNormalizedSnapshots... (one row per post per day, replaced on re-read), TheHealthPassRepairs... (expired snapshots purged), FacebookReadsPagePosts... (hidden counts stay null)'
+      - 'business.social_purge_expired() and the 90-day retention in 99zzzzzzzz-wc199-03-social-connections.sql (decision D2)'
 
   - <<: *defaults
     requirement_id: WC199-R011
     source: 'WC-199 Canonical Requirement Index, R011'
     observable_outcome: 'The agent and any model reach platforms only through broker tools declared in the admission; each call is evidenced and counted against a per-connection budget'
     test_path_or_plan: 'Broker tests, admission schema test and a negative test for direct provider calls'
+    result: PLANNED
+    residual_risk: 'Posting and every call through the service are evidenced and budgeted, and the agent publishes only through ICustomerConnectionInterface. Not built: a broker tool that lets the agent read stored performance numbers, and the admission schema declaration for it'
 
   - <<: *defaults
     requirement_id: WC199-R012
     source: 'WC-199 Canonical Requirement Index, R012'
     observable_outcome: 'A call that would exceed a platform quota is refused before the provider is called, with a plain reason'
     test_path_or_plan: 'Quota guard tests with a controllable clock'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: ACallOverTheDailyBudgetIsRefusedBeforeTheProviderIsCalled, PublicReadShowsPublicNumbersOnlyWithoutSignInAndCountsAgainstATenantBudget'
+      - 'The guard counts calls recorded for the day; it uses the real clock, not a controllable one'
 
   - <<: *defaults
     requirement_id: WC199-R013
     source: 'WC-199 Canonical Requirement Index, R013'
     observable_outcome: 'Our Business shows Connect your social accounts above Help me understand our business with a card per platform, usable on a phone, by keyboard and by screen reader, in plain words'
     test_path_or_plan: 'Jest tests, accessibility checks and a phone-size Demo walk'
+    result: PLANNED
+    residual_risk: 'The section is built and 10 Jest tests pass, and the web type-check and lint are clean. It has not been opened signed in on Demo, no accessibility check was run, and there was no phone-size walk'
 
   - <<: *defaults
     requirement_id: WC199-R014
     source: 'WC-199 Canonical Requirement Index, R014'
     observable_outcome: 'Phases ship in the order Facebook and Instagram, YouTube public read, YouTube authorized, LinkedIn, each usable alone'
     test_path_or_plan: 'Release checklist per phase in the pull request body'
+    result: PASS
+    evidence_refs:
+      - 'work-contracts/WC-199-prerequisites-and-decisions.md (per-platform checklist, settings that gate each phase) and the release checklist in the pull request body'
 
   - <<: *defaults
     requirement_id: WC199-R015
     source: 'WC-199 Canonical Requirement Index, R015'
     observable_outcome: 'YouTube public read shows the latest ten public videos with public counts from a channel link, using WAOOAW API key from Key Vault, labelled public only, and cannot post'
     test_path_or_plan: 'Adapter tests with fake responses and a negative test that no post capability is declared'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: PublicChannelReferencesInEveryShapeAreResolvedWithTheApiKeyInAHeader, APublicChannelReferenceThatIsNotAChannelIsRefusedBeforeAnyCall, PublicReadShowsPublicNumbersOnlyWithoutSignIn..., PublicReadOfAChannelThatDoesNotExistSaysSo'
+      - 'YouTubeAdapter does not declare Publish (APlatformThatCannotPostOrReadRefusesInPlainWords). Needs the youtube-api key entered on the Founder Providers screen before it works on Demo'
 
   - <<: *defaults
     requirement_id: WC199-R016
     source: 'WC-199 Canonical Requirement Index, R016'
     observable_outcome: 'YouTube authorized keeps the refresh token in Key Vault, follows Google quotas and is offered only after app verification is recorded; before then the Connect button is absent'
     test_path_or_plan: 'Adapter tests, a feature-gate test and the recorded verification'
+    result: PASS
+    evidence_refs:
+      - 'SocialConnectionServiceTests: YouTubeIsNotOfferedUntilGoogleVerificationIsRecorded (gate ProviderConnections__YouTube__VerificationRecorded); the card hides Connect when a platform is not offered'
+      - 'Live on Demo 2026-12-06 with the refresh token in Key Vault. Google verification of youtube.readonly was submitted and is under review, not approved; Demo runs with the gate set to true for the Founder test'
 
   - <<: *defaults
     requirement_id: WC199-R017
     source: 'WC-199 Canonical Requirement Index, R017'
     observable_outcome: 'A written prerequisites checklist exists for each platform and no step requires the Founder to do technical work'
     test_path_or_plan: 'Document review at the pull request'
+    result: PASS
+    evidence_refs:
+      - 'work-contracts/WC-199-prerequisites-and-decisions.md'
 
   - <<: *defaults
     requirement_id: WC199-R018
     source: 'WC-199 Canonical Requirement Index, R018'
     observable_outcome: 'No third-party MCP server runs in the trust boundary without a recorded security review and a broker adapter wrapper'
     test_path_or_plan: 'Deployment manifest review and a recorded review for any server proposed'
+    result: PASS
+    evidence_refs:
+      - 'work-contracts/WC-199-prerequisites-and-decisions.md section Third-party MCP servers: none runs, none reviewed; no manifest adds one'
 
   - <<: *defaults
     requirement_id: WC199-R019
     source: 'WC-199 Canonical Requirement Index, R019'
     observable_outcome: 'Every adapter has fake-provider unit tests and the Demo proof (connect, read ten posts, sign out and in, read again) is recorded with Founder-owned accounts and an honest not-proven list'
     test_path_or_plan: 'Unit tests and the Demo walk record'
+    result: BLOCKED
+    residual_risk: 'Fake-provider unit tests exist for all four adapters. The Demo proof is recorded only for YouTube (connect, read, test). Facebook, Instagram and LinkedIn need Founder-owned test accounts and the providers approvals; synthetic-customer testing against the completed items is planned for the next session'
 
   - <<: *defaults
     requirement_id: WC199-R020
     source: 'WC-199 Canonical Requirement Index, R020'
     observable_outcome: 'The Emergency Stop behaviour for connections is recorded as a Founder decision before build and the service follows it'
     test_path_or_plan: 'Decision record in the contract and service tests for the chosen behaviour'
+    result: FOUNDER_RESERVED
+    evidence_refs:
+      - 'work-contracts/WC-199-prerequisites-and-decisions.md decision D1 (only posting is blocked under Emergency Stop; Disconnect and tests continue), adopted from the contract suggestion so the build was not blocked; the Founder confirms or changes it at review'
