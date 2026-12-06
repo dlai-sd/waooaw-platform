@@ -265,6 +265,56 @@ describe('Browser session projection', () => {
     expect(providerCall).not.toHaveBeenCalled();
   });
 
+  it('says in one warning that a session without its server record cannot be refreshed', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    jest.mocked(acquireRefreshLease).mockResolvedValueOnce(null);
+    const providerCall = jest.fn();
+    Object.defineProperty(globalThis, 'fetch', { configurable: true, value: providerCall });
+    const jwt = authOptions.callbacks?.jwt;
+    if (!jwt) throw new Error('JWT callback is required');
+
+    const token = await jwt({
+      token: { accessToken: 'expired', accessTokenExpiresAt: 1, refreshToken: 'server-held-refresh-token' },
+      account: null,
+    } as never);
+
+    expect(token).not.toHaveProperty('accessToken');
+    expect(providerCall).not.toHaveBeenCalled();
+    const logged = String(warn.mock.calls[0]?.[0]);
+    expect(logged).toContain('SERVER_SESSION_NOT_ACTIVE');
+    expect(logged).not.toContain('server-held-refresh-token');
+    warn.mockRestore();
+  });
+
+  it('names Keycloak refusal in one redacted warning when the token endpoint rejects the refresh', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const rejected = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: 'invalid_grant', error_description: 'Session not active' }),
+    });
+    Object.defineProperty(globalThis, 'fetch', { configurable: true, value: rejected });
+    const jwt = authOptions.callbacks?.jwt;
+    if (!jwt) throw new Error('JWT callback is required');
+
+    const token = await jwt({
+      token: {
+        sessionHandle: 'h'.repeat(43),
+        accessToken: 'expired',
+        accessTokenExpiresAt: 1,
+        refreshToken: 'server-held-refresh-token',
+      },
+      account: null,
+    } as never);
+
+    expect(token).not.toHaveProperty('accessToken');
+    const logged = String(warn.mock.calls[0]?.[0]);
+    expect(logged).toContain('TOKEN_ENDPOINT_REJECTED');
+    expect(logged).toContain('invalid_grant');
+    expect(logged).not.toContain('server-held-refresh-token');
+    warn.mockRestore();
+  });
+
   it('fails closed when the session store cannot arbitrate refresh', async () => {
     jest.mocked(acquireRefreshLease).mockRejectedValueOnce(new Error('session database unavailable'));
     const providerCall = jest.fn();

@@ -136,7 +136,12 @@ export function bindPreviewDeployment(
 
 async function refreshAccessToken(token: JWT): Promise<JWT> {
   const correlationId = crypto.randomUUID();
+  // One redacted warning per refusal names which exit ended the session, because every exit below looks the same to the customer.
+  const denied = (reason: string, extra: Record<string, string | number> = {}) =>
+    logServerFailure('identity.session_refresh.denied', undefined, { correlationId, reason, ...extra }, 'warn');
   if (typeof token.refreshToken !== 'string') {
+    // Names only, never values: which fields the stored session still carries when the refresh token is missing.
+    denied('REFRESH_TOKEN_ABSENT', { fields: Object.keys(token).sort().join(',') });
     await recordWebIdentitySecurityEvent({
       correlationId,
       eventType: 'SESSION_EXPIRY',
@@ -151,12 +156,18 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
   try {
     leaseOwner = await acquireRefreshLease(token);
     if (!leaseOwner) {
-      if (typeof token.sessionHandle !== 'string') return purgeAuthentication(token);
+      if (typeof token.sessionHandle !== 'string') {
+        // Without the server session record (WAOOAW_SERVER_SESSION_MODE=disabled) there is nothing to arbitrate the refresh,
+        // so the session ends when the access token expires.
+        denied('SERVER_SESSION_NOT_ACTIVE', { mode: serverSessionMode() });
+        return purgeAuthentication(token);
+      }
       for (let attempt = 0; attempt < 10; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 100));
         const refreshed = await loadSession(token.sessionHandle);
         if (refreshed && activeAccessToken(refreshed)) return refreshed;
       }
+      denied('REFRESH_LEASE_UNAVAILABLE', { refreshVersion: Number(token.refreshVersion ?? -1) });
       await recordWebIdentitySecurityEvent({
         correlationId,
         eventType: 'REFRESH_FAILURE',
@@ -194,6 +205,17 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       cache: 'no-store',
     });
     if (!response.ok) {
+      // Keycloak's own error code (for example invalid_grant) names the cause and carries no token.
+      const rejected = (await response.json().catch(() => null)) as {
+        error?: unknown;
+        error_description?: unknown;
+      } | null;
+      denied('TOKEN_ENDPOINT_REJECTED', {
+        status: response.status,
+        keycloakError: typeof rejected?.error === 'string' ? rejected.error.slice(0, 60) : 'none',
+        keycloakDescription:
+          typeof rejected?.error_description === 'string' ? rejected.error_description.slice(0, 120) : 'none',
+      });
       await revokeSession(token, 'REFRESH_REJECTED');
       await recordWebIdentitySecurityEvent({
         correlationId,
@@ -218,6 +240,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       !Number.isFinite(refreshed.expires_in) ||
       refreshed.expires_in <= 0
     ) {
+      denied('TOKEN_RESPONSE_INVALID');
       await revokeSession(token, 'REFRESH_RESPONSE_INVALID');
       await recordWebIdentitySecurityEvent({
         correlationId,
@@ -238,6 +261,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
     if (typeof refreshed.id_token === 'string' && refreshed.id_token.trim()) token.idToken = refreshed.id_token;
     token.founder = hasFounderClaim(accessTokenClaims(refreshed.access_token));
     if (!(await completeRefresh(token, leaseOwner))) {
+      denied('REFRESH_COMMIT_FAILED', { refreshVersion: Number(token.refreshVersion ?? -1) });
       await revokeSession(token, 'REFRESH_COMMIT_FAILED');
       return purgeAuthentication(token);
     }
@@ -335,6 +359,13 @@ export const authOptions: NextAuthOptions = {
         token.accessTokenExpiresAt = account.expires_at;
       }
       if (account?.refresh_token) token.refreshToken = account.refresh_token;
+      else if (account)
+        logServerFailure(
+          'identity.session_create.refresh_token_absent',
+          undefined,
+          { provider: String(account.provider ?? 'unknown'), tokenType: String(account.token_type ?? 'unknown') },
+          'warn'
+        );
       if (account?.id_token) token.idToken = account.id_token;
       if (account) token.founder = hasFounderClaim(profile);
       token = bindPreviewDeployment(token, Boolean(account));
