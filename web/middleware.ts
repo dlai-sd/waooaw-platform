@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { listPublishedArticles } from '@/config/blogs';
 import { listPublicProfessionals } from '@/config/professionals';
 import { contentSecurityPolicy } from '@/lib/content-security-policy';
+import { safeReturnTarget } from '@/lib/safe-return';
 import { serverSessionMode } from '@/lib/server-session-mode';
 
 const professionalSlugs = new Set(listPublicProfessionals().map(({ slug }) => slug));
@@ -86,7 +87,13 @@ export default async function middleware(request: NextRequest) {
     const mode = serverSessionMode();
     const hasSession =
       mode === 'enforced' ? request.cookies.has('__Host-waooaw-session') : legacySessionCookieNames(request).length > 0;
-    if (!hasSession) return secure(NextResponse.redirect(new URL('/login', request.url)), nonce, request);
+    if (!hasSession) {
+      // A signed-out visit returns to the page it asked for when that page is on the closed return list.
+      const path = request.nextUrl.pathname;
+      const loginUrl = new URL('/login', request.url);
+      if (path !== '/home' && safeReturnTarget(path) === path) loginUrl.searchParams.set('returnTo', path);
+      return secure(NextResponse.redirect(loginUrl), nonce, request);
+    }
     return secure(publicResponse(request, nonce), nonce, request);
   }
   return secure(publicResponse(request, nonce), nonce, request);
