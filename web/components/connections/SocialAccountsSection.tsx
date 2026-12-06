@@ -104,7 +104,7 @@ function PublicYouTubeLookup() {
 
   return (
     <div>
-      <label htmlFor={inputId}>See any channel's public numbers</label>
+      <label htmlFor={inputId}>See any channel&apos;s public numbers</label>
       <p className="workbench-hint">
         Paste a channel link or @handle. No sign-in needed, and nothing is kept or posted.
       </p>
