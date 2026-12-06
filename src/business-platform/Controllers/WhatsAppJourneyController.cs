@@ -276,6 +276,14 @@ public sealed class WhatsAppJourneyController(
         {
             return Problem(statusCode: StatusCodes.Status409Conflict, title: exception.Code);
         }
+        catch (ConversationIdempotencyConflictException)
+        {
+            // The same provider message id arrived with a different body: refuse it as a conflict, never a server fault.
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "WHATSAPP_MESSAGE_ID_CONFLICT"
+            );
+        }
     }
 
     private bool HasOneBoundedParameter(string name) =>
