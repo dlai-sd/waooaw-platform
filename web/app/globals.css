@@ -1386,10 +1386,14 @@ select:focus-visible,
   inset-inline-start: 0;
   width: 76px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* The staff group and the controls make four children, and a short screen is shorter than all of them: rows follow
+     their content and the rail scrolls, instead of squeezing the first group into the second. */
+  grid-auto-rows: min-content;
+  align-content: start;
   gap: 1rem;
   padding: .75rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border-inline-end: 1px solid var(--line);
   background: var(--surface);
   transition: width .18s ease;

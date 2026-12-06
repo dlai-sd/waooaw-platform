@@ -74,6 +74,7 @@ const menuIcons: Record<MenuIcon, LucideIcon> = {
 
 export function ProtectedAppShell({
   children,
+  founderSession = false,
   identitySession,
   locale = 'en',
   messages,
@@ -87,6 +88,8 @@ export function ProtectedAppShell({
   workspaceLayout,
 }: {
   children: ReactNode;
+  /** A Founder session: the customer-only menu entries (My Agents, Marketplace) are not shown. */
+  founderSession?: boolean;
   identitySession?: IdentitySession;
   locale?: SupportedLocale;
   messages: Messages;
@@ -118,12 +121,15 @@ export function ProtectedAppShell({
   const links: MenuLink[] =
     variant === 'founder'
       ? founderMenu(messages.founderHome)
-      : platformMenu({
-          myAgents: portal.myAgents,
-          marketplace: portal.marketplace,
-          alerts: portal.alerts,
-          settings: messages.settings,
-        });
+      : platformMenu(
+          {
+            myAgents: portal.myAgents,
+            marketplace: portal.marketplace,
+            alerts: portal.alerts,
+            settings: messages.settings,
+          },
+          { founder: founderSession }
+        );
   // The Founder holds every staff tool, so the Founder menu reaches all of them; Staff access already sits in the main list.
   const operationsLinks: MenuLink[] =
     variant === 'founder'
@@ -298,14 +304,18 @@ export function ProtectedAppShell({
         </Link>
       ) : (
         <>
-          <Link href="/professionals/mine">
-            <Bot aria-hidden="true" size={21} />
-            <span>{portal.myAgents}</span>
-          </Link>
-          <Link href="/marketplace">
-            <Store aria-hidden="true" size={21} />
-            <span>{portal.marketplace}</span>
-          </Link>
+          {founderSession ? null : (
+            <>
+              <Link href="/professionals/mine">
+                <Bot aria-hidden="true" size={21} />
+                <span>{portal.myAgents}</span>
+              </Link>
+              <Link href="/marketplace">
+                <Store aria-hidden="true" size={21} />
+                <span>{portal.marketplace}</span>
+              </Link>
+            </>
+          )}
           <Link href="/alerts">
             <Bell aria-hidden="true" size={21} />
             <span>{portal.alerts}</span>

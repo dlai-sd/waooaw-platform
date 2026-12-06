@@ -73,6 +73,7 @@ export default async function ApplicationLayout({ children }: { children: ReactN
   return (
     <ProtectedAppShell
       identitySession={identity.kind === 'ready' ? identity.session : undefined}
+      founderSession={platformAccess.founder}
       locale={locale}
       messages={messages}
       workspaceLayout={workspaceLayout}

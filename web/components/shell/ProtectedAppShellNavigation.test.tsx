@@ -70,4 +70,24 @@ describe('ProtectedAppShell navigation width state', () => {
     renderShell('VISIBLE');
     expect(document.getElementById('customer-navigation')).toHaveAttribute('data-expanded', 'true');
   });
+
+  it('shows My Agents and the Marketplace to a customer and neither to a Founder session', () => {
+    const { unmount } = render(
+      <ProtectedAppShell locale="en" messages={getMessages('en')} variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.getByRole('link', { name: /my agents/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /marketplace/i })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <ProtectedAppShell founderSession locale="en" messages={getMessages('en')} variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.queryByRole('link', { name: /my agents/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /marketplace/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /alerts/i })).toBeInTheDocument();
+  });
 });
