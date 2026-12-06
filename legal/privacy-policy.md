@@ -58,6 +58,29 @@ When you authenticate via Google, Facebook, or Apple:
 
 We do not receive passwords from any OAuth provider. Profile pictures are used only with your explicit consent (you will be asked at the time of OAuth login).
 
+### 2.4 Data from Your Connected Social Accounts (YouTube and Google API Services)
+
+You may connect your YouTube channel so that your WaooaW Expert can see how your videos perform. This is separate from signing in, and it happens only when you choose **Connect YouTube** and approve Google's consent screen.
+
+| What we access | Why | What we keep |
+|---|---|---|
+| Your channel name and channel identifier | To show which channel is connected | The name and identifier, until you disconnect and ask for deletion |
+| Your latest videos: title, publish date, a short excerpt of the description, and view, like and comment counts | To show you the connection works and to let your Expert report how your videos perform | Shown to you when you press Test connection; not stored by the connection itself |
+| A long-lived access key issued by Google (a refresh token) | To read the above again without asking you to sign in each time | Held only in our private secret store (Azure Key Vault). It is never shown to you, to your Expert or to any AI model, and never written to our logs or database |
+
+We request only the read-only YouTube permission (`youtube.readonly`). WAOOAW cannot post, edit, delete or comment on anything on your channel.
+
+WAOOAW's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. In particular:
+
+- We use YouTube data only to provide and improve the features you can see: showing your connection, and reporting on your own videos' performance.
+- We do not sell YouTube data, and we do not share it with other parties except the service providers that run WAOOAW for us under confidentiality terms, or where the law requires.
+- We do not use YouTube data to train generalised AI or machine-learning models, and we do not use it for advertising.
+- No person at WAOOAW reads your YouTube data unless you ask for support, it is needed to investigate abuse, or the law requires it.
+
+By using YouTube features you also agree to be bound by the [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy).
+
+**Disconnecting.** You can disconnect YouTube at any time from the Connections page. We then delete the stored access key and ask Google to withdraw the permission. You can also remove WAOOAW's access yourself at [Google permissions](https://myaccount.google.com/permissions). To have the remaining channel name and identifier deleted, use the data deletion process in Section 8.3 of this Policy.
+
 ---
 
 ## 3A. The Three-Ledger Model — Your Constitutional Ownership
