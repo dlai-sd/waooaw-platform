@@ -53,7 +53,8 @@ public sealed class ChatFieldCapture(
         try
         {
             var value = text.Trim();
-            if (value.Length == 0)
+            // Only an answer is saved to a field; a greeting, a question or a request is answered in words and saves nothing.
+            if (value.Length == 0 || ChatIntent.Classify(value) != ChatIntentKind.Answer)
                 return;
             ProfileField? field;
             await using (var store = await stores.CreateDbContextAsync(ct))
@@ -109,7 +110,7 @@ public sealed class ChatFieldCapture(
         }
     }
 
-    private static string TextOf(string contentJson)
+    internal static string TextOf(string contentJson)
     {
         try
         {

@@ -187,3 +187,32 @@ def test_the_trial_notice_is_stated_only_on_the_first_reply() -> None:
 
     assert TRIAL_NOTICE not in reply
     assert reply == "Thank you. To keep this, add it under Our Business.\n\nPlease tell me about your business domain."
+
+
+def test_a_platform_note_replaces_the_opening_and_the_same_question_follows() -> None:
+    turn = {
+        "kind": "INDUCTION_TURN",
+        "opening": "Thank you. To keep this, add it under Our Business.",
+        "nextQuestion": {"text": "Please tell me about your business domain."},
+        "summaryState": "INCOMPLETE",
+        "sideEffects": [],
+    }
+
+    reply = render_reply(turn, include_notice=True, note="That is not something I can do in this chat yet.")
+
+    assert reply == "That is not something I can do in this chat yet.\n\nPlease tell me about your business domain."
+    assert TRIAL_NOTICE not in reply and "Thank you" not in reply
+
+
+def test_a_note_that_is_too_long_or_empty_is_refused() -> None:
+    turn = {
+        "kind": "INDUCTION_TURN",
+        "opening": None,
+        "nextQuestion": {"text": "Please tell me about your business domain."},
+        "summaryState": "INCOMPLETE",
+        "sideEffects": [],
+    }
+
+    for bad in ("", "x" * 401):
+        with pytest.raises(TrialInductionError):
+            render_reply(turn, note=bad)

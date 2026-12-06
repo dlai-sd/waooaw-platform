@@ -60,12 +60,18 @@ def _sentence(value: Any) -> str:
     return value.strip()
 
 
-def render_reply(turn: dict[str, Any], *, include_notice: bool = True) -> str:
-    """Bounded words for the customer; refuses any turn that claims a side effect. The Trial notice is stated once."""
+def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None) -> str:
+    """Bounded words for the customer; refuses any turn that claims a side effect. The Trial notice is stated once.
+
+    A note is a sentence the platform wrote for a message that was not an answer; it replaces the agent's opening and the same
+    question follows it.
+    """
     if turn.get("kind") != INDUCTION_OPERATION or turn.get("sideEffects") != [] or turn.get("summaryState") not in SUMMARY_STATES:
         raise TrialInductionError("TRIAL_REPLY_INVALID")
-    parts = [TRIAL_NOTICE] if include_notice else []
-    if turn.get("opening") is not None:
+    parts = [TRIAL_NOTICE] if include_notice and note is None else []
+    if note is not None:
+        parts.append(_sentence(note))
+    elif turn.get("opening") is not None:
         parts.append(_sentence(turn["opening"]))
     question = turn.get("nextQuestion")
     if question is None:

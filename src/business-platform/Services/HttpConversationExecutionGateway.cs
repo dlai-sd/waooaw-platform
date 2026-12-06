@@ -138,7 +138,13 @@ public sealed partial class HttpConversationExecutionGateway(
         string Language
     );
 
-    private sealed record InductionContext(int AnsweredTurns);
+    private sealed record InductionContext(
+        int AnsweredTurns,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            string? ReplyNote = null
+    );
 
     private sealed record StartRequest(
         string SchemaVersion,
@@ -150,7 +156,10 @@ public sealed partial class HttpConversationExecutionGateway(
         InductionContext? InductionContext = null
     );
 
-    // WC197-R009: how many customer messages came before this one, so a Trial reply moves on to its next question.
+    // WC197-R009: how many questions the customer has really answered, so a Trial reply moves on only when an answer was given.
+    // The first customer message only opens the conversation. Later messages count when they are answers; a greeting, a question
+    // about the question, or a request for something the Trial chat does not do is answered in words and the same question is
+    // asked again.
     private async Task<InductionContext?> InductionContextForAsync(
         Guid conversationId,
         Guid messageId,
@@ -160,23 +169,38 @@ public sealed partial class HttpConversationExecutionGateway(
         if (stores is null)
             return null;
         await using var store = await stores.CreateDbContextAsync(cancellationToken);
-        var sequence = await store
+        var customerMessages = await store
             .Messages.AsNoTracking()
-            .Where(value => value.MessageId == messageId && value.ConversationId == conversationId)
-            .Select(value => (long?)value.Sequence)
-            .SingleOrDefaultAsync(cancellationToken);
-        if (sequence is null)
+            .Where(value => value.ConversationId == conversationId && value.Actor == "CUSTOMER")
+            .OrderBy(value => value.Sequence)
+            .Select(value => new
+            {
+                value.MessageId,
+                value.Sequence,
+                value.ContentJson,
+            })
+            .ToListAsync(cancellationToken);
+        var position = customerMessages.FindIndex(value => value.MessageId == messageId);
+        if (position < 0)
             return null;
-        var earlier = await store
-            .Messages.AsNoTracking()
-            .CountAsync(
-                value =>
-                    value.ConversationId == conversationId
-                    && value.Actor == "CUSTOMER"
-                    && value.Sequence < sequence,
-                cancellationToken
-            );
-        return new InductionContext(earlier);
+        var texts = customerMessages
+            .Select(value => ChatFieldCapture.TextOf(value.ContentJson))
+            .ToList();
+        var (answeredTurns, kind) = ChatIntent.Progress(texts, position);
+        if (kind == ChatIntentKind.Answer)
+            return new InductionContext(answeredTurns);
+        var current = customerMessages[position];
+        var field =
+            kind == ChatIntentKind.Question
+                ? ChatIntent.FieldNamedIn(texts[position])
+                    ?? await ChatFieldCapture.AskedFieldAsync(
+                        store,
+                        conversationId,
+                        current.Sequence,
+                        cancellationToken
+                    )
+                : null;
+        return new InductionContext(answeredTurns, ChatIntent.NoteFor(kind, field));
     }
 
     private sealed record ExecutionReceipt(
