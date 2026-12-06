@@ -573,16 +573,24 @@
 }
 .wb-business li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 11rem) minmax(0, 1fr) auto;
   align-items: center;
   gap: .4rem;
   min-block-size: 32px;
+}
+/* A given row reads: tick, label, value, Change. The add box of a missing row takes the line under it. */
+.wb-business li > small {
+  grid-column: 3;
+}
+.wb-business li > .wb-link {
+  grid-column: 4;
 }
 .wb-business li[data-given="false"] {
   color: var(--muted);
 }
 .wb-business small {
-  max-inline-size: 14rem;
+  max-inline-size: 100%;
+  justify-self: end;
   overflow: hidden;
   color: var(--muted);
   font-size: .75rem;
@@ -617,7 +625,12 @@
   .wb-business li small {
     grid-column: 2;
     max-inline-size: none;
+    justify-self: start;
     white-space: normal;
+  }
+  .wb-business li > .wb-link {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 

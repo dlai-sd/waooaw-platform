@@ -4,7 +4,7 @@
 // Builds the workbench model (pages, week rows, counts, sections, the agent's opening for each stage) from the items the
 // platform already serves. Pure: the same inputs always give the same model, and every count is computed here once.
 
-import { monthGrid, type ItemView, type OperationFrame } from '@/lib/agent-operation';
+import { monthGrid, type ItemView, type OperationFrame, type ProfileFieldView } from '@/lib/agent-operation';
 import { eventsText, fieldLine, goalsText, presenceWord, profileLine, shortDate, titledText } from './grammar';
 import type {
   BusinessRow,
@@ -257,71 +257,41 @@ function goalSheetPage(frame: OperationFrame): WbPage | null {
   };
 }
 
-// WC197-R015: what the agent needs to know about the business, checked against what is already given. Matching is on the
-// words of the profile lines the agent proposes and the customer confirms; each social platform is its own row.
-const BUSINESS_DIMENSIONS: { id: string; label: string; match: RegExp; required: boolean }[] = [
-  { id: 'competition', label: 'Competition', match: /compet|rival/i, required: false },
-  { id: 'financials', label: 'Financials', match: /financ|turnover|revenue|profit|annual sales/i, required: false },
-  { id: 'location', label: 'Business location', match: /location|city|address|area|locality/i, required: true },
-  {
-    id: 'customers',
-    label: 'Prospective customers',
-    match: /customer|audience|patient|client|demograph|age group/i,
-    required: true,
-  },
-  {
-    id: 'offering',
-    label: 'Offering and pricing',
-    match: /offering|service|product|price|pricing|fee/i,
-    required: true,
-  },
-  {
-    id: 'domain',
-    label: 'Domain and specialization',
-    match: /domain|special|industry|sector|dental|clinic|salon|school/i,
-    required: true,
-  },
-  {
-    id: 'legal',
-    label: 'Legal form, PAN and compliance',
-    match: /private limited|pvt|opc|llp|proprietor|partnership|\bpan\b|\bgst\b|registration|compliance/i,
-    required: true,
-  },
-  { id: 'website', label: 'Website', match: /website|https?:|www\./i, required: false },
-  {
-    id: 'frequency',
-    label: 'Posting frequency',
-    match: /posting|post(s)? (a|per|each)|frequency|per week|a week/i,
-    required: false,
-  },
-  {
-    id: 'adbudget',
-    label: 'Advertising budget',
-    match: /ad budget|advertis|ads\b|boost budget|marketing budget/i,
-    required: false,
-  },
-];
+// WC197-R015: what the agent needs to know about the business is one shared list, owned by the platform and carried in the
+// frame. A profile line answers a field by its own field id (or the requirement the agent proposed it for), so the rows, the
+// pages and the progress all agree; each social platform is its own row.
+export const profileFieldsOf = (frame: OperationFrame): ProfileFieldView[] => frame.profileFields ?? [];
+
+/** Which field a profile line answers, or none for a free-standing note. */
+export function fieldOfLine(line: ItemView, fields: ProfileFieldView[]): ProfileFieldView | undefined {
+  const payload = line.payload ?? {};
+  const fieldId = typeof payload.fieldId === 'string' ? payload.fieldId : undefined;
+  const reference = typeof payload.requirementRef === 'string' ? payload.requirementRef : undefined;
+  return (
+    fields.find((field) => field.fieldId === fieldId) ??
+    (reference ? fields.find((field) => field.agentRef === reference) : undefined)
+  );
+}
+
+// A line reads "Label: value"; the row shows only the value under its own label.
+const valueAfterLabel = (title: string, label: string) =>
+  title.toLowerCase().startsWith(`${label.toLowerCase()}:`) ? title.slice(label.length + 1).trim() : title;
 
 function businessRows(inputs: ModelInputs): BusinessRow[] {
-  const lines = inputs.labels.filter((label) => label.state !== 'HIDDEN').map((label) => label.title);
-  // A line the customer added starts with its own row's label, so it belongs to that row only; the word match is for
-  // the agent's lines and ignores a line that already belongs to another row (a customers line that says "clinic").
-  const prefixed = (line: string, label: string) => line.toLowerCase().startsWith(`${label.toLowerCase()}:`);
-  const platformLine = (line: string) =>
-    inputs.frame.platforms.some((platform) => line.toLowerCase().startsWith(`${platform.label.toLowerCase()} `));
-  const owned = (line: string) =>
-    platformLine(line) || BUSINESS_DIMENSIONS.some((dimension) => prefixed(line, dimension.label));
-  const rows: BusinessRow[] = BUSINESS_DIMENSIONS.map((dimension) => {
-    const found =
-      lines.find((line) => prefixed(line, dimension.label)) ??
-      lines.find((line) => !owned(line) && dimension.match.test(line));
+  const fields = profileFieldsOf(inputs.frame);
+  const visible = inputs.labels.filter((label) => label.state !== 'HIDDEN');
+  const lines = visible.map((label) => label.title);
+  const rows: BusinessRow[] = fields.map((field) => {
+    const line = visible.find((candidate) => fieldOfLine(candidate, fields)?.fieldId === field.fieldId);
     return {
-      id: dimension.id,
-      label: dimension.label,
-      required: dimension.required,
-      given: Boolean(found),
-      detail: found ?? '',
-      addPrefix: dimension.label,
+      id: field.fieldId,
+      label: field.label,
+      required: field.required,
+      given: Boolean(line),
+      detail: line ? valueAfterLabel(line.title, field.label) : '',
+      addPrefix: field.label,
+      fieldId: field.fieldId,
+      confirmed: line?.state === 'CONFIRMED',
     };
   });
   for (const platform of inputs.frame.platforms)
@@ -539,7 +509,7 @@ export function buildModel(inputs: ModelInputs): WorkbenchModel {
       section(
         'profile',
         'Your business',
-        `${profileDone}/${profile.length}`,
+        induct ? `${induct.readiness.done}/${induct.readiness.total}` : `${profileDone}/${profile.length}`,
         profile.map((page) => page.id)
       ),
     ],

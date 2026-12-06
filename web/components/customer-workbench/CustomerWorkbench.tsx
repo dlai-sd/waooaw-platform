@@ -292,17 +292,18 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
 
   // WC197-R015: the customer adds a line about their own business; it waits for their approval on the profile page.
   const addDetail = useCallback(
-    async (prefix: string, value: string): Promise<boolean> => {
+    async (prefix: string, value: string, fieldId?: string): Promise<boolean> => {
       const created = await operationApi.create(relationshipId, {
         kind: 'PROFILE_LABEL',
         title: `${prefix}: ${value}`,
         route: 'TOOL',
+        ...(fieldId ? { fieldId } : {}),
       });
       if (!created.ok) {
         setNotice(created.problem.detail ?? 'That did not work. Nothing was changed.');
         return false;
       }
-      setNotice(`Added “${prefix}”. It waits for your approval on the profile page.`);
+      setNotice(`Saved “${prefix}”. It waits for your approval on the profile page.`);
       await reload();
       return true;
     },

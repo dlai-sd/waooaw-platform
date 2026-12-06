@@ -152,35 +152,60 @@ function MaturityReport({ result }: { result: MaturityResult }) {
 function AddDetail({
   row,
   onAdd,
+  initial = '',
+  onDone,
 }: {
   row: BusinessRow;
-  onAdd: (prefix: string, value: string) => Promise<boolean>;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
+  initial?: string;
+  onDone?: () => void;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initial);
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = value.trim();
     if (!text || busy || row.addPrefix === null) return;
     setBusy(true);
-    const added = await onAdd(row.addPrefix, text);
+    const added = await onAdd(row.addPrefix, text, row.fieldId);
     setBusy(false);
-    if (added) setValue('');
+    if (added) {
+      setValue('');
+      onDone?.();
+    }
   }
   return (
     <form className="wb-detail-add" onSubmit={(event) => void submit(event)}>
       <input
-        aria-label={`Add ${row.label}`}
+        aria-label={`${initial ? 'Change' : 'Add'} ${row.label}`}
         maxLength={140}
         onChange={(event) => setValue(event.target.value)}
         placeholder={`Add ${row.label.toLowerCase()}`}
         value={value}
       />
       <button className="wb-btn" disabled={!value.trim() || busy} type="submit">
-        Add
+        {initial ? 'Save' : 'Add'}
       </button>
     </form>
   );
+}
+
+// A given row of the shared list can be corrected here; the corrected line waits for confirmation again.
+function ChangeDetail({
+  row,
+  onAdd,
+}: {
+  row: BusinessRow;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <button className="wb-link" onClick={() => setOpen(true)} type="button">
+        Change
+      </button>
+    );
+  return <AddDetail initial={row.detail} onAdd={onAdd} onDone={() => setOpen(false)} row={row} />;
 }
 
 export function BusinessPanel({
@@ -191,7 +216,7 @@ export function BusinessPanel({
 }: {
   rows: BusinessRow[];
   evidence: MaturityEvidence;
-  onAdd: (prefix: string, value: string) => Promise<boolean>;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
   onAnswerPlatform?: (platformId: string, answer: 'PRESENT' | 'NOT_PRESENT') => Promise<boolean>;
 }) {
   const [result, setResult] = useState<ReturnType<typeof assessBusiness> | null>(null);
@@ -211,7 +236,14 @@ export function BusinessPanel({
           <li data-given={row.given ? 'true' : 'false'} key={row.id}>
             {row.given ? <Check aria-hidden="true" size={14} /> : <Circle aria-hidden="true" size={14} />}
             <span>{row.label}</span>
-            <small>{row.given ? row.detail || 'Given' : row.required ? 'Needed' : 'Helpful'}</small>
+            <small>
+              {row.given
+                ? `${row.detail || 'Given'}${row.fieldId && !row.confirmed ? ' · waits for your approval' : ''}`
+                : row.required
+                  ? 'Needed'
+                  : 'Helpful'}
+            </small>
+            {row.given && row.fieldId ? <ChangeDetail onAdd={onAdd} row={row} /> : null}
             {!row.given && row.addPrefix !== null ? <AddDetail onAdd={onAdd} row={row} /> : null}
             {!row.given && row.platformId && onAnswerPlatform ? (
               <fieldset className="wb-detail-add wb-platform-answer" aria-label={`Is your business on ${row.label}?`}>
@@ -273,7 +305,14 @@ export function TunePanel({
   onDecide: (id: string, accept: boolean) => void;
 }) {
   const result = pages.find((page) => page.kind === 'result');
-  const waiting = pages.filter((page) => page.state === 'draft' && !page.readOnly && page.kind !== 'sheet');
+  // A profile page with no lines yet has nothing to approve, so it is not "waiting".
+  const waiting = pages.filter(
+    (page) =>
+      page.state === 'draft' &&
+      !page.readOnly &&
+      page.kind !== 'sheet' &&
+      (page.kind !== 'profile' || (page.rows ?? 0) > 0)
+  );
   return (
     <section aria-label="Tune my performance" className="wb-plan wb-tool-panel wb-tune">
       <div>

@@ -78,6 +78,14 @@ export type GoalSkill = {
   state: 'NOT_SET' | 'PROPOSED' | 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'REJECTED';
   goal?: ItemView | null;
 };
+export type ProfileFieldView = {
+  fieldId: string;
+  label: string;
+  group: 'business' | 'audience' | 'sources' | 'brand';
+  required: boolean;
+  sensitive: boolean;
+  agentRef?: string | null;
+};
 export type OperationFrame = {
   schemaVersion: string;
   modesDeclared: boolean;
@@ -96,6 +104,8 @@ export type OperationFrame = {
   generatedAt: string;
   goalSkills: GoalSkill[];
   approvalModes: string[];
+  /** The one shared list of profile fields; the rows, the pages and the progress all read it. */
+  profileFields?: ProfileFieldView[];
 };
 export type ItemView = {
   itemId: string;
@@ -229,6 +239,8 @@ export const operationApi = {
       startDate?: string;
       platformId?: string;
       componentId?: string;
+      /** For a PROFILE_LABEL: the shared-list field this line answers; giving it again corrects the line. */
+      fieldId?: string;
       route?: OperationRoute;
     }
   ) => call<ItemView>(relationshipId, 'POST', 'items', body),

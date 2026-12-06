@@ -224,17 +224,45 @@ describe('the workbench model', () => {
     }));
     const model = buildModel(inputs({ frame }));
     const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
-    expect(byId.domain.given).toBe(true);
+    expect(byId.domain.given).toBe(false);
     expect(byId.location.given).toBe(false);
     expect(byId[`platform:${frame.platforms[0].platformId}`].given).toBe(false);
 
     const result = assessBusiness(model.business);
     expect(result.enough).toBe(false);
-    expect(result.missing).toEqual(expect.arrayContaining(['Business location', frame.platforms[0].label]));
+    expect(result.missing).toEqual(expect.arrayContaining(['Primary location', frame.platforms[0].label]));
     expect(assessBusiness(model.business.map((row) => ({ ...row, given: true })))).toEqual({
       enough: true,
       missing: [],
     });
+  });
+
+  it('reads a line by its field id, or by the requirement the agent proposed it for, and shows only its value', () => {
+    const frame = readyFrame();
+    const model = buildModel(
+      inputs({
+        frame,
+        labels: [
+          item({
+            itemId: 'a',
+            kind: 'PROFILE_LABEL',
+            title: 'Primary location: Kothrud, Pune',
+            payload: { fieldId: 'location' },
+          }),
+          item({
+            itemId: 'b',
+            kind: 'PROFILE_LABEL',
+            title: 'Families within 5 km',
+            payload: { requirementRef: 'DMA-IND-007', group: 'Business' },
+          }),
+          item({ itemId: 'c', kind: 'PROFILE_LABEL', title: 'A free-standing note about the clinic' }),
+        ],
+      })
+    );
+    const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
+    expect(byId.location).toMatchObject({ given: true, detail: 'Kothrud, Pune', fieldId: 'location' });
+    expect(byId.customers).toMatchObject({ given: true, detail: 'Families within 5 km' });
+    expect(byId.domain.given).toBe(false);
   });
 
   it('keeps a customer-added line on its own row even when its words match another row', () => {
@@ -245,6 +273,7 @@ describe('the workbench model', () => {
             itemId: 'c',
             kind: 'PROFILE_LABEL',
             title: 'Prospective customers: Families within 5 km of the clinic',
+            payload: { fieldId: 'customers' },
           }),
         ],
       })
@@ -269,6 +298,15 @@ describe('the workbench model', () => {
     const byId = Object.fromEntries(model.business.map((row) => [row.id, row]));
     expect(byId.website.given).toBe(false);
     expect(byId.frequency.given).toBe(false);
+  });
+
+  it('takes the progress count of Your business from the readiness the platform computes from the same list', () => {
+    const frame = readyFrame();
+    frame.modes = frame.modes.map((entry) =>
+      entry.mode.modeId === 'INDUCT' ? { ...entry, readiness: { ...entry.readiness, done: 4, total: 11 } } : entry
+    );
+    const model = buildModel(inputs({ frame }));
+    expect(model.sections[1][0]).toMatchObject({ label: 'Your business', summary: '4/11' });
   });
 
   it('asks for the link, posting frequency and ad budget of every platform the business is on', () => {
