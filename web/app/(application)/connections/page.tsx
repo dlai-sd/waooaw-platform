@@ -2,6 +2,7 @@
 // Constitutional basis: C-026, C-059, C-063
 
 import { ConnectionsWorkspace } from '@/components/connections/ConnectionsWorkspace';
+import { SocialAccountsSection } from '@/components/connections/SocialAccountsSection';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { noticeFromParams } from '@/lib/provider-connections-client';
 import { getServerAccessToken } from '@/lib/server-auth';
@@ -18,11 +19,12 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         <p className="eyebrow">Connected accounts</p>
         <h1 id="connections-title">Connections</h1>
         <p>
-          Connect your Facebook Page so your agent can publish posts you approve. You stay in control: connect,
-          reconnect or revoke at any time.
+          Connect your Facebook Page, YouTube and LinkedIn so your agent can publish posts you approve and see how they
+          perform. You stay in control: connect, reconnect or revoke at any time.
         </p>
       </header>
       <ConnectionsWorkspace initialNotice={noticeFromParams(await searchParams)} staff={staff} />
+      <SocialAccountsSection skip={['facebook']} staff={staff} />
     </section>
   );
 }

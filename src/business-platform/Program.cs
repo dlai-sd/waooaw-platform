@@ -475,6 +475,38 @@ builder.Services.AddSingleton<IMetaGraphClient>(
 );
 builder.Services.AddSingleton<IProviderConnectionService, ProviderConnectionService>();
 
+// ── Shared social platform connections (WC-199) — one lifecycle, one adapter per platform; secrets only in Key Vault ──
+builder.Services.AddSingleton(YouTubeConnectionOptions.From(builder.Configuration));
+builder.Services.AddSingleton<IYouTubeClient>(
+    new YouTubeApiClient(
+        new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            Timeout = TimeSpan.FromSeconds(20),
+        }
+    )
+);
+builder.Services.AddSingleton(LinkedInConnectionOptions.From(builder.Configuration));
+builder.Services.AddSingleton<ILinkedInClient>(
+    new LinkedInApiClient(
+        new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            Timeout = TimeSpan.FromSeconds(20),
+        }
+    )
+);
+builder.Services.AddSingleton(SocialConnectionOptions.From(builder.Configuration));
+builder.Services.AddSingleton<ISocialPlatformAdapter, FacebookAdapter>();
+builder.Services.AddSingleton<ISocialPlatformAdapter, InstagramAdapter>();
+builder.Services.AddSingleton<ISocialPlatformAdapter, YouTubeAdapter>();
+builder.Services.AddSingleton<ISocialPlatformAdapter, LinkedInAdapter>();
+builder.Services.AddSingleton<SocialPlatformRegistry>();
+builder.Services.AddSingleton<SocialCallLedger>();
+builder.Services.AddSingleton<ISocialConnectionService, SocialConnectionService>();
+builder.Services.AddSingleton<IYouTubePublicReadService, YouTubePublicReadService>();
+builder.Services.AddSingleton<ISocialRepairNotifier, SocialRepairNotifier>();
+builder.Services.AddSingleton<SocialConnectionHealthRunner>();
+builder.Services.AddHostedService<SocialConnectionHealthHostedService>();
+
 // ── Skill Catalog DbContext — ADR-043 §2 ─────────────────────────────────────
 var skillCatalogConn =
     builder.Configuration.GetConnectionString("SkillCatalog")

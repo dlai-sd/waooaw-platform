@@ -1,18 +1,50 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R008, WC149-R009, WC149-R010; work-contracts/WC-167-acceptance-demo-readiness.md WC167-R002
 // Constitutional basis: C-026, C-059, C-063, C-083
 
-export type ConnectionStatus = 'CONNECTED' | 'NEEDS_REPAIR' | 'REVOKED';
+export type ConnectionStatus = 'CONNECTED' | 'EXPIRING' | 'NEEDS_REPAIR' | 'REVOKED';
 
 export type ProviderConnection = {
   id: string;
-  provider: 'meta';
+  provider: 'meta' | 'youtube' | 'linkedin';
   status: ConnectionStatus;
   accountName: string | null;
   accountId: string | null;
   scopes: string[];
   expiresAt: string | null;
   connectedAt: string | null;
+  lastVerifiedAt?: string | null;
+  lastFailureCode?: string | null;
 };
+
+export type SocialPlatform = {
+  platform: string;
+  displayName: string;
+  connectRoute: string;
+  offered: boolean;
+  configured: boolean;
+  capabilities: string[];
+};
+
+export type SocialPost = {
+  postId: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string | null;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+};
+
+export type SocialTestResult = {
+  connectionId: string;
+  platform: string;
+  accountName: string;
+  verifiedAt: string;
+  posts: SocialPost[];
+};
+
+export type YouTubePublicResult = { channelName: string; readAt: string; notice: string; posts: SocialPost[] };
 
 export type ConnectionStart = { authorizationUrl: string; expiresAt: string };
 export type PublishResult = { providerPostId: string; publishedAt: string };
@@ -27,12 +59,14 @@ export const maximumPostLength = 2000;
 
 export const statusLabel: Record<ConnectionStatus, string> = {
   CONNECTED: 'Connected',
+  EXPIRING: 'Renew soon',
   NEEDS_REPAIR: 'Needs repair',
   REVOKED: 'Revoked',
 };
 
 export const statusExplanation: Record<ConnectionStatus, string> = {
   CONNECTED: 'WAOOAW can publish posts to your Facebook Page, but only the exact posts you approve.',
+  EXPIRING: 'This access ends soon. Reconnect before it does so nothing is interrupted.',
   NEEDS_REPAIR: 'The access has expired or was withdrawn on Facebook. Reconnect to approve and publish posts again.',
   REVOKED: 'You revoked this connection. WAOOAW deleted its access and cannot use it any more.',
 };
@@ -48,6 +82,15 @@ const problemMessages: Record<string, string> = {
   CONNECTION_INVALID: 'The request was not valid. Check the post text and try again. Nothing was published.',
   CONNECTION_RATE_LIMITED: 'Too many requests in a minute. Wait and try again.',
   CONNECTION_UNAVAILABLE: 'Connections are temporarily unavailable. Nothing was changed. Try again shortly.',
+  CONNECTION_READ_REFUSED: 'The platform did not return your posts. Nothing was changed. Try again shortly.',
+  CONNECTION_NO_ACCOUNT:
+    'There is nothing to connect on that account yet. For YouTube, create a channel on youtube.com first; for Instagram, link a business account to your Facebook Page.',
+  CONNECTION_NO_LASTING_ACCESS: 'The platform did not give lasting access. Connect again and allow access when asked.',
+  CONNECTION_QUOTA_REACHED: "Today's limit for this platform is reached. WAOOAW will try again tomorrow.",
+  CONNECTION_CAPABILITY_MISSING: 'This platform does not support that yet.',
+  CONNECTION_NOT_OFFERED: 'This platform is not available to connect yet.',
+  CONNECTION_PROVIDER_UNAVAILABLE: 'The platform could not be reached. Try again shortly.',
+  CONNECTION_PROVIDER_NOT_CONFIGURED: 'This connection is not switched on yet. Nothing was changed.',
 };
 
 export function problemText(problem: ConnectionProblem, staff = false): string {
@@ -91,11 +134,52 @@ const errorNotices: Record<string, { kind: 'error'; text: string }> = {
   failed: { kind: 'error', text: 'Facebook could not be connected. Nothing was connected. Try again.' },
 };
 
+const platformNames: Record<string, string> = { youtube: 'YouTube', linkedin: 'LinkedIn' };
+
+function platformErrorNotices(name: string): Record<string, { kind: 'error'; text: string }> {
+  return {
+    denied: { kind: 'error', text: `${name} was not connected because the request was cancelled or declined.` },
+    invalid_request: { kind: 'error', text: `The ${name} response was not valid. Nothing was connected. Try again.` },
+    state_invalid: {
+      kind: 'error',
+      text: 'That connection attempt expired or was already used. Nothing was connected. Start again.',
+    },
+    signin_required: { kind: 'error', text: `Sign in again, then connect ${name}.` },
+    unavailable: {
+      kind: 'error',
+      text: 'Connections are temporarily unavailable. Nothing was connected. Try again shortly.',
+    },
+    no_account: {
+      kind: 'error',
+      text:
+        name === 'YouTube'
+          ? 'That Google account has no YouTube channel yet. Create one on youtube.com, then connect again.'
+          : `There is no ${name} account to connect there. Nothing was connected.`,
+    },
+    failed: {
+      kind: 'error',
+      text: `${name} could not be connected. Nothing was connected. Try again and allow access when asked.`,
+    },
+  };
+}
+
 export function noticeFromParams(params: Record<string, string | string[] | undefined>) {
   const pick = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  if (pick(params.connected) === 'meta') return connectedNotice;
+  const connected = pick(params.connected);
+  if (connected === 'meta') return connectedNotice;
+  if (connected !== undefined && Object.hasOwn(platformNames, connected)) {
+    return {
+      kind: 'success',
+      text: `${platformNames[connected]} is connected. WAOOAW stores the access privately.`,
+    } as const;
+  }
   const error = pick(params.error);
-  return error !== undefined && Object.hasOwn(errorNotices, error) ? errorNotices[error] : null;
+  const provider = pick(params.provider);
+  const notices =
+    provider !== undefined && Object.hasOwn(platformNames, provider)
+      ? platformErrorNotices(platformNames[provider])
+      : errorNotices;
+  return error !== undefined && Object.hasOwn(notices, error) ? notices[error] : null;
 }
 
 export function formatWhen(value: string | null | undefined): string {

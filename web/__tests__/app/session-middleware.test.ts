@@ -17,8 +17,19 @@ describe('session migration middleware', () => {
     );
 
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('https://app.example/login');
+    expect(response.headers.get('location')).toBe('https://app.example/login?returnTo=%2Fsettings');
     expect(response.headers.get('set-cookie')).toContain('next-auth.session-token=;');
+  });
+
+  it('returns a signed-out visit to the page it asked for only when that page is on the closed return list', async () => {
+    process.env.WAOOAW_SERVER_SESSION_MODE = 'enforced';
+    const listed = await middleware(new NextRequest('https://app.example/connections'));
+    const unlisted = await middleware(new NextRequest('https://app.example/alerts'));
+    const home = await middleware(new NextRequest('https://app.example/home'));
+
+    expect(listed.headers.get('location')).toBe('https://app.example/login?returnTo=%2Fconnections');
+    expect(unlisted.headers.get('location')).toBe('https://app.example/login');
+    expect(home.headers.get('location')).toBe('https://app.example/login');
   });
 
   it('keeps the legacy JWT cookie authoritative while disabled', async () => {

@@ -78,12 +78,21 @@ public sealed class ProviderCredentialSchemaTests
                     "X_GOOG_API_KEY",
                     false
                 ),
+                ("linkedin", "AGENT_API", null, null, false),
                 ("openai", "PLATFORM_LLM", "https://api.openai.com/v1/models", "BEARER", false),
                 (
                     "sarvam",
                     "PLATFORM_LLM",
                     "https://api.sarvam.ai/v1/chat/completions",
                     "SUBSCRIPTION_KEY",
+                    false
+                ),
+                ("youtube", "AGENT_API", null, null, false),
+                (
+                    "youtube-api",
+                    "AGENT_API",
+                    "https://www.googleapis.com/youtube/v3/videoCategories?part=snippet&regionCode=IN",
+                    "X_GOOG_API_KEY",
                     false
                 )
             );

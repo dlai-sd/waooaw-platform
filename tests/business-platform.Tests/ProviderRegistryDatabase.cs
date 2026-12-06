@@ -18,6 +18,10 @@ internal sealed class ProviderRegistryDatabase : IAsyncDisposable
         "infrastructure/postgres/init/99zzzzzzzz-wc149-01-customer-provider-connections.sql";
     public const string GrokInit =
         "infrastructure/postgres/init/99zzzzzzzz-wc199-01-grok-provider.sql";
+    public const string YouTubeInit =
+        "infrastructure/postgres/init/99zzzzzzzz-wc199-02-youtube-connection.sql";
+    public const string SocialInit =
+        "infrastructure/postgres/init/99zzzzzzzz-wc199-03-social-connections.sql";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
         .WithDatabase("provider_registry")
@@ -36,7 +40,11 @@ internal sealed class ProviderRegistryDatabase : IAsyncDisposable
         await database.ExecuteAsync("ALTER TABLE business.provider_configs OWNER TO bp_owner;");
         await database.ApplyAsync(CredentialsInit);
         if (applyConnections)
+        {
             await database.ApplyAsync(ConnectionsInit);
+            await database.ApplyAsync(YouTubeInit);
+            await database.ApplyAsync(SocialInit);
+        }
         return database;
     }
 

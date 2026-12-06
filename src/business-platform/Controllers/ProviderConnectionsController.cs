@@ -10,6 +10,8 @@ using Waooaw.BusinessPlatform.Services;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
+public sealed record YouTubePublicRequest(string? Channel);
+
 /// <summary>
 /// A customer's provider account connections. The tenant comes from the validated membership, never from the
 /// request. Bodies that carry an authorization code are read here and handed to the service; nothing in a
@@ -21,6 +23,8 @@ namespace Waooaw.BusinessPlatform.Controllers;
 [Route("api/v1/provider-connections")]
 public sealed class ProviderConnectionsController(
     IProviderConnectionService connections,
+    ISocialConnectionService social,
+    IYouTubePublicReadService publicYouTube,
     ILogger<ProviderConnectionsController> logger
 ) : ControllerBase
 {
@@ -46,6 +50,54 @@ public sealed class ProviderConnectionsController(
             {
                 var request = await ReadBodyAsync<ProviderConnectionCallbackRequest>(ct);
                 return Ok(await connections.CompleteMetaAsync(tenant, actor, request, ct));
+            }
+        );
+
+    [HttpGet("platforms")]
+    public Task<IActionResult> PlatformsAsync(CancellationToken ct) =>
+        RunAsync(async (_, _) => Ok(await social.PlatformsAsync(ct)));
+
+    [HttpPost("{platform}/start")]
+    public Task<IActionResult> StartPlatformAsync(string platform, CancellationToken ct) =>
+        RunAsync(async (tenant, actor) => Ok(await social.StartAsync(tenant, actor, platform, ct)));
+
+    [HttpPost("{platform}/callback")]
+    public Task<IActionResult> PlatformCallbackAsync(string platform, CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                var request = await ReadBodyAsync<ProviderConnectionCallbackRequest>(ct);
+                return Ok(await social.CompleteAsync(tenant, actor, platform, request, ct));
+            }
+        );
+
+    [HttpPost("{platform}/{id:guid}/test")]
+    public Task<IActionResult> TestPlatformAsync(string platform, Guid id, CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) => Ok(await social.TestAsync(tenant, actor, platform, id, ct))
+        );
+
+    [HttpPost("{platform}/{id:guid}/revoke")]
+    public Task<IActionResult> RevokePlatformAsync(
+        string platform,
+        Guid id,
+        CancellationToken ct
+    ) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                await social.DisconnectAsync(tenant, actor, platform, id, ct);
+                return NoContent();
+            }
+        );
+
+    [HttpPost("youtube/public")]
+    public Task<IActionResult> PublicYouTubeAsync(CancellationToken ct) =>
+        RunAsync(
+            async (tenant, _) =>
+            {
+                var request = await ReadBodyAsync<YouTubePublicRequest>(ct);
+                return Ok(await publicYouTube.ReadAsync(tenant, request.Channel, ct));
             }
         );
 

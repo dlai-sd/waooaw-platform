@@ -23,7 +23,12 @@ type Props = {
   onChanged: () => void;
 };
 
-const tones: Record<ConnectionStatus, string> = { CONNECTED: 'ok', NEEDS_REPAIR: 'bad', REVOKED: 'muted' };
+const tones: Record<ConnectionStatus, string> = {
+  CONNECTED: 'ok',
+  EXPIRING: 'bad',
+  NEEDS_REPAIR: 'bad',
+  REVOKED: 'muted',
+};
 
 export function ConnectionCard({ connection, starting, onReconnect, onRevoked, onChanged }: Props) {
   const titleId = useId();
