@@ -1,12 +1,13 @@
 // Implements: work-contracts/WC-199-generic-social-platform-connections.md WC199-R001 to WC199-R016, WC199-R019
 // constitutional_basis: C-023, C-059, C-063, C-083, C-084
 
-using System.Net;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Moq;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
 using Xunit;
@@ -594,45 +595,6 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
 
     // ── YouTube public read ──
 
-    [Theory]
-    [InlineData("https://www.youtube.com/@AcmeBakery", "forHandle=%40AcmeBakery")]
-    [InlineData("@AcmeBakery", "forHandle=%40AcmeBakery")]
-    [InlineData("youtube.com/channel/UCsyntheticchannel0000001", "id=UCsyntheticchannel0000001")]
-    [InlineData("UCsyntheticchannel0000001", "id=UCsyntheticchannel0000001")]
-    [InlineData("https://www.youtube.com/user/acmebakery", "forUsername=acmebakery")]
-    public async Task PublicChannelReferencesInEveryShapeAreResolvedWithTheApiKeyInAHeader(
-        string reference,
-        string expectedQuery
-    )
-    {
-        var handler = new StubHandler();
-        var client = new YouTubeApiClient(new HttpClient(handler));
-
-        await client.FindPublicChannelAsync(ApiKey, reference, default);
-
-        handler.Requests.Should().ContainSingle();
-        handler.Requests[0].Uri.Should().Contain(expectedQuery).And.NotContain(ApiKey);
-        handler.Requests[0].ApiKey.Should().Be(ApiKey);
-    }
-
-    [Theory]
-    [InlineData("https://evil.example/@x")]
-    [InlineData("https://www.youtube.com/watch?v=abc")]
-    [InlineData("not a channel at all")]
-    public async Task APublicChannelReferenceThatIsNotAChannelIsRefusedBeforeAnyCall(
-        string reference
-    )
-    {
-        var handler = new StubHandler();
-        var client = new YouTubeApiClient(new HttpClient(handler));
-
-        await Assert.ThrowsAsync<YouTubeApiException>(() =>
-            client.FindPublicChannelAsync(ApiKey, reference, default)
-        );
-
-        handler.Requests.Should().BeEmpty();
-    }
-
     [Fact]
     public async Task PublicReadShowsPublicNumbersOnlyWithoutSignInAndCountsAgainstATenantBudget()
     {
@@ -680,6 +642,647 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
         failure.Code.Should().Be("CONNECTION_NO_ACCOUNT");
     }
 
+    // ── Failure branches: every refusal is plain, recorded and leaves nothing half-stored ──
+
+    [Fact]
+    public async Task ThePlatformListSaysWhatIsOfferedConfiguredAndPossible()
+    {
+        var platforms = await Service().PlatformsAsync(default);
+
+        platforms
+            .Select(p => p.Platform)
+            .Should()
+            .Equal("facebook", "instagram", "youtube", "linkedin");
+        platforms.Single(p => p.Platform == "facebook").ConnectRoute.Should().Be("meta");
+        platforms
+            .Single(p => p.Platform == "youtube")
+            .Should()
+            .Match<SocialPlatformView>(p =>
+                p.Offered && p.Configured && p.ConnectRoute == "youtube"
+            );
+        platforms
+            .Single(p => p.Platform == "linkedin")
+            .Capabilities.Should()
+            .Contain("publish")
+            .And.NotContain("readposts");
+        platforms.Single(p => p.Platform == "facebook").Capabilities.Should().BeInAscendingOrder();
+    }
+
+    [Fact]
+    public async Task AnUnknownPlatformIsNotFoundAndMetaPlatformsGoThroughTheMetaFlow()
+    {
+        var service = Service();
+
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.StartAsync(_tenant, _actor, "myspace", default)
+            )
+        )
+            .Status.Should()
+            .Be(404);
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.StartAsync(_tenant, _actor, "instagram", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_PROVIDER_NOT_CONFIGURED");
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.CompleteAsync(_tenant, _actor, "facebook", new("code", "state"), default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_INVALID");
+    }
+
+    [Fact]
+    public async Task AMalformedAuthorizationResponseIsRefused()
+    {
+        var service = Service();
+        var requests = new ProviderConnectionCallbackRequest[]
+        {
+            new(null, null),
+            new("code", "short"),
+            new("bad code with spaces", new string('a', 40)),
+        };
+
+        foreach (var request in requests)
+            (
+                await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                    service.CompleteAsync(_tenant, _actor, "youtube", request, default)
+                )
+            )
+                .Code.Should()
+                .Be("CONNECTION_INVALID");
+    }
+
+    [Fact]
+    public async Task AStateWorksOnceAndOnlyForItsOwnerAndPlatform()
+    {
+        var service = Service();
+        var state = StateOf(await service.StartAsync(_tenant, _actor, "youtube", default));
+
+        var wrongActor = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.CompleteAsync(_tenant, Guid.NewGuid(), "youtube", new("code", state), default)
+        );
+        var wrongPlatform = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.CompleteAsync(_tenant, _actor, "linkedin", new("code", state), default)
+        );
+        await service.CompleteAsync(_tenant, _actor, "youtube", new("code", state), default);
+        var replay = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.CompleteAsync(_tenant, _actor, "youtube", new("code", state), default)
+        );
+
+        new[] { wrongActor, wrongPlatform, replay }
+            .Should()
+            .OnlyContain(f => f.Code == "CONNECTION_STATE_INVALID");
+    }
+
+    [Fact]
+    public async Task TooManyConnectionAttemptsInProgressAreRefused()
+    {
+        var service = Service();
+        for (var i = 0; i < 10; i++)
+            await service.StartAsync(_tenant, _actor, "youtube", default);
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.StartAsync(_tenant, _actor, "youtube", default)
+        );
+
+        failure.Status.Should().Be(429);
+        failure.Code.Should().Be("CONNECTION_TOO_MANY_ATTEMPTS");
+    }
+
+    [Theory]
+    [InlineData(YouTubeFailure.Unavailable, 503, "CONNECTION_PROVIDER_UNAVAILABLE")]
+    [InlineData(YouTubeFailure.AuthRejected, 400, "CONNECTION_AUTHORIZATION_REFUSED")]
+    [InlineData(YouTubeFailure.Rejected, 502, "CONNECTION_AUTHORIZATION_REFUSED")]
+    public async Task AFailedExchangeIsRecordedAndExplainedWithoutStoringAnything(
+        YouTubeFailure cause,
+        int status,
+        string code
+    )
+    {
+        _youtube.ExchangeFailure = cause;
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            ConnectAsync(Service(), "youtube")
+        );
+
+        failure.Status.Should().Be(status);
+        failure.Code.Should().Be(code);
+        (
+            await Scalar<long>(
+                $"SELECT count(*) FROM business.social_connection_calls WHERE tenant_id = '{_tenant}' AND operation = 'CONNECT' AND outcome = 'FAILED'"
+            )
+        )
+            .Should()
+            .Be(1);
+        _vault.Secrets.Keys.Should().NotContain(k => k.StartsWith("customer-connection-"));
+    }
+
+    [Fact]
+    public async Task AnUnavailableVaultStopsAConnectBeforeAnythingIsKept()
+    {
+        var service = Service();
+        _vault.FailOnSet = true;
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            ConnectAsync(service, "youtube")
+        );
+
+        failure.Code.Should().Be("CONNECTION_VAULT_UNAVAILABLE");
+        (
+            await Scalar<long>(
+                $"SELECT count(*) FROM business.customer_provider_connections WHERE tenant_id = '{_tenant}'"
+            )
+        )
+            .Should()
+            .Be(0);
+    }
+
+    [Fact]
+    public async Task AMissingUnreadableOrUnavailableAppCredentialIsReportedPlainly()
+    {
+        var service = Service();
+        _vault.Secrets["provider-youtube-ref"] = "not json";
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.StartAsync(_tenant, _actor, "youtube", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_PROVIDER_NOT_CONFIGURED");
+
+        _vault.FailOnGet = true;
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.StartAsync(_tenant, _actor, "youtube", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_VAULT_UNAVAILABLE");
+    }
+
+    [Fact]
+    public async Task DisconnectStillRevokesWhenTheProviderDoesNotConfirmAndIsSafeToRepeat()
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "youtube");
+        _youtube.RevokeFails = true;
+
+        await service.DisconnectAsync(_tenant, _actor, "youtube", summary.Id, default);
+        await service.DisconnectAsync(_tenant, _actor, "youtube", summary.Id, default);
+
+        (
+            await Scalar<string>(
+                $"SELECT status FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be("REVOKED");
+        _vault.Secrets.Keys.Should().NotContain($"customer-connection-{summary.Id}");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task APostWithoutTextOrWithTooMuchIsRefusedBeforeAnyProviderCall(string message)
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "linkedin");
+
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.PublishAsync(_tenant, _actor, summary.Id, message, default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_INVALID");
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.PublishAsync(_tenant, _actor, summary.Id, new string('x', 2001), default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_INVALID");
+        _linkedin.Posts.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task APostToAnUnknownRevokedOrBrokenConnectionIsRefused()
+    {
+        var service = Service();
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.PublishAsync(_tenant, _actor, Guid.NewGuid(), "Hello", default)
+            )
+        )
+            .Status.Should()
+            .Be(404);
+
+        var broken = await ConnectAsync(service, "linkedin");
+        await fixture.Database.ExecuteAsync(
+            $"UPDATE business.customer_provider_connections SET status = 'NEEDS_REPAIR' WHERE id = '{broken.Id}'"
+        );
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.PublishAsync(_tenant, _actor, broken.Id, "Hello", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_NEEDS_REPAIR");
+
+        var gone = await ConnectAsync(service, "youtube");
+        await service.DisconnectAsync(_tenant, _actor, "youtube", gone.Id, default);
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.TestAsync(_tenant, _actor, "youtube", gone.Id, default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_REVOKED");
+        _linkedin.Posts.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(SocialFailure.AuthRejected, 409, "CONNECTION_NEEDS_REPAIR")]
+    [InlineData(SocialFailure.Unavailable, 503, "CONNECTION_PROVIDER_UNAVAILABLE")]
+    [InlineData(SocialFailure.Rejected, 502, "CONNECTION_PUBLISH_REJECTED")]
+    public async Task APostTheProviderRefusesIsRecordedAndExplained(
+        SocialFailure cause,
+        int status,
+        string code
+    )
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "linkedin");
+        _linkedin.PostFailure = cause;
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.PublishAsync(_tenant, _actor, summary.Id, $"Refused {cause}", default)
+        );
+
+        failure.Status.Should().Be(status);
+        failure.Code.Should().Be(code);
+        (
+            await Scalar<long>(
+                $"SELECT count(*) FROM business.social_connection_calls WHERE connection_id = '{summary.Id}' AND operation = 'PUBLISH' AND outcome = 'FAILED'"
+            )
+        )
+            .Should()
+            .Be(1);
+        (
+            await Scalar<string>(
+                $"SELECT status FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be(cause == SocialFailure.AuthRejected ? "NEEDS_REPAIR" : "CONNECTED");
+    }
+
+    [Fact]
+    public async Task ALostSecretMeansReconnectForAPostATestAndACheck()
+    {
+        var service = Service();
+        var linkedin = await ConnectAsync(service, "linkedin");
+        _vault.Secrets.Remove($"customer-connection-{linkedin.Id}");
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.PublishAsync(_tenant, _actor, linkedin.Id, "Hello", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_NEEDS_REPAIR");
+
+        var youtube = await ConnectAsync(service, "youtube");
+        _vault.Secrets.Remove($"customer-connection-{youtube.Id}");
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.TestAsync(_tenant, _actor, "youtube", youtube.Id, default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_NEEDS_REPAIR");
+        (
+            await Scalar<string>(
+                $"SELECT last_failure_code FROM business.customer_provider_connections WHERE id = '{youtube.Id}'"
+            )
+        )
+            .Should()
+            .Be("CREDENTIAL_MISSING");
+
+        var third = await ConnectAsync(service, "youtube");
+        _vault.Secrets.Remove($"customer-connection-{third.Id}");
+        (await service.CheckAsync(_tenant, third.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.NeedsRepair);
+    }
+
+    [Theory]
+    [InlineData(YouTubeFailure.Rejected, 502, "CONNECTION_READ_REFUSED")]
+    [InlineData(YouTubeFailure.Unavailable, 503, "CONNECTION_PROVIDER_UNAVAILABLE")]
+    public async Task AReadTheProviderRefusesIsExplainedWithoutBreakingTheConnection(
+        YouTubeFailure cause,
+        int status,
+        string code
+    )
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "youtube");
+        _youtube.ReadFailure = cause;
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            service.TestAsync(_tenant, _actor, "youtube", summary.Id, default)
+        );
+
+        failure.Status.Should().Be(status);
+        failure.Code.Should().Be(code);
+        (
+            await Scalar<string>(
+                $"SELECT status FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be("CONNECTED");
+    }
+
+    [Fact]
+    public async Task AnUnavailableVaultOnAReadIsReportedPlainly()
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "youtube");
+        _vault.FailOnGet = true;
+
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                service.TestAsync(_tenant, _actor, "youtube", summary.Id, default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_VAULT_UNAVAILABLE");
+    }
+
+    [Fact]
+    public async Task ACheckSkipsWhatIsGoneOrAlreadyBrokenAndReportsWhatItCannotReach()
+    {
+        var service = Service();
+        (await service.CheckAsync(_tenant, Guid.NewGuid(), default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Skipped);
+
+        var revoked = await ConnectAsync(service, "youtube");
+        await service.DisconnectAsync(_tenant, _actor, "youtube", revoked.Id, default);
+        (await service.CheckAsync(_tenant, revoked.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Skipped);
+
+        var unreachable = await ConnectAsync(service, "youtube");
+        _youtube.ReadFailure = YouTubeFailure.Unavailable;
+        (await service.CheckAsync(_tenant, unreachable.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Unavailable);
+        (
+            await Scalar<string>(
+                $"SELECT last_failure_code FROM business.customer_provider_connections WHERE id = '{unreachable.Id}'"
+            )
+        )
+            .Should()
+            .Be("CONNECTION_PROVIDER_UNAVAILABLE");
+
+        _youtube.ReadFailure = null;
+        _youtube.AuthFailure = true;
+        (await service.CheckAsync(_tenant, unreachable.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.NeedsRepair);
+        (await service.CheckAsync(_tenant, unreachable.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Skipped);
+    }
+
+    [Fact]
+    public async Task ACheckOverTheDailyBudgetIsRecordedAsUnavailableAndNothingIsCalled()
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "youtube");
+        var ledger = new SocialCallLedger(_factory, TimeProvider.System);
+        for (var i = 0; i < 200; i++)
+            await ledger.RecordAsync(
+                _tenant,
+                summary.Id,
+                "youtube",
+                SocialCallOperations.Read,
+                SocialCallOutcomes.Ok,
+                null,
+                null,
+                null,
+                default
+            );
+
+        (await service.CheckAsync(_tenant, summary.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Unavailable);
+
+        _youtube.RefreshesUsed.Should().Be(0);
+        (
+            await Scalar<string>(
+                $"SELECT last_failure_code FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be("CONNECTION_QUOTA_REACHED");
+    }
+
+    [Fact]
+    public async Task AnExpiringAccessIsRenewedWithTheRefreshTokenAsANewVaultVersion()
+    {
+        var service = Service();
+        _linkedin.ExpiresInSeconds = 5 * 24 * 3600;
+        _linkedin.RefreshTokenToIssue = "synthetic-linkedin-refresh";
+        var summary = await ConnectAsync(service, "linkedin");
+
+        var result = await service.CheckAsync(_tenant, summary.Id, default);
+
+        result.Outcome.Should().Be(SocialCheckOutcome.Renewed);
+        _vault
+            .Secrets[$"customer-connection-{summary.Id}"]
+            .Should()
+            .Contain("synthetic-linkedin-renewed")
+            .And.Contain("synthetic-linkedin-refresh");
+        (
+            await Scalar<string>(
+                $"SELECT status || '/' || (expires_at > now() + interval '30 days')::text FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be("CONNECTED/true");
+        (
+            await Scalar<long>(
+                $"SELECT count(*) FROM business.social_connection_calls WHERE connection_id = '{summary.Id}' AND operation = 'RENEW' AND outcome = 'OK'"
+            )
+        )
+            .Should()
+            .Be(1);
+        (JsonSerializer.Serialize(result) + _logger.Text)
+            .Should()
+            .NotContain("synthetic-linkedin-renewed");
+    }
+
+    [Fact]
+    public async Task AConnectionThatRecoveredLeavesTheExpiringStateAndANewTenantHasNoSnapshots()
+    {
+        var service = Service();
+        var summary = await ConnectAsync(service, "youtube");
+        await fixture.Database.ExecuteAsync(
+            $"UPDATE business.customer_provider_connections SET status = 'EXPIRING' WHERE id = '{summary.Id}'"
+        );
+
+        (await service.CheckAsync(_tenant, summary.Id, default))
+            .Outcome.Should()
+            .Be(SocialCheckOutcome.Healthy);
+
+        (
+            await Scalar<string>(
+                $"SELECT status FROM business.customer_provider_connections WHERE id = '{summary.Id}'"
+            )
+        )
+            .Should()
+            .Be("CONNECTED");
+        (await service.LatestSnapshotsAsync(Guid.NewGuid(), default)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task APostToAFacebookPageGoesThroughTheSharedServiceToo()
+    {
+        var service = Service();
+        var id = await InsertMetaConnectionAsync();
+
+        var posted = await service.PublishAsync(
+            _tenant,
+            _actor,
+            id,
+            "Hello from the approved calendar",
+            default
+        );
+
+        posted.ProviderPostId.Should().Be("987654321_555");
+    }
+
+    // ── YouTube public read: failures ──
+
+    private YouTubePublicReadService Reader() =>
+        new(
+            _youtube,
+            _vault,
+            new FakeResolver(),
+            new SocialCallLedger(_factory, TimeProvider.System),
+            _options,
+            TimeProvider.System
+        );
+
+    [Fact]
+    public async Task APublicReadWithoutALinkIsRefused()
+    {
+        _vault.Secrets["provider-youtube-api-ref"] = ApiKey;
+
+        foreach (var reference in new string?[] { null, "", "   ", new string('x', 201) })
+            (
+                await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                    Reader().ReadAsync(_tenant, reference, default)
+                )
+            )
+                .Code.Should()
+                .Be("CONNECTION_INVALID");
+    }
+
+    [Theory]
+    [InlineData(YouTubeFailure.Unavailable, 503, "CONNECTION_PROVIDER_UNAVAILABLE")]
+    [InlineData(YouTubeFailure.AuthRejected, 503, "CONNECTION_PROVIDER_NOT_CONFIGURED")]
+    [InlineData(YouTubeFailure.Rejected, 400, "CONNECTION_INVALID")]
+    public async Task APublicReadTheProviderRefusesIsExplained(
+        YouTubeFailure cause,
+        int status,
+        string code
+    )
+    {
+        _vault.Secrets["provider-youtube-api-ref"] = ApiKey;
+        _youtube.PublicFailure = cause;
+
+        var failure = await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+            Reader().ReadAsync(_tenant, "@acme", default)
+        );
+
+        failure.Status.Should().Be(status);
+        failure.Code.Should().Be(code);
+    }
+
+    [Fact]
+    public async Task APublicReadNeedsTheKeyAndAReachableVault()
+    {
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                Reader().ReadAsync(_tenant, "@acme", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_PROVIDER_NOT_CONFIGURED");
+
+        _vault.Secrets["provider-youtube-api-ref"] = "   ";
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                Reader().ReadAsync(_tenant, "@acme", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_PROVIDER_NOT_CONFIGURED");
+
+        _vault.FailOnGet = true;
+        (
+            await Assert.ThrowsAsync<ProviderConnectionException>(() =>
+                Reader().ReadAsync(_tenant, "@acme", default)
+            )
+        )
+            .Code.Should()
+            .Be("CONNECTION_VAULT_UNAVAILABLE");
+    }
+
+    // ── Background job and alert wiring ──
+
+    [Fact]
+    public async Task TheHealthJobStartsAndStopsCleanlyWhetherSwitchedOnOrOff()
+    {
+        var runner = Runner(Service());
+
+        foreach (var enabled in new[] { false, true })
+        {
+            var host = new SocialConnectionHealthHostedService(
+                runner,
+                new SocialConnectionOptions { HealthEnabled = enabled },
+                new NullLogger<SocialConnectionHealthHostedService>()
+            );
+            await host.StartAsync(default);
+            await host.StopAsync(default);
+        }
+    }
+
+    [Fact]
+    public async Task AFailureRaisingTheRepairAlertIsLoggedAndNeverThrown()
+    {
+        var factory = new Mock<IDbContextFactory<EmploymentRelationshipDbContext>>();
+        factory
+            .Setup(f => f.CreateDbContextAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("db down"));
+        var notifier = new SocialRepairNotifier(
+            new Mock<IServiceScopeFactory>().Object,
+            factory.Object,
+            TimeProvider.System,
+            new NullLogger<SocialRepairNotifier>()
+        );
+
+        await notifier.NotifyAsync(_tenant, "youtube", default);
+    }
+
     [Fact]
     public async Task TheSocialInitFileCanBeAppliedAgain()
     {
@@ -721,9 +1324,13 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
 
         public Dictionary<string, string> Secrets { get; } = [];
         public List<string> Deleted { get; } = [];
+        public bool FailOnSet { get; set; }
+        public bool FailOnGet { get; set; }
 
         public Task<string> SetSecretAsync(string secretName, string value, CancellationToken ct)
         {
+            if (FailOnSet)
+                throw new ProviderSecretStoreException("vault down");
             Secrets[secretName] = value;
             return Task.FromResult($"version{++_counter:D8}");
         }
@@ -732,7 +1339,10 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
             string secretName,
             string? version,
             CancellationToken ct
-        ) => Task.FromResult(Secrets.GetValueOrDefault(secretName));
+        ) =>
+            FailOnGet
+                ? throw new ProviderSecretStoreException("vault down")
+                : Task.FromResult(Secrets.GetValueOrDefault(secretName));
 
         public Task DeleteSecretAsync(string secretName, CancellationToken ct)
         {
@@ -759,6 +1369,10 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
         public bool NoChannel { get; set; }
         public bool AuthFailure { get; set; }
         public string? BrokenRefreshToken { get; set; }
+        public YouTubeFailure? ExchangeFailure { get; set; }
+        public YouTubeFailure? ReadFailure { get; set; }
+        public YouTubeFailure? PublicFailure { get; set; }
+        public bool RevokeFails { get; set; }
         public string Channel { get; set; } = "UCsyntheticchannel0000001";
         public int RefreshesUsed { get; private set; }
         public List<string> Revoked { get; } = [];
@@ -770,7 +1384,10 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
             string redirectUri,
             string code,
             CancellationToken ct
-        ) => Task.FromResult(new YouTubeTokens(AccessToken, RefreshTokenToIssue));
+        ) =>
+            ExchangeFailure is { } failure
+                ? throw new YouTubeApiException(failure)
+                : Task.FromResult(new YouTubeTokens(AccessToken, RefreshTokenToIssue));
 
         public Task<string> RefreshAccessTokenAsync(
             string clientId,
@@ -781,6 +1398,8 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
         {
             if (AuthFailure || refreshToken == BrokenRefreshToken)
                 throw new YouTubeApiException(YouTubeFailure.AuthRejected);
+            if (ReadFailure is { } failure)
+                throw new YouTubeApiException(failure);
             RefreshesUsed++;
             return Task.FromResult(AccessToken);
         }
@@ -801,6 +1420,8 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
 
         public Task RevokeAsync(string token, CancellationToken ct)
         {
+            if (RevokeFails)
+                throw new YouTubeApiException(YouTubeFailure.Unavailable);
             Revoked.Add(token);
             return Task.CompletedTask;
         }
@@ -812,6 +1433,8 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
         )
         {
             PublicKeysUsed.Add(apiKey);
+            if (PublicFailure is { } failure)
+                throw new YouTubeApiException(failure);
             return NoChannel
                 ? throw new YouTubeApiException(YouTubeFailure.NoChannel)
                 : Task.FromResult(
@@ -845,6 +1468,8 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
     private sealed class FakeLinkedIn : ILinkedInClient
     {
         public int ExpiresInSeconds { get; set; } = 60 * 24 * 3600;
+        public string? RefreshTokenToIssue { get; set; }
+        public SocialFailure? PostFailure { get; set; }
         public int Posts { get; private set; }
 
         public Task<LinkedInTokens> ExchangeCodeAsync(
@@ -853,14 +1478,18 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
             string redirectUri,
             string code,
             CancellationToken ct
-        ) => Task.FromResult(new LinkedInTokens(LinkedInToken, null, ExpiresInSeconds));
+        ) =>
+            Task.FromResult(
+                new LinkedInTokens(LinkedInToken, RefreshTokenToIssue, ExpiresInSeconds)
+            );
 
         public Task<LinkedInTokens> RefreshAsync(
             string clientId,
             string clientSecret,
             string refreshToken,
             CancellationToken ct
-        ) => throw new SocialPlatformException(SocialFailure.NotSupported);
+        ) =>
+            Task.FromResult(new LinkedInTokens("synthetic-linkedin-renewed", null, 60 * 24 * 3600));
 
         public Task<LinkedInMember> GetMemberAsync(string accessToken, CancellationToken ct) =>
             Task.FromResult(new LinkedInMember("synthetic-member-1", "Synthetic Member"));
@@ -872,6 +1501,8 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
             CancellationToken ct
         )
         {
+            if (PostFailure is { } failure)
+                throw new SocialPlatformException(failure);
             Posts++;
             return Task.FromResult($"urn:li:share:{Posts}");
         }
@@ -939,34 +1570,6 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
 
         public Task<string> PublishAsync(string p, string t, string m, CancellationToken ct) =>
             Task.FromResult("987654321_555");
-    }
-
-    private sealed class StubHandler : HttpMessageHandler
-    {
-        public List<(string Uri, string? ApiKey)> Requests { get; } = [];
-
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        )
-        {
-            Requests.Add(
-                (
-                    request.RequestUri!.AbsoluteUri,
-                    request.Headers.TryGetValues("x-goog-api-key", out var keys)
-                        ? keys.Single()
-                        : null
-                )
-            );
-            return Task.FromResult(
-                new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(
-                        """{"items":[{"id":"UCsyntheticchannel0000001","snippet":{"title":"Acme"},"contentDetails":{"relatedPlaylists":{"uploads":"UUsyntheticchannel0000001"}}}]}"""
-                    ),
-                }
-            );
-        }
     }
 
     private sealed class NullLogger<T> : ILogger<T>

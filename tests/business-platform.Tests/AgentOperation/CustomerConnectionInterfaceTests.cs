@@ -203,4 +203,89 @@ public sealed class CustomerConnectionInterfaceTests
             typeof(FakeConnections).GetInterface(nameof(ICustomerConnectionInterface))
         );
     }
+
+    [Fact]
+    public async Task ALinkedInConnectionIsListedAsAFactUnderItsOwnConnector()
+    {
+        var custody = new Mock<IProviderConnectionService>();
+        var linkedIn = new ProviderConnectionSummary(
+            Guid.NewGuid(),
+            "linkedin",
+            "CONNECTED",
+            "Member",
+            "m-1",
+            [],
+            null,
+            DateTimeOffset.UnixEpoch
+        );
+        var revoked = linkedIn with { Id = Guid.NewGuid(), Status = "REVOKED" };
+        custody
+            .Setup(service => service.ListAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ProviderConnectionSummary> { linkedIn, revoked });
+        var connections = new ProviderCustodyConnectionInterface(
+            custody.Object,
+            new Mock<ISocialConnectionService>().Object
+        );
+
+        var facts = await connections.ListAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(new[] { "LINKEDIN" }, facts.Select(fact => fact.Connector));
+        Assert.Equal(linkedIn.Id, facts.Single().ConnectionId);
+    }
+
+    [Fact]
+    public async Task APostToANonMetaConnectionGoesThroughTheSharedServiceAndNotTheMetaCustody()
+    {
+        var linkedIn = new ProviderConnectionSummary(
+            Guid.NewGuid(),
+            "linkedin",
+            "CONNECTED",
+            "Member",
+            "m-1",
+            [],
+            null,
+            DateTimeOffset.UnixEpoch
+        );
+        var custody = new Mock<IProviderConnectionService>(MockBehavior.Strict);
+        custody
+            .Setup(service => service.ListAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ProviderConnectionSummary> { linkedIn });
+        var social = new Mock<ISocialConnectionService>(MockBehavior.Strict);
+        social
+            .Setup(service =>
+                service.PublishAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    linkedIn.Id,
+                    "Hello",
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(
+                new ProviderConnectionPublishResult("urn:li:share:9", DateTimeOffset.UnixEpoch)
+            );
+        var connections = new ProviderCustodyConnectionInterface(custody.Object, social.Object);
+
+        var post = await connections.PublishAsync(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            linkedIn.Id,
+            "Hello",
+            "Approved version 1",
+            CancellationToken.None
+        );
+
+        Assert.Equal("urn:li:share:9", post.ProviderPostId);
+        custody.Verify(
+            service =>
+                service.PublishAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<ProviderConnectionPublishRequest>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
+    }
 }

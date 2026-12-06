@@ -212,6 +212,8 @@ public sealed class MetaGraphClientTests
 public sealed class ProviderConnectionsControllerTests
 {
     private readonly Mock<IProviderConnectionService> _service = new(MockBehavior.Strict);
+    private readonly Mock<ISocialConnectionService> _social = new(MockBehavior.Strict);
+    private readonly Mock<IYouTubePublicReadService> _public = new(MockBehavior.Strict);
     private readonly Guid _tenant = Guid.NewGuid();
     private readonly Guid _actor = Guid.NewGuid();
 
@@ -232,8 +234,8 @@ public sealed class ProviderConnectionsControllerTests
             http.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
         return new(
             _service.Object,
-            new Mock<ISocialConnectionService>(MockBehavior.Strict).Object,
-            new Mock<IYouTubePublicReadService>(MockBehavior.Strict).Object,
+            _social.Object,
+            _public.Object,
             NullLogger<ProviderConnectionsController>.Instance
         )
         {
@@ -396,6 +398,107 @@ public sealed class ProviderConnectionsControllerTests
             .Returns(Task.CompletedTask);
 
         Assert.IsType<NoContentResult>(await Controller().RevokeAsync(id, default));
+    }
+
+    [Fact]
+    public async Task ThePlatformListStartTestAndRevokeRoutesUseTheSessionTenantAndActor()
+    {
+        var start = new ProviderConnectionStart(
+            "https://accounts.google.com/o/oauth2/v2/auth?x=1",
+            DateTimeOffset.UtcNow
+        );
+        var id = Guid.NewGuid();
+        _social.Setup(s => s.PlatformsAsync(default)).ReturnsAsync([]);
+        _social.Setup(s => s.StartAsync(_tenant, _actor, "youtube", default)).ReturnsAsync(start);
+        _social
+            .Setup(s => s.TestAsync(_tenant, _actor, "youtube", id, default))
+            .ReturnsAsync(new SocialTestResult(id, "youtube", "Acme", DateTimeOffset.UtcNow, []));
+        _social
+            .Setup(s => s.DisconnectAsync(_tenant, _actor, "youtube", id, default))
+            .Returns(Task.CompletedTask);
+
+        Assert.IsType<OkObjectResult>(await Controller().PlatformsAsync(default));
+        Assert.Same(
+            start,
+            Assert
+                .IsType<OkObjectResult>(await Controller().StartPlatformAsync("youtube", default))
+                .Value
+        );
+        Assert.IsType<OkObjectResult>(await Controller().TestPlatformAsync("youtube", id, default));
+        Assert.IsType<NoContentResult>(
+            await Controller().RevokePlatformAsync("youtube", id, default)
+        );
+        _social.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ThePlatformCallbackAndPublicReadPassTheirBodyAndNeverEchoTheCode()
+    {
+        var summary = new ProviderConnectionSummary(
+            Guid.NewGuid(),
+            "youtube",
+            "CONNECTED",
+            "Acme",
+            "UC1",
+            [],
+            null,
+            DateTimeOffset.UtcNow
+        );
+        _social
+            .Setup(s =>
+                s.CompleteAsync(
+                    _tenant,
+                    _actor,
+                    "youtube",
+                    It.Is<ProviderConnectionCallbackRequest>(r =>
+                        r.Code == "the-code" && r.State == "the-state"
+                    ),
+                    default
+                )
+            )
+            .ReturnsAsync(summary);
+        _public
+            .Setup(p => p.ReadAsync(_tenant, "@acme", default))
+            .ReturnsAsync(
+                new YouTubePublicResult("Acme", DateTimeOffset.UtcNow, "Public numbers only.", [])
+            );
+
+        var connected = Assert.IsType<OkObjectResult>(
+            await Controller("""{"code":"the-code","state":"the-state"}""")
+                .PlatformCallbackAsync("youtube", default)
+        );
+        var read = Assert.IsType<OkObjectResult>(
+            await Controller("""{"channel":"@acme"}""").PublicYouTubeAsync(default)
+        );
+
+        JsonSerializer
+            .Serialize(connected.Value)
+            .Should()
+            .NotContain("the-code")
+            .And.NotContain("the-state");
+        JsonSerializer.Serialize(read.Value).Should().Contain("Public numbers only.");
+    }
+
+    [Fact]
+    public async Task APlatformRefusalBecomesAPlainProblemWithoutProviderText()
+    {
+        _social
+            .Setup(s => s.StartAsync(_tenant, _actor, "linkedin", default))
+            .ThrowsAsync(
+                new ProviderConnectionException(
+                    409,
+                    "CONNECTION_NOT_OFFERED",
+                    "LinkedIn is not available to connect yet."
+                )
+            );
+
+        var body = Problem(
+            await Controller().StartPlatformAsync("linkedin", default),
+            out var status
+        );
+
+        status.Should().Be(409);
+        body.Should().Contain("CONNECTION_NOT_OFFERED");
     }
 }
 
