@@ -131,7 +131,7 @@ YAML
     query="ContainerAppConsoleLogs_CL | where ContainerJobName_s == '$JOB_NAME' and ContainerGroupName_s startswith '$execution' | order by TimeGenerated asc | project Log_s // poll $attempt-$(date +%s%N)"
     out="$(az_run monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "$query" -o tsv 2>/dev/null || true)"
     if printf '%s\n' "$out" | grep -q "WC168_CATALOG_READ_END\|ERROR"; then
-      printf '%s\n' "$out" | sed 's/\tPrimaryResult.*$//' | grep -E '^(WC168_|ROLE\||MEMBER\||NOSELECT\||PROVIDER\||OWNERS\||DEFACL\||RLS\||POLICY\||OUTBOXSTATE\||BLOCKED\||ERROR|psql:)' | sort
+      printf '%s\n' "$out" | sed 's/\tPrimaryResult.*$//' | grep -E '^(WC168_|ROLE\||MEMBER\||NOSELECT\||PROVIDER\||OWNERS\||DEFACL\||RLS\||POLICY\||OUTBOXSTATE\||BLOCKED\||EVENT\||COUNT\||ERROR|psql:)' | sort
       break
     fi
     if [ "$attempt" = 40 ]; then
