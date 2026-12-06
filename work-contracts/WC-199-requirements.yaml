@@ -1,0 +1,136 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-199
+contract_path: work-contracts/WC-199-generic-social-platform-connections.md
+contract_digest: 41f77769f16af2e3036856fd304d5d651c085a0c79e090ba81c6efcb8efe0c3f
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate, Business Platform unit tests, adapter tests against fake providers, idempotent init-chain lint and local run, Demo proof with Founder-owned test accounts'
+  initial_state: new
+  dependencies: 'Founder authorization in the implementing session; WC-149 connection records and Key Vault custody; ADR-021 and ADR-042'
+  residual_risk: 'Provider app verification and review (Google, Meta, LinkedIn) are outside the platform and set the release date of each phase'
+  completion_rule: 'The listed tests pass at the head recorded in the pull request body and the Demo proof of WC199-R019 is recorded for the phase released'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC199-R001
+    source: 'WC-199 Canonical Requirement Index, R001'
+    observable_outcome: 'One adapter interface and registry serve every platform; adding a platform adds one adapter and changes no screen, vault, health, approval or evidence code'
+    test_path_or_plan: 'Registry tests with two fake adapters and a test that a new fake adapter needs no change elsewhere'
+
+  - <<: *defaults
+    requirement_id: WC199-R002
+    source: 'WC-199 Canonical Requirement Index, R002'
+    observable_outcome: 'The connection record holds platform, account name, capabilities, status, last verified time and last failure code, no secret, and is tenant-isolated'
+    test_path_or_plan: 'Schema tests, init-chain lint and row-level security tests'
+
+  - <<: *defaults
+    requirement_id: WC199-R003
+    source: 'WC-199 Canonical Requirement Index, R003'
+    observable_outcome: 'A credential exists only in Key Vault, is read only inside a broker call and never appears in any response, log, database row, agent-visible object or prompt; renewal writes a new version'
+    test_path_or_plan: 'Redaction tests over responses and logs, vault fake tests for custody and renewal'
+
+  - <<: *defaults
+    requirement_id: WC199-R004
+    source: 'WC-199 Canonical Requirement Index, R004'
+    observable_outcome: 'One connect flow shows the permissions in plain words, uses the provider consent screen and a single-use state, and ends CONNECTED'
+    test_path_or_plan: 'Service tests with a fake provider and Jest tests of the card'
+
+  - <<: *defaults
+    requirement_id: WC199-R005
+    source: 'WC-199 Canonical Requirement Index, R005'
+    observable_outcome: 'Test shows the latest ten posts with date, excerpt and the numbers the platform provides, and an authorization failure shows a plain reason and sets NEEDS_REPAIR'
+    test_path_or_plan: 'Adapter tests with fake responses and Jest tests of the post list'
+
+  - <<: *defaults
+    requirement_id: WC199-R006
+    source: 'WC-199 Canonical Requirement Index, R006'
+    observable_outcome: 'Verify again after sign-out and sign-in repeats the read for the same connection without a new connect and records evidence'
+    test_path_or_plan: 'Service test of a stored connection read after a new session; Demo walk with a Founder-owned test account'
+
+  - <<: *defaults
+    requirement_id: WC199-R007
+    source: 'WC-199 Canonical Requirement Index, R007'
+    observable_outcome: 'A scheduled job renews tokens before expiry and checks daily; failure sets NEEDS_REPAIR and raises at most one alert per connection per day; success shows nothing'
+    test_path_or_plan: 'Job tests with a controllable clock and an alert-sink fake'
+
+  - <<: *defaults
+    requirement_id: WC199-R008
+    source: 'WC-199 Canonical Requirement Index, R008'
+    observable_outcome: 'Disconnect deletes the secret version, revokes at the provider where possible, marks REVOKED and allows a new connect'
+    test_path_or_plan: 'Service tests with vault and provider fakes'
+
+  - <<: *defaults
+    requirement_id: WC199-R009
+    source: 'WC-199 Canonical Requirement Index, R009'
+    observable_outcome: 'Posting needs an approval record and an idempotency key, returns the post id, writes evidence, and is refused without approval or under Emergency Stop'
+    test_path_or_plan: 'Service tests for approval, replay and stopped relationship'
+
+  - <<: *defaults
+    requirement_id: WC199-R010
+    source: 'WC-199 Canonical Requirement Index, R010'
+    observable_outcome: 'Performance reads become normalized per-post snapshots in a bounded table with fetch time and retention, never raw provider payloads'
+    test_path_or_plan: 'Normalizer tests per adapter and retention job tests'
+
+  - <<: *defaults
+    requirement_id: WC199-R011
+    source: 'WC-199 Canonical Requirement Index, R011'
+    observable_outcome: 'The agent and any model reach platforms only through broker tools declared in the admission; each call is evidenced and counted against a per-connection budget'
+    test_path_or_plan: 'Broker tests, admission schema test and a negative test for direct provider calls'
+
+  - <<: *defaults
+    requirement_id: WC199-R012
+    source: 'WC-199 Canonical Requirement Index, R012'
+    observable_outcome: 'A call that would exceed a platform quota is refused before the provider is called, with a plain reason'
+    test_path_or_plan: 'Quota guard tests with a controllable clock'
+
+  - <<: *defaults
+    requirement_id: WC199-R013
+    source: 'WC-199 Canonical Requirement Index, R013'
+    observable_outcome: 'Our Business shows Connect your social accounts above Help me understand our business with a card per platform, usable on a phone, by keyboard and by screen reader, in plain words'
+    test_path_or_plan: 'Jest tests, accessibility checks and a phone-size Demo walk'
+
+  - <<: *defaults
+    requirement_id: WC199-R014
+    source: 'WC-199 Canonical Requirement Index, R014'
+    observable_outcome: 'Phases ship in the order Facebook and Instagram, YouTube public read, YouTube authorized, LinkedIn, each usable alone'
+    test_path_or_plan: 'Release checklist per phase in the pull request body'
+
+  - <<: *defaults
+    requirement_id: WC199-R015
+    source: 'WC-199 Canonical Requirement Index, R015'
+    observable_outcome: 'YouTube public read shows the latest ten public videos with public counts from a channel link, using WAOOAW API key from Key Vault, labelled public only, and cannot post'
+    test_path_or_plan: 'Adapter tests with fake responses and a negative test that no post capability is declared'
+
+  - <<: *defaults
+    requirement_id: WC199-R016
+    source: 'WC-199 Canonical Requirement Index, R016'
+    observable_outcome: 'YouTube authorized keeps the refresh token in Key Vault, follows Google quotas and is offered only after app verification is recorded; before then the Connect button is absent'
+    test_path_or_plan: 'Adapter tests, a feature-gate test and the recorded verification'
+
+  - <<: *defaults
+    requirement_id: WC199-R017
+    source: 'WC-199 Canonical Requirement Index, R017'
+    observable_outcome: 'A written prerequisites checklist exists for each platform and no step requires the Founder to do technical work'
+    test_path_or_plan: 'Document review at the pull request'
+
+  - <<: *defaults
+    requirement_id: WC199-R018
+    source: 'WC-199 Canonical Requirement Index, R018'
+    observable_outcome: 'No third-party MCP server runs in the trust boundary without a recorded security review and a broker adapter wrapper'
+    test_path_or_plan: 'Deployment manifest review and a recorded review for any server proposed'
+
+  - <<: *defaults
+    requirement_id: WC199-R019
+    source: 'WC-199 Canonical Requirement Index, R019'
+    observable_outcome: 'Every adapter has fake-provider unit tests and the Demo proof (connect, read ten posts, sign out and in, read again) is recorded with Founder-owned accounts and an honest not-proven list'
+    test_path_or_plan: 'Unit tests and the Demo walk record'
+
+  - <<: *defaults
+    requirement_id: WC199-R020
+    source: 'WC-199 Canonical Requirement Index, R020'
+    observable_outcome: 'The Emergency Stop behaviour for connections is recorded as a Founder decision before build and the service follows it'
+    test_path_or_plan: 'Decision record in the contract and service tests for the chosen behaviour'
