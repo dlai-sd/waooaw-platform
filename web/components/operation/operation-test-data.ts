@@ -230,6 +230,48 @@ export function frameFixture(overrides: Partial<OperationFrame> = {}): Operation
       { skillId: 'SKILL_TWO', state: 'NOT_SET' },
     ],
     approvalModes: ['CUSTOMER_APPROVAL', 'EXCEPTION_APPROVAL'],
+    profileFields: [
+      {
+        fieldId: 'location',
+        label: 'Primary location',
+        group: 'business',
+        required: true,
+        sensitive: false,
+        agentRef: 'DMA-IND-006',
+      },
+      {
+        fieldId: 'customers',
+        label: 'Prospective customers',
+        group: 'audience',
+        required: true,
+        sensitive: false,
+        agentRef: 'DMA-IND-007',
+      },
+      {
+        fieldId: 'domain',
+        label: 'Domain and specialization',
+        group: 'business',
+        required: true,
+        sensitive: false,
+        agentRef: 'DMA-IND-005',
+      },
+      {
+        fieldId: 'website',
+        label: 'Website',
+        group: 'sources',
+        required: false,
+        sensitive: false,
+        agentRef: 'DMA-IND-009',
+      },
+      {
+        fieldId: 'frequency',
+        label: 'Posting frequency',
+        group: 'sources',
+        required: false,
+        sensitive: false,
+        agentRef: null,
+      },
+    ],
     ...overrides,
   };
 }

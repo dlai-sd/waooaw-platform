@@ -144,7 +144,11 @@ public sealed class ChannelParityIntegrationTests
             CancellationToken.None
         );
 
-        Assert.Equal(1, result.LabelsConfirmed);
+        // The seed fills every required field of the shared list, so the profile reaches READY from one title.
+        Assert.Equal(
+            ProfileFieldCatalog.Fields.Count(field => field.Required),
+            result.LabelsConfirmed
+        );
         Assert.Equal(2, result.ItemsStored);
         Assert.Equal([1, 2], result.Items.Select(item => item.Number));
         var content = (

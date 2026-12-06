@@ -2,10 +2,15 @@
 // Constitutional basis: C-023, C-051, C-059, C-063
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ProviderSummary } from '@/lib/provider-admin-client';
-import { ModelsTab } from './ModelsTab';
+import { savePendingStepUp } from '@/lib/step-up-resume';
+import { ModelsTab, modelsStepUpKey } from './ModelsTab';
 
 jest.mock('@/components/admin/StepUpCommand', () => ({
-  StepUpCommand: () => <button type="button">Confirm with multi-factor sign-in</button>,
+  StepUpCommand: ({ payload }: { payload?: unknown }) => (
+    <button data-payload={JSON.stringify(payload ?? {})} type="button">
+      Confirm with multi-factor sign-in
+    </button>
+  ),
 }));
 
 const providers = [
@@ -34,9 +39,79 @@ function respond(status: number, body: unknown) {
 
 describe('ModelsTab', () => {
   beforeEach(() => {
-    global.fetch = jest.fn((_url: RequestInfo | URL, init?: RequestInit) =>
-      init?.method === 'GET' || init?.method === undefined ? respond(200, [model]) : respond(201, model)
+    window.sessionStorage.clear();
+    global.fetch = jest.fn((url: RequestInfo | URL, init?: RequestInit) =>
+      String(url).includes('/provider-list/')
+        ? respond(409, { code: 'MODEL_LIST_NO_CREDENTIAL', detail: "Save this provider's key to see its live models." })
+        : init?.method === 'GET' || init?.method === undefined
+          ? respond(200, [model])
+          : respond(201, model)
     ) as typeof fetch;
+  });
+
+  it('lists the provider’s live models, fills a reviewed one with its price and a new one without', async () => {
+    const live = {
+      providerName: 'google',
+      models: [
+        { id: 'gemini-4-hydrogen', displayName: 'Gemini 4 Hydrogen' },
+        { id: 'gemini-9-new', displayName: 'Gemini 9 New' },
+      ],
+    };
+    global.fetch = jest.fn((url: RequestInfo | URL) =>
+      String(url).includes('/provider-list/p-llm') ? respond(200, live) : respond(200, [model])
+    ) as typeof fetch;
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+    await screen.findByText(/own list, read just now/);
+
+    const known = screen.getByLabelText('Known model') as HTMLSelectElement;
+    expect(Array.from(known.options).map((option) => option.value)).toEqual(['', 'gemini-4-hydrogen', 'gemini-9-new']);
+
+    fireEvent.change(known, { target: { value: 'gemini-4-hydrogen' } });
+    expect(screen.getByLabelText('Cost level')).toHaveValue('MEDIUM');
+
+    fireEvent.change(known, { target: { value: 'gemini-9-new' } });
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 9 New');
+    expect(screen.getByLabelText('Version')).toHaveValue('gemini-9-new');
+    expect(screen.getByText(/lists no price, so set the cost level yourself/)).toBeInTheDocument();
+  });
+
+  it('groups the live list by kind, so chat models are not mixed with image, voice and agent models', async () => {
+    const live = {
+      providerName: 'google',
+      models: [
+        { id: 'gemini-3.1-flash-lite', displayName: 'Gemini 3.1 Flash-Lite' },
+        { id: 'gemini-3.1-flash-image', displayName: 'Nano Banana 2' },
+        { id: 'gemini-2.5-flash-preview-tts', displayName: 'Gemini 2.5 Flash Preview TTS' },
+        { id: 'antigravity-preview-05-2026', displayName: 'Antigravity Agent Preview' },
+      ],
+    };
+    global.fetch = jest.fn((url: RequestInfo | URL) =>
+      String(url).includes('/provider-list/p-llm') ? respond(200, live) : respond(200, [model])
+    ) as typeof fetch;
+    render(<ModelsTab providers={providers} />);
+    await screen.findByText(/own list, read just now/);
+    const optionsOf = (label: string) =>
+      Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((option) => option.value);
+
+    expect(optionsOf('Known model')).toEqual(['', 'gemini-3.1-flash-lite']);
+    expect(screen.getByRole('option', { name: 'Chat and writing (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Voice and audio (1)' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Kind of model'), { target: { value: 'AGENT' } });
+    expect(optionsOf('Known model')).toEqual(['', 'antigravity-preview-05-2026']);
+    fireEvent.change(screen.getByLabelText('Kind of model'), { target: { value: 'IMAGE' } });
+    expect(optionsOf('Known model')).toEqual(['', 'gemini-3.1-flash-image']);
+  });
+
+  it('says why the live list is missing and shows the reviewed list instead', async () => {
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+
+    expect(
+      await screen.findByText(/Save this provider's key to see its live models\. Showing the reviewed list\./)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Gemini 4 Carbon/ })).toBeInTheDocument();
   });
 
   it('lists the models in plain words and offers only language model providers when adding', async () => {
@@ -112,7 +187,63 @@ describe('ModelsTab', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('needs a fresh multi-factor sign-in');
-    expect(within(alert).getByRole('button', { name: 'Confirm with multi-factor sign-in' })).toBeInTheDocument();
+    const signIn = within(alert).getByRole('button', { name: 'Confirm with multi-factor sign-in' });
+    const remembered = JSON.parse(signIn.getAttribute('data-payload') ?? '{}');
+    expect(remembered).toMatchObject({ kind: 'save', editing: null, draft: { displayName: 'X', version: '1' } });
+  });
+
+  it('brings the form back after the sign-in, asks for one press, and then confirms the model was added', async () => {
+    savePendingStepUp(modelsStepUpKey, {
+      kind: 'save',
+      editing: null,
+      draft: {
+        providerId: 'p-llm',
+        displayName: 'Gemini 4 Hydrogen',
+        version: 'gemini-4-hydrogen',
+        endpointUrl: '',
+        costTier: 'FREE',
+        guidance: '',
+        enabled: true,
+        trialDefault: true,
+      },
+    });
+    render(<ModelsTab providers={providers} />);
+
+    expect(
+      await screen.findByText('You are signed in with extra security. Press Add model to continue.')
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 4 Hydrogen');
+    expect(screen.getByLabelText(/Switched on/)).toBeChecked();
+    expect(screen.getByLabelText(/Default for a free Trial/)).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add model' }));
+
+    expect(await screen.findByText('Added Gemini 4 Hydrogen.')).toBeInTheDocument();
+  });
+
+  it('brings a delete back after the sign-in so it needs only the confirming press', async () => {
+    savePendingStepUp(modelsStepUpKey, { kind: 'delete', modelId: 'm1', name: 'Gemini Flash' });
+    render(<ModelsTab providers={providers} />);
+
+    expect(await screen.findByRole('button', { name: 'Confirm delete Gemini Flash' })).toBeInTheDocument();
+    expect(screen.getByText(/Press Confirm delete Gemini Flash to continue/)).toBeInTheDocument();
+  });
+
+  it('fills name, version, address, cost level and note from a known model, which can still be changed', async () => {
+    render(<ModelsTab providers={providers} />);
+    await screen.findByRole('table');
+
+    fireEvent.change(screen.getByLabelText('Known model'), { target: { value: 'gemini-4-carbon' } });
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Gemini 4 Carbon');
+    expect(screen.getByLabelText('Version')).toHaveValue('gemini-4-carbon');
+    expect(screen.getByLabelText(/Endpoint address/)).toHaveValue('https://generativelanguage.googleapis.com/v1beta');
+    expect(screen.getByLabelText('Cost level')).toHaveValue('HIGH');
+    expect((screen.getByLabelText(/Cost guidance/) as HTMLInputElement).value).toContain('$4 in, $20 out');
+    expect(screen.getByText(/Filled from the provider's published documentation/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Cost level'), { target: { value: 'MEDIUM' } });
+    expect(screen.getByLabelText('Cost level')).toHaveValue('MEDIUM');
   });
 
   it('explains that a language model provider must exist first', async () => {

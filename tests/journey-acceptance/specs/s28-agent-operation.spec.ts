@@ -29,8 +29,13 @@ acceptanceStep("S28", { covers: ["WC174-R001", "WC174-R002"] }, async ({ custome
   }
   const frame = answer.json as Frame | undefined;
   await page.goto(`/relationships/${relationship}`);
-  const railModes = await page.locator("[data-mode]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-mode") ?? ""));
-  const calendarOpen = await page.getByRole("heading", { name: /calendar/i }).count();
+  await page.locator("main.wb").first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
+  // WC-195 and WC-197 replaced the mode rail with the top-bar tools: Our Business is the first mode (Get to know my business),
+  // Set My Goals the second and Tune my performance the third; Who am I is the introduction and is not a mode.
+  const MODE_OF_TOOL: Record<string, string> = { "Our Business": "INDUCT", "Set My Goals": "GOALS", "Tune my performance": "OPERATIONS" };
+  const toolNames = await page.getByRole("tab").allInnerTexts();
+  const railModes = toolNames.map((name) => MODE_OF_TOOL[name.trim()] ?? "");
+  const calendarOpen = await page.locator("main.wb").count();
   const frameText = JSON.stringify(frame ?? {}).toLowerCase();
   return {
     reached: "L3",
@@ -40,7 +45,7 @@ acceptanceStep("S28", { covers: ["WC174-R001", "WC174-R002"] }, async ({ custome
           "W1",
           { modes: MODES, calendarHome: true },
           { modes: railModes.filter((mode) => MODES.includes(mode)), calendarHome: calendarOpen > 0 },
-          "the mode rail lists the three declared modes and the Calendar is the opening surface",
+          "the top bar lists the three declared modes as tools and the workbench is the opening surface",
         ),
         reading(
           "W2",
@@ -69,7 +74,7 @@ acceptanceStep("S31", { covers: ["WC174-R015", "WC174-R025"] }, async () => {
 });
 
 // WC-196 switch journeys J1 to J9 (S28a to S28i). They share one hired agent and its relationship, so the order below is
-// deliberate: J4 first (the profile is not yet confirmed and nothing has been said), then J7 (its labels confirm the profile), J6 last (it stops the relationship).
+// deliberate: J4 first (the profile is not yet confirmed; J7's labels confirm it), then J7, J6 last (it stops the relationship).
 const LABELS = ["Dental clinic"];
 
 function entry(replies: string[], title: string): WaitingItem {
@@ -82,29 +87,6 @@ function entry(replies: string[], title: string): WaitingItem {
 
 const approveText = (item: WaitingItem): string => `APPROVE ${item.number} V${item.version}`;
 const stateOf = (items: WebItem[]): string => JSON.stringify(items.map((item) => [item.itemId, item.versionNo, item.approvedVersionNo, item.state]).sort());
-
-// J7: outside the 24-hour window the waiting-plan alert uses the template or is held honestly, never silent.
-acceptanceStep("S28g", { covers: ["WC196-R005", "WC196-R009", "WC196-R012"] }, async (context) =>
-  withSwitch(context, "J7", { labels: LABELS, items: [post("one", "Post one")] }, async (journey) => {
-    await awaitReplies(() => journey.outbound(), 0, { attempts: 3 });
-    const recorded = (await journey.outbound()).filter((message) => /plan|approv|waiting/i.test(message.text));
-    const screen = await journey.screen("?surface=alerts");
-    return {
-      reached: "L4",
-      readings: {
-        "S28g-C1": [
-          reading("W1", { portalAlertShown: true }, { portalAlertShown: /approv|waiting/i.test(screen) }, "the portal alert about the waiting plan is on screen"),
-          reading(
-            "W2",
-            { whatsappSilent: false },
-            { whatsappSilent: recorded.length === 0 && !/whatsapp|template|24.hour|window/i.test(screen) },
-            `${recorded.length} recorded WhatsApp message(s) about the waiting plan; the alert text states any hold`,
-          ),
-        ],
-      },
-    };
-  }),
-);
 
 // J4: with the business profile not confirmed the customer is told so on both channels. The agent-side refusal needs a signed
 // workload call, which the harness cannot make; the Business Platform tests prove it.
@@ -130,6 +112,30 @@ acceptanceStep("S28d", { covers: ["WC196-R003", "WC196-R006", "WC196-R009", "WC1
           induct === undefined
             ? unreadable("W2", "the operation frame did not expose the Get to know my business readiness")
             : reading("W2", { profileConfirmed: false }, { profileConfirmed: induct === "READY" }, "the platform shows the profile mode as not ready"),
+        ],
+      },
+    };
+  }),
+);
+
+// J7: outside the 24-hour window the waiting-plan alert uses the template or is held honestly, never silent.
+// It runs after J4: its labels confirm the business profile, which J4 needs to be still open.
+acceptanceStep("S28g", { covers: ["WC196-R005", "WC196-R009", "WC196-R012"] }, async (context) =>
+  withSwitch(context, "J7", { labels: LABELS, items: [post("one", "Post one")] }, async (journey) => {
+    await awaitReplies(() => journey.outbound(), 0, { attempts: 3 });
+    const recorded = (await journey.outbound()).filter((message) => /plan|approv|waiting/i.test(message.text));
+    const screen = await journey.screen("?surface=alerts");
+    return {
+      reached: "L4",
+      readings: {
+        "S28g-C1": [
+          reading("W1", { portalAlertShown: true }, { portalAlertShown: /approv|waiting/i.test(screen) }, "the portal alert about the waiting plan is on screen"),
+          reading(
+            "W2",
+            { whatsappSilent: false },
+            { whatsappSilent: recorded.length === 0 && !/whatsapp|template|24.hour|window/i.test(screen) },
+            `${recorded.length} recorded WhatsApp message(s) about the waiting plan; the alert text states any hold`,
+          ),
         ],
       },
     };

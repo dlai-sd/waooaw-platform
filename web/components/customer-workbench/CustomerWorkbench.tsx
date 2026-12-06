@@ -12,6 +12,7 @@ import { useRegisterPanelSlots } from '@/components/conversation/PanelSlots';
 import { operationApi, shiftMonth, type LayerView, type OperationFrame } from '@/lib/agent-operation';
 import { lockAllPassing, lockPage, runCheck, savePage, type ActionContext } from '@/lib/workbench/actions';
 import { fieldLine, isoDate } from '@/lib/workbench/grammar';
+import type { MaturityResult } from '@/lib/workbench/maturity';
 import { setWorkTool, useWorkTool, type WorkTool } from '@/lib/workbench/tool';
 import { buildModel, pageById } from '@/lib/workbench/model';
 import type { CheckResult, SectionKey, StageNo, WbPage } from '@/lib/workbench/types';
@@ -292,19 +293,48 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
 
   // WC197-R015: the customer adds a line about their own business; it waits for their approval on the profile page.
   const addDetail = useCallback(
-    async (prefix: string, value: string): Promise<boolean> => {
+    async (prefix: string, value: string, fieldId?: string): Promise<boolean> => {
       const created = await operationApi.create(relationshipId, {
         kind: 'PROFILE_LABEL',
         title: `${prefix}: ${value}`,
         route: 'TOOL',
+        ...(fieldId ? { fieldId } : {}),
       });
       if (!created.ok) {
         setNotice(created.problem.detail ?? 'That did not work. Nothing was changed.');
         return false;
       }
-      setNotice(`Added “${prefix}”. It waits for your approval on the profile page.`);
+      setNotice(`Saved “${prefix}”. It waits for your approval on the profile page.`);
       await reload();
       return true;
+    },
+    [relationshipId, reload]
+  );
+
+  // WC197-R015: the customer says whether the business is on a platform, with the platform call the Platforms page uses.
+  const answerPlatform = useCallback(
+    async (platformId: string, answer: 'PRESENT' | 'NOT_PRESENT'): Promise<boolean> => {
+      const answered = await operationApi.answerPlatform(relationshipId, platformId, answer);
+      if (!answered.ok) {
+        setNotice(answered.problem.detail ?? 'That did not work. Nothing was changed.');
+        return false;
+      }
+      setNotice('Noted. You can change it any time on the platforms page.');
+      await reload();
+      return true;
+    },
+    [relationshipId, reload]
+  );
+
+  // The rating the customer runs is kept, so it is still there after sign-out.
+  const saveMaturity = useCallback(
+    async (rating: MaturityResult): Promise<void> => {
+      const kept = await operationApi.saveMaturity(relationshipId, rating);
+      if (!kept.ok) {
+        setNotice('The rating is shown here but could not be saved. Run it again to save it.');
+        return;
+      }
+      await reload();
     },
     [relationshipId, reload]
   );
@@ -437,7 +467,14 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
       {shownTool === 'who' ? (
         <WhoAmIPanel onTool={setWorkTool} />
       ) : shownTool === 'business' ? (
-        <BusinessPanel evidence={model.evidence} onAdd={addDetail} rows={model.business} />
+        <BusinessPanel
+          evidence={model.evidence}
+          onAdd={addDetail}
+          onAnswerPlatform={answerPlatform}
+          onSaveMaturity={saveMaturity}
+          rows={model.business}
+          saved={frame.maturity ?? null}
+        />
       ) : shownTool === 'tune' ? (
         <TunePanel
           onDecide={(id, accept) => void decideTuning(id, accept)}

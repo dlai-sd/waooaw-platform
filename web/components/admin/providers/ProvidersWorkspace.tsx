@@ -10,7 +10,7 @@ import { providerCall } from '@/lib/provider-admin-call';
 import { fallbackProvidersFrom, problemText, type ProviderSummary } from '@/lib/provider-admin-client';
 import { findPendingStepUp } from '@/lib/step-up-resume';
 import { AddProviderForm } from './AddProviderForm';
-import { ModelsTab } from './ModelsTab';
+import { ModelsTab, modelsStepUpKey } from './ModelsTab';
 import { ProviderList } from './ProviderList';
 import { ProviderPanel } from './ProviderPanel';
 
@@ -32,6 +32,10 @@ export function ProvidersWorkspace({ initialProviders }: Props) {
   useEffect(() => {
     if (reopened.current) return;
     reopened.current = true;
+    if (findPendingStepUp(modelsStepUpKey)) {
+      setTab('models');
+      return;
+    }
     for (const prefix of resumablePrefixes) {
       const providerId = findPendingStepUp<{ providerId?: unknown } | null>(prefix)?.payload?.providerId;
       if (typeof providerId === 'string' && providers.some((provider) => provider.id === providerId)) {

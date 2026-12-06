@@ -21,7 +21,7 @@ type Route = { method: Method; pattern: RegExp };
 const customerRoutes: readonly Route[] = [
   { method: 'GET', pattern: /^(frame|calendar|plan-tree|items|context)$/ },
   { method: 'GET', pattern: new RegExp(`^items/${uuid}/versions$`) },
-  { method: 'PUT', pattern: /^(mode|publish-authority)$/ },
+  { method: 'PUT', pattern: /^(mode|publish-authority|maturity)$/ },
   { method: 'PUT', pattern: new RegExp(`^layers/${segment}$`) },
   { method: 'PUT', pattern: new RegExp(`^platforms/${segment}/answer$`) },
   { method: 'PUT', pattern: new RegExp(`^goals/${segment}$`) },

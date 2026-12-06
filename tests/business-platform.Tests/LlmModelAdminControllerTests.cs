@@ -49,7 +49,7 @@ public sealed class LlmModelAdminControllerTests
             ),
         };
         http.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body ?? "{}"));
-        return new LlmModelAdminController(_service.Object)
+        return new LlmModelAdminController(_service.Object, Mock.Of<IProviderModelLister>())
         {
             ControllerContext = new ControllerContext { HttpContext = http },
         };

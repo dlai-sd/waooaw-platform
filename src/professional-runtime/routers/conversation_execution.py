@@ -584,6 +584,7 @@ async def _dispatch_trial_induction(
 ) -> None:
     """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action."""
     answered_turns = body.induction_context.answered_turns if body.induction_context else 0
+    note = body.induction_context.reply_note if body.induction_context else None
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
@@ -593,7 +594,7 @@ async def _dispatch_trial_induction(
             customer_text=body.content.text,
             answered_turns=answered_turns,
         )
-        text = render_reply(turn, include_notice=answered_turns == 0)
+        text = render_reply(turn, include_notice=answered_turns == 0, note=note)
     except TrialInductionError as error:
         logger.warning("Trial induction reply unavailable: code=%s adapter_code=%s", error.code, error.adapter_code)
         await handle.signal(

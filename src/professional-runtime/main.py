@@ -438,9 +438,12 @@ def canonical_openapi() -> dict[str, Any]:
                         "inductionContext": {
                             "type": "object",
                             "additionalProperties": False,
-                            "description": "WC-197 R009. How many of the customer's earlier messages came before this one in the conversation.",
+                            "description": "WC-197 R009. How many questions the customer has really answered, and an optional sentence the platform wrote to say before the same question is asked again.",
                             "required": ["answeredTurns"],
-                            "properties": {"answeredTurns": {"type": "integer", "minimum": 0, "maximum": 10000}},
+                            "properties": {
+                                "answeredTurns": {"type": "integer", "minimum": 0, "maximum": 10000},
+                                "replyNote": {"type": "string", "minLength": 1, "maxLength": 400},
+                            },
                         },
                     },
                 },

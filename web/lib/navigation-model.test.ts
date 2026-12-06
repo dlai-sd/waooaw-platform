@@ -38,6 +38,10 @@ describe('the global menu', () => {
     ]);
   });
 
+  it('leaves My Agents and the Marketplace out of a Founder session', () => {
+    expect(platformMenu(labels, { founder: true }).map((link) => link.href)).toEqual(['/alerts', '/settings']);
+  });
+
   it('puts staff tools in their own group, only for the grants held and in a fixed order', () => {
     expect(operationsMenu({})).toEqual([]);
     expect(operationsMenu({ showPricingAdmin: true }).map((link) => link.id)).toEqual(['pricing']);

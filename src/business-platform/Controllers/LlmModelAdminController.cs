@@ -20,7 +20,10 @@ namespace Waooaw.BusinessPlatform.Controllers;
 [Authorize]
 [StaffIdentityRoute]
 [Route("api/v1/admin/models")]
-public sealed class LlmModelAdminController(ILlmModelAdminService models) : ControllerBase
+public sealed class LlmModelAdminController(
+    ILlmModelAdminService models,
+    IProviderModelLister providerModels
+) : ControllerBase
 {
     private const int MaximumBodyBytes = 16_384;
 
@@ -32,6 +35,11 @@ public sealed class LlmModelAdminController(ILlmModelAdminService models) : Cont
     [HttpGet]
     public Task<IActionResult> ListAsync(CancellationToken ct) =>
         RunAsync(false, async () => Ok(await models.ListAsync(ct)));
+
+    // The provider's own live list of models, read with the key saved for it. Reading needs the founder role only.
+    [HttpGet("provider-list/{providerId:guid}")]
+    public Task<IActionResult> ProviderListAsync(Guid providerId, CancellationToken ct) =>
+        RunAsync(false, async () => Ok(await providerModels.ListAsync(providerId, ct)));
 
     [HttpPost]
     public Task<IActionResult> CreateAsync(CancellationToken ct) =>

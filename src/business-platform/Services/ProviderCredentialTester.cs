@@ -212,7 +212,7 @@ public sealed class ProviderCredentialTester : IProviderCredentialTester
         }.Uri;
     }
 
-    private static bool TryApplyAuth(
+    internal static bool TryApplyAuth(
         HttpRequestMessage request,
         ProviderTestTarget target,
         string value

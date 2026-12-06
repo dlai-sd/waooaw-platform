@@ -161,9 +161,14 @@ class OperationalMandateV1(AliasModel):
 
 
 class InductionContextV1(AliasModel):
-    """How many of the customer's earlier messages came before this one, so a Trial reply moves to the next question."""
+    """How many questions the customer has really answered, so a Trial reply moves on only after an answer.
+
+    reply_note is one sentence written by the platform (a greeting, an explanation of the question, or an honest "not yet"). It is
+    said before the same question is asked again.
+    """
 
     answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
+    reply_note: str | None = Field(default=None, alias="replyNote", min_length=1, max_length=400)
 
 
 class StartExecutionRequestV1(AliasModel):

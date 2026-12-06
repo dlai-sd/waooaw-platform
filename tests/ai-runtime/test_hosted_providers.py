@@ -128,6 +128,30 @@ async def test_adapter_request_shape_key_placement_and_response_mapping(name: st
 
 
 @pytest.mark.parametrize(
+    ("status", "body", "logged"),
+    [
+        (404, {"error": {"code": 404, "status": "NOT_FOUND", "message": "models/x is not found"}}, "http=404 error=NOT_FOUND"),
+        (200, {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"role": "model"}}]}, "http=200 finish=MAX_TOKENS"),
+        (500, {"unrelated": True}, "http=500 no-code"),
+    ],
+)
+async def test_a_provider_failure_logs_only_the_status_and_short_codes(
+    status: int, body: dict[str, Any], logged: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING)
+    adapter = HOSTED_ADAPTERS["google"]
+
+    with pytest.raises(HostedProviderError) as failure:
+        await adapter.complete(
+            client_for(lambda request: httpx.Response(status, json=body)), KEY, PROMPT, "gemini-4-hydrogen", 64
+        )
+
+    assert failure.value.reason == "PROVIDER_ERROR"
+    assert logged in caplog.text and "provider=google model=gemini-4-hydrogen" in caplog.text
+    assert KEY not in caplog.text and "is not found" not in caplog.text and PROMPT not in caplog.text
+
+
+@pytest.mark.parametrize(
     ("name", "status", "reason"),
     [
         (name, status, reason)

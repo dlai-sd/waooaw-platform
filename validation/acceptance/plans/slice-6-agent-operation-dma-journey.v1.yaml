@@ -23,12 +23,12 @@ guards:
 # S28a to S28i add the WC-196 channel-parity switch journeys J1 to J9 (web and WhatsApp).
 steps:
   - id: S28
-    title: The Calendar is home and the three modes are declared by the agent
+    title: The workbench is home and the three modes are declared by the agent
     customer: A
-    stimulus: Open a hired agent and read the mode rail and the Calendar.
+    stimulus: Open a hired agent and read the top-bar tools and the workbench.
     claims:
       - id: S28-C1
-        statement: The agent opens on its Calendar, the three modes Get to know my business, Set my goals and Run and improve open at any time, and the platform names no agent in the frame it sends.
+        statement: The agent opens on its workbench, the three modes Get to know my business, Set my goals and Run and improve are listed as tools at any time, and the platform names no agent in the frame it sends.
         witnesses_required: [W1, W2]
         depth_target: L3
     preconditions: [employment_protocol_enabled]
@@ -71,20 +71,8 @@ steps:
     proves:
       requirements: [WC174-R015, WC174-R025]
   # WC-196 switch journeys J1 to J9. They run on the deployed Demo with one tester sandbox number, the acceptance seeding route and the
-  # recorded-outbound read route. J7 and J4 run first (no earlier customer message, profile not yet confirmed) and J6 last (it stops
-  # the relationship); each step reports BLOCKED-BY-FLAG with its owner until the build is deployed and the driver is configured.
-  - id: S28g
-    title: "J7: outside the 24-hour window the waiting-plan alert is templated or held honestly"
-    customer: A
-    stimulus: Seed one waiting plan item for a customer who has not messaged on WhatsApp, then read the portal alert and the recorded WhatsApp text.
-    claims:
-      - id: S28g-C1
-        statement: With plan items waiting and the 24-hour window closed, the portal shows the alert and WhatsApp either carries the approved template text or the alert says honestly why it was held; it is never silent.
-        witnesses_required: [W1, W2]
-        depth_target: L4
-    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
-    proves:
-      requirements: [WC196-R005, WC196-R009, WC196-R012]
+  # recorded-outbound read route. J4 runs first (the profile is not yet confirmed, and J7's labels confirm it), then J7, and J6 last (it
+  # stops the relationship); each step reports BLOCKED-BY-FLAG with its owner until the build is deployed and the driver is configured.
   - id: S28d
     title: "J4: the business profile is not confirmed, so both channels say it is needed"
     customer: A
@@ -98,6 +86,18 @@ steps:
     preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
     proves:
       requirements: [WC196-R003, WC196-R006, WC196-R009, WC196-R012]
+  - id: S28g
+    title: "J7: outside the 24-hour window the waiting-plan alert is templated or held honestly"
+    customer: A
+    stimulus: Seed one waiting plan item for a customer, then read the portal alert and the recorded WhatsApp text.
+    claims:
+      - id: S28g-C1
+        statement: With plan items waiting, the portal shows the alert and WhatsApp either carries the approved template text, a reply inside the 24-hour window, or the alert says honestly why it was held; it is never silent.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [wc196_deployed_on_demo, whatsapp_sandbox_registered]
+    proves:
+      requirements: [WC196-R005, WC196-R009, WC196-R012]
   - id: S28a
     title: "J1: lock the plan on the web, see it and approve item 1 on WhatsApp, see it approved on the web"
     customer: A

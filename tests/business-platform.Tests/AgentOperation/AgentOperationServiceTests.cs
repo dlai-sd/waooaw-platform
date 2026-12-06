@@ -196,6 +196,54 @@ internal sealed class Harness
             Pay(new { group = "Business" })
         );
 
+    public static OperationProposal[] RequiredFieldLabels() =>
+        [
+            .. ProfileFieldCatalog
+                .Fields.Where(field => field.Required)
+                .Select(
+                    (field, index) =>
+                        new OperationProposal(
+                            $"field-{index}",
+                            "PROFILE_LABEL",
+                            null,
+                            null,
+                            null,
+                            $"{field.Label}: Dental clinic",
+                            null,
+                            null,
+                            null,
+                            null,
+                            "Found on a public page.",
+                            0.6,
+                            null,
+                            null,
+                            Pay(
+                                new
+                                {
+                                    group = ProfileFieldCatalog.GroupLabel(field.Group),
+                                    fieldId = field.FieldId,
+                                }
+                            )
+                        )
+                ),
+        ];
+
+    /// <summary>Gives every required field of the shared list a line and confirms them all.</summary>
+    public async Task ConfirmEveryRequiredFieldAsync()
+    {
+        await Service.ProposeAsync(Caller, RequiredFieldLabels(), CancellationToken.None);
+        foreach (
+            var label in await Service.ListAsync(Caller, "PROFILE_LABEL", CancellationToken.None)
+        )
+            await Service.ConfirmLabelAsync(
+                Caller,
+                label.ItemId,
+                null,
+                null,
+                CancellationToken.None
+            );
+    }
+
     public static OperationProposal Content(string key, bool checksPass = true) =>
         new(
             key,
@@ -256,7 +304,8 @@ internal sealed class Harness
         string? platform = null,
         string? component = null,
         Guid? key = null,
-        string? route = null
+        string? route = null,
+        string? fieldId = null
     ) =>
         Service.CreateItemAsync(
             Caller,
@@ -272,7 +321,8 @@ internal sealed class Harness
                 null,
                 platform,
                 component,
-                route
+                route,
+                fieldId
             ),
             CancellationToken.None
         );
@@ -280,11 +330,7 @@ internal sealed class Harness
     /// <summary>Induct and Goals ready, a connected Facebook account, and an approved top-level theme.</summary>
     public async Task ReadyAsync(string connectedAccount = "page-1")
     {
-        await Service.ProposeAsync(Caller, [Label("l1", "Dental clinic")], CancellationToken.None);
-        var label = (
-            await Service.ListAsync(Caller, "PROFILE_LABEL", CancellationToken.None)
-        ).Single();
-        await Service.ConfirmLabelAsync(Caller, label.ItemId, null, null, CancellationToken.None);
+        await ConfirmEveryRequiredFieldAsync();
         foreach (var platform in Declaration.Platforms)
             await Service.AnswerPlatformAsync(
                 Caller,
@@ -356,6 +402,86 @@ internal sealed class Harness
 public sealed class AgentOperationServiceTests
 {
     [Fact]
+    public async Task ASavedMaturityRatingComesBackWithTheFrameAndTheNewestReplacesTheLast()
+    {
+        var harness = new Harness();
+        Assert.Null(
+            (
+                await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)
+            ).Maturity
+        );
+        SavedMaturity Rating(double score) =>
+            new(
+                "PUBLISHED",
+                score,
+                (int)Math.Round(score),
+                "8/10",
+                [
+                    new SavedMaturityRow(
+                        "ONLINE_PRESENCE",
+                        "Online presence",
+                        6,
+                        ["Website: https://example.org"]
+                    ),
+                    new SavedMaturityRow("MEASUREMENT", "Measurement", null, []),
+                ],
+                DateTimeOffset.UnixEpoch
+            );
+
+        await harness.Service.SaveMaturityAsync(
+            harness.Caller,
+            Rating(4.5),
+            CancellationToken.None
+        );
+        await harness.Service.SaveMaturityAsync(
+            harness.Caller,
+            Rating(6.2),
+            CancellationToken.None
+        );
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            null,
+            CancellationToken.None
+        );
+
+        Assert.Equal(6.2, frame.Maturity!.AuditScore);
+        Assert.Equal(2, frame.Maturity.Rows.Count);
+        Assert.NotEqual(DateTimeOffset.UnixEpoch, frame.Maturity.AssessedAt);
+    }
+
+    [Theory]
+    [InlineData("MADE_UP", 5.0, "8/10")]
+    [InlineData("PUBLISHED", 11.0, "8/10")]
+    [InlineData("PUBLISHED", 5.0, "not-a-count")]
+    public async Task ARatingThatIsOutOfRangeIsRefusedAndNothingIsSaved(
+        string state,
+        double score,
+        string coverage
+    )
+    {
+        var harness = new Harness();
+        var rating = new SavedMaturity(
+            state,
+            score,
+            5,
+            coverage,
+            [new SavedMaturityRow("A", "Area", 5, [])],
+            DateTimeOffset.UnixEpoch
+        );
+
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.SaveMaturityAsync(harness.Caller, rating, CancellationToken.None)
+        );
+
+        Assert.Equal(400, refused.Status);
+        Assert.Null(
+            (
+                await harness.Service.GetFrameAsync(harness.Caller, null, CancellationToken.None)
+            ).Maturity
+        );
+    }
+
+    [Fact]
     public async Task ADeclarationWithoutModesShowsNoModesAndKeepsTheLegacyMenu()
     {
         var harness = new Harness(legacy: true);
@@ -404,6 +530,16 @@ public sealed class AgentOperationServiceTests
             null,
             CancellationToken.None
         );
+        frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
+        Assert.Equal("OPEN_CONVERSATION", frame.Next!.Command);
+        Assert.Equal("OP_NEXT_ANSWER_FIELD", frame.Next.TextKey);
+        Assert.Equal("outcomes", frame.Next.Target);
+
+        await harness.ConfirmEveryRequiredFieldAsync();
         frame = await harness.Service.GetFrameAsync(
             harness.Caller,
             "INDUCT",
@@ -669,6 +805,131 @@ public sealed class AgentOperationServiceTests
             )
         );
         Assert.Equal(AgentOperationCodes.Conflict, stale.Code);
+    }
+
+    [Fact]
+    public async Task AFieldOfTheSharedListHoldsOneLineAndGivingItAgainCorrectsIt()
+    {
+        var harness = new Harness();
+
+        var first = await harness.CreateAsync(
+            "PROFILE_LABEL",
+            "Primary location: Kothrud, Pune",
+            fieldId: "location"
+        );
+        await harness.Service.ConfirmLabelAsync(
+            harness.Caller,
+            first.ItemId,
+            null,
+            null,
+            CancellationToken.None
+        );
+        var corrected = await harness.CreateAsync(
+            "PROFILE_LABEL",
+            "Primary location: Baner, Pune",
+            fieldId: "location"
+        );
+
+        Assert.Equal(first.ItemId, corrected.ItemId);
+        // Version 1 was the first line, 2 its confirmation, 3 the correction.
+        Assert.Equal(3, corrected.VersionNo);
+        Assert.Equal("INFERRED", corrected.State);
+        Assert.Equal("location", corrected.Payload.GetProperty("fieldId").GetString());
+        Assert.Equal("Business", corrected.Payload.GetProperty("group").GetString());
+        Assert.Single(
+            await harness.Service.ListAsync(harness.Caller, "PROFILE_LABEL", CancellationToken.None)
+        );
+    }
+
+    [Fact]
+    public async Task AFieldThatIsNotOnTheSharedListIsRefused()
+    {
+        var harness = new Harness();
+
+        var refused = await Assert.ThrowsAsync<AgentOperationException>(() =>
+            harness.CreateAsync("PROFILE_LABEL", "Mood: happy", fieldId: "mood")
+        );
+        var notALabel = await Assert.ThrowsAsync<AgentOperationException>(() =>
+            harness.CreateAsync(
+                "EVENT",
+                "Fair",
+                start: new DateOnly(2026, 12, 20),
+                fieldId: "location"
+            )
+        );
+
+        Assert.Equal(AgentOperationCodes.Invalid, refused.Code);
+        Assert.Equal(AgentOperationCodes.Invalid, notALabel.Code);
+    }
+
+    [Fact]
+    public async Task ReadinessAsksForTheFirstRequiredFieldThatHasNoLineAndTheFrameCarriesTheList()
+    {
+        var harness = new Harness();
+        await harness.ProposeAsync(Harness.Label("l1", "A free-standing note"));
+        foreach (
+            var label in await harness.Service.ListAsync(
+                harness.Caller,
+                "PROFILE_LABEL",
+                CancellationToken.None
+            )
+        )
+            await harness.Service.ConfirmLabelAsync(
+                harness.Caller,
+                label.ItemId,
+                null,
+                null,
+                CancellationToken.None
+            );
+
+        var frame = await harness.Service.GetFrameAsync(
+            harness.Caller,
+            "INDUCT",
+            CancellationToken.None
+        );
+
+        Assert.Equal("OP_NEXT_ANSWER_FIELD", frame.Next!.TextKey);
+        Assert.Equal("outcomes", frame.Next.Target);
+        Assert.Equal(ProfileFieldCatalog.Fields.Count, frame.ProfileFields.Count);
+        Assert.Contains(
+            frame.ProfileFields,
+            field => field.FieldId == "location" && field.Required
+        );
+        Assert.Equal(
+            "DMA-IND-006",
+            frame.ProfileFields.Single(field => field.FieldId == "location").AgentRef
+        );
+    }
+
+    [Fact]
+    public void AnAgentQuestionAndAnAgentLineBothFindTheirFieldOnTheSharedList()
+    {
+        Assert.Equal(
+            "location",
+            ProfileFieldCatalog
+                .ByAgentQuestion("Please tell me about your primary location.")
+                ?.FieldId
+        );
+        Assert.Null(
+            ProfileFieldCatalog.ByAgentQuestion(
+                "Thank you. To keep this, add it under Our Business."
+            )
+        );
+        Assert.Equal(
+            "customers",
+            ProfileFieldCatalog
+                .FieldOf(
+                    JsonSerializer.SerializeToElement(
+                        new { requirementRef = "DMA-IND-007", group = "Business" }
+                    )
+                )
+                ?.FieldId
+        );
+        Assert.Null(
+            ProfileFieldCatalog.FieldOf(
+                JsonSerializer.SerializeToElement(new { group = "Business" })
+            )
+        );
     }
 
     [Fact]

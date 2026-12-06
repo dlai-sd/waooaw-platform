@@ -6,7 +6,7 @@
 // the agent still needs, and a check that it has enough) and Tune my performance (how it is doing and what waits for the
 // customer). The editor below stays the same for every tool.
 
-import { ArrowLeft, ArrowRight, Check, Circle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Circle, CircleHelp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { scoreMaturity, type MaturityResult } from '@/lib/workbench/maturity';
 import { assessBusiness } from '@/lib/workbench/model';
@@ -123,7 +123,7 @@ export function WhoAmIPanel({ onTool }: { onTool: (tool: WorkTool) => void }) {
   );
 }
 
-function MaturityReport({ result }: { result: MaturityResult }) {
+function MaturityReport({ result, assessedAt }: { result: MaturityResult; assessedAt?: string }) {
   return (
     <section aria-label="Digital marketing assessment" className="wb-report">
       <h2 className="wb-step-title">
@@ -133,7 +133,9 @@ function MaturityReport({ result }: { result: MaturityResult }) {
       </h2>
       <p className="wb-hint">
         Worked out from your own answers by fixed rules, for the {result.coverage} areas that have evidence. No AI was
-        used and nothing was saved. Correct any answer above and run it again.
+        used. It is saved here
+        {assessedAt ? `, last run ${new Date(assessedAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}` : ''}.
+        Correct any answer above and run it again.
       </p>
       <ul className="wb-business">
         {result.rows.map((row) => (
@@ -152,65 +154,150 @@ function MaturityReport({ result }: { result: MaturityResult }) {
 function AddDetail({
   row,
   onAdd,
+  initial = '',
+  onDone,
 }: {
   row: BusinessRow;
-  onAdd: (prefix: string, value: string) => Promise<boolean>;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
+  initial?: string;
+  onDone?: () => void;
 }) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initial);
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = value.trim();
     if (!text || busy || row.addPrefix === null) return;
     setBusy(true);
-    const added = await onAdd(row.addPrefix, text);
+    const added = await onAdd(row.addPrefix, text, row.fieldId);
     setBusy(false);
-    if (added) setValue('');
+    if (added) {
+      setValue('');
+      onDone?.();
+    }
   }
   return (
     <form className="wb-detail-add" onSubmit={(event) => void submit(event)}>
       <input
-        aria-label={`Add ${row.label}`}
+        aria-label={`${initial ? 'Change' : 'Add'} ${row.label}`}
         maxLength={140}
         onChange={(event) => setValue(event.target.value)}
         placeholder={`Add ${row.label.toLowerCase()}`}
         value={value}
       />
       <button className="wb-btn" disabled={!value.trim() || busy} type="submit">
-        Add
+        {initial ? 'Save' : 'Add'}
       </button>
     </form>
   );
 }
 
+// A given row of the shared list can be corrected here; the corrected line waits for confirmation again.
+function ChangeDetail({
+  row,
+  onAdd,
+}: {
+  row: BusinessRow;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <button className="wb-link" onClick={() => setOpen(true)} type="button">
+        Change
+      </button>
+    );
+  return <AddDetail initial={row.detail} onAdd={onAdd} onDone={() => setOpen(false)} row={row} />;
+}
+
 export function BusinessPanel({
   rows,
   onAdd,
+  onAnswerPlatform,
   evidence,
+  saved,
+  onSaveMaturity,
 }: {
   rows: BusinessRow[];
   evidence: MaturityEvidence;
-  onAdd: (prefix: string, value: string) => Promise<boolean>;
+  onAdd: (prefix: string, value: string, fieldId?: string) => Promise<boolean>;
+  onAnswerPlatform?: (platformId: string, answer: 'PRESENT' | 'NOT_PRESENT') => Promise<boolean>;
+  /** The rating run earlier, kept by the platform, shown again until a new one is run. */
+  saved?: (MaturityResult & { assessedAt?: string }) | null;
+  onSaveMaturity?: (result: MaturityResult) => Promise<void>;
 }) {
   const [result, setResult] = useState<ReturnType<typeof assessBusiness> | null>(null);
   const [assessment, setAssessment] = useState<MaturityResult | null>(null);
+  const [open, setOpen] = useState(true);
+  const [explained, setExplained] = useState<string | null>(null);
   return (
     <section aria-label="Our Business" className="wb-plan wb-tool-panel">
       <div className="wb-panel-head">
-        <p className="wb-hint">
-          What I need to know about your business. Tell me in the chat, or write it into a profile page below.
-        </p>
+        <button
+          aria-controls="wb-business-list"
+          aria-expanded={open}
+          className="wb-collapse"
+          onClick={() => setOpen((value) => !value)}
+          type="button"
+        >
+          {open ? <ChevronDown aria-hidden="true" size={16} /> : <ChevronRight aria-hidden="true" size={16} />}
+          Help me understand our business
+        </button>
+        <p className="wb-hint">Tell me in the chat, or write it into a profile page below.</p>
         <button className="wb-btn" onClick={() => setResult(assessBusiness(rows))} type="button">
           Check I have enough
         </button>
       </div>
-      <ul aria-label="What I know" className="wb-business">
+      <ul aria-label="What I know" className="wb-business" hidden={!open} id="wb-business-list">
         {rows.map((row) => (
           <li data-given={row.given ? 'true' : 'false'} key={row.id}>
             {row.given ? <Check aria-hidden="true" size={14} /> : <Circle aria-hidden="true" size={14} />}
-            <span>{row.label}</span>
-            <small>{row.given ? row.detail || 'Given' : row.required ? 'Needed' : 'Helpful'}</small>
+            <span>
+              {row.label}
+              {row.why ? (
+                <button
+                  aria-expanded={explained === row.id}
+                  aria-label={`Why do you ask about ${row.label}?`}
+                  className="wb-why-btn"
+                  onClick={() => setExplained((current) => (current === row.id ? null : row.id))}
+                  type="button"
+                >
+                  <CircleHelp aria-hidden="true" size={14} />
+                </button>
+              ) : null}
+            </span>
+            <small>
+              {row.given
+                ? `${row.detail || 'Given'}${row.fieldId && !row.confirmed ? ' · waits for your approval' : ''}`
+                : row.required
+                  ? 'Needed'
+                  : 'Helpful'}
+            </small>
+            {row.given && row.fieldId ? <ChangeDetail onAdd={onAdd} row={row} /> : null}
+            {explained === row.id && row.why ? (
+              <p className="wb-why">
+                {row.why} <em>For example: {row.example}</em>
+              </p>
+            ) : null}
             {!row.given && row.addPrefix !== null ? <AddDetail onAdd={onAdd} row={row} /> : null}
+            {!row.given && row.platformId && onAnswerPlatform ? (
+              <fieldset className="wb-detail-add wb-platform-answer" aria-label={`Is your business on ${row.label}?`}>
+                <button
+                  className="wb-btn"
+                  onClick={() => void onAnswerPlatform(row.platformId as string, 'PRESENT')}
+                  type="button"
+                >
+                  We are on it
+                </button>
+                <button
+                  className="wb-btn"
+                  onClick={() => void onAnswerPlatform(row.platformId as string, 'NOT_PRESENT')}
+                  type="button"
+                >
+                  Not on it
+                </button>
+              </fieldset>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -227,7 +314,11 @@ export function BusinessPanel({
         <button
           className="wb-btn wb-btn-strong"
           disabled={!result?.enough}
-          onClick={() => setAssessment(scoreMaturity(evidence.lines, evidence.platforms))}
+          onClick={() => {
+            const scored = scoreMaturity(evidence.lines, evidence.platforms);
+            setAssessment(scored);
+            void onSaveMaturity?.(scored);
+          }}
           type="button"
         >
           Run my digital marketing assessment
@@ -236,7 +327,11 @@ export function BusinessPanel({
           Business maturity assessment · Coming soon
         </button>
       </div>
-      {assessment ? <MaturityReport result={assessment} /> : null}
+      {assessment ? (
+        <MaturityReport result={assessment} />
+      ) : saved ? (
+        <MaturityReport assessedAt={saved.assessedAt} result={saved} />
+      ) : null}
     </section>
   );
 }
@@ -253,7 +348,14 @@ export function TunePanel({
   onDecide: (id: string, accept: boolean) => void;
 }) {
   const result = pages.find((page) => page.kind === 'result');
-  const waiting = pages.filter((page) => page.state === 'draft' && !page.readOnly && page.kind !== 'sheet');
+  // A profile page with no lines yet has nothing to approve, so it is not "waiting".
+  const waiting = pages.filter(
+    (page) =>
+      page.state === 'draft' &&
+      !page.readOnly &&
+      page.kind !== 'sheet' &&
+      (page.kind !== 'profile' || (page.rows ?? 0) > 0)
+  );
   return (
     <section aria-label="Tune my performance" className="wb-plan wb-tool-panel wb-tune">
       <div>

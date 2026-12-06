@@ -434,6 +434,8 @@ else
 builder.Services.AddSingleton<IProviderCredentialTester, ProviderCredentialTester>();
 builder.Services.AddSingleton<IProviderCredentialAdminService, ProviderCredentialAdminService>();
 builder.Services.AddSingleton<ILlmModelAdminService, LlmModelAdminService>();
+builder.Services.AddSingleton<IProviderModelFetcher, ProviderModelFetcher>();
+builder.Services.AddSingleton<IProviderModelLister, ProviderModelLister>();
 if (
     workloadIdentity is not null
     && Uri.TryCreate(
@@ -945,6 +947,7 @@ builder
     .ConfigurePrimaryHttpMessageHandler(services =>
         services.GetRequiredService<WorkloadIdentityClient>().CreateHandler("professional-runtime")
     );
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AgentOperation.ChatFieldCapture>();
 builder.Services.AddScoped<HttpConversationExecutionGateway>();
 builder.Services.AddScoped<IConversationExecutionGateway>(services =>
     services.GetRequiredService<HttpConversationExecutionGateway>()

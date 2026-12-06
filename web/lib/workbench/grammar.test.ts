@@ -5,6 +5,7 @@ import {
   checkGoals,
   checkPost,
   checkPresence,
+  presenceWord,
   checkProfile,
   checkTheme,
   diffEvents,
@@ -181,5 +182,10 @@ describe('profile pages', () => {
       'Instagram needs an answer.',
     ]);
     expect(checkPresence('Facebook | maybe\nTikTok | present', ['Facebook']).errors).toHaveLength(2);
+  });
+
+  it('reads a present answer on a platform that cannot be connected yet as present, not as unanswered', () => {
+    expect(presenceWord('NOT_YET_CONNECTABLE')).toBe('present');
+    expect(presenceWord('UNANSWERED')).toBe('not answered');
   });
 });

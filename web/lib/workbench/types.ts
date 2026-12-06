@@ -93,6 +93,15 @@ export type BusinessRow = {
   given: boolean;
   detail: string;
   addPrefix: string | null;
+  /** Set on a row of the shared field list; adding or changing the row sends it, so the line answers that field. */
+  fieldId?: string;
+  /** The line for this field has been confirmed by the customer. */
+  confirmed?: boolean;
+  /** Why the platform asks for this, and one example answer, in plain words. */
+  why?: string;
+  example?: string;
+  /** Set on a social platform's own row, which the customer answers with present or not present. */
+  platformId?: string;
 };
 
 export type GoalAction = { skillId: string; label: string };

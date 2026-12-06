@@ -30,10 +30,15 @@ export type GrantFlags = {
 };
 
 // The global menu is the same for every customer and every agent: platform concerns only, never a staff link.
-export function platformMenu(labels: PlatformLabels): MenuLink[] {
+// A Founder session has no agents to hire or open, so My Agents and the Marketplace are left out of it.
+export function platformMenu(labels: PlatformLabels, options: { founder?: boolean } = {}): MenuLink[] {
   return [
-    { id: 'agents', href: '/professionals/mine', label: labels.myAgents, icon: 'agents' },
-    { id: 'marketplace', href: '/marketplace', label: labels.marketplace, icon: 'marketplace' },
+    ...(options.founder
+      ? []
+      : [
+          { id: 'agents', href: '/professionals/mine', label: labels.myAgents, icon: 'agents' as const },
+          { id: 'marketplace', href: '/marketplace', label: labels.marketplace, icon: 'marketplace' as const },
+        ]),
     { id: 'alerts', href: '/alerts', label: labels.alerts, icon: 'alerts' },
     { id: 'settings', href: '/settings', label: labels.settings, icon: 'settings' },
   ];

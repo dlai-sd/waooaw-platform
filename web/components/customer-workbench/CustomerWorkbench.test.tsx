@@ -181,7 +181,7 @@ describe('CustomerWorkbench', () => {
     const before = calls.length;
     fireEvent.click(within(panel).getByRole('button', { name: 'Check I have enough' }));
     expect(await within(panel).findByRole('status')).toHaveTextContent(
-      /Not enough yet\. Still needed: .*Business location/
+      /Not enough yet\. Still needed: .*Primary location/
     );
     expect(calls.length).toBe(before);
   });
@@ -214,13 +214,13 @@ describe('CustomerWorkbench', () => {
     const calls = routes(readyFrame(), [
       [
         'POST items',
-        item({ itemId: 'new-1', kind: 'PROFILE_LABEL', title: 'Business location: Pune', state: 'INFERRED' }),
+        item({ itemId: 'new-1', kind: 'PROFILE_LABEL', title: 'Primary location: Pune', state: 'INFERRED' }),
       ],
     ]);
     renderWorkbench();
     const panel = await screen.findByRole('region', { name: 'Our Business' });
 
-    const input = within(panel).getByRole('textbox', { name: 'Add Business location' });
+    const input = within(panel).getByRole('textbox', { name: 'Add Primary location' });
     fireEvent.change(input, { target: { value: 'Pune' } });
     await act(async () => {
       fireEvent.click(within(input.closest('form') as HTMLElement).getByRole('button', { name: 'Add' }));
@@ -228,7 +228,11 @@ describe('CustomerWorkbench', () => {
 
     await waitFor(() => expect(calls.some((call) => call.method === 'POST' && call.path === 'items')).toBe(true));
     const created = calls.find((call) => call.method === 'POST' && call.path === 'items');
-    expect(created?.body).toMatchObject({ kind: 'PROFILE_LABEL', title: 'Business location: Pune' });
+    expect(created?.body).toMatchObject({
+      kind: 'PROFILE_LABEL',
+      title: 'Primary location: Pune',
+      fieldId: 'location',
+    });
     expect(await screen.findByRole('status')).toHaveTextContent('waits for your approval');
   });
 

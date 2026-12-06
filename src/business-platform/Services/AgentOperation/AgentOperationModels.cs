@@ -206,7 +206,8 @@ public sealed record RelationshipOperationState(
     bool TourSeen,
     int ChatsUsed,
     bool PublishAuthority,
-    DateTimeOffset UpdatedAt
+    DateTimeOffset UpdatedAt,
+    SavedMaturity? Maturity = null
 )
 {
     public static RelationshipOperationState Empty(
@@ -229,6 +230,27 @@ public sealed record RelationshipOperationState(
 }
 
 public sealed record CustomLayer(string LayerId, string Label);
+
+/// <summary>One scored area of a saved maturity rating, with the lines of the customer's own profile it was worked out from.</summary>
+public sealed record SavedMaturityRow(
+    string Id,
+    string Label,
+    int? Score,
+    IReadOnlyList<string> Evidence
+);
+
+/// <summary>
+/// The digital marketing maturity rating a customer ran, kept so it is still there after sign-out. It was worked out by the
+/// workbench's fixed rules from the customer's own lines; the platform records it as run and says when.
+/// </summary>
+public sealed record SavedMaturity(
+    string State,
+    double? AuditScore,
+    int? DisplayLevel,
+    string Coverage,
+    IReadOnlyList<SavedMaturityRow> Rows,
+    DateTimeOffset AssessedAt
+);
 
 /// <summary>Founder-set values shared by every relationship. Absent keys mean the default.</summary>
 public sealed record AgentOperationSettings(

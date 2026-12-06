@@ -127,7 +127,7 @@
   inline-size: 9.5rem;
 }
 .wb-table :is(th, td):last-child {
-  inline-size: 10.5rem;
+  inline-size: 13rem;
 }
 .wb-row-month {
   background: color-mix(in srgb, var(--blue) 8%, transparent);
@@ -168,6 +168,11 @@
 }
 .wb-state {
   display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  vertical-align: middle;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: .05rem .55rem;
   border: 0;
   border-radius: 999px;
@@ -566,23 +571,73 @@
   padding: 0;
   list-style: none;
 }
+.wb-business[hidden] {
+  display: none;
+}
 .wb-business li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 11rem) minmax(0, 1fr) auto;
   align-items: center;
   gap: .4rem;
   min-block-size: 32px;
+}
+/* A given row reads: tick, label, value, Change. The add box of a missing row takes the line under it. */
+.wb-business li > small {
+  grid-column: 3;
+}
+.wb-business li > .wb-link {
+  grid-column: 4;
 }
 .wb-business li[data-given="false"] {
   color: var(--muted);
 }
 .wb-business small {
-  max-inline-size: 14rem;
+  max-inline-size: 100%;
+  justify-self: end;
   overflow: hidden;
   color: var(--muted);
   font-size: .75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.wb-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wb-why-btn {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: .3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.wb-why-btn:hover,
+.wb-why-btn[aria-expanded="true"] {
+  color: var(--blue);
+}
+/* The reason for a field takes the whole row under it, so it never squeezes the label or the value. */
+.wb-business li > .wb-why {
+  grid-column: 1 / -1;
+  margin: 0 0 .25rem;
+  padding: .35rem .6rem;
+  border-inline-start: 2px solid var(--blue);
+  color: var(--muted);
+  font-size: .8rem;
+}
+.wb-business li > .wb-why em {
+  display: block;
+  color: inherit;
 }
 .wb-tune {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -604,6 +659,20 @@
   .wb-business,
   .wb-tune {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* On a narrow page the detail wraps under its label instead of squeezing the label into a few letters per line. */
+  .wb-business li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wb-business li small {
+    grid-column: 2;
+    max-inline-size: none;
+    justify-self: start;
+    white-space: normal;
+  }
+  .wb-business li > .wb-link {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 
@@ -659,6 +728,13 @@
   display: flex;
   gap: .4rem;
   padding-block-end: .25rem;
+}
+/* A fieldset carries the platform question's group name; it has no frame of its own. */
+fieldset.wb-platform-answer {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0 .25rem;
+  border: 0;
 }
 .wb-detail-add input {
   flex: 1 1 0;

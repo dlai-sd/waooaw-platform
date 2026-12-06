@@ -103,7 +103,7 @@ const reasonMessages: Record<string, string> = {
   UNSUPPORTED: 'this provider cannot answer text requests',
 };
 
-const llmProviderNames = new Set(['sarvam', 'openai', 'anthropic', 'google']);
+const llmProviderNames = new Set(['sarvam', 'openai', 'anthropic', 'google', 'xai']);
 
 export function fallbackProvidersFrom(providers: ProviderSummary[], selectedId: string): ProviderSummary[] {
   return providers.filter(

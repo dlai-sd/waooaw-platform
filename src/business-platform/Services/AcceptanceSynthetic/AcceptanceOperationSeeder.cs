@@ -143,18 +143,21 @@ public sealed class AcceptanceOperationSeeder(
         var confirmed = 0;
         if (labels.Count > 0)
         {
+            // The seed fills every required field of the shared list from the first title, so the profile can reach READY.
+            var seedTitle = labels[0];
             await operation.ProposeAsync(
                 caller,
-                labels
+                ProfileFieldCatalog
+                    .Fields.Where(field => field.Required)
                     .Select(
-                        (title, index) =>
+                        (field, index) =>
                             new OperationProposal(
                                 $"seed-label-{index + 1}",
                                 OperationVocabulary.Kinds.ProfileLabel,
                                 null,
                                 null,
                                 null,
-                                title,
+                                $"{field.Label}: {seedTitle}",
                                 null,
                                 null,
                                 null,
@@ -163,7 +166,7 @@ public sealed class AcceptanceOperationSeeder(
                                 1,
                                 null,
                                 null,
-                                JsonSerializer.SerializeToElement(new { group = "Business" })
+                                ProfileFieldCatalog.PayloadFor(field)
                             )
                     )
                     .ToArray(),

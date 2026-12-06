@@ -173,9 +173,9 @@ to a non-sandbox number is suppressed, so the recorded text is the evidence).
 approves a content item at once; for a plan node the platform asks `YES <number> V<version>` to confirm. A changed version is refused with the new version
 shown. `EMERGENCY STOP` stops. Contract and payment decisions are answered with the secure web link and change nothing.
 
-**The journeys.** One hired agent and its relationship are shared by the journeys of a run, so the run order is fixed: J7 and J4 first (no earlier
-customer message and the profile not yet confirmed), J1, J2, J3, J5, J8, J9, and J6 last (it stops the relationship). Each journey seeds its own uniquely titled
-items and hides them at the end.
+**The journeys.** One hired agent and its relationship are shared by the journeys of a run, so the run order is fixed: J4 first (the profile is not yet
+confirmed, and J7's labels confirm it), then J7, J1, J2, J3, J5, J8, J9, and J6 last (it stops the relationship). Each journey seeds its own uniquely titled
+items and hides them at the end. The portal allows 10 link actions an hour from one address, so a run that fails to link must not be repeated within the hour.
 
 | Journey | Step | What it does | Expected readings |
 |---|---|---|---|
