@@ -1820,6 +1820,8 @@ def test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment()
     assert "ProviderConnections__SecretPrefix" not in contract
     assert 'ProviderConnections__Meta__GraphVersion = "v21.0"' in contract
     assert 'ProviderConnections__Meta__RedirectUri = "${local.service_urls.web}/api/provider-connections/meta/callback"' in contract
+    assert 'ProviderConnections__YouTube__RedirectUri = "${local.service_urls.web}/api/provider-connections/youtube/callback"' in contract
+    assert 'ProviderConnections__YouTube__VerificationRecorded = var.environment == "demo" ? "true" : "false"' in contract
     assert '"ai-runtime" = var.application_activation_enabled ? var.air_min_replicas : 0' in main
     assert re.search(r'variable "air_min_replicas" \{[^}]*default = 1', variables)
     assert '"ai-runtime" = false' in main
