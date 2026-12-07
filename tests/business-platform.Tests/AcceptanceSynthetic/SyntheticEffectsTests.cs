@@ -275,6 +275,7 @@ public sealed class SyntheticEffectsTests
             "Services/CustomerWorkspaceProvisioningService.cs", // (a) tenant creation inherits the label
             "Services/CustomerIdentityJourneyService.cs",
             "Services/WhatsAppCloudProviderAdapter.cs", // (b) delivery suppression
+            "Services/WhatsAppTrafficBudget.cs", // (f) a higher per-minute limit for a tenant labelled synthetic (Demo and UAT; Founder approved 2026-12-07)
             "Middleware/JourneyTelemetryMiddleware.cs", // (a) metrics label
             "Program.cs",
         };
