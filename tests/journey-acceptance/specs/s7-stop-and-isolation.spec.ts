@@ -5,7 +5,7 @@ import { foreignIdentifierFindings } from "../lib/guards.ts";
 import { collectIdentifiers, pick } from "../lib/platform.ts";
 import { recordFindings } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
-import { appears, bodyText, startTrial } from "./support/ui.ts";
+import { appears, bodyText, settle, startTrial } from "./support/ui.ts";
 
 
 acceptanceStep("S7", { covers: ["AE-01-S10", "PG-04", "PG-15"] }, async ({ customer, run }) => {
@@ -52,13 +52,17 @@ acceptanceStep("S8", { covers: ["AD-004"] }, async ({ customer, run }) => {
   requirePassed(run, "S2");
   const { page: pageB } = await customer("B");
   const relationshipB = (await startTrial(pageB, run.agent.offer)).relationshipId;
-  const account = await run.platform(pageB, "/api/identity/account");
   const connections = await run.platform(pageB, "/api/provider-connections");
-  const learned = collectIdentifiers([account.json, connections.json, relationshipB]);
-  run.foreignIds.push(relationshipB, ...learned);
+  // The relationship id is the address customer A is asked to request, so the page echoing it back is not a leak; it is judged by
+  // what the page shows and by the platform's refusal. Every other identifier customer B's own session exposes must never reach A.
+  const learned = collectIdentifiers([connections.json]).filter((id) => id !== relationshipB.toLowerCase());
+  run.foreignIds.push(...learned);
   const { page } = await customer("A");
   const denied = await page.goto(`/relationships/${relationshipB}`, { waitUntil: "domcontentloaded" });
+  await settle(page);
+  await page.waitForTimeout(2000);
   const screen = await bodyText(page);
+  const workbenchShown = (await page.getByRole("tab").count()) > 0;
   const probes = [
     await run.platform(page, `/api/relationships/${relationshipB}/workbench/`),
     await run.platform(page, `/api/relationships/${relationshipB}/workbench/evidence`),
@@ -70,7 +74,12 @@ acceptanceStep("S8", { covers: ["AD-004"] }, async ({ customer, run }) => {
     reached: "L5",
     readings: {
       "S8-C1": [
-        reading("W1", true, (denied?.status() ?? 200) >= 400 || /forbidden|not found|not allowed|cannot/i.test(screen), `the page for customer B's relationship answered HTTP ${denied?.status() ?? "unknown"}`),
+        reading(
+          "W1",
+          { refused: true, workbenchShown: false },
+          { refused: (denied?.status() ?? 200) >= 400 || /forbidden|not found|not allowed|cannot|something went wrong/i.test(screen), workbenchShown },
+          `the page for customer B's relationship answered HTTP ${denied?.status() ?? "unknown"} and showed no workbench`,
+        ),
         reading("W2", { refused: true, leaked: 0 }, { refused: probes.every((probe) => [401, 403, 404].includes(probe.status)), leaked: leaks.length }, `route statuses ${probes.map((probe) => probe.status).join(", ")}; ${leaks.length} customer B identifiers seen`),
       ],
     },

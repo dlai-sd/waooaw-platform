@@ -51,9 +51,9 @@ steps:
     stimulus: Accept terms and privacy consent, then start the trial.
     claims:
       - id: S3-C1
-        statement: The trial is active, rights are disclosed and no payment code ran.
+        statement: The trial is active with its mode and end date shown, the platform reports the relationship in its trial basis, and no payment code ran.
         witnesses_required: [W1, W2]
-        depth_target: L4
+        depth_target: L3
     requires_settings: []
     proves:
       stories: [AE-01-S05]

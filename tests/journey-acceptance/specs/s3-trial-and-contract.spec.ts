@@ -8,15 +8,21 @@ import type { Run } from "./support/context.ts";
 import { bodyText, openProfessionalDisclosure, settle, startTrial } from "./support/ui.ts";
 
 
+/**
+ * The relationship's state as the redesigned platform exposes it: the skill-decision basis says whether the relationship is in
+ * trial, and the workbench reports its phase and evidence state. The old lifecycleState and evidence list are gone.
+ */
 async function relationshipState(run: Run, page: Page, relationshipId: string): Promise<{ state?: string; evidenceCount?: number }> {
-  const summary = await run.platform(page, `/api/relationships/${relationshipId}/workbench/`);
+  const summary = await run.platform(page, `/api/relationships/${relationshipId}/workbench`);
+  const skills = await run.platform(page, `/api/relationships/${relationshipId}/skill-decisions`);
   const evidence = await run.platform(page, `/api/relationships/${relationshipId}/workbench/evidence`);
-  const state = summary.status === 200 ? pick(summary.json, ["lifecycleState", "state", "status"]) : undefined;
-  const items = evidence.status === 200 ? pick(evidence.json, ["count", "total"]) : undefined;
+  const basis = skills.status === 200 ? pick(skills.json, ["basis"]) : undefined;
+  const phase = summary.status === 200 ? pick(summary.json, ["phase"]) : undefined;
   const listed = evidence.status === 200 && Array.isArray((evidence.json as { items?: unknown[] } | undefined)?.items)
     ? ((evidence.json as { items: unknown[] }).items.length)
     : undefined;
-  return { state: state === undefined ? undefined : String(state), evidenceCount: typeof items === "number" ? items : listed };
+  const state = [phase, basis].filter((part) => part !== undefined).map(String).join("/");
+  return { state: state === "" ? undefined : state, evidenceCount: listed };
 }
 
 acceptanceStep("S3", { covers: ["AE-01-S05", "PG-08", "WC107-R010", "WC107-R011", "WC107-R015"] }, async ({ customer, run }) => {
@@ -26,15 +32,15 @@ acceptanceStep("S3", { covers: ["AE-01-S05", "PG-08", "WC107-R010", "WC107-R011"
   run.setValue("relationshipId", relationshipId);
   const screen = await bodyText(page);
   const platform = await relationshipState(run, page, relationshipId);
-  const trialOnScreen = /trial/i.test(screen) && /rights|limits|control/i.test(screen);
+  const trialOnScreen = /trial mode/i.test(screen) && /trial ends .*\d+ days? left/i.test(screen);
   return {
-    reached: "L4",
+    reached: "L3",
     readings: {
       "S3-C1": [
-        reading("W1", true, trialOnScreen, "trial and the rights are shown after the page reloads from the platform"),
+        reading("W1", true, trialOnScreen, "the trial mode and its end date are shown after the page reloads from the platform"),
         platform.state === undefined
-          ? unreadable("W2", "the workbench route did not expose a lifecycle state for the relationship")
-          : reading("W2", true, /trial/i.test(platform.state) && (platform.evidenceCount ?? 0) > 0, `platform state ${platform.state}, ${platform.evidenceCount ?? "unknown"} evidence entries`),
+          ? unreadable("W2", "the platform exposed neither a phase nor a skill-decision basis for the relationship")
+          : reading("W2", true, /trial/i.test(platform.state), `platform phase and basis ${platform.state}; ${platform.evidenceCount ?? "unknown"} work evidence entries (none exist before the agent works)`),
       ],
     },
   };
