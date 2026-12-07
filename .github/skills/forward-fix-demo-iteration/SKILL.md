@@ -40,7 +40,9 @@ the current conversation; record the quotation in the session notes and in the f
    (cached for 30 minutes under the harness-private folder) and skips the compile, probe and finalize steps; a full run
    without FAST produces the evidence report. Use **fresh customers** only when a one-way state (a paid Hire, Emergency Stop,
    WhatsApp link) was used and the step needs the state before it. Do not stop to ask between fixes; stop only for the
-   conditions below. Delete the test customers when the iteration ends (Demo allows 20 at a time).
+   conditions below. Make a fresh pair with `create --count 2 --replace-all` (one in-network job, about 80 seconds, instead of
+   about 3.5 minutes for delete then create), and delete the test customers when the iteration ends (Demo allows 20 at a time).
+   Keep one pair per journey that leaves a one-way state; a pair reused after Emergency Stop shows a stopped relationship.
 
 ## The ledger
 

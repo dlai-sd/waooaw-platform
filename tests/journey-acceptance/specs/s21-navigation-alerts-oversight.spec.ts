@@ -77,6 +77,9 @@ acceptanceStep("S22", { covers: ["WC171-R002", "WC171-R004"] }, async ({ custome
   const tools = (await page.getByRole("tab").allInnerTexts()).map((name) => name.trim());
   await page.goto(`/relationships/${relationship}?surface=alerts`);
   const deepLinked = await appears(page.locator('[aria-current="page"]').filter({ hasText: /alerts/i }).first(), 30_000);
+  if (!deepLinked) {
+    await page.screenshot({ path: `${run.out}/s22-deeplink.png` }).catch(() => undefined);
+  }
   const declared = frame?.modes?.length ?? 0;
   return {
     reached: "L3",
