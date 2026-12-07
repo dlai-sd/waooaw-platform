@@ -35,8 +35,12 @@ the current conversation; record the quotation in the session notes and in the f
      revisions exhaust the PgBouncer connection budget). If Demo apps are stopped (the 16:30 UTC schedule), start them with
      the ARM start call, services first and web last.
 5. **Commit the fix on the branch** with a WC reference and a subject of at most 100 characters, in lower case.
-6. **Re-run only the affected journey** on fresh customers when a one-way state (Emergency Stop, WhatsApp link) was used, and
-   continue the loop. Do not stop to ask between fixes; stop only for the conditions below.
+6. **Re-run only the affected step** with `FAST=1 PLAYWRIGHT_ARGS="-g S7\scovers" scripts/run_acceptance_with_synthetic_customers.sh JOURNEY`
+   on the same customers (about 20 to 30 seconds). FAST keeps earlier results, the signed-in sessions and the vault secrets
+   (cached for 30 minutes under the harness-private folder) and skips the compile, probe and finalize steps; a full run
+   without FAST produces the evidence report. Use **fresh customers** only when a one-way state (a paid Hire, Emergency Stop,
+   WhatsApp link) was used and the step needs the state before it. Do not stop to ask between fixes; stop only for the
+   conditions below. Delete the test customers when the iteration ends (Demo allows 20 at a time).
 
 ## The ledger
 
