@@ -142,6 +142,16 @@ implemented, unless the Founder directs otherwise.
 - When the Founder asks for a short summary table, reply with at most 5 rows.
 - Otherwise converse in 2-3 plain lay-person sentences until the Founder asks to expand.
 
+## Forward-Fix Approach (Founder-directed)
+
+Applies only when the Founder asks for it in the current conversation (Skill 27, read only that skill section and
+`.github/skills/forward-fix-demo-iteration/SKILL.md`). For that session it replaces the batched fix of Skills 24 and 26
+and the ask-before-Azure-change rule above, for Demo only: fix on the local session branch, prove in Docker, deploy to Demo
+with the Azure CLI only when Docker cannot reproduce, commit each fix, keep a ledger of every live-only change, and continue
+testing without stopping between fixes. The whole run ends with one retrospective PR that carries the branch fixes, the
+durable form of each ledger row and the skill updates; the Founder merges it and dispatches the deployment as the formal
+release. It never reaches UAT, Production, live-provider spend or a limit that guards real customers.
+
 ## Deployment Workflow Fixes - Test Before The PR
 
 A deployment run costs about 1.5 hours (PR preparation, CI merge, deployment). Before opening a PR
@@ -180,9 +190,10 @@ Open the PR as a retrospective one only after that testing is done.
 | 24 | Synthetic-Customer Integration Testing | Test a deployed Demo build as a throwaway customer or Founder, collect all defects in one pass, delete the customers, then fix and re-run |
 | 25 | WhatsApp Cloud API Engineering | Build, review or diagnose webhooks, sends, status callbacks, limits and budgets, templates and the 24-hour window, error classification, opt-in and STOP |
 | 26 | WhatsApp Journey Testing | Test web and WhatsApp journeys with synthetic customers: provider lane, budget count, pacing, replay, reply reading, defect classification; review the code before the first run |
+| 27 | Forward-Fix Demo Iteration | Only when the Founder asks for the forward fix approach: fix on a local branch, prove in Docker, deploy to Demo with the Azure CLI only when Docker cannot reproduce, ledger every live-only change, finish with one retrospective PR |
 
 **Status:** Skills 1-17 are ACTIVE. Skills 18-23 are added by Founder direction in PR #536, Skill 24 in
-WC-168 and Skills 25-26 in WC-196 (Founder direction, 2026-12-05); they become ACTIVE only after Founder review and merge. Skill 17 was activated by FA-049 after R-118. Activation
+WC-168, Skills 25-26 in WC-196 (Founder direction, 2026-12-05) and Skill 27 in WC-199 (Founder direction, 2026-12-07); they become ACTIVE only after Founder review and merge. Skill 17 was activated by FA-049 after R-118. Activation
 grants capability only; cloud query, apply, DNS, spend, deployment, Production, and acceptance each
 require their own current authority. Skill 24 additionally needs the Founder's current-session approval
 before any throwaway customer is created, and for Skill 24 read only the runbook
