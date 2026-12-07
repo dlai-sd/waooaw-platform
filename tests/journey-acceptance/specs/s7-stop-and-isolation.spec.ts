@@ -5,7 +5,7 @@ import { foreignIdentifierFindings } from "../lib/guards.ts";
 import { collectIdentifiers, pick } from "../lib/platform.ts";
 import { recordFindings } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
-import { bodyText, startTrial } from "./support/ui.ts";
+import { appears, bodyText, startTrial } from "./support/ui.ts";
 
 
 acceptanceStep("S7", { covers: ["AE-01-S10", "PG-04", "PG-15"] }, async ({ customer, run }) => {
@@ -24,7 +24,7 @@ acceptanceStep("S7", { covers: ["AE-01-S10", "PG-04", "PG-15"] }, async ({ custo
   };
   const before = await countOf();
   const stop = page.getByRole("button", { name: /stop all agent work now/i });
-  const reachable = await stop.isVisible({ timeout: 15_000 }).catch(() => false);
+  const reachable = await appears(stop, 15_000);
   if (reachable) {
     await stop.click();
     await page.getByText(/emergency stop confirmed/i).waitFor({ timeout: 30_000 });

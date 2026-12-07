@@ -7,8 +7,8 @@ import { scanText } from "../lib/guards.ts";
 import { collectIdentifiers, connectionFor, pick } from "../lib/platform.ts";
 import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
-import { appears, connectYouTube, disconnectYouTube, googleSandbox, platformCard, youtubePublicReader } from "./support/google.ts";
-import { bodyText, existingRelationshipId, settle, signIn, startTrial } from "./support/ui.ts";
+import { connectYouTube, disconnectYouTube, googleSandbox, platformCard, youtubePublicReader } from "./support/google.ts";
+import { appears, bodyText, existingRelationshipId, settle, signIn, startTrial } from "./support/ui.ts";
 
 const READ_ONLY_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 const KEEP_FOR_OVERNIGHT = process.env.ACCEPTANCE_KEEP_YOUTUBE === "1";

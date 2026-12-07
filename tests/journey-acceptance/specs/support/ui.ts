@@ -1,6 +1,6 @@
 // Implements: architecture/reference/acceptance/customer-journey-acceptance-architecture.md §6 Slice 1 Journey (customer actions)
 // Constitutional basis: C-059 (Implementation Traceability)
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { SyntheticCustomer } from "../../lib/keycloak.ts";
 import { totp } from "../../lib/totp.ts";
 
@@ -105,12 +105,25 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
 }
 
 export async function signOut(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /sign out|log out/i }).first().click();
+  // Sign out lives behind the Account icon in the header (WC-197 shell); open it when the command is not already in view.
+  const command = page.getByRole("button", { name: /sign out|log out/i }).first();
+  if (!(await appears(command, 2000))) {
+    await page.locator('summary[aria-label="Account"]').first().click();
+  }
+  await command.click();
   await page.waitForURL((url) => url.pathname === "/" || url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
 export async function bodyText(page: Page): Promise<string> {
   return page.locator("body").innerText();
+}
+
+/** Waits for a control to appear. Playwright's isVisible answers at once and ignores a timeout, so a page still loading would read as absent. */
+export async function appears(locator: Locator, timeout = 20_000): Promise<boolean> {
+  return locator.waitFor({ state: "visible", timeout }).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** What page script can reach: storage and cookies visible to JavaScript. A token here fails the claim. */

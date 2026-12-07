@@ -70,7 +70,7 @@ acceptanceStep("S11", { covers: ["AE-01-S05", "WC107-R016"] }, async ({ customer
   const confirmationShown = /trial started/i.test(await page.locator("#my-agents-selection-confirmation").innerText().catch(() => ""));
   let replayStatus: number | undefined;
   if (cookie !== undefined) {
-    await context.addCookies([{ name: COOKIE, value: cookie.value, url: run.profile.origins.web, httpOnly: true, secure: true, sameSite: "Strict", path: "/professionals/mine" }]);
+    await context.addCookies([{ name: COOKIE, value: cookie.value, domain: new URL(run.profile.origins.web).hostname, httpOnly: true, secure: true, sameSite: "Strict", path: "/professionals/mine" }]);
     replayStatus = (await page.request.get(`${run.profile.origins.web}/professionals/mine/selection`, { failOnStatusCode: false })).status();
   }
   const carriesNoIdentifier = cookie !== undefined && !cookie.value.toLowerCase().includes(handoff.relationshipId.slice(0, 8));

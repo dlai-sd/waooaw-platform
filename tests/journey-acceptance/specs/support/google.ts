@@ -1,12 +1,12 @@
 // Implements: architecture/reference/acceptance/customer-journey-acceptance-architecture.md §7 W3 Provider (Google, YouTube test channel)
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation), AD-006 (sandbox only)
-import type { BrowserContext, Locator, Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { assertTestChannel } from "../../lib/google.ts";
 import { connectionFor, pick } from "../../lib/platform.ts";
 import { BlockedByFlag } from "../../lib/step.ts";
 import { environment } from "./context.ts";
 import type { Run } from "./context.ts";
-import { settle } from "./ui.ts";
+import { appears, settle } from "./ui.ts";
 
 export interface GoogleSandbox {
   apiKey: string;
@@ -41,14 +41,6 @@ const SIGN_IN_PATH = /^\/(?:v3\/)?(?:signin\/(?:challenge|identifier|rejected|v2
 function asksToSignIn(address: string): boolean {
   const url = new URL(address);
   return url.hostname === "accounts.google.com" && SIGN_IN_PATH.test(url.pathname);
-}
-
-/** Waits for the control to appear. Playwright's isVisible answers at once and ignores a timeout, so a page still loading would read as absent. */
-export async function appears(locator: Locator, timeout = 20_000): Promise<boolean> {
-  return locator.waitFor({ state: "visible", timeout }).then(
-    () => true,
-    () => false,
-  );
 }
 
 /** The card for one platform on the Connections page, found by its heading as a screen-reader user would. */
