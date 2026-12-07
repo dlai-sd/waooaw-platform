@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-07 · **Version:** 1.45.0 · **Work Contracts:** 190 Work Contracts recorded · 131 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-07 · **Version:** 1.45.0 · **Work Contracts:** 191 Work Contracts recorded · 131 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,9 +218,10 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #704, #703, #702, #701, #700 |
+| WC-200 | Customer Portal Skins And Customer Palette | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-07)**, limited to the customer portal after s | none recorded |
+| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #705, #704, #703, #702, #701, #700 |
 | WC-198 | Founder Models Registry And Customer Model Picker | **IN BUILD in the same pull request as WC-197, on the Founder's direction of 2026-12-05 ("Models contract and wiring goe | #700, #698 |
-| WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | #700, #699, #698 |
+| WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | #705, #700, #699, #698 |
 | WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #700, #697, #696, #695, #694, #693, #691, #690, #689 |
 | WC-195 | Customer Workbench: Calendar, Text Pages And Guided Conversation | **IN BUILD (Founder authorized the whole contract as one slice in one pull request on 2026-12-03, with Docker testing ru | #700, #694, #687 |
 | WC-194 | Public Page Polish, Sign-Out To Home, And Search Basics | BUILT and tested in Docker; the Demo view waits for a Founder-started deployment (implementation authorized by the Found | #686 |

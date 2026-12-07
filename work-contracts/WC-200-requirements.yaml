@@ -1,0 +1,122 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-200
+contract_path: work-contracts/WC-200-customer-portal-skins-and-palette.md
+contract_digest: 66c22493611fb0ee1cccbc75b97a9fc824169abfee1a72d5038498d4716f222a
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker web gate (biome, tsc, next lint, Jest with coverage, production build)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-07); Founder review and merge'
+  residual_risk: 'Real-portal screenshots, axe and the 360px read-back are not claimed; they need a Founder-started Demo run'
+  completion_rule: 'The tests pass at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC200-R001
+    source: 'WC-200 Canonical Requirement Index, R001'
+    observable_outcome: 'Calm Pulse, Classic and Sunrise exist in light and dark, Calm Pulse is the default, and the skin applies only inside the signed-in customer shell'
+    test_path_or_plan: 'Contract test of every skin and theme token block and of rule scope; shell tests that Founder, sign-in and unskinned shells carry no skin'
+    evidence_refs:
+      - web/app/skins.css
+      - web/tests/contracts/wc200-skins-css.test.ts
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC200-R002
+    source: 'WC-200 Canonical Requirement Index, R002'
+    observable_outcome: 'Skins are token values in one stylesheet mapped onto the existing variables; no colour literal sits outside the token blocks and no status, boundary, brand or override token is declared'
+    test_path_or_plan: 'Contract test that parses the stylesheet into rule blocks'
+    evidence_refs:
+      - web/app/skins.css
+      - web/tests/contracts/wc200-skins-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC200-R003
+    source: 'WC-200 Canonical Requirement Index, R003'
+    observable_outcome: 'The skin changes on the fly from the top bar and from Settings, is stored in the waooaw-skin cookie, is rendered by the server, and an invalid value gives Calm Pulse'
+    test_path_or_plan: 'Component tests of the quick switch and studio, cookie and server-render tests, shell test of the quick switch'
+    evidence_refs:
+      - web/lib/skin.ts
+      - web/lib/skin-server.ts
+      - web/lib/skin-server.test.ts
+      - web/components/shell/SkinControls.tsx
+      - web/components/shell/SkinControls.test.tsx
+      - web/components/shell/ProtectedAppShell.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC200-R004
+    source: 'WC-200 Canonical Requirement Index, R004'
+    observable_outcome: 'Settings offers the palette studio with accent presets, a custom colour, tone, corners, depth and pulse; changes apply instantly, are stored, are server-rendered, can be reset, and a skin choice clears them'
+    test_path_or_plan: 'Component tests of every control, reset and skin choice; cookie round-trip and tamper tests'
+    evidence_refs:
+      - web/components/shell/SkinControls.tsx
+      - web/components/shell/SkinControls.test.tsx
+      - web/lib/skin.test.ts
+      - web/lib/skin-server.test.ts
+
+  - <<: *defaults
+    requirement_id: WC200-R005
+    source: 'WC-200 Canonical Requirement Index, R005'
+    observable_outcome: 'Text, icon and button-text contrast stays at 4.5:1 for every skin, theme, tone and palette accent, preset or custom'
+    test_path_or_plan: 'Contrast by calculation across every skin, theme, tone, preset and sampled custom colours'
+    evidence_refs:
+      - web/lib/skin.test.ts
+      - web/tests/contracts/wc200-skins-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC200-R006
+    source: 'WC-200 Canonical Requirement Index, R006'
+    observable_outcome: 'Skin motion uses 150, 250 and 400 ms plus one 2400 ms pulse that appears only on elements marked live by reported work, and stops under system or saved reduce-motion and the pulse-off choice'
+    test_path_or_plan: 'Contract test of durations, pulse selector and reduced-motion blocks; shell test of the reduce-motion mark'
+    evidence_refs:
+      - web/app/skins.css
+      - web/tests/contracts/wc200-skins-css.test.ts
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC200-R007
+    source: 'WC-200 Canonical Requirement Index, R007'
+    observable_outcome: 'No score, level or invented figure, no endpoint, schema or backend change, and Emergency Stop and the menus are unchanged'
+    test_path_or_plan: 'Diff review: only web presentation files, the Settings and layout wiring and the live mark on reported work changed; the existing shell and layout suites still pass'
+    evidence_refs:
+      - web/components/shell/ProtectedAppShell.test.tsx
+      - web/__tests__/app/application/layout.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC200-R008
+    source: 'WC-200 Canonical Requirement Index, R008'
+    observable_outcome: 'Every new string exists in all eleven locales; the controls have accessible names, keyboard operation, visible focus and aria-pressed'
+    test_path_or_plan: 'tsc requires every locale to hold every key; component tests of names, groups and pressed state'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC200-R009
+    source: 'WC-200 Canonical Requirement Index, R009'
+    observable_outcome: 'The amendment record states every amended visual rule and changes no other ratified rule'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-skin-amendment.md
+
+  - <<: *defaults
+    requirement_id: WC200-R010
+    source: 'WC-200 Canonical Requirement Index, R010'
+    observable_outcome: 'The web gate passes at the pull request head and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage and next build in the Docker TypeScript runner'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+
+  - <<: *defaults
+    requirement_id: WC200-R011
+    source: 'WC-200 Canonical Requirement Index, R011'
+    observable_outcome: 'The limits are stated: no real-portal screenshots, axe or 360px read-back, translations need native review, the wireframe is not shipped'
+    test_path_or_plan: 'Author review of the concept note, the amendment and the pull request body'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-skin-concept.md
+      - architecture/reference/ux/customer-portal-skin-amendment.md
