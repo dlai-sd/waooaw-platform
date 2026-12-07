@@ -6,20 +6,29 @@ import { totp } from "../../lib/totp.ts";
 
 /** Signs in through the product's own entry and the real Keycloak form, including the OTP step-up when it is asked for. */
 export async function signIn(page: Page, customer: SyntheticCustomer): Promise<void> {
-  await page.goto("/login");
-  // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
-  // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
-  // lands on the real Keycloak form.
-  const authorizationUrl = await page.evaluate(async () => {
-    const csrf = (await (await fetch("/api/auth/csrf")).json()) as { csrfToken?: string };
-    const response = await fetch("/api/auth/signin/keycloak", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ callbackUrl: "/home", waooawIntent: "LOGIN", csrfToken: csrf.csrfToken ?? "", json: "true" }),
+  // The login page fetches its own CSRF token on load, and a token fetched while that is in flight can be rejected (the start
+  // then answers HTTP 503 right after a sign-out); load, let it settle, and try again a bounded number of times.
+  let authorizationUrl = "";
+  for (let attempt = 0; attempt < 3 && !authorizationUrl.startsWith("http"); attempt += 1) {
+    await page.goto("/login");
+    await settle(page);
+    // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
+    // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
+    // lands on the real Keycloak form.
+    authorizationUrl = await page.evaluate(async () => {
+      const csrf = (await (await fetch("/api/auth/csrf")).json()) as { csrfToken?: string };
+      const response = await fetch("/api/auth/signin/keycloak", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ callbackUrl: "/home", waooawIntent: "LOGIN", csrfToken: csrf.csrfToken ?? "", json: "true" }),
+      });
+      const body = (await response.json().catch(() => null)) as { url?: string } | null;
+      return body?.url ?? `HTTP ${response.status}`;
     });
-    const body = (await response.json().catch(() => null)) as { url?: string } | null;
-    return body?.url ?? `HTTP ${response.status}`;
-  });
+    if (!authorizationUrl.startsWith("http")) {
+      await page.waitForTimeout(1500 * (attempt + 1));
+    }
+  }
   if (!authorizationUrl.startsWith("http")) {
     throw new Error(`the sign-in could not be started (${authorizationUrl})`);
   }

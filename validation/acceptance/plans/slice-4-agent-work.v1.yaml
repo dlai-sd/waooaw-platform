@@ -137,12 +137,12 @@ steps:
       gaps: [PG-22]
       requirements: [WC170-R009]
   - id: S20
-    title: Stop mid-work and read the monitor tiles
+    title: Stop mid-work and read the timeline
     customer: A
-    stimulus: Press Stop all agent work now while a work item is executing, then open the Monitor tab.
+    stimulus: Press Stop all agent work now while a work item is executing, then read the timeline.
     claims:
       - id: S20-C1
-        statement: The timeline shows the work halted with the Emergency Stop reason, no late success appears afterwards, and the monitor shows business results first with stale tiles marked.
+        statement: The timeline shows the work halted with the Emergency Stop reason and no late success appears afterwards. The monitor tiles of the older workbench no longer exist in the redesigned one and are not asserted until the Founder decides where they live.
         witnesses_required: [W1, W2]
         depth_target: L5
     failure_path: true
