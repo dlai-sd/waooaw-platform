@@ -297,7 +297,7 @@ export async function payInSandboxCheckout(page: Page, outcome: "success" | "fai
     await page.screenshot({ path: `${process.env.ACCEPTANCE_OUT ?? "/out"}/checkout-failure.png` }).catch(() => undefined);
     throw new Error(`Razorpay card form not found; inputs: ${inputs.join(" | ")}; showed: ${seen.replace(/\s+/gu, " ").slice(0, 250)} (${String(error).replace(/\s+/gu, " ").slice(0, 120)})`);
   }
-  const pay = checkout.locator("button:visible").filter({ hasText: /pay|continue|proceed/i }).first();
+  const pay = checkout.locator("button:visible").filter({ hasText: /^\s*(continue|proceed|pay\s*(now|₹.*))\s*$/i }).first();
   const choice = outcome === "success" ? /success/i : /failure/i;
   const popup = page.waitForEvent("popup", { timeout: 45_000 }).then((opened) => opened.getByRole("button", { name: choice }));
   const inFrame = checkout.getByRole("button", { name: choice }).waitFor({ state: "visible", timeout: 45_000 }).then(() => checkout.getByRole("button", { name: choice }));
