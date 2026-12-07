@@ -5,6 +5,7 @@
     "trial_identity_binding_mode": "RECORD",
     "whatsapp_stop_acknowledgement_enabled": true,
     "acceptance_synthetic_tenants_enabled": true,
+    "acceptance_synthetic_whatsapp_messages_per_minute": 60,
     "employment_protocol_enabled": true,
     "employment_protocol_rollback_epoch": 0,
     "web_conversation_enabled": true

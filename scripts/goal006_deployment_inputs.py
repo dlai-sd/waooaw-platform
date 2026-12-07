@@ -58,12 +58,15 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "trial_identity_binding_mode": ("OFF", "RECORD", "ENFORCE"),
     "whatsapp_stop_acknowledgement_enabled": bool,
     "acceptance_synthetic_tenants_enabled": bool,
+    "acceptance_synthetic_whatsapp_messages_per_minute": int,
     "employment_protocol_enabled": bool,
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
 }
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
-NON_PRODUCTION_FEATURE_SETTINGS = frozenset({"acceptance_synthetic_tenants_enabled"})
+NON_PRODUCTION_FEATURE_SETTINGS = frozenset(
+    {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute"}
+)
 FOUNDER_EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}")
 FOUNDER_SUBJECT = re.compile(r"[A-Za-z0-9._:@-]{8,128}")
 
