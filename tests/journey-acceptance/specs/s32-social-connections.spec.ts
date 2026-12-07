@@ -90,7 +90,7 @@ acceptanceStep("S32", { covers: ["WC199-R003", "WC199-R015"] }, async ({ custome
               {
                 status: product.status,
                 noSecret: noSecret(product.text),
-                cannotPost: !youtube.capabilities.some((capability) => /publish|post$/iu.test(capability)),
+                cannotPost: !youtube.capabilities.some((capability) => /^(?:publish|post)$/iu.test(capability)),
                 listed: Array.isArray(posts) ? posts.length : -1,
               },
               "the lookup answer, with no key or token, and the capabilities YouTube declares",

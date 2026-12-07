@@ -35,7 +35,13 @@ export function youtubePublicReader(): { apiKey: string; channelId: string } {
   return { apiKey, channelId };
 }
 
-const ASKS_TO_SIGN_IN = /accounts\.google\.com\/(?:v3\/)?(?:signin\/(?:challenge|identifier|rejected|v2\/(?:challenge|identifier))|ServiceLogin)/u;
+const SIGN_IN_PATH = /^\/(?:v3\/)?(?:signin\/(?:challenge|identifier|rejected|v2\/(?:challenge|identifier))|ServiceLogin)/u;
+
+/** Google's own sign-in pages, judged by the exact host and the path, never by text anywhere in the address. */
+function asksToSignIn(address: string): boolean {
+  const url = new URL(address);
+  return url.hostname === "accounts.google.com" && SIGN_IN_PATH.test(url.pathname);
+}
 
 /** The card for one platform on the Connections page, found by its heading as a screen-reader user would. */
 export function platformCard(page: Page, displayName: string) {
@@ -62,7 +68,7 @@ export async function connectYouTube(run: Run, page: Page, context: BrowserConte
     if (new URL(url).host === webHost && new URL(url).pathname.startsWith("/connections")) {
       break;
     }
-    if (ASKS_TO_SIGN_IN.test(url)) {
+    if (asksToSignIn(url)) {
       throw new BlockedByFlag("Google asked for a sign-in or extra verification, so the saved test session is stale; save a fresh one (owner: Founder)");
     }
     const advanced = page.getByRole("link", { name: /^advanced$/i });
