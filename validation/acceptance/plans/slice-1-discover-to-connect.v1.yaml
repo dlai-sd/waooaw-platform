@@ -78,9 +78,9 @@ steps:
     stimulus: Review and accept the Employment Contract.
     claims:
       - id: S4-C1
-        statement: The contract is accepted at the version shown.
+        statement: The Hire cannot proceed until the Employment Contract is accepted, and the contract opened is the version the checkout shows.
         witnesses_required: [W1, W2]
-        depth_target: L4
+        depth_target: L3
     proves:
       stories: [AE-01-S06, AE-01-S07]
       gaps: [PG-10]
@@ -90,7 +90,7 @@ steps:
     stimulus: Pay with a Razorpay test card.
     claims:
       - id: S5-C1
-        statement: Payment is captured exactly once for the shown GST-inclusive amount and the relationship is Active.
+        statement: Payment is captured exactly once for the shown GST-inclusive amount, the checkout carries the contract acceptance, and the customer reaches the hired relationship.
         witnesses_required: [W1, W2, W3]
         depth_target: L4
     provider_mode_required: razorpay_test

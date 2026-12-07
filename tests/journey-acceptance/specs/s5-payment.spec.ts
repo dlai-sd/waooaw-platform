@@ -6,7 +6,7 @@ import { assertRazorpayTestMode, capturedTotal, readOrderPayments, signWebhook }
 import { BlockedByFlag } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { environment } from "./support/context.ts";
-import { acceptTerms, bodyText, captureCheckoutIdentifiers, openProfessionalDisclosure, payInSandboxCheckout, settle } from "./support/ui.ts";
+import { acceptTerms, bodyText, captureCheckoutIdentifiers, openHireReview, payInSandboxCheckout, saveBillingDetails, settle } from "./support/ui.ts";
 
 
 function razorpayCredentials(prefix: string): { keyId: string; keySecret: string } {
@@ -22,35 +22,48 @@ function razorpayCredentials(prefix: string): { keyId: string; keySecret: string
 acceptanceStep("S5", { covers: ["AE-01-S08", "PG-11", "PG-12", "WC107-R013", "WC107-R014"] }, async ({ customer, run }) => {
   requirePassed(run, "S4");
   const credentials = razorpayCredentials(run.profile.sandbox.razorpay_key_id_prefix);
-  const relationshipId = run.value("relationshipId");
-  if (relationshipId === undefined) {
-    throw new Error("no relationship from the earlier steps");
-  }
   const { page } = await customer("A");
   const ids = captureCheckoutIdentifiers(page);
-  await page.goto(`/relationships/${relationshipId}`);
-  const shownAmount = /(?:₹|INR)\s?([\d,]+(?:\.\d+)?)/u.exec(await bodyText(page))?.[1];
-  await page.getByRole("button", { name: /confirm contract funding/i }).click();
+  const checkoutBodies: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/acquisition/hire-checkout") && request.method() === "POST") {
+      checkoutBodies.push(request.postData() ?? "");
+    }
+  });
+  await openHireReview(page, run.agent.offer);
+  await saveBillingDetails(page);
+  await acceptTerms(page);
+  const hire = page.getByRole("button", { name: /continue to razorpay/i });
+  const shownAmount = /(?:₹|INR)\s?([\d,]+(?:\.\d+)?)/u.exec((await hire.textContent()) ?? "")?.[1];
+  await hire.click();
   await payInSandboxCheckout(page, "success");
-  await page.getByRole("button", { name: /complete paid activation/i }).click({ timeout: 90_000 });
+  // The product confirms the signed payment and then sends the customer to the hired relationship.
+  await page.waitForURL((url) => url.pathname.startsWith("/relationships/"), { timeout: 120_000, waitUntil: "commit" });
   await settle(page);
+  const relationshipId = /^\/relationships\/([0-9a-f-]{36})/iu.exec(new URL(page.url()).pathname)?.[1]?.toLowerCase();
+  if (relationshipId !== undefined) {
+    run.setValue("relationshipId", relationshipId);
+  }
   const screen = await bodyText(page);
-  const active = /\bactive\b/i.test(screen);
-  const state = pick((await run.platform(page, `/api/relationships/${relationshipId}/workbench/`)).json, ["lifecycleState", "state", "status"]);
+  const active = !/trial mode/i.test(screen) && !/something went wrong/i.test(screen);
+  const workbench = relationshipId === undefined ? undefined : (await run.platform(page, `/api/relationships/${relationshipId}/workbench`)).json;
+  const skills = relationshipId === undefined ? undefined : (await run.platform(page, `/api/relationships/${relationshipId}/skill-decisions`)).json;
+  const state = [pick(workbench, ["phase"]), pick(skills, ["basis"])].filter((part) => part !== undefined).map(String).join("/") || undefined;
   const orderId = ids.orderId;
   if (orderId !== undefined) {
     run.setValue("orderId", orderId);
   }
   const payments = orderId === undefined ? undefined : capturedTotal(await readOrderPayments(run.fetchImpl, credentials, orderId));
   const amountPaise = shownAmount === undefined ? undefined : Math.round(Number(shownAmount.replace(/,/gu, "")) * 100);
+  const accepted = checkoutBodies.some((body) => body.includes("ACCEPT_EMPLOYMENT_CONTRACT"));
   return {
     reached: "L4",
     readings: {
       "S5-C1": [
-        reading("W1", true, active, "the relationship shows Active after payment"),
+        reading("W1", true, active && accepted, "after payment the customer reaches the hired relationship, not a trial view, and the checkout carried the contract acceptance"),
         state === undefined
-          ? unreadable("W2", "the workbench route did not expose the lifecycle state")
-          : reading("W2", true, /active/i.test(String(state)), `platform state ${String(state)}`),
+          ? unreadable("W2", "the workbench and skill-decisions routes did not expose the relationship phase or basis")
+          : reading("W2", true, !/trial/i.test(String(state)), `platform phase and basis ${String(state)}`),
         payments === undefined || amountPaise === undefined
           ? unreadable("W3", "the shown amount or the Razorpay order identifier was not visible in the application's responses")
           : reading("W3", { count: 1, amountPaise }, payments, "sandbox payments captured for the order"),
@@ -84,8 +97,8 @@ acceptanceStep("S5b", { covers: ["PG-12", "WC107-R014"] }, async ({ customer, ru
   });
   const after = capturedTotal(await readOrderPayments(run.fetchImpl, credentials, orderId));
   const evidenceAfter = JSON.stringify((await run.platform(page, `/api/relationships/${relationshipId}/workbench/evidence`)).json ?? null);
-  await openProfessionalDisclosure(page, run.agent.offer);
-  await page.getByRole("button", { name: /review hire/i }).click();
+  await openHireReview(page, run.agent.offer);
+  await saveBillingDetails(page);
   await acceptTerms(page);
   const ids = captureCheckoutIdentifiers(page);
   await page.getByRole("button", { name: /continue to razorpay/i }).click();

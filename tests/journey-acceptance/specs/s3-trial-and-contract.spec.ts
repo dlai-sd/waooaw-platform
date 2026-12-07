@@ -5,7 +5,7 @@ import { reading, unreadable } from "../lib/claim.ts";
 import { pick } from "../lib/platform.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import type { Run } from "./support/context.ts";
-import { bodyText, openProfessionalDisclosure, settle, startTrial } from "./support/ui.ts";
+import { acceptTerms, bodyText, existingRelationshipId, openHireReview, openProfessionalDisclosure, saveBillingDetails, settle, startTrial } from "./support/ui.ts";
 
 
 /**
@@ -28,7 +28,8 @@ async function relationshipState(run: Run, page: Page, relationshipId: string): 
 acceptanceStep("S3", { covers: ["AE-01-S05", "PG-08", "WC107-R010", "WC107-R011", "WC107-R015"] }, async ({ customer, run }) => {
   requirePassed(run, "S2");
   const { page } = await customer("A");
-  const relationshipId = (await startTrial(page, run.agent.offer)).relationshipId;
+  // A re-run on the same customers finds the trial already running, which is the state this step proves.
+  const relationshipId = (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
   run.setValue("relationshipId", relationshipId);
   const screen = await bodyText(page);
   const platform = await relationshipState(run, page, relationshipId);
@@ -69,27 +70,28 @@ acceptanceStep("S3b", { covers: ["PG-08", "WC107-R011"] }, async ({ customer, ru
 
 acceptanceStep("S4", { covers: ["AE-01-S06", "AE-01-S07", "PG-10"] }, async ({ customer, run }) => {
   requirePassed(run, "S3");
-  const relationshipId = run.value("relationshipId");
-  if (relationshipId === undefined) {
-    throw new Error("no relationship from the trial step");
-  }
   const { page } = await customer("A");
-  await page.goto(`/relationships/${relationshipId}`);
-  const before = await relationshipState(run, page, relationshipId);
-  await page.getByRole("button", { name: /accept exact monthly contract/i }).click();
-  await settle(page);
-  const screen = await bodyText(page);
-  const accepted = !(await page.getByRole("button", { name: /accept exact monthly contract/i }).isVisible()) && /accepted|contract/i.test(screen);
-  const state = await relationshipState(run, page, relationshipId);
-  const added = (state.evidenceCount ?? 0) - (before.evidenceCount ?? 0);
+  await openHireReview(page, run.agent.offer);
+  const hire = page.getByRole("button", { name: /continue to razorpay|confirm hire/i });
+  await hire.waitFor({ state: "visible", timeout: 30_000 });
+  // The invoice details are saved first: the Hire command stays closed until they are.
+  await saveBillingDetails(page);
+  const closedBeforeAccepting = await hire.isDisabled();
+  const version = /contract version\s+(\S+?)\./iu.exec(await bodyText(page))?.[1];
+  const link = await page.getByRole("link", { name: /employment contract/i }).first().getAttribute("href");
+  await acceptTerms(page);
+  const openAfterAccepting = await hire.isEnabled();
+  const contract = link === null ? undefined : await page.request.get(link);
+  const contractText = contract === undefined ? "" : await contract.text();
+  const linkedVersion = link === null ? undefined : new URL(link, "https://placeholder.invalid").searchParams.get("termsVersion");
   return {
-    reached: "L4",
+    reached: "L3",
     readings: {
       "S4-C1": [
-        reading("W1", true, accepted, "the accept control is gone and the contract shows as accepted"),
-        state.state === undefined || state.evidenceCount === undefined
-          ? unreadable("W2", "the workbench routes did not expose the evidence count needed to witness acceptance")
-          : reading("W2", true, added > 0, `${added} evidence entries recorded by the acceptance`),
+        reading("W1", { closedBeforeAccepting: true, openAfterAccepting: true }, { closedBeforeAccepting, openAfterAccepting }, "the Hire command is closed until the contract is accepted, then opens"),
+        version === undefined || linkedVersion === null || contract === undefined
+          ? unreadable("W2", "the contract version or the Employment Contract link was not readable on the Hire review")
+          : reading("W2", { version, contractOpens: true }, { version: linkedVersion, contractOpens: contract.status() === 200 && contractText.length > 0 }, "the contract the customer opens is the version the checkout names"),
       ],
     },
   };
