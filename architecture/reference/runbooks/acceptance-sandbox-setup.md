@@ -46,6 +46,21 @@ never receives, prints or stores a value.
 
 The three existing Razorpay test secrets are reused by exact name and need no entry.
 
+### WC-199 slice 7: YouTube test channel (three values, local runner only for now)
+
+| Key Vault secret | Content | Source |
+|---|---|---|
+| `acceptance-youtube-test-channel-id` | Id of the Founder's YouTube test channel (begins `UC`, 24 characters); the only channel the run may keep connected | YouTube Studio, Settings, Channel, Advanced settings. An identifier, not a credential |
+| `acceptance-youtube-api-key` | The harness's own YouTube Data API key (public data only), kept apart from the product's `youtube-api` key | Google Cloud console, Credentials, API key restricted to YouTube Data API v3 |
+| `acceptance-google-test-session` | Saved browser session (Playwright storage state, `{"cookies":[...]}`) of the Google account that owns the test channel | Signed in once by the account owner and exported; refresh it whenever Google asks for sign-in again |
+
+These are listed under `pending_secrets` in the Demo profile, not under `secrets`, and are not in the Terraform secret list: a
+role assignment on a secret that does not yet exist could fail the next environment deployment. `scripts/run_acceptance_with_synthetic_customers.sh`
+reads them with the Founder's own vault access. Move all three into `secrets` and into `acceptance_secret_names` in one
+change after they exist in `kv-waooaw-demo-acc`. The saved Google session is a full sign-in for that account: use a dedicated
+test Google account, keep it out of chat and logs, and delete the secret when testing ends. Seed with
+`scripts/acceptance_seed_secrets.sh` as in step 4 (`@/path/to/session.json` reads the session from a file).
+
 ## Procedure
 
 ### 1. Razorpay test mode: copy three existing values

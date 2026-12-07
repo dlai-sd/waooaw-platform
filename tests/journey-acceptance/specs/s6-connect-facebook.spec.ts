@@ -3,7 +3,7 @@
 import { reading, unreadable } from "../lib/claim.ts";
 import { scanText } from "../lib/guards.ts";
 import { readGrantedPermissions } from "../lib/meta.ts";
-import { pick } from "../lib/platform.ts";
+import { connectionFor, pick } from "../lib/platform.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { connectFacebook, metaSandbox } from "./support/meta.ts";
 import { bodyText, settle } from "./support/ui.ts";
@@ -15,7 +15,7 @@ acceptanceStep("S6", { covers: ["AE-02-S01", "PG-16", "WC149-R007", "WC149-R008"
   await connectFacebook(run, page, context, sandbox);
   const screen = await bodyText(page);
   const listed = await run.platform(page, "/api/provider-connections");
-  const first = Array.isArray(listed.json) ? (listed.json[0] as Record<string, unknown> | undefined) : undefined;
+  const first = connectionFor(listed.json, "meta");
   const status = first === undefined ? undefined : String(pick(first, ["status"]));
   const scopes = Array.isArray(first?.scopes) ? (first.scopes as string[]).slice().sort() : [];
   const noToken = scanText(JSON.stringify(listed.json ?? {})).length === 0 && !/token/i.test(Object.keys(first ?? {}).join(","));
@@ -43,7 +43,7 @@ acceptanceStep("S6b", { covers: ["PG-16", "WC149-R008"] }, async ({ customer, ru
   await settle(page);
   const screen = await bodyText(page);
   const listed = await run.platform(page, "/api/provider-connections");
-  const first = Array.isArray(listed.json) ? (listed.json[0] as Record<string, unknown> | undefined) : undefined;
+  const first = connectionFor(listed.json, "meta", true);
   const status = first === undefined ? "none" : String(pick(first, ["status"]));
   return {
     reached: "L5",

@@ -192,3 +192,29 @@ items and hides them at the end. The portal allows 10 link actions an hour from 
 **Run it.** Only after the Founder has started a deployment that carries the build and the driver names above are available to the acceptance
 identity: `scripts/run_acceptance_with_synthetic_customers.sh slice-6-agent-operation-dma-journey`. Until then each journey reports BLOCKED-BY-FLAG with
 "(owner: Founder deploys, author reads back)". Results are read from the acceptance report, not from this page.
+
+## Social connections lane (WC-199: slice 7, steps S32 to S39)
+
+Plan `validation/acceptance/plans/slice-7-social-connections.v1.yaml`, run by `tests/journey-acceptance/specs/s32-social-connections.spec.ts`. YouTube is
+driven through the saved Google session of the Founder's test account (see `acceptance-sandbox-setup.md`); a stale session, a missing key or a
+platform that the build does not offer reports BLOCKED-BY-FLAG with its owner, never a pass.
+
+| Step | What the synthetic customer does | What must hold |
+|---|---|---|
+| S32 / S32b | Pastes the test channel id (then bad text and an unknown id) into the public lookup | Channel name and latest videos match YouTube; YouTube declares no posting; refusals are plain client errors with no key or stack trace |
+| S33 / S33b | Reads the platform cards on `/connections`, then in Our Business | Four platforms declared; Connect only when offered and configured; honest "not available"; no sideways scroll; section above the business questions |
+| S34 / S35 | Connects the test channel (consent), presses Test connection | Read-only scope only, test channel id, no token; titles match YouTube; Last checked moves |
+| S36 | Signs in again in a new session, tests again | Same connection and connected time, no Google page |
+| S37 | Second customer lists, tests and disconnects the first customer's connection | Nothing visible; both refused; first customer still Connected |
+| S38 | Next-day run on the same customer, reading before any action | Still Connected and Last checked is newer than at the end of the earlier run |
+| S39 | Disconnects | Connect offered again; stored access deleted; no active connection. Google's own revoke is not witnessed (the stored token is unreadable to the harness) |
+
+**Two-day proof.** Day 1: run with `ACCEPTANCE_KEEP_YOUTUBE=1` (S39 then reports NOT-COVERED and the connection is kept). Day 2: run again on the same
+customers (`HARNESS_PRIVATE` carries the recorded values) without the flag: S38 compares, S39 disconnects. A run less than six hours after the earlier one reports
+NOT-COVERED for S38, because the daily health pass has had no time to act.
+
+**Regression of the earlier journeys.** Run, in this order, on desktop and then on a phone: slice-1 (S6 and S6b now read the Facebook connection by provider, so a YouTube
+connection on the same customer cannot be mistaken for it), slice-2, slice-3, slice-4, slice-5, slice-6 (J1 to J9), then slice-7. A Terraform deployment resets
+`ProviderConnections__YouTube__VerificationRecorded`; if it is off, S34 reports BLOCKED-BY-FLAG ("YouTube Connect is not offered") and S33 still passes because the card says so honestly.
+
+**Not covered by a synthetic customer, by design.** Posting through the broker (R009, R011), snapshots and their retention (R010), the quota guard (R012), YouTube posting (not built) and LinkedIn Connect (no LinkedIn test member). The Business Platform tests carry these.

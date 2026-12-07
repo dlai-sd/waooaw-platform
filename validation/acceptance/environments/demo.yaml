@@ -34,6 +34,7 @@ journeys:
   - slice-4-agent-work
   - slice-5-navigation-alerts-oversight
   - slice-6-agent-operation-dma-journey
+  - slice-7-social-connections
 synthetic:
   customers_per_run: 2
   max_open_relationships: 20
@@ -73,3 +74,13 @@ secrets:
     env: ACCEPTANCE_RAZORPAY_KEY_SECRET
   - name: razorpay-test-webhook-secret
     env: ACCEPTANCE_RAZORPAY_WEBHOOK_SECRET
+# WC-199 slice 7. Not in the Terraform secret list yet: a role assignment on a secret that does not exist could fail the next
+# environment deployment, so these are read only by the local runner (the Founder's own vault access) until the secrets exist and
+# are moved into `secrets` together with the foundation list. A missing value makes the step BLOCKED-BY-FLAG, never a pass.
+pending_secrets:
+  - name: acceptance-youtube-api-key
+    env: ACCEPTANCE_YOUTUBE_API_KEY
+  - name: acceptance-youtube-test-channel-id
+    env: ACCEPTANCE_YOUTUBE_TEST_CHANNEL_ID
+  - name: acceptance-google-test-session
+    env: ACCEPTANCE_GOOGLE_TEST_SESSION
