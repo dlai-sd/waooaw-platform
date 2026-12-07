@@ -35,6 +35,13 @@ interface RunState {
 const MAX_RECENT = 200;
 const MAX_BODY = 200_000;
 
+/** Pages that belong to a provider, not to the product: their own scripts carry public keys that are not findings about WAOOAW. */
+export function isProviderHost(hostname: string): boolean {
+  return ["razorpay.com", "google.com", "gstatic.com", "googleapis.com", "googleusercontent.com", "youtube.com"].some(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+  );
+}
+
 export function environment(name: string): string | undefined {
   const value = process.env[name];
   return value !== undefined && value !== "" ? value : undefined;
@@ -163,7 +170,7 @@ export class Run {
         `${JSON.stringify({ customer: label, method: response.request().method(), path: url.pathname, status: response.status() })}\n`,
       );
       const type = response.headers()["content-type"] ?? "";
-      if (!/json|text|html/u.test(type) || (url.hostname === "razorpay.com" || url.hostname.endsWith(".razorpay.com"))) {
+      if (!/json|text|html/u.test(type) || isProviderHost(url.hostname)) {
         return;
       }
       try {
