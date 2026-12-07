@@ -252,15 +252,23 @@ def test_acceptance_synthetic_tenants_setting_is_available_for_demo_and_uat(envi
     assert inputs["feature_settings"] == {"acceptance_synthetic_tenants_enabled": True}
 
 
-@pytest.mark.parametrize("value", [True, False])
-def test_acceptance_synthetic_tenants_setting_is_rejected_for_production_before_terraform(value: bool) -> None:
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("acceptance_synthetic_tenants_enabled", True),
+        ("acceptance_synthetic_tenants_enabled", False),
+        ("acceptance_synthetic_whatsapp_messages_per_minute", 60),
+        ("acceptance_synthetic_whatsapp_messages_per_minute", 0),
+    ],
+)
+def test_acceptance_synthetic_tenants_setting_is_rejected_for_production_before_terraform(key: str, value: object) -> None:
     with pytest.raises(ValueError, match="exist only for Demo and UAT"):
         create_inputs(
             "prod",
             manifest(),
             configured(
                 "prod",
-                feature_settings={"acceptance_synthetic_tenants_enabled": value},
+                feature_settings={key: value},
                 ce_min_replicas=1,
                 pr_min_replicas=1,
             ),

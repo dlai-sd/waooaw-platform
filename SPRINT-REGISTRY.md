@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #702, #701, #700 |
+| WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #704, #703, #702, #701, #700 |
 | WC-198 | Founder Models Registry And Customer Model Picker | **IN BUILD in the same pull request as WC-197, on the Founder's direction of 2026-12-05 ("Models contract and wiring goe | #700, #698 |
 | WC-197 | Customer Portal, Conversation And Workbench Redesign | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Founder answers to Q1 to Q8 are recorded below (2026-12-05 | #700, #699, #698 |
 | WC-196 | Channel Parity: One Plan On Web And WhatsApp, Proved With Synthetic Switch Testing | **BUILT, Demo read-back pending.** Built in one pull request on 2026-12-03 after the Founder's go in the same session (" | #700, #697, #696, #695, #694, #693, #691, #690, #689 |

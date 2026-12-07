@@ -31,3 +31,15 @@ test("a plan whose claim breaks the witness rule is refused at load time", () =>
   };
   assert.throws(() => loadCompiledPlan(write({ plan: broken, planDigest: "a".repeat(64), liveScope: [] })), ClaimDefinitionError);
 });
+
+test("a single-witness claim loads when the plan lists a witness exception with a reason for it", () => {
+  const plan = {
+    ...samplePlan,
+    steps: [{ ...samplePlan.steps[0], claims: [{ id: "S1-C1", statement: "s", witnesses_required: ["W1"] }] }],
+    witness_exceptions: [{ claim: "S1-C1", reason: "no second witness route exists by design" }],
+  };
+  const loaded = loadCompiledPlan(write({ plan, planDigest: "a".repeat(64), liveScope: [] }));
+  assert.equal(loaded.plan.steps[0].claims[0].exception?.reason, "no second witness route exists by design");
+  const unlisted = { ...plan, witness_exceptions: [{ claim: "S9-C9", reason: "a different claim entirely" }] };
+  assert.throws(() => loadCompiledPlan(write({ plan: unlisted, planDigest: "a".repeat(64), liveScope: [] })), ClaimDefinitionError);
+});

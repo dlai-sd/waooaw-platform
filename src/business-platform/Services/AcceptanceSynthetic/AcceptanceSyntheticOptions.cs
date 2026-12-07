@@ -15,6 +15,12 @@ public sealed class AcceptanceSyntheticOptions
 
     public bool Enabled { get; set; }
 
+    /// <summary>
+    /// A higher WhatsApp per-minute message limit for synthetic acceptance tenants only (0 keeps the activation's own limit). It
+    /// can never exceed the activation's total message count, and it exists only where the registry is enabled (Demo and UAT).
+    /// </summary>
+    public int WhatsAppMessagesPerMinute { get; set; }
+
     /// <summary>Six-digit code a synthetic customer's registration accepts instead of a WhatsApp code (a test fixture, not a secret).</summary>
     public const string DefaultTestVerificationCode = "123456";
 
@@ -30,6 +36,10 @@ public sealed class AcceptanceSyntheticOptionsValidator(IConfiguration configura
         || !options.TestVerificationCode.All(char.IsAsciiDigit)
             ? ValidateOptionsResult.Fail(
                 "AcceptanceSyntheticTenants:TestVerificationCode must be six digits."
+            )
+        : options.WhatsAppMessagesPerMinute is < 0 or > 600
+            ? ValidateOptionsResult.Fail(
+                "AcceptanceSyntheticTenants:WhatsAppMessagesPerMinute must be 0 to 600."
             )
         : options.Enabled
         && string.Equals(

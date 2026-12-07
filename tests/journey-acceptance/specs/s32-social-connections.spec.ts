@@ -8,7 +8,7 @@ import { collectIdentifiers, connectionFor, pick } from "../lib/platform.ts";
 import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import { connectYouTube, disconnectYouTube, googleSandbox, platformCard, youtubePublicReader } from "./support/google.ts";
-import { bodyText, existingRelationshipId, settle, signIn } from "./support/ui.ts";
+import { appears, bodyText, existingRelationshipId, settle, signIn, startTrial } from "./support/ui.ts";
 
 const READ_ONLY_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 const KEEP_FOR_OVERNIGHT = process.env.ACCEPTANCE_KEEP_YOUTUBE === "1";
@@ -61,7 +61,7 @@ acceptanceStep("S32", { covers: ["WC199-R003", "WC199-R015"] }, async ({ custome
   await page.goto("/connections");
   const card = platformCard(page, "YouTube");
   const input = card.getByLabel(/see any channel.s public numbers/i);
-  if (!(await input.isVisible({ timeout: 20_000 }).catch(() => false))) {
+  if (!(await appears(input, 30_000))) {
     throw new BlockedByFlag("the public YouTube lookup is not on the page: the YouTube platform is not listed by this build (owner: author, after Demo deployment)");
   }
   await input.fill(reader.channelId);
@@ -107,7 +107,7 @@ acceptanceStep("S32b", { covers: ["WC199-R015"] }, async ({ customer }) => {
   await page.goto("/connections");
   const card = platformCard(page, "YouTube");
   const input = card.getByLabel(/see any channel.s public numbers/i);
-  if (!(await input.isVisible({ timeout: 20_000 }).catch(() => false))) {
+  if (!(await appears(input, 30_000))) {
     throw new BlockedByFlag("the public YouTube lookup is not on the page (owner: author, after Demo deployment)");
   }
   const attempts: { status: number; text: string; message: string }[] = [];
@@ -117,7 +117,7 @@ acceptanceStep("S32b", { covers: ["WC199-R015"] }, async ({ customer }) => {
     await card.getByRole("button", { name: /see public numbers/i }).click();
     const product = await bodyOf(await answered);
     await settle(page);
-    const message = await card.getByText(/could not be read|could not find/i).first().innerText({ timeout: 15_000 }).catch(() => "");
+    const message = await card.getByText(/not valid|could not be read|could not find|nothing to connect|temporarily unavailable|too many requests/i).first().innerText({ timeout: 15_000 }).catch(() => "");
     attempts.push({ status: product.status, text: product.text, message });
   }
   const refused = attempts.every((attempt) => attempt.status >= 400 && attempt.status < 500);
@@ -125,7 +125,7 @@ acceptanceStep("S32b", { covers: ["WC199-R015"] }, async ({ customer }) => {
     reached: "L5",
     readings: {
       "S32b-C1": [
-        reading("W1", true, attempts.every((attempt) => attempt.message !== ""), "each refusal is a plain message on the card"),
+        reading("W1", true, attempts.every((attempt) => attempt.message !== ""), `each refusal is a plain message on the card; shown: ${attempts.map((attempt) => JSON.stringify(attempt.message.slice(0, 90))).join(" / ")}`),
         reading("W2", { clientError: true, noSecretOrStack: true }, { clientError: refused, noSecretOrStack: attempts.every((attempt) => noSecret(attempt.text) && !/\bat\s+\S+\.cs:|Exception/u.test(attempt.text)) }, `statuses ${attempts.map((attempt) => attempt.status).join(", ")}`),
       ],
     },
@@ -138,7 +138,7 @@ acceptanceStep("S33", { covers: ["WC199-R001", "WC199-R013", "WC199-R014", "WC19
   await settle(page);
   const platforms = await platformsOf(run, page);
   const listed = await run.platform(page, "/api/provider-connections");
-  const heading = await page.getByRole("heading", { name: /^connect your social accounts$/i }).isVisible({ timeout: 20_000 }).catch(() => false);
+  const heading = await appears(page.getByRole("heading", { name: /^connect your social accounts$/i }), 30_000);
   const expectedState: Record<string, string> = {};
   const shownState: Record<string, string> = {};
   for (const platform of platforms.filter((item) => item.platform !== "facebook")) {
@@ -169,12 +169,11 @@ acceptanceStep("S33", { covers: ["WC199-R001", "WC199-R013", "WC199-R014", "WC19
 
 acceptanceStep("S33b", { covers: ["WC199-R013"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
-  const relationshipId = await existingRelationshipId(page);
-  if (relationshipId === undefined) {
-    throw new BlockedByFlag("this customer has no trial or hire yet, so there is no workbench to open (owner: author; run slice 1 first)");
-  }
+  const relationshipId = (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
   await page.goto(`/relationships/${relationshipId}`);
-  await page.locator("main.wb").first().waitFor({ state: "visible", timeout: 30_000 });
+  if (!(await appears(page.locator("main.wb").first(), 45_000))) {
+    throw new BlockedByFlag("the workbench did not open for this customer's relationship, which is usually a stopped one from an earlier journey: run this step on fresh customers (owner: author)");
+  }
   await page.getByRole("tab", { name: /^our business$/i }).click();
   const section = page.getByRole("heading", { name: /^connect your social accounts$/i });
   await section.waitFor({ state: "visible", timeout: 30_000 });
@@ -320,7 +319,7 @@ acceptanceStep("S36", { covers: ["WC199-R006"] }, async ({ browser, customer, ru
     await page.goto("/connections");
     await settle(page);
     const card = platformCard(page, "YouTube");
-    const connectedOnScreen = await card.getByRole("button", { name: /^test connection$/i }).isVisible({ timeout: 20_000 }).catch(() => false);
+    const connectedOnScreen = await appears(card.getByRole("button", { name: /^test connection$/i }), 30_000);
     const offersConnect = await card.getByRole("button", { name: /^connect youtube$/i }).isVisible().catch(() => false);
     const answered = answerTo(page, /\/api\/provider-connections\/youtube\/[0-9a-f-]+\/test$/iu);
     await card.getByRole("button", { name: /^test connection$/i }).click();

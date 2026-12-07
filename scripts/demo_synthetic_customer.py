@@ -97,7 +97,15 @@ def synthetic_members():
     status, text = call("GET", f"/admin/realms/{realm}/groups/{match[0]['id']}/members?first=0&max=500")
     return [u for u in (json.loads(text) if status == 200 else []) if u["username"].startswith(prefix)]
 
-if spec["action"] == "create":
+if spec["action"] == "replace":
+    excluded = spec.get("exclude_prefix")
+    for user in synthetic_members():
+        if excluded and user["username"].startswith(excluded):
+            continue
+        status, _ = call("DELETE", f"/admin/realms/{realm}/users/{user['id']}")
+        print("SYN DELETED", user["username"], status, flush=True)
+
+if spec["action"] in ("create", "replace"):
     for label, user in spec["users"].items():
         if not user["username"].startswith(prefix):
             raise SystemExit("refusing a username outside the synthetic prefix")
@@ -290,6 +298,11 @@ def provisioner_token() -> str:
 
 def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[[float], None] = time.sleep) -> list[list[str]]:
     """Runs JOB_SCRIPT as a one-off job in the Demo Container Apps environment and returns its SYN lines."""
+    began = time.monotonic()
+
+    def mark(label: str) -> None:
+        print(f"[timing] {label}: {time.monotonic() - began:.0f}s", file=sys.stderr)
+
     parameters = json.loads(
         (REPOSITORY_ROOT / "infrastructure/deployment-stacks/goal006-runner/demo.parameters.json").read_text()
     )["parameters"]
@@ -303,6 +316,7 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
         f"/providers/Microsoft.App/jobs/{JOB}?api-version=2024-03-01"
     )
     az_quiet("containerapp", "job", "delete", "-n", JOB, "-g", RESOURCE_GROUP, "--yes")
+    mark("old job removed")
     az_json(
         "containerapp",
         "job",
@@ -340,13 +354,16 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
         "CLIENT_SECRET=secretref:client",
         "SPEC=secretref:spec",
     )
+    mark("job created")
     try:
         # The CLI drops a "-c" argument, so the script is set through the management API.
         template = az_json("rest", "--method", "get", "--url", job_url)["properties"]["template"]
         template["containers"][0]["command"] = ["/usr/bin/python3"]
         template["containers"][0]["args"] = ["-c", JOB_SCRIPT]
         az_json("rest", "--method", "patch", "--url", job_url, "--body", json.dumps({"properties": {"template": template}}))
+        mark("script set")
         execution = az_text("containerapp", "job", "start", "-n", JOB, "-g", RESOURCE_GROUP, "--query", "name")
+        mark("job started")
         status = ""
         for _ in range(36):
             status = az_text(
@@ -368,6 +385,7 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
             sleep(10)
         if status != "Succeeded":
             raise UtilityError(f"the in-network job ended {status or 'without finishing'}")
+        mark("job finished")
         # Console logs reach Log Analytics a few seconds late.
         for attempt in range(12):
             rows = (
@@ -387,6 +405,7 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
             )
             lines = [row["Log_s"] for row in rows]
             if any(line.startswith("SYN COMPLETE") for line in lines):
+                mark(f"output read from the logs (poll {attempt + 1})")
                 return parse_job_lines(lines)
             sleep(10)
         raise UtilityError("the in-network job finished but its output was not found in the logs")
@@ -394,10 +413,16 @@ def run_in_network(spec: dict[str, Any], client_secret: str, *, sleep: Callable[
         az_quiet("containerapp", "job", "delete", "-n", JOB, "-g", RESOURCE_GROUP, "--yes")
 
 
-def create(count: int, run_id: str, harness_private: Path | None, persistent: bool = False) -> Path:
+def create(count: int, run_id: str, harness_private: Path | None, persistent: bool = False, replace_all: bool = False) -> Path:
     labels = [chr(ord("a") + index) for index in range(count)]
     customers = make_customers(run_id, labels)
-    lines = run_in_network(job_spec("create", users=customers), provisioner_client_secret())
+    # One job removes every earlier throwaway customer and creates the new ones, so the slow job start is paid once.
+    spec = (
+        job_spec("replace", users=customers, exclude_prefix=f"{PREFIX}persistent")
+        if replace_all
+        else job_spec("create", users=customers)
+    )
+    lines = run_in_network(spec, provisioner_client_secret())
     # Create lines read: SYN USER <label> <username> created <status> id <id>
     created = {line[3]: (line[5], line[7]) for line in lines if line[:2] == ["SYN", "USER"] and len(line) >= 8}
     problems = [" ".join(line) for line in lines if line[:2] == ["SYN", "ERROR"]]
@@ -415,6 +440,12 @@ def create(count: int, run_id: str, harness_private: Path | None, persistent: bo
         customer["userId"] = user_id
     # The marker lets the platform label what these customers create as synthetic; it grants no authority.
     token = provisioner_token()
+    if replace_all:
+        for file in PRIVATE_DIRECTORY.glob("*.json"):
+            if file.stem == run_id or PERSISTENT_RUN_ID.fullmatch(file.stem):
+                continue
+            http("DELETE", f"{API_ORIGIN}/internal/v1/acceptance/runs/{file.stem}", token)
+            file.unlink()
     for customer in customers.values():
         marker = f"{API_ORIGIN}/internal/v1/acceptance/runs/{run_id}/synthetic-subjects"
         code = http("POST", marker, token, {"subject": customer["userId"]})
@@ -505,6 +536,11 @@ def main() -> int:
         action="store_true",
         help="create customers that a normal 'delete --all' keeps (run id persistentNN), for revisit checks after a deployment",
     )
+    make.add_argument(
+        "--replace-all",
+        action="store_true",
+        help="delete every earlier throwaway customer in the same job that creates these (one slow job start instead of two)",
+    )
     sub.add_parser("list", help="list synthetic customers that exist")
     sub.add_parser(
         "verify-persistent",
@@ -526,7 +562,7 @@ def main() -> int:
                 run_id = arguments.run_id or new_run_id()
                 if RUN_ID.fullmatch(run_id) is None:
                     raise UtilityError("run id must be 8 to 12 lowercase letters or digits")
-            path = create(arguments.count, run_id, arguments.harness_private, arguments.persistent)
+            path = create(arguments.count, run_id, arguments.harness_private, arguments.persistent, arguments.replace_all)
             print(f"created run {run_id}; sign-in details (private, mode 600): {path}")
         elif arguments.command == "list":
             for line in run_in_network(job_spec("list"), provisioner_client_secret()):

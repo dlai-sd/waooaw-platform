@@ -6,7 +6,7 @@ import { connectionFor, pick } from "../../lib/platform.ts";
 import { BlockedByFlag } from "../../lib/step.ts";
 import { environment } from "./context.ts";
 import type { Run } from "./context.ts";
-import { settle } from "./ui.ts";
+import { appears, settle } from "./ui.ts";
 
 export interface GoogleSandbox {
   apiKey: string;
@@ -57,12 +57,14 @@ export async function connectYouTube(run: Run, page: Page, context: BrowserConte
   await page.goto("/connections");
   const card = platformCard(page, "YouTube");
   const connect = card.getByRole("button", { name: /^connect youtube$/i });
-  if (!(await connect.isVisible({ timeout: 20_000 }).catch(() => false))) {
+  if (!(await appears(connect, 20_000))) {
     throw new BlockedByFlag("YouTube Connect is not offered: the Google credential or the verification setting is not switched on in the product (owner: Founder)");
   }
   await context.addCookies(sandbox.session.cookies);
   await connect.click();
   const webHost = new URL(run.profile.origins.web).host;
+  // The press only starts the hand-off; wait until the browser has really left for the provider before judging where it is.
+  await page.waitForURL((url) => url.host !== webHost, { timeout: 60_000, waitUntil: "commit" });
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const url = page.url();
     if (new URL(url).host === webHost && new URL(url).pathname.startsWith("/connections")) {
@@ -72,18 +74,18 @@ export async function connectYouTube(run: Run, page: Page, context: BrowserConte
       throw new BlockedByFlag("Google asked for a sign-in or extra verification, so the saved test session is stale; save a fresh one (owner: Founder)");
     }
     const advanced = page.getByRole("link", { name: /^advanced$/i });
-    if (await advanced.isVisible({ timeout: 1500 }).catch(() => false)) {
+    if (await appears(advanced, 1500)) {
       await advanced.click();
       await page.getByRole("link", { name: /^go to .*\(unsafe\)$/i }).click({ timeout: 15_000 });
       continue;
     }
     const account = page.locator("[data-identifier], [data-email]").first();
-    if (await account.isVisible({ timeout: 1500 }).catch(() => false)) {
+    if (await appears(account, 1500)) {
       await account.click();
       continue;
     }
     const consent = page.getByRole("button", { name: /^(continue|allow)$/i }).first();
-    if (await consent.isVisible({ timeout: 1500 }).catch(() => false)) {
+    if (await appears(consent, 1500)) {
       await consent.click();
       continue;
     }

@@ -5,6 +5,7 @@ import { assertTestUser } from "../../lib/meta.ts";
 import { BlockedByFlag } from "../../lib/step.ts";
 import { environment } from "./context.ts";
 import type { Run } from "./context.ts";
+import { appears } from "./ui.ts";
 
 export interface MetaSandbox {
   app: { id: string; secret: string };
@@ -42,7 +43,7 @@ export async function connectFacebook(run: Run, page: Page, context: BrowserCont
   await assertTestUser(run.fetchImpl, sandbox.app, sandbox.userId);
   await page.goto("/connections");
   const connect = page.getByRole("button", { name: /connect facebook/i });
-  if (!(await connect.isVisible({ timeout: 15_000 }).catch(() => false))) {
+  if (!(await appears(connect, 15_000))) {
     throw new BlockedByFlag("Meta provider not registered in the product: the Connect Facebook control is not offered");
   }
   await context.addCookies(sandbox.session.cookies);

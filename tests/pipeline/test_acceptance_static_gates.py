@@ -104,7 +104,7 @@ def test_a_claim_with_one_witness_needs_a_listed_exception(repo: Path) -> None:
     plan = yaml.safe_load(_plan_path(repo).read_text(encoding="utf-8"))
     plan["steps"][0]["claims"][0]["witnesses_required"] = ["W1"]
     assert any(v.startswith("F4") for v in gates.plan_violations(plan, gates.known_identifiers(repo)))
-    plan["witness_exceptions"] = [{"claim": "S1-C1", "reason": "no customer-reachable route exists for this state"}]
+    plan.setdefault("witness_exceptions", []).append({"claim": "S1-C1", "reason": "no customer-reachable route exists for this state"})
     assert not any(v.startswith("F4") for v in gates.plan_violations(plan, gates.known_identifiers(repo)))
 
 

@@ -9,7 +9,9 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.AcceptanceSynthetic;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -24,9 +26,34 @@ public sealed class WhatsAppTrafficBudget(
     TimeProvider clock,
     WhatsAppTenantExecutionScope? execution = null,
     ConversationEnvironmentSpendOwner? environmentSpend = null,
-    EnvironmentSpendOptions? spendOptions = null
+    EnvironmentSpendOptions? spendOptions = null,
+    ISyntheticAcceptanceRegistry? syntheticRegistry = null,
+    IOptions<AcceptanceSyntheticOptions>? syntheticOptions = null
 ) : IWhatsAppRegistrationVerificationBudget
 {
+    /// <summary>
+    /// The per-minute message limit for one conversation tenant. Demo and UAT may allow a synthetic acceptance tenant a higher
+    /// rate (AcceptanceSyntheticTenants:WhatsAppMessagesPerMinute) so a journey need not pause between messages; every other
+    /// tenant, and a synthetic tenant with no higher setting, keeps the activation's own limit. The total message count, the
+    /// spend limit and the shared per-minute count are unchanged, and the registry setting is refused for Production.
+    /// </summary>
+    internal async Task<int> MinuteLimitAsync(
+        WhatsAppActivationAuthority authority,
+        Guid conversationTenantId,
+        CancellationToken ct
+    )
+    {
+        var raised = syntheticOptions?.Value;
+        if (
+            syntheticRegistry is null
+            || raised is not { Enabled: true }
+            || raised.WhatsAppMessagesPerMinute <= authority.MaximumMessagesPerMinute
+            || await syntheticRegistry.FindTenantRunAsync(conversationTenantId, ct) is null
+        )
+            return authority.MaximumMessagesPerMinute;
+        return Math.Min(raised.WhatsAppMessagesPerMinute, authority.MaximumMessages);
+    }
+
     private readonly ConversationEnvironmentSpendOwner _environmentSpend =
         environmentSpend ?? new ConversationEnvironmentSpendOwner();
     private readonly EnvironmentSpendOptions _spendOptions =
@@ -86,7 +113,8 @@ public sealed class WhatsAppTrafficBudget(
             recipientBindingDigest,
             providerMessageId,
             RequireRoute,
-            ct
+            ct,
+            await MinuteLimitAsync(authority, tenantId, ct)
         );
     }
 
@@ -95,7 +123,8 @@ public sealed class WhatsAppTrafficBudget(
         string recipientBindingDigest,
         string providerMessageId,
         Action? requireRoute,
-        CancellationToken ct
+        CancellationToken ct,
+        int? minuteLimit = null
     )
     {
         requireRoute?.Invoke();
@@ -164,12 +193,12 @@ public sealed class WhatsAppTrafficBudget(
         }
         var count = await CountActivationMessagesAsync(db, tenantId, activationDigest, ct);
         var minuteCount = await CountGlobalMessagesAsync(db, tenantId, now.AddMinutes(-1), ct);
-        if (count >= authority.MaximumMessages || minuteCount >= authority.MaximumMessagesPerMinute)
+        var minuteMaximum = minuteLimit ?? authority.MaximumMessagesPerMinute;
+        if (count >= authority.MaximumMessages || minuteCount >= minuteMaximum)
             throw new WhatsAppCapabilityUnavailableException("TRAFFIC_BUDGET_EXHAUSTED");
         var notice =
             count >= authority.MaximumMessages - 2 ? WhatsAppGuestTrafficNotice.ActivationLimit
-            : minuteCount >= authority.MaximumMessagesPerMinute - 2
-                ? WhatsAppGuestTrafficNotice.GlobalRateLimit
+            : minuteCount >= minuteMaximum - 2 ? WhatsAppGuestTrafficNotice.GlobalRateLimit
             : WhatsAppGuestTrafficNotice.None;
         db.WhatsAppGuestTrafficEvents.Add(
             new()
@@ -348,6 +377,7 @@ public sealed class WhatsAppTrafficBudget(
             )
         )
             throw new WhatsAppCapabilityUnavailableException("RECIPIENT_DENIED");
+        var minuteMaximum = await MinuteLimitAsync(authority, request.TenantId, cancellationToken);
         var digest = Convert.ToHexStringLower(
             SHA256.HashData(Encoding.UTF8.GetBytes(authority.ActivationReference))
         );
@@ -486,7 +516,7 @@ public sealed class WhatsAppTrafficBudget(
         {
             var guestEvents = db.Set<WhatsAppGuestTrafficEvent>()
                 .Where(value => value.TenantId == budgetTenant);
-            if (globalMinuteCount >= authority.MaximumMessagesPerMinute)
+            if (globalMinuteCount >= minuteMaximum)
                 throw new WhatsAppCapabilityUnavailableException("GUEST_GLOBAL_RATE_LIMIT_REACHED");
             if (
                 await guestEvents.AnyAsync(
@@ -529,7 +559,7 @@ public sealed class WhatsAppTrafficBudget(
         if (
             count >= authority.MaximumMessages
             || reservedSpendInr + reservedCostInr > authority.MaximumSpendInr
-            || globalMinuteCount >= authority.MaximumMessagesPerMinute
+            || globalMinuteCount >= minuteMaximum
         )
             throw new WhatsAppCapabilityUnavailableException("TRAFFIC_BUDGET_EXHAUSTED");
 

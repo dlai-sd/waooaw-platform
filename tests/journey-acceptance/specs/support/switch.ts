@@ -40,9 +40,9 @@ export interface Call {
   json?: unknown;
 }
 
-// The Demo activation admits 6 WhatsApp events a minute, replies included, and a message costs 2 to 3 of them, so the driver
-// lets a minute pass between messages. A message past the cap is refused with HTTP 503 whatever the product does.
-const MESSAGE_SPACING_MS = 62_000;
+// A message past the activation's cap is refused with HTTP 503 whatever the product does.
+// Demo admits 60 WhatsApp events a minute for a synthetic tenant (the Founder-approved synthetic limit), so sends need only a short gap.
+const MESSAGE_SPACING_MS = 3_000;
 let lastMessageAt = 0;
 
 export const theme = (key: string, title: string): SeedItem => ({ key, kind: "PLAN_NODE", levelId: "MASTER_THEME", title, body: "Seeded month theme" });

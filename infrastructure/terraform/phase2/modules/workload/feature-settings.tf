@@ -13,6 +13,8 @@ variable "feature_settings" {
     whatsapp_stop_acknowledgement_enabled = optional(bool, false)
     # Demo and UAT only (ADR-055 decision 4); the validation below refuses it for Production.
     acceptance_synthetic_tenants_enabled = optional(bool, false)
+    # Demo and UAT only: a higher WhatsApp per-minute limit for synthetic acceptance tenants alone (0 keeps the activation's limit).
+    acceptance_synthetic_whatsapp_messages_per_minute = optional(number, 0)
     # WC-170: the employment protocol gate and its rollback epoch. The epoch is never reused; raising it blocks in-flight commands.
     employment_protocol_enabled        = optional(bool, false)
     employment_protocol_rollback_epoch = optional(number, 0)
@@ -40,6 +42,16 @@ variable "feature_settings" {
   validation {
     condition     = var.environment != "prod" || !var.feature_settings.acceptance_synthetic_tenants_enabled
     error_message = "acceptance_synthetic_tenants_enabled exists only for Demo and UAT and cannot be enabled in Production."
+  }
+
+  validation {
+    condition = (
+      var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute >= 0 &&
+      var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute <= 600 &&
+      var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute == floor(var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute) &&
+      (var.environment != "prod" || var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute == 0)
+    )
+    error_message = "acceptance_synthetic_whatsapp_messages_per_minute must be a whole number from 0 to 600 and exists only for Demo and UAT."
   }
 }
 
@@ -69,18 +81,19 @@ locals {
   feature_settings_runtime = {
     "business-platform" = merge(
       {
-        Workbench__Enabled                           = tostring(var.feature_settings.workbench_enabled)
+        Workbench__Enabled = tostring(var.feature_settings.workbench_enabled)
         # The web address WhatsApp replies link to (the plan, the item, the secure portal). Unset, no reply carried a link.
-        Workbench__HandoffBaseUrl                    = local.service_urls.web
-        Protocol__WhatsAppStopAcknowledgementEnabled = tostring(var.feature_settings.whatsapp_stop_acknowledgement_enabled)
-        AcceptanceSyntheticTenants__Enabled          = tostring(var.feature_settings.acceptance_synthetic_tenants_enabled)
-        EmploymentProtocol__GateId                   = "conversational-employment-candidate-v1"
-        EmploymentProtocol__Enabled                  = tostring(var.feature_settings.employment_protocol_enabled)
-        EmploymentProtocol__RollbackEpoch            = tostring(var.feature_settings.employment_protocol_rollback_epoch)
-        EmploymentReadiness__Environment             = var.environment
-        EmploymentReadiness__ProfessionalRuntimeUrl  = local.service_urls.professional_runtime
-        EmploymentReadiness__AiRuntimeUrl            = local.service_urls.ai_runtime
-        EmploymentReadiness__DomainAdapterUrl        = local.service_urls.dma_adapter
+        Workbench__HandoffBaseUrl                             = local.service_urls.web
+        Protocol__WhatsAppStopAcknowledgementEnabled          = tostring(var.feature_settings.whatsapp_stop_acknowledgement_enabled)
+        AcceptanceSyntheticTenants__Enabled                   = tostring(var.feature_settings.acceptance_synthetic_tenants_enabled)
+        AcceptanceSyntheticTenants__WhatsAppMessagesPerMinute = tostring(var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute)
+        EmploymentProtocol__GateId                            = "conversational-employment-candidate-v1"
+        EmploymentProtocol__Enabled                           = tostring(var.feature_settings.employment_protocol_enabled)
+        EmploymentProtocol__RollbackEpoch                     = tostring(var.feature_settings.employment_protocol_rollback_epoch)
+        EmploymentReadiness__Environment                      = var.environment
+        EmploymentReadiness__ProfessionalRuntimeUrl           = local.service_urls.professional_runtime
+        EmploymentReadiness__AiRuntimeUrl                     = local.service_urls.ai_runtime
+        EmploymentReadiness__DomainAdapterUrl                 = local.service_urls.dma_adapter
       },
       merge([
         for index, founder in var.platform_access.founders : merge(

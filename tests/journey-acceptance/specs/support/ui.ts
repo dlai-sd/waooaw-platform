@@ -1,25 +1,42 @@
 // Implements: architecture/reference/acceptance/customer-journey-acceptance-architecture.md §6 Slice 1 Journey (customer actions)
 // Constitutional basis: C-059 (Implementation Traceability)
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { SyntheticCustomer } from "../../lib/keycloak.ts";
 import { totp } from "../../lib/totp.ts";
 
 /** Signs in through the product's own entry and the real Keycloak form, including the OTP step-up when it is asked for. */
 export async function signIn(page: Page, customer: SyntheticCustomer): Promise<void> {
-  await page.goto("/login");
-  // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
-  // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
-  // lands on the real Keycloak form.
-  const authorizationUrl = await page.evaluate(async () => {
-    const csrf = (await (await fetch("/api/auth/csrf")).json()) as { csrfToken?: string };
-    const response = await fetch("/api/auth/signin/keycloak", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ callbackUrl: "/home", waooawIntent: "LOGIN", csrfToken: csrf.csrfToken ?? "", json: "true" }),
+  // The login page fetches its own CSRF token on load, and a token fetched while that is in flight can be rejected (the start
+  // then answers HTTP 503 right after a sign-out); load, let it settle, and try again a bounded number of times.
+  let authorizationUrl = "";
+  for (let attempt = 0; attempt < 3 && !authorizationUrl.startsWith("http"); attempt += 1) {
+    // A navigation still in flight from the sign-out can abort this one; wait for it to land and try again.
+    const loaded = await page.goto("/login").then(
+      () => true,
+      () => false,
+    );
+    if (!loaded) {
+      await page.waitForTimeout(1500);
+      continue;
+    }
+    await settle(page);
+    // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
+    // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
+    // lands on the real Keycloak form.
+    authorizationUrl = await page.evaluate(async () => {
+      const csrf = (await (await fetch("/api/auth/csrf")).json()) as { csrfToken?: string };
+      const response = await fetch("/api/auth/signin/keycloak", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ callbackUrl: "/home", waooawIntent: "LOGIN", csrfToken: csrf.csrfToken ?? "", json: "true" }),
+      });
+      const body = (await response.json().catch(() => null)) as { url?: string } | null;
+      return body?.url ?? `HTTP ${response.status}`;
     });
-    const body = (await response.json().catch(() => null)) as { url?: string } | null;
-    return body?.url ?? `HTTP ${response.status}`;
-  });
+    if (!authorizationUrl.startsWith("http")) {
+      await page.waitForTimeout(1500 * (attempt + 1));
+    }
+  }
   if (!authorizationUrl.startsWith("http")) {
     throw new Error(`the sign-in could not be started (${authorizationUrl})`);
   }
@@ -105,12 +122,26 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
 }
 
 export async function signOut(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /sign out|log out/i }).first().click();
+  // Sign out lives behind the Account icon in the header (WC-197 shell); open it when the command is not already in view.
+  const command = page.getByRole("button", { name: /sign out|log out/i }).first();
+  if (!(await appears(command, 2000))) {
+    await page.locator('summary[aria-label="Account"]').first().click();
+  }
+  await command.click();
   await page.waitForURL((url) => url.pathname === "/" || url.pathname.startsWith("/login"), { timeout: 30_000 });
+  await settle(page);
 }
 
 export async function bodyText(page: Page): Promise<string> {
   return page.locator("body").innerText();
+}
+
+/** Waits for a control to appear. Playwright's isVisible answers at once and ignores a timeout, so a page still loading would read as absent. */
+export async function appears(locator: Locator, timeout = 20_000): Promise<boolean> {
+  return locator.waitFor({ state: "visible", timeout }).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** What page script can reach: storage and cookies visible to JavaScript. A token here fails the claim. */
@@ -126,10 +157,36 @@ export async function openProfessionalDisclosure(page: Page, name: RegExp): Prom
   await settle(page);
 }
 
+/** Opens the offer's marketplace card and its Hire review, reloading once if the card has not shown its Hire command yet. */
+export async function openHireReview(page: Page, name: RegExp): Promise<void> {
+  const review = page.getByRole("button", { name: /review hire/i });
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    await openProfessionalDisclosure(page, name);
+    if (await appears(review.first(), 20_000)) {
+      await review.first().click();
+      return;
+    }
+  }
+  const seen = (await bodyText(page)).replace(/\s+/gu, " ").slice(0, 300);
+  throw new Error(`the offer's Hire command did not appear; the card showed: ${seen}`);
+}
+
 /** Waits for the page to be usable. The current web build keeps a connection open, so network idle may never come; it is only given a short window. */
 export async function settle(page: Page): Promise<void> {
   await page.waitForLoadState("domcontentloaded");
   await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
+}
+
+/** Saves the billing name and state a Hire needs before it can be paid; with the details already saved the form is not shown. */
+export async function saveBillingDetails(page: Page): Promise<void> {
+  const form = page.getByRole("form", { name: /billing details/i });
+  if (!(await appears(form, 8000))) {
+    return;
+  }
+  await form.getByLabel(/legal name/i).fill("Acceptance Test Customer");
+  await form.getByLabel(/^state/i).selectOption({ index: 1 });
+  await form.getByRole("button", { name: /save billing details/i }).click();
+  await page.getByText(/billing details saved/i).waitFor({ timeout: 30_000 });
 }
 
 export async function acceptTerms(page: Page): Promise<void> {
@@ -141,6 +198,15 @@ export interface TrialHandoff {
   relationshipId: string;
   /** The raw Set-Cookie header of the confirmation, kept to check the one-use My Agents handoff cookie. */
   setCookie: string;
+}
+
+/** Every relationship id My Agents lists for this customer. */
+export async function relationshipIdsOnMyAgents(page: Page): Promise<string[]> {
+  await page.goto("/professionals/mine");
+  await settle(page);
+  const links = await page.locator('a[href^="/relationships/"]').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+  const ids = links.map((href) => /^\/relationships\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/iu.exec(href)?.[1]?.toLowerCase());
+  return [...new Set(ids.filter((id): id is string => id !== undefined))];
 }
 
 /** The relationship id of a trial this customer already started (a re-run on the same customers), read from My Agents. */
@@ -183,7 +249,7 @@ export function captureCheckoutIdentifiers(page: Page): { orderId?: string; rela
     try {
       const body: unknown = await response.json();
       const text = JSON.stringify(body);
-      captured.orderId ??= /"(?:razorpayOrderId|orderId)":"(order_[A-Za-z0-9_-]+)"/u.exec(text)?.[1];
+      captured.orderId ??= /"(?:razorpayOrderId|orderId|provider_order_reference)":"(order_[A-Za-z0-9_-]+)"/u.exec(text)?.[1];
       captured.intentId ??= /"checkoutIntentId":"([0-9a-f-]{36})"/iu.exec(text)?.[1];
       captured.relationshipId ??= /"relationshipId":"([0-9a-f-]{36})"/iu.exec(text)?.[1];
     } catch {
@@ -196,12 +262,64 @@ export function captureCheckoutIdentifiers(page: Page): { orderId?: string; rela
 /** Pays in Razorpay's sandbox Checkout with the documented test card; `failure` takes the bank page's failure path. */
 export async function payInSandboxCheckout(page: Page, outcome: "success" | "failure"): Promise<void> {
   const checkout = page.frameLocator("iframe.razorpay-checkout-frame");
-  await checkout.getByText(/^card$/i).first().click({ timeout: 60_000 });
-  await checkout.getByPlaceholder(/card number/i).fill("5267 3181 8797 5449");
-  await checkout.getByPlaceholder(/mm ?\/ ?yy/i).fill("12/30");
-  await checkout.getByPlaceholder(/cvv/i).fill("123");
-  const popup = page.waitForEvent("popup", { timeout: 60_000 });
-  await checkout.getByRole("button", { name: /pay/i }).first().click();
-  const bank = await popup;
-  await bank.getByRole("button", { name: outcome === "success" ? /success/i : /failure/i }).click();
+  const card = checkout.getByText(/^cards?$/i).first();
+  await card.waitFor({ state: "attached", timeout: 30_000 });
+  // The checkout keeps animating, so Playwright's stability wait never settles; the option's own button is clicked in the page.
+  await card
+    .evaluate((element) => {
+      const target = element.closest("button") ?? element.closest("[role='button'], [role='radio'], label, li") ?? element.parentElement ?? element;
+      (target as HTMLElement).click();
+    })
+    .catch(async (error: unknown) => {
+    const seen = await checkout.locator("body").innerText({ timeout: 5000 }).catch(() => "the checkout frame did not open");
+    const markup = await card.evaluate((element) => element.parentElement?.outerHTML.slice(0, 500) ?? "", undefined, { timeout: 3000 }).catch(() => "no markup");
+    throw new Error(`Razorpay Checkout did not offer the card option; it showed: ${seen.replace(/\s+/gu, " ").slice(0, 200)} | ${markup} | ${String(error).replace(/\s+/gu, " ").slice(0, 400)}`);
+  });
+  // Checkout asks for a mobile number before it opens the card form.
+  const contact = checkout.locator("input[name='contact']");
+  if (await appears(contact, 8000)) {
+    await contact.click();
+    await contact.pressSequentially("9123456780", { delay: 40 });
+    await checkout.locator("button:visible").filter({ hasText: /^continue$/i }).last().click();
+    await contact.waitFor({ state: "hidden", timeout: 15_000 }).catch(async () => {
+      await page.screenshot({ path: `${process.env.ACCEPTANCE_OUT ?? "/out"}/checkout-contact.png` }).catch(() => undefined);
+      throw new Error("Razorpay Checkout did not accept the mobile number for its contact details");
+    });
+  }
+  const field = (pattern: string) => checkout.locator(`input[name*='${pattern}' i]:not([name='contact']), input[autocomplete='cc-${pattern}'], input[placeholder*='${pattern}' i], input[aria-label*='${pattern}' i]:not([name='contact'])`).first();
+  try {
+    await field("number").fill("5267 3181 8797 5449", { timeout: 20_000 });
+    await field("exp").fill("12/30", { timeout: 10_000 });
+    await field("cvv").fill("123", { timeout: 10_000 });
+  } catch (error: unknown) {
+    const inputs = await checkout.locator("input").evaluateAll((nodes) => nodes.map((node) => ["name", "id", "placeholder", "autocomplete", "aria-label"].map((attribute) => node.getAttribute(attribute) ?? "").join("/")), undefined).catch(() => []);
+    const seen = await checkout.locator("body").innerText({ timeout: 3000 }).catch(() => "");
+    await page.screenshot({ path: `${process.env.ACCEPTANCE_OUT ?? "/out"}/checkout-failure.png` }).catch(() => undefined);
+    throw new Error(`Razorpay card form not found; inputs: ${inputs.join(" | ")}; showed: ${seen.replace(/\s+/gu, " ").slice(0, 250)} (${String(error).replace(/\s+/gu, " ").slice(0, 120)})`);
+  }
+  const pay = checkout.locator("button:visible").filter({ hasText: /^\s*(continue|proceed|pay\s*(now|₹.*))\s*$/i }).first();
+  const choice = outcome === "success" ? /success/i : /failure/i;
+  const popup = page.waitForEvent("popup", { timeout: 45_000 }).then((opened) => opened.getByRole("button", { name: choice }));
+  const inFrame = checkout.getByRole("button", { name: choice }).waitFor({ state: "visible", timeout: 45_000 }).then(() => checkout.getByRole("button", { name: choice }));
+  await pay.click({ timeout: 20_000 }).catch(async (error: unknown) => {
+    const buttons = await checkout.locator("button").evaluateAll((nodes) => nodes.map((node) => (node.textContent ?? "").trim().slice(0, 40)));
+    await page.screenshot({ path: `${process.env.ACCEPTANCE_OUT ?? "/out"}/checkout-pay.png` }).catch(() => undefined);
+    throw new Error(`Razorpay Checkout offered no pay button; buttons: ${buttons.join(" | ")} (${String(error).replace(/\s+/gu, " ").slice(0, 100)})`);
+  });
+  // Checkout may offer to save the card; the test card is never saved.
+  const later = checkout.getByRole("button", { name: /maybe later/i });
+  if (await appears(later, 10_000)) {
+    await later.click();
+  }
+  // The sandbox card asks for an OTP; its "Pay on bank's page" link opens the bank page with the Success and Failure choice.
+  const bankPage = checkout.getByText(/pay on bank'?s page/i);
+  if (await appears(bankPage, 15_000)) {
+    await bankPage.click();
+  }
+  const bankChoice = await Promise.any([popup, inFrame]).catch(async () => {
+    await page.screenshot({ path: `${process.env.ACCEPTANCE_OUT ?? "/out"}/checkout-bank.png` }).catch(() => undefined);
+    const seen = await checkout.locator("body").innerText({ timeout: 3000 }).catch(() => "");
+    throw new Error(`the sandbox bank page offered no ${outcome} choice; the checkout showed: ${seen.replace(/\s+/gu, " ").slice(0, 300)}`);
+  });
+  await bankChoice.click();
 }

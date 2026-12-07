@@ -4,7 +4,7 @@
 **Date:** 2026-11-26
 **Type:** Internal Platform Agent (not customer-facing)
 **Constitutional Basis:** C-001 (Human Override), C-023 (Evidence First), C-032 (Implementation Cannot Create Architecture), C-041 (Tool Authorization), C-042 (Vocabulary Mandate), C-059 (Implementation Traceability), C-063 (Data Minimisation), C-064 (Three-Human Institution), C-065 (SDLC Separation of Duties), C-066 (Autonomous Development Authorization Tiers), C-071 (Quality Gates), C-076 (Coverage), C-095 (EA Skeleton), C-100 (CORS Safety)
-**Status:** v1.4.4 PROPOSED — Skills 25-26 WhatsApp Cloud API Engineering and WhatsApp Journey Testing (WC-196, Founder direction 2026-12-05) are added and pending Founder review and merge; v1.4.3 PROPOSED — Skill 24 Synthetic-Customer Integration Testing (v1.4.3, WC-168) is added on Founder direction and pending Founder review and merge; §2.5 Idempotent Init-Chain SQL Standard (v1.4.1, IB-532/WC-124) plus
+**Status:** v1.4.5 PROPOSED — Skill 27 Forward-Fix Demo Iteration (WC-199, Founder direction 2026-12-07) is added and pending Founder review and merge; v1.4.4 PROPOSED — Skills 25-26 WhatsApp Cloud API Engineering and WhatsApp Journey Testing (WC-196, Founder direction 2026-12-05) are added and pending Founder review and merge; v1.4.3 PROPOSED — Skill 24 Synthetic-Customer Integration Testing (v1.4.3, WC-168) is added on Founder direction and pending Founder review and merge; §2.5 Idempotent Init-Chain SQL Standard (v1.4.1, IB-532/WC-124) plus
 the SECURITY DEFINER ownership-handoff rule (v1.4.2, Demo Google login 42501) pending Founder review and merge; Skills 18-23 (v1.4.0, PR #536) likewise pending;
 Skills 1-17 remain active under v1.3.8
 **Implementation tool:** GitHub Copilot (Workspace / Agent mode) operating under this specification
@@ -1446,6 +1446,23 @@ when the cause is a refused file.
 
 **Professional stop:** Stop when the next run exceeds the budget, when a defect is environmental, or when a state cannot be undone (Emergency Stop, link) without fresh customers. Never bypass a customer-protecting rate limit or step-up.
 
+### Skill 27: Forward-Fix Demo Iteration
+
+**Trigger:** The Founder explicitly asks for the forward fix approach while a Demo journey run is in progress. It never applies by default and replaces the batched-fix rule of Skills 24 and 26 for that session only.
+
+**Output:** Fixes committed on one local session branch as they are found, a ledger of every live-only change on Demo, a final journey run, and one retrospective pull request that the Founder deploys as the formal release. The working method is `.github/skills/forward-fix-demo-iteration/SKILL.md`.
+
+**Procedure:**
+1. Record the Founder's instruction. Find a defect, read the evidence and classify it (product, harness, environment, governance).
+2. Fix it on the local session branch and prove it in Docker with the smallest covering set.
+3. Only when Docker cannot reproduce it, deploy to Demo with the Azure CLI (image, setting, update-job database file, or a vault job that prints no secret), wait for a Healthy revision and deactivate the old ones.
+4. Commit each fix, record each live-only change in the ledger with its durable form, and re-run only the affected journey (fresh customers for one-way states). Continue the loop without stopping between fixes.
+5. When the full run is complete, open one retrospective PR with all branch fixes, the durable form of each ledger row, the skill and runbook updates and the final evidence. The Founder merges it and dispatches the deployment.
+
+**Evidence requirement:** The instruction quotation, the ledger, per-defect class, cause and Docker result, and the final per-step verdicts with blocked and not-covered steps stated honestly.
+
+**Professional stop:** Stop when the target is not Demo, when a fix needs a secret in chat or git, when customer data could be lost, when a run would spend a live provider, or when a limit or step-up that guards real customers is the subject. Demo test limits may be raised only under this instruction and are recorded as live-only. This skill grants no deployment, Production, spend or merge authority: the Founder dispatches the formal deployment.
+
 ## 4. GitHub Component Integration Map
 
 | GitHub Component | Platform IT Expert Usage |
@@ -1860,6 +1877,7 @@ are active after R-118 independent EA approval and FA-049 Founder activation.
 | 1.4.3 | 2026-11-26 | Founder / Platform IT Expert | Added Skill 24 Synthetic-Customer Integration Testing for the throwaway-customer utility, the browser walk, the journey-acceptance launcher and the Docker suites that cover them; Demo only, no new provider, spend, Production or merge authority |
 | 1.4.3 (WC-177 addendum) | 2026-11-28 | Founder / Platform IT Expert | Added the §2.5 update class and fourth executable gate, and the Skill 17 database path selection (`reuse`, `update`, `full`), without a new skill, version number, capability or Decision Space change; Release Qualification is OFF by default in PR bodies on Founder direction |
 | 1.4.4 | 2026-12-05 | Founder / Platform IT Expert | Added Skill 25 WhatsApp Cloud API Engineering and Skill 26 WhatsApp Journey Testing after the WC-196 Demo journeys showed missing WhatsApp skills (no provider simulator, shared message budget, unclassified provider errors, no outcome log); no new provider, spend, deployment or Production authority |
+| 1.4.5 | 2026-12-07 | Founder / Platform IT Expert | Added Skill 27 Forward-Fix Demo Iteration after three failed deployment-and-PR cycles during WC-199 Demo testing: when the Founder asks for it, fix on a local branch, prove in Docker, deploy to Demo with the Azure CLI only when Docker cannot reproduce, keep a ledger of live-only changes, and finish with one retrospective PR deployed as the formal release; no new provider, spend, deployment, Production or merge authority |
 
 **Founder approval:** FA-032 authorized the Type 1 lifecycle. FA-033 approves Platform IT Expert v1.2 and activates Skill 16. FA-049 activates v1.3 Skill 17 after R-118. These actions grant no deployment authority; implementation remains bounded by its Work Contract, GOA, Acceptance and local entry criteria.
 
@@ -1869,4 +1887,5 @@ are active after R-118 independent EA approval and FA-049 Founder activation.
 v1.4.0 and Skills 18–23 are PROPOSED in PR #536 and become active only after Founder review and merge;
 Skill 24 (v1.4.3) is PROPOSED in WC-168 on Founder direction and becomes active only after Founder review and merge;
 Skills 25-26 (v1.4.4) are PROPOSED in WC-196 on Founder direction and become active only after Founder review and merge;
+Skill 27 (v1.4.5) is PROPOSED in WC-199 on Founder direction and becomes active only after Founder review and merge;
 they add no deployment, provider, spend, Production, acceptance, or merge authority.

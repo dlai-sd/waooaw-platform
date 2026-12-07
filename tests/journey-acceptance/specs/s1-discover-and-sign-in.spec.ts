@@ -1,5 +1,6 @@
 // Implements: validation/acceptance/plans/slice-1-discover-to-connect.v1.yaml steps S1, S2
 // Constitutional basis: C-059 (Implementation Traceability), C-023 (Evidence First)
+import { createHash } from "node:crypto";
 import { reading, unreadable } from "../lib/claim.ts";
 import { pick } from "../lib/platform.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
@@ -34,7 +35,13 @@ acceptanceStep("S1", { covers: ["AE-01-S02", "PG-02", "PG-09", "WC107-R009"] }, 
 
 acceptanceStep("S2", { covers: ["PG-03", "WC107-R001", "WC107-R004", "WC107-R005", "WC107-R017"] }, async ({ customer, run }) => {
   const { page, context } = await customer("A");
-  const account = async (): Promise<unknown> => pick((await run.platform(page, "/api/identity/account")).json, ["id", "subject", "membershipId", "accountId"]);
+  // /api/identity/account became command-only (POST), so the stable identifier is read from the signed-in session instead and
+  // compared as a short hash, so no address or identifier reaches the report.
+  const account = async (): Promise<string | undefined> => {
+    const answer = await run.platform(page, "/api/auth/session");
+    const identifier = pick(answer.json, ["id", "sub", "subject", "userId", "accountId", "email"]);
+    return identifier === undefined ? undefined : createHash("sha256").update(String(identifier)).digest("hex").slice(0, 12);
+  };
   const firstIdentity = await account();
   const session = await run.platform(page, "/api/auth/session");
   const exposed = scanText(JSON.stringify(session.json ?? {})).length + scanText(await scriptVisibleState(page)).length;

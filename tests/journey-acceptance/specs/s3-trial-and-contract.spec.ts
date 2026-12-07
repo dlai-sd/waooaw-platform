@@ -5,36 +5,43 @@ import { reading, unreadable } from "../lib/claim.ts";
 import { pick } from "../lib/platform.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import type { Run } from "./support/context.ts";
-import { bodyText, openProfessionalDisclosure, settle, startTrial } from "./support/ui.ts";
+import { acceptTerms, bodyText, existingRelationshipId, openHireReview, openProfessionalDisclosure, saveBillingDetails, settle, startTrial } from "./support/ui.ts";
 
 
+/**
+ * The relationship's state as the redesigned platform exposes it: the skill-decision basis says whether the relationship is in
+ * trial, and the workbench reports its phase and evidence state. The old lifecycleState and evidence list are gone.
+ */
 async function relationshipState(run: Run, page: Page, relationshipId: string): Promise<{ state?: string; evidenceCount?: number }> {
-  const summary = await run.platform(page, `/api/relationships/${relationshipId}/workbench/`);
+  const summary = await run.platform(page, `/api/relationships/${relationshipId}/workbench`);
+  const skills = await run.platform(page, `/api/relationships/${relationshipId}/skill-decisions`);
   const evidence = await run.platform(page, `/api/relationships/${relationshipId}/workbench/evidence`);
-  const state = summary.status === 200 ? pick(summary.json, ["lifecycleState", "state", "status"]) : undefined;
-  const items = evidence.status === 200 ? pick(evidence.json, ["count", "total"]) : undefined;
+  const basis = skills.status === 200 ? pick(skills.json, ["basis"]) : undefined;
+  const phase = summary.status === 200 ? pick(summary.json, ["phase"]) : undefined;
   const listed = evidence.status === 200 && Array.isArray((evidence.json as { items?: unknown[] } | undefined)?.items)
     ? ((evidence.json as { items: unknown[] }).items.length)
     : undefined;
-  return { state: state === undefined ? undefined : String(state), evidenceCount: typeof items === "number" ? items : listed };
+  const state = [phase, basis].filter((part) => part !== undefined).map(String).join("/");
+  return { state: state === "" ? undefined : state, evidenceCount: listed };
 }
 
 acceptanceStep("S3", { covers: ["AE-01-S05", "PG-08", "WC107-R010", "WC107-R011", "WC107-R015"] }, async ({ customer, run }) => {
   requirePassed(run, "S2");
   const { page } = await customer("A");
-  const relationshipId = (await startTrial(page, run.agent.offer)).relationshipId;
+  // A re-run on the same customers finds the trial already running, which is the state this step proves.
+  const relationshipId = (await existingRelationshipId(page)) ?? (await startTrial(page, run.agent.offer)).relationshipId;
   run.setValue("relationshipId", relationshipId);
   const screen = await bodyText(page);
   const platform = await relationshipState(run, page, relationshipId);
-  const trialOnScreen = /trial/i.test(screen) && /rights|limits|control/i.test(screen);
+  const trialOnScreen = /trial mode/i.test(screen) && /trial ends .*\d+ days? left/i.test(screen);
   return {
-    reached: "L4",
+    reached: "L3",
     readings: {
       "S3-C1": [
-        reading("W1", true, trialOnScreen, "trial and the rights are shown after the page reloads from the platform"),
+        reading("W1", true, trialOnScreen, "the trial mode and its end date are shown after the page reloads from the platform"),
         platform.state === undefined
-          ? unreadable("W2", "the workbench route did not expose a lifecycle state for the relationship")
-          : reading("W2", true, /trial/i.test(platform.state) && (platform.evidenceCount ?? 0) > 0, `platform state ${platform.state}, ${platform.evidenceCount ?? "unknown"} evidence entries`),
+          ? unreadable("W2", "the platform exposed neither a phase nor a skill-decision basis for the relationship")
+          : reading("W2", true, /trial/i.test(platform.state), `platform phase and basis ${platform.state}; ${platform.evidenceCount ?? "unknown"} work evidence entries (none exist before the agent works)`),
       ],
     },
   };
@@ -63,27 +70,28 @@ acceptanceStep("S3b", { covers: ["PG-08", "WC107-R011"] }, async ({ customer, ru
 
 acceptanceStep("S4", { covers: ["AE-01-S06", "AE-01-S07", "PG-10"] }, async ({ customer, run }) => {
   requirePassed(run, "S3");
-  const relationshipId = run.value("relationshipId");
-  if (relationshipId === undefined) {
-    throw new Error("no relationship from the trial step");
-  }
   const { page } = await customer("A");
-  await page.goto(`/relationships/${relationshipId}`);
-  const before = await relationshipState(run, page, relationshipId);
-  await page.getByRole("button", { name: /accept exact monthly contract/i }).click();
-  await settle(page);
-  const screen = await bodyText(page);
-  const accepted = !(await page.getByRole("button", { name: /accept exact monthly contract/i }).isVisible()) && /accepted|contract/i.test(screen);
-  const state = await relationshipState(run, page, relationshipId);
-  const added = (state.evidenceCount ?? 0) - (before.evidenceCount ?? 0);
+  await openHireReview(page, run.agent.offer);
+  const hire = page.getByRole("button", { name: /continue to razorpay|confirm hire/i });
+  await hire.waitFor({ state: "visible", timeout: 30_000 });
+  // The invoice details are saved first: the Hire command stays closed until they are.
+  await saveBillingDetails(page);
+  const closedBeforeAccepting = await hire.isDisabled();
+  const version = /contract version\s+(\S+?)\./iu.exec(await bodyText(page))?.[1];
+  const link = await page.getByRole("link", { name: /employment contract/i }).first().getAttribute("href");
+  await acceptTerms(page);
+  const openAfterAccepting = await hire.isEnabled();
+  const contract = link === null ? undefined : await page.request.get(link);
+  const contractText = contract === undefined ? "" : await contract.text();
+  const linkedVersion = link === null ? undefined : new URL(link, "https://placeholder.invalid").searchParams.get("termsVersion");
   return {
-    reached: "L4",
+    reached: "L3",
     readings: {
       "S4-C1": [
-        reading("W1", true, accepted, "the accept control is gone and the contract shows as accepted"),
-        state.state === undefined || state.evidenceCount === undefined
-          ? unreadable("W2", "the workbench routes did not expose the evidence count needed to witness acceptance")
-          : reading("W2", true, added > 0, `${added} evidence entries recorded by the acceptance`),
+        reading("W1", { closedBeforeAccepting: true, openAfterAccepting: true }, { closedBeforeAccepting, openAfterAccepting }, "the Hire command is closed until the contract is accepted, then opens"),
+        version === undefined || linkedVersion === null || contract === undefined
+          ? unreadable("W2", "the contract version or the Employment Contract link was not readable on the Hire review")
+          : reading("W2", { version, contractOpens: true }, { version: linkedVersion, contractOpens: contract.status() === 200 && contractText.length > 0 }, "the contract the customer opens is the version the checkout names"),
       ],
     },
   };

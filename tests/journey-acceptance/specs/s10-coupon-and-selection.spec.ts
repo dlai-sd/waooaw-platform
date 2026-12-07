@@ -5,7 +5,7 @@ import { BlockedByFlag } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import { environment } from "./support/context.ts";
 import { parseSetCookie } from "../lib/cookies.ts";
-import { acceptTerms, openProfessionalDisclosure, startTrial } from "./support/ui.ts";
+import { acceptTerms, openHireReview, startTrial } from "./support/ui.ts";
 
 const COOKIE = "waooaw_my_agents_selection";
 const rupeesToPaise = (text: string): number | undefined => {
@@ -25,8 +25,7 @@ acceptanceStep("S10", { covers: ["AE-01-S08", "WC107-R012"] }, async ({ customer
       orders.push(request.url());
     }
   });
-  await openProfessionalDisclosure(page, run.agent.offer);
-  await page.getByRole("button", { name: /review hire/i }).click();
+  await openHireReview(page, run.agent.offer);
   await acceptTerms(page);
   const hireButton = page.getByRole("button", { name: /continue to razorpay|confirm hire/i });
   const before = rupeesToPaise((await hireButton.textContent()) ?? "");
@@ -70,8 +69,13 @@ acceptanceStep("S11", { covers: ["AE-01-S05", "WC107-R016"] }, async ({ customer
   const confirmationShown = /trial started/i.test(await page.locator("#my-agents-selection-confirmation").innerText().catch(() => ""));
   let replayStatus: number | undefined;
   if (cookie !== undefined) {
-    await context.addCookies([{ name: COOKIE, value: cookie.value, url: run.profile.origins.web, httpOnly: true, secure: true, sameSite: "Strict", path: "/professionals/mine" }]);
-    replayStatus = (await page.request.get(`${run.profile.origins.web}/professionals/mine/selection`, { failOnStatusCode: false })).status();
+    await context.addCookies([{ name: COOKIE, value: cookie.value, domain: new URL(run.profile.origins.web).hostname, httpOnly: true, secure: true, sameSite: "Strict", path: "/professionals/mine" }]);
+    replayStatus = (
+      await page.request.post(`${run.profile.origins.web}/professionals/mine/selection`, {
+        headers: { Origin: run.profile.origins.web },
+        failOnStatusCode: false,
+      })
+    ).status();
   }
   const carriesNoIdentifier = cookie !== undefined && !cookie.value.toLowerCase().includes(handoff.relationshipId.slice(0, 8));
   return {

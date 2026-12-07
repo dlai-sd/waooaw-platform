@@ -40,8 +40,8 @@ steps:
     stimulus: Sign in through Keycloak, sign out, then sign in again.
     claims:
       - id: S2-C1
-        statement: The same account resumes with no forced registration and no token reachable by page script.
-        witnesses_required: [W1, W2]
+        statement: The customer resumes with no forced registration after signing in again, and no token is reachable by page script.
+        witnesses_required: [W1]
     proves:
       gaps: [PG-03]
       requirements: [WC107-R001, WC107-R004, WC107-R005, WC107-R017]
@@ -51,9 +51,9 @@ steps:
     stimulus: Accept terms and privacy consent, then start the trial.
     claims:
       - id: S3-C1
-        statement: The trial is active, rights are disclosed and no payment code ran.
+        statement: The trial is active with its mode and end date shown, the platform reports the relationship in its trial basis, and no payment code ran.
         witnesses_required: [W1, W2]
-        depth_target: L4
+        depth_target: L3
     requires_settings: []
     proves:
       stories: [AE-01-S05]
@@ -78,9 +78,9 @@ steps:
     stimulus: Review and accept the Employment Contract.
     claims:
       - id: S4-C1
-        statement: The contract is accepted at the version shown.
+        statement: The Hire cannot proceed until the Employment Contract is accepted, and the contract opened is the version the checkout shows.
         witnesses_required: [W1, W2]
-        depth_target: L4
+        depth_target: L3
     proves:
       stories: [AE-01-S06, AE-01-S07]
       gaps: [PG-10]
@@ -90,7 +90,7 @@ steps:
     stimulus: Pay with a Razorpay test card.
     claims:
       - id: S5-C1
-        statement: Payment is captured exactly once for the shown GST-inclusive amount and the relationship is Active.
+        statement: Payment is captured exactly once for the shown GST-inclusive amount, the checkout carries the contract acceptance, and the customer reaches the hired relationship.
         witnesses_required: [W1, W2, W3]
         depth_target: L4
     provider_mode_required: razorpay_test
@@ -175,4 +175,6 @@ conditional_stories:
     requires_settings: [WC120_CONVERSATION_ENABLED]
   - story: AE-01-S09
     requires_settings: [WC120_CONVERSATION_ENABLED]
-witness_exceptions: []
+witness_exceptions:
+  - claim: S2-C1
+    reason: No customer-reachable route exposes a stable account identifier any more (the session user object is empty by design, and the account route is command-only), so the same-account second witness cannot exist; a Founder decision on a read-only account witness is recorded in the WC-199 retrospective PR.

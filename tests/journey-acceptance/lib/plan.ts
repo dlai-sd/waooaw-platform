@@ -30,6 +30,7 @@ export interface Plan {
   journey_id: string;
   version: number;
   steps: PlanStep[];
+  witness_exceptions?: Array<{ claim: string; reason: string }>;
 }
 
 export interface CompiledPlan {
@@ -42,8 +43,14 @@ export interface CompiledPlan {
 /** The plan is compiled from reviewed YAML to JSON by scripts/acceptance_static_gates.py; the harness reads only the JSON. */
 export function loadCompiledPlan(path: string): CompiledPlan {
   const loaded = JSON.parse(readFileSync(path, "utf8")) as CompiledPlan;
+  // The plan lists witness exceptions once, with their reasons (the static gates require them); each claim carries its own.
+  const exceptions = new Map((loaded.plan.witness_exceptions ?? []).map((item) => [item.claim, item.reason]));
   for (const step of loaded.plan.steps) {
     for (const claim of step.claims) {
+      const reason = exceptions.get(claim.id);
+      if (claim.exception === undefined && reason !== undefined) {
+        claim.exception = { reason };
+      }
       defineClaim(claimDefinition(claim));
     }
   }

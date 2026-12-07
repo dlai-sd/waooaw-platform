@@ -5,14 +5,15 @@ import { reading } from "../lib/claim.ts";
 import { BlockedByFlag, NotCovered } from "../lib/step.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import type { Run } from "./support/context.ts";
-import { startTrial } from "./support/ui.ts";
+import { appears, startTrial } from "./support/ui.ts";
 
 const GLOBAL_MENU = ["/professionals/mine", "/marketplace", "/alerts", "/settings"];
 const STAFF_LINKS = ["/admin/operations", "/admin/pricing", "/admin/providers", "/admin/azure-key-vault", "/access"];
-const FIXED_SURFACES = ["overview", "plan", "decisions", "work", "results", "usage", "alerts", "rights"];
+const FIXED_TOOLS = ["Who am I", "Our Business", "Set My Goals", "Tune my performance"];
 
-interface Projection {
-  navigation?: Array<{ entryId: string; order: number; available: boolean }>;
+interface Frame {
+  modesDeclared?: boolean;
+  modes?: Array<{ modeId: string }>;
 }
 
 async function hrefsIn(page: Page, selector: string): Promise<string[]> {
@@ -65,31 +66,36 @@ acceptanceStep("S21", { covers: ["WC171-R001"] }, async ({ customer, run }) => {
 acceptanceStep("S22", { covers: ["WC171-R002", "WC171-R004"] }, async ({ customer, run }) => {
   const { page } = await customer("A");
   const relationship = await relationshipOf(page, run);
-  const answer = await run.platform(page, `/api/relationships/${relationship}/workbench`);
+  const answer = await run.platform(page, `/api/relationships/${relationship}/operation/frame`);
   if (answer.status !== 200) {
-    throw new BlockedByFlag(`the workbench route answered HTTP ${answer.status}`);
+    throw new BlockedByFlag(`the operation frame route answered HTTP ${answer.status}`);
   }
-  const projection = answer.json as Projection | undefined;
+  const frame = answer.json as Frame | undefined;
   await page.goto(`/relationships/${relationship}`);
-  const surfaces = await page.locator("nav[aria-label] button[data-surface]").evaluateAll((buttons) => buttons.map((button) => button.getAttribute("data-surface") ?? ""));
-  const declared = (projection?.navigation ?? []).filter((entry) => entry.available).sort((left, right) => left.order - right.order || left.entryId.localeCompare(right.entryId));
+  await appears(page.getByRole("tab").first(), 45_000);
+  // WC-197 replaced the surface list with the top-bar tools: the fixed introduction first, then the agent's declared modes in its own words.
+  const tools = (await page.getByRole("tab").allInnerTexts()).map((name) => name.trim());
   await page.goto(`/relationships/${relationship}?surface=alerts`);
-  const deepLinked = await page.locator('button[data-surface="alerts"][aria-current="page"]').count();
+  const deepLinked = await appears(page.locator('[aria-current="page"]').filter({ hasText: /alerts/i }).first(), 30_000);
+  if (!deepLinked) {
+    await page.screenshot({ path: `${run.out}/s22-deeplink.png` }).catch(() => undefined);
+  }
+  const declared = frame?.modes?.length ?? 0;
   return {
     reached: "L3",
     readings: {
       "S22-C1": [
         reading(
           "W1",
-          { fixed: FIXED_SURFACES, declaredCount: declared.length, deepLinkOpens: 1 },
-          { fixed: surfaces.slice(0, FIXED_SURFACES.length), declaredCount: surfaces.length - FIXED_SURFACES.length, deepLinkOpens: deepLinked },
-          "the fixed surfaces come first in one order, the agent's own entries follow, and the deep link opens its surface",
+          { tools: FIXED_TOOLS, deepLinkOpens: true },
+          { tools: tools.slice(0, FIXED_TOOLS.length), deepLinkOpens: deepLinked },
+          "the top bar lists the fixed introduction then the agent's declared modes in one order, and the deep link opens its surface",
         ),
         reading(
           "W2",
-          { declaredFromPlatform: declared.length > 0 },
-          { declaredFromPlatform: (projection?.navigation ?? []).length > 0 },
-          "the platform's workbench projection carries the agent's declared entries the screen shows",
+          { modesDeclared: true, declaredModes: FIXED_TOOLS.length - 1 },
+          { modesDeclared: frame?.modesDeclared === true, declaredModes: declared },
+          "the platform's operation frame carries the declared modes the screen shows",
         ),
       ],
     },

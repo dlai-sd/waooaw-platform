@@ -40,7 +40,7 @@ steps:
     stimulus: Open a hired agent and read its context menu.
     claims:
       - id: S22-C1
-        statement: The context menu lists the fixed surfaces in one order, then the agent's declared entries in its own words, and a deep link to a surface opens that surface.
+        statement: The top bar lists the fixed introduction and then the agent's declared modes in its own words in one order, the platform's operation frame declares the same modes, and a deep link to a surface opens that surface.
         witnesses_required: [W1, W2]
         depth_target: L3
     preconditions: [employment_protocol_enabled]
