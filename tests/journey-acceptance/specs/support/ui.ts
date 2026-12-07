@@ -200,6 +200,15 @@ export interface TrialHandoff {
   setCookie: string;
 }
 
+/** Every relationship id My Agents lists for this customer. */
+export async function relationshipIdsOnMyAgents(page: Page): Promise<string[]> {
+  await page.goto("/professionals/mine");
+  await settle(page);
+  const links = await page.locator('a[href^="/relationships/"]').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+  const ids = links.map((href) => /^\/relationships\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/iu.exec(href)?.[1]?.toLowerCase());
+  return [...new Set(ids.filter((id): id is string => id !== undefined))];
+}
+
 /** The relationship id of a trial this customer already started (a re-run on the same customers), read from My Agents. */
 export async function existingRelationshipId(page: Page): Promise<string | undefined> {
   await page.goto("/professionals/mine");

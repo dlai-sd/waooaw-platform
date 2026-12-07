@@ -6,7 +6,7 @@ import { assertRazorpayTestMode, capturedTotal, readOrderPayments, signWebhook }
 import { BlockedByFlag } from "../lib/step.ts";
 import { acceptanceStep, requirePassed } from "./support/acceptance.ts";
 import { environment } from "./support/context.ts";
-import { acceptTerms, bodyText, captureCheckoutIdentifiers, openHireReview, payInSandboxCheckout, saveBillingDetails, settle } from "./support/ui.ts";
+import { acceptTerms, bodyText, captureCheckoutIdentifiers, openHireReview, payInSandboxCheckout, relationshipIdsOnMyAgents, saveBillingDetails, settle } from "./support/ui.ts";
 
 
 function razorpayCredentials(prefix: string): { keyId: string; keySecret: string } {
@@ -97,24 +97,26 @@ acceptanceStep("S5b", { covers: ["PG-12", "WC107-R014"] }, async ({ customer, ru
   });
   const after = capturedTotal(await readOrderPayments(run.fetchImpl, credentials, orderId));
   const evidenceAfter = JSON.stringify((await run.platform(page, `/api/relationships/${relationshipId}/workbench/evidence`)).json ?? null);
+  const hiredBefore = await relationshipIdsOnMyAgents(page);
   await openHireReview(page, run.agent.offer);
   await saveBillingDetails(page);
   await acceptTerms(page);
-  const ids = captureCheckoutIdentifiers(page);
   await page.getByRole("button", { name: /continue to razorpay/i }).click();
   await payInSandboxCheckout(page, "failure");
   await settle(page);
   const declinedActive = /\bactive\b/i.test(await bodyText(page)) && /payment (captured|successful)/i.test(await bodyText(page));
-  const declinedState =
-    ids.relationshipId === undefined ? undefined : pick((await run.platform(page, `/api/relationships/${ids.relationshipId}/workbench/`)).json, ["lifecycleState", "state", "status"]);
+  const hiredAfter = await relationshipIdsOnMyAgents(page);
   return {
     reached: "L5",
     readings: {
       "S5b-C1": [
         reading("W1", { replayAccepted: true, declinedLooksActive: false }, { replayAccepted: replay.status < 500, declinedLooksActive: declinedActive }, "replay answered and the declined payment is not shown as paid"),
-        declinedState === undefined
-          ? unreadable("W2", "the declined hire's relationship state was not readable through a customer route")
-          : reading("W2", { unchanged: true, declinedActive: false }, { unchanged: evidenceBefore === evidenceAfter, declinedActive: /active/i.test(String(declinedState)) }, "evidence unchanged by the replay; declined hire not Active"),
+        reading(
+          "W2",
+          { unchanged: true, newRelationships: 0 },
+          { unchanged: evidenceBefore === evidenceAfter, newRelationships: hiredAfter.filter((id) => !hiredBefore.includes(id)).length },
+          "evidence unchanged by the replay; the declined hire created no relationship in My Agents",
+        ),
         reading("W3", before, after, "captured payments for the order before and after the replay"),
       ],
     },

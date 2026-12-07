@@ -25,9 +25,12 @@ acceptanceStep("S7", { covers: ["AE-01-S10", "PG-04", "PG-15"] }, async ({ custo
   const before = await countOf();
   const stop = page.getByRole("button", { name: /stop all agent work now/i });
   const reachable = await appears(stop, 15_000);
+  if (!reachable) {
+    await page.screenshot({ path: `${run.out}/stop-not-found.png` }).catch(() => undefined);
+  }
   if (reachable) {
     await stop.click();
-    await page.getByText(/emergency stop confirmed/i).waitFor({ timeout: 30_000 });
+    await page.getByText(/emergency stop confirmed/i).first().waitFor({ timeout: 30_000 });
   }
   const confirmed = /emergency stop confirmed/i.test(await bodyText(page));
   const after = await countOf();
