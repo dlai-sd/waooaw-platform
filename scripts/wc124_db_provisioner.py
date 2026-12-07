@@ -36,6 +36,16 @@ DEMO_DATABASES = (
 PRINCIPAL_BOOTSTRAP_NAME = "00-wc124-principal-bootstrap.sql"
 PROVISIONING_SCHEMA = "wc124_provisioning"
 INIT_CHAIN_LEDGER_TABLE = f"{PROVISIONING_SCHEMA}.init_chain_ledger"
+# Reviewed repairs: file name -> {digest recorded on an environment -> the only digest it may move to}.
+# The file is idempotent, so it is re-applied and the ledger re-recorded; any other drift still fails.
+REVIEWED_DIGEST_SUPERSESSIONS: dict[str, dict[str, str]] = {
+    # WC-199: applied to Demo by the update job, then rewritten as one DO block so a fresh full chain applies it.
+    "99zzzzzzzz-wc199-02-youtube-connection.sql": {
+        "74190d59fa9b872ce2ef39edfa944577a41cb21498ab098520d19be2703629b7": (
+            "f810eb6e011b84830a84a4b3ca3e7ac9e542a58437f42d1e3a82b47a810fb4c8"
+        ),
+    },
+}
 INIT_CHAIN_LEDGER_SQL = f"""
 CREATE SCHEMA IF NOT EXISTS {PROVISIONING_SCHEMA};
 REVOKE ALL ON SCHEMA {PROVISIONING_SCHEMA} FROM PUBLIC;
@@ -635,7 +645,8 @@ def apply_init_chain(
         if recorded == digest and not force:
             outcome["skipped"].append(path.name)
             continue
-        if recorded and not force:
+        reviewed = REVIEWED_DIGEST_SUPERSESSIONS.get(path.name, {}).get(recorded or "") == digest
+        if recorded and not force and not reviewed:
             raise ValueError(
                 f"init-chain integrity failure for already-applied migration {path.name}: "
                 "recorded digest differs; use the explicit force-init-chain recovery path only "
