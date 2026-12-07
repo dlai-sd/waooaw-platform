@@ -175,10 +175,22 @@ def _run_seed(tmp_path: Path, content: str, *args: str, existing: str = "none-su
 def test_the_seed_script_covers_exactly_the_profile_secrets_except_the_keycloak_one() -> None:
     text = SEED.read_text(encoding="utf-8")
     pairs = re.findall(r"^(ACCEPTANCE_[A-Z_]+)=([a-z0-9-]+)$", text, re.MULTILINE)
-    profile = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))["secrets"]
+    document = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    profile = [*document["secrets"], *document.get("pending_secrets", [])]
     expected = {item["env"]: item["name"] for item in profile if item["name"] != "acceptance-keycloak-provisioner-client-secret"}
     assert dict(pairs) == expected
     assert 'VAULT="${ACCEPTANCE_VAULT:-kv-waooaw-demo-acc}"' in text
+
+
+def test_pending_secrets_are_kept_out_of_the_terraform_list_until_they_exist() -> None:
+    document = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    pending = {item["name"] for item in document.get("pending_secrets", [])}
+    assert pending and not pending & {item["name"] for item in document["secrets"]}
+    for environment in ("demo", "uat"):
+        root = (ROOT / f"infrastructure/terraform/phase2/environments/{environment}/foundation/main.tf").read_text(encoding="utf-8")
+        listed = re.search(r"acceptance_secret_names = \[(.*?)\]", root, re.DOTALL)
+        assert listed is not None
+        assert not pending & set(re.findall(r'"([^"]+)"', listed.group(1)))
 
 
 def test_the_seed_script_stores_values_through_stdin_only_and_deletes_the_file(tmp_path: Path) -> None:

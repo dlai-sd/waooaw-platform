@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { reading, unreadable } from "../lib/claim.ts";
 import { scanText } from "../lib/guards.ts";
 import { deletePost, listPagePostIds, readPost } from "../lib/meta.ts";
-import { pick } from "../lib/platform.ts";
+import { connectionFor, pick } from "../lib/platform.ts";
 import { acceptanceStep } from "./support/acceptance.ts";
 import { connectFacebook, metaPage, metaSandbox } from "./support/meta.ts";
 import { bodyText } from "./support/ui.ts";
@@ -33,7 +33,7 @@ acceptanceStep("S9", { covers: ["AE-02-S05", "PG-16", "WC149-R009"] }, async ({ 
   const screen = await bodyText(page);
   const postId = /facebook post id\s+([0-9_]+)/i.exec(screen)?.[1];
   const listed = await run.platform(page, "/api/provider-connections");
-  const first = Array.isArray(listed.json) ? (listed.json[0] as Record<string, unknown> | undefined) : undefined;
+  const first = connectionFor(listed.json, "meta");
   const status = first === undefined ? undefined : String(pick(first, ["status"]));
   const noToken = scanText(JSON.stringify(listed.json ?? {})).length === 0;
   let post: Awaited<ReturnType<typeof readPost>>;

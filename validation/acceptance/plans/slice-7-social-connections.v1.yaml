@@ -1,0 +1,155 @@
+schema: waooaw.journey-test-plan/v1
+journey_id: slice-7-social-connections
+version: 1
+status: ACCEPTED
+architecture: architecture/reference/acceptance/customer-journey-acceptance-architecture.md
+decisions: [ADR-054, ADR-055]
+agent_under_test: digital-marketing-agent
+customers:
+  A: actor
+  B: isolation_probe
+verdicts: [PASS, FAIL, BLOCKED-BY-FLAG, NOT-COVERED, NOT-WITNESSED, ENV-UNAVAILABLE, FLAKY]
+depth_levels:
+  L1: rendered
+  L2: acted_on
+  L3: state_changed_confirmed_by_W2
+  L4: evidence_recorded_visible_by_W2
+  L5: declared_failure_path_correct
+guards:
+  - secret_or_token_pattern
+  - foreign_tenant_identifier
+  - personal_data_leakage
+# Slice 7 (WC-199) follows a customer through the shared social connections: the public YouTube read, the platform cards, one
+# real YouTube connection of the Founder's test channel (consent, test, sign in again, isolation, overnight health, disconnect),
+# and the same cards inside Our Business. Facebook publishing stays in slices 1 and 2. YouTube is driven through a saved Google
+# session of the test account; a stale session, a missing key or a switched-off platform reports BLOCKED-BY-FLAG with its owner
+# and never a pass. Not witnessed by design: the provider-side revoke (the stored token is unreadable to the harness), posting
+# (YouTube posting is not built) and LinkedIn Connect (no LinkedIn test member is available).
+steps:
+  - id: S32
+    title: Any channel's public YouTube numbers need no connection
+    customer: A
+    stimulus: On /connections, paste the test channel's id into See any channel's public numbers and press See public numbers.
+    claims:
+      - id: S32-C1
+        statement: The channel name and its latest videos are shown with the public numbers, the platform declares no posting capability for YouTube, no response carries a key or token, and the titles match what YouTube itself reports.
+        witnesses_required: [W1, W2, W3]
+        depth_target: L4
+    provider_mode_required: youtube_public_api
+    preconditions: [youtube_public_key_in_product, youtube_test_channel_present]
+    proves:
+      requirements: [WC199-R003, WC199-R015]
+  - id: S32b
+    title: A lookup that cannot be read is refused plainly
+    customer: A
+    failure_path: true
+    stimulus: Look up text that is not a channel, then a well-formed channel id that does not exist.
+    claims:
+      - id: S32b-C1
+        statement: Both lookups are refused with a plain message and a client error, never a server error, and no response carries a key, token or stack trace.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    provider_mode_required: youtube_public_api
+    preconditions: [youtube_public_key_in_product]
+    proves:
+      requirements: [WC199-R015]
+  - id: S33
+    title: The Connections page shows every platform honestly
+    customer: A
+    stimulus: Open /connections on this device and read the Facebook workspace and the YouTube, Instagram and LinkedIn cards.
+    claims:
+      - id: S33-C1
+        statement: The platform service declares Facebook, Instagram, YouTube and LinkedIn, each card offers Connect only when the service says it is offered and configured, says plainly when it is not available yet, shows Connected when a connection exists, and the page does not scroll sideways.
+        witnesses_required: [W1, W2]
+        depth_target: L3
+    proves:
+      requirements: [WC199-R001, WC199-R013, WC199-R014, WC199-R016]
+  - id: S33b
+    title: The same cards open inside Our Business above the business questions
+    customer: A
+    stimulus: Open the agent's workbench, choose the Our Business tool and read the page from the top.
+    claims:
+      - id: S33b-C1
+        statement: Connect your social accounts is listed above Help me understand our business and shows the same platforms the service declares.
+        witnesses_required: [W1, W2]
+        depth_target: L3
+    preconditions: [customer_has_a_relationship]
+    proves:
+      requirements: [WC199-R013]
+  - id: S34
+    title: Connect YouTube with the test channel
+    customer: A
+    stimulus: On /connections press Connect YouTube, choose the test Google account and allow read-only access.
+    claims:
+      - id: S34-C1
+        statement: The card shows Connected, the platform lists exactly one YouTube connection with only the read-only scope and the test channel's id, no response carries a token, and YouTube reports the same channel name.
+        witnesses_required: [W1, W2, W3]
+        depth_target: L4
+    provider_mode_required: google_youtube_readonly
+    preconditions: [youtube_provider_registered_in_product, google_test_session_present]
+    proves:
+      requirements: [WC199-R002, WC199-R003, WC199-R004]
+  - id: S35
+    title: Test connection shows the latest videos and their numbers
+    customer: A
+    stimulus: Press Test connection on the YouTube card.
+    claims:
+      - id: S35-C1
+        statement: The card shows the latest videos with their counts, the platform moves Last checked forward and returns no token, and the titles match what YouTube itself reports.
+        witnesses_required: [W1, W2, W3]
+        depth_target: L4
+    provider_mode_required: google_youtube_readonly
+    preconditions: [youtube_provider_registered_in_product, google_test_session_present]
+    proves:
+      requirements: [WC199-R004, WC199-R005]
+  - id: S36
+    title: Still connected after signing in again
+    customer: A
+    stimulus: Sign in again in a new browser session, open /connections and press Test connection without any Google page.
+    claims:
+      - id: S36-C1
+        statement: The same connection is still Connected from the same day it was made, Test connection works, and no Google page is opened.
+        witnesses_required: [W1, W2]
+        depth_target: L3
+    preconditions: [google_test_session_present]
+    proves:
+      requirements: [WC199-R006]
+  - id: S37
+    title: Another customer cannot see or act on the connection
+    customer: B
+    failure_path: true
+    stimulus: As the second customer, list connections and try to test and to disconnect the first customer's YouTube connection.
+    claims:
+      - id: S37-C1
+        statement: The second customer sees no YouTube connection or channel name, both attempts are refused, and the first customer's connection is still Connected.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [google_test_session_present]
+    proves:
+      requirements: [WC199-R002]
+      drivers: [AD-004]
+  - id: S38
+    title: A connection from an earlier day is kept healthy without the customer
+    customer: A
+    stimulus: Run again the next day on the same customer without touching the connection, and read it before any action.
+    claims:
+      - id: S38-C1
+        statement: The connection made on an earlier run is still Connected and its Last checked time is newer than the one recorded at the end of that run, with no customer action in between.
+        witnesses_required: [W1, W2]
+        depth_target: L4
+    preconditions: [google_test_session_present, youtube_connection_kept_from_an_earlier_run]
+    proves:
+      requirements: [WC199-R006, WC199-R007]
+  - id: S39
+    title: Disconnect removes the connection and the stored access
+    customer: A
+    stimulus: Press Disconnect on the YouTube card and confirm.
+    claims:
+      - id: S39-C1
+        statement: The card offers Connect again and says the stored access was deleted, and the platform no longer lists an active YouTube connection. Google's own revoke is not witnessed because the stored token is unreadable to the harness.
+        witnesses_required: [W1, W2]
+        depth_target: L5
+    preconditions: [google_test_session_present]
+    proves:
+      requirements: [WC199-R003, WC199-R008]
+witness_exceptions: []

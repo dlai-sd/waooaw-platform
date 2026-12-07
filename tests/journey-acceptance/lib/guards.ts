@@ -13,6 +13,10 @@ export const SECRET_PATTERNS: SecretPattern[] = [
   { kind: "private-key", pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
   { kind: "razorpay-live-key", pattern: /\brzp_live_[A-Za-z0-9]{6,}/ },
   { kind: "meta-access-token", pattern: /\bEAA[A-Za-z0-9]{30,}/ },
+  { kind: "google-access-token", pattern: /\bya29\.[A-Za-z0-9_-]{20,}/ },
+  { kind: "google-refresh-token", pattern: /\b1\/\/[A-Za-z0-9_-]{20,}/ },
+  { kind: "google-api-key", pattern: /\bAIza[A-Za-z0-9_-]{35}\b/ },
+  { kind: "google-client-secret", pattern: /\bGOCSPX-[A-Za-z0-9_-]{20,}/ },
   { kind: "azure-account-key", pattern: /AccountKey=[A-Za-z0-9+/=]{20,}/ },
   {
     kind: "token-field",

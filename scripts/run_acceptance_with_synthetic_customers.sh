@@ -18,7 +18,7 @@ docker run --rm --user "$U" -v "$REPO:/workspace:ro" -v "$OUT:/out" -w /workspac
 set -a; . /workspaces/.codespaces/shared/.env; set +a
 : > "$PRIVATE/run.env"; chmod 600 "$PRIVATE/run.env"; : > "$OUT/unreadable-secrets.txt"
 VAULT=$("$DOCKER_TOOLS" jq -r .azure.key_vault < "$OUT/profile.json")
-"$DOCKER_TOOLS" jq -c '.secrets[]' < "$OUT/profile.json" | while read -r e; do
+"$DOCKER_TOOLS" jq -c '(.secrets + (.pending_secrets // []))[]' < "$OUT/profile.json" | while read -r e; do
   n=$("$DOCKER_TOOLS" jq -r .name <<<"$e"); v=$("$DOCKER_TOOLS" jq -r .env <<<"$e")
   val=$("$DOCKER_TOOLS" az keyvault secret show --vault-name "$VAULT" --name "$n" --query value -o tsv 2>/dev/null || true)
   if [ -n "$val" ]; then printf '%s=%s\n' "$v" "$val" >> "$PRIVATE/run.env"; else echo "$n" >> "$OUT/unreadable-secrets.txt"; fi

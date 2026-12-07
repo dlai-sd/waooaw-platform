@@ -36,6 +36,9 @@ ACCEPTANCE_WHATSAPP_PHONE_NUMBER_ID=acceptance-whatsapp-phone-number-id
 ACCEPTANCE_RAZORPAY_KEY_ID=razorpay-test-key-id
 ACCEPTANCE_RAZORPAY_KEY_SECRET=razorpay-test-key-secret
 ACCEPTANCE_RAZORPAY_WEBHOOK_SECRET=razorpay-test-webhook-secret
+ACCEPTANCE_YOUTUBE_API_KEY=acceptance-youtube-api-key
+ACCEPTANCE_YOUTUBE_TEST_CHANNEL_ID=acceptance-youtube-test-channel-id
+ACCEPTANCE_GOOGLE_TEST_SESSION=acceptance-google-test-session
 "
 
 az_run() {
