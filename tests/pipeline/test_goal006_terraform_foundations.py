@@ -1505,7 +1505,24 @@ def test_web_session_runtime_contract_is_external_and_fail_closed() -> None:
 
     for environment in ENVIRONMENTS:
         root = read_contract(f"environments/{environment}/workload/main.tf")
-        assert re.search(r'web_session_mode\s*=\s*"disabled"', root)
+        assert re.search(rf'web_session_mode\s*=\s*"{"enforced" if environment == "demo" else "disabled"}"', root)
+
+    demo_root = read_contract("environments/demo/workload/main.tf")
+    for variable in (
+        "web_session_config_digest",
+        "web_session_expected_config_digest",
+        "web_session_telemetry_route_digest",
+        "web_session_expected_telemetry_route_digest",
+    ):
+        assert re.search(rf'{variable}\s*=\s*"sha256:[0-9a-f]{{64}}"', demo_root)
+    for pair in (
+        ("web_session_config_digest", "web_session_expected_config_digest"),
+        ("web_session_telemetry_route_digest", "web_session_expected_telemetry_route_digest"),
+    ):
+        values = [re.search(rf'{name}\s*=\s*"(sha256:[0-9a-f]{{64}})"', demo_root).group(1) for name in pair]  # type: ignore[union-attr]
+        assert values[0] == values[1]
+    for environment in ("uat", "prod"):
+        assert "web_session_config_digest" not in read_contract(f"environments/{environment}/workload/main.tf")
 
     assert 'contains(["disabled", "shadow", "enforced"], var.web_session_mode)' in variables
     assert 'var.web_session_mode == "disabled" || can(regex("^sha256:' in variables
@@ -1537,7 +1554,11 @@ def test_web_session_runtime_contract_is_external_and_fail_closed() -> None:
         assert f'variable "{variable}"' in variables
 
     deployment_workflow = (REPO_ROOT / ".github/workflows/environment-deployment.yaml").read_text(encoding="utf-8")
-    assert deployment_workflow.count("--web-session-mode disabled") == 2
+    assert deployment_workflow.count('--web-session-mode "$web_session_mode"') == 2
+    assert "--web-session-mode disabled" not in deployment_workflow
+    assert "environments/$TARGET_ENVIRONMENT/workload/main.tf" in deployment_workflow
+    member_block = contract.split('resource "azurerm_container_app" "member"', 1)[1]
+    assert "azurerm_role_assignment.web_session_secret," in member_block.split("depends_on = [", 1)[1].split("]", 1)[0]
 
     for secret_name, environment_name in {
         "web-session-database-url": "WEB_SESSION_DATABASE_URL",
