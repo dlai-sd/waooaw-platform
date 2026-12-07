@@ -10,7 +10,15 @@ export async function signIn(page: Page, customer: SyntheticCustomer): Promise<v
   // then answers HTTP 503 right after a sign-out); load, let it settle, and try again a bounded number of times.
   let authorizationUrl = "";
   for (let attempt = 0; attempt < 3 && !authorizationUrl.startsWith("http"); attempt += 1) {
-    await page.goto("/login");
+    // A navigation still in flight from the sign-out can abort this one; wait for it to land and try again.
+    const loaded = await page.goto("/login").then(
+      () => true,
+      () => false,
+    );
+    if (!loaded) {
+      await page.waitForTimeout(1500);
+      continue;
+    }
     await settle(page);
     // The login page no longer offers an email or Keycloak button, and /api/auth/signin now redirects back to /login. A synthetic
     // customer therefore starts the same NextAuth Keycloak sign-in the page's own provider command starts (csrf, then POST), and
@@ -121,6 +129,7 @@ export async function signOut(page: Page): Promise<void> {
   }
   await command.click();
   await page.waitForURL((url) => url.pathname === "/" || url.pathname.startsWith("/login"), { timeout: 30_000 });
+  await settle(page);
 }
 
 export async function bodyText(page: Page): Promise<string> {
