@@ -4,6 +4,7 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C2-05
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R006
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R010
+// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
 
 import {
@@ -42,11 +43,19 @@ import { portalMessages } from '@/lib/portal-i18n';
 import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
+import type { Palette, SkinId } from '@/lib/skin';
 import { AppShell } from './AppShell';
 import { ExperienceControls } from './ExperienceControls';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
+import { SkinQuickSwitch } from './SkinControls';
 import { ModelPicker } from './ModelPicker';
 import { WorkbenchTools } from './WorkbenchTools';
+
+export interface ShellAppearance {
+  palette: Palette;
+  skin: SkinId;
+  style: Record<string, string>;
+}
 
 export interface StopContext {
   contractId: string;
@@ -73,6 +82,7 @@ const menuIcons: Record<MenuIcon, LucideIcon> = {
 };
 
 export function ProtectedAppShell({
+  appearance,
   children,
   founderSession = false,
   identitySession,
@@ -87,6 +97,8 @@ export function ProtectedAppShell({
   variant,
   workspaceLayout,
 }: {
+  /** WC200: the customer's skin and palette, read from cookies by the server layout. Without it no skin applies. */
+  appearance?: ShellAppearance;
   children: ReactNode;
   /** A Founder session: the customer-only menu entries (My Agents, Marketplace) are not shown. */
   founderSession?: boolean;
@@ -346,6 +358,9 @@ export function ProtectedAppShell({
                 <ShieldCheck aria-hidden="true" size={17} /> {messages.founder}
               </span>
             ) : null}
+            {variant === 'customer' && appearance ? (
+              <SkinQuickSwitch initial={{ palette: appearance.palette, skin: appearance.skin }} messages={messages} />
+            ) : null}
             {accountControl}
           </div>
         }
@@ -364,6 +379,9 @@ export function ProtectedAppShell({
         sideNavigation={sideNavigation}
         stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
         modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
+        reduceMotion={workspaceLayout?.reduceMotion}
+        skin={variant === 'customer' ? appearance?.skin : undefined}
+        skinStyle={variant === 'customer' ? appearance?.style : undefined}
         workTools={variant === 'customer' ? <WorkbenchTools /> : null}
         variant={variant}
       >

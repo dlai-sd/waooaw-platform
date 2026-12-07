@@ -1,0 +1,361 @@
+/* Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R002, WC200-R005, WC200-R006 */
+/* Implements: architecture/reference/ux/customer-portal-skin-amendment.md A1, A2, A3, A4 */
+/* Constitutional basis: C-001 (Human Override), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
+
+/*
+ * Skins for the signed-in customer shell only. A skin is a block of values; the mapping block below turns those values
+ * into the variables every existing rule already reads, so one change here restyles every page.
+ * Colours are written only in the token blocks. Status and boundary colours (--green, --orange, --blue, --color-error,
+ * --color-override, --stop and the brand colours) are never set here.
+ */
+
+/* ---- Theme level: shadow colour ---- */
+:root[data-theme="light"] .app-shell-customer[data-skin] {
+  --skin-scrim: rgb(30 51 82 / 8%);
+}
+:root[data-theme="dark"] .app-shell-customer[data-skin] {
+  --skin-scrim: rgb(0 0 0 / 28%);
+}
+
+/* ---- Skin structure: corners, depth, tint, pulse ---- */
+.app-shell-customer[data-skin="classic"] {
+  --skin-r-s: 6px;
+  --skin-r-m: 8px;
+  --skin-r-l: 8px;
+  --skin-tint: 0%;
+  --skin-glow: 0;
+  --skin-elev: none;
+  --skin-pulse: none;
+  --skin-lift: 0px;
+}
+.app-shell-customer[data-skin="pulse"] {
+  --skin-r-s: 10px;
+  --skin-r-m: 16px;
+  --skin-r-l: 22px;
+  --skin-tint: 15%;
+  --skin-glow: 1;
+  --skin-elev: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px var(--skin-scrim);
+  --skin-pulse: skin-pulse 2400ms ease-out infinite;
+  --skin-lift: -3px;
+}
+.app-shell-customer[data-skin="sunrise"] {
+  --skin-r-s: 12px;
+  --skin-r-m: 18px;
+  --skin-r-l: 26px;
+  --skin-tint: 18%;
+  --skin-glow: 1;
+  --skin-elev: 0 1px 0 rgb(255 255 255 / 5%) inset, 0 8px 24px var(--skin-scrim);
+  --skin-pulse: skin-pulse 2400ms ease-out infinite;
+  --skin-lift: -3px;
+}
+
+/* ---- Skin colours: Classic ---- */
+:root[data-theme="light"] .app-shell-customer[data-skin="classic"] {
+  --skin-bg: #f7f9fc;
+  --skin-panel: #ffffff;
+  --skin-panel-2: #eef3f7;
+  --skin-line: #e6edf4;
+  --skin-ink: #1e3352;
+  --skin-muted: #52667a;
+  --skin-accent: #1a66c2;
+  --skin-on-accent: #ffffff;
+  --skin-accent-ink: #1a66c2;
+  --skin-wash: transparent;
+}
+:root[data-theme="dark"] .app-shell-customer[data-skin="classic"] {
+  --skin-bg: #0b1117;
+  --skin-panel: #111820;
+  --skin-panel-2: #19232d;
+  --skin-line: #1b2631;
+  --skin-ink: #f1f5f9;
+  --skin-muted: #b7c3cf;
+  --skin-accent: #67a9f5;
+  --skin-on-accent: #08121e;
+  --skin-accent-ink: #67a9f5;
+  --skin-wash: transparent;
+}
+
+/* ---- Skin colours: Calm Pulse ---- */
+:root[data-theme="light"] .app-shell-customer[data-skin="pulse"] {
+  --skin-bg: #f3f6fa;
+  --skin-panel: #ffffff;
+  --skin-panel-2: #eef3f9;
+  --skin-line: #dbe4ee;
+  --skin-ink: #1e3352;
+  --skin-muted: #52667a;
+  --skin-accent: #1a66c2;
+  --skin-on-accent: #ffffff;
+  --skin-accent-ink: #1a66c2;
+  --skin-wash: rgb(26 102 194 / 7%);
+}
+:root[data-theme="dark"] .app-shell-customer[data-skin="pulse"] {
+  --skin-bg: #0e1621;
+  --skin-panel: #141f2c;
+  --skin-panel-2: #1b2837;
+  --skin-line: #26364a;
+  --skin-ink: #f1f5f9;
+  --skin-muted: #a9b8c8;
+  --skin-accent: #67a9f5;
+  --skin-on-accent: #08121e;
+  --skin-accent-ink: #67a9f5;
+  --skin-wash: rgb(103 169 245 / 9%);
+}
+
+/* ---- Skin colours: Sunrise ---- */
+:root[data-theme="light"] .app-shell-customer[data-skin="sunrise"] {
+  --skin-bg: #faf6f1;
+  --skin-panel: #ffffff;
+  --skin-panel-2: #f5eee6;
+  --skin-line: #e6dccf;
+  --skin-ink: #3a2a1c;
+  --skin-muted: #6b5a4a;
+  --skin-accent: #ad994c;
+  --skin-on-accent: #2a2000;
+  --skin-accent-ink: #8a6d00;
+  --skin-wash: rgb(173 153 76 / 8%);
+}
+:root[data-theme="dark"] .app-shell-customer[data-skin="sunrise"] {
+  --skin-bg: #14110f;
+  --skin-panel: #1c1815;
+  --skin-panel-2: #26211d;
+  --skin-line: #3a322b;
+  --skin-ink: #f6f1ec;
+  --skin-muted: #c2b5a8;
+  --skin-accent: #f58b20;
+  --skin-on-accent: #1f1000;
+  --skin-accent-ink: #f58b20;
+  --skin-wash: rgb(245 139 32 / 9%);
+}
+
+/* ---- Mapping: skin tokens onto the variables the portal already reads ---- */
+.app-shell-customer[data-skin] {
+  --color-surface-subtle: var(--skin-bg);
+  --paper: var(--skin-bg);
+  --color-surface: var(--skin-panel);
+  --surface: var(--skin-panel);
+  --color-surface-strong: var(--skin-panel-2);
+  --color-border: var(--skin-line);
+  --line: var(--skin-line);
+  --color-text: var(--skin-ink);
+  --ink: var(--skin-ink);
+  --color-text-muted: var(--skin-muted);
+  --muted: var(--skin-muted);
+  --color-focus: var(--skin-accent-ink);
+  --color-focus-soft: color-mix(in srgb, var(--skin-accent-ink) 80%, var(--skin-panel));
+  --color-command-blue: var(--skin-accent);
+  --color-bubble: var(--skin-panel-2);
+  --color-bubble-own: color-mix(in srgb, var(--skin-accent) 16%, var(--skin-panel));
+  --color-surface-translucent: color-mix(in srgb, var(--skin-bg) 88%, transparent);
+  --shadow: 0 12px 32px var(--skin-scrim);
+  background: radial-gradient(900px 500px at 85% -10%, var(--skin-wash), transparent 70%), var(--skin-bg);
+}
+
+/* ---- Components: corners, tint, depth, lift ---- */
+.app-shell-customer[data-skin]
+  :is(
+    .agent-dashboard > li,
+    .marketplace-grid > li,
+    .portal-filter > div,
+    .workbench-section,
+    .workbench-block,
+    .workbench-card,
+    .account-drawer > div,
+    .skin-studio
+  ) {
+  border-radius: var(--skin-r-l);
+  background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--skin-accent) var(--skin-tint), transparent),
+      transparent 58%
+    ), var(--surface);
+  box-shadow: var(--skin-elev);
+  transition: transform 250ms ease-out, border-color 250ms, box-shadow 250ms;
+}
+@media (hover: hover) {
+  .app-shell-customer[data-skin] :is(.agent-dashboard > li, .marketplace-grid > li):hover {
+    transform: translateY(var(--skin-lift));
+    border-color: color-mix(in srgb, var(--skin-accent-ink) 50%, var(--skin-line));
+  }
+}
+.app-shell-customer[data-skin]
+  :is(
+    .primary-command,
+    .primary-link,
+    .state-view > a,
+    .icon-command,
+    .select-control,
+    .conversation-launcher,
+    .context-conversation-action,
+    .portal-form input:not([type="checkbox"]),
+    .portal-form textarea,
+    .portal-form select,
+    .conversation-composer textarea
+  ) {
+  border-radius: var(--skin-r-s);
+}
+.app-shell-customer[data-skin] :is(.primary-command:not(:disabled), .primary-link, .state-view > a) {
+  color: var(--skin-on-accent);
+  background: var(--skin-accent);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--skin-accent) calc(30% * var(--skin-glow)), transparent);
+  transition: transform 150ms, box-shadow 250ms, filter 150ms;
+}
+.app-shell-customer[data-skin] :is(.primary-command:not(:disabled), .primary-link, .state-view > a):hover {
+  filter: brightness(1.08);
+}
+.app-shell-customer[data-skin] :is(.primary-command:not(:disabled), .primary-link, .state-view > a):active {
+  transform: scale(0.97);
+}
+.app-shell-customer[data-skin] .side-navigation a[aria-current="page"] {
+  color: var(--skin-accent-ink);
+  background: color-mix(in srgb, var(--skin-accent) 14%, transparent);
+}
+
+/* ---- Live work: a pulse only where the page says real work is in progress ---- */
+.app-shell-customer[data-skin] [data-live="true"]::before {
+  content: "";
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--skin-accent-ink);
+  animation: var(--skin-pulse);
+}
+@keyframes skin-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--skin-accent-ink) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* ---- Appearance controls ---- */
+.skin-quick {
+  position: relative;
+}
+.skin-quick > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.skin-quick > summary::-webkit-details-marker {
+  display: none;
+}
+.skin-quick > div {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  z-index: 60;
+  inline-size: 15rem;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-m);
+  background: var(--surface);
+  box-shadow: var(--skin-elev);
+}
+.skin-quick button,
+.skin-studio button {
+  min-block-size: 44px;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-s);
+  color: var(--ink);
+  background: var(--color-surface-strong);
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+.skin-quick button:hover,
+.skin-studio button:hover {
+  border-color: var(--skin-accent-ink);
+}
+.skin-quick button[aria-pressed="true"],
+.skin-studio button[aria-pressed="true"]:not(.skin-swatch) {
+  color: var(--skin-on-accent);
+  background: var(--skin-accent);
+  border-color: transparent;
+}
+.skin-studio {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 2rem;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+}
+.skin-studio h2 {
+  margin: 0;
+}
+.skin-studio fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.skin-studio legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+  color: var(--muted);
+}
+.skin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.skin-swatch {
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.skin-swatch[aria-pressed="true"] {
+  border-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.skin-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  padding-inline: 0.5rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.skin-custom input {
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.skin-custom[data-active="true"] {
+  border-style: solid;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ---- Reduced motion: the system setting and the saved workspace setting both remove all skin motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-customer[data-skin],
+  .app-shell-customer[data-skin] *,
+  .app-shell-customer[data-skin] *::before {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.app-shell-customer[data-skin][data-reduce-motion="true"],
+.app-shell-customer[data-skin][data-reduce-motion="true"] *,
+.app-shell-customer[data-skin][data-reduce-motion="true"] *::before {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}

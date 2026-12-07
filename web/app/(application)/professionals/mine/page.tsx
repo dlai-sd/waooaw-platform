@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R006
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
@@ -132,7 +133,9 @@ export default async function MyProfessionalsPage() {
                 </div>
                 <div>
                   <dt>Work</dt>
-                  <dd>{item.currentWorkSummary ?? 'No current work reported.'}</dd>
+                  <dd data-live={item.currentWorkSummary ? 'true' : undefined}>
+                    {item.currentWorkSummary ?? 'No current work reported.'}
+                  </dd>
                 </div>
                 <div>
                   <dt>Performance</dt>
