@@ -1284,17 +1284,21 @@ jobs:
           TARGET_ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
+          # The credential list follows the same mode the Terraform root applies, so a mode that needs more secrets cannot be seeded as disabled.
+          web_session_mode=$(sed -n 's/^[[:space:]]*web_session_mode[[:space:]]*=[[:space:]]*"\([a-z]*\)".*/\1/p' \
+            "infrastructure/terraform/phase2/environments/$TARGET_ENVIRONMENT/workload/main.tf")
+          case "$web_session_mode" in disabled|shadow|enforced) ;; *) echo "web_session_mode is not set in the $TARGET_ENVIRONMENT workload root" >&2; exit 1 ;; esac
           credential_names=$(python3 scripts/goal006_deployment_credentials.py \
             --catalog infrastructure/environment-readiness/secret-catalog.json \
             --environment "$TARGET_ENVIRONMENT" \
-            --web-session-mode disabled)
+            --web-session-mode "$web_session_mode")
           external_credential_names=$(python3 scripts/goal006_deployment_credentials.py \
             --catalog infrastructure/environment-readiness/secret-catalog.json \
             --environment "$TARGET_ENVIRONMENT" \
             --configuration workload-configuration.json \
             --key-vault-id "$KEY_VAULT_ID" \
             --key-vault-uri "$KEY_VAULT_URI" \
-            --web-session-mode disabled \
+            --web-session-mode "$web_session_mode" \
             --kind required-external)
           credential_schema=$(printf '%s\n%s\n' "$SEEDER_IMAGE" "$credential_names" | sha256sum | cut -d' ' -f1)
           seeding_required=false

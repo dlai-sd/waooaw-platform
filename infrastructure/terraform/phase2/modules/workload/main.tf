@@ -1682,6 +1682,7 @@ resource "azurerm_container_app" "member" {
     azurerm_role_assignment.voice_content_secret,
     azurerm_role_assignment.phone_identity_secret,
     azurerm_role_assignment.auth_abuse_web_secret,
+    azurerm_role_assignment.web_session_secret,
     azurerm_role_assignment.razorpay_secret,
     azurerm_role_assignment.member_database_secret,
     azurerm_container_app.pgbouncer,

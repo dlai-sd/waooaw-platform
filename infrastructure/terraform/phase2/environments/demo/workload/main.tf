@@ -103,9 +103,18 @@ module "workload" {
   whatsapp_guest_limits                    = { messages_per_guest_per_24_hours = 100, new_sessions_per_day = 100 }
   max_replicas                             = 1
   workload_enabled                         = module.lease.workload_enabled
-  web_session_mode                         = "disabled"
   web_diagnostic_detail                    = "stack"
   demo_data_generation_id                  = var.manifest_digest
+
+  # Demo runs server-side sessions (enforced): with them off the 15-minute Keycloak token cannot be renewed and a customer is signed out.
+  # The readiness route compares each digest with its expected twin and fails closed on any difference, so each pair is written
+  # once. They are the values the running Demo Web app already carries, so the apply changes nothing for sessions.
+  web_session_mode                            = "enforced"
+  web_session_config_digest                   = "sha256:0d6617abc19413b2a245ca8813da95d9b8d0e70fcf0cea133f17b8245c2f7c7b"
+  web_session_expected_config_digest          = "sha256:0d6617abc19413b2a245ca8813da95d9b8d0e70fcf0cea133f17b8245c2f7c7b"
+  web_session_telemetry_route_digest          = "sha256:1eddfaaef277ff1de9e6afa4d37fc202c60ef377638b8460805c2e8af6c7af7c"
+  web_session_expected_telemetry_route_digest = "sha256:1eddfaaef277ff1de9e6afa4d37fc202c60ef377638b8460805c2e8af6c7af7c"
+
   demo_fixture_digest = sha256(jsonencode({
     environment_contract = filesha256("../../../../../environment-readiness/demo.rendered.json")
     release_members      = var.image_digests
