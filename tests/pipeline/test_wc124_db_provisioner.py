@@ -13,6 +13,7 @@ from wc124_db_provisioner import (
     APPLICATION_MIGRATION_ROLES,
     INIT_CHAIN_LEDGER_TABLE,
     IDENTITY_POLICY_CONTRACT,
+    REVIEWED_DIGEST_SUPERSESSIONS,
     KEYCLOAK_DATABASE,
     TEMPORAL_DATABASE,
     TEMPORAL_VISIBILITY_DATABASE,
@@ -23,6 +24,7 @@ from wc124_db_provisioner import (
     environment_specs,
     execute,
     existing_grant_digest,
+    file_digest,
     password_from_secret,
     probe_pgbouncer_connectivity,
     psql,
@@ -40,7 +42,9 @@ from wc124_db_provisioner import (
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = json.loads((ROOT / "infrastructure/environment-readiness/secret-catalog.json").read_text(encoding="utf-8"))
-HANDOFF_SQL = (ROOT / "infrastructure/postgres/init/60-wc124-principal-handoff.sql").read_text(encoding="utf-8")
+INIT_DIRECTORY = ROOT / "infrastructure/postgres/init"
+FROZEN_INIT_DIGESTS = ROOT / "infrastructure/postgres/init-chain-frozen.sha256"
+HANDOFF_SQL = (INIT_DIRECTORY / "60-wc124-principal-handoff.sql").read_text(encoding="utf-8")
 
 
 def test_demo_catalog_has_exact_distinct_database_credentials() -> None:
@@ -587,6 +591,57 @@ def test_init_chain_ledger_rows_are_written_after_each_file(monkeypatch: pytest.
     assert ledger_write.startswith(f"INSERT INTO {INIT_CHAIN_LEDGER_TABLE}")
     assert "ON CONFLICT (file_name) DO UPDATE" in ledger_write
     assert "'01-schemas.sql'" in ledger_write
+
+
+def test_reviewed_digest_supersession_accepts_only_its_exact_pair(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = tmp_path / "02-tables.sql"
+    other = tmp_path / "03-more.sql"
+    target.write_text("CREATE TABLE IF NOT EXISTS a.t (id int, name text);", encoding="utf-8")
+    other.write_text("CREATE TABLE IF NOT EXISTS a.u (id int, name text);", encoding="utf-8")
+    new_digest = file_digest(target)
+    monkeypatch.setattr(
+        "wc124_db_provisioner.REVIEWED_DIGEST_SUPERSESSIONS", {target.name: {"a" * 64: new_digest}}
+    )
+    ledger = {target.name: "a" * 64}
+    calls: list[str] = []
+    monkeypatch.setattr("wc124_db_provisioner.psql", _ledger_psql(ledger, calls))
+
+    outcome = apply_init_chain("fqdn", "bootstrap", "token", (target,))
+
+    assert outcome == {"applied": [], "reapplied": [target.name], "skipped": []}
+    assert ledger[target.name] == new_digest
+
+    ledger[target.name] = "b" * 64
+    with pytest.raises(ValueError, match=r"init-chain integrity failure.*02-tables\.sql"):
+        apply_init_chain("fqdn", "bootstrap", "token", (target,))
+
+    ledger.update({target.name: new_digest, other.name: "a" * 64})
+    with pytest.raises(ValueError, match=r"init-chain integrity failure.*03-more\.sql"):
+        apply_init_chain("fqdn", "bootstrap", "token", (target, other))
+
+
+def test_reviewed_supersessions_name_the_current_file_and_a_different_recorded_digest() -> None:
+    for name, repairs in REVIEWED_DIGEST_SUPERSESSIONS.items():
+        current = file_digest(INIT_DIRECTORY / name)
+        for recorded, repaired in repairs.items():
+            assert repaired == current, f"{name}: a reviewed repair must end at the file as committed"
+            assert recorded != repaired
+
+
+def test_init_files_already_applied_to_an_environment_are_not_edited() -> None:
+    frozen = dict(
+        line.split("  ", 1)[::-1]
+        for line in FROZEN_INIT_DIGESTS.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    )
+    edited = sorted(name for name, digest in frozen.items() if file_digest(INIT_DIRECTORY / name) != digest)
+    assert not edited, (
+        f"{edited} already applied: add a new numbered init file instead of editing it. "
+        "An unavoidable idempotent repair needs a REVIEWED_DIGEST_SUPERSESSIONS entry "
+        "(scripts/wc124_db_provisioner.py) and the new digest in infrastructure/postgres/init-chain-frozen.sha256."
+    )
 
 
 def test_demo_reset_recreates_all_databases_under_bootstrap_owner(monkeypatch: pytest.MonkeyPatch) -> None:
