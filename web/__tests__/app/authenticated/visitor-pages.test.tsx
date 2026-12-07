@@ -17,6 +17,9 @@ jest.mock('@/lib/api/identity', () => ({
   listCustomerLoginMethods: jest.fn(),
 }));
 jest.mock('@/lib/api/notifications', () => ({ listCustomerAlerts: jest.fn() }));
+jest.mock('@/lib/skin-server', () => ({
+  getRequestAppearance: async () => ({ skin: 'pulse', palette: {}, theme: 'dark', style: {} }),
+}));
 jest.mock('@/lib/i18n-server', () => ({
   getRequestI18n: async () => ({ locale: 'en', messages: { returnHome: 'Return home' } }),
 }));

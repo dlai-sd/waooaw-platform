@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" data-skin="pulse" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAOOAW portal skin - wireframe</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply saved choices before first paint so the page never flashes the wrong skin.
+  try {
+    var s = JSON.parse(localStorage.getItem('waooaw-poc') || '{}');
+    if (s.skin) document.documentElement.dataset.skin = s.skin;
+    if (s.theme) document.documentElement.dataset.theme = s.theme;
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-agents" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.6 0 4 2 4 4.5"/></symbol>
+  <symbol id="i-market" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16M4 9v11h16V9M9 20v-5h6v5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9a4 4 0 010 6"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></symbol>
+</svg>
+
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <img class="logo" src="../brand/waooaw-platform-logo.png" alt="WAOOAW">
+    <a href="#agents" data-nav="agents" title="My Agents"><svg class="icon"><use href="#i-agents"/></svg><span class="sr">My Agents</span><span class="count">2</span></a>
+    <a href="#market" data-nav="market" title="Marketplace"><svg class="icon"><use href="#i-market"/></svg><span class="sr">Marketplace</span></a>
+    <a href="#alerts" data-nav="alerts" title="Alerts"><svg class="icon"><use href="#i-bell"/></svg><span class="sr">Alerts</span><span class="count">3</span></a>
+    <span class="spacer"></span>
+    <a href="#settings" data-nav="settings" title="Settings"><svg class="icon"><use href="#i-settings"/></svg><span class="sr">Settings</span></a>
+  </nav>
+
+  <div>
+    <header class="topbar">
+      <span class="crumb" id="crumb">Customer portal</span>
+      <div class="tools">
+        <span class="chipbtn"><svg class="icon"><use href="#i-globe"/></svg>English</span>
+        <span class="chipbtn"><span class="avatar-initials">AK</span>Account</span>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- MY AGENTS -->
+      <section class="view" id="v-agents" data-title="My Agents">
+        <div class="pagehead">
+          <div><h1>My Agents</h1><p class="muted">Your team at a glance. Open anyone to talk or review their work.</p></div>
+          <a class="btn" href="#market">Hire another agent</a>
+        </div>
+
+        <div class="grid g3 summary" style="margin-bottom:20px">
+          <div class="tile">
+            <p class="label">Waiting for you</p>
+            <div class="row" style="margin-top:8px">
+              <div class="fig">2<small>decisions</small></div>
+              <span class="chip s-wait"><span class="dot"></span>Needs you</span>
+            </div>
+            <a class="btn primary next small" href="#workspace" style="margin-top:16px">Review now <svg class="icon"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="tile">
+            <p class="label">Done this week</p>
+            <div class="row" style="margin-top:8px">
+              <div class="fig">63<small>tasks</small></div>
+              <div class="bars" style="width:120px" aria-hidden="true">
+                <i style="--h:35%"></i><i style="--h:50%"></i><i style="--h:42%"></i><i style="--h:68%"></i><i style="--h:60%"></i><i style="--h:82%"></i><i style="--h:100%"></i>
+              </div>
+            </div>
+            <p class="small muted" style="margin-top:12px">Mon to Sun, all agents</p>
+          </div>
+          <div class="tile">
+            <p class="label">Connections</p>
+            <div class="row" style="margin-top:8px">
+              <div>
+                <div class="fig">3<small>of 3 healthy</small></div>
+                <p class="small muted" style="margin-top:8px">YouTube, WhatsApp, Email</p>
+              </div>
+              <div class="ring" style="--s:76px;--c:var(--ok)" data-pct="100"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15" pathLength="100"/><circle class="bar" cx="18" cy="18" r="15" pathLength="100"/></svg><div class="center"><svg class="icon" style="color:var(--ok)"><use href="#i-check"/></svg></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g2">
+          <article class="tile lift agent m-marketing">
+            <div class="top">
+              <div class="ident"><div class="badge dma" role="img" aria-label="Digital Marketing Agent"></div>
+                <div><h2>Digital Marketing Agent</h2><p class="small muted">Posts, replies and reports for your brand</p></div></div>
+              <span class="tag">Hired</span>
+            </div>
+            <div class="body">
+              <span class="chip s-working"><span class="dot"></span>Working now</span>
+              <div class="fig" style="margin-top:14px">42<small>enquiries handled</small></div>
+              <div class="band" role="img" aria-label="60 percent done, 25 percent in progress, 15 percent waiting for you"><i class="b-ok" style="--w:60"></i><i class="b-work" style="--w:25"></i><i class="b-wait" style="--w:15"></i></div>
+              <div class="legend"><span style="--c:var(--ok)"><em></em>Done</span><span style="--c:var(--info)"><em></em>In progress</span><span style="--c:var(--wait)"><em></em>Waiting for you</span></div>
+            </div>
+            <div class="foot"><a class="btn primary next" href="#workspace">Review 1 decision <svg class="icon"><use href="#i-arrow"/></svg></a><a class="btn" href="#workspace">Open</a></div>
+          </article>
+
+          <article class="tile lift agent m-farming">
+            <div class="top">
+              <div class="ident"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-sprout"/></svg></div>
+                <div><h2>Agri Agent</h2><p class="small muted">Crop and market advice for farmers</p></div></div>
+              <span class="tag">Trial, 6 days left</span>
+            </div>
+            <div class="body">
+              <span class="chip s-wait"><span class="dot"></span>Needs your decision</span>
+              <div class="fig" style="margin-top:14px">3<small>advisories drafted</small></div>
+              <div class="band" role="img" aria-label="40 percent done, 60 percent waiting for you"><i class="b-ok" style="--w:40"></i><i class="b-wait" style="--w:60"></i></div>
+              <div class="legend"><span style="--c:var(--ok)"><em></em>Done</span><span style="--c:var(--wait)"><em></em>Waiting for you</span></div>
+            </div>
+            <div class="foot"><a class="btn primary next" href="#workspace">Review 1 decision <svg class="icon"><use href="#i-arrow"/></svg></a><a class="btn" href="#workspace">Open</a></div>
+          </article>
+
+          <article class="tile lift agent m-learning">
+            <div class="top">
+              <div class="ident"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-book"/></svg></div>
+                <div><h2>Tutor Agent</h2><p class="small muted">Lessons and practice for your students</p></div></div>
+              <span class="tag">Trial, 12 days left</span>
+            </div>
+            <div class="body" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+              <div>
+                <span class="chip s-idle"><span class="dot"></span>Ready when you are</span>
+                <div class="fig" style="margin-top:14px">Setup<small>3 of 5 steps</small></div>
+                <p class="small muted" style="margin-top:6px">Next: add your WhatsApp number</p>
+              </div>
+              <div class="ring" style="--s:92px;--c:var(--mood)" data-pct="60"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15" pathLength="100"/><circle class="bar" cx="18" cy="18" r="15" pathLength="100"/></svg><div class="center">60%</div></div>
+            </div>
+            <div class="foot"><a class="btn primary next" href="#workspace">Finish setup <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+          </article>
+
+          <article class="tile lift agent m-markets">
+            <div class="top">
+              <div class="ident"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-chart"/></svg></div>
+                <div><h2>Trading Agent</h2><p class="small muted">Market watch and weekly reports</p></div></div>
+              <span class="tag">Hired</span>
+            </div>
+            <div class="body">
+              <span class="chip s-ok"><svg class="icon"><use href="#i-check"/></svg>Result confirmed</span>
+              <div class="fig" style="margin-top:14px">18<small>reports confirmed</small></div>
+              <div class="band" role="img" aria-label="100 percent done"><i class="b-ok" style="--w:100"></i></div>
+              <div class="legend"><span style="--c:var(--ok)"><em></em>Done</span></div>
+            </div>
+            <div class="foot"><a class="btn" href="#workspace">Open</a></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- AGENT WORKSPACE -->
+      <section class="view" id="v-workspace" data-title="Digital Marketing Agent">
+        <div class="pagehead">
+          <div class="ident m-marketing">
+            <div class="badge dma" role="img" aria-label="Digital Marketing Agent"></div>
+            <div><h1>Digital Marketing Agent</h1>
+              <p class="muted"><span class="chip s-working" style="margin-right:8px"><span class="dot"></span>Working now</span>Hired, Pro plan</p></div>
+          </div>
+          <label class="switch" title="Pauses all work for this agent at once">
+            <input type="checkbox" aria-label="Emergency stop"><span class="track"></span>Emergency stop
+          </label>
+        </div>
+
+        <div class="grid g-main">
+          <div class="tile convo m-marketing">
+            <div class="msg"><p class="who">Digital Marketing Agent</p>Good morning. I replied to 12 enquiries overnight. This week's posts are drafted. I will not publish anything until you approve.</div>
+            <div class="msg me"><p class="who">You</p>Show me the plan.</div>
+            <div class="msg"><p class="who">Digital Marketing Agent</p>Five posts: three on YouTube Community and two on WhatsApp Status, starting tomorrow at 9:00.</div>
+            <div class="decision" id="decision" data-state="open">
+              <h3 id="d-title">Approve this week's post plan?</h3>
+              <p class="small muted" id="d-body" style="margin-top:4px">5 posts, starting tomorrow 9:00. You can pause any time.</p>
+              <div class="opts" id="d-opts">
+                <button class="btn primary next" id="d-approve" type="button">Approve plan</button>
+                <button class="btn" type="button">Change plan</button>
+              </div>
+              <p id="d-status" class="small" style="margin-top:12px;display:none"></p>
+            </div>
+            <div class="composer"><input type="text" placeholder="Ask or tell your agent anything" aria-label="Message your agent"><button class="btn primary" type="button" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div>
+          </div>
+
+          <div class="grid" style="align-content:start">
+            <div class="tile m-marketing">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                <div><h2>This week's plan</h2><p class="small muted" id="plan-sub">3 of 5 steps done</p></div>
+                <div class="ring" style="--s:64px;--c:var(--mood)" id="plan-ring" data-pct="60"><svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15" pathLength="100"/><circle class="bar" cx="18" cy="18" r="15" pathLength="100"/></svg><div class="center" id="plan-ring-text" style="font-size:.85rem">3/5</div></div>
+              </div>
+              <ol class="path" id="path">
+                <li class="done"><span class="node"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></span><div><b>Connect YouTube</b><p class="small muted">Linked and healthy</p></div></li>
+                <li class="done"><span class="node"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></span><div><b>Draft the posts</b><p class="small muted">5 drafts ready</p></div></li>
+                <li class="now" id="step-approve"><span class="node">3</span><div><b>Your approval</b><p class="small muted">Waiting for you</p></div></li>
+                <li><span class="node">4</span><div><b>Publish</b><p class="small muted">Starts after approval</p></div></li>
+                <li><span class="node">5</span><div><b>Confirm results</b><p class="small muted">Recorded as evidence</p></div></li>
+              </ol>
+            </div>
+
+            <div class="tile">
+              <h2>Evidence</h2>
+              <ul class="list" id="evidence">
+                <li style="color:var(--ok)"><svg class="icon"><use href="#i-check"/></svg><span style="color:var(--ink)">12 enquiries answered<br><span class="small muted">Confirmed 07:40</span></span></li>
+                <li style="color:var(--ok)"><svg class="icon"><use href="#i-check"/></svg><span style="color:var(--ink)">Weekly report sent<br><span class="small muted">Confirmed yesterday</span></span></li>
+              </ul>
+            </div>
+
+            <div class="tile">
+              <h2>Connections</h2>
+              <ul class="list">
+                <li style="color:var(--ok)"><svg class="icon"><use href="#i-link"/></svg><span style="color:var(--ink)">YouTube<br><span class="small muted">Healthy, checked 10 minutes ago</span></span></li>
+                <li style="color:var(--ok)"><svg class="icon"><use href="#i-link"/></svg><span style="color:var(--ink)">WhatsApp<br><span class="small muted">Healthy, checked 10 minutes ago</span></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARKETPLACE -->
+      <section class="view" id="v-market" data-title="Marketplace">
+        <div class="pagehead"><div><h1>Marketplace</h1><p class="muted">Digital professionals you can try free, then hire.</p></div></div>
+        <div class="search">
+          <input type="text" placeholder="Search professionals" aria-label="Search professionals">
+          <div class="filters" id="filters">
+            <button type="button" aria-pressed="true" data-f="all">All</button>
+            <button type="button" aria-pressed="false" data-f="marketing">Marketing</button>
+            <button type="button" aria-pressed="false" data-f="farming">Farming</button>
+            <button type="button" aria-pressed="false" data-f="learning">Learning</button>
+            <button type="button" aria-pressed="false" data-f="markets">Markets</button>
+          </div>
+        </div>
+        <div class="grid g3 market">
+          <article class="tile lift m-marketing" data-d="marketing"><div class="badge dma" role="img" aria-label="Digital Marketing Agent"></div><h3>Digital Marketing Agent</h3><p class="muted">Plans, posts and answers customers across your channels.</p><span class="tag">Trial available</span><div style="margin-top:16px;display:flex;gap:10px"><a class="btn primary" href="#workspace">Try free</a><a class="btn" href="#workspace">Details</a></div></article>
+          <article class="tile lift m-farming" data-d="farming"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-sprout"/></svg></div><h3>Agri Agent</h3><p class="muted">Crop advice and market prices, sent to your farmers.</p><span class="tag">Trial available</span><div style="margin-top:16px;display:flex;gap:10px"><a class="btn primary" href="#workspace">Try free</a><a class="btn" href="#workspace">Details</a></div></article>
+          <article class="tile lift m-learning" data-d="learning"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-book"/></svg></div><h3>Tutor Agent</h3><p class="muted">Lessons, practice and progress notes for students.</p><span class="tag">Trial available</span><div style="margin-top:16px;display:flex;gap:10px"><a class="btn primary" href="#workspace">Try free</a><a class="btn" href="#workspace">Details</a></div></article>
+          <article class="tile lift m-markets" data-d="markets"><div class="badge"><svg class="icon" style="width:26px;height:26px"><use href="#i-chart"/></svg></div><h3>Trading Agent</h3><p class="muted">Market watch and a clear weekly report.</p><span class="tag">Trial available</span><div style="margin-top:16px;display:flex;gap:10px"><a class="btn primary" href="#workspace">Try free</a><a class="btn" href="#workspace">Details</a></div></article>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section class="view" id="v-alerts" data-title="Alerts">
+        <div class="pagehead"><div><h1>Alerts</h1><p class="muted">What needs you, and what just got done.</p></div>
+          <div class="filters"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Needs you</button><button type="button" aria-pressed="false">Done</button></div></div>
+        <div class="alerts">
+          <div class="tile alert unread s-wait m-marketing" style="--c:var(--wait)"><span class="chip s-wait"><span class="dot"></span>Needs you</span><div><h3>Approve this week's post plan</h3><p class="small muted">Digital Marketing Agent</p></div><span class="when">5 min ago</span></div>
+          <div class="tile alert unread s-wait m-farming" style="--c:var(--wait)"><span class="chip s-wait"><span class="dot"></span>Needs you</span><div><h3>Share the advisory with 14 farmers?</h3><p class="small muted">Agri Agent</p></div><span class="when">1 h ago</span></div>
+          <div class="tile alert unread s-wait m-learning" style="--c:var(--wait)"><span class="chip s-wait"><span class="dot"></span>Setup</span><div><h3>Add your WhatsApp number to continue</h3><p class="small muted">Tutor Agent</p></div><span class="when">3 h ago</span></div>
+          <div class="tile alert m-markets"><span class="chip s-ok"><svg class="icon"><use href="#i-check"/></svg>Confirmed</span><div><h3>Weekly report recorded</h3><p class="small muted">Trading Agent</p></div><span class="when">Yesterday</span></div>
+          <div class="tile alert"><span class="chip s-working"><svg class="icon"><use href="#i-link"/></svg>Connection</span><div><h3>YouTube is connected and healthy</h3><p class="small muted">Checked 10 minutes ago</p></div><span class="when">Yesterday</span></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="v-settings" data-title="Settings">
+        <div class="pagehead"><div><h1>Settings</h1><p class="muted">Make the portal yours.</p></div></div>
+        <div class="grid" style="gap:20px">
+          <div class="tile">
+            <h2>Appearance</h2>
+            <p class="small muted" style="margin:4px 0 16px">One setting restyles every page. Skins are only a set of values; the menus and flows do not change.</p>
+            <div class="skins" id="skins">
+              <button class="skin-card" type="button" data-set-skin="classic" aria-pressed="false"><div class="swatch"><div style="background:#f7f9fc"><i style="background:#fff;border:1px solid #e6edf4"></i><i style="background:#1a66c2"></i></div><div style="background:#0b1117"><i style="background:#111820;border:1px solid #1b2631"></i><i style="background:#67a9f5"></i></div></div><div class="meta"><b>Classic</b><p class="small muted">Today's flat, plain look. Light and dark.</p></div></button>
+              <button class="skin-card" type="button" data-set-skin="pulse" aria-pressed="true"><div class="swatch"><div style="background:#f3f6fa"><i style="background:linear-gradient(135deg,#cfe0f6,#fff)"></i><i style="background:#1a66c2"></i></div><div style="background:#0e1621"><i style="background:linear-gradient(135deg,#2a4c7a,#141f2c)"></i><i style="background:#67a9f5"></i></div></div><div class="meta"><b>Calm Pulse</b><p class="small muted">Deep surfaces, quiet tints. Light and dark.</p></div></button>
+              <button class="skin-card" type="button" data-set-skin="sunrise" aria-pressed="false"><div class="swatch"><div style="background:#faf6f1"><i style="background:linear-gradient(135deg,#f3dcc0,#fff)"></i><i style="background:#ad994c"></i></div><div style="background:#14110f"><i style="background:linear-gradient(135deg,#6b4a22,#1c1815)"></i><i style="background:#f58b20"></i></div></div><div class="meta"><b>Sunrise</b><p class="small muted">Warm and welcoming. Light and dark.</p></div></button>
+            </div>
+            <div class="form" style="margin-top:22px">
+              <div class="field"><span class="label">Theme</span>
+                <div class="seg"><button type="button" data-set-theme="light" aria-pressed="false">Light</button><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button></div></div>
+              <div class="field"><label class="label" for="lang">Language</label><select id="lang"><option>English</option><option>हिन्दी</option><option>मराठी</option><option>தமிழ்</option></select></div>
+            </div>
+          </div>
+          <div class="tile" id="palette">
+            <h2>Your palette</h2>
+            <p class="small muted" style="margin:4px 0 16px">Make it yours. Pick a colour and a feel; the whole portal follows. Status colours (done, waiting, problem) and Emergency stop stay fixed, and text always stays readable. Choosing a skin above resets this.</p>
+            <div class="form">
+              <div class="field"><span class="label">Accent colour</span>
+                <div class="accents" id="pal-accents">
+                  <button type="button" data-accent="#1a66c2" style="--sw:#1a66c2" aria-label="Brand blue" title="Brand blue"></button>
+                  <button type="button" data-accent="#3dad35" style="--sw:#3dad35" aria-label="Brand green" title="Brand green"></button>
+                  <button type="button" data-accent="#f58b20" style="--sw:#f58b20" aria-label="Brand orange" title="Brand orange"></button>
+                  <button type="button" data-accent="#7a5af0" style="--sw:#7a5af0" aria-label="Violet" title="Violet"></button>
+                  <button type="button" data-accent="#14a39a" style="--sw:#14a39a" aria-label="Teal" title="Teal"></button>
+                  <button type="button" data-accent="#e0517a" style="--sw:#e0517a" aria-label="Rose" title="Rose"></button>
+                  <label class="custom-colour" title="Pick any colour"><input type="color" id="pal-custom" value="#1a66c2" aria-label="Custom accent colour"><span>Custom</span></label>
+                </div></div>
+              <div class="field"><span class="label">Surface tone</span>
+                <div class="seg" data-pal="tone"><button type="button" data-val="neutral">Neutral</button><button type="button" data-val="cool">Cool</button><button type="button" data-val="warm">Warm</button><button type="button" data-val="ink">Ink / Paper</button></div></div>
+              <div class="field"><span class="label">Corners</span>
+                <div class="seg" data-pal="round"><button type="button" data-val="sharp">Sharp</button><button type="button" data-val="soft">Soft</button><button type="button" data-val="round">Round</button></div></div>
+              <div class="field"><span class="label">Depth</span>
+                <div class="seg" data-pal="depth"><button type="button" data-val="flat">Flat</button><button type="button" data-val="rich">Rich</button></div></div>
+              <div class="field"><span class="label">Live pulse on working agents</span>
+                <div class="seg" data-pal="pulse"><button type="button" data-val="on">On</button><button type="button" data-val="off">Off</button></div></div>
+              <div><button class="btn" type="button" id="pal-reset">Reset to skin</button></div>
+            </div>
+          </div>
+          <div class="tile">
+            <h2>Notifications</h2>
+            <div style="margin-top:8px">
+              <div class="toggle-row"><div><b>Decisions that need me</b><p class="small muted">Tell me when an agent is waiting</p></div><label class="switch"><input type="checkbox" checked aria-label="Decisions that need me"><span class="track"></span></label></div>
+              <div class="toggle-row"><div><b>Confirmed results</b><p class="small muted">Tell me when work is recorded as done</p></div><label class="switch"><input type="checkbox" checked aria-label="Confirmed results"><span class="track"></span></label></div>
+              <div class="toggle-row"><div><b>Weekly summary</b><p class="small muted">One short message every Monday</p></div><label class="switch"><input type="checkbox" aria-label="Weekly summary"><span class="track"></span></label></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<span class="poc-note">Wireframe, sample data. Not the live portal.</span>
+
+<div class="dock" aria-label="Preview controls">
+  <div class="seg" role="group" aria-label="Skin">
+    <button type="button" data-set-skin="classic" aria-pressed="false">Classic</button>
+    <button type="button" data-set-skin="pulse" aria-pressed="true">Calm Pulse</button>
+    <button type="button" data-set-skin="sunrise" aria-pressed="false">Sunrise</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

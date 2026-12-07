@@ -15,6 +15,9 @@ import { redirect } from 'next/navigation';
 jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
 jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn(), getWorkspaceLayoutPreferences: jest.fn() }));
 jest.mock('@/lib/server-failure', () => ({ logServerFailure: jest.fn() }));
+jest.mock('@/lib/skin-server', () => ({
+  getRequestAppearance: async () => ({ skin: 'pulse', palette: {}, theme: 'dark', style: {} }),
+}));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn() }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
 jest.mock('@/lib/platform-access-server', () => ({

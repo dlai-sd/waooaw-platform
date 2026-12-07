@@ -1,11 +1,13 @@
 // Implements: work-contracts/WC-099-demo-customer-journey-and-application-shell-remediation.md §5.4 Authenticated Application Shell
+// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
 
 import { AnnouncementBar } from '@/components/public/AnnouncementBar';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { siteConfig } from '@/config/site';
 import type { Messages } from '@/lib/i18n';
-import type { ReactNode } from 'react';
+import type { SkinId } from '@/lib/skin';
+import type { CSSProperties, ReactNode } from 'react';
 import { Brand } from './Brand';
 import { ExperienceControls } from './ExperienceControls';
 import { PublicHeader } from './PublicHeader';
@@ -23,6 +25,9 @@ export function AppShell({
   sideNavigation,
   stopControl,
   navigationOpener,
+  reduceMotion = false,
+  skin,
+  skinStyle,
   workTools,
   modelPicker,
   variant,
@@ -37,6 +42,10 @@ export function AppShell({
   sideNavigation?: ReactNode;
   stopControl?: ReactNode;
   navigationOpener?: ReactNode;
+  /** WC200: the skin and the customer's palette apply to the signed-in customer shell only. */
+  reduceMotion?: boolean;
+  skin?: SkinId;
+  skinStyle?: CSSProperties;
   workTools?: ReactNode;
   modelPicker?: ReactNode;
   variant: ShellVariant;
@@ -48,7 +57,12 @@ export function AppShell({
   const hasAppBar = variant === 'customer' || variant === 'founder';
   return (
     <>
-      <div className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}`}>
+      <div
+        className={`app-shell app-shell-${variant}${variant === 'public' ? ' pm-shell' : ''}`}
+        data-reduce-motion={variant === 'customer' && skin && reduceMotion ? 'true' : undefined}
+        data-skin={variant === 'customer' ? skin : undefined}
+        style={variant === 'customer' && skin ? skinStyle : undefined}
+      >
         <a className="skip-link" href="#main-content">
           {messages.skipToContent}
         </a>

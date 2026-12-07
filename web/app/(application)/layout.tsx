@@ -2,6 +2,7 @@
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R002, WC105-R013, WC105-R017
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C2-05
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R006
+// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { ProtectedAppShell } from '@/components/shell/ProtectedAppShell';
@@ -9,6 +10,7 @@ import { StateView } from '@/components/system/StateView';
 import type { WorkspaceLayoutPreferencesV1 } from '@/lib/api/generated/models/WorkspaceLayoutPreferencesV1';
 import { getIdentitySession, getWorkspaceLayoutPreferences } from '@/lib/api/identity';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { getRequestAppearance } from '@/lib/skin-server';
 import { keyVaultTarget } from '@/lib/key-vault-admin';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken } from '@/lib/server-auth';
@@ -17,6 +19,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import './workbench.css';
 import './workbench-panel.css';
+import '../skins.css';
 
 export default async function ApplicationLayout({ children }: { children: ReactNode }) {
   const accessToken = await getServerAccessToken();
@@ -24,9 +27,10 @@ export default async function ApplicationLayout({ children }: { children: ReactN
   const identity = await getIdentitySession(accessToken);
   if (identity.kind === 'expired' || identity.kind === 'unauthorized') redirect('/login');
   const { locale, messages } = await getRequestI18n();
+  const appearance = await getRequestAppearance();
   if (identity.kind === 'step-up' || identity.kind === 'forbidden') {
     return (
-      <ProtectedAppShell locale={locale} messages={messages} variant="customer">
+      <ProtectedAppShell appearance={appearance} locale={locale} messages={messages} variant="customer">
         <StateView
           actionHref="/login"
           actionLabel={messages.retrySecureSignIn}
@@ -39,7 +43,7 @@ export default async function ApplicationLayout({ children }: { children: ReactN
   }
   if (identity.kind === 'unavailable') {
     return (
-      <ProtectedAppShell locale={locale} messages={messages} variant="customer">
+      <ProtectedAppShell appearance={appearance} locale={locale} messages={messages} variant="customer">
         <StateView
           actionHref="/home"
           actionLabel={messages.tryAgain}
@@ -57,7 +61,13 @@ export default async function ApplicationLayout({ children }: { children: ReactN
     } catch (error) {
       logServerFailure('web.identity.workspace_layout_load_failed', error);
       return (
-        <ProtectedAppShell locale={locale} messages={messages} variant="customer" identitySession={identity.session}>
+        <ProtectedAppShell
+          appearance={appearance}
+          locale={locale}
+          messages={messages}
+          variant="customer"
+          identitySession={identity.session}
+        >
           <StateView
             actionHref="/home"
             actionLabel={messages.tryAgain}
@@ -72,6 +82,7 @@ export default async function ApplicationLayout({ children }: { children: ReactN
   const platformAccess = await resolvePlatformAccess(accessToken);
   return (
     <ProtectedAppShell
+      appearance={appearance}
       identitySession={identity.kind === 'ready' ? identity.session : undefined}
       founderSession={platformAccess.founder}
       locale={locale}

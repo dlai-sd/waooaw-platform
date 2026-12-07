@@ -1,5 +1,6 @@
 import { logServerFailure } from '@/lib/server-failure';
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
+// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R004
 // Constitutional basis: C-042 (Localization), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
 import { Bell, Globe2, Link2, MoonStar, ShieldCheck } from 'lucide-react';
@@ -7,8 +8,10 @@ import Link from 'next/link';
 import { SessionManager } from '@/components/auth/SessionManager';
 import { DataRightsPanel } from '@/components/portal/DataRightsPanel';
 import { SettingsEditor } from '@/components/portal/SettingsEditor';
+import { SkinStudio } from '@/components/shell/SkinControls';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { getRequestAppearance } from '@/lib/skin-server';
 import { getCustomerSettings, getIdentitySession } from '@/lib/api/identity';
 import { resolvePlatformAccess } from '@/lib/platform-access-server';
 import { getServerAccessToken, getServerSessionToken } from '@/lib/server-auth';
@@ -56,6 +59,7 @@ export default async function SettingsPage() {
     const sessionToken = await getServerSessionToken();
     if (!sessionToken) throw new Error('Customer session is unavailable.');
     const [settings, sessions] = await Promise.all([getCustomerSettings(accessToken), listSessions(sessionToken)]);
+    const appearance = await getRequestAppearance();
     return (
       <section className="portal-page" aria-labelledby="settings-title">
         <header className="portal-heading">
@@ -69,6 +73,7 @@ export default async function SettingsPage() {
           theme={settings.theme}
           timestampVisibility={settings.timestampVisibility}
         />
+        <SkinStudio initial={{ palette: appearance.palette, skin: appearance.skin }} messages={messages} />
         <div className="settings-grid">
           <section>
             <Globe2 aria-hidden="true" />
