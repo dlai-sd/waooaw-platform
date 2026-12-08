@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-137-platform-access-and-environment-feature-settings.md WC137-R003, WC137-R004
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001
 // Constitutional basis: C-009, C-023, C-059, C-063, C-065
 
 import FounderLayout from '@/app/(founder)/layout';
@@ -15,9 +16,16 @@ jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
 jest.mock('@/lib/auth', () => ({ authOptions: {} }));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn(async () => ({ locale: 'en', messages: {} })) }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
+jest.mock('@/lib/skin-server', () => ({
+  getRequestAppearance: async () => ({ skin: 'sunrise', palette: {}, theme: 'dark', style: {} }),
+}));
 jest.mock('@/lib/platform-access-server', () => ({ resolvePlatformAccess: jest.fn() }));
 jest.mock('@/components/shell/ProtectedAppShell', () => ({
-  ProtectedAppShell: ({ children }: { children: React.ReactNode }) => <div data-testid="shell">{children}</div>,
+  ProtectedAppShell: ({ children, appearance }: { children: React.ReactNode; appearance?: { skin: string } }) => (
+    <div data-skin={appearance?.skin} data-testid="shell">
+      {children}
+    </div>
+  ),
 }));
 jest.mock('@/components/admin/access/AccessApprovals', () => ({ AccessApprovals: () => <p>approvals</p> }));
 jest.mock('@/components/admin/access/RequestAccessPanel', () => ({
@@ -64,6 +72,14 @@ describe('founder layout', () => {
     render(await FounderLayout({ children: <p>secret</p> }));
 
     expect(screen.getByText('secret')).toBeVisible();
+  });
+
+  it('gives the Founder shell the same skin the customer shell gets (WC201-R001)', async () => {
+    jest.mocked(resolvePlatformAccess).mockResolvedValue({ ...noAccess, founder: true, administrator: true });
+
+    render(await FounderLayout({ children: <p>secret</p> }));
+
+    expect(screen.getByTestId('shell')).toHaveAttribute('data-skin', 'sunrise');
   });
 });
 

@@ -3,6 +3,7 @@
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C2-05
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R006
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { ProtectedAppShell } from '@/components/shell/ProtectedAppShell';
@@ -20,6 +21,7 @@ import type { ReactNode } from 'react';
 import './workbench.css';
 import './workbench-panel.css';
 import '../skins.css';
+import '../layout-parts.css';
 
 export default async function ApplicationLayout({ children }: { children: ReactNode }) {
   const accessToken = await getServerAccessToken();

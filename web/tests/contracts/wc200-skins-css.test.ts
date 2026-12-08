@@ -1,67 +1,18 @@
 /** @jest-environment node */
 
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R002, WC200-R005, WC200-R006
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R005
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { contrastRatio, paletteStyle, paletteTones, toneSurfaces } from '@/lib/skin';
+import { hasColourLiteral, leafBlocks, readCss, topLevelParts, type Block } from './css-blocks';
 
-const source = readFileSync(join(process.cwd(), 'app/skins.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-
-type Block = { selector: string; body: string };
-
-// Leaf rules only: a block with no nested block. @media and @keyframes wrappers are skipped, their rules are kept.
-function leafBlocks(css: string): Block[] {
-  const blocks: Block[] = [];
-  let depth = 0;
-  let selectorStart = 0;
-  const stack: number[] = [];
-  for (let index = 0; index < css.length; index += 1) {
-    const char = css[index];
-    if (char === '{') {
-      stack.push(index);
-      depth += 1;
-      selectorStart = index + 1;
-    } else if (char === '}') {
-      const open = stack.pop() ?? 0;
-      depth -= 1;
-      const inner = css.slice(open + 1, index);
-      if (!inner.includes('{')) {
-        const before = css.slice(0, open);
-        const selector = before.slice(Math.max(before.lastIndexOf('}'), before.lastIndexOf('{')) + 1).trim();
-        blocks.push({ selector, body: inner });
-      }
-      selectorStart = index + 1;
-    }
-  }
-  expect(depth).toBe(0);
-  expect(selectorStart).toBeGreaterThan(0);
-  return blocks;
-}
-
+const source = readCss('app/skins.css');
 const blocks = leafBlocks(source);
-
-// Splits a selector list at commas that are not inside :is(...) or other parentheses.
-function topLevelParts(selector: string): string[] {
-  const parts: string[] = [];
-  let level = 0;
-  let current = '';
-  for (const char of selector) {
-    if (char === '(') level += 1;
-    if (char === ')') level -= 1;
-    if (char === ',' && level === 0) {
-      parts.push(current.trim());
-      current = '';
-    } else current += char;
-  }
-  parts.push(current.trim());
-  return parts;
-}
 const declaresSkinToken = (block: Block) => /(^|;|\s)--skin-[a-z0-9-]+\s*:/.test(block.body);
 
 function tokensFor(skin: string, theme: string): Record<string, string> {
-  const selector = `:root[data-theme="${theme}"] .app-shell-customer[data-skin="${skin}"]`;
+  const selector = `:root[data-theme="${theme}"] .app-shell[data-skin="${skin}"]`;
   const block = blocks.find((candidate) => candidate.selector === selector && candidate.body.includes('--skin-bg'));
   if (!block) throw new Error(`Missing token block: ${selector}`);
   const tokens: Record<string, string> = {};
@@ -114,7 +65,7 @@ describe('skins are token values only (WC200-R002)', () => {
   it('writes colour literals only inside token blocks', () => {
     const offenders = blocks
       .filter((block) => !declaresSkinToken(block))
-      .filter((block) => /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(block.body))
+      .filter((block) => hasColourLiteral(block.body))
       .map((block) => block.selector);
     expect(offenders).toEqual([]);
   });
@@ -124,18 +75,19 @@ describe('skins are token values only (WC200-R002)', () => {
     expect(blocks.filter((block) => forbidden.test(block.body)).map((block) => block.selector)).toEqual([]);
   });
 
-  it('keeps every rule inside the customer shell or its own appearance controls', () => {
+  it('keeps every rule inside a skinned signed-in shell or its own appearance controls', () => {
     const outside = blocks
       .map((block) => block.selector)
       .filter((selector) => !/^(0%|100%)$/.test(selector))
       .filter(
         (selector) =>
           !topLevelParts(selector).every((part) =>
-            /\.app-shell-customer|^\.skin-(quick|studio|swatch|custom|row)\b/.test(part)
+            /\.app-shell\[data-skin|^\.skin-(studio|swatch|custom|row)\b/.test(part)
           )
       );
     expect(outside).toEqual([]);
-    expect(source).not.toMatch(/\.app-shell-(public|auth|founder)/);
+    // The data-skin attribute is the one mark. No shell is named, so no public or sign-in page can be reached.
+    expect(source).not.toMatch(/\.app-shell-(customer|public|auth|founder)/);
   });
 });
 
@@ -150,18 +102,17 @@ describe('skin motion (WC200-R006)', () => {
 
   it('pulses only where a page marks real work as live', () => {
     const animated = blocks.filter((block) => /animation\s*:\s*var\(--skin-pulse\)/.test(block.body));
-    expect(animated.map((block) => block.selector)).toEqual([
-      '.app-shell-customer[data-skin] [data-live="true"]::before',
-    ]);
+    expect(animated.map((block) => block.selector)).toEqual(['.app-shell[data-skin] [data-live="true"]::before']);
   });
 
   it('turns all skin motion off for the system and the saved reduce-motion settings', () => {
     expect(source).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     expect(source).toMatch(/\[data-reduce-motion="true"\]/);
+    expect(source).toMatch(/\[data-motion-choice="reduce"\]/);
   });
 
   it('uses the same pulse animation in the stylesheet and in the palette code', () => {
-    const pulseBlock = blocks.find((block) => block.selector === '.app-shell-customer[data-skin="pulse"]');
+    const pulseBlock = blocks.find((block) => block.selector === '.app-shell[data-skin="pulse"]');
     const fromCss = /--skin-pulse:\s*([^;]+);/.exec(pulseBlock?.body ?? '')?.[1];
     expect(fromCss).toBe(paletteStyle({ pulse: 'on' }, 'dark')['--skin-pulse']);
     expect(source).toMatch(/@keyframes skin-pulse/);

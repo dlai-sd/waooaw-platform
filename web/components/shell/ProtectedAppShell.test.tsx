@@ -128,31 +128,3 @@ describe('ProtectedAppShell account menu', () => {
     expect(toggle).toHaveFocus();
   });
 });
-
-describe('ProtectedAppShell appearance (WC200-R003)', () => {
-  const appearance = { palette: {}, skin: 'pulse' as const, style: {} };
-
-  it('offers the quick skin switch to a customer who has an appearance', () => {
-    render(
-      <ProtectedAppShell appearance={appearance} locale="en" messages={getMessages('en')} variant="customer">
-        <p>Page</p>
-      </ProtectedAppShell>
-    );
-    expect(screen.getByLabelText(getMessages('en').skinPicker)).toBeInTheDocument();
-  });
-
-  it('shows no skin switch without an appearance, and none on the Founder shell', () => {
-    const { rerender } = render(
-      <ProtectedAppShell locale="en" messages={getMessages('en')} variant="customer">
-        <p>Page</p>
-      </ProtectedAppShell>
-    );
-    expect(screen.queryByLabelText(getMessages('en').skinPicker)).not.toBeInTheDocument();
-    rerender(
-      <ProtectedAppShell appearance={appearance} messages={getMessages('en')} variant="founder">
-        <p>Page</p>
-      </ProtectedAppShell>
-    );
-    expect(screen.queryByLabelText(getMessages('en').skinPicker)).not.toBeInTheDocument();
-  });
-});

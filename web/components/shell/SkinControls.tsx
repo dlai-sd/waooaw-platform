@@ -1,17 +1,18 @@
 'use client';
 
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R008
-// Implements: architecture/reference/ux/customer-portal-skin-amendment.md A1, A2, A7
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R003, WC201-R004, WC201-R005, WC201-R009
+// Implements: architecture/reference/ux/customer-portal-layout-amendment.md L1, L2, L3, L6
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
-import { Palette as PaletteIcon } from 'lucide-react';
-import Link from 'next/link';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Messages } from '@/lib/i18n';
 import { resolveTheme } from '@/lib/preferences';
 import {
   accentPresets,
   applyAppearance,
+  densities,
   paletteCorners,
   paletteDepths,
   palettePulses,
@@ -19,25 +20,37 @@ import {
   skinIds,
   skinNames,
   writeAppearanceCookies,
+  type Density,
   type Palette,
   type SkinId,
 } from '@/lib/skin';
+import { ExperienceControls } from './ExperienceControls';
 
-export type SkinMessages = Pick<
+export type LookMessages = Pick<
   Messages,
   | 'accentColour'
   | 'accentOption'
-  | 'appearanceHelp'
-  | 'appearanceTitle'
+  | 'closeLabel'
   | 'cornersLabel'
   | 'cornersRound'
   | 'cornersSharp'
   | 'cornersSoft'
   | 'customColour'
+  | 'darkTheme'
+  | 'densityAuto'
+  | 'densityComfortable'
+  | 'densityCompact'
+  | 'densityLabel'
   | 'depthFlat'
   | 'depthLabel'
   | 'depthRich'
-  | 'moreAppearance'
+  | 'language'
+  | 'lightTheme'
+  | 'lookAndFeel'
+  | 'lookAndFeelHelp'
+  | 'motionLabel'
+  | 'motionNormal'
+  | 'motionReduce'
   | 'paletteHelp'
   | 'paletteReset'
   | 'paletteTitle'
@@ -52,73 +65,55 @@ export type SkinMessages = Pick<
   | 'toneWarm'
 >;
 
-type State = { skin: SkinId; palette: Palette };
+export type LookState = { skin: SkinId; palette: Palette; density?: Density; reduceMotion?: boolean };
 
 const changeEvent = 'waooaw:appearance';
 
-// Changes are applied to the shell in place, so nothing reloads; the cookies carry the choice to the next server render.
-function commit(next: State) {
-  const shell = document.querySelector<HTMLElement>('.app-shell-customer');
+// Changes are applied to the signed-in shell in place, so nothing reloads; the cookies carry the choice to the next
+// server render.
+function commit(next: LookState) {
+  const shell = document.querySelector<HTMLElement>('.app-shell[data-skin]');
   if (shell) applyAppearance(shell, { ...next, theme: resolveTheme(document.documentElement.dataset.theme) });
-  writeAppearanceCookies(next.skin, next.palette);
-  window.dispatchEvent(new CustomEvent<State>(changeEvent, { detail: next }));
+  writeAppearanceCookies(next);
+  window.dispatchEvent(new CustomEvent<LookState>(changeEvent, { detail: next }));
 }
 
-function useAppearance(initial: State) {
-  const [state, setState] = useState<State>(initial);
+function useLook(initial: LookState) {
+  const [state, setState] = useState<LookState>(initial);
+  const latest = useRef(state);
+  latest.current = state;
   useEffect(() => {
     function sync(event: Event) {
-      setState((event as CustomEvent<State>).detail);
+      setState((event as CustomEvent<LookState>).detail);
     }
     window.addEventListener(changeEvent, sync);
-    return () => window.removeEventListener(changeEvent, sync);
+    // The accent, ink and button-text colours depend on the theme, so a theme change recomputes them at once.
+    const watcher = new MutationObserver(() => {
+      const shell = document.querySelector<HTMLElement>('.app-shell[data-skin]');
+      if (shell) {
+        applyAppearance(shell, { ...latest.current, theme: resolveTheme(document.documentElement.dataset.theme) });
+      }
+    });
+    watcher.observe(document.documentElement, { attributeFilter: ['data-theme'], attributes: true });
+    return () => {
+      window.removeEventListener(changeEvent, sync);
+      watcher.disconnect();
+    };
   }, []);
   return {
     ...state,
-    // Choosing a skin starts from that skin's own look, so the palette is cleared.
-    chooseSkin: (skin: SkinId) => commit({ skin, palette: {} }),
-    patch: (change: Palette) => commit({ skin: state.skin, palette: { ...state.palette, ...change } }),
-    reset: () => commit({ skin: state.skin, palette: {} }),
+    // Choosing a skin starts from that skin's own look, so the palette is cleared. Density and motion stay.
+    chooseSkin: (skin: SkinId) => commit({ ...state, skin, palette: {} }),
+    patch: (change: Palette) => commit({ ...state, palette: { ...state.palette, ...change } }),
+    reset: () => commit({ ...state, palette: {} }),
+    setDensity: (density: Density | undefined) => commit({ ...state, density }),
+    setMotion: (reduceMotion: boolean) => commit({ ...state, reduceMotion }),
   };
 }
 
-export function SkinQuickSwitch({ messages, initial }: { messages: SkinMessages; initial: State }) {
-  const { skin, chooseSkin } = useAppearance(initial);
-  const drawer = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    function dismiss(event: PointerEvent) {
-      const element = drawer.current;
-      if (element?.open && event.target instanceof Node && !element.contains(event.target)) element.open = false;
-    }
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && drawer.current?.open) drawer.current.open = false;
-    }
-    document.addEventListener('pointerdown', dismiss);
-    window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      window.removeEventListener('keydown', closeOnEscape);
-    };
-  }, []);
-  return (
-    <details className="skin-quick" ref={drawer}>
-      <summary aria-label={messages.skinPicker} className="icon-command" title={messages.skinPicker}>
-        <PaletteIcon aria-hidden="true" size={20} />
-      </summary>
-      <div>
-        {skinIds.map((id) => (
-          <button aria-pressed={skin === id} key={id} onClick={() => chooseSkin(id)} type="button">
-            {skinNames[id]}
-          </button>
-        ))}
-        <Link href="/settings">{messages.moreAppearance}</Link>
-      </div>
-    </details>
-  );
-}
-
-export function SkinStudio({ messages, initial }: { messages: SkinMessages; initial: State }) {
-  const { skin, palette, chooseSkin, patch, reset } = useAppearance(initial);
+// The one panel for how the portal looks. It is the left-menu popover and a section of Settings.
+export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages; initial: LookState }) {
+  const { skin, palette, density, reduceMotion, chooseSkin, patch, reset, setDensity, setMotion } = useLook(initial);
   const presetChosen = accentPresets.some((preset) => preset.value === palette.accent);
   const toneLabels = {
     neutral: messages.toneNeutral,
@@ -129,11 +124,15 @@ export function SkinStudio({ messages, initial }: { messages: SkinMessages; init
   const cornerLabels = { sharp: messages.cornersSharp, soft: messages.cornersSoft, round: messages.cornersRound };
   const depthLabels = { flat: messages.depthFlat, rich: messages.depthRich };
   const pulseLabels = { on: messages.pulseOn, off: messages.pulseOff };
+  const densityLabels: Record<Density, string> = {
+    comfortable: messages.densityComfortable,
+    compact: messages.densityCompact,
+  };
   return (
-    <section aria-labelledby="skin-studio-title" className="skin-studio">
+    <section aria-labelledby="look-title" className="skin-studio">
       <div>
-        <h2 id="skin-studio-title">{messages.appearanceTitle}</h2>
-        <p>{messages.appearanceHelp}</p>
+        <h2 id="look-title">{messages.lookAndFeel}</h2>
+        <p>{messages.lookAndFeelHelp}</p>
       </div>
       <fieldset>
         <legend>{messages.skinPicker}</legend>
@@ -145,6 +144,7 @@ export function SkinStudio({ messages, initial }: { messages: SkinMessages; init
           ))}
         </div>
       </fieldset>
+      <ExperienceControls messages={messages} />
       <div>
         <h3>{messages.paletteTitle}</h3>
         <p>{messages.paletteHelp}</p>
@@ -202,6 +202,30 @@ export function SkinStudio({ messages, initial }: { messages: SkinMessages; init
         options={palettePulses}
         selected={palette.pulse}
       />
+      <fieldset>
+        <legend>{messages.densityLabel}</legend>
+        <div className="skin-row">
+          <button aria-pressed={density === undefined} onClick={() => setDensity(undefined)} type="button">
+            {messages.densityAuto}
+          </button>
+          {densities.map((option) => (
+            <button aria-pressed={density === option} key={option} onClick={() => setDensity(option)} type="button">
+              {densityLabels[option]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{messages.motionLabel}</legend>
+        <div className="skin-row">
+          <button aria-pressed={!reduceMotion} onClick={() => setMotion(false)} type="button">
+            {messages.motionNormal}
+          </button>
+          <button aria-pressed={Boolean(reduceMotion)} onClick={() => setMotion(true)} type="button">
+            {messages.motionReduce}
+          </button>
+        </div>
+      </fieldset>
       <div>
         <button onClick={reset} type="button">
           {messages.paletteReset}
@@ -235,5 +259,61 @@ function Choice<T extends string>({
         ))}
       </div>
     </fieldset>
+  );
+}
+
+// The last entry of the left menu. One button opens the one panel.
+export function LookAndFeelMenu({ messages, initial }: { messages: LookMessages; initial: LookState }) {
+  const [open, setOpen] = useState(false);
+  const holder = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: PointerEvent) {
+      if (holder.current && event.target instanceof Node && !holder.current.contains(event.target)) setOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      opener.current?.focus();
+    }
+    document.addEventListener('pointerdown', dismiss);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+  return (
+    <div className="look-menu" ref={holder}>
+      <button
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className="look-menu-button"
+        onClick={() => setOpen((value) => !value)}
+        ref={opener}
+        title={messages.lookAndFeel}
+        type="button"
+      >
+        <SlidersHorizontal aria-hidden="true" size={20} />
+        <span>{messages.lookAndFeel}</span>
+      </button>
+      {open ? (
+        <dialog aria-label={messages.lookAndFeel} className="look-menu-panel" open>
+          <button
+            aria-label={messages.closeLabel}
+            className="look-menu-close icon-command"
+            onClick={() => {
+              setOpen(false);
+              opener.current?.focus();
+            }}
+            type="button"
+          >
+            <X aria-hidden="true" size={18} />
+          </button>
+          <LookAndFeelPanel initial={initial} messages={messages} />
+        </dialog>
+      ) : null}
+    </div>
   );
 }

@@ -19,7 +19,7 @@ type Props = { current: string; title: string; intro: string; children: ReactNod
 
 export function PricingPageFrame({ current, title, intro, children }: Props) {
   return (
-    <section aria-labelledby="pricing-title" className="portal-page pricing-admin">
+    <section aria-labelledby="pricing-title" className="portal-page pricing-admin" data-density-hint="compact">
       <header className="portal-heading">
         <p className="eyebrow">Pricing administration</p>
         <h1 id="pricing-title">{title}</h1>
