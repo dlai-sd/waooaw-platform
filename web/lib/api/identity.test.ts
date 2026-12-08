@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R004
 jest.mock('server-only', () => ({}));
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
@@ -6,7 +7,13 @@ jest.mock('react', () => ({
 
 import { IdentityApi } from '@/lib/api/generated/apis/IdentityApi';
 import { ResponseError } from '@/lib/api/generated/runtime';
-import { getIdentitySession, listIdentityProviders, replaceConversationWidthPercent } from './identity';
+import {
+  getIdentitySession,
+  getPortalAppearance,
+  listIdentityProviders,
+  replaceConversationWidthPercent,
+  replacePortalAppearance,
+} from './identity';
 
 const session = {
   accountReference: 'account-ref',
@@ -233,5 +240,38 @@ describe('conversation width preference', () => {
       },
       expect.objectContaining({ cache: 'no-store' })
     );
+  });
+});
+
+describe('the appearance kept on the account (WC203-R004)', () => {
+  const priorFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = priorFetch;
+  });
+
+  function answer(status: number, body: unknown) {
+    const call = jest.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body });
+    global.fetch = call as never;
+    return call;
+  }
+
+  it("reads it with the person's own token and no caching", async () => {
+    const call = answer(200, { schemaVersion: '1', appearance: 'skin=classic' });
+    await expect(getPortalAppearance('token-1')).resolves.toBe('skin=classic');
+    const [url, init] = call.mock.calls[0];
+    expect(String(url)).toMatch(/\/api\/v1\/identity\/settings\/appearance$/);
+    expect(init).toMatchObject({ method: 'GET', cache: 'no-store' });
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer token-1');
+  });
+
+  it('replaces it with the schema version and treats a missing value as nothing saved', async () => {
+    const call = answer(200, { schemaVersion: '1' });
+    await expect(replacePortalAppearance('token-1', 'dock=bottom')).resolves.toBe('');
+    expect(JSON.parse(String(call.mock.calls[0][1].body))).toEqual({ schemaVersion: '1', appearance: 'dock=bottom' });
+  });
+
+  it('raises the platform answer when the platform refuses', async () => {
+    answer(400, { code: 'IDENTITY_REQUEST_INVALID' });
+    await expect(replacePortalAppearance('token-1', 'x')).rejects.toBeInstanceOf(ResponseError);
   });
 });

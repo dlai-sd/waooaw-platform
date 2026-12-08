@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R005
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R005
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -23,6 +24,10 @@ import {
   paletteTones,
   type Palette,
   applyLayout,
+  isValidAppearance,
+  parseAppearance,
+  readCookieLook,
+  serializeAppearance,
   commitLayout,
   defaultLayout,
   layoutCookieName,
@@ -238,5 +243,76 @@ describe('layout choices (WC202-R001)', () => {
   it('still commits when no signed-in shell is on the page', () => {
     commitLayout({ voice: 'guide' });
     expect(document.cookie).toContain('waooaw-voice=guide');
+  });
+});
+
+describe('the appearance kept on the account (WC203-R005)', () => {
+  const look = {
+    skin: 'sunrise' as const,
+    palette: {
+      accent: '#ad994c',
+      tone: 'ink' as const,
+      corners: 'round' as const,
+      depth: 'rich' as const,
+      pulse: 'off' as const,
+    },
+    density: 'compact' as const,
+    reduceMotion: true,
+    layout: { dock: 'bottom' as const, edit: 'modal' as const, voice: 'guide' as const, sections: 'steps' as const },
+    welcomed: true,
+  };
+
+  it('round-trips every choice through one compact string', () => {
+    const text = serializeAppearance(look);
+    expect(text).toContain('accent=%23ad994c');
+    expect(isValidAppearance(text)).toBe(true);
+    expect(parseAppearance(text)).toEqual(look);
+  });
+
+  it('leaves a default out, so a later change of default reaches everyone who never chose', () => {
+    expect(serializeAppearance({ skin: 'pulse', layout: defaultLayout })).toBe('skin=pulse');
+    expect(serializeAppearance({ skin: 'pulse', palette: {}, welcomed: false })).toBe('skin=pulse');
+  });
+
+  it('reads an empty or invalid string as no saved look', () => {
+    expect(parseAppearance('')).toBeUndefined();
+    expect(parseAppearance(undefined)).toBeUndefined();
+    expect(parseAppearance('skin=neon')).toBeUndefined();
+  });
+
+  it('applies the same checks as the server', () => {
+    expect(isValidAppearance('')).toBe(true);
+    for (const bad of [
+      'skin=neon',
+      'skin=classic&skin=pulse',
+      'colour=red',
+      'skin=',
+      '=x',
+      'skin',
+      'accent=%23ad994',
+      'accent=%23ad99zz',
+      'welcomed=2',
+      'motion=on',
+      'skin=classic&',
+      new Array(600).join('a'),
+    ]) {
+      expect([bad, isValidAppearance(bad)]).toEqual([bad, false]);
+    }
+  });
+
+  it('reads the browser cookies, and says whether the person ever chose anything', () => {
+    expect(readCookieLook('theme=dark; other=1')).toMatchObject({ skin: 'pulse', chosen: false, welcomed: false });
+    expect(readCookieLook('waooaw-skin=classic')).toMatchObject({ skin: 'classic', chosen: true });
+    expect(readCookieLook('waooaw-dock=bottom; waooaw-motion=reduce')).toMatchObject({
+      chosen: true,
+      reduceMotion: true,
+      layout: { dock: 'bottom' },
+    });
+    expect(readCookieLook('waooaw-palette=accent=%23ad994c&tone=ink').palette).toEqual({
+      accent: '#ad994c',
+      tone: 'ink',
+    });
+    expect(readCookieLook('waooaw-density=compact').chosen).toBe(true);
+    expect(readCookieLook('waooaw-dock=right').chosen).toBe(false);
   });
 });

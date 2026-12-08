@@ -7,6 +7,7 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R003, WC202-R006
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R006
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
 
 import {
@@ -47,6 +48,7 @@ import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
 import type { Density, Palette, SkinId, Layout } from '@/lib/skin';
 import { AppShell } from './AppShell';
+import { AppearanceSync } from './AppearanceSync';
 import { ExperienceControls } from './ExperienceControls';
 import { GuideStrip } from './GuideStrip';
 import { LayoutChoiceProvider } from './LayoutChoice';
@@ -408,6 +410,7 @@ export function ProtectedAppShell({
           workTools={variant === 'customer' ? <WorkbenchTools /> : null}
           variant={variant}
         >
+          {appearance ? <AppearanceSync messages={messages} /> : null}
           {appearance ? <GuideStrip messages={messages} /> : null}
           {children}
         </AppShell>

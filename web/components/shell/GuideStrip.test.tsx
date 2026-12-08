@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R006, WC202-R009
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R008
 // Constitutional basis: C-042 (Vocabulary Mandate), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -36,7 +37,7 @@ describe('the written guide', () => {
   });
 
   it('shows nothing on a screen without a card', () => {
-    pathname = '/billing';
+    pathname = '/somewhere-else';
     const { container } = renderStrip();
     expect(container).toBeEmptyDOMElement();
   });
@@ -73,6 +74,15 @@ describe('guide cards', () => {
     ['/settings', 'guideSettings'],
     ['/relationships/abc', 'guideConversation'],
     ['/admin/pricing/packages', 'guidePricing'],
+    ['/profile', 'guideProfile'],
+    ['/billing', 'guideBilling'],
+    ['/access', 'guideAccess'],
+    ['/admin/providers', 'guideProviders'],
+    ['/admin/operations', 'guideOperations'],
+    ['/admin/money', 'guideMoney'],
+    ['/admin/sales', 'guideMoney'],
+    ['/admin/azure-key-vault', 'guideVault'],
+    ['/founder', 'guideFounder'],
   ])('chooses %s -> %s', (path, key) => {
     expect(guideCardFor(path)).toBe(key);
   });

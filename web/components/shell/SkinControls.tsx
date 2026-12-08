@@ -99,7 +99,7 @@ const changeEvent = appearanceEvent;
 
 // Changes are applied to the signed-in shell in place, so nothing reloads; the cookies carry the choice to the next
 // server render.
-function commit(next: LookState) {
+export function commit(next: LookState) {
   const shell = document.querySelector<HTMLElement>('.app-shell[data-skin]');
   if (shell) applyAppearance(shell, { ...next, theme: resolveTheme(document.documentElement.dataset.theme) });
   writeAppearanceCookies(next);
@@ -300,7 +300,7 @@ export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages
   );
 }
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   label,
   labels,
   onPick,

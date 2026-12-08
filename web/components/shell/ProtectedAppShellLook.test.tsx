@@ -13,6 +13,7 @@ jest.mock('@/components/auth/SignOutCommand', () => ({
 }));
 jest.mock('@/components/auth/SessionValidityGuard', () => ({ SessionValidityGuard: () => null }));
 jest.mock('@/components/conversation/PersistentConversationDock', () => ({ PersistentConversationDock: () => null }));
+jest.mock('./AppearanceSync', () => ({ AppearanceSync: () => null }));
 jest.mock('./ExperienceControls', () => ({ ExperienceControls: () => <p>experience controls</p> }));
 jest.mock('./RouteAwareEmergencyStop', () => ({ RouteAwareEmergencyStop: () => null }));
 // The real shell frame is covered elsewhere. This one shows the left menu and the values the shell hands to the frame.

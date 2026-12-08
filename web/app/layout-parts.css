@@ -1,5 +1,6 @@
 /* Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R004, WC201-R006, WC201-R007 */
 /* Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R003, WC202-R004, WC202-R006, WC202-R007 */
+/* Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R007 */
 /* Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M2, M3, M5, M6 */
 /* Implements: architecture/reference/ux/customer-portal-layout-amendment.md L2, L3, L4, L5 */
 /* Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
@@ -493,4 +494,13 @@
 }
 .section-steps-dots i[data-current="true"] {
   background: var(--skin-accent-ink, var(--color-command-blue));
+}
+
+/* ---- WC-203: the first-visit welcome, on the shared edit surface ---- */
+.look-welcome {
+  display: grid;
+  gap: .75rem;
+}
+.look-welcome p {
+  margin: 0;
 }
