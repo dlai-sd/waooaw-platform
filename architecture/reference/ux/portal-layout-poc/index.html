@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-skin="pulse" data-theme="dark" data-dock="right" data-density="comfortable" data-menu="on" data-dockopen="on" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAOOAW portal layout, completeness and guide - wireframe</title>
+<link rel="stylesheet" href="../portal-skin-poc/styles.css">
+<link rel="stylesheet" href="layout.css">
+<script>
+  // Apply saved choices before first paint so the page never flashes the wrong look.
+  try {
+    var s = JSON.parse(localStorage.getItem('waooaw-poc2') || '{}');
+    if (s.skin) document.documentElement.dataset.skin = s.skin;
+    if (s.theme) document.documentElement.dataset.theme = s.theme;
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-business" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20v-4h4v4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9"/><path d="M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 17l.8 2.2L21 20l-2.2.8L18 23l-.8-2.2L15 20l2.2-.8z"/></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-panel-bottom" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</svg>
+
+<div class="lx" id="lx">
+  <header class="lx-top">
+    <div class="lx-top-start">
+      <img src="../brand/waooaw-platform-logo.png" alt="WAOOAW">
+      <span class="lx-crumb" id="crumb">Customer portal</span><span class="tag lx-tag-wire">Wireframe, sample data</span>
+    </div>
+    <div class="lx-top-end">
+      <div class="lx-toggles" role="group" aria-label="Show or hide parts of the page">
+        <button type="button" id="t-menu" aria-pressed="true" title="Menu (left)" aria-label="Menu"><svg class="icon"><use href="#i-panel-left"/></svg></button>
+        <button type="button" id="t-dock" aria-pressed="true" title="Conversation" aria-label="Conversation"><svg class="icon"><use href="#i-chat"/></svg></button>
+        <button type="button" id="t-detail" aria-pressed="false" title="Detail panel" aria-label="Detail panel"><svg class="icon"><use href="#i-panel-right"/></svg></button>
+      </div>
+      <label class="switch" title="Pauses all work at once"><input type="checkbox" aria-label="Emergency stop"><span class="track"></span><span class="small">Emergency stop</span></label>
+      <span class="chipbtn"><span class="avatar-initials">YK</span></span>
+    </div>
+  </header>
+
+  <nav class="lx-rail" aria-label="Main">
+    <a href="#home" data-nav="home" title="My Agents"><svg class="icon"><use href="#i-home"/></svg><span class="lbl">My Agents</span></a>
+    <a href="#business" data-nav="business" title="Our Business"><svg class="icon"><use href="#i-business"/></svg><span class="lbl">Our Business</span><span class="count" id="rail-count"></span></a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="#pricing" data-nav="pricing" title="Pricing package (staff tool)"><svg class="icon"><use href="#i-tag"/></svg><span class="lbl">Pricing</span></a>
+    <span class="spacer"></span>
+    <button type="button" class="lx-railbtn" id="open-look" aria-haspopup="dialog" aria-expanded="false" title="My look and feel"><svg class="icon"><use href="#i-sliders"/></svg><span class="lbl">Look and feel</span></button>
+  </nav>
+
+  <main class="lx-main" id="main" tabindex="-1">
+    <section class="lx-view" id="v-home" data-title="My Agents"></section>
+    <section class="lx-view" id="v-business" data-title="Our Business"></section>
+    <section class="lx-view" id="v-pricing" data-title="Pricing package"></section>
+    <section class="lx-view" id="v-full" data-title="New component"></section>
+  </main>
+
+  <aside class="lx-dock" id="dock" aria-label="Conversation">
+    <div class="lx-dock-head">
+      <div class="ident"><span class="lx-mini dma" id="dock-badge"><svg class="icon"><use href="#i-spark"/></svg></span><b id="dock-title">Alex</b></div>
+      <div class="seg" id="voice" role="group" aria-label="Who you hear from">
+        <button type="button" data-voice="agent" aria-pressed="false">Agent</button>
+        <button type="button" data-voice="guide" aria-pressed="false">Guide</button>
+        <button type="button" data-voice="both" aria-pressed="true">Both</button>
+      </div>
+      <div class="lx-dock-tools">
+        <button type="button" class="lx-iconbtn" id="dock-move" title="Move conversation" aria-label="Move conversation to the bottom"><svg class="icon"><use href="#i-panel-bottom"/></svg></button>
+        <button type="button" class="lx-iconbtn" id="dock-close" title="Hide conversation" aria-label="Hide conversation"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <div class="lx-guide" id="guide-slot"></div>
+    <div class="lx-convo" id="convo" aria-live="polite"></div>
+    <div class="lx-chips" id="chips"></div>
+    <form class="lx-composer" id="composer"><input type="text" id="composer-input" placeholder="Ask or tell your agent anything" aria-label="Message your agent"><button class="btn primary" type="submit" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></form>
+    <p class="lx-cardsonly" id="cardsonly" hidden>The guide answers from written cards for now. Pick a question above.</p>
+  </aside>
+</div>
+
+<div id="editor-holder" hidden>
+  <section class="tile lx-editor" id="editor" aria-labelledby="ed-title" hidden></section>
+</div>
+<div class="lx-modal" id="modal" hidden></div>
+
+<button type="button" class="lx-launcher" id="launcher" hidden><svg class="icon"><use href="#i-chat"/></svg>Conversation<span class="lx-live" id="launcher-live" hidden></span></button>
+
+<aside class="lx-look" id="look" role="dialog" aria-label="My look and feel" hidden>
+  <header>
+    <div><h2>My look and feel</h2><p class="note">One place for how the portal looks and where things sit. Saved on this device. Saving to your account comes next.</p></div>
+    <button type="button" class="lx-iconbtn" id="look-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+  </header>
+  <div class="group"><span class="label">Skin</span>
+    <div class="skins" id="skins">
+      <button class="skin-card" type="button" data-k="skin" data-v="classic" aria-pressed="false"><div class="swatch"><div style="background:#f7f9fc"><i style="background:#fff;border:1px solid #e6edf4"></i></div><div style="background:#0b1117"><i style="background:#111820;border:1px solid #1b2631"></i></div></div><div class="meta"><b>Classic</b></div></button>
+      <button class="skin-card" type="button" data-k="skin" data-v="pulse" aria-pressed="true"><div class="swatch"><div style="background:#f3f6fa"><i style="background:linear-gradient(135deg,#cfe0f6,#fff)"></i></div><div style="background:#0e1621"><i style="background:linear-gradient(135deg,#2a4c7a,#141f2c)"></i></div></div><div class="meta"><b>Calm Pulse</b></div></button>
+      <button class="skin-card" type="button" data-k="skin" data-v="sunrise" aria-pressed="false"><div class="swatch"><div style="background:#faf6f1"><i style="background:linear-gradient(135deg,#f3dcc0,#fff)"></i></div><div style="background:#14110f"><i style="background:linear-gradient(135deg,#6b4a22,#1c1815)"></i></div></div><div class="meta"><b>Sunrise</b></div></button>
+    </div>
+  </div>
+  <div class="group"><span class="label">Theme</span>
+    <div class="seg"><button type="button" data-k="theme" data-v="light" aria-pressed="false">Light</button><button type="button" data-k="theme" data-v="dark" aria-pressed="true">Dark</button></div></div>
+  <div class="group"><span class="label">Accent colour</span>
+    <div class="accents" id="accents">
+      <button type="button" data-accent="" style="--sw:linear-gradient(135deg,#888,#ccc)" aria-label="Skin default" title="Skin default"></button>
+      <button type="button" data-accent="#1a66c2" style="--sw:#1a66c2" aria-label="Brand blue" title="Brand blue"></button>
+      <button type="button" data-accent="#3dad35" style="--sw:#3dad35" aria-label="Brand green" title="Brand green"></button>
+      <button type="button" data-accent="#f58b20" style="--sw:#f58b20" aria-label="Brand orange" title="Brand orange"></button>
+      <button type="button" data-accent="#7a5af0" style="--sw:#7a5af0" aria-label="Violet" title="Violet"></button>
+      <button type="button" data-accent="#14a39a" style="--sw:#14a39a" aria-label="Teal" title="Teal"></button>
+      <button type="button" data-accent="#e0517a" style="--sw:#e0517a" aria-label="Rose" title="Rose"></button>
+      <label class="custom-colour" title="Pick any colour"><input type="color" id="accent-custom" value="#1a66c2" aria-label="Custom accent colour"><span>Custom</span></label>
+    </div></div>
+  <div class="lx-hr"></div>
+  <div class="group"><span class="label">Long pages are split into</span>
+    <div class="seg"><button type="button" data-k="sections" data-v="auto" aria-pressed="true">Auto</button><button type="button" data-k="sections" data-v="top" aria-pressed="false">Tabs on top</button><button type="button" data-k="sections" data-v="left" aria-pressed="false">Tabs on left</button><button type="button" data-k="sections" data-v="wizard" aria-pressed="false">Step by step</button></div>
+    <p class="note">Auto: first visit is step by step, then tabs. Never a sideways scroll.</p></div>
+  <div class="group"><span class="label">When I edit a record</span>
+    <div class="seg"><button type="button" data-k="edit" data-v="side" aria-pressed="true">Side panel</button><button type="button" data-k="edit" data-v="modal" aria-pressed="false">Pop-up</button><button type="button" data-k="edit" data-v="below" aria-pressed="false">Below the list</button></div>
+    <p class="note">Long, multi-step edits always open full page. A side panel becomes a pop-up when there is no room beside the list.</p></div>
+  <div class="group"><span class="label">Conversation sits</span>
+    <div class="seg"><button type="button" data-k="dock" data-v="right" aria-pressed="true">Right</button><button type="button" data-k="dock" data-v="bottom" aria-pressed="false">Bottom</button></div></div>
+  <div class="group"><span class="label">Density</span>
+    <div class="seg"><button type="button" data-k="density" data-v="comfortable" aria-pressed="false">Comfortable</button><button type="button" data-k="density" data-v="compact" aria-pressed="false">Compact</button></div>
+    <p class="note" id="density-note"></p></div>
+  <div class="group"><span class="label">Who I hear from</span>
+    <div class="seg"><button type="button" data-k="voice" data-v="agent" aria-pressed="false">Agent only</button><button type="button" data-k="voice" data-v="guide" aria-pressed="false">Guide only</button><button type="button" data-k="voice" data-v="both" aria-pressed="true">Agent + guide</button></div></div>
+  <div class="group"><span class="label">Language</span><select id="lang" aria-label="Language"><option>English</option><option>हिन्दी</option><option>मराठी</option><option>தமிழ்</option></select></div>
+  <label class="switch"><input type="checkbox" id="motion-off"><span class="track"></span>Reduce motion</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" id="reset-look">Reset layout and look</button><button class="btn small" type="button" id="reset-data">Reset sample data</button></div>
+</aside>
+
+
+<script src="app.js"></script>
+</body>
+</html>

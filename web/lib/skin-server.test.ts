@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -15,7 +16,14 @@ describe('getRequestAppearance', () => {
   });
 
   it('gives Calm Pulse with no palette when the customer has chosen nothing', async () => {
-    expect(await getRequestAppearance()).toEqual({ skin: 'pulse', palette: {}, theme: 'dark', style: {} });
+    expect(await getRequestAppearance()).toEqual({
+      skin: 'pulse',
+      palette: {},
+      theme: 'dark',
+      density: undefined,
+      reduceMotion: false,
+      style: {},
+    });
   });
 
   it('renders the stored skin and palette for the stored theme, so the first paint is already right', async () => {
@@ -34,5 +42,12 @@ describe('getRequestAppearance', () => {
   it('ignores a tampered cookie', async () => {
     jar = { 'waooaw-skin': 'x;color:red', 'waooaw-palette': 'accent=url(x)&tone=lava' };
     expect(await getRequestAppearance()).toMatchObject({ skin: 'pulse', palette: {}, style: {} });
+  });
+
+  it('reads the density and the personal reduce-motion choice', async () => {
+    jar = { 'waooaw-density': 'compact', 'waooaw-motion': 'reduce' };
+    expect(await getRequestAppearance()).toMatchObject({ density: 'compact', reduceMotion: true });
+    jar = { 'waooaw-density': 'dense', 'waooaw-motion': 'maybe' };
+    expect(await getRequestAppearance()).toMatchObject({ density: undefined, reduceMotion: false });
   });
 });

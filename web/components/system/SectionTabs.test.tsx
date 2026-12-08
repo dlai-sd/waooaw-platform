@@ -1,0 +1,115 @@
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R007, WC201-R009
+// Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { chooseLayout, SectionTabs, type Section } from './SectionTabs';
+
+const sections: Section[] = ['one', 'two', 'three'].map((id, index) => ({
+  id,
+  label: `Section ${id}`,
+  count: index === 1 ? '1 of 2' : undefined,
+  content: <input aria-label={`field ${id}`} />,
+}));
+
+function renderTabs(layout: 'auto' | 'top' | 'left' = 'top') {
+  return render(
+    <SectionTabs idPrefix="t" label="Sections" layout={layout} pickerLabel="Section" sections={sections} />
+  );
+}
+
+describe('SectionTabs', () => {
+  it('shows one section at a time with the ARIA tab pattern', () => {
+    renderTabs();
+    expect(screen.getByRole('tablist', { name: 'Sections' })).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+    expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+    expect(screen.getByRole('tabpanel', { name: /Section one/ })).toBeVisible();
+    expect(screen.getByLabelText('field two', { selector: 'input' })).not.toBeVisible();
+    expect(screen.getByRole('tab', { name: /Section two/ })).toHaveTextContent('1 of 2');
+  });
+
+  it('keeps every section mounted, so nothing typed is lost between sections', () => {
+    renderTabs();
+    fireEvent.change(screen.getByLabelText('field one'), { target: { value: 'kept' } });
+    fireEvent.click(screen.getByRole('tab', { name: /Section two/ }));
+    expect(screen.getByLabelText('field two')).toBeVisible();
+    fireEvent.click(screen.getByRole('tab', { name: /Section one/ }));
+    expect(screen.getByLabelText('field one')).toHaveValue('kept');
+  });
+
+  it('moves with the arrow keys, Home and End, and wraps around', () => {
+    renderTabs();
+    const first = screen.getByRole('tab', { name: /Section one/ });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /Section two/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section two/ }), { key: 'End' });
+    expect(screen.getByRole('tab', { name: /Section three/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section three/ }), { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /Section one/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section one/ }), { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: /Section three/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section three/ }), { key: 'Home' });
+    expect(screen.getByRole('tab', { name: /Section one/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section one/ }), { key: 'x' });
+    expect(screen.getByRole('tab', { name: /Section one/ })).toHaveFocus();
+  });
+
+  it('uses the up and down keys when the tabs stand on the left', () => {
+    renderTabs('left');
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+    const first = screen.getByRole('tab', { name: /Section one/ });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(screen.getByRole('tab', { name: /Section two/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Section two/ }), { key: 'ArrowUp' });
+    expect(screen.getByRole('tab', { name: /Section one/ })).toHaveFocus();
+  });
+});
+
+describe('chooseLayout', () => {
+  it('shows a select on narrow spaces so nothing scrolls sideways', () => {
+    expect(chooseLayout('auto', 400, 5)).toBe('select');
+    expect(chooseLayout('left', 400, 5)).toBe('select');
+  });
+
+  it('puts five or more sections on the left when there is room, otherwise on top', () => {
+    expect(chooseLayout('auto', 1000, 5)).toBe('left');
+    expect(chooseLayout('auto', 1000, 3)).toBe('top');
+    expect(chooseLayout('auto', 650, 5)).toBe('top');
+    expect(chooseLayout('top', 1000, 5)).toBe('top');
+    expect(chooseLayout('left', 650, 5)).toBe('top');
+    expect(chooseLayout('left', 1000, 2)).toBe('left');
+  });
+
+  it('shows the safe top row before the width is known', () => {
+    expect(chooseLayout('auto', 0, 5)).toBe('top');
+  });
+});
+
+describe('SectionTabs on a narrow space', () => {
+  const original = globalThis.ResizeObserver;
+  afterEach(() => {
+    globalThis.ResizeObserver = original;
+  });
+
+  it('becomes a labelled select that switches sections', () => {
+    class Narrow {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe() {
+        this.callback([{ contentRect: { width: 360 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    globalThis.ResizeObserver = Narrow as unknown as typeof ResizeObserver;
+    renderTabs('auto');
+    const picker = screen.getByLabelText('Section', { selector: 'select' });
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Section two (1 of 2)' })).toBeInTheDocument();
+    fireEvent.change(picker, { target: { value: 'two' } });
+    expect(screen.getByLabelText('field two')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Section two' })).toBeVisible();
+  });
+});

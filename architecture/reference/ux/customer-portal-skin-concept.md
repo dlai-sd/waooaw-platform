@@ -2,7 +2,7 @@
 
 **Document type:** Architecture Reference - UX design concept
 **Office:** Platform IT Expert (INST-010), with the Founder
-**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200. The rules it changes are in `customer-portal-skin-amendment.md`
+**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200 and WC-201. The rules it changes are in `customer-portal-skin-amendment.md` and `customer-portal-layout-amendment.md`
 **Wireframe:** `portal-skin-poc/index.html` (static, sample data, design reference only, never shipped)
 
 ## 1. Concept
@@ -67,3 +67,9 @@ Contrast floors stay: 4.5:1 for text, 3:1 for focus and graphics, 7:1 for Emerge
 ## 9. Limits
 
 Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run and are not claimed here. The translations of the new Settings labels (ten Indic and Urdu locales) were written by the author and need a native-speaker review before a customer-facing launch.
+
+## 10. Layout system (WC-201)
+
+The Founder reviewed a second wireframe (`portal-layout-poc/`) that goes beyond colour. Its guiding idea is that **there is one kind of person**: a Founder or staff member is a person who has more screens, so one look and one set of personal choices apply to every signed-in screen. Built now: the skin on every signed-in shell, one **My look and feel** entry at the bottom of the left menu (skin, theme, palette, language, density, reduce motion), **Comfortable or Compact** density as a personal choice with screen suggestions that never override it, **completeness** (done of total, required and optional apart, drafts waiting for the person counted as waiting, never done) on Our Business and the publish checklist, and **section tabs** that keep long pages from scrolling (Settings first).
+
+Colour rule for the new parts: completeness uses the accent, pending orange and a neutral tone, never evidence green and never red. Not built yet, and planned as WC-202 to WC-204: the conversation dock placement and edit styles (side panel, pop-up, below the list), the guide persona with Agent, Guide and Both modes, the first-visit wizard, and saving all of these to the account. The rules are in `customer-portal-layout-amendment.md`.

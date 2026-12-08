@@ -1,0 +1,267 @@
+/* Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R004, WC201-R006, WC201-R007 */
+/* Implements: architecture/reference/ux/customer-portal-layout-amendment.md L2, L3, L4, L5 */
+/* Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
+
+/*
+ * Shared layout parts: the My look and feel menu, density, the completeness summary and section tabs.
+ * Every colour is a token. Completeness uses the accent, pending orange and the muted tone, never evidence green or red.
+ */
+
+/* ---- My look and feel: the last entry of the left menu ---- */
+.look-menu {
+  position: relative;
+  margin-block-start: .5rem;
+}
+.side-navigation .look-menu-button {
+  inline-size: 100%;
+  min-block-size: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: .45rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.side-navigation .look-menu-button:hover,
+.side-navigation .look-menu-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--color-surface-strong);
+}
+.side-navigation .look-menu-button span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.side-navigation[data-expanded="true"] .look-menu-button span {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip: auto;
+  font-size: .72rem;
+  text-align: center;
+}
+.look-menu-panel {
+  position: fixed;
+  inset-block-start: auto;
+  inset-inline-end: auto;
+  margin: 0;
+  color: var(--ink);
+  z-index: 70;
+  inset-block-end: .75rem;
+  inset-inline-start: calc(var(--nav-width, 0px) + .5rem);
+  inline-size: min(26rem, calc(100vw - 1rem));
+  max-block-size: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-l, 8px);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.look-menu-close {
+  position: absolute;
+  inset-block-start: .5rem;
+  inset-inline-end: .5rem;
+  inline-size: 40px;
+  block-size: 40px;
+}
+.app-shell[data-skin] .look-menu-panel .skin-studio {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ---- Density: a personal choice. A screen may suggest one; the person's own choice always wins ---- */
+/* Compact reduces whitespace only, and only for fine pointers. Touch devices always keep Comfortable and 44px targets. */
+@media (pointer: fine) {
+  .app-shell[data-skin][data-density="compact"] :is(table th, table td),
+  .app-shell[data-skin]:not([data-density]) [data-density-hint="compact"] :is(table th, table td) {
+    padding-block: .3rem;
+  }
+  .app-shell[data-skin][data-density="compact"] :is(.detail-list > div, .compact-list li, .workbench-plain-list li),
+  .app-shell[data-skin]:not([data-density])
+    [data-density-hint="compact"]
+    :is(.detail-list > div, .compact-list li, .workbench-plain-list li) {
+    padding-block: .25rem;
+  }
+}
+
+/* ---- Completeness: the ring, the count line and the band ---- */
+.completeness {
+  --completeness-done: var(--skin-accent-ink, var(--color-command-blue));
+  --completeness-waiting: var(--orange);
+  --completeness-todo: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block: .75rem;
+}
+.completeness-ring {
+  position: relative;
+  flex: none;
+}
+.completeness-ring svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.completeness-ring circle {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.completeness-ring .track {
+  stroke: color-mix(in srgb, var(--muted) 24%, transparent);
+}
+.completeness-ring .bar {
+  stroke: var(--completeness-done);
+  transition: stroke-dashoffset 400ms ease-out;
+}
+.completeness-ring .center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+.completeness-text {
+  flex: 1;
+  min-inline-size: 14rem;
+}
+.completeness-text p {
+  margin: 0;
+}
+.completeness-headline {
+  font-weight: 600;
+}
+.completeness-split {
+  color: var(--muted);
+}
+.completeness-split strong {
+  color: var(--ink);
+}
+.completeness-band {
+  display: flex;
+  gap: 4px;
+  block-size: 8px;
+  margin-block-start: .5rem;
+}
+.completeness-band i {
+  display: block;
+  flex-basis: 0;
+  border-radius: 4px;
+  background: var(--completeness-todo);
+  opacity: 0.35;
+}
+.completeness-band i[data-kind="done"] {
+  background: var(--completeness-done);
+  opacity: 1;
+}
+.completeness-band i[data-kind="waiting"] {
+  background: var(--completeness-waiting);
+  opacity: 1;
+}
+.completeness-note {
+  margin-block-start: .35rem;
+  color: var(--completeness-done);
+  font-weight: 600;
+}
+
+/* ---- Section tabs: a long page becomes a few short ones, and nothing scrolls sideways ---- */
+.section-tabs {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+.section-tabs[data-layout="left"] {
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+}
+.section-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-block-end: 1px solid var(--line);
+}
+.section-tabs[data-layout="left"] .section-tabs-list {
+  flex-direction: column;
+  border-block-end: 0;
+  position: sticky;
+  inset-block-start: 0;
+}
+.section-tab {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .5rem .9rem;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  border-radius: var(--skin-r-s, 8px) var(--skin-r-s, 8px) 0 0;
+  color: var(--muted);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.section-tabs[data-layout="left"] .section-tab {
+  border-block-end: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--skin-r-s, 8px);
+}
+.section-tab:hover {
+  color: var(--ink);
+  background: var(--color-surface-strong);
+}
+.section-tab:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+.section-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--skin-accent, var(--color-command-blue));
+  background: color-mix(in srgb, var(--skin-accent, var(--color-command-blue)) 10%, transparent);
+}
+.section-tab small {
+  white-space: nowrap;
+  color: var(--muted);
+}
+.section-picker {
+  display: grid;
+  gap: .4rem;
+}
+.section-picker select {
+  min-block-size: 44px;
+  inline-size: 100%;
+  padding-inline: .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-s, 8px);
+  color: var(--ink);
+  background: var(--surface);
+}
+.section-tabs-panels {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.section-panel[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  .section-tabs[data-layout="left"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

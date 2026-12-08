@@ -1,8 +1,20 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { cookies } from 'next/headers';
-import { type Appearance, paletteCookieName, parsePalette, paletteStyle, resolveSkin, skinCookieName } from './skin';
+import {
+  type Appearance,
+  densityCookieName,
+  motionCookieName,
+  paletteCookieName,
+  paletteStyle,
+  parsePalette,
+  resolveDensity,
+  resolveReduceMotion,
+  resolveSkin,
+  skinCookieName,
+} from './skin';
 import { resolveTheme } from './preferences';
 
 export async function getRequestAppearance(): Promise<Appearance & { style: Record<string, string> }> {
@@ -10,5 +22,7 @@ export async function getRequestAppearance(): Promise<Appearance & { style: Reco
   const skin = resolveSkin(store.get(skinCookieName)?.value);
   const palette = parsePalette(store.get(paletteCookieName)?.value);
   const theme = resolveTheme(store.get('waooaw-theme')?.value);
-  return { skin, palette, theme, style: paletteStyle(palette, theme) };
+  const density = resolveDensity(store.get(densityCookieName)?.value);
+  const reduceMotion = resolveReduceMotion(store.get(motionCookieName)?.value);
+  return { skin, palette, theme, density, reduceMotion, style: paletteStyle(palette, theme) };
 }

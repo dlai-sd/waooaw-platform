@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R014, R015, R017
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R006
 // Constitutional basis: C-001, C-042, C-048, C-063
 // The top panel of the three tools that replace the plan table: Who am I (a five-step introduction), Our Business (what
 // the agent still needs, and a check that it has enough) and Tune my performance (how it is doing and what waits for the
@@ -9,6 +10,7 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Circle, CircleHelp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { scoreMaturity, type MaturityResult } from '@/lib/workbench/maturity';
+import { CompletenessSummary, countCompleteness, type CompletenessState } from '@/components/system/Completeness';
 import { assessBusiness } from '@/lib/workbench/model';
 import type { BusinessRow, MaturityEvidence, TuningAction, WbPage } from '@/lib/workbench/types';
 import type { WorkTool } from '@/lib/workbench/tool';
@@ -210,6 +212,13 @@ function ChangeDetail({
   return <AddDetail initial={row.detail} onAdd={onAdd} onDone={() => setOpen(false)} row={row} />;
 }
 
+// A row the customer has given and confirmed is done. A line they gave that still waits for their approval is waiting, so it
+// is never counted done. A row not given is to do.
+function businessState(row: BusinessRow): CompletenessState {
+  if (!row.given) return 'todo';
+  return row.fieldId && !row.confirmed ? 'waiting' : 'done';
+}
+
 export function BusinessPanel({
   rows,
   onAdd,
@@ -248,6 +257,9 @@ export function BusinessPanel({
           Check I have enough
         </button>
       </div>
+      <CompletenessSummary
+        counts={countCompleteness(rows.map((row) => ({ required: row.required, state: businessState(row) })))}
+      />
       <ul aria-label="What I know" className="wb-business" hidden={!open} id="wb-business-list">
         {rows.map((row) => (
           <li data-given={row.given ? 'true' : 'false'} key={row.id}>

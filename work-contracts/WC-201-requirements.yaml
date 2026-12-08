@@ -1,0 +1,141 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-201
+contract_path: work-contracts/WC-201-portal-layout-system.md
+contract_digest: cccfd88aaa4ad79c240a641d2924e3e18a9ee1e1a08bddc843b4eacbfc1f67e2
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'One Docker web gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, ledger check)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-08); Founder review and merge'
+  residual_risk: 'Real-portal screenshots, axe and the 360px read-back are not claimed; they need a Founder-started Demo run'
+  completion_rule: 'The single gate passes at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC201-R001
+    source: 'WC-201 Canonical Requirement Index, R001'
+    observable_outcome: 'The skin and palette apply to the customer shell and the Founder shell; public and sign-in shells never carry a skin; every skin rule is scoped by the data-skin attribute'
+    test_path_or_plan: 'Shell tests per variant; Founder layout test; stylesheet contract test that every rule is scoped by the attribute and names no shell'
+    evidence_refs:
+      - web/components/shell/AppShell.tsx
+      - web/components/shell/SkinControls.test.tsx
+      - web/__tests__/app/founder/access-layout.test.tsx
+      - web/tests/contracts/wc200-skins-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC201-R002
+    source: 'WC-201 Canonical Requirement Index, R002'
+    observable_outcome: 'One My look and feel entry at the bottom of the left menu opens one panel with skin, theme, palette, language, density and reduce motion; the same panel is a Settings section; the top-bar quick switch is gone'
+    test_path_or_plan: 'Menu and panel component tests; shell test that the entry appears for both shells and the earlier controls remain without an appearance'
+    evidence_refs:
+      - web/components/shell/SkinControls.tsx
+      - web/components/shell/SkinControls.test.tsx
+      - web/components/shell/ProtectedAppShellLook.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC201-R003
+    source: 'WC-201 Canonical Requirement Index, R003'
+    observable_outcome: 'A theme change recomputes the readable accent, ink and button-text colours at once with no reload'
+    test_path_or_plan: 'Component test that switches the theme and observes the recomputed colours'
+    evidence_refs:
+      - web/components/shell/SkinControls.tsx
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC201-R004
+    source: 'WC-201 Canonical Requirement Index, R004'
+    observable_outcome: 'Density is Comfortable or Compact in the waooaw-density cookie, server-rendered and live; a screen may suggest one but the person wins; touch devices keep Comfortable'
+    test_path_or_plan: 'Cookie and server-read tests; panel test; stylesheet contract test that compact applies only for fine pointers and a suggestion yields to a choice'
+    evidence_refs:
+      - web/lib/skin.ts
+      - web/lib/skin-server.ts
+      - web/lib/skin.test.ts
+      - web/lib/skin-server.test.ts
+      - web/app/layout-parts.css
+      - web/tests/contracts/wc201-parts-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC201-R005
+    source: 'WC-201 Canonical Requirement Index, R005'
+    observable_outcome: 'A personal reduce-motion choice in the waooaw-motion cookie switches off all skin animation and transition, like the system and saved workspace settings'
+    test_path_or_plan: 'Cookie, panel and shell tests; stylesheet contract test of the reduced-motion blocks'
+    evidence_refs:
+      - web/app/skins.css
+      - web/tests/contracts/wc200-skins-css.test.ts
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC201-R006
+    source: 'WC-201 Canonical Requirement Index, R006'
+    observable_outcome: 'Completeness counts done, waiting and to do with required and optional apart from real data, never counts an unconfirmed item as done, uses the accent and never evidence green or red, and appears on the Our Business panel and the Founder publish checklist'
+    test_path_or_plan: 'Counting and rendering tests; stylesheet contract test of the colour mapping; the adopting components still pass their own suites'
+    evidence_refs:
+      - web/components/system/Completeness.tsx
+      - web/components/system/Completeness.test.tsx
+      - web/components/customer-workbench/ToolPanels.tsx
+      - web/components/admin/pricing/PublishChecklist.tsx
+      - web/tests/contracts/wc201-parts-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC201-R007
+    source: 'WC-201 Canonical Requirement Index, R007'
+    observable_outcome: 'Section tabs follow the ARIA tab pattern with arrow keys, choose top or left by width and a select on narrow screens, keep every section mounted, and never scroll sideways; Settings uses them'
+    test_path_or_plan: 'Component tests of roles, keys, layout choice, mounted state and the narrow select; stylesheet contract test; Settings page test'
+    evidence_refs:
+      - web/components/system/SectionTabs.tsx
+      - web/components/system/SectionTabs.test.tsx
+      - web/app/(application)/settings/page.tsx
+      - web/__tests__/app/authenticated/visitor-pages.test.tsx
+      - web/tests/contracts/wc201-parts-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC201-R008
+    source: 'WC-201 Canonical Requirement Index, R008'
+    observable_outcome: 'No endpoint, schema, backend, dependency, font or image change; Emergency Stop and the menus unchanged; the new cookies are cosmetic and unknown values are rejected'
+    test_path_or_plan: 'Diff review of the changed files; cookie parsing tests; the existing shell and layout suites still pass'
+    evidence_refs:
+      - web/lib/skin.test.ts
+      - web/components/shell/ProtectedAppShell.test.tsx
+      - web/__tests__/app/application/layout.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC201-R009
+    source: 'WC-201 Canonical Requirement Index, R009'
+    observable_outcome: 'Every new string exists in all eleven locales, right-to-left layout holds for Urdu, and the new controls have accessible names, keyboard operation, visible focus and pressed or selected state'
+    test_path_or_plan: 'tsc requires every locale to hold every key; component tests of names, groups, keys and pressed state; the Hindi message path of the completeness summary'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/components/system/SectionTabs.test.tsx
+      - web/components/system/Completeness.test.tsx
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC201-R010
+    source: 'WC-201 Canonical Requirement Index, R010'
+    observable_outcome: 'The amendment record states every amended rule and changes no other ratified rule'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-layout-amendment.md
+
+  - <<: *defaults
+    requirement_id: WC201-R011
+    source: 'WC-201 Canonical Requirement Index, R011'
+    observable_outcome: 'The full web gate runs once after every story and passes at the pull request head, and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage, next build and the ledger check, once, in the Docker runners'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+
+  - <<: *defaults
+    requirement_id: WC201-R012
+    source: 'WC-201 Canonical Requirement Index, R012'
+    observable_outcome: 'The limits and the deferred stories D1 to D6 are stated, with the plan for them'
+    test_path_or_plan: 'Author review of the contract, the amendment, the design note and the pull request body'
+    evidence_refs:
+      - work-contracts/WC-201-portal-layout-system.md
+      - architecture/reference/ux/customer-portal-layout-amendment.md
+      - architecture/reference/ux/customer-portal-skin-concept.md

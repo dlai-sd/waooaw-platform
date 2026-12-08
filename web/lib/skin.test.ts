@@ -1,3 +1,4 @@
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R005
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -7,6 +8,11 @@ import {
   applyAppearance,
   contrastRatio,
   defaultSkin,
+  densityCookieName,
+  motionCookieName,
+  resolveDensity,
+  resolveReduceMotion,
+  writeAppearanceCookies,
   paletteStyle,
   parsePalette,
   resolveSkin,
@@ -123,5 +129,39 @@ describe('contrast guarantee for every palette accent (WC200-R005)', () => {
     const dark = accentColours('#1a66c2', 'dark', toneSurfaces.dark.cool.panel);
     expect(dark.fill).not.toBe('#1a66c2');
     expect(contrastRatio(dark.fill, toneSurfaces.dark.cool.panel)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('density and motion choices (WC201-R004, WC201-R005)', () => {
+  it('has no density until the person chooses, and ignores anything unknown', () => {
+    expect(resolveDensity(undefined)).toBeUndefined();
+    expect(resolveDensity('tight')).toBeUndefined();
+    expect(resolveDensity('compact')).toBe('compact');
+    expect(resolveDensity('comfortable')).toBe('comfortable');
+  });
+
+  it('reduces motion only for the exact stored value', () => {
+    expect(resolveReduceMotion('reduce')).toBe(true);
+    expect(resolveReduceMotion('on')).toBe(false);
+    expect(resolveReduceMotion(undefined)).toBe(false);
+  });
+
+  it('marks and clears density and motion on an element', () => {
+    const element = document.createElement('div');
+    applyAppearance(element, { skin: 'pulse', palette: {}, theme: 'dark', density: 'compact', reduceMotion: true });
+    expect(element.dataset.density).toBe('compact');
+    expect(element.dataset.motionChoice).toBe('reduce');
+    applyAppearance(element, { skin: 'pulse', palette: {}, theme: 'dark' });
+    expect(element.dataset.density).toBeUndefined();
+    expect(element.dataset.motionChoice).toBeUndefined();
+  });
+
+  it('writes the four cookies, and expires the two that are not chosen', () => {
+    writeAppearanceCookies({ skin: 'classic', palette: { tone: 'ink' }, density: 'compact', reduceMotion: true });
+    expect(document.cookie).toContain(`${densityCookieName}=compact`);
+    expect(document.cookie).toContain(`${motionCookieName}=reduce`);
+    writeAppearanceCookies({ skin: 'classic', palette: {} });
+    expect(document.cookie).not.toContain(densityCookieName);
+    expect(document.cookie).not.toContain(motionCookieName);
   });
 });

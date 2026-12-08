@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003, WC200-R004, WC200-R005, WC200-R006
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R003, WC201-R004, WC201-R005
 // Implements: architecture/reference/ux/customer-portal-skin-amendment.md A1, A2, A3, A4, A6, A7
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -13,6 +14,11 @@ export const skinNames: Record<SkinId, string> = { pulse: 'Calm Pulse', classic:
 
 export const skinCookieName = 'waooaw-skin';
 export const paletteCookieName = 'waooaw-palette';
+export const densityCookieName = 'waooaw-density';
+export const motionCookieName = 'waooaw-motion';
+
+export const densities = ['comfortable', 'compact'] as const;
+export type Density = (typeof densities)[number];
 
 export const paletteTones = ['neutral', 'cool', 'warm', 'ink'] as const;
 export const paletteCorners = ['sharp', 'soft', 'round'] as const;
@@ -89,6 +95,15 @@ const hexColour = /^#[0-9a-f]{6}$/i;
 
 export function resolveSkin(value: string | undefined): SkinId {
   return skinIds.find((candidate) => candidate === value) ?? defaultSkin;
+}
+
+// No cookie means the person has not chosen, so a screen's own suggestion applies.
+export function resolveDensity(value: string | undefined): Density | undefined {
+  return densities.find((candidate) => candidate === value);
+}
+
+export function resolveReduceMotion(value: string | undefined): boolean {
+  return value === 'reduce';
 }
 
 function pick<T extends string>(allowed: readonly T[], value: unknown): T | undefined {
@@ -222,19 +237,37 @@ export interface Appearance {
   skin: SkinId;
   palette: Palette;
   theme: ThemePreference;
+  /** Undefined until the person chooses; a screen may then suggest one. */
+  density?: Density;
+  /** The person's own reduce-motion choice. The system and saved workspace settings apply on top of it. */
+  reduceMotion?: boolean;
 }
 
 // Used by the browser for live changes: the shell is updated in place, so nothing reloads.
 export function applyAppearance(element: HTMLElement, appearance: Appearance) {
   element.dataset.skin = appearance.skin;
+  if (appearance.density) element.dataset.density = appearance.density;
+  else delete element.dataset.density;
+  if (appearance.reduceMotion) element.dataset.motionChoice = 'reduce';
+  else delete element.dataset.motionChoice;
   for (const name of skinPropertyNames) element.style.removeProperty(name);
   for (const [name, value] of Object.entries(paletteStyle(appearance.palette, appearance.theme))) {
     element.style.setProperty(name, value);
   }
 }
 
-export function writeAppearanceCookies(skin: SkinId, palette: Palette) {
+export function writeAppearanceCookies(choice: {
+  skin: SkinId;
+  palette: Palette;
+  density?: Density;
+  reduceMotion?: boolean;
+}) {
   const attributes = '; Path=/; Max-Age=31536000; SameSite=Lax';
-  document.cookie = `${skinCookieName}=${skin}${attributes}`;
-  document.cookie = `${paletteCookieName}=${serializePalette(palette)}${attributes}`;
+  const expired = '; Path=/; Max-Age=0; SameSite=Lax';
+  document.cookie = `${skinCookieName}=${choice.skin}${attributes}`;
+  document.cookie = `${paletteCookieName}=${serializePalette(choice.palette)}${attributes}`;
+  document.cookie = choice.density
+    ? `${densityCookieName}=${choice.density}${attributes}`
+    : `${densityCookieName}=${expired}`;
+  document.cookie = choice.reduceMotion ? `${motionCookieName}=reduce${attributes}` : `${motionCookieName}=${expired}`;
 }

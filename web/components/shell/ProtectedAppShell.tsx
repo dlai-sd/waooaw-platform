@@ -5,6 +5,7 @@
 // Implements: work-contracts/WC-148-founder-provider-credential-registry-screen.md WC148-R006
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R010
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
+// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
 
 import {
@@ -43,16 +44,18 @@ import { portalMessages } from '@/lib/portal-i18n';
 import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
-import type { Palette, SkinId } from '@/lib/skin';
+import type { Density, Palette, SkinId } from '@/lib/skin';
 import { AppShell } from './AppShell';
 import { ExperienceControls } from './ExperienceControls';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
-import { SkinQuickSwitch } from './SkinControls';
+import { LookAndFeelMenu } from './SkinControls';
 import { ModelPicker } from './ModelPicker';
 import { WorkbenchTools } from './WorkbenchTools';
 
 export interface ShellAppearance {
+  density?: Density;
   palette: Palette;
+  reduceMotion?: boolean;
   skin: SkinId;
   style: Record<string, string>;
 }
@@ -97,7 +100,7 @@ export function ProtectedAppShell({
   variant,
   workspaceLayout,
 }: {
-  /** WC200: the customer's skin and palette, read from cookies by the server layout. Without it no skin applies. */
+  /** WC201: the person's skin, palette, density and motion choice, read from cookies by the server layout. Without it no skin applies. */
   appearance?: ShellAppearance;
   children: ReactNode;
   /** A Founder session: the customer-only menu entries (My Agents, Marketplace) are not shown. */
@@ -287,7 +290,19 @@ export function ProtectedAppShell({
           {renderLinks(operationsLinks)}
         </nav>
       ) : null}
-      <ExperienceControls messages={messages} />
+      {appearance ? (
+        <LookAndFeelMenu
+          initial={{
+            density: appearance.density,
+            palette: appearance.palette,
+            reduceMotion: appearance.reduceMotion,
+            skin: appearance.skin,
+          }}
+          messages={messages}
+        />
+      ) : (
+        <ExperienceControls messages={messages} />
+      )}
     </aside>
   );
   // WC197-R003: the navigation is hidden by default. Three lines in the top bar open it; the arrow inside it hides it again.
@@ -358,9 +373,6 @@ export function ProtectedAppShell({
                 <ShieldCheck aria-hidden="true" size={17} /> {messages.founder}
               </span>
             ) : null}
-            {variant === 'customer' && appearance ? (
-              <SkinQuickSwitch initial={{ palette: appearance.palette, skin: appearance.skin }} messages={messages} />
-            ) : null}
             {accountControl}
           </div>
         }
@@ -379,9 +391,11 @@ export function ProtectedAppShell({
         sideNavigation={sideNavigation}
         stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
         modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
+        density={appearance?.density}
+        motionChoice={appearance?.reduceMotion}
         reduceMotion={workspaceLayout?.reduceMotion}
-        skin={variant === 'customer' ? appearance?.skin : undefined}
-        skinStyle={variant === 'customer' ? appearance?.style : undefined}
+        skin={appearance?.skin}
+        skinStyle={appearance?.style}
         workTools={variant === 'customer' ? <WorkbenchTools /> : null}
         variant={variant}
       >
