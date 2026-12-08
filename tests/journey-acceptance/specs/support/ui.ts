@@ -121,6 +121,23 @@ export async function completeRegistration(page: Page, customer: SyntheticCustom
   }
 }
 
+/**
+ * WC-203: a person who has chosen nothing is offered a short first-visit welcome once, on the shared edit surface. A synthetic
+ * customer skips it as a person would, so it never covers the screen a step reads or taps (on a phone it is a sheet over the
+ * bottom menu). Nothing happens when it is not offered.
+ */
+export async function dismissWelcome(page: Page): Promise<void> {
+  const skip = page.locator("dialog.edit-surface").getByRole("button", { name: /skip for now/i }).last();
+  const offered = await skip.waitFor({ state: "visible", timeout: 6_000 }).then(
+    () => true,
+    () => false,
+  );
+  if (offered) {
+    await skip.click();
+    await page.waitForTimeout(1_500);
+  }
+}
+
 export async function signOut(page: Page): Promise<void> {
   // Sign out lives behind the Account icon in the header (WC-197 shell); open it when the command is not already in view.
   const command = page.getByRole("button", { name: /sign out|log out/i }).first();
