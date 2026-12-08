@@ -1,0 +1,135 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-202
+contract_path: work-contracts/WC-202-portal-layout-choices-and-guide.md
+contract_digest: 99356174b523d87b83e1a57bc7d24a34737bf558aa8ef005f17be799e5d3a7ca
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'One Docker web gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, ledger check)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-08); Founder review and merge; pull request #707 merged first'
+  residual_risk: 'Real-portal screenshots, axe and the 360px read-back are not claimed; they need a Founder-started Demo run'
+  completion_rule: 'The single gate passes at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC202-R001
+    source: 'WC-202 Canonical Requirement Index, R001'
+    observable_outcome: 'Four personal layout choices (dock, edit style, voice, sections) are cosmetic cookies read on the server, marked on the signed-in shell on first paint, changed live, parsed so unknown values fall back to the defaults, and the same for every person'
+    test_path_or_plan: 'Unit tests of resolve, apply, write and commit; server read test with tampered cookies; shell attribute test per variant'
+    evidence_refs:
+      - web/lib/skin.ts
+      - web/lib/skin.test.ts
+      - web/lib/skin-server.test.ts
+      - web/components/shell/AppShell.tsx
+      - web/components/shell/LayoutChoice.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R002
+    source: 'WC-202 Canonical Requirement Index, R002'
+    observable_outcome: 'The Layout group appears in My look and feel in the menu and in Settings; each choice is a labelled group with pressed state; a change in one place updates the other without a reload'
+    test_path_or_plan: 'Panel tests for defaults, changes, cookies and the live event'
+    evidence_refs:
+      - web/components/shell/SkinControls.tsx
+      - web/components/shell/SkinControls.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R003
+    source: 'WC-202 Canonical Requirement Index, R003'
+    observable_outcome: 'The conversation opens on the right or as a bottom drawer by choice; the page keeps room; nothing covers Emergency Stop, the menu or the phone bottom navigation; top-bar buttons show or hide and move it; guide only removes it'
+    test_path_or_plan: 'Stylesheet contract test (layers, anchors, media, workbench exception, guide only); toggle and dock event component tests'
+    evidence_refs:
+      - web/app/layout-parts.css
+      - web/tests/contracts/wc202-layout-css.test.ts
+      - web/components/shell/LayoutToggles.test.tsx
+      - web/components/conversation/PersistentConversationDock.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R004
+    source: 'WC-202 Canonical Requirement Index, R004'
+    observable_outcome: 'One shared edit surface presents an editor as a side panel, a pop-up or in place with the same markup; it is a named dialog, moves focus in, closes on Escape, returns focus, and keeps focus inside in pop-up style'
+    test_path_or_plan: 'Component tests for roles, modal flag, focus, Escape, trap and live change'
+    evidence_refs:
+      - web/components/system/EditSurface.tsx
+      - web/components/system/EditSurface.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R005
+    source: 'WC-202 Canonical Requirement Index, R005'
+    observable_outcome: 'The edit surface is adopted on Our Business (changing a given line) and on removing a staff role (the reason form replaces a browser prompt), with the earlier request unchanged'
+    test_path_or_plan: 'Our Business and staff access tests for the dialog, the reason rules, the unchanged request and no browser prompt'
+    evidence_refs:
+      - web/components/customer-workbench/ToolPanels.tsx
+      - web/components/customer-workbench/ToolPanels.test.tsx
+      - web/components/admin/access/AccessApprovals.tsx
+      - web/components/admin/access/AccessApprovals.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R006
+    source: 'WC-202 Canonical Requirement Index, R006'
+    observable_outcome: 'The written guide shows one card for the screens that have one, chosen by the route, with no request and no figure, hideable and restorable, absent for agent only; the conversation is absent for guide only'
+    test_path_or_plan: 'Guide strip tests (route, fetch not called, hide, restore, voice) and a test that no card in any locale holds a digit'
+    evidence_refs:
+      - web/lib/guide-cards.ts
+      - web/components/shell/GuideStrip.tsx
+      - web/components/shell/GuideStrip.test.tsx
+      - web/components/shell/ProtectedAppShellLook.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R007
+    source: 'WC-202 Canonical Requirement Index, R007'
+    observable_outcome: 'Section tabs offer a step by step presentation with Back, Next and a position line, every section kept mounted, and Settings follows the choice'
+    test_path_or_plan: 'SectionTabs step tests; tabs remain without step words'
+    evidence_refs:
+      - web/components/system/SectionTabs.tsx
+      - web/components/system/SectionTabs.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R008
+    source: 'WC-202 Canonical Requirement Index, R008'
+    observable_outcome: 'No endpoint, schema, backend, dependency, font or image change; Emergency Stop and the menus unchanged; cosmetic cookies only; no status colour touched'
+    test_path_or_plan: 'Stylesheet tests (no colour literal, no status token, below the top bar); diff review against the stop conditions'
+    evidence_refs:
+      - web/tests/contracts/wc201-parts-css.test.ts
+      - web/tests/contracts/wc202-layout-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC202-R009
+    source: 'WC-202 Canonical Requirement Index, R009'
+    observable_outcome: 'Every new string exists in all eleven locales, right-to-left layout holds for Urdu, and the new controls have accessible names, keyboard operation, visible focus and state'
+    test_path_or_plan: 'tsc requires every locale to hold every key; component tests of names, pressed state and keys'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/components/shell/LayoutToggles.test.tsx
+      - web/components/system/EditSurface.test.tsx
+      - web/components/shell/GuideStrip.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC202-R010
+    source: 'WC-202 Canonical Requirement Index, R010'
+    observable_outcome: 'The amendment record states every amended rule and changes no other ratified rule'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-layout-choices-amendment.md
+
+  - <<: *defaults
+    requirement_id: WC202-R011
+    source: 'WC-202 Canonical Requirement Index, R011'
+    observable_outcome: 'The full web gate runs once after every story and passes at the pull request head, and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage, next build and the ledger check, once, in the Docker runners'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+
+  - <<: *defaults
+    requirement_id: WC202-R012
+    source: 'WC-202 Canonical Requirement Index, R012'
+    observable_outcome: 'The limits and the deferred stories are stated, with the plan for them'
+    test_path_or_plan: 'Author review of the contract, the amendment, the design note and the pull request body'
+    evidence_refs:
+      - work-contracts/WC-202-portal-layout-choices-and-guide.md
+      - architecture/reference/ux/customer-portal-layout-choices-amendment.md
+      - architecture/reference/ux/customer-portal-skin-concept.md

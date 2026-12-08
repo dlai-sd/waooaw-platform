@@ -2,7 +2,7 @@
 
 **Document type:** Architecture Reference - UX design concept
 **Office:** Platform IT Expert (INST-010), with the Founder
-**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200 and WC-201. The rules it changes are in `customer-portal-skin-amendment.md` and `customer-portal-layout-amendment.md`
+**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200, WC-201 and WC-202. The rules it changes are in `customer-portal-skin-amendment.md`, `customer-portal-layout-amendment.md` and `customer-portal-layout-choices-amendment.md`
 **Wireframe:** `portal-skin-poc/index.html` (static, sample data, design reference only, never shipped)
 
 ## 1. Concept
@@ -72,4 +72,14 @@ Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo
 
 The Founder reviewed a second wireframe (`portal-layout-poc/`) that goes beyond colour. Its guiding idea is that **there is one kind of person**: a Founder or staff member is a person who has more screens, so one look and one set of personal choices apply to every signed-in screen. Built now: the skin on every signed-in shell, one **My look and feel** entry at the bottom of the left menu (skin, theme, palette, language, density, reduce motion), **Comfortable or Compact** density as a personal choice with screen suggestions that never override it, **completeness** (done of total, required and optional apart, drafts waiting for the person counted as waiting, never done) on Our Business and the publish checklist, and **section tabs** that keep long pages from scrolling (Settings first).
 
-Colour rule for the new parts: completeness uses the accent, pending orange and a neutral tone, never evidence green and never red. Not built yet, and planned as WC-202 to WC-204: the conversation dock placement and edit styles (side panel, pop-up, below the list), the guide persona with Agent, Guide and Both modes, the first-visit wizard, and saving all of these to the account. The rules are in `customer-portal-layout-amendment.md`.
+Colour rule for the new parts: completeness uses the accent, pending orange and a neutral tone, never evidence green and never red. Built by WC-202: see section 11. Still planned: saving the choices to the account (WC-203), the first-visit wizard, and more screens on the edit surface (WC-204).
+
+## 11. Layout choices, the edit surface and the written guide (WC-202)
+
+Four more personal choices sit in My look and feel under **Layout**: where the conversation sits (right or bottom drawer), how a record is edited (side panel, pop-up or below the list), who you hear from (agent and guide, agent only, guide only) and how long pages read (tabs or step by step). They are cosmetic cookies, the same for every signed-in person, and live without a reload. Two top-bar buttons, in the way of an editor, show or hide the conversation and move it. Nothing a layout can do covers Emergency Stop: every dock and edit layer sits below the top bar.
+
+**One edit surface.** The markup is the same; the stylesheet shows it as a side panel (the default, the most modern), a pop-up or in place. It is adopted on Our Business and on removing staff access, where it replaces a browser prompt, so both the customer and the Founder use it the same way.
+
+**The guide is written, not generated.** The Founder was sceptical of a guide that talks, so the first release is a short card per screen, chosen by the route, with no model, no cost and no figure that is not on the screen. It can be hidden and brought back, and it is the only thing a person sees when they choose Guide only. A guide that answers questions would be a separate decision on cost and governance.
+
+**Limits.** The cards exist for six screens only. The ten non-English translations need a native review. The workbench of a professional keeps its right-hand rail. Saving the choices to the account is WC-203. Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run.

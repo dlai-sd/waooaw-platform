@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-08 · **Version:** 1.45.0 · **Work Contracts:** 192 Work Contracts recorded · 132 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-08 · **Version:** 1.45.0 · **Work Contracts:** 193 Work Contracts recorded · 132 with merged-PR evidence · 61 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,6 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
+| WC-202 | Portal Layout Choices, Shared Edit Surface And Written Guide | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | none recorded |
 | WC-201 | Portal Layout System: One Look For Every Signed-In Person | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | none recorded |
 | WC-200 | Customer Portal Skins And Customer Palette | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-07)**, limited to the customer portal after s | #706 |
 | WC-199 | Generic Social Platform Connections: Connect, Test, Fetch, Keep, Post, Measure | **IMPLEMENTED IN FORWARD-FIX MODE, AWAITING FOUNDER REVIEW AND MERGE.** Written on the Founder's direction of 2026-12-06 | #705, #704, #703, #702, #701, #700 |
