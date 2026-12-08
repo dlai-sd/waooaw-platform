@@ -1,5 +1,6 @@
 'use client';
 
+// Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R007, WC205-R009, WC205-R010, WC205-R011
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R014, R015, R017
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R006
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R005
@@ -8,124 +9,18 @@
 // the agent still needs, and a check that it has enough) and Tune my performance (how it is doing and what waits for the
 // customer). The editor below stays the same for every tool.
 
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Circle, CircleHelp } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Check, Circle, CircleHelp } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { scoreMaturity, type MaturityResult } from '@/lib/workbench/maturity';
-import { CompletenessSummary, countCompleteness, type CompletenessState } from '@/components/system/Completeness';
+import { countCompleteness, type CompletenessState } from '@/components/system/Completeness';
 import { EditSurface } from '@/components/system/EditSurface';
+import { askInConversation, postConversationNotice } from '@/lib/conversation/notices';
+import { checkpointApprovals, checkpointPage, type GoalLine } from '@/lib/workbench/experience';
+import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 import { assessBusiness } from '@/lib/workbench/model';
 import type { BusinessRow, MaturityEvidence, TuningAction, WbPage } from '@/lib/workbench/types';
-import type { WorkTool } from '@/lib/workbench/tool';
-
-// The introduction describes how every agent works on WAOOAW (induction, goals, operation, tuning), so it names no agent
-// and no skill. What a given agent does is shown in its goal sheet, which is generated from its own skills.
-export const INTRODUCTION_STEPS: { title: string; points: string[]; go?: { tool: WorkTool; label: string } }[] = [
-  {
-    title: 'Who I am',
-    points: [
-      'You hire me, or you start a Trial.',
-      'I get to know your business. This is my induction.',
-      'We agree goals, and I plan the work against them.',
-      'I do the work. You approve everything before it goes out.',
-      'You tune me with feedback, so my results keep improving.',
-    ],
-  },
-  {
-    title: 'Induction',
-    points: [
-      'I ask about your competition, your finances, your location and your prospective customers, with where they are.',
-      'I ask about your offering and its pricing, your domain and what you specialise in.',
-      'I ask how your business is registered, with its PAN, and about your digital presence: each social platform, its link, how often you post, your ad budget and your website.',
-      'When I have enough, I check it and assess your digital marketing maturity and your business maturity.',
-    ],
-    go: { tool: 'business', label: 'Go to Our Business' },
-  },
-  {
-    title: 'Goals',
-    points: [
-      'I propose goals from your package and the skills published for me.',
-      'You see what is included, and what is not, before anything starts.',
-      'I only work from goals you have approved.',
-    ],
-    go: { tool: 'goals', label: 'Go to Set My Goals' },
-  },
-  {
-    title: 'Tune my performance',
-    points: [
-      'You see how I am doing against where we started.',
-      'I suggest changes: new tags, audience adjustments, image style, what I learned about your field.',
-      'You approve a change before I use it.',
-    ],
-    go: { tool: 'tune', label: 'Go to Tune my performance' },
-  },
-  {
-    title: 'What I never do without your approval',
-    points: [
-      'I never post, spend or change an account without your approval.',
-      'In a Trial I only ask questions and give advice.',
-      'Emergency Stop, at the top right, stops me at once.',
-    ],
-  },
-];
-
-export function WhoAmIPanel({ onTool }: { onTool: (tool: WorkTool) => void }) {
-  const [step, setStep] = useState(0);
-  const current = INTRODUCTION_STEPS[step];
-  return (
-    <section aria-label="Who am I" className="wb-plan wb-tool-panel">
-      <ol aria-label="Steps" className="wb-steps">
-        {INTRODUCTION_STEPS.map((entry, index) => (
-          <li key={entry.title}>
-            <button
-              aria-current={index === step ? 'step' : undefined}
-              className="wb-step"
-              onClick={() => setStep(index)}
-              type="button"
-            >
-              <span className="wb-step-no">{index + 1}</span>
-              <span>{entry.title}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div className="wb-step-body">
-        <button
-          aria-label="Previous step"
-          className="wb-btn wb-step-arrow"
-          disabled={step === 0}
-          onClick={() => setStep(step - 1)}
-          type="button"
-        >
-          <ArrowLeft aria-hidden="true" size={18} />
-        </button>
-        <div>
-          <h2 className="wb-step-title">
-            Step {step + 1} of {INTRODUCTION_STEPS.length}: {current.title}
-          </h2>
-          <ul className="wb-points">
-            {current.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-          {current.go ? (
-            <button className="wb-btn" onClick={() => onTool(current.go?.tool ?? 'business')} type="button">
-              {current.go.label}
-            </button>
-          ) : null}
-        </div>
-        <button
-          aria-label="Next step"
-          className="wb-btn wb-step-arrow"
-          disabled={step === INTRODUCTION_STEPS.length - 1}
-          onClick={() => setStep(step + 1)}
-          type="button"
-        >
-          <ArrowRight aria-hidden="true" size={18} />
-        </button>
-      </div>
-    </section>
-  );
-}
+import { Chip, ExperienceTabs, ProgressRing, StepArrows } from './ExperienceParts';
+import { QuestMap } from './QuestMap';
 
 function MaturityReport({ result, assessedAt }: { result: MaturityResult; assessedAt?: string }) {
   return (
@@ -225,6 +120,31 @@ function businessState(row: BusinessRow): CompletenessState {
   return row.fieldId && !row.confirmed ? 'waiting' : 'done';
 }
 
+// WC205-R007: the grouping is presentation only. A row the platform adds later lands in Basics, so none is ever hidden.
+const TAB_OF: Record<string, string> = {
+  outcomes: 'basics',
+  accountmode: 'basics',
+  identity: 'basics',
+  domain: 'basics',
+  location: 'basics',
+  aspiration: 'basics',
+  customers: 'market',
+  competition: 'market',
+  offering: 'market',
+  brand: 'market',
+  language: 'market',
+  legal: 'money',
+  financials: 'money',
+  adbudget: 'money',
+  website: 'online',
+  frequency: 'online',
+  measurement: 'online',
+  assets: 'online',
+};
+const tabOfRow = (row: BusinessRow): string =>
+  row.id.startsWith('platform:') ? 'online' : (TAB_OF[row.id] ?? 'basics');
+const TAB_IDS = ['basics', 'market', 'money', 'online', 'accounts', 'review'] as const;
+
 export function BusinessPanel({
   rows,
   onAdd,
@@ -232,6 +152,8 @@ export function BusinessPanel({
   evidence,
   saved,
   onSaveMaturity,
+  accounts,
+  connectedAccounts,
 }: {
   rows: BusinessRow[];
   evidence: MaturityEvidence;
@@ -240,116 +162,265 @@ export function BusinessPanel({
   /** The rating run earlier, kept by the platform, shown again until a new one is run. */
   saved?: (MaturityResult & { assessedAt?: string }) | null;
   onSaveMaturity?: (result: MaturityResult) => Promise<void>;
+  /** The Connect accounts journey, shown in its own tab. */
+  accounts?: ReactNode;
+  connectedAccounts?: number | null;
 }) {
+  const copy = useExperienceCopy();
   const [result, setResult] = useState<ReturnType<typeof assessBusiness> | null>(null);
   const [assessment, setAssessment] = useState<MaturityResult | null>(null);
-  const [open, setOpen] = useState(true);
+  const [tab, setTab] = useState<string>('basics');
   const [explained, setExplained] = useState<string | null>(null);
+  const [focusRow, setFocusRow] = useState<string | null>(null);
+  const states = rows.map((row) => ({ required: row.required, state: businessState(row) }));
+  const counts = countCompleteness(states);
+  const percent = rows.length === 0 ? 0 : (counts.done / rows.length) * 100;
+  const tabTitle = (id: string): string =>
+    ({
+      basics: copy.tabBasics,
+      market: copy.tabMarket,
+      money: copy.tabMoney,
+      online: copy.tabOnline,
+      accounts: copy.tabAccounts,
+      review: copy.tabReview,
+    })[id] ?? id;
+
+  useEffect(() => {
+    if (!focusRow) return;
+    document.querySelector<HTMLElement>(`[data-row="${CSS.escape(focusRow)}"] input`)?.focus();
+    setFocusRow(null);
+  }, [focusRow]);
+
+  const tabInfo = TAB_IDS.map((id) => {
+    if (id === 'accounts')
+      return { id, label: tabTitle(id), tone: (connectedAccounts ?? 0) > 0 ? ('ok' as const) : ('none' as const) };
+    if (id === 'review')
+      return {
+        id,
+        label: tabTitle(id),
+        tone: counts.requiredDone === counts.requiredTotal ? ('ok' as const) : ('none' as const),
+      };
+    const own = rows.filter((row) => tabOfRow(row) === id);
+    const done = own.filter((row) => businessState(row) === 'done').length;
+    return {
+      id,
+      label: tabTitle(id),
+      count: `${done}/${own.length}`,
+      tone:
+        own.length > 0 && done === own.length
+          ? ('ok' as const)
+          : own.some((row) => row.given)
+            ? ('part' as const)
+            : ('none' as const),
+    };
+  });
+
+  function goTo(row: BusinessRow) {
+    setTab(tabOfRow(row));
+    setFocusRow(row.id);
+  }
+
+  // WC205-R011: say, in the conversation, what really happened, and offer the next question.
+  async function add(prefix: string, value: string, fieldId?: string): Promise<boolean> {
+    const row = rows.find((candidate) => (fieldId ? candidate.fieldId === fieldId : candidate.addPrefix === prefix));
+    const stored = await onAdd(prefix, value, fieldId);
+    if (!stored || !row) return stored;
+    const others = rows.filter((candidate) => candidate.id !== row.id);
+    const next =
+      others.find((candidate) => !candidate.given && candidate.required) ??
+      others.find((candidate) => !candidate.given);
+    const requiredLeft = others.filter((candidate) => candidate.required && !candidate.given).length;
+    const sectionDone = others
+      .filter((candidate) => tabOfRow(candidate) === tabOfRow(row))
+      .every((candidate) => candidate.given);
+    const fresh = !row.given;
+    const kind = fresh && row.required && requiredLeft === 0 ? 'all' : fresh && sectionDone ? 'section' : 'saved';
+    const text =
+      kind === 'all'
+        ? copy.celebrateAll
+        : kind === 'section'
+          ? fill(copy.celebrateSection, { title: tabTitle(tabOfRow(row)) })
+          : `${fill(copy.celebrateSaved, { title: row.label })}${next ? ` ${fill(copy.celebrateNext, { title: next.label.toLowerCase() })}` : ''}`;
+    postConversationNotice({
+      kind,
+      text,
+      action: next ? { label: fill(copy.moveOn, { title: next.label }), run: () => goTo(next) } : undefined,
+    });
+    return stored;
+  }
+
+  const firstOpen = rows.find((row) => !row.given && row.required) ?? rows.find((row) => !row.given);
+  const index = TAB_IDS.indexOf(tab as (typeof TAB_IDS)[number]);
+  const visible = rows.filter((row) => tabOfRow(row) === tab);
+
   return (
-    <section aria-label="Our Business" className="wb-plan wb-tool-panel">
-      <div className="wb-panel-head">
-        <button
-          aria-controls="wb-business-list"
-          aria-expanded={open}
-          className="wb-collapse"
-          onClick={() => setOpen((value) => !value)}
-          type="button"
-        >
-          {open ? <ChevronDown aria-hidden="true" size={16} /> : <ChevronRight aria-hidden="true" size={16} />}
-          Help me understand our business
-        </button>
-        <p className="wb-hint">Tell me in the chat, or write it into a profile page below.</p>
-        <button className="wb-btn" onClick={() => setResult(assessBusiness(rows))} type="button">
-          Check I have enough
-        </button>
-      </div>
-      <CompletenessSummary
-        counts={countCompleteness(rows.map((row) => ({ required: row.required, state: businessState(row) })))}
-      />
-      <ul aria-label="What I know" className="wb-business" hidden={!open} id="wb-business-list">
-        {rows.map((row) => (
-          <li data-given={row.given ? 'true' : 'false'} key={row.id}>
-            {row.given ? <Check aria-hidden="true" size={14} /> : <Circle aria-hidden="true" size={14} />}
-            <span>
-              {row.label}
-              {row.why ? (
-                <button
-                  aria-expanded={explained === row.id}
-                  aria-label={`Why do you ask about ${row.label}?`}
-                  className="wb-why-btn"
-                  onClick={() => setExplained((current) => (current === row.id ? null : row.id))}
-                  type="button"
-                >
-                  <CircleHelp aria-hidden="true" size={14} />
-                </button>
-              ) : null}
+    <section aria-label="Our Business" className="wb-plan wb-tool-panel wx wx-business">
+      <div className="wx-tile wx-head">
+        <ProgressRing label={`${Math.round(percent)}%`} percent={percent} />
+        <div className="wx-head-text">
+          <h2>{copy.bizTitle}</h2>
+          <p>{copy.bizLead}</p>
+          <div className="wx-row-chips">
+            <span className="wx-tag" data-required="true">
+              {fill(copy.bizRequired, { n: counts.requiredDone, total: counts.requiredTotal })}
             </span>
-            <small>
-              {row.given
-                ? `${row.detail || 'Given'}${row.fieldId && !row.confirmed ? ' · waits for your approval' : ''}`
-                : row.required
-                  ? 'Needed'
-                  : 'Helpful'}
-            </small>
-            {row.given && row.fieldId ? <ChangeDetail onAdd={onAdd} row={row} /> : null}
-            {explained === row.id && row.why ? (
-              <p className="wb-why">
-                {row.why} <em>For example: {row.example}</em>
-              </p>
-            ) : null}
-            {!row.given && row.addPrefix !== null ? <AddDetail onAdd={onAdd} row={row} /> : null}
-            {!row.given && row.platformId && onAnswerPlatform ? (
-              <fieldset className="wb-detail-add wb-platform-answer" aria-label={`Is your business on ${row.label}?`}>
-                <button
-                  className="wb-btn"
-                  onClick={() => void onAnswerPlatform(row.platformId as string, 'PRESENT')}
-                  type="button"
-                >
-                  We are on it
-                </button>
-                <button
-                  className="wb-btn"
-                  onClick={() => void onAnswerPlatform(row.platformId as string, 'NOT_PRESENT')}
-                  type="button"
-                >
-                  Not on it
-                </button>
-              </fieldset>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {result ? (
-        <output className="wb-notice">
-          {result.enough ? (
-            <>I have enough to assess your digital marketing maturity. Press “Run my digital marketing assessment”.</>
-          ) : (
-            <>Not enough yet. Still needed: {result.missing.join(', ')}.</>
-          )}
-        </output>
-      ) : null}
-      <div className="wb-assess">
-        <button
-          className="wb-btn wb-btn-strong"
-          disabled={!result?.enough}
-          onClick={() => {
-            const scored = scoreMaturity(evidence.lines, evidence.platforms);
-            setAssessment(scored);
-            void onSaveMaturity?.(scored);
-          }}
-          type="button"
-        >
-          Run my digital marketing assessment
-        </button>
-        <button aria-disabled="true" className="wb-btn" onClick={(event) => event.preventDefault()} type="button">
-          Business maturity assessment · Coming soon
-        </button>
+            <span className="wx-tag">
+              {fill(copy.bizOptional, { n: counts.optionalDone, total: counts.optionalTotal })}
+            </span>
+          </div>
+        </div>
+        <div className="wx-head-actions">
+          <button
+            className="wx-button wx-primary"
+            onClick={() => (firstOpen ? goTo(firstOpen) : setTab('review'))}
+            type="button"
+          >
+            {copy.bizContinue}
+          </button>
+          <button
+            className="wx-button"
+            onClick={() =>
+              askInConversation(
+                'Please fill in what you can about my business from what I have told you. Show it to me before anything is saved.'
+              )
+            }
+            type="button"
+          >
+            {copy.bizFill}
+          </button>
+          <button
+            className="wx-button"
+            onClick={() => {
+              setResult(assessBusiness(rows));
+              setTab('review');
+            }}
+            type="button"
+          >
+            Check I have enough
+          </button>
+        </div>
       </div>
-      {assessment ? (
-        <MaturityReport result={assessment} />
-      ) : saved ? (
-        <MaturityReport assessedAt={saved.assessedAt} result={saved} />
-      ) : null}
+      <ExperienceTabs current={tab} label={copy.tabsLabel} onPick={(id) => setTab(id)} tabs={tabInfo} />
+      <div className="wx-panel" role="tabpanel">
+        {tab === 'accounts' ? (
+          (accounts ?? null)
+        ) : tab === 'review' ? (
+          <div className="wx-tile wx-card">
+            <h3>{copy.reviewTitle}</h3>
+            {counts.requiredDone === counts.requiredTotal ? (
+              <p>{copy.reviewReady}</p>
+            ) : (
+              <>
+                <p>{fill(copy.reviewMissing, { n: counts.requiredDone, total: counts.requiredTotal })}</p>
+                <ul className="wx-missing">
+                  {rows
+                    .filter((row) => row.required && businessState(row) !== 'done')
+                    .map((row) => (
+                      <li key={row.id}>
+                        <span>{row.label}</span>
+                        <button className="wx-button wx-small" onClick={() => goTo(row)} type="button">
+                          {fill(copy.reviewGo, { tab: tabTitle(tabOfRow(row)) })}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </>
+            )}
+            {result ? (
+              <output className="wb-notice">
+                {result.enough ? (
+                  <>
+                    I have enough to assess your digital marketing maturity. Press “Run my digital marketing
+                    assessment”.
+                  </>
+                ) : (
+                  <>Not enough yet. Still needed: {result.missing.join(', ')}.</>
+                )}
+              </output>
+            ) : null}
+            <div className="wb-assess">
+              <button
+                className="wb-btn wb-btn-strong"
+                disabled={!result?.enough}
+                onClick={() => {
+                  const scored = scoreMaturity(evidence.lines, evidence.platforms);
+                  setAssessment(scored);
+                  void onSaveMaturity?.(scored);
+                }}
+                type="button"
+              >
+                Run my digital marketing assessment
+              </button>
+              <button aria-disabled="true" className="wb-btn" onClick={(event) => event.preventDefault()} type="button">
+                Business maturity assessment · Coming soon
+              </button>
+            </div>
+            {assessment ? (
+              <MaturityReport result={assessment} />
+            ) : saved ? (
+              <MaturityReport assessedAt={saved.assessedAt} result={saved} />
+            ) : null}
+          </div>
+        ) : (
+          <ul aria-label="What I know" className="wb-business wx-fields" id="wb-business-list">
+            {visible.map((row) => (
+              <li data-given={row.given ? 'true' : 'false'} data-row={row.id} key={row.id}>
+                {row.given ? <Check aria-hidden="true" size={14} /> : <Circle aria-hidden="true" size={14} />}
+                <span>
+                  {row.label}
+                  {row.why ? (
+                    <button
+                      aria-expanded={explained === row.id}
+                      aria-label={`Why do you ask about ${row.label}?`}
+                      className="wb-why-btn"
+                      onClick={() => setExplained((current) => (current === row.id ? null : row.id))}
+                      type="button"
+                    >
+                      <CircleHelp aria-hidden="true" size={14} />
+                    </button>
+                  ) : null}
+                </span>
+                <small>
+                  {row.given
+                    ? `${row.detail || 'Given'}${row.fieldId && !row.confirmed ? ' · waits for your approval' : ''}`
+                    : row.required
+                      ? 'Needed'
+                      : 'Helpful'}
+                </small>
+                {row.given && row.fieldId ? <ChangeDetail onAdd={add} row={row} /> : null}
+                {explained === row.id && row.why ? (
+                  <p className="wb-why">
+                    {row.why} <em>For example: {row.example}</em>
+                  </p>
+                ) : null}
+                {!row.given && row.addPrefix !== null ? <AddDetail onAdd={add} row={row} /> : null}
+                {!row.given && row.platformId && onAnswerPlatform ? (
+                  <fieldset
+                    className="wb-detail-add wb-platform-answer"
+                    aria-label={`Is your business on ${row.label}?`}
+                  >
+                    <button
+                      className="wb-btn"
+                      onClick={() => void onAnswerPlatform(row.platformId as string, 'PRESENT')}
+                      type="button"
+                    >
+                      We are on it
+                    </button>
+                    <button
+                      className="wb-btn"
+                      onClick={() => void onAnswerPlatform(row.platformId as string, 'NOT_PRESENT')}
+                      type="button"
+                    >
+                      Not on it
+                    </button>
+                  </fieldset>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <StepArrows index={index} labels={TAB_IDS.map(tabTitle)} onGo={(next) => setTab(TAB_IDS[next])} />
     </section>
   );
 }
@@ -365,6 +436,7 @@ export function TunePanel({
   onOpenPage: (pageId: string) => void;
   onDecide: (id: string, accept: boolean) => void;
 }) {
+  const copy = useExperienceCopy();
   const result = pages.find((page) => page.kind === 'result');
   // A profile page with no lines yet has nothing to approve, so it is not "waiting".
   const waiting = pages.filter(
@@ -374,63 +446,163 @@ export function TunePanel({
       page.kind !== 'sheet' &&
       (page.kind !== 'profile' || (page.rows ?? 0) > 0)
   );
+  const approvals = checkpointApprovals(pages, tuning.length);
+  const targets = approvals.map((_, index) => checkpointPage(pages, index));
   return (
-    <section aria-label="Tune my performance" className="wb-plan wb-tool-panel wb-tune">
-      <div>
-        <h2 className="wb-step-title">How I am doing</h2>
-        {result ? (
-          <pre className="wb-measures">{result.text}</pre>
-        ) : (
-          <p className="wb-hint">Results appear here after your first posts go out.</p>
-        )}
-        {result ? (
-          <button className="wb-link" onClick={() => onOpenPage(result.id)} type="button">
-            Open the full result
+    <section aria-label="Tune my performance" className="wb-plan wb-tool-panel wb-tune wx wx-tune">
+      <div className="wx-grid wx-g3">
+        <div className="wx-tile wx-card">
+          <h2 className="wb-step-title">{copy.scoreDoing}</h2>
+          {result ? (
+            <pre className="wb-measures">{result.text}</pre>
+          ) : (
+            <p className="wb-hint">{copy.scoreDoingEmpty}</p>
+          )}
+          {result ? (
+            <button className="wb-link" onClick={() => onOpenPage(result.id)} type="button">
+              {copy.tuneOpen}
+            </button>
+          ) : null}
+        </div>
+        <div className="wx-tile wx-card">
+          <h2 className="wb-step-title">{copy.scoreSuggest}</h2>
+          {tuning.length === 0 ? (
+            <p className="wb-hint">{copy.scoreSuggestEmpty}</p>
+          ) : (
+            <ul className="wb-points">
+              {tuning.slice(0, 6).map((action) => (
+                <li key={action.id}>
+                  <strong>{action.title}</strong>
+                  {action.changes.map((change) => (
+                    <small className="wb-change" key={change}>
+                      {change}
+                    </small>
+                  ))}
+                  <span className="wb-actions">
+                    <button className="wb-btn" onClick={() => onDecide(action.id, true)} type="button">
+                      Approve {action.title}
+                    </button>
+                    <button className="wb-btn" onClick={() => onDecide(action.id, false)} type="button">
+                      Decline
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="wx-tile wx-card">
+          <h2 className="wb-step-title">{copy.scoreWaiting}</h2>
+          {waiting.length === 0 ? (
+            <p className="wb-hint">{copy.scoreWaitingEmpty}</p>
+          ) : (
+            <ul className="wb-points">
+              {waiting.slice(0, 8).map((page) => (
+                <li key={page.id}>
+                  <button className="wb-link" onClick={() => onOpenPage(page.id)} type="button">
+                    {page.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <QuestMap
+        approvals={approvals}
+        canOpen={targets.map((target) => target !== undefined)}
+        onOpen={(index) => {
+          const target = targets[index];
+          if (target) onOpenPage(target.id);
+        }}
+      />
+    </section>
+  );
+}
+
+const GOAL_TABS = ['goals', 'calendar', 'advanced'] as const;
+
+/** Set My Goals: a card for each skill, the week-by-week calendar (the plan table), and the goal sheet behind "Advanced view". */
+export function GoalsPanel({
+  goals,
+  calendar,
+  onAdvanced,
+}: {
+  goals: GoalLine[];
+  calendar: ReactNode;
+  onAdvanced: () => void;
+}) {
+  const copy = useExperienceCopy();
+  const [tab, setTab] = useState<(typeof GOAL_TABS)[number]>('goals');
+  const confirmed = goals.filter((goal) => goal.state === 'confirmed').length;
+  const labels = [copy.goalsTabGoals, copy.goalsTabCalendar, copy.goalsTabAdvanced];
+  const tabs = GOAL_TABS.map((id, index) => ({
+    id,
+    label: labels[index],
+    tone:
+      id === 'goals' && goals.length > 0
+        ? confirmed === goals.length
+          ? ('ok' as const)
+          : confirmed > 0
+            ? ('part' as const)
+            : ('none' as const)
+        : undefined,
+  }));
+  function pick(id: string) {
+    const next = id as (typeof GOAL_TABS)[number];
+    setTab(next);
+    if (next === 'advanced') onAdvanced();
+  }
+  return (
+    <section aria-label="Set My Goals" className="wx wx-goals">
+      <div className="wx-tile wx-head">
+        <ProgressRing
+          label={fill(copy.goalsApproved, { n: confirmed, total: goals.length })}
+          percent={goals.length ? (confirmed / goals.length) * 100 : 0}
+        />
+        <div className="wx-head-text">
+          <h2>{copy.goalsIncluded}</h2>
+          <p>{copy.goalsCardsLead}</p>
+        </div>
+        <div className="wx-head-actions">
+          <button
+            className="wx-button"
+            onClick={() =>
+              askInConversation(
+                'Please propose a goal for each of my skills. I will review them and approve the ones I like.'
+              )
+            }
+            type="button"
+          >
+            {copy.goalsAsk}
           </button>
+        </div>
+      </div>
+      <ExperienceTabs current={tab} label={copy.slideGoals} onPick={pick} tabs={tabs} />
+      <div className="wx-panel" role="tabpanel">
+        {tab === 'goals' ? (
+          <ul className="wx-skills">
+            {goals.map((goal) => (
+              <li data-state={goal.state} key={goal.label}>
+                <div>
+                  <b>{goal.label}</b>
+                  <span>
+                    {goal.state === 'confirmed' ? fill(copy.goalsMine, { goal: goal.text }) : copy.goalsWaiting}
+                  </span>
+                </div>
+                {goal.state === 'confirmed' ? (
+                  <Chip icon={<Check aria-hidden="true" size={14} />} tone="ok">
+                    {copy.goalsApprovedTag}
+                  </Chip>
+                ) : (
+                  <span className="wx-tag">{copy.goalsNotSet}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         ) : null}
-      </div>
-      <div>
-        <h2 className="wb-step-title">Changes I suggest</h2>
-        {tuning.length === 0 ? (
-          <p className="wb-hint">No changes to suggest yet. They appear after results come in.</p>
-        ) : (
-          <ul className="wb-points">
-            {tuning.slice(0, 6).map((action) => (
-              <li key={action.id}>
-                <strong>{action.title}</strong>
-                {action.changes.map((change) => (
-                  <small className="wb-change" key={change}>
-                    {change}
-                  </small>
-                ))}
-                <span className="wb-actions">
-                  <button className="wb-btn" onClick={() => onDecide(action.id, true)} type="button">
-                    Approve {action.title}
-                  </button>
-                  <button className="wb-btn" onClick={() => onDecide(action.id, false)} type="button">
-                    Decline
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div>
-        <h2 className="wb-step-title">Waiting for you</h2>
-        {waiting.length === 0 ? (
-          <p className="wb-hint">Nothing is waiting for your approval.</p>
-        ) : (
-          <ul className="wb-points">
-            {waiting.slice(0, 8).map((page) => (
-              <li key={page.id}>
-                <button className="wb-link" onClick={() => onOpenPage(page.id)} type="button">
-                  {page.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {tab === 'calendar' ? calendar : null}
+        {tab === 'advanced' ? <p className="wx-note">{copy.goalsAdvancedNote}</p> : null}
       </div>
     </section>
   );

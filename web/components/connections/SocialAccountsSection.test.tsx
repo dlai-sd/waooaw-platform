@@ -87,7 +87,7 @@ test('shows one card per platform the service declares, and says plainly when on
   expect(await screen.findByRole('heading', { name: 'Connect your social accounts' })).toBeInTheDocument();
   for (const name of ['Facebook', 'Instagram', 'YouTube', 'LinkedIn'])
     expect(screen.getByRole('heading', { name })).toBeInTheDocument();
-  expect(screen.getByText('Not available to connect yet.')).toBeInTheDocument();
+  expect(screen.getByText('Coming soon. I will let you know when this one opens.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Connect LinkedIn' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Connect through Facebook' })).toBeEnabled();
 });
@@ -261,4 +261,49 @@ test('the section stays out of the way for staff and when the list cannot be rea
   rerender(<SocialAccountsSection />);
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   expect(container).toBeEmptyDOMElement();
+});
+
+// WC205-R008: the journey version of the same cards.
+test('the journey version explains the three steps and says what I can see and never do, with Coming soon for a platform not open', async () => {
+  serve({ 'GET /platforms': fakeResponse(200, platforms), 'GET ': fakeResponse(200, [channel]) });
+  render(<SocialAccountsSection journey />);
+
+  expect(await screen.findByRole('heading', { name: 'Connect your accounts' })).toBeInTheDocument();
+  expect(screen.getByText('Authorise')).toBeInTheDocument();
+  expect(screen.getByText('Verify')).toBeInTheDocument();
+  expect(screen.getByText('I work')).toBeInTheDocument();
+  expect(screen.getByText(/never shows it to me/)).toBeInTheDocument();
+
+  const youtube = screen.getByRole('heading', { name: 'YouTube' }).closest('section') as HTMLElement;
+  expect(youtube).toHaveAttribute('data-state', 'connected');
+  expect(youtube).toHaveAttribute('data-platform', 'youtube');
+  expect(within(youtube).getByText('Connected')).toBeInTheDocument();
+  expect(within(youtube).getByText(/Your channel and video numbers/)).toBeInTheDocument();
+  expect(within(youtube).getByText(/Post, edit or delete anything/)).toBeInTheDocument();
+
+  const linkedin = screen.getByRole('heading', { name: 'LinkedIn' }).closest('section') as HTMLElement;
+  expect(linkedin).toHaveAttribute('data-state', 'soon');
+  expect(within(linkedin).getByText(/Coming soon/)).toBeInTheDocument();
+  expect(within(linkedin).queryByRole('list', { name: 'What I can see' })).not.toBeInTheDocument();
+});
+
+test('an account that was not connected before the visit is announced once in the conversation', async () => {
+  const { subscribeNotices } = await import('@/lib/conversation/notices');
+  const posted: string[] = [];
+  const stop = subscribeNotices((notice) => posted.push(notice.text));
+  serve({ 'GET /platforms': fakeResponse(200, platforms), 'GET ': fakeResponse(200, [page]) });
+  render(<SocialAccountsSection journey />);
+  await screen.findByRole('heading', { name: 'YouTube' });
+  await waitFor(() => expect(screen.getAllByRole('button', { name: 'Test connection' }).length).toBeGreaterThan(0));
+  expect(posted).toEqual([]);
+
+  serve({
+    'GET /platforms': fakeResponse(200, platforms),
+    'GET ': fakeResponse(200, [page, channel]),
+    [`POST /facebook/${page.id}/test`]: fakeResponse(200, { accountName: 'Acme Bakery Page', posts: [] }),
+  });
+  fireEvent.click(screen.getAllByRole('button', { name: 'Test connection' })[0]);
+
+  await waitFor(() => expect(posted).toEqual(['YouTube is connected. I can now see what its card says I can see.']));
+  stop();
 });

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-skin="pulse" data-theme="dark" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAOOAW agent workbench - wireframe</title>
+<link rel="stylesheet" href="../portal-skin-poc/styles.css">
+<link rel="stylesheet" href="wb.css">
+<script>
+  // Apply the saved skin and theme before first paint, the same keys as the other wireframes.
+  try {
+    var s = JSON.parse(localStorage.getItem('waooaw-poc2') || '{}');
+    if (s.skin) document.documentElement.dataset.skin = s.skin;
+    if (s.theme) document.documentElement.dataset.theme = s.theme;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div class="wb" id="wb" data-menu="on" data-dock="on">
+  <header class="wb-top">
+    <div class="wb-start">
+      <img src="../brand/waooaw-platform-logo.png" alt="WAOOAW">
+      <span class="tag">Wireframe, sample data</span>
+    </div>
+    <nav class="wb-nav" id="nav" aria-label="Agent workbench"></nav>
+    <div class="wb-end">
+      <select id="skin" aria-label="Skin"><option value="classic">Classic</option><option value="pulse">Pulse</option><option value="sunrise">Sunrise</option></select>
+      <select id="theme" aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+      <div class="wb-tools" role="group" aria-label="Show or hide parts of the page">
+        <button type="button" class="wb-iconbtn" id="t-menu" aria-pressed="true" aria-label="Menu" title="Menu"></button>
+        <button type="button" class="wb-iconbtn" id="t-dock" aria-pressed="true" aria-label="Conversation" title="Conversation"></button>
+      </div>
+      <label class="wb-stop" title="Pauses all work at once"><input type="checkbox" aria-label="Emergency Stop"><span>Emergency Stop</span></label>
+    </div>
+  </header>
+
+  <nav class="wb-rail" id="rail" aria-label="Main"></nav>
+
+  <main class="wb-main" id="main" tabindex="-1">
+    <section class="wb-view" id="v-who" aria-label="Who am I"></section>
+    <section class="wb-view" id="v-business" aria-label="Our Business"></section>
+    <section class="wb-view" id="v-goals" aria-label="Set My Goals"></section>
+    <section class="wb-view" id="v-tune" aria-label="Tune my performance"></section>
+  </main>
+
+  <aside class="wb-dock" id="dock" aria-label="Conversation">
+    <div class="wb-burst" id="burst" aria-hidden="true"></div>
+    <div class="wb-dh">
+      <div class="ident"><span class="badge dma m-marketing"></span><div><b id="dock-name">Your Digital Marketing expert</b><div class="small muted">Digital Marketing</div></div></div>
+      <label class="wb-sw" title="Celebrate real milestones with a small animation"><input type="checkbox" id="celebrate" checked> Celebrations</label>
+    </div>
+    <div class="wb-convo" id="convo" aria-live="polite"></div>
+    <form class="wb-compose" id="compose"><input type="text" id="compose-input" placeholder="Tell me about your business" aria-label="Message me"><button class="btn primary" type="submit">Send</button></form>
+  </aside>
+</div>
+<script src="wb.js"></script>
+</body>
+</html>

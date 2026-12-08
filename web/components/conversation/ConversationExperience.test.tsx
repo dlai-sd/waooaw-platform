@@ -1067,7 +1067,8 @@ describe('ConversationExperience', () => {
       expect(screen.queryByText('Work with your professional')).not.toBeInTheDocument();
       expect(screen.queryByText('Conversation')).not.toBeInTheDocument();
       expect(screen.queryByText('Record a message')).not.toBeInTheDocument();
-      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+      // The only checkbox is the Celebrations switch (WC205-R011); nothing else is a toggle in the header.
+      expect(screen.getAllByRole('checkbox').map((box) => box.parentElement?.textContent)).toEqual(['Celebrations']);
       const draft = screen.getByLabelText('Message your professional');
       expect(screen.getByText('Sections row').compareDocumentPosition(draft)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       expect(screen.getByText('Enter sends · Alt+Enter new line')).toBeVisible();
