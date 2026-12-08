@@ -42,8 +42,8 @@ AUTONOMOUS_HALT: false
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
 Last update: 2026-12-08 — WC-203 Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards delivered
-Latest completed sprint: WC-203 — Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards (PR #708 merged as 2ac91848cb)
-Latest recorded Work Contract: WC-203 — Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards (merged PR #708)
+Latest completed sprint: WC-203 — Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards (PR #710 merged as 0659079bb0)
+Latest recorded Work Contract: WC-204 — Fixes From The Demo Synthetic Customer Walk, And Landing Page Polish (merged PR #709)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 60 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)
