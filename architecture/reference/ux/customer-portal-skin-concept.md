@@ -2,7 +2,7 @@
 
 **Document type:** Architecture Reference - UX design concept
 **Office:** Platform IT Expert (INST-010), with the Founder
-**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200, WC-201 and WC-202. The rules it changes are in `customer-portal-skin-amendment.md`, `customer-portal-layout-amendment.md` and `customer-portal-layout-choices-amendment.md`
+**Status:** Approved in direction by the Founder, 2026-12-07. Built by WC-200 to WC-203. The rules it changes are in `customer-portal-skin-amendment.md`, `customer-portal-layout-amendment.md`, `customer-portal-layout-choices-amendment.md` and `customer-portal-appearance-account-amendment.md`
 **Wireframe:** `portal-skin-poc/index.html` (static, sample data, design reference only, never shipped)
 
 ## 1. Concept
@@ -72,7 +72,7 @@ Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo
 
 The Founder reviewed a second wireframe (`portal-layout-poc/`) that goes beyond colour. Its guiding idea is that **there is one kind of person**: a Founder or staff member is a person who has more screens, so one look and one set of personal choices apply to every signed-in screen. Built now: the skin on every signed-in shell, one **My look and feel** entry at the bottom of the left menu (skin, theme, palette, language, density, reduce motion), **Comfortable or Compact** density as a personal choice with screen suggestions that never override it, **completeness** (done of total, required and optional apart, drafts waiting for the person counted as waiting, never done) on Our Business and the publish checklist, and **section tabs** that keep long pages from scrolling (Settings first).
 
-Colour rule for the new parts: completeness uses the accent, pending orange and a neutral tone, never evidence green and never red. Built by WC-202: see section 11. Still planned: saving the choices to the account (WC-203), the first-visit wizard, and more screens on the edit surface (WC-204).
+Colour rule for the new parts: completeness uses the accent, pending orange and a neutral tone, never evidence green and never red. Built by WC-202: see section 11. Saving the choices to the account and the first-visit welcome are built by WC-203: see section 12.
 
 ## 11. Layout choices, the edit surface and the written guide (WC-202)
 
@@ -82,4 +82,14 @@ Four more personal choices sit in My look and feel under **Layout**: where the c
 
 **The guide is written, not generated.** The Founder was sceptical of a guide that talks, so the first release is a short card per screen, chosen by the route, with no model, no cost and no figure that is not on the screen. It can be hidden and brought back, and it is the only thing a person sees when they choose Guide only. A guide that answers questions would be a separate decision on cost and governance.
 
-**Limits.** The cards exist for six screens only. The ten non-English translations need a native review. The workbench of a professional keeps its right-hand rail. Saving the choices to the account is WC-203. Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run.
+**Limits.** The cards exist for six screens only. The ten non-English translations need a native review. The workbench of a professional keeps its right-hand rail. Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run.
+
+## 12. Saved to the account, a first-visit welcome, more guide cards (WC-203)
+
+**Follows the person.** The look and layout choices are now also kept on the account, in a small table of their own keyed by the signed-in person, so they follow a person to a new phone or laptop. Because it belongs to the person and not to a customer workspace, the Founder and every staff member have it too. The cookies stay: they paint the first frame, and they are what works if the account cannot be reached. When a person arrives, the account wins and is applied live; when the account is empty, this browser's choices are sent up once, so nobody loses what they set.
+
+**A welcome, once.** A person who has chosen nothing is offered three short steps (skin, colour, layout) on the shared edit surface. It can be skipped at every step, never blocks the page, and is not shown again on any device. Someone who already set a look is never shown it.
+
+**More guide cards.** The written guide now covers Profile, Billing, Staff access, Providers, Operations, Money and Sales, Key Vault and the Founder home, in the same plain words, with no figure and no model.
+
+**Limits.** The saving does nothing on an environment until the Founder starts the database update there; the browser keeps working as before. The ten non-English translations need a native review. Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run.
