@@ -1180,6 +1180,10 @@ builder.Services.AddSingleton<IPortalAppearanceStore>(services => new PostgresPo
     employmentRelationshipConn,
     services.GetRequiredService<TimeProvider>()
 ));
+builder.Services.AddSingleton<IExpertNameStore>(services => new PostgresExpertNameStore(
+    employmentRelationshipConn,
+    services.GetRequiredService<TimeProvider>()
+));
 builder.Services.AddSingleton<RealWorkArtifactService>();
 builder.Services.AddSingleton<IDecisionSpaceVersions, WorkspaceDecisionSpaceVersions>();
 builder.Services.AddScoped<RealWorkDecisionService>();

@@ -1698,6 +1698,45 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/v1/employment/relationships/{relationshipId}/expert-name:
+    parameters:
+      - $ref: "#/components/parameters/RelationshipId"
+    get:
+      tags: [Employment]
+      summary: Get the name the customer gave the professional of this hire
+      description: |
+        Answers the family name WOW-DMA with isDefault true when the customer has chosen none.
+      operationId: getRelationshipExpertName
+      responses:
+        "200":
+          description: The saved name, or the family name when none is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelationshipExpertNameV1" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Employment]
+      summary: Replace the name the customer gave the professional of this hire
+      description: |
+        Two to twenty-four characters: letters and digits of any script, spaces, full stops, apostrophes and hyphens,
+        starting with a letter or digit. Anything else is refused and nothing is saved.
+      operationId: replaceRelationshipExpertName
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReplaceRelationshipExpertNameRequestV1" }
+      responses:
+        "200":
+          description: The name now saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelationshipExpertNameV1" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /api/v1/employment/relationships/{relationshipId}/handoffs:
     post:
       tags: [Employment]
@@ -6456,6 +6495,25 @@ components:
       properties:
         schemaVersion: { type: string, const: "1" }
         appearance: { type: string, maxLength: 512 }
+
+    RelationshipExpertNameV1:
+      type: object
+      additionalProperties: false
+      required: [name, isDefault]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 24 }
+        isDefault: { type: boolean, description: True when the customer has chosen no name and the family name is answered }
+
+    ReplaceRelationshipExpertNameRequestV1:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 24
+          description: Letters, marks and digits of any script, spaces, full stops, apostrophes and hyphens, starting with a letter or digit; checked on the server
 
     RelationshipWorkspacePreferencesV1:
       type: object
