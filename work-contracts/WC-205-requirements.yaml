@@ -1,18 +1,18 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-205
 contract_path: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md
-contract_digest: 09d53fbcb76854580508b48f2e8b2dbbb2b4816d50cfbb76f7fc196a22e37a7a
+contract_digest: 164ac3a55c068ec1715d6964fb974b5d189346d7c7af36a0ab2959864fce9481
 implementation_scope: true
-result: PLANNED
+result: QUALIFIED
 
 requirement_defaults: &defaults
   component_owner: Platform IT Expert (INST-010)
   evidence_class: 'One Docker gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, the .NET suite and CSharpier, the init-chain lint, the WC-123 manifest digest test, ledger check)'
   initial_state: new
-  dependencies: 'Founder authorization of the build in a session (not yet given); Founder review and merge; the Founder starts the Demo deployment, the Demo database update and the read-back walk'
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-08); Founder review and merge; the Founder starts the Demo deployment, the Demo database update and the read-back walk'
   residual_risk: 'The walk against the deployed build is a Founder-started Demo read-back and is not claimed here; stages with no approval record wait for a later contract; the ten non-English translations need native review; the cause of the failed professional replies is a separate defect'
   completion_rule: 'The single gate passes at the head recorded in the pull request body'
-  result: PLANNED
+  result: PASS
 
 requirements:
   - <<: *defaults
@@ -22,6 +22,7 @@ requirements:
     test_path_or_plan: 'Real PostgreSQL test applying the file twice as the job does and reading as two tenants; init-chain lint in the Docker Python runner'
     evidence_refs:
       - infrastructure/postgres/init/99zzzzzzzz-wc205-01-expert-name.sql
+      - tests/business-platform.Tests/ExpertNamePostgresTests.cs
 
   - <<: *defaults
     requirement_id: WC205-R002
@@ -29,6 +30,9 @@ requirements:
     observable_outcome: 'GET and PUT of the expert name validate 2 to 24 allowed characters on the server, refuse anything else and save nothing, answer with the default when unset, and are described in the platform OpenAPI document without changing any existing path or schema; the WC-123 manifest digest is refreshed and its test passes'
     test_path_or_plan: 'C# unit tests of the validation and the controller; full .NET suite; tests/pipeline/test_wc123_impact_manifest.py'
     evidence_refs:
+      - src/business-platform/Services/ExpertName.cs
+      - src/business-platform/Controllers/ExpertNameController.cs
+      - tests/business-platform.Tests/ExpertNameTests.cs
       - architecture/reference/api-specs/business-platform.openapi.yaml
       - work-contracts/WC-123-impact-manifest.yaml
 
@@ -38,7 +42,12 @@ requirements:
     observable_outcome: 'A same-origin route and the naming step: the name is chosen as the first step of Who am I with the family default and suggestions, is skippable, can be changed with Rename me, and is shown in the header, the greetings and the conversation beside the profession title; a failed save is silent'
     test_path_or_plan: 'Route and component tests'
     evidence_refs:
-      - web/components/customer-workbench/CustomerWorkbench.tsx
+      - web/lib/workbench/expert.ts
+      - web/lib/workbench/expert.test.tsx
+      - web/app/api/relationships/[relationshipId]/expert-name/route.ts
+      - web/app/api/relationships/[relationshipId]/expert-name/route.test.ts
+      - web/components/customer-workbench/WhoAmISlides.tsx
+      - web/components/customer-workbench/WhoAmISlides.test.tsx
 
   - <<: *defaults
     requirement_id: WC205-R004
@@ -46,7 +55,8 @@ requirements:
     observable_outcome: 'Every workbench text is the professional speaking as I to you, warm and truthful; no remaining workbench text speaks of the agent in the third person'
     test_path_or_plan: 'Component tests of the texts and a scan test for third-person wording; author review for truth against the platform'
     evidence_refs:
-      - web/lib/i18n.ts
+      - web/lib/workbench/experience-copy.en.ts
+      - web/lib/workbench/experience-copy.ts
 
   - <<: *defaults
     requirement_id: WC205-R005
@@ -54,7 +64,9 @@ requirements:
     observable_outcome: 'Who am I has five slides with one forward control (round arrows, progress dots, position line); no page shows two next actions; the welcome panel has a close icon and leaves a slim header'
     test_path_or_plan: 'Component tests of the slides, the single forward control and the close icon'
     evidence_refs:
-      - web/components/customer-workbench/CustomerWorkbench.tsx
+      - web/components/customer-workbench/WhoAmISlides.tsx
+      - web/components/customer-workbench/ExperienceParts.tsx
+      - web/components/customer-workbench/WhoAmISlides.test.tsx
 
   - <<: *defaults
     requirement_id: WC205-R006
@@ -62,7 +74,9 @@ requirements:
     observable_outcome: 'The Induction slide shows seven stages in a circle whose state comes from real progress and each opens its real page; the first, Goals and promises slides are as approved in the wireframe; the Emergency Stop explanation is decorative and inoperable'
     test_path_or_plan: 'Component tests of the stage state and the inoperable decoration'
     evidence_refs:
-      - web/components/customer-workbench/CustomerWorkbench.tsx
+      - web/components/customer-workbench/WhoAmISlides.tsx
+      - web/lib/workbench/experience.ts
+      - web/lib/workbench/experience.test.ts
 
   - <<: *defaults
     requirement_id: WC205-R007
@@ -70,8 +84,8 @@ requirements:
     observable_outcome: 'Our Business shows a completeness header and tabs Basics, Market, Money, Online, Connect accounts and Review with round-arrow navigation; every existing field stays editable with the same checks and required items stay marked'
     test_path_or_plan: 'Component tests of the tabs, the counts and the unchanged editing'
     evidence_refs:
-      - web/components/customer-workbench/PlanTable.tsx
-      - web/components/customer-workbench/EditorTabs.tsx
+      - web/components/customer-workbench/ToolPanels.tsx
+      - web/components/customer-workbench/ToolPanels.test.tsx
 
   - <<: *defaults
     requirement_id: WC205-R008
@@ -81,6 +95,7 @@ requirements:
     evidence_refs:
       - web/components/connections/SocialAccountsSection.tsx
       - web/components/connections/SocialAccountsSection.test.tsx
+      - web/components/connections/useConnectedAccounts.ts
 
   - <<: *defaults
     requirement_id: WC205-R009
@@ -89,6 +104,8 @@ requirements:
     test_path_or_plan: 'Component tests; author review that no new write call exists'
     evidence_refs:
       - web/components/customer-workbench/ToolPanels.tsx
+      - web/lib/workbench/experience.ts
+      - web/components/customer-workbench/CustomerWorkbench.tsx
 
   - <<: *defaults
     requirement_id: WC205-R010
@@ -96,7 +113,9 @@ requirements:
     observable_outcome: 'Tune my performance shows the scorecard with empty states and the quest map; a checkpoint is lit and stamped only when its approval exists, a stage with no record shows Coming up, the map never advances itself and the sample-play control is absent; the pull request lists the live checkpoints'
     test_path_or_plan: 'Component tests with and without approval records; a test that no play control is rendered'
     evidence_refs:
-      - web/components/customer-workbench/ToolPanels.tsx
+      - web/components/customer-workbench/QuestMap.tsx
+      - web/components/customer-workbench/QuestMap.test.tsx
+      - web/lib/workbench/experience.test.ts
 
   - <<: *defaults
     requirement_id: WC205-R011
@@ -104,7 +123,10 @@ requirements:
     observable_outcome: 'The conversation posts a confirmation with a short animation for real events only, with a move-on button, folds repeated failed replies into one calm line with Retry, has a Celebrations switch, plays no sound, runs at most two seconds, stops under reduced motion and never covers Emergency Stop'
     test_path_or_plan: 'Component and stylesheet contract tests'
     evidence_refs:
-      - web/components/customer-workbench/PanelChrome.tsx
+      - web/components/conversation/ConversationNotices.tsx
+      - web/components/conversation/ConversationNotices.test.tsx
+      - web/components/conversation/FailedFold.test.ts
+      - web/tests/contracts/wc205-workbench-css.test.ts
 
   - <<: *defaults
     requirement_id: WC205-R012
@@ -112,7 +134,8 @@ requirements:
     observable_outcome: 'A head, neck and collar avatar of the Digital Marketing professional, cut from the existing family picture, is used in the workbench and conversation in every skin and theme'
     test_path_or_plan: 'Component test that the avatar renders; visual check by the author'
     evidence_refs:
-      - architecture/reference/ux/workbench-poc/dma-avatar.png
+      - web/public/agents/dma-avatar.png
+      - web/components/customer-workbench/ExpertIdentity.tsx
 
   - <<: *defaults
     requirement_id: WC205-R013
@@ -120,7 +143,9 @@ requirements:
     observable_outcome: 'Every changed visible string exists in all eleven locales, right-to-left layout holds, controls keep accessible names, keyboard operation and visible focus, targets are at least 44 px, contrast is at least 4.5:1 and nothing scrolls sideways at 360 px'
     test_path_or_plan: 'The existing i18n completeness tests, component tests and a stylesheet contract test'
     evidence_refs:
-      - web/lib/i18n.ts
+      - web/lib/workbench/experience-copy.translations.ts
+      - web/lib/workbench/experience-copy.translations.test.ts
+      - web/tests/contracts/wc205-workbench-css.test.ts
 
   - <<: *defaults
     requirement_id: WC205-R014
@@ -128,7 +153,8 @@ requirements:
     observable_outcome: 'No existing endpoint, schema, route, menu order, dependency or font changed; Emergency Stop and the status colours are unchanged; the new stylesheets hold no hard-coded status colour'
     test_path_or_plan: 'Stylesheet contract test; author review of the diff'
     evidence_refs:
-      - web/package.json
+      - web/tests/contracts/wc205-workbench-css.test.ts
+      - web/app/(application)/workbench-experience.css
 
   - <<: *defaults
     requirement_id: WC205-R015

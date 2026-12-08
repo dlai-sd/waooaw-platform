@@ -6,8 +6,8 @@
 |---|---|
 | Work Contract | WC-205 |
 | Office | Platform IT Expert (INST-010), Skill 16 (Next.js Conversational Experience Engineering) and Skill 4 (Code Implementation) |
-| Status | **CONTRACT WRITTEN. IMPLEMENTATION NOT YET AUTHORIZED.** No `src/` or `web/` code is written until the Founder authorizes the build in a session. The wireframe in `architecture/reference/ux/workbench-poc/` is a design input only and is committed with this contract |
-| Founder assignment | Current conversation, 2026-12-08: "yes please. write work contract with required constitutional ammendments. Follow all my instructiosn i gave you for creation and implementation of earlier new work contract." The wireframe was approved with "i am happy with this wireframe" |
+| Status | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority And Scope. The wireframe in `architecture/reference/ux/workbench-poc/` is a design input only and is committed with this contract |
+| Founder assignment | Current conversation, 2026-12-08: "yes please. write work contract with required constitutional ammendments. Follow all my instructiosn i gave you for creation and implementation of earlier new work contract." The wireframe was approved with "i am happy with this wireframe". The build was authorized with "i approve" |
 | Roadmap note | Not an item of `ROADMAP.md` (Founder Resolution FR-006). It continues WC-200 to WC-204. `ROADMAP.md` is not edited. The Founder asked for it by name |
 | Baseline | `origin/main` at `19f1186a` (merge of pull request #711, which carried WC-204) |
 | Requirement ledger | [WC-205-requirements.yaml](./WC-205-requirements.yaml) |
@@ -55,13 +55,16 @@ Out of scope, each a stop condition if it appears necessary:
 
 The workbench already has pages for events, the month theme, week themes, posts and goals, each with its own approval path (WC-197). Implementation first reads which of the eight checkpoints have an approval record behind them today. A checkpoint with a record shows its real state. A checkpoint without one shows "Coming up" and never lights. The result is written into the pull request so the Founder sees which checkpoints are live and which wait for a later contract.
 
+**Result of that check (recorded at implementation).** Four checkpoints have a record behind them today and are live: Study events (the events page), Master theme (the month theme page), Plan each post (the week theme pages) and Release gate (the post pages, locked by the customer). Review and tune is live only as "waiting", when the platform holds changes for the customer to decide. Three checkpoints have no approval record today and show "Coming up": Write the story, Create content and Post on schedule. A later contract adds their records.
+
 ### Assumptions the Founder may reverse
 
 | # | Assumption | Why |
 |---|---|---|
 | A1 | Naming is encouraged and skippable, never required before a Hire or Trial can finish | The Founder wants an eager agent, not a blocker (WC-203 decision on gates) |
 | A2 | A stage waits for the customer indefinitely, with no reminder | "Nothing goes out without your yes" |
-| A3 | The workbench text names only the ways to reach the professional that exist today. The wireframe's "on your phone through WhatsApp" is a placeholder; the Founder confirms the real channels before merge | C-049 honesty |
+| A3 | The workbench text names only the ways to reach the professional that exist today. The wireframe's "on your phone through WhatsApp" is a placeholder and is **not** shipped: the build says "You can talk to me any time in the conversation beside this page." The Founder may ask for the real channels to be named | C-049 honesty |
+| A4 | "Let me fill what I can" puts a request in the conversation box for the customer to read and send. Nothing is drafted or saved for the customer by the button itself | Human Override (C-001) |
 
 ## Constitutional Changes Required
 

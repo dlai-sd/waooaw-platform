@@ -104,10 +104,10 @@ Four more personal choices sit in My look and feel under **Layout**: where the c
 
 **Limits.** The walk against the deployed fix is a Founder-started Demo read-back. Founder-only screens and the edit surface on Our Business stay uncovered.
 
-## 14. The agent workbench, repainted (WC-205, planned)
+## 14. The agent workbench, repainted (WC-205)
 
 **What the Founder approved.** A wireframe of the four workbench pages, kept in `workbench-poc/` as the design source. The professional introduces itself and the customer names it (the family default is WOW-DMA). Who am I becomes five slides: a three-step flow, a seven-stage lifecycle circle, a goals circle, my monthly rhythm as a quest map, and my promises. Our Business becomes a wizard with a completeness header, and its account connections become a journey with brand colours when connected and "Coming soon" for platforms not open yet. Set My Goals shows goal cards, and Tune my performance a scorecard.
 
 **The idea that ties it together.** At every stage of the month I prepare my work, you review and approve it, and your stamp lets me move on. The quest map shows only approvals that really exist. The conversation reacts to real events with a short confirmation, even when you are not typing there. Everything is written as "I" speaking to "you".
 
-**Limits.** Contract and wireframe only so far; the build waits for the Founder's authorization. Stages with no approval record today stay "Coming up". The sample-play control and the placeholder platforms in the wireframe are not shipped.
+**Limits.** Stages with no approval record today stay "Coming up": Write the story, Create content and Post on schedule wait for a later contract; the other checkpoints are live. The sample-play control and the placeholder platforms and WhatsApp wording in the wireframe are not shipped. The ten non-English translations need native review.
