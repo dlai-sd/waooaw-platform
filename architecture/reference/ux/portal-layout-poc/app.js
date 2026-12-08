@@ -68,7 +68,7 @@
   var full = null;      // { step }
   var working = {};
   var dismissed = {};
-  var cardIdx = {};
+  var cardIdx = new Map();
   var agentMsgs = [];
   var guideMsgs = [];
   var seeded = {};
@@ -374,7 +374,7 @@
     if (S.voice !== 'both') { slot.innerHTML = ''; return; }
     var cards = guideCards();
     if (!cards.length) { slot.innerHTML = '<div class="lx-showtips"><button type="button" class="lx-ghost" data-showtips>' + icon('spark') + ' Show tips again</button></div>'; return; }
-    var idx = (cardIdx[view] || 0) % cards.length, c = cards[idx];
+    var idx = (cardIdx.get(view) || 0) % cards.length, c = cards[idx];
     slot.innerHTML = '<div class="lx-card ' + (c.cls || '') + '" role="region" aria-label="Guide tip"><div class="lx-card-top">' + icon('spark') + '<b>' + esc(c.type) + '</b><span>' + (idx + 1) + ' of ' + cards.length + '</span><button type="button" class="lx-ghost" data-dismiss="' + esc(c.id) + '" aria-label="Dismiss tip">' + icon('x') + '</button></div><p>' + esc(c.text) + '</p><div class="lx-card-actions">' +
       (c.act ? '<button type="button" class="btn small tonal" ' + (c.act.open ? 'data-edit="' + c.act.open + '"' : c.act.go ? 'data-go="' + c.act.go + '"' : 'data-fill="' + c.act.fill + '"') + '>' + esc(c.act.label) + '</button>' : '') +
       (cards.length > 1 ? '<button type="button" class="btn small" data-nexttip>Next tip</button>' : '') + '</div></div>';
@@ -553,10 +553,10 @@
     if ((el = t.closest('[data-tab]'))) { var tb = el.dataset.tab.split(':'); gotoSection(tb[0], Number(tb[1])); return; }
     if ((el = t.closest('[data-wz]'))) { wizardStep(keyOfView(), el.dataset.wz); return; }
     if ((el = t.closest('[data-walk]'))) { wizardNow[el.dataset.walk] = true; sec[el.dataset.walk] = 0; edit = null; renderAll(); return; }
-    if ((el = t.closest('[data-flt]'))) { var f = el.dataset.flt.split(':'); flt[f[0]] = f[1]; renderAll(); return; }
-    if ((el = t.closest('[data-gofilter]'))) { var g = el.dataset.gofilter.split(':'); flt[g[0]] = g[1]; return; }
-    if ((el = t.closest('[data-closeedit]'))) { closeEdit(); return; }
-    if ((el = t.closest('[data-save]'))) {
+    if ((el = t.closest('[data-flt]'))) { var f = el.dataset.flt.split(':'); if (Object.prototype.hasOwnProperty.call(flt, f[0])) flt[f[0]] = f[1]; renderAll(); return; }
+    if ((el = t.closest('[data-gofilter]'))) { var g = el.dataset.gofilter.split(':'); if (Object.prototype.hasOwnProperty.call(flt, g[0])) flt[g[0]] = g[1]; return; }
+    if (t.closest('[data-closeedit]')) { closeEdit(); return; }
+    if (t.closest('[data-save]')) {
       var v2 = $('#ed-input').value.trim();
       if (!v2) { $('#ed-input').focus(); return; }
       setStatus(edit.key, edit.id, 'done', v2); var kk = edit.key; edit = null; checkCelebrate(kk); renderAll(); return;
@@ -567,7 +567,7 @@
     if ((el = t.closest('[data-spot]'))) { spotOpen = spotOpen === el.dataset.spot ? null : el.dataset.spot; renderView(); return; }
     if (spotOpen && !t.closest('.lx-pop')) { spotOpen = null; renderView(); }
     if ((el = t.closest('[data-dismiss]'))) { dismissed[el.dataset.dismiss] = true; renderGuideStrip(); return; }
-    if (t.closest('[data-nexttip]')) { cardIdx[view] = (cardIdx[view] || 0) + 1; renderGuideStrip(); return; }
+    if (t.closest('[data-nexttip]')) { cardIdx.set(view, (cardIdx.get(view) || 0) + 1); renderGuideStrip(); return; }
     if (t.closest('[data-showtips]')) { dismissed = {}; renderGuideStrip(); return; }
     if ((el = t.closest('[data-go]'))) { location.hash = '#' + el.dataset.go; return; }
     if ((el = t.closest('[data-q]'))) {
