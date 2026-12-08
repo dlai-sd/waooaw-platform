@@ -1,0 +1,159 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-205
+contract_path: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md
+contract_digest: 09d53fbcb76854580508b48f2e8b2dbbb2b4816d50cfbb76f7fc196a22e37a7a
+implementation_scope: true
+result: PLANNED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'One Docker gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, the .NET suite and CSharpier, the init-chain lint, the WC-123 manifest digest test, ledger check)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in a session (not yet given); Founder review and merge; the Founder starts the Demo deployment, the Demo database update and the read-back walk'
+  residual_risk: 'The walk against the deployed build is a Founder-started Demo read-back and is not claimed here; stages with no approval record wait for a later contract; the ten non-English translations need native review; the cause of the failed professional replies is a separate defect'
+  completion_rule: 'The single gate passes at the head recorded in the pull request body'
+  result: PLANNED
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC205-R001
+    source: 'WC-205 Canonical Requirement Index, R001'
+    observable_outcome: 'One row per hire in business.relationship_expert_name owned by bp_owner with forced row security by tenant, created idempotently by an update-job file that passes the init-chain lint; a default name is used when no row exists'
+    test_path_or_plan: 'Real PostgreSQL test applying the file twice as the job does and reading as two tenants; init-chain lint in the Docker Python runner'
+    evidence_refs:
+      - infrastructure/postgres/init/99zzzzzzzz-wc205-01-expert-name.sql
+
+  - <<: *defaults
+    requirement_id: WC205-R002
+    source: 'WC-205 Canonical Requirement Index, R002'
+    observable_outcome: 'GET and PUT of the expert name validate 2 to 24 allowed characters on the server, refuse anything else and save nothing, answer with the default when unset, and are described in the platform OpenAPI document without changing any existing path or schema; the WC-123 manifest digest is refreshed and its test passes'
+    test_path_or_plan: 'C# unit tests of the validation and the controller; full .NET suite; tests/pipeline/test_wc123_impact_manifest.py'
+    evidence_refs:
+      - architecture/reference/api-specs/business-platform.openapi.yaml
+      - work-contracts/WC-123-impact-manifest.yaml
+
+  - <<: *defaults
+    requirement_id: WC205-R003
+    source: 'WC-205 Canonical Requirement Index, R003'
+    observable_outcome: 'A same-origin route and the naming step: the name is chosen as the first step of Who am I with the family default and suggestions, is skippable, can be changed with Rename me, and is shown in the header, the greetings and the conversation beside the profession title; a failed save is silent'
+    test_path_or_plan: 'Route and component tests'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R004
+    source: 'WC-205 Canonical Requirement Index, R004'
+    observable_outcome: 'Every workbench text is the professional speaking as I to you, warm and truthful; no remaining workbench text speaks of the agent in the third person'
+    test_path_or_plan: 'Component tests of the texts and a scan test for third-person wording; author review for truth against the platform'
+    evidence_refs:
+      - web/lib/i18n.ts
+
+  - <<: *defaults
+    requirement_id: WC205-R005
+    source: 'WC-205 Canonical Requirement Index, R005'
+    observable_outcome: 'Who am I has five slides with one forward control (round arrows, progress dots, position line); no page shows two next actions; the welcome panel has a close icon and leaves a slim header'
+    test_path_or_plan: 'Component tests of the slides, the single forward control and the close icon'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R006
+    source: 'WC-205 Canonical Requirement Index, R006'
+    observable_outcome: 'The Induction slide shows seven stages in a circle whose state comes from real progress and each opens its real page; the first, Goals and promises slides are as approved in the wireframe; the Emergency Stop explanation is decorative and inoperable'
+    test_path_or_plan: 'Component tests of the stage state and the inoperable decoration'
+    evidence_refs:
+      - web/components/customer-workbench/CustomerWorkbench.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R007
+    source: 'WC-205 Canonical Requirement Index, R007'
+    observable_outcome: 'Our Business shows a completeness header and tabs Basics, Market, Money, Online, Connect accounts and Review with round-arrow navigation; every existing field stays editable with the same checks and required items stay marked'
+    test_path_or_plan: 'Component tests of the tabs, the counts and the unchanged editing'
+    evidence_refs:
+      - web/components/customer-workbench/PlanTable.tsx
+      - web/components/customer-workbench/EditorTabs.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R008
+    source: 'WC-205 Canonical Requirement Index, R008'
+    observable_outcome: 'Connect accounts shows the three-step journey and one card per registry platform with brand colour when connected, what I can see and never do, last verified, test connection, confirmed disconnect and Coming soon; state is also said in text and an icon; the connect and disconnect calls are unchanged'
+    test_path_or_plan: 'Component tests of each state and an unchanged-calls test'
+    evidence_refs:
+      - web/components/connections/SocialAccountsSection.tsx
+      - web/components/connections/SocialAccountsSection.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R009
+    source: 'WC-205 Canonical Requirement Index, R009'
+    observable_outcome: 'Set My Goals shows goal cards per skill, a calendar view and an Advanced view with the existing goal sheet read only; no new write path'
+    test_path_or_plan: 'Component tests; author review that no new write call exists'
+    evidence_refs:
+      - web/components/customer-workbench/ToolPanels.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R010
+    source: 'WC-205 Canonical Requirement Index, R010'
+    observable_outcome: 'Tune my performance shows the scorecard with empty states and the quest map; a checkpoint is lit and stamped only when its approval exists, a stage with no record shows Coming up, the map never advances itself and the sample-play control is absent; the pull request lists the live checkpoints'
+    test_path_or_plan: 'Component tests with and without approval records; a test that no play control is rendered'
+    evidence_refs:
+      - web/components/customer-workbench/ToolPanels.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R011
+    source: 'WC-205 Canonical Requirement Index, R011'
+    observable_outcome: 'The conversation posts a confirmation with a short animation for real events only, with a move-on button, folds repeated failed replies into one calm line with Retry, has a Celebrations switch, plays no sound, runs at most two seconds, stops under reduced motion and never covers Emergency Stop'
+    test_path_or_plan: 'Component and stylesheet contract tests'
+    evidence_refs:
+      - web/components/customer-workbench/PanelChrome.tsx
+
+  - <<: *defaults
+    requirement_id: WC205-R012
+    source: 'WC-205 Canonical Requirement Index, R012'
+    observable_outcome: 'A head, neck and collar avatar of the Digital Marketing professional, cut from the existing family picture, is used in the workbench and conversation in every skin and theme'
+    test_path_or_plan: 'Component test that the avatar renders; visual check by the author'
+    evidence_refs:
+      - architecture/reference/ux/workbench-poc/dma-avatar.png
+
+  - <<: *defaults
+    requirement_id: WC205-R013
+    source: 'WC-205 Canonical Requirement Index, R013'
+    observable_outcome: 'Every changed visible string exists in all eleven locales, right-to-left layout holds, controls keep accessible names, keyboard operation and visible focus, targets are at least 44 px, contrast is at least 4.5:1 and nothing scrolls sideways at 360 px'
+    test_path_or_plan: 'The existing i18n completeness tests, component tests and a stylesheet contract test'
+    evidence_refs:
+      - web/lib/i18n.ts
+
+  - <<: *defaults
+    requirement_id: WC205-R014
+    source: 'WC-205 Canonical Requirement Index, R014'
+    observable_outcome: 'No existing endpoint, schema, route, menu order, dependency or font changed; Emergency Stop and the status colours are unchanged; the new stylesheets hold no hard-coded status colour'
+    test_path_or_plan: 'Stylesheet contract test; author review of the diff'
+    evidence_refs:
+      - web/package.json
+
+  - <<: *defaults
+    requirement_id: WC205-R015
+    source: 'WC-205 Canonical Requirement Index, R015'
+    observable_outcome: 'The amendment record states every amended rule and changes no other ratified rule; the wireframe is committed as the design source'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-workbench-amendment.md
+      - architecture/reference/ux/workbench-poc/index.html
+
+  - <<: *defaults
+    requirement_id: WC205-R016
+    source: 'WC-205 Canonical Requirement Index, R016'
+    observable_outcome: 'The full gate runs once after every story and passes at the pull request head, and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage, next build, the .NET suite, CSharpier, the init-chain lint, the WC-123 digest test and the ledger check, once, in the Docker runners'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+      - tests/business-platform.Tests/business-platform.Tests.csproj
+
+  - <<: *defaults
+    requirement_id: WC205-R017
+    source: 'WC-205 Canonical Requirement Index, R017'
+    observable_outcome: 'The limits and the deferred items are stated, with the plan for them'
+    test_path_or_plan: 'Author review of the contract, the amendment and the pull request body'
+    evidence_refs:
+      - work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md
+      - architecture/reference/ux/customer-portal-workbench-amendment.md
