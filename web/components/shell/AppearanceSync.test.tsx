@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R006, WC203-R007
+// Implements: work-contracts/WC-204-demo-walk-defects-and-landing-polish.md WC204-R004
 // Constitutional basis: C-026 (Tenant Isolation), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -40,6 +41,7 @@ async function settle() {
 
 describe('AppearanceSync', () => {
   beforeEach(() => {
+    localStorage.clear();
     jest.useFakeTimers();
     document.documentElement.dataset.theme = 'dark';
     for (const name of ['density', 'motion', 'palette', 'welcomed'])
@@ -123,5 +125,51 @@ describe('AppearanceSync', () => {
     renderSync();
     await settle();
     expect(screen.getByRole('dialog', { name: messages.welcomeTitle })).toBeInTheDocument();
+  });
+
+  it('sends a pending change when the page is hidden, before the delay has passed (WC204-R004)', async () => {
+    const fetcher = serve({ ok: true, appearance: 'skin=classic&welcomed=1' });
+    renderSync();
+    await settle();
+
+    act(() => {
+      commitLayout({ dock: 'bottom' });
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(puts(fetcher)).toEqual(['skin=classic&dock=bottom&welcomed=1']);
+    const [, init] = fetcher.mock.calls.find(([, call]) => call?.method === 'PUT') ?? [];
+    expect(init?.keepalive).toBe(true);
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(puts(fetcher)).toHaveLength(1);
+  });
+
+  it('keeps a newer choice made here over the older value on the account after a quick reload (WC204-R004)', async () => {
+    localStorage.setItem('waooaw:look-pending', '1');
+    document.cookie = `${layoutCookieName('dock')}=bottom; Path=/`;
+    const fetcher = serve({ ok: true, appearance: 'skin=classic&welcomed=1' });
+    renderSync();
+    await settle();
+
+    expect(screen.getByTestId('shell').dataset.skin).toBe('pulse');
+    expect(puts(fetcher)).toEqual(['skin=pulse&dock=bottom&welcomed=1']);
+    expect(localStorage.getItem('waooaw:look-pending')).toBeNull();
+  });
+
+  it('forgets the pending mark once the account has the change', async () => {
+    serve({ ok: true, appearance: 'skin=classic&welcomed=1' });
+    renderSync();
+    await settle();
+    act(() => {
+      commitLayout({ dock: 'bottom' });
+    });
+    expect(localStorage.getItem('waooaw:look-pending')).toBe('1');
+    await act(async () => {
+      jest.advanceTimersByTime(900);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(localStorage.getItem('waooaw:look-pending')).toBeNull();
   });
 });

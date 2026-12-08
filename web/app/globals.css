@@ -3951,9 +3951,6 @@ select:focus-visible,
     opacity: 0;
     cursor: pointer;
   }
-  .side-navigation {
-    display: none;
-  }
   .main-content,
   .app-shell-customer .main-content,
   .app-shell-founder .main-content {

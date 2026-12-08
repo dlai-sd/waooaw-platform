@@ -1,6 +1,7 @@
 /* Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R004, WC201-R006, WC201-R007 */
 /* Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R003, WC202-R004, WC202-R006, WC202-R007 */
 /* Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R007 */
+/* Implements: work-contracts/WC-204-demo-walk-defects-and-landing-polish.md WC204-R001, WC204-R002, WC204-R005 */
 /* Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M2, M3, M5, M6 */
 /* Implements: architecture/reference/ux/customer-portal-layout-amendment.md L2, L3, L4, L5 */
 /* Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
@@ -387,7 +388,7 @@
   max-block-size: calc(100dvh - var(--topbar-height, 0px) - 2rem);
   margin: auto;
   overflow-y: auto;
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--paper) 35%, black) 62%, transparent);
 }
 @media (max-width: 899px) {
   .edit-surface[data-edit="panel"] {
@@ -503,4 +504,74 @@
 }
 .look-welcome p {
   margin: 0;
+}
+
+/* ---- WC-204: phone top bar, the menu button, the look panel and the welcome ---- */
+/* The dock only moves to the bottom on wide screens, so its move button is shown there only. */
+@media (max-width: 899px) {
+  .layout-move {
+    display: none;
+  }
+}
+/* A 360px top bar cannot hold the logo, the menu button, the model picker, Emergency Stop and Account in one row, so it takes
+   two. Emergency Stop keeps its size; the model picker shows only its icon (its name stays for a screen reader). */
+@media (max-width: 599px) {
+  .app-shell-customer,
+  .app-shell-founder {
+    --topbar-height: 116px;
+  }
+  .app-shell-customer:has(.work-tools) {
+    --topbar-height: 164px;
+  }
+  .app-topbar {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+  .app-topbar-start {
+    order: 1;
+    flex: 1 0 auto;
+  }
+  .app-topbar .brand-link {
+    flex: 0 0 auto;
+  }
+  .app-topbar-end {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+  }
+  .model-picker-button {
+    padding-inline: .6rem;
+  }
+  .model-picker-button span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+/* The look panel keeps its heading below the top bar and scrolls inside itself. */
+.look-menu-panel {
+  max-block-size: calc(100dvh - var(--topbar-height, 72px) - 1.5rem);
+}
+/* The welcome uses the same buttons as My look and feel, without the card around them. */
+.app-shell[data-skin] .look-welcome.skin-studio {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* A phone sheet and pop-up stop above the bottom menu. */
+@media (max-width: 899px) {
+  .edit-surface[data-edit="panel"] {
+    inset-block-end: 72px;
+    max-block-size: calc(100dvh - var(--topbar-height, 72px) - 72px);
+  }
+  .edit-surface[data-edit="modal"] {
+    inset-block-end: 72px;
+  }
 }

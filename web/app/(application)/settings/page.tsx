@@ -48,7 +48,7 @@ export default async function SettingsPage() {
           actionLabel="Browse Marketplace"
           kind="empty"
           title="Customer settings will appear here"
-          description="Language and theme remain available in the header. Notification and organization settings begin once you have registered and started a Trial or Hire."
+          description="Your look, layout, language and theme are in My look and feel, at the bottom of the left menu. Notification and organization settings begin once you have registered and started a Trial or Hire."
         />
       );
     }
