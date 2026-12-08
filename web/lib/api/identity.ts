@@ -3,6 +3,7 @@ import { correlateFailureBody, readServerResponse, logServerFailure } from '@/li
 
 // Implements: architecture/reference/components/identity-boundary.md §7 Canonical Public API
 // Implements: work-contracts/WC-105-auth-ui-runtime-defect-repair.md WC105-R013, WC105-R017
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R004
 // Constitutional basis: C-026 (Tenant Isolation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { randomUUID } from 'node:crypto';
@@ -115,6 +116,28 @@ export async function replaceConversationWidthPercent(
     },
     { cache: 'no-store' }
   );
+}
+
+// The look and layout a person keeps on the account. It belongs to the signed-in person, not to a customer workspace.
+const appearancePath = '/api/v1/identity/settings/appearance';
+
+async function appearanceCall(accessToken: string, init: RequestInit): Promise<string> {
+  const response = await fetch(`${businessPlatformUrl}${appearancePath}`, {
+    ...init,
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+  });
+  if (!response.ok) throw new ResponseError(response, 'Appearance request failed');
+  const body = (await response.json()) as { appearance?: unknown };
+  return typeof body.appearance === 'string' ? body.appearance : '';
+}
+
+export function getPortalAppearance(accessToken: string): Promise<string> {
+  return appearanceCall(accessToken, { method: 'GET' });
+}
+
+export function replacePortalAppearance(accessToken: string, appearance: string): Promise<string> {
+  return appearanceCall(accessToken, { method: 'PUT', body: JSON.stringify({ schemaVersion: '1', appearance }) });
 }
 
 export async function listCustomerLoginMethods(accessToken: string): Promise<CustomerLoginMethodCollectionV1> {

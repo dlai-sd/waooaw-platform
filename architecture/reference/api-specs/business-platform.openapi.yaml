@@ -404,6 +404,39 @@ paths:
         "401": { $ref: "#/components/responses/IdentityUnauthorized" }
         "409": { $ref: "#/components/responses/IdentityConflict" }
 
+  /api/v1/identity/settings/appearance:
+    get:
+      tags: [Identity]
+      summary: Get the look and layout the signed-in person keeps on the account
+      description: |
+        Belongs to the signed-in person, not to a customer workspace, so a staff member with no customer record has it
+        too. Cosmetic choices only. An empty string means nothing is saved.
+      operationId: getPortalAppearance
+      responses:
+        "200":
+          description: The saved appearance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortalAppearanceV1" }
+        "401": { $ref: "#/components/responses/IdentityUnauthorized" }
+    put:
+      tags: [Identity]
+      summary: Replace the look and layout the signed-in person keeps on the account
+      operationId: replacePortalAppearance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReplacePortalAppearanceRequestV1" }
+      responses:
+        "200":
+          description: The appearance now saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortalAppearanceV1" }
+        "400": { $ref: "#/components/responses/IdentityInvalidRequest" }
+        "401": { $ref: "#/components/responses/IdentityUnauthorized" }
+
   /api/v1/identity/login-methods:
     get:
       tags: [Identity]
@@ -6404,6 +6437,25 @@ components:
         progressVisibility: { $ref: "#/components/schemas/PaneVisibilityV1" }
         conversationWidthPercent: { type: integer, minimum: 35, maximum: 75 }
         reduceMotion: { type: boolean, default: false }
+
+    PortalAppearanceV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, appearance]
+      properties:
+        schemaVersion: { type: string, const: "1" }
+        appearance:
+          type: string
+          maxLength: 512
+          description: Query-string form of known names and values only (skin, accent, tone, corners, depth, pulse, density, motion, dock, edit, voice, sections, welcomed)
+
+    ReplacePortalAppearanceRequestV1:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, appearance]
+      properties:
+        schemaVersion: { type: string, const: "1" }
+        appearance: { type: string, maxLength: 512 }
 
     RelationshipWorkspacePreferencesV1:
       type: object

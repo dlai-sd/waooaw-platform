@@ -1,6 +1,7 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003, WC200-R004, WC200-R005, WC200-R006
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R003, WC201-R004, WC201-R005
 // Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001
+// Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R005
 // Implements: architecture/reference/ux/customer-portal-skin-amendment.md A1, A2, A3, A4, A6, A7
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -333,4 +334,108 @@ export function commitLayout(change: Partial<Layout>) {
   if (shell) applyLayout(shell, next);
   writeLayoutCookies(next);
   window.dispatchEvent(new CustomEvent(appearanceEvent, { detail: { layout: next } }));
+}
+
+// ---- WC203: the same choices kept on the account, so they follow the person to another device ----
+
+/** Everything a person chooses about how the portal looks. Theme and language are already account settings. */
+export interface SavedLook {
+  skin: SkinId;
+  palette: Palette;
+  density?: Density;
+  reduceMotion?: boolean;
+  layout: Layout;
+  /** The first-visit welcome has been finished or skipped. */
+  welcomed: boolean;
+}
+
+const maxAppearanceLength = 512;
+const appearanceValues: Record<string, readonly string[] | 'colour'> = {
+  skin: skinIds,
+  accent: 'colour',
+  tone: paletteTones,
+  corners: paletteCorners,
+  depth: paletteDepths,
+  pulse: palettePulses,
+  density: densities,
+  motion: ['reduce'],
+  dock: layoutOptions.dock,
+  edit: layoutOptions.edit,
+  voice: layoutOptions.voice,
+  sections: layoutOptions.sections,
+  welcomed: ['1'],
+};
+
+// The one compact string the account keeps. A default is left out, so a later change of default reaches everyone who never
+// chose. It is built from the same names the cookies use.
+export function serializeAppearance(look: Partial<SavedLook> & { skin: SkinId }): string {
+  const query = new URLSearchParams();
+  query.set('skin', look.skin);
+  for (const [name, value] of Object.entries(look.palette ?? {})) if (value) query.set(name, value);
+  if (look.density) query.set('density', look.density);
+  if (look.reduceMotion) query.set('motion', 'reduce');
+  for (const name of layoutNames) {
+    const value = look.layout?.[name];
+    if (value && value !== defaultLayout[name]) query.set(name, value);
+  }
+  if (look.welcomed) query.set('welcomed', '1');
+  return query.toString();
+}
+
+// Mirrors the server's check: known names, known values, no repeats, a bounded length. Anything else is not a look.
+export function isValidAppearance(raw: string): boolean {
+  if (raw === '') return true;
+  if (raw.length > maxAppearanceLength) return false;
+  const seen = new Set<string>();
+  for (const part of raw.split('&')) {
+    const separator = part.indexOf('=');
+    if (separator <= 0 || separator === part.length - 1) return false;
+    const name = part.slice(0, separator);
+    const value = part.slice(separator + 1);
+    const allowed = appearanceValues[name];
+    if (!allowed || seen.has(name)) return false;
+    seen.add(name);
+    const valid = allowed === 'colour' ? /^%23[0-9a-fA-F]{6}$/.test(value) : allowed.includes(value);
+    if (!valid) return false;
+  }
+  return true;
+}
+
+// An empty string, or anything that is not a valid look, is no saved look.
+export function parseAppearance(raw: string | undefined): SavedLook | undefined {
+  if (!raw || !isValidAppearance(raw)) return undefined;
+  const source = new URLSearchParams(raw);
+  const layout = resolveLayout((cookie) => source.get(cookie.replace('waooaw-', '')) ?? undefined);
+  return {
+    skin: resolveSkin(source.get('skin') ?? undefined),
+    palette: parsePalette(raw),
+    density: resolveDensity(source.get('density') ?? undefined),
+    reduceMotion: resolveReduceMotion(source.get('motion') === 'reduce' ? 'reduce' : undefined),
+    layout,
+    welcomed: source.get('welcomed') === '1',
+  };
+}
+
+// The browser's own choices, read from its cookies. A cookie the person never set is the default.
+export function readCookieLook(cookieText: string): SavedLook & { chosen: boolean } {
+  const jar = new Map<string, string>();
+  for (const part of cookieText.split('; ')) {
+    const at = part.indexOf('=');
+    if (at > 0) jar.set(part.slice(0, at), part.slice(at + 1));
+  }
+  const look: SavedLook = {
+    skin: resolveSkin(jar.get(skinCookieName)),
+    palette: parsePalette(jar.get(paletteCookieName)),
+    density: resolveDensity(jar.get(densityCookieName)),
+    reduceMotion: resolveReduceMotion(jar.get(motionCookieName)),
+    layout: resolveLayout((name) => jar.get(name)),
+    welcomed: false,
+  };
+  const chosen =
+    jar.has(skinCookieName) ||
+    Object.keys(look.palette).length > 0 ||
+    look.density !== undefined ||
+    look.reduceMotion === true ||
+    layoutNames.some((name) => look.layout[name] !== defaultLayout[name]);
+  return { ...look, chosen };
 }

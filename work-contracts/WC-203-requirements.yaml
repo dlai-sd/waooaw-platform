@@ -1,0 +1,139 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-203
+contract_path: work-contracts/WC-203-portal-appearance-account-and-welcome.md
+contract_digest: 3ac8cfdc43c1aee30c9e49a61accaa4fa241405fa55fe3ee4e8d91580ca178f0
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'One Docker gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, the .NET suite, the init-chain lint, ledger check)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-08); Founder review and merge; the Founder starts the Demo database update after merge'
+  residual_risk: 'The database update is not run by the author; real-portal screenshots, axe and the 360px read-back are not claimed; they need a Founder-started Demo run'
+  completion_rule: 'The single gate passes at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC203-R001
+    source: 'WC-203 Canonical Requirement Index, R001'
+    observable_outcome: 'The signed-in person''s appearance is stored in one row of business.person_appearance found by the validated issuer and subject, read and replaced at /api/v1/identity/settings/appearance without a customer workspace; an invalid value or schema is refused and nothing is saved; an absent value clears it; no subject is refused'
+    test_path_or_plan: 'C# unit tests of the allowed list and the controller; real PostgreSQL store test'
+    evidence_refs:
+      - src/business-platform/Services/PortalAppearance.cs
+      - src/business-platform/Controllers/PortalAppearanceController.cs
+      - tests/business-platform.Tests/PortalAppearanceTests.cs
+      - tests/business-platform.Tests/PortalAppearancePostgresTests.cs
+
+  - <<: *defaults
+    requirement_id: WC203-R002
+    source: 'WC-203 Canonical Requirement Index, R002'
+    observable_outcome: 'The update file creates the table owned by bp_owner with forced row security so the application role sees and writes only the row of the actor named in the transaction; it is idempotent, follows the update job format and passes the init-chain lint'
+    test_path_or_plan: 'Real PostgreSQL test applying the file twice as the job does; init-chain lint in the Docker Python runner'
+    evidence_refs:
+      - infrastructure/postgres/init/99zzzzzzzz-wc203-01-person-appearance.sql
+      - tests/business-platform.Tests/PortalAppearancePostgresTests.cs
+      - scripts/wc124_init_chain_lint.py
+
+  - <<: *defaults
+    requirement_id: WC203-R003
+    source: 'WC-203 Canonical Requirement Index, R003'
+    observable_outcome: 'The platform OpenAPI document describes the endpoint and its two schemas without changing any existing path or schema, and the API contract tests pass'
+    test_path_or_plan: 'Full .NET suite including the controller and contract tests'
+    evidence_refs:
+      - architecture/reference/api-specs/business-platform.openapi.yaml
+
+  - <<: *defaults
+    requirement_id: WC203-R004
+    source: 'WC-203 Canonical Requirement Index, R004'
+    observable_outcome: 'The same-origin route reads and writes the appearance with the same checks as the other identity routes and accepts only a string of known choices'
+    test_path_or_plan: 'Route tests for read, valid write, invalid bodies, origin, session and platform problems; client helper tests'
+    evidence_refs:
+      - web/app/api/identity/appearance/route.ts
+      - web/app/api/identity/appearance/route.test.ts
+      - web/lib/api/identity.ts
+      - web/lib/api/identity.test.ts
+
+  - <<: *defaults
+    requirement_id: WC203-R005
+    source: 'WC-203 Canonical Requirement Index, R005'
+    observable_outcome: 'The appearance string is built and read by the same functions that read the cookies, round-trips every choice, drops anything unknown and applies the same checks as the server'
+    test_path_or_plan: 'Unit tests of serialize, parse, validate and the cookie reader'
+    evidence_refs:
+      - web/lib/skin.ts
+      - web/lib/skin.test.ts
+
+  - <<: *defaults
+    requirement_id: WC203-R006
+    source: 'WC-203 Canonical Requirement Index, R006'
+    observable_outcome: 'The signed-in shell applies a saved appearance on arrival live, writes the cookies, saves a change shortly after as one request, sends the browser choices once to an empty account, and stays silent when the account cannot be reached'
+    test_path_or_plan: 'Component tests with a mocked network and fake timers'
+    evidence_refs:
+      - web/components/shell/AppearanceSync.tsx
+      - web/components/shell/AppearanceSync.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC203-R007
+    source: 'WC-203 Canonical Requirement Index, R007'
+    observable_outcome: 'The first-visit welcome is offered once to a person with nothing saved and nothing chosen, as three steps on the shared edit surface, can be skipped at every step, never blocks the page and is not shown again on any device'
+    test_path_or_plan: 'Welcome and sync component tests'
+    evidence_refs:
+      - web/components/shell/LookWelcome.tsx
+      - web/components/shell/LookWelcome.test.tsx
+      - web/components/shell/AppearanceSync.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC203-R008
+    source: 'WC-203 Canonical Requirement Index, R008'
+    observable_outcome: 'Guide cards exist for the remaining main screens as written text with no request and no figure, in every locale'
+    test_path_or_plan: 'Guide strip tests for every route, every locale and no digits'
+    evidence_refs:
+      - web/lib/guide-cards.ts
+      - web/components/shell/GuideStrip.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC203-R009
+    source: 'WC-203 Canonical Requirement Index, R009'
+    observable_outcome: 'No new role, no change to an existing table or its row security, no dependency, font or image change; Emergency Stop and the menus unchanged; no status colour touched; the value is cosmetic only'
+    test_path_or_plan: 'Diff review against the stop conditions; stylesheet contract tests'
+    evidence_refs:
+      - web/tests/contracts/wc202-layout-css.test.ts
+      - web/tests/contracts/wc201-parts-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC203-R010
+    source: 'WC-203 Canonical Requirement Index, R010'
+    observable_outcome: 'Every new string exists in all eleven locales, right-to-left layout holds for Urdu, and the new controls have accessible names, keyboard operation, visible focus and state'
+    test_path_or_plan: 'tsc requires every locale to hold every key; component tests of names, state and keys'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/components/shell/LookWelcome.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC203-R011
+    source: 'WC-203 Canonical Requirement Index, R011'
+    observable_outcome: 'The amendment record states every amended rule and changes no other ratified rule'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-appearance-account-amendment.md
+
+  - <<: *defaults
+    requirement_id: WC203-R012
+    source: 'WC-203 Canonical Requirement Index, R012'
+    observable_outcome: 'The full gate runs once after every story and passes at the pull request head, and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage, next build, the .NET suite, the init-chain lint and the ledger check, once, in the Docker runners'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+      - tests/business-platform.Tests/business-platform.Tests.csproj
+
+  - <<: *defaults
+    requirement_id: WC203-R013
+    source: 'WC-203 Canonical Requirement Index, R013'
+    observable_outcome: 'The limits and the deferred stories are stated, with the plan for them'
+    test_path_or_plan: 'Author review of the contract, the amendment, the design note and the pull request body'
+    evidence_refs:
+      - work-contracts/WC-203-portal-appearance-account-and-welcome.md
+      - architecture/reference/ux/customer-portal-appearance-account-amendment.md
+      - architecture/reference/ux/customer-portal-skin-concept.md

@@ -1176,6 +1176,10 @@ builder.Services.AddSingleton<ICustomerDataRequests>(services => new PostgresCus
     employmentRelationshipConn,
     services.GetRequiredService<TimeProvider>()
 ));
+builder.Services.AddSingleton<IPortalAppearanceStore>(services => new PostgresPortalAppearanceStore(
+    employmentRelationshipConn,
+    services.GetRequiredService<TimeProvider>()
+));
 builder.Services.AddSingleton<RealWorkArtifactService>();
 builder.Services.AddSingleton<IDecisionSpaceVersions, WorkspaceDecisionSpaceVersions>();
 builder.Services.AddScoped<RealWorkDecisionService>();
