@@ -35,10 +35,21 @@ acceptanceStep("S21", { covers: ["WC171-R001"] }, async ({ customer, run }) => {
   await page.goto("/professionals/mine");
   const desktop = await hrefsIn(page, "#customer-navigation nav:not(.operations-navigation)");
   const operations = await page.getByRole("navigation", { name: "Operations" }).count();
+  // WC-201: My look and feel is the last entry of the left menu, for every signed-in person.
+  const lookAndFeelEntry = await page.locator("#customer-navigation .look-menu-button").count();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/professionals/mine");
   const phone = await hrefsIn(page, ".bottom-navigation");
   const menuButton = await page.getByRole("button", { name: "Menu" }).count();
+  // The links being in the page is not enough on a phone: the Account control must be inside the 390 wide screen (a phone browser widens innerWidth when content overflows, so it is not used) and the opened menu must have width.
+  const accountOnScreen = await page.evaluate(() => {
+    const account = document.querySelector("header.app-topbar summary[aria-label=Account]")?.getBoundingClientRect();
+    return account !== undefined && account.width > 0 && account.right <= 390;
+  });
+  await page.getByRole("button", { name: "Menu" }).first().click();
+  await page.waitForTimeout(800);
+  const drawer = await page.locator("#customer-navigation").boundingBox();
+  const phoneMenuVisible = drawer !== null && drawer.width > 0 && drawer.x >= 0;
   const rendered = await page.content();
   const roles = await run.platform(page, "/api/platform/access/me/roles");
   const roleBody = roles.json as { administrator?: boolean; founder?: boolean } | undefined;
@@ -48,9 +59,9 @@ acceptanceStep("S21", { covers: ["WC171-R001"] }, async ({ customer, run }) => {
       "S21-C1": [
         reading(
           "W1",
-          { globalMenu: GLOBAL_MENU, operationsGroup: 0, phoneLinks: GLOBAL_MENU.slice(0, 3), menuButton: 1, staffLinks: [] },
-          { globalMenu: desktop, operationsGroup: operations, phoneLinks: phone, menuButton, staffLinks: STAFF_LINKS.filter((href) => rendered.includes(`href="${href}"`)) },
-          "the global menu, its phone form and the absence of every staff link are on screen",
+          { globalMenu: GLOBAL_MENU, operationsGroup: 0, phoneLinks: GLOBAL_MENU.slice(0, 3), menuButton: 1, staffLinks: [], lookAndFeelEntry: 1, accountOnScreen: true, phoneMenuVisible: true },
+          { globalMenu: desktop, operationsGroup: operations, phoneLinks: phone, menuButton, staffLinks: STAFF_LINKS.filter((href) => rendered.includes(`href="${href}"`)), lookAndFeelEntry, accountOnScreen, phoneMenuVisible },
+          "the global menu, My look and feel, its phone form (Account on screen, the opened menu visible) and the absence of every staff link are on screen",
         ),
         reading(
           "W2",
