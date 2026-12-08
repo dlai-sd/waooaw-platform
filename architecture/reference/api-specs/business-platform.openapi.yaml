@@ -1714,6 +1714,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RelationshipExpertNameV1" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
     put:
       tags: [Employment]
@@ -1735,6 +1736,7 @@ paths:
               schema: { $ref: "#/components/schemas/RelationshipExpertNameV1" }
         "400": { $ref: "#/components/responses/ValidationError" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/IdentityForbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
   /api/v1/employment/relationships/{relationshipId}/handoffs:

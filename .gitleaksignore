@@ -1,0 +1,2 @@
+# false positive: a copy-key map entry in the workbench, not a LinkedIn client id (WC-205)
+d3102ddaa1818272ad817cb239a48ba202ca8413:web/components/connections/SocialAccountsSection.tsx:linkedin-client-id:157

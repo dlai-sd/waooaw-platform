@@ -252,8 +252,10 @@
     if (!opts || !opts.keepScroll) $('#main').scrollTop = 0;
   }
   function renderPage() {
-    const render = { who: renderWho, business: renderBusiness, goals: renderGoals, tune: renderTune }[S.page];
-    render();
+    if (S.page === 'who') renderWho();
+    else if (S.page === 'business') renderBusiness();
+    else if (S.page === 'goals') renderGoals();
+    else if (S.page === 'tune') renderTune();
   }
 
   /* ---------------- Shared parts ---------------- */
