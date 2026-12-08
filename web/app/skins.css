@@ -283,7 +283,7 @@
   gap: 0.5rem;
   align-items: center;
 }
-.skin-swatch {
+.skin-studio .skin-swatch {
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
@@ -292,7 +292,7 @@
   background: var(--swatch);
   box-shadow: 0 0 0 1px var(--line);
 }
-.skin-swatch[aria-pressed="true"] {
+.skin-studio .skin-swatch[aria-pressed="true"] {
   border-color: var(--surface);
   box-shadow: 0 0 0 3px var(--ink);
 }

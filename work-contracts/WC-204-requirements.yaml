@@ -1,0 +1,130 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-204
+contract_path: work-contracts/WC-204-demo-walk-defects-and-landing-polish.md
+contract_digest: c77e1861a7d828f8e19256ff8613d1d976320aa789f41e4a1b45259d64421a8e
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'One Docker gate after every story is implemented (biome, tsc, next lint, Jest with coverage, production build, ledger check)'
+  initial_state: new
+  dependencies: 'Founder authorization of the build in the current session (given 2026-12-08); Founder review and merge; the Founder starts the Demo deployment and the read-back walk'
+  residual_risk: 'The walk against the deployed fix is a Founder-started Demo read-back and is not claimed here; Founder-only screens and the edit surface on Our Business stay uncovered; the ten non-English translations need native review'
+  completion_rule: 'The single gate passes at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC204-R001
+    source: 'WC-204 Canonical Requirement Index, R001'
+    observable_outcome: 'On a 360 px phone the opened left menu has real width, the top bar fits with Account on screen, the menu button clear of the logo, the model picker reduced to its icon and the dock-move button hidden; Emergency Stop and desktop widths are unchanged'
+    test_path_or_plan: 'Stylesheet contract test; the walk and acceptance step S21 on Demo after deployment'
+    evidence_refs:
+      - web/app/globals.css
+      - web/app/layout-parts.css
+      - web/components/shell/LayoutToggles.tsx
+      - web/tests/contracts/wc204-phone-css.test.ts
+      - tests/demo-customer-walk/portal-look.mjs
+
+  - <<: *defaults
+    requirement_id: WC204-R002
+    source: 'WC-204 Canonical Requirement Index, R002'
+    observable_outcome: 'The welcome buttons use the look panel styling with a distinct selected state, the pop-up backdrop follows the theme, the look panel heading is below the top bar and the swatches show their colour'
+    test_path_or_plan: 'Stylesheet contract test and the welcome component test'
+    evidence_refs:
+      - web/app/layout-parts.css
+      - web/app/skins.css
+      - web/components/shell/LookWelcome.tsx
+      - web/tests/contracts/wc204-phone-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC204-R003
+    source: 'WC-204 Canonical Requirement Index, R003'
+    observable_outcome: 'The look panel text, the Settings guide card and the Settings intro say the choices are kept on the account, in all eleven locales'
+    test_path_or_plan: 'The existing i18n completeness tests across eleven locales'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/app/(application)/settings/page.tsx
+
+  - <<: *defaults
+    requirement_id: WC204-R004
+    source: 'WC-204 Canonical Requirement Index, R004'
+    observable_outcome: 'A pending look save is sent when the page is hidden or unloaded and an account value does not overwrite a newer choice made in this browser'
+    test_path_or_plan: 'Three new component tests of the appearance sync'
+    evidence_refs:
+      - web/components/shell/AppearanceSync.tsx
+      - web/components/shell/AppearanceSync.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC204-R005
+    source: 'WC-204 Canonical Requirement Index, R005'
+    observable_outcome: 'On phones the welcome sheet sits above the bottom menu with targets of at least 44 px; a finished or skipped welcome is not shown again'
+    test_path_or_plan: 'Stylesheet contract test; the walk on Demo after deployment'
+    evidence_refs:
+      - web/app/layout-parts.css
+      - web/tests/contracts/wc204-phone-css.test.ts
+      - tests/demo-customer-walk/portal-look.mjs
+
+  - <<: *defaults
+    requirement_id: WC204-R006
+    source: 'WC-204 Canonical Requirement Index, R006'
+    observable_outcome: 'Each light hero picture (448 and 768 px) shows the same people, poses and props as its dark twin in a light palette; the dark pictures are byte-identical to before'
+    test_path_or_plan: 'Side by side visual comparison by the author and the Founder; git shows no change to a dark file'
+    evidence_refs:
+      - web/public/landing/hero-1-light-768.webp
+      - web/public/landing/hero-2-light-768.webp
+      - web/public/landing/hero-3-light-768.webp
+      - web/public/landing/hero-4-light-768.webp
+
+  - <<: *defaults
+    requirement_id: WC204-R007
+    source: 'WC-204 Canonical Requirement Index, R007'
+    observable_outcome: 'The cards in landing sections 01, 03 and 04 have no coloured outline and follow the 02 Tune card, in light and dark, as the Founder chose on the preview; text and content are untouched'
+    test_path_or_plan: 'Stylesheet contract test; Founder review of the preview on the Codespaces URL'
+    evidence_refs:
+      - web/app/(public)/public-home.css
+      - web/tests/contracts/wc204-phone-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC204-R008
+    source: 'WC-204 Canonical Requirement Index, R008'
+    observable_outcome: 'Every changed visible string exists in all eleven locales and changed controls keep accessible names, keyboard operation and visible focus'
+    test_path_or_plan: 'The existing i18n completeness tests and the shell component tests'
+    evidence_refs:
+      - web/lib/i18n.ts
+      - web/components/shell/LookWelcome.test.tsx
+
+  - <<: *defaults
+    requirement_id: WC204-R009
+    source: 'WC-204 Canonical Requirement Index, R009'
+    observable_outcome: 'No endpoint, schema, backend, dependency, font or route changed; Emergency Stop and the menus are unchanged'
+    test_path_or_plan: 'Author review of the diff; the phone test asserts the stylesheet never names the stop control'
+    evidence_refs:
+      - web/tests/contracts/wc204-phone-css.test.ts
+
+  - <<: *defaults
+    requirement_id: WC204-R010
+    source: 'WC-204 Canonical Requirement Index, R010'
+    observable_outcome: 'The amendment record states every amended rule and changes no other ratified rule'
+    test_path_or_plan: 'Author review of the amendment against the Constitutional Changes table'
+    evidence_refs:
+      - architecture/reference/ux/customer-portal-polish-amendment.md
+
+  - <<: *defaults
+    requirement_id: WC204-R011
+    source: 'WC-204 Canonical Requirement Index, R011'
+    observable_outcome: 'The full gate runs once after every story and passes at the pull request head, and every commit carries C-059 traceability'
+    test_path_or_plan: 'biome, tsc, next lint, Jest with coverage, next build and the ledger check, once, in the Docker runners'
+    evidence_refs:
+      - web/jest.config.mjs
+      - web/biome.json
+
+  - <<: *defaults
+    requirement_id: WC204-R012
+    source: 'WC-204 Canonical Requirement Index, R012'
+    observable_outcome: 'The limits and the deferred items are stated, with the plan for them'
+    test_path_or_plan: 'Author review of the contract, the amendment and the pull request body'
+    evidence_refs:
+      - work-contracts/WC-204-demo-walk-defects-and-landing-polish.md
+      - architecture/reference/ux/customer-portal-polish-amendment.md

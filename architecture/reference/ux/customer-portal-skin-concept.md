@@ -93,3 +93,13 @@ Four more personal choices sit in My look and feel under **Layout**: where the c
 **More guide cards.** The written guide now covers Profile, Billing, Staff access, Providers, Operations, Money and Sales, Key Vault and the Founder home, in the same plain words, with no figure and no model.
 
 **Limits.** The saving does nothing on an environment until the Founder starts the database update there; the browser keeps working as before. The ten non-English translations need a native review. Real-portal screenshots, axe and the 360px read-back need a Founder-started Demo run.
+
+## 13. Fixes from the Demo walk, and landing polish (WC-204)
+
+**Phone.** On a 360px phone the left menu now opens with real width, and the top bar takes two rows so Account and the menu button are on screen and clear of the logo. The model picker shows only its icon and the dock-move button is hidden on phones. Emergency Stop is unchanged.
+
+**Look and welcome.** The welcome buttons, swatches, pop-up backdrop and look panel heading are fixed. The words now say the choices are kept on the account. A choice made just before a reload is sent when the page is hidden, and is not overwritten by an older account value. The phone welcome sheet sits above the bottom menu.
+
+**Landing page.** The four light hero pictures were regenerated to show the same people and props as their dark twins. The cards in sections 01, 03 and 04 follow the 02 Tune card: a solid panel, a faint edge and a wide soft shadow, with no coloured outline.
+
+**Limits.** The walk against the deployed fix is a Founder-started Demo read-back. Founder-only screens and the edit surface on Our Business stay uncovered.

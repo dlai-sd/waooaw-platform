@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-203-portal-appearance-account-and-welcome.md WC203-R007
+// Implements: work-contracts/WC-204-demo-walk-defects-and-landing-polish.md WC204-R002
 // Implements: architecture/reference/ux/customer-portal-appearance-account-amendment.md N4
 // Constitutional basis: C-001 (Human Override), C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 
@@ -38,7 +39,7 @@ export function LookWelcome({ messages, onFinish }: { messages: WelcomeMessages;
   const last = step === steps - 1;
   return (
     <EditSurface closeLabel={messages.welcomeSkip} onClose={onFinish} title={messages.welcomeTitle}>
-      <div className="look-welcome">
+      <div className="look-welcome skin-studio">
         <p>{messages.welcomeHelp}</p>
         {step === 0 ? (
           <fieldset>

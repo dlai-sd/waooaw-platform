@@ -48,7 +48,7 @@ export function LayoutToggles({ messages }: { messages: LayoutToggleMessages }) 
       </button>
       <button
         aria-label={`${messages.dockLabel}: ${where}`}
-        className="icon-command"
+        className="icon-command layout-move"
         disabled={moveLocked}
         onClick={() => commitLayout({ dock: dock === 'bottom' ? 'right' : 'bottom' })}
         title={`${messages.dockLabel}: ${where}`}

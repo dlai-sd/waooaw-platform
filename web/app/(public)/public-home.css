@@ -520,9 +520,10 @@
   flex-direction: column;
   gap: 0.55rem;
   padding: 1.15rem;
-  border: 1px solid color-mix(in srgb, var(--pm-c) 45%, transparent);
+  border: 1px solid var(--public-line);
   border-radius: 20px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--pm-c) 14%, var(--public-panel)), var(--public-panel) 70%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pm-c) 8%, var(--public-panel)), var(--public-panel) 60%);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-ink) 18%, transparent);
 }
 .pm-expert h3 {
   font-size: 1.125rem;
@@ -739,21 +740,20 @@
   border: 1px solid var(--public-line);
   border-radius: 20px;
   background: var(--public-panel);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--public-ink) 18%, transparent);
 }
 .pm-surface-chat {
-  border-color: color-mix(in srgb, var(--color-sector-farming) 40%, transparent);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-sector-farming) 10%, var(--public-panel)),
-    var(--public-panel) 70%
+    color-mix(in srgb, var(--color-sector-farming) 7%, var(--public-panel)),
+    var(--public-panel) 60%
   );
 }
 .pm-surface-web {
-  border-color: color-mix(in srgb, var(--color-sector-marketing) 40%, transparent);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-sector-marketing) 10%, var(--public-panel)),
-    var(--public-panel) 70%
+    color-mix(in srgb, var(--color-sector-marketing) 7%, var(--public-panel)),
+    var(--public-panel) 60%
   );
 }
 .pm-tag {
@@ -906,7 +906,8 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--public-line);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--public-ink) 5%, transparent);
+  background: var(--public-panel);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--public-ink) 14%, transparent);
 }
 .pm-rule-stop {
   grid-template-columns: auto 1fr auto;
