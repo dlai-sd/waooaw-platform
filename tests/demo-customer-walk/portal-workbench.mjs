@@ -72,6 +72,33 @@ for (const [width, height] of [[1440, 900], [768, 900], [360, 800]]) {
     const text = (await page.locator("body").innerText()).slice(0, 3500);
     log.push({ step: "workbench-text", text });
     log.push({ step: "workbench-buttons", buttons: await page.getByRole("button").allInnerTexts() });
+    // WC-205: the repainted pages. Read only; nothing is changed.
+    const base = page.url().split("?")[0];
+    const visit = async (tool) => {
+      await page.goto(base + "?tool=" + tool, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(3500);
+    };
+    await visit("who");
+    const slideTabs = await page.getByRole("tab").allInnerTexts();
+    check("WC205-R005-five-slides", ["Who I am", "Induction", "Goals", "Tune my performance", "What I never do"].every((t) => slideTabs.some((x) => x.includes(t))), { slideTabs });
+    check("WC205-R003-naming-or-greeting", (await page.getByLabel("My name").count()) + (await page.getByRole("heading", { name: /^Hello/ }).count()) > 0);
+    check("WC205-R005-no-second-next", (await page.getByRole("button", { name: /^Next:/ }).count()) === 0);
+    check("WC205-R005-one-forward-arrow", (await page.getByRole("button", { name: /^Next step/ }).count()) === 1);
+    await page.screenshot({ path: "/out/workbench-who.png" }).catch(() => {});
+    await visit("business");
+    const businessTabs = await page.getByRole("tab").allInnerTexts();
+    check("WC205-R007-wizard-tabs", ["Basics", "Market", "Money", "Online", "Connect accounts", "Review"].every((t) => businessTabs.some((x) => x.includes(t))), { businessTabs });
+    await page.getByRole("tab", { name: /Connect accounts/ }).click({ timeout: 8000 }).catch(() => {});
+    check("WC205-R008-journey-steps", (await page.getByText("Authorise").count()) > 0 && (await page.getByText("Verify").count()) > 0);
+    await page.screenshot({ path: "/out/workbench-business-accounts.png" }).catch(() => {});
+    await visit("tune");
+    check("WC205-R010-no-sample-play", (await page.getByRole("button", { name: /sample month|play the month/i }).count()) === 0);
+    check("WC205-R010-eight-checkpoints", (await page.getByRole("button", { name: /^Checkpoint \d/ }).count()) === 8);
+    await page.screenshot({ path: "/out/workbench-tune.png" }).catch(() => {});
+    for (const tool of ["who", "business", "goals", "tune"]) {
+      await visit(tool);
+      check("WC205-R013-no-sideways-scroll-" + tool, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    }
   }
   await page.context().close();
 }
