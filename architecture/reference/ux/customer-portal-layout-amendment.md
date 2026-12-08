@@ -40,11 +40,7 @@ Emergency Stop keeps its place, size, 7:1 contrast and colour. The status colour
 
 ## Deferred And Not Authorized Here
 
-| Item | Where it goes |
-|---|---|
-| Guide persona with Agent, Guide and Both modes | WC-203, after a Founder decision on written cards or model answers |
-| Conversation dock placement and top-bar layout toggles; edit style (side panel, pop-up, below the list) and the master-detail kit | WC-202 |
-| Step-by-step first-visit wizard; saving appearance and layout to the account, staff accounts included | WC-204 |
+The plan for these stories was revised by WC-202 and is recorded in [customer-portal-layout-choices-amendment.md](./customer-portal-layout-choices-amendment.md): the dock, edit style, guide and step-by-step presentation are delivered by WC-202, and saving the choices to the account is WC-203.
 
 ## Evidence
 

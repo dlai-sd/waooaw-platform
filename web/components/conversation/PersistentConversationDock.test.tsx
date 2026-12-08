@@ -1,3 +1,4 @@
+import { conversationStateEvent, toggleConversationEvent } from '@/lib/conversation-events';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { type PanelSlots, PanelSlotsProvider, useRegisterPanelSlots } from './PanelSlots';
@@ -301,5 +302,34 @@ describe('PersistentConversationDock', () => {
       fireEvent.keyDown(separator, { key: 'End' });
       expect(separator).toHaveAttribute('aria-valuenow', '900');
     });
+  });
+});
+
+describe('the top-bar conversation button (WC202-R003)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true } as Response);
+    mockUsePathname.mockReturnValue('/marketplace');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1000 });
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+  });
+
+  it('opens and closes the conversation, and tells every listener the state', () => {
+    const states: boolean[] = [];
+    const listener = (event: Event) => states.push((event as CustomEvent<boolean>).detail);
+    window.addEventListener(conversationStateEvent, listener);
+    render(<PersistentConversationDock />);
+    const dock = document.getElementById('persistent-conversation') as HTMLElement;
+    expect(dock).toHaveAttribute('data-open', 'false');
+    act(() => {
+      window.dispatchEvent(new CustomEvent(toggleConversationEvent));
+    });
+    expect(dock).toHaveAttribute('data-open', 'true');
+    act(() => {
+      window.dispatchEvent(new CustomEvent(toggleConversationEvent));
+    });
+    expect(dock).toHaveAttribute('data-open', 'false');
+    expect(states).toEqual([true, false]);
+    window.removeEventListener(conversationStateEvent, listener);
   });
 });

@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R004, WC201-R005
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R005
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -21,6 +22,15 @@ import {
   toneSurfaces,
   paletteTones,
   type Palette,
+  applyLayout,
+  commitLayout,
+  defaultLayout,
+  layoutCookieName,
+  layoutNames,
+  layoutOptions,
+  readLayout,
+  resolveLayout,
+  writeLayoutCookies,
 } from './skin';
 
 // A fixed spread of custom colours, including very light, very dark and fully saturated ones.
@@ -163,5 +173,70 @@ describe('density and motion choices (WC201-R004, WC201-R005)', () => {
     writeAppearanceCookies({ skin: 'classic', palette: {} });
     expect(document.cookie).not.toContain(densityCookieName);
     expect(document.cookie).not.toContain(motionCookieName);
+  });
+});
+
+describe('layout choices (WC202-R001)', () => {
+  const clear = () => {
+    for (const name of layoutNames) document.cookie = `${layoutCookieName(name)}=; Path=/; Max-Age=0`;
+  };
+  beforeEach(clear);
+
+  it('defaults to the right dock, the side panel, agent and guide, and tabs', () => {
+    expect(resolveLayout(() => undefined)).toEqual({ dock: 'right', edit: 'panel', voice: 'both', sections: 'tabs' });
+    expect(defaultLayout.dock).toBe(layoutOptions.dock[0]);
+  });
+
+  it('accepts every listed option and nothing else, whatever the cookie holds', () => {
+    for (const name of layoutNames) {
+      for (const option of layoutOptions[name]) {
+        expect(resolveLayout((cookie) => (cookie === layoutCookieName(name) ? option : undefined))[name]).toBe(option);
+      }
+      expect(resolveLayout((cookie) => (cookie === layoutCookieName(name) ? 'x;y' : undefined))[name]).toBe(
+        defaultLayout[name]
+      );
+    }
+  });
+
+  it('marks the shell with every choice, filling the rest with defaults, and reads them back', () => {
+    const element = document.createElement('div');
+    applyLayout(element, { dock: 'bottom' });
+    expect(element.dataset).toMatchObject({ dock: 'bottom', edit: 'panel', voice: 'both', sections: 'tabs' });
+    applyAppearance(element, { skin: 'pulse', palette: {}, theme: 'dark', layout: { edit: 'modal', voice: 'agent' } });
+    expect(readLayout(element)).toEqual({ dock: 'right', edit: 'modal', voice: 'agent', sections: 'tabs' });
+  });
+
+  it('stores a chosen value and stores nothing for the default', () => {
+    writeLayoutCookies({ dock: 'bottom', edit: 'inline' });
+    expect(document.cookie).toContain('waooaw-dock=bottom');
+    expect(document.cookie).toContain('waooaw-edit=inline');
+    writeLayoutCookies({ dock: 'right' });
+    expect(document.cookie).not.toContain('waooaw-dock');
+    writeAppearanceCookies({ skin: 'pulse', palette: {}, layout: { voice: 'guide' } });
+    expect(document.cookie).toContain('waooaw-voice=guide');
+  });
+
+  it('commits a layout change to the shell, the cookie and every open panel', () => {
+    const shell = document.createElement('div');
+    shell.className = 'app-shell';
+    shell.dataset.skin = 'pulse';
+    document.body.append(shell);
+    const heard: unknown[] = [];
+    const listener = (event: Event) => heard.push((event as CustomEvent).detail);
+    window.addEventListener('waooaw:appearance', listener);
+    commitLayout({ dock: 'bottom' });
+    commitLayout({ sections: 'steps' });
+    window.removeEventListener('waooaw:appearance', listener);
+    shell.remove();
+    expect(shell.dataset).toMatchObject({ dock: 'bottom', sections: 'steps' });
+    expect(heard).toEqual([
+      { layout: { dock: 'bottom', edit: 'panel', voice: 'both', sections: 'tabs' } },
+      { layout: { dock: 'bottom', edit: 'panel', voice: 'both', sections: 'steps' } },
+    ]);
+  });
+
+  it('still commits when no signed-in shell is on the page', () => {
+    commitLayout({ voice: 'guide' });
+    expect(document.cookie).toContain('waooaw-voice=guide');
   });
 });

@@ -2,7 +2,9 @@
 
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R008
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R003, WC201-R004, WC201-R005, WC201-R009
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R002
 // Implements: architecture/reference/ux/customer-portal-layout-amendment.md L1, L2, L3, L6
+// Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M1
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { SlidersHorizontal, X } from 'lucide-react';
@@ -23,6 +25,10 @@ import {
   type Density,
   type Palette,
   type SkinId,
+  type Layout,
+  appearanceEvent,
+  defaultLayout,
+  layoutOptions,
 } from '@/lib/skin';
 import { ExperienceControls } from './ExperienceControls';
 
@@ -44,7 +50,16 @@ export type LookMessages = Pick<
   | 'depthFlat'
   | 'depthLabel'
   | 'depthRich'
+  | 'dockBottom'
+  | 'dockLabel'
+  | 'dockRight'
+  | 'editInline'
+  | 'editLabel'
+  | 'editModal'
+  | 'editPanel'
   | 'language'
+  | 'layoutHelp'
+  | 'layoutLabel'
   | 'lightTheme'
   | 'lookAndFeel'
   | 'lookAndFeelHelp'
@@ -57,17 +72,30 @@ export type LookMessages = Pick<
   | 'pulseLabel'
   | 'pulseOff'
   | 'pulseOn'
+  | 'sectionsSteps'
+  | 'sectionsStyleLabel'
+  | 'sectionsTabs'
   | 'skinPicker'
   | 'surfaceTone'
   | 'toneCool'
   | 'toneInk'
   | 'toneNeutral'
   | 'toneWarm'
+  | 'voiceAgent'
+  | 'voiceBoth'
+  | 'voiceGuide'
+  | 'voiceLabel'
 >;
 
-export type LookState = { skin: SkinId; palette: Palette; density?: Density; reduceMotion?: boolean };
+export type LookState = {
+  skin: SkinId;
+  palette: Palette;
+  density?: Density;
+  reduceMotion?: boolean;
+  layout?: Partial<Layout>;
+};
 
-const changeEvent = 'waooaw:appearance';
+const changeEvent = appearanceEvent;
 
 // Changes are applied to the signed-in shell in place, so nothing reloads; the cookies carry the choice to the next
 // server render.
@@ -84,7 +112,8 @@ function useLook(initial: LookState) {
   latest.current = state;
   useEffect(() => {
     function sync(event: Event) {
-      setState((event as CustomEvent<LookState>).detail);
+      // A top-bar button changes the layout alone, so the event may carry only that part.
+      setState((current) => ({ ...current, ...(event as CustomEvent<Partial<LookState>>).detail }));
     }
     window.addEventListener(changeEvent, sync);
     // The accent, ink and button-text colours depend on the theme, so a theme change recomputes them at once.
@@ -108,12 +137,16 @@ function useLook(initial: LookState) {
     reset: () => commit({ ...state, palette: {} }),
     setDensity: (density: Density | undefined) => commit({ ...state, density }),
     setMotion: (reduceMotion: boolean) => commit({ ...state, reduceMotion }),
+    setLayout: (change: Partial<Layout>) =>
+      commit({ ...state, layout: { ...defaultLayout, ...state.layout, ...change } }),
   };
 }
 
 // The one panel for how the portal looks. It is the left-menu popover and a section of Settings.
 export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages; initial: LookState }) {
-  const { skin, palette, density, reduceMotion, chooseSkin, patch, reset, setDensity, setMotion } = useLook(initial);
+  const { skin, palette, density, reduceMotion, layout, chooseSkin, patch, reset, setDensity, setMotion, setLayout } =
+    useLook(initial);
+  const chosen = { ...defaultLayout, ...layout };
   const presetChosen = accentPresets.some((preset) => preset.value === palette.accent);
   const toneLabels = {
     neutral: messages.toneNeutral,
@@ -226,6 +259,38 @@ export function LookAndFeelPanel({ messages, initial }: { messages: LookMessages
           </button>
         </div>
       </fieldset>
+      <div>
+        <h3>{messages.layoutLabel}</h3>
+        <p>{messages.layoutHelp}</p>
+      </div>
+      <Choice
+        label={messages.dockLabel}
+        labels={{ right: messages.dockRight, bottom: messages.dockBottom }}
+        onPick={(dock) => setLayout({ dock })}
+        options={layoutOptions.dock}
+        selected={chosen.dock}
+      />
+      <Choice
+        label={messages.editLabel}
+        labels={{ panel: messages.editPanel, modal: messages.editModal, inline: messages.editInline }}
+        onPick={(edit) => setLayout({ edit })}
+        options={layoutOptions.edit}
+        selected={chosen.edit}
+      />
+      <Choice
+        label={messages.voiceLabel}
+        labels={{ both: messages.voiceBoth, agent: messages.voiceAgent, guide: messages.voiceGuide }}
+        onPick={(voice) => setLayout({ voice })}
+        options={layoutOptions.voice}
+        selected={chosen.voice}
+      />
+      <Choice
+        label={messages.sectionsStyleLabel}
+        labels={{ tabs: messages.sectionsTabs, steps: messages.sectionsSteps }}
+        onPick={(sections) => setLayout({ sections })}
+        options={layoutOptions.sections}
+        selected={chosen.sections}
+      />
       <div>
         <button onClick={reset} type="button">
           {messages.paletteReset}

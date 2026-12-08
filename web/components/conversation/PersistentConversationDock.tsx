@@ -1,6 +1,7 @@
 'use client';
 
 // Implements: work-contracts/WC-099-demo-customer-journey-and-application-shell-remediation.md §5.5 Guide Workspace And Configuration
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R003
 // Constitutional basis: C-001 (Human Override), C-049 (Honest Limitation), C-059 (Implementation Traceability)
 
 import { ArrowRight, MessageSquare, PanelRightClose, PanelRightOpen } from 'lucide-react';
@@ -14,6 +15,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { PortalInteractionSurfaceV1 } from '@/lib/api/generated/models/PortalInteractionSurfaceV1';
+import { conversationStateEvent, toggleConversationEvent } from '@/lib/conversation-events';
 import { ConversationExperience } from './ConversationExperience';
 import { usePanelSlots } from './PanelSlots';
 import { PortalGuideExperience } from './PortalGuideExperience';
@@ -164,8 +166,13 @@ export function PersistentConversationDock({
       lastOpener.current = (event as CustomEvent<{ opener?: HTMLElement }>).detail?.opener ?? null;
       setDockOpen(true);
     };
+    const toggleConversation = () => setDockOpen(!open);
     window.addEventListener('waooaw:open-conversation', openConversation);
-    return () => window.removeEventListener('waooaw:open-conversation', openConversation);
+    window.addEventListener(toggleConversationEvent, toggleConversation);
+    return () => {
+      window.removeEventListener('waooaw:open-conversation', openConversation);
+      window.removeEventListener(toggleConversationEvent, toggleConversation);
+    };
   });
   useEffect(() => {
     function continueWindowResize(event: PointerEvent) {
@@ -200,6 +207,7 @@ export function PersistentConversationDock({
   function setDockOpen(value: boolean) {
     setOpen(value);
     localStorage.setItem('waooaw:conversation-open', String(value));
+    window.dispatchEvent(new CustomEvent<boolean>(conversationStateEvent, { detail: value }));
     if (value) requestAnimationFrame(() => closeButton.current?.focus());
   }
 

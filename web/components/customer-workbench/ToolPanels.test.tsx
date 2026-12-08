@@ -1,5 +1,3 @@
-// Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R014, R015, R017
-// Constitutional basis: C-048, C-049, C-063
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { BusinessRow, WbPage } from '@/lib/workbench/types';
 import { BusinessPanel, TunePanel } from './ToolPanels';
@@ -147,6 +145,8 @@ describe('BusinessPanel', () => {
     expect(screen.getByText(/Kothrud, Pune · waits for your approval/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    // WC202-R005: the correction opens on the shared edit surface, in the person's own layout.
+    expect(screen.getByRole('dialog', { name: 'Change Primary location' })).toBeInTheDocument();
     const box = screen.getByRole('textbox', { name: 'Change Primary location' });
     fireEvent.change(box, { target: { value: 'Baner, Pune' } });
     await act(async () => {
@@ -154,6 +154,7 @@ describe('BusinessPanel', () => {
     });
 
     expect(add).toHaveBeenCalledWith('Primary location', 'Baner, Pune', 'location');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('lets the customer answer whether the business is on a platform from its own row', () => {

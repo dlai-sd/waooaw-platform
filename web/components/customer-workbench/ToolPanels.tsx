@@ -2,6 +2,7 @@
 
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R014, R015, R017
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R006
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R005
 // Constitutional basis: C-001, C-042, C-048, C-063
 // The top panel of the three tools that replace the plan table: Who am I (a five-step introduction), Our Business (what
 // the agent still needs, and a check that it has enough) and Tune my performance (how it is doing and what waits for the
@@ -11,6 +12,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Circle, Circle
 import { useState, type FormEvent } from 'react';
 import { scoreMaturity, type MaturityResult } from '@/lib/workbench/maturity';
 import { CompletenessSummary, countCompleteness, type CompletenessState } from '@/components/system/Completeness';
+import { EditSurface } from '@/components/system/EditSurface';
 import { assessBusiness } from '@/lib/workbench/model';
 import type { BusinessRow, MaturityEvidence, TuningAction, WbPage } from '@/lib/workbench/types';
 import type { WorkTool } from '@/lib/workbench/tool';
@@ -209,7 +211,11 @@ function ChangeDetail({
         Change
       </button>
     );
-  return <AddDetail initial={row.detail} onAdd={onAdd} onDone={() => setOpen(false)} row={row} />;
+  return (
+    <EditSurface closeLabel="Close" onClose={() => setOpen(false)} title={`Change ${row.label}`}>
+      <AddDetail initial={row.detail} onAdd={onAdd} onDone={() => setOpen(false)} row={row} />
+    </EditSurface>
+  );
 }
 
 // A row the customer has given and confirmed is done. A line they gave that still waits for their approval is waiting, so it

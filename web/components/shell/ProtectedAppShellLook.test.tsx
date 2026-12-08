@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002, WC201-R004, WC201-R005
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R003, WC202-R006
 // Constitutional basis: C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { render, screen } from '@testing-library/react';
@@ -19,12 +20,16 @@ jest.mock('./AppShell', () => ({
   AppShell: ({
     sideNavigation,
     density,
+    layout,
+    layoutTools,
     motionChoice,
     reduceMotion,
     skin,
     children,
   }: {
     sideNavigation: React.ReactNode;
+    layout?: { dock?: string };
+    layoutTools?: React.ReactNode;
     density?: string;
     motionChoice?: boolean;
     reduceMotion?: boolean;
@@ -33,12 +38,14 @@ jest.mock('./AppShell', () => ({
   }) => (
     <div
       data-density={density}
+      data-dock={layout?.dock}
       data-motion-choice={String(Boolean(motionChoice))}
       data-reduce-motion={String(Boolean(reduceMotion))}
       data-skin={skin}
       data-testid="frame"
     >
       <aside>{sideNavigation}</aside>
+      {layoutTools}
       <main>{children}</main>
     </div>
   ),
@@ -86,6 +93,36 @@ describe('the left menu ends with My look and feel', () => {
       </ProtectedAppShell>
     );
     expect(screen.getByTestId('frame')).toHaveAttribute('data-skin', 'sunrise');
+  });
+
+  it('hands the layout choices to the frame, with the guide card of the screen above the page (WC202)', () => {
+    render(
+      <ProtectedAppShell
+        appearance={{ ...appearance, layout: { dock: 'bottom' } }}
+        messages={messages}
+        variant="founder"
+      >
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.getByTestId('frame')).toHaveAttribute('data-dock', 'bottom');
+    // The route is Settings, which has a card.
+    expect(screen.getByRole('complementary', { name: messages.guideLabel })).toHaveTextContent(messages.guideSettings);
+  });
+
+  it('shows the conversation buttons only to a registered customer, because only that shell has the conversation', () => {
+    const { rerender } = render(
+      <ProtectedAppShell appearance={appearance} messages={messages} variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.queryByRole('button', { name: messages.conversation })).not.toBeInTheDocument();
+    rerender(
+      <ProtectedAppShell appearance={appearance} identitySession={{} as never} messages={messages} variant="customer">
+        <p>Page</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.getByRole('button', { name: messages.conversation })).toBeInTheDocument();
   });
 
   it('keeps the earlier theme and language controls when no appearance is given', () => {

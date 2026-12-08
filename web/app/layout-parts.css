@@ -1,4 +1,6 @@
 /* Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R004, WC201-R006, WC201-R007 */
+/* Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R003, WC202-R004, WC202-R006, WC202-R007 */
+/* Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M2, M3, M5, M6 */
 /* Implements: architecture/reference/ux/customer-portal-layout-amendment.md L2, L3, L4, L5 */
 /* Constitutional basis: C-023 (Evidence First), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
 
@@ -264,4 +266,231 @@
   .section-tabs[data-layout="left"] {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---- WC-202: layout choices. The shell carries data-dock, data-edit, data-voice and data-sections ---- */
+.layout-tools {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.layout-tools button[aria-pressed="true"] {
+  color: var(--skin-accent-ink, var(--ink));
+  background: var(--skin-wash, var(--color-surface-strong));
+}
+.layout-tools button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Guide only: no conversation, no launcher and no conversation buttons. The page keeps its own width. */
+.app-shell[data-voice="guide"]
+  :is(
+    .conversation-launcher,
+    .persistent-conversation,
+    .conversation-scrim,
+    .context-conversation-action,
+    .layout-tools
+  ) {
+  display: none;
+}
+.app-shell-customer[data-voice="guide"]:has(.persistent-conversation[data-open="true"]) {
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+}
+
+/* Bottom dock: a drawer under the page, from the left menu edge to the end of the screen. It sits beneath the top bar, so
+   Emergency Stop is never covered, and the page keeps room beneath it. Phones keep their full-height sheet. The workbench
+   keeps its right-hand rail. */
+@media (min-width: 900px) {
+  .app-shell-customer[data-dock="bottom"] {
+    --dock-bottom-height: min(42vh, 24rem);
+  }
+  .app-shell-customer[data-dock="bottom"] .persistent-conversation:not([data-variant="workbench"]) {
+    position: fixed;
+    z-index: 45;
+    inset-block-end: 0;
+    inset-inline: var(--nav-width) 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: var(--dock-bottom-height);
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+  .app-shell-customer[data-dock="bottom"]:has(
+      .persistent-conversation[data-open="true"]:not([data-variant="workbench"])
+    ) {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+    padding-block-end: var(--dock-bottom-height);
+  }
+  .app-shell-customer[data-dock="bottom"]
+    .persistent-conversation:not([data-variant="workbench"])
+    .conversation-resizer {
+    display: none;
+  }
+}
+
+/* ---- WC-202: the shared edit surface. One markup, three presentations chosen by the person ---- */
+.edit-surface {
+  box-sizing: border-box;
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-m, 8px);
+  color: var(--ink);
+  background: var(--surface);
+}
+.edit-surface:focus-visible,
+.edit-surface-title:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.edit-surface-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.edit-surface-title {
+  margin: 0;
+  font-size: 1rem;
+}
+.edit-surface[data-edit="inline"] {
+  position: static;
+  inline-size: auto;
+  margin-block: .5rem;
+}
+/* Both fixed styles sit below the top bar (z-index 55), so Emergency Stop is never covered or dimmed. */
+.edit-surface[data-edit="panel"] {
+  position: fixed;
+  z-index: 54;
+  inset-block: var(--topbar-height, 0px) 0;
+  inset-inline: auto 0;
+  inline-size: min(26rem, 100%);
+  margin: 0;
+  align-content: start;
+  overflow-y: auto;
+  border-radius: 0;
+  border-inline-end: 0;
+  box-shadow: var(--skin-elev, none);
+}
+.edit-surface[data-edit="modal"] {
+  position: fixed;
+  z-index: 54;
+  inset-block: var(--topbar-height, 0px) 0;
+  inset-inline: 0;
+  inline-size: min(32rem, calc(100% - 2rem));
+  block-size: fit-content;
+  max-block-size: calc(100dvh - var(--topbar-height, 0px) - 2rem);
+  margin: auto;
+  overflow-y: auto;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ink) 40%, transparent);
+}
+@media (max-width: 899px) {
+  .edit-surface[data-edit="panel"] {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    max-block-size: 85dvh;
+    border-inline-start: 0;
+    border-block-end: 0;
+  }
+}
+
+/* ---- WC-202: the written guide strip ---- */
+.guide-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-block-end: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--skin-accent-ink, var(--color-command-blue));
+  border-radius: var(--skin-r-m, 8px);
+  background: var(--skin-wash, var(--color-surface-strong));
+}
+.guide-strip-mark {
+  flex: none;
+  color: var(--skin-accent-ink, var(--color-command-blue));
+}
+.guide-strip-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.guide-strip-text small {
+  display: block;
+  color: var(--muted);
+}
+.guide-strip-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.guide-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+.guide-strip-actions button,
+.guide-restore {
+  min-block-size: 44px;
+  padding-inline: .75rem;
+  border: 0;
+  border-radius: var(--skin-r-s, 6px);
+  color: var(--skin-accent-ink, var(--color-command-blue));
+  background: transparent;
+  cursor: pointer;
+}
+.guide-strip-actions button:focus-visible,
+.guide-restore:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.guide-restore {
+  margin-block-end: .5rem;
+}
+
+/* ---- WC-202: step by step sections ---- */
+.section-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block-end: .75rem;
+}
+.section-steps-bar p {
+  margin: 0;
+  color: var(--muted);
+}
+.section-steps-bar button {
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-s, 6px);
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+.section-steps-bar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.section-steps-bar button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.section-steps-dots {
+  display: flex;
+  gap: .25rem;
+}
+.section-steps-dots i {
+  inline-size: .5rem;
+  block-size: .5rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+.section-steps-dots i[data-current="true"] {
+  background: var(--skin-accent-ink, var(--color-command-blue));
 }

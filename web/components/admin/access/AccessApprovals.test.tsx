@@ -1,7 +1,8 @@
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R005
 // Implements: work-contracts/WC-137-platform-access-and-environment-feature-settings.md WC137-R003, WC137-R004
 // Constitutional basis: C-009, C-023, C-059, C-063, C-065
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { signIn } from 'next-auth/react';
 import { savePendingStepUp } from '@/lib/step-up-resume';
 import { AccessApprovals } from './AccessApprovals';
@@ -148,35 +149,47 @@ describe('AccessApprovals', () => {
     expect(screen.queryByRole('button', { name: 'Confirm with multi-factor sign-in' })).toBeNull();
   });
 
-  it('removes a grant only with a reason', async () => {
+  it('removes a grant only with a reason, asked on the shared edit surface instead of a browser prompt', async () => {
     const mock = serve(null);
     const prompt = jest.spyOn(window, 'prompt');
     render(<AccessApprovals />);
-    const remove = await screen.findByRole('button', { name: 'Remove' });
 
-    prompt.mockReturnValueOnce('  ');
-    fireEvent.click(remove);
-    prompt.mockReturnValueOnce(null);
-    fireEvent.click(remove);
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    const dialog = screen.getByRole('dialog', { name: /^Remove / });
+    const submit = within(dialog).getByRole('button', { name: 'Remove access' });
+    expect(submit).toBeDisabled();
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: '   ' } });
+    expect(submit).toBeDisabled();
+    fireEvent.submit(within(dialog).getByRole('textbox').closest('form') as HTMLFormElement);
     expect(posted(mock)).toBeUndefined();
 
-    prompt.mockReturnValueOnce('left the team');
-    fireEvent.click(remove);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(posted(mock)).toBeUndefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'left the team' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove access' }));
     expect(await screen.findByText('asha@example.com: access removed.')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(posted(mock)?.[0]).toBe('/api/platform/access/grants/g2/revoke');
     expect(JSON.parse(String(posted(mock)?.[1]?.body))).toEqual({ reason: 'left the team' });
+    expect(prompt).not.toHaveBeenCalled();
   });
 
   it('reports a refused removal, with a fallback', async () => {
     serve({ status: 409, body: { detail: 'Protected.' } });
-    jest.spyOn(window, 'prompt').mockReturnValue('reason');
     render(<AccessApprovals />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'reason' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove access' }));
     await waitFor(() => expect(screen.getByText('Protected.')).toBeVisible());
 
     serve({ status: 500, body: {} });
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'reason' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove access' }));
     await waitFor(() => expect(screen.getByText('Not removed.')).toBeVisible());
   });
 });

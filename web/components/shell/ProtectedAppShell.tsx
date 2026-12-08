@@ -6,6 +6,7 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R010
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R003, WC202-R006
 // Constitutional basis: C-001 (Human Override), C-059 (Implementation Traceability)
 
 import {
@@ -44,9 +45,12 @@ import { portalMessages } from '@/lib/portal-i18n';
 import type { SupportedLocale } from '@/lib/preferences';
 import { recordAuthTransition } from '@/lib/auth-transition';
 import { founderMenu, operationsMenu, platformMenu, type MenuIcon, type MenuLink } from '@/lib/navigation-model';
-import type { Density, Palette, SkinId } from '@/lib/skin';
+import type { Density, Palette, SkinId, Layout } from '@/lib/skin';
 import { AppShell } from './AppShell';
 import { ExperienceControls } from './ExperienceControls';
+import { GuideStrip } from './GuideStrip';
+import { LayoutChoiceProvider } from './LayoutChoice';
+import { LayoutToggles } from './LayoutToggles';
 import { RouteAwareEmergencyStop } from './RouteAwareEmergencyStop';
 import { LookAndFeelMenu } from './SkinControls';
 import { ModelPicker } from './ModelPicker';
@@ -54,6 +58,7 @@ import { WorkbenchTools } from './WorkbenchTools';
 
 export interface ShellAppearance {
   density?: Density;
+  layout?: Partial<Layout>;
   palette: Palette;
   reduceMotion?: boolean;
   skin: SkinId;
@@ -294,6 +299,7 @@ export function ProtectedAppShell({
         <LookAndFeelMenu
           initial={{
             density: appearance.density,
+            layout: appearance.layout,
             palette: appearance.palette,
             reduceMotion: appearance.reduceMotion,
             skin: appearance.skin,
@@ -363,44 +369,49 @@ export function ProtectedAppShell({
   );
 
   return (
-    <PanelSlotsProvider>
-      {identitySession ? <SessionValidityGuard /> : null}
-      <AppShell
-        applicationControls={
-          <div className="application-controls">
-            {variant === 'founder' ? (
-              <span className="role-label">
-                <ShieldCheck aria-hidden="true" size={17} /> {messages.founder}
-              </span>
-            ) : null}
-            {accountControl}
-          </div>
-        }
-        bottomNavigation={bottomNavigation}
-        conversationWorkspace={
-          variant === 'customer' && registeredCustomer ? (
-            <PersistentConversationDock
-              conversationWidthPercent={workspaceLayout?.conversationWidthPercent}
-              locale={locale}
-              reduceMotion={workspaceLayout?.reduceMotion}
-            />
-          ) : null
-        }
-        messages={messages}
-        navigationOpener={opener}
-        sideNavigation={sideNavigation}
-        stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
-        modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
-        density={appearance?.density}
-        motionChoice={appearance?.reduceMotion}
-        reduceMotion={workspaceLayout?.reduceMotion}
-        skin={appearance?.skin}
-        skinStyle={appearance?.style}
-        workTools={variant === 'customer' ? <WorkbenchTools /> : null}
-        variant={variant}
-      >
-        {children}
-      </AppShell>
-    </PanelSlotsProvider>
+    <LayoutChoiceProvider initial={appearance?.layout}>
+      <PanelSlotsProvider>
+        {identitySession ? <SessionValidityGuard /> : null}
+        <AppShell
+          applicationControls={
+            <div className="application-controls">
+              {variant === 'founder' ? (
+                <span className="role-label">
+                  <ShieldCheck aria-hidden="true" size={17} /> {messages.founder}
+                </span>
+              ) : null}
+              {accountControl}
+            </div>
+          }
+          bottomNavigation={bottomNavigation}
+          conversationWorkspace={
+            variant === 'customer' && registeredCustomer ? (
+              <PersistentConversationDock
+                conversationWidthPercent={workspaceLayout?.conversationWidthPercent}
+                locale={locale}
+                reduceMotion={workspaceLayout?.reduceMotion}
+              />
+            ) : null
+          }
+          messages={messages}
+          navigationOpener={opener}
+          sideNavigation={sideNavigation}
+          stopControl={<RouteAwareEmergencyStop stopContext={stopContext} />}
+          modelPicker={variant === 'customer' && registeredCustomer ? <ModelPicker /> : null}
+          density={appearance?.density}
+          layout={appearance?.layout}
+          layoutTools={variant === 'customer' && registeredCustomer ? <LayoutToggles messages={messages} /> : null}
+          motionChoice={appearance?.reduceMotion}
+          reduceMotion={workspaceLayout?.reduceMotion}
+          skin={appearance?.skin}
+          skinStyle={appearance?.style}
+          workTools={variant === 'customer' ? <WorkbenchTools /> : null}
+          variant={variant}
+        >
+          {appearance ? <GuideStrip messages={messages} /> : null}
+          {children}
+        </AppShell>
+      </PanelSlotsProvider>
+    </LayoutChoiceProvider>
   );
 }
