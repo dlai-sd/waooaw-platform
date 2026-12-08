@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R003, WC200-R004, WC200-R008
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R002, WC201-R003, WC201-R004, WC201-R005, WC201-R009
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001, WC202-R002
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -245,5 +246,87 @@ describe('the signed-in shells carry the skin and no other shell does (L1)', () 
       </AppShell>
     );
     expect(shellOf(container).dataset.skin).toBeUndefined();
+  });
+});
+
+describe('the Layout group of My look and feel (WC202-R002)', () => {
+  beforeEach(() => {
+    for (const name of ['dock', 'edit', 'voice', 'sections']) document.cookie = `waooaw-${name}=; Path=/; Max-Age=0`;
+  });
+
+  it('shows the defaults as pressed and changes each choice on the shell and in a cookie', () => {
+    const { shell, panel } = renderPanel();
+    expect(buttonIn(panel, messages.dockRight)).toHaveAttribute('aria-pressed', 'true');
+    expect(buttonIn(panel, messages.editPanel)).toHaveAttribute('aria-pressed', 'true');
+    expect(buttonIn(panel, messages.voiceBoth)).toHaveAttribute('aria-pressed', 'true');
+    expect(buttonIn(panel, messages.sectionsTabs)).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(buttonIn(panel, messages.dockBottom));
+    fireEvent.click(buttonIn(panel, messages.editModal));
+    fireEvent.click(buttonIn(panel, messages.voiceGuide));
+    fireEvent.click(buttonIn(panel, messages.sectionsSteps));
+
+    expect(shell.dataset).toMatchObject({ dock: 'bottom', edit: 'modal', voice: 'guide', sections: 'steps' });
+    expect(cookieValue('waooaw-dock')).toBe('bottom');
+    expect(cookieValue('waooaw-edit')).toBe('modal');
+    expect(cookieValue('waooaw-voice')).toBe('guide');
+    expect(cookieValue('waooaw-sections')).toBe('steps');
+    expect(buttonIn(panel, messages.dockBottom)).toHaveAttribute('aria-pressed', 'true');
+    expect(buttonIn(panel, messages.dockRight)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('starts from the choices the server read, and keeps the skin when a layout choice changes', () => {
+    const { shell, panel } = renderPanel({ skin: 'classic', palette: {}, layout: { dock: 'bottom' } });
+    expect(buttonIn(panel, messages.dockBottom)).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(buttonIn(panel, messages.editInline));
+    expect(shell.dataset.skin).toBe('classic');
+    expect(shell.dataset.edit).toBe('inline');
+    expect(shell.dataset.dock).toBe('bottom');
+  });
+
+  it('follows a change made elsewhere, such as a top-bar button', () => {
+    const { panel } = renderPanel();
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('waooaw:appearance', {
+          detail: { layout: { dock: 'bottom', edit: 'panel', voice: 'both', sections: 'tabs' } },
+        })
+      );
+    });
+    expect(buttonIn(panel, messages.dockBottom)).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('the shell marks the four layout choices (WC202-R001)', () => {
+  it('marks a signed-in shell with every choice, defaults included', () => {
+    const { container } = render(
+      <AppShell layout={{ dock: 'bottom', voice: 'agent' }} messages={messages} skin="pulse" variant="founder">
+        <p>Page</p>
+      </AppShell>
+    );
+    expect((container.querySelector('.app-shell') as HTMLElement).dataset).toMatchObject({
+      dock: 'bottom',
+      edit: 'panel',
+      voice: 'agent',
+      sections: 'tabs',
+    });
+  });
+
+  it('marks no layout on a public or sign-in shell', () => {
+    const { container } = render(
+      <AppShell layout={{ dock: 'bottom' }} messages={messages} variant="auth">
+        <p>Page</p>
+      </AppShell>
+    );
+    expect((container.querySelector('.app-shell') as HTMLElement).dataset.dock).toBeUndefined();
+  });
+
+  it('places the layout tools in the top bar of a signed-in shell', () => {
+    render(
+      <AppShell layoutTools={<button type="button">Tools</button>} messages={messages} skin="pulse" variant="customer">
+        <p>Page</p>
+      </AppShell>
+    );
+    expect(screen.getByRole('button', { name: 'Tools' })).toBeInTheDocument();
   });
 });

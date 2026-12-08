@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R001, WC200-R003, WC200-R004, WC200-R005, WC200-R006
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R001, WC201-R003, WC201-R004, WC201-R005
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R001
 // Implements: architecture/reference/ux/customer-portal-skin-amendment.md A1, A2, A3, A4, A6, A7
 // Constitutional basis: C-049 (Honest Limitation), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -16,6 +17,32 @@ export const skinCookieName = 'waooaw-skin';
 export const paletteCookieName = 'waooaw-palette';
 export const densityCookieName = 'waooaw-density';
 export const motionCookieName = 'waooaw-motion';
+
+// WC202: four personal layout choices. Each is a cosmetic cookie; the first option is the default.
+export const layoutOptions = {
+  dock: ['right', 'bottom'],
+  edit: ['panel', 'modal', 'inline'],
+  voice: ['both', 'agent', 'guide'],
+  sections: ['tabs', 'steps'],
+} as const;
+export type LayoutName = keyof typeof layoutOptions;
+export type Layout = { [Name in LayoutName]: (typeof layoutOptions)[Name][number] };
+export const layoutNames = Object.keys(layoutOptions) as LayoutName[];
+export const defaultLayout: Layout = { dock: 'right', edit: 'panel', voice: 'both', sections: 'tabs' };
+
+export function layoutCookieName(name: LayoutName): string {
+  return `waooaw-${name}`;
+}
+
+// A cookie is customer-controlled input: an unknown or missing value is the default.
+export function resolveLayout(read: (cookie: string) => string | undefined): Layout {
+  const layout: Layout = { ...defaultLayout };
+  for (const name of layoutNames) {
+    const found = layoutOptions[name].find((option) => option === read(layoutCookieName(name)));
+    if (found) (layout as Record<LayoutName, string>)[name] = found;
+  }
+  return layout;
+}
 
 export const densities = ['comfortable', 'compact'] as const;
 export type Density = (typeof densities)[number];
@@ -241,11 +268,24 @@ export interface Appearance {
   density?: Density;
   /** The person's own reduce-motion choice. The system and saved workspace settings apply on top of it. */
   reduceMotion?: boolean;
+  layout?: Partial<Layout>;
+}
+
+export const appearanceEvent = 'waooaw:appearance';
+
+export function applyLayout(element: HTMLElement, layout: Partial<Layout>) {
+  const full = { ...defaultLayout, ...layout };
+  for (const name of layoutNames) element.dataset[name] = full[name];
+}
+
+export function readLayout(element: HTMLElement): Layout {
+  return resolveLayout((cookie) => element.dataset[cookie.replace('waooaw-', '')]);
 }
 
 // Used by the browser for live changes: the shell is updated in place, so nothing reloads.
 export function applyAppearance(element: HTMLElement, appearance: Appearance) {
   element.dataset.skin = appearance.skin;
+  if (appearance.layout) applyLayout(element, appearance.layout);
   if (appearance.density) element.dataset.density = appearance.density;
   else delete element.dataset.density;
   if (appearance.reduceMotion) element.dataset.motionChoice = 'reduce';
@@ -261,6 +301,7 @@ export function writeAppearanceCookies(choice: {
   palette: Palette;
   density?: Density;
   reduceMotion?: boolean;
+  layout?: Partial<Layout>;
 }) {
   const attributes = '; Path=/; Max-Age=31536000; SameSite=Lax';
   const expired = '; Path=/; Max-Age=0; SameSite=Lax';
@@ -270,4 +311,26 @@ export function writeAppearanceCookies(choice: {
     ? `${densityCookieName}=${choice.density}${attributes}`
     : `${densityCookieName}=${expired}`;
   document.cookie = choice.reduceMotion ? `${motionCookieName}=reduce${attributes}` : `${motionCookieName}=${expired}`;
+  if (choice.layout) writeLayoutCookies(choice.layout);
+}
+
+// The default is stored as no cookie, so a later change of default reaches everyone who never chose.
+export function writeLayoutCookies(layout: Partial<Layout>) {
+  for (const name of layoutNames) {
+    const value = layout[name];
+    if (value === undefined) continue;
+    document.cookie =
+      value === defaultLayout[name]
+        ? `${layoutCookieName(name)}=; Path=/; Max-Age=0; SameSite=Lax`
+        : `${layoutCookieName(name)}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+}
+
+// Layout alone changes (a top-bar button): the shell is updated in place and every open panel is told.
+export function commitLayout(change: Partial<Layout>) {
+  const shell = document.querySelector<HTMLElement>('.app-shell[data-skin]');
+  const next = { ...(shell ? readLayout(shell) : defaultLayout), ...change };
+  if (shell) applyLayout(shell, next);
+  writeLayoutCookies(next);
+  window.dispatchEvent(new CustomEvent(appearanceEvent, { detail: { layout: next } }));
 }

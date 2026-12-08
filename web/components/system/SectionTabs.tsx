@@ -1,9 +1,12 @@
 'use client';
 
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R007, WC201-R009
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R007
+// Implements: architecture/reference/ux/customer-portal-layout-choices-amendment.md M5
 // Implements: architecture/reference/ux/customer-portal-layout-amendment.md L5
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 
+import { useLayoutChoice } from '@/components/shell/LayoutChoice';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 export type Section = {
@@ -15,6 +18,9 @@ export type Section = {
 };
 
 export type SectionLayout = 'auto' | 'top' | 'left';
+
+/** Words for the step by step presentation. The counter holds {current} and {total}. Without them tabs are always shown. */
+export type StepWords = { back: string; next: string; counter: string };
 type Shown = 'top' | 'left' | 'select';
 
 // The width a left column needs beside it: the column, a gap and room for a page of fields.
@@ -38,13 +44,16 @@ export function SectionTabs({
   layout = 'auto',
   pickerLabel,
   sections,
+  stepWords,
 }: {
   idPrefix: string;
   label: string;
   layout?: SectionLayout;
   pickerLabel: string;
   sections: Section[];
+  stepWords?: StepWords;
 }) {
+  const stepByStep = useLayoutChoice().sections === 'steps' && stepWords !== undefined;
   const [active, setActive] = useState(sections[0]?.id);
   const [width, setWidth] = useState(0);
   const holder = useRef<HTMLDivElement>(null);
@@ -76,6 +85,45 @@ export function SectionTabs({
     event.preventDefault();
     setActive(sections[next].id);
     tabs.current[next]?.focus();
+  }
+
+  if (stepByStep && stepWords) {
+    const last = sections.length - 1;
+    return (
+      <div className="section-tabs" data-layout="steps" ref={holder}>
+        <div className="section-steps-bar">
+          <button disabled={index === 0} onClick={() => setActive(sections[index - 1].id)} type="button">
+            {stepWords.back}
+          </button>
+          <p aria-live="polite">
+            {stepWords.counter.replace('{current}', String(index + 1)).replace('{total}', String(sections.length))}
+            {': '}
+            <strong>{sections[index]?.label}</strong>
+          </p>
+          <span aria-hidden="true" className="section-steps-dots">
+            {sections.map((section, position) => (
+              <i data-current={position === index} key={section.id} />
+            ))}
+          </span>
+          <button disabled={index === last} onClick={() => setActive(sections[index + 1].id)} type="button">
+            {stepWords.next}
+          </button>
+        </div>
+        <div className="section-tabs-panels">
+          {sections.map((section, position) => (
+            <section
+              aria-label={section.label}
+              className="section-panel"
+              hidden={position !== index}
+              id={`${idPrefix}-panel-${section.id}`}
+              key={section.id}
+            >
+              {section.content}
+            </section>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   return (

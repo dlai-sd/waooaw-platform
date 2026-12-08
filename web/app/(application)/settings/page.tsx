@@ -1,9 +1,4 @@
 import { logServerFailure } from '@/lib/server-failure';
-// Implements: architecture/reference/ux/hybrid-application-shell.md §Navigation Contract
-// Implements: work-contracts/WC-200-customer-portal-skins-and-palette.md WC200-R004
-// Implements: work-contracts/WC-201-portal-layout-system.md WC201-R002, WC201-R007
-// Constitutional basis: C-042 (Localization), C-049 (Honest Limitation), C-059 (Implementation Traceability)
-
 import { Bell, Globe2, Link2, MoonStar, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { SessionManager } from '@/components/auth/SessionManager';
@@ -73,6 +68,7 @@ export default async function SettingsPage() {
           idPrefix="settings"
           label={messages.sectionsLabel}
           pickerLabel={messages.sectionPicker}
+          stepWords={{ back: messages.stepBack, counter: messages.stepCounter, next: messages.stepNext }}
           sections={[
             {
               id: 'look',
@@ -81,6 +77,7 @@ export default async function SettingsPage() {
                 <LookAndFeelPanel
                   initial={{
                     density: appearance.density,
+                    layout: appearance.layout,
                     palette: appearance.palette,
                     reduceMotion: appearance.reduceMotion,
                     skin: appearance.skin,

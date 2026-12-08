@@ -1,6 +1,8 @@
 // Implements: work-contracts/WC-201-portal-layout-system.md WC201-R007, WC201-R009
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R007
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)
 
+import { LayoutChoiceProvider } from '@/components/shell/LayoutChoice';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { chooseLayout, SectionTabs, type Section } from './SectionTabs';
 
@@ -111,5 +113,56 @@ describe('SectionTabs on a narrow space', () => {
     fireEvent.change(picker, { target: { value: 'two' } });
     expect(screen.getByLabelText('field two')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Section two' })).toBeVisible();
+  });
+});
+
+describe('SectionTabs step by step (WC202-R007)', () => {
+  const words = { back: 'Back', next: 'Next', counter: 'Step {current} of {total}' };
+
+  function renderSteps(choice: 'steps' | 'tabs' = 'steps', withWords = true) {
+    return render(
+      <LayoutChoiceProvider initial={{ sections: choice }}>
+        <SectionTabs
+          idPrefix="s"
+          label="Sections"
+          pickerLabel="Section"
+          sections={sections}
+          stepWords={withWords ? words : undefined}
+        />
+      </LayoutChoiceProvider>
+    );
+  }
+
+  it('shows one section with a position line, Back and Next, and no tabs', () => {
+    renderSteps();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getByText(/Step 1 of 3/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('region', { name: 'Section one' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/Step 2 of 3/)).toBeInTheDocument();
+    expect(screen.getByLabelText('field two')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText(/Step 2 of 3/)).toBeInTheDocument();
+  });
+
+  it('keeps every section mounted so nothing typed is lost between steps', () => {
+    renderSteps();
+    fireEvent.change(screen.getByLabelText('field one'), { target: { value: 'kept' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('field one')).toHaveValue('kept');
+  });
+
+  it('shows tabs when the person chose tabs, or when no step words are given', () => {
+    renderSteps('tabs');
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
+  });
+
+  it('shows tabs without step words even when steps are chosen', () => {
+    renderSteps('steps', false);
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
   });
 });

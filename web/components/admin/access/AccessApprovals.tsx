@@ -1,10 +1,12 @@
 'use client';
 
 // Implements: work-contracts/WC-137-platform-access-and-environment-feature-settings.md WC137-R003, WC137-R004
+// Implements: work-contracts/WC-202-portal-layout-choices-and-guide.md WC202-R005
 // Constitutional basis: C-009, C-023, C-059, C-063, C-065
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { StepUpCommand } from '@/components/admin/StepUpCommand';
+import { EditSurface } from '@/components/system/EditSurface';
 import type { PlatformAccessRequest, PlatformGrant } from '@/lib/platform-access';
 import { stepUpResumingText, useResumeAfterStepUp } from '@/lib/step-up-resume';
 
@@ -64,6 +66,8 @@ export function AccessApprovals() {
   const [grants, setGrants] = useState<Remote<PlatformGrant[]>>({ status: 'loading' });
   const [message, setMessage] = useState<string | null>(null);
   const [stepUp, setStepUp] = useState<PendingDecision | null>(null);
+  const [removing, setRemoving] = useState<PlatformGrant | null>(null);
+  const [reason, setReason] = useState('');
 
   const loadRequests = useCallback(async () => {
     const result = await call('access-requests?status=PENDING', 'GET');
@@ -115,12 +119,22 @@ export function AccessApprovals() {
     if (pending) await decide(pending);
   });
 
-  async function revoke(grant: PlatformGrant) {
-    const reason = window.prompt(`Why is ${grant.email} losing ${grant.role}?`)?.trim();
-    if (!reason) return;
-    const result = await call(`grants/${grant.grantId}/revoke`, 'POST', { reason });
+  // The reason is asked on the shared edit surface, in the person's own layout, instead of a browser prompt.
+  async function revoke(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = reason.trim();
+    if (!removing || !trimmed) return;
+    const grant = removing;
+    const result = await call(`grants/${grant.grantId}/revoke`, 'POST', { reason: trimmed });
+    setRemoving(null);
+    setReason('');
     setMessage(result.ok ? `${grant.email}: access removed.` : ((result.data as Problem).detail ?? 'Not removed.'));
     if (result.ok) await load();
+  }
+
+  function closeRemoval() {
+    setRemoving(null);
+    setReason('');
   }
 
   return (
@@ -184,7 +198,7 @@ export function AccessApprovals() {
               </p>
               {grant.revocable ? (
                 <div className="workbench-actions">
-                  <button className="secondary-link" onClick={() => void revoke(grant)} type="button">
+                  <button className="secondary-link" onClick={() => setRemoving(grant)} type="button">
                     Remove
                   </button>
                 </div>
@@ -193,6 +207,25 @@ export function AccessApprovals() {
           ))}
         </ul>
       </section>
+      {removing ? (
+        <EditSurface onClose={closeRemoval} title={`Remove ${removing.role}`}>
+          <form className="workbench-stack" onSubmit={(event) => void revoke(event)}>
+            <label htmlFor="access-removal-reason">{`Why is ${removing.email} losing ${removing.role}?`}</label>
+            <textarea
+              id="access-removal-reason"
+              onChange={(event) => setReason(event.target.value)}
+              required
+              rows={3}
+              value={reason}
+            />
+            <div className="workbench-actions">
+              <button className="primary-command" disabled={!reason.trim()} type="submit">
+                Remove access
+              </button>
+            </div>
+          </form>
+        </EditSurface>
+      ) : null}
     </section>
   );
 }
