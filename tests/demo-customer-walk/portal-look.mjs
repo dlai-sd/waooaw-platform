@@ -365,7 +365,7 @@ await step("axe", async () => {
   }
   await go(a, "/settings");
   await openLook(a);
-  for (const [name, scope] of [["look-panel-open", null], ["settings", null]]) {
+  for (const name of ["look-panel-open", "settings"]) {
     if (name === "settings") await closeLook(a);
     const result = await new AxeBuilder({ page: a }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     const serious = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
