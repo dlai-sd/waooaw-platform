@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { BusinessRow, WbPage } from '@/lib/workbench/types';
+import { subscribeNotices, type ConversationNotice } from '@/lib/conversation/notices';
 import { BusinessPanel, TunePanel } from './ToolPanels';
 
 const row = (id: string, label: string, given: boolean, required = true): BusinessRow => ({
@@ -12,7 +13,7 @@ const row = (id: string, label: string, given: boolean, required = true): Busine
 });
 
 describe('BusinessPanel', () => {
-  it('explains why a field is asked, with an example, and can be collapsed to leave only its heading', () => {
+  it('explains why a field is asked, with an example', () => {
     const rows: BusinessRow[] = [
       {
         ...row('location', 'Primary location', false),
@@ -36,12 +37,6 @@ describe('BusinessPanel', () => {
     fireEvent.click(why);
     expect(screen.queryByText(/It tells me where your customers are/)).not.toBeInTheDocument();
 
-    const toggle = screen.getByRole('button', { name: 'Help me understand our business' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByLabelText('What I know')).not.toBeVisible();
-    fireEvent.click(toggle);
     expect(screen.getByLabelText('What I know')).toBeVisible();
   });
 
@@ -68,6 +63,7 @@ describe('BusinessPanel', () => {
     const { rerender } = render(
       <BusinessPanel evidence={{ lines: [], platforms: [] }} onAdd={async () => true} rows={rows} saved={savedRating} />
     );
+    fireEvent.click(screen.getByRole('tab', { name: /Review/ }));
 
     expect(screen.getByText('Digital marketing maturity: 5.4 of 10 (level 5)')).toBeInTheDocument();
     expect(screen.getByText(/last run 6 Dec 2026/)).toBeInTheDocument();
@@ -111,6 +107,7 @@ describe('BusinessPanel', () => {
         rows={rows}
       />
     );
+    fireEvent.click(screen.getByRole('tab', { name: /Review/ }));
     const run = screen.getByRole('button', { name: 'Run my digital marketing assessment' });
     expect(run).toBeDisabled();
 
@@ -167,6 +164,7 @@ describe('BusinessPanel', () => {
         rows={[{ ...row('platform:p1', 'Facebook', false), addPrefix: null, platformId: 'p1' }]}
       />
     );
+    fireEvent.click(screen.getByRole('tab', { name: /Online/ }));
     const group = screen.getByRole('group', { name: 'Is your business on Facebook?' });
     fireEvent.click(within(group).getByRole('button', { name: 'Not on it' }));
     fireEvent.click(within(group).getByRole('button', { name: 'We are on it' }));
@@ -216,5 +214,112 @@ describe('BusinessPanel', () => {
 
     expect(screen.getByRole('button', { name: 'Audience' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sources' })).not.toBeInTheDocument();
+  });
+});
+
+describe('BusinessPanel as a wizard (WC205-R007)', () => {
+  const field = (id: string, label: string, given: boolean, required = true): BusinessRow => ({
+    ...row(id, label, given, required),
+    fieldId: id,
+    confirmed: given,
+  });
+  const rows = [
+    field('identity', 'Business identity', true),
+    field('location', 'Primary location', false),
+    field('domain', 'Domain and specialization', false),
+    field('customers', 'Prospective customers', false),
+    field('financials', 'Financials', false, false),
+    field('website', 'Website', false, false),
+  ];
+  const renderPanel = (add = jest.fn(async () => true)) =>
+    render(<BusinessPanel evidence={{ lines: [], platforms: [] }} onAdd={add} rows={rows} />);
+
+  beforeEach(() => {
+    document.documentElement.lang = 'en';
+  });
+
+  it('shows required and optional counts and splits the fields over tabs', () => {
+    renderPanel();
+
+    expect(screen.getByText('Required 1 of 4')).toBeInTheDocument();
+    expect(screen.getByText('Optional 0 of 2')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Basics1/3',
+      'Market0/1',
+      'Money0/1',
+      'Online0/1',
+      'Connect accounts',
+      'Review',
+    ]);
+    expect(screen.getByText('Business identity')).toBeInTheDocument();
+    expect(screen.queryByText('Prospective customers')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Market/ }));
+    expect(screen.getByText('Prospective customers')).toBeInTheDocument();
+  });
+
+  it('moves between tabs with the round arrows, which are the one forward control', () => {
+    renderPanel();
+
+    expect(screen.queryAllByRole('button', { name: /^Next:/ })).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Next step: Market' }));
+    expect(screen.getByRole('tab', { name: /Market/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous step: Basics' }));
+    expect(screen.getByRole('tab', { name: /Basics/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('continues where the customer left off, at the first required answer still missing', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('tab', { name: /Online/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue where you left off' }));
+
+    expect(screen.getByRole('tab', { name: /Basics/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('textbox', { name: 'Add Primary location' })).toHaveFocus();
+  });
+
+  it('says in the conversation what was saved and offers the next question', async () => {
+    const posted: ConversationNotice[] = [];
+    const stop = subscribeNotices((notice) => posted.push(notice));
+    renderPanel();
+
+    const input = screen.getByRole('textbox', { name: 'Add Primary location' });
+    fireEvent.change(input, { target: { value: 'Pune' } });
+    await act(async () => {
+      fireEvent.click(within(input.closest('form') as HTMLElement).getByRole('button', { name: 'Add' }));
+    });
+
+    expect(posted).toHaveLength(1);
+    expect(posted[0].kind).toBe('saved');
+    expect(posted[0].text).toContain('Saved: Primary location.');
+    expect(posted[0].action?.label).toBe('Take me to Domain and specialization');
+    act(() => posted[0].action?.run());
+    expect(screen.getByRole('textbox', { name: 'Add Domain and specialization' })).toHaveFocus();
+    stop();
+  });
+
+  it('celebrates a section, and all required items, only when they really are complete', async () => {
+    const posted: ConversationNotice[] = [];
+    const stop = subscribeNotices((notice) => posted.push(notice));
+    const small = [field('identity', 'Business identity', true), field('location', 'Primary location', false)];
+    render(<BusinessPanel evidence={{ lines: [], platforms: [] }} onAdd={async () => true} rows={small} />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Add Primary location' }), { target: { value: 'Pune' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    });
+
+    expect(posted[0].kind).toBe('all');
+    stop();
+  });
+
+  it('opens the Review tab for "Check I have enough" and lists what is missing', () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check I have enough' }));
+
+    expect(screen.getByRole('tab', { name: /Review/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('1 of 4 required items are done. These remain:')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go to Market' })).toBeInTheDocument();
   });
 });

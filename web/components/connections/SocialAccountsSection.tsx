@@ -1,10 +1,11 @@
 'use client';
 
+// Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R008, WC205-R011
 // Implements: work-contracts/WC-199-generic-social-platform-connections.md WC199-R004, WC199-R005, WC199-R006, WC199-R008, WC199-R013, WC199-R014, WC199-R015
 // Constitutional basis: C-026, C-059, C-063
 
 import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { PricingMessage, type PricingNotice } from '@/components/admin/pricing/usePricingCommand';
 import { connectionCall } from '@/lib/provider-connections-call';
 import {
@@ -18,6 +19,9 @@ import {
   type SocialTestResult,
   type YouTubePublicResult,
 } from '@/lib/provider-connections-client';
+import { postConversationNotice } from '@/lib/conversation/notices';
+import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
+import type { ExperienceCopy } from '@/lib/workbench/experience-copy.en';
 import { isSafeAuthorizationUrl, navigateTo } from './navigate';
 
 const icons = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin } as const;
@@ -142,9 +146,19 @@ type CardProps = {
   platform: SocialPlatform;
   connection: ProviderConnection | undefined;
   onChanged: () => Promise<void>;
+  /** WC205-R008: the journey version says what the professional can see and never does, and shows the brand colour. */
+  journey?: boolean;
 };
 
-function PlatformCard({ platform, connection, onChanged }: CardProps) {
+const seeKeys: Record<string, keyof ExperienceCopy> = {
+  facebook: 'accSeeFacebook',
+  instagram: 'accSeeInstagram',
+  youtube: 'accSeeYoutube',
+  linkedin: 'accSeeLinkedin',
+};
+
+function PlatformCard({ platform, connection, onChanged, journey = false }: CardProps) {
+  const experience = useExperienceCopy();
   const titleId = useId();
   const Icon = icons[platform.platform as keyof typeof icons] ?? Facebook;
   const words = copy[platform.platform] ?? copy.facebook;
@@ -215,7 +229,12 @@ function PlatformCard({ platform, connection, onChanged }: CardProps) {
 
   return (
     <li>
-      <section aria-labelledby={titleId} className="workbench-section connections-card">
+      <section
+        aria-labelledby={titleId}
+        className="workbench-section connections-card"
+        data-platform={platform.platform}
+        data-state={connection ? 'connected' : available ? 'ready' : 'soon'}
+      >
         <header className="connections-card-heading">
           <div>
             <h3 id={titleId}>
@@ -256,8 +275,19 @@ function PlatformCard({ platform, connection, onChanged }: CardProps) {
           <p className="workbench-hint">
             {platform.offered
               ? 'Coming soon. WAOOAW is finishing the setup for this one.'
-              : 'Not available to connect yet.'}
+              : `${experience.accSoon}. ${experience.accSoonNote}`}
           </p>
+        ) : null}
+        {journey && (connection || available) ? (
+          <ul aria-label={experience.accSee} className="connections-sees">
+            <li data-kind="see">
+              <b>{experience.accSee}:</b> {experience[seeKeys[platform.platform] ?? 'accSeeFacebook']}
+            </li>
+            <li data-kind="never">
+              <b>{experience.accNever}:</b>{' '}
+              {platform.platform === 'youtube' ? experience.accNeverYoutube : experience.accNeverPost}
+            </li>
+          </ul>
         ) : null}
         <PricingMessage message={notice} />
         <div className="workbench-actions">
@@ -320,8 +350,18 @@ function PlatformCard({ platform, connection, onChanged }: CardProps) {
 }
 
 /** One card per platform, from the platform list the service declares; a new platform adds a card with no screen change. */
-export function SocialAccountsSection({ staff = false, skip = [] }: { staff?: boolean; skip?: string[] }) {
+export function SocialAccountsSection({
+  staff = false,
+  skip = [],
+  journey = false,
+}: {
+  staff?: boolean;
+  skip?: string[];
+  journey?: boolean;
+}) {
   const headingId = useId();
+  const experience = useExperienceCopy();
+  const known = useRef<Set<string> | null>(null);
   const [platforms, setPlatforms] = useState<SocialPlatform[] | null>(null);
   const [connections, setConnections] = useState<ProviderConnection[]>([]);
   const [failed, setFailed] = useState(false);
@@ -339,11 +379,25 @@ export function SocialAccountsSection({ staff = false, skip = [] }: { staff?: bo
       }
       setFailed(false);
       setPlatforms(list.data);
-      setConnections(Array.isArray(live.data) ? live.data : []);
+      const current = Array.isArray(live.data) ? live.data : [];
+      setConnections(current);
+      // WC205-R011: a connection that was not there before is a real event, so the professional says so in the conversation.
+      const usable = current.filter((item) => item.status === 'CONNECTED');
+      if (known.current !== null)
+        for (const item of usable) {
+          if (!known.current.has(item.id)) {
+            const platform = list.data.find((entry) => entry.connectRoute === item.provider);
+            postConversationNotice({
+              kind: 'connect',
+              text: fill(experience.celebrateConnected, { title: platform?.displayName ?? item.provider }),
+            });
+          }
+        }
+      known.current = new Set(usable.map((item) => item.id));
     } catch {
       setFailed(true);
     }
-  }, []);
+  }, [experience.celebrateConnected]);
 
   useEffect(() => {
     if (!staff) void refresh();
@@ -351,12 +405,38 @@ export function SocialAccountsSection({ staff = false, skip = [] }: { staff?: bo
 
   if (staff || failed || platforms === null) return null;
   return (
-    <section aria-labelledby={headingId} className="workbench-section">
-      <h2 id={headingId}>Connect your social accounts</h2>
-      <p className="workbench-hint">
-        Connect once, in your own words and clicks. WAOOAW keeps the access in a private store, checks it daily, and
-        never shows it to your agent. Disconnect any time.
-      </p>
+    <section aria-labelledby={headingId} className="workbench-section" data-journey={journey ? 'true' : 'false'}>
+      {journey ? (
+        <>
+          <h2 id={headingId}>{experience.accTitle}</h2>
+          <ol className="connections-journey">
+            {(
+              [
+                [experience.accStep1, experience.accStep1Body],
+                [experience.accStep2, experience.accStep2Body],
+                [experience.accStep3, experience.accStep3Body],
+              ] as const
+            ).map(([title, body], index) => (
+              <li key={title}>
+                <span aria-hidden="true">{index + 1}</span>
+                <div>
+                  <b>{title}</b>
+                  <small>{body}</small>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="workbench-hint">{experience.accTrust}</p>
+        </>
+      ) : (
+        <>
+          <h2 id={headingId}>Connect your social accounts</h2>
+          <p className="workbench-hint">
+            Connect once, in your own words and clicks. WAOOAW keeps the access in a private store, checks it daily, and
+            never shows it to your agent. Disconnect any time.
+          </p>
+        </>
+      )}
       <ul aria-label="Social accounts" className="connections-list">
         {platforms
           .filter((platform) => !skip.includes(platform.platform))
@@ -365,6 +445,7 @@ export function SocialAccountsSection({ staff = false, skip = [] }: { staff?: bo
               connection={connections.find(
                 (item) => item.provider === platform.connectRoute && item.status !== 'REVOKED'
               )}
+              journey={journey}
               key={platform.platform}
               onChanged={refresh}
               platform={platform}

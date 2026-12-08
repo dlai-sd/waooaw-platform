@@ -1,5 +1,6 @@
 'use client';
 
+// Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R003, WC205-R005 to R010
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R001 to R014, R017, R018
 // Implements: work-contracts/WC-196-channel-parity-web-and-whatsapp-with-synthetic-switch-testing.md WC196-R007, R008
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R007, R013 to R018
@@ -21,7 +22,11 @@ import { PageEditor, HeightSplitter } from './PageEditor';
 import { EditorTabs } from './EditorTabs';
 import { RailTools, SectionRow } from './PanelChrome';
 import { PlanTable, StatusCounts } from './PlanTable';
-import { BusinessPanel, TunePanel, WhoAmIPanel } from './ToolPanels';
+import { useConnectedAccounts } from '@/components/connections/useConnectedAccounts';
+import { checkpointApprovals, checkpointPage, goalsFromSheet, lifecycleStates } from '@/lib/workbench/experience';
+import { loadExpert, useExpert } from '@/lib/workbench/expert';
+import { BusinessPanel, GoalsPanel, TunePanel } from './ToolPanels';
+import { WhoAmISlides } from './WhoAmISlides';
 import { useWorkbenchData } from './useWorkbenchData';
 
 type Props = {
@@ -75,6 +80,12 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
   const [notice, setNotice] = useState('');
   const main = useRef<HTMLElement>(null);
   const focused = useRef(false);
+  // WC205-R003: the name the customer gave the professional, shown by the workbench and the conversation alike.
+  const expert = useExpert();
+  const connectedAccounts = useConnectedAccounts();
+  useEffect(() => {
+    void loadExpert(relationshipId);
+  }, [relationshipId]);
 
   const toolStage: StageNo | null = tool === 'business' ? 1 : tool === 'goals' ? 2 : tool === 'tune' ? 3 : null;
   const stage: StageNo = !model ? 2 : !model.profileLocked ? 1 : (toolStage ?? stageChoice ?? model.stage);
@@ -462,15 +473,45 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
     }
   }
   const onboard = () => setWorkTool('business');
+  const goals = goalsFromSheet(pageById(model, 'goal-sheet')?.text ?? '');
+  const approvals = checkpointApprovals(model.pages, model.tuning.length);
+  const lifecycle = lifecycleStates({
+    named: expert.named,
+    profileDone: model.business
+      .filter((row) => row.required)
+      .every((row) => row.given && !(row.fieldId && !row.confirmed)),
+    connectedAccounts,
+    goals,
+    pages: model.pages,
+  });
 
   return (
     <main className="wb" data-has-item={page ? 'true' : 'false'} data-tool={shownTool} ref={main}>
       {shownTool === 'who' ? (
-        <WhoAmIPanel onTool={setWorkTool} />
+        <WhoAmISlides
+          approvals={approvals}
+          canOpen={approvals.map((_, index) => checkpointPage(model.pages, index) !== undefined)}
+          goals={goals}
+          lifecycle={lifecycle}
+          onOpenCheckpoint={(index) => {
+            const target = checkpointPage(model.pages, index);
+            if (target) open(target.id);
+          }}
+          onTool={setWorkTool}
+          relationshipId={relationshipId}
+          tune={{
+            hasResult: model.pages.some((candidate) => candidate.kind === 'result'),
+            suggestions: model.tuning.length,
+            waiting: model.pages.filter(
+              (candidate) => candidate.state === 'draft' && !candidate.readOnly && candidate.kind !== 'sheet'
+            ).length,
+          }}
+        />
       ) : shownTool === 'business' ? (
         <>
-          <SocialAccountsSection />
           <BusinessPanel
+            accounts={<SocialAccountsSection journey />}
+            connectedAccounts={connectedAccounts}
             evidence={model.evidence}
             onAdd={addDetail}
             onAnswerPlatform={answerPlatform}
@@ -487,41 +528,47 @@ export function CustomerWorkbench({ relationshipId, initialFrame, today, focusIt
           tuning={model.tuning}
         />
       ) : (
-        <>
-          <StatusCounts
-            counts={model.counts}
-            onOnboard={onboard}
-            onOpenPage={open}
-            pages={model.pages}
-            profileLocked={model.profileLocked}
-          />
-          <PlanTable
-            monthEvents={monthEvents}
-            monthGoal={outcome ? outcome.replace(/ booked.*/i, '') : '–'}
-            monthLabel={`${model.month.label.slice(0, 3)}-${String(model.month.year).slice(2)}`}
-            monthStatus={
-              model.pages
-                .filter((candidate) => inStage(candidate, 2))
-                .every((candidate) => candidate.state === 'locked')
-                ? 'Ready to run'
-                : 'Planning'
-            }
-            monthThemeTitle={monthPage?.title ?? '–'}
-            onOnboard={onboard}
-            onOpen={open}
-            onShiftMonth={(by) => {
-              setCursor((current) => shiftMonth(current.year, current.month, by));
-              setSelected(null);
-              setOpenWeek(null);
-            }}
-            onToggleWeek={(index) => setOpenWeek((current) => (current === index ? null : index))}
-            openWeek={openWeek}
-            selectedId={selectedId}
-            weeks={model.weeks}
-          />
-        </>
+        <GoalsPanel
+          calendar={
+            <>
+              <StatusCounts
+                counts={model.counts}
+                onOnboard={onboard}
+                onOpenPage={open}
+                pages={model.pages}
+                profileLocked={model.profileLocked}
+              />
+              <PlanTable
+                monthEvents={monthEvents}
+                monthGoal={outcome ? outcome.replace(/ booked.*/i, '') : '–'}
+                monthLabel={`${model.month.label.slice(0, 3)}-${String(model.month.year).slice(2)}`}
+                monthStatus={
+                  model.pages
+                    .filter((candidate) => inStage(candidate, 2))
+                    .every((candidate) => candidate.state === 'locked')
+                    ? 'Ready to run'
+                    : 'Planning'
+                }
+                monthThemeTitle={monthPage?.title ?? '–'}
+                onOnboard={onboard}
+                onOpen={open}
+                onShiftMonth={(by) => {
+                  setCursor((current) => shiftMonth(current.year, current.month, by));
+                  setSelected(null);
+                  setOpenWeek(null);
+                }}
+                onToggleWeek={(index) => setOpenWeek((current) => (current === index ? null : index))}
+                openWeek={openWeek}
+                selectedId={selectedId}
+                weeks={model.weeks}
+              />
+            </>
+          }
+          goals={goals}
+          onAdvanced={() => open('goal-sheet')}
+        />
       )}
-      {page ? <HeightSplitter container={main} /> : null}
+      {page && shownTool !== 'who' ? <HeightSplitter container={main} /> : null}
       {notice ? <output className="wb-notice">{notice}</output> : null}
       <PageEditor
         busy={busy}

@@ -1,5 +1,6 @@
 'use client';
 
+// Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R003, WC205-R011
 // Implements: architecture/reference/ux/wc-034-implementation-decomposition.md §F3 Conversation Core
 // Constitutional basis: C-001 (Human Override), C-023 (Evidence First), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
@@ -28,6 +29,44 @@ import {
 } from '@/lib/api/generated/models/ConversationTimelinePageV1';
 import type { GovernedConversationCardV1 } from '@/lib/api/generated/models/GovernedConversationCardV1';
 import { VoiceMic, type VoiceNote } from './VoiceMic';
+import { CelebrationSwitch, ConversationNotices } from './ConversationNotices';
+import { ExpertIdentity } from '@/components/customer-workbench/ExpertIdentity';
+import { subscribeDrafts } from '@/lib/conversation/notices';
+import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
+
+// WC205-R011: two or more of the customer's messages in a row that the professional could not process are shown as one calm
+// line with the means to send the last one again. Nothing is hidden for good: "Show details" lists every message and its
+// status. This changes how the failure is shown, not what is recorded, and does nothing about the cause.
+export interface FailedRun {
+  key: string;
+  first: string;
+  ids: string[];
+  customers: number;
+  lastCustomerText: string;
+}
+
+export function failedRuns(messages: ConversationMessageV1[]): FailedRun[] {
+  const runs: FailedRun[] = [];
+  let current: ConversationMessageV1[] = [];
+  const flush = () => {
+    const customers = current.filter((message) => message.actor === 'CUSTOMER');
+    if (customers.length >= 2)
+      runs.push({
+        key: current[0].messageId,
+        first: current[0].messageId,
+        ids: current.map((message) => message.messageId),
+        customers: customers.length,
+        lastCustomerText: customers[customers.length - 1].content.map((block) => block.text).join('\n'),
+      });
+    current = [];
+  };
+  for (const message of messages) {
+    if (message.processingState === 'FAILED') current.push(message);
+    else flush();
+  }
+  flush();
+  return runs;
+}
 
 interface QueuedContribution {
   clientMessageId: string;
@@ -274,6 +313,8 @@ export function ConversationExperience({
   aboveComposer,
 }: ConversationExperienceProps) {
   const workbench = variant === 'workbench';
+  const copy = useExperienceCopy();
+  const [openRuns, setOpenRuns] = useState<Record<string, boolean>>({});
   const [voiceNote, setVoiceNote] = useState<VoiceNote>(null);
   const [messages, setMessages] = useState<ConversationMessageV1[]>([]);
   const [authoritativeCursor, setAuthoritativeCursor] = useState('');
@@ -293,6 +334,17 @@ export function ConversationExperience({
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const draftField = useRef<HTMLTextAreaElement>(null);
+
+  // WC205-R007: a page may put a request in the box ("let me fill what I can"); the customer reads it and sends it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: updateDraft only sets state and storage for this relationship
+  useEffect(() => {
+    if (!workbench) return undefined;
+    return subscribeDrafts((text) => {
+      updateDraft(text);
+      window.setTimeout(() => draftField.current?.focus(), 0);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workbench, relationshipId]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the field is re-measured whenever the draft changes
   useEffect(() => {
@@ -770,6 +822,9 @@ export function ConversationExperience({
 
   let previousDate = '';
   let previousChannel = '';
+  const runs = workbench ? failedRuns(messages) : [];
+  const foldOf = new Map<string, FailedRun>();
+  for (const run of runs) for (const id of run.ids) foldOf.set(id, run);
   const compactSkill = workbench && conversationSkills.length === 1;
   const sendLabel = queued && connection === 'offline' ? 'Queued' : sending ? 'Sending' : 'Send';
   return (
@@ -780,13 +835,14 @@ export function ConversationExperience({
     >
       <header className="conversation-heading">
         <div>
-          {workbench ? null : <p className="section-label">Conversation</p>}
+          {workbench ? <ExpertIdentity /> : <p className="section-label">Conversation</p>}
           <h2 id="conversation-title">{workbench && heading ? heading : 'Work with your professional'}</h2>
         </div>
         <span className={`connection-state connection-${connection}`}>
           {connection === 'offline' ? <WifiOff aria-hidden="true" size={16} /> : null}
           {connection.replaceAll('_', ' ')}
         </span>
+        {workbench ? <CelebrationSwitch /> : null}
       </header>
 
       {nextCursor ? (
@@ -813,8 +869,37 @@ export function ConversationExperience({
           const showChannel = message.channel !== previousChannel;
           previousDate = date;
           previousChannel = message.channel;
+          const fold = foldOf.get(message.messageId);
+          const foldRow =
+            fold && fold.first === message.messageId ? (
+              <output className="failed-fold">
+                <span>{fill(copy.failedFold, { n: fold.customers })}</span>
+                <span className="failed-fold-actions">
+                  <button
+                    aria-expanded={Boolean(openRuns[fold.key])}
+                    className="retry-command"
+                    onClick={() => setOpenRuns((current) => ({ ...current, [fold.key]: !current[fold.key] }))}
+                    type="button"
+                  >
+                    {openRuns[fold.key] ? copy.failedHide : copy.failedShow}
+                  </button>
+                  <button
+                    className="retry-command"
+                    onClick={() => {
+                      updateDraft(fold.lastCustomerText);
+                      draftField.current?.focus();
+                    }}
+                    type="button"
+                  >
+                    {copy.failedAgain}
+                  </button>
+                </span>
+              </output>
+            ) : null;
+          if (fold && !openRuns[fold.key]) return foldRow ? <div key={message.messageId}>{foldRow}</div> : null;
           return (
             <div key={message.messageId}>
+              {foldRow}
               {showDate ? (
                 <p className="conversation-separator">
                   <span>{date}</span>
@@ -871,6 +956,7 @@ export function ConversationExperience({
             </div>
           );
         })}
+        {workbench ? <ConversationNotices /> : null}
       </div>
 
       <form

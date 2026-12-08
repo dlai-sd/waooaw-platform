@@ -20,6 +20,7 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import './workbench.css';
 import './workbench-panel.css';
+import './workbench-experience.css';
 import '../skins.css';
 import '../layout-parts.css';
 

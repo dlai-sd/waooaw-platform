@@ -1,0 +1,1141 @@
+/* Implements: work-contracts/WC-205-agent-workbench-repaint-and-expert-name.md WC205-R005 to R013 */
+/* Implements: architecture/reference/ux/customer-portal-workbench-amendment.md Q3, Q5, Q6, Q8 */
+/* Constitutional basis: C-001 (Human Override), C-049 (Honest Limitation), C-059 (Implementation Traceability) */
+
+/*
+ * The repainted workbench: Who am I, Our Business, Set My Goals, Tune my performance, the connection journey and the
+ * conversation's celebration. It reads the skin tokens only. The one place a colour is written is the brand block below:
+ * a connected platform may show its brand colour as an accent (amendment Q5). Status colours (--green, --orange,
+ * --color-error, --stop) are read, never set. Motion is bounded at two seconds and is removed by the system setting, the
+ * saved reduce-motion choice and the shell flag. The celebration lives inside the conversation panel, which sits below the
+ * top bar, so it never covers Emergency Stop.
+ */
+
+/* ---- Brand block: decoration only, never a status ---- */
+.wx-accounts,
+.connections-card {
+  --brand-facebook: #1877f2;
+  --brand-instagram: #e4405f;
+  --brand-youtube: #ff0000;
+  --brand-linkedin: #0a66c2;
+}
+
+.wx {
+  --wx-accent: var(--skin-accent, var(--blue));
+  --wx-accent-ink: var(--skin-accent-ink, var(--blue));
+  --wx-on-accent: var(--skin-on-accent, #fff);
+  --wx-r-s: var(--skin-r-s, 8px);
+  --wx-r-m: var(--skin-r-m, 12px);
+  --wx-r-l: var(--skin-r-l, 16px);
+  --wx-panel: var(--surface);
+  --wx-panel-2: var(--color-surface-strong);
+  display: grid;
+  gap: .75rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+.wb[data-tool="who"] > .wx,
+.wb[data-tool="business"] > .wx,
+.wb[data-tool="tune"] > .wx,
+.wb[data-tool="goals"] > .wx {
+  flex: 1 1 auto;
+  max-block-size: none;
+  overflow: auto;
+  border: 0;
+  padding-inline: .25rem;
+}
+.wb[data-tool="who"] .wb-editor,
+.wb[data-tool="who"] .wb-splitter {
+  display: none;
+}
+.wb[data-tool="business"] > .wx,
+.wb[data-tool="goals"] > .wx {
+  flex: 0 1 auto;
+  max-block-size: 62%;
+}
+
+.wx h1,
+.wx h2,
+.wx h3 {
+  margin: 0;
+}
+.wx p {
+  margin: 0;
+}
+.wx-lead {
+  margin-block-end: .6rem;
+  color: var(--muted);
+}
+.wx-note {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+/* ---- Tiles, cards, buttons, chips ---- */
+.wx-tile {
+  position: relative;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-l);
+  background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--wx-accent) var(--skin-tint, 0%), transparent),
+      transparent 58%
+    ), var(--wx-panel);
+  box-shadow: var(--skin-elev, none);
+}
+.wx-card {
+  display: grid;
+  gap: .45rem;
+  align-content: start;
+}
+.wx-card p {
+  color: var(--muted);
+  font-size: .9rem;
+}
+.wx-ic {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 12px;
+  color: var(--wx-accent-ink);
+  background: color-mix(in srgb, var(--wx-accent) 14%, transparent);
+}
+.wx-grid {
+  display: grid;
+  gap: .75rem;
+}
+.wx-g2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wx-g3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.wx-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-block-start: .4rem;
+}
+.wx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-s);
+  color: var(--ink);
+  background: var(--wx-panel-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms, transform 150ms;
+}
+.wx-button:hover {
+  border-color: var(--wx-accent);
+}
+.wx-button:active {
+  transform: scale(0.97);
+}
+.wx-button.wx-primary {
+  border-color: transparent;
+  color: var(--wx-on-accent);
+  background: var(--wx-accent);
+}
+.wx-button.wx-small {
+  min-block-size: 44px;
+  padding: 0 .8rem;
+  font-size: .9rem;
+}
+.wx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 28px;
+  padding: .1rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  border-radius: 999px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.wx-chip[data-tone="ok"] {
+  --c: var(--green);
+}
+.wx-chip[data-tone="wait"] {
+  --c: var(--orange);
+}
+.wx-chip[data-tone="working"] {
+  --c: var(--blue);
+}
+.wx-chip[data-tone="idle"] {
+  --c: var(--muted);
+}
+.wx-tag {
+  padding: .1rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.wx-tag[data-required="true"] {
+  color: var(--wx-accent-ink);
+  border-color: color-mix(in srgb, var(--wx-accent) 45%, var(--line));
+}
+.wx-inline {
+  padding: .5rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent);
+  border-radius: var(--wx-r-s);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  font-size: .85rem;
+}
+.wx :focus-visible {
+  outline: 3px solid var(--color-focus, var(--wx-accent));
+  outline-offset: 2px;
+}
+
+/* ---- Identity strip, welcome, naming ---- */
+.wx-ident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.wx-ident-who {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+.wx-ident h1 {
+  font-size: 1.5rem;
+}
+.wx-ident p {
+  color: var(--muted);
+  font-size: .92rem;
+}
+.expert-avatar {
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--wx-accent, var(--blue)) 55%, transparent);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-surface-strong);
+}
+.expert-identity {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.expert-identity strong,
+.expert-identity small {
+  display: block;
+}
+.expert-profession {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.wx-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+}
+.wx-hero-text {
+  display: grid;
+  flex: 1 1 260px;
+  gap: .5rem;
+}
+.wx-hero h2 {
+  font-size: 1.35rem;
+}
+.wx-close {
+  position: absolute;
+  inset-block-start: .6rem;
+  inset-inline-end: .6rem;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+.wx-close:hover {
+  color: var(--ink);
+  background: var(--wx-panel-2);
+}
+.wx-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.wx-name-row input {
+  flex: 1 1 220px;
+  min-block-size: 44px;
+  padding: 0 .8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-s);
+  color: var(--ink);
+  background: var(--wx-panel-2);
+  font: inherit;
+}
+.wx-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+/* ---- Tabs, steps, the one forward control ---- */
+.wx-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-block-end: 1px solid var(--line);
+}
+.wx-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 44px;
+  padding: 0 .85rem;
+  margin-block-end: -1px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  color: var(--muted);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wx-tab:hover {
+  color: var(--ink);
+}
+.wx-tab[aria-selected="true"] {
+  color: var(--wx-accent-ink);
+  border-block-end-color: var(--wx-accent);
+}
+.wx-tab small {
+  color: var(--muted);
+  font-size: .75rem;
+}
+.wx-dot {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.wx-dot[data-tone="ok"] {
+  background: var(--green);
+}
+.wx-dot[data-tone="part"] {
+  background: var(--orange);
+}
+.wx-panel {
+  display: grid;
+  gap: .75rem;
+  min-inline-size: 0;
+}
+.wx-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-block-start: .75rem;
+  border-block-start: 1px solid var(--line);
+}
+.wx-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--wx-panel-2);
+  cursor: pointer;
+  transition: transform 150ms, box-shadow 400ms;
+}
+.wx-arrow[data-direction="forward"] {
+  border-color: transparent;
+  color: var(--wx-on-accent);
+  background: linear-gradient(
+    135deg,
+    var(--wx-accent),
+    color-mix(in srgb, var(--wx-accent) 65%, var(--color-brand-green, var(--green)))
+  );
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--wx-accent) calc(34% * var(--skin-glow, 1)), transparent);
+}
+.wx-arrow:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+}
+.wx-arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.wx-position {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .85rem;
+  text-align: center;
+}
+.wx-dots {
+  display: inline-flex;
+  gap: 8px;
+}
+.wx-dots i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+  transition: inline-size 400ms, background-color 400ms;
+}
+.wx-dots i[data-state="past"] {
+  background: var(--green);
+}
+.wx-dots i[data-state="on"] {
+  inline-size: 26px;
+  background: var(--wx-accent);
+}
+
+/* ---- Flow arrow, promise line, path pills ---- */
+.wx-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: .5rem;
+}
+.wx-flow-no {
+  position: absolute;
+  inset-block-start: .6rem;
+  inset-inline-end: .9rem;
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  font-size: 1.6rem;
+  font-weight: 300;
+}
+.wx-flow-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+}
+.wx-flow-arrow svg {
+  inline-size: 64px;
+  block-size: 28px;
+  overflow: visible;
+}
+.wx-flow-line {
+  fill: none;
+  stroke: var(--wx-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 6;
+  animation: wx-run 1200ms linear infinite;
+}
+.wx-flow-head {
+  fill: var(--wx-accent);
+}
+@keyframes wx-run {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.wx-promise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin-block-start: .75rem;
+  padding: .75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line));
+  border-radius: var(--wx-r-m);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.wx-promise svg {
+  color: var(--green);
+}
+.wx-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 .5rem;
+  padding: 0;
+  list-style: none;
+}
+.wx-pill {
+  flex: 1 1 120px;
+  padding: .7rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-m);
+  background: var(--wx-panel);
+  font-weight: 600;
+  text-align: center;
+}
+.wx-pill[data-key="true"] {
+  border-color: color-mix(in srgb, var(--wx-accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--wx-accent) 9%, var(--wx-panel));
+}
+.wx-path .wx-flow-arrow {
+  inline-size: 40px;
+}
+
+/* ---- Circles and the quest map (SVG) ---- */
+.wx-cycle {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+}
+.wx-cycle-svg,
+.wx-quest-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.wx-arc {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.wx-arc[data-done="true"] {
+  stroke: var(--green);
+  stroke-dasharray: none;
+}
+.wx-arc-run {
+  stroke: var(--wx-accent);
+  stroke-dasharray: 3 7;
+  animation: wx-run 1400ms linear infinite;
+}
+.wx-node {
+  cursor: pointer;
+  outline: none;
+}
+.wx-node .wx-disc {
+  fill: var(--wx-panel-2);
+  stroke: var(--line);
+  stroke-width: 3;
+  transition: fill 400ms, stroke 400ms;
+}
+.wx-node .wx-halo,
+.wx-node .wx-seal {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+}
+.wx-node svg,
+.wx-node .lucide {
+  color: var(--muted);
+}
+.wx-num {
+  fill: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+}
+.wx-label {
+  fill: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+.wx-goal-label {
+  font-size: 21px;
+}
+.wx-label[data-state="current"] {
+  fill: var(--wx-accent-ink);
+}
+.wx-label[data-state="done"] {
+  fill: var(--ink);
+}
+.wx-name {
+  fill: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+}
+.wx-sub {
+  fill: var(--muted);
+  font-size: 14px;
+}
+.wx-node[data-state="done"] .wx-disc {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.wx-node .wx-tick,
+.wx-node[data-state="done"] .lucide {
+  color: var(--wx-on-accent);
+}
+.wx-node[data-state="current"] .wx-disc {
+  fill: var(--wx-accent);
+  stroke: var(--wx-accent);
+}
+.wx-node[data-state="current"] .lucide,
+.wx-node[data-state="current"] .wx-num {
+  color: var(--wx-on-accent);
+  fill: var(--wx-on-accent);
+}
+.wx-node[data-state="current"] .wx-halo {
+  stroke: color-mix(in srgb, var(--wx-accent) 55%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wx-pulse 2200ms ease-out infinite;
+}
+.wx-node[data-selected="true"] .wx-halo {
+  stroke: var(--wx-accent);
+}
+.wx-node:hover .wx-disc {
+  stroke: var(--wx-accent);
+}
+.wx-node:focus-visible .wx-halo {
+  stroke: var(--color-focus, var(--wx-accent));
+  stroke-width: 3;
+}
+@keyframes wx-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* Quest map */
+.wx-quest {
+  display: grid;
+  gap: .5rem;
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 22%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-color: var(--wx-panel);
+}
+.wx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+}
+.wx-road {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 90%, var(--muted));
+  stroke-width: 34;
+  stroke-linecap: round;
+}
+.wx-road-inner {
+  fill: none;
+  stroke: var(--wx-panel-2);
+  stroke-width: 28;
+  stroke-linecap: round;
+}
+.wx-road-done {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dasharray 400ms;
+}
+.wx-road-back {
+  fill: none;
+  stroke: var(--wx-accent);
+  stroke-width: 2.4;
+  stroke-dasharray: 3 8;
+  stroke-linecap: round;
+  animation: wx-run 1400ms linear infinite;
+}
+.wx-quest .wx-node .wx-seal {
+  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 5;
+}
+.wx-quest .wx-node[data-gate="true"] .wx-disc {
+  fill: color-mix(in srgb, var(--wx-accent) 16%, var(--wx-panel));
+  stroke: var(--wx-accent);
+  stroke-dasharray: 5 4;
+}
+.wx-quest .wx-node[data-state="approved"] .wx-disc {
+  fill: color-mix(in srgb, var(--green) 16%, var(--wx-panel));
+  stroke: var(--green);
+  stroke-dasharray: none;
+}
+.wx-quest .wx-node[data-state="approved"] .wx-seal {
+  stroke: var(--green);
+  stroke-dasharray: none;
+  opacity: 0.55;
+}
+.wx-quest .wx-node[data-state="approved"] > .lucide {
+  color: var(--green);
+}
+.wx-quest .wx-node[data-state="waiting"] .wx-disc {
+  fill: color-mix(in srgb, var(--orange) 14%, var(--wx-panel));
+  stroke: var(--orange);
+}
+.wx-quest .wx-node[data-state="waiting"] .wx-seal {
+  stroke: var(--orange);
+  stroke-width: 2.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wx-spin 7s linear infinite;
+}
+.wx-quest .wx-node[data-current="true"] .wx-halo {
+  stroke: color-mix(in srgb, var(--wx-accent) 55%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wx-pulse 2200ms ease-out infinite;
+}
+@keyframes wx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wx-badge {
+  fill: var(--wx-panel-2);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.wx-badge-n {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.wx-parcel {
+  fill: var(--orange);
+  stroke: var(--wx-panel);
+  stroke-width: 2;
+}
+.wx-stamp {
+  fill: var(--green);
+  stroke: var(--wx-panel);
+  stroke-width: 2;
+}
+.wx-stamp + .lucide,
+.wx-quest .wx-node[data-state="approved"] g .lucide {
+  color: var(--wx-on-accent);
+}
+.wx-gate {
+  fill: var(--wx-accent-ink);
+}
+.wx-token {
+  pointer-events: none;
+  transition: transform 400ms;
+}
+.wx-token .expert-avatar {
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 35%));
+}
+.wx-stars {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.wx-stars i {
+  font-style: normal;
+  font-size: 1.1rem;
+  color: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.wx-stars i[data-on="true"] {
+  color: var(--orange);
+}
+.wx-detail {
+  display: grid;
+  gap: .5rem;
+  align-content: start;
+}
+.wx-quest .wx-detail {
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-m);
+  background: var(--wx-panel-2);
+}
+
+/* ---- Goals ---- */
+.wx-goalboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: .75rem;
+  align-items: start;
+}
+.wx-incl {
+  display: grid;
+  gap: .6rem;
+}
+.wx-goalcycle {
+  display: grid;
+  align-content: center;
+  padding: .5rem;
+}
+.wx-skills {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wx-skills li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--wx-r-m);
+  background: var(--wx-panel-2);
+}
+.wx-goals .wx-skills li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.wx-skills li[data-state="confirmed"] {
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+}
+.wx-skills b {
+  display: block;
+}
+.wx-skills span:not(.wx-ic):not(.wx-tag) {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+/* ---- Promises ---- */
+.wx-stopcard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+.wx-stopcard p {
+  color: var(--muted);
+}
+.wx-miniswitch {
+  position: relative;
+  inline-size: 44px;
+  block-size: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--wx-panel-2);
+}
+.wx-miniswitch i {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+/* ---- Our Business wizard ---- */
+.wx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+.wx-head-text {
+  display: grid;
+  flex: 1 1 240px;
+  gap: .3rem;
+}
+.wx-head-text p {
+  color: var(--muted);
+}
+.wx-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.wx-ring {
+  position: relative;
+  flex: none;
+}
+.wx-ring svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.wx-ring circle {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.wx-ring-track {
+  stroke: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+.wx-ring-bar {
+  stroke: var(--wx-accent);
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 400ms;
+}
+.wx-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: .95rem;
+}
+.wx-fields {
+  display: grid;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wx-missing {
+  display: grid;
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wx-missing li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+/* ---- Connect your accounts (journey) ---- */
+.connections-journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+  margin: 0 0 .5rem;
+  padding: 0;
+  list-style: none;
+}
+.connections-journey li {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  padding: .7rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--skin-r-m, 12px);
+  background: var(--surface);
+}
+.connections-journey li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--skin-accent-ink, var(--blue));
+  background: color-mix(in srgb, var(--skin-accent, var(--blue)) 16%, transparent);
+  font-weight: 700;
+}
+.connections-journey b,
+.connections-journey small {
+  display: block;
+}
+.connections-journey small {
+  color: var(--muted);
+}
+.connections-card[data-state="connected"] {
+  border-color: color-mix(in srgb, var(--brand, var(--muted)) 55%, var(--line));
+  border-block-start: 5px solid var(--brand, var(--muted));
+}
+.connections-card[data-state="soon"] {
+  border-style: dashed;
+  background: transparent;
+}
+.connections-card[data-platform="facebook"] {
+  --brand: var(--brand-facebook);
+}
+.connections-card[data-platform="instagram"] {
+  --brand: var(--brand-instagram);
+}
+.connections-card[data-platform="youtube"] {
+  --brand: var(--brand-youtube);
+}
+.connections-card[data-platform="linkedin"] {
+  --brand: var(--brand-linkedin);
+}
+.connections-card[data-state="connected"] h3 svg {
+  color: var(--brand);
+}
+.connections-sees {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .88rem;
+}
+.connections-sees li[data-kind="never"] {
+  color: var(--muted);
+}
+
+/* ---- The conversation: identity, celebration, calm failure line ---- */
+.celebration-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  color: var(--muted);
+  font-size: .8rem;
+  cursor: pointer;
+}
+.message-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+  background: color-mix(in srgb, var(--green) 10%, var(--color-bubble, var(--surface)));
+}
+.notice-glyph {
+  font-size: 1.6rem;
+  line-height: 1;
+  animation: wx-pop 900ms ease-out;
+}
+@keyframes wx-pop {
+  0% {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.35) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.notice-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.notice-burst span {
+  position: absolute;
+  inset-block-end: 70px;
+  inset-inline-start: var(--burst-left);
+  font-size: 1.6rem;
+  opacity: 0;
+  animation: wx-float 1600ms ease-out forwards;
+}
+@keyframes wx-float {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--burst-drift), -320px) scale(1.2) rotate(var(--burst-turn));
+    opacity: 0;
+  }
+}
+.failed-fold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .55rem .8rem;
+  border: 1px solid color-mix(in srgb, var(--orange) 35%, var(--line));
+  border-radius: var(--skin-r-s, 8px);
+  background: color-mix(in srgb, var(--orange) 10%, transparent);
+  font-size: .88rem;
+}
+.failed-fold-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+/* ---- Reduced motion: the system setting, the saved choice and the shell flag all remove every animation here ---- */
+@media (prefers-reduced-motion: reduce) {
+  .wx-flow-line,
+  .wx-arc-run,
+  .wx-road-back,
+  .wx-node .wx-halo,
+  .wx-node .wx-seal,
+  .notice-glyph,
+  .notice-burst,
+  .wx-token {
+    animation: none !important;
+    transition: none !important;
+  }
+  .notice-burst {
+    display: none;
+  }
+}
+:root[data-motion-choice="reduce"] .wx-flow-line,
+:root[data-motion-choice="reduce"] .wx-arc-run,
+:root[data-motion-choice="reduce"] .wx-road-back,
+:root[data-motion-choice="reduce"] .wx-node .wx-halo,
+:root[data-motion-choice="reduce"] .wx-node .wx-seal,
+:root[data-motion-choice="reduce"] .notice-glyph,
+:root[data-motion-choice="reduce"] .wx-token,
+.app-shell[data-reduce-motion="true"] .wx-flow-line,
+.app-shell[data-reduce-motion="true"] .wx-arc-run,
+.app-shell[data-reduce-motion="true"] .wx-road-back,
+.app-shell[data-reduce-motion="true"] .wx-node .wx-halo,
+.app-shell[data-reduce-motion="true"] .wx-node .wx-seal,
+.app-shell[data-reduce-motion="true"] .notice-glyph,
+.app-shell[data-reduce-motion="true"] .wx-token {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion-choice="reduce"] .notice-burst,
+.app-shell[data-reduce-motion="true"] .notice-burst {
+  display: none;
+}
+
+/* ---- Narrow screens: one column, nothing scrolls sideways ---- */
+@media (max-width: 1100px) {
+  .wx-g2,
+  .wx-g3,
+  .wx-goalboard,
+  .wx-cycle,
+  .connections-journey {
+    grid-template-columns: 1fr;
+  }
+  .wx-flow {
+    grid-template-columns: 1fr;
+  }
+  .wx-flow-arrow {
+    transform: rotate(90deg);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 700px) {
+  .wx-stopcard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wx-miniswitch {
+    display: none;
+  }
+  .wx-label {
+    font-size: 18px;
+  }
+}
+
+fieldset.wx-ideas {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+output.failed-fold,
+output.wx-stars {
+  display: flex;
+}
