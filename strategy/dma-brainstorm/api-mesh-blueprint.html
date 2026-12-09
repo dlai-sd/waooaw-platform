@@ -78,7 +78,7 @@ code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-siz
 <div class="ctl"><select id="flow"><option value="0">Onboarding and first picture</option><option value="1">Content from theme to published post</option><option value="2">Enquiry to booked trial</option></select><button class="g" id="fp">← Back</button><button id="fn">Next →</button><span id="fs" style="font-size:12px;color:#94a3b8"></span></div>
 <div class="panel"><table class="flow"><thead><tr><th>#</th><th>From → to</th><th>API</th><th>Style</th><th>What passes</th><th>Checkpoint</th></tr></thead><tbody id="steps"></tbody></table></div>
 
-<h2 class="sh">6 · Ten rules for the mesh</h2>
+<h2 class="sh">6 · Eleven rules for the mesh</h2>
 <div class="panel"><ul class="tight">
 <li><b>R1. Propose, never execute.</b> DMA returns artifacts (drafts, plans, replies) with an empty side-effects list; the platform executes after approval. This is how the existing skills already behave.</li>
 <li><b>R2. One door to paid services.</b> LLM, media, messaging, ads and observation sources are reached only through platform gateways; DMA holds no vendor keys.</li>
@@ -89,7 +89,8 @@ code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-siz
 <li><b>R7. Events close the loop.</b> Results (published, replied, booked, measured) return as events and feed each skill’s learns-from links; nothing is learned from another customer’s data.</li>
 <li><b>R8. Private by default.</b> DMA is internal-only; calls use workload identity and a short-lived token bound to customer, operation and artifact; no customer bearer token ever reaches DMA.</li>
 <li><b>R9. Versioned contracts.</b> The skill catalogue, schemas and prompt layers are versioned; a new skill version is replayed against the test conversations before it is switched on.</li>
-<li><b>R10. Fail safe and visible.</b> Any gateway failure leaves the artifact unexecuted and tells the owner; there are no silent retries that spend money.</li></ul></div>
+<li><b>R10. Fail safe and visible.</b> Any gateway failure leaves the artifact unexecuted and tells the owner; there are no silent retries that spend money.</li>
+<li><b>R11. One conversational voice (Founder, 9 Dec 2026, from the Rupali profiling walkthrough).</b> Everything an owner or an owner’s customer reads follows one conduct: warm, plain words; one objective question at a time; reflect what was observed before asking; never ask what can be observed; kindly challenge a claim with the evidence; say plainly what is not known; hand over when unsure. The conduct sits in the shared prompt layer L2, and the consent and policy API (I) checks outbound text against it before approval, so no skill can speak in its own style.</li></ul></div>
 
 <h2 class="sh">7 · What this implies for the roadmap</h2>
 <ul class="tight"><li><b>Existing seams to reuse:</b> adapter transport and private network, workload identity, approvals, connections and vault, model registry and inference runtime, owner notifications.</li>
