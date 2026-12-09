@@ -174,3 +174,42 @@ window.RUPALI = [
 ['Month 2','Grow enquiries',[['11','First boosted post, then audience change'],['7b','Replies to enquiries get faster'],['P5','Review requests; ratings move']]],
 ['Month 3','Raise the goal',[['21','Quarter review proposes the next goal'],['0','Refreshes the picture: what moved and why'],['10','Local search work begins (Runner and Winner)']]]
 ];
+
+/* Why each skill needs what it needs (for Founder validation). */
+window.WHY = {
+'0':'Starting skill: reads the public evidence and talks to the owner.',
+'P2':'Starting rule set: consent and law apply from the first message.',
+'1':'Scores need the profile (business type, city, competitors) to know what to compare.',
+'1b':'Checking set-up needs to know which accounts and site the business has.',
+'P9':'Prepared names, bio and text come from the profile.',
+'P10':'The repair list comes from the profile and the set-up health check.',
+'13':'Needs named competitors (profile) and the maturity baseline to find gaps.',
+'P3':'Language choice comes from the audience in the profile.',
+'P7':'Website scope comes from the profile (domain, brand, goals).',
+'P8':'Services, prices and booking flow come from the profile.',
+'18':'Agency set-up starts from each client’s own profile.',
+'2':'Plans from the profile and the score; follows the audience language.',
+'4':'Publishes what the calendar plans, needs the account set up correctly, uses video or images, and must respect consent.',
+'5':'Same as Instagram: calendar items, a correctly set-up Page, consent rules.',
+'8':'Video and images are produced from calendar briefs, under consent and label rules.',
+'6':'Needs the profile facts (hours, services) and a correctly set-up profile.',
+'P4':'Directory listings copy the Google profile as the master record plus the profile.',
+'7':'Needs the profile, consent rules before any message, and set-up of the number and templates.',
+'9':'Reads results from every connected channel, after set-up.',
+'P1':'Links bookings to sources using the report data and WhatsApp conversations.',
+'7b':'Replies to enquiries that come from WhatsApp and Instagram, within consent rules.',
+'11':'Boosts a proven post from the calendar, needs the Instagram account, measured by analytics, within consent and advertising rules.',
+'10':'Needs the maturity baseline, a website, and the Google profile as a local signal.',
+'10b':'Builds on the local SEO content base.',
+'11b':'Needs consented customers (ledger) and a running ad account.',
+'11c':'Needs live campaigns and a creative library from video and images.',
+'15':'Needs a consented list (ledger) and the profile for tone and segments.',
+'16':'Needs consent, a booking record (attribution) and a messaging channel.',
+'B':'Needs WhatsApp and email channels to ask for feedback and referrals.',
+'P5':'Combines Google reviews and WhatsApp feedback.',
+'P6':'Needs consent for customer content and a live Instagram presence.',
+'12':'Needs traffic from SEO, a site that can be changed, and the analytics to read results.',
+'20':'Needs reputation monitoring and the social channels it speaks on.',
+'21':'Reads a quarter of reporting data.',
+'19':'Each location has its own Google profile.'
+};

@@ -53,6 +53,10 @@ select,input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,
 <p class="lead">Columns run left to right by the longest chain of skills that must exist first, so a skill is always to the right of everything it needs. Green border: worked journey ready. Filter by plan to see what a customer on that plan can run.</p>
 <div class="panel"><select id="plan"><option value="">All skills</option><option value="S">In Starter</option><option value="R">In Runner</option><option value="W">In Winner</option></select><input id="q" placeholder="Search…"><div class="layers" id="layers"></div></div>
 
+<h2 class="sh">2b · Dependencies to confirm or correct</h2>
+<p class="lead">This is the list to check. Each row says what a skill needs first and why. If a row is wrong, tell me the skill and the change; the map, the plan checks and the skill pages update from this one list.</p>
+<div class="panel"><table><thead><tr><th>Skill</th><th>Needs first</th><th>Why I think so</th><th>Feeds</th></tr></thead><tbody id="deps"></tbody></table></div>
+
 <h2 class="sh">3 · Checks on the connected design (computed)</h2>
 <p class="lead">A plan is only honest if every skill in it has what it needs. Each row is a place where the design, as drafted, breaks that.</p>
 <div class="panel"><table><thead><tr><th>Check</th><th>Finding</th></tr></thead><tbody id="checks"></tbody></table></div>
@@ -85,6 +89,9 @@ function draw(){
 document.getElementById('plan').onchange=draw;document.getElementById('q').oninput=draw;draw();
 // rupali timeline
 document.getElementById('tl').innerHTML=RUPALI.map(s=>'<div class="c"><h4>'+s[0]+'<small>'+s[1]+'</small></h4>'+s[2].map(i=>'<div style="margin-top:6px"><a href="skill.html?id='+i[0]+'">'+i[0]+' · '+byId[i[0]][1]+'</a><br>'+i[1]+'</div>').join('')+'</div>').join('');
+// dependency review
+document.getElementById('deps').innerHTML=INV.map(r=>{const n=NEEDS[r[0]]||[];const f=INV.filter(x=>(NEEDS[x[0]]||[]).includes(r[0])).map(x=>x[0]);
+ return '<tr><td><a href="skill.html?id='+r[0]+'"><b>'+r[0]+' · '+r[1]+'</b></a></td><td>'+(n.length?n.map(x=>'<a href="skill.html?id='+x+'">'+x+' · '+byId[x][1]+'</a>').join('<br>'):'<span style="color:#94a3b8">Nothing: starts here</span>')+'</td><td>'+(WHY[r[0]]||'')+'</td><td>'+(f.join(', ')||'—')+'</td></tr>';}).join('');
 // checks
 const rows=[];
 const inPlan=(id,idx)=>['F','L','B'].includes(byId[id][idx]);
