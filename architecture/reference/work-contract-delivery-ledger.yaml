@@ -3,6 +3,7 @@
 # `wc` lists Work Contract references found in the PR's commits and branch name.
 
 merged_pull_requests:
+  - {pr: 713, merge: ed82bcbaf1, date: "2026-12-09", wc: [WC-205]}
   - {pr: 712, merge: 0942d64630, date: "2026-12-09", wc: [WC-205]}
   - {pr: 711, merge: 19f1186a26, date: "2026-12-08", wc: [WC-204]}
   - {pr: 710, merge: 0659079bb0, date: "2026-12-08", wc: [WC-123, WC-203]}
