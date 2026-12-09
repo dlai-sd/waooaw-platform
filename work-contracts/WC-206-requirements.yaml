@@ -1,0 +1,8 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-206
+contract_path: work-contracts/WC-206-dma-brainstorm-record-and-solution-architect-handover.md
+contract_digest: 00b83e67d7c2153f070197c2c3468aa71594a27d81c4e49aa64db87946cb4eed
+implementation_scope: false
+result: NOT_APPLICABLE
+not_applicable_reason: WC-206 is a documentation-only contract that authorizes no implementation.
+requirements: []
