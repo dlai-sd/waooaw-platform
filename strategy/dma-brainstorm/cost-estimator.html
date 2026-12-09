@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse-journey cost estimator: from each skill up to the plan budget</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;white-space:nowrap}
+.calc{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 16px;font-size:12px}
+.calc label{display:block;color:#94a3b8;margin-bottom:3px}
+input[type=number],select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 8px;font-size:13px;width:100%}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:rgba(15,23,42,.7);border:2px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h3{font-size:16px;color:#fff;margin-bottom:4px}
+.big{font-size:24px;font-weight:800;color:#fff}
+.ok{color:#4ade80}.bad{color:#f87171}.fl{color:#fbbf24}
+.dec{border-left:4px solid #4ade80;background:rgba(34,197,94,.08);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.src{color:#94a3b8;font-size:11px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.cards{grid-template-columns:1fr}.calc{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="mesh-contracts-level-1.html">Mesh contracts, level 1</a><a class="back" href="package-design.html">Package design</a><a class="back" href="journey.html">Journey map</a>
+<header>
+<h1>Reverse-journey cost estimator: from each skill up to the plan budget</h1>
+<p class="subtitle">Per the Founder: the monthly read budget, and every other allowance, comes from the reverse journey. Estimate what each skill does in a month, price it, simulate the spread, add a 50% buffer, and add the skills up into each plan’s budget. Then check it against what the plan can afford.</p>
+</header>
+
+<div class="dec"><b>Founder decisions recorded, 9 Dec 2026</b><br>
+1. <b>Allowances (including the monthly read budget) come from this reverse estimate:</b> each skill’s monthly activity, simulated, plus a 50% buffer.<br>
+2. <b>Top-up:</b> an owner may buy extra credit when the allowance runs out; one top-up pack costs <b>25% of the monthly hire price</b>. This revives the top-up idea in the bundle document (which the Nov pricing pivot had parked) and amends “the customer pays nothing beyond the hire”: the owner pays more only if they choose to top up.<br>
+3. <b>Rule sets (consent, policy, claims, voice) are maintained by the Founder and/or the domain owner;</b> counsel advises but does not own them.</div>
+
+<div class="warn"><b>A model for validation, not a quote.</b> The activity numbers per skill are my estimates for a typical small local business; unit costs come from the bundle document and the 9 Dec 2026 media and WhatsApp research (marked on the table), plus placeholders where nothing exists (the cost of one observation read). Prices are not approved, so both sets in the documents can be tried. The pilot test pack will replace my activity numbers with measured ones.</div>
+
+<h2 class="sh">1 · Assumptions you can change</h2>
+<div class="panel"><div class="calc" id="calc"></div><p class="src" style="margin-top:8px">Unit-cost sources: bundle document (mid and frontier model calls, infrastructure share), media research (images, clips, avatar, voice), WhatsApp research (marketing ₹0.8631, utility ₹0.115 per message). The bundle document’s avatar price of ₹14.38 a minute looks stale against the research (about ₹85 a minute at $1); the research figure is used here and the difference is a finding.</p></div>
+
+<h2 class="sh">2 · The budget per plan</h2>
+<div class="cards" id="plans"></div>
+
+<h2 class="sh">3 · Where the cost comes from (reverse journey by skill)</h2>
+<p class="lead">Median simulated monthly platform cost per skill, before the buffer. Lite is 40% of a full skill, built-in is 30%, add-ons are not in the plan.</p>
+<div class="panel"><table><thead><tr><th>Skill</th><th class="n">Starter ₹</th><th class="n">Runner ₹</th><th class="n">Winner ₹</th><th>Main cost driver</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<h2 class="sh">4 · Read budget and allowances (the answer to the first question)</h2>
+<div class="panel"><table><thead><tr><th>Allowance per month</th><th class="n">Starter</th><th class="n">Runner</th><th class="n">Winner</th></tr></thead><tbody id="allow"></tbody></table><p class="lead" style="margin-top:10px">Each allowance is the simulated median activity plus the buffer, rounded up. The owner is never shown these as numbers to manage; they are the guard rails behind the credit guard.</p></div>
+
+<h2 class="sh">5 · What would make the plans fit</h2>
+<p class="lead">Price needed (incl. GST) at the margin floor, with the platform cost beside it. Move one lever at a time to see which matters. The Founder sets the price, the boost and the floor.</p>
+<div class="panel"><table><thead><tr><th>Scenario</th><th class="n">Starter price</th><th class="n">cost</th><th class="n">Runner price</th><th class="n">cost</th><th class="n">Winner price</th><th class="n">cost</th></tr></thead><tbody id="sens"></tbody></table></div>
+
+<h2 class="sh">6 · What this tells us</h2>
+<ul class="tight" id="notes"></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const P={s:999,r:1999,w:3499,gst:18,floor:55,buf:50,sig:35,runs:1000,basis:'P50',
+ u_r:0.4,u_m:0.06,u_f:1.26,u_i:2.3,u_c:13,u_a:85,u_v:2,u_wm:0.8631,u_wu:0.115,infra:180,bs:300,br:500,bw:500};
+const LAB={s:'Starter price (₹, incl. GST)',r:'Runner price (₹)',w:'Winner price (₹)',gst:'GST (%)',floor:'Margin floor (%)',buf:'Buffer (%)',sig:'Spread of activity (%)',runs:'Simulation runs',basis:'Basis for the budget',
+ u_r:'₹ per observation read (placeholder)',u_m:'₹ per mid model call',u_f:'₹ per frontier call',u_i:'₹ per image',u_c:'₹ per 5-second clip',u_a:'₹ per avatar minute',u_v:'₹ per 1,000 voice characters',u_wm:'₹ per WhatsApp marketing message',u_wu:'₹ per WhatsApp utility message',infra:'₹ infrastructure share',bs:'Included boost, Starter (₹)',br:'Included boost, Runner (₹)',bw:'Included boost, Winner (₹)'};
+// activity per month at Full depth: r reads, m mid calls, f frontier calls, i images, c clips, a avatar min, v voice k-chars, wm WA marketing msgs, wu WA utility msgs
+const V={'0':{r:30,m:40,f:4},'1':{r:60,m:30,f:6},'1b':{r:20,m:15},'13':{r:40,m:20,f:4},'21':{r:4,m:8,f:3},'2':{r:10,m:60,f:6},'TH':{r:15,m:30,f:6},'SP':{m:20,f:2},'SB':{m:15,i:6},'BR':{m:15,i:4},'PR':{m:10,i:4},
+'4':{m:50,i:10},'5':{m:30,i:4},'8':{m:20,i:10,c:4},'6':{r:20,m:40,f:2},'P4':{r:15,m:10},'10':{r:30,m:30,f:3},'10b':{r:40,m:20},'P7':{r:10,m:30,i:4},'7':{m:30,wu:40,wm:20},'7b':{m:150,wu:30},
+'11':{r:15,m:30,f:4},'11b':{m:10},'11c':{m:20,i:4},'15':{m:25},'16':{m:20,wu:30,wm:10},'B':{m:10,wu:20},'P5':{r:10,m:50},'20':{r:10,m:10},'P6':{m:10},'P8':{m:10},'P1':{r:10,m:20,f:2},'12':{r:20,m:20,f:3},
+'18':{m:10},'19':{m:10},'P9':{r:20,m:40,i:4},'P10':{r:20,m:30,i:4},'OFR':{r:20,m:20,f:4},'LDS':{r:10,m:30},'CMP':{r:15,m:30,f:6},'AVL':{m:10}};
+const X={'8':{W:{c:8,a:2,v:10}}};
+const DEPTH={F:1,L:0.4,B:0.3,A:0,N:0};
+const KEYS=['r','m','f','i','c','a','v','wm','wu'];
+const UNIT={r:'u_r',m:'u_m',f:'u_f',i:'u_i',c:'u_c',a:'u_a',v:'u_v',wm:'u_wm',wu:'u_wu'};
+const NAME={r:'observation reads',m:'mid model calls',f:'frontier calls',i:'images',c:'clips',a:'avatar minutes',v:'voice 1,000 characters',wm:'WhatsApp marketing messages',wu:'WhatsApp utility messages'};
+const PLAN=[['S','Starter',6,'s','bs'],['R','Runner',7,'r','br'],['W','Winner',8,'w','bw']];
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function norm(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function vec(id,pl){const row=INV.find(x=>x[0]===id);const d=DEPTH[row[pl[2]]];if(!d)return null;const base=Object.assign({},V[id]||{},(X[id]||{})[pl[0]]||{});const o={};for(const k of KEYS)if(base[k])o[k]=base[k]*d;return o}
+function simulate(){
+ const out={};const rand=rng(20261209);
+ for(const pl of PLAN){
+  const ids=INV.map(r=>r[0]).filter(id=>vec(id,pl));
+  const runs=[];const perSkill={};const perType={};
+  ids.forEach(id=>perSkill[id]=[]);KEYS.forEach(k=>perType[k]=[]);
+  for(let n=0;n<P.runs;n++){let tot=0;const tt={};KEYS.forEach(k=>tt[k]=0);
+   ids.forEach(id=>{const v=vec(id,pl);let c=0;for(const k of KEYS){if(!v[k])continue;const f=Math.exp(norm(rand)*P.sig/100-0.5*Math.pow(P.sig/100,2));const q=v[k]*f;tt[k]+=q;c+=q*P[UNIT[k]]}perSkill[id].push(c);tot+=c});
+   KEYS.forEach(k=>perType[k].push(tt[k]));runs.push(tot)}
+  const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+  out[pl[0]]={ids,perSkill:Object.fromEntries(ids.map(id=>[id,q(perSkill[id],0.5)])),total:{p50:q(runs,0.5),p90:q(runs,0.9)},qty:Object.fromEntries(KEYS.map(k=>[k,{p50:q(perType[k],0.5),p90:q(perType[k],0.9)}]))};
+ }
+ return out;
+}
+const f0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function costOf(pl,R,o){const r=R[pl[0]];const basis=P.basis==='P90'?r.total.p90:r.total.p50;return basis*(1+o.buf/100)+o.infra+o[pl[4]]}
+function fitPrice(c,floor){return c/(1-floor/100)*(1+P.gst/100)}
+function render(){
+ const R=simulate();const buf=1+P.buf/100;
+ const base={buf:P.buf,infra:P.infra,bs:P.bs,br:P.br,bw:P.bw};
+ $('plans').innerHTML=PLAN.map(pl=>{const r=R[pl[0]];const price=P[pl[3]];const net=price/(1+P.gst/100);const boost=P[pl[4]];
+  const basis=P.basis==='P90'?r.total.p90:r.total.p50;const cost=costOf(pl,R,base);const maxCost=net*(1-P.floor/100);const head=maxCost-cost;const top=price*0.25;
+  return '<div class="card"><h3>'+pl[1]+' · '+f0(price)+' a month</h3>'
+  +'<div class="big '+(head>=0?'ok':'bad')+'">'+f0(cost)+'</div><div class="src">platform cost with buffer (model, media, reads, messages '+f0(basis*buf)+' + infrastructure '+f0(P.infra)+' + included boost '+f0(boost)+')</div>'
+  +'<div style="margin-top:8px">Price before GST: <b>'+f0(net)+'</b><br>Most the plan can cost at a '+P.floor+'% floor: <b>'+f0(maxCost)+'</b><br>Headroom: <b class="'+(head>=0?'ok':'bad')+'">'+(head>=0?'+':'')+f0(head)+'</b> '+(head>=0?'(fits)':'(does not fit)')+'<br><b>Price at which it fits: '+f0(fitPrice(cost,P.floor))+'</b> (incl. GST)<br>Top-up pack (25% of the hire price): <b>'+f0(top)+'</b><br>Simulated median / 90th percentile (no buffer): '+f0(r.total.p50)+' / '+f0(r.total.p90)+'</div></div>'}).join('');
+ const sc=[['As set above',{}],['Included boost halved',{bs:P.bs/2,br:P.br/2,bw:P.bw/2}],['No included boost',{bs:0,br:0,bw:0}],['Infrastructure share halved',{infra:P.infra/2}],['Buffer 25% instead',{buf:25}],['Boost halved and infrastructure halved',{bs:P.bs/2,br:P.br/2,bw:P.bw/2,infra:P.infra/2}]];
+ $('sens').innerHTML=sc.map(s=>{const o=Object.assign({},base,s[1]);return '<tr><td>'+s[0]+'</td>'+PLAN.map(pl=>{const c=costOf(pl,R,o);return '<td class="n">'+f0(fitPrice(c,P.floor))+'</td><td class="n" style="color:#94a3b8">'+f0(c)+'</td>'}).join('')+'</tr>'}).join('');
+ // rows
+ const allIds=INV.map(r=>r[0]);
+ $('rows').innerHTML=allIds.filter(id=>PLAN.some(pl=>R[pl[0]].perSkill[id]!=null)).map(id=>{const row=INV.find(x=>x[0]===id);
+  const cells=PLAN.map(pl=>R[pl[0]].perSkill[id]);const v=Object.assign({},V[id]||{},(X[id]||{}).W||{});
+  const best=Object.keys(v).map(k=>[k,v[k]*P[UNIT[k]]]).sort((a,b)=>b[1]-a[1])[0];
+  return '<tr><td>'+id+' · '+row[1]+'</td>'+cells.map(c=>'<td class="n">'+(c==null?'—':'₹'+c.toFixed(c<10?1:0))+'</td>').join('')+'<td>'+(best?NAME[best[0]]:'—')+'</td></tr>'}).join('');
+ // allowances
+ const line=(label,k)=>'<tr><td>'+label+'</td>'+PLAN.map(pl=>{const q=R[pl[0]].qty[k];const b=P.basis==='P90'?q.p90:q.p50;return '<td class="n"><b>'+Math.ceil(b*buf).toLocaleString('en-IN')+'</b></td>'}).join('')+'</tr>';
+ $('allow').innerHTML=[['Observation reads','r'],['Mid-tier model calls','m'],['Frontier model calls','f'],['Images','i'],['Five-second clips','c'],['Avatar minutes','a'],['Voice, thousand characters','v'],['WhatsApp marketing messages','wm'],['WhatsApp utility messages','wu']].map(x=>line(x[0],x[1])).join('')
+  +'<tr><td>Included ad boost (fixed)</td><td class="n"><b>'+f0(P.bs)+'</b></td><td class="n"><b>'+f0(P.br)+'</b></td><td class="n"><b>'+f0(P.bw)+'</b></td></tr>';
+ // notes
+ const notes=[];
+ PLAN.forEach(pl=>{const r=R[pl[0]];const price=P[pl[3]];const net=price/(1+P.gst/100);const cost=costOf(pl,R,base);const max=net*(1-P.floor/100);
+  const top=Object.entries(r.perSkill).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+' ('+f0(x[1])+')').join(', ');
+  notes.push('<b>'+pl[1]+':</b> '+(cost<=max?'fits':'does not fit')+' at '+f0(price)+' ('+f0(cost)+' against a ceiling of '+f0(max)+'); it fits from about '+f0(fitPrice(cost,P.floor))+'. Largest skills by cost: '+top+'.')});
+ notes.push('The fixed parts (infrastructure share and the included boost) are most of the cost of Starter and a large part of the others, so they matter more than the number of model calls, which are very cheap.');
+ notes.push('The reverse estimate wants far more model calls than the bundle document’s rations (for example about 330 against 80 mid-tier calls in Starter); since calls cost paise this barely moves cost, but the allowances should follow the estimate.');
+ notes.push('Try the higher prices (₹1,499, ₹2,499, ₹3,999) and a 65% floor to see which plans survive; the Founder sets prices and the floor.');
+ notes.push('Every figure replaces a guess with a measured number once the pilot owners have run a month.');
+ $('notes').innerHTML=notes.map(n=>'<li>'+n+'</li>').join('');
+}
+$('calc').innerHTML=Object.keys(P).map(k=>k==='basis'?'<div><label>'+LAB[k]+'</label><select id="p_'+k+'"><option>P50</option><option>P90</option></select></div>':'<div><label>'+LAB[k]+'</label><input type="number" step="any" id="p_'+k+'" value="'+P[k]+'"></div>').join('');
+Object.keys(P).forEach(k=>$('p_'+k).oninput=$('p_'+k).onchange=e=>{if(k==='basis'){P.basis=e.target.value}else{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;P[k]=v}render()});
+render();
+</script>
+</body>
+</html>
