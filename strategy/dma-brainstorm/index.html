@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Marketing — Needs → Skills → DMA Automation Map (2026 refresh)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px;overflow-x:hidden}
+.container{max-width:1600px;margin:0 auto}
+header{text-align:center;margin-bottom:28px}
+h1{font-size:38px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{font-size:16px;color:#94a3b8}
+.note{font-size:12px;color:#64748b;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:26px 0}
+.kpi{background:rgba(30,41,59,.8);border:2px solid rgba(148,163,184,.2);border-radius:14px;padding:16px;text-align:center}
+.kpi b{display:block;font-size:30px;color:#60a5fa}
+.kpi span{font-size:12px;color:#94a3b8}
+.kpi.g b{color:#22c55e}.kpi.a b{color:#f59e0b}.kpi.r b{color:#ef4444}.kpi.p b{color:#a78bfa}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:26px}
+.tab{background:rgba(30,41,59,.8);border:2px solid rgba(148,163,184,.2);color:#cbd5e1;padding:10px 18px;border-radius:50px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s}
+.tab:hover{border-color:rgba(96,165,250,.6)}
+.tab.on{border-color:#60a5fa;background:rgba(96,165,250,.15);color:#fff}
+.pane{display:none}.pane.on{display:block}
+.instructions{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.3);border-radius:12px;padding:14px;margin-bottom:24px;text-align:center;color:#ffa726;font-weight:600;font-size:14px}
+.mapping{display:grid;grid-template-columns:1fr 1fr;gap:90px;position:relative;margin-bottom:40px}
+.col-h{text-align:center;margin-bottom:20px;padding:16px;background:rgba(30,41,59,.5);border-radius:12px;border:2px solid rgba(96,165,250,.3)}
+.col-h h2{font-size:22px;margin-bottom:4px}.col-h p{color:#94a3b8;font-size:13px}
+.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:18px 0 10px;font-weight:700}
+.card,.role{background:rgba(30,41,59,.8);border:2px solid rgba(148,163,184,.2);border-radius:14px;padding:16px 18px;margin-bottom:12px;cursor:pointer;transition:.25s;position:relative}
+.role{border-color:rgba(167,139,250,.2)}
+.card:hover{transform:translateX(-4px);border-color:rgba(96,165,250,.5);box-shadow:0 10px 30px rgba(96,165,250,.2)}
+.role:hover{transform:translateX(4px);border-color:rgba(167,139,250,.5);box-shadow:0 10px 30px rgba(167,139,250,.2)}
+.card.active{border-color:#60a5fa;background:rgba(96,165,250,.1)}
+.role.active{border-color:#a78bfa;background:rgba(167,139,250,.1)}
+.card.connected{border-color:#a78bfa;background:rgba(167,139,250,.1)}
+.role.connected{border-color:#60a5fa;background:rgba(96,165,250,.1)}
+.ico{font-size:24px;margin-right:8px}
+.ttl{font-size:16px;font-weight:700;color:#fff}
+.desc{font-size:12.5px;color:#94a3b8;line-height:1.5;margin:6px 0 8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;margin:2px 4px 2px 0}
+.pill.m{background:rgba(96,165,250,.2);color:#60a5fa}
+.pill.rb{background:rgba(167,139,250,.2);color:#a78bfa}
+.pill.new{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+.pill.cov{background:rgba(34,197,94,.18);color:#22c55e}
+.pill.par{background:rgba(245,158,11,.18);color:#f59e0b}
+.pill.gap{background:rgba(239,68,68,.18);color:#ef4444}
+.pill.pro{background:rgba(167,139,250,.2);color:#c4b5fd}
+.conn{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.line{stroke:#60a5fa;stroke-width:2.5;fill:none;filter:drop-shadow(0 0 6px rgba(96,165,250,.8))}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:26px;margin-bottom:34px;overflow-x:auto}
+.panel h2{font-size:22px;margin-bottom:6px}.panel .lead{color:#94a3b8;font-size:14px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:13px;vertical-align:top}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin:10px 0 24px;font-size:13px;color:#cbd5e1}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:center}
+.filters input,.filters select{background:#0f172a;border:2px solid rgba(148,163,184,.25);color:#e2e8f0;padding:9px 14px;border-radius:10px;font-size:13px;font-family:inherit}
+.filters input{min-width:260px}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:16px}
+.sk{background:rgba(30,41,59,.8);border:2px solid rgba(167,139,250,.2);border-radius:14px;padding:18px;transition:.25s}
+.sk:hover{border-color:#a78bfa;box-shadow:0 10px 30px rgba(167,139,250,.25)}
+.sk h3{font-size:16px;margin-bottom:4px;color:#fff}
+.sk .meta{margin-bottom:8px}
+.bar{height:8px;border-radius:6px;background:rgba(148,163,184,.2);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#22c55e)}
+.row{font-size:12.5px;line-height:1.55;margin:7px 0;color:#cbd5e1;display:flex;gap:8px}
+.row b{color:#a78bfa;font-weight:700;flex:0 0 118px}
+.row div{flex:1}
+.ease-Easy{color:#22c55e;font-weight:700}.ease-Medium{color:#f59e0b;font-weight:700}.ease-Hard{color:#ef4444;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.prop{background:rgba(167,139,250,.08);border:2px solid rgba(167,139,250,.3);border-radius:14px;padding:20px}
+.prop h3{color:#c4b5fd;font-size:17px;margin-bottom:6px}
+.layers{display:flex;flex-direction:column;gap:12px}
+.layer{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:stretch}
+.layer .lh{background:rgba(96,165,250,.12);border:2px solid rgba(96,165,250,.35);border-radius:12px;padding:14px;font-weight:700}
+.layer .lh small{display:block;color:#94a3b8;font-weight:400;margin-top:4px;font-size:11.5px}
+.layer .lb{background:rgba(30,41,59,.8);border:2px solid rgba(148,163,184,.2);border-radius:12px;padding:14px;font-size:13px;line-height:1.6}
+.arrow{text-align:center;color:#60a5fa;font-size:20px;margin:-4px 0}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ag{background:rgba(30,41,59,.8);border:2px solid rgba(167,139,250,.2);border-radius:12px;padding:18px}
+.ag:hover{border-color:#a78bfa;transform:translateY(-3px);transition:.25s}
+.ag .av{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#60a5fa);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:30px;line-height:1.7}
+@media(max-width:1100px){.mapping{grid-template-columns:1fr;gap:20px}.conn{display:none}.skills{grid-template-columns:1fr}.layer{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>Digital Marketing: Needs → Skills → DMA Automation Map</h1>
+  <p class="subtitle">2026 refresh of the “Customer Needs → Marketing Roles” map: what customers need, which professional skills answer it, and how the Digital Marketing Agent (DMA v3.1 spec) delivers it with automation + AI</p>
+  <p class="note">Prepared by the Enterprise Architect office as a brainstorm. Spec facts come from <code>architecture/reference/agents/digital-marketing-agent.md</code> (v3.1, activation-gate pass; no customer-proof evidence). Automation %, ease and time-to-signal are working estimates for Founder discussion, not approved design. Nothing here authorises implementation.</p>
+</header>
+
+<div style="text-align:center;margin:18px 0 6px"><a href="dma-roadmap.html" style="display:inline-block;text-decoration:none;color:#fff;font-weight:700;font-size:16px;padding:14px 28px;border-radius:50px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 10px 30px rgba(96,165,250,.35)">🗺️ Next: DMA Value Roadmap (4 iterations) →</a></div>
+<div style="max-width:1100px;margin:14px auto 0;background:rgba(30,41,59,.8);border:2px solid rgba(96,165,250,.35);border-radius:16px;padding:16px 20px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;font-weight:700;margin-bottom:10px">Contents of this brainstorm</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:13px;line-height:1.5">
+<a href="index.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#60a5fa">1 · Needs → Skills → DMA map</b><br><span style="color:#94a3b8">This page: customer needs, skills, DMA coverage, gaps</span></a>
+<a href="dma-roadmap.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#60a5fa">2 · DMA Value Roadmap</b><br><span style="color:#94a3b8">Four iterations, readiness, owner effort, decisions</span></a>
+<a href="go-no-go.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#f87171">3 · Go / No-Go register</b><br><span style="color:#94a3b8">Meta blockers answered with evidence</span></a>
+<a href="long-lead-playbook.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#60a5fa">4 · Long-lead playbook</b><br><span style="color:#94a3b8">Ten approvals, step by step, read and write</span></a>
+<a href="agent-assist-kit.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#60a5fa">5 · Agent-assist kit</b><br><span style="color:#94a3b8">Meta MCP agents, prompts, drafts</span></a>
+<a href="provider-hook-design.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#60a5fa">6 · Providers hook design</b><br><span style="color:#94a3b8">Self setup + customer configuration</span></a>
+<a href="app-review-package.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#f59e0b">7 · Meta App Review package</b><br><span style="color:#94a3b8">Steps, texts, recording script</span></a>
+<a href="package-design.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#4ade80">8 · Package design</b><br><span style="color:#94a3b8">Skills inventory, Starter/Runner/Winner, customer paths</span></a>
+<a href="profiling-walkthrough.html" style="color:#e2e8f0;text-decoration:none"><b style="color:#a78bfa">9 · Profiling walkthrough</b><br><span style="color:#94a3b8">Beauty artist conversation and the prompt stack</span></a></div></div>
+<div class="kpis" id="kpis"></div>
+
+<div class="tabs" id="tabs">
+  <div class="tab on" data-t="map">1 · Needs ↔ Skills (2024 vs 2026)</div>
+  <div class="tab" data-t="cover">2 · Skills → DMA coverage</div>
+  <div class="tab" data-t="play">3 · Skill playbook (goal · data · automation)</div>
+  <div class="tab" data-t="gaps">4 · Gaps &amp; proposals</div>
+  <div class="tab" data-t="flow">5 · Delivery &amp; goal-setting dependencies</div>
+  <div class="tab" data-t="squad">6 · Agent squad view</div>
+</div>
+
+<div class="pane on" id="p-map">
+  <div class="instructions">👆 Click any card to see how needs and skills connect • Orange “NEW 2026” = not on the original map • Left bar colour = DMA spec coverage</div>
+  <div class="legend">
+    <span><span class="dot" style="background:#22c55e"></span>Covered in DMA spec</span>
+    <span><span class="dot" style="background:#f59e0b"></span>Partial (exists but thin / not first-class)</span>
+    <span><span class="dot" style="background:#ef4444"></span>Gap (not in spec)</span>
+  </div>
+  <div class="mapping" id="mapping">
+    <svg class="conn" id="svg"></svg>
+    <div class="column"><div class="col-h"><h2>🎯 Customer Needs</h2><p>In the customer's own words</p></div><div id="needs"></div></div>
+    <div class="column"><div class="col-h"><h2>🎭 Marketing Skills (professional roles)</h2><p>Industry-recognised practitioner roles</p></div><div id="roles"></div></div>
+  </div>
+</div>
+
+<div class="pane" id="p-cover">
+  <div class="panel">
+    <h2>Industry skill → DMA skill mapping</h2>
+    <p class="lead">Every professional role (original 8 plus 13 emerging) traced to the DMA skill(s) that perform it. Practitioner certification families are shown as the “industry recognised” anchor.</p>
+    <table id="covtable"></table>
+  </div>
+</div>
+
+<div class="pane" id="p-play">
+  <div class="panel">
+    <h2>Skill playbook: goal setting, performance data, automation</h2>
+    <p class="lead">For each DMA skill: the goal (KPI) it owns, what must exist before a target can honestly be set, where the performance numbers come from, and how much the agent does without a human.</p>
+    <div class="filters">
+      <input id="q" placeholder="Search skill, KPI, tool, need…">
+      <select id="fb"><option value="">All bundles</option><option>Curtain Raiser</option><option>Growth Engine</option><option>Maturity Phase</option><option>Add-on (v3.0)</option><option>Proposed</option></select>
+      <select id="fe"><option value="">Any delivery ease</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <select id="fc"><option value="">Any data confidence</option><option>High</option><option>Medium</option><option>Proxy</option></select>
+    </div>
+    <div class="skills" id="skills"></div>
+  </div>
+</div>
+
+<div class="pane" id="p-gaps">
+  <div class="panel">
+    <h2>Emerging needs &amp; skills the original map and the DMA spec do not yet cover</h2>
+    <p class="lead">Ranked by customer pain × how much of today's “honest limitation” disclosure it would remove. These are proposals for Founder decision; none is authorised work.</p>
+    <div class="grid3" id="props"></div>
+  </div>
+  <div class="panel">
+    <h2>Spec hygiene findings (noticed while mapping)</h2>
+    <ul class="tight">
+      <li><b>Numbering:</b> the catalogue has no Skill 3 or Skill 17; Skill 14 is WAOOAW self-marketing, yet two later passages call “Skill 14” Reputation Management and “Skill 3” Instagram (spec lines ~5199, ~5237). Reputation has no first-class skill.</li>
+      <li><b>Ad spend model:</b> spec §5 and ADR-026 describe a customer-funded Ad Spend Wallet, a second invoice and a 10% fee. That conflicts with the “customer pays nothing apart from the hire” promise and the 2026-11-24 pricing pivot (packages with cost lines, top-ups parked). Proposed: keep ADR-026's WAOOAW-owned ad accounts and replace the wallet with an included boost budget (roadmap D9, D14; <a href="go-no-go.html">Go / No-Go register section 4</a>).</li>
+      <li><b>Bundles:</b> §5 bundle lists name Skills 0–13 only. Skills 1b, 7b, 10b, 11b, 11c, 15, 16 and 18–21 are in the catalogue but in no §5 bundle list, so a customer cannot be told which package delivers them.</li>
+      <li><b>Attribution:</b> the spec itself states real bookings are “not measurable at MVI” and relies on weekly customer input. This is the single largest dependency for honest goal-setting.</li>
+      <li><b>The customer's own systems:</b> no CRM integration, call tracking, QR / promo-code tracking or server-side conversion upload appears anywhere in the spec.</li>
+      <li><b>Language:</b> Marathi/Hindi appears once (a WhatsApp reminder example). The Domain Vocabulary Engine handles business vocabulary, not audience language.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="pane" id="p-flow">
+  <div class="panel">
+    <h2>What must be in place before a goal can be set (dependency layers)</h2>
+    <p class="lead">A skill can only own a target once every layer beneath it is satisfied; otherwise the agent would have to invent a baseline, which C-049 (honest limitation) forbids.</p>
+    <div class="layers" id="layers"></div>
+  </div>
+  <div class="panel">
+    <h2>Goal-setting rules (proposed)</h2>
+    <table>
+      <tr><th>Step</th><th>Rule</th><th>Why</th></tr>
+      <tr><td>1 · Baseline first</td><td>No target until 2–4 weeks of baseline from the skill's own data source (or the maturity-report snapshot for week 0).</td><td>Targets set on guesses turn goal-miss escalation into noise.</td></tr>
+      <tr><td>2 · Leading + lagging pair</td><td>Every skill owns one leading metric (agent-controlled, weekly) and one lagging business metric (monthly/quarterly).</td><td>SEO and GEO take 60–120 days to move; the customer needs something to see sooner.</td></tr>
+      <tr><td>3 · Source-of-truth grade</td><td>Each KPI is tagged High (platform API), Medium (attributed) or Proxy (customer-reported / inferred) and the narrative says which.</td><td>Matches the spec's own accuracy tags and C-049.</td></tr>
+      <tr><td>4 · Existing cadence</td><td>Day-15 pace check (&lt; 60% triggers one autonomous correction); two consecutive misses escalate with options.</td><td>Already defined in §3.14.2 / §3.14.4; reused unchanged.</td></tr>
+      <tr><td>5 · Budget-linked goals</td><td>Paid skills carry a spend ceiling inside the goal (CPL/ROAS within the funded Ad Spend Wallet).</td><td>C-056 ad-spend transparency; prevents “buying” the goal.</td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Suggested build order toward the 100%-automation target (proposal)</h2>
+    <table id="order"></table>
+  </div>
+</div>
+
+<div class="pane" id="p-squad">
+  <div class="panel">
+    <h2>How the 2024 “agent squad” folds into one DMA, with 2026 additions</h2>
+    <p class="lead">The 2024 page proposed eight single-role bots. WAOOAW's DMA is one professional with many skills; this view shows where each former bot now lives.</p>
+    <div class="agent-grid" id="squad"></div>
+  </div>
+</div>
+
+<p class="foot">“Agent-performable” = share of task steps executed by agent + AI with no WAOOAW human labour; the remainder is customer-only acts (account ownership, verification, consent, real footage, spend approval) that no agent can legitimately perform. 100% automation therefore means 100% of the agent-performable steps, with customer touchpoints limited to the approval-mode ladder (§3.14.1).<br>Certification families named are indicative anchors (Google Skillshop, Meta Blueprint, HubSpot Academy, Semrush Academy, Digital Marketing Institute).</p>
+</div>
+
+<script>
+const COV = {cov:'Covered',par:'Partial',gap:'Gap'};
+const covColor = {cov:'#22c55e',par:'#f59e0b',gap:'#ef4444'};
+
+const roles = [
+ {id:'seo',ico:'🔍',t:'SEO Specialist',d:'Search rankings, technical audit, keyword research, local SEO.',cert:'Google Search Central · Semrush SEO · HubSpot SEO',cov:'cov',skills:['10','6','1b']},
+ {id:'ppc',ico:'🎯',t:'PPC / Ads Manager',d:'Google + Meta campaigns, bidding, budget allocation, ad testing.',cert:'Google Skillshop (Ads) · Meta Blueprint',cov:'cov',skills:['11','11c']},
+ {id:'cro',ico:'🔄',t:'CRO Specialist',d:'Landing-page testing, funnel analysis, UX research.',cert:'Google Analytics + CRO practice',cov:'par',skills:['12'],why:'Skill 12 diagnoses and recommends; editing the customer website depends on CMS access (cms-mcp).'},
+ {id:'content',ico:'✍️',t:'Content Writer',d:'Blogs, social copy, email copy, SEO content.',cert:'HubSpot Content Marketing · Semrush Content',cov:'cov',skills:['2','4','5','15','10']},
+ {id:'social',ico:'📱',t:'Social Media Manager',d:'Calendar, community, engagement, growth.',cert:'Meta Blueprint · HubSpot Social Media',cov:'cov',skills:['2','4','5','7b'],why:'Instagram + Facebook are full skills; LinkedIn, X, Threads, Pinterest are declared tools only.'},
+ {id:'rep',ico:'⭐',t:'Reputation Manager',d:'Review monitoring/response, sentiment, trust building.',cert:'Google Business Profile programme',cov:'par',skills:['6','7','B-01','20'],why:'No first-class skill; spread across GBP, WhatsApp review requests, NPS and crisis.'},
+ {id:'analytics',ico:'📊',t:'Analytics Expert',d:'GA4, dashboards, attribution, reporting.',cert:'Google Analytics 4 (Skillshop) · Looker Studio',cov:'cov',skills:['9','B-04']},
+ {id:'ci',ico:'🔭',t:'Competitive Intelligence',d:'Competitor tracking, market and pricing intel.',cert:'Semrush Competitive Research · Meta Ad Library practice',cov:'cov',skills:['13','1']},
+ {id:'geo',ico:'🤖',t:'GEO / AEO Specialist',d:'Get cited by AI Overviews, ChatGPT Search, Perplexity, Gemini.',cert:'Emerging; no standard certification yet',cov:'cov',skills:['10b'],isNew:true},
+ {id:'conv',ico:'💬',t:'Conversational Lead Specialist',d:'Instant DM/WhatsApp reply, qualification, booking hand-off.',cert:'HubSpot Sales / SDR practice',cov:'cov',skills:['7b','7'],isNew:true},
+ {id:'crm',ico:'🔁',t:'CRM & Lifecycle Automation',d:'Retention journeys, reactivation, referrals, email + WhatsApp flows.',cert:'HubSpot Email / Inbound',cov:'cov',skills:['16','15','B-02','B-03'],isNew:true,why:'Journeys are specified; the CRM / clinic-system link that feeds them is not.'},
+ {id:'video',ico:'🎬',t:'Short-form Video & Creative Producer',d:'Reels, Shorts, creative testing at volume.',cert:'Meta Blueprint creative · YouTube Creator Academy',cov:'cov',skills:['8','11c'],isNew:true},
+ {id:'creator',ico:'🤝',t:'Creator / UGC / Referral Manager',d:'Micro-influencers, customer videos, word-of-mouth programmes.',cert:'Emerging; agency practice',cov:'par',skills:['B-05','B-02'],isNew:true,why:'Only practices B-05 and B-02; no UGC capture, no creator discovery.'},
+ {id:'listings',ico:'📍',t:'Listings & Multi-location Manager',d:'Accurate NAP across Google, Apple, Bing, Justdial, Practo, Zomato; branch control.',cert:'Local SEO practice',cov:'par',skills:['19','6','1b'],isNew:true,why:'Google profile is strong; third-party directories appear only as GEO citation signals.'},
+ {id:'comply',ico:'🛡️',t:'Compliance & Data-Privacy Officer',d:'DPDP consent, ASCI/NMC ad rules, platform policy, claims review.',cert:'DPDP Act · ASCI code practice',cov:'par',skills:['3.13c','11b'],isNew:true,why:'Content Safety Standard + domain compliance table exist; a channel-wide consent ledger does not.'},
+ {id:'martech',ico:'🧩',t:'Martech & Attribution Engineer',d:'GTM, server-side conversions, call tracking, offline-conversion upload, CRM sync.',cert:'Google Tag Manager · Meta CAPI practice',cov:'par',skills:['1b','9'],isNew:true,why:'Pixel/GTM setup is checked; server-side conversions, call tracking and offline conversions are absent.'},
+ {id:'vern',ico:'🗣️',t:'Vernacular & Localisation Specialist',d:'Marathi / Hindi / Hinglish creative, replies and voice.',cert:'Language practice',cov:'gap',skills:[],isNew:true},
+ {id:'strat',ico:'🧭',t:'Strategist / Account Manager',d:'Plan, budget, monthly and quarterly business review.',cert:'DMI · AMA PCM',cov:'cov',skills:['0','1','21','B-04','18'],isNew:true},
+ {id:'web',ico:'🌐',t:'Website & Landing-page Builder',d:'Build/repair site, speed, schema, landing-page factory.',cert:'Core Web Vitals / CMS practice',cov:'par',skills:['12','1b','10'],isNew:true,why:'Audits and recommendations exist; building and repairing the site is not a skill.'},
+ {id:'aud',ico:'🎯',t:'Audience & First-party Data Specialist',d:'Customer Match, lookalikes, consented CRM audiences.',cert:'Google Ads / Meta Blueprint audiences',cov:'cov',skills:['11b'],isNew:true},
+ {id:'crisis',ico:'🚨',t:'Crisis & PR Communications',d:'Viral complaint, fake review, outage: fast, calm response.',cert:'PR practice',cov:'cov',skills:['20'],isNew:true}
+];
+
+const needs = [
+ {id:'visibility',ico:'🔍',t:'Nobody Can Find Us',d:'Low rankings, hidden from local customers.',m:'Search impressions · local pack',roles:['seo','content','social','geo'],cov:'cov',sk:['10','6','2','4']},
+ {id:'leads',ico:'📞',t:'Not Enough Leads',d:'Phone isn’t ringing, few enquiries.',m:'Lead volume · CPL',roles:['ppc','seo','cro','conv'],cov:'cov',sk:['11','10','7b']},
+ {id:'conversion',ico:'🛒',t:'Traffic But No Sales',d:'Visitors don’t book or buy.',m:'Conversion rate',roles:['cro','ppc','content','web'],cov:'par',sk:['12'],why:'Diagnosis exists; fixing the site is customer-access dependent.'},
+ {id:'efficiency',ico:'💸',t:'Wasting Ad Money',d:'High spend, unclear return.',m:'ROAS · CPL',roles:['ppc','analytics','cro','martech','aud'],cov:'cov',sk:['11','9','11c','11b']},
+ {id:'competition',ico:'⚔️',t:'Losing to Competitors',d:'Rivals rank higher and advertise more.',m:'Competitive gap score',roles:['ci','seo','ppc'],cov:'cov',sk:['13','10']},
+ {id:'consistency',ico:'📅',t:'Can’t Keep Up',d:'Irregular posting, no time.',m:'Post consistency',roles:['social','content','video'],cov:'cov',sk:['2','4','5','8']},
+ {id:'trust',ico:'⭐',t:'Bad Reputation Online',d:'Few or bad reviews, low trust.',m:'Rating · review count',roles:['rep','social','content'],cov:'par',sk:['6','7'],why:'No dedicated reputation skill; third-party review sites not covered.'},
+ {id:'clarity',ico:'📊',t:'Don’t Know What’s Working',d:'Flying blind on spend.',m:'Attribution clarity',roles:['analytics','ci','martech'],cov:'par',sk:['9'],why:'Spec: bookings “not measurable at MVI”.'},
+ {id:'ai',ico:'🤖',t:'AI Assistants Don’t Recommend Us',d:'“Best dentist near me” is now answered by AI; we are not cited.',m:'AI citations',roles:['geo','seo','web'],cov:'cov',sk:['10b'],isNew:true},
+ {id:'leak',ico:'⏱️',t:'Enquiries Go Cold',d:'DMs and WhatsApp answered hours later; lead lost.',m:'Response time · lead→booking',roles:['conv','crm'],cov:'cov',sk:['7b','7'],isNew:true},
+ {id:'repeat',ico:'🔁',t:'Customers Never Come Back',d:'One visit, then silence; no referrals.',m:'Repeat rate · LTV',roles:['crm','rep','creator','aud'],cov:'cov',sk:['16','15','B-01','B-02','B-03'],isNew:true},
+ {id:'multi',ico:'🏬',t:'Many Branches, One Brand',d:'Multiple outlets or practitioners, inconsistent presence.',m:'Location consistency',roles:['listings','rep','strat'],cov:'cov',sk:['19','18'],isNew:true},
+ {id:'compliance',ico:'🛡️',t:'Is My Marketing Legal & Safe?',d:'DPDP consent, ASCI / medical advertising rules, policy bans.',m:'Violations = 0 · consent coverage',roles:['comply','content'],cov:'par',sk:['3.13c','11b'],isNew:true,why:'Guardrails exist per skill; no consent ledger across channels.'},
+ {id:'language',ico:'🗣️',t:'Speak My Customers’ Language',d:'Marathi / Hindi / Hinglish audience, not English.',m:'Vernacular share · engagement',roles:['vern','content','social'],cov:'gap',sk:[],isNew:true},
+ {id:'proof',ico:'🧾',t:'Show Me Which Rupee Became a Customer',d:'Calls, walk-ins and bookings traced to the campaign.',m:'Cost per paying customer',roles:['martech','analytics','crm'],cov:'gap',sk:[],isNew:true},
+ {id:'creative',ico:'🎞️',t:'Ads & Posts Go Stale',d:'Need fresh video and creative every week.',m:'CTR vs control',roles:['video','ppc','content'],cov:'cov',sk:['8','11c'],isNew:true},
+ {id:'booking',ico:'📆',t:'Make Booking & Paying Easy',d:'One-tap booking, UPI payment, WhatsApp catalogue.',m:'Booking completion',roles:['conv','web','crm'],cov:'par',sk:['7b','16'],isNew:true,why:'booking-mcp exists; payments and catalogue do not.'},
+ {id:'listings',ico:'📍',t:'Listed Correctly Everywhere',d:'Justdial, Practo, Zomato, Apple Maps, Bing, all accurate.',m:'NAP consistency',roles:['listings','seo','rep'],cov:'par',sk:['1b','6','19'],isNew:true},
+ {id:'creators',ico:'🤝',t:'Use Local Creators & Word of Mouth',d:'Micro-influencers, customer videos, referrals.',m:'Referral conversions',roles:['creator','social','crm'],cov:'par',sk:['B-05','B-02'],isNew:true},
+ {id:'crisis',ico:'🚨',t:'A Complaint Is Going Viral',d:'Fake review, outage, bad post: need a calm, fast reply.',m:'Time to first response',roles:['crisis','rep','social'],cov:'cov',sk:['20'],isNew:true},
+ {id:'strategy',ico:'🧭',t:'Tell Me What To Do Next',d:'Plan, budget, priorities, honest review.',m:'QoQ KPI improvement',roles:['strat','analytics','ci'],cov:'cov',sk:['0','1','21','B-04'],isNew:true},
+ {id:'website',ico:'🌐',t:'My Website Is Old or Missing',d:'Slow, not mobile-ready, no landing pages.',m:'Site health · LCP',roles:['web','seo','cro'],cov:'par',sk:['12','1b','10'],isNew:true}
+];
+
+const skills = [
+ {id:'0',n:'Customer Profiling',b:'Curtain Raiser',need:['strategy'],kpi:'Profile completeness % + correct account mode on first exchange',deps:['Customer available for one conversation (portal/WhatsApp)','Business domain chosen (drives vocabulary)'],perf:['customer-profile-mcp (system of record)'],auto:92,human:['Customer states goals, budget, competitors'],ease:'Easy',easeWhy:'Pure conversation; no third-party access.',sig:'Day 0',conf:'High',spec:'§Skill 0'},
+ {id:'1',n:'Market Research & Maturity Score',b:'Curtain Raiser',need:['strategy','clarity'],kpi:'Maturity-score accuracy confirmed by customer + report in < 10 min',deps:['Skill 0 profile','Public URLs/handles of the business and top competitors'],perf:['web-scan-mcp','web-search-mcp','google-places-mcp'],auto:95,human:['Customer confirms score at delivery'],ease:'Easy',easeWhy:'Public data only; this is the trial experience.',sig:'Day 0',conf:'High',spec:'§Skill 1'},
+ {id:'1b',n:'Platform Account Health & Standard Setup',b:'Curtain Raiser',need:['listings','website','clarity'],kpi:'Platform Account Completeness Score at 30 / 60 / 90 days',deps:['Customer grants admin access (Meta, Google, website)','Credentials held via platform secret handling','Pixel / GTM / GBP verification steps'],perf:['web-scan-mcp (tracking.check_pixels)','google-business-mcp','facebook-mcp / instagram-mcp'],auto:70,human:['GBP verification (postcard/phone)','Granting account ownership','Domain / DNS changes'],ease:'Hard',easeWhy:'Every action needs customer-controlled access; the long pole of onboarding. Setup gaps block Phase 2.',sig:'Week 1–4',conf:'High',spec:'§Skill 1b'},
+ {id:'2',n:'Content Strategy, Campaign Themes & Calendar',b:'Curtain Raiser',need:['consistency','visibility'],kpi:'Campaign outcome achievement rate + calendar adherence + customer effort score',deps:['Profile + maturity report','Theme Engine (festivals, domain themes)','Approved brand voice / DVE vocabulary'],perf:['platform-analytics-mcp','scheduling-mcp'],auto:90,human:['Calendar approval (CUSTOMER → EXCEPTION → SYNTHETIC ladder)'],ease:'Easy',easeWhy:'Internal to the agent; value shows through other skills.',sig:'Week 2–4',conf:'High',spec:'§Skill 2, §3.21'},
+ {id:'4',n:'Instagram Content & Publishing',b:'Curtain Raiser',need:['consistency','visibility'],kpi:'IG-attributed enquiries / month + reel play rate + carousel saves',deps:['Instagram Business account linked to Facebook Page','Brand assets + client-photo consent','Approved comment templates'],perf:['instagram-mcp','platform-analytics-mcp'],auto:90,human:['Real photos/footage where needed','Reel publish approval at lower trust tiers'],ease:'Medium',easeWhy:'Meta account linkage and app-review limits.',sig:'Week 2–4',conf:'High',spec:'§Skill 4'},
+ {id:'5',n:'Facebook Page Management',b:'Curtain Raiser',need:['consistency','visibility'],kpi:'FB-attributed enquiries + Events attendance',deps:['Page admin access','Local events calendar'],perf:['facebook-mcp','platform-analytics-mcp'],auto:90,human:['Event details only the owner knows'],ease:'Easy',easeWhy:'Same Meta connection as Skill 4.',sig:'Week 2–4',conf:'High',spec:'§Skill 5'},
+ {id:'6',n:'Google Business Profile',b:'Curtain Raiser',need:['visibility','trust','listings'],kpi:'Calls + direction requests / month + review count and stars',deps:['Verified GBP + manager access','Category / hours / services baseline','Review-response templates'],perf:['google-business-mcp','google-places-mcp'],auto:85,human:['Verification','Escalated negative reviews'],ease:'Medium',easeWhy:'Verification is customer-only; API quota approvals.',sig:'Week 1–3',conf:'High',spec:'§Skill 6'},
+ {id:'7',n:'WhatsApp Business Engagement',b:'Curtain Raiser',need:['leak','repeat','trust'],kpi:'WhatsApp-originated bookings + review-generation conversion + reactivation rate',deps:['WhatsApp Business number + Meta-approved templates','Opt-in consent list','Customer contact list (if reactivation)'],perf:['whatsapp-business-mcp','booking-mcp'],auto:90,human:['Opt-in capture','Template approvals by Meta'],ease:'Hard',easeWhy:'Meta onboarding, 24-hour window and template rules; opt-in is a legal precondition.',sig:'Week 2–6',conf:'High',spec:'§Skill 7'},
+ {id:'7b',n:'Lead Conversation Management',b:'Add-on (v3.0)',need:['leak','leads','booking'],kpi:'Lead→booking conversion % + DM response time + WhatsApp hand-off rate',deps:['DM access (instagram-mcp)','Approved response library','Booking system or native calendar'],perf:['instagram-mcp (DMs/comments)','whatsapp-business-mcp','booking-mcp'],auto:85,human:['Complaints','Messages outside approved templates'],ease:'Medium',easeWhy:'Depends on Meta messaging permissions and a booking source.',sig:'Week 1–2',conf:'High',spec:'§Skill 7b'},
+ {id:'8',n:'Video & Visual Content (3-track)',b:'Curtain Raiser',need:['consistency','creative'],kpi:'Video-attributed enquiries + YouTube subs + view duration + Digital Twin completion',deps:['Brief-first workflow','Digital Twin one-time setup','Photo / footage consent'],perf:['youtube-mcp','instagram-mcp','video-generation-mcp'],auto:75,human:['Real footage / likeness consent','Professional-media referral where required'],ease:'Hard',easeWhy:'Likeness, consent and quality gates; most expensive compute per output.',sig:'Week 3–6',conf:'High',spec:'§Skill 8'},
+ {id:'9',n:'Performance Analytics & Reporting',b:'Growth Engine',need:['clarity','efficiency'],kpi:'KPI attribution accuracy + report completeness',deps:['All active channels connected','GA4 + Search Console access','Booking source (clinic system or weekly customer input)'],perf:['platform-analytics-mcp','google-analytics-mcp','google-search-console-mcp'],auto:95,human:['Weekly “how many came from social?” input until a booking source is connected'],ease:'Medium',easeWhy:'Technically easy; the missing booking source limits truthfulness.',sig:'Month 1',conf:'Medium',spec:'§Skill 9'},
+ {id:'10',n:'Local SEO',b:'Growth Engine',need:['visibility','competition','website'],kpi:'Impressions for target keywords + local-pack appearances + organic blog traffic + posts published',deps:['Search Console access','Website CMS access (cms-mcp)','Keyword baseline from Skill 1'],perf:['google-search-console-mcp','google-analytics-mcp','seo-mcp'],auto:85,human:['CMS credentials','Blog approvals'],ease:'Medium',easeWhy:'Slow feedback loop (60–90 days) and site access.',sig:'Month 2–3',conf:'High',spec:'§Skill 10'},
+ {id:'10b',n:'Generative Engine Optimisation (GEO)',b:'Growth Engine',need:['ai'],kpi:'AI-search citation appearances + Discover traffic + quarterly E-E-A-T audit',deps:['Skill 10 content base','Author bios + schema write access','Third-party citations (Practo, Justdial, Zomato)'],perf:['web-search-mcp sampling of AI answers','google-search-console-mcp'],auto:75,human:['Credentials of the professional (bios)','Third-party profile claims'],ease:'Hard',easeWhy:'Measurement is immature: AI answers vary by query and user, so it needs sampling, not an API.',sig:'Month 3–4',conf:'Proxy',spec:'§Skill 10b'},
+ {id:'11',n:'Paid Advertising (Meta + Google)',b:'Growth Engine',need:['leads','efficiency'],kpi:'Cost per lead (CPL) + ROAS',deps:['Funded Ad Spend Wallet (min ₹2,000/mo)','Business Manager + Google Ads accounts','Pixel / conversion events','Landing page or WhatsApp destination','Approved budget and disclosure (C-056)'],perf:['meta-ads-mcp','google-ads-mcp'],auto:85,human:['Budget approval','Wallet funding','Ad-claim compliance sign-off'],ease:'Hard',easeWhy:'Money moves; account policies; conversion-tracking quality drives everything.',sig:'Week 1–2',conf:'Medium',spec:'§Skill 11'},
+ {id:'11b',n:'Customer Match & First-party Audiences',b:'Growth Engine',need:['efficiency','repeat'],kpi:'Match rate + lookalike size + CPL reduction vs cold targeting',deps:['Consented customer list','DPDPA compliance acknowledgment (REQUIRED)'],perf:['meta-ads-mcp','google-ads-mcp'],auto:70,human:['Providing the list and attesting consent'],ease:'Hard',easeWhy:'Legal consent is a hard gate.',sig:'Week 2–4',conf:'High',spec:'§Skill 11b'},
+ {id:'11c',n:'Dynamic Creative Optimisation',b:'Growth Engine',need:['creative','efficiency'],kpi:'Winning creative CTR vs control + ROAS improvement',deps:['Running campaigns with enough volume','Creative library (Skills 4, 8)'],perf:['meta-ads-mcp','google-ads-mcp'],auto:90,human:['Brand-safety approvals at lower trust'],ease:'Medium',easeWhy:'Needs spend volume to be statistically meaningful.',sig:'Week 3–6',conf:'High',spec:'§Skill 11c'},
+ {id:'12',n:'Conversion Optimisation',b:'Maturity Phase',need:['conversion','website'],kpi:'Landing-page conversion + WhatsApp/phone click rate',deps:['Website edit access (cms-mcp)','Enough traffic for tests','Click events tracked'],perf:['google-analytics-mcp','web-optimisation-mcp'],auto:60,human:['Approving design changes','CMS access'],ease:'Hard',easeWhy:'Depends on customer site platform and traffic; heat-map data is thin at small-business volumes.',sig:'Month 2–3',conf:'Medium',spec:'§Skill 12'},
+ {id:'13',n:'Competitive Intelligence',b:'Maturity Phase',need:['competition'],kpi:'Competitive gap score (gaps acted on) per quarter',deps:['Customer confirms top 3 competitors','Public data only'],perf:['meta-ad-library-mcp','google-places-mcp','social-profile-mcp','web-search-mcp'],auto:90,human:['Approving any response campaign'],ease:'Easy',easeWhy:'Public data, no credentials.',sig:'Month 1',conf:'Medium',spec:'§Skill 13'},
+ {id:'15',n:'Email Marketing',b:'Growth Engine',need:['repeat'],kpi:'Open rate + CTR + email-attributed bookings',deps:['Sending domain authenticated (SPF/DKIM)','Consented list','email-mcp provider'],perf:['email-mcp'],auto:90,human:['List consent','Domain DNS'],ease:'Medium',easeWhy:'DNS and consent; low volume for small lists.',sig:'Week 2–4',conf:'High',spec:'§Skill 15'},
+ {id:'16',n:'Customer Lifecycle Management',b:'Add-on (v3.0)',need:['repeat','booking'],kpi:'Domain-specific lifecycle KPI via DVE (e.g. recall or renewal rate)',deps:['First confirmed visit recorded','Booking / practice-management data','Consent'],perf:['booking-mcp','whatsapp-business-mcp','email-mcp'],auto:85,human:['Approving bulk reactivation'],ease:'Hard',easeWhy:'Needs a trustworthy visit record; the CRM / practice-system link is the dependency.',sig:'Month 1–3',conf:'Medium',spec:'§Skill 16'},
+ {id:'18',n:'Agency Operations (multi-client)',b:'Add-on (v3.0)',need:['multi','strategy'],kpi:'Portfolio delivery score + AM response time + client retention',deps:['Agency customer with multiple client workspaces'],perf:['platform-analytics-mcp'],auto:80,human:['Account-manager judgement calls'],ease:'Medium',easeWhy:'Multi-tenant isolation.',sig:'Month 1',conf:'Medium',spec:'§Skill 18'},
+ {id:'19',n:'Multi-location Management',b:'Add-on (v3.0)',need:['multi','listings'],kpi:'Location consistency + per-location GBP performance + brand aggregate',deps:['Location list with owners','GBP per location'],perf:['google-business-mcp','platform-analytics-mcp'],auto:85,human:['Per-location facts (hours, staff)'],ease:'Medium',easeWhy:'Scales GBP effort per location.',sig:'Month 1',conf:'High',spec:'§Skill 19'},
+ {id:'20',n:'Crisis Communications',b:'Add-on (v3.0)',need:['crisis','trust'],kpi:'Time to first response (< 2 h) + sentiment recovery',deps:['Monitoring switched on','Escalation contact + pre-approved holding statements'],perf:['google-business-mcp','instagram-mcp','facebook-mcp'],auto:70,human:['The decision on what to say publicly'],ease:'Medium',easeWhy:'Rare event; a human decision by design.',sig:'Event-driven',conf:'Medium',spec:'§Skill 20'},
+ {id:'21',n:'Quarterly Strategy Review',b:'Add-on (v3.0)',need:['strategy'],kpi:'QoQ KPI improvement + % of plan approved',deps:['At least one quarter of skill data','Skill 9 reporting'],perf:['platform-analytics-mcp'],auto:85,human:['Customer approves the plan'],ease:'Easy',easeWhy:'Reads existing data.',sig:'Quarter',conf:'Medium',spec:'§Skill 21'},
+ {id:'B',n:'Banking-grade practices (NPS, Referral, Lifecycle journeys, MBR, Micro-influencer brief, Funnel design)',b:'Growth Engine',need:['repeat','creators','trust','strategy'],kpi:'NPS · referral conversions · monthly business review delivered',deps:['Customer base with contactable consent','Skill 7 / 15 channels'],perf:['whatsapp-business-mcp','email-mcp','platform-analytics-mcp'],auto:80,human:['Influencer relationship and payment'],ease:'Medium',easeWhy:'Specified as practices inside skills, not independent skills.',sig:'Month 1–3',conf:'Medium',spec:'§3.13b B-01 to B-06'},
+ {id:'P1',n:'PROPOSED · Revenue Attribution & Offline-Conversion Bridge',b:'Proposed',need:['proof','clarity','efficiency'],kpi:'% of bookings with known source + cost per paying customer',deps:['Tracking number / QR / promo code','Booking or practice-system link','Meta server-side conversions + Google offline conversions'],perf:['call-tracking provider','booking-mcp','CRM link','Conversion upload APIs'],auto:85,human:['Connecting the customer’s booking system','Number porting if used'],ease:'Hard',easeWhy:'Integration-heavy but makes every other KPI believable.',sig:'Week 2–4',conf:'High',spec:'Not in spec'},
+ {id:'P2',n:'PROPOSED · Consent & Compliance Ledger (cross-cutting)',b:'Proposed',need:['compliance'],kpi:'100% outbound with valid consent · 0 policy violations · STOP honoured in minutes',deps:['Consent capture at every entry point','Domain compliance table (exists)'],perf:['Consent store','Send logs','Policy-check results'],auto:90,human:['Customer attestation where required'],ease:'Medium',easeWhy:'A platform service shared by Skills 7, 11b, 15, 16, not a per-skill build.',sig:'Day 0',conf:'High',spec:'Not in spec'},
+ {id:'P3',n:'PROPOSED · Vernacular & Local-language Engine',b:'Proposed',need:['language'],kpi:'Share of content/replies in the audience language + engagement uplift vs English',deps:['Audience language set in profile','Language-quality review samples'],perf:['Platform analytics split by language'],auto:90,human:['Native-speaker sampling at launch'],ease:'Medium',easeWhy:'Extends DVE; quality review is the risk.',sig:'Week 2–4',conf:'High',spec:'Not in spec'},
+ {id:'P4',n:'PROPOSED · Listings & Citation Management',b:'Proposed',need:['listings','ai'],kpi:'NAP consistency score + directory coverage',deps:['Verified NAP master record','Directory accounts (Justdial, Practo, Zomato, Sulekha, Apple, Bing)'],perf:['Directory audit scans'],auto:70,human:['Directory ownership verification'],ease:'Hard',easeWhy:'Many portals with no APIs; verification per directory.',sig:'Month 1–2',conf:'Medium',spec:'Not in spec'},
+ {id:'P5',n:'PROPOSED · Reputation Management (first-class)',b:'Proposed',need:['trust','crisis'],kpi:'Rating + review velocity + response time',deps:['Review platform connections','Response templates / tone'],perf:['google-business-mcp','directory review feeds'],auto:85,human:['Negative-review decisions'],ease:'Medium',easeWhy:'Mostly consolidating Skills 6, 7, 20 and B-01.',sig:'Week 2–4',conf:'High',spec:'Not in spec'},
+ {id:'P6',n:'PROPOSED · Creator, UGC & Referral Engine',b:'Proposed',need:['creators','repeat'],kpi:'Referral conversions + UGC pieces published with consent',deps:['Consent capture for customer content','Creator shortlist rules'],perf:['Referral codes','instagram-mcp'],auto:70,human:['Creator relationship and payment'],ease:'Medium',easeWhy:'Human relationships are the limiter.',sig:'Month 2–3',conf:'Medium',spec:'Only B-02 and B-05'},
+ {id:'P7',n:'PROPOSED · Website Foundation & Landing-page Factory',b:'Proposed',need:['website','conversion','ai'],kpi:'Site health score + LCP + landing pages live',deps:['Domain + hosting control','Brand kit'],perf:['web-optimisation-mcp','Performance audits'],auto:80,human:['Domain ownership','Legal pages sign-off'],ease:'Hard',easeWhy:'Most customers lack a usable site; unlocks Skills 10, 10b, 11, 12.',sig:'Week 2–6',conf:'High',spec:'Not in spec'},
+ {id:'P8',n:'PROPOSED · Booking, Payment & Catalogue Enablement',b:'Proposed',need:['booking'],kpi:'Booking completion + paid-in-advance %',deps:['Payment provider account (UPI/gateway)','Service catalogue'],perf:['booking-mcp','Payment provider reports'],auto:75,human:['Payment account KYC'],ease:'Hard',easeWhy:'KYC and money-handling obligations.',sig:'Month 1–2',conf:'High',spec:'booking-mcp only'}
+];
+
+const proposals = [
+ {id:'P1',t:'Revenue Attribution & Offline-Conversion Bridge',pain:'“Show me which rupee became a customer.” The spec admits bookings are not measurable at MVI.',unlocks:'Believable CPL/ROAS, honest goal-setting for every skill, real optimisation of Skill 11.',pri:'Highest'},
+ {id:'P2',t:'Consent & Compliance Ledger',pain:'DPDP consent is checked only in Skill 11b; WhatsApp, email and lifecycle also need it.',unlocks:'Skills 7, 11b, 15, 16 can scale safely; STOP / erasure becomes one capability.',pri:'Highest'},
+ {id:'P7',t:'Website Foundation & Landing-page Factory',pain:'Many local businesses have no usable site; Skills 10, 10b, 11, 12 all assume one.',unlocks:'Everything downstream of traffic.',pri:'High'},
+ {id:'P3',t:'Vernacular & Local-language Engine',pain:'Marathi / Hindi / Hinglish audiences; one passing mention today.',unlocks:'Neighbourhood and Tier-2 reach; higher engagement.',pri:'High'},
+ {id:'P5',t:'Reputation Management as a first-class skill',pain:'Trust is a top customer need, but is split across four skills with no owner KPI.',unlocks:'One goal, one narrative, third-party review sites.',pri:'High'},
+ {id:'P4',t:'Listings & Citation Management',pain:'Justdial / Practo / Zomato are cited as GEO signals but never managed.',unlocks:'Local SEO + GEO trust signals.',pri:'Medium'},
+ {id:'P6',t:'Creator, UGC & Referral Engine',pain:'Word of mouth is the strongest local channel; today only two practices.',unlocks:'Low-cost acquisition.',pri:'Medium'},
+ {id:'P8',t:'Booking, Payment & Catalogue Enablement',pain:'Enquiry→booking friction; UPI and WhatsApp catalogue absent.',unlocks:'Skills 7b and 16 close the loop to revenue.',pri:'Medium'},
+ {id:'W1',t:'WATCH · Agent-readiness (AI agents transacting for users)',pain:'AI assistants may soon book and compare on customers’ behalf.',unlocks:'Schema / feeds / booking endpoints that machines can read. Monitor; no build yet.',pri:'Watch'}
+];
+
+const layers = [
+ {h:'L0 · Identity & consent',s:'Who and what is allowed',b:'Customer profile (Skill 0) · domain vocabulary · consent ledger (proposed P2) · approval mode · Ad Spend Wallet decision'},
+ {h:'L1 · Access & accounts',s:'Customer-only acts',b:'Google Business · Meta Business / Instagram / Page · Google Ads · WhatsApp Business number · website CMS · domain / DNS · secrets held on platform (Skill 1b)'},
+ {h:'L2 · Tracking & baseline',s:'Without this no target is honest',b:'Pixel / GTM / GA4 / Search Console · call tracking & offline conversions (proposed P1) · booking source of truth · 2–4 week baseline'},
+ {h:'L3 · Foundation assets',s:'Things skills publish into',b:'Usable website & landing page (P7) · NAP master record & listings (P4) · brand kit · approved templates · Digital Twin / style anchors'},
+ {h:'L4 · Execution skills',s:'Where goals are owned',b:'Content 2 · IG 4 · FB 5 · GBP 6 · WhatsApp 7 / 7b · Video 8 · SEO 10 / 10b · Ads 11 / 11b / 11c · Email 15 · Lifecycle 16 · CRO 12 · CI 13'},
+ {h:'L5 · Measurement & narrative',s:'Closes the loop',b:'Analytics 9 · monthly narrative (5-part) · day-15 pace check · two-miss escalation · NPS / MBR (B-01, B-04)'},
+ {h:'L6 · Strategy',s:'Resets the goals',b:'Quarterly Strategy Review 21 · maturity refresh (Skill 1, 6-monthly) · bundle upgrade recommendation'}
+];
+const order = [
+ ['Wave 0','Run on the current spec','Skills 0, 1, 2, 13, 21: no customer credentials; proves the trial and the maturity report.'],
+ ['Wave 1','Connect and publish','1b, 4, 5, 6, 7 / 7b: needs access; first measurable KPIs within 2 weeks.'],
+ ['Wave 2','Make the numbers true','P2 consent ledger + P1 attribution bridge + Skill 9 analytics. Without these, Wave 3 goals cannot be honest.'],
+ ['Wave 3','Acquire','10 / 10b, 11 / 11b / 11c, 15, 16, plus P7 website foundation.'],
+ ['Wave 4','Differentiate','P3 vernacular, P5 reputation, P4 listings, P6 creators, 12 CRO, 18–20.']
+];
+const squad=[
+ ['🔍','SearchBot → Skills 10, 10b','Plus proposed P4 listings and P7 website'],
+ ['🎯','LeadGen Pro → Skills 11, 11b, 11c, 7b','Plus proposed P1 attribution'],
+ ['🔄','Converter → Skill 12','Plus proposed P7 landing-page factory'],
+ ['✍️','ContentBot + PostMaster → Skills 2, 4, 5, 8, 15','Plus proposed P3 vernacular'],
+ ['⭐','TrustBuilder → Skills 6, 7, 20, B-01','Becomes proposed P5 first-class reputation'],
+ ['📊','InsightBot → Skills 9, B-04, 21','Needs P1 to answer “which rupee became a customer”'],
+ ['🔭','SpyBot → Skill 13','Unchanged; public data only'],
+ ['🔁','NEW · Lifecycle & Retention → Skills 16, 15, B-02, B-03','Needs consent ledger P2'],
+ ['🛡️','NEW · Compliance Guard → Content Safety C-061 + proposed P2','Cross-cutting, not a billable skill']
+];
+
+/* KPIs */
+const cnt=(a,c)=>a.filter(x=>x.cov===c).length;
+const spec=skills.filter(s=>s.b!=='Proposed'), pro=skills.filter(s=>s.b==='Proposed');
+document.getElementById('kpis').innerHTML=[
+ ['','8 → '+needs.length,'Customer needs (2024 → 2026)'],
+ ['p','8 → '+roles.length,'Marketing skills / roles'],
+ ['g',cnt(needs,'cov')+' / '+needs.length,'Needs fully covered by DMA spec'],
+ ['a',cnt(needs,'par'),'Needs partially covered'],
+ ['r',cnt(needs,'gap'),'Needs with no spec coverage'],
+ ['',spec.length+' + '+pro.length,'Specified skill groups + proposed skills'],
+ ['g',Math.round(spec.reduce((a,s)=>a+s.auto,0)/spec.length)+'%','Avg agent-performable share (estimate)']
+].map(k=>`<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+
+/* Tab 1 */
+const covPill=c=>`<span class="pill ${c}">${COV[c]}</span>`;
+const skTag=s=>(s.startsWith('3.')||s.startsWith('B'))?s:'S'+s;
+function needCard(n){return `<div class="card" data-need="${n.id}" style="border-left:6px solid ${covColor[n.cov]}"><span class="ico">${n.ico}</span><span class="ttl">${n.t}</span> ${n.isNew?'<span class="pill new">NEW 2026</span>':''}<div class="desc">${n.d}${n.why?' <i style="color:#f59e0b">'+n.why+'</i>':''}</div><span class="pill m">${n.m}</span>${covPill(n.cov)}${n.sk.length?'<span class="pill rb">DMA: '+n.sk.map(skTag).join(' · ')+'</span>':''}</div>`}
+function roleCard(r){return `<div class="role" data-role="${r.id}" style="border-left:6px solid ${covColor[r.cov]}"><span class="ico">${r.ico}</span><span class="ttl">${r.t}</span> ${r.isNew?'<span class="pill new">NEW 2026</span>':''}<div class="desc">${r.d}</div>${covPill(r.cov)}${r.skills.length?'<span class="pill rb">DMA: '+r.skills.map(skTag).join(' · ')+'</span>':'<span class="pill gap">No DMA skill</span>'}</div>`}
+document.getElementById('needs').innerHTML='<div class="sec">Original 2024 needs</div>'+needs.filter(n=>!n.isNew).map(needCard).join('')+'<div class="sec">Emerging needs 2026</div>'+needs.filter(n=>n.isNew).map(needCard).join('');
+document.getElementById('roles').innerHTML='<div class="sec">Original 2024 roles</div>'+roles.filter(r=>!r.isNew).map(roleCard).join('')+'<div class="sec">Emerging roles 2026</div>'+roles.filter(r=>r.isNew).map(roleCard).join('');
+
+let selected=null;
+function clearSel(){document.querySelectorAll('.card,.role').forEach(e=>e.classList.remove('active','connected'));document.getElementById('svg').innerHTML=''}
+function pick(type,id){
+  clearSel();selected={type,id};
+  document.querySelector(`[data-${type}="${id}"]`).classList.add('active');
+  const pairs=[];
+  if(type==='need'){needs.find(n=>n.id===id).roles.forEach(r=>pairs.push([id,r]))}
+  else{needs.forEach(n=>{if(n.roles.includes(id))pairs.push([n.id,id])})}
+  pairs.forEach(([n,r])=>document.querySelector(type==='need'?`[data-role="${r}"]`:`[data-need="${n}"]`).classList.add('connected'));
+  draw(pairs);
+}
+function draw(pairs){
+  const svg=document.getElementById('svg'),sr=svg.getBoundingClientRect();svg.innerHTML='';
+  if(getComputedStyle(svg).display==='none')return;
+  pairs.forEach(([n,r])=>{
+    const a=document.querySelector(`[data-need="${n}"]`).getBoundingClientRect(),b=document.querySelector(`[data-role="${r}"]`).getBoundingClientRect();
+    const x1=a.right-sr.left,y1=a.top+a.height/2-sr.top,x2=b.left-sr.left,y2=b.top+b.height/2-sr.top,mx=(x1+x2)/2;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);p.setAttribute('class','line');svg.appendChild(p);
+  });
+}
+document.querySelectorAll('[data-need]').forEach(e=>e.onclick=()=>pick('need',e.dataset.need));
+document.querySelectorAll('[data-role]').forEach(e=>e.onclick=()=>pick('role',e.dataset.role));
+window.addEventListener('resize',()=>{if(selected)pick(selected.type,selected.id)});
+
+/* Tab 2 */
+document.getElementById('covtable').innerHTML='<tr><th>Marketing skill (role)</th><th>Industry anchor</th><th>DMA skills that perform it</th><th>Coverage</th><th>Note</th></tr>'+
+ roles.map(r=>`<tr><td><b>${r.ico} ${r.t}</b> ${r.isNew?'<span class="pill new">NEW</span>':''}<br><span style="color:#94a3b8">${r.d}</span></td><td>${r.cert}</td><td>${r.skills.length?r.skills.map(s=>`<span class="pill rb">${(s.startsWith('3.')||s.startsWith('B'))?s:'Skill '+s}</span>`).join(''):'—'}</td><td>${covPill(r.cov)}</td><td style="color:#cbd5e1">${r.why||''}</td></tr>`).join('');
+
+/* Tab 3 */
+const needName=Object.fromEntries(needs.map(n=>[n.id,n.t]));
+const hay=s=>(s.n+' '+s.kpi+' '+s.perf.join(' ')+' '+s.need.map(x=>needName[x]).join(' ')).toLowerCase();
+function skillCard(s){
+  const isPro=s.b==='Proposed';
+  return `<div class="sk"><h3>${isPro||s.id==='B'?'':'Skill '+s.id+' · '}${s.n}</h3>
+  <div class="meta"><span class="pill ${isPro?'pro':'cov'}">${s.b}</span><span class="pill m">${s.spec}</span><span class="pill m">Signal: ${s.sig}</span><span class="pill m">Data: ${s.conf}</span></div>
+  <div style="font-size:12px;color:#94a3b8">Agent-performable ≈ ${s.auto}%</div><div class="bar"><i style="width:${s.auto}%"></i></div>
+  <div class="row"><b>Solves</b><div>${s.need.map(x=>needName[x]).join(' · ')}</div></div>
+  <div class="row"><b>Goal (KPI)</b><div>${s.kpi}</div></div>
+  <div class="row"><b>Needed to set goal</b><div>${s.deps.map(d=>'• '+d).join('<br>')}</div></div>
+  <div class="row"><b>Performance data</b><div>${s.perf.join(' · ')}</div></div>
+  <div class="row"><b>Customer-only steps</b><div>${s.human.join(' · ')}</div></div>
+  <div class="row"><b>Delivery ease</b><div><span class="ease-${s.ease}">${s.ease}</span>: ${s.easeWhy}</div></div></div>`}
+function renderSkills(){
+  const q=document.getElementById('q').value.toLowerCase(),fb=document.getElementById('fb').value,fe=document.getElementById('fe').value,fc=document.getElementById('fc').value;
+  document.getElementById('skills').innerHTML=skills.filter(s=>(!q||hay(s).includes(q))&&(!fb||s.b===fb)&&(!fe||s.ease===fe)&&(!fc||s.conf===fc)).map(skillCard).join('')||'<p style="color:#94a3b8">No skill matches.</p>';
+}
+['q','fb','fe','fc'].forEach(i=>document.getElementById(i).oninput=renderSkills);renderSkills();
+
+/* Tab 4-6 */
+document.getElementById('props').innerHTML=proposals.map(p=>`<div class="prop"><h3>${p.id} · ${p.t}</h3><span class="pill ${p.pri==='Highest'?'gap':p.pri==='High'?'par':'pro'}">Priority: ${p.pri}</span><div class="row"><b style="flex-basis:70px">Pain</b><div>${p.pain}</div></div><div class="row"><b style="flex-basis:70px">Unlocks</b><div>${p.unlocks}</div></div></div>`).join('');
+document.getElementById('layers').innerHTML=layers.map((l,i)=>`<div class="layer"><div class="lh">${l.h}<small>${l.s}</small></div><div class="lb">${l.b}</div></div>${i<layers.length-1?'<div class="arrow">▼</div>':''}`).join('');
+document.getElementById('order').innerHTML='<tr><th>Wave</th><th>Theme</th><th>Content</th></tr>'+order.map(o=>`<tr><td><b>${o[0]}</b></td><td>${o[1]}</td><td>${o[2]}</td></tr>`).join('');
+document.getElementById('squad').innerHTML=squad.map(a=>`<div class="ag"><div class="av">${a[0]}</div><div class="ttl" style="font-size:15px">${a[1]}</div><div class="desc">${a[2]}</div></div>`).join('');
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById('p-'+t.dataset.t).classList.add('on');if(selected&&t.dataset.t==='map')pick(selected.type,selected.id)});
+</script>
+</body>
+</html>

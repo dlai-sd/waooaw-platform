@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walkthrough: customer profiling for a beauty artist, and the prompts behind every skill</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+.warn b{color:#ffb74d}
+h2.sh{font-size:23px;margin:34px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:14px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:22px;margin-bottom:22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.walk{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.chat{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:16px;min-height:420px;max-height:720px;overflow-y:auto}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.msg.a{background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.4)}
+.msg.o{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.4);margin-left:auto}
+.msg small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:3px}
+.silent{background:rgba(167,139,250,.1);border-left:4px solid #8b5cf6;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:1.6;color:#ddd6fe}
+.silent b{color:#c4b5fd}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6}
+.box h4{font-size:13.5px;margin-bottom:6px;color:#fff}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.1)}
+.f:last-child{border:0}.f b{color:#94a3b8;font-weight:600;font-size:11.5px}
+.t{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10px;font-weight:700;margin-left:6px;white-space:nowrap}
+.t.Said{background:rgba(96,165,250,.22);color:#93c5fd}.t.Observed{background:rgba(167,139,250,.25);color:#c4b5fd}.t.Inferred{background:rgba(245,158,11,.22);color:#fbbf24}.t.Confirmed{background:rgba(34,197,94,.25);color:#4ade80}.t.Missing{background:rgba(148,163,184,.18);color:#94a3b8}
+.gap{color:#fca5a5}
+.ctl{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}button:disabled{opacity:.4;cursor:default}
+.bar{height:8px;border-radius:8px;background:rgba(148,163,184,.2);overflow:hidden;flex:1;min-width:140px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:rgba(15,23,42,.7);border:2px solid rgba(148,163,184,.25);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.6;color:#cbd5e1}
+.card h3{font-size:15px;color:#fff;margin-bottom:4px}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:14px;font-size:12px;line-height:1.6;overflow-x:auto;color:#cbd5e1;white-space:pre-wrap}
+.view{border-left:4px solid #60a5fa;background:rgba(96,165,250,.08);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:28px;line-height:1.7}
+@media(max-width:1000px){.walk,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Home</a><a class="back" href="package-design.html">Package design</a><a class="back" href="dma-roadmap.html">DMA roadmap</a>
+<header>
+<h1>Walkthrough: customer profiling for a beauty artist</h1>
+<p class="subtitle">One skill, end to end, as a conversation. The agent watches the public evidence while it talks, asks one objective question at a time, reflects back what it sees, flags the gaps, and ends with a picture the owner confirms. Then the prompts that would sit behind it, and my views.</p>
+</header>
+<div class="warn"><b>Illustrative.</b> The business (Rupali, a solo beauty artist in Pune, from the DMA acceptance persona) and every number in the conversation are invented to show the behaviour. Nothing here is built, and no repository file was changed.</div>
+
+<h2 class="sh">1 · My views, first</h2>
+<div class="view"><b>1. Yes, a prompt behind every skill, and a prompt set for the whole agent.</b> But a prompt is not the expertise. Expertise is four things together: the prompt (how to think and behave), a knowledge pack (playbooks, local benchmarks, festive and season calendars, platform rules), tools (to see the real world) and tests (conversations we replay to prove it behaves). A prompt without the other three sounds expert and is not.</div>
+<div class="view"><b>2. Prompts are layered, versioned product assets,</b> not text typed into a console. Each layer is changed by approval and proven by replaying test conversations with the synthetic customers we already have. Section 3 shows the layers.</div>
+<div class="view"><b>3. The consultative rules matter more than the questions:</b> one question at a time; never ask what we can observe; reflect what we saw before asking the next thing; ask “why” only when the answer changes a decision; push back politely when the owner’s claim and the evidence differ; always say what we do not know.</div>
+<div class="view"><b>4. On your 30 km radius: I agree as the outer limit, with two refinements.</b> (a) Think in travel time as well as distance: in Pune, 30 km can be 60 to 90 minutes each way, so the cap is “30 km or about 45 minutes, whichever comes first”, and it differs for a salon where clients come to you (often 5 to 10 km) and an artist who travels to clients. (b) Use zones, not one circle: a core area we push hardest, a reach area we serve when asked, and anything beyond as a destination booking with a travel fee. The same zones then drive ad targeting, the Google service area, local search words (neighbourhood names) and the content mix. Limits of each platform’s area settings are still to confirm.</div>
+<div class="view"><b>5. Risks to design for:</b> a model that sounds sure and is wrong (answer: evidence rules, “not enough information” is allowed); owner data inside prompts (answer: only what the task needs, nothing in logs, consent noted); drift when prompts change (answer: versions plus replay tests); and language (answer: Marathi, Hindi and English variants tested, not translated afterwards).</div>
+<p class="lead">The repository already has some of this: a domain vocabulary with beauty-specific seasons and wording, and an AI-runtime that generates conversation. I have not reviewed them in depth, so reuse versus replace is to be decided.</p>
+
+<h2 class="sh">2 · The conversation, step by step</h2>
+<p class="lead">Press Next. Left: the chat and what the agent does silently. Right: the profile as it builds (each fact tagged by where it came from) and the shortfalls flagged so far.</p>
+<div class="ctl"><button id="prev" class="g">← Back</button><button id="next">Next →</button><span id="stepno" style="font-size:13px;color:#94a3b8"></span><div class="bar"><i id="bar" style="width:0"></i></div><span id="pct" style="font-size:12px;color:#94a3b8"></span></div>
+<div class="walk">
+<div class="chat" id="chat"></div>
+<div class="side">
+<div class="box"><h4>Profile so far <span style="font-weight:400;color:#94a3b8;font-size:11px">Said · Observed · Inferred · Confirmed · Missing</span></h4><div id="prof"></div></div>
+<div class="box"><h4>Shortfalls the agent has flagged</h4><div id="gaps" class="gap"></div></div>
+<div class="box" id="extra" style="display:none"></div>
+</div></div>
+
+<h2 class="sh">2b · Onboarding inside the conversation: connections, not passwords</h2>
+<div class="warn"><b>The rule: the agent never asks for, receives or stores a password.</b> Each channel is connected by the owner pressing the platform’s own “Allow” screen (Meta, Google), which gives the agent a limited, revocable permission. Meta’s and Google’s terms require this, and a password in a chat would be a data breach waiting to happen. The 5 to 10 minute promise therefore means <b>“a first picture in 10 minutes, full induction as each gate clears”</b>, not “give me your passwords”.</div>
+<div class="panel"><table><tr><th>When</th><th>What the agent does</th></tr>
+<tr><td><b>Minute 0 to 2</b></td><td>Asks “Which of these do you use?” with the list (Instagram, Facebook Page, Google Business Profile, YouTube, WhatsApp Business, website, Justdial and others) and “paste the handle or link”. It starts reading the public evidence at once, before any connection, so the first reflections are already real.</td></tr>
+<tr><td><b>Minute 2 to 8</b></td><td>For each channel she has, sends a Connect button in the chat (or a link on WhatsApp). She approves on Meta’s or Google’s screen; the agent confirms what it can now see and what it can do, in plain words (“I can read your posts and results; I will only publish what you approve”). Store only the permission token, in the vault, never the login.</td></tr>
+<tr><td><b>Minute 8 to 10</b></td><td>Presents the first picture (section 2) from public evidence plus whatever is connected, and lists what is still waiting and why.</td></tr>
+<tr><td><b>Ahead of time or mid-conversation</b></td><td>Both work: the same connection checklist is a card on her workspace, and the agent re-raises it when a skill needs it (“to answer your reviews I need your Google profile; connect it now?”). Each connection is recorded with who, when, what scope and how to revoke.</td></tr></table></div>
+<div class="panel"><table><tr><th>Channel</th><th>How it connects</th><th>Can finish in 10 minutes?</th><th>What can hold it up for Rupali</th></tr>
+<tr><td>Facebook Page</td><td>Meta Allow screen, pick the Page</td><td><span style="color:#fbbf24">Not for real customers yet</span></td><td>Until Meta App Review passes, only app testers can connect (our current known limit). She also needs a Page; many solo artists only have a personal profile.</td></tr>
+<tr><td>Instagram</td><td>Same Meta screen, through the Page</td><td><span style="color:#fbbf24">Not yet, and not always</span></td><td>Must be a professional (Business or Creator) account linked to a Page. The agent can walk her through the switch (about 3 minutes in the app), but she must do it.</td></tr>
+<tr><td>Google Business Profile</td><td>Owner invites WAOOAW as manager; or Google sign-in once approved</td><td><span style="color:#f87171">No</span></td><td>Profile must exist and be verified (a postcard or video, days); Google’s API access for us is a separate approval. Meanwhile the agent works from public data and guides her through the fixes.</td></tr>
+<tr><td>YouTube</td><td>Google sign-in, read-only</td><td><span style="color:#fbbf24">After our Google review (4 to 6 weeks)</span></td><td>Our Google verification is in progress. Posting needs her approval per video.</td></tr>
+<tr><td>WhatsApp Business</td><td>Business number onboarding through the partner</td><td><span style="color:#f87171">No</span></td><td>Needs the partner route, an approved template, and her customers’ opt-in. Starter uses only the WAOOAW number, so this can wait.</td></tr>
+<tr><td>Website, directories, Justdial</td><td>Public read; edit access only if she invites us</td><td><span style="color:#4ade80">Read: yes</span></td><td>Changes need her CMS or directory access, which is a per-site invitation, not a password in chat.</td></tr></table></div>
+<ul class="tight"><li><b>What this changes in the design:</b> onboarding becomes a skill of its own (observe what she has, guide the connection, record consent, show what the agent can now do), with a readiness gate per channel. The package page’s “account set-up” skill (1b) and the consent ledger fit here.</li>
+<li><b>What to tell customers today:</b> “Tell us your handles and we start reading your public pages straight away; connections are added as each platform allows.” We should not promise full connection in 10 minutes before the Meta and Google approvals land.</li>
+<li><b>Dependencies:</b> Meta App Review (waiting on the connect-dialog Work Contract), Google review, the WhatsApp partner choice.</li></ul>
+
+<h2 class="sh">3 · The prompt stack behind it</h2>
+<div class="panel"><table><tr><th>Layer</th><th>What it holds</th><th>Who changes it</th></tr>
+<tr><td><b>L1 House rules</b></td><td>WAOOAW’s constitution in plain instructions: honesty about what we know, consent, no invented facts, no medical or guaranteed-result claims, escalation to the owner.</td><td>Fixed; changed only through the constitutional process.</td></tr>
+<tr><td><b>L2 Marketing doctrine</b></td><td>How a senior Indian digital-marketing practitioner thinks: diagnose before prescribing, local first, proof before spend, what good looks like for small businesses, how to explain in plain words. This is the “expertise” voice for every skill.</td><td>Founder-approved; reviewed quarterly against results.</td></tr>
+<tr><td><b>L3 Domain pack</b></td><td>Beauty, dental, fitness and so on: vocabulary, seasons (bridal months, Diwali looks), typical prices and cycles, competitor types, what claims are allowed.</td><td>Domain owner; extends the existing domain vocabulary.</td></tr>
+<tr><td><b>L4 Skill prompt</b></td><td>The task for one skill: goal, steps, tools to call, question bank, output format, stop rules, how it measures its own improvement.</td><td>Skill owner; every change replayed against test conversations.</td></tr>
+<tr><td><b>L5 Customer context</b></td><td>The profile so far, history, goals, preferences, rejected drafts, today’s observations, language. Built fresh per turn from stored facts, not from memory of the chat.</td><td>Assembled by the platform.</td></tr>
+<tr><td><b>L6 This turn</b></td><td>What the owner just said.</td><td>—</td></tr></table></div>
+
+<h2 class="sh">4 · The profiling skill prompt (sketch)</h2>
+<pre>ROLE   You are the owner's marketing expert for {business type} in {city}. You are building a
+       picture of their business so every later skill can work from evidence.
+GOAL   By the end of onboarding the owner has confirmed a one-page picture: who they serve, where,
+       how they compare, what is holding enquiries back, and a 90-day improvement goal.
+BEFORE the first message
+       Use tools to read public evidence: social posts (90 days), reviews, Google profile, website,
+       local search results, three nearby competitors. Record each fact with its source and date.
+EACH TURN
+       1. Reflect: say in one sentence what you now understand or saw.
+       2. Ask ONE objective question from the next open area. Never ask what you already observed.
+       3. If the owner's claim differs from the evidence, say both, kindly, and ask what explains it.
+       4. Update the profile: tag every fact Said, Observed, Inferred or Confirmed. Unknown = Missing.
+AREAS (in order, skip what is observed)
+       how they serve clients (they come / you go) - base location - where clients come from -
+       service area rule (propose 30 km or ~45 min, zones core / reach / beyond) - best-fit client -
+       offers and typical value - enquiries, bookings, repeat - channels and handles - competitors
+       they lose to - weekly time they can give - limits (claims, images, languages) - 90-day goal
+RULES  No invented numbers. No guarantees. No medical or before-and-after skin claims. Use the
+       owner's language. If unsure, say what is missing and how we could find out.
+FINISH Present: strengths, weaknesses, opportunities, threats (each with evidence); a fishbone for
+       the main pain; scores with confidence; claim-versus-evidence gaps; what-if ranges for the
+       levers the owner controls. Ask: what have I got wrong? Fold corrections into the profile.
+OUTPUT Profile record (fields with tags), shortfall list, scores, goal proposal, next questions.
+IMPROVE Re-run monthly: refresh the observations, show what moved and why, propose the next goal.</pre>
+
+<h2 class="sh">5 · Question bank for this skill (so every question has a reason)</h2>
+<div class="panel"><table><tr><th>Area</th><th>Example question</th><th>Why we ask</th><th>What we check against</th></tr>
+<tr><td>Service model</td><td>Do clients come to you, or do you go to them?</td><td>Decides how far we market and what we promise.</td><td>Google listing type, hours, address</td></tr>
+<tr><td>Where clients are</td><td>Think of your last ten bookings: which areas were they in?</td><td>Sets the zones and the neighbourhood words.</td><td>Tags and review text</td></tr>
+<tr><td>Service area</td><td>I suggest 30 km or about 45 minutes as the outer limit. Does that match how you work?</td><td>Ads, listing and content all follow it.</td><td>Past bookings by distance</td></tr>
+<tr><td>Best-fit client and value</td><td>Who do you most want more of, and what does a typical booking earn?</td><td>Aims content and offers at the profitable client.</td><td>Posts and offers shown today</td></tr>
+<tr><td>Volume and leaks</td><td>About how many enquiries and bookings a month?</td><td>Baseline for the goal; shows if the limit is volume or conversion.</td><td>Messages, if connected</td></tr>
+<tr><td>Competition</td><td>Who do you lose clients to?</td><td>Names the comparison set.</td><td>Their posts, reviews, search position</td></tr>
+<tr><td>Capacity and limits</td><td>How many hours a week can you give? What should we never say or show?</td><td>Sets approval load and safe boundaries.</td><td>—</td></tr></table></div>
+
+<h2 class="sh">6 · How I would validate this before anyone builds it</h2>
+<ul class="tight">
+<li><b>Replay:</b> run this conversation with the six synthetic customers (different business types, languages and honesty levels, including one who exaggerates) and mark each reply against the rules in section 4.</li>
+<li><b>Evidence check:</b> every statement in the final picture must trace to a source or be tagged Said or Inferred. Any untraceable claim fails the run.</li>
+<li><b>Owner feel:</b> time to complete (target under 15 minutes of the owner’s time), number of questions (target about ten), and whether the owner says “yes, that is my business” at the end.</li>
+<li><b>Same standard for every skill:</b> a prompt, a knowledge pack, tools and replay tests, with the improvement loop at the end.</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const KEYS=[['model','How she serves clients'],['base','Base'],['area','Where clients come from'],['radius','Service area rule'],['ideal','Best-fit client'],['price','Typical booking value'],['volume','Enquiries and bookings'],['channels','Channels seen'],['activity','Posting rhythm'],['comp','Who she loses to'],['limits','Her limits'],['lang','Client languages'],['goal','90-day goal']];
+const STEPS=[
+{silent:['Read public Instagram: 412 followers, 38 posts, 3 posts in the last 90 days, last one 19 days ago, no reels.','Read Google: 14 reviews, 4.8 stars, hours missing, no service area.','Searched “bridal makeup artist Kothrud”: not in the first 20 results.','Looked at two nearby artists: 3 to 4 reels a month and 60+ reviews each.'],set:{channels:['Instagram 412 followers; Google 14 reviews, 4.8 stars','Observed'],activity:['3 posts in 90 days, last 19 days ago, no reels','Observed']},gaps:['Google profile has no hours and no service area','Not visible in local search for her own area']},
+{a:'Hello Rupali, I am your marketing expert. I have already looked at your public Instagram and Google page, so we can skip the basics. First a simple one: what do you do, and do clients come to you, or do you go to them?',o:'Bridal and party makeup. Mostly I go to the client’s home or the wedding hall. Some come to my home studio in Kothrud.',set:{model:['Bridal and party makeup; mostly travels to the client, some at a home studio','Said'],base:['Kothrud, Pune (home studio)','Said']}},
+{a:'Thank you. Then where your clients live is the key question. Think of your last ten bookings: which areas were they in?',o:'Kothrud, Baner, Aundh, Pashan, two from Pimpri, and one wedding in Lonavala.',silent:['Lonavala is about 65 km from Kothrud, so it is far outside a normal day trip.'],set:{area:['Kothrud, Baner, Aundh, Pashan, Pimpri; one in Lonavala','Said']}},
+{a:'So most of your work is within about 15 km, with Pimpri at the edge and Lonavala far out. In Pune traffic, 30 km can mean 60 to 90 minutes each way. I suggest 30 km, or about 45 minutes, as your outer limit: a core area up to 10 km where we push hardest, a reach area from 10 to 30 km for brides who ask, and anything beyond as a destination booking with a travel fee. Does that match how you work?',o:'Yes, but beyond 25 km I want a travel charge.',set:{radius:['Core 0 to 10 km, reach 10 to 30 km, travel charge beyond 25 km, destination bookings by request','Confirmed']},gaps:['No service area or travel charge is stated anywhere public']},
+{a:'Next, your posting. How often do you post, and when was the last time?',o:'Every week, I post regularly.',silent:['Claim checked against evidence: 3 posts in 90 days.'],set:{},gaps:['Said weekly; observed 3 posts in 90 days (claim and evidence differ)']},
+{a:'Thank you. I see 3 posts in the last 90 days, the last one 19 days ago. I think wedding season keeps you busy. Is that it, or is posting hard for another reason?',o:'Wedding season, I have no time to post.',set:{activity:['3 posts in 90 days (owner: busy in wedding season, no time)','Inferred']}},
+{a:'That is very common, and it is exactly what I can take off you. Which client do you most want more of, and what does a typical booking earn? Also, about how many enquiries and bookings a month?',o:'Brides, with a trial. Packages are 15,000 to 25,000 rupees. About 15 enquiries a month and 5 of them book.',silent:['Booking rate: about 1 in 3, which is healthy for bridal. The limit looks like the number of enquiries, not conversion.'],set:{ideal:['Brides who book a trial','Said'],price:['₹15,000 to ₹25,000 per package','Said'],volume:['About 15 enquiries and 5 bookings a month (1 in 3); source of enquiries not tracked','Inferred']},gaps:['Where enquiries come from is not tracked']},
+{a:'Who do you lose brides to?',o:'Two artists in Baner. One is Mrinal, and one is a studio.',silent:['Compared: they post 3 to 4 reels a month and have 60+ reviews. Rupali has 0 reels and 14 reviews.'],set:{comp:['Two Baner artists: more reels and 60+ reviews each','Observed']},gaps:['Review count 14 against 60+ and no reels, while brides compare both']},
+{a:'Three practical questions. How many hours a week can you give this? What should we never say or show? And which languages do your brides use?',o:'Two hours a week. No before-and-after of skin. Marathi and Hindi mostly, English on Instagram.',set:{limits:['2 hours a week; no before-and-after skin images','Confirmed'],lang:['Marathi and Hindi with brides; English on Instagram','Said']}},
+{a:'Here is what I understand, and please tell me what I got wrong.',card:true,o:'Mostly right. But my profit is in bridal trials, not party makeup. Please focus on brides.',set:{ideal:['Brides with trials (priority); party makeup is secondary','Confirmed']}},
+{a:'Thank you, I have changed that. Your starting point is 15 enquiries and 5 bookings a month. A 90-day goal I would propose: 22 enquiries with the booking rate held at about 1 in 3, so about 7 bookings. Two first experiments: two reels a month showing trial-to-wedding looks, and a Google profile fix with hours and your service area. Shall we agree this goal?',o:'Yes, let us do it.',set:{goal:['22 enquiries a month in 90 days (from 15), booking rate about 1 in 3; first experiments: 2 reels a month and Google profile fix','Confirmed']}}
+];
+const SUMMARY='<h4>What we understand about Rupali’s business (illustrative)</h4><div class="f"><b>Strengths</b><span>Clear bridal offer and prices; healthy 1 in 3 booking rate; 4.8 stars.</span></div><div class="f"><b>Weaknesses</b><span>3 posts in 90 days and no reels; 14 reviews against 60+; Google hours and service area missing; not found for local search.</span></div><div class="f"><b>Opportunities</b><span>Bridal seasons (Oct to Dec, Mar to May); trial-look reels; reviews from past brides; Baner and Aundh brides within the core zone.</span></div><div class="f"><b>Threats</b><span>Two Baner competitors with more reels and reviews; her own limited time (2 hours a week).</span></div><div class="f"><b>Fishbone: not enough enquiries</b><span>Content (rhythm, no reels) · Reputation (review count) · Findability (Google, local search) · Process (source not tracked) · Capacity (time). Offer and pricing look fine.</span></div><div class="f"><b>Scores (of 10)</b><span>Online presence 4 · Content consistency 2 · Search visibility 3 · Reputation 5 · Measurement: not enough information · Retention: not enough information</span></div><div class="f"><b>What if (ranges, low confidence)</b><span>Posting 3 times a week with 2 reels a month: +3 to +7 enquiries. Reviews from 14 to 40: +1 to +4. Google profile and local fix: +2 to +5. Together not simply added: about +5 to +12.</span></div>';
+let cur=0;
+function render(){
+ const ch=document.getElementById('chat');let h='';const facts={};const gaps=[];
+ for(let i=0;i<=cur;i++){const s=STEPS[i];
+  if(s.silent)h+='<div class="silent"><b>Agent works silently:</b><br>'+s.silent.map(x=>'• '+x).join('<br>')+'</div>';
+  if(s.a)h+='<div class="msg a"><small>Agent</small>'+s.a+'</div>';
+  if(s.card)h+='<div class="msg a" style="max-width:100%">'+SUMMARY+'</div>';
+  if(s.o)h+='<div class="msg o"><small>Rupali</small>'+s.o+'</div>';
+  Object.entries(s.set||{}).forEach(([k,v])=>facts[k]=v);
+  (s.gaps||[]).forEach(g=>gaps.push(g));}
+ ch.innerHTML=h;ch.scrollTop=ch.scrollHeight;
+ let known=0;
+ document.getElementById('prof').innerHTML=KEYS.map(([k,l])=>{const v=facts[k];if(v)known++;return '<div class="f"><b>'+l+'</b><span>'+(v?v[0]+'<span class="t '+v[1]+'">'+v[1]+'</span>':'<span class="t Missing">Missing</span>')+'</span></div>'}).join('');
+ document.getElementById('gaps').innerHTML=gaps.length?gaps.map(g=>'• '+g).join('<br>'):'<span style="color:#94a3b8">None yet</span>';
+ const pct=Math.round(known/KEYS.length*100);document.getElementById('bar').style.width=pct+'%';document.getElementById('pct').textContent=pct+'% of profile known';
+ document.getElementById('stepno').textContent='Step '+(cur+1)+' of '+STEPS.length;
+ document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===STEPS.length-1;
+}
+document.getElementById('next').onclick=()=>{if(cur<STEPS.length-1){cur++;render()}};
+document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render()}};
+render();
+</script>
+</body>
+</html>

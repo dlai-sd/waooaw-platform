@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta App Review package: WAOOAW Marketing Agent</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:34px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+.warn b{color:#ffb74d}
+.bad{background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.4);border-radius:12px;padding:14px 18px;margin:18px 0;color:#fca5a5;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:23px;margin:34px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:14px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:22px;margin-bottom:22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600}
+.pill.g{background:rgba(34,197,94,.2);color:#4ade80}.pill.a{background:rgba(245,158,11,.2);color:#fbbf24}.pill.r{background:rgba(239,68,68,.2);color:#f87171}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.say{background:rgba(15,23,42,.8);border-left:4px solid #8b5cf6;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.6;color:#e2e8f0;margin:6px 0}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:28px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Home</a><a class="back" href="long-lead-playbook.html">Long-lead playbook</a><a class="back" href="go-no-go.html">Go / No-Go register</a>
+<header>
+<h1>Meta App Review package: WAOOAW Marketing Agent</h1>
+<p class="subtitle">Prepared 9 Dec 2026 for the Founder. A new production app under the already verified portfolio, three submissions in order, the exact steps to take on Meta, and the text and recording script to paste in. Nothing here needs a password or a token from you.</p>
+</header>
+
+<div class="warn"><b>How to read this.</b> Steps and button names come from Meta’s App Review documents (updated 20 Nov 2026 and 30 Jun 2026). Meta changes its dashboard often, so if a screen looks different, follow the screen and tell me what you see. The permission list must be confirmed against the dashboard’s own requirements list before you submit (step 6). This is a proposal only; no repository file was changed.</div>
+
+<h2 class="sh">1 · Where we stand</h2>
+<div class="panel"><table><tr><th>Fact</th><th>Evidence</th><th>What it means</th></tr>
+<tr><td>Business Verification is done</td><td>Security Center: Verified, originally 29 Jul 2026</td><td>Meta will not ask for it again during review.</td></tr>
+<tr><td>No production app existed for the marketing agent</td><td>Your three apps: Customer Login (Live), Messaging Service (Live), Demo Synthetic Tester (In development)</td><td>Created 9 Dec 2026: <b>WAOOAW Marketing Agent</b>, App ID <code>1101073656292882</code>, under the same portfolio (ID 1741357167186795), In development, with the Page and Instagram use cases. Login configuration <code>WAOOAW Iteration 1</code> (ID <code>985667201294456</code>, user access token, eight Iteration 1 permissions).</td></tr>
+<tr><td>Today’s code asks for three Page permissions</td><td><code>MetaConnectionOptions.Scopes</code>: pages_show_list, pages_manage_posts, pages_read_engagement. Instagram publish is defined in code (<code>instagram_content_publish</code>) but not requested in the connect dialog yet</td><td>Submission 1 should cover what Iteration 1 really uses. Adding Instagram permissions to the connect dialog is a code change that needs a Work Contract and your approval.</td></tr>
+<tr><td>The code defaults to Graph API v21.0</td><td>Meta’s versions page (2026-12-09): v21.0 expires <b>21 Jan 2027</b>; v25.0 expires 29 Jul 2028; v26.0 released 29 Jul 2026</td><td>Six weeks of life left. Move to v25.0 or later before the reviewers test. Also a code change that needs your approval.</td></tr>
+<tr><td>The new app uses “Unified Login” (Facebook Login for Business)</td><td>Dashboard, 9 Dec 2026: “API setup with Instagram login is not available for newer apps. Your app uses API setup with Unified login instead.” Permissions are asked through a saved <b>configuration</b>; Meta’s preset one asks for ads and messaging permissions too, and Meta says all permissions in a login must be granted or none are</td><td>Create our own configuration with only the Iteration 1 permissions, or every customer would be asked for ads and messaging access and all of it would need review. Permission names are the classic ones (pages_*, instagram_basic, instagram_content_publish).</td></tr>
+<tr><td>The connect dialog in code sends <code>scope=…</code></td><td><code>MetaConnectionOptions.AuthorizationUrl</code> builds the dialog with <code>scope</code>. Facebook Login for Business takes the permissions from the configuration instead (the parameter is a configuration ID; not yet verified against Meta’s reference)</td><td>A small code change (send the configuration ID) and the redirect address registered under Facebook Login for Business. Needs a Work Contract and your approval; no code was changed.</td></tr>
+<tr><td>Successful test calls made 9 Dec 2026 (Graph v27.0)</td><td>Explorer, all OK: <code>me/accounts</code>, <code>owned_pages</code>, Page <code>posts</code>, <code>insights?metric=page_media_view</code>, unpublished <code>feed</code> post, Instagram <code>username</code>, Instagram <code>insights?metric=reach</code>, and an Instagram <code>media</code> plus <code>media_publish</code> post (live test post on @beautyartist1981)</td><td>Meta logs calls within 2 days, so “Request advanced access” should unlock about 11 Dec 2026. The calls expire from Meta’s 30-day window on 8 Jan 2027, so submit before then.</td></tr>
+<tr><td>Limits</td><td>Meta: at most 3 submissions open at once and 15 per rolling 30 days per developer; a decision “within a week”</td><td>Three submissions fit exactly, but keep the third until the first is decided.</td></tr></table></div>
+
+<div class="bad"><b>The biggest risk is the Demo being closed.</b> Meta says that if reviewers cannot access the app, “your entire submission will be rejected”. The Demo is stopped daily at 16:30 UTC (10 pm IST) and you start it by hand. Reviewers work on their own clock. Before you submit, decide how to keep the Demo reachable around the clock for the review week (about 7 to 10 days), or accept a rejected round if they arrive while it is closed. I would pause the nightly stop for that week; that is your call and I will not change it.</div>
+
+<h2 class="sh">2 · Three submissions, in this order</h2>
+<div class="panel"><table><tr><th>#</th><th>When</th><th>Permissions to request (advanced access)</th><th>What the agent does with them</th></tr>
+<tr><td><b>1</b></td><td>Now, Iteration 1</td><td><code>pages_show_list</code>, <code>pages_manage_posts</code>, <code>pages_read_engagement</code>, <code>read_insights</code>, <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>instagram_manage_insights</code></td><td>Customer connects their Page and linked Instagram account; the agent publishes posts the owner approved and reports how they performed.</td></tr>
+<tr><td><b>2</b></td><td>Iteration 2, after 1 is decided</td><td><code>pages_manage_engagement</code>, <code>instagram_manage_comments</code>; later <code>pages_messaging</code>, <code>instagram_manage_messages</code></td><td>Reply to, hide or delete comments; answer enquiries the owner allowed. Messaging carries Meta’s AI-provider rule, so it waits for the WhatsApp and AI decision.</td></tr>
+<tr><td><b>3</b></td><td>Iteration 3</td><td><code>ads_management</code>, <code>ads_read</code>, <code>business_management</code> (Marketing API “Full access”)</td><td>Boost approved posts from WAOOAW-owned ad accounts. Full access needs 500 successful calls in 15 days with under 15% errors, so we first generate those on WAOOAW’s own ad account.</td></tr></table>
+<p class="lead" style="margin-top:10px">Meta may also tell you to add <code>business_management</code> to submission 1 if the Page sits inside a business portfolio. Request only what the dashboard says is needed. Do not request catalogue, likes or other permissions: Instagram has no like endpoint, and services catalogues are not allowed (see the Go / No-Go register).</p></div>
+
+<h2 class="sh">3 · Steps on Meta (submission 1)</h2>
+<div class="panel"><table><tr><th>#</th><th>Open this</th><th>What to do</th><th>What I need back</th></tr>
+<tr><td>1</td><td><a href="https://developers.facebook.com/apps/" target="_blank">developers.facebook.com/apps</a> → Create app</td><td>Name it <b>WAOOAW Marketing Agent</b>. Use the company email and choose the portfolio DLAI Satellite Data OPC Pvt Ltd. Pick the use cases for managing Pages and Instagram content (the screen lists them). Leave the app <b>In development</b>.</td><td>The new App ID (not the secret).</td></tr>
+<tr><td>2</td><td>App → Settings → Basic</td><td>Upload a 1024×1024 app icon. Add the privacy policy URL, terms URL and data-deletion instructions URL from the Demo: <code>/privacy</code>, <code>/terms</code>, <code>/data-deletion</code>. Set category (business tools) and a contact email you read.</td><td>The Demo address you used and a yes that all three pages load.</td></tr>
+<tr><td>3</td><td>Founder Providers page on the Demo, row “meta”</td><td>Enter the new App ID and App Secret there and press Test. Never paste the secret in chat.</td><td>“Test passed” or the error text.</td></tr>
+<tr><td>4</td><td>Demo → Connections, with your own account as app admin</td><td>Connect a real Facebook Page that has a linked Instagram professional account. Do one approved post on each. This also makes the API calls Meta requires.</td><td>Yes or no, and which Page.</td></tr>
+<tr><td>5</td><td><a href="https://developers.facebook.com/tools/explorer/" target="_blank">Graph API Explorer</a></td><td>Pick the new app, make at least one successful call for each permission in the table. Meta logs calls within 2 days and they must be within 30 days of submitting. The “Request advanced access” button stays grey until then.</td><td>Which permissions still show grey after 2 days.</td></tr>
+<tr><td>6</td><td>App → App Review → Permissions and Features</td><td>Search each permission and click <b>Request advanced access</b>. Compare the list Meta shows with section 2; tell me if it asks for more or fewer.</td><td>The list Meta asks for.</td></tr>
+<tr><td>7</td><td>Continue the Request</td><td>Answer the data-handling questions, then paste the usage text (section 4) into each permission, <b>different text for each</b>, and upload the recording. In Platform Settings paste the reviewer instructions (section 5). Choose “Clients” for who uses the app.</td><td>Nothing until you press Submit.</td></tr>
+<tr><td>8</td><td>Submit for Review</td><td>Accept the Platform Onboarding Terms and submit. Do <b>not</b> switch the app to Live before the decision.</td><td>The submission date, and the decision date and result when they arrive.</td></tr></table></div>
+
+<h2 class="sh">4 · Usage descriptions to paste (one per permission, edit freely)</h2>
+<div class="panel">
+<div class="say"><b>pages_show_list.</b> After a business owner signs in, WAOOAW shows the Facebook Pages they manage so they choose which one the agent may work on. Without it the owner cannot select a Page and cannot start using the agent. We store only the Page ID and name they choose.</div>
+<div class="say"><b>pages_manage_posts.</b> The owner’s digital marketing agent drafts posts. The owner reviews the exact text and image, presses Approve, and only then WAOOAW publishes that post to the chosen Page. Nothing is posted without that approval. The owner can disconnect at any time.</div>
+<div class="say"><b>pages_read_engagement.</b> After a post is published, WAOOAW reads its reactions, comments count and reach so the owner sees in plain words how it performed and the agent can suggest what to post next. We read only posts made through WAOOAW.</div>
+<div class="say"><b>read_insights.</b> WAOOAW reads Page-level results such as reach and followers for the owner’s weekly summary. The data is shown only to that owner and is kept for the retention period in our privacy policy.</div>
+<div class="say"><b>instagram_basic.</b> After the owner connects the Instagram professional account linked to their Page, WAOOAW identifies the account and shows its name, so the owner knows which account the agent will work on.</div>
+<div class="say"><b>instagram_content_publish.</b> The owner approves a photo or Reel in WAOOAW and WAOOAW publishes exactly that content to the connected Instagram professional account. Every post is approved by the owner first.</div>
+<div class="say"><b>instagram_manage_insights.</b> WAOOAW reads reach, saves and profile visits for posts made through WAOOAW and shows the owner what worked, in the weekly summary.</div>
+</div>
+
+<h2 class="sh">5 · Reviewer instructions (paste into Platform Settings)</h2>
+<div class="panel">
+<div class="say">WAOOAW lets a small business owner hire a digital marketing agent that drafts social posts the owner approves. Test steps: 1) Open the app address and choose Continue with Facebook (WAOOAW Customer Login). 2) Go to Connections and press Connect Facebook Page; grant the permissions listed in the Meta dialog and choose a Page. 3) Open the agent’s drafts, press Approve on a post: it appears on the Page (and on Instagram if an Instagram professional account is linked). 4) Open Performance to see reactions and reach. 5) Press Revoke on Connections to disconnect. The Demo is available 24 hours a day during review. Use your own test account; no personal credentials are included. Contact: the company email on the app. Privacy policy: /privacy; deletion instructions: /data-deletion.</div>
+<p class="lead">Needs checking before submitting: that the reviewer’s Meta test account can sign in through the Customer Login path, and that Connections lets a new customer link a Page without a pre-seeded record. If it needs a prepared synthetic customer, the credentials go in the Meta form only, never in chat, and the account must exist on the Demo for the whole review.</p></div>
+
+<h2 class="sh">6 · Screen recording script (record at 1080p or better, no audio)</h2>
+<div class="panel"><table><tr><th>Time</th><th>Show</th><th>Permission it proves</th></tr>
+<tr><td>0:00–0:30</td><td>Open the Demo, press Continue with Facebook, land on the portal. Set the language to English.</td><td>Access</td></tr>
+<tr><td>0:30–1:30</td><td>Connections → Connect Facebook Page. Keep the Meta permission dialog on screen and read each permission; select the Page.</td><td>pages_show_list, instagram_basic</td></tr>
+<tr><td>1:30–2:30</td><td>Show a draft, press Approve, then show the live post on the Facebook Page.</td><td>pages_manage_posts</td></tr>
+<tr><td>2:30–3:15</td><td>Approve an Instagram post and show it on the Instagram profile.</td><td>instagram_content_publish</td></tr>
+<tr><td>3:15–4:15</td><td>Open Performance and show reach, reactions and Instagram results for those posts.</td><td>pages_read_engagement, read_insights, instagram_manage_insights</td></tr>
+<tr><td>4:15–4:45</td><td>Revoke the connection and show it disconnected.</td><td>Owner control</td></tr></table>
+<p class="lead" style="margin-top:10px">Use the mouse, enlarge the cursor, and add on-screen captions for any button. Meta says each permission needs a recording that shows an app user granting it and the app using it; I recommend saving one short clip per permission from this single run, so each upload is clearly tied to its permission.</p></div>
+
+<h2 class="sh">7 · Why submissions get rejected, and our answer</h2>
+<div class="panel"><table><tr><th>Cause (Meta’s docs)</th><th>Our answer</th></tr>
+<tr><td>Reviewer cannot reach or sign in to the app</td><td>Demo up around the clock during review; tested sign-in path; no personal credentials.</td></tr>
+<tr><td>No successful API call logged for a permission</td><td>Make the calls in step 5 and wait 2 days before continuing.</td></tr>
+<tr><td>Recording does not show the grant and the use</td><td>Follow the script; one clip per permission.</td></tr>
+<tr><td>Copied text across permissions</td><td>Use section 4: each text differs.</td></tr>
+<tr><td>Changing basic or advanced settings after submitting</td><td>Do not edit the app until the decision; it can force re-review.</td></tr>
+<tr><td>Going Live too early</td><td>Switch to Live only after approval; Live blocks unapproved permissions even for admins.</td></tr></table></div>
+
+<h2 class="sh">8 · Sources (read 2026-12-09)</h2>
+<div class="panel"><ul class="tight">
+<li><a href="https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review" target="_blank">App Review process</a> (updated 20 Nov 2026): when review is needed, limits of 3 in progress and 15 per 30 days.</li>
+<li><a href="https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/submission-guide" target="_blank">App Review submission walkthrough</a> (updated 30 Jun 2026): icon, API calls within 30 days, usage text, recordings, Live mode warning.</li>
+<li><a href="https://developers.facebook.com/docs/graph-api/changelog/versions" target="_blank">Graph API versions</a>: v21.0 expires 21 Jan 2027.</li>
+<li>Repository: <code>MetaGraphClient.cs</code> (scopes, v21.0), <code>MetaSocialAdapter.cs</code> (Instagram read), <code>AgentOperationPorts.cs</code> (instagram_content_publish), <code>ConnectionCard.tsx</code> (connect, reconnect, revoke), WC-167 and WC-090 (app roles).</li>
+<li>Not verified: exact dashboard button names today, whether Meta lists <code>business_management</code> for submission 1, and whether a new customer can link a Page without a prepared record.</li></ul></div>
+
+<p class="foot">Proposal for the Founder. No repository files were changed. <a href="index.html">Back to the hub</a></p>
+</div>
+</body>
+</html>

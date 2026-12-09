@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMA package design: skills inventory, packages and customer paths</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:34px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+.warn b{color:#ffb74d}
+h2.sh{font-size:23px;margin:34px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:14px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:22px;margin-bottom:22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;white-space:nowrap}
+.st-code{background:rgba(34,197,94,.2);color:#4ade80}.st-contract{background:rgba(96,165,250,.2);color:#93c5fd}.st-spec{background:rgba(148,163,184,.2);color:#cbd5e1}.st-prop{background:rgba(167,139,250,.22);color:#c4b5fd}
+.c{text-align:center;font-weight:700;white-space:nowrap}
+.dF{color:#4ade80}.dL{color:#fbbf24}.dB{color:#93c5fd}.dA{color:#c4b5fd}.dN{color:#475569}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:rgba(15,23,42,.7);border:2px solid rgba(148,163,184,.25);border-radius:16px;padding:16px;font-size:13px;line-height:1.6;color:#cbd5e1}
+.card h3{font-size:17px;margin-bottom:4px;color:#fff}
+.card .tag{color:#94a3b8;font-size:12px;margin-bottom:8px}
+.card ul{padding-left:16px;font-size:12.5px;line-height:1.7}
+.card .fam{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#60a5fa;margin-top:8px;display:block}
+.card.s{border-color:rgba(96,165,250,.5)}.card.r{border-color:rgba(245,158,11,.5)}.card.w{border-color:rgba(34,197,94,.5)}
+.price{font-size:20px;font-weight:800;color:#fff;margin:4px 0 8px}.price small{font-size:12px;color:#94a3b8;font-weight:400}
+.v{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;white-space:nowrap}
+.v.ok{background:rgba(34,197,94,.22);color:#4ade80}.v.risk{background:rgba(245,158,11,.22);color:#fbbf24}.v.fail{background:rgba(239,68,68,.22);color:#f87171}.v.unk{background:rgba(148,163,184,.2);color:#cbd5e1}
+.dial{border:2px dashed rgba(96,165,250,.6);border-radius:14px;padding:14px;background:rgba(96,165,250,.08);font-size:13.5px;line-height:1.7}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+input,select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:7px 10px;font-size:13px;margin:0 8px 10px 0}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:28px;line-height:1.7}
+@media(max-width:1000px){.two,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Home</a><a class="back" href="dma-roadmap.html">DMA roadmap</a><a class="back" href="long-lead-playbook.html">Long-lead playbook</a>
+<header>
+<h1>DMA package design: skills inventory, packages and customer paths</h1>
+<p class="subtitle">Design and validation only; nothing is built. One clean inventory of every skill found so far, what each achieves for the owner, how the skills blend into Starter, Runner and Winner, and how the path differs for a brand-new business and for one that already has a strong footprint.</p>
+</header>
+<div class="warn"><b>Draft for Founder validation.</b> Skill status comes from a code survey on 9 Dec 2026 (3 skills have guard-rail code but no intelligence, 4 have a contract, the rest are specification only, 8 are my proposals). Package placement is my proposal, not the repository’s: the billing document and the spec disagree on contents and prices today. Nothing here changes a repository file.</div>
+
+<h2 class="sh">1 · The idea in one picture: two dials</h2>
+<div class="dial"><b>Dial 1, the package</b> decides <i>what is available and how deep it goes</i> (how many skills, how much the agent does alone, the monthly allowances).<br>
+<b>Dial 2, the customer’s starting point</b> decides <i>the order and the goals</i> (what gets switched on first, and what “good” means for this business).<br>
+A package therefore never means “everything on day 1”. Skills start when their <b>readiness gate</b> is met, and every goal is set from the customer’s own baseline, not from the package.</div>
+
+<h2 class="sh">1b · The skill standard: 90% AI, 10% structure (Founder, 9 Dec 2026)</h2>
+<p class="lead">I read the code behind the three skills marked “real code”. It confirms your concern.</p>
+<div class="panel"><table><tr><th>Skill today</th><th>What the code really does</th><th>What is missing</th></tr>
+<tr><td><b>0 · Customer profiling</b> (<code>profile_customer</code>)</td><td>Checks that six fields exist, each labelled observed, inferred, missing or confirmed, and counts how many the owner confirmed. Whatever the owner types is accepted as the profile.</td><td>It never looks at the business. No posts, reviews, website or search are read, and nothing the owner says is checked against evidence.</td></tr>
+<tr><td><b>1 · Market research and maturity</b> (<code>research_market</code>)</td><td>Takes the ten maturity scores as <i>input</i>, checks each has evidence, and averages them. A dimension without evidence reads “not enough information”.</td><td>Nothing produces the scores. No code reads posting consistency, performance, site quality or search visibility.</td></tr>
+<tr><td><b>2 · Content strategy</b> (<code>create_content_strategy</code>)</td><td>Builds 30 days by repeating the given themes in turn (day modulo number of themes), all as drafts for approval.</td><td>No reasoning about audience, past performance, season, competitors or what worked.</td></tr></table>
+<p class="lead" style="margin-top:10px">No model call exists in the skills package. The portal’s conversation service uses models, but the skills do not. What the code <b>does</b> get right is the 10%: evidence labels, no score without proof, owner approval before anything is published. That stays. The 90% is missing.</p></div>
+
+<div class="dial"><b>The standard I propose for every skill:</b> six steps, and the sixth is the point of the other five.<br>
+<b>1 Observe</b> (AI reads the real world with tools: posts, reviews, site, search, competitors) → <b>2 Infer</b> (conclusions, each citing evidence) → <b>3 Explain</b> (a plain summary in numbers and words that the owner confirms or corrects) → <b>4 Simulate</b> (what-if: how outcomes differ if levers change, with honest ranges) → <b>5 Act</b> (AI drafts or runs the work inside approvals) → <b>6 Improve</b> (measure against the goal, find why it moved, test the next change, keep what works, raise the goal) → back to Observe.<br>
+<b>Structure (the 10%)</b> only does what must never be left to a model: consent, limits, approvals, spend caps, evidence rules and the audit trail. <b>Test:</b> if the real world changes, the output must change, every claim must point to evidence, and the skill must show a measured improvement over its own baseline. Skills 0 to 2 fail that test today.</div>
+
+<div class="panel" style="margin-top:16px"><h3 style="font-size:17px;margin-bottom:6px">Improve is the major dimension: what it means for a skill</h3>
+<table><tr><th>Part</th><th>What happens</th></tr>
+<tr><td>Baseline and goal</td><td>The first Observe fixes the starting point. The goal is a measured improvement from that point (for example enquiries a month, cost per enquiry, review rating), never an activity count such as “12 posts”.</td></tr>
+<tr><td>Monthly review</td><td>Each month the skill reports what moved, how much, and why (which change, post, offer or season caused it), in plain words with the evidence.</td></tr>
+<tr><td>Experiments</td><td>The agent proposes one or two small changes a cycle (a posting time, a hook, a reply speed, an offer), predicts the effect with a range, runs them within approvals, and reads the result.</td></tr>
+<tr><td>Keep, stop, raise</td><td>What worked becomes the new normal; what did not is dropped and remembered; the goal is raised only when the last one was met, so the owner sees a ladder, not a plateau.</td></tr>
+<tr><td>The skill improves itself</td><td>It learns the owner’s voice, favourite offers and rejected drafts, so approvals get lighter over time. That is how a plan moves from “owner approves each item” to “exceptions only”.</td></tr>
+<tr><td>An improvement score</td><td>Every skill carries one number: improvement against its own baseline over the last 90 days, with a confidence level. “Not enough data” is an allowed answer.</td></tr></table>
+<p class="lead" style="margin-top:10px"><b>What this does to packages:</b> a plan sells <i>the pace and depth of improvement</i>, not a list of tasks. Starter improves the basics and the rhythm, Runner improves enquiries and cost per enquiry, Winner improves conversion, creative and retention. The customer’s screen shows the improvement trend per skill, and an upgrade is offered when a goal’s ceiling is reached.</p></div>
+
+<div class="panel" style="margin-top:16px"><h3 style="font-size:17px;margin-bottom:6px">Example: customer profiling rebuilt as “What we understand about your business”</h3>
+<table><tr><th>Step</th><th>What happens</th></tr>
+<tr><td>Observe</td><td>AI collects what is publicly visible: 90 days of posts (rhythm, gaps, formats, response), reviews and their themes, Business Profile completeness, the website (speed, pages, mobile, contact path), local search and AI-answer visibility, and the same for three competitors. The owner’s own answers are treated as <i>claims</i>: “posts weekly” is checked against “3 posts in 90 days”.</td></tr>
+<tr><td>Infer</td><td>A strengths, weaknesses, opportunities and threats view, each line with its evidence. A fishbone for the owner’s main pain (“not enough enquiries”) with branches such as content, channels, website, reputation, response speed and process. Ten maturity scores with a confidence level, and a list of gaps between what the owner said and what we see.</td></tr>
+<tr><td>Explain</td><td>One page: numbers (scores, peers nearby) and a plain-language story. The owner confirms, corrects or adds what we cannot see. Corrections feed back as evidence.</td></tr>
+<tr><td>Simulate</td><td>“What if” on the levers the owner controls: posting 3 to 5 times a week, 10 to 40 reviews, faster replies, a faster site, a ₹500 boost. The result is a range of enquiries, not a single number, and it says how sure we are.</td></tr>
+<tr><td>Act and improve</td><td>The agreed goals and first actions come from this picture. Each month the same picture is refreshed, the owner sees what moved and why, and the next experiment and the next goal are proposed.</td></tr></table></div>
+
+<div class="warn"><b>Two honest limits on “what if” and regression.</b> (1) One small business gives about twelve monthly data points a year, so regression is weak at first. We would start from public benchmarks and the business’s own history, show wide ranges, and narrow them as data arrives. (2) Google and Meta terms restrict pooling data across customers (Go / No-Go register), so learning has to be per customer plus public data, not a shared pool of customers’ data.</div>
+
+<div class="panel"><h3 style="font-size:17px;margin-bottom:6px">What “90% AI” means across the skill families</h3>
+<table><tr><th>Family</th><th>AI does</th><th>Structure keeps</th></tr>
+<tr><td>Know where I stand (0, 1, 1b, 13, 21)</td><td>Reads the evidence, scores, writes the strengths-and-weaknesses and fishbone views, finds claim-versus-evidence gaps, runs what-if.</td><td>Evidence rules, owner confirmation, refresh schedule.</td></tr>
+<tr><td>Stay visible (2, 4, 5, 8)</td><td>Plans themes from what performed, season and competitors; writes and designs posts, clips and avatar scripts; picks times; learns from engagement.</td><td>Approval by exact version, labels on AI media, consent for likeness.</td></tr>
+<tr><td>Be found (6, 10, 10b, P4, P7)</td><td>Finds what to fix, writes profile and site content, answers reviews in the owner’s voice, tracks AI-answer mentions.</td><td>Platform rules, verification, change limits.</td></tr>
+<tr><td>Get enquiries (7, 7b, 11)</td><td>Answers questions, qualifies leads, chooses creative and audience, shifts the boost between posts.</td><td>Consent and opt-out, the ₹50 and boost caps, hand-off to the owner.</td></tr>
+<tr><td>Win and keep customers (15, 16, B, P5)</td><td>Decides who to contact and when, writes the message, summarises feedback.</td><td>Consent ledger, quiet hours, frequency limits.</td></tr>
+<tr><td>See what works (9, P1, 12)</td><td>Explains why numbers moved, links enquiries to sources, proposes tests and reads results.</td><td>Data retention limits, honest “not enough data” statements.</td></tr></table></div>
+
+<h2 class="sh">2 · Inventory of every skill (<span id="cnt"></span>)</h2>
+<p class="lead">Grouped by what the owner gets. Depth in each package: <span class="dF">F</span> full, <span class="dL">L</span> lite (fewer outputs or owner approves every item), <span class="dB">B</span> built in to all plans and not sold separately, <span class="dA">A</span> separate add-on, <span class="dN">–</span> not in the plan.</p>
+<div class="panel">
+<input id="q" placeholder="Search skills or outcomes…"><select id="fam"><option value="">All outcome groups</option></select><select id="stf"><option value="">All statuses</option><option value="code">Guard rails only</option><option value="contract">Contract only</option><option value="spec">Specification only</option><option value="prop">Proposed</option></select>
+<table><thead><tr><th>ID</th><th>Skill</th><th>What the owner gets</th><th>Status today</th><th>Must be true first (readiness gate)</th><th class="c">Starter</th><th class="c">Runner</th><th class="c">Winner</th><th>How it grows across plans</th></tr></thead><tbody id="inv"></tbody></table></div>
+
+<h2 class="sh">3 · The three packages, read from the inventory</h2>
+<p class="lead">These cards are generated from the table above, so a change to a skill’s depth changes the card. Prices are not set: the spec says ₹1,499 / 2,499 / 3,999 and the billing note says ₹999 / 1,999 / 3,499, and neither is approved. The included boost is ₹300 / 500 / 500 a month (decided 6 Dec).</p>
+<div class="three" id="cards"></div>
+<div class="panel" style="margin-top:16px"><ul class="tight">
+<li><b>Built into every plan:</b> consent and compliance ledger, local-language support, and the basic “which bookings came from where” question. They are rules of the house, not features to sell.</li>
+<li><b>Allowances per month</b> (suggested, from the media research): Starter images only; Runner short clips; Winner clips, avatar minutes and voice. WhatsApp to a customer’s own customers is capped at ₹50 a month of Meta cost per business.</li>
+<li><b>Add-ons, not packages:</b> agency operations, multi-location, crisis communications and booking/payment enablement serve different buyers.</li></ul></div>
+
+<h2 class="sh">4 · Customer paths: where the starting point changes everything</h2>
+<p class="lead">The first 90 days of the same package differ a lot by who buys it. The market-research score (skill 1) puts each customer into a lane at sign-up, and that lane sets the order of activation and the first goals.</p>
+<div class="panel"><table><thead><tr><th>Starting point</th><th>On Starter</th><th>On Runner</th><th>On Winner</th></tr></thead><tbody>
+<tr><td><b>1 · Brand-new business</b><br>No site, no listing, few followers.</td>
+<td><span class="v ok">Good fit</span><br>Month 1 foundation: profile, Page, Instagram, a first set of posts; months 2 to 3 steady rhythm. First goal: a first 20 enquiries.</td>
+<td><span class="v risk">Boost must wait</span><br>Same foundation first. A boost sent to an empty profile wastes the included money, so it starts only when the foundation gate is met (about month 2).</td>
+<td><span class="v fail">Pays most, sees least</span><br>Analytics, SEO, ads, competitor study, email and lifecycle have no traffic, customers or visit records to work on, so most Winner skills wait 3 to 6 months. Needs a rule (section 5).</td></tr>
+<tr><td><b>2 · Presence exists but is scattered</b><br>Accounts exist, posting is irregular, few reviews.</td>
+<td><span class="v ok">Good fit</span><br>Month 1 clean-up, then the calendar. Goals: posting rhythm and review count.</td>
+<td><span class="v ok">Best fit</span><br>Boost and customer messaging turn the clean presence into enquiries. Goals: cost per enquiry, review velocity.</td>
+<td><span class="v risk">Partly early</span><br>Runner work in month 1; SEO and analytics from month 2; lifecycle only once visits are recorded.</td></tr>
+<tr><td><b>3 · Strong footprint</b><br>Good profile, reviews, site, regular posting.</td>
+<td><span class="v risk">Fits, then hits a ceiling</span><br>Foundation passes at once, so value is keeping the rhythm and measuring. Goals come from their own baseline (for example +15% enquiries). They outgrow it quickly and want ads and measurement.</td>
+<td><span class="v ok">Good fit</span><br>Goals: cost per lead, review velocity, share of enquiries by source.</td>
+<td><span class="v ok">Best fit</span><br>Conversion tests, creative testing, AI-search visibility and competitor gaps all have data to work on.</td></tr>
+</tbody></table></div>
+<div class="two">
+<div class="card"><h3>Upgrade triggers (the agent suggests, never pushes)</h3><ul>
+<li>A goal reaches the ceiling of the current plan (for example enquiries have flattened and only paid reach can move them).</li>
+<li>A skill the customer keeps asking for is not in the plan.</li>
+<li>Data volume crosses the level where a higher-plan skill becomes meaningful (enough traffic for conversion tests).</li>
+<li>Moving down must be easy too: a quiet season or a new business can step down without losing history.</li></ul></div>
+<div class="card"><h3>Readiness gates (what switches a skill on)</h3><ul>
+<li><b>G1</b> profile complete: all skills.</li>
+<li><b>G2</b> accounts connected and approved: social, Google, WhatsApp.</li>
+<li><b>G3</b> foundation score reaches the agreed level: boost, ads, email.</li>
+<li><b>G4</b> enough volume: conversion tests, creative testing, SEO reporting.</li>
+<li><b>G5</b> consent list in hand: customer match, reactivation, email.</li>
+<li><b>G6</b> a visit or booking record exists: lifecycle, attribution.</li></ul></div></div>
+
+<h2 class="sh">4b · Target state: what the profiler finds, and which skill picks it up</h2>
+<p class="lead">The customer profiler (skill 0) observes the real presence, assigns a starting lane, and writes a gap list. Each gap routes to a skill, so no customer is handled by hand and every lane starts with value on day one. This is the part that beats an agency: an agency charges for set-up and waits for meetings; the agent starts from the public evidence in minutes.</p>
+<div class="panel"><table><thead><tr><th>Lane</th><th>What the profiler sees</th><th>Gap examples</th><th>Skill that handles it</th></tr></thead><tbody>
+<tr><td><b>A · No presence</b></td><td>No Page, no Instagram, no Google profile, maybe a number on WhatsApp only.</td><td>Nothing findable; no name, logo, bio, hours, categories or first content.</td><td><b>Presence builder (P9):</b> guides the customer to create their own accounts with prepared names and handles, checks availability, writes bios, makes logo and banner, picks categories, drafts the first 9 posts and the Google profile text, and sets it all up. Then hands over to content, Google and reviews skills.</td></tr>
+<tr><td><b>B · Thin presence</b></td><td>Accounts exist; few posts, empty profile fields, no catalogue or services list, slow or no replies, no reviews asked for.</td><td>Posting gap; missing hours, services, prices; unanswered messages and reviews; mixed branding.</td><td><b>Presence repair (P10)</b> in order of impact, with the profiler’s numbers as baseline; then content (2, 4, 5), Google (6), lead replies (7b), reputation (P5).</td></tr>
+<tr><td><b>C · Strong presence</b></td><td>Complete profiles, regular posting, reviews, site.</td><td>Few gaps; the limit is conversion, cost per enquiry, competition.</td><td>Regular skills, then Winner-level skills (conversion, creative testing, attribution).</td></tr></tbody></table></div>
+<div class="warn"><b>Decision (Founder, 9 Dec 2026): customers come to WAOOAW with their own social media accounts and safety measures.</b> WAOOAW does not create or hold accounts. For a customer with none, the agent gives a short guided checklist (what to create, with the names, bio, logo and text it has prepared), and then does the rest of the set-up once the customer connects. The detailed set-up steps and where the owner must act are to be refined later. I have not checked Meta’s or Google’s terms on automated account creation, so no promise about it is made; the “mostly done for you” wording stays off customer pages until that is settled.</div>
+<div class="warn" style="display:none"><b>A caution on “the agent creates the accounts”.</b> My understanding, which I still need to confirm in Meta’s and Google’s own terms: Meta and Instagram do not allow accounts to be created by automated means, and sign-up needs a person to verify a phone or email (with checks that bots fail). Google profiles need the owner to verify by postcard, phone or video. So the agent can do about 90% of the work, but a human step stays. The design: <b>the agent prepares everything (names, handles, text, images, categories), the owner does the identity step in two or three taps with the agent guiding live, and the agent then does all the setup through the platform’s approved tools.</b> The accounts must belong to the customer (the owner is the admin; WAOOAW is invited as a partner), never held by WAOOAW. It is still a strong promise: “your business online in a day, mostly done for you”.</div>
+<div class="panel"><table><tr><th>Step in Lane A</th><th>Agent</th><th>Owner</th></tr>
+<tr><td>Pick business name, handles, category, bio, logo</td><td>Proposes three options each, checks availability, drafts all text and images</td><td>Chooses (30 seconds each)</td></tr>
+<tr><td>Create the Facebook Page and Instagram professional account</td><td>Guides screen by screen; fills in everything it can</td><td>Does the sign-up and phone or email check (cannot be automated)</td></tr>
+<tr><td>Link Instagram to the Page and connect to WAOOAW</td><td>Sends the Connect button; confirms the link</td><td>Presses Allow</td></tr>
+<tr><td>Google Business Profile</td><td>Prepares the entry (hours, services, photos, area), guides the verification</td><td>Completes verification (postcard, phone or video)</td></tr>
+<tr><td>First content and profile polish</td><td>Publishes the first posts after approval; sets profile fields, services and prices; sets up reply templates</td><td>Approves</td></tr></table></div>
+
+<h2 class="sh">5 · My analysis and recommendations</h2>
+<div class="panel"><table><tr><th>#</th><th>Finding</th><th>What I recommend</th></tr>
+<tr><td>1</td><td>The foundation skills (profile, score, account set-up, listings, website basics) are the on-ramp. Every customer needs them once, and they decide whether the later skills work.</td><td>Do not sell them as tier features. Include them in every plan as the “getting started” stage, and mark each customer’s stage as done, in progress or skipped.</td></tr>
+<tr><td>2</td><td>A brand-new business on Winner pays the most and gets the least in the first months.</td><td>Make the first Winner months visible and valuable: the done-for-you foundation (website basics, listings, account set-up) is real value for them. Show the later skills as “ready, starts on date or gate”. At sign-up, say plainly which plan fits, and let the owner choose anyway.</td></tr>
+<tr><td>3</td><td>A strong-footprint Starter customer skips the foundation, so Starter is mostly the steady monthly loop.</td><td>Keep Starter honest: rhythm, reviews, a monthly summary and a small included boost. Offer upgrade triggers from real goal data.</td></tr>
+<tr><td>4</td><td>Goals depend on the starting point. “More followers” suits a new business; “lower cost per enquiry” suits an established one.</td><td>Set each goal from the customer’s measured baseline, with a review each month. The package picks which skills have goals, not the targets.</td></tr>
+<tr><td>5</td><td>Several skills need things we cannot ship yet: Meta review (Instagram, Facebook), Google review, the WhatsApp partner, the website (15 Jan).</td><td>Show those lines in the plan as “coming” with a date, and do not charge for a skill that cannot run. Keep a per-skill live flag.</td></tr>
+<tr><td>6</td><td>Eight proposed skills fill gaps found in the brainstorm: revenue attribution, consent ledger, website factory, local language, reputation, listings, creator and referral, booking and payment.</td><td>Take consent, local language and basic attribution as built-in; reputation as a first-class skill that bundles existing ones; the rest as Winner or add-on.</td></tr></table></div>
+
+<h2 class="sh">6 · Validation: does this design hold?</h2>
+<p class="lead">These are the tests I would run before we call the package design settled. “At risk” means the design fails on a number or a rule I already know about.</p>
+<div class="panel"><table><tr><th>Check</th><th>Draft result</th><th>Why</th></tr>
+<tr><td>Every skill has an outcome, a goal measure, a baseline source and an owner for each dependency</td><td><span class="v ok">Passes on paper</span></td><td>The spec gives a goal measure for all 25 specified entries; the 8 proposals carry a draft measure. Not yet checked line by line.</td></tr>
+<tr><td>Each plan’s skills can actually run when promised</td><td><span class="v risk">At risk</span></td><td>Runner needs Meta review and the WhatsApp partner (weeks away); Google skills wait for review and a pilot client; the website date is 15 Jan.</td></tr>
+<tr><td>Cost stays under the margin floor</td><td><span class="v risk">At risk (Winner)</span></td><td>My reading: the earlier room (₹350 / 580 / 580 a month at a 55% floor) is mostly spent by the included boost. Winner media (about ₹500 cheap-first, about ₹1,500 premium) and WhatsApp (up to ₹50) do not fit unless the price rises or media is metered. Needs a cost sheet with approved prices.</td></tr>
+<tr><td>Outside limits at 1,000 customers</td><td><span class="v risk">At risk</span></td><td>Google allows 15 new billing setups a week; Meta limits ad accounts per business; WhatsApp at ₹50 is about ₹50,000 a month across 1,000 customers.</td></tr>
+<tr><td>Rules and policy</td><td><span class="v risk">Conditions apply</span></td><td>Healthcare on WhatsApp, AI-media labels and consent, cosmetic ad rules, Google data limits. See the Go / No-Go register.</td></tr>
+<tr><td>Owner effort stays small</td><td><span class="v unk">Not tested</span></td><td>Needs a simulation of approvals per week for each lane and plan.</td></tr>
+<tr><td>Honest sign-up fit (new business on Winner)</td><td><span class="v fail">Fails without a rule</span></td><td>See finding 2.</td></tr></table></div>
+
+<h2 class="sh">7 · How we validate and what I need from you</h2>
+<ul class="tight">
+<li><b>Simulate:</b> run the six synthetic customers through three lanes and three plans, month by month on paper: which skills switch on when, expected owner approvals a week, monthly cost against the floor, goals reachable.</li>
+<li><b>Review with you:</b> the inventory (anything missing or wrongly grouped), the plan placement (section 2) and the two-dials principle.</li>
+<li><b>Decisions needed:</b> (a) adopt the two-dials principle and readiness gates; (b) the rule for a new business buying Winner; (c) which proposed skills are built-in, Winner or add-on; (d) approved prices so the cost check can be run.</li></ul>
+
+<p class="foot">Source: DMA spec v3.1, <code>dma-bundle-definitions.md</code>, the 9 Dec 2026 code survey, and the research pages on this hub. <a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const FAM={F1:'Know where I stand',F2:'Be found',F3:'Stay visible',F4:'Get enquiries',F5:'Win and keep customers',F6:'See what works',F7:'Stay safe and trusted',F8:'Grow bigger'};
+const ST={code:'Guard rails only',contract:'Contract only',spec:'Specification only',prop:'Proposed'};
+const S=[
+['P9','Presence builder (get a new business online)','F2','A business with no presence gets Page, Instagram, Google profile and basics set up for me, ready to use','prop','Owner’s identity step (phone or email check) done by the owner; business name, hours, address, logo','B','B','B','Built in: the on-ramp that beats agencies; the agent prepares everything, the owner does the few human steps'],
+['P10','Presence repair (fix a thin presence)','F2','Low posting, empty profile, no catalogue, slow replies get fixed in order of impact','prop','Profiler gap list; accounts connected','B','B','B','Built in: runs from the profiler’s gap list, then hands over to the regular skills'],
+['0','Customer profiling','F1','The agent knows my business, goals and budget','code','One conversation with the owner','F','F','F','Same in every plan; the on-ramp'],
+['1','Market research and maturity score','F1','I see where I stand against competitors and what to fix first','code','Public data only','F','F','F','Refreshed quarterly on Starter, monthly on Runner and Winner'],
+['1b','Account health and standard set-up','F1','My Page, Instagram, Google and website are set up the right way','spec','Owner grants access to Page, Google and website','F','F','F','Set-up once, then monthly health checks'],
+['13','Competitive intelligence','F1','I know what competitors do and where I can beat them','spec','Owner names top three competitors; public data','N','N','F','Quarterly gap report'],
+['21','Quarterly strategy review','F1','A clear plan for the next quarter that I approve','spec','One quarter of data','N','N','F','Winner only'],
+['2','Content strategy and calendar','F3','A calendar of posts around my festivals, offers and brand voice','code','Profile and score','L','F','F','Starter: owner approves each item; Winner: campaign themes, exception-only approval'],
+['4','Instagram content and publishing','F3','Posts and reels published on my Instagram','contract','Instagram professional account linked to Page; Meta App Review','L','F','F','Starter: posts and images; Runner adds reels; Winner adds avatar videos'],
+['5','Facebook Page management','F3','My Facebook Page posts and events stay current','contract','Page access; Meta App Review','L','F','F','Starter: posts; Runner adds events'],
+['8','Video and visual content','F3','Short clips, images and my own avatar videos','contract','Owner’s consent for photos and likeness; media vendors','L','F','F','Starter: images; Runner: short clips; Winner: avatar and voice'],
+['P3','Local-language engine','F3','Posts and replies in my customers’ language (Marathi, Hindi, English)','prop','Audience language set in the profile','B','B','B','Built in'],
+['P6','Creator, UGC and referral engine','F3','Customers and creators help spread the word','prop','Consent for customer content','N','N','F','Winner only'],
+['6','Google Business Profile','F2','More calls and directions from Google; reviews answered','spec','Verified profile (60+ days) and Google access','L','F','F','Starter: posts, hours, review drafts; Runner: full reviews and insights'],
+['P4','Listings and citations','F2','My name, address and phone are right across directories','prop','Master record; directory accounts','N','L','F','Runner: main directories; Winner: all'],
+['10','Local SEO','F2','I show up when people search near me','spec','Search Console and website access','N','F','F','Runner and Winner'],
+['10b','Generative engine optimisation','F2','AI assistants mention my business','spec','Local SEO content base','N','N','F','Winner only'],
+['P7','Website foundation and landing pages','F2','A site that loads fast and turns visitors into enquiries','prop','Domain and hosting control','N','L','F','Runner: fix basics; Winner: landing page factory'],
+['7','WhatsApp business engagement','F4','Customers can reach and be reached on WhatsApp','spec','WhatsApp number, partner route, opt-in','L','F','F','Starter: owner to agent only; Runner and Winner: the business’s own number, capped at ₹50 a month'],
+['7b','Lead conversation management','F4','Enquiries get answered quickly and turn into bookings','spec','Message access (Meta review); booking calendar','N','F','F','Runner and Winner'],
+['11','Paid advertising','F4','Boosted posts and ad campaigns that bring enquiries','spec','Ad account, tracking, a place to send people','L','F','F','Starter: one boosted post (₹300 included); Runner and Winner: campaigns (₹500 included)'],
+['11b','Customer match and audiences','F4','My past customers help find new ones','spec','Consented customer list, DPDP check','N','N','F','Winner only'],
+['11c','Dynamic creative optimisation','F4','The best-performing creative wins automatically','spec','Running campaigns with enough volume','N','N','F','Winner only'],
+['15','Email marketing','F5','Newsletters and offers that bring people back','spec','Sending domain set up; consented list','N','L','F','Runner: simple sends; Winner: sequences'],
+['16','Customer lifecycle','F5','Reminders and recalls at the right time','spec','A visit record; consent','N','N','F','Winner only'],
+['B','Banking-grade practices (NPS, referral, business review)','F5','Feedback, referrals and a monthly review I can trust','spec','A contactable customer base','N','N','F','Winner only'],
+['P5','Reputation management','F5','A better rating and fast, kind replies to reviews','prop','Review accounts connected','L','F','F','Bundles Google reviews, WhatsApp feedback and crisis alerts'],
+['P8','Booking, payment and catalogue','F5','Customers book and pay in advance','prop','Payment account and KYC','N','N','A','Add-on'],
+['9','Performance analytics and reporting','F6','I see what worked, in plain words','contract','Channels connected','L','F','F','Starter: monthly summary; Runner: weekly; Winner: full source tracking'],
+['P1','Revenue attribution','F6','I know which rupee became a customer','prop','Weekly owner input, tracking number or booking link','L','F','F','Starter: owner reports bookings weekly; Runner and Winner: tracked'],
+['12','Conversion optimisation','F6','More of my website visitors turn into enquiries','spec','Enough traffic; website edit access','N','N','F','Winner only'],
+['P2','Consent and compliance ledger','F7','Every message and post respects consent and the law','prop','Consent captured at every entry point','B','B','B','Built in'],
+['20','Crisis communications','F7','Fast, careful handling of a bad review or complaint','spec','Monitoring on; escalation contact','A','A','F','Add-on for Starter and Runner'],
+['18','Agency operations','F8','One account for several client businesses','spec','An agency customer','A','A','A','Add-on'],
+['19','Multi-location management','F8','Every branch stays consistent and visible','spec','A list of locations','A','A','A','Add-on']
+];
+const D={F:'Full',L:'Lite',B:'Built in',A:'Add-on',N:'–'};
+document.getElementById('cnt').textContent=S.length+' skills: '+S.filter(s=>s[4]==='code').length+' guard rails only, '+S.filter(s=>s[4]==='contract').length+' contract only, '+S.filter(s=>s[4]==='spec').length+' specification only, '+S.filter(s=>s[4]==='prop').length+' proposed';
+const fs=document.getElementById('fam');Object.entries(FAM).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;fs.appendChild(o)});
+function cell(d){return '<td class="c d'+d+'">'+(d==='N'?'–':d)+'</td>'}
+function draw(){
+ const q=document.getElementById('q').value.toLowerCase(),f=fs.value,st=document.getElementById('stf').value;
+ document.getElementById('inv').innerHTML=S.filter(s=>(!f||s[2]===f)&&(!st||s[4]===st)&&(!q||(s[1]+' '+s[3]+' '+s[5]+' '+s[9]).toLowerCase().includes(q))).map(s=>'<tr><td>'+s[0]+'</td><td><b>'+s[1]+'</b><br><span style="color:#94a3b8;font-size:11px">'+FAM[s[2]]+'</span></td><td>'+s[3]+'</td><td><span class="pill st-'+s[4]+'">'+ST[s[4]]+'</span></td><td>'+s[5]+'</td>'+cell(s[6])+cell(s[7])+cell(s[8])+'<td>'+s[9]+'</td></tr>').join('');
+}
+['q','fam','stf'].forEach(i=>document.getElementById(i).oninput=draw);draw();
+const P=[{k:'s',n:'Starter',t:'Be present and found',i:6,boost:'₹300',who:'Owner approves each item'},{k:'r',n:'Runner',t:'Get enquiries',i:7,boost:'₹500',who:'Owner approves campaigns; routine posts on a schedule'},{k:'w',n:'Winner',t:'Run my marketing',i:8,boost:'₹500',who:'Exception-only approval'}];
+document.getElementById('cards').innerHTML=P.map(p=>{
+ const inc=S.filter(s=>s[p.i]==='F'||s[p.i]==='L');const bi=S.filter(s=>s[p.i]==='B');const ad=S.filter(s=>s[p.i]==='A');
+ const byFam=Object.keys(FAM).map(f=>{const l=inc.filter(s=>s[2]===f);return l.length?'<span class="fam">'+FAM[f]+'</span><ul>'+l.map(s=>'<li>'+s[1]+(s[p.i]==='L'?' <span class="dL">(lite)</span>':'')+'</li>').join('')+'</ul>':''}).join('');
+ return '<div class="card '+p.k+'"><h3>'+p.n+' · '+p.t+'</h3><div class="price">₹ not set <small>/ month</small></div><div class="tag">'+inc.length+' skills · included boost '+p.boost+' / month · '+p.who+'</div>'+byFam+'<span class="fam">Built in</span><ul><li>'+bi.map(s=>s[1]).join('</li><li>')+'</li></ul>'+(ad.length?'<span class="fam">Add-ons</span><ul><li>'+ad.map(s=>s[1]).join('</li><li>')+'</li></ul>':'')+'</div>';
+}).join('');
+</script>
+</body>
+</html>
