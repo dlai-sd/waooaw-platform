@@ -15,7 +15,7 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [app-review-package.html](app-review-package.html) | Meta App Review steps, usage texts and recording script |
 | [package-design.html](package-design.html) | Skill inventory, Starter, Runner and Winner, customer lanes, the 90% AI skill standard |
 | [profiling-walkthrough.html](profiling-walkthrough.html) | Customer profiling walkthrough for a beauty artist, onboarding and the prompt stack |
-| [journey.html](journey.html) | Connected map of all 35 skills, computed checks, and per-skill journey pages (`skill.html?id=`); data in `skills-data.js` |
+| [journey.html](journey.html) | Connected map of all 42 skills (35 build units), computed checks, gap log, and per-skill journey pages (`skill.html?id=`); data in `skills-data.js` and `skills-full-a.js` to `skills-full-d.js` |
 | [critique-round-1.html](critique-round-1.html) | Self-critique of the skill map and packages: ranked findings and four decisions |
 | [content-studio-walkthrough.html](content-studio-walkthrough.html) | Granular content production walkthrough (theme, script, storyboard, preview, final) with a credit calculator and the gaps it found |
 | [campaign-walkthrough.html](campaign-walkthrough.html) | Campaign and ads walkthrough: offer to closing report, readiness check, test-small-then-scale what-if, gaps found |

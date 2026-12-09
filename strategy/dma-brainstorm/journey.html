@@ -82,11 +82,15 @@ ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
 <h2 class="sh">8 · All skills</h2>
 <div class="panel"><table><thead><tr><th>ID</th><th>Skill</th><th>Build unit</th><th>Status today</th><th>Journey page</th><th>Starter</th><th>Runner</th><th>Winner</th></tr></thead><tbody id="all"></tbody></table></div>
 <h2 class="sh">9 · Gap log: missed skills and services found by walkthroughs</h2>
-<p class="lead">Rule: every walkthrough ends by adding rows here. Done: content studio, campaign and ads, lead handling. Next: Google profile, reputation.</p>
+<p class="lead">Rule: every walkthrough ends by adding rows here. Done: all 42 skills in the common template, plus interactive walkthroughs for profiling, content studio, campaign and ads, and lead handling. Next: interactive walkthroughs for Google profile, reputation and the add-ons, and a pilot-owner test of the assumptions.</p>
 <div class="panel"><table><thead><tr><th>Date</th><th>Found by</th><th>Gap</th><th>What was done</th></tr></thead><tbody id="gaplog"></tbody></table></div>
 <p class="foot">Source: <code>skills-data.js</code>. <a href="index.html">Back to the hub</a></p>
 </div>
 <script src="skills-data.js"></script>
+<script src="skills-full-a.js"></script>
+<script src="skills-full-b.js"></script>
+<script src="skills-full-c.js"></script>
+<script src="skills-full-d.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
@@ -147,7 +151,8 @@ const ext=units.filter(u=>members(u).some(m=>/Meta|Google|partner|verified|KYC/i
 rows.push(['Platform services not yet built',SERVICES.filter(s=>s[3]!=='code').length+' of '+SERVICES.length+' (only approvals exist as code)']);
 $('checks').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
 $('all').innerHTML=INV.map(r=>'<tr><td>'+r[0]+'</td><td><a href="skill.html?id='+r[0]+'"><b>'+r[1]+'</b></a></td><td>'+(UNITS[unitOf(r[0])]?uname(unitOf(r[0])):'—')+'</td><td><span class="pill st-'+r[4]+'">'+STATUS[r[4]]+'</span></td><td><span class="pill '+(ready(r[0])?'ready':'out')+'">'+(ready(r[0])?'Worked journey':'Outline')+'</span></td><td>'+DEPTH[r[6]]+'</td><td>'+DEPTH[r[7]]+'</td><td>'+DEPTH[r[8]]+'</td></tr>').join('');
-$('gaplog').innerHTML=GAPS.map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td></tr>').join('');
+const walked=INV.filter(r=>FULL[r[0]]&&FULL[r[0]].gaps).flatMap(r=>FULL[r[0]].gaps.map(g=>['9 Dec 2026','Skill walkthrough '+r[0],g[0],g[1]]));
+$('gaplog').innerHTML=GAPS.concat(walked).map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td></tr>').join('');
 </script>
 </body>
 </html>

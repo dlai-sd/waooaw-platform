@@ -44,6 +44,10 @@ tr.on td{background:rgba(96,165,250,.12)}
 <div id="root"></div>
 </div>
 <script src="skills-data.js"></script>
+<script src="skills-full-a.js"></script>
+<script src="skills-full-b.js"></script>
+<script src="skills-full-c.js"></script>
+<script src="skills-full-d.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
@@ -105,6 +109,8 @@ function full(f){
   h+='<div class="card"><h2>Risks</h2>'+li(f.risks)+'</div><div class="card"><h2>Open questions for the Founder</h2>'+li(f.open)+'</div>';
  }
  if(f.note)h+='<div class="card full">'+f.note+'</div>';
+ if(f.see&&f.see.length)h+='<div class="card full"><h2>Interactive walkthroughs for this skill</h2>'+f.see.map(s=>'<a class="chip" href="'+s[1]+'">'+s[0]+'</a>').join('')+'</div>';
+ if(f.gaps&&f.gaps.length)h+='<div class="card full"><h2>Gaps this walkthrough found</h2><table><tr><th>Gap</th><th>Proposed home</th></tr>'+f.gaps.map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>').join('')+'</table></div>';
  return h+'</div>';
 }
 function mount(){
