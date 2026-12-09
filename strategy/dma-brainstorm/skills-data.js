@@ -131,6 +131,7 @@ Object.keys(USES).forEach(k=>{if(USES[k].includes('media')&&!USES[k].includes('c
 Object.assign(USES,{'CMP':['obs','bench','appr','policy','notify'],'AVL':['conn','appr','notify']});
 Object.assign(INPUTS,{'AVL':['facts','booking']});
 ['7','7b','LDS','P5','16'].forEach(k=>{if(USES[k]&&!USES[k].includes('inbox'))USES[k].push('inbox')});
+['2','6','7','7b','11','15','16','AVL','P6','P5'].forEach(k=>{if(USES[k]&&!USES[k].includes('sched'))USES[k].push('sched')});
 Object.assign(INPUTS,{'CMP':['facts','approve','booking']});
 Object.keys(USES).forEach(k=>{if(USES[k].includes('cons')&&!USES[k].includes('policy'))USES[k].push('policy')});
 window.unitOf=function(id){for(const u in UNITS){if(UNITS[u].members.includes(id))return u}return id};
