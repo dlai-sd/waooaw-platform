@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-08 · **Version:** 1.45.0 · **Work Contracts:** 196 Work Contracts recorded · 136 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-09 · **Version:** 1.45.0 · **Work Contracts:** 196 Work Contracts recorded · 137 with merged-PR evidence · 59 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,7 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | none recorded |
+| WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #712 |
 | WC-204 | Fixes From The Demo Synthetic Customer Walk, And Landing Page Polish | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #711, #709 |
 | WC-203 | Portal Appearance Saved To The Account, First-Visit Welcome And Guide Cards | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #710, #709, #708 |
 | WC-202 | Portal Layout Choices, Shared Edit Surface And Written Guide | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #708 |
