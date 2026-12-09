@@ -51,7 +51,7 @@ input,select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,
 <h1>DMA package design: skills inventory, packages and customer paths</h1>
 <p class="subtitle">Design and validation only; nothing is built. One clean inventory of every skill found so far, what each achieves for the owner, how the skills blend into Starter, Runner and Winner, and how the path differs for a brand-new business and for one that already has a strong footprint.</p>
 </header>
-<div class="warn"><b>Draft for Founder validation.</b> Skill status comes from a code survey on 9 Dec 2026 (3 skills have guard-rail code but no intelligence, 4 have a contract, the rest are specification only, 8 are my proposals). Package placement is my proposal, not the repository’s: the billing document and the spec disagree on contents and prices today. Nothing here changes a repository file.</div>
+<div class="warn"><b>Draft for Founder validation, updated after critique round 1 (D1 to D4 approved, 9 Dec 2026).</b> The inventory and plan placement now come from the shared data file <code>skills-data.js</code>, the same one that drives the <a href="journey.html">journey map</a>. Starter is re-cut (10 skills in 9 build units), consent and local language are platform services, and the table below counts live from the data. Skill status comes from a code survey on 9 Dec 2026. Package placement is my proposal, not the repository’s: the billing document and the spec disagree on contents and prices today. Nothing here changes a repository file.</div>
 
 <h2 class="sh">1 · The idea in one picture: two dials</h2>
 <div class="dial"><b>Dial 1, the package</b> decides <i>what is available and how deep it goes</i> (how many skills, how much the agent does alone, the monthly allowances).<br>
@@ -186,46 +186,9 @@ A package therefore never means “everything on day 1”. Skills start when the
 
 <p class="foot">Source: DMA spec v3.1, <code>dma-bundle-definitions.md</code>, the 9 Dec 2026 code survey, and the research pages on this hub. <a href="index.html">Back to the hub</a></p>
 </div>
+<script src="skills-data.js"></script>
 <script>
-const FAM={F1:'Know where I stand',F2:'Be found',F3:'Stay visible',F4:'Get enquiries',F5:'Win and keep customers',F6:'See what works',F7:'Stay safe and trusted',F8:'Grow bigger'};
-const ST={code:'Guard rails only',contract:'Contract only',spec:'Specification only',prop:'Proposed'};
-const S=[
-['P9','Presence builder (get a new business online)','F2','A business with no presence gets Page, Instagram, Google profile and basics set up for me, ready to use','prop','Owner’s identity step (phone or email check) done by the owner; business name, hours, address, logo','B','B','B','Built in: the on-ramp that beats agencies; the agent prepares everything, the owner does the few human steps'],
-['P10','Presence repair (fix a thin presence)','F2','Low posting, empty profile, no catalogue, slow replies get fixed in order of impact','prop','Profiler gap list; accounts connected','B','B','B','Built in: runs from the profiler’s gap list, then hands over to the regular skills'],
-['0','Customer profiling','F1','The agent knows my business, goals and budget','code','One conversation with the owner','F','F','F','Same in every plan; the on-ramp'],
-['1','Market research and maturity score','F1','I see where I stand against competitors and what to fix first','code','Public data only','F','F','F','Refreshed quarterly on Starter, monthly on Runner and Winner'],
-['1b','Account health and standard set-up','F1','My Page, Instagram, Google and website are set up the right way','spec','Owner grants access to Page, Google and website','F','F','F','Set-up once, then monthly health checks'],
-['13','Competitive intelligence','F1','I know what competitors do and where I can beat them','spec','Owner names top three competitors; public data','N','N','F','Quarterly gap report'],
-['21','Quarterly strategy review','F1','A clear plan for the next quarter that I approve','spec','One quarter of data','N','N','F','Winner only'],
-['2','Content strategy and calendar','F3','A calendar of posts around my festivals, offers and brand voice','code','Profile and score','L','F','F','Starter: owner approves each item; Winner: campaign themes, exception-only approval'],
-['4','Instagram content and publishing','F3','Posts and reels published on my Instagram','contract','Instagram professional account linked to Page; Meta App Review','L','F','F','Starter: posts and images; Runner adds reels; Winner adds avatar videos'],
-['5','Facebook Page management','F3','My Facebook Page posts and events stay current','contract','Page access; Meta App Review','L','F','F','Starter: posts; Runner adds events'],
-['8','Video and visual content','F3','Short clips, images and my own avatar videos','contract','Owner’s consent for photos and likeness; media vendors','L','F','F','Starter: images; Runner: short clips; Winner: avatar and voice'],
-['P3','Local-language engine','F3','Posts and replies in my customers’ language (Marathi, Hindi, English)','prop','Audience language set in the profile','B','B','B','Built in'],
-['P6','Creator, UGC and referral engine','F3','Customers and creators help spread the word','prop','Consent for customer content','N','N','F','Winner only'],
-['6','Google Business Profile','F2','More calls and directions from Google; reviews answered','spec','Verified profile (60+ days) and Google access','L','F','F','Starter: posts, hours, review drafts; Runner: full reviews and insights'],
-['P4','Listings and citations','F2','My name, address and phone are right across directories','prop','Master record; directory accounts','N','L','F','Runner: main directories; Winner: all'],
-['10','Local SEO','F2','I show up when people search near me','spec','Search Console and website access','N','F','F','Runner and Winner'],
-['10b','Generative engine optimisation','F2','AI assistants mention my business','spec','Local SEO content base','N','N','F','Winner only'],
-['P7','Website foundation and landing pages','F2','A site that loads fast and turns visitors into enquiries','prop','Domain and hosting control','N','L','F','Runner: fix basics; Winner: landing page factory'],
-['7','WhatsApp business engagement','F4','Customers can reach and be reached on WhatsApp','spec','WhatsApp number, partner route, opt-in','L','F','F','Starter: owner to agent only; Runner and Winner: the business’s own number, capped at ₹50 a month'],
-['7b','Lead conversation management','F4','Enquiries get answered quickly and turn into bookings','spec','Message access (Meta review); booking calendar','N','F','F','Runner and Winner'],
-['11','Paid advertising','F4','Boosted posts and ad campaigns that bring enquiries','spec','Ad account, tracking, a place to send people','L','F','F','Starter: one boosted post (₹300 included); Runner and Winner: campaigns (₹500 included)'],
-['11b','Customer match and audiences','F4','My past customers help find new ones','spec','Consented customer list, DPDP check','N','N','F','Winner only'],
-['11c','Dynamic creative optimisation','F4','The best-performing creative wins automatically','spec','Running campaigns with enough volume','N','N','F','Winner only'],
-['15','Email marketing','F5','Newsletters and offers that bring people back','spec','Sending domain set up; consented list','N','L','F','Runner: simple sends; Winner: sequences'],
-['16','Customer lifecycle','F5','Reminders and recalls at the right time','spec','A visit record; consent','N','N','F','Winner only'],
-['B','Banking-grade practices (NPS, referral, business review)','F5','Feedback, referrals and a monthly review I can trust','spec','A contactable customer base','N','N','F','Winner only'],
-['P5','Reputation management','F5','A better rating and fast, kind replies to reviews','prop','Review accounts connected','L','F','F','Bundles Google reviews, WhatsApp feedback and crisis alerts'],
-['P8','Booking, payment and catalogue','F5','Customers book and pay in advance','prop','Payment account and KYC','N','N','A','Add-on'],
-['9','Performance analytics and reporting','F6','I see what worked, in plain words','contract','Channels connected','L','F','F','Starter: monthly summary; Runner: weekly; Winner: full source tracking'],
-['P1','Revenue attribution','F6','I know which rupee became a customer','prop','Weekly owner input, tracking number or booking link','L','F','F','Starter: owner reports bookings weekly; Runner and Winner: tracked'],
-['12','Conversion optimisation','F6','More of my website visitors turn into enquiries','spec','Enough traffic; website edit access','N','N','F','Winner only'],
-['P2','Consent and compliance ledger','F7','Every message and post respects consent and the law','prop','Consent captured at every entry point','B','B','B','Built in'],
-['20','Crisis communications','F7','Fast, careful handling of a bad review or complaint','spec','Monitoring on; escalation contact','A','A','F','Add-on for Starter and Runner'],
-['18','Agency operations','F8','One account for several client businesses','spec','An agency customer','A','A','A','Add-on'],
-['19','Multi-location management','F8','Every branch stays consistent and visible','spec','A list of locations','A','A','A','Add-on']
-];
+const S=INV;const ST=STATUS;
 const D={F:'Full',L:'Lite',B:'Built in',A:'Add-on',N:'–'};
 document.getElementById('cnt').textContent=S.length+' skills: '+S.filter(s=>s[4]==='code').length+' guard rails only, '+S.filter(s=>s[4]==='contract').length+' contract only, '+S.filter(s=>s[4]==='spec').length+' specification only, '+S.filter(s=>s[4]==='prop').length+' proposed';
 const fs=document.getElementById('fam');Object.entries(FAM).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;fs.appendChild(o)});

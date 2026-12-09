@@ -15,42 +15,117 @@ window.INV = [
 ['4','Instagram content and publishing','F3','Posts and reels published on my Instagram','contract','Instagram professional account linked to Page; Meta App Review','L','F','F','Starter: posts and images; Runner adds reels; Winner adds avatar videos','Enquiries from Instagram, reel plays, saves'],
 ['5','Facebook Page management','F3','My Facebook Page posts and events stay current','contract','Page access; Meta App Review','L','F','F','Starter: posts; Runner adds events','Enquiries from the Page, reach, event responses'],
 ['8','Video and visual content','F3','Short clips, images and my own avatar videos','contract','Owner consent for photos and likeness; media vendors','L','F','F','Starter: images; Runner: short clips; Winner: avatar and voice','Video-attributed enquiries and view duration'],
-['P3','Local-language engine','F3','Posts and replies in my customers’ language (Marathi, Hindi, English)','prop','Audience language set in the profile','B','B','B','Built in','Share of content in the audience language and engagement uplift'],
 ['P6','Creator, UGC and referral engine','F3','Customers and creators help spread the word','prop','Consent for customer content','N','N','F','Winner only','Referral conversions and consented customer content published'],
 ['6','Google Business Profile','F2','More calls and directions from Google; reviews answered','spec','Verified profile (60+ days) and Google access','L','F','F','Starter: posts, hours, review drafts; Runner: full reviews and insights','Calls and directions a month, review count and stars'],
 ['P4','Listings and citations','F2','My name, address and phone are right across directories','prop','Master record; directory accounts','N','L','F','Runner: main directories; Winner: all','Consistency score and directory coverage'],
-['10','Local SEO','F2','I show up when people search near me','spec','Search Console and website access','N','F','F','Runner and Winner','Local-pack appearances and impressions for target words'],
+['10','Local SEO','F2','I show up when people search near me','spec','Search Console and website access','N','L','F','Runner: Lite until the website basics are done (P7); Winner: full','Local-pack appearances and impressions for target words'],
 ['10b','Generative engine optimisation','F2','AI assistants mention my business','spec','Local SEO content base','N','N','F','Winner only','AI-answer mentions per month'],
 ['P7','Website foundation and landing pages','F2','A site that loads fast and turns visitors into enquiries','prop','Domain and hosting control','N','L','F','Runner: fix basics; Winner: landing page factory','Site health score and landing pages live'],
-['7','WhatsApp business engagement','F4','Customers can reach and be reached on WhatsApp','spec','WhatsApp number, partner route, opt-in','L','F','F','Starter: owner to agent only; Runner and Winner: the business’s own number, capped at ₹50 a month','WhatsApp-originated bookings and review-request conversion'],
+['7','WhatsApp business engagement','F4','Customers can reach and be reached on WhatsApp','spec','WhatsApp number, partner route, opt-in','N','F','F','Runner and Winner: the business’s own number, capped at ₹50 a month (Starter’s owner-to-agent WhatsApp is a platform service, not this skill)','WhatsApp-originated bookings and review-request conversion'],
 ['7b','Lead conversation management','F4','Enquiries get answered quickly and turn into bookings','spec','Message access (Meta review); booking calendar','N','F','F','Runner and Winner','Enquiry-to-booking rate and reply time'],
 ['11','Paid advertising','F4','Boosted posts and ad campaigns that bring enquiries','spec','Ad account, tracking, a place to send people','L','F','F','Starter: one boosted post (₹300 included); Runner and Winner: campaigns (₹500 included)','Cost per enquiry'],
 ['11b','Customer match and audiences','F4','My past customers help find new ones','spec','Consented customer list, DPDP check','N','N','F','Winner only','Match rate and cost per enquiry against cold audiences'],
 ['11c','Dynamic creative optimisation','F4','The best-performing creative wins automatically','spec','Running campaigns with enough volume','N','N','F','Winner only','Winning-creative click rate against control'],
 ['15','Email marketing','F5','Newsletters and offers that bring people back','spec','Sending domain set up; consented list','N','L','F','Runner: simple sends; Winner: sequences','Email-attributed bookings'],
 ['16','Customer lifecycle','F5','Reminders and recalls at the right time','spec','A visit record; consent','N','N','F','Winner only','Repeat-booking rate'],
-['B','Banking-grade practices (NPS, referral, business review)','F5','Feedback, referrals and a monthly review I can trust','spec','A contactable customer base','N','N','F','Winner only','Net promoter score and referral conversions'],
-['P5','Reputation management','F5','A better rating and fast, kind replies to reviews','prop','Review accounts connected','L','F','F','Bundles Google reviews, WhatsApp feedback and crisis alerts','Rating, review velocity and reply time'],
+['B','Feedback and referral (NPS, referral asks)','F5','Customers tell me how I did and bring friends (business review folds into skill 21, journeys into 16, influencer brief into P6, funnel design into 12)','spec','A contactable customer base','N','N','F','Winner only','Net promoter score and referral conversions'],
+['P5','Reputation management','F5','A better rating and fast, kind replies to reviews','prop','Review accounts connected','N','F','F','Bundles Google reviews, WhatsApp feedback and crisis alerts','Rating, review velocity and reply time'],
 ['P8','Booking, payment and catalogue','F5','Customers book and pay in advance','prop','Payment account and KYC','N','N','A','Add-on','Booking completion and paid-in-advance share'],
 ['9','Performance analytics and reporting','F6','I see what worked, in plain words','contract','Channels connected','L','F','F','Starter: monthly summary; Runner: weekly; Winner: full source tracking','Share of enquiries with a known source'],
-['P1','Revenue attribution','F6','I know which rupee became a customer','prop','Weekly owner input, tracking number or booking link','L','F','F','Starter: owner reports bookings weekly; Runner and Winner: tracked','Bookings with a known source and cost per paying customer'],
+['P1','Revenue attribution','F6','I know which rupee became a customer','prop','Weekly owner input, tracking number or booking link','N','F','F','Runner and Winner: tracked (Starter owners report bookings weekly inside the monthly summary, skill 9)','Bookings with a known source and cost per paying customer'],
 ['12','Conversion optimisation','F6','More of my website visitors turn into enquiries','spec','Enough traffic; website edit access','N','N','F','Winner only','Landing-page conversion and click-to-call rate'],
-['P2','Consent and compliance ledger','F7','Every message and post respects consent and the law','prop','Consent captured at every entry point','B','B','B','Built in','Outbound messages with valid consent (target 100%)'],
 ['20','Crisis communications','F7','Fast, careful handling of a bad review or complaint','spec','Monitoring on; escalation contact','A','A','F','Add-on for Starter and Runner','Time to first response and sentiment recovery'],
 ['18','Agency operations','F8','One account for several client businesses','spec','An agency customer','A','A','A','Add-on','Portfolio delivery score'],
 ['19','Multi-location management','F8','Every branch stays consistent and visible','spec','A list of locations','A','A','A','Add-on','Location consistency and per-location Google results'],
 ['P9','Presence builder (guided set-up)','F2','A business with no presence gets a ready checklist and prepared text, images and names; the owner creates the accounts, the agent does the rest','prop','Customer brings their own accounts (Founder rule, 9 Dec 2026)','B','B','B','Built in: the on-ramp','Accounts live and complete within 7 days of sign-up'],
-['P10','Presence repair (fix a thin presence)','F2','Low posting, empty profile fields, no catalogue, slow replies get fixed in order of impact','prop','Profiler gap list; accounts connected','B','B','B','Built in: runs from the profiler’s gap list','Gaps closed from the profiler list in 30 days']
+['P10','Presence repair (fix a thin presence)','F2','Low posting, empty profile fields, no catalogue, slow replies get fixed in order of impact','prop','Profiler gap list; accounts connected','B','B','B','Built in: runs from the profiler’s gap list','Gaps closed from the profiler list in 30 days'],
+['OFR','Offer and pricing advisor (candidate)','F4','I know what offer to run, for whom and at what price, so posts and ads have something worth answering','prop','Service list and prices from the owner; sales history if any','N','L','F','Runner: seasonal offers; Winner: price and package tests','Enquiries per offer and offer conversion rate'],
+['LDS','Local lead sources (candidate)','F4','Enquiries from Justdial, IndiaMART, Sulekha and similar are answered and tracked','prop','Accounts on those directories; listings master record','N','L','F','Runner: tracked; Winner: answered and optimised','Leads answered within an hour and conversion by source']
 ];
 
-/* What each skill needs from other skills (my judgement, for validation). */
+/* What each skill needs from other skills (my judgement, for validation). Required links only. */
 window.NEEDS = {
-'0':[],'P2':[],'1':['0'],'1b':['0'],'P9':['0'],'P10':['0','1b'],'13':['0','1'],'P3':['0'],'P7':['0'],'P8':['0'],'18':['0'],
-'2':['0','1','P3'],'4':['2','1b','8','P2'],'5':['2','1b','P2'],'8':['2','P2'],'6':['0','1b'],'P4':['6','0'],'7':['0','P2','1b'],
-'9':['1b','4','5','6'],'P1':['9','7'],'7b':['7','4','P2'],'11':['2','4','9','P2'],'10':['1','P7','6'],'10b':['10'],
-'11b':['P2','11'],'11c':['11','8'],'15':['P2','0'],'16':['P2','P1','7'],'B':['7','15'],'P5':['6','7'],'P6':['P2','4'],
-'12':['10','P7','9'],'20':['P5','4','5'],'21':['9'],'19':['6']
+'0':[],'1':['0'],'1b':['0'],'P9':['0'],'P10':['0','1b'],'13':['0','1'],'P7':['0'],'P8':['0'],'18':['0'],'OFR':['0','1'],'LDS':['0','P4'],
+'2':['0','1'],'4':['2'],'5':['2'],'8':['2'],'6':['0'],'P4':['6'],'7':['0','1b'],
+'9':['0'],'P1':['9'],'7b':['7'],'11':['0'],'10':['1','P7'],'10b':['10'],
+'11b':['11'],'11c':['11'],'15':['0'],'16':['7'],'B':['15'],'P5':[],'P6':[],
+'12':['P7','9'],'20':[],'21':['9'],'19':['6']
 };
+/* Any-of groups: the skill can start when at least one skill in each group is in place. */
+window.ANY = {
+'2':[['1b','P9','P10']],'4':[['1b','P9','P10']],'5':[['1b','P9','P10']],'6':[['1b','P9','P10']],
+'9':[['4','5','6','7']],'11':[['4','5'],['9','P1']],'7b':[['4','7']],'B':[['7','15']],'P5':[['6','7']],'P6':[['4','5']],'20':[['4','5','6']]
+};
+/* Learns-from links: the monthly improvement loop. A skill reads these results and changes what it does. */
+window.LEARNS = {
+'0':['21'],'1':['21'],'2':['9','P1','13','OFR'],'4':['9','P1'],'5':['9','P1'],'6':['9','P5'],'8':['9'],'11':['9','P1','13','8'],'7b':['9'],'7':['9','P5'],
+'10':['9','6'],'15':['9','P1'],'16':['P1'],'P5':['9'],'P6':['9'],'12':['9'],'P7':['9','12'],'B':['P1'],'OFR':['9','P1'],'LDS':['9','P1'],
+'P4':['6'],'21':['0','1','13','9','P1'],'9':['21'],'P1':['21'],
+'1b':['9'],'13':['9'],'P8':['9'],'18':['9'],'19':['9'],'P9':['9'],'P10':['9','P1']
+};
+
+/* Platform services every skill uses. Roadmap order is decided here and by outside approvals. */
+window.SERVICES = [
+['conn','Connections and vault','Connect buttons, permission tokens, revoke; never passwords','spec','Meta App Review; Google verification'],
+['cons','Consent and compliance ledger','Consent at every entry point, opt-out, quiet hours, domain rules','spec','Counsel advice; DPDP Rules (about May 2027)'],
+['lang','Local-language support','Marathi, Hindi, English drafted natively and checked','spec','Native-speaker sampling'],
+['appr','Approvals and inbox','Approve the exact version; exceptions-only mode; evidence trail','code','None'],
+['sched','Scheduler and publishing queue','Plans, queues and publishes approved items within caps','contract','Platform publishing permissions'],
+['media','Media generation and labels','Images, clips, avatar and voice with AI labels and consent','spec','Vendor accounts; counsel on labels'],
+['obs','Observation tools','Read public pages, posts, reviews, search results, sites and competitors','spec','Terms of each source; cost per read'],
+['asset','Brand and asset library','Logo, colours, voice, photo bank, rejected-draft memory','prop','None'],
+['bench','Benchmark store','Public benchmarks plus each customer’s own history (no cross-customer pooling)','prop','Platform data terms'],
+['notify','Owner channels','Portal, WhatsApp to the owner (WAOOAW’s number), email','contract','WhatsApp account; hours rule']
+];
+window.USES = {
+'0':['obs','appr','notify','conn','bench'],'1':['obs','bench'],'1b':['obs','conn'],'13':['obs','bench'],'21':['bench','appr','notify'],
+'2':['asset','lang','appr','bench','cons'],'4':['sched','media','asset','lang','appr','cons','conn'],'5':['sched','media','asset','lang','appr','cons','conn'],'8':['media','asset','lang','cons','appr'],
+'6':['conn','lang','appr','cons','obs'],'P4':['obs','conn','appr'],'10':['obs','lang','appr'],'10b':['obs','lang'],'P7':['asset','media','appr'],
+'7':['conn','cons','lang','notify','appr'],'7b':['conn','cons','lang','appr','notify'],'11':['conn','media','appr','cons','bench'],'11b':['conn','cons','appr'],'11c':['media','bench','appr'],
+'15':['cons','lang','asset','appr'],'16':['cons','lang','notify','appr'],'B':['cons','lang','notify'],'P5':['conn','lang','appr','cons'],'P8':['conn','appr'],
+'9':['obs','conn','bench','notify'],'P1':['obs','bench'],'12':['obs','appr'],'20':['obs','appr','notify','lang'],'18':['appr','notify'],'19':['conn','appr'],'P6':['cons','media','appr'],
+'P9':['asset','notify','appr'],'P10':['obs','appr','conn'],'OFR':['obs','bench','appr'],'LDS':['conn','cons','appr','notify']
+};
+
+/* What only the owner can give, and how small it can be. */
+window.OWNER = [
+['access','Press Allow on each connection','One tap per channel','Meta, Google, WhatsApp'],
+['approve','Approve drafts and plans','2 to 15 minutes a week, falling as the agent learns','Calendar, posts, replies, ads'],
+['facts','Facts only the owner knows','Hours, prices, events, what never to say; asked once and kept','Profile, Google, offers'],
+['photos','Photos and footage','A few minutes a week, or the agent asks on WhatsApp','Content, reels, Google'],
+['booking','Weekly enquiries and bookings count (or a booking record)','About 1 minute a week','Analytics, attribution, lifecycle'],
+['consent','Customer contact list with consent','One time, with a short declaration','Messaging, email, audiences'],
+['verify','Verification steps (Google postcard, domain, phone)','One time per account','Google, site, accounts'],
+['voice','Own face and voice, with written consent (Winner media)','One recording session','Avatar and voice']
+];
+window.INPUTS = {
+'0':['facts','access'],'1':['facts'],'1b':['access','verify'],'13':['facts'],'21':['approve'],'2':['approve','photos','facts'],'4':['access','approve','photos'],'5':['access','approve','facts'],
+'8':['photos','voice','approve'],'6':['access','verify','facts','approve'],'P4':['facts','verify'],'10':['access'],'P7':['verify','facts'],'7':['access','consent'],'7b':['approve','facts'],
+'11':['approve','access'],'15':['consent','approve'],'16':['booking','consent'],'B':['consent'],'P5':['approve'],'P8':['facts','verify'],'9':['booking','access'],'P1':['booking'],'12':['approve','access'],
+'20':['approve'],'P6':['consent','approve'],'P9':['facts','photos','verify'],'P10':['facts','photos'],'OFR':['facts','booking'],'LDS':['access','facts'],'18':['facts'],'19':['facts'],'10b':[],'11b':['consent'],'11c':['approve']
+};
+
+/* Merged build units: one unit, several levels. Skill pages keep each member. */
+window.UNITS = {
+'4':{name:'Social publishing (Instagram and Facebook)',members:['4','5']},
+'11':{name:'Paid advertising (boost, campaigns, audiences, creative)',members:['11','11b','11c']},
+'10':{name:'Search visibility (local SEO and AI answers)',members:['10','10b']},
+'P5':{name:'Reputation and crisis',members:['P5','20']}
+};
+window.unitOf=function(id){for(const u in UNITS){if(UNITS[u].members.includes(id))return u}return id};
+window.unitName=function(u){return UNITS[u]?UNITS[u].name:(INV.find(r=>r[0]===u)||[])[1]};
+
+/* What changed in critique round 1 (9 Dec 2026). */
+window.CHANGES = [
+'Three kinds of link: needs (with any-of groups), learns from (the improvement loop), and platform services.',
+'Consent (P2) and local language (P3) moved from skills to platform services.',
+'Starter re-cut: now 10 skills in 9 build units (profile and score, set-up health, content calendar, social publishing, images, Google profile basics, monthly summary, one boost). WhatsApp business engagement, reputation and attribution moved to Runner; Starter’s WhatsApp to the owner is a platform service.',
+'Merged into build units: social publishing (4, 5), paid advertising (11, 11b, 11c), search visibility (10, 10b), reputation and crisis (P5, 20).',
+'Local SEO is Lite in Runner until the website basics are done (removes a Full-needs-Lite inversion).',
+'Platform services and owner inputs added as first-class parts of the map.',
+'Candidate skills added: offer and pricing advisor, local lead sources. The asset library became a platform service.',
+'Banking-grade practices bundle split: feedback and referral stays as skill B; the rest folds into 21, 16, P6 and 12.'
+];
 
 /* Fully worked journeys (core six plus profiling). Others are outlines until written. */
 window.FULL = {
@@ -168,7 +243,7 @@ window.FULL = {
 /* The cross-skill journey for one customer over the first 90 days (illustrative). */
 window.RUPALI = [
 ['Day 0 to 1','Know and connect',[['0','Reads her public pages; conversation; first picture'],['P9','Checks which accounts she has; guides the missing ones'],['1b','Lists profile gaps']]],
-['Day 2 to 7','Fix the basics',[['P10','Works through the gap list in order of impact'],['6','Completes her Google profile; asks for verification help'],['P2','Records consent and opt-ins']]],
+['Day 2 to 7','Fix the basics',[['P10','Works through the gap list in order of impact'],['6','Completes her Google profile; asks for verification help']]],
 ['Week 2','Start the rhythm',[['2','First calendar approved'],['4','First posts and a reel go live'],['5','Page posts and an event']]],
 ['Month 1','Measure',[['9','First weekly report: how many enquiries and from where'],['P1','Tracking number or booking link set up']]],
 ['Month 2','Grow enquiries',[['11','First boosted post, then audience change'],['7b','Replies to enquiries get faster'],['P5','Review requests; ratings move']]],
@@ -195,7 +270,7 @@ window.WHY = {
 '6':'Needs the profile facts (hours, services) and a correctly set-up profile.',
 'P4':'Directory listings copy the Google profile as the master record plus the profile.',
 '7':'Needs the profile, consent rules before any message, and set-up of the number and templates.',
-'9':'Reads results from every connected channel, after set-up.',
+'9':'Reads results from any one connected channel (Instagram, Facebook, Google or WhatsApp) and the owner’s weekly numbers.',
 'P1':'Links bookings to sources using the report data and WhatsApp conversations.',
 '7b':'Replies to enquiries that come from WhatsApp and Instagram, within consent rules.',
 '11':'Boosts a proven post from the calendar, needs the Instagram account, measured by analytics, within consent and advertising rules.',
@@ -211,5 +286,7 @@ window.WHY = {
 '12':'Needs traffic from SEO, a site that can be changed, and the analytics to read results.',
 '20':'Needs reputation monitoring and the social channels it speaks on.',
 '21':'Reads a quarter of reporting data.',
-'19':'Each location has its own Google profile.'
+'19':'Each location has its own Google profile.',
+'OFR':'Needs the profile and the maturity score to know what the business sells and where it stands; learns from which offers converted.',
+'LDS':'Needs the profile and the directory listings master record.'
 };

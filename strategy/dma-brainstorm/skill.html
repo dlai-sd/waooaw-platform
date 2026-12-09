@@ -52,17 +52,25 @@ const r=byId[id];
 const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const chip=i=>byId[i]?'<a class="chip" href="skill.html?id='+i+'">'+i+' · '+byId[i][1]+'</a>':'';
 const feeds=INV.filter(x=>(NEEDS[x[0]]||[]).includes(id)).map(x=>x[0]);
+const learnersOf=INV.filter(x=>(LEARNS[x[0]]||[]).includes(id)).map(x=>x[0]);
 const order=INV.map(x=>x[0]);
+const svcName=Object.fromEntries(SERVICES.map(s=>[s[0],s[1]]));
+const ownName=Object.fromEntries(OWNER.map(o=>[o[0],o[1]]));
 function head(){
  const [_,name,fam,out,st,gate,S,R,W,grow,measure]=r;
+ const u=unitOf(id);
  return '<h1>'+id+' · '+name+'</h1><p class="sub"><b>What the owner gets:</b> '+out+'</p>'
+ +(UNITS[u]?'<div class="warn" style="margin:8px 0">Part of the build unit <b>'+UNITS[u].name+'</b> with '+UNITS[u].members.filter(m=>m!==id).map(chip).join(' ')+'. They are one capability at different levels.</div>':'')
  +'<div><span class="pill st-'+st+'">Status today: '+STATUS[st]+'</span><span class="pill st-spec">'+FAM[fam]+'</span>'
  +[['Starter',S],['Runner',R],['Winner',W]].map(([n,d])=>'<span class="pill d'+d+'">'+n+': '+DEPTH[d]+'</span>').join('')+'</div>'
  +'<p class="sub" style="margin-top:6px"><b>Readiness gate:</b> '+gate+'<br><b>How it grows across plans:</b> '+grow+'<br><b>Goal measure:</b> '+measure+'</p>';
 }
 function deps(){
- return '<div class="card"><h2>Needs from other skills</h2>'+((NEEDS[id]||[]).map(chip).join('')||'<span class="chip dim">Nothing: this is a starting skill</span>')+'</div>'
- +'<div class="card"><h2>Feeds these skills</h2>'+(feeds.map(chip).join('')||'<span class="chip dim">Nothing yet</span>')+'</div>';
+ const any=(ANY[id]||[]).map(g=>g.map(chip).join(' <span style="color:#94a3b8">or</span> ')).join('<br>');
+ return '<div class="card"><h2>Needs first (required)</h2>'+((NEEDS[id]||[]).map(chip).join('')||'<span class="chip dim">Nothing required</span>')+(any?'<div style="margin-top:6px"><b>One of:</b><br>'+any+'</div>':'')+'</div>'
+ +'<div class="card"><h2>Learns from (the improvement loop)</h2>'+((LEARNS[id]||[]).map(chip).join('')||'<span class="chip dim">Nothing yet</span>')+'<div style="margin-top:6px;color:#94a3b8;font-size:12px">Each month this skill reads these results and changes what it does.</div></div>'
+ +'<div class="card"><h2>Feeds (they need this skill first)</h2>'+(feeds.map(chip).join('')||'<span class="chip dim">Nothing</span>')+'<div style="margin-top:6px"><b>Read by (learns from it):</b><br>'+(learnersOf.map(chip).join('')||'<span class="chip dim">Nothing</span>')+'</div></div>'
+ +'<div class="card"><h2>Uses (platform services)</h2>'+((USES[id]||[]).map(s=>'<span class="chip dim">'+svcName[s]+'</span>').join('')||'<span class="chip dim">None</span>')+'<div style="margin-top:6px"><b>Owner gives:</b><br>'+((INPUTS[id]||[]).map(o=>'<span class="chip dim">'+ownName[o]+'</span>').join('')||'<span class="chip dim">Nothing extra</span>')+'</div></div>';
 }
 function nav(){
  const k=order.indexOf(id);const p=order[k-1],n=order[k+1];
