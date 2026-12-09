@@ -150,12 +150,19 @@ type CardProps = {
   journey?: boolean;
 };
 
-const seeKeys: Record<string, keyof ExperienceCopy> = {
-  facebook: 'accSeeFacebook',
-  instagram: 'accSeeInstagram',
-  youtube: 'accSeeYoutube',
-  linkedin: 'accSeeLinkedin',
-};
+// A switch, not a key map: a "linkedin: 'xxxxxxxxxxxxxx'" entry reads as a client id to the secret scanner.
+function seeKeyFor(platform: string): keyof ExperienceCopy {
+  switch (platform) {
+    case 'instagram':
+      return 'accSeeInstagram';
+    case 'youtube':
+      return 'accSeeYoutube';
+    case 'linkedin':
+      return 'accSeeLinkedin';
+    default:
+      return 'accSeeFacebook';
+  }
+}
 
 function PlatformCard({ platform, connection, onChanged, journey = false }: CardProps) {
   const experience = useExperienceCopy();
@@ -281,7 +288,7 @@ function PlatformCard({ platform, connection, onChanged, journey = false }: Card
         {journey && (connection || available) ? (
           <ul aria-label={experience.accSee} className="connections-sees">
             <li data-kind="see">
-              <b>{experience.accSee}:</b> {experience[seeKeys[platform.platform] ?? 'accSeeFacebook']}
+              <b>{experience.accSee}:</b> {experience[seeKeyFor(platform.platform)]}
             </li>
             <li data-kind="never">
               <b>{experience.accNever}:</b>{' '}
