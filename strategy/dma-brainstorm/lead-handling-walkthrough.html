@@ -133,7 +133,6 @@ const P={enq:22,conv:33,pkg:20000,away:60,owner:180,agent:1,m1:1.5,m2:1.0};
 const LAB={enq:'Enquiries a month',conv:'Baseline booking rate at owner speed (%)',pkg:'Average package (₹)',away:'Share arriving while the owner is busy (%)',owner:'Owner’s usual reply time (minutes)',agent:'Agent’s reply time (minutes)',m1:'Booking-rate multiplier for a reply in under 5 minutes',m2:'Multiplier for a reply after hours (about 3 hours)'};
 function mult(min){return min<5?P.m1:min<=30?(P.m1+1)/2:min<=240?P.m2:0.6}
 function render2(){
- const base=P.enq*P.conv/100;
  const ownerOnly=P.enq*P.conv/100*mult(P.owner)/mult(P.owner);
  const mixed=P.enq*((1-P.away/100)*P.conv/100+P.away/100*P.conv/100*mult(P.agent)/mult(P.owner));
  const all=P.enq*P.conv/100*mult(P.agent)/mult(P.owner);

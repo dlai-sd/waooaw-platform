@@ -51,8 +51,9 @@ tr.on td{background:rgba(96,165,250,.12)}
 <script>
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
-const id=new URLSearchParams(location.search).get('id')||'2';
-const r=byId[id];
+const wanted=new URLSearchParams(location.search).get('id')||'2';
+const id=INV.map(x=>String(x[0])).find(k=>k===wanted)||'';
+const r=id?byId[id]:undefined;
 const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const chip=i=>byId[i]?'<a class="chip" href="skill.html?id='+i+'">'+i+' · '+byId[i][1]+'</a>':'';
 const feeds=INV.filter(x=>(NEEDS[x[0]]||[]).includes(id)).map(x=>x[0]);
