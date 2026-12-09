@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead handling walkthrough: from the first message to a booked trial</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.ctl{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}button:disabled{opacity:.4;cursor:default}
+.walk{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.chat{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:16px;min-height:420px;max-height:760px;overflow-y:auto}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.msg.a{background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.4)}
+.msg.o{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.4);margin-left:auto}
+.msg.w{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4)}
+.msg small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:3px}
+.silent{background:rgba(167,139,250,.1);border-left:4px solid #8b5cf6;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:1.6;color:#ddd6fe}
+.silent b{color:#c4b5fd}
+.box{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+.box h4{font-size:13.5px;margin-bottom:6px;color:#fff}
+.f{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,.1)}
+.f b{color:#94a3b8;font-weight:600;font-size:11.5px}
+.t{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10px;font-weight:700;margin-left:6px;white-space:nowrap}
+.t.Said{background:rgba(96,165,250,.22);color:#93c5fd}.t.Observed{background:rgba(167,139,250,.25);color:#c4b5fd}.t.Inferred{background:rgba(245,158,11,.22);color:#fbbf24}.t.Owner{background:rgba(34,197,94,.25);color:#4ade80}.t.Missing{background:rgba(148,163,184,.18);color:#94a3b8}
+.clock{font-size:22px;font-weight:800}
+.ok{color:#4ade80}.bad{color:#f87171}.fl{color:#fbbf24}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;font-size:12px}
+.calc label{display:block;color:#94a3b8;margin-bottom:3px}
+input[type=number]{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 8px;font-size:13px;width:90px}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+.chip{display:inline-block;border:1px solid rgba(96,165,250,.5);border-radius:50px;padding:2px 10px;font-size:11.5px;margin:2px 4px 2px 0;text-decoration:none;color:#93c5fd}
+@media(max-width:1000px){.walk{grid-template-columns:1fr}.calc{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="campaign-walkthrough.html">Campaign walkthrough</a><a class="back" href="skill.html?id=7b">Lead handling skill</a>
+<header>
+<h1>Lead handling walkthrough: from the first message to a booked trial</h1>
+<p class="subtitle">The enquiry that the campaign paid for. A bride messages after seeing the ad. The agent replies in under a minute, asks objective questions, answers only from approved facts, offers real slots, hands over to the owner when it must, and records what happened so the next campaign is better.</p>
+</header>
+<div class="warn"><b>Illustrative and unbuilt.</b> The people, prices and times are invented. The rules the agent follows are taken from the research on this hub (WhatsApp, Instagram and consent rules) and are still to be confirmed with counsel and Meta. This walkthrough is also a gap finder; its findings are at the end and in the gap log on the <a href="journey.html">journey map</a>.</div>
+
+<h2 class="sh">1 · The conversation, step by step</h2>
+<div class="ctl"><button class="g" id="prev">← Back</button><button id="next">Next →</button><span id="stepno" style="font-size:13px;color:#94a3b8"></span></div>
+<div class="walk">
+<div class="chat" id="chat"></div>
+<div>
+<div class="box"><h4>Reply clock</h4><div class="clock" id="clock">—</div><div style="font-size:12px;color:#94a3b8" id="clocknote">Target: first reply within 2 minutes, even when the owner is away.</div></div>
+<div class="box"><h4>Contact card <span style="font-weight:400;color:#94a3b8;font-size:11px">Said · Inferred · Observed · Owner</span></h4><div id="card"></div></div>
+<div class="box"><h4>Rules applied this step</h4><div id="rules" style="color:#cbd5e1"></div></div>
+</div>
+</div>
+
+<h2 class="sh">2 · When the agent must hand over to the owner</h2>
+<div class="panel"><table><thead><tr><th>Trigger</th><th>What the agent does</th><th>What the owner sees</th></tr></thead><tbody>
+<tr><td>A request outside the approved price and offer list (extra discount, special terms)</td><td>Tells the customer it will check and comes back the same day; does not guess.</td><td>A one-screen summary and two buttons: approve as asked, or answer.</td></tr>
+<tr><td>A complaint, anger, a health or skin-reaction mention, or a safety question</td><td>Stops selling, apologises briefly, hands over at once.</td><td>An urgent alert on WhatsApp with the thread.</td></tr>
+<tr><td>High-value or unusual booking (large group, destination wedding)</td><td>Qualifies, then offers the owner a call.</td><td>A summary with the value and the questions already answered.</td></tr>
+<tr><td>The agent is unsure, or the customer asks for a person</td><td>Says so plainly and hands over; never bluffs.</td><td>The thread with what was understood and what was not.</td></tr>
+<tr><td>The owner types in the thread</td><td>Mutes itself on that thread until the owner hands it back.</td><td>Normal chat; a “hand back to the assistant” button.</td></tr></tbody></table></div>
+
+<h2 class="sh">3 · Channel rules the agent must respect (to confirm with counsel and Meta)</h2>
+<div class="panel"><table><thead><tr><th>Channel</th><th>Rule from the research</th><th>What the agent does</th></tr></thead><tbody>
+<tr><td>WhatsApp (the business’s own number)</td><td>Free-form replies only within 24 hours of the customer’s last message; after that approved templates (marketing messages cost about ₹0.86 each; the plan cap is ₹50 a month). Opt-in and STOP are required.</td><td>Replies while the window is open; one approved follow-up template at most; stops on STOP.</td></tr>
+<tr><td>Instagram messages</td><td>A reply to a comment on a post can open one private message within 7 days; no marketing blasts.</td><td>Replies inside the open conversation; never starts cold messages.</td></tr>
+<tr><td>Google Business Profile</td><td>The chat and Q&A features were discontinued; calls and direction requests are what remain.</td><td>Counts calls; asks the owner to log outcomes weekly, or uses a tracking number.</td></tr>
+<tr><td>Any channel</td><td>Tell the customer it is an AI assistant; Meta’s AI-provider clause makes WhatsApp for the agent’s own number a risk; healthcare content is restricted.</td><td>First reply discloses the assistant; the portal stays the main channel; no health advice.</td></tr></tbody></table></div>
+
+<h2 class="sh">4 · What speed is worth (change the assumptions)</h2>
+<p class="lead">The multipliers are assumptions, not measured; the pilot owners should supply real numbers. Baseline: Rupali converts about 1 in 3 enquiries with a typical reply time of a few hours.</p>
+<div class="panel"><div class="calc" id="calc"></div>
+<table style="margin-top:14px"><thead><tr><th>Path</th><th>Reply time</th><th>Bookings a month</th><th>Revenue a month</th></tr></thead><tbody id="res"></tbody></table></div>
+
+<h2 class="sh">5 · Gaps this walkthrough found</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Gap</th><th>Why it matters</th><th>Proposed home</th></tr></thead><tbody id="gaps"></tbody></table></div>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const FIELDS=[['name','Name'],['src','Source'],['lang','Language'],['intent','What she wants'],['date','Event date'],['place','Place and zone'],['svc','Service'],['budget','Price signal'],['consent','Consent and window'],['slot','Slot'],['status','Status']];
+const S=[
+{t:'14:07',cl:'14:07',silent:['Ad click from “Trial look” campaign: source tagged to campaign and creative B.','Owner marked away 14:00 to 16:00; reply goes to the agent.','Customer started the chat, so the 7-day Instagram reply window is open.','Language: English with Marathi words.'],c:'Hi, bridal makeup price?',who:'Meera',set:{name:['Meera','Said'],src:['Instagram message from ad “Trial look” (creative B)','Observed'],lang:['English and Marathi','Observed'],intent:['Bridal makeup price','Said'],consent:['Customer-initiated; Instagram window open','Observed']},rules:['Reply within 2 minutes, even while the owner is away','Disclose that this is an AI assistant','Answer prices only from the approved list'],clock:'38 seconds'},
+{a:'Hi Meera! I am Rupali’s AI assistant. Bridal packages run between ₹15,000 and ₹25,000, depending on the look and the venue. Congratulations in advance! What is your wedding date, and where is the venue?',rules:['Price shown as the approved range, not a guess','One objective question at a time (two closely related ones here)'],clock:'38 seconds'},
+{c:'Dec 14, venue in Baner.',who:'Meera',silent:['Baner is inside the core zone (about 8 km): no travel charge.','Dec 14 is 5 weeks away; bridal peak season.','Availability planner: Dec 14 is open; Dec 13 and 15 are held.'],set:{date:['14 December','Said'],place:['Baner: core zone, no travel charge','Inferred'],svc:['Bridal makeup','Inferred'],budget:['Asked for price; range given','Observed']},rules:['Zones come from the profile (core 10 km, reach 30 km, travel charge beyond 25 km)','Slots come from the availability planner, never invented']},
+{a:'Lovely. Dec 14 is open. A trial look first helps most brides, and this month a trial comes with a free skin consult. Would a trial this weekend suit? I can offer Saturday at 11 or Sunday at 4.',rules:['Offer limited to the approved current offer','Two real slots from the planner'],set:{slot:['Offered: Sat 11:00 or Sun 16:00','Observed']}},
+{c:'Can you come to my home? And can I get a discount?',who:'Meera',silent:['Home trial in Baner is allowed at no charge.','Extra discount is outside the approved offer: cannot be granted by the agent.'],rules:['Home visits allowed inside the service area','Anything outside the approved offer goes to the owner']},
+{a:'Home trials in Baner are fine at no travel charge. The offer on now is ₹2,000 off a package if you book within 7 days. For anything extra I will ask Rupali and come back to you today.',w:'Owner alert on WhatsApp: “Meera, bridal, Dec 14, Baner. Wants a home trial Sat 11:00 and an extra discount. Approve, decline or reply.”',rules:['Hand-off summary, not a forwarded thread','The customer is told what happens next and when'],set:{status:['Waiting for the owner on a discount request','Observed']}},
+{o:'Owner (Rupali) in 3 minutes: “No extra discount, but add a free hair trial.”',silent:['Owner decision recorded as a one-time exception for this thread.','The exception is logged so the agent can propose it again only if the owner allows.'],rules:['Owner exceptions are logged and not reused unless the owner says so'],set:{status:['Owner approved: free hair trial added','Owner']}},
+{a:'Good news: Rupali will add a free hair trial to your first trial. Shall I hold Saturday at 11 at your Baner address? I will need your flat details and a number for the reminder.',rules:['Reminder needs a number and clear consent','Hold, not confirm, until the customer says yes']},
+{c:'Yes please. WhatsApp me on this number: 98xxxxxx12. Address below.',who:'Meera',silent:['Consent to WhatsApp contact: recorded with time and wording.','Contact card merged: Instagram thread plus WhatsApp number.','Check: WhatsApp 24-hour window opens when she messages there first.'],set:{consent:['WhatsApp opt-in recorded (Instagram chat, today 14:21)','Said'],slot:['Sat 11:00, Baner home trial (held)','Said'],status:['Booked: trial','Owner']},rules:['Opt-in captured in her words with the time','One contact card across channels','Booking added to the owner’s calendar with the travel time']},
+{a:'Booked: Saturday 11:00, home trial in Baner, with a free skin consult and hair trial. Reminder will come the evening before. Reply STOP any time to stop messages.',rules:['Confirmation with every detail','STOP honoured at once, in minutes','Reminder is a template sent inside consent and quiet hours']},
+{silent:['Alternative path if she goes quiet: one nudge after 24 hours inside the window, one template after 3 days, then stop at 7 days.','Lost-reason question: “Was it price, date or something else?” asked once, kindly.'],rules:['No more than three contacts without a reply','Lost reasons are recorded for learning'],set:{}},
+{silent:['After the trial: outcome recorded (booked package or not), source credited to the ad, reply time and conversion logged.','Learning: median reply time 1 minute; this thread’s source and offer fed back to the campaign and offer skills.'],rules:['Source, reply time and outcome feed attribution and the next campaign','Review request asked after the event, with consent'],set:{status:['Closed: package booked (₹20,000); source: Trial look ad','Owner']}}
+];
+let cur=0;
+function render(){
+ let h='';const facts={};let clk='—';let rules=[];
+ for(let i=0;i<=cur;i++){const s=S[i];
+  if(s.silent)h+='<div class="silent"><b>Agent works silently:</b><br>'+s.silent.map(x=>'• '+x).join('<br>')+'</div>';
+  if(s.c)h+='<div class="msg o"><small>'+(s.who||'Customer')+' · '+(s.t||'')+'</small>'+s.c+'</div>';
+  if(s.o)h+='<div class="msg w"><small>Owner</small>'+s.o+'</div>';
+  if(s.w)h+='<div class="msg w"><small>Alert to owner (WhatsApp)</small>'+s.w+'</div>';
+  if(s.a)h+='<div class="msg a"><small>Assistant</small>'+s.a+'</div>';
+  Object.entries(s.set||{}).forEach(([k,v])=>facts[k]=v);
+  if(s.clock)clk=s.clock;if(s.rules)rules=s.rules;}
+ const ch=document.getElementById('chat');ch.innerHTML=h;ch.scrollTop=ch.scrollHeight;
+ document.getElementById('card').innerHTML=FIELDS.map(([k,l])=>{const v=facts[k];return '<div class="f"><b>'+l+'</b><span>'+(v?v[0]+'<span class="t '+v[1]+'">'+v[1]+'</span>':'<span class="t Missing">Missing</span>')+'</span></div>'}).join('');
+ document.getElementById('clock').textContent=clk;
+ document.getElementById('clock').className='clock '+(clk==='—'?'':'ok');
+ document.getElementById('rules').innerHTML=rules.map(r=>'• '+r).join('<br>');
+ document.getElementById('stepno').textContent='Step '+(cur+1)+' of '+S.length;
+ document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===S.length-1;
+}
+document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render()}};
+document.getElementById('next').onclick=()=>{if(cur<S.length-1){cur++;render()}};
+const P={enq:22,conv:33,pkg:20000,away:60,owner:180,agent:1,m1:1.5,m2:1.0};
+const LAB={enq:'Enquiries a month',conv:'Baseline booking rate at owner speed (%)',pkg:'Average package (₹)',away:'Share arriving while the owner is busy (%)',owner:'Owner’s usual reply time (minutes)',agent:'Agent’s reply time (minutes)',m1:'Booking-rate multiplier for a reply in under 5 minutes',m2:'Multiplier for a reply after hours (about 3 hours)'};
+function mult(min){return min<5?P.m1:min<=30?(P.m1+1)/2:min<=240?P.m2:0.6}
+function render2(){
+ const base=P.enq*P.conv/100;
+ const ownerOnly=P.enq*P.conv/100*mult(P.owner)/mult(P.owner);
+ const mixed=P.enq*((1-P.away/100)*P.conv/100+P.away/100*P.conv/100*mult(P.agent)/mult(P.owner));
+ const all=P.enq*P.conv/100*mult(P.agent)/mult(P.owner);
+ const row=(n,t,b)=>'<tr><td><b>'+n+'</b></td><td>'+t+'</td><td>'+b.toFixed(1)+'</td><td>₹'+Math.round(b*P.pkg).toLocaleString('en-IN')+'</td></tr>';
+ document.getElementById('res').innerHTML=row('Owner replies alone','About '+P.owner+' minutes',ownerOnly)+row('Agent covers the times the owner is busy','1 minute when busy, owner speed otherwise',mixed)+row('Agent replies first on every enquiry','About '+P.agent+' minute',all)
+  +'<tr><td colspan="4" style="color:#94a3b8">Assumptions only: a reply within 5 minutes lifts the booking rate by the first multiplier; the multipliers are placeholders to be measured with pilot owners, and the real effect varies by business and season.</td></tr>';
+}
+document.getElementById('calc').innerHTML=Object.keys(P).map(k=>'<div><label>'+LAB[k]+'</label><input type="number" step="any" id="p_'+k+'" value="'+P[k]+'"></div>').join('');
+Object.keys(P).forEach(k=>document.getElementById('p_'+k).oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){P[k]=v;render2()}});
+const G=[
+['Unified inbox and contact record','One person writes on Instagram, then WhatsApp, then calls. Without one thread the agent repeats questions and loses the source.','New platform service (added to the map), with owner take-over and mute'],
+['Availability and travel planner','A slot offer needs the owner’s hours, travel time and bookings. Booking and payment is only an add-on.','Candidate skill AVL (added); 7b can start on AVL or booking'],
+['Approved price and rules list','Price, offer and travel-charge answers must come from one approved list; anything else goes to the owner.','Held in the profile and brand kit'],
+['Channel rules','WhatsApp 24-hour window and templates, Instagram private-reply window, discontinued Google chat: each channel has a different legal reply route.','Consent and policy services pick the allowed route'],
+['AI disclosure and the WhatsApp AI-provider clause','Customers must know it is an assistant; the agent’s own WhatsApp number carries Meta policy risk.','Disclosure line in every first reply; portal stays primary'],
+['Spam, fake and abusive messages','They waste the owner’s time and the message cap.','Triage and block rules in the lead skill'],
+['Lost-lead reasons and win-back','The best learning is in the leads that did not book; nothing captures it.','Lost reason feeds attribution; win-back in lifecycle (16) with consent'],
+['Owner take-over','The owner must be able to take any thread at once and the agent must stop.','Unified inbox behaviour']
+];
+document.getElementById('gaps').innerHTML=G.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+g[0]+'</b></td><td>'+g[1]+'</td><td>'+g[2]+'</td></tr>').join('');
+render();render2();
+</script>
+</body>
+</html>

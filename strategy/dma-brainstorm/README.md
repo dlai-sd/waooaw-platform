@@ -19,5 +19,6 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [critique-round-1.html](critique-round-1.html) | Self-critique of the skill map and packages: ranked findings and four decisions |
 | [content-studio-walkthrough.html](content-studio-walkthrough.html) | Granular content production walkthrough (theme, script, storyboard, preview, final) with a credit calculator and the gaps it found |
 | [campaign-walkthrough.html](campaign-walkthrough.html) | Campaign and ads walkthrough: offer to closing report, readiness check, test-small-then-scale what-if, gaps found |
+| [lead-handling-walkthrough.html](lead-handling-walkthrough.html) | Lead handling walkthrough: first message to booked trial, hand-over rules, channel rules, speed what-if, gaps found |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.

@@ -45,6 +45,7 @@ window.INV = [
 ['BR','Brand identity kit (candidate)','F2','Name, logo, colours, voice and templates so everything made for me looks like one brand','prop','Owner facts and any existing logo; approval of the kit','B','F','F','Built in for every plan (captured during set-up); Runner: refresh; Winner: full kit and template library','Brand consistency score across posts and profiles'],
 ['PR','Print and offline collateral (candidate)','F3','Visiting cards, pamphlets, flyers, banners and QR codes in my brand, ready for a printer','prop','Brand kit; owner’s printing choice (no print API: designs are handed over)','N','L','F','Runner: card and flyer templates; Winner: campaign print sets with tracking QR codes','Offers redeemed or enquiries traced to a print piece'],
 ['CMP','Campaign manager (candidate)','F4','One campaign from offer to results: goal, audience zones, channels, budget, timeline, readiness check, stop rules and a closing report, so every channel tells the same story','prop','An approved theme and at least one connected channel','N','F','F','Runner: one campaign at a time on organic and boost; Winner: parallel campaigns across social, ads, email and print','Enquiries and cost per enquiry against the campaign goal, and share of campaigns that met it'],
+['AVL','Availability and travel planner (candidate)','F4','Enquirers are offered real slots that respect my working hours, travel time and bookings, so no double-booking and no wasted trips','prop','Owner’s weekly availability, travel buffer and the places she serves','N','L','F','Runner: weekly availability and simple slots; Winner: travel-aware routing and holds','Slots offered that were kept, and double-bookings avoided'],
 ['OFR','Offer and pricing advisor (candidate)','F4','I know what offer to run, for whom and at what price, so posts and ads have something worth answering','prop','Service list and prices from the owner; sales history if any','N','L','F','Runner: seasonal offers; Winner: price and package tests','Enquiries per offer and offer conversion rate'],
 ['LDS','Local lead sources (candidate)','F4','Enquiries from Justdial, IndiaMART, Sulekha and similar are answered and tracked','prop','Accounts on those directories; listings master record','N','L','F','Runner: tracked; Winner: answered and optimised','Leads answered within an hour and conversion by source']
 ];
@@ -53,7 +54,7 @@ window.INV = [
 window.NEEDS = {
 '0':[],'1':['0'],'1b':['0'],'P9':['0'],'P10':['0','1b'],'13':['0','1'],'P7':['0'],'P8':['0'],'18':['0'],'OFR':['0','1'],'LDS':['0','P4'],
 '2':['0','1','TH'],'4':['2'],'5':['2'],'8':['2','SB','BR'],'6':['0'],'P4':['6'],'7':['0','1b'],
-'TH':['0','1'],'SP':['TH','BR'],'SB':['SP'],'BR':['0'],'PR':['BR','0'],'CMP':['TH'],
+'TH':['0','1'],'SP':['TH','BR'],'SB':['SP'],'BR':['0'],'PR':['BR','0'],'CMP':['TH'],'AVL':['0'],
 '9':['0'],'P1':['9'],'7b':['7'],'11':['0'],'10':['1','P7'],'10b':['10'],
 '11b':['11'],'11c':['11'],'15':['0'],'16':['7'],'B':['15'],'P5':[],'P6':[],
 '12':['P7','9'],'20':[],'21':['9'],'19':['6']
@@ -61,11 +62,11 @@ window.NEEDS = {
 /* Any-of groups: the skill can start when at least one skill in each group is in place. */
 window.ANY = {
 '2':[['1b','P9','P10']],'CMP':[['4','5','11','15']],'4':[['1b','P9','P10']],'5':[['1b','P9','P10']],'6':[['1b','P9','P10']],
-'9':[['4','5','6','7']],'11':[['4','5'],['9','P1']],'7b':[['4','7']],'B':[['7','15']],'P5':[['6','7']],'P6':[['4','5']],'20':[['4','5','6']]
+'9':[['4','5','6','7']],'11':[['4','5'],['9','P1']],'7b':[['4','7'],['AVL','P8']],'B':[['7','15']],'P5':[['6','7']],'P6':[['4','5']],'20':[['4','5','6']]
 };
 /* Learns-from links: the monthly improvement loop. A skill reads these results and changes what it does. */
 window.LEARNS = {
-'0':['21'],'1':['21'],'2':['9','P1','13','OFR'],'TH':['9','P1','13','OFR','21'],'CMP':['9','P1','13','OFR','TH'],'11':['9','P1','13','8','CMP'],'SP':['9','TH'],'SB':['9','SP'],'BR':['9'],'PR':['9','P1'],'4':['9','P1'],'5':['9','P1'],'6':['9','P5'],'8':['9'],'7b':['9'],'7':['9','P5'],
+'0':['21'],'1':['21'],'2':['9','P1','13','OFR'],'TH':['9','P1','13','OFR','21'],'CMP':['9','P1','13','OFR','TH'],'11':['9','P1','13','8','CMP'],'SP':['9','TH'],'SB':['9','SP'],'BR':['9'],'PR':['9','P1'],'4':['9','P1'],'5':['9','P1'],'6':['9','P5'],'8':['9'],'7b':['9','P1'],'AVL':['9'],'7':['9','P5'],
 '10':['9','6'],'15':['9','P1'],'16':['P1'],'P5':['9'],'P6':['9'],'12':['9'],'P7':['9','12'],'B':['P1'],'OFR':['9','P1'],'LDS':['9','P1'],
 'P4':['6'],'21':['0','1','13','9','P1'],'9':['21'],'P1':['21'],
 '1b':['9'],'13':['9'],'P8':['9'],'18':['9'],'19':['9'],'P9':['9'],'P10':['9','P1']
@@ -84,7 +85,8 @@ window.SERVICES = [
 ['bench','Benchmark store','Public benchmarks plus each customer’s own history (no cross-customer pooling)','prop','Platform data terms'],
 ['notify','Owner channels','Portal, WhatsApp to the owner (WAOOAW’s number), email','contract','WhatsApp account; hours rule'],
 ['credit','Credit guard and cost ladder','Shows the cost of every generation before it runs, forces idea, then sketch, then cheap preview, then final render, applies per-customer and per-skill caps and reports credits used','prop','Vendor price lists; rates and caps on the Pricing screen (WC-174)'],
-['policy','Policy and claims checker','Checks ads, posts, scripts and messages against platform rules, the domain’s allowed claims (health, cosmetic, financial), age rules and consent before the owner is asked to approve','prop','Platform policy changes; counsel advice']
+['policy','Policy and claims checker','Checks ads, posts, scripts and messages against platform rules, the domain’s allowed claims (health, cosmetic, financial), age rules and consent before the owner is asked to approve','prop','Platform policy changes; counsel advice'],
+['inbox','Unified inbox and contact record','One conversation thread and contact card per person across Instagram, Facebook, WhatsApp, calls and directories, with source, consent, history, owner take-over and mute','prop','Each channel’s messaging permissions (Meta review, WhatsApp partner)']
 ];
 window.USES = {
 '0':['obs','appr','notify','conn','bench'],'1':['obs','bench'],'1b':['obs','conn'],'13':['obs','bench'],'21':['bench','appr','notify'],
@@ -126,7 +128,9 @@ window.UNITS = {
 Object.assign(USES,{'TH':['obs','bench','asset','lang','appr'],'SP':['asset','lang','appr','credit'],'SB':['media','asset','appr','credit'],'BR':['media','asset','appr','credit','obs'],'PR':['media','asset','appr','credit']});
 Object.assign(INPUTS,{'TH':['facts','approve'],'SP':['approve'],'SB':['approve'],'BR':['facts','photos','approve'],'PR':['facts','approve']});
 Object.keys(USES).forEach(k=>{if(USES[k].includes('media')&&!USES[k].includes('credit'))USES[k].push('credit')});
-Object.assign(USES,{'CMP':['obs','bench','appr','policy','notify']});
+Object.assign(USES,{'CMP':['obs','bench','appr','policy','notify'],'AVL':['conn','appr','notify']});
+Object.assign(INPUTS,{'AVL':['facts','booking']});
+['7','7b','LDS','P5','16'].forEach(k=>{if(USES[k]&&!USES[k].includes('inbox'))USES[k].push('inbox')});
 Object.assign(INPUTS,{'CMP':['facts','approve','booking']});
 Object.keys(USES).forEach(k=>{if(USES[k].includes('cons')&&!USES[k].includes('policy'))USES[k].push('policy')});
 window.unitOf=function(id){for(const u in UNITS){if(UNITS[u].members.includes(id))return u}return id};
@@ -312,7 +316,8 @@ window.WHY = {
 'SB':'A storyboard needs an approved script; it learns from how often the final render was accepted first time.',
 'BR':'A brand kit starts from what the owner already has and states; it is checked against how consistent the output is.',
 'PR':'Print pieces use the brand kit; tracking QR codes feed attribution.',
-'CMP':'A campaign needs an approved theme and at least one channel to run through; it reads results and the offer advisor to decide the next campaign.'
+'CMP':'A campaign needs an approved theme and at least one channel to run through; it reads results and the offer advisor to decide the next campaign.',
+'AVL':'Slots come from the owner’s availability and the places she serves (profile); it learns from slots kept and missed.'
 };
 
 /* Gaps found by walkthroughs. Every walkthrough must end by adding rows here. */
@@ -331,5 +336,13 @@ window.GAPS = [
 ['9 Dec 2026','Campaign and ads walkthrough','At ₹300 to ₹500 a month a pure A/B test is statistically too small to pick winners','Use free organic results as the pre-test, boost the best organic post, test two variants at most, treat results as directional'],
 ['9 Dec 2026','Campaign and ads walkthrough','A launch needs a readiness check: a destination (WhatsApp click, call, booking), tracking, a linked Page and a funded cap','Readiness checklist inside the campaign manager; tracking source feeds attribution (P1)'],
 ['9 Dec 2026','Campaign and ads walkthrough','Enquiries that arrive from an ad need a reply path within minutes, or the spend is wasted','Hand-off to lead conversation management (7b) with a reply-time target; flagged as a dependency in the campaign readiness check'],
-['9 Dec 2026','Campaign and ads walkthrough','Showing the owner spend and results without a bill, and without breaking “customer pays nothing”','Report spend as “included boost used” inside the plan; open question for pricing']
+['9 Dec 2026','Campaign and ads walkthrough','Showing the owner spend and results without a bill, and without breaking “customer pays nothing”','Report spend as “included boost used” inside the plan; open question for pricing'],
+['9 Dec 2026','Lead handling walkthrough','The same person writes on Instagram, then WhatsApp, then calls; without one thread and one contact card the agent repeats questions and loses the source','New platform service: unified inbox and contact record, with owner take-over and mute'],
+['9 Dec 2026','Lead handling walkthrough','Offering a slot needs the owner’s availability, working hours, travel time and existing bookings; booking and payment (P8) is only an add-on','Added availability and travel planner (AVL) as a candidate; 7b can start on AVL or P8'],
+['9 Dec 2026','Lead handling walkthrough','Price and travel-charge answers must come from an approved list, with a rule for anything outside it','Approved price and rules list kept in the profile and brand kit; anything outside goes to the owner'],
+['9 Dec 2026','Lead handling walkthrough','Each channel has its own reply rules (WhatsApp 24-hour window and templates, Instagram private reply within 7 days, Google chat discontinued)','Channel rules held in the consent and policy services; the agent picks the allowed route'],
+['9 Dec 2026','Lead handling walkthrough','Customers must be told they are talking to an AI assistant, and Meta’s AI-provider clause makes WhatsApp a risk for the agent’s own number','Disclosure line in every first reply; portal stays primary (see the Go / No-Go register)'],
+['9 Dec 2026','Lead handling walkthrough','Spam, fake and competitor enquiries and abusive messages need a guard so they do not eat the owner’s time or the message cap','Triage and block rules in the lead skill; counted against the ₹50 cap only when sent'],
+['9 Dec 2026','Lead handling walkthrough','Lost leads carry the most learning (why they did not book) but nothing captures the reason or runs a respectful win-back','Lost-reason capture feeds attribution and learning; win-back runs in customer lifecycle (16) with consent'],
+['9 Dec 2026','Lead handling walkthrough','The owner must be able to take over any thread at once and the agent must stop; no other skill models this','Take-over and mute in the unified inbox']
 ];
