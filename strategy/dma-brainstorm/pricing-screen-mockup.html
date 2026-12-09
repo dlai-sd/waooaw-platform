@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Founder pricing screen mock-up: price per skill and per package with guidance</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1700px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:18px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:5px 7px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12px;vertical-align:middle;line-height:1.4}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0}
+th.g{text-align:center;border-left:2px solid rgba(148,163,184,.3)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.sep{border-left:2px solid rgba(148,163,184,.25)}
+tr.cap td{background:rgba(96,165,250,.08);font-weight:700;color:#93c5fd;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10px;font-weight:700;white-space:nowrap}
+.dF{background:rgba(34,197,94,.2);color:#4ade80}.dL{background:rgba(245,158,11,.2);color:#fbbf24}.dB{background:rgba(96,165,250,.2);color:#93c5fd}.dA{background:rgba(167,139,250,.22);color:#c4b5fd}.dN{background:rgba(148,163,184,.12);color:#64748b}
+.st-code,.st-contract{background:rgba(245,158,11,.2);color:#fbbf24}.st-spec,.st-prop{background:rgba(239,68,68,.18);color:#f87171}
+input.pr{background:#0b1220;color:#fff;border:1px solid rgba(148,163,184,.35);border-radius:6px;padding:4px 6px;font-size:12px;width:74px;text-align:right}
+input.pr.low{border-color:#f87171;color:#f87171}
+.guid{color:#fbbf24;font-weight:600}
+.ctl{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.ctl label{display:block;color:#94a3b8;font-size:11.5px;margin-bottom:3px}
+.ctl input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 8px;font-size:13px;width:90px}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:7px 16px;font-size:12.5px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:rgba(15,23,42,.7);border:2px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h3{font-size:16px;color:#fff;margin-bottom:4px}
+.big{font-size:24px;font-weight:800}
+.ok{color:#4ade80}.bad{color:#f87171}
+.rec{color:#94a3b8;font-size:11px}
+textarea{width:100%;height:150px;background:#0b1220;color:#cbd5e1;border:1px solid rgba(148,163,184,.3);border-radius:10px;padding:10px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="cost-estimator.html">Cost estimator</a><a class="back" href="package-design.html">Package design</a><a class="back" href="journey.html">Journey map</a>
+<header>
+<h1>Founder pricing screen mock-up: price per skill and per package, with guidance</h1>
+<p class="subtitle">An extension to the Founder pricing screen: every skill gets a price in each package, next to the guidance price derived from the reverse-journey estimate, and the package price is checked against the margin floor. Edit any price and the package totals update.</p>
+</header>
+<div class="warn"><b>Mock-up only: no code was written for the real screen.</b> Today’s screen builds a package from resource components (a recipe over catalogue threads). This view sits above it: a skill’s recipe is its resource use per month (last column), so a skill price maps onto the components that already exist. Building it in the web app needs your explicit authorization to start implementation. Numbers come from the <a href="cost-estimator.html">cost estimator</a> (my estimates, 1,000 simulated months, plus the buffer).</div>
+
+<h2 class="sh">1 · How the guidance is derived</h2>
+<div class="ctl"><div><label>Margin floor (%)</label><input id="floor" type="number" value="55"></div><div><label>Buffer (%)</label><input id="buf" type="number" value="50"></div><div><label>GST (%)</label><input id="gst" type="number" value="18"></div><button id="reset" class="g">Reset every price to guidance</button><button id="cand" class="g">Package prices: ₹999 / ₹1,999 / ₹3,499</button><button id="spec" class="g">Package prices: ₹1,499 / ₹2,499 / ₹3,999</button></div>
+<p class="lead"><b>Guidance price</b> = simulated monthly platform cost of the skill × (1 + buffer) ÷ (1 − margin floor) × (1 + GST), rounded up to ₹5. It is an estimate to guide you, not a price list; the yellow column is the guidance, the box beside it is your price. A price below the guidance turns red, because it falls under the floor.</p>
+
+<h2 class="sh">2 · Price book by skill</h2>
+<div class="panel"><table id="book"></table></div>
+
+<h2 class="sh">3 · Package totals and the check against the floor</h2>
+<div class="cards" id="pk"></div>
+
+<h2 class="sh">4 · Export (what this view would save)</h2>
+<div class="panel"><textarea id="exp" readonly></textarea><p class="lead" style="margin-top:8px">The Founder’s prices as JSON, for the pricing draft. Nothing is saved anywhere by this mock-up.</p></div>
+
+<h2 class="sh">5 · What the real screen would need</h2>
+<ul class="tight"><li><b>Skill price book tab</b> beside Components and Review and sale, one row per skill, three plan groups, guidance column fed by the estimator, availability shown as the screen does today (a skill that is not released cannot go on sale).</li>
+<li><b>Recipe link:</b> each skill row points to the components it uses (reads, model calls, images, clips, avatar, messages), so editing a component rate refreshes the guidance.</li>
+<li><b>Package summary:</b> sum of skills, built-in skills, platform share, package price, bundle discount, margin against the floor, the top-up pack (25% of the hire price) and the included boost.</li>
+<li><b>Guard rails:</b> the Founder authorises a price; a price under the floor needs an explicit override reason; every change is recorded with the guidance in force at the time.</li>
+<li><b>Decisions for you:</b> whether prices are shown to customers per skill or only per package (my advice: only per package, with the skill list), and whether the included boost sits inside a skill or as a package line (here: inside skill 11).</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="cost-model.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const {P0,V,X,DEPTH,KEYS,UNIT,NAME,PLAN,simulate}=COST;
+const base=Object.assign({},P0);const R=simulate(base);
+const f0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const up5=n=>Math.ceil(n/5)*5;
+const pkgRound=n=>Math.ceil(n/50)*50-1;
+let F={},PK={};
+function cfg(){return {floor:+$('floor').value||55,buf:+$('buf').value||0,gst:+$('gst').value||0}}
+const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
+function costFor(id,pl,c){
+ const row=byId[id];const d=row[pl[2]];
+ let p50=null;
+ if(d==='F'||d==='L'||d==='B'){p50=R[pl[0]].perSkill[id]}
+ else if(d==='A'){const v=Object.assign({},V[id]||{},(X[id]||{})[pl[0]]||{});p50=KEYS.reduce((s,k)=>s+(v[k]||0)*base[UNIT[k]],0)}
+ if(p50==null)return null;
+ let cost=p50*(1+c.buf/100);
+ if(id==='11')cost+=base[pl[4]];
+ return cost;
+}
+const guide=(cost,c)=>up5(cost/(1-c.floor/100)*(1+c.gst/100));
+function recipe(id){const v=V[id]||{};return KEYS.filter(k=>v[k]).map(k=>v[k]+' '+NAME[k].replace('observation ','').replace(' 1,000 characters',' k-chars')).join(' · ')||'—'}
+function init(){const c=cfg();F={};PLAN.forEach(pl=>{F[pl[0]]={};INV.forEach(r=>{const cost=costFor(r[0],pl,c);const d=r[pl[2]];if(cost!=null&&(d==='F'||d==='L'||d==='A'))F[pl[0]][r[0]]=guide(cost,c)})});PK={};PLAN.forEach(pl=>PK[pl[0]]=null)}
+function draw(){
+ const c=cfg();
+ let h='<thead><tr><th rowspan="2">Skill</th><th rowspan="2">Sale status</th>'+PLAN.map(p=>'<th class="g" colspan="3">'+p[1]+'</th>').join('')+'<th rowspan="2">Recipe (resource use a month, at full depth)</th></tr><tr>'+PLAN.map(()=>'<th class="n">Cost est.</th><th class="n">Guidance</th><th class="n">Your price</th>').join('')+'</tr></thead><tbody>';
+ const fams=Object.keys(FAM);
+ fams.forEach(fm=>{const rows=INV.filter(r=>r[2]===fm);if(!rows.length)return;
+  h+='<tr class="cap"><td colspan="'+(3+PLAN.length*3)+'">'+FAM[fm]+'</td></tr>';
+  rows.forEach(r=>{const id=r[0];
+   h+='<tr><td><b>'+id+'</b> · '+r[1]+'</td><td><span class="pill st-'+r[4]+'">'+(['code','contract'].includes(r[4])?'Partly built':'Not built: cannot be sold yet')+'</span></td>';
+   PLAN.forEach(pl=>{const d=r[pl[2]];const cost=costFor(id,pl,c);const g=cost==null?null:guide(cost,c);
+    h+='<td class="n sep"><span class="pill d'+d+'">'+({F:'Full',L:'Lite',B:'Built in',A:'Add-on',N:'—'}[d])+'</span> '+(cost==null?'':f0(cost))+'</td>';
+    if(d==='F'||d==='L'||d==='A'){const v=F[pl[0]][id];h+='<td class="n guid">'+f0(g)+'</td><td class="n"><input class="pr '+(v<g?'low':'')+'" data-p="'+pl[0]+'" data-s="'+id+'" value="'+v+'"></td>'}
+    else if(d==='B'){h+='<td class="n" colspan="2" style="color:#93c5fd">in platform share</td>'}
+    else{h+='<td class="n" colspan="2" style="color:#475569">not in plan</td>'}
+   });
+   h+='<td class="rec">'+recipe(id)+'</td></tr>'})});
+ h+='</tbody>';$('book').innerHTML=h;
+ document.querySelectorAll('input.pr').forEach(el=>el.onchange=el.oninput=()=>{const v=parseFloat(el.value);if(isNaN(v)||v<0)return;F[el.dataset.p][el.dataset.s]=v;totals(false)});
+ totals(true);
+}
+function totals(redrawInputsLow){
+ const c=cfg();
+ const out=PLAN.map(pl=>{const ids=Object.keys(F[pl[0]]).filter(id=>byId[id][pl[2]]!=='A');
+  const sumSkills=ids.reduce((s,id)=>s+F[pl[0]][id],0);
+  const builtIn=INV.filter(r=>r[pl[2]]==='B').reduce((s,r)=>s+(costFor(r[0],pl,c)||0),0);
+  const share=builtIn+base.infra;
+  const sharePrice=up5(share/(1-c.floor/100)*(1+c.gst/100));
+  const parts=sumSkills+sharePrice;
+  const costAll=ids.reduce((s,id)=>s+costFor(id,pl,c),0)+share;
+  if(PK[pl[0]]==null)PK[pl[0]]=pkgRound(parts);
+  const price=PK[pl[0]];const net=price/(1+c.gst/100);const margin=(net-costAll)/net*100;const disc=(1-price/parts)*100;
+  return {pl,ids,sumSkills,share,sharePrice,parts,costAll,price,net,margin,disc,fit:pkgRound(costAll/(1-c.floor/100)*(1+c.gst/100)),c};});
+ $('pk').innerHTML=out.map(o=>'<div class="card"><h3>'+o.pl[1]+'</h3>'
+  +'<div>Skills priced: <b>'+o.ids.length+'</b> · sum of skill prices <b>'+f0(o.sumSkills)+'</b><br>Built-in skills and platform share: cost <b>'+f0(o.share)+'</b> → guidance price <b>'+f0(o.sharePrice)+'</b><br>Sum of parts: <b>'+f0(o.parts)+'</b></div>'
+  +'<div style="margin:8px 0">Package price (incl. GST): <input class="pr" data-k="'+o.pl[0]+'" value="'+o.price+'" style="width:90px"> <span class="rec">fits the floor from '+f0(o.fit)+'</span></div>'
+  +'<div class="big '+(o.margin>=o.c.floor?'ok':'bad')+'">'+o.margin.toFixed(0)+'% margin</div><div class="rec">platform cost with buffer '+f0(o.costAll)+' against '+f0(o.net)+' before GST; floor '+o.c.floor+'%</div>'
+  +'<div style="margin-top:6px">Bundle discount against the sum of parts: <b>'+o.disc.toFixed(0)+'%</b><br>Top-up pack (25% of the hire price): <b>'+f0(o.price*0.25)+'</b><br>Included boost: <b>'+f0(base[o.pl[4]])+'</b> (inside skill 11)</div></div>').join('');
+ document.querySelectorAll('#pk input.pr').forEach(el=>el.onchange=el.oninput=()=>{const v=parseFloat(el.value);if(isNaN(v)||v<0)return;PK[el.dataset.k]=v;totals(false)});
+ const ex={decidedOn:'draft, not saved',marginFloorPct:c.floor,bufferPct:c.buf,gstPct:c.gst,packages:{}};
+ out.forEach(o=>{ex.packages[o.pl[1]]={packagePriceInclGst:o.price,topUpPack:Math.round(o.price*0.25),marginPct:Math.round(o.margin),skillPrices:Object.fromEntries(Object.entries(F[o.pl[0]]).map(([id,v])=>[id,v]))}});
+ $('exp').value=JSON.stringify(ex,null,2);
+}
+['floor','buf','gst'].forEach(id=>$(id).onchange=$(id).oninput=()=>{init();draw()});
+$('reset').onclick=()=>{init();draw()};
+$('cand').onclick=()=>{PK={S:999,R:1999,W:3499};totals(false)};
+$('spec').onclick=()=>{PK={S:1499,R:2499,W:3999};totals(false)};
+init();draw();
+</script>
+</body>
+</html>

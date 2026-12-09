@@ -25,5 +25,6 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [api-mesh-blueprint.html](api-mesh-blueprint.html) | API mesh blueprint: DMA as a separate image working with the platform; 14 API groups, three flows, eleven rules, built from the skill data and a code survey |
 | [mesh-contracts-level-1.html](mesh-contracts-level-1.html) | First-level contracts for the observation gateway, consent and policy API and credit guard: JSON scenarios, checks, errors, conformance cases |
 | [cost-estimator.html](cost-estimator.html) | Reverse-journey cost estimator: per-skill monthly activity, simulation with 50% buffer, plan budgets and allowances, price that fits the margin floor, sensitivity; records the 9 Dec Founder decisions on read budget, top-up and rule-set ownership |
+| [pricing-screen-mockup.html](pricing-screen-mockup.html) | Mock-up of a Founder pricing screen extension: price per skill and per package, a guidance column from the estimator, package margin check, top-up pack, JSON export; shared model in `cost-model.js` |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.
