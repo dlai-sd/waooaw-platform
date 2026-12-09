@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Critique round 1: the skill map, packages and dependencies</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.55}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.sev{display:inline-block;padding:2px 10px;border-radius:50px;font-size:11px;font-weight:800;white-space:nowrap}
+.A{background:rgba(239,68,68,.25);color:#f87171}.B{background:rgba(245,158,11,.25);color:#fbbf24}.C{background:rgba(148,163,184,.2);color:#cbd5e1}
+.dec{border-left:4px solid #60a5fa;background:rgba(96,165,250,.08);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.7}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="package-design.html">Package design</a>
+<header>
+<h1>Critique round 1: the skill map, packages and dependencies</h1>
+<p class="subtitle">A hostile review of my own work from 9 Dec 2026, so you review decisions, not 35 rows. Findings are ranked; each has the evidence, why it matters and the fix. Several numbers below are computed from the data file.</p>
+</header>
+<div class="warn"><b>Verdict in one line:</b> the map is a good first inventory, but it is a forward-only checklist of 35 skills, which is the wrong shape for a product whose core promise is <i>improvement</i>. Seven things should change before anyone relies on it. No fix is applied yet; I am asking for four decisions at the end.</div>
+
+<h2 class="sh">1 · Findings, most serious first</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Sev.</th><th>Finding</th><th>Evidence</th><th>Why it matters</th><th>Fix</th></tr></thead><tbody>
+<tr><td>1</td><td><span class="sev A">A</span></td><td><b>The graph has no improvement loop.</b> Every link says “needs first”. Nothing says “learns from”.</td><td>70 links, 0 feedback links. Analytics (9) is a dead end for content (2), ads (11) and strategy (21), yet the whole standard says Improve is the major dimension.</td><td>A one-way graph describes how to start a skill, not how it gets better. Roadmap and goal-setting built on it would plan launch order but not the improvement cycle.</td><td>Model three kinds of link: <b>needs</b> (readiness), <b>learns from</b> (the monthly improvement loop: 9 and P1 to 2, 4, 5, 11; 13 to 2 and 11c; 21 to 0), and <b>uses a platform service</b>. Draw the loop on the map.</td></tr>
+<tr><td>2</td><td><span class="sev A">A</span></td><td><b>The map hides the real dependencies: platform capabilities and owner inputs.</b></td><td>Skills are modelled as depending only on skills. But the 90% AI standard needs tools to observe (web reader, social and review readers, search checker, site audit, competitor reader), and many gates are the owner’s action (5 gates) or an outside approval (6 gates).</td><td>The roadmap is decided by platform capabilities and outside approvals, not by skill order. A skill “ready” on the map can still have no tool to see the world.</td><td>Add two layers: a <b>platform services list</b> (connections and vault, consent, approvals and inbox, scheduler, media generation, observation tools, benchmark store, notifications) and an <b>owner inputs list</b> (photos, consent list, booking record, weekly numbers). Each skill lists which it uses.</td></tr>
+<tr><td>3</td><td><span class="sev A">A</span></td><td><b>Starter is overloaded.</b></td><td>Starter has 17 skills; the DMA spec’s Starter has about 8 (skills 0, 1, 2, 4 to 8). Of my 17, 10 are still specification only or proposed; only 3 have any code.</td><td>A ₹999 to ₹1,499 plan cannot carry 17 skills’ cost, owner approvals and build. It also promises things that do not exist.</td><td>Re-cut Starter to about 8 outcomes (profile and score, set-up health, content calendar, Instagram and Facebook posts, Google profile basics, monthly summary, a single boost). Move Lite versions of the rest to Runner or offer as upgrades. Define “Lite” in one sentence.</td></tr>
+<tr><td>4</td><td><span class="sev A">A</span></td><td><b>35 skills is a builder’s list, not what a customer buys.</b></td><td>Several are one capability at different levels: 11, 11b, 11c (ads); 10, 10b (search); 4, 5 (social publishing); P5 and 20 (reputation and crisis).</td><td>Customers choose outcomes. Packaging, pricing and goals at 35 grains is hard to explain and to price, and every skill adds approvals.</td><td>Group into about 8 customer-facing capabilities (the owner’s outcome groups) with skills as levels inside. Merge the clear duplicates: social publishing, ads, search visibility, reputation. That takes 35 to about 27 build units.</td></tr>
+<tr><td>5</td><td><span class="sev B">B</span></td><td><b>Links have no AND/OR meaning, so the map overstates what is blocking.</b></td><td>Analytics (9) “needs” Instagram, Facebook and Google; in reality one connected channel is enough. Ads (11) needs both calendar and Instagram; either a post from any channel will do. Messaging (7b) needs Instagram or WhatsApp, not both.</td><td>A customer with only Instagram would be shown as blocked from analytics and ads.</td><td>Mark each link as required or any-of, and show the minimum set that makes a skill start.</td></tr>
+<tr><td>6</td><td><span class="sev B">B</span></td><td><b>Consent and language are drawn as skills with links to everything.</b></td><td>P2 is needed by 10 skills and P3 by 1; 11 of 70 links are these two. 59 remain without them.</td><td>They are rules of the house, not steps in the customer’s journey. Drawing them as dependencies clutters the map and hides the true ones.</td><td>Move them to the platform services list, as the package page already says (“built in”). Skills still list them as guard rails.</td></tr>
+<tr><td>7</td><td><span class="sev B">B</span></td><td><b>Depth inversion and dangling data sources.</b></td><td>In Runner, local SEO (10, Full) needs website foundation (P7, Lite). Lifecycle (16) needs a visit record, but booking and payment (P8) is an add-on and attribution (P1) is not a booking record. 7 steps is the longest chain (16, 11b, 11c).</td><td>A skill promised at Full depth is limited by a Lite dependency; lifecycle has no guaranteed data source.</td><td>Either raise P7 to Full in Runner or lower 10 to Lite; define the visit record source (owner’s weekly entry in Starter and Runner, P8 in Winner).</td></tr>
+<tr><td>8</td><td><span class="sev B">B</span></td><td><b>The on-ramp skills look like leaves.</b></td><td>P9 (presence builder) and P10 (presence repair) feed nothing on the map; competitive intelligence (13) and 10b also feed nothing.</td><td>The on-ramp is the most important thing a new customer meets, and 13 should feed content and creative.</td><td>Make P9 and P10 gate skills 2, 4, 5, 6 (a skill starts when the set-up gate is met). Add 13 to the inputs of 2 and 11c.</td></tr>
+<tr><td>9</td><td><span class="sev B">B</span></td><td><b>Quarter review (21) is under-connected.</b></td><td>It needs only analytics (9).</td><td>A strategy review reads every goal, the profile refresh and the competitor view.</td><td>Make 21 learn from 0, 1, 13, 9 and every active goal; its output resets the goals.</td></tr>
+<tr><td>10</td><td><span class="sev B">B</span></td><td><b>Possible missing skills.</b></td><td>Not in the 35: an offer and pricing advisor (what to promote and at what price), a brand-identity and asset library (voice, logo, photo bank, which P9 and P2 only touch), and a local-lead-sources skill (Justdial, IndiaMART and similar enquiries) beyond listings.</td><td>Offers drive enquiries more than posts do; a shared asset library is a platform need that several skills assume.</td><td>Add the first and third as candidate skills; make the asset library a platform service. Test them with pilot owners before adding.</td></tr>
+<tr><td>11</td><td><span class="sev B">B</span></td><td><b>Seven worked journeys are illustrations, not tests.</b></td><td>Every number in them is invented, and none was checked against a real owner.</td><td>They could encode wrong assumptions that Work Contracts then carry.</td><td>Label each with “assumptions to test” and run them with two or three pilot owners before they become requirements.</td></tr>
+<tr><td>12</td><td><span class="sev C">C</span></td><td><b>Status labels are mine.</b></td><td>“Guard rails only” and “contract only” come from one code survey and one look at three files; the 28 other skills’ status is from the spec, not code.</td><td>The inventory could over or understate what exists.</td><td>Have a build-side review confirm each status when a Work Contract is groomed.</td></tr>
+<tr><td>13</td><td><span class="sev C">C</span></td><td><b>The bundle B (“banking-grade practices”) is not one skill.</b></td><td>NPS, referral, lifecycle journeys, business review, influencer brief and funnel design are six things.</td><td>Hard to give it one goal measure.</td><td>Split into the parts that stand alone (feedback and referral) and fold the rest into 21 and 15.</td></tr></tbody></table></div>
+
+<h2 class="sh">2 · What the corrected model would look like</h2>
+<div class="panel"><ul class="tight">
+<li><b>Customer layer:</b> about eight outcome capabilities (Know where I stand, Be found, Stay visible, Get enquiries, Win and keep customers, See what works, Stay safe and trusted, Grow bigger), each with levels that map to Starter, Runner and Winner.</li>
+<li><b>Skill layer:</b> about 27 build units, each with the standard template and the six-step loop, each linked by <b>needs</b> (with any-of) and <b>learns from</b>.</li>
+<li><b>Platform layer:</b> the services every skill uses (connections and vault, consent, approvals and inbox, scheduler, media generation, observation tools, asset library, benchmark store, notifications). Roadmap order is decided here and by outside approvals.</li>
+<li><b>Owner layer:</b> the inputs only the owner can give, and how little effort each takes.</li></ul></div>
+
+<h2 class="sh">3 · What I did not find wrong</h2>
+<ul class="tight"><li>No circular “needs” links; no plan includes a skill whose input skill is missing from that plan (apart from the Runner depth inversion in finding 7).</li><li>Every skill has an owner outcome, a goal measure and a readiness gate.</li><li>The plan ordering (Starter to Winner) follows data and approval maturity in the right direction.</li></ul>
+
+<h2 class="sh">4 · Four decisions I need from you</h2>
+<div class="dec"><b>D1.</b> Adopt three kinds of link (needs, learns from, platform service) and draw the improvement loop on the map. <i>My advice: yes; it is what makes the map useful for the roadmap.</i></div>
+<div class="dec"><b>D2.</b> Re-cut Starter to about 8 outcomes and move the rest up or into upgrades. <i>My advice: yes, then re-run the cost check with approved prices.</i></div>
+<div class="dec"><b>D3.</b> Group the 35 into about 8 customer-facing capabilities and merge the clear duplicates (social publishing, ads, search visibility, reputation and crisis). <i>My advice: yes for customer pages; keep the separate IDs inside for building.</i></div>
+<div class="dec"><b>D4.</b> Add the platform services list and the owner inputs list as first-class parts of the map. <i>My advice: yes; the roadmap should be planned from here.</i></div>
+<p class="lead">If you agree, I apply the fixes in one pass to the data file, so the map, dependency table and skill pages all change together, and I rerun the checks.</p>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+</body>
+</html>

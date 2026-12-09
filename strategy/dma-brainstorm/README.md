@@ -16,5 +16,6 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [package-design.html](package-design.html) | Skill inventory, Starter, Runner and Winner, customer lanes, the 90% AI skill standard |
 | [profiling-walkthrough.html](profiling-walkthrough.html) | Customer profiling walkthrough for a beauty artist, onboarding and the prompt stack |
 | [journey.html](journey.html) | Connected map of all 35 skills, computed checks, and per-skill journey pages (`skill.html?id=`); data in `skills-data.js` |
+| [critique-round-1.html](critique-round-1.html) | Self-critique of the skill map and packages: ranked findings and four decisions |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.
