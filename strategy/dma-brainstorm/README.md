@@ -20,5 +20,7 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [content-studio-walkthrough.html](content-studio-walkthrough.html) | Granular content production walkthrough (theme, script, storyboard, preview, final) with a credit calculator and the gaps it found |
 | [campaign-walkthrough.html](campaign-walkthrough.html) | Campaign and ads walkthrough: offer to closing report, readiness check, test-small-then-scale what-if, gaps found |
 | [lead-handling-walkthrough.html](lead-handling-walkthrough.html) | Lead handling walkthrough: first message to booked trial, hand-over rules, channel rules, speed what-if, gaps found |
+| [google-reputation-walkthrough.html](google-reputation-walkthrough.html) | Google profile and reputation walkthrough: service-area set-up, verification, reviews, a bad review, what-if, gaps |
+| [pilot-test-pack.html](pilot-test-pack.html) | Pilot-owner test pack: 22 testable assumptions with pass lines, who to invite, a 60-minute session, pilot rules |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.
