@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilot-owner test pack: testing the assumptions before building</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+select,input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.hi{background:rgba(239,68,68,.22);color:#f87171}.md{background:rgba(245,158,11,.22);color:#fbbf24}.lo{background:rgba(148,163,184,.2);color:#cbd5e1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h3{font-size:15px;color:#fff;margin-bottom:6px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px 16px}
+.stat b{display:block;font-size:22px;color:#fff}.stat span{font-size:11.5px;color:#94a3b8}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="long-lead-playbook.html">Long-lead playbook (pilot clients)</a>
+<header>
+<h1>Pilot-owner test pack: testing the assumptions before building</h1>
+<p class="subtitle">Everything on these pages is design and judgement. This pack turns it into a short list of testable assumptions, a 60-minute session to run with three to five real owners, and clear pass or fail lines, so what we build rests on evidence.</p>
+</header>
+<div class="warn"><b>Proposal for Founder validation.</b> Nothing is built, so the pilot is a <b>concierge test</b>: owners click through the pages, and the WAOOAW team plays the agent by hand where needed. No passwords, no automation, no spend. Real owner data is used only with the signed pilot letter and stays outside the repository.</div>
+
+<h2 class="sh">1 · What we will learn</h2>
+<div class="stats" id="stats"></div>
+<p class="lead">Each assumption has a pass line and the decision it drives. “High” means a wrong guess changes the plan, price or promise.</p>
+<div class="panel"><select id="imp"><option value="">All importance</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select><select id="dec"><option value="">All decisions</option></select><select id="stf"><option value="">All statuses</option><option>Not tested</option><option>Testing</option><option>Passed</option><option>Failed</option></select>
+<table><thead><tr><th>ID</th><th>Assumption</th><th>Where it is used</th><th>How to test it</th><th>Pass line</th><th>Decision it drives</th><th>Importance</th><th>Status</th></tr></thead><tbody id="reg"></tbody></table></div>
+
+<h2 class="sh">2 · Who to invite (three to five owners)</h2>
+<div class="panel"><table><thead><tr><th>Slot</th><th>Why</th><th>Looks for</th></tr></thead><tbody>
+<tr><td>Beauty artist or small salon (like Rupali)</td><td>The lead persona for the beauty domain</td><td>Service area, bridal season, reels, reviews</td></tr>
+<tr><td>Dentist or clinic</td><td>The other lead persona; strict claims and WhatsApp health rules</td><td>Recall, reviews, claims, consent</td></tr>
+<tr><td>Brand-new business (no presence)</td><td>Tests the on-ramp and the “new business on Winner” problem</td><td>Guided set-up, time to first value</td></tr>
+<tr><td>Strong-footprint business</td><td>Tests what Starter feels like at the ceiling</td><td>Upgrade triggers, measurement</td></tr>
+<tr><td>Optional: gym or studio</td><td>A third domain to check the domain pack</td><td>Offers, retention</td></tr></tbody></table>
+<p class="lead" style="margin-top:10px">A written pilot letter comes first (free period, what the agent will and will not do, data use, how to stop). A pilot owner with a verified Google profile older than 60 days also unblocks the Google access request.</p></div>
+
+<h2 class="sh">3 · The 60-minute session</h2>
+<div class="panel"><table><thead><tr><th>Min</th><th>Step</th><th>What to do</th><th>What to record</th></tr></thead><tbody>
+<tr><td>0 to 5</td><td>Welcome and consent</td><td>Explain it is a design test; the owner can stop any time; no passwords are asked.</td><td>Signed letter; permission to note answers</td></tr>
+<tr><td>5 to 20</td><td>Profiling conversation</td><td>Play the agent (or use the walkthrough) with the owner’s real business; read public evidence first.</td><td>Time taken; questions that felt wrong; “yes, that is my business?”; which scores she disputes</td></tr>
+<tr><td>20 to 30</td><td>Connections</td><td>Show the Allow screens as a mock-up; ask what worries her.</td><td>Willingness to connect each channel; objections</td></tr>
+<tr><td>30 to 45</td><td>A plan and a lead</td><td>Show her plan cards and one lead conversation; ask her to choose and to handle a hand-over.</td><td>Which plan and why; approval time; reaction to the AI disclosure</td></tr>
+<tr><td>45 to 55</td><td>Goals and improvement</td><td>Show the 90-day goal ladder and the monthly note; ask what she would act on.</td><td>Goals she accepts; effort she will give weekly</td></tr>
+<tr><td>55 to 60</td><td>Close</td><td>Ask the three questions below; agree the next four weeks.</td><td>Her answers, word for word</td></tr></tbody></table>
+<div class="two" style="margin-top:12px"><div class="card"><h3>Three closing questions</h3><ul class="tight"><li>What would make you trust this enough to connect your Instagram or Google?</li><li>What would you pay for each month, and what would feel too much?</li><li>What did we get wrong about your business?</li></ul></div>
+<div class="card"><h3>Four weeks of shadow running</h3><ul class="tight"><li>Week 1: onboarding and profile, by hand.</li><li>Weeks 2 to 3: the team drafts content and replies; the owner approves; nothing posts without her.</li><li>Week 4: measure reply times, approvals, results; run the assumption tests.</li><li>Week 5: review with the owner; update the pages and the decisions.</li></ul></div></div></div>
+
+<h2 class="sh">4 · Rules for the pilot</h2>
+<ul class="tight"><li>No passwords or tokens, ever; connections only through each platform’s own Allow screen.</li><li>The agent role is played by people; every message to an owner’s customers is approved by the owner first and follows consent, STOP and quiet hours.</li><li>Real data stays out of the repository; this pack holds only anonymous findings.</li><li><b>Stop rules:</b> any owner complaint about a message sent in their name, any platform warning, or a consent doubt stops the pilot for that owner.</li><li>Write each result back to the pages and tell me which decisions change.</li></ul>
+
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const A=[
+['A1','Owners approve a content calendar in about 3 minutes a week','Skill 2, plans, owner effort','Time three owners approving a real fortnight of drafts','Median under 5 minutes a week','How much owner effort each plan promises','High','2'],
+['A2','An owner can connect three channels in under 10 minutes with the Allow screens','Onboarding, the “10-minute” claim','Moderated onboarding with a mock-up; note drop-off points','7 of 10 steps done in 10 minutes; no password asked','Wording of the 10-minute promise','High','0'],
+['A3','Owners answer one weekly question on enquiries and bookings','Attribution (P1), analytics (9)','Send the weekly question for four weeks','At least 70% answered','Whether attribution can rely on owner input','High','P1'],
+['A4','A reply within 5 minutes lifts the booking rate by about 1.5 times','Lead handling (7b), plan value','Log reply time and outcome for each enquiry for 30 days','Booking rate at least 20% higher for fast replies','Value of lead handling; price of Runner','High','7b'],
+['A5','A bridal artist converts about 1 in 3 enquiries at a few-hours reply time','Lead handling, goals','Measure the baseline from the owner’s last 20 enquiries','Between 20% and 45%','Goal sizes in the examples','Medium','7b'],
+['A6','A free organic pre-test picks the winning ad about 90% of the time; a small paid test about 65%','Campaign manager (CMP), ads (11)','On 5 to 10 campaigns, compare organic rank with paid result','Organic rank matches paid winner in at least 7 of 10','Whether to run paid tests at all on small budgets','High','CMP'],
+['A7','₹50 a month of Meta cost covers a business’s WhatsApp use','WhatsApp (7), the WhatsApp partner RFP','Count messages by category for two months in a pilot','Average under ₹50; 90th percentile under ₹100','Cap, plan price and the partner brief','High','7'],
+['A8','10% to 20% of customers asked will leave a Google review','Reputation (P5), Google (6)','Send one fair request to every customer after a visit','At least 10% leave a review within 7 days','Review goals and request timing','Medium','P5'],
+['A9','Ten more reviews lift calls and directions by about 8%','Google (6), what-if pages','Compare calls before and after review growth in two profiles','Calls rise at least 4% per 10 reviews','Size of Google goals','Medium','6'],
+['A10','The credit ladder saves at least half of generation credits','Content studio (SB, 8), credit guard','Log attempts and credits for 10 reels, ladder against blind','At least 50% saved with the same approval','Whether the credit guard is a must-build','High','SB'],
+['A11','Scripts are approved first time more than half the time','Screenplay (SP)','Track approvals and edits for 20 scripts','Over 50% approved without edits','Prompt and voice work needed','Medium','SP'],
+['A12','The maturity picture feels true to owners','Profiling (0), maturity (1)','Ask “yes, that is my business?” and record disputed scores','At least 8 of 10 dimensions accepted','Dimensions, weights and wording','High','1'],
+['A13','Owners understand the three plans and choose by outcome','Package design','Show plan cards; ask her to choose and say why','Four of five choose with reasons that match the design','Plan names, contents and price display','High','0'],
+['A14','A brand-new business on Winner sees value in the first 90 days','Lanes, on-ramp (P9, P10)','Run one lane-A owner through the first month by hand','Owner names two concrete wins by day 30','Rule for new businesses buying Winner','High','P9'],
+['A15','Owners accept the 30 km or 45-minute service area with zones','Profiling, ads zones','Ask each owner to draw their real area','Four of five accept or adjust with a reason','Default zones and wording','Medium','0'],
+['A16','Marathi and Hindi drafts are good enough to publish after light edits','Language service, content','Native speakers rate 20 drafts 1 to 5','Average 4 or above','Whether a language review step is mandatory','High','2'],
+['A17','Telling customers they speak to an AI assistant does not lose leads','Lead handling, disclosure','Compare outcomes with and without the line, with owner consent','No drop beyond noise','Wording of the disclosure','Medium','7b'],
+['A18','The included boost (₹300 to ₹500) produces measurable enquiries','Ads (11), package','Run boosts for four owners; record cost per enquiry','At least 3 enquiries per ₹500 on average','Whether the boost is worth including','High','11'],
+['A19','Owners will mark who came today with one tap','Lifecycle (16), attribution','Offer a WhatsApp tap for two weeks','At least 50% of visits logged','Visit record design','Medium','16'],
+['A20','End customers do not object to messages from an assistant','Lead handling, consent','Track complaints and opt-outs in the pilot','Opt-out under 3%; no complaint','Message rules and wording','High','7'],
+['A21','The first useful picture can be shown within 10 minutes of the first conversation','Onboarding claim','Time from handles to first scorecard','Under 10 minutes for public data only','Honest onboarding wording','High','0'],
+['A22','A Starter plan of about ten units feels worth the price','Packages','Ask willingness to pay after the demo; needs approved prices first','Majority name a price at or above the planned one','Starter contents and price','High','0']
+];
+const KEY='dma-pilot-status';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const decs=[...new Set(A.map(a=>a[5]))];const ds=document.getElementById('dec');decs.forEach(d=>{const o=document.createElement('option');o.textContent=d;ds.appendChild(o)});
+function stats(){
+ const n=A.length,hi=A.filter(a=>a[6]==='High').length,cnt=s=>A.filter(a=>(st[a[0]]||'Not tested')===s).length;
+ document.getElementById('stats').innerHTML=[[n,'assumptions'],[hi,'high importance'],[cnt('Passed'),'passed'],[cnt('Failed'),'failed'],[cnt('Testing')+cnt('Not tested'),'still open']].map(x=>'<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+}
+function draw(){
+ const i=document.getElementById('imp').value,d=document.getElementById('dec').value,s=document.getElementById('stf').value;
+ document.getElementById('reg').innerHTML=A.filter(a=>(!i||a[6]===i)&&(!d||a[5]===d)&&(!s||(st[a[0]]||'Not tested')===s)).map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td><a href="skill.html?id='+a[7]+'">'+a[2]+'</a></td><td>'+a[3]+'</td><td>'+a[4]+'</td><td>'+a[5]+'</td><td><span class="pill '+({High:'hi',Medium:'md',Low:'lo'}[a[6]])+'">'+a[6]+'</span></td><td><select data-id="'+a[0]+'">'+['Not tested','Testing','Passed','Failed'].map(o=>'<option'+((st[a[0]]||'Not tested')===o?' selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>').join('');
+ document.querySelectorAll('#reg select').forEach(el=>el.onchange=()=>{st[el.dataset.id]=el.value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}stats()});
+ stats();
+}
+['imp','dec','stf'].forEach(id=>document.getElementById(id).onchange=draw);draw();
+</script>
+</body>
+</html>

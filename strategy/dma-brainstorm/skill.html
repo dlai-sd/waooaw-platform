@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill journey</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1300px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0 6px}
+.sub{color:#94a3b8;font-size:14px;line-height:1.6;margin-bottom:12px}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:12px 16px;margin:14px 0;color:#ffa726;font-size:13px;line-height:1.6}
+.pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;margin:2px 6px 2px 0}
+.st-code{background:rgba(34,197,94,.2);color:#4ade80}.st-contract{background:rgba(96,165,250,.2);color:#93c5fd}.st-spec{background:rgba(148,163,184,.2);color:#cbd5e1}.st-prop{background:rgba(167,139,250,.22);color:#c4b5fd}
+.dF{background:rgba(34,197,94,.2);color:#4ade80}.dL{background:rgba(245,158,11,.2);color:#fbbf24}.dB{background:rgba(96,165,250,.2);color:#93c5fd}.dA{background:rgba(167,139,250,.22);color:#c4b5fd}.dN{background:rgba(148,163,184,.12);color:#64748b}
+.loop{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.loop span{background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.35);border-radius:50px;padding:4px 12px;font-size:12px}
+.loop span.i{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:rgba(30,41,59,.8);border-radius:14px;padding:16px 18px;margin-bottom:16px;font-size:13px;line-height:1.65;color:#cbd5e1}
+.card h2{font-size:15px;color:#fff;margin-bottom:6px}
+.card ul{padding-left:18px}
+.card.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px;font-size:12px;line-height:1.6;white-space:pre-wrap;color:#cbd5e1}
+.chip{display:inline-block;border:1px solid rgba(96,165,250,.5);border-radius:50px;padding:3px 11px;font-size:12px;margin:3px 6px 3px 0;text-decoration:none;color:#93c5fd}
+.chip.dim{border-color:rgba(148,163,184,.3);color:#94a3b8}
+.ctl{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}button:disabled{opacity:.4;cursor:default}
+tr.on td{background:rgba(96,165,250,.12)}
+.nav{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="package-design.html">Package design</a>
+<div id="root"></div>
+</div>
+<script src="skills-data.js"></script>
+<script src="skills-full-a.js"></script>
+<script src="skills-full-b.js"></script>
+<script src="skills-full-c.js"></script>
+<script src="skills-full-d.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
+const wanted=new URLSearchParams(location.search).get('id')||'2';
+const id=INV.map(x=>String(x[0])).find(k=>k===wanted)||'';
+const r=id?byId[id]:undefined;
+const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const chip=i=>byId[i]?'<a class="chip" href="skill.html?id='+i+'">'+i+' · '+byId[i][1]+'</a>':'';
+const feeds=INV.filter(x=>(NEEDS[x[0]]||[]).includes(id)).map(x=>x[0]);
+const learnersOf=INV.filter(x=>(LEARNS[x[0]]||[]).includes(id)).map(x=>x[0]);
+const order=INV.map(x=>x[0]);
+const svcName=Object.fromEntries(SERVICES.map(s=>[s[0],s[1]]));
+const ownName=Object.fromEntries(OWNER.map(o=>[o[0],o[1]]));
+function head(){
+ const [_,name,fam,out,st,gate,S,R,W,grow,measure]=r;
+ const u=unitOf(id);
+ return '<h1>'+id+' · '+name+'</h1><p class="sub"><b>What the owner gets:</b> '+out+'</p>'
+ +(UNITS[u]?'<div class="warn" style="margin:8px 0">Part of the build unit <b>'+UNITS[u].name+'</b> with '+UNITS[u].members.filter(m=>m!==id).map(chip).join(' ')+'. They are one capability at different levels.</div>':'')
+ +'<div><span class="pill st-'+st+'">Status today: '+STATUS[st]+'</span><span class="pill st-spec">'+FAM[fam]+'</span>'
+ +[['Starter',S],['Runner',R],['Winner',W]].map(([n,d])=>'<span class="pill d'+d+'">'+n+': '+DEPTH[d]+'</span>').join('')+'</div>'
+ +'<p class="sub" style="margin-top:6px"><b>Readiness gate:</b> '+gate+'<br><b>How it grows across plans:</b> '+grow+'<br><b>Goal measure:</b> '+measure+'</p>';
+}
+function deps(){
+ const any=(ANY[id]||[]).map(g=>g.map(chip).join(' <span style="color:#94a3b8">or</span> ')).join('<br>');
+ return '<div class="card"><h2>Needs first (required)</h2>'+((NEEDS[id]||[]).map(chip).join('')||'<span class="chip dim">Nothing required</span>')+(any?'<div style="margin-top:6px"><b>One of:</b><br>'+any+'</div>':'')+'</div>'
+ +'<div class="card"><h2>Learns from (the improvement loop)</h2>'+((LEARNS[id]||[]).map(chip).join('')||'<span class="chip dim">Nothing yet</span>')+'<div style="margin-top:6px;color:#94a3b8;font-size:12px">Each month this skill reads these results and changes what it does.</div></div>'
+ +'<div class="card"><h2>Feeds (they need this skill first)</h2>'+(feeds.map(chip).join('')||'<span class="chip dim">Nothing</span>')+'<div style="margin-top:6px"><b>Read by (learns from it):</b><br>'+(learnersOf.map(chip).join('')||'<span class="chip dim">Nothing</span>')+'</div></div>'
+ +'<div class="card"><h2>Uses (platform services)</h2>'+((USES[id]||[]).map(s=>'<span class="chip dim">'+svcName[s]+'</span>').join('')||'<span class="chip dim">None</span>')+'<div style="margin-top:6px"><b>Owner gives:</b><br>'+((INPUTS[id]||[]).map(o=>'<span class="chip dim">'+ownName[o]+'</span>').join('')||'<span class="chip dim">Nothing extra</span>')+'</div></div>';
+}
+function nav(){
+ const k=order.indexOf(id);const p=order[k-1],n=order[k+1];
+ return '<div class="nav"><span>'+(p?'<a href="skill.html?id='+p+'">← '+p+' · '+byId[p][1]+'</a>':'')+'</span><span>'+(n?'<a href="skill.html?id='+n+'">'+n+' · '+byId[n][1]+' →</a>':'')+'</span></div>';
+}
+function outline(){
+ return '<div class="warn"><b>Outline only.</b> The worked journey for this skill has not been written yet. The cards below show what it already needs and feeds, and the template it must fill, so the connected map stays complete.</div><div class="grid">'+deps()+'</div>'
+ +'<div class="card"><h2>Template still to fill (same as the worked skills)</h2>'+li(['What must be connected, and the hurdle for each connection','Baseline: how and where it is measured on day one','Goal: the measure and a three-month ladder from the customer’s own baseline','Observe, infer, explain, simulate, act, improve: what the AI does in each step','Improve: cadence, experiments, what is kept, how approvals get lighter','The first 90 days as a journey: what the agent does, what the owner does','Guard rails (the 10% structure): consent, limits, approvals, spend caps','The skill prompt, the knowledge pack, risks and open questions'])+'</div>';
+}
+function full(f){
+ let h='<div class="loop"><span>Observe</span><span>Infer</span><span>Explain</span><span>Simulate</span><span>Act</span><span class="i">Improve ↺</span></div>';
+ if(f.link){h+='<div class="warn">The full walkthrough for this skill, including the interactive conversation, is on <a href="'+f.link+'">the profiling walkthrough page</a>. Below is the same skill in the common template.</div>';}
+ h+='<div class="grid">';
+ h+='<div class="card full"><h2>Connect and what must be ready first</h2><table><tr><th>What</th><th>How it connects</th><th>Hurdle or gate</th></tr>'+f.connect.map(c=>'<tr><td>'+c[0]+'</td><td>'+c[1]+'</td><td>'+c[2]+'</td></tr>').join('')+'</table></div>';
+ h+='<div class="card"><h2>Baseline (day one)</h2>'+f.baseline+'</div>';
+ if(typeof f.goal==='string'){h+='<div class="card"><h2>Goal</h2>'+f.goal+'</div>';}
+ else{h+='<div class="card"><h2>Goal: '+f.goal.measure+'</h2>'+li(f.goal.ladder)+'</div>';}
+ if(f.observe){
+  h+='<div class="card"><h2>Observe (AI reads the real world)</h2>'+li(f.observe)+'</div>';
+  h+='<div class="card"><h2>Infer (conclusions with evidence)</h2>'+li(f.infer)+'</div>';
+  h+='<div class="card"><h2>Explain (to the owner)</h2>'+li(f.explain)+'</div>';
+  h+='<div class="card"><h2>Simulate (what-if, as ranges)</h2>'+li(f.simulate)+'</div>';
+  h+='<div class="card"><h2>Act (inside approvals)</h2>'+li(f.act)+'</div>';
+  h+='<div class="card"><h2>Improve (the major dimension)</h2><b>Cadence:</b> '+f.improve.cadence+'<br><b>Experiments:</b>'+li(f.improve.experiments)+'<b>Keep, stop, raise:</b> '+f.improve.keep+'</div>';
+ }
+ h+=deps();
+ if(f.journey){
+  h+='<div class="card full"><h2>The first 90 days for Rupali (illustrative)</h2><div class="ctl"><button class="g" id="jp">← Back</button><button id="jn">Next →</button><span id="js" style="color:#94a3b8;font-size:12px"></span></div><table><tr><th>When</th><th>The agent</th><th>The owner</th></tr><tbody id="jt"></tbody></table></div>';
+  h+='<div class="card"><h2>Guard rails (the 10% structure)</h2>'+li(f.guard)+'</div>';
+  h+='<div class="card"><h2>Knowledge pack</h2>'+li(f.knowledge)+'</div>';
+  h+='<div class="card full"><h2>Skill prompt (sketch)</h2><pre>'+f.prompt+'</pre></div>';
+  h+='<div class="card"><h2>Risks</h2>'+li(f.risks)+'</div><div class="card"><h2>Open questions for the Founder</h2>'+li(f.open)+'</div>';
+ }
+ if(f.note)h+='<div class="card full">'+f.note+'</div>';
+ if(f.see&&f.see.length)h+='<div class="card full"><h2>Interactive walkthroughs for this skill</h2>'+f.see.map(s=>'<a class="chip" href="'+s[1]+'">'+s[0]+'</a>').join('')+'</div>';
+ if(f.gaps&&f.gaps.length)h+='<div class="card full"><h2>Gaps this walkthrough found</h2><table><tr><th>Gap</th><th>Proposed home</th></tr>'+f.gaps.map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>').join('')+'</table></div>';
+ return h+'</div>';
+}
+function mount(){
+ const f=FULL[id];
+ $('root').innerHTML=head()+(f?full(f):outline())+nav();
+ document.title=id+' · '+r[1];
+ if(f&&f.journey){
+  let c=0;const draw=()=>{$('jt').innerHTML=f.journey.map((j,i)=>'<tr class="'+(i===c?'on':'')+'"><td>'+j[0]+'</td><td>'+j[1]+'</td><td>'+j[2]+'</td></tr>').join('');$('js').textContent='Step '+(c+1)+' of '+f.journey.length;$('jp').disabled=c===0;$('jn').disabled=c===f.journey.length-1;};
+  $('jp').onclick=()=>{if(c>0){c--;draw()}};$('jn').onclick=()=>{if(c<f.journey.length-1){c++;draw()}};draw();
+ }
+}
+if(!r){$('root').innerHTML='<h1>Unknown skill</h1><p class="sub"><a href="journey.html">Back to the journey map</a></p>';}else mount();
+</script>
+</body>
+</html>

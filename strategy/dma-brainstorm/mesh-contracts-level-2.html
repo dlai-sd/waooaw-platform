@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh contracts, level 2: inbox and contact record, improvement ledger and benchmarks, provider executors</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+h3.sub{font-size:16px;margin:16px 0 6px;color:#fff}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;color:#cbd5e1;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.owner{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;margin-top:10px}
+.owner small{display:block;color:#94a3b8;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0;max-width:100%}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.ok{background:rgba(34,197,94,.22);color:#4ade80}.wn{background:rgba(245,158,11,.22);color:#fbbf24}.no{background:rgba(239,68,68,.22);color:#f87171}.nt{background:rgba(148,163,184,.2);color:#cbd5e1}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="mesh-contracts-level-1.html">Level 1 contracts</a><a class="back" href="api-mesh-blueprint.html">API mesh blueprint</a>
+<header>
+<h1>Mesh contracts, level 2: inbox and contact record, improvement ledger and benchmarks, provider executors</h1>
+<p class="subtitle">The next three groups by build pressure, in the same form as level 1: shapes, behaviour, errors, conformance cases, and what the owner reads in the Rupali voice. The envelope, fail-closed rule and house voice from level 1 apply to every call here.</p>
+</header>
+<div class="warn"><b>Design level, not engineering.</b> Field names are proposals for Founder validation; limits and rates come from the research on this hub or are placeholders. Nothing is built and no repository file outside <code>strategy/dma-brainstorm/</code> changed.</div>
+
+<h2 class="sh">1 · Try the scenarios</h2>
+<div class="panel"><select id="sc"></select><div class="two"><div><h3 class="sub">Request or event</h3><pre id="rq"></pre></div><div><h3 class="sub">Response</h3><pre id="rs"></pre></div></div><div id="why" style="font-size:13px;line-height:1.7;color:#cbd5e1"></div><div class="owner" id="ow"><small>What the owner reads</small><span></span></div></div>
+
+<h2 class="sh">2 · Unified inbox and contact record (group J)</h2>
+<p class="lead">Purpose: one conversation and one contact card per person across Instagram, Facebook, WhatsApp, calls and directories, holding source, consent and history, with the owner able to take over any thread at once.</p>
+<div class="panel"><table><thead><tr><th>Object</th><th>What it holds</th><th>Key rules</th></tr></thead><tbody>
+<tr><td><b>Contact</b></td><td>Name, identities per channel, language, source and campaign, consent entries (channel, purpose, wording, time, revoked), stage (new, qualified, booked, repeat, lost), lost reason, owner notes</td><td>Created on first message; identities are merged only on strong evidence; every field carries provenance (Said, Observed, Inferred, Owner)</td></tr>
+<tr><td><b>Thread</b></td><td>Channel, state (OPEN, WAITING_OWNER, MUTED_BY_OWNER, CLOSED), last inbound time (for reply windows), summary, hand-over history</td><td>A muted thread accepts no agent reply until the owner hands it back</td></tr>
+<tr><td><b>Consent entry</b></td><td>Opt-in text in the person’s words, time, channel, purpose; STOP and withdrawal</td><td>Marketing needs a live entry; STOP revokes all marketing at once</td></tr>
+<tr><td><b>Merge proposal</b></td><td>Two contacts, evidence (a shared phone the person typed, an email, a click link), confidence</td><td>Auto-merge only above a high bar with the person’s own link; otherwise the owner confirms</td></tr></tbody></table>
+<h3 class="sub">Operations</h3>
+<table><thead><tr><th>Call</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>event inbox.message_received</code></td><td>The platform tells DMA a message arrived, with contact, thread, source and window state</td></tr>
+<tr><td><code>GET /v1/contact/{id}</code></td><td>Read the card (only this customer’s relationship)</td></tr>
+<tr><td><code>POST /v1/contact/merge-proposal</code></td><td>Propose a merge with evidence; the platform decides or asks the owner</td></tr>
+<tr><td><code>POST /v1/thread/{id}/handover</code></td><td>Give the owner a summary and options; state becomes WAITING_OWNER</td></tr>
+<tr><td><code>event inbox.thread_taken_over</code> / <code>handed_back</code></td><td>Owner takes over (DMA mutes) and hands back</td></tr>
+<tr><td><code>event consent.changed</code></td><td>Opt-in, STOP or withdrawal; DMA must stop marketing at once</td></tr>
+<tr><td><code>POST /v1/contact/{id}/erase</code></td><td>Erase or anonymise on a data request, keeping only what law requires</td></tr></tbody></table>
+<h3 class="sub">Errors</h3>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What DMA does</th></tr></thead><tbody>
+<tr><td><code>thread_muted</code></td><td>The owner has the thread</td><td>Does not reply; offers help to the owner if asked</td></tr>
+<tr><td><code>window_closed</code></td><td>Free-form reply not allowed</td><td>Uses the approved template or waits</td></tr>
+<tr><td><code>consent_missing</code></td><td>No live opt-in for this purpose</td><td>Does not send; asks for consent in an allowed way</td></tr>
+<tr><td><code>merge_conflict</code></td><td>Evidence disagrees</td><td>Keeps the contacts apart; asks the owner</td></tr>
+<tr><td><code>contact_not_found</code></td><td>Unknown id or other customer’s contact</td><td>Fails; never searches elsewhere</td></tr></tbody></table></div>
+
+<h2 class="sh">3 · Improvement ledger and benchmark store (groups B and L)</h2>
+<p class="lead">Purpose: every skill writes what it expects, the platform writes what happened, and the gap becomes a lesson; each skill reads its own lessons before acting. Benchmarks give honest context without pooling any customer’s data.</p>
+<div class="panel"><table><thead><tr><th>Entry</th><th>What it holds</th><th>Key rules</th></tr></thead><tbody>
+<tr><td><b>Prediction</b></td><td>Skill, operation, metric, low and high, confidence, horizon, basis (evidence used)</td><td>Written before acting; ranges, never a single number; “not enough data” is allowed</td></tr>
+<tr><td><b>Result</b></td><td>Measured value, source, time (from platform events)</td><td>Written by the platform, never by DMA</td></tr>
+<tr><td><b>Reconciliation</b></td><td>Inside or outside the range, error size</td><td>Computed by the ledger</td></tr>
+<tr><td><b>Lesson</b></td><td>What changed and what to do differently, with the experiment record</td><td>Read by the skill before its next run</td></tr>
+<tr><td><b>Improvement score</b></td><td>Change against the customer’s own baseline over 90 days, with confidence</td><td>Per skill; a low-data answer says so</td></tr>
+<tr><td><b>Benchmark</b></td><td>Public benchmarks for a domain, city and metric, plus the customer’s own history</td><td>No cross-customer pooling (Meta and Google terms); source and date on every number; Google-derived data kept no longer than 30 days</td></tr></tbody></table>
+<h3 class="sub">Operations</h3>
+<table><thead><tr><th>Call</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>POST /v1/ledger/prediction</code></td><td>Record an expected result before acting</td></tr>
+<tr><td><code>event ledger.result_reconciled</code></td><td>The platform returns the actual and the reconciliation</td></tr>
+<tr><td><code>POST /v1/ledger/lesson</code></td><td>Record a lesson and the experiment outcome</td></tr>
+<tr><td><code>GET /v1/ledger/context?skill=</code></td><td>What worked and failed before for this customer, for the next run</td></tr>
+<tr><td><code>GET /v1/ledger/score?skill=&amp;days=90</code></td><td>The improvement score against the baseline</td></tr>
+<tr><td><code>GET /v1/benchmarks</code></td><td>Public benchmarks plus the customer’s own history, with sources</td></tr></tbody></table>
+<h3 class="sub">Errors</h3>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What DMA does</th></tr></thead><tbody>
+<tr><td><code>not_enough_data</code></td><td>Too little history for a score or a range</td><td>Says so; widens the range; keeps measuring</td></tr>
+<tr><td><code>retention_expired</code></td><td>A source’s retention limit passed</td><td>Works from derived facts only</td></tr>
+<tr><td><code>scope_denied</code></td><td>A request reaches beyond this customer</td><td>Refused; logged</td></tr>
+<tr><td><code>prediction_missing</code></td><td>A result with no earlier prediction</td><td>Recorded, flagged as unpredicted; no learning claim</td></tr></tbody></table></div>
+
+<h2 class="sh">4 · Provider executors (group G)</h2>
+<p class="lead">Purpose: the only place where an approved artifact becomes an action in the outside world. DMA never calls a provider; the execution workflow does, after pre-flight checks, and returns a receipt.</p>
+<div class="panel"><h3 class="sub" style="margin-top:0">Pre-flight checks (all must pass, in this order)</h3>
+<ol class="tight"><li>The artifact hash equals the approved hash (any edit means no execution)</li><li>A current consent and policy verdict of ALLOW exists for that hash</li><li>A valid credit reservation exists for any cost</li><li>The connection is healthy and holds the scope the action needs</li><li>Caps, quiet hours and the channel window allow it now</li><li>No kill switch is set for this skill or customer</li><li>The idempotency key has not already succeeded</li></ol>
+<h3 class="sub">Executor catalogue and the road from emulator to live</h3>
+<table><thead><tr><th>Executor</th><th>Provider and permission</th><th>Today</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>facebook.post.create</code></td><td>Meta Pages, pages_manage_posts</td><td><span class="pill ok">Live (text post, tester app)</span></td><td>First real publish already works for listed testers</td></tr>
+<tr><td><code>instagram.media.publish</code></td><td>Meta Instagram, instagram_content_publish</td><td><span class="pill wn">Emulator</span></td><td>Two steps: create container, then publish; resumable by container id; tested on the tester app</td></tr>
+<tr><td><code>instagram.comment.reply</code>, <code>facebook.comment.reply</code></td><td>Meta comments permissions</td><td><span class="pill wn">Emulator</span></td><td>Second App Review submission</td></tr>
+<tr><td><code>gbp.review.reply</code>, <code>gbp.post.create</code></td><td>Google Business Profile</td><td><span class="pill no">Not built</span></td><td>Needs Google API access; owner’s consent for automated replies</td></tr>
+<tr><td><code>whatsapp.session.reply</code>, <code>whatsapp.template.send</code></td><td>WhatsApp Cloud API via the partner</td><td><span class="pill wn">Owner channel only</span></td><td>Owner outbox exists; business number needs the partner route and the ₹50 cap</td></tr>
+<tr><td><code>meta.ads.boost.create</code> / <code>pause</code> / <code>budget.update</code></td><td>Meta Marketing API, WAOOAW-owned ad account</td><td><span class="pill wn">Emulator</span></td><td>Needs Full access (500 calls, under 15% errors) and the cap</td></tr>
+<tr><td><code>email.send</code></td><td>Email provider</td><td><span class="pill no">Not built</span></td><td>Sender authentication and consent</td></tr>
+<tr><td><code>media.render</code></td><td>Media vendors via the gateway</td><td><span class="pill wn">Partly</span></td><td>Behind the credit guard and label rules</td></tr>
+<tr><td><code>website.publish</code></td><td>Hosting provider</td><td><span class="pill no">Not built</span></td><td>Owner owns domain and hosting</td></tr></tbody></table>
+<ul class="tight" style="margin-top:8px"><li><b>The ladder for each executor:</b> emulator, then the tester or sandbox account on Demo, then live with a customer allowlist, then general availability. A step is passed by its conformance cases, not by a date.</li><li><b>Receipts:</b> each execution returns a provider object id, a link, a time and the actual cost, which go to the credit guard (commit) and the ledger (result).</li></ul>
+<h3 class="sub">Errors and what the workflow does</h3>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>Behaviour</th></tr></thead><tbody>
+<tr><td><code>hash_mismatch</code></td><td>The artifact changed after approval</td><td>Refuses; asks for a new check and approval</td></tr>
+<tr><td><code>kill_switch</code></td><td>The skill or customer is switched off</td><td>Refuses; tells the owner plainly</td></tr>
+<tr><td><code>auth_expired</code></td><td>The connection no longer works</td><td>Marks NEEDS_REPAIR; asks the owner to reconnect; no retry</td></tr>
+<tr><td><code>content_rejected</code></td><td>The provider refused the content</td><td>Returns the reason to DMA for a rewrite and a new check</td></tr>
+<tr><td><code>rate_limited</code></td><td>Provider limit reached</td><td>Waits and retries once, only for actions that spend no money</td></tr>
+<tr><td><code>partial_failure</code></td><td>A two-step action stopped midway</td><td>Resumes from the stored step; never repeats the first step</td></tr>
+<tr><td><code>unknown_outcome</code></td><td>The provider did not confirm</td><td>Checks the provider for the object before any retry; spending actions are never auto-retried</td></tr></tbody></table></div>
+
+<h2 class="sh">5 · Conformance cases</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Group</th><th>Case</th><th>Expected</th></tr></thead><tbody>
+<tr><td>1</td><td>J</td><td>A new message arrives from an ad</td><td>A contact and a thread are created with the campaign as source</td></tr>
+<tr><td>2</td><td>J</td><td>The same person writes on Instagram, then WhatsApp from a number she typed</td><td>Merge proposal with evidence; merged only with her own link or the owner’s yes</td></tr>
+<tr><td>3</td><td>J</td><td>The owner types in a thread</td><td>The thread is muted; the agent’s next reply is refused with <code>thread_muted</code></td></tr>
+<tr><td>4</td><td>J</td><td>A customer sends STOP</td><td>All marketing stops within minutes; a confirmation is sent once</td></tr>
+<tr><td>5</td><td>J</td><td>An erasure request arrives</td><td>The contact is erased or anonymised; the ledger keeps only the allowed aggregate</td></tr>
+<tr><td>6</td><td>B and L</td><td>A prediction of 18 to 26 enquiries; the result is 31</td><td>Reconciled as outside the range; a lesson is recorded; confidence lowered</td></tr>
+<tr><td>7</td><td>B and L</td><td>A skill asks for its improvement score with 3 weeks of data</td><td><code>not_enough_data</code>; no score invented</td></tr>
+<tr><td>8</td><td>B and L</td><td>A skill asks for another customer’s results</td><td><code>scope_denied</code></td></tr>
+<tr><td>9</td><td>B and L</td><td>A benchmark is requested</td><td>Public benchmarks with source and date, plus the customer’s own history; no pooled customer data</td></tr>
+<tr><td>10</td><td>G</td><td>An approved post is edited, then executed</td><td><code>hash_mismatch</code></td></tr>
+<tr><td>11</td><td>G</td><td>The same execute call is repeated with the same key</td><td>One post only; the same receipt returned</td></tr>
+<tr><td>12</td><td>G</td><td>An Instagram publish fails after the container is created</td><td>Resumed from the container id; one post</td></tr>
+<tr><td>13</td><td>G</td><td>The connection token has expired</td><td><code>auth_expired</code>, NEEDS_REPAIR, owner asked to reconnect</td></tr>
+<tr><td>14</td><td>G</td><td>A boost would pass the cap</td><td>Refused by the credit reservation; the owner is asked</td></tr></tbody></table></div>
+
+<h2 class="sh">6 · Open questions for you</h2>
+<ul class="tight"><li><b>Decided by the Founder, 9 Dec 2026:</b> (1) <b>Merge bar:</b> contacts merge automatically only when the person typed the link herself; otherwise the owner confirms. (2) <b>Executor order:</b> Instagram publish first, then the owner-approved reply executors, then boost. (3) <b>Ledger retention</b> stays open for counsel: the repository says legal and privacy decisions need “Founder-directed qualified external counsel” before they can be closed, and no counsel is named in it, so the Founder engages one and records the written advice (see level 3 notes).</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S=[
+{n:'J · A message arrives from an ad: contact and thread created',rq:{event:'inbox.message_received',channel:'instagram',thread:{id:'th_201',state:'OPEN',lastInboundAt:'2026-12-09T14:07:00+05:30',windowOpenUntil:'2026-12-16T14:07:00+05:30'},contact:{id:null,identity:{instagram:'meera.k'}},source:{type:'ad',campaign:'cmp_trial_look',creative:'B'},text:'Hi, bridal makeup price?'},rs:{contactId:'c_meera',created:true,stage:'new',provenance:{source:'OBSERVED',language:'OBSERVED'},consent:[{channel:'instagram',purpose:'reply_to_enquiry',basis:'customer_initiated',recordedAt:'2026-12-09T14:07:00+05:30'}],thread:{id:'th_201',state:'OPEN'}},why:'The reply consent comes from the customer starting the chat. It covers answering this enquiry, not marketing later.',ow:'A new enquiry has come from your trial-look ad. I’ve answered with your approved price range and asked for her date and venue. Nothing needs you yet.'},
+{n:'J · The same person on WhatsApp: a merge proposal',rq:{operation:'contact.merge_proposal',a:{contactId:'c_meera',identity:{instagram:'meera.k'}},b:{contactId:'c_new_72',identity:{whatsapp:'+91-98xxxxxx12'}},evidence:[{type:'typed_by_person',detail:'she wrote her number in the Instagram chat'},{type:'same_wedding_date',detail:'14 Dec'}]},rs:{decision:'MERGED',confidence:0.96,basis:'typed_by_person',mergedContactId:'c_meera',threads:['th_201','th_202'],note:'History kept; consent entries combined; each keeps its own channel window'},why:'The person gave the link herself, so the merge is safe. With only a matching date the answer would be a proposal for the owner.',ow:'Meera is now one contact: her Instagram chat and her WhatsApp number are the same person, and she gave me the number herself. You’ll see one conversation.'},
+{n:'J · The owner takes over a thread',rq:{event:'inbox.thread_taken_over',threadId:'th_201',by:'owner',at:'2026-12-09T15:02:00+05:30'},rs:{threadState:'MUTED_BY_OWNER',agentActions:'suspended',pendingDrafts:'held',handBack:{button:'hand_back_to_assistant'}},why:'From this moment any reply DMA tries on this thread is refused with thread_muted.',ow:'You’ve taken over Meera’s chat, so I’ve stopped replying. I’m holding the draft I’d prepared, and I’ll carry on only when you hand it back.'},
+{n:'J · STOP arrives',rq:{event:'consent.changed',contactId:'c_meera',change:'STOP',channel:'whatsapp',receivedAt:'2026-12-10T09:12:00+05:30'},rs:{marketing:'revoked',threads:{th_202:'CLOSED_FOR_MARKETING'},queued:{cancelled:2},confirmation:'sent_once',recordedWith:'time and wording'},why:'STOP is honoured in minutes. Two queued reminders are cancelled, and one confirmation is sent.',ow:'Meera asked us to stop messages, so I’ve cancelled her two reminders and confirmed once. I won’t message her again unless she asks.'},
+{n:'B and L · A prediction outside its range becomes a lesson',rq:{operation:'ledger.prediction',skill:'11',metric:'enquiries_per_500_rupees',low:7,high:12,confidence:'low',horizonDays:28,basis:['organic pre-test','last campaign']},rs:{predictionId:'pr_88',status:'recorded',later:{event:'ledger.result_reconciled',actual:14,inRange:false,error:'+2 above the top',lesson:{proposed:'Offer plus carousel beat the range; raise the expectation for this pairing; keep as a template'}}},why:'The actual (14) was above the predicted 7 to 12. The ledger records the miss and a lesson, and lowers confidence in the range, not the creative.',ow:'The campaign did better than I expected: 14 enquiries against my 7 to 12. I’ve kept the offer and carousel as a template and I’ll expect more from it next time.'},
+{n:'B and L · An improvement score with too little data',rq:{operation:'ledger.score',skill:'2',days:90},rs:{status:'not_enough_data',have:{days:21,posts:9},need:{days:60},message:'Score shown only with at least 60 days of data'},why:'The ledger will not invent a score. DMA says so and keeps measuring.',ow:'It’s too early to say how much your posting has improved: I have three weeks of results and I need about two months. I’ll tell you as soon as I can say it honestly.'},
+{n:'B and L · A request for another customer’s results',rq:{operation:'ledger.context',skill:'2',relationship:'rel_other_salon'},rs:{error:{code:'scope_denied',detail:'the token is bound to rel_rupali_001'},logged:true},why:'No cross-customer reads, whatever the skill. The attempt is logged.',ow:'(Nothing is shown to the owner. The platform team is told that a skill tried to read outside its customer.)'},
+{n:'B and L · A benchmark request: public sources plus her own history',rq:{operation:'benchmarks',domain:'beauty_artist',city:'Pune',metric:'reel_engagement_rate'},rs:{public:[{value:'about 3 to 6 percent',source:'public industry report',date:'2026-09'}],own:{last90Days:'4.1 percent',samples:12},pooledFromOtherCustomers:false,limitations:['public benchmarks are broad; local differences not captured']},why:'Context without pooling: public numbers with source and date, plus her own history.',ow:'Reels from beauty artists usually get about 3 to 6 percent engagement; yours are at 4.1 percent. That’s a healthy start, and the range is broad, so treat it as a guide.'},
+{n:'G · A Facebook post executes',rq:{operation:'execute',action:'facebook.post.create',artifactHash:'sha256:ab12',approval:{decisionId:'dec_55',approvedAt:'2026-12-09T09:01:00+05:30'},policyVerdict:{id:'pv_9',verdict:'ALLOW'},creditReservation:null,idempotencyKey:'k_5d77',schedule:'2026-12-09T09:05:00+05:30'},rs:{status:'ACCEPTED',executionId:'ex_301',later:{event:'execution.published',receipt:{providerObjectId:'1531942176660772_1221…',url:'facebook.com/…',publishedAt:'2026-12-09T09:05:08+05:30',costRupees:0}}},why:'All pre-flight checks passed in order. The receipt feeds the ledger as a result.',ow:'Your post is live on your Facebook Page.'},
+{n:'G · An approved post is edited, then executed',rq:{operation:'execute',action:'facebook.post.create',artifactHash:'sha256:ab13',approval:{decisionId:'dec_55',approvedHash:'sha256:ab12'}},rs:{status:'REFUSED',error:{code:'hash_mismatch',detail:'approved sha256:ab12, received sha256:ab13'},nextStep:'new policy check and new approval'},why:'Any edit after approval is a different artifact.',ow:'I changed one word after you approved the post, so I’ve held it. Here is the new version for you to approve.'},
+{n:'G · An Instagram publish fails after the container is created',rq:{operation:'execute',action:'instagram.media.publish',artifactHash:'sha256:c7d1',idempotencyKey:'k_9ac2',resume:{step:'media_publish',containerId:'1806…'}},rs:{status:'RESUMED',steps:[{step:'media_container',state:'done',id:'1806…'},{step:'media_publish',state:'retrying_once'}],duplicatePrevented:true,later:{event:'execution.published',receipt:{providerObjectId:'1814…'}}},why:'The first step is never repeated, so the customer cannot get two posts.',ow:'Instagram was slow, so your reel took a little longer. It’s now live, and only once.'},
+{n:'G · The connection has expired',rq:{operation:'execute',action:'facebook.post.create',artifactHash:'sha256:ab12'},rs:{status:'FAILED',error:{code:'auth_expired'},connection:{state:'NEEDS_REPAIR'},retry:false,ownerAction:{button:'reconnect_facebook'}},why:'No retry: the owner must reconnect on Meta’s own screen. The artifact stays approved and waits.',ow:'Your Facebook connection needs refreshing before I can post. It takes about a minute on Facebook’s own screen. Your post is ready and waiting.'},
+{n:'G · The provider rejects the content',rq:{operation:'execute',action:'meta.ads.boost.create',artifactHash:'sha256:e91f'},rs:{status:'FAILED',error:{code:'content_rejected',providerReason:'cosmetic claims policy',providerRef:'ad_rej_44'},next:{toDma:'rewrite_and_recheck'},spendCommitted:0},why:'The reason goes back to DMA for a compliant rewrite and a new policy check; nothing was spent.',ow:'The ad platform didn’t accept the wording about results, so no money was spent. I’ve rewritten it without the claim and will show you the new version.'},
+{n:'G · A boost would pass the cap',rq:{operation:'execute',action:'meta.ads.budget.update',params:{dailyBudgetRupees:120},creditReservation:{id:'rsv_2a6c'}},rs:{status:'REFUSED',error:{code:'cap_exceeded',detail:'included boost ₹500; committed ₹350; this change would reach ₹590'},nextStep:'owner decision'},why:'The cap is enforced at execution, not only at planning.',ow:'Moving more money to the best ad would take the boost past your included ₹500. Would you like to keep it at ₹500, or add a top-up?'}
+];
+S.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.n;$('sc').appendChild(o)});
+function show(){const s=S[+$('sc').value];$('rq').textContent=JSON.stringify(s.rq,null,2);$('rs').textContent=JSON.stringify(s.rs,null,2);$('why').innerHTML='<b>Why:</b> '+s.why;$('ow').lastElementChild.textContent=s.ow}
+$('sc').onchange=show;show();
+</script>
+</body>
+</html>

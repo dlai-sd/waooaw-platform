@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh contracts, level 3: skill invocation, inference, media, approvals, connections, scheduler, owner notifications</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+h3.sub{font-size:16px;margin:16px 0 6px;color:#fff}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;color:#cbd5e1;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.owner{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;margin-top:10px}
+.owner small{display:block;color:#94a3b8;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0;max-width:100%}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.ok{background:rgba(34,197,94,.22);color:#4ade80}.wn{background:rgba(245,158,11,.22);color:#fbbf24}.no{background:rgba(239,68,68,.22);color:#f87171}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="mesh-contracts-level-2.html">Level 2</a><a class="back" href="mesh-contracts-level-1.html">Level 1</a><a class="back" href="api-mesh-blueprint.html">API mesh blueprint</a>
+<header>
+<h1>Mesh contracts, level 3: skill invocation, inference, media, approvals, connections, scheduler, owner notifications</h1>
+<p class="subtitle">The last seven groups, so all fourteen are now detailed. Most reuse seams the platform already has, so each section starts with what exists and adds only what the mesh needs. The shared envelope, fail-closed rule and house voice from level 1 apply to every call.</p>
+</header>
+<div class="warn"><b>Design level, not engineering.</b> Field names are proposals for validation; “exists today” comes from the 9 Dec 2026 code survey (adapter transport, approvals surfaces, provider credential resolver, model registry and inference runtime, workload identity, owner notifications). Nothing is built and no repository file outside <code>strategy/dma-brainstorm/</code> changed.</div>
+
+<h2 class="sh">1 · Try the scenarios</h2>
+<div class="panel"><select id="sc"></select><div class="two"><div><h3 class="sub">Request or event</h3><pre id="rq"></pre></div><div><h3 class="sub">Response</h3><pre id="rs"></pre></div></div><div id="why" style="font-size:13px;line-height:1.7;color:#cbd5e1"></div><div class="owner" id="ow"><small>What the owner reads</small><span></span></div></div>
+
+<h2 class="sh">2 · The seven groups</h2>
+<div class="panel"><table><thead><tr><th>Group</th><th>Purpose and shape</th><th>Exists today</th><th>New for the mesh</th><th>Errors and behaviour</th></tr></thead><tbody>
+<tr><td><b>A · Skill invocation</b></td><td><code>POST /v1/skills/{id}/invoke</code> with an operation (observe, infer, explain, simulate, plan, improve); <code>GET /v1/catalogue</code> lists skills, versions, modes and live flags; long work streams progress and can be cancelled and resumed</td><td><span class="pill ok">Adapter transport, private network, workload identity, streaming and replay advertised</span></td><td>The 42-skill catalogue with live flag per skill, version negotiation, the six-step operations, kill switch honoured at the door</td><td><code>skill_disabled</code> (kill switch or flag off) · <code>version_unsupported</code> · <code>context_missing</code> · <code>cancelled</code>; a skill never returns a side effect, only proposals</td></tr>
+<tr><td><b>D · Inference gateway</b></td><td><code>POST /v1/infer</code> with prompt layer ids (L1 to L6), tier (local, mid, frontier), context facts and a budget; returns text, tokens, cost and the model used</td><td><span class="pill ok">AI runtime, model registry (Founder Models), credential resolution through the platform</span></td><td>Layered prompt registry with versions and replay tests, tier choice per skill, credit guard estimate on every call, house-voice check hook</td><td><code>model_unavailable</code> (falls back to the next tier, says so) · <code>budget_exceeded</code> · <code>prompt_version_unknown</code> · <code>context_too_large</code></td></tr>
+<tr><td><b>E · Media gateway</b></td><td><code>POST /v1/media/jobs</code> (estimate, sketch, preview, final), polled or evented; labelling and metadata applied before release</td><td><span class="pill wn">Voice and media gateways partly present</span></td><td>The ladder, the AI label and provenance metadata, likeness consent check, vendor choice by price list</td><td><code>ladder_not_satisfied</code> · <code>likeness_consent_missing</code> · <code>vendor_failed</code> (one controlled retry) · <code>label_failed</code> (never released)</td></tr>
+<tr><td><b>F · Approvals</b></td><td><code>POST /v1/approvals</code> submits an artifact by hash with a plain-language summary; decisions return as events: approved, changed, declined, expired, or auto-approved under an exception-only plan</td><td><span class="pill ok">Approval and inference-approval surfaces exist</span></td><td>Exact-hash approvals, approval by owner channel (portal or WhatsApp), expiry, exception-only mode per plan and per skill, an evidence trail</td><td><code>hash_changed</code> · <code>expired</code> · <code>not_authorised</code> · <code>duplicate</code>; an expired approval never executes</td></tr>
+<tr><td><b>H · Connections</b></td><td><code>GET /v1/connections</code> shows channel, scopes, health; events: granted, scope_upgrade_needed, expired, revoked; never a token</td><td><span class="pill ok">Provider connections and credential resolver</span></td><td>Per-skill scope map, repair prompts, scope upgrade after a later App Review, revoke honoured at once</td><td><code>scope_missing</code> · <code>needs_repair</code> · <code>revoked</code>; DMA continues on public data and says what it cannot see</td></tr>
+<tr><td><b>K · Scheduler</b></td><td><code>POST /v1/schedule/proposals</code> proposes slots, caps and quiet hours; the queue runs, retries once without spending money, and reports slips</td><td><span class="pill wn">Workflows and an owner-message outbox exist</span></td><td>Per-customer and per-channel caps, quiet hours, a calendar of campaigns with conflict checks, slip and retry events</td><td><code>cap_reached</code> · <code>quiet_hours</code> (moves to the next allowed time) · <code>conflict</code> · <code>slipped</code></td></tr>
+<tr><td><b>N · Owner notifications</b></td><td><code>POST /v1/notify</code> with a kind (approval digest, urgent, summary, nudge), plain-language body and the actions offered; routed to portal, WhatsApp (WAOOAW’s number) or email by preference</td><td><span class="pill ok">Owner WhatsApp journey and email alerts</span></td><td>Digest batching, urgency levels, owner’s hours and language, one-tap actions, delivery and read events</td><td><code>owner_hours</code> (held, unless urgent) · <code>channel_failed</code> (falls back) · <code>too_many</code> (digest instead)</td></tr></tbody></table></div>
+
+<h2 class="sh">3 · Conformance cases</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Group</th><th>Case</th><th>Expected</th></tr></thead><tbody>
+<tr><td>1</td><td>A</td><td>A skill is switched off by the kill switch</td><td><code>skill_disabled</code>; nothing runs; the owner is told what stopped</td></tr>
+<tr><td>2</td><td>A</td><td>Any skill result</td><td>Proposals only; side-effects list empty</td></tr>
+<tr><td>3</td><td>D</td><td>The preferred model is unavailable</td><td>Falls back one tier; the response says which model was used</td></tr>
+<tr><td>4</td><td>D</td><td>A call without a prompt layer version</td><td><code>prompt_version_unknown</code>; no free-form prompt reaches a model</td></tr>
+<tr><td>5</td><td>E</td><td>A final render requested without an approved preview</td><td><code>ladder_not_satisfied</code></td></tr>
+<tr><td>6</td><td>E</td><td>A generated clip with a person’s face and no recorded consent</td><td><code>likeness_consent_missing</code>; not released</td></tr>
+<tr><td>7</td><td>F</td><td>An approval arrives after it expired</td><td><code>expired</code>; execution refuses</td></tr>
+<tr><td>8</td><td>F</td><td>A plan on exception-only mode, routine reply</td><td>Auto-approved with an evidence entry; the owner sees it in the weekly note</td></tr>
+<tr><td>9</td><td>H</td><td>The owner revokes Instagram</td><td>Event within seconds; DMA stops Instagram work and says so</td></tr>
+<tr><td>10</td><td>H</td><td>A new skill needs a scope not yet granted</td><td><code>scope_upgrade_needed</code> and a plain explanation; never a silent request</td></tr>
+<tr><td>11</td><td>K</td><td>A post is proposed for 23:30</td><td>Moved to the next allowed time; the owner is not woken</td></tr>
+<tr><td>12</td><td>K</td><td>A publish slips twice</td><td>One retry, then an owner notice; no further automatic retry</td></tr>
+<tr><td>13</td><td>N</td><td>Eight approvals are pending</td><td>One digest, not eight messages</td></tr>
+<tr><td>14</td><td>N</td><td>An urgent complaint arrives at 22:30</td><td>Delivered despite owner hours, because it is urgent</td></tr></tbody></table></div>
+
+<h2 class="sh">4 · How the whole mesh is now specified</h2>
+<ul class="tight"><li><b>Level 1:</b> observation, consent and policy, credit guard. <b>Level 2:</b> inbox and contact record, improvement ledger and benchmarks, provider executors. <b>Level 3:</b> skill invocation, inference, media, approvals, connections, scheduler, owner notifications. All 14 groups have purpose, shape, errors and cases.</li>
+<li><b>What the next step is:</b> not more design pages. These contracts are the input for the formal API specifications and class structure, which belong to the Solution Architect office under a Work Contract the Founder approves; no implementation starts without the Founder’s explicit authorisation.</li></ul>
+<h2 class="sh">5 · Counsel: who and where</h2>
+<ul class="tight"><li>The repository says legal and privacy decisions need <b>“Founder-directed qualified external counsel”</b> before they can be closed. No counsel is named in the repository, so the Founder engages one (an advocate or law firm for data protection, IT and advertising law in India) and receives advice as a written memo.</li><li>I suggest the memo is stored outside the repository (it will hold privileged material), with a one-line decision and date recorded in the Go / No-Go register and the pilot letter, so the pages stay current without the advice itself being copied.</li><li>The legal questions already collected on this hub (labels and the IT Rules, likeness and voice, DPDP consent and retention, ledger retention, WhatsApp AI clause, review reply automation, tax) can go to counsel as one brief.</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S=[
+{n:'A · Invoke the profiling skill, with streaming progress',rq:{operation:'invoke',skill:'0',step:'observe_and_infer',context:{relationship:'rel_rupali_001',handles:{instagram:'rupali.bridal'}},stream:true,version:'>=1.0'},rs:{status:'STREAMING',skillVersion:'1.2.0',progress:[{at:'0s',note:'reading public pages'},{at:'6s',note:'scoring ten dimensions'}],result:{kind:'CUSTOMER_PROFILE_PROPOSAL',sideEffects:[],facts:12,gaps:3}},why:'The skill returns a proposal with an empty side-effects list. Streaming lets the owner see it working; the call can be cancelled and resumed.',ow:'I’m reading your pages now. I’ll have a first picture for you in about a minute.'},
+{n:'A · The skill is switched off',rq:{operation:'invoke',skill:'4',step:'plan',context:{relationship:'rel_rupali_001'}},rs:{status:'REFUSED',error:{code:'skill_disabled',reason:'kill_switch',scope:'skill 4, all customers',since:'2026-12-09T16:10:00+05:30'},sideEffects:[]},why:'The kill switch is honoured at the door, before any work starts.',ow:'I’ve paused Instagram posting for now while we check something. Your approved posts are safe and will go out once it’s back.'},
+{n:'D · An inference call with layered prompts, falling back a tier',rq:{operation:'infer',promptLayers:{L1:'house_rules@3',L2:'marketing_doctrine@5',L3:'domain_beauty@4',L4:'skill_content_theme@7',L5:'ctx_ref_81c2'},tier:'frontier',budget:{rupees:3}},rs:{status:'ok',modelUsed:'mid-tier fallback',fallback:{from:'frontier',reason:'model_unavailable'},text:'(three master theme options with evidence)',tokens:{in:2100,out:640},cost:{rupees:0.9}},why:'Prompt layers are named and versioned, so a change can be replayed against the test conversations. The fallback is reported, not hidden.',ow:'(No message: the owner never sees which model was used. If quality drops below the check, the platform asks the team to look.)'},
+{n:'D · A prompt with no version is refused',rq:{operation:'infer',promptLayers:{L4:'skill_content_theme'},tier:'mid'},rs:{status:'REFUSED',error:{code:'prompt_version_unknown',detail:'L4 must name a version'},freeformPrompt:'not accepted'},why:'No free-form prompt reaches a model: every call uses registered, versioned layers.',ow:'(Nothing is shown to the owner. The team is told a skill tried to use an unversioned prompt.)'},
+{n:'E · A media job is blocked for missing likeness consent',rq:{operation:'media.job',stage:'final',items:[{type:'avatar_video',seconds:20,subject:{type:'owner_likeness',consentId:null}}]},rs:{status:'REFUSED',error:{code:'likeness_consent_missing'},how:'Needs a written, revocable consent for this face and voice',released:false},why:'A face or voice is never generated without recorded consent, whatever the plan.',ow:'To make a video with your own face I need your written permission first, and you can withdraw it any time. Shall I send you the short form?'},
+{n:'F · An approval by exact version',rq:{operation:'approvals.submit',artifact:{id:'art_77',hash:'sha256:ab12',kind:'POST'},summary:'Instagram post, Saturday 9 am, offer: free skin consult with every trial',channel:'whatsapp',expiresInHours:24},rs:{approvalId:'ap_303',status:'PENDING',later:{event:'approval.decided',decision:'approved',byOwnerAt:'2026-12-09T09:01:00+05:30',hash:'sha256:ab12'}},why:'The decision is bound to the hash; a changed post needs a new approval.',ow:'Three things to approve, about two minutes: the Saturday post, a reply to a review, and a reminder for Meera. Tap to see each exactly as it will go.'},
+{n:'F · An expired approval',rq:{event:'execution.requested',artifactHash:'sha256:ab12',approvalId:'ap_303',now:'2026-12-11T10:00:00+05:30'},rs:{status:'REFUSED',error:{code:'expired',approvedAt:'2026-12-09T09:01:00+05:30',expiredAt:'2026-12-10T09:01:00+05:30'},nextStep:'ask again'},why:'An old yes is not a new yes: offers and prices change.',ow:'This post was approved two days ago, so I’ll check with you once more before it goes out, in case anything changed.'},
+{n:'H · Instagram is revoked by the owner',rq:{event:'connection.revoked',channel:'instagram',scopes:['instagram_basic','instagram_content_publish'],at:'2026-12-09T18:40:00+05:30'},rs:{dmaActions:['stop instagram work','cancel queued instagram posts','continue on public data'],ownerMessage:'sent',queued:{cancelled:3}},why:'Revocation is honoured at once and the agent says plainly what it can no longer do.',ow:'You’ve disconnected Instagram, so I’ve stopped posting and cancelled the three queued posts. I can still read your public page. If you’d like to reconnect, it takes a minute.'},
+{n:'H · A new skill needs a scope the owner has not granted',rq:{event:'connection.scope_upgrade_needed',channel:'instagram',needed:['instagram_manage_comments'],forSkill:'4 (comment replies)'},rs:{prompt:{plain:'To answer comments for you I need one more permission',screen:'meta_allow'},grantedYet:false,fallback:'comment replies stay off'},why:'Never a silent permission request: the owner sees why, on the platform’s own screen.',ow:'To reply to comments for you I need one more permission from Instagram. It’s your choice, and everything else keeps working without it. Shall I show you the screen?'},
+{n:'K · A post proposed at 23:30',rq:{operation:'schedule.propose',items:[{artifact:'art_77',channel:'instagram',at:'2026-12-09T23:30:00+05:30'}],caps:{instagramPerDay:2},quietHours:{owner:'22:00-08:00'}},rs:{decision:'MOVED',scheduledFor:'2026-12-10T09:00:00+05:30',reason:'quiet_hours',capCheck:{instagramToday:'1 of 2'}},why:'Quiet hours and caps are applied by the scheduler, not left to each skill.',ow:'(No message at night. Your post will go out tomorrow at 9.)'},
+{n:'K · A publish slips twice',rq:{event:'execution.slipped',executionId:'ex_301',attempts:2,lastError:'provider_timeout'},rs:{action:'STOP_RETRIES',ownerNotice:'sent',state:'WAITING_OWNER',noFurtherAutomaticRetry:true},why:'One retry for actions that spend no money; then the owner decides.',ow:'Your Saturday post didn’t go out after two tries because Instagram wasn’t responding. It’s safe. Shall I try again now, or at 9 tomorrow?'},
+{n:'N · Eight approvals become one digest',rq:{operation:'notify',kind:'approval_digest',items:8,channel:'whatsapp',ownerPrefs:{language:'mr-IN',hours:'08:00-21:00'}},rs:{delivered:'one message',body:'आज ८ गोष्टी पाहायच्या आहेत, सुमारे ३ मिनिटे.',actions:['review_all','approve_routine'],heldUntil:'08:00'},why:'Too many messages is a failure of its own. One digest in the owner’s language and hours.',ow:'आज ८ गोष्टी पाहायच्या आहेत, सुमारे ३ मिनिटे. (Eight things to look at today, about 3 minutes.)'},
+{n:'N · An urgent complaint at 22:30',rq:{operation:'notify',kind:'urgent',reason:'complaint_mentions_skin_reaction',channel:'whatsapp',ownerPrefs:{hours:'08:00-21:00'}},rs:{delivered:'immediately',overrideHours:true,body:'A customer mentions a skin reaction. I have stopped replying and need you.',actions:['call_customer','reply','take_over']},why:'Urgent safety matters override the owner’s hours; everything else waits.',ow:'A customer mentions a skin reaction after her trial. I’ve stopped replying and I need you: would you like to call her, or take over the chat?'}
+];
+S.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.n;$('sc').appendChild(o)});
+function show(){const s=S[+$('sc').value];$('rq').textContent=JSON.stringify(s.rq,null,2);$('rs').textContent=JSON.stringify(s.rs,null,2);$('why').innerHTML='<b>Why:</b> '+s.why;$('ow').lastElementChild.textContent=s.ow}
+$('sc').onchange=show;show();
+</script>
+</body>
+</html>

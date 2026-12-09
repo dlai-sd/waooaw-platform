@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery path: from the mesh blueprint to working software on Demo and production</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.g{background:rgba(34,197,94,.22);color:#4ade80}.a{background:rgba(245,158,11,.22);color:#fbbf24}.r{background:rgba(239,68,68,.2);color:#f87171}.n{background:rgba(148,163,184,.2);color:#cbd5e1}
+.slices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.slice{background:rgba(15,23,42,.7);border:2px solid rgba(148,163,184,.25);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6;cursor:pointer}
+.slice.on{border-color:#60a5fa;background:rgba(96,165,250,.12)}
+.slice h3{font-size:14px;color:#fff;margin-bottom:3px}
+.slice small{color:#94a3b8;display:block}
+.card{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h4{font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chip{display:inline-block;border:1px solid rgba(96,165,250,.5);border-radius:50px;padding:1px 9px;font-size:11.5px;margin:2px 4px 2px 0;text-decoration:none;color:#93c5fd}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.env{border:2px solid rgba(148,163,184,.3);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6;background:rgba(15,23,42,.6)}
+.env h3{font-size:15px;color:#fff;margin-bottom:4px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+@media(max-width:1000px){.slices,.ladder,.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="api-mesh-blueprint.html">API mesh blueprint</a><a class="back" href="journey.html">Journey map</a><a class="back" href="pilot-test-pack.html">Pilot test pack</a>
+<header>
+<h1>Delivery path: from the mesh blueprint to working software on Demo and production</h1>
+<p class="subtitle">How the finished mesh runs a customer’s day, and how to get there in slices that each work end to end, each proven on Demo with synthetic customers and pilot owners before anything reaches production.</p>
+</header>
+<div class="warn"><b>Proposal for Founder validation.</b> Nothing here changes <code>ROADMAP.md</code>, which needs the Founder’s written approval; this page is the input to that conversation. No implementation is authorised yet. The environment facts come from the repository (Demo qualified, UAT and production declared but not provisioned, validation in Docker only, closed beta with named testers while Meta review is pending), and the outside dates are the ones recorded on this hub.</div>
+
+<h2 class="sh">1 · The finished mesh at work: a day in Rupali’s life</h2>
+<div class="panel"><table><thead><tr><th>Time</th><th>What happens</th><th>Mesh groups</th><th>Owner effort</th></tr></thead><tbody>
+<tr><td>06:00</td><td>Observation refresh: new posts, reviews, search position, competitor moves; cached and costed</td><td>C, B, M</td><td>None</td></tr>
+<tr><td>08:30</td><td>The content skill drafts today’s post and a reply batch from the theme; the policy check runs on each; the credit guard estimates any image</td><td>A, D, I, M, E</td><td>None</td></tr>
+<tr><td>09:00</td><td>One WhatsApp note to Rupali: “Three things to approve, about two minutes.” She taps approve on the exact versions</td><td>F, N</td><td>About 2 minutes</td></tr>
+<tr><td>09:05</td><td>Approved items are queued; publishing runs after a final consent and policy re-check; receipts return</td><td>K, G, I, L</td><td>None</td></tr>
+<tr><td>11:20</td><td>A bride messages after an ad: reply in under a minute, qualify, offer real slots, hand over only the discount question</td><td>J, A, D, I, F, N</td><td>One tap</td></tr>
+<tr><td>14:00</td><td>Rupali is away: the agent keeps replying inside the approved list; anything outside is held and summarised</td><td>J, F</td><td>None</td></tr>
+<tr><td>19:00</td><td>Results flow in: reach, saves, enquiries, reply time, spend of the included boost; the stop rules are checked</td><td>L, M, C</td><td>None</td></tr>
+<tr><td>Weekly</td><td>A short note: what moved and why, one experiment proposed, one question about bookings</td><td>A, B, N</td><td>1 minute</td></tr>
+<tr><td>Monthly</td><td>The improvement review: predictions against results, goals raised or changed, upgrade offered only if a ceiling is reached</td><td>A, B, L, F</td><td>10 minutes</td></tr></tbody></table>
+<p class="lead" style="margin-top:10px">At 1,000 customers the same day runs 1,000 times, so the platform’s scale limits (Google billing setups a week, Meta ad accounts, the WhatsApp cap) and the cost per customer, not the skills, set the pace.</p></div>
+
+<h2 class="sh">2 · The slices: each one works end to end</h2>
+<p class="lead">Order follows customer value and the wait times we already know. Each slice has a customer outcome, the skills and mesh groups it needs, an outside gate, and an exit test taken from the walkthroughs and conformance cases. Click a slice.</p>
+<div class="slices" id="slices"></div>
+<div class="panel" style="margin-top:14px" id="detail"></div>
+
+<h2 class="sh">3 · The environment ladder</h2>
+<div class="ladder">
+<div class="env"><h3>1 · Docker (local)</h3><b>Every change, every time.</b><ul class="tight"><li>All checks and tests run in Docker only</li><li>The skill replays: the walkthrough conversations as automated tests</li><li>Emulated providers for ads and most social tools</li></ul></div>
+<div class="env"><h3>2 · Demo</h3><b>Synthetic customers and named pilot owners.</b><ul class="tight"><li>The only environment qualified today</li><li>The Founder’s own test accounts and the tester Meta app</li><li>Forward-fix allowed here; one retrospective record after</li></ul></div>
+<div class="env"><h3>3 · UAT</h3><b>Production-shaped rehearsal.</b><ul class="tight"><li>Declared in Terraform, not provisioned</li><li>Own secrets, identities, vault, Meta production app</li><li>A full run with the real payment flow in test mode</li></ul></div>
+<div class="env"><h3>4 · Production</h3><b>Real customers and real money.</b><ul class="tight"><li>After the safe-to-charge checks (live payment keys need the website, 15 Jan 2027)</li><li>Meta and Google approvals in place</li><li>Rollout by skill flag and by customer allowlist</li></ul></div></div>
+
+<h2 class="sh">4 · How a skill goes live safely</h2>
+<div class="panel"><table><thead><tr><th>Stage</th><th>What the skill may do</th><th>Who sees it</th><th>Promotion test</th></tr></thead><tbody>
+<tr><td>0 · Specified</td><td>Nothing</td><td>—</td><td>Contract and conformance cases written</td></tr>
+<tr><td>1 · Replayed</td><td>Runs against recorded and synthetic conversations; proposals only</td><td>The team</td><td>All replay cases pass in Docker; every claim cites evidence</td></tr>
+<tr><td>2 · Shadow</td><td>Reads and drafts for a real pilot owner; nothing is sent; owner compares with what she would have done</td><td>Pilot owners</td><td>Draft accepted without edits at the assumed rate (see the pilot test pack)</td></tr>
+<tr><td>3 · Assisted</td><td>Acts only after the owner approves each exact version</td><td>Named pilot owners (testers while Meta review is pending)</td><td>No policy breach, no complaint; cost within the allowance</td></tr>
+<tr><td>4 · Exception-only</td><td>Acts inside approved limits; the owner sees only exceptions</td><td>Customers on plans that include it</td><td>Improvement score positive over 90 days; approval load falling</td></tr>
+<tr><td>Kill switch</td><td>Any skill can be switched off globally or for one customer at once; the agent says plainly what it has stopped</td><td>Founder and operators</td><td>Tested monthly</td></tr></tbody></table></div>
+
+<h2 class="sh">5 · Outside dates that set the pace</h2>
+<div class="panel"><table><thead><tr><th>Date or wait</th><th>What it gates</th><th>Status</th></tr></thead><tbody>
+<tr><td>Meta Business Verification</td><td>All Meta work</td><td><span class="pill g">Done, 29 Jul 2026</span></td></tr>
+<tr><td>Meta App Review (a decision about a week per round, three at a time)</td><td>Real customers connecting Facebook and Instagram; until then closed beta with named testers</td><td><span class="pill a">Waits on the connect-dialog change</span></td></tr>
+<tr><td>Google OAuth verification (4 to 6 weeks from 6 Dec)</td><td>YouTube read; later Business Profile scopes</td><td><span class="pill a">In review</span></td></tr>
+<tr><td>Production website and domain: 15 Jan 2027</td><td>Razorpay live keys (about 3 days to verify the site, about 10 more for payment methods); site-based skills</td><td><span class="pill a">Dated by the Founder</span></td></tr>
+<tr><td>WhatsApp partner (4 to 10 weeks after choosing)</td><td>The business’s own number for customers (Runner and Winner); Starter’s WhatsApp to the owner needs none</td><td><span class="pill n">Parked by the Founder</span></td></tr>
+<tr><td>A pilot owner with a verified Google profile older than 60 days</td><td>Business Profile API access request</td><td><span class="pill r">Not yet chosen</span></td></tr>
+<tr><td>DPDP Rules (about May 2027) and counsel advice</td><td>Consent wording and retention</td><td><span class="pill a">Counsel to engage</span></td></tr></tbody></table></div>
+
+<h2 class="sh">6 · What “working software” means at each step</h2>
+<ul class="tight"><li><b>On Demo:</b> a synthetic customer or a named pilot owner completes the slice’s walkthrough end to end, the conformance cases pass, spend stays inside the allowance, and the acceptance harness records PASS with evidence (not just a green step).</li>
+<li><b>In production:</b> the same plus the outside gates above, the safe-to-charge checklist, the skill’s stage 3 or 4 criteria, and a Founder written go-live.</li>
+<li><b>Always:</b> propose, platform executes; no credentials in DMA; the house voice; fail closed.</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
+const SVC2API={conn:['H'],cons:['I'],lang:[],appr:['F'],sched:['K'],media:['E'],obs:['C'],asset:['B'],bench:['B','L'],notify:['N'],credit:['M'],policy:['I'],inbox:['J']};
+const SL=[
+{id:'S0',t:'Spine',v:'The shared foundation every skill stands on: contracts, observation (public reads), inference, credit guard, consent and policy v0, approvals, the improvement ledger.',sk:['0','1'],gate:'None',exit:'Profiling walkthrough replays pass in Docker with synthetic customers; evidence rule enforced; cost counted per call.',env:'Docker, then Demo (synthetic)',value:'The agent can honestly say where a business stands.'},
+{id:'S1',t:'Know and set up',v:'A new owner gets a confirmed picture, a ranked gap list and a guided set-up, with no publishing yet.',sk:['0','1','1b','P9','P10','BR'],gate:'Owner-only steps; connections only for the tester app',exit:'Onboarding flow (first picture in 10 minutes from public data) with two pilot owners; “yes, that is my business” at least 8 of 10 dimensions.',env:'Demo with pilot owners (concierge)',value:'First value on day one; the on-ramp for every lane.'},
+{id:'S2',t:'Stay visible',v:'Themes, calendar and approved posts published to Facebook and Instagram; the credit ladder protects image spend; results come back.',sk:['TH','2','4','5','SB','9'],gate:'Meta App Review for real customers (closed beta with named testers meanwhile)',exit:'Content-to-publish flow end to end on Demo: policy check, exact-version approval, publish receipt, results event; ladder saves at least half of credits.',env:'Demo with the Facebook Page; Instagram after review',value:'Consistent presence with about two minutes of owner time a day.'},
+{id:'S3',t:'Be found and trusted',v:'Service-area Google profile set up properly, reviews answered, fair review requests.',sk:['6','P5','P4'],gate:'Google access: pilot owner’s verified profile older than 60 days; Google review',exit:'Google and reputation walkthrough on a pilot profile; replies approved; review rhythm running.',env:'Demo with a pilot profile',value:'More calls and directions; a better rating.'},
+{id:'S4',t:'Get enquiries',v:'Enquiries answered in a minute, slots offered, hand-over rules, a campaign with the included boost and stop rules.',sk:['7b','AVL','OFR','CMP','11','P1'],gate:'Messaging permissions (Meta review); WhatsApp partner only for the business’s own number',exit:'Lead-handling and campaign walkthroughs on Demo: reply time under 2 minutes, hand-over works, boost stays inside the cap, source recorded.',env:'Demo, then UAT',value:'Fewer lost enquiries; measurable cost per enquiry.'},
+{id:'S5',t:'Learn and grow',v:'The improvement loop at full strength: weekly notes, experiments, quarterly review, competitor gaps, search and site.',sk:['21','13','10','P7','12','15','16'],gate:'Website live 15 Jan 2027 for site-based skills',exit:'A pilot owner’s 90-day goal ladder with measured improvement against baseline; approvals getting lighter.',env:'UAT, then production for the first plans',value:'Results that compound; plan upgrades offered from real ceilings.'},
+{id:'S6',t:'Media, print and add-ons',v:'Reels, avatar and voice, print collateral, directories, multi-location and agency add-ons.',sk:['SP','8','PR','LDS','P6','B','P8','7','11b','11c','20','18','19','10b'],gate:'Media vendor accounts and label rules; WhatsApp partner; counsel on likeness',exit:'Content studio ladder at volume; consent and labels enforced; costs inside Winner allowances.',env:'UAT, then production',value:'The Winner-level experience.'}
+];
+const cur=['S0'];
+function stats(s){
+ const rows=s.sk.map(id=>byId[id]).filter(Boolean);
+ const unb=rows.filter(r=>['spec','prop'].includes(r[4])).length;
+ const svcs=[...new Set(rows.flatMap(r=>USES[r[0]]||[]))];
+ const apis=[...new Set(svcs.flatMap(x=>SVC2API[x]||[]).concat(['A','B','D','L']))].sort();
+ return {rows,unb,svcs,apis};
+}
+function draw(sel){
+ $('slices').innerHTML=SL.map(s=>{const st=stats(s);return '<div class="slice '+(s.id===sel?'on':'')+'" data-id="'+s.id+'"><h3>'+s.id+' · '+s.t+'</h3><small>'+s.sk.length+' skills · '+st.unb+' unbuilt · '+st.apis.length+' API groups</small><div style="margin-top:4px">'+s.value+'</div></div>'}).join('');
+ document.querySelectorAll('.slice').forEach(el=>el.onclick=()=>draw(el.dataset.id));
+ const s=SL.find(x=>x.id===sel)||SL[0];const st=stats(s);
+ const svcName=Object.fromEntries(SERVICES.map(x=>[x[0],x[1]]));
+ $('detail').innerHTML='<div class="two"><div class="card"><h3 style="color:#fff">'+s.id+' · '+s.t+'</h3><div>'+s.v+'</div><h4>Skills</h4>'+st.rows.map(r=>'<a class="chip" href="skill.html?id='+r[0]+'">'+r[0]+' · '+r[1]+'</a>').join('')+'<h4>Outside gate</h4>'+s.gate+'<h4>Environment</h4>'+s.env+'</div>'
+ +'<div class="card"><h4>Mesh groups it needs</h4>'+st.apis.map(a=>'<span class="chip">'+a+'</span>').join('')+'<h4>Platform services it uses</h4>'+st.svcs.map(x=>'<span class="chip">'+svcName[x]+'</span>').join('')+'<h4>Exit test (what “working” means)</h4>'+s.exit+'<h4>Readiness today</h4>'+st.rows.filter(r=>['spec','prop'].includes(r[4])).length+' of '+st.rows.length+' skills are still specification only or proposed.</div></div>';
+}
+draw('S0');
+</script>
+</body>
+</html>

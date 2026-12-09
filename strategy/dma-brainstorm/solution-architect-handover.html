@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handover to the Chief Solution Architect: the DMA brainstorm exercise</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1200px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+#doc{background:rgba(30,41,59,.8);border-radius:16px;padding:28px 32px;line-height:1.7;font-size:14px;color:#cbd5e1}
+#doc h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+#doc h2{font-size:21px;color:#fff;margin:28px 0 8px;padding-top:6px;border-top:1px solid rgba(148,163,184,.2)}
+#doc h3{font-size:16px;color:#93c5fd;margin:18px 0 6px}
+#doc p{margin:8px 0}
+#doc ul,#doc ol{padding-left:22px;margin:8px 0}
+#doc table{width:100%;border-collapse:collapse;margin:10px 0 14px;display:block;overflow-x:auto}
+#doc th,#doc td{padding:6px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.14);font-size:12.5px;vertical-align:top;line-height:1.5}
+#doc th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+#doc code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:12px}
+#doc hr{border:0;border-top:1px solid rgba(148,163,184,.25);margin:18px 0}
+#doc strong{color:#fff}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="HANDOVER-TO-SOLUTION-ARCHITECT.md">Raw markdown</a>
+<div id="doc">Loading…</div>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inline(s){
+ s=esc(s);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+ return s;
+}
+function render(md){
+ const L=md.split('\n');let h='';let i=0;
+ while(i<L.length){
+  const t=L[i];
+  if(/^\s*$/.test(t)){i++;continue}
+  let m;
+  if(m=t.match(/^(#{1,4})\s+(.*)$/)){h+='<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>';i++;continue}
+  if(/^---+\s*$/.test(t)){h+='<hr>';i++;continue}
+  if(/^\|/.test(t)){
+   const rows=[];while(i<L.length&&/^\|/.test(L[i])){rows.push(L[i]);i++}
+   const cells=r=>r.replace(/^\||\|\s*$/g,'').split(/(?<!\\)\|/).map(c=>c.trim());
+   const head=cells(rows[0]);const body=rows.slice(2).map(cells);
+   h+='<table><thead><tr>'+head.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';continue}
+  if(/^\s*[-*]\s+/.test(t)){const it=[];while(i<L.length&&/^\s*[-*]\s+/.test(L[i])){it.push(L[i].replace(/^\s*[-*]\s+/,''));i++}h+='<ul>'+it.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>';continue}
+  if(/^\s*\d+\.\s+/.test(t)){const it=[];while(i<L.length&&/^\s*\d+\.\s+/.test(L[i])){it.push(L[i].replace(/^\s*\d+\.\s+/,''));i++}h+='<ol>'+it.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ol>';continue}
+  const p=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||---|\s*[-*]\s|\s*\d+\.\s)/.test(L[i])){p.push(L[i]);i++}
+  if(!p.length){p.push(L[i]);i++}
+  h+='<p>'+inline(p.join(' '))+'</p>';
+ }
+ return h;
+}
+fetch('HANDOVER-TO-SOLUTION-ARCHITECT.md').then(r=>r.text()).then(t=>{document.getElementById('doc').innerHTML=render(t);document.title=(t.match(/^#\s+(.*)$/m)||[,document.title])[1]}).catch(()=>{document.getElementById('doc').textContent='The note could not be loaded. Open the raw markdown instead.'});
+</script>
+</body>
+</html>

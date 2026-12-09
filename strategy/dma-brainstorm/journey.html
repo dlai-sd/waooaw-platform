@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill journey map: how the skills connect</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;margin-right:4px;white-space:nowrap}
+.st-code{background:rgba(34,197,94,.2);color:#4ade80}.st-contract{background:rgba(96,165,250,.2);color:#93c5fd}.st-spec{background:rgba(148,163,184,.2);color:#cbd5e1}.st-prop{background:rgba(167,139,250,.22);color:#c4b5fd}
+.ready{background:rgba(34,197,94,.25);color:#4ade80}.out{background:rgba(148,163,184,.18);color:#94a3b8}
+.layers{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px}
+.col h3{font-size:12px;color:#60a5fa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sk{display:block;text-decoration:none;color:#e2e8f0;background:rgba(15,23,42,.8);border:2px solid rgba(148,163,184,.25);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.45}
+.sk:hover{border-color:#60a5fa}.sk.rd{border-color:rgba(34,197,94,.6)}
+.sk small{display:block;color:#94a3b8;font-size:10.5px;margin-top:3px}
+.sk small.l{color:#fbbf24}
+.bad{color:#f87171}.ok{color:#4ade80}.fl{color:#fbbf24}
+select,input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:10px;overflow-x:auto}
+.tl div.c{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px;font-size:12px;line-height:1.5}
+.tl h4{font-size:12.5px;color:#fff}.tl h4 small{display:block;color:#94a3b8;font-weight:400}
+.tl a{color:#93c5fd;text-decoration:none;font-weight:600}
+.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cap{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:12px;font-size:12px;line-height:1.6}
+.cap h4{font-size:13.5px;color:#fff;margin-bottom:4px}
+.chg li{margin-bottom:4px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+@media(max-width:1000px){.caps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="critique-round-1.html">Critique round 1</a><a class="back" href="package-design.html">Package design</a><a class="back" href="profiling-walkthrough.html">Profiling walkthrough</a>
+<header>
+<h1>Skill journey map: how the skills connect</h1>
+<p class="subtitle">Customer capabilities on top, build units and skills inside them, platform services and owner inputs underneath. Three kinds of link: <b>needs</b> (what must be in place), <b>learns from</b> (the improvement loop) and <b>uses</b> (platform services). Click any skill for its journey.</p>
+</header>
+<div class="warn"><b>Version 2, after critique round 1 (Founder approved D1 to D4, 9 Dec 2026).</b> Dependencies are my judgement, not the repository’s. Every table and check below is computed from <code>skills-data.js</code>. <span id="cover"></span>
+<ul class="tight chg" style="margin-top:6px" id="chg"></ul></div>
+
+<h2 class="sh">1 · What the customer sees: eight capabilities</h2>
+<p class="lead">Customers choose outcomes. Each capability holds the build units that deliver it; the plan decides the level.</p>
+<div class="caps" id="caps"></div>
+
+<h2 class="sh">2 · One customer, the first 90 days (illustrative, Rupali)</h2>
+<div class="panel"><div class="tl" id="tl"></div></div>
+
+<h2 class="sh">3 · The map: build units by readiness distance</h2>
+<p class="lead">Columns run left to right by the longest chain of required units that must exist first. Any-of groups count by their nearest member. Green border: worked journey ready. Yellow line: what the unit learns from (the monthly improvement loop).</p>
+<div class="panel"><select id="plan"><option value="">All units</option><option value="S">In Starter</option><option value="R">In Runner</option><option value="W">In Winner</option></select><input id="q" placeholder="Search…"><div class="layers" id="layers"></div></div>
+
+<h2 class="sh">4 · Platform services every skill uses</h2>
+<p class="lead">These decide the roadmap as much as skills do. A skill is only as ready as the services and outside approvals underneath it.</p>
+<div class="panel"><table><thead><tr><th>Service</th><th>What it does</th><th>Status</th><th>Outside gate</th><th>Used by</th></tr></thead><tbody id="svc"></tbody></table></div>
+
+<h2 class="sh">5 · What only the owner can give</h2>
+<div class="panel"><table><thead><tr><th>Input</th><th>Effort</th><th>Needed for</th><th>Build units that need it</th></tr></thead><tbody id="own"></tbody></table></div>
+
+<h2 class="sh">6 · Dependencies to confirm or correct (by build unit)</h2>
+<p class="lead">“Needs” is required. “Any of” means one is enough. “Learns from” is the improvement loop.</p>
+<div class="panel"><table><thead><tr><th>Build unit</th><th>Needs</th><th>Any of</th><th>Learns from</th><th>Uses</th><th>Owner gives</th><th>Why</th></tr></thead><tbody id="deps"></tbody></table></div>
+
+<h2 class="sh">7 · Checks on the connected design (computed)</h2>
+<div class="panel"><table><thead><tr><th>Check</th><th>Finding</th></tr></thead><tbody id="checks"></tbody></table></div>
+
+<h2 class="sh">8 · All skills</h2>
+<div class="panel"><table><thead><tr><th>ID</th><th>Skill</th><th>Build unit</th><th>Status today</th><th>Journey page</th><th>Starter</th><th>Runner</th><th>Winner</th></tr></thead><tbody id="all"></tbody></table></div>
+<h2 class="sh">9 · Gap log: missed skills and services found by walkthroughs</h2>
+<p class="lead">Rule: every walkthrough ends by adding rows here. Done: all 42 skills in the common template, plus interactive walkthroughs for profiling, content studio, campaign and ads, and lead handling. Next: interactive walkthroughs for Google profile, reputation and the add-ons, and a pilot-owner test of the assumptions.</p>
+<div class="panel"><table><thead><tr><th>Date</th><th>Found by</th><th>Gap</th><th>What was done</th></tr></thead><tbody id="gaplog"></tbody></table></div>
+<p class="foot">Source: <code>skills-data.js</code>. <a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="skills-full-a.js"></script>
+<script src="skills-full-b.js"></script>
+<script src="skills-full-c.js"></script>
+<script src="skills-full-d.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
+const ready=id=>!!FULL[id];
+const rank={F:4,L:3,B:2,A:1,N:0};
+const units=[...new Set(INV.map(r=>unitOf(r[0])))];
+const members=u=>UNITS[u]?UNITS[u].members:[u];
+const uname=u=>unitName(u);
+const idx={S:6,R:7,W:8};
+const lvl=(u,i)=>members(u).map(m=>byId[m][i]).sort((a,b)=>rank[b]-rank[a])[0];
+const inPlan=(u,i)=>['F','L','B'].includes(lvl(u,i));
+const uStatus=u=>members(u).map(m=>byId[m][4]).sort((a,b)=>['code','contract','spec','prop'].indexOf(b)-['code','contract','spec','prop'].indexOf(a))[0];
+const uniq=a=>[...new Set(a)];
+const uNeeds=u=>uniq(members(u).flatMap(m=>(NEEDS[m]||[]).map(unitOf))).filter(x=>x!==u);
+const uAny=u=>members(u).flatMap(m=>(ANY[m]||[]).map(g=>uniq(g.map(unitOf).filter(x=>x!==u)))).filter(g=>g.length);
+const uLearn=u=>uniq(members(u).flatMap(m=>(LEARNS[m]||[]).map(unitOf))).filter(x=>x!==u);
+const uUses=u=>uniq(members(u).flatMap(m=>USES[m]||[]));
+const uInputs=u=>uniq(members(u).flatMap(m=>INPUTS[m]||[]));
+const svcName=Object.fromEntries(SERVICES.map(s=>[s[0],s[1]]));
+const ownName=Object.fromEntries(OWNER.map(o=>[o[0],o[1]]));
+const uLink=u=>'<a href="skill.html?id='+u+'">'+uname(u)+'</a>';
+const memo={};
+const depth=(u,seen=[])=>{if(memo[u]!=null)return memo[u];if(seen.includes(u))return 0;const s=[...seen,u];const req=uNeeds(u).map(x=>depth(x,s));const any=uAny(u).map(g=>Math.min(...g.map(x=>depth(x,s))));const all=[...req,...any];const d=all.length?1+Math.max(...all):0;memo[u]=d;return d;};
+units.forEach(u=>depth(u));const maxD=Math.max(...Object.values(memo));
+$('cover').textContent=INV.filter(r=>ready(r[0])).length+' of '+INV.length+' skills have a worked journey; '+units.length+' build units.';
+$('chg').innerHTML=CHANGES.map(c=>'<li>'+c+'</li>').join('');
+$('caps').innerHTML=Object.entries(FAM).map(([f,n])=>{const us=units.filter(u=>byId[members(u)[0]][2]===f);return '<div class="cap"><h4>'+n+'</h4>'+us.map(u=>'<div>• '+uLink(u)+'</div>').join('')+'</div>'}).join('');
+$('tl').innerHTML=RUPALI.map(s=>'<div class="c"><h4>'+s[0]+'<small>'+s[1]+'</small></h4>'+s[2].map(i=>'<div style="margin-top:6px"><a href="skill.html?id='+i[0]+'">'+i[0]+' · '+byId[i[0]][1]+'</a><br>'+i[1]+'</div>').join('')+'</div>').join('');
+function draw(){
+ const p=$('plan').value,q=$('q').value.toLowerCase();let h='';
+ for(let d=0;d<=maxD;d++){
+  const rows=units.filter(u=>memo[u]===d&&(!p||inPlan(u,idx[p]))&&(!q||(uname(u)+' '+members(u).map(m=>byId[m][3]).join(' ')).toLowerCase().includes(q)));
+  h+='<div class="col"><h3>Step '+(d+1)+(d===0?' · starts here':'')+'</h3>'+rows.map(u=>'<a class="sk '+(members(u).some(ready)?'rd':'')+'" href="skill.html?id='+u+'"><b>'+uname(u)+'</b><small>Needs: '+((uNeeds(u).concat(uAny(u).map(g=>'one of '+g.join('/')))).join(', ')||'nothing')+'</small>'+(uLearn(u).length?'<small class="l">Learns from: '+uLearn(u).join(', ')+'</small>':'')+'</a>').join('')+'</div>';
+ }
+ $('layers').innerHTML=h;
+}
+$('plan').onchange=draw;$('q').oninput=draw;draw();
+$('svc').innerHTML=SERVICES.map(s=>'<tr><td><b>'+s[1]+'</b></td><td>'+s[2]+'</td><td><span class="pill st-'+s[3]+'">'+STATUS[s[3]]+'</span></td><td>'+s[4]+'</td><td>'+units.filter(u=>uUses(u).includes(s[0])).length+' of '+units.length+' units</td></tr>').join('');
+$('own').innerHTML=OWNER.map(o=>'<tr><td><b>'+o[1]+'</b></td><td>'+o[2]+'</td><td>'+o[3]+'</td><td>'+units.filter(u=>uInputs(u).includes(o[0])).map(uLink).join(', ')+'</td></tr>').join('');
+$('deps').innerHTML=units.map(u=>{const why=members(u).map(m=>(members(u).length>1?m+': ':'')+(WHY[m]||'')).join('<br>');
+ return '<tr><td><b>'+uLink(u)+'</b><br><span style="color:#94a3b8;font-size:11px">'+members(u).join(', ')+'</span></td><td>'+(uNeeds(u).map(uLink).join('<br>')||'<span style="color:#94a3b8">starts here</span>')+'</td><td>'+(uAny(u).map(g=>g.map(x=>uname(x)).join(' or ')).join('<br>')||'—')+'</td><td>'+(uLearn(u).map(x=>uname(x)).join(', ')||'—')+'</td><td>'+uUses(u).map(s=>svcName[s]).join(', ')+'</td><td>'+(uInputs(u).map(o=>ownName[o]).join(', ')||'—')+'</td><td>'+why+'</td></tr>';}).join('');
+const rows=[];
+[['Starter',6],['Runner',7],['Winner',8]].forEach(([n,i])=>{
+ const inP=units.filter(u=>inPlan(u,i));const miss=[];
+ inP.forEach(u=>{uNeeds(u).forEach(x=>{if(!inPlan(x,i))miss.push(uname(u)+' needs '+uname(x))});uAny(u).forEach(g=>{if(!g.some(x=>inPlan(x,i)))miss.push(uname(u)+' needs one of '+g.map(uname).join(' / '))})});
+ rows.push(['Units in '+n+' whose required input is not in '+n,miss.length?'<span class="bad">'+miss.length+':</span> '+miss.join('; '):'<span class="ok">None</span>']);
+ const inv=[];inP.forEach(u=>{if(lvl(u,i)!=='F')return;uNeeds(u).forEach(x=>{if(lvl(x,i)==='L')inv.push(uname(u)+' (Full) needs '+uname(x)+' (Lite)')})});
+ rows.push(['Depth inversions in '+n,inv.length?'<span class="fl">'+inv.join('; ')+'</span>':'<span class="ok">None</span>']);
+});
+[['Starter',6],['Runner',7],['Winner',8]].forEach(([n,i])=>{const inP=units.filter(u=>inPlan(u,i)&&!members(u).every(m=>byId[m][i]==='B'));const nb=inP.filter(u=>['spec','prop'].includes(uStatus(u)));rows.push([n+' size and readiness',inP.length+' build units (plus the built-in on-ramp); '+nb.length+' still specification only or proposed']);});
+const noLoop=units.filter(u=>!uLearn(u).length).map(uname);
+rows.push(['Units with no learns-from link (no improvement loop)',noLoop.length?'<span class="fl">'+noLoop.join(', ')+'</span>':'<span class="ok">None</span>']);
+const cyc=[];units.forEach(u=>uNeeds(u).forEach(x=>{if(uNeeds(x).includes(u))cyc.push(uname(u)+' and '+uname(x))}));
+rows.push(['Circular “needs” links',cyc.length?'<span class="bad">'+cyc.join('; ')+'</span>':'<span class="ok">None (loops are only in learns-from, by design)</span>']);
+const noSvc=units.filter(u=>!uUses(u).length).map(uname);rows.push(['Units that use no platform service',noSvc.length?noSvc.join(', '):'<span class="ok">None</span>']);
+const ext=units.filter(u=>members(u).some(m=>/Meta|Google|partner|verified|KYC/i.test(byId[m][5])));
+[['Starter',6],['Runner',7],['Winner',8]].forEach(([n,i])=>{const l=ext.filter(u=>inPlan(u,i)).map(uname);rows.push(['Units in '+n+' that wait on an outside approval or verification',l.length+': '+l.join('; ')])});
+rows.push(['Platform services not yet built',SERVICES.filter(s=>s[3]!=='code').length+' of '+SERVICES.length+' (only approvals exist as code)']);
+$('checks').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+$('all').innerHTML=INV.map(r=>'<tr><td>'+r[0]+'</td><td><a href="skill.html?id='+r[0]+'"><b>'+r[1]+'</b></a></td><td>'+(UNITS[unitOf(r[0])]?uname(unitOf(r[0])):'—')+'</td><td><span class="pill st-'+r[4]+'">'+STATUS[r[4]]+'</span></td><td><span class="pill '+(ready(r[0])?'ready':'out')+'">'+(ready(r[0])?'Worked journey':'Outline')+'</span></td><td>'+DEPTH[r[6]]+'</td><td>'+DEPTH[r[7]]+'</td><td>'+DEPTH[r[8]]+'</td></tr>').join('');
+const walked=INV.filter(r=>FULL[r[0]]&&FULL[r[0]].gaps).flatMap(r=>FULL[r[0]].gaps.map(g=>['9 Dec 2026','Skill walkthrough '+r[0],g[0],g[1]]));
+$('gaplog').innerHTML=GAPS.concat(walked).map(g=>'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td></tr>').join('');
+</script>
+</body>
+</html>

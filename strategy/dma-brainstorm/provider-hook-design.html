@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Providers page as the control tower: self setup and customer configuration</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:34px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+.warn b{color:#ffb74d}
+h2.sh{font-size:23px;margin:34px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:14px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:22px;margin-bottom:22px;overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plane{border-radius:16px;padding:18px;border:2px solid}
+.plane.a{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.06)}.plane.b{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.06)}
+.plane h3{font-size:17px;margin-bottom:6px}
+.plane ul{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.shared{margin:12px auto;max-width:700px;text-align:center;border:2px dashed rgba(96,165,250,.6);border-radius:14px;padding:12px;background:rgba(96,165,250,.08);font-size:13.5px;line-height:1.6}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;margin:2px 4px 2px 0}
+.pill.g{background:rgba(34,197,94,.2);color:#4ade80}.pill.a{background:rgba(245,158,11,.2);color:#fbbf24}.pill.r{background:rgba(239,68,68,.2);color:#f87171}.pill.b{background:rgba(96,165,250,.2);color:#93c5fd}.pill.p{background:rgba(167,139,250,.22);color:#c4b5fd}.pill.m{background:rgba(148,163,184,.18);color:#cbd5e1}
+/* UI mock */
+.mock{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:18px;max-width:900px;margin:0 auto}
+.mock .tabsrow{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.mock .tab{padding:7px 14px;border-radius:50px;font-size:12px;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}
+.mock .tab.on{background:rgba(96,165,250,.2);border-color:#60a5fa;color:#fff}
+.mock .tab.new{border-color:#f59e0b;color:#fbbf24}
+.mock .grp{border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(30,41,59,.5)}
+.mock .grp h4{font-size:14px;margin-bottom:8px}
+.mock .row{border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(15,23,42,.7)}
+.mock .row b{font-size:13px;color:#fff}.mock .row small{display:block;color:#94a3b8;font-size:11.5px}
+.chip{display:inline-block;border:1px solid #22c55e;color:#4ade80;border-radius:50px;padding:2px 9px;font-size:11px;margin:5px 5px 0 0}
+.chip.w{border-color:#f59e0b;color:#fbbf24}.chip.x{border-color:#94a3b8;color:#cbd5e1}.chip.n{border-color:#a78bfa;color:#c4b5fd}
+.sw td,.sw th{text-align:center}.sw td:first-child,.sw th:first-child{text-align:left}
+.cell{display:inline-block;min-width:74px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700}
+.cell.on{background:rgba(34,197,94,.22);color:#4ade80}.cell.off{background:rgba(148,163,184,.15);color:#94a3b8}.cell.wait{background:rgba(245,158,11,.22);color:#fbbf24}.cell.blk{background:rgba(239,68,68,.2);color:#f87171}
+.ladder{display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;background:rgba(15,23,42,.6);border:2px solid rgba(148,163,184,.2);border-radius:14px;padding:12px 14px}
+.step .n{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800}
+.step h4{font-size:14.5px;margin-bottom:4px}
+.step .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;font-size:12px;line-height:1.5;color:#cbd5e1}
+.step .g b{color:#60a5fa;display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:28px;line-height:1.7}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">🏠 Main page: Needs → Skills → DMA map</a><a class="back" href="dma-roadmap.html">DMA Value Roadmap</a><a class="back" href="go-no-go.html">Go / No-Go register</a><a class="back" href="long-lead-playbook.html">Long-lead playbook</a><a class="back" href="agent-assist-kit.html">Agent-assist kit</a><a class="back" href="provider-hook-design.html">Providers hook design</a>
+<header>
+  <h1>Providers page as the control tower</h1>
+  <p class="subtitle">One Meta provider row that runs two kinds of setup: WAOOAW's own account (Founder plane) and every customer's account (customer plane), from a connected profile all the way to replies, boosts and results.</p>
+</header>
+
+<div class="warn"><b>Verdict: yes, it makes sense, with three refinements.</b> (1) The two planes share one Meta app and one capability list, but the <i>actor</i>, the <i>login</i> and the <i>approvals</i> differ, so they must be separate flows on one screen. (2) A capability is offered to a customer only when Meta has granted our app that permission at the right access level; the Providers page is where that gate is shown and switched. (3) Customer steps are declared as data by the agent (DMA) and run by a generic recipe engine; nothing Meta-specific enters the shared kernel. This page is a proposal: building it needs your authorization and a Work Contract. I have not traced the “Agent operation” Founder screen yet, so where the fleet view lives is to be confirmed.</div>
+
+<h2 class="sh">1 · Two planes, one provider row</h2>
+<div class="two">
+  <div class="plane a"><h3>Plane A · WAOOAW self setup (Founder)</h3><ul>
+   <li><b>Whose assets:</b> DLAI business portfolio, the WAOOAW Meta app, WAOOAW WhatsApp number</li>
+   <li><b>Login:</b> the Founder, fresh step-up; a stored system-user token for repeatable read-backs</li>
+   <li><b>Work:</b> verification, app settings, App Review, number, templates, webhooks (playbook items A to C)</li>
+   <li><b>Tools:</b> platform verifier (Graph read-back); your Claude agent with Meta MCP for one-off clicking</li>
+   <li><b>Outcome:</b> “Meta is ready for customers” per environment</li>
+  </ul></div>
+  <div class="plane b"><h3>Plane B · Customer configuration</h3><ul>
+   <li><b>Whose assets:</b> each customer's Page, Instagram professional account, catalogue, ad account, WhatsApp number</li>
+   <li><b>Login:</b> the customer, by consent through the connection service (custody in Key Vault, WC-149/199)</li>
+   <li><b>Work:</b> connect, scan, catalogue, publish, reply, message, boost, measure</li>
+   <li><b>Tools:</b> a recipe engine driven by the agent's declared steps; Meta adapter inside the provider layer</li>
+   <li><b>Outcome:</b> “the professional can work on every part of this business's Meta presence”</li>
+  </ul></div>
+</div>
+<div class="shared"><b>Shared: the Meta provider row.</b> One app id and secret, one permission list, one capability list, one Test. Plane A makes the capabilities <i>available</i> (Meta approved, tested). Plane B makes them <i>real for one customer</i> (consent, connection, recipe done).</div>
+<div class="panel"><table><tr><th></th><th>Plane A: self</th><th>Plane B: customer</th></tr>
+<tr><td>Who must be present</td><td>Founder (and your agent)</td><td>The customer once, for consent; the agent does the rest</td></tr>
+<tr><td>Meta approvals</td><td>Business Verification, Tech Provider, App Review</td><td>Depends on plane A: until Advanced Access, only app Testers can connect</td></tr>
+<tr><td>Evidence</td><td>Provider setup checklist with read-back status</td><td>Per-customer setup record: step, result, time, actor</td></tr>
+<tr><td>Failure that matters</td><td>Review rejected; token expired</td><td>Customer lacks Page admin or an Instagram professional account; permission revoked</td></tr>
+<tr><td>Where it shows</td><td>Providers page (Founder)</td><td>Customer workbench: Our Business / Connect accounts; Founder fleet view on the Providers page</td></tr></table></div>
+
+<h2 class="sh">2 · What the screen shows today (your screenshots, Demo)</h2>
+<div class="panel"><ul class="tight">
+<li><b>Platform APIs (LLM etc.):</b> Anthropic, OpenAI, Sarvam, Grok are “Not Set”; Google is “Active V2 · Test Passed”.</li>
+<li><b>Agent APIs:</b> LinkedIn “Not Set”; <b>Meta (Facebook and Instagram) “Active V1 · Test Passed”</b>; YouTube “Active V1 · Cannot Be Tested”; YouTube public key “Active V1 · Test Passed”.</li>
+<li><b>No WhatsApp row.</b> WhatsApp is wired through its own binding (ADR-053), so it does not appear here. The page text says: “A saved value is used without a deployment and can never be read back. Only the Founder can change it.”</li>
+<li><b>Left menu:</b> Alerts, Settings, Operations, Pricing, Sales, Money, <b>Providers</b>, Agent operation, Professionals, Azure Key Vault, Staff access.</li>
+<li>Meta's credential today is one JSON value <code>{"appId","appSecret"}</code>; each provider panel has Test, Confirm and save, versions and rollback (code survey).</li></ul></div>
+
+<h2 class="sh">3 · Proposed change to the Meta row (mock)</h2>
+<p class="lead">The existing list and credential panel stay. The row grows three tabs, and a new WhatsApp row is added. Colours follow the current screen.</p>
+<div class="mock">
+  <div class="grp"><h4>Agent APIs</h4>
+   <div class="row"><b>Meta (Facebook and Instagram)</b><small>meta</small><span class="chip">Active V1</span><span class="chip">Test Passed</span><span class="chip n">Setup 4 of 9</span><span class="chip w">Customers: 3 capabilities live</span></div>
+   <div class="row"><b>WhatsApp Business</b> <span class="pill p">new row</span><small>whatsapp</small><span class="chip x">Not set</span><span class="chip n">Setup 1 of 8</span></div>
+   <div class="row"><b>YouTube (Google)</b><small>youtube</small><span class="chip">Active V1</span><span class="chip x">Cannot Be Tested</span></div></div>
+  <div class="tabsrow"><span class="tab on">Credential (today)</span><span class="tab new">Self setup · new</span><span class="tab new">Customer capabilities · new</span><span class="tab new">Funding and capacity · new</span><span class="tab new">Fleet · new</span></div>
+  <table class="sw"><tr><th>Capability (Meta)</th><th>Meta permission</th><th>Our access</th><th>Demo</th><th>UAT</th><th>Production</th><th>Customers set up</th></tr>
+   <tr><td>Connect Page and Instagram</td><td>pages_show_list, instagram_basic</td><td><span class="cell wait">Testers only</span></td><td><span class="cell on">On</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td>12 (synthetic)</td></tr>
+   <tr><td>Publish posts</td><td>pages_manage_posts, instagram_content_publishing</td><td><span class="cell wait">In review</span></td><td><span class="cell on">On</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td>9</td></tr>
+   <tr><td>Reply to comments</td><td>instagram_manage_comments, pages_manage_engagement</td><td><span class="cell off">Not requested</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td>0</td></tr>
+   <tr><td>Boost a post (included budget)</td><td>ads_management</td><td><span class="cell wait">Needs ad-account capacity</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td><span class="cell off">Off</span></td><td>0</td></tr></table>
+  <p style="color:#64748b;font-size:11.5px;margin-top:8px">Mock only: numbers and states are illustrative.</p>
+</div>
+<div class="panel" style="margin-top:16px"><table><tr><th>Tab</th><th>Purpose</th><th>Backed by</th></tr>
+<tr><td><b>Self setup</b></td><td>The playbook items A to C as a checklist. Each step shows who, status, evidence, with read-back by the platform and Founder-attested dates for steps no API can read. “Export agent brief” and “Import evidence” for your Claude agent.</td><td>A sibling of the provider routes (<code>/api/v1/admin/providers/{name}/setup</code>); Founder only; step-up for writes</td></tr>
+<tr><td><b>Customer capabilities</b></td><td>The capability list with permission, access level and a per-environment switch. A switch can only be turned on when the access level allows it, or in Demo for Testers.</td><td>Capability registry as data; closed feature-settings list per the settings policy; default off</td></tr>
+<tr><td><b>Fleet</b></td><td>Customers by setup stage and failures: who is stuck at “no Instagram professional account”, whose token needs repair, who revoked.</td><td>The per-customer setup records from plane B; alerts reuse the WC-171 policy</td></tr></table></div>
+
+<h2 class="sh">4 · Customer configuration: from catalogue to boost</h2>
+<p class="lead">Each step is a recipe step the agent declares. The platform runs it with the customer's consented connection, records evidence, and asks the customer only when a rule requires it. Meta facts come from Meta's documentation read on 2026-12-09; “verify at build” means I could not confirm it from the official page.</p>
+<div class="ladder" id="ladder"></div>
+
+<h2 class="sh">5 · When a customer can use a capability (the gate)</h2>
+<div class="panel"><table><tr><th>All of these must be true</th><th>Where it is decided</th></tr>
+<tr><td>1 · Meta has granted our app this permission at the needed access level (or the customer is an app Tester)</td><td>Plane A, capability row “Our access”</td></tr>
+<tr><td>2 · The Founder switched the capability on in this environment</td><td>Providers page switch, default off</td></tr>
+<tr><td>3 · The customer's package includes it</td><td>Pricing screen packages (Founder run-time choice)</td></tr>
+<tr><td>4 · The customer consented to this capability on their connection</td><td>Consent ledger (proposed P2) and connection record</td></tr>
+<tr><td>5 · The step's approval mode allows the action to run (customer approval, exception approval or synthetic)</td><td>Approval ladder (§3.14.1 of the DMA spec)</td></tr>
+<tr><td>6 · For money: a WAOOAW-owned ad account exists for this customer, funded, with an account spend cap equal to the package's included boost budget; WhatsApp costs are covered by WAOOAW's own number or the partner credit line</td><td>Funding and capacity tab; included-budget model (roadmap D9, D14, D15); WC-172 gate for real money</td></tr></table></div>
+
+<h2 class="sh">6 · Why this is also the revenue path</h2>
+<div class="panel"><ul class="tight">
+<li><b>Speed:</b> today the owner would configure accounts by hand. A recipe that scans, connects and fixes in one sitting makes “first post live” a day-one event. The measure to track is <b>setup completion within 24 hours</b>.</li>
+<li><b>Revenue:</b> the boost is a cost line inside the package price, so there is no separate ad invoice and no wallet; the customer sees “boost used ₹X of ₹Y included”, and WAOOAW keeps a per-customer spend ledger (roadmap D9, D14). A service menu on Google and WhatsApp turns enquiries into bookings, which drives upgrades from Starter to Runner to Winner.</li>
+<li><b>Trust:</b> every step has evidence and a plain-language “what I did”, which the owner reads in the monthly narrative.</li>
+<li><b>Fleet control:</b> the Founder sees stuck customers and can switch a capability off for everyone if Meta changes a rule.</li></ul></div>
+
+<h2 class="sh">7 · Where each step lands in the four iterations</h2>
+<div class="panel"><table><tr><th>Iteration</th><th>Plane A (self)</th><th>Plane B (customer)</th></tr>
+<tr><td><b>1 · I am posting for you</b></td><td>Setup tab for Meta; capability registry; Business Verification, Tech Provider, App Review (Pages, Instagram publish, insights)</td><td>Steps 1, 2, 4, 9: connect, scan, publish, measure; fleet view v1</td></tr>
+<tr><td><b>2 · No enquiry goes cold</b></td><td>WhatsApp row and setup tab; comment and messaging permissions requested</td><td>Steps 5, 6, 7: comments, Facebook reactions, DMs and WhatsApp; consent ledger</td></tr>
+<tr><td><b>3 · Enquiries I can count</b></td><td>Ads permissions and payment path decided; Google rows</td><td>Steps 3 and 8: catalogue and boost, inside the wallet</td></tr>
+<tr><td><b>4 · Only the monthly letter</b></td><td>Capability switches per environment mostly automatic from review status</td><td>Exception-only approvals across all steps</td></tr></table></div>
+
+<h2 class="sh">8 · Build slices (for a Work Contract request, not started)</h2>
+<div class="panel"><table><tr><th>Slice</th><th>What</th><th>Constraint</th></tr>
+<tr><td>S1</td><td>Capability registry as data on the provider row; per-environment switches; Providers page tabs</td><td>Default-off flags in the closed settings list; Founder only server-side</td></tr>
+<tr><td>S2</td><td>Self-setup checklist with platform read-back verifiers (Meta, WhatsApp, Razorpay), Founder attestations, agent brief export, evidence import</td><td>Secrets never returned or put in a prompt; evidence is data; step-up for writes</td></tr>
+<tr><td>S3</td><td>Generic setup-recipe engine: steps declared by the agent, idempotent, resumable, evidence per step; the Meta adapter holds all Meta calls</td><td>Agent-neutral kernel (ADR-049, WC-174 R033); customer consent per capability</td></tr>
+<tr><td>S4</td><td>Fleet view and alerts: stuck steps, token repair, revoked consent</td><td>Reuses the WC-171 alert policy</td></tr>
+<tr><td>S5</td><td>Customer-facing wizard in Our Business / Connect accounts that shows the same recipe in plain language</td><td>Warm “I” voice; one next step; consent first</td></tr>
+<tr><td>S6</td><td><b>Funding and capacity tab:</b> Meta ad accounts used against the limit, payment-method fan-out (about 10 accounts per method), balance and failed-payment alarms, spend against each account's cap, Google client-account and billing-setup counts, partner credit-line status per WhatsApp client, per-client WhatsApp metering and quotas</td><td>Reads provider data server-side; no payment details stored; Founder only; feeds the capability gate and alerts</td></tr></table></div>
+
+<h2 class="sh">9 · Questions that change the design</h2>
+<div class="panel"><ul class="tight">
+<li><b>Catalogue content: answered, NO-GO for services.</b> Meta's Services policy allows services only through the WhatsApp Business <i>app</i> catalogue or Appointments on Facebook/Instagram; salons and gyms are named as not allowed and clinics fall under the medical-and-healthcare prohibition. Step 3 becomes a <b>service menu</b> (our source of truth, pushed to Google Business Profile, sent in WhatsApp messages, with an owner checklist for Appointments). A catalogue stays only for physical goods. Register C1 to C3.</li>
+<li><b>“Likes”: answered.</b> Instagram: no like endpoint exists (NO-GO). Facebook Page: <code>POST /{comment-id}/likes</code> with a Page token and pages_manage_engagement works (GO). Register E1, E2.</li>
+<li><b>Boost money path: answered.</b> The customer pays nothing beyond the hire: WAOOAW owns one ad account per customer (ADR-026 structure) and pays Meta, with the boost as an included package cost line and an account spend cap. Customer-funded wallet and Invoice 2 are withdrawn. Scale is gated by Meta's ad-account creation limit, payment-method limits and Google's caps (Funding and capacity tab). Needs your decision and CA and counsel advice (roadmap D9, D14, D16). Register A3 to A11.</li>
+ <li><b>Login type: resolved.</b> Meta recommends <b>Unified Login</b> (one configuration for Pages, Instagram, messaging, ads and WhatsApp permissions, system-user tokens). Instagram Login alone has no Pages or Ads scope. See <a href="go-no-go.html">Go / No-Go register B1</a>.</li>
+<li><b>WhatsApp credential shape:</b> a system-user token plus account and number ids on the new row, versus keeping the ADR-053 binding. An ADR should settle it. Two uses must not be mixed: WAOOAW's own number (ADR-053, WAOOAW pays Meta) and businesses' own numbers (Embedded Signup with a Multi-Partner Solution ID; partner credit line; per-client metering in our gateway).</li>
+<li><b>AI-provider clause for our own number:</b> uncertain, leaning allowed; structured-first, escalation path, no training on WhatsApp data, support case to Meta (Go / No-Go WA4).</li></ul></div>
+
+<p class="foot">Sources: screenshots of the Demo Providers page (cp.demo.waooaw.com/admin/providers); code survey of the Founder provider, Key Vault and proxy routes; Meta for Developers: Instagram comment moderation, “Use posts as Instagram ads”, WhatsApp catalogs overview; DMA spec §3.14, §5; ROADMAP.md §10. Not legal advice.</p>
+</div>
+
+<script>
+/* step: n, title, customer sees, api, access, agent, approval, data, risk, iter */
+const steps=[
+ [1,'Connect Page, Instagram and business portfolio','One sign-in with Facebook, choose the Page; the professional finds the linked Instagram account','Facebook Login: pages_show_list, instagram_basic','Advanced Access (customers), Tester in Demo','Skill 1b account setup','Customer consent once','Connection status, scopes granted','Customer not Page admin; Instagram not professional or not linked to the Page; IG-Login vs FB-Login choice (D7)','1'],
+ [2,'Readiness scan and fix list','“Here is what is missing and what I fixed”','Read: Page and IG profile, roles, linked accounts','Same as step 1','Skill 1b','None for reads','Account completeness score','Fixes that need the owner (convert to professional account, add a role) are customer-only','1'],
+ [3,'Service menu (replaces the catalogue)','A menu of services and prices the owner approves, published to Google and sent on WhatsApp','Our own store; Google Business Profile <code>serviceItems</code> (API verified, access via the 60-day rule); WhatsApp interactive lists and templates with name, price, booking link. Meta catalogue only for physical goods','Google API access; WhatsApp templates approved','Service menu builder (proposed P8 with booking and payment)','Customer approves each item','Menu live on Google and in WhatsApp replies; items shared','NO-GO: a Meta catalogue of services (Services policy; healthcare prohibited); Appointments on Facebook/Instagram are owner-set, no API found','3'],
+ [4,'Publish posts and reels','Posts appear on schedule after the owner approves the month','pages_manage_posts, instagram_content_publishing','Advanced Access','Skills 2, 4, 5','Approve by exact version; later exception approval','Posts published, reach, saves','Publishing limits; media format rules','1'],
+ [5,'Read and reply to comments','Questions answered in minutes in the owner’s voice; abuse hidden','Instagram: read, reply, hide, delete comments (instagram_manage_comments); Facebook: pages_manage_engagement; comments webhook needs a Live app with Advanced Access','Advanced Access and Business Verification for production','Skill 7b','Approved reply library first; complaints and minors always human','Median reply time, comments answered','Prompt injection in comments: treat comment text as untrusted data','2'],
+ [6,'Likes and reactions','Page reacts to customers’ comments (Facebook only)','Facebook: <code>POST /{comment-id}/likes</code> with a Page token and pages_manage_engagement. Instagram: no like endpoint exists','Advanced Access; not available for Instagram','Skill 7b (Facebook only)','Pre-approved','Reaction count (Facebook only)','NO-GO on Instagram: offer a tap-to-like suggestion to the owner; never promise likes there','2'],
+ [7,'Direct messages and WhatsApp','Every enquiry answered, booking link sent, hand-off to WhatsApp. <b>Two WhatsApp uses:</b> the owner talks to the agent on WAOOAW’s own number (Starter), and the business messages its own customers on its own number','instagram_manage_messages; Messenger: pages_messaging; WhatsApp: Embedded Signup with whatsapp_business_messaging and whatsapp_business_management; Instagram and Messenger carry no per-message fee','Advanced Access; WhatsApp templates approved; for the business’s own number a Multi-Partner Solution credit line (a Tech Provider alone makes the customer add a payment method)','Skills 7, 7b','Template library first; consent ledger; operating hours rule','Response time, lead to booking','Consent and opt-in; 24-hour window; template approval; AI-provider clause (structured-first, escalation path); partner not yet confirmed; healthcare: appointment and utility messages only','2'],
+ [8,'Boost a post','“This post is doing well. Boost it for ₹500 over 3 days?” The owner taps yes','Marketing API: create an ad from a Page post (object_story_id) or Instagram media (source_instagram_media_id; check boost_eligibility_info); create PAUSED with ad-set budget, campaign and account spend caps; special_ad_categories NONE','“Full access” for other people’s ad accounts: 500 successful calls in 15 days, under 15% errors, Business Verification, App Review','Skill 11','Customer approves activation and budget within the included cap; spend ceilings; health, cosmetic and fitness copy guardrails (18+, claims)','Spend, reach, enquiries, cost per lead', '<b>Money:</b> WAOOAW-owned ad account for this customer and WAOOAW pays Meta; the customer grants partner access to their Page and Instagram account and signs the authority clause; the boost is an included package cost line (D9, D14); per-customer ledger; auto-pause on rejection','3'],
+ [9,'Measure and learn','Monday digest: what worked, what next','Insights: instagram_manage_insights, pages_read_engagement; Ads insights: ads_read','Advanced Access','Skill 9','None','Reach, engagement, followers, CPL','Insight data retention under Meta Platform Terms','1']
+];
+document.getElementById('ladder').innerHTML=steps.map(s=>`<div class="step"><div class="n">${s[0]}</div><div><h4>${s[1]} <span class="pill b">Iteration ${s[9]}</span></h4><div class="g"><div><b>Customer experiences</b>${s[2]}</div><div><b>Meta API and permission</b>${s[3]}</div><div><b>Access needed</b>${s[4]}</div><div><b>DMA skill</b>${s[5]}</div><div><b>Approval mode</b>${s[6]}</div><div><b>Data and KPI</b>${s[7]}</div><div><b>Risk and constraint</b>${s[8]}</div></div></div></div>`).join('');
+</script>
+</body>
+</html>

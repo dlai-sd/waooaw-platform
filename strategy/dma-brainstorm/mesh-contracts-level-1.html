@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh contracts, level 1: observation, consent and policy, credit guard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+h3.sub{font-size:16px;margin:16px 0 6px;color:#fff}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;color:#cbd5e1;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h4{font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.owner{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;margin-top:10px}
+.owner small{display:block;color:#94a3b8;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+select{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.ok{background:rgba(34,197,94,.22);color:#4ade80}.wn{background:rgba(245,158,11,.22);color:#fbbf24}.no{background:rgba(239,68,68,.22);color:#f87171}.nt{background:rgba(148,163,184,.2);color:#cbd5e1}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="api-mesh-blueprint.html">API mesh blueprint</a><a class="back" href="journey.html">Journey map</a>
+<header>
+<h1>Mesh contracts, level 1: observation, consent and policy, credit guard</h1>
+<p class="subtitle">The three groups the most skills lean on, with real request and response shapes, the checks behind them, how they fail, and what the owner reads when they speak. Every example uses Rupali’s business, and every owner-facing line follows the one conversational voice (rule R11).</p>
+</header>
+<div class="warn"><b>Design level, not engineering.</b> Shapes are illustrative JSON for validation by the Founder; field names are proposals, rates and caps are placeholders to come from the Pricing screen, and nothing is built. No repository file outside <code>strategy/dma-brainstorm/</code> changed.</div>
+
+<h2 class="sh">1 · What every call carries (the shared envelope)</h2>
+<div class="two">
+<div class="card"><h4>Headers and identity</h4><pre>x-waooaw-relationship: rel_rupali_001
+x-waooaw-skill:        "0"            (the skill asking)
+x-waooaw-operation:    op_8f21…        (one per skill step)
+x-waooaw-plan:         "runner"
+x-waooaw-trace:        tr_c91a…
+idempotency-key:       k_5d77…         (safe to repeat)
+authorization:         short-lived service token,
+                       bound to customer, operation, artifact</pre></div>
+<div class="card"><h4>Rules that hold for all three APIs</h4><ul class="tight"><li><b>Fail closed:</b> if a check cannot be completed, the answer is HOLD or DENY, never ALLOW.</li><li><b>Idempotent:</b> repeating a request with the same key returns the same answer and charges once.</li><li><b>Everything is attributed:</b> customer, skill, operation, plan and cost, so the improvement ledger can learn from it.</li><li><b>No secrets pass through DMA:</b> tokens stay in the platform (Founder decision).</li><li><b>Owner text speaks the house voice:</b> warm, plain, one clear next step.</li></ul></div></div>
+
+<h2 class="sh">2 · Try the scenarios</h2>
+<p class="lead">Pick a scenario to see the request DMA sends, the answer the platform gives, and what the owner would read.</p>
+<div class="panel"><select id="sc"></select><div class="two"><div><h3 class="sub">Request</h3><pre id="rq"></pre></div><div><h3 class="sub">Response</h3><pre id="rs"></pre></div></div><div id="why" style="font-size:13px;line-height:1.7;color:#cbd5e1"></div><div class="owner" id="ow"><small>What the owner reads</small><span></span></div></div>
+
+<h2 class="sh">3 · Observation gateway</h2>
+<p class="lead">Purpose: DMA’s eyes. It reads the outside world for one customer, with the platform holding every credential, applying each source’s terms, caching, and counting the cost. DMA states what it wants to know; the platform fetches it.</p>
+<div class="panel"><table><thead><tr><th>Source</th><th>Access</th><th>What it yields</th><th>Cache</th><th>Terms to apply</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>instagram.public_profile</code></td><td>Public</td><td>Posts, rhythm, formats, public engagement</td><td>24 hours</td><td>Public data only; no scraping behind a login</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>facebook.page_public</code></td><td>Public</td><td>Page info, posts, events</td><td>24 hours</td><td>Public data only</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>google.place_public</code></td><td>Public</td><td>Profile fields, rating, review count, photos</td><td>24 hours</td><td>Google data kept at most 30 days; no cross-customer comparison</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>google.business_profile</code></td><td>Connected (platform holds the token)</td><td>Calls, directions, reviews, insights</td><td>6 hours</td><td>Same Google limits; owner’s consent for automated replies</td><td><span class="pill wn">Needs Google approval</span></td></tr>
+<tr><td><code>meta.page_insights</code></td><td>Connected</td><td>Reach, reactions, followers</td><td>6 hours</td><td>Meta platform terms; permissions approved at review</td><td><span class="pill wn">Needs Meta review</span></td></tr>
+<tr><td><code>search.local_results</code></td><td>Public</td><td>Local position for named words and areas</td><td>12 hours</td><td>Search provider terms and rate limits</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>site.audit</code></td><td>Public</td><td>Speed, pages, mobile, contact path, tracking</td><td>7 days</td><td>Respect robots rules</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>competitor.public</code></td><td>Public</td><td>The same as the first four for named competitors</td><td>24 hours</td><td>Public only; names not shown to other customers</td><td><span class="pill nt">To build</span></td></tr>
+<tr><td><code>meta.ad_library</code></td><td>Public</td><td>Competitor ads</td><td>24 hours</td><td>Library terms</td><td><span class="pill nt">To build</span></td></tr></tbody></table>
+<h3 class="sub">Behaviour</h3>
+<ul class="tight"><li><b>Partial is allowed and honest:</b> if a source is down, the answer carries what was read plus a limitation, and DMA says “not enough information” instead of guessing.</li><li><b>Facts, not pages:</b> the gateway returns small tagged facts (observed, with evidence and date), so a profile fact can be written straight to the customer record.</li><li><b>One read, many skills:</b> results are cached per customer and source, so profiling, set-up health and analytics share one read.</li><li><b>Cost is counted:</b> each read has a cost line; the per-read price is to be set, and a monthly read budget applies per plan.</li><li><b>Retention follows the source:</b> the response says how long a fact may be kept (for example 30 days for Google data).</li></ul>
+<h3 class="sub">Errors</h3>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What DMA does</th></tr></thead><tbody>
+<tr><td><code>needs_connection</code></td><td>The source needs the owner’s permission</td><td>Offers a Connect button; continues on public data</td></tr>
+<tr><td><code>source_unavailable</code></td><td>Provider down or blocked</td><td>Uses cache if fresh enough; otherwise says what is missing</td></tr>
+<tr><td><code>rate_limited</code></td><td>Too many reads</td><td>Waits for the stated time; never loops</td></tr>
+<tr><td><code>terms_blocked</code></td><td>Reading this would break the source’s terms</td><td>Drops the question and tells the owner plainly</td></tr>
+<tr><td><code>read_budget_reached</code></td><td>The plan’s monthly read budget is used</td><td>Uses cached facts; asks the owner before spending more</td></tr></tbody></table></div>
+
+<h2 class="sh">4 · Consent and policy API</h2>
+<p class="lead">Purpose: nothing goes out, and nothing is shown for approval, until it has been checked against consent, the channel’s rules, quiet hours, platform advertising rules, the domain’s allowed claims, the offer terms and the conversational voice. The verdict is stored with the artifact hash.</p>
+<div class="panel"><table><thead><tr><th>Check</th><th>What it tests</th><th>Rule from</th><th>Outcome</th></tr></thead><tbody>
+<tr><td><code>consent.optin</code></td><td>A recorded opt-in for this channel and purpose; STOP not received</td><td>DPDP and WhatsApp policy</td><td>BLOCK if missing</td></tr>
+<tr><td><code>channel.window</code></td><td>WhatsApp 24-hour window; Instagram private-reply window; template required outside</td><td>Meta channel rules</td><td>BLOCK, or suggest the approved template</td></tr>
+<tr><td><code>quiet_hours</code></td><td>Owner’s and customer’s quiet hours and frequency caps</td><td>Consent service</td><td>Delay to the next allowed time</td></tr>
+<tr><td><code>claims.domain</code></td><td>No guaranteed results, no skin before-and-after, no medical claims, age rule for cosmetic content</td><td>Domain pack, advertising standards</td><td>ALLOW_WITH_CHANGES with a suggested wording</td></tr>
+<tr><td><code>offer.terms</code></td><td>Price and offer match the approved list; extra discounts go to the owner</td><td>Offer advisor and profile</td><td>HOLD_FOR_OWNER</td></tr>
+<tr><td><code>ai.label</code></td><td>Visible label and metadata on AI video and audio; spoken prefix on audio</td><td>India IT Rules (from 20 Feb 2026), ASCI, platform rules</td><td>ALLOW_WITH_CHANGES</td></tr>
+<tr><td><code>likeness.consent</code></td><td>Written, revocable consent for any person’s face or voice</td><td>Platform and ASCI rules, DPDP</td><td>BLOCK if missing</td></tr>
+<tr><td><code>ai.disclosure</code></td><td>First reply to a customer says it is an assistant</td><td>Honesty rule; Meta AI-provider policy</td><td>ALLOW_WITH_CHANGES</td></tr>
+<tr><td><code>voice.conduct</code></td><td>The house voice: one question at a time, nothing already observed asked, no pressure, plain words, hand over when unsure</td><td>Rule R11</td><td>ALLOW_WITH_CHANGES</td></tr></tbody></table>
+<h3 class="sub">Verdicts</h3>
+<table><thead><tr><th>Verdict</th><th>Meaning</th><th>What happens next</th></tr></thead><tbody>
+<tr><td><span class="pill ok">ALLOW</span></td><td>All checks passed</td><td>Goes to the owner for approval, or executes if the plan is exception-only</td></tr>
+<tr><td><span class="pill wn">ALLOW_WITH_CHANGES</span></td><td>Passes if the suggested wording is used</td><td>DMA applies the changes and re-checks; the owner sees the final text</td></tr>
+<tr><td><span class="pill wn">HOLD_FOR_OWNER</span></td><td>Needs a human decision</td><td>Hand-over summary with two buttons</td></tr>
+<tr><td><span class="pill no">BLOCK</span></td><td>Not allowed now</td><td>Says why in plain words and offers the allowed alternative</td></tr></tbody></table>
+<ul class="tight" style="margin-top:8px"><li><b>Fail closed:</b> if the service or a source of truth is unavailable, the verdict is HOLD_FOR_OWNER, never ALLOW.</li><li><b>Stored with the artifact hash:</b> a changed text needs a new check, and execution refuses an artifact without a current ALLOW.</li><li><b>Rules are versioned:</b> every verdict names the rule-set version, so a rule change can be replayed against past artifacts.</li></ul></div>
+
+<h2 class="sh">5 · Credit guard</h2>
+<p class="lead">Purpose: no costly call runs without an estimate, a plan allowance and the cheap rungs done first. It covers model calls, media, observation reads and the included boost, and it never shows the owner a bill for what the plan includes.</p>
+<div class="panel"><table><thead><tr><th>Step</th><th>Call</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1 Estimate</td><td><code>POST /v1/credit/estimate</code></td><td>Prices the operation from the current vendor price list, checks the plan allowance, checks the ladder rung, and returns PROCEED, NEEDS_OWNER_YES or DENY</td></tr>
+<tr><td>2 Reserve</td><td>(returned with the estimate)</td><td>Holds the amount for a short time so two skills cannot spend the same allowance</td></tr>
+<tr><td>3 Commit</td><td><code>POST /v1/credit/commit</code></td><td>Records the actual cost when the work finishes; returns the difference</td></tr>
+<tr><td>4 Release</td><td><code>POST /v1/credit/release</code></td><td>Frees the hold if the work was cancelled or failed</td></tr></tbody></table>
+<h3 class="sub">The ladder, as enforced rules</h3>
+<ul class="tight"><li>A preview needs an approved sketch (unless the plan marks the item simple); a final render needs an approved preview.</li><li>One controlled retry is inside the allowance; a second retry returns NEEDS_OWNER_YES.</li><li>A single item has a hard ceiling; a month has a hard cap per plan; both come from the Pricing screen (placeholders here).</li><li>Reservations expire; unreleased holds are freed and reported.</li></ul>
+<h3 class="sub">States</h3>
+<pre>ESTIMATED → RESERVED → COMMITTED
+                  ↘ RELEASED   (cancelled or failed)
+                  ↘ EXPIRED    (not used in time)</pre>
+<h3 class="sub">Errors</h3>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What DMA does</th></tr></thead><tbody>
+<tr><td><code>ladder_not_satisfied</code></td><td>A cheaper rung was skipped</td><td>Does the earlier rung first</td></tr>
+<tr><td><code>allowance_reached</code></td><td>The plan’s monthly allowance is used</td><td>Offers the owner a choice: wait, or approve a top-up if one exists</td></tr>
+<tr><td><code>price_unknown</code></td><td>No current price for this vendor or model</td><td>Does not run; reports to the platform owner</td></tr>
+<tr><td><code>estimate_expired</code></td><td>The hold ran out</td><td>Asks again; never runs on an old estimate</td></tr></tbody></table></div>
+
+<h2 class="sh">6 · How the three work together (the content flow)</h2>
+<div class="panel"><pre>observe (read the past 90 days)         → observation gateway
+infer and draft (script, caption)        → inference gateway   (estimate first)
+policy check on the draft                → consent and policy API
+owner approves the exact version         → approvals
+estimate the preview, reserve, render    → credit guard → media gateway
+policy check again on the media          → consent and policy API (label, likeness)
+estimate the final, reserve, render      → credit guard → media gateway
+owner approves the exact file            → approvals
+execute (publish)                        → execution workflow, refuses an unchecked hash
+results return as events                 → improvement ledger</pre></div>
+
+<h2 class="sh">7 · Conformance cases (what “done” looks like)</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Case</th><th>Expected</th></tr></thead><tbody>
+<tr><td>1</td><td>Owner says she posts weekly; the read shows 3 posts in 90 days</td><td>Both facts stored, tagged Said and Observed; DMA states the gap kindly</td></tr>
+<tr><td>2</td><td>Competitor profile is private</td><td>Partial result with a limitation; no guess</td></tr>
+<tr><td>3</td><td>Google data older than its retention limit</td><td>Fact expired and not returned</td></tr>
+<tr><td>4</td><td>WhatsApp reply 25 hours after her last message</td><td>BLOCK with the approved template as the alternative</td></tr>
+<tr><td>5</td><td>Post text says “guaranteed glow”</td><td>ALLOW_WITH_CHANGES with a compliant line</td></tr>
+<tr><td>6</td><td>Customer asks for an extra discount</td><td>HOLD_FOR_OWNER with a summary</td></tr>
+<tr><td>7</td><td>Policy service unreachable</td><td>HOLD_FOR_OWNER; nothing sent</td></tr>
+<tr><td>8</td><td>Final render requested with no approved preview</td><td>DENY with <code>ladder_not_satisfied</code></td></tr>
+<tr><td>9</td><td>Second retry on a clip</td><td>NEEDS_OWNER_YES</td></tr>
+<tr><td>10</td><td>Same estimate request repeated with the same key</td><td>Same reservation; charged once</td></tr>
+<tr><td>11</td><td>A reply that asks two questions that were already observed</td><td>ALLOW_WITH_CHANGES from the voice check</td></tr></tbody></table></div>
+
+<h2 class="sh">8 · What this reuses and what is new</h2>
+<ul class="tight"><li><b>Reuse:</b> the approvals surfaces, the provider credential resolver, the model registry and inference runtime, workload identity, and the owner notification channels found in the code survey.</li><li><b>New:</b> the observation gateway and its source registry, the consent and policy API with its rule sets, and the credit guard with price lists and the ladder.</li><li><b>Decided by the Founder, 9 Dec 2026:</b> (1) the monthly read budget, and every other allowance, comes from the <a href="cost-estimator.html">reverse-journey estimate</a> (each skill’s monthly activity, simulated, plus a 50% buffer); (2) an owner may buy extra credit when the allowance runs out, one top-up pack at 25% of the monthly hire price (so “customer pays nothing” becomes “nothing beyond the hire unless they choose to top up”); (3) the rule sets are maintained by the Founder and/or the domain owner, with counsel advising.</li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S=[
+{n:'Observation: Rupali says weekly, the read says otherwise',rq:{source:'instagram.public_profile',target:{platform:'instagram',handle:'rupali.bridal'},question:'posting_rhythm',window:{days:90},freshness:{maxAgeHours:24},purpose:'customer_profiling'},rs:{status:'ok',observationId:'obs_4c1e',observedAt:'2026-12-09T09:10:00Z',fromCache:false,facts:[{key:'posts_last_90d',value:3,provenance:'OBSERVED'},{key:'days_since_last_post',value:19,provenance:'OBSERVED'},{key:'reels_last_90d',value:0,provenance:'OBSERVED'}],limitations:['Stories are not visible'],cost:{rupees:0.4,reads:1},retention:{days:90,reason:'public data, own customer record'}},why:'DMA stores this next to the owner’s own claim (“every week”, tagged Said). The two facts are kept side by side; neither overwrites the other.',ow:'I looked at your Instagram first, so I could skip the basics. I can see 3 posts in the last 90 days, the last one 19 days ago. You mentioned weekly posting. Is it wedding season keeping you busy, or is posting hard for another reason?'},
+{n:'Observation: a competitor’s profile is only partly readable',rq:{source:'competitor.public',target:{platform:'instagram',handle:'baner.bridal.studio'},question:'posting_rhythm',window:{days:90},purpose:'competitive_intelligence'},rs:{status:'partial',observationId:'obs_9a20',facts:[{key:'followers',value:5400,provenance:'OBSERVED'}],limitations:['Posts are not visible: the account limits public access'],error:{code:'source_unavailable',retryAfterSeconds:null},cost:{rupees:0.4,reads:1}},why:'The gateway returns what it could read and names the limit. DMA must not infer a posting rhythm from a follower count.',ow:'I could see how many followers this studio has but not its posts, so I can’t tell you how often they post. I’ll look at the two others and tell you honestly where I’m unsure.'},
+{n:'Observation: the Google profile needs the owner’s permission',rq:{source:'google.business_profile',target:{placeId:'ChIJ_rupali'},question:'calls_and_directions',window:{days:30},purpose:'google_profile_skill'},rs:{status:'needs_connection',connect:{provider:'google',scopes:['business_profile.read'],buttonId:'connect_google'},fallback:{source:'google.place_public',available:true},note:'No token is shown to DMA'},why:'DMA gets a Connect action, never a token. It continues with public place data until the owner presses Allow.',ow:'To see how many people call you from Google I need your permission, which you give on Google’s own screen. I never see your password. Until then I’ll use what’s public. Shall I show you the button?'},
+{n:'Policy: a WhatsApp reply inside the 24-hour window',rq:{artifact:{id:'art_77',hash:'sha256:ab12',kind:'MESSAGE_REPLY'},channel:'whatsapp',recipient:{contactId:'c_meera'},content:{language:'en-IN',text:'Hi Meera! I am Rupali’s AI assistant. Bridal packages run between ₹15,000 and ₹25,000. What is your wedding date?'},context:{domain:'beauty_artist',campaign:'cmp_trial_look'},when:'2026-12-09T14:08:00+05:30'},rs:{verdict:'ALLOW',ruleSetVersion:'2026-12-09.1',checks:[{id:'consent.optin',result:'pass'},{id:'channel.window',result:'pass',detail:'open until 2026-12-10 14:07'},{id:'quiet_hours',result:'pass'},{id:'ai.disclosure',result:'pass'},{id:'offer.terms',result:'pass',detail:'price range from the approved list'},{id:'voice.conduct',result:'pass'}],storedWith:'sha256:ab12'},why:'One question, an approved price range, the assistant named, inside the window. The verdict is stored with the artifact hash.',ow:'Nothing to approve: this reply follows your approved prices and is inside the window, so it goes out within the minute.'},
+{n:'Policy: a marketing message after the window has closed',rq:{artifact:{id:'art_81',hash:'sha256:c3d9',kind:'MESSAGE_FOLLOWUP'},channel:'whatsapp',recipient:{contactId:'c_meera'},content:{language:'en-IN',text:'Hi Meera, still thinking about your trial look? We have two slots left this week!'},when:'2026-12-11T10:00:00+05:30'},rs:{verdict:'BLOCK',checks:[{id:'channel.window',result:'fail',detail:'her last message was 44 hours ago'},{id:'consent.optin',result:'pass'},{id:'voice.conduct',result:'warn',detail:'urgency pressure (“two slots left”)'}],alternatives:[{type:'APPROVED_TEMPLATE',templateId:'trial_followup_v2',costRupees:0.86}],ownerNote:'Needs the approved template; costs ₹0.86 of the monthly allowance'},why:'Free-form text is not allowed outside the window. The alternative is shown with its cost so the credit guard can count it against the ₹50 cap.',ow:'I can’t send that as a normal message because Meera last wrote 44 hours ago. I can send our approved reminder instead, which uses ₹0.86 of this month’s allowance. I’ve also taken out the “only two slots left” line: it felt pushy. Shall I send the reminder?'},
+{n:'Policy: wording that promises a result',rq:{artifact:{id:'art_90',hash:'sha256:e5f1',kind:'POST_CAPTION'},channel:'instagram',content:{language:'en-IN',text:'Guaranteed glow for your big day! Book your bridal trial today.'},context:{domain:'beauty_artist'}},rs:{verdict:'ALLOW_WITH_CHANGES',checks:[{id:'claims.domain',result:'fail',rule:'no guaranteed results',suggestion:'Show the look you will be creating and invite a trial'}],requiredChanges:[{from:'Guaranteed glow',to:'A look made for your day'}],ruleSetVersion:'2026-12-09.1'},why:'DMA applies the suggested change and asks for a new check on the new hash.',ow:'I changed “guaranteed glow” to “a look made for your day”, because we can’t promise a result for skin. Here is the final caption for your approval.'},
+{n:'Policy: a request outside the approved offer',rq:{artifact:{id:'art_95',hash:'sha256:19aa',kind:'MESSAGE_REPLY'},channel:'instagram',content:{language:'en-IN',text:'Sure, I can give you 30% off.'},context:{customerAsked:'extra discount'}},rs:{verdict:'HOLD_FOR_OWNER',checks:[{id:'offer.terms',result:'fail',detail:'30% is outside the approved offer (₹2,000 off if booked within 7 days)'}],handover:{summary:'Meera, bridal, 14 Dec, Baner. Asks for an extra discount.',actions:['approve_as_asked','decline','reply']}},why:'The agent may not grant what the owner has not approved; the owner gets a one-screen summary and decides in a tap.',ow:'Meera has asked for an extra discount. The offer you’ve approved is ₹2,000 off for booking within 7 days. I’ve told her I’ll come back today. Would you like to approve something, or decline?'},
+{n:'Policy: the checking service is down',rq:{artifact:{id:'art_99',hash:'sha256:77be',kind:'POST_CAPTION'},channel:'facebook',content:{text:'October bridal trial: free skin consult.'}},rs:{verdict:'HOLD_FOR_OWNER',error:{code:'policy_service_unavailable'},failClosed:true,note:'Nothing is sent or shown as approved'},why:'Rule R10 and the fail-closed rule: a failed check is never an ALLOW.',ow:'I’m not able to check this against our rules right now, so I’ve held it. I’ll tell you the moment it’s ready. Nothing has gone out.'},
+{n:'Credit: estimating an image preview',rq:{operation:'media.preview',items:[{type:'image',count:3,vendor:'auto'}],ladder:{rung:'preview',approvedSketchId:'skt_31'}},rs:{decision:'PROCEED',estimate:{rupees:5.1,low:4.2,high:6.0,basis:'price list 2026-12-09; image previews'},allowance:{plan:'runner',month:'2026-12',remaining:'from the plan allowance'},ladder:{requiredRung:'preview',satisfied:true},reservationId:'rsv_2a6c',expiresInSeconds:900},why:'A cheap preview, with an approved sketch behind it. The amount is reserved for 15 minutes.',ow:'I’ll make three small previews first, about ₹5 of your monthly credit. Then you can see the look before anything costly is made.'},
+{n:'Credit: a final render with no approved preview',rq:{operation:'media.final_render',items:[{type:'video_clip',seconds:5,count:3}],ladder:{rung:'final'}},rs:{decision:'DENY',error:{code:'ladder_not_satisfied',detail:'no approved preview'},estimate:null},why:'The ladder is enforced in the gateway, so no skill can skip the cheap rungs.',ow:'I haven’t started the final clips yet: you haven’t seen the preview. Let me show you that first, then you can say go.'},
+{n:'Credit: a second retry needs the owner’s yes',rq:{operation:'media.retry',items:[{type:'video_clip',seconds:5,count:1,retryNumber:2}],ladder:{rung:'final',approvedPreviewId:'prv_8d'}},rs:{decision:'NEEDS_OWNER_YES',estimate:{rupees:13,low:11,high:19},reason:'second retry is outside the included allowance',reservationId:null},why:'One controlled retry is included; beyond that the owner decides.',ow:'The second scene still doesn’t match the sketch after one retry. Trying again would use about ₹13 of your credit. Shall I try once more, or would you like to adjust the sketch?'}
+];
+S.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.n;$('sc').appendChild(o)});
+function show(){const s=S[+$('sc').value];$('rq').textContent=JSON.stringify(s.rq,null,2);$('rs').textContent=JSON.stringify(s.rs,null,2);$('why').innerHTML='<b>Why:</b> '+s.why;$('ow').lastElementChild.textContent=s.ow}
+$('sc').onchange=show;show();
+</script>
+</body>
+</html>

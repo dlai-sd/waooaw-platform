@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API mesh blueprint: DMA as a separate image working with the WAOOAW platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.s-code{background:rgba(34,197,94,.22);color:#4ade80}.s-part{background:rgba(245,158,11,.22);color:#fbbf24}.s-spec{background:rgba(148,163,184,.22);color:#cbd5e1}.s-none{background:rgba(239,68,68,.2);color:#f87171}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.7}
+.card h3{font-size:15px;color:#fff;margin-bottom:6px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+svg{width:100%;height:auto;background:rgba(15,23,42,.6);border-radius:14px;border:1px solid rgba(148,163,184,.25)}
+.box{fill:rgba(30,41,59,.9);stroke:rgba(148,163,184,.45);stroke-width:2;rx:12}
+.box.dma{fill:rgba(59,130,246,.14);stroke:#60a5fa}.box.plat{fill:rgba(34,197,94,.08);stroke:rgba(34,197,94,.6)}.box.ext{fill:rgba(148,163,184,.08);stroke:rgba(148,163,184,.4)}.box.gw{fill:rgba(245,158,11,.1);stroke:rgba(245,158,11,.6)}
+text{fill:#e2e8f0;font-size:12px}.t1{font-size:14px;font-weight:700}.t2{fill:#94a3b8;font-size:11px}
+.lk{stroke:rgba(148,163,184,.55);stroke-width:2;fill:none;marker-end:url(#ar)}
+.lk.on{stroke:#fbbf24;stroke-width:4}.lk.off{opacity:.15}
+.dot{fill:#0f172a;stroke:#fbbf24;stroke-width:2}.dot.off{opacity:.2}
+.lab{fill:#fbbf24;font-size:11px;font-weight:700;text-anchor:middle}
+.ctl{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}button:disabled{opacity:.4;cursor:default}
+select,input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0}
+.api{cursor:pointer}.api.on td{background:rgba(251,191,36,.1)}
+.flow tr.on td{background:rgba(96,165,250,.14)}
+.chk{color:#fbbf24;font-weight:700}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+.m td.c,.m th.c{text-align:center}.m td.x{color:#4ade80;font-weight:800}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="critique-round-1.html">Critique round 1</a>
+<header>
+<h1>API mesh blueprint: DMA as a separate image working with the WAOOAW platform</h1>
+<p class="subtitle">The 42 skills and 13 platform services give the nodes; the needs, learns-from and uses links give the calls. This page turns them into one mesh. One principle carries it: <b>DMA thinks and proposes; the platform approves, pays and acts.</b> DMA is its own image, private, called by the Professional Runtime, and reaches every paid service only through the platform.</p>
+</header>
+<div class="warn"><b>Blueprint for Founder validation, not an engineering design.</b> The repository facts come from a code survey on 9 Dec 2026 (“verified” means seen in code; “document” means only specified). The API groups, flows and rules are my proposal. Nothing is built and no repository file outside <code>strategy/dma-brainstorm/</code> changed.</div>
+
+<h2 class="sh">1 · The mesh in one picture</h2>
+<p class="lead">Click a numbered link (or a row in the table below) to light up one API group. Yellow band: the platform tool gateway, the only door to provider accounts and paid services.</p>
+<div class="ctl"><select id="pick"><option value="">All links</option></select><button class="g" id="clear">Clear</button></div>
+<svg id="svg" viewBox="0 0 1200 700"><defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#94a3b8"/></marker></defs></svg>
+
+<h2 class="sh">2 · What stays in DMA and what stays in the platform</h2>
+<div class="two">
+<div class="card"><h3>DMA (separate image, private)</h3><ul class="tight"><li>The 42 skills and their prompts, question banks and knowledge packs</li><li>Observe, infer, explain, simulate, plan, improve logic</li><li>Proposals: drafts, plans, replies, goals, scores, what-if results</li><li>Its own skill catalogue and manifest, versioned</li><li><b>No</b> provider keys, no customer tokens, no direct vendor calls, no money, no direct sends</li></ul></div>
+<div class="card"><h3>WAOOAW platform (PR, BP, AIR)</h3><ul class="tight"><li>Customer record, consent, approvals, billing and credit rates</li><li>Connections and the vault; provider accounts and ad accounts</li><li>Model access and prompt registry (Founder Models registry); media vendors</li><li>Workflows that execute approved actions, schedulers, notifications, inbox</li><li>The only caller of DMA, and the only holder of paid-service credentials</li></ul></div></div>
+
+<h2 class="sh">3 · The API groups</h2>
+<p class="lead">Fourteen groups cover every skill. “Today” is from the code survey: <span class="pill s-code">Verified in code</span> <span class="pill s-part">Partly</span> <span class="pill s-spec">Specified only</span> <span class="pill s-none">Not found</span>. Click a row to highlight it on the picture.</p>
+<div class="panel"><table><thead><tr><th>ID</th><th>API group</th><th>Direction and style</th><th>What it does</th><th>Checkpoints</th><th>Today</th><th>Skills using it</th></tr></thead><tbody id="apis"></tbody></table></div>
+
+<h2 class="sh">4 · Which skills use which groups (computed from the skill data)</h2>
+<p class="lead">Every skill uses A, B, D and L. The rest come from each skill’s “uses” list. The bottom row shows how many of the 42 skills depend on each group, which is the build order pressure.</p>
+<div class="panel"><table class="m" id="matrix"></table></div>
+
+<h2 class="sh">5 · Three flows through the mesh</h2>
+<div class="ctl"><select id="flow"><option value="0">Onboarding and first picture</option><option value="1">Content from theme to published post</option><option value="2">Enquiry to booked trial</option></select><button class="g" id="fp">← Back</button><button id="fn">Next →</button><span id="fs" style="font-size:12px;color:#94a3b8"></span></div>
+<div class="panel"><table class="flow"><thead><tr><th>#</th><th>From → to</th><th>API</th><th>Style</th><th>What passes</th><th>Checkpoint</th></tr></thead><tbody id="steps"></tbody></table></div>
+
+<h2 class="sh">6 · Eleven rules for the mesh</h2>
+<div class="panel"><ul class="tight">
+<li><b>R1. Propose, never execute.</b> DMA returns artifacts (drafts, plans, replies) with an empty side-effects list; the platform executes after approval. This is how the existing skills already behave.</li>
+<li><b>R2. One door to paid services.</b> LLM, media, messaging, ads and observation sources are reached only through platform gateways; DMA holds no vendor keys.</li>
+<li><b>R3. Every call carries identity and budget:</b> customer relationship, skill, operation, plan allowance and a cost estimate, so the credit guard and the improvement ledger can attribute every rupee.</li>
+<li><b>R4. Exact-version approval.</b> An artifact is approved by hash; any change needs a new approval, and execution refuses an unapproved hash.</li>
+<li><b>R5. Cheap before costly.</b> Media and ad calls go through the ladder (idea, sketch, preview, final) enforced by the gateway, not by goodwill.</li>
+<li><b>R6. Consent and policy before send.</b> Every outbound message, post or ad is checked by the consent and policy API; the verdict is stored with the artifact.</li>
+<li><b>R7. Events close the loop.</b> Results (published, replied, booked, measured) return as events and feed each skill’s learns-from links; nothing is learned from another customer’s data.</li>
+<li><b>R8. Private by default.</b> DMA is internal-only; calls use workload identity and a short-lived token bound to customer, operation and artifact; no customer bearer token ever reaches DMA.</li>
+<li><b>R9. Versioned contracts.</b> The skill catalogue, schemas and prompt layers are versioned; a new skill version is replayed against the test conversations before it is switched on.</li>
+<li><b>R10. Fail safe and visible.</b> Any gateway failure leaves the artifact unexecuted and tells the owner; there are no silent retries that spend money.</li>
+<li><b>R11. One conversational voice (Founder, 9 Dec 2026, from the Rupali profiling walkthrough).</b> Everything an owner or an owner’s customer reads follows one conduct: warm, plain words; one objective question at a time; reflect what was observed before asking; never ask what can be observed; kindly challenge a claim with the evidence; say plainly what is not known; hand over when unsure. The conduct sits in the shared prompt layer L2, and the consent and policy API (I) checks outbound text against it before approval, so no skill can speak in its own style.</li></ul></div>
+
+<h2 class="sh">7 · What this implies for the roadmap</h2>
+<ul class="tight"><li><b>Existing seams to reuse:</b> adapter transport and private network, workload identity, approvals, connections and vault, model registry and inference runtime, owner notifications.</li>
+<li><b>Gaps to build, in order of how many skills need them:</b> the observation gateway, the consent and policy API, the credit guard in the media and inference gateways, the unified inbox and contact record, the improvement ledger and benchmark store, and live provider executors (today the ads and most social tools are emulators).</li>
+<li><b>Decisions:</b> (1) “propose, platform executes” is the rule: <b>confirmed by the Founder, 9 Dec 2026</b>. (2) DMA never holds provider or model credentials: <b>confirmed by the Founder, 9 Dec 2026</b>. (3) Observation tools (the “eyes” that read public pages, posts, reviews, search results, sites and competitors): <b>decided by the Founder, 9 Dec 2026: the platform runs them as shared read-only tools behind the gateway; DMA owns only what to read and how to interpret it.</b></li></ul>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const API=[
+['A','Skill invocation','PR → DMA · sync, with streaming for long work','Invoke a skill operation (observe, infer, explain, simulate, plan, improve) with context; return proposals and a catalogue of skills and versions','Workload identity; short-lived token bound to customer, operation, artifact','code'],
+['B','Customer context and ledger','DMA ↔ BP · sync read and write','Customer record with provenance tags, goals, baselines, the improvement ledger (predictions against results), brand and asset library','Only the relationship in the token; provenance on every fact','part'],
+['C','Observation gateway','DMA → platform · sync, cached','Read public pages, posts, reviews, search results, sites and competitors; metered, rate-limited, source terms applied','Per-source terms; cost per read counted','part'],
+['D','Inference gateway','DMA → AIR · sync','Call a model by prompt layer ids and tier (L1 to L6); returns text plus tokens and cost; provider chosen by the Founder Models registry','Credit guard estimate and cap; no raw vendor key in DMA','code'],
+['E','Media gateway','DMA → platform · async job','Estimate, sketch, preview, final render, labelling and metadata; the ladder is enforced here','Credit guard; likeness consent; AI label','part'],
+['F','Approvals','DMA → BP · propose; BP → PR · decided event','Submit an artifact by hash; the owner approves in portal or WhatsApp; the decision returns as an event','Exact-version approval; exception-only mode per plan','code'],
+['G','Execution','PR → gateway → providers · async workflow','Publish, reply, send template, boost, create events, update profile fields, only for approved hashes; returns receipts','Approved hash, consent and policy verdict, cap, quiet hours','part'],
+['H','Connections','DMA → BP · read status; BP → DMA · changed events','Which channels are connected, scopes, health and revoke events; never the token itself','Scopes shown to the owner; revoke honoured at once','code'],
+['I','Consent and policy','DMA → BP · sync check','Check a message, post or ad against consent, STOP, quiet hours, platform rules, domain claims and age rules; store the verdict','Verdict stored with the artifact; fail closed','spec'],
+['J','Unified inbox and contact record','DMA ↔ BP · sync and events','Threads and contact cards across channels, source, consent, owner take-over and mute, hand-over summaries','Take-over mutes DMA at once','part'],
+['K','Scheduler and publishing queue','DMA → PR · propose; PR runs','Propose slots, caps and quiet hours; the queue runs, retries once, and reports slips','Caps; no silent retries that spend money','spec'],
+['L','Events and metrics','Platform → DMA · events (append only)','Published, replied, booked, measured, opted out, spend used; feeds learns-from and the improvement ledger','Per customer only; retention limits (Google 30 days)','part'],
+['M','Credit and billing','DMA → platform · estimate and report','Estimate before a costly call, reserve, commit, and report credits and included boost used against the plan allowance','Per-plan allowances; hard caps; no bill shown for included boost','part'],
+['N','Owner channels and notifications','DMA → BP · async','Portal, WhatsApp to the owner (WAOOAW’s number), email: approvals, alerts, summaries','Hours rule; owner preferences','code']
+];
+const SVC2API={conn:['H'],cons:['I'],lang:[],appr:['F'],sched:['K'],media:['E'],obs:['C'],asset:['B'],bench:['B','L'],notify:['N'],credit:['M'],policy:['I'],inbox:['J']};
+const ALWAYS=['A','B','D','L'];
+const apiSkills=a=>INV.filter(r=>ALWAYS.includes(a)||(USES[r[0]]||[]).some(s=>(SVC2API[s]||[]).includes(a))||(a==='G'&&['4','5','7','7b','11','6','P5','15','16','2','LDS','AVL','P7','PR','P8'].includes(r[0])));
+const TAG={code:['Verified in code','s-code'],part:['Partly','s-part'],spec:['Specified only','s-spec'],none:['Not found','s-none']};
+// picture
+const B={ch:{x:40,y:20,w:1120,h:62,c:'ext',t:'Customer channels',s:'Portal · WhatsApp · Instagram and Facebook messages · Google calls · email'},
+ bp:{x:40,y:140,w:340,h:150,c:'plat',t:'Business Platform (BP)',s:'Customer record · consent · approvals · billing and credit · connections and vault · inbox · notifications'},
+ pr:{x:430,y:140,w:340,h:150,c:'plat',t:'Professional Runtime (PR)',s:'The only caller of DMA · workflows (Temporal) · scheduler · executes approved actions'},
+ air:{x:820,y:140,w:340,h:150,c:'plat',t:'AI Runtime (AIR)',s:'Inference gateway · model registry (Founder Models) · prompt layers · cost metering'},
+ dma:{x:260,y:345,w:680,h:130,c:'dma',t:'DMA (its own image, private, ports 8443 and 8444)',s:'42 skills in 8 capabilities · prompts and knowledge packs · observe, infer, explain, simulate, plan, improve · proposals only'},
+ gw:{x:40,y:535,w:1120,h:58,c:'gw',t:'Platform tool gateway',s:'Observation · media · execution · credit guard · consent and policy · source terms'},
+ ext:{x:40,y:630,w:1120,h:56,c:'ext',t:'Providers and sources',s:'Meta · Google · WhatsApp partner · media vendors · search and review sources · payment'}};
+const L=[['A','pr','dma',[600,290],[600,345]],['B','dma','bp',[400,345],[210,290]],['D','dma','air',[800,345],[990,290]],['F','dma','bp',[330,345],[300,290]],['H','bp','dma',[160,290],[300,345]],['N','dma','bp',[360,345],[255,290]],
+ ['I','dma','bp',[290,360],[150,290]],['J','dma','bp',[270,370],[120,290]],['K','dma','pr',[500,345],[500,290]],['L','pr','dma',[700,290],[700,345]],['M','dma','air',[880,345],[930,290]],
+ ['C','dma','gw',[420,475],[420,535]],['E','dma','gw',[640,475],[640,535]],['G','pr','gw',[760,290],[1100,535]],['gx','gw','ext',[600,593],[600,630]],['cb','ch','bp',[210,82],[210,140]],['cp','ch','pr',[600,82],[600,140]]];
+const LBL={A:[608,318],B:[290,326],D:[905,325],F:[330,320],H:[200,330],N:[252,326],I:[220,335],J:[170,350],K:[484,320],L:[716,318],M:[945,312],C:[404,510],E:[656,510],G:[950,420]};
+function draw(sel){
+ let h='<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#94a3b8"/></marker></defs>';
+ Object.values(B).forEach(b=>{h+='<rect class="box '+b.c+'" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="12"/><text class="t1" x="'+(b.x+14)+'" y="'+(b.y+26)+'">'+b.t+'</text>';
+  const words=b.s.split(' · ');let line='';let y=b.y+46;words.forEach((w,i)=>{if((line+w).length>(b.w>600?120:44)){h+='<text class="t2" x="'+(b.x+14)+'" y="'+y+'">'+line+'</text>';y+=16;line=''}line+=(line?' · ':'')+w});h+='<text class="t2" x="'+(b.x+14)+'" y="'+y+'">'+line+'</text>'});
+ L.forEach(l=>{const on=!sel||l[0]===sel;h+='<path class="lk '+(sel?(on?'on':'off'):'')+'" d="M'+l[3][0]+','+l[3][1]+' L'+l[4][0]+','+l[4][1]+'"/>';
+  if(LBL[l[0]]){const p=LBL[l[0]];h+='<g class="api-l" data-a="'+l[0]+'" style="cursor:pointer"><circle class="dot '+(sel&&!on?'off':'')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="11"/><text class="lab" x="'+p[0]+'" y="'+(p[1]+4)+'">'+l[0]+'</text></g>'}});
+ $('svg').innerHTML=h;
+ document.querySelectorAll('.api-l').forEach(g=>g.onclick=()=>pick(g.dataset.a));
+}
+function pick(a){$('pick').value=a||'';draw(a||'');document.querySelectorAll('#apis tr').forEach(r=>r.classList.toggle('on',r.dataset.a===a))}
+API.forEach(a=>{const o=document.createElement('option');o.value=a[0];o.textContent=a[0]+' · '+a[1];$('pick').appendChild(o)});
+$('pick').onchange=()=>pick($('pick').value);$('clear').onclick=()=>pick('');
+$('apis').innerHTML=API.map(a=>{const sk=apiSkills(a[0]);return '<tr class="api" data-a="'+a[0]+'"><td><b>'+a[0]+'</b></td><td><b>'+a[1]+'</b></td><td>'+a[2]+'</td><td>'+a[3]+'</td><td>'+a[4]+'</td><td><span class="pill '+TAG[a[5]][1]+'">'+TAG[a[5]][0]+'</span></td><td>'+sk.length+' of '+INV.length+'</td></tr>'}).join('');
+document.querySelectorAll('#apis tr').forEach(r=>r.onclick=()=>pick(r.dataset.a));
+// matrix
+const cols=API.map(a=>a[0]);
+$('matrix').innerHTML='<thead><tr><th>Skill</th>'+cols.map(c=>'<th class="c">'+c+'</th>').join('')+'</tr></thead><tbody>'+INV.map(r=>'<tr><td>'+r[0]+' · '+r[1]+'</td>'+cols.map(c=>'<td class="c x">'+(apiSkills(c).some(s=>s[0]===r[0])?'●':'')+'</td>').join('')+'</tr>').join('')+'<tr><td><b>Skills needing it</b></td>'+cols.map(c=>'<td class="c"><b>'+apiSkills(c).length+'</b></td>').join('')+'</tr></tbody>';
+// flows
+const FL=[
+ [['PR → DMA','A','sync','Skill 0, “start a conversation with this business”, the handles the owner gave','Workload identity; customer in the token'],['DMA → platform','C','sync','Read public pages, posts, reviews, search and three competitors','Source terms; cost per read counted'],['DMA → AIR','D','sync','Infer and explain with prompt layers L1 to L6; the strengths and weaknesses view','Credit estimate under the cap'],['DMA → BP','B','sync','Write profile facts with provenance (Said, Observed, Inferred); read prior facts','Owner confirmation for confirmed facts'],['DMA → owner','N','async','Reflect and ask one objective question; later the first picture','Owner hours; WhatsApp rules'],['DMA → BP','H','sync','Which channels are connected; offer Connect buttons; never a password','Allow screens only'],['Platform → DMA','L','event','Connection granted, first scores stored','Append-only ledger']],
+ [['PR → DMA','A','sync','Theme engine: propose master theme with evidence','Approved profile and score'],['DMA → BP','F','async','Owner approves the theme and then the calendar','Exact hash'],['DMA → AIR','D','sync','Script and caption drafts in the audience’s language','Credit estimate'],['DMA → platform','E','async','Sketch, then preview, then final render','Ladder and credit guard enforced here'],['DMA → BP','I','sync','Consent and policy check on text and media (claims, label, likeness)','Fail closed'],['DMA → BP','F','async','Owner approves the exact post version','Hash recorded'],['PR → gateway','G','async','Publish through the connected account; receipt returned','Approved hash, caps, quiet hours'],['Platform → DMA','L','event','Reach, saves, enquiries return; theme-level results update the ledger','Per customer only']],
+ [['Channel → BP','J','event','A message arrives from an ad; source tagged; contact card created or merged','Consent; STOP'],['BP → PR → DMA','A','sync','Lead handling: reply in under a minute','Hours; owner away window'],['DMA → BP','I','sync','Check the reply against consent, channel window and approved price list','Fail closed'],['DMA → BP','B','sync','Read approved prices, offers, zones; write the qualified facts','Provenance'],['DMA → PR','K','sync','Propose slots from the availability planner','Hold with expiry'],['DMA → BP','F','async','Hand-over summary to the owner for anything outside the approved list','Owner decision'],['PR → gateway','G','async','Send the confirmation and the reminder template','Consent, cap, quiet hours'],['Platform → DMA','L','event','Booked or lost, reply time, source; feeds campaign and attribution','Ledger']]
+];
+let fi=0,fc=0;
+function drawFlow(){const f=FL[fi];$('steps').innerHTML=f.map((s,i)=>'<tr class="'+(i===fc?'on':'')+'"><td>'+(i+1)+'</td><td>'+s[0]+'</td><td><b class="chk">'+s[1]+'</b> '+API.find(a=>a[0]===s[1])[1]+'</td><td>'+s[2]+'</td><td>'+s[3]+'</td><td>'+s[4]+'</td></tr>').join('');$('fs').textContent='Step '+(fc+1)+' of '+f.length;$('fp').disabled=fc===0;$('fn').disabled=fc===f.length-1;pick(f[fc][1])}
+$('flow').onchange=()=>{fi=+$('flow').value;fc=0;drawFlow()};$('fp').onclick=()=>{if(fc>0){fc--;drawFlow()}};$('fn').onclick=()=>{if(fc<FL[fi].length-1){fc++;drawFlow()}};
+draw('');drawFlow();
+</script>
+</body>
+</html>
