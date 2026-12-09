@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content studio walkthrough: from theme to published reel without burning credits</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:30px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.ladder{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.rung{flex:1;min-width:110px;text-align:center;border:2px solid rgba(148,163,184,.3);border-radius:12px;padding:8px 6px;font-size:11.5px;cursor:pointer;background:rgba(15,23,42,.6)}
+.rung.on{border-color:#60a5fa;background:rgba(96,165,250,.15)}.rung.done{border-color:rgba(34,197,94,.6)}
+.rung b{display:block;font-size:10.5px;color:#94a3b8;font-weight:600}
+.cost0{color:#4ade80}.cost1{color:#fbbf24}.cost2{color:#f87171}
+.walk{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.card{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.65}
+.card h3{font-size:16px;color:#fff;margin-bottom:6px}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:12.5px}
+.f b{color:#94a3b8;font-size:11.5px}
+pre{background:#0b1220;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px;font-size:12px;line-height:1.5;white-space:pre;overflow-x:auto;color:#cbd5e1;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ctl{display:flex;gap:10px;align-items:center;margin:10px 0}
+button{background:#3b82f6;color:#fff;border:0;border-radius:50px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer}
+button.g{background:rgba(148,163,184,.2)}button:disabled{opacity:.4;cursor:default}
+.meter{height:12px;border-radius:12px;background:rgba(148,163,184,.2);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%}
+.big{font-size:26px;font-weight:800;color:#fff}
+.chip{display:inline-block;border:1px solid rgba(96,165,250,.5);border-radius:50px;padding:2px 10px;font-size:11.5px;margin:2px 4px 2px 0;text-decoration:none;color:#93c5fd}
+input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 8px;font-size:13px;width:90px}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;font-size:12px}
+.calc label{display:block;color:#94a3b8;margin-bottom:3px}
+ul.tight{padding-left:18px;font-size:13px;line-height:1.7;color:#cbd5e1}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+@media(max-width:1000px){.walk{grid-template-columns:1fr}.calc{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="journey.html">Journey map</a><a class="back" href="skill.html?id=TH">Theme engine</a>
+<header>
+<h1>Content studio walkthrough: from theme to published reel without burning credits</h1>
+<p class="subtitle">One bridal reel for Rupali, step by step. The rule: <b>nothing expensive runs until the cheap version of it has been approved.</b> Each rung of the ladder costs more than the one before, and each needs a yes before the next.</p>
+</header>
+<div class="warn"><b>Illustrative and unbuilt.</b> Prices come from the 9 Dec 2026 media research (Imagen about $0.02 an image; Veo Lite about $0.03 a second, billing unit unverified; Sarvam ₹2 per 1,000 characters) at an assumed ₹85 to the dollar. Change any number in the calculator. This walkthrough also acts as a gap finder: its findings are listed at the end and added to the gap log on the <a href="journey.html">journey map</a>.</div>
+
+<h2 class="sh">1 · The ladder, one rung at a time</h2>
+<div class="ctl"><button class="g" id="prev">← Back</button><button id="next">Next →</button><span id="stepno" style="font-size:13px;color:#94a3b8"></span></div>
+<div class="ladder" id="ladder"></div>
+<div class="walk">
+<div class="card" id="stage"></div>
+<div>
+<div class="card"><h3>Credits spent so far (ladder path)</h3><div class="big" id="spent">₹0</div><div class="meter"><i id="bar" style="width:0;background:linear-gradient(90deg,#22c55e,#fbbf24)"></i></div><div style="font-size:12px;color:#94a3b8" id="vs"></div></div>
+<div class="card" style="margin-top:12px"><h3>If she had skipped to generation</h3><div class="big" style="color:#f87171" id="blind">₹0</div><div style="font-size:12px;color:#94a3b8">Same reel, trial and error on the final render: every miss is paid for in full.</div></div>
+</div>
+</div>
+
+<h2 class="sh">2 · The credit calculator (change the assumptions)</h2>
+<div class="panel"><div class="calc" id="calc"></div>
+<table style="margin-top:14px"><thead><tr><th>Path</th><th>What is paid for</th><th>Total</th></tr></thead><tbody id="res"></tbody></table></div>
+
+<h2 class="sh">3 · Gaps this walkthrough found (missed skills and services)</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Gap</th><th>Why it matters</th><th>Proposed home</th></tr></thead><tbody id="gaps"></tbody></table></div>
+<p class="foot"><a href="index.html">Back to the hub</a></p>
+</div>
+<script>
+const P={fx:85,img:0.02,vid:0.03,sec:5,scenes:3,blind:5,rounds:2,finals:1.3,chars:400,llm:1};
+const LAB={fx:'₹ per $',img:'$ per preview image',vid:'$ per video second',sec:'Seconds per scene',scenes:'Scenes in the reel',blind:'Final attempts without a ladder',rounds:'Preview rounds per scene',finals:'Final attempts with a ladder',chars:'Narration characters',llm:'₹ per text step'};
+const c={
+ text:()=>P.llm, free:()=>0,
+ preview:()=>P.scenes*P.rounds*P.img*P.fx,
+ fin:()=>P.scenes*P.finals*P.sec*P.vid*P.fx,
+ voice:()=>P.chars/1000*2,
+ blindfin:()=>P.scenes*P.blind*P.sec*P.vid*P.fx
+};
+const S=[
+{r:'Brief',cl:0,sk:['TH','2'],t:'Observe and brief',what:'The agent reads Rupali’s last 90 days, two nearby artists and the bridal calendar, then writes a one-page brief: goal, season, audience, what worked.',out:'Campaign brief with evidence',cost:'text',gate:'None (the owner sees the brief with the theme)',cheap:'Text only; no media made',sample:'Brief: Oct to Dec bridal season, 15 enquiries a month, goal 22. Her best posts were trial-look carousels; competitors win with reels.'},
+{r:'Theme',cl:0,sk:['TH'],t:'Master theme and post themes',what:'Proposes three master themes with evidence and an expected range; after the owner picks one, writes weekly sub-themes and a theme for each post, so ads and posts tell the same story.',out:'Master theme, 4 weekly sub-themes, 12 post themes',cost:'text',gate:'Owner picks the master theme; approves the post themes',cheap:'Text only',sample:'Master: “Your trial, your wedding day”.  Week 1: trial look.  Week 2: bridal skin prep.  Week 3: a real bride’s story (with consent).  Week 4: booking offer.'},
+{r:'Script',cl:0,sk:['SP'],t:'Screenplay and narration',what:'Turns one post theme into a 15-second reel: scenes, on-screen text, narrator lines in Marathi and Hindi, and a shot list for any footage Rupali must film herself.',out:'Script with 3 scenes, narration and shot list',cost:'text',gate:'Owner reads and approves in about 30 seconds',cheap:'Text only; the narration is read, not yet recorded',sample:'Scene 1 (5s): close-up, brush on cheek. Text: “Your trial is your rehearsal.”  Scene 2 (5s): before-the-day look. Scene 3 (5s): wedding-day look, call to action.  Narrator (Marathi): …'},
+{r:'Sketch',cl:0,sk:['SB'],t:'Storyboard and ASCII sketch',what:'Draws each scene as a simple text layout (framing, subject position, text area, colours named from the brand kit) so the idea can be judged before any image exists.',out:'3-frame sketch plus notes',cost:'free',gate:'Owner approves or says what to change; changes are free to redo',cheap:'Costs nothing: characters on a screen',sample:'+--------------------+\n|  [your trial]      |\n|                    |\n|    ( face, 3/4 )   |\n|     brush >>       |\n|                    |\n| gold border, logo  |\n+--------------------+\nScene 1 of 3 · 5 seconds · warm light'},
+{r:'Preview',cl:1,sk:['SB','BR'],t:'Low-cost preview',what:'Makes one small keyframe image per scene in the brand colours and joins them with the narration as a slideshow “animatic”, so timing, words and look can be judged.',out:'Slideshow preview, about 15 seconds',cost:'preview',gate:'Owner approves, or asks for one more preview round',cheap:'Images only (about ₹1.7 each); no video made',sample:'3 keyframes + synthetic narration + captions; the cost of each round is shown before it runs.'},
+{r:'Check',cl:0,sk:['BR','P2'],t:'Creative check before the costly step',what:'A reviewer step checks brand match, claims (no skin before-and-after, no guarantees), language, AI label and likeness consent against the approved sketch, and shows the estimated cost of the final render.',out:'Pass or fixes; estimate: final render cost and remaining credit',cost:'text',gate:'Credit guard asks: “This will use about ₹X of your ₹Y monthly credit. Go?”',cheap:'Text checks only',sample:'Estimate: 3 clips of 5 seconds, about ₹N. Remaining this month: ₹M. Likeness: not used.'},
+{r:'Final',cl:2,sk:['8'],t:'Final render',what:'Generates the clips only now, one per scene, then compares each with the approved sketch; a mismatch gets one controlled retry inside the cap.',out:'3 clips',cost:'fin',gate:'Credit guard: hard cap per item; a second retry needs the owner’s yes',cheap:'This is the first expensive step, and it runs once or twice, not five times',sample:'Scene 1 ok. Scene 2 off-brand colour: one retry. Scene 3 ok.'},
+{r:'Voice',cl:1,sk:['8'],t:'Narration voice',what:'Records the approved narrator lines in the chosen language and voice; a sample line is tested first.',out:'Narration audio',cost:'voice',gate:'Owner hears a 5-second sample first',cheap:'About ₹2 per 1,000 characters, so a sample costs under ₹1',sample:'Marathi female voice, warm, 14 seconds.'},
+{r:'Publish',cl:0,sk:['4','5'],t:'Label, tags and approve the exact version',what:'Adds the visible AI label if any AI media is used, captions, hashtags, location tag, alt text and collaborator tag; the owner approves the exact file and caption.',out:'Approved, tagged reel',cost:'free',gate:'Owner approves the exact version; the platform label is set by the system',cheap:'No generation',sample:'Caption in Marathi and English, 8 hashtags, location tag: Kothrud, Pune.'},
+{r:'Improve',cl:0,sk:['9','TH'],t:'Measure, learn, reuse',what:'After a week, reads reach, saves and enquiries against the prediction, writes what worked, and stores the approved script and look as a template so the next reel reuses it instead of starting again.',out:'A short note and a reusable template',cost:'text',gate:'None; the template is shown to the owner',cheap:'Text only',sample:'Reached 1,900, 14 saves, 3 enquiries (predicted 1,200 to 2,400). Keep: close-up opening. Next: try a bride’s story.'}
+];
+const f=n=>'₹'+(n<10?n.toFixed(1):Math.round(n));
+let cur=0;
+function totals(){let ladder=0;const cum=S.map(s=>ladder+=c[s.cost]());const blind=c.text()+c.voice()+c.blindfin()+c.text();return {cum,ladder,blind}}
+function render(){
+ const T=totals();const s=S[cur];
+ document.getElementById('ladder').innerHTML=S.map((x,i)=>'<div class="rung '+(i===cur?'on':i<cur?'done':'')+'" onclick="cur='+i+';render()"><b>Rung '+(i+1)+'</b>'+x.r+'<br><span class="cost'+x.cl+'">'+['free or cheap','small','costly'][x.cl]+'</span></div>').join('');
+ document.getElementById('stage').innerHTML='<h3>Rung '+(cur+1)+' · '+s.t+'</h3>'
+  +'<div class="f"><b>Skill</b><span>'+s.sk.map(i=>'<a class="chip" href="skill.html?id='+i+'">'+i+'</a>').join('')+'</span></div>'
+  +'<div class="f"><b>What happens</b><span>'+s.what+'</span></div><div class="f"><b>Produces</b><span>'+s.out+'</span></div>'
+  +'<div class="f"><b>This rung costs</b><span class="cost'+s.cl+'">'+f(c[s.cost]())+'</span></div>'
+  +'<div class="f"><b>Gate</b><span>'+s.gate+'</span></div><div class="f"><b>Why it is cheap or safe</b><span>'+s.cheap+'</span></div>'
+  +'<div style="margin-top:8px;color:#94a3b8;font-size:11.5px">Example output</div><pre>'+s.sample+'</pre>';
+ document.getElementById('spent').textContent=f(T.cum[cur]);
+ document.getElementById('bar').style.width=Math.min(100,T.cum[cur]/Math.max(T.blind,1)*100)+'%';
+ document.getElementById('vs').textContent='Whole reel on the ladder: '+f(T.ladder)+'. Blind: '+f(T.blind)+'.';
+ document.getElementById('blind').textContent=f(T.blind);
+ document.getElementById('stepno').textContent='Rung '+(cur+1)+' of '+S.length;
+ document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===S.length-1;
+ document.getElementById('res').innerHTML='<tr><td><b>Ladder</b></td><td>Text steps, '+P.scenes+'×'+P.rounds+' preview images, '+P.scenes+' scenes × '+P.finals+' final attempts, narration</td><td><b>'+f(T.ladder)+'</b></td></tr><tr><td><b>Blind generation</b></td><td>'+P.scenes+' scenes × '+P.blind+' final attempts, narration</td><td><b class="cost2">'+f(T.blind)+'</b></td></tr><tr><td>Saving</td><td>Same approved result</td><td><b class="cost0">'+Math.round((1-T.ladder/T.blind)*100)+'% less</b></td></tr>';
+}
+document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render()}};
+document.getElementById('next').onclick=()=>{if(cur<S.length-1){cur++;render()}};
+document.getElementById('calc').innerHTML=Object.keys(P).map(k=>'<div><label>'+LAB[k]+'</label><input id="p_'+k+'" value="'+P[k]+'"></div>').join('');
+Object.keys(P).forEach(k=>document.getElementById('p_'+k).oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){P[k]=v;render()}});
+const GAPS=[
+['Credit guard','Every generation needs an estimate before it runs, a cap per item and per month, and a visible “credits used”. Nothing else stops trial and error.','Platform service “Credit guard and cost ladder” (added)'],
+['Preview renderer','A cheap animatic (keyframes, narration, captions) needs its own tooling; it is not a vendor feature.','Part of the storyboard and preview maker (SB)'],
+['Shot list and capture guidance','Many reels need footage only the owner can film; the agent must tell her exactly what to shoot and how.','Part of screenplay and narration (SP)'],
+['Creative check (brand, claims, label, consent)','A reviewer step before human approval catches errors that cost credits or break rules.','Guard rail inside SB and the approvals service; candidate as its own skill if it grows'],
+['Music and sound licensing','Background music needs a licensed source; I have not researched which platform libraries can be used by API.','New open question; research before any music is promised'],
+['Variants and testing budget','A/B variants multiply credits; the ladder needs a rule for how many a plan may test.','Plan allowances in the credit guard'],
+['Template reuse','Approved scripts, looks and voices should be reused so the next reel starts at rung 5, not rung 1.','Brand and asset library (service) and SB']
+];
+document.getElementById('gaps').innerHTML=GAPS.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+g[0]+'</b></td><td>'+g[1]+'</td><td>'+g[2]+'</td></tr>').join('');
+render();
+</script>
+</body>
+</html>

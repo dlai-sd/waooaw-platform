@@ -11,8 +11,8 @@ window.INV = [
 ['1b','Account health and standard set-up','F1','My Page, Instagram, Google and website are set up the right way','spec','Owner grants access to Page, Google and website','F','F','F','Set-up once, then monthly health checks','Account completeness score at 30, 60 and 90 days'],
 ['13','Competitive intelligence','F1','I know what competitors do and where I can beat them','spec','Owner names top three competitors; public data','N','N','F','Quarterly gap report','Competitive gaps acted on per quarter'],
 ['21','Quarterly strategy review','F1','A clear plan for the next quarter that I approve','spec','One quarter of data','N','N','F','Winner only','Quarter-on-quarter improvement across goals'],
-['2','Content strategy and calendar','F3','A calendar of posts around my festivals, offers and brand voice','code','Profile and score','L','F','F','Starter: owner approves each item; Winner: campaign themes, exception-only approval','Engagement per post and enquiries from social'],
-['4','Instagram content and publishing','F3','Posts and reels published on my Instagram','contract','Instagram professional account linked to Page; Meta App Review','L','F','F','Starter: posts and images; Runner adds reels; Winner adds avatar videos','Enquiries from Instagram, reel plays, saves'],
+['2','Content calendar and production plan','F3','A calendar that turns each approved theme into dated posts, formats and tasks, and tracks what was approved and published','code','Profile, score and an approved theme','L','F','F','Starter: owner approves each item; Winner: exception-only approval','Posting rhythm kept, engagement per post and enquiries from social'],
+['4','Instagram content and publishing','F3','Posts and reels published on my Instagram with the right tags: hashtags, location, collaborators, product tags and alt text','contract','Instagram professional account linked to Page; Meta App Review','L','F','F','Starter: posts and images with hashtags and location tags; Runner adds reels; Winner adds avatar videos and collaborator tags','Enquiries from Instagram, reel plays, saves'],
 ['5','Facebook Page management','F3','My Facebook Page posts and events stay current','contract','Page access; Meta App Review','L','F','F','Starter: posts; Runner adds events','Enquiries from the Page, reach, event responses'],
 ['8','Video and visual content','F3','Short clips, images and my own avatar videos','contract','Owner consent for photos and likeness; media vendors','L','F','F','Starter: images; Runner: short clips; Winner: avatar and voice','Video-attributed enquiries and view duration'],
 ['P6','Creator, UGC and referral engine','F3','Customers and creators help spread the word','prop','Consent for customer content','N','N','F','Winner only','Referral conversions and consented customer content published'],
@@ -20,7 +20,7 @@ window.INV = [
 ['P4','Listings and citations','F2','My name, address and phone are right across directories','prop','Master record; directory accounts','N','L','F','Runner: main directories; Winner: all','Consistency score and directory coverage'],
 ['10','Local SEO','F2','I show up when people search near me','spec','Search Console and website access','N','L','F','Runner: Lite until the website basics are done (P7); Winner: full','Local-pack appearances and impressions for target words'],
 ['10b','Generative engine optimisation','F2','AI assistants mention my business','spec','Local SEO content base','N','N','F','Winner only','AI-answer mentions per month'],
-['P7','Website foundation and landing pages','F2','A site that loads fast and turns visitors into enquiries','prop','Domain and hosting control','N','L','F','Runner: fix basics; Winner: landing page factory','Site health score and landing pages live'],
+['P7','Website development (foundation, build and landing pages)','F2','A site that loads fast, says who I am and turns visitors into enquiries: fixed, rebuilt or built new, plus landing pages','prop','Domain and hosting control; brand kit','N','L','F','Runner: fix and complete the basics; Winner: build or redesign and landing page factory','Site health score, pages live and enquiries from the site'],
 ['7','WhatsApp business engagement','F4','Customers can reach and be reached on WhatsApp','spec','WhatsApp number, partner route, opt-in','N','F','F','Runner and Winner: the business’s own number, capped at ₹50 a month (Starter’s owner-to-agent WhatsApp is a platform service, not this skill)','WhatsApp-originated bookings and review-request conversion'],
 ['7b','Lead conversation management','F4','Enquiries get answered quickly and turn into bookings','spec','Message access (Meta review); booking calendar','N','F','F','Runner and Winner','Enquiry-to-booking rate and reply time'],
 ['11','Paid advertising','F4','Boosted posts and ad campaigns that bring enquiries','spec','Ad account, tracking, a place to send people','L','F','F','Starter: one boosted post (₹300 included); Runner and Winner: campaigns (₹500 included)','Cost per enquiry'],
@@ -39,6 +39,11 @@ window.INV = [
 ['19','Multi-location management','F8','Every branch stays consistent and visible','spec','A list of locations','A','A','A','Add-on','Location consistency and per-location Google results'],
 ['P9','Presence builder (guided set-up)','F2','A business with no presence gets a ready checklist and prepared text, images and names; the owner creates the accounts, the agent does the rest','prop','Customer brings their own accounts (Founder rule, 9 Dec 2026)','B','B','B','Built in: the on-ramp','Accounts live and complete within 7 days of sign-up'],
 ['P10','Presence repair (fix a thin presence)','F2','Low posting, empty profile fields, no catalogue, slow replies get fixed in order of impact','prop','Profiler gap list; accounts connected','B','B','B','Built in: runs from the profiler’s gap list','Gaps closed from the profiler list in 30 days'],
+['TH','Campaign and theme engine','F3','A master theme for each campaign, weekly sub-themes and post themes tied to my festivals and offers, agreed before anything is made','spec','Profile and score; the festival and season calendar','L','F','F','Starter: one master theme a month; Runner: weekly sub-themes; Winner: full cascade across organic, ads and email','Campaign outcome against target and theme-level engagement'],
+['SP','Screenplay and narration writer (candidate)','F3','The words for a reel or video: scenes, on-screen text and a narrator script in my language, approved before any clip is made','prop','An approved theme and brand voice','N','F','F','Runner: reel scripts; Winner: avatar and voice scripts','Scripts approved first time and watch-through rate of the finished video'],
+['SB','Storyboard and low-cost preview maker (candidate)','F3','I see the idea as a text storyboard or simple sketch, then a cheap preview, before any costly image or clip is generated','prop','An approved script','B','F','F','Built in for every plan (the credit-safe ladder); Starter: image sketches and previews; Runner and Winner: clip and avatar storyboards','Share of final renders accepted first time; credits spent per approved item'],
+['BR','Brand identity kit (candidate)','F2','Name, logo, colours, voice and templates so everything made for me looks like one brand','prop','Owner facts and any existing logo; approval of the kit','B','F','F','Built in for every plan (captured during set-up); Runner: refresh; Winner: full kit and template library','Brand consistency score across posts and profiles'],
+['PR','Print and offline collateral (candidate)','F3','Visiting cards, pamphlets, flyers, banners and QR codes in my brand, ready for a printer','prop','Brand kit; owner’s printing choice (no print API: designs are handed over)','N','L','F','Runner: card and flyer templates; Winner: campaign print sets with tracking QR codes','Offers redeemed or enquiries traced to a print piece'],
 ['OFR','Offer and pricing advisor (candidate)','F4','I know what offer to run, for whom and at what price, so posts and ads have something worth answering','prop','Service list and prices from the owner; sales history if any','N','L','F','Runner: seasonal offers; Winner: price and package tests','Enquiries per offer and offer conversion rate'],
 ['LDS','Local lead sources (candidate)','F4','Enquiries from Justdial, IndiaMART, Sulekha and similar are answered and tracked','prop','Accounts on those directories; listings master record','N','L','F','Runner: tracked; Winner: answered and optimised','Leads answered within an hour and conversion by source']
 ];
@@ -46,7 +51,8 @@ window.INV = [
 /* What each skill needs from other skills (my judgement, for validation). Required links only. */
 window.NEEDS = {
 '0':[],'1':['0'],'1b':['0'],'P9':['0'],'P10':['0','1b'],'13':['0','1'],'P7':['0'],'P8':['0'],'18':['0'],'OFR':['0','1'],'LDS':['0','P4'],
-'2':['0','1'],'4':['2'],'5':['2'],'8':['2'],'6':['0'],'P4':['6'],'7':['0','1b'],
+'2':['0','1','TH'],'4':['2'],'5':['2'],'8':['2','SB','BR'],'6':['0'],'P4':['6'],'7':['0','1b'],
+'TH':['0','1'],'SP':['TH','BR'],'SB':['SP'],'BR':['0'],'PR':['BR','0'],
 '9':['0'],'P1':['9'],'7b':['7'],'11':['0'],'10':['1','P7'],'10b':['10'],
 '11b':['11'],'11c':['11'],'15':['0'],'16':['7'],'B':['15'],'P5':[],'P6':[],
 '12':['P7','9'],'20':[],'21':['9'],'19':['6']
@@ -58,7 +64,7 @@ window.ANY = {
 };
 /* Learns-from links: the monthly improvement loop. A skill reads these results and changes what it does. */
 window.LEARNS = {
-'0':['21'],'1':['21'],'2':['9','P1','13','OFR'],'4':['9','P1'],'5':['9','P1'],'6':['9','P5'],'8':['9'],'11':['9','P1','13','8'],'7b':['9'],'7':['9','P5'],
+'0':['21'],'1':['21'],'2':['9','P1','13','OFR'],'TH':['9','P1','13','OFR','21'],'SP':['9','TH'],'SB':['9','SP'],'BR':['9'],'PR':['9','P1'],'4':['9','P1'],'5':['9','P1'],'6':['9','P5'],'8':['9'],'11':['9','P1','13','8'],'7b':['9'],'7':['9','P5'],
 '10':['9','6'],'15':['9','P1'],'16':['P1'],'P5':['9'],'P6':['9'],'12':['9'],'P7':['9','12'],'B':['P1'],'OFR':['9','P1'],'LDS':['9','P1'],
 'P4':['6'],'21':['0','1','13','9','P1'],'9':['21'],'P1':['21'],
 '1b':['9'],'13':['9'],'P8':['9'],'18':['9'],'19':['9'],'P9':['9'],'P10':['9','P1']
@@ -75,7 +81,8 @@ window.SERVICES = [
 ['obs','Observation tools','Read public pages, posts, reviews, search results, sites and competitors','spec','Terms of each source; cost per read'],
 ['asset','Brand and asset library','Logo, colours, voice, photo bank, rejected-draft memory','prop','None'],
 ['bench','Benchmark store','Public benchmarks plus each customer’s own history (no cross-customer pooling)','prop','Platform data terms'],
-['notify','Owner channels','Portal, WhatsApp to the owner (WAOOAW’s number), email','contract','WhatsApp account; hours rule']
+['notify','Owner channels','Portal, WhatsApp to the owner (WAOOAW’s number), email','contract','WhatsApp account; hours rule'],
+['credit','Credit guard and cost ladder','Shows the cost of every generation before it runs, forces idea, then sketch, then cheap preview, then final render, applies per-customer and per-skill caps and reports credits used','prop','Vendor price lists; rates and caps on the Pricing screen (WC-174)']
 ];
 window.USES = {
 '0':['obs','appr','notify','conn','bench'],'1':['obs','bench'],'1b':['obs','conn'],'13':['obs','bench'],'21':['bench','appr','notify'],
@@ -110,8 +117,13 @@ window.UNITS = {
 '4':{name:'Social publishing (Instagram and Facebook)',members:['4','5']},
 '11':{name:'Paid advertising (boost, campaigns, audiences, creative)',members:['11','11b','11c']},
 '10':{name:'Search visibility (local SEO and AI answers)',members:['10','10b']},
-'P5':{name:'Reputation and crisis',members:['P5','20']}
+'P5':{name:'Reputation and crisis',members:['P5','20']},
+'SP':{name:'Content studio (screenplay, storyboard, preview)',members:['SP','SB']}
 };
+/* Additions from the content-production walkthrough (9 Dec 2026). */
+Object.assign(USES,{'TH':['obs','bench','asset','lang','appr'],'SP':['asset','lang','appr','credit'],'SB':['media','asset','appr','credit'],'BR':['media','asset','appr','credit','obs'],'PR':['media','asset','appr','credit']});
+Object.assign(INPUTS,{'TH':['facts','approve'],'SP':['approve'],'SB':['approve'],'BR':['facts','photos','approve'],'PR':['facts','approve']});
+Object.keys(USES).forEach(k=>{if(USES[k].includes('media')&&!USES[k].includes('credit'))USES[k].push('credit')});
 window.unitOf=function(id){for(const u in UNITS){if(UNITS[u].members.includes(id))return u}return id};
 window.unitName=function(u){return UNITS[u]?UNITS[u].name:(INV.find(r=>r[0]===u)||[])[1]};
 
@@ -124,7 +136,8 @@ window.CHANGES = [
 'Local SEO is Lite in Runner until the website basics are done (removes a Full-needs-Lite inversion).',
 'Platform services and owner inputs added as first-class parts of the map.',
 'Candidate skills added: offer and pricing advisor, local lead sources. The asset library became a platform service.',
-'Banking-grade practices bundle split: feedback and referral stays as skill B; the rest folds into 21, 16, P6 and 12.'
+'Banking-grade practices bundle split: feedback and referral stays as skill B; the rest folds into 21, 16, P6 and 12.',
+'Content walkthrough (9 Dec 2026): theme creation promoted to its own unit (TH); screenplay and narration writer (SP), storyboard and low-cost preview maker (SB), brand identity kit (BR) and print collateral (PR) added as candidates; website development widened (P7); tags added to Instagram publishing (4); a credit guard added as a platform service.'
 ];
 
 /* Fully worked journeys (core six plus profiling). Others are outlines until written. */
@@ -288,5 +301,23 @@ window.WHY = {
 '21':'Reads a quarter of reporting data.',
 '19':'Each location has its own Google profile.',
 'OFR':'Needs the profile and the maturity score to know what the business sells and where it stands; learns from which offers converted.',
-'LDS':'Needs the profile and the directory listings master record.'
+'LDS':'Needs the profile and the directory listings master record.',
+'TH':'Themes come from the profile, the maturity score and the festival calendar; it learns from which themes earned enquiries.',
+'SP':'A script needs an approved theme and the brand voice; it learns from watch-through of finished videos.',
+'SB':'A storyboard needs an approved script; it learns from how often the final render was accepted first time.',
+'BR':'A brand kit starts from what the owner already has and states; it is checked against how consistent the output is.',
+'PR':'Print pieces use the brand kit; tracking QR codes feed attribution.'
 };
+
+/* Gaps found by walkthroughs. Every walkthrough must end by adding rows here. */
+window.GAPS = [
+['9 Dec 2026','Founder review of the skill list','Theme creation was buried inside the content calendar, though the spec makes it a major capability (Campaign Theme Engine, master theme and weekly sub-themes)','Promoted to its own unit (TH); calendar renamed content calendar and production plan (2)'],
+['9 Dec 2026','Founder review of the skill list','No skill owned scripts and narration before video generation','Added screenplay and narration writer (SP) as a candidate'],
+['9 Dec 2026','Founder review of the skill list','Customers burn credits through trial and error on images, clips and avatar','Added storyboard and low-cost preview maker (SB) and the credit guard platform service'],
+['9 Dec 2026','Founder review of the skill list','No branding, print or website-build skill; tags only implied','Added brand identity kit (BR) and print collateral (PR) as candidates; widened website skill (P7); tags added to Instagram publishing (4)'],
+['9 Dec 2026','Content studio walkthrough','A cheap preview (keyframes, narration, captions) needs its own renderer','Part of storyboard and preview maker (SB)'],
+['9 Dec 2026','Content studio walkthrough','Owners must film some footage and need exact guidance on what to shoot','Shot list added to screenplay and narration (SP)'],
+['9 Dec 2026','Content studio walkthrough','No reviewer step checks brand, claims, label and consent before the costly render','Guard rail in SB and the approvals service; own skill if it grows'],
+['9 Dec 2026','Content studio walkthrough','Background music licensing and the platforms’ music libraries are unresearched','Open question; research before any music is promised'],
+['9 Dec 2026','Content studio walkthrough','Variants multiply credits; no rule for how many a plan may test','Plan allowances in the credit guard']
+];
