@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill journey map: how the 35 skills connect</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1500px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1050px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.5}
+th{background:rgba(96,165,250,.1);color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:50px;font-size:10.5px;font-weight:700;margin-right:4px;white-space:nowrap}
+.st-code{background:rgba(34,197,94,.2);color:#4ade80}.st-contract{background:rgba(96,165,250,.2);color:#93c5fd}.st-spec{background:rgba(148,163,184,.2);color:#cbd5e1}.st-prop{background:rgba(167,139,250,.22);color:#c4b5fd}
+.ready{background:rgba(34,197,94,.25);color:#4ade80}.out{background:rgba(148,163,184,.18);color:#94a3b8}
+.layers{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px}
+.col h3{font-size:12px;color:#60a5fa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sk{display:block;text-decoration:none;color:#e2e8f0;background:rgba(15,23,42,.8);border:2px solid rgba(148,163,184,.25);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.45}
+.sk:hover{border-color:#60a5fa}.sk.rd{border-color:rgba(34,197,94,.6)}
+.sk small{display:block;color:#94a3b8;font-size:10.5px;margin-top:3px}
+.flag{color:#fbbf24}.bad{color:#f87171}.ok{color:#4ade80}
+select,input{background:#0b1220;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 8px 10px 0}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:10px;overflow-x:auto}
+.tl div.c{background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px;font-size:12px;line-height:1.5}
+.tl h4{font-size:12.5px;color:#fff}.tl h4 small{display:block;color:#94a3b8;font-weight:400}
+.tl a{color:#93c5fd;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="package-design.html">Package design</a><a class="back" href="profiling-walkthrough.html">Profiling walkthrough</a>
+<header>
+<h1>Skill journey map: how the 35 skills connect</h1>
+<p class="subtitle">Every skill in one connected picture: what it needs from other skills, what it feeds, and where its worked journey is. Click a skill for its journey page: connections, goal and measure, baseline, improvement plan, first 90 days, guard rails and prompt.</p>
+</header>
+<div class="warn"><b>Proposal for Founder validation.</b> Dependencies are my judgement, not the repository’s. The checks below are computed from the data file, so correcting a dependency or a plan placement updates the whole page. <span id="cover"></span></div>
+
+<h2 class="sh">1 · One customer, the first 90 days (illustrative, Rupali)</h2>
+<div class="panel"><div class="tl" id="tl"></div></div>
+
+<h2 class="sh">2 · The map: skills by how far they sit from the start</h2>
+<p class="lead">Columns run left to right by the longest chain of skills that must exist first, so a skill is always to the right of everything it needs. Green border: worked journey ready. Filter by plan to see what a customer on that plan can run.</p>
+<div class="panel"><select id="plan"><option value="">All skills</option><option value="S">In Starter</option><option value="R">In Runner</option><option value="W">In Winner</option></select><input id="q" placeholder="Search…"><div class="layers" id="layers"></div></div>
+
+<h2 class="sh">3 · Checks on the connected design (computed)</h2>
+<p class="lead">A plan is only honest if every skill in it has what it needs. Each row is a place where the design, as drafted, breaks that.</p>
+<div class="panel"><table><thead><tr><th>Check</th><th>Finding</th></tr></thead><tbody id="checks"></tbody></table></div>
+
+<h2 class="sh">4 · All skills</h2>
+<div class="panel"><table><thead><tr><th>ID</th><th>Skill</th><th>Group</th><th>Status today</th><th>Journey page</th><th>Needs</th><th>Starter</th><th>Runner</th><th>Winner</th></tr></thead><tbody id="all"></tbody></table></div>
+<p class="foot">Source: <code>skills-data.js</code>. <a href="index.html">Back to the hub</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script>
+const byId=Object.fromEntries(INV.map(r=>[r[0],r]));
+const ready=id=>!!FULL[id];
+const full=INV.filter(r=>ready(r[0])).length;
+document.getElementById('cover').textContent=full+' of '+INV.length+' skills have a worked journey; the rest are outlines.';
+// layers by longest path
+const memo={};const depth=(id,seen=[])=>{if(memo[id]!=null)return memo[id];if(seen.includes(id))return 0;const n=(NEEDS[id]||[]);const d=n.length?1+Math.max(...n.map(x=>depth(x,[...seen,id]))):0;memo[id]=d;return d;};
+INV.forEach(r=>depth(r[0]));
+const maxD=Math.max(...Object.values(memo));
+const chip=(id,txt)=>'<a href="skill.html?id='+id+'">'+id+'</a>';
+function draw(){
+ const p=document.getElementById('plan').value,q=document.getElementById('q').value.toLowerCase();
+ const idx={S:6,R:7,W:8}[p];
+ let h='';
+ for(let d=0;d<=maxD;d++){
+  const rows=INV.filter(r=>memo[r[0]]===d&&(!p||['F','L','B'].includes(r[idx]))&&(!q||(r[1]+' '+r[3]).toLowerCase().includes(q)));
+  h+='<div class="col"><h3>Step '+(d+1)+(d===0?' · starts here':'')+'</h3>'+rows.map(r=>'<a class="sk '+(ready(r[0])?'rd':'')+'" href="skill.html?id='+r[0]+'"><b>'+r[0]+' · '+r[1]+'</b><small>Needs: '+((NEEDS[r[0]]||[]).join(', ')||'nothing')+'</small></a>').join('')+'</div>';
+ }
+ document.getElementById('layers').innerHTML=h;
+}
+document.getElementById('plan').onchange=draw;document.getElementById('q').oninput=draw;draw();
+// rupali timeline
+document.getElementById('tl').innerHTML=RUPALI.map(s=>'<div class="c"><h4>'+s[0]+'<small>'+s[1]+'</small></h4>'+s[2].map(i=>'<div style="margin-top:6px"><a href="skill.html?id='+i[0]+'">'+i[0]+' · '+byId[i[0]][1]+'</a><br>'+i[1]+'</div>').join('')+'</div>').join('');
+// checks
+const rows=[];
+const inPlan=(id,idx)=>['F','L','B'].includes(byId[id][idx]);
+[['Starter',6],['Runner',7],['Winner',8]].forEach(([n,idx])=>{
+ const miss=[];
+ INV.forEach(r=>{if(!inPlan(r[0],idx))return;(NEEDS[r[0]]||[]).forEach(x=>{if(!inPlan(x,idx))miss.push(r[0]+' needs '+x+' ('+byId[x][1]+')');});});
+ rows.push(['Skills in '+n+' whose input skill is not in '+n,miss.length?'<span class="bad">'+miss.length+':</span> '+miss.join('; '):'<span class="ok">None</span>']);
+});
+const notBuilt=INV.filter(r=>['spec','prop'].includes(r[4])).length;
+rows.push(['Skills with no code or contract yet',notBuilt+' of '+INV.length+' are specification only or proposed']);
+const starters=INV.filter(r=>inPlan(r[0],6)).length;
+const sNotBuilt=INV.filter(r=>inPlan(r[0],6)&&['spec','prop'].includes(r[4])).length;
+rows.push(['Starter readiness',starters+' skills in Starter; '+sNotBuilt+' of them are still specification or proposed']);
+const ext=INV.filter(r=>/Meta|Google|partner|verified|KYC/i.test(r[5]));
+[['Starter',6],['Runner',7],['Winner',8]].forEach(([n,idx])=>{const l=ext.filter(r=>inPlan(r[0],idx)).map(r=>r[0]+' ('+r[1]+')');rows.push(['Skills in '+n+' that wait on an outside approval or verification',l.length+': '+l.join('; ')]);});
+const cyc=[];INV.forEach(r=>{(NEEDS[r[0]]||[]).forEach(x=>{if((NEEDS[x]||[]).includes(r[0]))cyc.push(r[0]+' and '+x)})});
+rows.push(['Circular dependencies',cyc.length?'<span class="bad">'+cyc.join('; ')+'</span>':'<span class="ok">None</span>']);
+const orphan=INV.filter(r=>!(NEEDS[r[0]]||[]).length&&!INV.some(x=>(NEEDS[x[0]]||[]).includes(r[0]))).map(r=>r[0]);
+rows.push(['Skills that neither need nor feed anything',orphan.length?orphan.join(', '):'<span class="ok">None</span>']);
+document.getElementById('checks').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+// all
+document.getElementById('all').innerHTML=INV.map(r=>'<tr><td>'+r[0]+'</td><td><a href="skill.html?id='+r[0]+'"><b>'+r[1]+'</b></a></td><td>'+FAM[r[2]]+'</td><td><span class="pill st-'+r[4]+'">'+STATUS[r[4]]+'</span></td><td><span class="pill '+(ready(r[0])?'ready':'out')+'">'+(ready(r[0])?'Worked journey':'Outline')+'</span></td><td>'+((NEEDS[r[0]]||[]).join(', ')||'—')+'</td><td>'+DEPTH[r[6]]+'</td><td>'+DEPTH[r[7]]+'</td><td>'+DEPTH[r[8]]+'</td></tr>').join('');
+</script>
+</body>
+</html>
