@@ -628,8 +628,8 @@ public sealed class WC213LedgerTests
         );
 
         Assert.Equal(
-            scenario.GetProperty("rs").GetProperty("error").GetProperty("code").GetString(),
-            LedgerErrors.ScopeDenied
+            LedgerErrors.ScopeDenied,
+            scenario.GetProperty("rs").GetProperty("error").GetProperty("code").GetString()
         );
         Assert.True(scenario.GetProperty("rs").GetProperty("logged").GetBoolean());
         Assert.Equal(3, _denials.Calls.Count);
