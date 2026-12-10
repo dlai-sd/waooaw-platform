@@ -7,4 +7,9 @@ describe('public article catalogue', () => {
       listPublishedArticles().every((article) => article.state === 'published' && Boolean(article.modifiedAt))
     ).toBe(true));
   it('returns no publication for unknown slugs', () => expect(getPublishedArticle('draft-or-missing')).toBeUndefined());
+  it('links the working papers article to the hub page', () => {
+    expect(getPublishedArticle('designing-a-digital-marketing-professional')?.papersHref).toBe(
+      '/dma-brainstorm/index.html'
+    );
+  });
 });

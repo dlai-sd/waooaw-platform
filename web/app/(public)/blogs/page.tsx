@@ -26,6 +26,11 @@ export default function BlogsPage() {
             <a href={`/blogs/${article.slug}`}>{article.title}</a>
           </h2>
           <p>{article.description}</p>
+          {article.papersHref ? (
+            <p>
+              <a href={article.papersHref}>Open the working papers</a>
+            </p>
+          ) : null}
           <time dateTime={article.publishedAt}>{article.publishedAt}</time>
         </article>
       ))}
