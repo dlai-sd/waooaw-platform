@@ -22,10 +22,10 @@ WC-208 promoted the mesh rules and raised the decisions. The Platform IT Expert 
 |---|---|---|---|
 | 1 | A Skill invocation and the tool loop | Every other group is reached through it | Written |
 | 2 | F Approvals of the exact version | Joins A to the existing WC-170 artifact lifecycle | Written |
-| 3 | D Inference gateway | First tool the loop needs after observation; prompt layers | Pending |
-| 4 | H Connections | Needed before any executor; builds on `ICustomerConnectionInterface` | Pending |
-| 5 | K Scheduler and publishing queue | Needed before the first executor runs | Pending |
-| 6 | N Owner notifications | Carries the approval digest to the owner | Pending |
+| 3 | D Inference for skills | First tool the loop needs after observation; prompt layers | Written |
+| 4 | H Connections | Needed before any executor; builds on `ICustomerConnectionInterface` | Written |
+| 5 | K Scheduler and publishing queue | Needed before the first executor runs | Written |
+| 6 | N Owner notifications | Carries the approval digest to the owner | Written |
 
 Each pack has the same sections: record control, what exists (verified by path) and what changes, wire contract, states, classes and files, identity and security, errors, observability, requirements each with a test and where it runs in Docker, conformance cases carried unchanged, rollout and rollback, open decisions and stops, done oracle. Each requirement identifier is `G<letter>-R<number>`.
 

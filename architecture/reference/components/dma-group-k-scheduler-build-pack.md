@@ -1,0 +1,180 @@
+# Group K Build Pack: Scheduler And Publishing Queue
+
+## 1. Record Control
+
+| Field | Value |
+|---|---|
+| Document | `architecture/reference/components/dma-group-k-scheduler-build-pack.md` |
+| Authoring office | Chief Solution Architect (Office 05) |
+| Work Contract | WC-210 (deliverable 2, batch 1, pack K) |
+| Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation is authorized |
+| Reader | Platform IT Expert (INST-010) |
+| Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group K, TB-10; [dma-group-f-approvals-build-pack.md](dma-group-f-approvals-build-pack.md); ADR-015 (Temporal), ADR-018; `architecture/reference/temporal-workflow-definitions.md`; `product/ae02-real-work-solution-contract.md` DC-4 |
+
+## 2. Purpose And Boundary
+
+Once the owner has approved the exact version (group F), something must decide **when** it goes out, inside daily caps and
+quiet hours, run it, retry once where retrying costs nothing, and report a slip honestly. That is the scheduler. It belongs to
+Professional Runtime (PR) beside its Temporal workflows. DMA only **proposes** a preferred time; it never runs the queue
+(rule TB-1) and never retries (TB-10).
+
+## 3. What Exists (verified 2026-12-10)
+
+| Item | Where | Use here |
+|---|---|---|
+| Temporal workflows in PR | `src/professional-runtime/workflows/conversation_execution_workflow.py` (`ConversationExecutionWorkflow`), `paas_workflow.py` (`PAASSessionWorkflow`) | The pattern for workflow input, cancellation signal and retry policy |
+| Execution-loop activities | `src/professional-runtime/activities/execution_loop.py` (`sense`, `retrieve`, `reason`, `act`, `record`) | `act` is the dispatch point the scheduler's run step calls for an approved artifact |
+| Timeline and outcome states | DC-4 of the AE-02 contract; `execution_timeline.py`; BP `RealWorkTimelineService` | `PROPOSED, APPROVED, EXECUTING, COMPLETED, FAILED, HALTED`, append-only |
+| Binding check | `RealWorkDecisionService.Check(...)`, CE `ArtifactBindingEvaluator` | Refuses a run for a non-locked or changed artifact |
+| Emergency stop fence | DC-4: PR refuses new dispatch before any provider call once a stop is recorded | The scheduler checks it at run time |
+| Outbox worker pattern | BP `WhatsAppOutboxWorker` | Reference for at-least-once delivery with idempotency |
+| Alert quiet hours | `AlertPolicy.InQuietHours` (23:00 to 06:00 India time) | For owner messages only (pack N); **not reused** for publishing quiet hours |
+
+There is **no scheduling workflow today**.
+
+## 4. What Is New
+
+| # | Item | Description |
+|---|---|---|
+| K1 | `SchedulerWorkflow` (Temporal, PR) | One workflow per scheduled artifact: wait until the chosen slot, re-check, dispatch, record |
+| K2 | `SlotPlanner` (pure function) | Given a request, the relationship's caps and quiet window, existing bookings and the clock, returns a slot or a refusal. Deterministic and testable without Temporal |
+| K3 | `ScheduleBooking` store | Per relationship, per channel, per day counts; unique per artifact digest |
+| K4 | Schedule settings per plan | `dailyCapPerChannel`, `publishQuietWindow` (start, end, time zone), `retryOnce` for non-spending actions. Placeholders: a cap of 2 Instagram posts a day and a quiet window of 22:00 to 08:00, the values in the worked cases; the Founder and Business Architect decide the real ones |
+| K5 | `POST /internal/v1/schedule/proposals` | PR-internal route used by the proposal applier; also the shape DMA's proposal carries |
+| K6 | Events `schedule.moved` and `execution.slipped` as timeline events | Honest reporting |
+
+## 5. Wire Contract
+
+### 5.1 Proposal (inside the artifact, from DMA through pack F)
+
+```json
+{ "artifactId": "…uuid…", "digest": "<hex>", "channel": "instagram", "preferredAt": "2026-12-09T23:30:00+05:30",
+  "latestAcceptableAt": "2026-12-12T09:00:00+05:30" }
+```
+
+`preferredAt` and `latestAcceptableAt` are hints. The decision is PR's.
+
+### 5.2 Planner result
+
+```json
+{ "decision": "MOVED", "scheduledFor": "2026-12-10T09:00:00+05:30", "reason": "QUIET_WINDOW",
+  "capCheck": { "channel": "instagram", "bookedToday": 1, "cap": 2 } }
+```
+
+`decision` is one of `SCHEDULED`, `MOVED`, `REFUSED`. `reason` is one of `NONE`, `QUIET_WINDOW`, `CAP_REACHED`, `CONFLICT`,
+`LATEST_PASSED`, `CHANNEL_NOT_READY` (group H), `ARTIFACT_NOT_LOCKED` (group F).
+
+## 6. States
+
+```
+REQUESTED → SCHEDULED → WAITING → DISPATCHING → COMPLETED
+                                       ↓ failure without spend
+                                   RETRYING → COMPLETED | SLIPPED
+                                   (spending or unknown outcome) → SLIPPED (no auto retry)
+any → CANCELLED (connection revoked, artifact superseded or expired, owner withdraws)
+any → HALTED (emergency stop)
+```
+
+| From | Event | To | Rule |
+|---|---|---|---|
+| WAITING | slot reached | DISPATCHING | re-run the binding check, the connection readiness (H) and the stop fence; if any fails, `CANCELLED` with the reason |
+| DISPATCHING | provider success | COMPLETED | receipt recorded; timeline `COMPLETED` |
+| DISPATCHING | failure, action spends nothing, first failure | RETRYING | one retry after a delay (default 5 minutes, placeholder) |
+| RETRYING | failure | SLIPPED | owner told once (pack N); **no further automatic retry** (level 3 case 12) |
+| DISPATCHING | action spends money, or provider outcome unknown | SLIPPED | `UNKNOWN_OUTCOME` reconciled by checking the provider first; never blind retried (level 2 `unknown_outcome`) |
+| any | stop recorded | HALTED | late success from an in-flight call is evidence only (DC-4) |
+
+## 7. Planner Rules (K2)
+
+1. If the artifact is not `LOCKED` for its exact digest: `REFUSED / ARTIFACT_NOT_LOCKED`.
+2. If the channel readiness (pack H) is not `READY` for publishing: `REFUSED / CHANNEL_NOT_READY`.
+3. If `preferredAt` falls inside the quiet window, move to the window's end (`MOVED / QUIET_WINDOW`); never earlier than the preferred time.
+4. If the day's bookings for the channel have reached the cap, move to the next day's first allowed slot (`MOVED / CAP_REACHED`).
+5. Two bookings for the same channel may not be closer than the minimum gap (placeholder 30 minutes): `MOVED / CONFLICT`.
+6. If the resulting time is after `latestAcceptableAt`: `REFUSED / LATEST_PASSED`.
+7. Otherwise `SCHEDULED`.
+
+Idempotency: one booking per artifact digest and channel; the same proposal again returns the same booking.
+
+## 8. Classes And Files
+
+| Class | File | Responsibility |
+|---|---|---|
+| `SlotPlanner` | `src/professional-runtime/scheduler/slot_planner.py` (new) | Section 7; pure, clock injected |
+| `ScheduleBookingStore` (Protocol) and Postgres implementation | `src/professional-runtime/scheduler/booking_store.py` (new) | K3; tenant and relationship scoped; unique digest and channel |
+| `SchedulerWorkflow` | `src/professional-runtime/workflows/scheduler_workflow.py` (new) | K1; timers, signals `cancel` and `stop`, one retry policy |
+| `DispatchApprovedArtifact` (activity) | `src/professional-runtime/activities/scheduler_dispatch.py` (new) | Binding check, readiness check, stop fence, then the group G executor; returns a receipt or a typed failure |
+| `ScheduleSettings` | `src/professional-runtime/scheduler/settings.py` (new) | K4; per plan, mapped in every environment |
+| `ScheduleProposalRoute` | `src/professional-runtime/routers/schedule.py` (new) | K5; signed workload call |
+| Timeline writer | existing `execution_timeline.py` | Adds `schedule.moved`, `execution.slipped` reasons |
+
+Data table (PR schema, row security by tenant and relationship): `schedule_bookings(booking_id, tenant_id, relationship_id,
+artifact_id, artifact_digest, channel, scheduled_for, state, attempts, reason, created_at, updated_at)` with unique
+`(relationship_id, artifact_digest, channel)`; append-only history in the timeline.
+
+## 9. Identity And Security
+
+PR's own workload identity. The dispatch activity re-checks authority at run time (not only when scheduled): approval age
+(pack F expiry), Decision Space version, connection health, emergency stop. A schedule never extends an approval.
+
+## 10. Errors
+
+| Code | Meaning |
+|---|---|
+| `cap_reached` | Day's cap met; moved |
+| `quiet_hours` | Inside the quiet window; moved |
+| `conflict` | Too close to another booking; moved |
+| `slipped` | Two attempts failed, or a spending or unknown outcome; owner told |
+| `artifact_not_locked` | Binding check refused |
+| `channel_not_ready` | Connection not ready for publishing |
+
+## 11. Observability
+
+Span per workflow with `channel`, `decision`, `reason`, `attempts`; counters for scheduled, moved, refused, slipped by channel;
+a gauge of bookings per channel per day; delay from `scheduledFor` to receipt.
+
+## 12. Requirements And Tests
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GK-R001 | A post proposed for 23:30 inside the quiet window moves to the window's end with reason `QUIET_WINDOW` (level 3 case 11) | `SlotPlanner` unit test, Python Docker |
+| GK-R002 | The cap moves the booking to the next day's first slot and reports `bookedToday` | planner test |
+| GK-R003 | Minimum gap between two bookings is enforced | planner test |
+| GK-R004 | An unlocked artifact or a changed digest is refused | planner and activity tests |
+| GK-R005 | The same proposal twice returns the same booking; the database refuses a duplicate | store test with PostgreSQL in Docker |
+| GK-R006 | At the slot the binding check, readiness and stop fence run again; a revoked connection cancels the run with `CHANNEL_NOT_READY` | workflow test with a fake clock (Temporal test environment) in Docker |
+| GK-R007 | A non-spending failure retries once; a second failure is `SLIPPED` and notifies once, with no third attempt (level 3 case 12) | workflow test |
+| GK-R008 | A spending or unknown-outcome action is never auto-retried and checks the provider first | workflow test |
+| GK-R009 | Emergency stop halts a waiting schedule; a late provider success is recorded as evidence only | workflow test |
+| GK-R010 | An approval that expired (pack F) before the slot cancels the run | workflow test |
+| GK-R011 | Settings are read per plan; a missing setting fails start-up loudly | settings contract test |
+| GK-R012 | Schedule rows are invisible across tenants | row-security test, Docker |
+| GK-R013 | Replay of the content walkthrough: approved post scheduled, published inside caps, receipt on the timeline | acceptance replay in Docker; read the results file, not the green step |
+
+## 13. Conformance Cases Carried Unchanged
+
+Level 3 case 11 (post proposed for 23:30 is moved to the next allowed time and the owner is not woken) is GK-R001. Case 12
+(a publish slips twice: one retry, then an owner notice, no further automatic retry) is GK-R007.
+
+## 14. Rollout And Rollback
+
+Flag `scheduler`, off by default; until on, an approved artifact dispatches immediately as it does today. Stage 1 on Demo with
+the Founder's Facebook Page and a fake provider for Instagram. Rollback: flag off; waiting workflows are cancelled by a
+documented signal; bookings are ignorable.
+
+## 15. Open Decisions And Stops
+
+| # | Question | Owner |
+|---|---|---|
+| 15.1 | Real caps, quiet window, gap and retry delay per plan (all placeholders here) | Founder, Business Architect |
+| 15.2 | Whether the quiet window follows the owner's time zone or the audience's | Founder |
+| 15.3 | Whether the scheduler is its own Temporal task queue (capacity, ADR-015) | Platform Architect |
+
+Stop and raise a blocker if any design lets DMA run or retry the queue, auto-retries a spending action, or extends an
+approval.
+
+## 16. Done Oracle
+
+Pack K is built when GK-R001 to GK-R013 pass in Docker at the recorded head with the Temporal test environment, the flag is
+off by default, and a synthetic-customer replay shows a post scheduled, moved by the quiet window and published once. Nothing
+is deployed without a separate Founder start.
