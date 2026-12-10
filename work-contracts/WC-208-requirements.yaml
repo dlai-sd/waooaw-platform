@@ -1,0 +1,8 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-208
+contract_path: work-contracts/WC-208-dma-mesh-promotion-and-adr-requests.md
+contract_digest: ab7f5af3e1b27774102280fb139fe78e703f18a5e9c27bb27348084a3d51b168
+implementation_scope: false
+result: NOT_APPLICABLE
+not_applicable_reason: WC-208 is a documentation-only contract that authorizes no implementation.
+requirements: []
