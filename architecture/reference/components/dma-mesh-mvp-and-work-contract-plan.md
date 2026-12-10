@@ -7,7 +7,7 @@
 | Document | `architecture/reference/components/dma-mesh-mvp-and-work-contract-plan.md` |
 | Authoring office | Chief Solution Architect (Office 05) |
 | Work Contract | WC-211 (exception 5) |
-| Status | **PLAN FOR FOUNDER REVIEW.** Documentation only. It replaces nothing until the Founder approves; the nine draft contracts `WC-212` to `WC-220` stay as they are meanwhile |
+| Status | **PLAN FOR FOUNDER REVIEW. Superseded in part by [dma-mesh-sequencing-analysis-and-decision.md](dma-mesh-sequencing-analysis-and-decision.md)**: the contract list and order of sections 2 to 5 are replaced by the engine-first decision there; sections 6 (execution instructions), 7 (outside clocks) and 8 (simulation) still stand. Documentation only; the nine draft contracts `WC-212` to `WC-220` stay as they are meanwhile |
 | Why it exists | The Founder: "blueprint without implementation roadmap will result in the contractor building the roof first and the foundation later". The slices came from the Enterprise Architect's value-ordered delivery path and were never checked against the real dependencies. This plan does that, then re-cuts the work into contracts that are each one sizable pull request |
 | Honest limit | Sizes are requirement counts. There is **no effort or calendar estimate** here because there is no basis for one; the Platform IT Expert gives it in the strategic plan he makes after authorization |
 
