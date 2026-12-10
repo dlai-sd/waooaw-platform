@@ -1,0 +1,36 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 5,
+  "scenario": {
+    "n": "B and L · A prediction outside its range becomes a lesson",
+    "rq": {
+      "operation": "ledger.prediction",
+      "skill": "11",
+      "metric": "enquiries_per_500_rupees",
+      "low": 7,
+      "high": 12,
+      "confidence": "low",
+      "horizonDays": 28,
+      "basis": [
+        "organic pre-test",
+        "last campaign"
+      ]
+    },
+    "rs": {
+      "predictionId": "pr_88",
+      "status": "recorded",
+      "later": {
+        "event": "ledger.result_reconciled",
+        "actual": 14,
+        "inRange": false,
+        "error": "+2 above the top",
+        "lesson": {
+          "proposed": "Offer plus carousel beat the range; raise the expectation for this pairing; keep as a template"
+        }
+      }
+    },
+    "why": "The actual (14) was above the predicted 7 to 12. The ledger records the miss and a lesson, and lowers confidence in the range, not the creative.",
+    "ow": "The campaign did better than I expected: 14 enquiries against my 7 to 12. I’ve kept the offer and carousel as a template and I’ll expect more from it next time."
+  }
+}

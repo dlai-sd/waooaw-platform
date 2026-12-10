@@ -1,0 +1,25 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 7,
+  "scenario": {
+    "n": "F · An expired approval",
+    "rq": {
+      "event": "execution.requested",
+      "artifactHash": "sha256:ab12",
+      "approvalId": "ap_303",
+      "now": "2026-12-11T10:00:00+05:30"
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "expired",
+        "approvedAt": "2026-12-09T09:01:00+05:30",
+        "expiredAt": "2026-12-10T09:01:00+05:30"
+      },
+      "nextStep": "ask again"
+    },
+    "why": "An old yes is not a new yes: offers and prices change.",
+    "ow": "This post was approved two days ago, so I’ll check with you once more before it goes out, in case anything changed."
+  }
+}

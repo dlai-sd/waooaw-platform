@@ -1,0 +1,25 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 4,
+  "scenario": {
+    "n": "D · A prompt with no version is refused",
+    "rq": {
+      "operation": "infer",
+      "promptLayers": {
+        "L4": "skill_content_theme"
+      },
+      "tier": "mid"
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "prompt_version_unknown",
+        "detail": "L4 must name a version"
+      },
+      "freeformPrompt": "not accepted"
+    },
+    "why": "No free-form prompt reaches a model: every call uses registered, versioned layers.",
+    "ow": "(Nothing is shown to the owner. The team is told a skill tried to use an unversioned prompt.)"
+  }
+}

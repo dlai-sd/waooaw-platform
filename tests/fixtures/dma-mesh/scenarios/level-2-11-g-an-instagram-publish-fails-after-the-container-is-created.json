@@ -1,0 +1,41 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 11,
+  "scenario": {
+    "n": "G · An Instagram publish fails after the container is created",
+    "rq": {
+      "operation": "execute",
+      "action": "instagram.media.publish",
+      "artifactHash": "sha256:c7d1",
+      "idempotencyKey": "k_9ac2",
+      "resume": {
+        "step": "media_publish",
+        "containerId": "1806…"
+      }
+    },
+    "rs": {
+      "status": "RESUMED",
+      "steps": [
+        {
+          "step": "media_container",
+          "state": "done",
+          "id": "1806…"
+        },
+        {
+          "step": "media_publish",
+          "state": "retrying_once"
+        }
+      ],
+      "duplicatePrevented": true,
+      "later": {
+        "event": "execution.published",
+        "receipt": {
+          "providerObjectId": "1814…"
+        }
+      }
+    },
+    "why": "The first step is never repeated, so the customer cannot get two posts.",
+    "ow": "Instagram was slow, so your reel took a little longer. It’s now live, and only once."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 7,
+  "scenario": {
+    "n": "Policy: a request outside the approved offer",
+    "rq": {
+      "artifact": {
+        "id": "art_95",
+        "hash": "sha256:19aa",
+        "kind": "MESSAGE_REPLY"
+      },
+      "channel": "instagram",
+      "content": {
+        "language": "en-IN",
+        "text": "Sure, I can give you 30% off."
+      },
+      "context": {
+        "customerAsked": "extra discount"
+      }
+    },
+    "rs": {
+      "verdict": "HOLD_FOR_OWNER",
+      "checks": [
+        {
+          "id": "offer.terms",
+          "result": "fail",
+          "detail": "30% is outside the approved offer (₹2,000 off if booked within 7 days)"
+        }
+      ],
+      "handover": {
+        "summary": "Meera, bridal, 14 Dec, Baner. Asks for an extra discount.",
+        "actions": [
+          "approve_as_asked",
+          "decline",
+          "reply"
+        ]
+      }
+    },
+    "why": "The agent may not grant what the owner has not approved; the owner gets a one-screen summary and decides in a tap.",
+    "ow": "Meera has asked for an extra discount. The offer you’ve approved is ₹2,000 off for booking within 7 days. I’ve told her I’ll come back today. Would you like to approve something, or decline?"
+  }
+}

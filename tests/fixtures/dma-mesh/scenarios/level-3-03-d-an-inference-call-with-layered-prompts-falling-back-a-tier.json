@@ -1,0 +1,40 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 3,
+  "scenario": {
+    "n": "D · An inference call with layered prompts, falling back a tier",
+    "rq": {
+      "operation": "infer",
+      "promptLayers": {
+        "L1": "house_rules@3",
+        "L2": "marketing_doctrine@5",
+        "L3": "domain_beauty@4",
+        "L4": "skill_content_theme@7",
+        "L5": "ctx_ref_81c2"
+      },
+      "tier": "frontier",
+      "budget": {
+        "rupees": 3
+      }
+    },
+    "rs": {
+      "status": "ok",
+      "modelUsed": "mid-tier fallback",
+      "fallback": {
+        "from": "frontier",
+        "reason": "model_unavailable"
+      },
+      "text": "(three master theme options with evidence)",
+      "tokens": {
+        "in": 2100,
+        "out": 640
+      },
+      "cost": {
+        "rupees": 0.9
+      }
+    },
+    "why": "Prompt layers are named and versioned, so a change can be replayed against the test conversations. The fallback is reported, not hidden.",
+    "ow": "(No message: the owner never sees which model was used. If quality drops below the check, the platform asks the team to look.)"
+  }
+}

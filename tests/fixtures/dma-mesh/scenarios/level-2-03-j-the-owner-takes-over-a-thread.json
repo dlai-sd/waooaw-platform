@@ -1,0 +1,24 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 3,
+  "scenario": {
+    "n": "J · The owner takes over a thread",
+    "rq": {
+      "event": "inbox.thread_taken_over",
+      "threadId": "th_201",
+      "by": "owner",
+      "at": "2026-12-09T15:02:00+05:30"
+    },
+    "rs": {
+      "threadState": "MUTED_BY_OWNER",
+      "agentActions": "suspended",
+      "pendingDrafts": "held",
+      "handBack": {
+        "button": "hand_back_to_assistant"
+      }
+    },
+    "why": "From this moment any reply DMA tries on this thread is refused with thread_muted.",
+    "ow": "You’ve taken over Meera’s chat, so I’ve stopped replying. I’m holding the draft I’d prepared, and I’ll carry on only when you hand it back."
+  }
+}

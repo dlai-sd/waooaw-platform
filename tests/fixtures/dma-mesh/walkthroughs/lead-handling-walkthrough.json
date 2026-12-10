@@ -1,0 +1,319 @@
+{
+  "source": "strategy/dma-brainstorm/lead-handling-walkthrough.html",
+  "constants": {
+    "FIELDS": [
+      [
+        "name",
+        "Name"
+      ],
+      [
+        "src",
+        "Source"
+      ],
+      [
+        "lang",
+        "Language"
+      ],
+      [
+        "intent",
+        "What she wants"
+      ],
+      [
+        "date",
+        "Event date"
+      ],
+      [
+        "place",
+        "Place and zone"
+      ],
+      [
+        "svc",
+        "Service"
+      ],
+      [
+        "budget",
+        "Price signal"
+      ],
+      [
+        "consent",
+        "Consent and window"
+      ],
+      [
+        "slot",
+        "Slot"
+      ],
+      [
+        "status",
+        "Status"
+      ]
+    ],
+    "S": [
+      {
+        "t": "14:07",
+        "cl": "14:07",
+        "silent": [
+          "Ad click from “Trial look” campaign: source tagged to campaign and creative B.",
+          "Owner marked away 14:00 to 16:00; reply goes to the agent.",
+          "Customer started the chat, so the 7-day Instagram reply window is open.",
+          "Language: English with Marathi words."
+        ],
+        "c": "Hi, bridal makeup price?",
+        "who": "Meera",
+        "set": {
+          "name": [
+            "Meera",
+            "Said"
+          ],
+          "src": [
+            "Instagram message from ad “Trial look” (creative B)",
+            "Observed"
+          ],
+          "lang": [
+            "English and Marathi",
+            "Observed"
+          ],
+          "intent": [
+            "Bridal makeup price",
+            "Said"
+          ],
+          "consent": [
+            "Customer-initiated; Instagram window open",
+            "Observed"
+          ]
+        },
+        "rules": [
+          "Reply within 2 minutes, even while the owner is away",
+          "Disclose that this is an AI assistant",
+          "Answer prices only from the approved list"
+        ],
+        "clock": "38 seconds"
+      },
+      {
+        "a": "Hi Meera! I am Rupali’s AI assistant. Bridal packages run between ₹15,000 and ₹25,000, depending on the look and the venue. Congratulations in advance! What is your wedding date, and where is the venue?",
+        "rules": [
+          "Price shown as the approved range, not a guess",
+          "One objective question at a time (two closely related ones here)"
+        ],
+        "clock": "38 seconds"
+      },
+      {
+        "c": "Dec 14, venue in Baner.",
+        "who": "Meera",
+        "silent": [
+          "Baner is inside the core zone (about 8 km): no travel charge.",
+          "Dec 14 is 5 weeks away; bridal peak season.",
+          "Availability planner: Dec 14 is open; Dec 13 and 15 are held."
+        ],
+        "set": {
+          "date": [
+            "14 December",
+            "Said"
+          ],
+          "place": [
+            "Baner: core zone, no travel charge",
+            "Inferred"
+          ],
+          "svc": [
+            "Bridal makeup",
+            "Inferred"
+          ],
+          "budget": [
+            "Asked for price; range given",
+            "Observed"
+          ]
+        },
+        "rules": [
+          "Zones come from the profile (core 10 km, reach 30 km, travel charge beyond 25 km)",
+          "Slots come from the availability planner, never invented"
+        ]
+      },
+      {
+        "a": "Lovely. Dec 14 is open. A trial look first helps most brides, and this month a trial comes with a free skin consult. Would a trial this weekend suit? I can offer Saturday at 11 or Sunday at 4.",
+        "rules": [
+          "Offer limited to the approved current offer",
+          "Two real slots from the planner"
+        ],
+        "set": {
+          "slot": [
+            "Offered: Sat 11:00 or Sun 16:00",
+            "Observed"
+          ]
+        }
+      },
+      {
+        "c": "Can you come to my home? And can I get a discount?",
+        "who": "Meera",
+        "silent": [
+          "Home trial in Baner is allowed at no charge.",
+          "Extra discount is outside the approved offer: cannot be granted by the agent."
+        ],
+        "rules": [
+          "Home visits allowed inside the service area",
+          "Anything outside the approved offer goes to the owner"
+        ]
+      },
+      {
+        "a": "Home trials in Baner are fine at no travel charge. The offer on now is ₹2,000 off a package if you book within 7 days. For anything extra I will ask Rupali and come back to you today.",
+        "w": "Owner alert on WhatsApp: “Meera, bridal, Dec 14, Baner. Wants a home trial Sat 11:00 and an extra discount. Approve, decline or reply.”",
+        "rules": [
+          "Hand-off summary, not a forwarded thread",
+          "The customer is told what happens next and when"
+        ],
+        "set": {
+          "status": [
+            "Waiting for the owner on a discount request",
+            "Observed"
+          ]
+        }
+      },
+      {
+        "o": "Owner (Rupali) in 3 minutes: “No extra discount, but add a free hair trial.”",
+        "silent": [
+          "Owner decision recorded as a one-time exception for this thread.",
+          "The exception is logged so the agent can propose it again only if the owner allows."
+        ],
+        "rules": [
+          "Owner exceptions are logged and not reused unless the owner says so"
+        ],
+        "set": {
+          "status": [
+            "Owner approved: free hair trial added",
+            "Owner"
+          ]
+        }
+      },
+      {
+        "a": "Good news: Rupali will add a free hair trial to your first trial. Shall I hold Saturday at 11 at your Baner address? I will need your flat details and a number for the reminder.",
+        "rules": [
+          "Reminder needs a number and clear consent",
+          "Hold, not confirm, until the customer says yes"
+        ]
+      },
+      {
+        "c": "Yes please. WhatsApp me on this number: 98xxxxxx12. Address below.",
+        "who": "Meera",
+        "silent": [
+          "Consent to WhatsApp contact: recorded with time and wording.",
+          "Contact card merged: Instagram thread plus WhatsApp number.",
+          "Check: WhatsApp 24-hour window opens when she messages there first."
+        ],
+        "set": {
+          "consent": [
+            "WhatsApp opt-in recorded (Instagram chat, today 14:21)",
+            "Said"
+          ],
+          "slot": [
+            "Sat 11:00, Baner home trial (held)",
+            "Said"
+          ],
+          "status": [
+            "Booked: trial",
+            "Owner"
+          ]
+        },
+        "rules": [
+          "Opt-in captured in her words with the time",
+          "One contact card across channels",
+          "Booking added to the owner’s calendar with the travel time"
+        ]
+      },
+      {
+        "a": "Booked: Saturday 11:00, home trial in Baner, with a free skin consult and hair trial. Reminder will come the evening before. Reply STOP any time to stop messages.",
+        "rules": [
+          "Confirmation with every detail",
+          "STOP honoured at once, in minutes",
+          "Reminder is a template sent inside consent and quiet hours"
+        ]
+      },
+      {
+        "silent": [
+          "Alternative path if she goes quiet: one nudge after 24 hours inside the window, one template after 3 days, then stop at 7 days.",
+          "Lost-reason question: “Was it price, date or something else?” asked once, kindly."
+        ],
+        "rules": [
+          "No more than three contacts without a reply",
+          "Lost reasons are recorded for learning"
+        ],
+        "set": {}
+      },
+      {
+        "silent": [
+          "After the trial: outcome recorded (booked package or not), source credited to the ad, reply time and conversion logged.",
+          "Learning: median reply time 1 minute; this thread’s source and offer fed back to the campaign and offer skills."
+        ],
+        "rules": [
+          "Source, reply time and outcome feed attribution and the next campaign",
+          "Review request asked after the event, with consent"
+        ],
+        "set": {
+          "status": [
+            "Closed: package booked (₹20,000); source: Trial look ad",
+            "Owner"
+          ]
+        }
+      }
+    ],
+    "P": {
+      "enq": 22,
+      "conv": 33,
+      "pkg": 20000,
+      "away": 60,
+      "owner": 180,
+      "agent": 1,
+      "m1": 1.5,
+      "m2": 1.0
+    },
+    "LAB": {
+      "enq": "Enquiries a month",
+      "conv": "Baseline booking rate at owner speed (%)",
+      "pkg": "Average package (₹)",
+      "away": "Share arriving while the owner is busy (%)",
+      "owner": "Owner’s usual reply time (minutes)",
+      "agent": "Agent’s reply time (minutes)",
+      "m1": "Booking-rate multiplier for a reply in under 5 minutes",
+      "m2": "Multiplier for a reply after hours (about 3 hours)"
+    },
+    "G": [
+      [
+        "Unified inbox and contact record",
+        "One person writes on Instagram, then WhatsApp, then calls. Without one thread the agent repeats questions and loses the source.",
+        "New platform service (added to the map), with owner take-over and mute"
+      ],
+      [
+        "Availability and travel planner",
+        "A slot offer needs the owner’s hours, travel time and bookings. Booking and payment is only an add-on.",
+        "Candidate skill AVL (added); 7b can start on AVL or booking"
+      ],
+      [
+        "Approved price and rules list",
+        "Price, offer and travel-charge answers must come from one approved list; anything else goes to the owner.",
+        "Held in the profile and brand kit"
+      ],
+      [
+        "Channel rules",
+        "WhatsApp 24-hour window and templates, Instagram private-reply window, discontinued Google chat: each channel has a different legal reply route.",
+        "Consent and policy services pick the allowed route"
+      ],
+      [
+        "AI disclosure and the WhatsApp AI-provider clause",
+        "Customers must know it is an assistant; the agent’s own WhatsApp number carries Meta policy risk.",
+        "Disclosure line in every first reply; portal stays primary"
+      ],
+      [
+        "Spam, fake and abusive messages",
+        "They waste the owner’s time and the message cap.",
+        "Triage and block rules in the lead skill"
+      ],
+      [
+        "Lost-lead reasons and win-back",
+        "The best learning is in the leads that did not book; nothing captures it.",
+        "Lost reason feeds attribution; win-back in lifecycle (16) with consent"
+      ],
+      [
+        "Owner take-over",
+        "The owner must be able to take any thread at once and the agent must stop.",
+        "Unified inbox behaviour"
+      ]
+    ]
+  }
+}

@@ -52,6 +52,99 @@ WHATSAPP_SECRET_NAMES = frozenset(
     }
 )
 WHATSAPP_PUBLIC_SUBJECT_KEY_NAME = "whatsapp-phone-subject-hmac"
+class BoundedInt:
+    """A whole number within an inclusive range."""
+
+    def __init__(self, minimum: int, maximum: int) -> None:
+        self.minimum, self.maximum = minimum, maximum
+
+    def valid(self, value: Any) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool) and self.minimum <= value <= self.maximum
+
+    def expected(self) -> str:
+        return f"a whole number from {self.minimum} to {self.maximum}"
+
+
+class WordList:
+    """A list of distinct words from a fixed set."""
+
+    def __init__(self, allowed: tuple[str, ...]) -> None:
+        self.allowed = allowed
+
+    def valid(self, value: Any) -> bool:
+        return (
+            isinstance(value, list)
+            and all(isinstance(item, str) and item in self.allowed for item in value)
+            and len(set(value)) == len(value)
+        )
+
+    def expected(self) -> str:
+        return "a list of distinct words from " + ", ".join(self.allowed)
+
+
+class PatternList:
+    """A bounded list of distinct strings that each match one pattern."""
+
+    def __init__(self, pattern: str, maximum: int) -> None:
+        self.pattern, self.maximum = re.compile(pattern), maximum
+
+    def valid(self, value: Any) -> bool:
+        return (
+            isinstance(value, list)
+            and len(value) <= self.maximum
+            and len(set(value)) == len(value)
+            and all(isinstance(item, str) and self.pattern.fullmatch(item) for item in value)
+        )
+
+    def expected(self) -> str:
+        return f"a list of at most {self.maximum} distinct strings matching {self.pattern.pattern}"
+
+
+class PatternString:
+    """A string that matches one pattern."""
+
+    def __init__(self, pattern: str) -> None:
+        self.pattern = re.compile(pattern)
+
+    def valid(self, value: Any) -> bool:
+        return isinstance(value, str) and self.pattern.fullmatch(value) is not None
+
+    def expected(self) -> str:
+        return f"a string matching {self.pattern.pattern}"
+
+
+# WC212-R003: the DMA mesh switches. Observation sources are the verified set only (pack C section 4, GC-R013); a skill
+# identifier is the stable UPPER_SNAKE id of ADR-071 B. Every key is off, empty or its launch default until the Founder
+# authorizes a value for an environment in a pull request (settings policy S5 and S8).
+DMA_OBSERVATION_SOURCES = ("youtube.public", "instagram.connected_media", "google.place_public", "site.audit")
+DMA_LANGUAGES = ("en-IN", "hi-IN", "mr-IN")
+DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
+    "dma_tool_loop_skills": PatternList(r"[A-Z][A-Z0-9_]{2,63}", 50),
+    "dma_skill_completion_enabled": bool,
+    "dma_credit_estimate_enabled": bool,
+    "dma_credit_ladder_enabled": bool,
+    "dma_reservation_expiry_enabled": bool,
+    "dma_observation_sources": WordList(DMA_OBSERVATION_SOURCES),
+    "dma_context_read_enabled": bool,
+    "dma_improvement_ledger_enabled": bool,
+    "dma_approval_expiry_enabled": bool,
+    "dma_approval_window_hours": BoundedInt(1, 168),
+    "dma_connection_events_enabled": bool,
+    "dma_agent_declared_alerts_enabled": bool,
+    "dma_policy_checks_enabled": bool,
+    "dma_scheduler_enabled": bool,
+    "dma_daily_cap_instagram": BoundedInt(0, 10),
+    "dma_daily_cap_facebook": BoundedInt(0, 10),
+    "dma_publish_quiet_window": PatternString(r"(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d"),
+    "dma_post_gap_minutes": BoundedInt(0, 240),
+    "dma_retry_delay_minutes": BoundedInt(1, 60),
+    "dma_instagram_publish_enabled": bool,
+    "dma_media_images_enabled": bool,
+    "dma_media_uploads_enabled": bool,
+    "dma_inbox_enabled": bool,
+    "dma_conversation_layer_enabled": bool,
+    "dma_languages": WordList(DMA_LANGUAGES),
+}
 FEATURE_SETTING_TYPES: dict[str, Any] = {
     "workbench_enabled": bool,
     "wallet_authority": ("LEGACY", "SHADOW", "WALLET"),
@@ -62,7 +155,9 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "employment_protocol_enabled": bool,
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
+    **DMA_FEATURE_SETTING_TYPES,
 }
+
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
 NON_PRODUCTION_FEATURE_SETTINGS = frozenset(
     {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute"}
@@ -100,13 +195,15 @@ def feature_settings_inputs(configuration: Mapping[str, Any]) -> dict[str, Any]:
             raise ValueError("feature_settings fields are closed: " + ", ".join(sorted(FEATURE_SETTING_TYPES)))
         for name, value in settings.items():
             allowed = FEATURE_SETTING_TYPES[name]
-            if allowed is bool:
-                valid = isinstance(value, bool)
-            elif allowed is int:
-                valid = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+            if isinstance(allowed, (BoundedInt, WordList, PatternList, PatternString)):
+                valid, expected = allowed.valid(value), allowed.expected()
             else:
-                valid = isinstance(value, str) and value in allowed
-            if not valid:
+                if allowed is bool:
+                    valid = isinstance(value, bool)
+                elif allowed is int:
+                    valid = isinstance(value, int) and not isinstance(value, bool) and value >= 0
+                else:
+                    valid = isinstance(value, str) and value in allowed
                 expected = (
                     "a boolean"
                     if allowed is bool
@@ -114,6 +211,7 @@ def feature_settings_inputs(configuration: Mapping[str, Any]) -> dict[str, Any]:
                     if allowed is int
                     else "one of " + ", ".join(allowed)
                 )
+            if not valid:
                 raise ValueError(f"feature_settings.{name} must be {expected}")
         inputs["feature_settings"] = dict(settings)
     access = configuration.get("platform_access")
@@ -345,6 +443,12 @@ def create_inputs(
             + ", ".join(sorted(NON_PRODUCTION_FEATURE_SETTINGS & set(configured_settings)))
             + " exist only for Demo and UAT"
         )
+    if (
+        environment == "prod"
+        and isinstance(configured_settings, Mapping)
+        and configured_settings.get("dma_media_uploads_enabled") is True
+    ):
+        raise ValueError("feature_settings.dma_media_uploads_enabled stays off in Production until hash matching is qualified")
     if not ghcr_packages_public_verified:
         raise ValueError("anonymous digest pulls must be verified for all exact-seven GHCR packages")
     secret_uris = configuration.get("key_vault_secret_uris")

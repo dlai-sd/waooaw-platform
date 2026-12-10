@@ -1,0 +1,36 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 3,
+  "scenario": {
+    "n": "Observation: the Google profile needs the owner’s permission",
+    "rq": {
+      "source": "google.business_profile",
+      "target": {
+        "placeId": "ChIJ_rupali"
+      },
+      "question": "calls_and_directions",
+      "window": {
+        "days": 30
+      },
+      "purpose": "google_profile_skill"
+    },
+    "rs": {
+      "status": "needs_connection",
+      "connect": {
+        "provider": "google",
+        "scopes": [
+          "business_profile.read"
+        ],
+        "buttonId": "connect_google"
+      },
+      "fallback": {
+        "source": "google.place_public",
+        "available": true
+      },
+      "note": "No token is shown to DMA"
+    },
+    "why": "DMA gets a Connect action, never a token. It continues with public place data until the owner presses Allow.",
+    "ow": "To see how many people call you from Google I need your permission, which you give on Google’s own screen. I never see your password. Until then I’ll use what’s public. Shall I show you the button?"
+  }
+}

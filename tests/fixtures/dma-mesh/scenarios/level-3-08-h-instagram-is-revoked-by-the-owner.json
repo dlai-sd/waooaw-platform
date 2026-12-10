@@ -1,0 +1,30 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 8,
+  "scenario": {
+    "n": "H · Instagram is revoked by the owner",
+    "rq": {
+      "event": "connection.revoked",
+      "channel": "instagram",
+      "scopes": [
+        "instagram_basic",
+        "instagram_content_publish"
+      ],
+      "at": "2026-12-09T18:40:00+05:30"
+    },
+    "rs": {
+      "dmaActions": [
+        "stop instagram work",
+        "cancel queued instagram posts",
+        "continue on public data"
+      ],
+      "ownerMessage": "sent",
+      "queued": {
+        "cancelled": 3
+      }
+    },
+    "why": "Revocation is honoured at once and the agent says plainly what it can no longer do.",
+    "ow": "You’ve disconnected Instagram, so I’ve stopped posting and cancelled the three queued posts. I can still read your public page. If you’d like to reconnect, it takes a minute."
+  }
+}

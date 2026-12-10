@@ -1,0 +1,53 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 1,
+  "scenario": {
+    "n": "J · A message arrives from an ad: contact and thread created",
+    "rq": {
+      "event": "inbox.message_received",
+      "channel": "instagram",
+      "thread": {
+        "id": "th_201",
+        "state": "OPEN",
+        "lastInboundAt": "2026-12-09T14:07:00+05:30",
+        "windowOpenUntil": "2026-12-16T14:07:00+05:30"
+      },
+      "contact": {
+        "id": null,
+        "identity": {
+          "instagram": "meera.k"
+        }
+      },
+      "source": {
+        "type": "ad",
+        "campaign": "cmp_trial_look",
+        "creative": "B"
+      },
+      "text": "Hi, bridal makeup price?"
+    },
+    "rs": {
+      "contactId": "c_meera",
+      "created": true,
+      "stage": "new",
+      "provenance": {
+        "source": "OBSERVED",
+        "language": "OBSERVED"
+      },
+      "consent": [
+        {
+          "channel": "instagram",
+          "purpose": "reply_to_enquiry",
+          "basis": "customer_initiated",
+          "recordedAt": "2026-12-09T14:07:00+05:30"
+        }
+      ],
+      "thread": {
+        "id": "th_201",
+        "state": "OPEN"
+      }
+    },
+    "why": "The reply consent comes from the customer starting the chat. It covers answering this enquiry, not marketing later.",
+    "ow": "A new enquiry has come from your trial-look ad. I’ve answered with your approved price range and asked for her date and venue. Nothing needs you yet."
+  }
+}

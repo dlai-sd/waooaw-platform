@@ -1,0 +1,35 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 11,
+  "scenario": {
+    "n": "Credit: a second retry needs the owner’s yes",
+    "rq": {
+      "operation": "media.retry",
+      "items": [
+        {
+          "type": "video_clip",
+          "seconds": 5,
+          "count": 1,
+          "retryNumber": 2
+        }
+      ],
+      "ladder": {
+        "rung": "final",
+        "approvedPreviewId": "prv_8d"
+      }
+    },
+    "rs": {
+      "decision": "NEEDS_OWNER_YES",
+      "estimate": {
+        "rupees": 13,
+        "low": 11,
+        "high": 19
+      },
+      "reason": "second retry is outside the included allowance",
+      "reservationId": null
+    },
+    "why": "One controlled retry is included; beyond that the owner decides.",
+    "ow": "The second scene still doesn’t match the sketch after one retry. Trying again would use about ₹13 of your credit. Shall I try once more, or would you like to adjust the sketch?"
+  }
+}

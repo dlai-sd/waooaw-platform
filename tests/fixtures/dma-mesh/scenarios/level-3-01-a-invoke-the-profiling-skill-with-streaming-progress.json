@@ -1,0 +1,43 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 1,
+  "scenario": {
+    "n": "A · Invoke the profiling skill, with streaming progress",
+    "rq": {
+      "operation": "invoke",
+      "skill": "0",
+      "step": "observe_and_infer",
+      "context": {
+        "relationship": "rel_rupali_001",
+        "handles": {
+          "instagram": "rupali.bridal"
+        }
+      },
+      "stream": true,
+      "version": ">=1.0"
+    },
+    "rs": {
+      "status": "STREAMING",
+      "skillVersion": "1.2.0",
+      "progress": [
+        {
+          "at": "0s",
+          "note": "reading public pages"
+        },
+        {
+          "at": "6s",
+          "note": "scoring ten dimensions"
+        }
+      ],
+      "result": {
+        "kind": "CUSTOMER_PROFILE_PROPOSAL",
+        "sideEffects": [],
+        "facts": 12,
+        "gaps": 3
+      }
+    },
+    "why": "The skill returns a proposal with an empty side-effects list. Streaming lets the owner see it working; the call can be cancelled and resumed.",
+    "ow": "I’m reading your pages now. I’ll have a first picture for you in about a minute."
+  }
+}

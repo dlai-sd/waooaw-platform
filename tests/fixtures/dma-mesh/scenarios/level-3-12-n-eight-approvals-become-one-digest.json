@@ -1,0 +1,29 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 12,
+  "scenario": {
+    "n": "N · Eight approvals become one digest",
+    "rq": {
+      "operation": "notify",
+      "kind": "approval_digest",
+      "items": 8,
+      "channel": "whatsapp",
+      "ownerPrefs": {
+        "language": "mr-IN",
+        "hours": "08:00-21:00"
+      }
+    },
+    "rs": {
+      "delivered": "one message",
+      "body": "आज ८ गोष्टी पाहायच्या आहेत, सुमारे ३ मिनिटे.",
+      "actions": [
+        "review_all",
+        "approve_routine"
+      ],
+      "heldUntil": "08:00"
+    },
+    "why": "Too many messages is a failure of its own. One digest in the owner’s language and hours.",
+    "ow": "आज ८ गोष्टी पाहायच्या आहेत, सुमारे ३ मिनिटे. (Eight things to look at today, about 3 minutes.)"
+  }
+}

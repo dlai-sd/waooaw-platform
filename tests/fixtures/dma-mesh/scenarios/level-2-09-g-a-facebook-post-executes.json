@@ -1,0 +1,39 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 9,
+  "scenario": {
+    "n": "G · A Facebook post executes",
+    "rq": {
+      "operation": "execute",
+      "action": "facebook.post.create",
+      "artifactHash": "sha256:ab12",
+      "approval": {
+        "decisionId": "dec_55",
+        "approvedAt": "2026-12-09T09:01:00+05:30"
+      },
+      "policyVerdict": {
+        "id": "pv_9",
+        "verdict": "ALLOW"
+      },
+      "creditReservation": null,
+      "idempotencyKey": "k_5d77",
+      "schedule": "2026-12-09T09:05:00+05:30"
+    },
+    "rs": {
+      "status": "ACCEPTED",
+      "executionId": "ex_301",
+      "later": {
+        "event": "execution.published",
+        "receipt": {
+          "providerObjectId": "1531942176660772_1221…",
+          "url": "facebook.com/…",
+          "publishedAt": "2026-12-09T09:05:08+05:30",
+          "costRupees": 0
+        }
+      }
+    },
+    "why": "All pre-flight checks passed in order. The receipt feeds the ledger as a result.",
+    "ow": "Your post is live on your Facebook Page."
+  }
+}

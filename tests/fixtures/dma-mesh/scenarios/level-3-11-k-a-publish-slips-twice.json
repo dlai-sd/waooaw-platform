@@ -1,0 +1,22 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 11,
+  "scenario": {
+    "n": "K · A publish slips twice",
+    "rq": {
+      "event": "execution.slipped",
+      "executionId": "ex_301",
+      "attempts": 2,
+      "lastError": "provider_timeout"
+    },
+    "rs": {
+      "action": "STOP_RETRIES",
+      "ownerNotice": "sent",
+      "state": "WAITING_OWNER",
+      "noFurtherAutomaticRetry": true
+    },
+    "why": "One retry for actions that spend no money; then the owner decides.",
+    "ow": "Your Saturday post didn’t go out after two tries because Instagram wasn’t responding. It’s safe. Shall I try again now, or at 9 tomorrow?"
+  }
+}

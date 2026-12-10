@@ -1,0 +1,32 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 5,
+  "scenario": {
+    "n": "E · A media job is blocked for missing likeness consent",
+    "rq": {
+      "operation": "media.job",
+      "stage": "final",
+      "items": [
+        {
+          "type": "avatar_video",
+          "seconds": 20,
+          "subject": {
+            "type": "owner_likeness",
+            "consentId": null
+          }
+        }
+      ]
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "likeness_consent_missing"
+      },
+      "how": "Needs a written, revocable consent for this face and voice",
+      "released": false
+    },
+    "why": "A face or voice is never generated without recorded consent, whatever the plan.",
+    "ow": "To make a video with your own face I need your written permission first, and you can withdraw it any time. Shall I send you the short form?"
+  }
+}

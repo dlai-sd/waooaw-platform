@@ -1,0 +1,43 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 6,
+  "scenario": {
+    "n": "Policy: wording that promises a result",
+    "rq": {
+      "artifact": {
+        "id": "art_90",
+        "hash": "sha256:e5f1",
+        "kind": "POST_CAPTION"
+      },
+      "channel": "instagram",
+      "content": {
+        "language": "en-IN",
+        "text": "Guaranteed glow for your big day! Book your bridal trial today."
+      },
+      "context": {
+        "domain": "beauty_artist"
+      }
+    },
+    "rs": {
+      "verdict": "ALLOW_WITH_CHANGES",
+      "checks": [
+        {
+          "id": "claims.domain",
+          "result": "fail",
+          "rule": "no guaranteed results",
+          "suggestion": "Show the look you will be creating and invite a trial"
+        }
+      ],
+      "requiredChanges": [
+        {
+          "from": "Guaranteed glow",
+          "to": "A look made for your day"
+        }
+      ],
+      "ruleSetVersion": "2026-12-09.1"
+    },
+    "why": "DMA applies the suggested change and asks for a new check on the new hash.",
+    "ow": "I changed “guaranteed glow” to “a look made for your day”, because we can’t promise a result for skin. Here is the final caption for your approval."
+  }
+}

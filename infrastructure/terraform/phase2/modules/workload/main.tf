@@ -614,7 +614,7 @@ locals {
       }, var.environment == "demo" ? {
       TEMPORAL_ADDRESS   = "ca-${var.environment}-temporal:80"
       TEMPORAL_NAMESPACE = "default"
-    } : {})
+    } : {}, local.feature_settings_runtime["professional-runtime"])
     "ai-runtime" = merge({
       BP_BASE_URL                   = local.service_urls.business_platform
       CONSTITUTIONAL_ENGINE_ADDRESS = "ca-${var.environment}-constitutional-engine:80"
@@ -626,7 +626,7 @@ locals {
       # image carries an empty directory (WC-188 D9).
       }, var.persistent_state_enabled ? {
       AIR_CONVERSATION_TOKENIZER_DIRECTORY = "/app/tokenizers"
-    } : {}, local.provider_credentials_runtime["ai-runtime"])
+    } : {}, local.provider_credentials_runtime["ai-runtime"], local.feature_settings_runtime["ai-runtime"])
     "web" = merge({
       AUTH_ABUSE_LIMITS_JSON           = jsonencode(local.auth_abuse_limits)
       AZURE_KEY_VAULT_URL              = trimsuffix(var.key_vault_secret_uris["web"], "/secrets/web")

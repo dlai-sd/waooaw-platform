@@ -1,0 +1,28 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 14,
+  "scenario": {
+    "n": "G · A boost would pass the cap",
+    "rq": {
+      "operation": "execute",
+      "action": "meta.ads.budget.update",
+      "params": {
+        "dailyBudgetRupees": 120
+      },
+      "creditReservation": {
+        "id": "rsv_2a6c"
+      }
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "cap_exceeded",
+        "detail": "included boost ₹500; committed ₹350; this change would reach ₹590"
+      },
+      "nextStep": "owner decision"
+    },
+    "why": "The cap is enforced at execution, not only at planning.",
+    "ow": "Moving more money to the best ad would take the boost past your included ₹500. Would you like to keep it at ₹500, or add a top-up?"
+  }
+}

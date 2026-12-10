@@ -1,0 +1,33 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 8,
+  "scenario": {
+    "n": "B and L · A benchmark request: public sources plus her own history",
+    "rq": {
+      "operation": "benchmarks",
+      "domain": "beauty_artist",
+      "city": "Pune",
+      "metric": "reel_engagement_rate"
+    },
+    "rs": {
+      "public": [
+        {
+          "value": "about 3 to 6 percent",
+          "source": "public industry report",
+          "date": "2026-09"
+        }
+      ],
+      "own": {
+        "last90Days": "4.1 percent",
+        "samples": 12
+      },
+      "pooledFromOtherCustomers": false,
+      "limitations": [
+        "public benchmarks are broad; local differences not captured"
+      ]
+    },
+    "why": "Context without pooling: public numbers with source and date, plus her own history.",
+    "ow": "Reels from beauty artists usually get about 3 to 6 percent engagement; yours are at 4.1 percent. That’s a healthy start, and the range is broad, so treat it as a guide."
+  }
+}

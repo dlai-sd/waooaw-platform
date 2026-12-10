@@ -1,0 +1,28 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 2,
+  "scenario": {
+    "n": "A · The skill is switched off",
+    "rq": {
+      "operation": "invoke",
+      "skill": "4",
+      "step": "plan",
+      "context": {
+        "relationship": "rel_rupali_001"
+      }
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "skill_disabled",
+        "reason": "kill_switch",
+        "scope": "skill 4, all customers",
+        "since": "2026-12-09T16:10:00+05:30"
+      },
+      "sideEffects": []
+    },
+    "why": "The kill switch is honoured at the door, before any work starts.",
+    "ow": "I’ve paused Instagram posting for now while we check something. Your approved posts are safe and will go out once it’s back."
+  }
+}

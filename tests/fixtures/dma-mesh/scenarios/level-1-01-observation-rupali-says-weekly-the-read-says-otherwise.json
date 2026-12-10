@@ -1,0 +1,59 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 1,
+  "scenario": {
+    "n": "Observation: Rupali says weekly, the read says otherwise",
+    "rq": {
+      "source": "instagram.public_profile",
+      "target": {
+        "platform": "instagram",
+        "handle": "rupali.bridal"
+      },
+      "question": "posting_rhythm",
+      "window": {
+        "days": 90
+      },
+      "freshness": {
+        "maxAgeHours": 24
+      },
+      "purpose": "customer_profiling"
+    },
+    "rs": {
+      "status": "ok",
+      "observationId": "obs_4c1e",
+      "observedAt": "2026-12-09T09:10:00Z",
+      "fromCache": false,
+      "facts": [
+        {
+          "key": "posts_last_90d",
+          "value": 3,
+          "provenance": "OBSERVED"
+        },
+        {
+          "key": "days_since_last_post",
+          "value": 19,
+          "provenance": "OBSERVED"
+        },
+        {
+          "key": "reels_last_90d",
+          "value": 0,
+          "provenance": "OBSERVED"
+        }
+      ],
+      "limitations": [
+        "Stories are not visible"
+      ],
+      "cost": {
+        "rupees": 0.4,
+        "reads": 1
+      },
+      "retention": {
+        "days": 90,
+        "reason": "public data, own customer record"
+      }
+    },
+    "why": "DMA stores this next to the owner’s own claim (“every week”, tagged Said). The two facts are kept side by side; neither overwrites the other.",
+    "ow": "I looked at your Instagram first, so I could skip the basics. I can see 3 posts in the last 90 days, the last one 19 days ago. You mentioned weekly posting. Is it wedding season keeping you busy, or is posting hard for another reason?"
+  }
+}
