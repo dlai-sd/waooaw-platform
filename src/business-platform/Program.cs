@@ -1014,6 +1014,20 @@ builder.Services.AddScoped<IConversationInferenceOwner, ConversationInferenceOwn
 builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.IPromptLayerStore, Waooaw.BusinessPlatform.Services.PromptLayers.SqlPromptLayerStore>();
 builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.PromptComposer>();
 builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.PromptLayerService>();
+builder.Services.AddSingleton(services => new Waooaw.BusinessPlatform.Services.Observation.PostgresObservationStore(
+    employmentRelationshipConn,
+    services.GetRequiredService<TimeProvider>()
+));
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.IObservationSourceGate>(_ => new Waooaw.BusinessPlatform.Services.Observation.SqlObservationSourceGate(
+    employmentRelationshipConn
+));
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.IPlacesClient, Waooaw.BusinessPlatform.Services.Observation.UnconfiguredPlacesClient>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.PlacesReadService>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.IKillSwitchStore>(_ => new Waooaw.BusinessPlatform.Services.Observation.PostgresKillSwitchStore(
+    employmentRelationshipConn
+));
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.IKillSwitchEvidence, Waooaw.BusinessPlatform.Services.Observation.UnconfiguredKillSwitchEvidence>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.KillSwitchService>();
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

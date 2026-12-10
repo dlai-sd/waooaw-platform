@@ -1,0 +1,84 @@
+"""The PR-side client of the fetch worker: signs a short-lived token bound to the URL digest and returns facts only."""
+
+# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.1 (How PR calls it)
+# Implements: architecture/reference/components/dma-group-c-observation-build-pack.md §1a U3a (claims: audience, environment, tenant, relationship, URL digest, jti, 60 seconds)
+# Constitutional basis: C-041, C-062, C-063
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import time
+import uuid
+from collections.abc import Callable
+from typing import Any, Protocol
+
+import httpx
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from observation.facts import SourceDown
+
+AUDIENCE = "urn:waooaw:service:safe-fetch-worker"
+LIFETIME_SECONDS = 30
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+class FetchTransport(Protocol):  # pragma: no cover
+    def post(self, url: str, json: dict[str, Any], headers: dict[str, str], timeout: float) -> httpx.Response: ...
+
+
+class FetchWorkerClient:
+    """Reaches the worker only through its private endpoint; with no endpoint configured, every call is refused locally."""
+
+    def __init__(
+        self,
+        base_url: str | None,
+        key: Ed25519PrivateKey,
+        environment: str,
+        transport: FetchTransport | None = None,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        self._base_url = base_url.rstrip("/") if base_url else None
+        self._key = key
+        self._environment = environment
+        self._transport = transport or httpx.Client()  # type: ignore[assignment]
+        self._clock = clock
+
+    def token(self, url: str, tenant: str, relationship: str) -> str:
+        now = int(self._clock())
+        header = _b64(json.dumps({"alg": "EdDSA", "typ": "JWT"}, separators=(",", ":")).encode())
+        claims = _b64(
+            json.dumps(
+                {
+                    "aud": AUDIENCE,
+                    "env": self._environment,
+                    "tenant": tenant,
+                    "relationship": relationship,
+                    "urlDigest": "sha256:" + hashlib.sha256(url.encode("utf-8")).hexdigest(),
+                    "jti": uuid.uuid4().hex,
+                    "iat": now,
+                    "exp": now + LIFETIME_SECONDS,
+                },
+                separators=(",", ":"),
+            ).encode()
+        )
+        return f"{header}.{claims}.{_b64(self._key.sign(f'{header}.{claims}'.encode('ascii')))}"
+
+    def audit(self, url: str, tenant: str, relationship: str) -> dict[str, Any]:
+        if self._base_url is None:
+            raise SourceDown("fetch_worker_not_configured")
+        response = self._transport.post(
+            f"{self._base_url}/v1/fetch",
+            json={"requestId": uuid.uuid4().hex, "url": url, "maxBytes": 2 * 1024 * 1024, "timeoutMs": 10000, "robots": True},
+            headers={"Authorization": f"Bearer {self.token(url, tenant, relationship)}"},
+            timeout=12.0,
+        )
+        if response.status_code != 200:
+            raise SourceDown("fetch_worker_refused")
+        data = response.json()
+        if data.get("status") != "ok":
+            raise SourceDown(str(data.get("reason", "fetch_refused")))
+        return {"facts": data.get("facts", []), "robots_blocked": bool(data.get("robotsBlocked"))}
