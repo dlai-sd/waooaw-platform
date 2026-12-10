@@ -1,0 +1,117 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-213
+contract_path: work-contracts/WC-213-graph-api-version-move.md
+contract_digest: 9743c52b5403f43611cd7590910b778b1999b0b4de035196119e48b8a96567fd
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC213-R001
+  source: WC-213 Canonical Requirement Index, R001 (reviewed draft GVM-R001)
+  observable_outcome: '`graph_api_version` is a closed `feature_settings` key that accepts only a well-formed version (`v27.0`, `v9.1`) and rejects `27.0`, `v27`, `../evil`, an empty string, a boolean and surrounding spaces, before Terraform (S4, S6)'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_graph_api_version_accepts_only_well_formed_versions` (parametrized) in `tests/pipeline/test_goal006_deployment_inputs.py`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R002
+  source: WC-213 Canonical Requirement Index, R002 (reviewed draft GVM-R002)
+  observable_outcome: '`create_inputs` refuses any environment (demo, uat, prod) whose merged settings lack `graph_api_version`, naming the key; there is no default'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_every_environment_requires_graph_api_version` in the same file'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R003
+  source: WC-213 Canonical Requirement Index, R003 (reviewed draft GVM-R003)
+  observable_outcome: The workload module takes `ProviderConnections__Meta__GraphVersion` and web `META_GRAPH_API_VERSION` from `var.feature_settings.graph_api_version`; no version literal remains in the module; a null value emits no variable
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment` updated (line 1821: assert the variable reference, assert `v21.0` absent) in `tests/pipeline/test_goal006_terraform_foundations.py`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R004
+  source: WC-213 Canonical Requirement Index, R004 (reviewed draft GVM-R004)
+  observable_outcome: The three settings files carry Founder-authorized values and pass the closed-key validation and the base-plus-override merge (S3)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_platform_settings_files_carry_a_valid_graph_api_version` in `tests/pipeline/test_goal006_deployment_inputs.py`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R005
+  source: WC-213 Canonical Requirement Index, R005 (reviewed draft GVM-R005)
+  observable_outcome: '`MetaConnectionOptions.From` returns the configured well-formed version and throws, without echoing the value, when it is missing or malformed; `DefaultGraphVersion` no longer exists'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`OnlyWellFormedGraphVersionsAreAccepted` rewritten (cases `v27.0`, `v9.1` accepted; `""`, missing, `../evil`, `27.0` throw) in `ProviderConnectionHttpTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R006
+  source: WC-213 Canonical Requirement Index, R006 (reviewed draft GVM-R006)
+  observable_outcome: The Business Platform host does not start without `ProviderConnections:Meta:GraphVersion`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`BusinessPlatformDoesNotStartWithoutAGraphVersion` (existing `WebApplicationFactory` pattern in `InfrastructureWorkflowCoverageTests.cs`)'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R007
+  source: WC-213 Canonical Requirement Index, R007 (reviewed draft GVM-R007)
+  observable_outcome: Every URL the Meta client builds (OAuth dialog, `oauth/access_token`, `me/accounts`, page posts, Instagram media, page feed) carries the configured version, and no test fixture names a real version (fixtures use `v99.0`)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`EveryGraphCallCarriesTheConfiguredVersion` (theory over all client methods) in `ProviderConnectionHttpTests.cs`; fixtures at lines 29, 85, 113, 269 and `SocialProviderClientTests.cs:602` updated'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R008
+  source: WC-213 Canonical Requirement Index, R008 (reviewed draft GVM-R008)
+  observable_outcome: The Conversions API delivery uses `META_GRAPH_API_VERSION`; without a well-formed value it does not call Meta
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`deliversToMetaOnlyWithAConfiguredGraphVersion` in `web/lib/marketing-server.test.ts`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R009
+  source: WC-213 Canonical Requirement Index, R009 (reviewed draft GVM-R009)
+  observable_outcome: 'No Graph version literal (`graph.facebook.com/v\d`, `ProviderConnections__Meta__GraphVersion = "v`, `GraphVersion = "v`) remains in runtime sources: `src/**/*.cs`, `web/lib`, `web/app`, `infrastructure/terraform`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_no_graph_version_is_pinned_in_runtime_sources` in new `tests/pipeline/test_graph_version_pins.py`'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R010
+  source: WC-213 Canonical Requirement Index, R010 (reviewed draft GVM-R010)
+  observable_outcome: The set of Graph calls the client can make equals a reviewed inventory (`POST oauth/access_token`, `GET me/accounts`, `GET {page}/posts`, `GET {page}?fields=instagram_business_account`, `GET {ig}/media`, `POST {page}/feed`, the OAuth dialog), and the Meta changelogs v22.0 to v27.0 were read against it; the review result is attached to the PR
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`MetaGraphClientIssuesOnlyTheReviewedCalls` in `ProviderConnectionHttpTests.cs` (the inventory constant is the reviewed list)'
+  initial_state: new
+  dependencies: Founder authorization in the implementing session and of the per-environment values; Meta changelog re-read at the start
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

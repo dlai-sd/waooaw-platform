@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-211
 contract_path: work-contracts/WC-211-dma-mesh-decision-record-and-build-packs-batch-2.md
-contract_digest: a5864b998567bceef3c47239297168deac01cca1d1cbd8e22e1325da14088462
+contract_digest: 6e1c0d46a3f3fa947f474f8c658c13bb080427905700cb6ea15bb0f32454e869
 implementation_scope: false
 result: NOT_APPLICABLE
 not_applicable_reason: WC-211 is a documentation-only contract that authorizes no implementation.

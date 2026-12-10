@@ -1,0 +1,40 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-220
+contract_path: work-contracts/WC-220-s6-media-print-and-add-ons.md
+contract_digest: 1e943df30af1ae0b4b1f72738d98b0225cb7f3824a778a7846cd9d9f88096f31
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC220-R001
+  source: WC-220 Canonical Requirement Index, R001 (GE-R014 stays true until then)
+  observable_outcome: Clip, avatar and voice kinds are enabled only per registry row after their vendor, scan, label and likeness-consent rules are accepted; until then they return `vendor_not_enabled`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: registry and enablement tests, Docker
+  initial_state: blocked
+  dependencies: Founder authorization; WC-216 delivered; counsel on likeness; vendor accounts; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC220-R002
+  source: WC-220 Canonical Requirement Index, R002 (none (packs owed))
+  observable_outcome: Print collateral, directories, multi-location and agency add-ons have their own packs, rule sets and Thread Catalog lines before any build
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pack acceptance by the Founder
+  initial_state: blocked
+  dependencies: Founder authorization; WC-216 delivered; counsel on likeness; vendor accounts; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC220-R003
+  source: WC-220 Canonical Requirement Index, R003 (delivery path S6)
+  observable_outcome: 'Slice exit: the content studio ladder runs at volume with consent and labels enforced and costs inside the Winner allowances'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: UAT acceptance measured from the call ledger; the Founder reads the verdict
+  initial_state: blocked
+  dependencies: Founder authorization; WC-216 delivered; counsel on likeness; vendor accounts; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

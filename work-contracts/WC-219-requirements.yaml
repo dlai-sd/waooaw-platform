@@ -1,0 +1,172 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-219
+contract_path: work-contracts/WC-219-s5-learn-and-grow.md
+contract_digest: fe0189a87723532a64695812f0750faa204b4279a10165ae7af3c69ec261a10d
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC219-R001
+  source: WC-219 Canonical Requirement Index, R001 (GL-R001 (Packs B and L))
+  observable_outcome: A prediction is a range with confidence and horizon; a single number is refused
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: ledger test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R002
+  source: WC-219 Canonical Requirement Index, R002 (GL-R002 (Packs B and L))
+  observable_outcome: 'A result outside the range is reconciled as `inRange: false` with the error size and a lesson can be recorded (level 2 case 6)'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: reconciliation test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R003
+  source: WC-219 Canonical Requirement Index, R003 (GL-R003 (Packs B and L))
+  observable_outcome: A skill asking for a score with 3 weeks of data gets `not_enough_data`; no score is invented (level 2 case 7)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: score test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R004
+  source: WC-219 Canonical Requirement Index, R004 (GL-R004 (Packs B and L))
+  observable_outcome: DMA cannot write a result; only platform events map to results; an `AGENT_STATED` value never reconciles
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: result mapping test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R005
+  source: WC-219 Canonical Requirement Index, R005 (GL-R005 (Packs B and L))
+  observable_outcome: A result with no prior prediction is stored flagged `prediction_missing`, with no learning claim
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: ledger test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R006
+  source: WC-219 Canonical Requirement Index, R006 (GL-R006 (Packs B and L))
+  observable_outcome: Benchmarks carry source and date and contain no data from another customer (level 2 case 9)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: benchmark test with a pooling-detector fixture
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R007
+  source: WC-219 Canonical Requirement Index, R007 (GL-R007 (Packs B and L))
+  observable_outcome: Event replay and reorder resolve to one logical result by `eventId` and `sequence`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: event mapping test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R008
+  source: WC-219 Canonical Requirement Index, R008 (GL-R008 (Packs B and L))
+  observable_outcome: Google-derived raw rows older than 30 days are purged; derived numbers keep their date and source
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: retention job test, fake clock
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R009
+  source: WC-219 Canonical Requirement Index, R009 (GL-R009 (Packs B and L))
+  observable_outcome: Erasure removes context and ledger rows for the relationship and writes a deletion record
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: erasure test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R010
+  source: WC-219 Canonical Requirement Index, R010 (GL-R010 (Packs B and L))
+  observable_outcome: A `PREDICTION` or `LESSON` proposal never appears on the owner's calendar
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: routing test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R011
+  source: WC-219 Canonical Requirement Index, R011 (GL-R011 (Packs B and L))
+  observable_outcome: 'Profiling and content replays: prediction before acting, result by event, reconciliation computed, lesson read at the next run'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R012
+  source: WC-219 Canonical Requirement Index, R012 (none (pack owed))
+  observable_outcome: Weekly improvement notes, experiments and the quarterly review read only ledger rows with a prediction and a result, and state 'not enough data' otherwise
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: skill replay tests over the ledger fixtures, Docker
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R013
+  source: WC-219 Canonical Requirement Index, R013 (none (pack owed; Founder pricing records))
+  observable_outcome: Plan upgrades are offered only from measured ceilings in the owner's own ledger, never from a guess
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: offer rule test, Docker
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R014
+  source: WC-219 Canonical Requirement Index, R014 (PA I-9)
+  observable_outcome: 'Production hardening before any Production start: `pr_min_replicas = 2`, the ZRS decision for assets, the NAT Gateway decision and flow logs'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: Terraform plan and Founder decisions recorded
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R015
+  source: WC-219 Canonical Requirement Index, R015 (delivery path S5)
+  observable_outcome: 'Slice exit: a pilot owner''s 90-day goal ladder shows measured improvement against her baseline and approvals are getting lighter'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pilot measurement read from the ledger; the Founder reads the verdict
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

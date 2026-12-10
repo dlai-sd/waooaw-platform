@@ -1,7 +1,6 @@
-# WC-[number assigned by the Founder] - Move The Graph API Version Off v21.0 (Required Per-Environment Setting)
+# WC-213 - Move The Graph API Version Off v21.0 (Required Per-Environment Setting)
 
-**DRAFT - not authorized; needs Founder authorization and a requirement ledger.** This draft carries no number. Requirement identifiers use the
-draft prefix `GVM-` and are renumbered to `WCNNN-RNNN` when the Founder assigns the number. It sits outside `work-contracts/` on purpose.
+**DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED.** Slice S0, companion of WC-212 (Founder instruction, 2026-12-10: "S0 shall contain Graph version move and Constitutional Engine hardening contracts"). Founder direction recorded as FD-25: use the latest stable version (v27.0 on 2026-12-10) and keep it a setting. Requirement identifiers were `GVM-` in the reviewed draft and are now `WC213-RNNN`.
 
 ## Record Control
 
@@ -24,7 +23,7 @@ validation before Terraform, and at Business Platform start-up (pack G GG-R014).
 
 **Founder direction, 2026-12-10:** use the latest stable version as of today, and keep it a setting so a newer version is adopted by a settings change only. As of 2026-12-10 Meta's changelog lists **v27.0** (introduced 2026-11-04) as the latest, so the value is `v27.0` for Demo (re-checked on Meta's changelog today). UAT and Production
 values are Founder-authorized in the same change (S5, S8); the behaviour-preserving option is to set them explicitly to `v21.0` first and move them in a settings-only PR
-after the Demo proof and no later than 2027-01-14. Fallback if v27.0 fails the Demo proof: `v25.0` (ends 2028-07-29). Adopting a later version tomorrow is one settings value in a pull request, with no code or image change (GVM-R003, GVM-R005).
+after the Demo proof and no later than 2027-01-14. Fallback if v27.0 fails the Demo proof: `v25.0` (ends 2028-07-29). Adopting a later version tomorrow is one settings value in a pull request, with no code or image change (WC213-R003, WC213-R005).
 
 ### Components and exclusions
 
@@ -53,9 +52,9 @@ No file under `src/`, `web/`, `infrastructure/` or `tests/` is changed by this d
 
 Because the Terraform environment-variable name `ProviderConnections__Meta__GraphVersion` does not change, the order is infrastructure first, image second, and the old image keeps working throughout.
 
-1. **Story 1, plumbing (no behaviour change for UAT and Production):** GVM-R001 to GVM-R004. Settings files carry demo `v27.0` (Founder-authorized) and UAT and Production explicit `v21.0`. Deploy Demo through the existing path; the old image now runs on v27.0 by configuration alone.
+1. **Story 1, plumbing (no behaviour change for UAT and Production):** WC213-R001 to WC213-R004. Settings files carry demo `v27.0` (Founder-authorized) and UAT and Production explicit `v21.0`. Deploy Demo through the existing path; the old image now runs on v27.0 by configuration alone.
 2. **Demo proof (Founder-started, tester app, the Founder's own test account):** Facebook read, Facebook text publish, Instagram media read; no customer data; evidence recorded. If the proof fails, roll back (below) and stop.
-3. **Story 2, fail closed:** GVM-R005 to GVM-R010 (images). Safe to promote once every environment has a value, because Story 1 delivered it.
+3. **Story 2, fail closed:** WC213-R005 to WC213-R010 (images). Safe to promote once every environment has a value, because Story 1 delivered it.
 4. **Story 3, UAT and Production:** settings-only PRs, each with the Founder's authorization quoted, by 2027-01-14. No code change.
 
 **Rollback:** set the value back through the deployment path (a settings change, no image change, no data migration, tokens are not rewritten). Before 2027-01-21 the previous value may be `v21.0`; after that date the rollback target must be a version the app has already
@@ -67,7 +66,7 @@ called or newer, for example `v25.0`. Whether stored Page tokens are version-ind
 - Founder authorization of: this contract; the value per environment (demo, uat, prod); the Demo proof start; whether the web Conversions API is in scope (the default here is yes).
 - Docker runners: `test-runner-python` (profile `test-python`), `test-runner-dotnet` (profile `test-dotnet`), `test-runner-ts` (profile `test-ts`) from `docker-compose.yml`. No host Python, pip or pytest.
 - No secret, no provider credential and no live Meta call is needed. The private settings blob is changed only through the deployment path (S7).
-- Review of the Graph changelogs v22.0 to v25.0 (not yet read) against the call inventory in GVM-R010.
+- Review of the Graph changelogs v22.0 to v25.0 (not yet read) against the call inventory in WC213-R010.
 
 Test runners used below: **PY** = `docker compose --profile test-python run --rm test-runner-python python -B -m pytest <file> -q`;
 **BP** = `docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests/business-platform.Tests.csproj --filter "FullyQualifiedName~<class>"`;
@@ -77,23 +76,23 @@ Test runners used below: **PY** = `docker compose --profile test-python run --rm
 
 | ID | Requirement | One test | Docker location |
 |---|---|---|---|
-| GVM-R001 | `graph_api_version` is a closed `feature_settings` key that accepts only a well-formed version (`v27.0`, `v9.1`) and rejects `27.0`, `v27`, `../evil`, an empty string, a boolean and surrounding spaces, before Terraform (S4, S6) | `test_graph_api_version_accepts_only_well_formed_versions` (parametrized) in `tests/pipeline/test_goal006_deployment_inputs.py` | PY, that file |
-| GVM-R002 | `create_inputs` refuses any environment (demo, uat, prod) whose merged settings lack `graph_api_version`, naming the key; there is no default | `test_every_environment_requires_graph_api_version` in the same file | PY, that file |
-| GVM-R003 | The workload module takes `ProviderConnections__Meta__GraphVersion` and web `META_GRAPH_API_VERSION` from `var.feature_settings.graph_api_version`; no version literal remains in the module; a null value emits no variable | `test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment` updated (line 1821: assert the variable reference, assert `v21.0` absent) in `tests/pipeline/test_goal006_terraform_foundations.py` | PY, that file |
-| GVM-R004 | The three settings files carry Founder-authorized values and pass the closed-key validation and the base-plus-override merge (S3) | `test_platform_settings_files_carry_a_valid_graph_api_version` in `tests/pipeline/test_goal006_deployment_inputs.py` | PY, that file |
-| GVM-R005 | `MetaConnectionOptions.From` returns the configured well-formed version and throws, without echoing the value, when it is missing or malformed; `DefaultGraphVersion` no longer exists | `OnlyWellFormedGraphVersionsAreAccepted` rewritten (cases `v27.0`, `v9.1` accepted; `""`, missing, `../evil`, `27.0` throw) in `ProviderConnectionHttpTests.cs` | BP, `ProviderConnectionHttpTests` |
-| GVM-R006 | The Business Platform host does not start without `ProviderConnections:Meta:GraphVersion` | `BusinessPlatformDoesNotStartWithoutAGraphVersion` (existing `WebApplicationFactory` pattern in `InfrastructureWorkflowCoverageTests.cs`) | BP, `InfrastructureWorkflowCoverageTests` |
-| GVM-R007 | Every URL the Meta client builds (OAuth dialog, `oauth/access_token`, `me/accounts`, page posts, Instagram media, page feed) carries the configured version, and no test fixture names a real version (fixtures use `v99.0`) | `EveryGraphCallCarriesTheConfiguredVersion` (theory over all client methods) in `ProviderConnectionHttpTests.cs`; fixtures at lines 29, 85, 113, 269 and `SocialProviderClientTests.cs:602` updated | BP, `ProviderConnectionHttpTests` and `SocialProviderClientTests` |
-| GVM-R008 | The Conversions API delivery uses `META_GRAPH_API_VERSION`; without a well-formed value it does not call Meta | `deliversToMetaOnlyWithAConfiguredGraphVersion` in `web/lib/marketing-server.test.ts` | TS, `lib/marketing-server.test.ts` |
-| GVM-R009 | No Graph version literal (`graph.facebook.com/v\d`, `ProviderConnections__Meta__GraphVersion = "v`, `GraphVersion = "v`) remains in runtime sources: `src/**/*.cs`, `web/lib`, `web/app`, `infrastructure/terraform` | `test_no_graph_version_is_pinned_in_runtime_sources` in new `tests/pipeline/test_graph_version_pins.py` | PY, that file |
-| GVM-R010 | The set of Graph calls the client can make equals a reviewed inventory (`POST oauth/access_token`, `GET me/accounts`, `GET {page}/posts`, `GET {page}?fields=instagram_business_account`, `GET {ig}/media`, `POST {page}/feed`, the OAuth dialog), and the Meta changelogs v22.0 to v27.0 were read against it; the review result is attached to the PR | `MetaGraphClientIssuesOnlyTheReviewedCalls` in `ProviderConnectionHttpTests.cs` (the inventory constant is the reviewed list) | BP, `ProviderConnectionHttpTests` |
+| WC213-R001 | `graph_api_version` is a closed `feature_settings` key that accepts only a well-formed version (`v27.0`, `v9.1`) and rejects `27.0`, `v27`, `../evil`, an empty string, a boolean and surrounding spaces, before Terraform (S4, S6) | `test_graph_api_version_accepts_only_well_formed_versions` (parametrized) in `tests/pipeline/test_goal006_deployment_inputs.py` | PY, that file |
+| WC213-R002 | `create_inputs` refuses any environment (demo, uat, prod) whose merged settings lack `graph_api_version`, naming the key; there is no default | `test_every_environment_requires_graph_api_version` in the same file | PY, that file |
+| WC213-R003 | The workload module takes `ProviderConnections__Meta__GraphVersion` and web `META_GRAPH_API_VERSION` from `var.feature_settings.graph_api_version`; no version literal remains in the module; a null value emits no variable | `test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment` updated (line 1821: assert the variable reference, assert `v21.0` absent) in `tests/pipeline/test_goal006_terraform_foundations.py` | PY, that file |
+| WC213-R004 | The three settings files carry Founder-authorized values and pass the closed-key validation and the base-plus-override merge (S3) | `test_platform_settings_files_carry_a_valid_graph_api_version` in `tests/pipeline/test_goal006_deployment_inputs.py` | PY, that file |
+| WC213-R005 | `MetaConnectionOptions.From` returns the configured well-formed version and throws, without echoing the value, when it is missing or malformed; `DefaultGraphVersion` no longer exists | `OnlyWellFormedGraphVersionsAreAccepted` rewritten (cases `v27.0`, `v9.1` accepted; `""`, missing, `../evil`, `27.0` throw) in `ProviderConnectionHttpTests.cs` | BP, `ProviderConnectionHttpTests` |
+| WC213-R006 | The Business Platform host does not start without `ProviderConnections:Meta:GraphVersion` | `BusinessPlatformDoesNotStartWithoutAGraphVersion` (existing `WebApplicationFactory` pattern in `InfrastructureWorkflowCoverageTests.cs`) | BP, `InfrastructureWorkflowCoverageTests` |
+| WC213-R007 | Every URL the Meta client builds (OAuth dialog, `oauth/access_token`, `me/accounts`, page posts, Instagram media, page feed) carries the configured version, and no test fixture names a real version (fixtures use `v99.0`) | `EveryGraphCallCarriesTheConfiguredVersion` (theory over all client methods) in `ProviderConnectionHttpTests.cs`; fixtures at lines 29, 85, 113, 269 and `SocialProviderClientTests.cs:602` updated | BP, `ProviderConnectionHttpTests` and `SocialProviderClientTests` |
+| WC213-R008 | The Conversions API delivery uses `META_GRAPH_API_VERSION`; without a well-formed value it does not call Meta | `deliversToMetaOnlyWithAConfiguredGraphVersion` in `web/lib/marketing-server.test.ts` | TS, `lib/marketing-server.test.ts` |
+| WC213-R009 | No Graph version literal (`graph.facebook.com/v\d`, `ProviderConnections__Meta__GraphVersion = "v`, `GraphVersion = "v`) remains in runtime sources: `src/**/*.cs`, `web/lib`, `web/app`, `infrastructure/terraform` | `test_no_graph_version_is_pinned_in_runtime_sources` in new `tests/pipeline/test_graph_version_pins.py` | PY, that file |
+| WC213-R010 | The set of Graph calls the client can make equals a reviewed inventory (`POST oauth/access_token`, `GET me/accounts`, `GET {page}/posts`, `GET {page}?fields=instagram_business_account`, `GET {ig}/media`, `POST {page}/feed`, the OAuth dialog), and the Meta changelogs v22.0 to v27.0 were read against it; the review result is attached to the PR | `MetaGraphClientIssuesOnlyTheReviewedCalls` in `ProviderConnectionHttpTests.cs` (the inventory constant is the reviewed list) | BP, `ProviderConnectionHttpTests` |
 
 Before implementation: create `work-contracts/WC-NNN-requirements.yaml` (schema `waooaw.requirement-evidence-ledger/v1`), bind it to this file's SHA-256 and validate it with
 `scripts/validate_requirement_ledger.py` in the repository Docker test runner. The contract may not reach `IMPLEMENTATION_AUTHORIZED` before that passes.
 
 ## Definition Of Done
 
-- GVM-R001 to GVM-R010 pass in Docker at the recorded head; the existing Meta, Provider connection and settings tests are otherwise unchanged and green.
+- WC213-R001 to WC213-R010 pass in Docker at the recorded head; the existing Meta, Provider connection and settings tests are otherwise unchanged and green.
 - `scripts/preflight_changed.sh` is clean (CI Validation Speed Policy V11); the PR body is prepared only through `scripts/prepare_pr_body.sh --body-file <path> --base origin/main` (V9) and uses `.github/pull_request_template.md`.
 - Demo carries the authorized value; the Demo proof (Founder-started) is recorded with its result read from the results file; UAT and Production values are either moved by 2027-01-14 or the Founder has recorded the decision.
 - Author review is done by the implementing office; no other office or reviewer agent is invoked unless the Founder asks. The PR is not merged by the implementing office: `@dlai-sd Ready for Founder review and merge. PR is complete.`
@@ -102,7 +101,7 @@ Before implementation: create `work-contracts/WC-NNN-requirements.yaml` (schema 
 
 - The Founder has not authorized the values per environment (S5, S8), or only some of them: stop; do not invent a value.
 - Any design that puts a version in code, branches on the environment name, or adds a second settings mechanism (S1, S6).
-- The changelog review (GVM-R010) finds a change that breaks a call the client makes on the target version: stop and report; do not choose another version without the Founder.
+- The changelog review (WC213-R010) finds a change that breaks a call the client makes on the target version: stop and report; do not choose another version without the Founder.
 - The Demo proof fails on the new version, or a stored Page token stops working: roll back by settings and stop.
 - A change would touch WhatsApp provider binding, a secret, the private blob outside the deployment path (S7), or a live provider call.
 - Host Python, pip or pytest would be needed; use the Docker runners only. If an accepted runner is missing or fails before executing, stop and report.

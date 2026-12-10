@@ -1,0 +1,51 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-217
+contract_path: work-contracts/WC-217-s3-be-found-and-trusted.md
+contract_digest: 28c3a9409bafddbd354494acb3840da7b6a4021f146604b0c115349e729311a1
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC217-R001
+  source: WC-217 Canonical Requirement Index, R001 (none (pack owed))
+  observable_outcome: Google Business Profile read and write exist as connection-interface operations with owner consent, scopes and Google's own review status recorded
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: adapter tests with a fake client, Docker; the pack that defines them does not exist yet
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212, WC-215, WC-216 delivered; a pack accepted by the Founder for the Google executors; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R002
+  source: WC-217 Canonical Requirement Index, R002 (none (pack owed))
+  observable_outcome: A review reply is posted only after exact-version owner approval, a policy check and a Constitutional Engine decision, through the same pre-flight chain as pack G
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test that no Google provider call runs without a Constitutional Engine decision id, Docker
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212, WC-215, WC-216 delivered; a pack accepted by the Founder for the Google executors; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R003
+  source: WC-217 Canonical Requirement Index, R003 (counsel brief (review requests))
+  observable_outcome: A fair review-request rule set (what may be asked, of whom, how often) carries `counsel_status` and the stricter interim default while it is `NOT_REVIEWED`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: rule-set loader test, Docker; counsel's answer is outside the platform
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212, WC-215, WC-216 delivered; a pack accepted by the Founder for the Google executors; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R004
+  source: WC-217 Canonical Requirement Index, R004 (delivery path S3)
+  observable_outcome: 'Slice exit: the Google and reputation walkthrough passes on a pilot profile older than 60 days; replies are owner-approved and the review rhythm runs'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: Demo acceptance with the pilot profile; the Founder reads the verdict
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212, WC-215, WC-216 delivered; a pack accepted by the Founder for the Google executors; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

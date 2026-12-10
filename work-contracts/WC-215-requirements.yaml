@@ -1,0 +1,359 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-215
+contract_path: work-contracts/WC-215-s1-know-and-set-up.md
+contract_digest: 333d78c14ec79f810cd58e6722f62ad822e81612f100f08973094014cef03af8
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC215-R001
+  source: WC-215 Canonical Requirement Index, R001 (GH-R020 (Pack H))
+  observable_outcome: Terminating a hire purges the customer's provider secrets and connection rows for that relationship
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: termination test, .NET Docker runner
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R002
+  source: WC-215 Canonical Requirement Index, R002 (GH-R021 (Pack H))
+  observable_outcome: Swapping the custody backend keeps every connection readable through the same interface
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test, .NET Docker runner
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R003
+  source: WC-215 Canonical Requirement Index, R003 (GH-R001 (Pack H))
+  observable_outcome: '`ConnectionFacts` and H2 carry scopes, health and times, and **never** a key, token, vault path or secret-like value'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test over the response schema and a pattern scan, .NET Docker runner
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R004
+  source: WC-215 Canonical Requirement Index, R004 (GH-R002 (Pack H))
+  observable_outcome: '`ICustomerConnectionInterface` still has no member that returns a key (WC174-R034)'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing interface test stays green
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R005
+  source: WC-215 Canonical Requirement Index, R005 (GH-R003 (Pack H))
+  observable_outcome: '`health` is derived exactly per section 6 for each status and time fixture'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ConnectionHealthDeriver` unit test, Docker'
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R006
+  source: WC-215 Canonical Requirement Index, R006 (GH-R004 (Pack H))
+  observable_outcome: A revoke writes `connection.changed` in the same transaction; if the transaction rolls back no event exists
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: BP test with PostgreSQL in Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R007
+  source: WC-215 Canonical Requirement Index, R007 (GH-R005 (Pack H))
+  observable_outcome: PR applies each event once (duplicate `eventId` ignored) and cancels queued executions for that provider within the test interval
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ConnectionEventConsumer` test, Python Docker'
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R008
+  source: WC-215 Canonical Requirement Index, R008 (GH-R006 (Pack H))
+  observable_outcome: '`ScopeReadiness` returns the four results for the fixture matrix and never `READY` for publish without `forPublish` scopes'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pure-function test, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R009
+  source: WC-215 Canonical Requirement Index, R009 (GH-R007 (Pack H))
+  observable_outcome: A skill needing a new scope produces `SCOPE_UPGRADE_NEEDED` and one prompt; the existing capability keeps working (level 3 case 10)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: PR test with a fake notifier, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R010
+  source: WC-215 Canonical Requirement Index, R010 (GH-R008 (Pack H))
+  observable_outcome: After revoke, DMA is invoked with that channel absent and answers on public data; no queued post for it remains (level 3 case 9)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: PR and DMA replay, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R011
+  source: WC-215 Canonical Requirement Index, R011 (GH-R009 (Pack H))
+  observable_outcome: A publish refusal sets `NEEDS_REPAIR`, is not retried, and leaves the approved artifact waiting
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing publish tests extended, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R012
+  source: WC-215 Canonical Requirement Index, R012 (GH-R010 (Pack H))
+  observable_outcome: H2 refuses another tenant's relationship (404) and any non-PR caller (403)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: route authorization test, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R013
+  source: WC-215 Canonical Requirement Index, R013 (GH-R011 (Pack H))
+  observable_outcome: Existing customer routes behave as before
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing provider-connection tests stay green, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R014
+  source: WC-215 Canonical Requirement Index, R014 (GH-R012 (Pack H))
+  observable_outcome: A secret-absence scan of the PR and DMA images and the test logs finds nothing
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing scan job, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R015
+  source: WC-215 Canonical Requirement Index, R015 (GN-R001 (Pack N))
+  observable_outcome: A declared event is classified by the policy for each row of section 4; the request cannot choose class or channel
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`tests/business-platform.Tests/AlertPolicyTests.cs` extended, .NET Docker runner'
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R016
+  source: WC-215 Canonical Requirement Index, R016 (GN-R002 (Pack N))
+  observable_outcome: A request containing a class or channel is rejected with `ALERT_CLASS_NOT_ALLOWED`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: controller test, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R017
+  source: WC-215 Canonical Requirement Index, R017 (GN-R003 (Pack N))
+  observable_outcome: Eight waiting approvals produce one primary message per day for the relationship; a ninth updates the same alert
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ApprovalDigestBuilder` test, Docker'
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R018
+  source: WC-215 Canonical Requirement Index, R018 (GN-R004 (Pack N))
+  observable_outcome: '`SAFETY` is `FLOOR`, bypasses quiet hours, is uncounted and cannot be muted'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing policy tests stay green; one new row
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R019
+  source: WC-215 Canonical Requirement Index, R019 (GN-R005 (Pack N))
+  observable_outcome: An `ACTION_REQUIRED` digest at 23:30 India time reaches the portal and is held for WhatsApp (`PORTAL_ONLY_QUIET_HOURS`)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: policy test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R020
+  source: WC-215 Canonical Requirement Index, R020 (GN-R006 (Pack N))
+  observable_outcome: WhatsApp is not sent without consent, with STOP, with the gate closed, when muted or when the allowance is exhausted; the portal always receives it
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing WhatsApp decision tests extended
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R021
+  source: WC-215 Canonical Requirement Index, R021 (GN-R007 (Pack N))
+  observable_outcome: The body is composed in the owner's language when known and falls back to English; the text offers one clear next step and no `approve_routine` action
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: composer test with fixtures (Marathi, Hindi, English), Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R022
+  source: WC-215 Canonical Requirement Index, R022 (GN-R008 (Pack N))
+  observable_outcome: The digest names counts and titles only; no customer message text or contact detail
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: composer test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R023
+  source: WC-215 Canonical Requirement Index, R023 (GN-R009 (Pack N))
+  observable_outcome: Delivery failure on WhatsApp leaves the portal delivery and appends `alert.failed`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: worker test with a failing sender, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R024
+  source: WC-215 Canonical Requirement Index, R024 (GN-R010 (Pack N))
+  observable_outcome: 'The same declaration twice (same dedup key) returns the same alert (`deduplicated: true`)'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: service test, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R025
+  source: WC-215 Canonical Requirement Index, R025 (GN-R011 (Pack N))
+  observable_outcome: PR declares `EXECUTION_SLIPPED` after a scheduler slip and `CONNECTION_ACTION` after a connection event, once each (packs K and H)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: PR test with a fake BP client, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R026
+  source: WC-215 Canonical Requirement Index, R026 (GN-R012 (Pack N))
+  observable_outcome: An unknown signal is refused (`ALERT_SOURCE_UNKNOWN`), never guessed
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: policy test
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R027
+  source: WC-215 Canonical Requirement Index, R027 (GG-R021 (Pack G))
+  observable_outcome: The Meta connect flow requests the extra scopes only through an explicit owner re-consent step; an existing Page-only connection reports no `META_INSTAGRAM` until it is upgraded
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: connection service tests, .NET Docker runner
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R028
+  source: WC-215 Canonical Requirement Index, R028 (GC-R015 (Pack C))
+  observable_outcome: '`instagram.connected_media` reads only the owner''s connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: adapter test with a fake Graph client, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R029
+  source: WC-215 Canonical Requirement Index, R029 (GC-R016 (Pack C))
+  observable_outcome: A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: adapter test, Docker
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R030
+  source: WC-215 Canonical Requirement Index, R030 (PA 5.1 to 5.4)
+  observable_outcome: Provider registry row `provider-google-places` exists with no placeholder secret; the Founder enters the key through the registry screen; the key is never present in a result, log or image
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: registry and redaction tests, Docker; Founder key entry recorded on Demo
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R031
+  source: WC-215 Canonical Requirement Index, R031 (PA 2.1 to 2.6)
+  observable_outcome: 'Fetch worker for `site.audit`: an always-warm app in its own Container Apps environment, subnet and network security group, reachable only through a one-way private endpoint, with no secret in its environment; independent negative tests prove it cannot reach the platform network or any secret'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: INST-015 negative tests and Demo qualification; the authentication choice (signed token against mutual TLS) is decided by the Enterprise Architect and Security Architect first
+  initial_state: blocked
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder); blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R032
+  source: WC-215 Canonical Requirement Index, R032 (delivery path S1)
+  observable_outcome: 'Slice exit: with two pilot owners on Demo, a first confirmed picture from public data appears within 10 minutes, and the owners confirm "yes, that is my business" on at least 8 of 10 dimensions'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: Demo concierge acceptance with two pilot owners; the Founder reads the verdict
+  initial_state: new
+  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

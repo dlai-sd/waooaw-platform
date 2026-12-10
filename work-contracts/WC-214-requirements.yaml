@@ -1,0 +1,227 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-214
+contract_path: work-contracts/WC-214-constitutional-engine-hardening.md
+contract_digest: 43d6c54d8ccab48041e0f29cf23349fe0019cca0b5df7df79aae07e5d724855a
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC214-R001
+  source: WC-214 Canonical Requirement Index, R001 (reviewed draft CEH-R001)
+  observable_outcome: With CE-1 on, a decision action whose `ApprovalType` is Unspecified, Synthetic, CalendarAuthorized or PreAuthorized is denied; `CustomerExplicit` passes this check
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ADecisionNeedsCustomerExplicitApproval` (theory) in `tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R002
+  source: WC-214 Canonical Requirement Index, R002 (reviewed draft CEH-R002)
+  observable_outcome: With CE-1 on, a decision action whose `DcmCategory` is Unspecified or ConsistentSufficient is denied
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ADecisionNeedsDeterministicRequired` (theory), same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R003
+  source: WC-214 Canonical Requirement Index, R003 (reviewed draft CEH-R003)
+  observable_outcome: With CE-1 on, a decision action without `actorId`, with a non-GUID or an all-zero `actorId` is denied; with all three present it is allowed
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ADecisionNeedsAPresentActorId` (theory), same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R004
+  source: WC-214 Canonical Requirement Index, R004 (reviewed draft CEH-R004)
+  observable_outcome: 'With both CE flags off the evaluator behaves exactly as today: the existing `ArtifactBindingEvaluatorTests` pass unmodified and two random distinct GUIDs still allow an execute step'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: the existing test class, unchanged
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R005
+  source: WC-214 Canonical Requirement Index, R005 (reviewed draft CEH-R005)
+  observable_outcome: With CE-2 on, an execute step is denied `EVIDENCE_NOT_FOUND` when either evidence id is unknown, or belongs to another tenant
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionIsDeniedForUnknownOrOtherTenantEvidence` in new `tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R006
+  source: WC-214 Canonical Requirement Index, R006 (reviewed draft CEH-R006)
+  observable_outcome: Evidence that belongs to another contract (relationship) is denied `EVIDENCE_CONTRACT_MISMATCH`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionIsDeniedWhenEvidenceBelongsToAnotherContract`, same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R007
+  source: WC-214 Canonical Requirement Index, R007 (reviewed draft CEH-R007)
+  observable_outcome: Wrong action types (approval id pointing at a scope record, the two swapped, or an unrelated type) are denied `EVIDENCE_ACTION_TYPE_MISMATCH`; a record whose state is not `APPROVED` is denied `EVIDENCE_STATE_INVALID`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionIsDeniedForWrongActionTypeOrState`, same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R008
+  source: WC-214 Canonical Requirement Index, R008 (reviewed draft CEH-R008)
+  observable_outcome: Evidence whose recorded `artifactId` or `artifactDigest` differs from the step's is denied `ARTIFACT_BINDING_MISMATCH` (one changed hex digit is enough)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionIsDeniedWhenEvidenceNamesAnotherArtifactOrDigest`, same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R009
+  source: WC-214 Canonical Requirement Index, R009 (reviewed draft CEH-R009)
+  observable_outcome: A scope record whose Decision Space version differs from the request's is denied `SCOPE_CONFIRMATION_STALE`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionIsDeniedForAStaleDecisionSpaceVersion`, same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R010
+  source: WC-214 Canonical Requirement Index, R010 (reviewed draft CEH-R010)
+  observable_outcome: With a fake clock, an approval or a scope record older than `approvalWindowHours` is denied `APPROVAL_EXPIRED` or `SCOPE_CONFIRMATION_EXPIRED`; a missing window, zero, or more than 72 is denied `APPROVAL_WINDOW_INVALID`; exactly at the window passes
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ExecutionHonoursTheBoundedApprovalWindow` (theory), same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R011
+  source: WC-214 Canonical Requirement Index, R011 (reviewed draft CEH-R011)
+  observable_outcome: A failing evidence lookup (exception or timeout) denies with `EVIDENCE_UNAVAILABLE`; the evaluator never allows on failure
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ALookupFailureFailsClosed`, same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R012
+  source: WC-214 Canonical Requirement Index, R012 (reviewed draft CEH-R012)
+  observable_outcome: 'End to end through the CE service with the full evaluator registry as in `Program.cs`: two records written by the real `RecordEvidence` with the exact JSON the Business Platform gateway sends, then `REAL_WORK_EXECUTE_STEP`, is allowed; a tampered digest is denied; no other evaluator denies the new action types'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`AGenuineApprovedAndConfirmedPairIsAllowedEndToEnd` in `tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs` (new)'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R013
+  source: WC-214 Canonical Requirement Index, R013 (reviewed draft CEH-R013)
+  observable_outcome: The three flags are closed `feature_settings` keys, booleans only, default off; an unknown or non-boolean value fails before Terraform; absent means off
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_ce_hardening_flags_are_closed_boolean_and_default_off`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R014
+  source: WC-214 Canonical Requirement Index, R014 (reviewed draft CEH-R014)
+  observable_outcome: A valid `CSAM_DETECTED` (basis contains `C-061`, state `EXECUTED`, whitelisted content) writes the evidence row, the audit-sink record and the relationship stop, and returns the evidence id
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`AValidCsamDetectedEventRecordsEvidenceAndHaltsTheRelationship` in new `tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R015
+  source: WC-214 Canonical Requirement Index, R015 (reviewed draft CEH-R015)
+  observable_outcome: A `CSAM_DETECTED` with an extra key, a missing `C-061` basis, a wrong state or content over 2 KB is `INVALID_ARGUMENT` and stores nothing and halts nothing
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`AMalformedCsamDetectedEventIsRefusedAndStoresNothing` (theory), same file'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R016
+  source: WC-214 Canonical Requirement Index, R016 (reviewed draft CEH-R016)
+  observable_outcome: The Business Platform gateway sends the execute step with the exact envelope (`artifactId`, `artifactDigest`, `artifactStatus`, `approvalEvidenceId`, `scopeEvidenceId`, `approvalWindowHours`), `DcmCategory = DeterministicRequired`, `ApprovalType = CalendarAuthorized`, the server-read Decision Space version and the tenant header, and records no evidence
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`TheExecuteStepIsSentWithTheExactEnvelope` in `tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs` (existing, extended)'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R017
+  source: WC-214 Canonical Requirement Index, R017 (reviewed draft CEH-R017)
+  observable_outcome: With the guard on, `PublishAsync` calls the link lookup, `Check` and the CE execute step in that order **before** `connections.PublishAsync`; each refusal (no link, `APPROVAL_MISSING`, `SCOPE_CONFIRMATION_MISSING`, `SCOPE_CONFIRMATION_STALE`, `DIGEST_MISMATCH`, CE deny, CE unavailable, no window) leaves the fake connection with **zero** calls and the item not published; the existing guards still fire first
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublishIsRefusedBeforeTheProviderCallUnlessBothEvidenceRecordsVerify` (theory) in `tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R018
+  source: WC-214 Canonical Requirement Index, R018 (reviewed draft CEH-R018)
+  observable_outcome: 'With the guard off, `PublishAsync` is unchanged: the existing publish tests (exact approved version, authority, tested connection, sandbox, repair, failure) pass unmodified'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: the existing publish tests in `AgentOperationServiceTests.cs`, unchanged
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R019
+  source: WC-214 Canonical Requirement Index, R019 (reviewed draft CEH-R019)
+  observable_outcome: '`SetPublishAuthorityAsync` records grant and revoke as CE evidence with the real participant as actor and the server-read Decision Space version; a CE denial or outage leaves the stored authority unchanged; a revoke makes a pending `PublishAsync` refuse'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublishAuthorityChangesAreRecordedAsEvidenceAndFailClosed` in `AgentOperationServiceTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R020
+  source: WC-214 Canonical Requirement Index, R020 (reviewed draft CEH-R020)
+  observable_outcome: '`SaveSettingsAsync` refuses `PublishSandboxOnly = false` (`CE_EVIDENCE_VERIFICATION_REQUIRED`) unless the guard is on and a canary execute step with random evidence ids is **denied** by the CE; a CE that allows it, or is unreachable, keeps the limit on'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`TheSandboxLimitCannotBeLiftedUntilTheEngineVerifiesEvidence` (theory) in `AgentOperationServiceTests.cs`'
+  initial_state: new
+  dependencies: Founder authorization; the Constitutional Engine owner's named review before merge; pack F deliverables for story 4
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

@@ -36,6 +36,7 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [sa-plan.html](sa-plan.html) | Deliverables D1 to D5, pull request mapping, pending tasks, requests to the Enterprise Architect, slice plan S0 to S6 |
 | [sa-packs.html](sa-packs.html) | Build packs, one per mesh group: what exists, what is new, what each waits for, build order and the four gates before code |
 | [sa-review.html](sa-review.html) | Author review, critique review (compliance, technical, process, business), the Enterprise Architect single-pass session, and two simulation runs |
+| [HANDOVER-TO-PLATFORM-IT-EXPERT.md](HANDOVER-TO-PLATFORM-IT-EXPERT.md) | Onboarding note for the Platform IT Expert: fixed decisions, the nine slice Work Contracts (WC-212 to WC-220), how to work, when to stop, owed design items and what blocks production |
 | [doc.html](doc.html) | Viewer for repository documents (reference architecture, ADRs, Work Contracts); needs the repository served beside the pages, otherwise it links to GitHub. Data for the solution pages: `sa-data.js`, `sa-mesh-data.js`, `sa-common.js`, `sa.css` |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.
