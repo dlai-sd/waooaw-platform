@@ -63,6 +63,7 @@ class ToolDeclarations:
     """The one file PR admission and DMA's request builder both read (ADR-064 section 2)."""
 
     def __init__(self, document: Mapping[str, Any]) -> None:
+        self.document = dict(document)
         self._tools: dict[tuple[str, str, str], dict[str, bool]] = {}
         for entry in document.get("declarations", []):
             key = (entry["skillId"], entry["skillVersion"], entry["operation"])

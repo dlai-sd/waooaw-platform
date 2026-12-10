@@ -68,8 +68,10 @@ class ReferenceAdapter:
         stepper: StepHandler | None = None,
         output_guard: Callable[[AdapterInvocationEnvelopeV1, dict[str, Any]], None] | None = None,
         max_steps: int = DEFAULT_MAX_STEPS,
+        tool_declarations: dict[str, Any] | None = None,
     ) -> None:
         self._descriptor = descriptor
+        self._tool_declarations = tool_declarations or {"declarations": []}
         self._handler = handler
         self._now = now or (lambda: datetime.now(timezone.utc))
         # WC-212: an adapter that lists the tool-loop capability supplies the stepper that resumes an operation from its
@@ -86,6 +88,10 @@ class ReferenceAdapter:
 
     def describe(self) -> AdapterDescriptorV1:
         return self._descriptor
+
+    def tool_declarations(self) -> dict[str, Any]:
+        """The declarations carried in the admitted image; Professional Runtime admission reads this one document (ADR-064)."""
+        return self._tool_declarations
 
     def health(self) -> dict[str, str]:
         return {"schemaVersion": "1.0.0", "status": "READY"}

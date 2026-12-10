@@ -166,6 +166,10 @@ def create_app(
     async def describe() -> dict[str, Any]:
         return _wire(adapter.describe())
 
+    @app.get("/internal/v1/tool-declarations", dependencies=[Depends(require_professional_runtime)])
+    async def tool_declarations() -> dict[str, Any]:
+        return adapter.tool_declarations()
+
     @app.get("/internal/v1/health/ready", dependencies=[Depends(require_professional_runtime)])
     async def readiness() -> dict[str, str]:
         return adapter.health()

@@ -91,4 +91,5 @@ def create_adapter() -> ReferenceAdapter:
         _handle,
         stepper=SkillOperationRouter(registry, declarations, OPERATIONS),
         output_guard=OutputGuard(registry),
+        tool_declarations=declarations.document,
     )
