@@ -54,8 +54,8 @@ FD-2 binds the design as a working rule. Its constitutional reading is still the
 
 | # | Point | Founder-view analysis | Decision | Revisit when |
 |---|---|---|---|---|
-| FD-10 | Gateway form (REQ-02) | Fewest moving parts; every external call already passes the gateway library | **Keep the library form** (no sixth service). Observation tools run in Professional Runtime through it; media jobs run in AI Runtime beside inference; executors are gateway tools | Latency or isolation needs force a service |
-| FD-11 | Kill switch | The Founder must be able to stop one skill or one customer at once | **A platform setting per skill and per relationship**, checked by Professional Runtime before invoking and again at dispatch; toggled from the Founder operations area; takes effect within one invocation | None |
+| FD-10 | Gateway form (REQ-02, [ADR-063](../../../adr/ADR-063-platform-tool-gateway-form-and-executors.md) PROPOSED) | Fewest moving parts; every external call already passes the gateway library | **Keep the library form** (no sixth service). Observation tools run in Professional Runtime through it; media jobs run in AI Runtime beside inference; **executors are `ICustomerConnectionInterface` operations in Business Platform, not gateway tools** (corrected by the Enterprise Architect) | Latency or isolation needs force a service |
+| FD-11 | Kill switch (ADR-063) | The Founder must be able to stop one skill or one customer at once | **Business Platform data per skill and per relationship, toggled from the Founder operations area, not a deployment setting**; checked by Professional Runtime before invoking, at every loop step and at dispatch; **fails closed**; takes effect within one invocation | None |
 | FD-12 | Token custody | The custody experiment is running and hides the answer behind one interface | **Keep Key Vault behind `ICustomerConnectionInterface`** through AO-M1; callers see only the interface; decide the vault after the first Demo runs | AO-M1 review |
 | FD-13 | Skill catalogue authority (REQ-03) | Two catalogues invite drift | **The adapter manifest is the source**; the Business Platform table holds the copy admitted at assignment | Enterprise Architect finds a gap |
 | FD-14 | Skill completion kind (REQ-11) | Skills need models outside a conversation reply | **Approve** the second operation kind with composed, versioned layers and one-tier fallback. Layers L1 and L2 are the Founder's; L3 the domain owner's (the Founder until one exists); L4 drafted by the skill owner, **released only after the replay set passes** | A layer change causes a replay regression |
@@ -125,6 +125,8 @@ Founder acceptance required.
 | FA-9 | Ask the Business Architect to re-confirm the first image vendor, price and region (the register's GO for Imagen 4 Fast looks stale) and update the Go / No-Go register | The register is Founder-served |
 
 ## 5. What Proceeds Now
+
+**ADR numbers (all PROPOSED, 2026-12-10, awaiting the Founder):** FD-1 → ADR-062; FD-10, FD-11, FD-12 → ADR-063; FD-13 → ADR-064; FD-14 → ADR-065; FD-15 → ADR-066; FD-17 → ADR-067; FD-20 → ADR-068; FD-23 and the scanner → ADR-061. FD-2 is read in the EA memo (`dma-mesh-ea-batch-2-2026-12-10.md` section 4), pending acceptance and counsel. Exception-only approval (REQ-10) is deferred.
 
 With these decisions the groups that waited on them can be written: C (observation), G (executors, Instagram publish first), M
 (credit guard on the WC-170 spend chain), I (consent and policy), E (media), and J, B, L (inbox, context, ledger). They are WC-211.

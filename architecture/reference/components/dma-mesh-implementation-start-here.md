@@ -85,11 +85,13 @@ until the Founder authorizes values in a pull request.
 | `dma_instagram_publish_enabled`, `graph_api_version` (required, no code default) | G | off; required |
 | `dma_media_images_enabled`, `dma_media_uploads_enabled` (customer uploads; stays off until hash matching is qualified or counsel advises) | E | off; off |
 | `dma_inbox_enabled` | J | off |
-| `dma_kill_switch_skills`, `dma_kill_switch_relationships` | FD-11 | empty lists |
+| `dma_kill_switch_skills`, `dma_kill_switch_relationships` | FD-11 | **Not created** if ADR-063 is accepted: the kill switch is Business Platform data toggled from the Founder operations area (a deployment is not "one invocation") |
+
+**Platform Architect notes** ([record](dma-mesh-platform-architect-2026-12-10.md) section 6): the list above grows to about 24 keys once every pack's switches are counted (26 with the two kill-switch keys). Six keys are lists, a time window or a string, and the validator in `goal006_deployment_inputs.py` accepts only booleans, whole numbers and fixed word lists, so **new closed types come first** (infrastructure step I-0). `graph_api_version` is today a Terraform literal (`provider-credentials.tf` about line 51) with two more pins and a silent fallback; see [the draft Work Contract](dma-mesh-draft-wc-graph-version-move.md).
 
 ## 6. Infrastructure And Secrets The Packs Assume
 
-Each is a Founder-authorized item in its own Work Contract; none exists today unless stated.
+Each is a Founder-authorized item in its own Work Contract; none exists today unless stated. **Sequence (Platform Architect section 9):** I-0 settings machinery; I-1 Thread Catalog rows (all `PENDING_FOUNDER_AUTH`); I-2 scheduler second Worker on `scheduler-queue` (Demo only: Temporal exists only there); I-3 registry rows; I-4 fetch worker in its own environment, subnet and NSG; I-5 asset store; I-6 Content Safety; I-7 Graph version move (before **2027-01-21**); I-8 Temporal Cloud wiring (before any UAT); I-9 production hardening. Cost check: about ₹2,000 a month of private endpoints on Demo, against a ₹10,000 ceiling (indicative, unverified).
 
 | Need | Pack | Note |
 |---|---|---|

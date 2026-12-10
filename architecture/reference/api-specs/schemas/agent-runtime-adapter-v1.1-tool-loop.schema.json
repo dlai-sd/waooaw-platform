@@ -70,7 +70,8 @@
         "promptLayers": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["L1", "L2", "L4"],
+          "required": ["L4"],
+          "description": "L1 and L2 are optional echoes: Business Platform chooses them and refuses a value that differs (ADR-064). L3 and L4 are pinned by the skill version.",
           "properties": {
             "L1": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },
             "L2": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },

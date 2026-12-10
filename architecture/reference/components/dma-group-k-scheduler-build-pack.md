@@ -11,6 +11,22 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group K, TB-10; [dma-group-f-approvals-build-pack.md](dma-group-f-approvals-build-pack.md); ADR-015 (Temporal), ADR-018; `architecture/reference/temporal-workflow-definitions.md`; `product/ae02-real-work-solution-contract.md` DC-4 |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **15.3 answered:** the scheduler gets its **own `scheduler-queue`** and a second `Worker` inside the Professional Runtime app. No new Azure resource. The Temporal server exists only on Demo; Temporal Cloud wiring for UAT and Production is absent from Terraform, so the scheduler is a **Demo-only build** until that is wired (before any UAT) | Platform Architect P1 |
+| U2 | **Fire time with a late or absent worker**: due timers fire together after an outage, so dispatch **re-checks the quiet window, the daily cap and the gap**, not only binding, readiness and stop. Temporal retries are **off** on the dispatch activity | Platform Architect P5 |
+| U3 | **A 72-hour sleeping workflow must be proven on Demo** (the dev dynamic config shows a 24 hour cap, unconfirmed); set the workflow's own run timeout explicitly | Platform Architect P4 |
+| U4 | ADR-015's $25 per namespace premise looks stale (about $100 on current price pages, secondary); EA and Founder decide before UAT | Platform Architect P3 |
+| U5 | Add requirements GK-R020 to GK-R022 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GK-R020 | After a simulated outage, a due slot inside the quiet window is not published | dispatch test, Docker |
+| GK-R021 | The dispatch activity has retries off | workflow policy test, Docker |
+| GK-R022 | A workflow sleeping 72 hours is not terminated | Demo qualification (INST-010) |
+
 ## 2. Purpose And Boundary
 
 Once the owner has approved the exact version (group F), something must decide **when** it goes out, inside daily caps and

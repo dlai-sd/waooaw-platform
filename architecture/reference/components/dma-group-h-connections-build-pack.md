@@ -11,6 +11,19 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group H, TB-2; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md); `architecture/reference/security/customer-connection-custody-decision-2026-11-26.md`; WC-149, WC-174, WC-199 |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **Custody**: the connection record stays the `ProviderCustodyConnectionInterface` Key Vault custody. Add a **termination purge test** and a **swap-custody test**; the keep-or-exit custody decision is taken before `PublishSandboxOnly` is lifted for any pilot owner | ADR-063 section 6 |
+| U2 | **The Meta connection needs a scope-extension step** before Instagram works (pack G section 1a U1); this pack owns the re-consent screen text and the "needs upgrade" health state | IT Expert facts |
+| U3 | Add requirements GH-R020 to GH-R021 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GH-R020 | Terminating a hire purges the customer's provider secrets and connection rows for that relationship | termination test, .NET Docker runner |
+| GH-R021 | Swapping the custody backend keeps every connection readable through the same interface | contract test, .NET Docker runner |
+
 ## 2. The Finding That Shapes This Pack
 
 Connections are largely built. The owner already connects, tests, revokes and publishes through

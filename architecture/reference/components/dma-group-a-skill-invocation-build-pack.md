@@ -13,6 +13,25 @@
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) sections 3 to 6, [dma-platform-mesh-adr-requests.md](dma-platform-mesh-adr-requests.md) REQ-01, ADR-049, ADR-059, ADR-046 |
 | Machine contract | [agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml](../api-specs/agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml) and [schema](../api-specs/schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json) |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+The Enterprise Architect drafted the binding records ([ADR-062](../../../adr/ADR-062-professional-runtime-sole-caller-and-adapter-tool-loop.md) to ADR-068, all PROPOSED). Changes to this pack, in order of importance:
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **Binding record is ADR-062** (PROPOSED). The pinned schema version is the first request's `schemaVersion`; "required tool" means admission only against a `tool-loop` adapter; **no runtime downgrade**. The closed nine-tool catalogue changes only by an ADR-062 addendum; a tool request is never authority | EA batch 2, ADR-062 |
+| U2 | **`tool-loop` stays off in UAT and Production** until the Professional Runtime leg is on mutual TLS (ADR-059's recorded deviation) | ADR-062 condition 1 |
+| U3 | `llm.complete`: **L1 and L2 are chosen by Business Platform, not by the skill.** `LlmCompleteArgs.promptLayers.L1` and `L2` become optional echoes that BP must equal; L3 and L4 are pinned by the skill version | ADR-064, EA finding F-1 |
+| U4 | Declared tools are read from `tool-declarations.v1.json` **inside the admitted image** through the manifest, never from repository text | ADR-064 |
+| U5 | The **kill switch is checked at the start and at every step**, fail closed; `tool-results` acknowledgement deadline 5 seconds | ADR-063, ADR-062 |
+| U6 | Add requirements GA-R017 to GA-R019 (below) | EA batch 2 |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GA-R017 | The capability `tool-loop` is refused in UAT and Production while the PR leg is not on mutual TLS | settings and admission test, Docker |
+| GA-R018 | Version negotiation: the pinned schema version is the first request's; a required tool against a non-`tool-loop` adapter is refused at admission; no runtime downgrade | negotiation matrix test, Docker |
+| GA-R019 | A kill switch set mid-loop stops the loop at the next step, fail closed | orchestrator test, Docker |
+
 ## 2. Purpose
 
 DMA is a separate private image. Professional Runtime (PR) is its only caller. Today the platform reads what a skill needs

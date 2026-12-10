@@ -11,6 +11,21 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 9; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-15, FD-16; ADR-034; C-088 to C-091, C-043, C-051; `product/ae02-real-work-solution-contract.md` DC-6; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md) |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | Binding record is **ADR-066** (PROPOSED). A **late settlement** (usage that settles after the allowance is spent) is absorbed by the platform, never charged to the customer | EA batch 2 |
+| U2 | **Top-up contents are derived** from the price so the 55% floor holds; the 25% price is the rule, the contents are the output (C-089) | ADR-066 |
+| U3 | The unit list includes **`boost.included_spend`**. A credit top-up **never funds ad spend** | ADR-066 |
+| U4 | Add requirements GM-R020 to GM-R022 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GM-R020 | A late settlement over the allowance is booked as platform cost, not to the customer | settle test, .NET Docker runner |
+| GM-R021 | Top-up contents recompute from the plan price and fail the build if margin would fall under the floor | calculator test, Docker |
+| GM-R022 | A credit top-up cannot be used by the boost executor | guard test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 The mesh asked for a "credit guard" with estimate, reserve, commit and release. **The Billing Engine (WBE) already has it, twice**,

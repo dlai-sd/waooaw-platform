@@ -11,6 +11,20 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) sections 11, 12; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-21, FD-22, FD-23; packs A, C, F, G; `product/ae02-real-work-solution-contract.md` DC-4, DC-5; C-034, C-048, C-049, C-056(5), C-063 |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | Ledger rows are append-only **with a deletion record** for purge and erasure; ADR-068 applies to the contact data kept here | EA batch 2 |
+| U2 | Rows derived from Google data are tagged **`google_derived`** and can be purged by tag | EA batch 2 / BA vendor session |
+| U3 | Test fixtures are synthetic or consented only | EA batch 2 |
+| U4 | Add requirements GB-R020 to GB-R021 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GB-R020 | Purge by `google_derived` tag removes tagged rows and writes a deletion record | purge test, Docker |
+| GB-R021 | An erasure never rewrites a ledger row; it appends a deletion record | ledger test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 The mesh blueprint pictured a new "customer context store with provenance" (group B). **It is mostly built** inside the Agent

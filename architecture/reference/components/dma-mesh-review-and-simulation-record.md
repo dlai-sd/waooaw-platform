@@ -39,7 +39,7 @@ the affected pack is built, C improves clarity. Status: Fixed here, or Open with
 | CR-1 | REQ-10 to REQ-13 were raised inside packs but absent from the ADR request list, so the Enterprise Architect had no single list | B | **Fixed**: added with corrections to REQ-02, 04, 06, 07 |
 | CR-2 | Switch names used a style (`mediaImages`) that breaks the settings policy S1 to S9 (data in `feature_settings`, default-off keys, per-environment mapping) | B | **Fixed**: all renamed to `dma_*` keys; the start-here page lists them and the S6 steps |
 | CR-3 | The packs did not say what authorizes code | A | **Fixed**: start-here section 2 states the four gates, including the requirement ledger and the Founder's session authorization |
-| CR-4 | FD-2 treats the included boost as inside C-056 as a working rule, but the reading of a ratified claim is not the Chief Solution Architect's | A | **Open**, Enterprise Architect and counsel; boost executors stay held |
+| CR-4 | FD-2 treats the included boost as inside C-056 as a working rule, but the reading of a ratified claim is not the Chief Solution Architect's | A | **Partly closed**: the EA memo (section 4) reads it inside C-056 for all six duties, boost through the customer wallet as a WAOOAW grant; legal and tax points stay with counsel; boost executors stay held |
 | CR-5 | The decisions were taken under delegation; a decision record should show the Founder's confirmation | C | **Open**, Founder confirms on review of the pages (the record says reversible) |
 | CR-6 | The reference document's owner and seam columns disagreed with the code the packs read | B | **Fixed**: section 5.1 of the reference lists each correction and says the pack governs |
 | CR-7 | FD-7 used the marketing-message rate for the owner digest; the digest is a utility message | C | **Fixed**: about ₹3.5 a month as utility (₹26 as marketing); the decision stands because it is conservative |
@@ -61,8 +61,8 @@ the affected pack is built, C improves clarity. Status: Fixed here, or Open with
 | CR-18 | The Instagram posting rhythm (the profiling headline case) had no permitted source; public reads are unverified | A | **Fixed**: source `instagram.connected_media` added from the existing `InstagramAdapter`; without a connection the rhythm is "not observed" |
 | CR-19 | The coded lead enum disagrees with contract 7.5 | B | **Open by design**: pack J's first task; the contract governs |
 | CR-20 | Whether the publication contract's intent table exists in code is unknown | C | **Open by design**: pack G first task |
-| CR-21 | Instagram limits (caption length, media sizes, daily limit) and the Graph version are unverified or near expiry | B | **Open**: re-read at build time; REQ-08 under its own Work Contract |
-| CR-22 | The scheduler's Temporal capacity and task queue are undecided | C | **Open**, Platform Architect (pack K 15.3) |
+| CR-21 | Instagram limits (caption length, media sizes, daily limit) and the Graph version are unverified or near expiry | B | **Partly closed (IT Expert facts)**: limits fetched 2026-12-10 and carried into pack G 1a U4; Graph target v27.0 (v21.0 expires 2027-01-21); draft Work Contract exists; Meta pages disagree on the daily limit (50 vs 100), read the live quota |
+| CR-22 | The scheduler's Temporal capacity and task queue are undecided | C | **Closed in design (Platform Architect)**: own `scheduler-queue` and second Worker; Demo only until Temporal Cloud is wired; 72-hour sleep must be proven (pack K 1a) |
 
 ### 3.3 Process
 
@@ -85,8 +85,8 @@ the affected pack is built, C improves clarity. Status: Fixed here, or Open with
 | CR-32 | The two-minutes-a-day owner target is unproven | C | **Open**: pilot measures it; FD-3 names the trigger |
 | CR-33 | **FD-23 derived `SCOPE_CONFIRMATION` from the standing `PublishAuthority`, which would mint a false evidence record** (a boolean with no digest, Decision Space version, target or evidence) and merge the two decisions DC-3 keeps apart | A | **Fixed** by the Enterprise Architect session (REQ-12): scope is a separate per-artifact owner act; packs F, K, G and the decision record corrected |
 | CR-34 | The Constitutional Engine `ArtifactBindingEvaluator` accepts any two distinct GUIDs and verifies no evidence; `AgentOperationService.PublishAsync` calls neither `Check` nor the CE | A | **Open**, CE-1 and CE-2 under a new Work Contract; **required before the sandbox limit is lifted** |
-| CR-35 | The register's GO for Imagen 4 Fast looks stale: the model appears discontinued | B | **Open**, Business Architect and Founder (pack E 14.6) |
-| CR-36 | `CSAM_DETECTED`, which C-061 says the platform produces, does not exist in the Constitutional Engine; C-061's cost note understates the scan price about tenfold | B | **Open**, CE-3; cost note is the Founder's to correct |
+| CR-35 | The register's GO for Imagen 4 Fast looks stale: the model appears discontinued | B | **Closed in design (Business Architect)**: Imagen 4 is retired; Vertex `gemini-3.1-flash-lite-image` recommended (about ₹3.6 an image, global processing); the Founder accepts vendor, price and processing region |
+| CR-36 | `CSAM_DETECTED`, which C-061 says the platform produces, does not exist in the Constitutional Engine; C-061's cost note understates the scan price about tenfold | B | **Closed in design (EA section 5)**: `CSAM_DETECTED` specified; built under the CE-hardening Work Contract draft; cost note is the Founder's to correct |
 
 Totals: 36 findings; 20 fixed in this pass, 3 accepted or open by design, 13 open with an owner. None of the open items blocks the
 first slice except the Enterprise Architect's ADRs (gate 2); CR-34 blocks lifting the sandbox limit.
@@ -183,6 +183,22 @@ All of the session's recommended pack and record changes were applied in this pa
 CR-34 (the evaluator verifies no evidence; `PublishAsync` does not call `Check` or the CE) and CR-35 (the Imagen vendor appears
 discontinued). The session also disclosed one empty host `python3` call (no script, no file touched); the same applies to one
 `python3 --version` call earlier in this work. Neither executed a check.
+
+## 7a. Four Further Office Sessions (2026-12-10, batch 3)
+
+Enterprise Architect (ADR-062 to ADR-068), Business Architect (image vendor), Platform Architect (infrastructure), Platform IT Expert (facts, docs only). New findings, all recorded in the packs ("1a" sections):
+
+| # | Finding | Class | Status |
+|---|---|---|---|
+| CR-37 | **The built Meta connection requests three Page scopes only**, so Instagram publish and read are unreachable until a scope-extension step and the tester app | A | **Open**, new first Work Component of pack G |
+| CR-38 | Pack G's "single-use 15-minute" image URL was unproven; rewritten as multi-fetch | B | Fixed |
+| CR-39 | Missing Instagram rules (JPEG only, caption and hashtag limits, 400 containers a day, Page Publishing Authorization, `config_issue`, AI flag, permalink read) | B | Fixed in pack G |
+| CR-40 | Executors were described as gateway tools; ADR-063 makes them `ICustomerConnectionInterface` operations in Business Platform | B | Fixed (pack G, decision record FD-10) |
+| CR-41 | The stop switch was a deployment setting; a deployment is not "one invocation" | B | Fixed (Business Platform data, FD-11) |
+| CR-42 | Fire time after an outage: due timers fire together, so dispatch re-checks quiet window, cap and gap | B | Fixed (pack K) |
+| CR-43 | ADR-015's Temporal Cloud price looks stale and Cloud wiring is absent from Terraform | C | **Open**, EA and Founder before any UAT |
+| CR-44 | The fetch worker's token authentication departs from ADR-049 mutual TLS | A | **Open**, EA and Security Architect |
+| CR-45 | A policy-service outage must be a system hold the owner cannot approve away | B | Fixed (pack I, ADR-067) |
 
 ## 8. Outstanding After This Pass
 

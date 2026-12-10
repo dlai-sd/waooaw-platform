@@ -11,6 +11,18 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 8.1, TB-2, TB-12; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-10, FD-15, FD-19, FD-21, FD-22; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md); ADR-042; WC-199 |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **`instagram.connected_media` is not reachable today.** The read code exists, but the Meta connect flow requests only three Page scopes (`MetaConnectionOptions.Scopes`, `src/business-platform/Services/MetaGraphClient.cs` line 17) and never `instagram_basic`, so no stored connection carries it. Treat the source as **"read code exists; needs the scope-extension step, owner re-consent and the tester app"**. Section 4 row corrected below. The extra permissions are `pages_read_engagement` or `pages_show_list`, plus `ads_management` or `business_management` when the Page role came through a Business Manager; Advanced Access needs App Review and Business Verification | IT Expert facts C1, C2 |
+| U2 | **Business Discovery is an official route** for other professional accounts, but not a no-login read: it needs the owner's connected professional account and a reviewed `instagram_manage_insights`. No-login public reads and `facebook.page_public` stay unverified. 14.1 is answered in part | IT Expert facts C3, C4 |
+| U3 | **The customer-named URL fetch runs in an AI Runtime route behind a private endpoint, never in PR or BP**, in an **egress-restricted app in its own Container Apps environment and subnet** (the shared subnet's network rules allow Internet outbound and cannot be restricted). It has no secrets; address validation lives in the app and the network rules are the backstop. Authentication from PR is a signed token, which departs from ADR-049's mutual TLS and needs the Enterprise Architect and Security Architect to accept it | ADR-063 section 3; Platform Architect request 2 |
+| U3b | The Places call runs in Business Platform, not PR; the key is the registry row `provider-google-places` | Platform Architect 11.3 |
+| U4 | Sources are provider-registry rows with `provider_kind: observation` and a `source_policy` | ADR-063 section 2 |
+| U5 | GC-R015 passes against a fake client; the live path waits for the scope step | IT Expert facts C5 |
+| U6 | Add requirement GC-R016: a registry row without the `instagram_basic` scope returns `scope_missing`, and the scope-extension step (own Work Component) is a prerequisite for any live Instagram read | this update |
+
 ## 2. The Finding That Shapes This Pack
 
 Two parts of the mesh's "observation gateway" already exist, and one risk was missing.
@@ -44,7 +56,7 @@ the Go / No-Go register and the repository, not from the brainstorm.
 | Source | Status | First build? | Note |
 |---|---|---|---|
 | `youtube.public` | Exists (WC-199) | Yes, wrap the existing service | Platform key; public counts only |
-| `instagram.connected_media` | **Exists** (WC-199): `InstagramAdapter.ReadLatestAsync` and `IMetaGraphClient.ReadInstagramMediaAsync` read the media of the business account the **owner connected**; needs the `instagram_basic` scope (the tester app for named testers until Meta review) | Yes, wrap the existing adapter | This is how the Instagram posting rhythm of the profiling case is observed in the pilot: from the owner's own connection, not from a public read. Without a connection the rhythm is "not observed", never guessed |
+| `instagram.connected_media` | **Read code exists (WC-199); not reachable until the scope-extension step** (section 1a U1): `InstagramAdapter.ReadLatestAsync` and `IMetaGraphClient.ReadInstagramMediaAsync` read the media of the business account the **owner connected**; needs the `instagram_basic` scope (the tester app for named testers until Meta review) | Yes, wrap the existing adapter | This is how the Instagram posting rhythm of the profiling case is observed in the pilot: from the owner's own connection, not from a public read. Without a connection the rhythm is "not observed", never guessed |
 | `google.place_public` | GO in the register (Places API with an API key) | Yes | Store `place_id` long-term; other content at most 30 days; no cross-customer comparison |
 | `site.audit` | Feasible; own fetch of a public URL | Yes, behind the section 7 controls | Speed, pages, mobile, contact path; respects robots rules |
 | `google.business_profile` | Needs the owner's connection and Google access approval | No | After Google review and a pilot profile older than 60 days |
@@ -156,6 +168,7 @@ row is missing).
 | GC-R013 | Sources marked unverified in section 4 are not selectable in any environment | registry test, Docker |
 | GC-R014 | Profiling replay: public presence read (Places and site audit fixtures) feeds `enrich_public_footprint`, and a Said-versus-Observed gap appears with both facts | acceptance replay, Docker |
 | GC-R015 | `instagram.connected_media` reads only the owner's connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED` | adapter test with a fake Graph client, Docker |
+| GC-R016 | A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read | adapter test, Docker |
 
 ## 12. Conformance Cases Carried Unchanged
 

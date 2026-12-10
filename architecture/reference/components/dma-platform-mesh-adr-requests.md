@@ -30,6 +30,8 @@ may need a new decision.
 
 ## 3. The Requests
 
+**Status after the Enterprise Architect's second session (2026-12-10):** REQ-01 → ADR-062, REQ-02 → ADR-063, REQ-03 → ADR-064, REQ-11 → ADR-065, REQ-04 → ADR-066, REQ-06 → ADR-067, REQ-07 → ADR-068 (all PROPOSED, awaiting the Founder). REQ-05 answered by an interpretation memo (inside C-056; counsel for legal and tax). REQ-10 deferred (not an ADR). REQ-12 and REQ-13 answered earlier (ADR-061). REQ-08 pins: Graph v27.0, fallback v25.0 (see the draft Work Contract). REQ-09 unchanged.
+
 Each request states the decision needed, why the existing text is not enough, the options, this office's recommendation (a
 recommendation, not a decision), what it blocks, and the owner.
 

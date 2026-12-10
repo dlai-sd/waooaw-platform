@@ -11,6 +11,15 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group D and TB-5, TB-13; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md) tool `llm.complete`; ADR-029 (Amendment 2, hosted model binding), ADR-042, ADR-034; `api-specs/conversation-generation.openapi.yaml` |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | Binding record for this pack's inference kind is **ADR-065** (PROPOSED, Amendment 3 to ADR-029). The kind stays **disabled until the PII scrub step is confirmed or built** (C-078); a missing layer pin fails closed | EA batch 2 |
+| U2 | **BP chooses L1 and L2**; L3 and L4 are pinned by the skill version; an L4 release needs the replay report (ADR-064). Section 4 D3 and the `LlmCompleteArgs` schema follow | ADR-064, EA finding F-1 |
+| U3 | Open decision 13.1 (REQ-11) is closed by ADR-065 pending the Founder's acceptance | EA batch 2 |
+| U4 | Add requirement GD-R014: a skill that sends `L1` or `L2` different from the BP-chosen versions is refused | this update |
+
 ## 2. The Finding That Shapes This Pack
 
 The mesh blueprint pictured group D as a new "inference gateway" calling `GovernedInferenceToolGateway.generate`. The repository
@@ -131,6 +140,7 @@ system prompt. A skill manifest names its layers by `name@version`; an unpinned 
 | GD-R011 | The existing conversation reply path is unchanged | existing WC-134 suite stays green, Docker |
 | GD-R012 | Layer publish is Founder-only; a credential-looking layer text is refused | BP controller tests, Docker |
 | GD-R013 | The inference tool in a replayed profiling walkthrough returns text with a named model and cost, with no live provider (fake provider) | acceptance replay, Docker |
+| GD-R014 | A skill that sends `L1` or `L2` different from the BP-chosen versions is refused | prompt layer test, Docker |
 
 ## 11. Conformance Cases Carried Unchanged
 

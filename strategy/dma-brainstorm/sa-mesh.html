@@ -13,6 +13,11 @@ pre{background:rgba(148,163,184,.1);padding:14px 16px;border-radius:10px;overflo
 .tag{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10.5px;font-weight:800;margin-right:4px}
 .ex{background:rgba(74,222,128,.2);color:#4ade80}.nw{background:rgba(250,204,21,.2);color:#facc15}
 ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{background:rgba(148,163,184,.15);color:#e2e8f0;border:1px solid rgba(148,163,184,.35);border-radius:50px;padding:3px 11px;font-size:12.5px;cursor:pointer;margin:2px}
+.chip.on{background:rgba(250,204,21,.25);border-color:#facc15;color:#fff}
+.detail{margin-top:12px;padding:14px 16px;border-radius:10px;background:rgba(148,163,184,.08)}
+.detail td{vertical-align:top}
 </style>
 </head>
 <body>
@@ -24,10 +29,20 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 </header>
 <div class="warn"><b>Built on your approval of the recommendations (10 Dec 2026):</b> Professional Runtime is the only caller of DMA, and DMA asks for what it needs through a tool loop (REQ-01 option A). <span class="tag ex">exists</span> means found in the repository on 10 Dec 2026 and verified by path; <span class="tag nw">new</span> is a proposal for the per-group designs. Class names are working names and an Enterprise Architect ADR must accept the call path before any code. No implementation is authorized.</div>
 
-<h2 class="sh">1 · The picture</h2>
-<p class="lead">Every arrow into DMA comes from Professional Runtime. DMA has no outbound path, no credentials and no provider call (rules TB-1, TB-2, TB-8). Letters are the 14 API groups. Pick a group to light it up.</p>
-<div class="panel"><select id="pick"><option value="">All groups</option></select> <span id="pickinfo" style="color:#94a3b8;font-size:13px;margin-left:10px"></span>
-<svg id="svg" viewBox="0 0 1200 700" role="img" aria-label="Mesh picture"></svg></div>
+<h2 class="sh">1 · The picture, with drill-down</h2>
+<p class="lead">Every arrow into DMA comes from Professional Runtime. DMA has no outbound path, no credentials and no provider call (rules TB-1, TB-2, TB-8). Letters are the 14 API groups. <b>Click</b> a box, an arrow or a group letter to open its interface, API, classes, build pack and records. <b>Filter</b> to dim everything else: by group, runtime, delivery slice, how much is built, or a step of the worked journey (filters combine).</p>
+<div class="panel">
+<div class="bar"><select id="pick"><option value="">All groups</option></select>
+<select id="f-rt"></select><select id="f-sl"></select><select id="f-st"></select><select id="f-step"></select>
+<button id="reset" class="chip">Reset</button> <span id="count" style="color:#94a3b8;font-size:13px"></span></div>
+<svg id="svg" viewBox="0 0 1200 700" role="img" aria-label="Mesh picture"></svg>
+<div id="chips" style="margin-top:8px"></div>
+<div id="detail" class="detail"></div></div>
+
+<h2 class="sh">1b · Slice and dice</h2>
+<p class="lead">The same 14 groups regrouped by one question. Pick how to cut them; click a group to drill down above.</p>
+<div class="panel"><select id="by"><option value="sl">By delivery slice (S0 to S6)</option><option value="rt">By runtime</option><option value="st">By how much is built</option><option value="adr">By the record to accept (ADR)</option><option value="step">By step of the worked journey</option></select>
+<div id="bucket" style="margin-top:10px"></div></div>
 
 <h2 class="sh">2 · How DMA works with the platform: the tool loop</h2>
 <p class="lead">DMA never calls out. When a skill needs something, it says so in its answer; Professional Runtime does it, with its own identity, and calls DMA again with the result. Steps 1 and 5 use the existing adapter routes; steps 2 and 4 are the adapter 1.1 extension of <code>agent-runtime-adapter-v1.openapi.yaml</code>.</p>
@@ -72,6 +87,12 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 <li><b>Executors (G):</b> they are operations on the existing connection interface run from the Agent Operation publish path in Business Platform, not Professional Runtime workflows. Instagram media publishing is the new part.</li>
 <li><b>Notifications (N):</b> they use the one alert policy that already exists (quiet hours 23:00 to 06:00).</li>
 <li><b>Wire operations (A):</b> the wire operation stays the domain operation; the six steps are internal phases.</li></ul></div>
+<div class="dec"><b>What the four office sessions changed (10 Dec 2026, batch 3).</b>
+<ul class="t" style="margin-top:6px"><li><b>Instagram is not reachable yet (G, C):</b> the built Meta connection asks for three Page scopes only, so a scope-extension step and the tester app come first.</li>
+<li><b>Executors (G):</b> operations on the connection interface in Business Platform, not gateway tools (ADR-063, proposed).</li>
+<li><b>Images (E):</b> Imagen 4 is retired; the recommended vendor is Vertex gemini-3.1-flash-lite-image, about ₹3.6 an image, processed outside India. Your decision.</li>
+<li><b>Scheduler (K):</b> its own queue; Demo only until Temporal Cloud is wired for UAT.</li>
+<li><b>Stop switch:</b> Business Platform data you toggle from the operations area, not a deployment setting.</li></ul></div>
 <p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
 </div>
 <script src="skills-data.js"></script>
@@ -81,27 +102,7 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 <script>
 $('nav').innerHTML=nav('sa-mesh.html');
 const M=MESH, gById=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
-function draw(sel){
- const on=g=>!sel||g===sel;
- let h='<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#94a3b8"/></marker></defs>';
- M.BOXES.forEach(b=>{
-  h+='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="12" fill="'+b.c+'" fill-opacity=".22" stroke="'+b.c+'" stroke-width="2"/>';
-  h+='<text x="'+(b.x+14)+'" y="'+(b.y+24)+'" fill="#fff" font-size="15" font-weight="700">'+b.t+'</text>';
-  const words=b.s.split(' · ');let line='',y=b.y+46;const max=b.w>600?150:Math.floor(b.w/7.2);
-  words.forEach(w=>{if((line+w).length>max){h+='<text x="'+(b.x+14)+'" y="'+y+'" fill="#cbd5e1" font-size="12.5">'+line+'</text>';y+=17;line=''}line+=(line?' · ':'')+w});
-  h+='<text x="'+(b.x+14)+'" y="'+y+'" fill="#cbd5e1" font-size="12.5">'+line+'</text>';
- });
- M.ARROWS.forEach(a=>{
-  const p=a[3];const hit=!sel||a[2].split(/[\s:]+/).includes(sel);
-  h+='<line class="ln" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar)" opacity="'+(hit?1:.18)+'" '+(hit&&sel?'stroke="#facc15" stroke-width="3.5"':'')+'/>';
-  if(a[2])h+='<text x="'+((p[0]+p[2])/2+8)+'" y="'+((p[1]+p[3])/2+(p[1]===p[3]?-8:4))+'" fill="#facc15" font-size="13" font-weight="700" opacity="'+(hit?1:.25)+'">'+a[2]+'</text>';
- });
- h+='<text x="30" y="700" fill="#64748b" font-size="12">DMA has no arrow out: it answers PR with WAITING_TOOLS and PR does the work.</text>';
- $('svg').innerHTML=h;
- const g=gById[sel];$('pickinfo').textContent=g?g.id+' · '+g.n+' · owner: '+g.owner:'';
-}
 SA.GROUPS.forEach(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.id+' · '+g.n;$('pick').appendChild(o)});
-$('pick').onchange=()=>{draw($('pick').value);document.querySelectorAll('#grp tr').forEach(r=>r.style.display=(!$('pick').value||r.dataset.g===$('pick').value)?'':'none')};
 $('loop').innerHTML=M.LOOP.map(l=>'<tr><td><b>'+l[0]+'</b></td><td>'+l[1]+'</td><td><code>'+l[2]+'</code></td><td>'+l[3]+'</td><td>'+l[4]+'</td></tr>').join('');
 const li=a=>'<ul class="t">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 $('grp').innerHTML=SA.GROUPS.map(g=>{const d=M.GROUPS[g.id];return '<tr data-g="'+g.id+'"><td><b>'+g.id+'</b> · '+g.n+'<br><span style="color:#94a3b8">'+g.today+'</span></td><td><code>'+d.iface+'</code></td><td>'+li(d.api.map(x=>x.replace(/^NEW /,'<span class="tag nw">new</span>')))+'<span style="color:#94a3b8">Spec: '+d.spec+'</span></td><td>'+d.where+'</td><td><span class="tag ex">exists</span>'+li(d.ex)+'<span class="tag nw">new</span>'+li(d.nw)+'</td><td>'+(g.reqs.length?g.reqs.map(reqLink).join(' '):'none')+'</td></tr>'}).join('');
@@ -125,7 +126,7 @@ $('cm').textContent=
 '  Owner act 1 ► ApproveAsync ► artifact + APPROVAL        Owner act 2 ► ConfirmScopeAsync ► SCOPE_CONFIRMATION (this account, this time)\n'+
 '  SlotPlanner* ► SchedulerWorkflow* ► publish-due ► PreflightChain* ► Check + CE ► ICustomerConnectionInterface.PublishMediaAsync* (key never leaves BP)\n'+
 '        ► receipt ► ResultEventPublisher* ► /internal/v1/real-work/events ► ImprovementLedgerService* ► next invocation (L5)';
-draw('');
 </script>
+<script src="sa-mesh-view.js"></script>
 </body>
 </html>

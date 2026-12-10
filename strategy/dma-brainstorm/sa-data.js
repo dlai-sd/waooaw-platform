@@ -213,7 +213,7 @@ SA.BUILD_ORDER=[
 // Deliverables now.
 SA.DELIVERABLES=[
  {id:'D1', t:'Promotion into reference architecture and ADR requests', st:'review', pr:'716', wc:'WC-208', doneWhen:'Each item is in architecture/reference/ or has a raised ADR request', note:'Written; PR #716 open and green. Corrections after the build packs are in WC-211.', docs:['ref','req','wc208']},
- {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'All 14 groups have a build pack: 13 files, 213 requirements, each with a test, plus the closed tool arguments. The Enterprise Architect session has answered REQ-12 and REQ-13. Committed locally, not yet pushed.', docs:['eadec','adr061','packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','schema','overlay']},
+ {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'All 14 groups have a build pack: 13 files, 243 requirements, each with a test, plus the closed tool arguments. The Enterprise Architect session has answered REQ-12 and REQ-13. Committed locally, not yet pushed.', docs:['eadec','adr061','packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','schema','overlay']},
  {id:'D3', t:'Reuse map: which existing seam each group extends and what is new', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'No group builds what already exists', note:'Every pack opens with what exists (verified by path) and what is new; summarized on the packs page.', docs:['review']},
  {id:'D4', t:'Slice plan S0 to S6 with Work Components, tests, Docker path, Founder gates', st:'part', pr:'', wc:'one per Work Component', doneWhen:'Each contract names its tests, its Founder gate and its rollback', note:'Build order and gates are written (start-here). The per-slice Work Contracts are written when each slice is authorized.', docs:['start']},
  {id:'D5', t:'Production readiness: what is declared but not provisioned, secrets, outside gates', st:'plan', pr:'', wc:'not yet numbered', doneWhen:'A dated list of what blocks production, each with an owner', note:'Infrastructure and outside gates are listed in start-here; dates need your inputs.', docs:['start']}
@@ -356,3 +356,91 @@ SA.REVIEW={
   ['Starter',701,1838,999,17],['Runner',1226,3215,1999,28],['Winner',1776,4657,3499,40]
  ]
 };
+
+/* ================================================================================================================
+   AFTER THE FOUR OFFICE SESSIONS (10 Dec 2026, batch 3). Enterprise Architect (ADR-062 to ADR-068), Business Architect
+   (image vendor), Platform Architect (infrastructure) and Platform IT Expert (Meta facts) each answered in one pass.
+   Everything below overrides the data above.
+   ================================================================================================================ */
+Object.assign(SA.DOCS,{
+ adr062:{t:'ADR-062 Professional Runtime sole caller and adapter tool loop (PROPOSED)', f:'adr/ADR-062-professional-runtime-sole-caller-and-adapter-tool-loop.md'},
+ adr063:{t:'ADR-063 Platform tool gateway form, executors, stop switch and custody (PROPOSED)', f:'adr/ADR-063-platform-tool-gateway-observation-media-executors-kill-switch-custody.md'},
+ adr064:{t:'ADR-064 Skill unit standard and catalogue authority (PROPOSED)', f:'adr/ADR-064-skill-unit-standard-and-catalogue-authority.md'},
+ adr065:{t:'ADR-065 Skill completion, the second inference kind (PROPOSED)', f:'adr/ADR-065-skill-completion-second-inference-operation-kind.md'},
+ adr066:{t:'ADR-066 Credit guard, estimate, ladder, expiry, balance and top-up (PROPOSED)', f:'adr/ADR-066-credit-guard-estimate-ladder-expiry-balance-and-top-up.md'},
+ adr067:{t:'ADR-067 Consent and policy checks before approval (PROPOSED)', f:'adr/ADR-067-consent-and-policy-checks-before-approval-ce-final-at-execution.md'},
+ adr068:{t:'ADR-068 Contact Book, lead case, context and improvement ledger (PROPOSED)', f:'adr/ADR-068-contact-book-lead-case-context-and-improvement-ledger.md'},
+ eab2:{t:'Enterprise Architect batch 2 record (seven ADRs, boost memo, CE-3)', f:'architecture/reference/components/dma-mesh-ea-batch-2-2026-12-10.md'},
+ bavendor:{t:'Business Architect: image vendor and cost', f:'architecture/reference/components/dma-mesh-ba-image-vendor-2026-12-10.md'},
+ pa:{t:'Platform Architect: infrastructure requests and sequence', f:'architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md'},
+ itfacts:{t:'Platform IT Expert: Meta and Graph facts (docs only)', f:'architecture/reference/components/dma-mesh-it-expert-facts-2026-12-10.md'},
+ wcgraph:{t:'Draft Work Contract: Graph version move (10 requirements)', f:'architecture/reference/components/dma-mesh-draft-wc-graph-version-move.md'},
+ wcce:{t:'Draft Work Contract: Constitutional Engine hardening (20 requirements)', f:'architecture/reference/components/dma-mesh-draft-wc-ce-hardening.md'},
+ counsel:{t:'Counsel brief draft (15 questions) for the Founder to send', f:'architecture/reference/components/dma-mesh-counsel-brief-draft.md'}
+});
+(function(){
+ const n={A:19,B:21,C:16,D:14,E:26,F:25,G:25,H:14,I:19,J:16,K:19,M:17,N:12,L:0};
+ SA.PACKS.forEach(p=>{p.reqs=n[p.g]});
+ const set=(g,o)=>Object.assign(SA.PACKS.find(p=>p.g===g),o);
+ set('A',{needs:['ADR-062']});
+ set('C',{built:'Gateway reservation, YouTube public read, call ledger. Connected Instagram media: read code only, not reachable until the scope step', needs:['ADR-063']});
+ set('D',{needs:['ADR-065']});
+ set('E',{needs:['ADR-061','vendor: Gemini image on Vertex']});
+ set('G',{needs:['ADR-063','Graph v27.0','scope step','CE-2'], first:'The scope-extension step, the Graph version move, then the fake-client state machine'});
+ set('I',{needs:['ADR-067']});
+ set('J',{needs:['ADR-068']});
+ set('K',{needs:['own scheduler-queue (Demo only)']});
+ set('M',{needs:['ADR-066']});
+ set('B',{needs:['ADR-068']}); set('L',{needs:['ADR-068']});
+})();
+SA.REQS.forEach(r=>{
+ const m={'REQ-01':'ADR-062','REQ-02':'ADR-063','REQ-03':'ADR-064','REQ-04':'ADR-066','REQ-06':'ADR-067','REQ-07':'ADR-068','REQ-11':'ADR-065'}[r.id];
+ if(m){r.founder=true; r.accepted='Drafted as '+m+' (PROPOSED, 10 Dec 2026). Your acceptance is needed.';}
+ if(r.id==='REQ-05'){r.accepted='Answered as a memo: inside C-056 for all six duties; legal and tax with counsel.';}
+ if(r.id==='REQ-10'){r.accepted='Deferred by the Enterprise Architect; not an ADR. Explicit approval stays at launch.';}
+});
+SA.TASKS=SA.TASKS.filter(t=>!['T3','T4'].includes(t.id)).concat([
+ {id:'T3', t:'Accept, amend or reject ADR-062 to ADR-068 (drafted by the Enterprise Architect; REQ-01 to REQ-04, REQ-06, REQ-07, REQ-11)', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T4', t:'Accept or amend ADR-061 (content safety scanner); nothing real is stored until you accept', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T12', t:'Choose the image vendor: Vertex gemini-3.1-flash-lite-image, about \u20B93.6 an image, processing outside India (Business Architect recommendation)', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T13', t:'Send the counsel brief (15 questions drafted)', who:'Founder', st:'ready', by:'', deliv:'D5'},
+ {id:'T14', t:'Authorize the Graph version move Work Contract (v27.0; v21.0 expires 21 Jan 2027)', who:'Founder', st:'ready', by:'', deliv:'D4'},
+ {id:'T15', t:'Authorize the Constitutional Engine hardening Work Contract (20 requirements, CE-2 before any live publishing)', who:'Founder', st:'ready', by:'', deliv:'D4'},
+ {id:'T16', t:'Scope-extension step for Instagram (the built Meta connection asks for three Page scopes only) and the tester app', who:'Platform IT Expert, Founder', st:'plan', by:'T14', deliv:'D4'},
+ {id:'T17', t:'Decide: fetch worker token authentication versus mutual TLS (ADR-049 departure); Temporal Cloud price and wiring before any UAT', who:'Enterprise Architect, Security Architect, Founder', st:'plan', by:'', deliv:'D5'}
+]);
+SA.FINDINGS=SA.FINDINGS.concat([
+ {sev:'A', t:'The built Meta connection cannot publish or read Instagram', ev:'It requests three Page scopes only; instagram_basic and instagram_content_publish are never requested or stored (IT Expert facts).', impact:'Pack G and pack C Instagram claims were unreachable.', fix:'A scope-extension step with owner re-consent and the tester app comes first in pack G.'},
+ {sev:'B', t:'The first image vendor is gone', ev:'Imagen 4 is retired on Vertex (30 Jun 2026) and shut down on the Gemini API (17 Aug 2026).', impact:'Pack E vendor, price and processing region change.', fix:'Business Architect: Vertex gemini-3.1-flash-lite-image, about \u20B93.6 an image, global processing; Founder decides.'},
+ {sev:'B', t:'The Graph version is a Terraform literal that expires on 21 Jan 2027', ev:'provider-credentials.tf plus two more pins and a silent fallback.', impact:'Meta would silently re-route existing Connect calls.', fix:'Draft Work Contract: move to v27.0 with fallback v25.0.'}
+]);
+SA.REVIEW.totals={findings:45, fixed:29, byDesign:3, open:13};
+SA.REVIEW.open=[
+ ['CR-4','Compliance','The included boost: the EA memo reads it inside C-056; legal and tax points are for counsel','Counsel (through the Founder)'],
+ ['CR-5','Compliance','Delegated decisions need the Founder\u2019s confirmation on review','Founder'],
+ ['CR-21','Technical','Graph version move (v21.0 expires 21 Jan 2027) and the Meta daily-limit disagreement (50 vs 100) to read live','Founder authorizes; Platform IT Expert'],
+ ['CR-24','Process','Three local branches to push in order after PR #716 merges','Chief Solution Architect on the Founder\u2019s word'],
+ ['CR-28','Business','Margins at the candidate prices are 17, 28 and 40 percent against the 55 percent floor (the new image vendor adds about \u20B930 to \u20B995 a month)','Founder (FD-16: keep the floor, pilot without a price)'],
+ ['CR-29','Business','Sandbox-only publishing: the pilot owner\u2019s real page gets nothing until the limit is lifted','Founder (FA-3), after CE-2'],
+ ['CR-30','Business','The pilot has no inbox channel, so the enquiry journey cannot be shown','Founder (set expectations)'],
+ ['CR-31','Business','Counsel, WhatsApp template approval and Meta review are on the critical path','Founder (FA-1, FA-2)'],
+ ['CR-32','Business','The two-minutes-a-day owner target is unproven','Pilot measures it'],
+ ['CR-34','Technical','The Constitutional Engine verifies no evidence and PublishAsync does not call Check or the CE','Draft Work Contract CE-hardening; Founder authorizes; before the sandbox limit is lifted'],
+ ['CR-37','Technical','The built Meta connection requests three Page scopes only, so Instagram is unreachable','Platform IT Expert: scope-extension step and tester app'],
+ ['CR-43','Business','ADR-015\u2019s Temporal Cloud price looks stale and Cloud wiring is absent from Terraform','Enterprise Architect, Founder, before any UAT'],
+ ['CR-44','Compliance','The fetch worker\u2019s token authentication departs from ADR-049 mutual TLS','Enterprise Architect, Security Architect']
+];
+SA.REVIEW.fixedHighlights=SA.REVIEW.fixedHighlights.concat([
+ ['A','Executors were described as gateway tools','They are connection-interface operations in Business Platform (ADR-063)'],
+ ['B','The stop switch was a deployment setting','Business Platform data from the Founder operations area; fails closed'],
+ ['B','Image URL was assumed single use and 15 minutes','Multi-fetch for the container life until Demo proof'],
+ ['B','Late timers after an outage could publish inside quiet hours','Dispatch re-checks quiet window, cap and gap']
+]);
+SA.REVIEW.batch3=[
+ ['Enterprise Architect','Seven ADRs drafted (062 to 068, PROPOSED); boost memo; CE-3 specified; REQ-10 deferred','Accept, amend or reject each (T3)'],
+ ['Business Architect','Imagen 4 is retired; Vertex gemini-3.1-flash-lite-image about \u20B93.6 an image, processing outside India; cost per plan +\u20B930, +\u20B977, +\u20B995 a month','Choose the vendor (T12)'],
+ ['Platform Architect','Own scheduler queue (Demo only); fetch worker and asset store designs; nine-step infrastructure sequence; Temporal Cloud price stale','Authorize each infrastructure group with its spend'],
+ ['Platform IT Expert','Graph v27.0; v21.0 expires 21 Jan 2027; Instagram scopes missing in the built connection; JPEG-only and other limits; draft Work Contracts for the Graph move (10) and CE hardening (20)','Authorize the two Work Contracts (T14, T15)']
+];
+SA.REVIEW.sim1=SA.REVIEW.sim1.map(s=>s[0]==='Which Temporal queue?'?['Which Temporal queue?','Not stated','Own scheduler-queue; Demo only until Temporal Cloud is wired']:s);
+SA.asOf='10 Dec 2026, after the four office sessions';

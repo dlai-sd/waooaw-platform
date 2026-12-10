@@ -11,6 +11,24 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group E, TB-5; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-10, FD-19; packs A, I, M, G; C-058, C-060, C-061; `strategy/dma-brainstorm/go-no-go.html` rows MD1 to MD7 (read 2026-12-09) |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **The first image vendor changes.** Imagen 4 is retired (Vertex 2026-06-30; Gemini API 2026-08-17) and `gemini-2.5-flash-image` retires 2027-03-15. The Business Architect recommends **Vertex AI `gemini-3.1-flash-lite-image`** (generally available, 1K output, about **$0.034 an image**, about ₹3.6 with the Thread Catalog markup at USD/INR 92.41 on 2026-12-09), **global endpoint only, so processing is not in India**; the customer owns outputs; no training on inputs; C2PA signed. Rate limits and SynthID on this model are unverified. Fallback: Azure Foundry image models (price unverified). The adapter is `GeminiImageAdapter` (replaces `ImagenAdapter`); a second adapter slot stays disabled | BA vendor session |
+| U2 | **Founder decision needed** (F1 to F4 of that record): accept processing outside India and the owner-facing wording (counsel reviews); accept about ₹3.6 an image; Flex or Batch acceptable for previews. Platform cost per plan rises about ₹30 Starter, ₹77 Runner, ₹95 Winner with the 50% buffer | BA vendor session |
+| U3 | **Meta takes JPEG only.** Render output is **JPEG, sRGB, 8 MB or less, 320 to 1440 px wide, aspect 4:5 to 1.91:1**, validated in the pre-flight. The model's 1K output needs a crop or an upscale step to reach 1080x1350 | IT Expert facts G13 |
+| U4 | **C2PA is stripped by any re-encode or resize**, so WAOOAW's own label and provenance metadata remain mandatory; keep the Google-signed original in the proof store as a reference only | BA vendor session |
+| U5 | A registry row with a retired or unknown model id returns `vendor_not_enabled` before spend; add a quarterly vendor re-check to the runbook | BA vendor session |
+| U6 | **Asset store and scanner infrastructure**: a private blob container in the foundation storage account (private endpoint, managed identity only, no shared keys or SAS, soft delete off, app-run retention); Azure AI Content Safety S0 in `southindia`, local auth off, private endpoint unverified for this account kind; the scanner states it cannot detect illegal child-exploitation images, which is why ADR-061 is prevention plus rapid halt | Platform Architect requests 3 and 4 |
+| U7 | Add requirements GE-R024 to GE-R026 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GE-R024 | A registry row with a retired or unknown model id returns `vendor_not_enabled` before any spend | registry test, Docker |
+| GE-R025 | Output is JPEG, sRGB, within 8 MB and Meta's size and aspect range; anything else is refused in the pre-flight; a re-encode keeps WAOOAW's own provenance metadata | job and stamper tests, Docker |
+| GE-R026 | The processing region of the image vendor ("global, any Google location") and the scanner's (`southindia`) are recorded with every job | job test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 **Group E is the one group that is genuinely new.** The repository has no image, clip, avatar or voice-synthesis code. AI Runtime has
@@ -24,7 +42,7 @@ marks GO. Clips, avatar and voice are designed at interface level and built late
 
 | Capability | Vendor status in the register | In the first build? |
 |---|---|---|
-| Pictures (Starter) | Google Imagen 4 Fast, about $0.02 an image, commercial use allowed: **GO in the register, but stale on its face** (see 14.6: the model appears discontinued; vendor, price and region are re-confirmed first) | **Yes**, after re-confirmation |
+| Pictures (Starter) | **Imagen 4 is retired.** Recommended: Vertex AI `gemini-3.1-flash-lite-image`, about $0.034 an image, global endpoint (section 1a U1); the register row MD1 should move from GO to CHG | **Yes**, after the Founder accepts the vendor, the price and processing outside India |
 | Short clips (Runner) | Google Veo 3.1 Lite or Fast: GO-WITH-CHANGE (billing unit to confirm on a real invoice; made in a US region, so data leaves India) | No |
 | Indian-language voice | Sarvam Bulbul V4 Flash: GO (Marathi not shown on the pages read; test first) | No |
 | Owner avatar | HeyGen: GO-WITH-CHANGE (price and training opt-out to confirm; written consent required) | No |

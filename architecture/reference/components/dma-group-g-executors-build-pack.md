@@ -12,6 +12,30 @@
 | Scope of this pack | The shared executor frame and the **first** executor, `instagram.post_content`. Owner-approved reply executors and boost executors are named in section 12 and get their own packs |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 8.2 to 8.3; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-2, FD-10, FD-12, FD-23, FD-24; DMA publication contract (`dma-content-and-social-publication-solution-contract.md` sections 8.1 to 8.4); packs F, H, I, K, M |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+Sources: the Platform IT Expert facts record (Meta documentation fetched 2026-12-10, marked verified or secondary there), ADR-063 (PROPOSED), the Enterprise Architect batch 2 record.
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **The built Meta connection cannot publish or read Instagram.** It requests three Page scopes only; `instagram_basic` and `instagram_content_publish` are never requested or stored, so the statement in section 2 that the interface "already reports `META_INSTAGRAM`" is true of the code but **unreachable**. A **scope-extension step**, owner re-consent and the tester app are a missing build item (new first Work Component of this pack). Needed scopes: `instagram_basic`, `instagram_content_publish`, `pages_read_engagement`, `pages_show_list`, plus `ads_management` or `business_management` when the Page role came through a Business Manager; the user needs `MANAGE` or `CREATE_CONTENT` on the Page | IT Expert facts G2, G3 |
+| U2 | **Graph version: target v27.0** (released 2026-11-04; v25.0 the fallback). v21.0 expires **2027-01-21**; Meta then silently re-routes calls. The live pin is a **Terraform literal** (`provider-credentials.tf` about line 51), with two more pins (`web/lib/marketing-server.ts` and the Terraform test) and a silent fallback in `From()`. Draft Work Contract: [dma-mesh-draft-wc-graph-version-move.md](dma-mesh-draft-wc-graph-version-move.md) (10 requirements). A required key needs Founder-authorized values in all three settings files in the same change | IT Expert facts G15, G17 |
+| U3 | **Delivery URL is multi-fetch**, not single use (section 5 corrected) | IT Expert facts G5 |
+| U4 | Facts to seed the capability rule set, with the fetch date and a rule-set expiry so a stale limit raises `CAPABILITY_STALE`: images **JPEG only**, 8 MB, aspect 4:5 to 1.91:1, 320 to 1440 px; reel 3 s to 15 min, 300 MB; caption 2,200 characters, 30 hashtags, 20 mentions; carousel up to 20; **50 posts per 24 hours** (Meta's own pages disagree between 50 and 100: use 50 and read the live quota); 400 containers per 24 hours; a container lives 24 hours (after `EXPIRED` a resume creates a **new** container and a new intent step) | IT Expert facts G4, G6 |
+| U5 | Status polling once a minute for at most five minutes (statuses `IN_PROGRESS`, `FINISHED`, `ERROR` with subcode, `EXPIRED`, `PUBLISHED`); read status for images too. `media_publish` returns the **media id only**: a follow-up read gets the permalink and time; a `config_issue` (`CAPTION_NOT_ATTACHED`, `USER_TAGGING_FAILURE`) is `RECONCILING` with the reason shown, not plain success | IT Expert facts G7, G9 |
+| U6 | **Page Publishing Authorization or two-factor missing** maps to `ACCOUNT_UNSUPPORTED` with the owner message "complete Page Publishing Authorization". **AI disclosure**: set `is_ai_generated=true` on containers whose assets the platform generated (the policy is the Founder's) | IT Expert facts G11, G12 |
+| U7 | **Live publishing needs App Review** (`instagram_basic` also needs review) and **Business Verification** for Advanced Access; submissions in progress are limited to three; the screencast must show a photo post published to the feed. Open items for the first Demo proof: token type (Page or User), fetch timing and retries, visibility of a tester's post, idempotency of `media_publish` | IT Expert facts G16, G18 |
+| U8 | **Executors are operations on `ICustomerConnectionInterface` in Business Platform, not gateway tools.** No provider call runs without a Constitutional Engine decision id (a contract test); the provider-facing intent is owned by BP (read of the publication contract's invariant 3); pre-flight 6 reads the kill switch fail-closed. **Decision point: keep or exit Key Vault custody before `PublishSandboxOnly` is lifted for any pilot owner** | ADR-063 |
+| U9 | Add requirements GG-R021 to GG-R025 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GG-R021 | The Meta connect flow requests the extra scopes only through an explicit owner re-consent step; an existing Page-only connection reports no `META_INSTAGRAM` until it is upgraded | connection service tests, .NET Docker runner |
+| GG-R022 | The capability rule set carries its fetch date and an expiry; an expired rule set raises `CAPABILITY_STALE` | rule-set test, Docker |
+| GG-R023 | After the container is `EXPIRED` a resume creates a new container and a new intent step and never reuses the old id | fake Graph client test, Docker |
+| GG-R024 | A missing Page Publishing Authorization maps to `ACCOUNT_UNSUPPORTED` with the owner message; `config_issue` is `RECONCILING` with the reason shown | adapter test, Docker |
+| GG-R025 | No provider call runs without a Constitutional Engine decision id (contract test over every provider-facing method) | contract test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 The executor frame is **already specified and partly built**; the mesh must not redefine it.
@@ -92,7 +116,7 @@ Instagram fetches media from a URL. The platform therefore needs a **delivery UR
 |---|---|
 | Source | The asset store of the approved rendering; only the exact asset digests of the approved version |
 | URL | HTTPS, random unguessable path, no customer or tenant name in it |
-| Lifetime | At most 15 minutes, single use, revoked on settle or failure |
+| Lifetime | **Hypothesis to prove on Demo**: Meta states only that the image must be public at the time of the attempt, with no stated fetch count, retry or timing. Build it **multi-fetch**: valid from container creation until the container status is `FINISHED` or `PUBLISHED` or a failure, never past the 24-hour container life, revoked on settle. "Single use, 15 minutes" is not assumed |
 | Content check | Type and size match the approved digest before the URL is issued; mismatch refuses publication |
 | Logging | The URL is logged by digest only |
 
@@ -166,7 +190,7 @@ provider refusal returned to DMA for a rewrite and a **new** check; `rate_limite
 | GG-R007 | An expired connection returns `CREDENTIAL_EXPIRED`, sets `NEEDS_REPAIR`, is not retried and leaves the item approved and waiting (level 2 case 13) | existing and new tests |
 | GG-R008 | A timeout enters `RECONCILING`; the worker checks the provider first and never publishes again | worker test with a fake clock |
 | GG-R009 | A provider content refusal returns to DMA as a rewrite reason, spends nothing, and requires a new digest and new policy check | integration test with fakes |
-| GG-R010 | `MediaDeliveryUrlService` issues URLs only for approved digests, expires them within 15 minutes, single use, and logs them by digest | service test |
+| GG-R010 | `MediaDeliveryUrlService` issues URLs only for approved digests, valid from container creation until the container is `FINISHED`, `PUBLISHED` or failed and never past the 24-hour container life, multi-fetch, revoked on settle, and logs them by digest | service test |
 | GG-R011 | Publishing to an account outside `SandboxAccountIds` is refused while `PublishSandboxOnly` is set (FD-24) | existing test extended |
 | GG-R012 | The kill switch and an emergency stop stop publication; a late success is recorded as evidence only | pre-flight and worker tests |
 | GG-R013 | `ICustomerConnectionInterface` still has no member that returns a key; the Graph client never logs a token | interface test and secret-pattern scan |

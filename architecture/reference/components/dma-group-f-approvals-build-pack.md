@@ -12,6 +12,12 @@
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) TB-4 and section 5, `product/ae02-real-work-solution-contract.md` DC-2 to DC-4, `api-specs/real-work.openapi.yaml`, `api-specs/conversational-employment-business-platform.openapi.yaml` |
 | Companion | [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md) (where proposals come from) |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | **Exception-only approval (REQ-10) is deferred**, not an ADR. This pack keeps explicit owner approval for every proposal; the EA's conditions S1 to S6 are recorded in the EA batch 2 record section 3 for a later change | EA batch 2 |
+
 ## 2. The Finding That Shapes This Pack
 
 The mesh blueprint proposed a new approvals service (`POST /internal/v1/approvals`, `ArtifactApprovalService`). **That is

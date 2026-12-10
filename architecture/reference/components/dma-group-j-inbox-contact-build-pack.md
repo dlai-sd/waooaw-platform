@@ -11,6 +11,22 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 11; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-19, FD-20, FD-21, FD-22; DMA demand and lifecycle contract section 7.5 (lead and conversion aggregate); packs I, N, B and L; C-048, C-063; DPDP consent and erasure duties |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | Binding record is **ADR-068** (PROPOSED, Contact Book). The thread-to-lead-state mapping must cover **every** state of contract 7.5; any state without a mapping is a design stop, not a default | EA batch 2 |
+| U2 | The identity hash key is derived **per relationship**, not per platform. A suppression entry **survives erasure** (it stores the hash only, so the customer's stop is never forgotten) | ADR-068 |
+| U3 | WAOOAW's own ADR-053 WhatsApp numbers are **never** an end-customer channel | ADR-068 |
+| U4 | ADR-057 (end-customer consent) is a soft dependency and is still PROPOSED | EA batch 2 |
+| U5 | Add requirements GJ-R020 to GJ-R022 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GJ-R020 | Every lead state of contract 7.5 has a thread mapping, tested by enumerating the state list | mapping test, Docker |
+| GJ-R021 | The same person across two relationships produces two different hashes | hashing test, Docker |
+| GJ-R022 | Erasure removes the contact and keeps the suppression entry | erasure test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 The lead case is **already specified and its rules already coded**; the mesh must reuse them, not invent a thread model.

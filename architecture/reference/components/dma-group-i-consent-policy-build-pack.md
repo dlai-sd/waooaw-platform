@@ -11,6 +11,24 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 10, TB-6, TB-11; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-17, FD-18, FD-19; [dma-group-f-approvals-build-pack.md](dma-group-f-approvals-build-pack.md); ADR-042, ADR-040; C-041, C-043, C-049, C-062, C-063, C-079 |
 
+## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
+
+| # | Change | Source |
+|---|---|---|
+| U1 | Binding record is **ADR-067** (PROPOSED). A `policy_service_unavailable` hold is a **system hold the owner cannot approve away** (new state `HOLD_SYSTEM`); the system retries and alerts | EA batch 2 |
+| U2 | An `ALLOW_WITH_CHANGES` result at execution time is **not executable**: the proposal goes back for a changed proposal | ADR-067 |
+| U3 | Every rule set carries a **`counsel_status`** (`NOT_REVIEWED` until counsel answers); stricter interim defaults apply while it is `NOT_REVIEWED` (draft in [dma-mesh-counsel-brief-draft.md](dma-mesh-counsel-brief-draft.md)) | ADR-067, counsel brief |
+| U4 | The classifier output is bound to the `policy.check` request id | ADR-067 |
+| U5 | **No ratified claim yet names end-customer consent** (ADR-057 is PROPOSED); consent rules here stay provisional | EA batch 2 |
+| U6 | Add requirements GI-R020 to GI-R023 | this update |
+
+| ID | Requirement | Test and where |
+|---|---|---|
+| GI-R020 | Policy service down produces `HOLD_SYSTEM`; an owner approval attempt on it is refused | policy service test, Docker |
+| GI-R021 | `ALLOW_WITH_CHANGES` at execution time is never executed | executor guard test, Docker |
+| GI-R022 | A rule set without `counsel_status` is refused at load; `NOT_REVIEWED` applies the stricter defaults | loader test, Docker |
+| GI-R023 | A classifier result cannot be reused for another request id | binding test, Docker |
+
 ## 2. The Finding That Shapes This Pack
 
 The Constitutional Engine (CE) already runs constitutional evaluators, among them `C041ToolAuthorizationEvaluator`,
