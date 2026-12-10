@@ -63,7 +63,8 @@ deterministic result stands and the finding `model_unavailable` is recorded; the
 ### 4.3 Rule sets
 
 Versioned, append-only data owned by the Founder (claims, voice) and the domain owner (domain pack; the Founder until one is
-named). Every verdict names the rule-set version, so a rule change can be replayed against past artifacts.
+named). Every verdict names the rule-set version, so a rule change can be replayed against past artifacts. The media safety rule
+sets `safety.thresholds` and `safety.context_whitelist` (pack E, ADR-061) live here too and are **empty at launch**.
 
 `policy_rule_sets(rule_set_id, name, version, status, body_json, owner, published_at, text_digest)` with unique
 `(name, version)`; `status` in `DRAFT, PUBLISHED, RETIRED`; a published version is never edited. Publishing is Founder-only
@@ -169,7 +170,7 @@ Level 1 cases 4, 5, 6, 7 and 11 are GI-R004, GI-R005, GI-R006, GI-R003 and GI-R0
 
 ## 12. Rollout And Rollback
 
-Flag `policyChecks`, off by default; until on, no outbound item reaches execution on a DMA proposal. Stage 1 on Demo with fakes
+Flag `dma_policy_checks_enabled`, off by default; until on, no outbound item reaches execution on a DMA proposal. Stage 1 on Demo with fakes
 for the consent reader and the model. Rollback: flag off; verdict rows are append-only and ignorable.
 
 ## 13. Open Decisions And Stops

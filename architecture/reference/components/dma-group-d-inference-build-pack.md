@@ -139,11 +139,13 @@ version: `prompt_version_unknown`, no free-form prompt reaches a model) is GD-R0
 
 ## 12. Rollout And Rollback
 
-Behind a per-environment flag `skillCompletionKind`, off by default. Stage 1 on Demo with a fake provider and then the
+Behind a per-environment flag `dma_skill_completion_enabled`, off by default. Stage 1 on Demo with a fake provider and then the
 Founder's own test account; the Founder starts any live-provider run. Rollback: turn the flag off; the conversation path and its
 tables are untouched; `prompt_layers` rows stay and are ignored.
 
 ## 13. Open Decisions And Stops
+
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): FD-14 (REQ-11 approved: second operation kind, composed versioned layers, one-tier fallback; L1 and L2 the Founder's, L3 the domain owner's, L4 released only after the replay set passes). The Enterprise Architect still has to record it as an ADR before D1 to D3 are built.
 
 | # | Question | Owner |
 |---|---|---|

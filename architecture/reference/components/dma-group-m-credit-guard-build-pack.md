@@ -45,13 +45,14 @@ tool in pack A is metered before it runs. No second ledger is built.
 | Observation read | Offering usage, unit = 1 read | `observation.read.google_place`, `observation.read.site_audit`, `observation.read.youtube_public` |
 | Model call | Offering usage, unit = tier-priced call | `model.local`, `model.mid`, `model.frontier` (units from the binding rates, pack D) |
 | Image, clip, avatar minute | Offering usage, unit = 1 item, 5 seconds, 1 minute | `media.image`, `media.clip_5s`, `media.avatar_minute` |
+| Content safety scan (pack E, ADR-061) | Offering usage, unit = 1 image scan, 1 text scan, 1 wasted render | `media.scan_image`, `media.scan_text`, `media.scan_waste`; registered by the Founder before any enablement; a discarded render is not charged to the owner |
 | WhatsApp template message | Offering usage, unit = 1 message | `whatsapp.template_utility`, `whatsapp.template_marketing` |
 | Boost | Spend chain (`authorize` then `reserve` then `charge` then `reconcile`) after the artifact is approved and scope-confirmed | held (FD-2) |
 
 Money and units: the owner never sees units. Rupee figures come from the Founder-set rates in the Thread Catalog and the binding
 (pack D). **No rate, allowance or price is typed into a skill or into this pack.**
 
-### 4.2 Estimate (M1), new route
+### 4.2 Estimate (M1), new route (this is what the mesh tool `credit.estimate` of pack A calls)
 
 `POST /internal/v1/relationships/{relationshipId}/offering-usage/estimate` (signed workload call; idempotent; no hold)
 
@@ -155,7 +156,7 @@ and 10 (same estimate request repeated with the same key: same reservation, char
 
 ## 11. Rollout And Rollback
 
-Flags `estimateRoute`, `ladder` and `reservationExpiry`, off by default; the existing reserve, settle and release behave as
+Flags `dma_credit_estimate_enabled`, `dma_credit_ladder_enabled` and `dma_reservation_expiry_enabled`, off by default; the existing reserve, settle and release behave as
 today. Stage 1 on Demo with fake providers. Rollback: flags off; the added columns are nullable and ignorable; no migration needs
 undoing.
 

@@ -33,11 +33,11 @@
 
 <h2 class="sh">4 · Group readiness, computed</h2>
 <p class="lead">“Skills needing it” is computed from the skill data with the same rule as the mesh blueprint (every skill uses A, B, D and L; the rest follow each skill’s services). “Slices” counts how many of S0 to S6 need the group. “Can start” says whether the Solution Architect can write the group’s design before its requests close.</p>
-<div class="panel"><table><thead><tr><th>Group</th><th>Owner (proposed)</th><th>Existing seam</th><th>Today</th><th>Skills needing it</th><th>Slices</th><th>Open requests</th><th>Can start</th><th>Why</th></tr></thead><tbody id="grp"></tbody></table></div>
+<div class="panel"><table><thead><tr><th>Group</th><th>Owner (proposed)</th><th>Existing seam</th><th>Today</th><th>Skills needing it</th><th>Slices</th><th>Open requests</th><th>Status</th><th>Why</th></tr></thead><tbody id="grp"></tbody></table></div>
 
-<h2 class="sh">5 · Recommended order for the group designs (deliverable 2)</h2>
-<p class="lead">Groups that can start now come first, ordered by how many skills need them; then groups that can start in part; then groups waiting for a request. The order is a recommendation for the Founder.</p>
-<div class="panel"><table><thead><tr><th>Batch</th><th>Groups</th><th>Reason</th></tr></thead><tbody id="ord"></tbody></table></div>
+<h2 class="sh">5 · Build order for the Platform IT Expert</h2>
+<p class="lead">Every group now has a build pack. This is the order to build in, with what each step waits for. The same table is in the start-here page.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>Work component</th><th>Pack</th><th>Needs</th><th>Slice</th></tr></thead><tbody id="ord"></tbody></table></div>
 
 <h2 class="sh">6 · Claims the design must meet</h2>
 <p class="lead">Each claim text was read in <code>knowledge/claims/</code>. The handover cited some from memory; the corrections are in the requests document (REQ-09).</p>
@@ -67,15 +67,10 @@ $('ovl').innerHTML=SA.OVERLAPS.map(o=>'<tr><td>'+o[0]+'</td><td>'+o[1]+'</td><td
 // Same rule as api-mesh-blueprint.html (skillsFor, ALWAYS and the services map are in sa-common.js)
 const sliceUses=a=>SA.SLICES.filter(s=>s.skills.some(id=>skillsFor(a).includes(id))||ALWAYS.includes(a)).length;
 const rows=SA.GROUPS.map(g=>({g,sk:skillsFor(g.id).length,sl:sliceUses(g.id)}));
-const START={now:['Yes, now','s-ready'],partial:['In part','s-part'],after:['After requests','s-block']};
+const START={now:['Yes, now','s-ready'],partial:['In part','s-part'],after:['After requests','s-block'],pack:['Pack written','s-review']};
 const max=Math.max(...rows.map(r=>r.sk));
 $('grp').innerHTML=rows.map(r=>'<tr><td><b>'+r.g.id+'</b> · '+r.g.n+'</td><td>'+r.g.owner+'</td><td>'+r.g.seam+'</td><td>'+r.g.today+'</td><td><span class="bar" style="width:'+Math.round(70*r.sk/max)+'px"></span> '+r.sk+' of '+INV.length+'</td><td>'+r.sl+' of '+SA.SLICES.length+'</td><td>'+(r.g.reqs.length?r.g.reqs.map(reqLink).join(' '):'none')+'</td><td><span class="pill '+START[r.g.start][1]+'">'+START[r.g.start][0]+'</span></td><td>'+r.g.why+'</td></tr>').join('');
-const byPressure=(x,y)=>y.sk-x.sk;
-const batch=k=>rows.filter(r=>r.g.start===k).sort(byPressure).map(r=>r.g.id+' '+r.g.n).join(', ');
-$('ord').innerHTML=
- '<tr><td><b>1</b></td><td>'+batch('now')+'</td><td>No open decision blocks the body of the contract. Written transport-neutral where REQ-01 is open.</td></tr>'+
- '<tr><td><b>2</b></td><td>'+batch('partial')+'</td><td>Bodies, errors and cases now; hosting after REQ-02. The Instagram publish executor goes first (Founder D12); boost executors wait for REQ-05.</td></tr>'+
- '<tr><td><b>3</b></td><td>'+batch('after')+'</td><td>Each waits for its request (REQ-04, REQ-06, REQ-07).</td></tr>';
+$('ord').innerHTML=SA.BUILD_ORDER.map(b=>'<tr><td><b>'+b[0]+'</b></td><td>'+b[1]+'</td><td>'+b[2]+'</td><td>'+b[3]+'</td><td>'+b[4]+'</td></tr>').join('');
 </script>
 </body>
 </html>

@@ -34,6 +34,8 @@ Open [index.html](index.html) in a browser (static files, no build). All links b
 | [sa-mesh.html](sa-mesh.html) | Mesh blueprint: one picture, the tool loop between Professional Runtime and DMA, each of the 14 groups as interface, API route and classes (exists or new), a class map and a twelve-step worked journey; data in `sa-mesh-data.js` |
 | [sa-analysis.html](sa-analysis.html) | Findings against the repository, call-direction options, ADR overlap, group readiness computed from the skill data, recommended order |
 | [sa-plan.html](sa-plan.html) | Deliverables D1 to D5, pull request mapping, pending tasks, requests to the Enterprise Architect, slice plan S0 to S6 |
-| [doc.html](doc.html) | Viewer for repository documents (reference architecture, ADRs, Work Contracts); needs the repository served beside the pages, otherwise it links to GitHub. Data for the solution pages: `sa-data.js`, `sa-common.js`, `sa.css` |
+| [sa-packs.html](sa-packs.html) | Build packs, one per mesh group: what exists, what is new, what each waits for, build order and the four gates before code |
+| [sa-review.html](sa-review.html) | Author review, critique review (compliance, technical, process, business), the Enterprise Architect single-pass session, and two simulation runs |
+| [doc.html](doc.html) | Viewer for repository documents (reference architecture, ADRs, Work Contracts); needs the repository served beside the pages, otherwise it links to GitHub. Data for the solution pages: `sa-data.js`, `sa-mesh-data.js`, `sa-common.js`, `sa.css` |
 
 Notes: figures and the beauty-artist conversation are illustrative. Facts about Meta, Google, WhatsApp and Razorpay were read on 2026-12-09 and need re-checking before they are relied on. No credentials or tokens are held in these files.

@@ -167,10 +167,12 @@ a scope not yet granted: `scope_upgrade_needed`, plain explanation, never silent
 ## 13. Rollout And Rollback
 
 H1, H2 and the readiness comparison are additive and ship first with no behaviour change. H4 and H5 ship behind the flag
-`connectionEvents`, off by default; the existing daily health alert remains the fallback. Rollback: turn the flag off; the
+`dma_connection_events_enabled`, off by default; the existing daily health alert remains the fallback. Rollback: turn the flag off; the
 outbox rows are ignorable; no migration needs undoing. The custody experiment keeps its own exit path.
 
 ## 14. Open Decisions And Stops
+
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): FD-12 (Key Vault behind `ICustomerConnectionInterface` through AO-M1; callers see only the interface), FD-24 (the sandbox limit stays until the Founder lifts it for a named pilot owner), and the 60-second health cache as a launch default.
 
 | # | Question | Owner |
 |---|---|---|

@@ -4,28 +4,28 @@ window.MESH = {
 // Boxes of the picture. c: colour class.
 BOXES: [
  {id:'ch', x:30, y:20, w:1140, h:54, c:'#475569', t:'Owner and customer channels', s:'Portal · WhatsApp · Instagram and Facebook messages · Google · email'},
- {id:'bp', x:30, y:130, w:300, h:130, c:'#2563eb', t:'Business Platform (BP, .NET)', s:'B context · F approvals · H connections · I policy · J inbox · N notify'},
- {id:'pr', x:400, y:130, w:330, h:130, c:'#7c3aed', t:'Professional Runtime (PR, Python)', s:'Only caller of DMA · A invoke · K scheduler · G execute · tool loop'},
+ {id:'bp', x:30, y:130, w:300, h:130, c:'#2563eb', t:'Business Platform (BP, .NET)', s:'B context · F approvals · G publish · H connections · I policy · J inbox · N alerts'},
+ {id:'pr', x:400, y:130, w:330, h:130, c:'#7c3aed', t:'Professional Runtime (PR, Python)', s:'Only caller of DMA · A invoke · K plans slots · tool loop'},
  {id:'air', x:800, y:130, w:180, h:130, c:'#0d9488', t:'AI Runtime (AIR)', s:'D inference · E media'},
  {id:'wbe', x:1000, y:130, w:170, h:130, c:'#b45309', t:'Billing Engine (WBE)', s:'M credit guard'},
  {id:'dma', x:400, y:340, w:330, h:120, c:'#be185d', t:'DMA image (private, Python)', s:'42 skills · prompts L1 to L6 · proposals only · no credentials · no outbound calls'},
- {id:'gw', x:30, y:520, w:1140, h:56, c:'#ca8a04', t:'Constitutional Tool Gateway (library in PR and AIR) with the Constitutional Engine check', s:'C observe · G provider calls · every external call passes CE.ValidateAction and writes evidence'},
+ {id:'gw', x:30, y:520, w:1140, h:56, c:'#ca8a04', t:'Constitutional Tool Gateway (library in PR and AIR) with the Constitutional Engine check', s:'C observe · media and inference calls · every external call passes CE.ValidateAction and writes evidence'},
  {id:'ext', x:30, y:630, w:1140, h:50, c:'#475569', t:'Providers and sources', s:'Meta · Google · WhatsApp partner · media vendors · search and review sources · payment'}
 ],
 // Arrows: from, to, label, points
 ARROWS: [
  ['ch','bp','',[180,74,180,130]],['ch','pr','',[560,74,560,130]],
  ['pr','dma','A: invoke  ⇄  tool requests and results',[565,260,565,340]],
- ['pr','bp','B F H I J N',[400,195,330,195]],
+ ['pr','bp','B F G H I J K N',[400,195,330,195]],
  ['pr','air','D E',[730,195,800,195]],
  ['air','wbe','',[980,195,1000,195]],
- ['pr','gw','C G',[640,260,640,520]],
+ ['pr','gw','C',[640,260,640,520]],
  ['gw','ext','',[600,576,600,630]]
 ],
 // The tool loop (Option A of REQ-01): the only way DMA ever "calls" the platform.
 LOOP: [
  ['1','PR → DMA','POST /internal/v1/invocations (exists)','Invoke a skill operation with context. Body gains `operation` (observe, infer, explain, simulate, plan, improve) and `skill@version`.','AgentRuntimeAdapterGateway.execute (exists)'],
- ['2','DMA → PR','Response `status: NEEDS_TOOLS` with `toolRequests[]` (new)','DMA cannot reach anything, so it says what it needs: `{id, group, tool, args, costClass}`. Side effects stay empty (TB-1).','SkillOperationRouter, ToolRequest (new)'],
+ ['2','DMA → PR','Response `state: WAITING_TOOLS` with `toolRequests[]` (new)','DMA cannot reach anything, so it says what it needs: `{id, group, tool, args, costClass}`. Side effects stay empty (TB-1).','SkillOperationRouter, ToolRequest (new)'],
  ['3','PR → platform','Per request: group C, D, E, I, M, B… (the tables below)','PR runs each request through the Constitutional Tool Gateway or the owning BP/WBE route with its own identity. Credit estimate and policy check happen here, before cost.','ToolLoopOrchestrator (new), ConstitutionalToolGateway (exists)'],
  ['4','PR → DMA','POST /internal/v1/invocations/{id}/tool-results (new)','PR returns `toolResults[]` in the same order, with provenance, cost and limitations, and a new continuation token.','ToolResult (new)'],
  ['5','DMA → PR','Response `status: COMPLETED` with `proposals[]`','A proposal is an artifact (draft, plan, reply) with its hash and an empty side-effects list. The loop repeats from step 2 while DMA still needs tools; the loop has a step limit and a cost cap.','ProposalBuilder (new)'],
@@ -51,10 +51,10 @@ GROUPS: {
 // One worked journey: a post from theme to published, with the group, the call and the class at each step.
 JOURNEY: [
  ['1','PR','A','Invoke skill `TH` operation `observe`','POST /internal/v1/invocations','AgentRuntimeAdapterGateway'],
- ['2','DMA','A','Needs the last 90 days of posts: returns NEEDS_TOOLS','toolRequests[observe.read instagram.public_profile]','SkillOperationRouter'],
+ ['2','DMA','A','Needs the last 90 days of posts: returns WAITING_TOOLS','toolRequests[observe.read instagram.public_profile]','SkillOperationRouter'],
  ['3','PR','C','Runs the read through the gateway; cached, costed, tagged OBSERVED','Tool observe.read','ConstitutionalToolGateway, ObservationReader'],
  ['4','PR','B','Stores the facts with provenance; reads the profile','PUT /internal/v1/relationships/{id}/context/facts','ContextFactStore'],
- ['5','PR → DMA','A','Sends tool results; DMA needs a draft: asks for inference','POST …/tool-results, then NEEDS_TOOLS [llm.complete]','ToolLoopOrchestrator'],
+ ['5','PR → DMA','A','Sends tool results; DMA needs a draft: asks for inference','POST …/tool-results, then WAITING_TOOLS [llm.complete]','ToolLoopOrchestrator'],
  ['6','PR','M','Estimates and reserves the cost before the call','POST /internal/v1/real-work/spend/authorize and /reserve','CostEstimator, LadderGuard'],
  ['7','PR','D','Calls the model with layers L1 to L6','Tool llm.complete','GovernedInferenceToolGateway, PromptComposer'],
  ['8','DMA','A','Returns COMPLETED with a post proposal and its hash, side effects empty','proposals[]','ProposalBuilder'],
@@ -64,3 +64,40 @@ JOURNEY: [
  ['12','PR','M, L','Commit the cost; the receipt and later the results return as events','POST …/spend/charge, POST /internal/v1/real-work/events','ResultEventPublisher']
 ]
 };
+
+/* ------------------------------------------------------------------------------------------------------------------
+   AFTER THE BUILD PACKS (10 Dec 2026). Reading the code for the thirteen packs corrected the first pass above. Where the
+   two disagree, the values below and the packs govern.
+   ------------------------------------------------------------------------------------------------------------------ */
+MESH.LOOP[0]=['1','PR → DMA','POST /internal/v1/invocations (exists)','Invoke a skill operation with context. The wire operation stays the domain operation (for example PUBLIC_ENRICHMENT); observe, infer, explain, simulate, plan and improve are internal phases, not wire operations. The request negotiates schemaVersion 1.1.0 only when the descriptor lists the capability tool-loop.','AgentRuntimeAdapterGateway.execute (exists)'];
+MESH.LOOP[1]=['2','DMA → PR','Response `status: WAITING_TOOLS` with `toolRequests[]` (new, adapter 1.1)','DMA cannot reach anything, so it says what it needs: `{id, group, tool, args, costClass}`. Nine closed tools, each with a closed arguments schema; reads, estimates and checks only. Side effects stay empty. DMA keeps no state: it returns a continuation and resumes on any replica.','SkillOperationRouter, ToolRequestBuilder, ContinuationCodec (new)'];
+Object.assign(MESH.GROUPS,{
+ A:{iface:'IAgentRuntimeAdapter (PR calls DMA)', api:['POST /internal/v1/invocations','GET /internal/v1/invocations/{id}  ·  /events  ·  /result','POST /internal/v1/invocations/{id}:cancel','NEW POST /internal/v1/invocations/{id}/tool-results'], spec:'agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml and its schema (nine closed tool arguments)', where:'PR (Python) → DMA (Python); runs inside the existing dispatch activity', ex:['AdapterClient, AdapterResolver, AgentRuntimeAdapterGateway (professional-runtime/adapter_gateway.py)','create_adapter, _handle and OPERATIONS (digital-marketing-agent/digital_marketing/adapter.py)','ExecutionStateBackend (professional-runtime/execution_state_persistence.py)'], nw:['ToolLoopOrchestrator, ToolCatalogue, nine tool handlers, ProposalApplier (PR)','SkillOperationRouter, step functions, ContinuationCodec, ProposalGuard (DMA)','tool-declarations.v1.json']},
+ B:{iface:'IContextReadService; agent intake ProposeAsync', api:['NEW GET /internal/v1/relationships/{id}/context?kinds=facts,profile,goals,connections,approved_offers,brand','NEW POST /internal/v1/relationships/{id}/agent-proposals (wraps ProposeAsync)'], spec:'packs B and L', where:'BP (.NET)', ex:['AgentOperationService.ProposeAsync, OperationProposal, OperationItem (Origin, SourceRef, Confidence)','ProfileFieldCatalog (one shared field list)'], nw:['ContextReadService, ObservationFactReader, AgentProposalController','Provenance refusal rule, baselines on goals']},
+ C:{iface:'IObservationSource via observe.read', api:['Tool `observe.read` through ConstitutionalToolGateway.call (reservation required first)','NEW safe fetching for site.audit'], spec:'pack C', where:'PR through the gateway library', ex:['ConstitutionalToolGateway (src/trust-layer/ctg/gateway.py)','YouTubePublicReadService, SocialCallLedger','InstagramAdapter.ReadLatestAsync (owner-connected media)'], nw:['ObservationToolHandler, ObservationSourceRegistry, SafeFetcher, FactNormalizer','PlacesAdapter, SiteAuditAdapter, ObservationCallLedger']},
+ D:{iface:'Governed inference chain, second operation kind SKILL_COMPLETION', api:['POST /internal/v1/conversation-inference/resolve · reserve · settle · release · reconcile (exist)','POST /internal/v1/conversation-generations (AIR, exists)'], spec:'conversation-generation.openapi.yaml, extended by REQ-11', where:'AIR with BP resolve and settle', ex:['GovernedInferenceToolGateway.generate (src/trust-layer/ctg/governed_inference.py)','GovernedGenerationService, InferenceBinding (src/ai-runtime/conversation_generation.py)','ConversationInferenceOwner (BP)'], nw:['InferenceToolHandler, PromptLayerRegistry, PromptComposer','SKILL_COMPLETION kind with optional conversation id']},
+ E:{iface:'IMediaJobService, IContentSafetyScanner', api:['Tools `media.estimate`, `media.render`','Tool `content_safety.scan` (ADR-061)'], spec:'pack E', where:'AIR; scanner library in AIR', ex:['Nothing for media; DMA text self-checks are advisory only'], nw:['MediaJobService, ImagenAdapter (vendor to re-confirm), LabelStamper, MediaAssetStore','Azure AI Content Safety adapter in southindia (ADR-061 proposed)']},
+ F:{iface:'Agent Operation item approval plus per-artifact scope act', api:['ProposeAsync wrapper (group B)','ApproveAsync (act 1) creates the artifact and APPROVAL evidence','Scope confirmation (act 2) per artifact at scheduling or publish now','GET /api/v1/employment/relationships/{id}/real-work/artifacts (exists)'], spec:'real-work.openapi.yaml, pack F', where:'BP (.NET) with the Constitutional Engine', ex:['AgentOperationService.ApproveAsync, MoveAsync, PublishAsync','RealWorkArtifactService, RealWorkDecisionService (ApproveAsync, ConfirmScopeAsync, Check)','ArtifactBindingEvaluator (to be hardened, CE-1 and CE-2)'], nw:['ProposalApplier, item-to-artifact link, approval expiry, withdraw route','CE-1 and CE-2 hardening (own Work Contract)']},
+ G:{iface:'ICustomerConnectionInterface.PublishMediaAsync, GetPublishStatusAsync, DeleteAsync', api:['Operations instagram.post_content, instagram.get_publish_status, instagram.delete_content','NEW POST /internal/v1/agent-operation/items/{itemId}:publish-due (system trigger only)'], spec:'DMA publication contract section 8, pack G', where:'BP (Agent Operation publish path); not a PR workflow', ex:['ICustomerConnectionInterface.PublishAsync, ProviderCustodyConnectionInterface','AgentOperationService.PublishAsync (guards, sandbox limit, repair)','MetaGraphClient (text publish; Graph version to move)'], nw:['PublicationService, PreflightChain (seven checks), MediaDeliveryUrlService, ReconciliationWorker','InstagramAdapter publish, status and delete; Check and the CE before the provider call']},
+ H:{iface:'ICustomerConnectionInterface (facts, never a key)', api:['GET /api/v1/provider-connections (exists)','NEW GET /internal/v1/relationships/{id}/connections','NEW event connection.changed (outbox)'], spec:'pack H', where:'BP (.NET); consumer in PR', ex:['ICustomerConnectionInterface, ConnectionFacts, ProviderConnectionService','SocialConnectionHealthRunner (NEEDS_REPAIR and one alert)'], nw:['Richer facts, ConnectionHealthDeriver, ScopeReadiness, ConnectionEventPublisher and Consumer']},
+ I:{iface:'IPolicyCheck, IPolicyService', api:['NEW POST /internal/v1/policy/checks','NEW POST /internal/v1/policy/rechecks','NEW GET /internal/v1/policy/verdicts/{artifactDigest}'], spec:'pack I', where:'BP (.NET); Constitutional Engine stays final', ex:['CE evaluators for spend, honesty and AI security (C041, C043, C048, C049, C062)'], nw:['PolicyCheckService, RuleSetRepository, nine business and channel checks, advisory classifier that can only raise a verdict']},
+ J:{iface:'IContactStore, IThreadService, LeadCaseService', api:['NEW POST /internal/v1/channels/{channel}/webhook (fake channel first)','NEW GET /internal/v1/contacts/{id} · merge-proposals · threads/{id}:take-over · :hand-back · erase'], spec:'pack J, contract section 7.5', where:'BP (.NET)', ex:['LeadState, LeadCaseVersion, TAKEOVER_CLASSES, PROHIBITED_COMMITMENTS, WebhookInbox (digital_marketing/lead_management.py)'], nw:['ContactAggregate, ThreadService, ConsentLedger, MergeProposalService, LeadCaseService']},
+ K:{iface:'ISchedulePlanner', api:['NEW POST /internal/v1/schedule/proposals','NEW POST /internal/v1/agent-operation/items/{itemId}:publish-due'], spec:'pack K', where:'PR plans and times; BP calendar and publish path', ex:['AgentOperationService.MoveAsync (calendar slots)','Temporal workflows in PR'], nw:['SlotPlanner (pure), SchedulerWorkflow, ScheduleBookingStore']},
+ L:{iface:'IResultEventSink, IImprovementLedger', api:['POST /internal/v1/real-work/events (exists)','NEW POST /internal/v1/relationships/{id}/ledger/predictions · GET ledger/context · ledger/score','NEW GET /internal/v1/benchmarks'], spec:'packs B and L', where:'BP (.NET)', ex:['Real-work events, timeline and outcome trace (WC-170)'], nw:['ImprovementLedgerService, ResultEventPublisher, BenchmarkService']},
+ M:{iface:'ICreditGuard over offering usage', api:['POST /internal/v1/relationships/{id}/offering-usage/reserve · settle · release · reconcile (exist)','NEW …/offering-usage/estimate and /balance','POST /internal/v1/real-work/spend/authorize · reserve · charge · reconcile (exist, approved spend)'], spec:'pack M', where:'WBE (Python)', ex:['OfferingAllowanceService (meter/allowance_service.py), ComponentUnitService','spend_chain/private_routes.py'], nw:['Estimate, LadderGuard, ReservationSweeper (EXPIRED), CreditToolHandler','Thread Catalog units for reads, media, scans']},
+ N:{iface:'AlertPolicyService (one alert policy)', api:['NotificationsController at /api/v1/notifications/alerts (exists)','NEW POST /internal/v1/alerts/declare (only if no agent-declared path exists)'], spec:'pack N, alert-policy-contract.md', where:'BP (.NET)', ex:['AlertPolicy, AlertPolicyService, WhatsAppDecisions, alert controls','IOperationAlertSink, IOperationConversationNotice'], nw:['ApprovalDigestBuilder, AlertBodyComposer, OwnerNotificationClient']}
+});
+MESH.JOURNEY=[
+ ['1','PR','A','Invoke skill `MARKET_RESEARCH_AND_MATURITY` operation `PUBLIC_ENRICHMENT`','POST /internal/v1/invocations','AgentRuntimeAdapterGateway'],
+ ['2','DMA','A','Needs the owner\u2019s posts and her business facts: returns WAITING_TOOLS','toolRequests[observe.read instagram.connected_media, context.read]','SkillOperationRouter'],
+ ['3','PR','C, B','Runs the read through the gateway (reserved, costed, tagged OBSERVED) and reads stored context','Tool observe.read; GET …/context','ConstitutionalToolGateway, ContextReadService'],
+ ['4','PR → DMA','A','Sends tool results; DMA needs a draft: asks for inference and an estimate','POST …/tool-results, then WAITING_TOOLS [credit.estimate, llm.complete]','ToolLoopOrchestrator'],
+ ['5','PR','M, D','Estimates, reserves, then runs the governed inference chain with layers L1 to L4','offering-usage estimate and reserve; resolve, generate, settle','CreditToolHandler, InferenceToolHandler, PromptComposer'],
+ ['6','DMA','A','Returns the result with a post proposal, a prediction and facts, side effects empty','AdapterResult output.proposals[]','ProposalGuard'],
+ ['7','PR','I, B','Policy check on the draft; the proposal is stored as a suggestion item','POST /internal/v1/policy/checks; POST …/agent-proposals','PolicyCheckService, ProposeAsync'],
+ ['8','PR','N','One digest message: three things, about two minutes','POST /internal/v1/alerts/declare','ApprovalDigestBuilder, AlertPolicyService'],
+ ['9','Owner','F','Act 1: approves the exact version; the platform creates the artifact and records APPROVAL','ApproveAsync, RealWorkDecisionService','AgentOperationService, RealWorkArtifactService'],
+ ['10','PR, Owner','K, F','The planner proposes a slot inside caps and quiet hours; Act 2: the owner confirms this artifact on this account and time','POST /internal/v1/schedule/proposals; ConfirmScopeAsync','SlotPlanner, RealWorkDecisionService'],
+ ['11','PR → BP','K, G','At the slot: publish-due; seven pre-flight checks; Check and the CE before the provider call','POST …:publish-due; PublishMediaAsync','SchedulerWorkflow, PublicationService'],
+ ['12','BP','M, L','Settle the cost; the receipt and later the results become events and results','…/offering-usage/settle; POST /internal/v1/real-work/events','ResultEventPublisher, ImprovementLedgerService']
+];

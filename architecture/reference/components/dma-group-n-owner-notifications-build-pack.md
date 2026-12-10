@@ -95,6 +95,14 @@ tables record it; this pack adds no state. A digest that is updated keeps one `a
 | `OwnerNotificationClient` | `src/professional-runtime/clients/owner_notifications.py` (new) | PR side of N1 |
 | `NotificationDeclarer` | `src/professional-runtime/` (new) | Maps timeline and event triggers to the declarations in section 4 |
 
+## 8a. Operator Alerts Are Not Owner Notifications
+
+Scan events (a blocked or quarantined generated asset, and above all the reportable class of ADR-061) are **operator alerts**: they
+go to the designated officer and the Founder operations area through the `OPERATIONS` class of the alert policy (page at once,
+operator page only, never a customer channel). They must **never** reach the owner's digest or WhatsApp except the plain sentence
+"This request could not be completed and the account is under review" that counsel's interim default allows. The operator
+alert path (the operations page and acknowledgement) is the existing one; this pack adds no new route for it.
+
 ## 9. Identity, Privacy And Consent
 
 Signed workload calls only. The body never contains a token or a vault path. WhatsApp respects consent, STOP, the proactive gate, mute
@@ -133,6 +141,8 @@ and the allowance exactly as `WhatsAppDecisions` records; this pack adds no bypa
 Level 3 case 13 (eight approvals pending: one digest, not eight messages) is GN-R003. Case 14 (an urgent complaint at 22:30 is
 delivered despite owner hours because it is urgent) is GN-R004, **with the times changed to the policy's quiet hours** (decision 12.1).
 
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): 12.1 is FD-6 (quiet hours stay 23:00 to 06:00 India time); 12.2 is FD-7 (the digest counts as a normal alert and goes on WhatsApp only on days with a waiting item; the 30 a month does not change); 12.3 is FD-8 (the weekly note stays in the portal and is appended to the digest on digest days); 12.4 is FD-9 (language from the profiling conversation; digest, urgent and repair templates in English, Hindi and Marathi submitted for approval, a Founder action). 12.5 stays with the Founder.
+
 | # | Decision | Owner |
 |---|---|---|
 | 12.1 | Quiet hours stay 23:00 to 06:00 India time, with owner hours as a later optional preference | Founder |
@@ -146,7 +156,7 @@ puts personal content in a digest.
 
 ## 13. Rollout And Rollback
 
-N1 ships behind the existing proactive WhatsApp gate (off by default) and a flag `agentDeclaredAlerts`, off by default. Stage 1
+N1 ships behind the existing proactive WhatsApp gate (off by default) and a flag `dma_agent_declared_alerts_enabled`, off by default. Stage 1
 on Demo with sandbox recipients only. Rollback: flag off; the existing alert sources are unaffected.
 
 ## 14. Done Oracle

@@ -27,9 +27,9 @@ triggers it. This pack therefore does not add a second calendar:
 
 | Part | Owner | Rule |
 |---|---|---|
-| Slot choice | `SlotPlanner` (PR) | Proposes a slot for an approved item; BP writes it with `MoveAsync` as a system actor, so the owner sees it on her calendar and can move it |
-| Waiting and firing | `SchedulerWorkflow` (PR, Temporal) | At the slot calls the new BP internal route `POST /internal/v1/agent-operation/items/{itemId}:publish-due` |
-| The publish itself | `AgentOperationService.PublishAsync` path | Same code as the owner's click, with a system actor; every existing refusal applies (`NOT_APPROVED`, `PUBLISH_AUTHORITY_MISSING`, `NOT_CONNECTED`, `SANDBOX_ONLY`) |
+| Slot choice | `SlotPlanner` (PR) | Proposes a slot for an approved item. BP writes it with `MoveAsync` as a **proposal**: the slot appears on the owner's calendar but is **not publishable** until the owner or a named delegate confirms it (the scope act of pack F: singly, or in a batch from the digest with one `SCOPE_CONFIRMATION` per slot). She can also move it. REQ-12 condition C6 |
+| Waiting and firing | `SchedulerWorkflow` (PR, Temporal) | At the slot calls the new BP internal route `POST /internal/v1/agent-operation/items/{itemId}:publish-due`. A system actor may **only trigger** publish for a slot that already has both the `APPROVAL` and the `SCOPE_CONFIRMATION` records; it can never create either |
+| The publish itself | `AgentOperationService.PublishAsync` path | Same code as the owner's click, with a system actor; every existing refusal applies (`NOT_APPROVED`, `PUBLISH_AUTHORITY_MISSING`, `NOT_CONNECTED`, `SANDBOX_ONLY`), plus the checks pack G adds (scope target equals confirmed target, `Check` and the CE before the provider call) |
 | Booking record | `schedule_bookings` (PR) | Keyed by item id and version; a workflow record, not the calendar |
 
 ## 3. What Exists (verified 2026-12-10)
@@ -164,7 +164,7 @@ a gauge of bookings per channel per day; delay from `scheduledFor` to receipt.
 | GK-R011 | Settings are read per plan; a missing setting fails start-up loudly | settings contract test |
 | GK-R012 | Schedule rows are invisible across tenants | row-security test, Docker |
 | GK-R013 | Replay of the content walkthrough: approved post scheduled, published inside caps, receipt on the timeline | acceptance replay in Docker; read the results file, not the green step |
-| GK-R014 | The planner's slot appears on the owner's calendar as a `SCHEDULED` item written by a system actor, and the owner can move it | BP test with PostgreSQL in Docker |
+| GK-R014 | The planner's slot appears on the owner's calendar as a **proposal** written by a system actor; it is not publishable until the owner or delegate confirms it (singly or in a batch from the digest, one scope record per slot); the owner can move it (REQ-12 C6) | BP test with PostgreSQL in Docker |
 | GK-R015 | `publish-due` runs the same code path as the owner's publish and applies every existing refusal, including `SANDBOX_ONLY` for an account outside the sandbox list (FD-24) | BP tests, Docker |
 | GK-R016 | If the owner moves or edits the item before the slot, the workflow follows the new slot or cancels on a new version | workflow test, Docker |
 
@@ -175,11 +175,13 @@ Level 3 case 11 (post proposed for 23:30 is moved to the next allowed time and t
 
 ## 14. Rollout And Rollback
 
-Flag `scheduler`, off by default; until on, an approved artifact dispatches immediately as it does today. Stage 1 on Demo with
+Flag `dma_scheduler_enabled`, off by default; until on, an approved artifact dispatches immediately as it does today. Stage 1 on Demo with
 the Founder's Facebook Page and a fake provider for Instagram. Rollback: flag off; waiting workflows are cancelled by a
 documented signal; bookings are ignorable.
 
 ## 15. Open Decisions And Stops
+
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): section 3.6 adopts the launch defaults (2 Instagram and 1 Facebook post a day, quiet window 22:00 to 08:00 in the business's time zone, 30-minute gap, one retry after 5 minutes for non-spending actions) and FD-23 and FD-24 (the calendar and publish path are the Agent Operation's; the sandbox limit applies). Rows 15.1 and 15.2 are therefore answered; 15.3 stays open. **Quiet hours are two different things:** the publishing quiet window here is a schedule setting for posts; `quiet_hours` in pack I protects messages to people, and the owner alert quiet hours (23:00 to 06:00) are the alert policy of pack N. They are separate settings and must not be merged.
 
 | # | Question | Owner |
 |---|---|---|

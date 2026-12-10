@@ -36,11 +36,11 @@ Every executor runs these seven checks. A failure stops the action, writes a tim
 
 | # | Check | Owner of the rule | Code on failure |
 |---|---|---|---|
-| 1 | The item version is approved and equals the version being published; the WC-170 artifact digest `Check(...)` is clean (approval and scope evidence for that digest) | Pack F (FD-23) | `NOT_APPROVED`, `DIGEST_MISMATCH`, `APPROVAL_EXPIRED` |
+| 1 | The item version is approved and equals the version being published; `RealWorkDecisionService.Check(...)` is clean for the artifact digest, **with both** the `APPROVAL` and the per-artifact `SCOPE_CONFIRMATION` records (REQ-12), and the CE `REAL_WORK_EXECUTE_STEP` accepts both evidence ids. **`PublishAsync` does not call `Check` or the CE today; it must before `connections.PublishAsync`** (condition C7) | Pack F (FD-23 as corrected) | `NOT_APPROVED`, `DIGEST_MISMATCH`, `APPROVAL_EXPIRED`, `APPROVAL_MISSING`, `SCOPE_CONFIRMATION_MISSING`, `SCOPE_CONFIRMATION_STALE` |
 | 2 | A current policy verdict `ALLOW` exists for the digest, and the dynamic checks pass now | Pack I | `policy_blocked`, `window_closed`, `consent_missing` |
 | 3 | Any cost has a valid reservation | Pack M | `allowance_reached`, `estimate_expired` |
 | 4 | The connection is `READY` for publishing with the `forPublish` scopes | Pack H | `needs_connection`, `scope_missing`, `needs_repair`, `revoked` |
-| 5 | The slot is allowed: caps, quiet window, minimum gap, sandbox limit | Pack K and FD-24 | `cap_reached`, `quiet_hours`, `conflict`, `SANDBOX_ONLY` |
+| 5 | The slot is allowed: caps, quiet window, minimum gap, sandbox limit, **and the scope target equals the confirmed target** (same platform, same connected account id, time inside the confirmed window); `PublishAuthority` is re-read and still granted | Pack K, pack F and FD-24 | `cap_reached`, `quiet_hours`, `conflict`, `SANDBOX_ONLY`, `SCOPE_TARGET_CHANGED`, `PUBLISH_AUTHORITY_MISSING` |
 | 6 | No kill switch is set for this skill or relationship (FD-11) and no emergency stop is recorded | Platform setting, DC-4 | `kill_switch`, `STOPPED` |
 | 7 | The idempotency key has not already succeeded; a repeat returns the original receipt | This pack | none (returns the receipt) |
 
@@ -174,6 +174,9 @@ provider refusal returned to DMA for a rewrite and a **new** check; `rate_limite
 | GG-R015 | Item state mapping of section 6 holds for each publication state | state mapping test |
 | GG-R016 | Facebook text publishing behaves exactly as before | existing WC-149 and WC-174 tests stay green |
 | GG-R017 | On Demo with the tester app and a fake media host: approved post, scheduled slot, one Instagram post, receipt on the timeline, in a replay that reads the results file | acceptance replay in Docker; no live provider without a Founder start |
+| GG-R018 | Pre-flight 1 calls `Check` and the CE `REAL_WORK_EXECUTE_STEP` with both evidence ids before the provider call; a missing or stale scope confirmation refuses publication (REQ-12 C7) | `PublicationService` and pre-flight tests, Docker |
+| GG-R019 | A changed connected account or a slot outside the confirmed window is refused with `SCOPE_TARGET_CHANGED`; `PublishAuthority` is re-read at dispatch (C5, C8) | pre-flight tests, Docker |
+| GG-R020 | Publishing outside the sandbox list stays refused until the Founder lifts the limit, and the lift is not enabled until CE-2 has landed | settings contract test and CE-2 dependency check |
 
 ## 11. Conformance Cases Carried Unchanged
 
@@ -205,7 +208,7 @@ retries a spending action automatically, or publishes outside the sandbox list w
 
 ## 14. Rollout And Rollback
 
-Flag `instagramPublish`, off by default, per environment. Stage 1: Docker with a fake Graph client. Stage 2: Demo with the
+Flag `dma_instagram_publish_enabled`, off by default, per environment. Stage 1: Docker with a fake Graph client. Stage 2: Demo with the
 tester app and the Founder's own test account, started by the Founder. Rollback: flag off; the Agent Operation item keeps
 working for Facebook text publishing; `publication_intents` rows are append-only and ignorable.
 

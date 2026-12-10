@@ -20,6 +20,10 @@
 <h2 class="sh">Go straight to</h2>
 <div class="cards">
 <a class="card" href="sa-mesh.html" style="border-color:#facc15"><b>★ Mesh blueprint: one picture, then interface → API → classes</b>How DMA, its skills and the platform work together: the picture, the tool loop, all 14 groups down to routes and classes, and a twelve-step worked journey.</a>
+<a class="card" href="sa-packs.html" style="border-color:#facc15"><b>★ Build packs: one per group, 213 requirements with tests</b>What the Platform IT Expert builds from: what exists, what is new, the contract, the files, the tests, the build order and the four gates before code.</a>
+<a class="card" href="sa-review.html" style="border-color:#facc15"><b>★ Reviews and simulations</b>Author review, critique (compliance, technical, process, business), the Enterprise Architect session you requested, and two simulation runs.</a>
+<a class="card" id="c-ea" href="#"><b>Enterprise Architect session: ADR-061 and REQ-12</b>Scanner chosen (needs your acceptance); the approval design corrected.</a>
+<a class="card" id="c-dec" href="#"><b>Founder decision record (FD-1 to FD-24)</b>Each decision with its reason and what would reopen it; reversible.</a>
 <a class="card" href="sa-analysis.html"><b>Analysis</b>Findings against the repository, group readiness, which ADRs overlap, and the recommended order for the group designs.</a>
 <a class="card" href="sa-plan.html"><b>Plan, pull requests and pending tasks</b>The five deliverables, every request to the Enterprise Architect, pull request mapping, and the slice plan S0 to S6.</a>
 <a class="card" id="c-ref" href="#"><b>Reference: DMA and platform mesh</b>The promoted rules, group table, envelope, error vocabulary and gateway rules (candidate).</a>
@@ -48,7 +52,7 @@
 <script>
 $('nav').innerHTML=nav('solution-architecture.html');
 $('asof').textContent=$('asof2').textContent=SA.asOf;
-$('c-ref').href=docHref('ref');$('c-req').href=docHref('req');$('c-ho').href=docHref('handover');
+$('c-ref').href=docHref('ref');$('c-req').href=docHref('req');$('c-ho').href=docHref('handover');$('c-ea').href=docHref('eadec');$('c-dec').href=docHref('decisions');
 const cnt=(arr,s)=>arr.filter(x=>x.st===s).length;
 $('kpis').innerHTML=[
  [SA.EA_OUTCOMES.length,'EA outcomes mapped'],
@@ -56,7 +60,8 @@ $('kpis').innerHTML=[
  [cnt(SA.DELIVERABLES,'review'),'In review'],
  [SA.REQS.length,'Requests to the EA'],
  [SA.REQS.filter(r=>r.founder).length,'Founder decisions'],
- [SA.GROUPS.filter(g=>g.start==='now').length+' of '+SA.GROUPS.length,'Groups that can start']
+ [SA.GROUPS.filter(g=>g.start==='pack').length+' of '+SA.GROUPS.length,'Groups with a build pack'],
+ [SA.PACKS.reduce((a,p)=>a+p.reqs,0),'Requirements with a test']
 ].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
 $('decisions').innerHTML=SA.REQS.filter(r=>r.founder).map(r=>'<div class="dec"><b>'+reqLink(r.id)+' · '+r.t+'</b><br><span class="pill s-done">'+(r.accepted||'Open')+'</span><br>Recommendation: '+r.rec+'.<br>Blocks until the Enterprise Architect records it: '+r.blocks+'.</div>').join('');
 $('map').innerHTML=SA.EA_OUTCOMES.map(e=>'<tr><td><b>'+e.id+'</b></td><td>'+e.outcome+'</td><td>'+e.ea.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join('<br>')+'</td><td>'+e.sa.map(x=>{const k=x[0];const href=k==='plan'?'sa-plan.html':k==='analysis'?'sa-analysis.html':docHref(k);return '<a href="'+href+'">'+x[1]+'</a>'}).join('<br>')+'</td><td>'+e.del+'</td><td>'+pill(e.st)+'</td><td>'+e.gap+(e.reqs.length?'<br>'+e.reqs.map(reqLink).join(' '):'')+'</td></tr>').join('');

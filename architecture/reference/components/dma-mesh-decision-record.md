@@ -46,7 +46,7 @@ FD-2 binds the design as a working rule. Its constitutional reading is still the
 | # | Point | Founder-view analysis | Decision | Revisit when |
 |---|---|---|---|---|
 | FD-6 | Quiet hours | The policy is built and tested; a second rule set would confuse owners | **23:00 to 06:00 India time** stays. Owner hours become an optional per-owner preference later | Owners complain of night messages |
-| FD-7 | Does the daily digest count against the 30 a month | One WhatsApp utility message is about ₹0.86 (level 1 worked case); a digest only on days with items is at most about ₹26 a month, inside a plan's cost model | **It counts** as a normal alert. It is sent on WhatsApp **only on days with at least one waiting item**, always in the portal. No change to the 30 | Counted alerts exceed 25 a month for a pilot owner |
+| FD-7 | Does the daily digest count against the 30 a month | One WhatsApp message to the owner costs about ₹0.115 as a utility message and about ₹0.86 as a marketing message (cost model placeholders); a digest only on days with items is at most 30 a month, about ₹3.5 as utility or ₹26 even if priced as marketing, inside a plan's cost model (corrected on review: the first draft used the marketing rate) | **It counts** as a normal alert. It is sent on WhatsApp **only on days with at least one waiting item**, always in the portal. No change to the 30 | Counted alerts exceed 25 a month for a pilot owner |
 | FD-8 | Weekly note on WhatsApp | `INFORMATION` is portal-only by policy; an extra weekly message adds cost and noise | **Portal only.** The weekly summary line is **appended to the digest** on days a digest is sent, so there is no extra message | Owners say they do not open the portal |
 | FD-9 | Language | Owners think in Marathi, Hindi or English; WhatsApp needs an approved template per language | Language comes from the profiling conversation; **three templates (digest, urgent, repair) in English, Hindi and Marathi** are submitted for approval; fallback English | Template approval is refused or slow (Founder action: submit templates) |
 
@@ -100,21 +100,29 @@ Engine binding lives in the second.
 
 | # | Point | Founder-view analysis | Decision | Revisit when |
 |---|---|---|---|---|
-| FD-23 | System of record for DMA content | The owner already knows the calendar screens. A second place to approve would double her work and break trust | **The Agent Operation item is the owner's one record.** A DMA proposal becomes an item through the agent intake `ProposeAsync`; she approves a version (`ApproveAsync`) and gives publish authority once (`PublishAuthority`), as built. **The platform creates the WC-170 artifact from the approved item version** and writes `APPROVAL` evidence from her item approval and `SCOPE_CONFIRMATION` evidence from her publish-authority grant, both bound to the digest, so CE binding holds with no second owner screen and the two acts stay two acts. Scheduling automation triggers the **same publish path** with a system actor | The Enterprise Architect finds that DC-3 does not accept this mapping (REQ-12) |
+| FD-23 | System of record for DMA content (**corrected by the Enterprise Architect session of 2026-12-10, REQ-12**) | The owner already knows the calendar screens. A second place to approve would double her work and break trust. But a constitutional record must be a decision the owner actually made about an exact artifact; a standing permission set before any artifact exists is not one (C-023, DC-3) | **The Agent Operation item is the owner's one record.** A DMA proposal becomes an item through the agent intake `ProposeAsync`. **Act 1:** she approves a version (`ApproveAsync`); in the same act the platform creates the WC-170 artifact from exactly what will be sent, computes the digest and records `APPROVAL` through the decision service. **Act 2:** she (or a named delegate) confirms **this** artifact on **this** account and time at scheduling or publish-now; that records `SCOPE_CONFIRMATION` bound to the digest, the Decision Space version and the target. `PublishAuthority` stays a **permission gate**, never evidence. A slot the system proposes is a proposal until she confirms it, one tap or a batch from the digest, so her day stays about two minutes. A system actor may trigger a publish only for a slot that already has both records. (First draft derived scope from `PublishAuthority`; the session **rejected** that part.) | A later standing scope grant is considered only with REQ-10 and pilot evidence |
 | FD-24 | Where publishing is allowed | AO-M1 limits publishing to test accounts through `PublishSandboxOnly` and `SandboxAccountIds` | **Keep the sandbox limit** until the Founder lifts it for a named pilot owner; no executor bypasses it | The Founder names a pilot owner for live publishing (FA-3) |
 
-REQ-12 (new, to the Enterprise Architect): confirm that an Agent Operation item approval plus the owner's standing publish
-authority satisfies the two distinct decisions of DC-3 of the AE-02 contract, with both evidence records bound to the artifact digest.
+REQ-12 was **answered on 2026-12-10** by the Enterprise Architect single-pass session
+([dma-mesh-ea-decisions-2026-12-10.md](dma-mesh-ea-decisions-2026-12-10.md)): accept with conditions C1 to C12, with the
+publish-authority scope mapping rejected (see FD-23 above). No ADR-062 is needed. Hardening changes CE-1 to CE-3 to the
+Constitutional Engine need their own Work Contract; **CE-2 must land before the sandbox limit (FD-24) is lifted.**
+REQ-13 was answered the same day as **ADR-061 (PROPOSED)**: Azure AI Content Safety in `southindia`, a library in AI Runtime;
+Founder acceptance required.
 
 ## 4. Founder Actions That Cannot Be Delegated
 
 | # | Action | Why it stays with the Founder |
 |---|---|---|
-| FA-1 | Engage counsel and send the one brief (labels, likeness, DPDP, retention, WhatsApp AI clause, review automation, tax of an included boost) | Legal advice must come from qualified counsel |
+| FA-1 | Engage counsel and send the one brief (labels, likeness, DPDP, retention, WhatsApp AI clause, review automation, tax of an included boost, and the reporting procedure for the reportable class of C-061, items L-1 to L-6 of the session record) | Legal advice must come from qualified counsel |
 | FA-2 | Submit the nine WhatsApp templates (three templates in three languages) | Meta account action |
-| FA-3 | Choose a pilot owner with a verified Google profile older than 60 days, and two further pilot owners | Relationship and consent |
-| FA-4 | Start any Demo deployment, provider connection, spend or customer traffic | Authority boundary of PROJECT_STATE |
-| FA-5 | Ask the Enterprise Architect to record REQ-01, 02, 03, 04, 05, 06, 07, 10 and 11 as ADRs or references | ADRs need the Enterprise Architect office |
+| FA-3 | Choose a pilot owner with a verified Google profile older than 60 days, and two further pilot owners; lift the sandbox limit for her only after CE-2 has landed | Relationship and consent |
+| FA-4 | Start any Demo deployment, provider connection, spend or customer traffic, including the small test spend on the Azure Content Safety resource | Authority boundary of PROJECT_STATE |
+| FA-5 | Ask the Enterprise Architect to record REQ-01, 02, 03, 04, 05, 06, 07, 10 and 11 as ADRs or references; accept or amend ADR-061 | ADRs need the Enterprise Architect office |
+| FA-6 | Register the Thread Catalog units `media.scan_image`, `media.scan_text`, `media.scan_waste` (C-091) | Founder-set rates |
+| FA-7 | Name the designated officer for the reportable class (the Founder until named) | Accountability |
+| FA-8 | Apply to PhotoDNA Cloud Service and, as an alternative, the Google child-safety toolkit; qualification is not assured and uploads depend on it | Applications are the Founder's |
+| FA-9 | Ask the Business Architect to re-confirm the first image vendor, price and region (the register's GO for Imagen 4 Fast looks stale) and update the Go / No-Go register | The register is Founder-served |
 
 ## 5. What Proceeds Now
 

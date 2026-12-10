@@ -44,6 +44,7 @@ the Go / No-Go register and the repository, not from the brainstorm.
 | Source | Status | First build? | Note |
 |---|---|---|---|
 | `youtube.public` | Exists (WC-199) | Yes, wrap the existing service | Platform key; public counts only |
+| `instagram.connected_media` | **Exists** (WC-199): `InstagramAdapter.ReadLatestAsync` and `IMetaGraphClient.ReadInstagramMediaAsync` read the media of the business account the **owner connected**; needs the `instagram_basic` scope (the tester app for named testers until Meta review) | Yes, wrap the existing adapter | This is how the Instagram posting rhythm of the profiling case is observed in the pilot: from the owner's own connection, not from a public read. Without a connection the rhythm is "not observed", never guessed |
 | `google.place_public` | GO in the register (Places API with an API key) | Yes | Store `place_id` long-term; other content at most 30 days; no cross-customer comparison |
 | `site.audit` | Feasible; own fetch of a public URL | Yes, behind the section 7 controls | Speed, pages, mobile, contact path; respects robots rules |
 | `google.business_profile` | Needs the owner's connection and Google access approval | No | After Google review and a pilot profile older than 60 days |
@@ -154,6 +155,7 @@ row is missing).
 | GC-R012 | The tool result and logs contain no key, token or vault path | secret-pattern scan, Docker |
 | GC-R013 | Sources marked unverified in section 4 are not selectable in any environment | registry test, Docker |
 | GC-R014 | Profiling replay: public presence read (Places and site audit fixtures) feeds `enrich_public_footprint`, and a Said-versus-Observed gap appears with both facts | acceptance replay, Docker |
+| GC-R015 | `instagram.connected_media` reads only the owner's connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED` | adapter test with a fake Graph client, Docker |
 
 ## 12. Conformance Cases Carried Unchanged
 
@@ -164,7 +166,7 @@ profiles is verified.
 
 ## 13. Rollout And Rollback
 
-Flag `observation`, off by default, per source. Stage 1 on Demo with fixtures and fakes. Stage 2 with live `google.place_public`
+Setting `dma_observation_sources` (the list of enabled sources, empty by default). Stage 1 on Demo with fixtures and fakes. Stage 2 with live `google.place_public`
 and `site.audit` on a pilot owner's own business, only after the Founder starts it and the Thread Catalog units exist.
 Rollback: flag off per source; cached rows expire by retention; no migration needs undoing.
 

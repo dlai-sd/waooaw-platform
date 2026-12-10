@@ -30,25 +30,28 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 <svg id="svg" viewBox="0 0 1200 700" role="img" aria-label="Mesh picture"></svg></div>
 
 <h2 class="sh">2 · How DMA works with the platform: the tool loop</h2>
-<p class="lead">DMA never calls out. When a skill needs something, it says so in its answer; Professional Runtime does it, with its own identity, and calls DMA again with the result. Steps 1, 5 use the existing adapter routes; step 2 and 4 are the proposed extension to <code>agent-runtime-adapter-v1.openapi.yaml</code>.</p>
+<p class="lead">DMA never calls out. When a skill needs something, it says so in its answer; Professional Runtime does it, with its own identity, and calls DMA again with the result. Steps 1 and 5 use the existing adapter routes; steps 2 and 4 are the adapter 1.1 extension of <code>agent-runtime-adapter-v1.openapi.yaml</code>.</p>
 <div class="panel"><table><thead><tr><th>#</th><th>From → to</th><th>Call</th><th>What passes</th><th>Class</th></tr></thead><tbody id="loop"></tbody></table></div>
-<div class="panel"><b style="color:#fff">Shape of the two new messages (proposal, field names may change)</b>
+<div class="panel"><b style="color:#fff">Shape of the two new messages (adapter 1.1, validated against the closed schema in Docker)</b>
 <pre>// DMA → PR, response of POST /internal/v1/invocations  (or of …/tool-results)
-{ "status": "NEEDS_TOOLS", "continuation": "ct_71f…", "sideEffects": [],
+{ "schemaVersion": "1.1.0", "invocationId": "…uuid…", "state": "WAITING_TOOLS", "stateVersion": 3, "replayed": false,
+  "updatedAt": "2026-12-10T03:00:00Z", "stepNumber": 1,
   "toolRequests": [
-    { "id": "tr_1", "group": "C", "tool": "observe.read",
-      "args": { "source": "instagram.public_profile", "handle": "rupali.bridal", "window": {"days": 90} },
-      "costClass": "read" },
-    { "id": "tr_2", "group": "D", "tool": "llm.complete",
-      "args": { "promptLayers": {"L1":"house_rules@3","L2":"marketing_doctrine@5","L4":"skill_content_theme@7"}, "tier": "mid" },
-      "costClass": "model_mid" } ],
-  "limits": { "maxSteps": 6, "maxRupees": 3 } }
+    { "id": "tr_1", "group": "C", "tool": "observe.read", "costClass": "read", "required": true, "purpose": "read her recent posts",
+      "args": { "source": "instagram.connected_media", "target": {"connectionId": "…"}, "question": "posting_rhythm",
+                "window": {"days": 90}, "purpose": "customer_profiling" } },
+    { "id": "tr_2", "group": "D", "tool": "llm.complete", "costClass": "model_mid", "required": true, "purpose": "draft the explanation",
+      "args": { "promptLayers": {"L1":"house_rules@3","L2":"marketing_doctrine@5","L4":"skill_profiling@7"}, "tier": "mid",
+                "input": {"text": "…", "language": "en-IN"}, "contextRefs": ["obs_4c1e"] } } ],
+  "continuation": { "token": "ct_71f0a2b9", "stateDigest": "sha256:…", "state": { } },
+  "limits": { "maxSteps": 6, "maxToolRequestsPerStep": 8 } }
 
 // PR → DMA, POST /internal/v1/invocations/{id}/tool-results
-{ "continuation": "ct_71f…",
+{ "schemaVersion": "1.1.0", "invocationId": "…uuid…", "stepNumber": 1, "continuationToken": "ct_71f0a2b9", "continuation": { },
   "toolResults": [
-    { "id": "tr_1", "status": "ok", "facts": [{"key":"posts_last_90d","value":3,"provenance":"OBSERVED"}], "costRupees": 0.4, "limitations": [] },
-    { "id": "tr_2", "status": "ok", "text": "…", "modelUsed": "mid-tier", "costRupees": 0.9 } ] }</pre></div>
+    { "id": "tr_1", "status": "OK", "data": {"facts": [{"key":"posts_last_90d","value":3,"provenance":"OBSERVED"}]},
+      "costRupees": 0.4, "limitations": [], "untrusted": true },
+    { "id": "tr_2", "status": "OK", "data": {"text": "…", "modelUsed": "mid-tier"}, "costRupees": 0.9, "limitations": [], "untrusted": false } ] }</pre></div>
 
 <h2 class="sh">3 · Interface → API → classes, group by group</h2>
 <p class="lead">Pick a group, or read them all. “API” lists the route that carries the interface. “Spec” is the OpenAPI file it belongs to or will be written into (deliverable 2).</p>
@@ -63,7 +66,12 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 <div class="panel"><table><thead><tr><th>#</th><th>Who</th><th>Group</th><th>What happens</th><th>Call</th><th>Class</th></tr></thead><tbody id="jr"></tbody></table></div>
 
 <h2 class="sh">6 · What this adds to the earlier findings</h2>
-<div class="dec">The credit guard is not only a gap: the <b>sandbox spend chain of WC-170</b> already has <code>authorize</code>, <code>reserve</code>, <code>charge</code> and <code>reconcile</code> routes in the Billing Engine. Group M extends them (estimate, reserve, commit and release map to these). The locked artifacts, timeline and outcome routes of WC-170 are the base for approvals (F) and result events (L). These were not in the handover and are added to the group table; REQ-04 and the reference document are updated in the next push.</div>
+<div class="dec"><b>What the build packs corrected (10 Dec 2026).</b> Reading the code for the thirteen packs changed this page\u2019s first draft, so the tables above now follow the packs:
+<ul class="t" style="margin-top:6px"><li><b>Credit guard (M):</b> the Billing Engine already has an <b>offering-usage</b> chain (reserve, settle, release, reconcile) and the WC-170 spend chain; the guard adds estimate, the ladder, expiry and balance.</li>
+<li><b>Approvals (F):</b> the owner\u2019s record is the Agent Operation item. Two owner acts: approve the exact version, then confirm this artifact on this account and time. The standing publish permission is not scope evidence (Enterprise Architect, REQ-12).</li>
+<li><b>Executors (G):</b> they are operations on the existing connection interface run from the Agent Operation publish path in Business Platform, not Professional Runtime workflows. Instagram media publishing is the new part.</li>
+<li><b>Notifications (N):</b> they use the one alert policy that already exists (quiet hours 23:00 to 06:00).</li>
+<li><b>Wire operations (A):</b> the wire operation stays the domain operation; the six steps are internal phases.</li></ul></div>
 <p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
 </div>
 <script src="skills-data.js"></script>
@@ -88,7 +96,7 @@ function draw(sel){
   h+='<line class="ln" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar)" opacity="'+(hit?1:.18)+'" '+(hit&&sel?'stroke="#facc15" stroke-width="3.5"':'')+'/>';
   if(a[2])h+='<text x="'+((p[0]+p[2])/2+8)+'" y="'+((p[1]+p[3])/2+(p[1]===p[3]?-8:4))+'" fill="#facc15" font-size="13" font-weight="700" opacity="'+(hit?1:.25)+'">'+a[2]+'</text>';
  });
- h+='<text x="30" y="700" fill="#64748b" font-size="12">DMA has no arrow out: it answers PR with NEEDS_TOOLS and PR does the work.</text>';
+ h+='<text x="30" y="700" fill="#64748b" font-size="12">DMA has no arrow out: it answers PR with WAITING_TOOLS and PR does the work.</text>';
  $('svg').innerHTML=h;
  const g=gById[sel];$('pickinfo').textContent=g?g.id+' · '+g.n+' · owner: '+g.owner:'';
 }
@@ -104,16 +112,18 @@ $('cm').textContent=
 '        │  AdapterResolver, AdapterClient                   └─ SkillOperationRouter*  → SkillCatalogue*\n'+
 '        │                                                        └─ Skill (observe | infer | explain | simulate | plan | improve)\n'+
 '        │                                                             ├─ PromptStack* (L1..L6)\n'+
-'  ToolLoopOrchestrator* ◄──NEEDS_TOOLS[ToolRequest*]──────          └─ ProposalBuilder*  (sideEffects = [])\n'+
+'  ToolLoopOrchestrator* ◄──WAITING_TOOLS[ToolRequest*]──────          └─ ProposalGuard*  (sideEffects = [])\n'+
 '        │ for each ToolRequest*\n'+
-'        ├─ C,D ► ConstitutionalToolGateway ► CE.ValidateAction ► ObservationReader* | GovernedInferenceToolGateway\n'+
-'        ├─ M   ► WBE spend routes: authorize ► reserve ► charge ► reconcile      (LadderGuard*, CostEstimator*)\n'+
-'        ├─ B,I,F,N,J ► BP: ContextFactStore* | PolicyCheckService* | ArtifactApprovalService* | DigestBatcher*\n'+
+'        ├─ C   ► ConstitutionalToolGateway (needs a RESERVED receipt) ► CE.ValidateAction ► ObservationToolHandler*\n'+
+'        ├─ D   ► BP resolve ► reserve ► AIR GovernedInferenceToolGateway ► settle     (PromptComposer*)\n'+
+'        ├─ M   ► WBE offering-usage estimate* ► reserve ► settle ► release            (LadderGuard*)\n'+
+'        ├─ B,I,J ► BP: ContextReadService* | PolicyCheckService* | ContactToolHandler*\n'+
 '        └─ tool-results ──────────────────────────────────►  continue the same invocation\n'+
 '\n'+
-'AFTER APPROVAL (no DMA in the path)\n'+
-'  SchedulerWorkflow* ► ExecutionWorkflow* ► PreflightChain* (hash, verdict, reservation, connection, caps, kill switch, key)\n'+
-'        ► ExecutorRegistry* ► InstagramMediaPublishExecutor* ► BP ICustomerConnectionInterface.PublishAsync  (key never leaves BP)\n'+
+'AFTER THE PROPOSAL (no DMA in the path)\n'+
+'  ProposalApplier* ► BP ProposeAsync (suggestion item) ► digest to the owner (AlertPolicyService)\n'+
+'  Owner act 1 ► ApproveAsync ► artifact + APPROVAL        Owner act 2 ► ConfirmScopeAsync ► SCOPE_CONFIRMATION (this account, this time)\n'+
+'  SlotPlanner* ► SchedulerWorkflow* ► publish-due ► PreflightChain* ► Check + CE ► ICustomerConnectionInterface.PublishMediaAsync* (key never leaves BP)\n'+
 '        ► receipt ► ResultEventPublisher* ► /internal/v1/real-work/events ► ImprovementLedgerService* ► next invocation (L5)';
 draw('');
 </script>

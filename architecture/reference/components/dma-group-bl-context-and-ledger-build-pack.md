@@ -179,7 +179,7 @@ pooled customer data) are GL-R002, GL-R003, GB-R008 and GL-R006.
 
 ## 12. Rollout And Rollback
 
-Flags `contextRead` and `improvementLedger`, off by default. Tables are new and append-only; rollback is the flag; no destructive
+Flags `dma_context_read_enabled` and `dma_improvement_ledger_enabled`, off by default. Tables are new and append-only; rollback is the flag; no destructive
 migration. Stage 1 on Demo with a synthetic customer. Nothing is shown to an owner as an "improvement score" until the data
 minimum is met.
 

@@ -96,6 +96,28 @@ confirmed in the ADR requests. "Today" follows the 9 December 2026 code survey, 
 | M | Credit and billing | WBE (ADR-034) | Bucket reserve and release, Usage Meter, Thread Catalog (C-091) | Partly | **[ADR]** REQ-04 |
 | N | Owner channels and notifications | BP | Owner WhatsApp journey and outbox, email alerts | Verified in code | Unmarked |
 
+### 5.1 Corrections after the build packs (2026-12-10)
+
+Reading the code for the build packs ([dma-mesh-decision-record.md](dma-mesh-decision-record.md), packs A to N) changed the
+owner and seam columns above. **Where this section and a pack disagree, the pack governs.**
+
+| Group | Correction | Pack |
+|---|---|---|
+| A | The wire operation stays the domain operation (`(skill_id, operation)` in `OPERATIONS`); observe, infer, explain, simulate, plan and improve are internal phases, not wire operations | A |
+| B | Mostly built in the Agent Operation items and the profile field list (`ProposeAsync` is the only intake); provenance maps onto `Origin`, `SourceRef` and the author states | B and L |
+| C | The gateway already requires a Billing Engine reservation before every call; a public-read pattern exists (YouTube, call ledger); a safe-fetch control is new and mandatory | C |
+| D | Extends the existing governed inference chain with a second operation kind; prompt layers are new | D |
+| E | The only genuinely new group; images first | E |
+| F | Owner records are Agent Operation items (FD-23); WC-170 artifacts are created from approved versions | F |
+| G | Executors are operations on `ICustomerConnectionInterface` run from the Agent Operation publish path in BP, not PR workflows; Instagram media publishing is the new part | G |
+| H | Largely built; adds richer facts, a scope map and connection events | H |
+| I | Business and channel rules only; Constitutional Engine evaluators stay authoritative | I |
+| J | The lead aggregate is specified (contract 7.5); contact, thread and consent storage is new | J |
+| K | The calendar and publish step are the Agent Operation's; PR adds slot planning and timing | K |
+| L | Results come from the real-work timeline and outcome trace; the ledger is new | B and L |
+| M | Extends the Billing Engine offering-usage chain; adds estimate, ladder, expiry, balance | M |
+| N | Maps onto the existing alert policy PG-24; no second policy | N |
+
 ## 6. Shared Envelope And Conventions
 
 Every group follows these conventions. They apply whichever transport REQ-01 selects.

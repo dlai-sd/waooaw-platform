@@ -35,7 +35,154 @@
         "costClass": { "$ref": "#/$defs/costClass" },
         "purpose": { "type": "string", "minLength": 1, "maxLength": 200 },
         "required": { "type": "boolean", "description": "False lets the operation continue with a partial answer when the tool is refused or fails." }
+      },
+      "allOf": [
+        { "if": { "properties": { "tool": { "const": "observe.read" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/ObserveReadArgs" }, "group": { "const": "C" } } } },
+        { "if": { "properties": { "tool": { "const": "llm.complete" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/LlmCompleteArgs" }, "group": { "const": "D" } } } },
+        { "if": { "properties": { "tool": { "const": "media.estimate" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/MediaEstimateArgs" }, "group": { "const": "E" } } } },
+        { "if": { "properties": { "tool": { "const": "media.render" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/MediaRenderArgs" }, "group": { "const": "E" } } } },
+        { "if": { "properties": { "tool": { "const": "policy.check" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/PolicyCheckArgs" }, "group": { "const": "I" } } } },
+        { "if": { "properties": { "tool": { "const": "credit.estimate" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/CreditEstimateArgs" }, "group": { "const": "M" } } } },
+        { "if": { "properties": { "tool": { "enum": ["context.read", "ledger.read"] } }, "required": ["tool"] }, "then": { "properties": { "group": { "const": "B" } } } },
+        { "if": { "properties": { "tool": { "const": "context.read" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/ContextReadArgs" } } } },
+        { "if": { "properties": { "tool": { "const": "ledger.read" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/LedgerReadArgs" } } } },
+        { "if": { "properties": { "tool": { "const": "contact.read" } }, "required": ["tool"] }, "then": { "properties": { "args": { "$ref": "#/$defs/ContactReadArgs" }, "group": { "const": "J" } } } }
+      ]
+    },
+    "ObserveReadArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "question", "purpose"],
+      "properties": {
+        "source": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" },
+        "target": { "type": "object", "maxProperties": 4 },
+        "question": { "type": "string", "pattern": "^[a-z_]{3,64}$" },
+        "window": { "type": "object", "additionalProperties": false, "required": ["days"], "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 365 } } },
+        "freshness": { "type": "object", "additionalProperties": false, "required": ["maxAgeHours"], "properties": { "maxAgeHours": { "type": "integer", "minimum": 0, "maximum": 168 } } },
+        "purpose": { "enum": ["customer_profiling", "competitive_intelligence", "google_profile_skill", "set_up_health", "performance_review"] }
       }
+    },
+    "LlmCompleteArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["promptLayers", "tier", "input"],
+      "properties": {
+        "promptLayers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["L1", "L2", "L4"],
+          "properties": {
+            "L1": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },
+            "L2": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },
+            "L3": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" },
+            "L4": { "type": "string", "pattern": "^[a-z0-9_]+@[0-9]+$" }
+          }
+        },
+        "tier": { "enum": ["local", "mid", "frontier"] },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "language"],
+          "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 32000 }, "language": { "type": "string", "minLength": 2, "maxLength": 35 } }
+        },
+        "contextRefs": { "type": "array", "maxItems": 20, "items": { "type": "string", "pattern": "^(obs|fact|ledger)_[a-z0-9]{1,40}$" }, "description": "Platform-held evidence quoted into layer L5 by the platform, never typed by DMA." }
+      }
+    },
+    "MediaEstimateArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "count", "rung"],
+      "properties": {
+        "kind": { "enum": ["image", "clip", "avatar"] },
+        "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "rung": { "enum": ["sketch", "preview", "final"] },
+        "briefArtifactId": { "type": "string", "format": "uuid" }
+      }
+    },
+    "MediaRenderArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rung", "kind", "count", "brief", "rights"],
+      "properties": {
+        "rung": { "enum": ["sketch", "preview", "final"] },
+        "kind": { "enum": ["image", "clip", "avatar"] },
+        "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "brief": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifactId", "digest"],
+          "properties": {
+            "artifactId": { "type": "string", "format": "uuid" },
+            "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "theme": { "type": "string", "maxLength": 200 },
+            "style": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+            "aspect": { "enum": ["1:1", "4:5", "9:16", "16:9"] }
+          }
+        },
+        "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" },
+        "approvedPreviewArtifactId": { "type": ["string", "null"], "format": "uuid" },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["usesPersonLikeness"],
+          "properties": { "usesPersonLikeness": { "type": "boolean" }, "likenessConsentId": { "type": ["string", "null"], "format": "uuid" } }
+        }
+      }
+    },
+    "PolicyCheckArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "channel", "content"],
+      "properties": {
+        "kind": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+        "channel": { "enum": ["instagram", "facebook", "whatsapp", "google", "email"] },
+        "contactId": { "type": ["string", "null"], "maxLength": 64 },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["language", "text"],
+          "properties": { "language": { "type": "string", "minLength": 2, "maxLength": 35 }, "text": { "type": "string", "minLength": 1, "maxLength": 10000 } }
+        },
+        "context": { "type": "object", "maxProperties": 10 },
+        "when": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CreditEstimateArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": { "type": "object", "additionalProperties": false, "required": ["componentId", "units"], "properties": { "componentId": { "type": "string", "pattern": "^[a-z0-9_.]{3,50}$" }, "units": { "type": "integer", "minimum": 1, "maximum": 1000 } } }
+        },
+        "ladder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rung"],
+          "properties": { "rung": { "enum": ["sketch", "preview", "final"] }, "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" } }
+        }
+      }
+    },
+    "ContextReadArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds"],
+      "properties": { "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["facts", "profile", "goals", "connections", "approved_offers", "brand"] } } }
+    },
+    "LedgerReadArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill"],
+      "properties": { "skill": { "type": "string", "minLength": 1, "maxLength": 100 }, "days": { "type": "integer", "minimum": 1, "maximum": 365 } }
+    },
+    "ContactReadArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contactId"],
+      "properties": { "contactId": { "type": "string", "minLength": 1, "maxLength": 64 } }
     },
     "ToolResultV1": {
       "type": "object",

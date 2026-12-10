@@ -154,7 +154,7 @@ Level 2 cases 1 to 5 are GJ-R002 to GJ-R006.
 
 ## 12. Rollout And Rollback
 
-Flag `inbox`, off by default. Stage 1: Docker with a fake channel. Stage 2: Demo with synthetic customers through the acceptance
+Flag `dma_inbox_enabled`, off by default. Stage 1: Docker with a fake channel. Stage 2: Demo with synthetic customers through the acceptance
 harness. **No real channel, number or customer message** until the Founder connects one and the partner route for the business's own
 WhatsApp number is decided. Rollback: flag off; append-only tables are ignorable.
 

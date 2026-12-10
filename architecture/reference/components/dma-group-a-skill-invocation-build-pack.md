@@ -61,11 +61,11 @@ terminal shape.
 | `context.read` | B | `none` | Reads stored facts for this relationship, with provenance | `ContextToolHandler` |
 | `ledger.read` | B | `none` | Reads this skill's predictions, results and lessons | `ContextToolHandler` |
 | `observe.read` | C | `read` | Reads a registered public or connected source | `ObservationToolHandler` |
-| `llm.complete` | D | `model_local`, `model_mid`, `model_frontier` | Calls a model with named, versioned prompt layers | `InferenceToolHandler` |
+| `llm.complete` | D | `model_local`, `model_mid`, `model_frontier` | Calls a model with named, versioned prompt layers through the governed inference chain of pack D (BP resolve and reserve, AIR generate, BP settle), not through the generic provider call | `InferenceToolHandler` |
 | `media.estimate` | E | `none` | Prices a media job before it is asked for | `MediaToolHandler` |
 | `media.render` | E | `media_image`, `media_clip`, `media_avatar` | Produces a draft asset on the cost ladder (no external effect) | `MediaToolHandler` |
 | `policy.check` | I | `none` | Checks a draft against consent and policy | `PolicyToolHandler` |
-| `credit.estimate` | M | `none` | Estimates and, when asked, reserves a cost | `CreditToolHandler` |
+| `credit.estimate` | M | `none` | Estimates only (pack M `estimate`, no hold). Reservation is **not** a tool: every costed tool is reserved inside its own handler through the gateway's offering authorizer or the inference chain | `CreditToolHandler` |
 | `contact.read` | J | `none` | Reads one contact card of this relationship | `ContactToolHandler` |
 
 There is **no tool for writing, sending, publishing, paying or storing**. Facts DMA wants stored, predictions it wants
@@ -76,7 +76,7 @@ after policy, approval and credit checks.
 
 | Rule | Value | Source of the value |
 |---|---|---|
-| Declared tools only | A request is refused unless the skill version declares the tool in its manifest | ADR-043 skill manifest; GA-R004 |
+| Declared tools only | A request is refused unless the skill version declares the tool in `src/digital-marketing-agent/contracts/tool-declarations.v1.json` (new; one entry per skill version and operation listing the tool names it may request). The employment manifest has no home for this today (it carries operating cycles and work item types, not tool lists), and ADR-043 puts `tools` in the skill definition, so this file is the DMA copy of that list. A contract test keeps PR admission and DMA's `ToolRequestBuilder` reading the same file | ADR-043 skill definition; GA-R004 |
 | Step limit | `limits.maxSteps` from PR configuration, default 6, hard maximum 12 | Configuration; placeholder default, to be fixed after the first replay run |
 | Requests per step | 1 to 8 | Schema |
 | Deadline | The envelope `deadline` governs the whole loop. A step that would cross it ends the invocation `FAILED` with `ADAPTER_STEP_DEADLINE` | Envelope |
@@ -85,6 +85,14 @@ after policy, approval and credit checks.
 | Idempotency | `tool-results` is idempotent by `(invocationId, stepNumber, continuationToken)`. A replay returns the same body with `replayed: true` and runs no tool again | Contract |
 | Continuation | Single use for progress; replay-safe. DMA keeps no state between calls, so `continuation.state` (at most 65,536 bytes) carries it and PR stores it unchanged | ADR-049 (working state is ephemeral) |
 | Cancellation and stop | `:cancel` and `:emergency-stop` work in `WAITING_TOOLS`. PR stops dispatching tools at once; a tool already running finishes and its result is recorded as evidence only | ADR-018, DC-4 of AE-02 |
+
+### 4.5 Where the loop runs
+
+The loop runs **inside the existing dispatch activity** that today calls `AgentRuntimeAdapterGateway.execute` (the `act` step of the execution loop in `activities/execution_loop.py`, called from `ConversationExecutionWorkflow`). Each step is a synchronous call and a bounded set of tool calls, with a Temporal activity heartbeat between steps. The envelope `deadline` bounds the activity; the step limit and the deadline end a loop that does not finish. It is **not** a new workflow. If a later operation needs a loop longer than one activity, it moves to a child workflow under a separate decision.
+
+### 4.6 Per-tool arguments
+
+The `args` of each tool have a closed JSON schema in the v1.1 schema file (`ObserveReadArgs`, `LlmCompleteArgs`, `MediaEstimateArgs`, `MediaRenderArgs`, `PolicyCheckArgs`, `CreditEstimateArgs`, `ContextReadArgs`, `LedgerReadArgs`, `ContactReadArgs`). `ToolCatalogue` validates every request against them before any handler runs; an unknown property is refused.
 
 ## 5. State Machine
 
@@ -116,7 +124,7 @@ Paths are where the Platform IT Expert creates or edits code. Each new file star
 | Class or function | File | Responsibility |
 |---|---|---|
 | `ToolLoopOrchestrator` | `src/professional-runtime/tool_loop.py` (new) | Drives steps 2 to 5; owns step count, deadline, replay and stop checks |
-| `ToolLoopState`, `ToolLoopStore` (Protocol) | same | Persists `continuation`, `stepNumber`, per-step results and spend; extends the existing `InvocationStore` record, same database and tenant isolation |
+| `ToolLoopState`, `ToolLoopStore` (Protocol) | same | Persists `continuation`, `stepNumber`, per-step results and spend through the existing `ExecutionStateBackend` protocol of `src/professional-runtime/execution_state_persistence.py` (same unit of work, same tenant isolation) |
 | `ToolCatalogue` | `src/professional-runtime/tool_catalogue.py` (new) | The closed catalogue of 4.3; validates `args` against a schema per tool; maps tool to group and cost class |
 | `ToolHandler` (Protocol) and the six handlers of 4.3 | `src/professional-runtime/tool_handlers/` (new) | One handler per group. Each runs through `ConstitutionalToolGateway` (observation, inference, media) or calls the owning BP or WBE route (context, policy, credit, contact), always as PR's workload |
 | `AgentRuntimeAdapterGateway.submit_tool_results` | `src/professional-runtime/adapter_gateway.py` (edit) | The new call, using the existing resolve and verify path |
@@ -128,7 +136,7 @@ Paths are where the Platform IT Expert creates or edits code. Each new file star
 |---|---|---|
 | `SkillOperationRouter` | `src/digital-marketing-agent/digital_marketing/tool_loop.py` (new) | Wraps `_handle`: starts an operation, and on `tool-results` resumes it from `continuation` |
 | `ToolRequestBuilder` | same | Builds a valid `ToolRequestV1`; refuses an undeclared tool at build time |
-| `OperationStep` (generator protocol) | `digital_marketing/operation.py` (edit) | An operation may `yield` tool requests and receive results. Operations that do not yield behave exactly as today |
+| `OperationStep` (explicit step functions) | `digital_marketing/operation.py` (edit) | An operation that needs tools is written as a pure function `step(state, results) -> StepOutcome` where `StepOutcome` is either `NeedsTools(state, toolRequests)` or `Done(output)`. **Not a Python generator**: a generator cannot be serialized, and DMA must resume on any replica from `continuation.state`. Operations that need no tools behave exactly as today |
 | `ContinuationCodec` | same | Serializes and verifies `continuation.state` and its `stateDigest`; rejects a state over 65,536 bytes |
 | `ProposalGuard` | `digital_marketing/adapter.py` (edit) | Fails the invocation with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT` if any proposal carries a non-empty `sideEffects` or any outbound call was attempted |
 | Egress denial | `src/digital-marketing-agent/Dockerfile`, workload policy | No outbound network from DMA, proven by test GA-R011 |
@@ -201,6 +209,8 @@ is a proposal, side effects empty). They belong to GA-R010 and the kill switch t
 
 ## 12. Open Decisions And Stops
 
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): FD-1 (the loop, accepted), FD-10 (gateway form: library, observation in PR, media in AIR), FD-11 (kill switch: platform setting per skill and per relationship, checked before invoking and at dispatch), FD-13 (the adapter manifest is the catalogue source), and the launch defaults of its section 3.6 (6 steps, 65,536 bytes). Rows 12.1 to 12.4 below remain open only for the Enterprise Architect to record as ADRs and for replay to confirm the numbers.
+
 | # | Question | Owner | Effect until decided |
 |---|---|---|---|
 | 12.1 | ADR for REQ-01 (the loop) | Enterprise Architect | Nothing in sections 4 to 6 is built |
@@ -215,8 +225,8 @@ non-empty side-effects list.
 
 1. Stage 0 (Docker): all GA tests green; the v1.0.0 regression green.
 2. Stage 1 (Demo, synthetic customer): descriptor lists `tool-loop`; one skill (`MARKET_RESEARCH_AND_MATURITY`, operation
-   `PUBLIC_ENRICHMENT`) uses it behind a per-skill flag; the replay run records PASS in the acceptance results, not only a green step.
-3. Rollback: remove `tool-loop` from the descriptor (or switch the flag off). PR then sends 1.0.0 and passes facts in the
+   `PUBLIC_ENRICHMENT`) uses it behind the setting `dma_tool_loop_skills` (the skills allowed to use the loop, empty by default); the replay run records PASS in the acceptance results, not only a green step.
+3. Rollback: remove `tool-loop` from the descriptor (or empty `dma_tool_loop_skills`). PR then sends 1.0.0 and passes facts in the
    payload as it does today. No data migration is needed; `ToolLoopState` rows are ignorable.
 
 ## 14. Done Oracle

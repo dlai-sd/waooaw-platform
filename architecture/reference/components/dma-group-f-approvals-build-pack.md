@@ -24,22 +24,35 @@ date and is corrected when the Founder next lets the pages change.
 The blueprint page's group F row and the packs F and K as first written assumed the WC-170 lifecycle alone. See decision FD-23 in
 [dma-mesh-decision-record.md](dma-mesh-decision-record.md) and the reconciliation addendum in section 2a below.
 
-## 2a. Reconciliation Addendum (FD-23): The Owner's Record Is The Agent Operation Item
+## 2a. Reconciliation (FD-23 as corrected by REQ-12): The Owner's Record Is The Agent Operation Item, With Two Owner Acts
 
 A second built lifecycle exists: WC-174's Agent Operation items in `src/business-platform/Services/AgentOperation/`
 (`AgentOperationService`: `ProposeAsync` (the agent intake: up to 100 `OperationProposal` per call, stored as a suggestion, never applied), `ApproveAsync` with `ApprovedVersionNo`, `MoveAsync`, `PublishAsync`; states
-`PROPOSED, DRAFT, APPROVED, SCHEDULED, PUBLISHED, PUBLISH_FAILED`). The owner sees and approves **these**. The mapping:
+`PROPOSED, DRAFT, APPROVED, SCHEDULED, PUBLISHED, PUBLISH_FAILED`). The owner sees and approves **these**.
+
+**Decided 2026-12-10 by the Enterprise Architect's single-pass session** ([dma-mesh-ea-decisions-2026-12-10.md](dma-mesh-ea-decisions-2026-12-10.md)):
+**REQ-12 is ACCEPT WITH CONDITIONS, with the first mapping's scope part REJECTED.** The item approval may be the `APPROVAL`
+decision. The standing `PublishAuthority` may **not** be the `SCOPE_CONFIRMATION`: it is a per-relationship boolean set before any
+artifact exists, with no digest, Decision Space version, target or evidence. Scope is confirmed by a **separate per-artifact act
+of the owner or a named delegate at scheduling (or publish now)**. The corrected mapping (conditions C1 to C12 of the session record):
 
 | Step | Owner-facing (WC-174, built) | CE-binding (WC-170, built) | Rule |
 |---|---|---|---|
 | DMA proposal arrives | `ProposeAsync(caller, OperationProposal[])` stores the proposal as a suggestion item with origin `AGENT`, a source reference, a reason and a confidence; allowed kinds `EVENT, PLAN_NODE, CONTENT, PROFILE_LABEL, FINDING, DIGEST, GOAL` | none yet | `ProposalApplier` calls a new BP internal route that creates the item; it no longer calls `ARTIFACT_PROPOSAL` first |
-| Owner approves | `ApproveAsync(itemId, version)`: state `APPROVED`, `ApprovedVersionNo` set | BP then calls `RealWorkArtifactService.Propose` with the approved version's content, and records `APPROVAL` evidence bound to `RealWorkDigest.Of(content)` | One owner act; the digest binds the exact version |
-| Publish authority | `state.PublishAuthority` granted once by the owner | BP records `SCOPE_CONFIRMATION` evidence bound to the Decision Space version and the same digest, from that grant | The two decisions stay two owner acts (DC-3) |
-| Schedule and publish | `MoveAsync`, `PublishAsync` | `Check(...)` before the provider call | Pack K and G drive the same path |
-| Edit after approval | `EditAsync` creates a new version | new digest, new artifact, no inherited approval | Same as pack F section 4.1 |
+| Owner approves (act 1) | `ApproveAsync(itemId, version)`: state `APPROVED`, `ApprovedVersionNo` set | **In the same owner act** BP calls `RealWorkArtifactService.Propose` with `Content` = the canonical JSON of **exactly what the executor will send** (the exact text published, the platform, and every media asset as `{assetId, digest}`), computes the digest itself (`RealWorkDigest.Of`), stores the link `(tenant, relationship, itemId, approvedVersionNo) → (artifactId, digest)`, and records `APPROVAL` through `RealWorkDecisionService` with the real participant as actor (C1 to C4, C11) | The item is not schedulable and not shown as approved until the artifact link and evidence exist; a CE failure leaves a retriable "approval is being recorded" state with deterministic command ids |
+| Scope (act 2) | The owner or delegate confirms **this** artifact on **this** platform, account and time (`MoveAsync` or publish now); the card shows "Approved" and "Confirmed to publish on (account) at (time)" as two labelled steps (C12) | `ConfirmScopeAsync` records `SCOPE_CONFIRMATION` bound to artifact id, digest, the server-read Decision Space version, platform, account id and the scheduled window (C4, C5) | A system actor never creates either record; a slot the planner writes is a proposal until confirmed, singly or in a batch from the digest with one record per slot (C6) |
+| Permission | `state.PublishAuthority` stays a **permission gate** | Grant and revoke are recorded as CE evidence (actor, Decision Space version, time); re-read at dispatch; revocation halts any pending publish (C8) | Never evidence of scope |
+| Publish | `PublishAsync` | **Before the provider call** `RealWorkDecisionService.Check` and CE `REAL_WORK_EXECUTE_STEP` with both evidence ids; today `PublishAsync` calls neither (C7) | New hold reason `SCOPE_TARGET_CHANGED` if the account or window moved (C5) |
+| Edit or undo | `EditAsync` creates a new version; undo never reapplies approval | new digest, new artifact, no inherited approval or scope (C10) | Test covers edit, undo and re-approve |
+| Expiry | `IsApproved` has no expiry today | `APPROVAL_EXPIRED` for an approval or scope confirmation older than its window (C9; FD-4) | Returns the item to "needs approval" |
 
-REQ-12 asks the Enterprise Architect to confirm the mapping. Until then packs F, K and G are candidates on this mapping. Their
-requirement tables carry the extra tests GF-R014 to GF-R016 below.
+Constitutional Engine hardening that the session requires (needs its own Work Contract): **CE-1** `ArtifactBindingEvaluator`
+requires `ApprovalType = CustomerExplicit`, `DcmCategory = DeterministicRequired` and a present `actorId` for decision actions;
+**CE-2** it looks up both evidence ids in the CE evidence store and checks existence, tenant and contract, action types, digest,
+Decision Space version and window; **CE-2 is required before `PublishSandboxOnly` is lifted** (FA-3); **CE-3** a
+`CSAM_DETECTED` event type (pack E). Today the evaluator accepts any two distinct GUIDs.
+
+Packs F, K and G now bind on this corrected mapping; the requirement tables carry GF-R014 to GF-R024.
 
 ## 3. What Exists (verified 2026-12-10)
 
@@ -95,7 +108,7 @@ digest, so a stale verdict can never cover an edited text.
 |---|---|---|---|
 | F1 | `ProposalApplier` mapping and idempotent `ARTIFACT_PROPOSAL` call (section 4.1) | Joins pack A to the existing lifecycle | PR |
 | F2 | **Approval expiry.** An approval older than its window does not authorize execution. `Check(...)` returns `APPROVAL_EXPIRED`; the artifact returns to `PROPOSED` for a fresh decision | Level 3 case 7: an old yes is not a new yes. Offers and prices change | BP, CE |
-| F3 | Approval window setting: `approvalWindowHours`, per plan, platform default 24 (the value used in the worked case; a placeholder until the pilot) | Needed for F2 | BP settings (per-environment settings policy) |
+| F3 | Approval window setting: `dma_approval_window_hours` per plan, **24 for posts and replies, 72 for a campaign brief or content calendar** (FD-4) | Needed for F2 | BP settings (per-environment settings policy) |
 | F4 | `approval.decided` notification to the dispatcher. PR already reads the timeline; this adds a push so dispatch starts within seconds, with a polling fallback | Speed for the owner's "approved, now live" moment | BP → PR |
 | F5 | Withdraw: owner or system may move a `PROPOSED` artifact to `SUPERSEDED` without a successor (for example when the policy check later fails) | Keeps the approval queue clean | BP |
 
@@ -173,7 +186,16 @@ Identity, rate and tenant rules are those of the existing routes (tenant-scoped 
 | GF-R012 | The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language | timeline tests, Docker |
 | GF-R013 | Walkthrough replay: proposal, owner approval by portal, scope confirmation, dispatch refused before and allowed after, on a synthetic customer | acceptance replay in Docker; the result is read from the results file, not the green step |
 | GF-R014 | A DMA proposal is stored through `ProposeAsync` as a suggestion item (origin `AGENT`, never applied); it creates **no** WC-170 artifact until the owner approves a version (FD-23) | BP test with PostgreSQL in Docker |
-| GF-R015 | Approving an item version creates the WC-170 artifact for that version's content with `APPROVAL` evidence bound to its digest; granting publish authority creates `SCOPE_CONFIRMATION` evidence bound to the same digest; neither is created without the owner's act | BP test, Docker |
+| GF-R015 | Approving an item version creates, in the same owner act, the WC-170 artifact whose `Content` is the canonical JSON of exactly what the executor will send (text, platform, every media asset as `{assetId, digest}`), computes the digest in BP from the stored approved row (never a client value), stores the link `(tenant, relationship, itemId, approvedVersionNo) → (artifactId, digest)`, and records `APPROVAL` through `RealWorkDecisionService`; changing any byte of text or any media digest changes the digest (C2) | BP test, Docker |
+| GF-R017 | `SCOPE_CONFIRMATION` comes only from the owner's or delegate's separate per-artifact act, never from `PublishAuthority` and never from a system actor; it binds artifact id, digest, server-read Decision Space version, platform, account id and window (C1, C4, C5) | BP test, Docker |
+| GF-R018 | Approval and scope are refused for agent, steward and system audiences; `ApprovalType.CustomerExplicit` is sent only for these human acts; an empty, stub-suffixed or unknown evidence id never locks or confirms (C3) | BP and CE gateway tests, Docker |
+| GF-R019 | A changed account or a moved slot outside the confirmed window gives `SCOPE_TARGET_CHANGED` and needs a fresh owner act; a changed Decision Space version gives `SCOPE_CONFIRMATION_STALE` (C5) | BP test, Docker |
+| GF-R020 | A slot the planner writes is not publishable until the owner or delegate confirms it, singly or in a batch from the digest with one record per slot; a system actor can only trigger `PublishAsync` for a slot that already has both records (C6) | BP test, Docker |
+| GF-R021 | `PublishAsync` calls `RealWorkDecisionService.Check` and CE `REAL_WORK_EXECUTE_STEP` with both evidence ids before `connections.PublishAsync`; existing guards stay (C7) | `AgentOperationService` tests extended, Docker |
+| GF-R022 | `PublishAuthority` grant and revoke are recorded as CE evidence, re-read at dispatch, and revocation halts any pending publish (C8) | BP and CE tests, Docker |
+| GF-R023 | An approval or a scope confirmation older than its window is refused at publish and returns the item to "needs approval" (C9; FD-4) | fake-clock test, Docker |
+| GF-R024 | The item is not schedulable and not shown as approved until the artifact link and `APPROVAL` evidence exist; a CE failure leaves a retriable state with deterministic command ids; replay returns the same artifact and evidence (C11); the card shows two labelled steps (C12) | BP test and a screen test, Docker |
+| GF-R025 | CE-1 and CE-2: the evaluator requires `CustomerExplicit`, `DeterministicRequired` and an `actorId` for decision actions, and for execution looks up both evidence ids and checks existence, tenant, action types, digest, Decision Space version and window | CE tests, .NET Docker runner (required before `PublishSandboxOnly` is lifted) |
 | GF-R016 | Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code) | existing `AgentOperationService` tests extended, Docker |
 
 ## 10. Conformance Cases
@@ -186,16 +208,18 @@ here because the repository's decision vocabulary is uppercase and closed. Level
 ## 11. Rollout And Rollback
 
 Rollout follows the existing WC-170 real-work gate (`ReadinessV1` shows `enabled` and `rollbackEpoch`). F2 and F3 ship behind
-`approvalExpiry`, off by default,
+`dma_approval_expiry_enabled`, off by default,
 so existing approvals are unaffected until the flag is turned on per environment. Rollback: turn the flag off; no migration
 needs undoing because expiry is evaluated, not stored as a status change that older code cannot read (the expiry event is
 an appended timeline record).
 
 ## 12. Open Decisions And Stops
 
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): FD-3 (exception-only approval not at launch; a later standing rule for named low-risk types only, REQ-10 stays with the Enterprise Architect), FD-4 (approval window 24 hours, 72 hours for a brief or calendar), FD-5 (owner plus one named delegate), FD-23 (the Agent Operation item is the owner's record; REQ-12 asks the Enterprise Architect to confirm).
+
 | # | Question | Owner |
 |---|---|---|
-| 12.1 | REQ-10 exception-only mode (section 5.1) | Enterprise Architect, Founder |
+| 12.1 | REQ-10 exception-only mode (section 5.1). **REQ-12 is answered** (accept with conditions; scope from a per-artifact owner act, not from `PublishAuthority`) in the Enterprise Architect session record. A standing scope grant bound to Decision Space version, platforms, accounts, artifact types and an expiry is the later option and travels with REQ-10 | Enterprise Architect, Founder |
 | 12.2 | Approval window default (24 hours) and per-plan values | Business Architect, Founder after the pilot |
 | 12.3 | Whether a delegate (staff member) of the owner may approve DMA artifacts by default | Founder; existing Decision Space rules apply until decided |
 

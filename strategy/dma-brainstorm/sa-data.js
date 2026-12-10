@@ -142,3 +142,217 @@ OVERLAPS: [
  ['Inbox, contact record, ledger','ADR-057 (proposed), conversation core','New reference: REQ-07']
 ]
 };
+
+/* ------------------------------------------------------------------------------------------------------------------
+   AFTER THE BUILD PACKS (10 Dec 2026). The base data above is the first pass. Reading the code for the thirteen build
+   packs changed these facts, so the values below replace the ones above. Change the data here, not the pages.
+   ------------------------------------------------------------------------------------------------------------------ */
+Object.assign(SA.DOCS,{
+ decisions:{t:'Founder decision record (FD-1 to FD-24, by delegation)', f:'architecture/reference/components/dma-mesh-decision-record.md'},
+ start:{t:'Start here for the Platform IT Expert', f:'architecture/reference/components/dma-mesh-implementation-start-here.md'},
+ review:{t:'Author review, critique review and simulations', f:'architecture/reference/components/dma-mesh-review-and-simulation-record.md'},
+ schema:{t:'Adapter v1.1 tool-loop schema (closed tool arguments)', f:'architecture/reference/api-specs/schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json'},
+ overlay:{t:'Adapter v1.1 tool-loop overlay (OpenAPI)', f:'architecture/reference/api-specs/agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml'},
+ wc210:{t:'WC-210 contract: build packs batch 1', f:'work-contracts/WC-210-dma-mesh-build-packs-batch-1.md'},
+ wc211:{t:'WC-211 contract: decision record and build packs batch 2', f:'work-contracts/WC-211-dma-mesh-decision-record-and-build-packs-batch-2.md'},
+ eadec:{t:'Enterprise Architect single-pass session record (REQ-12 and REQ-13)', f:'architecture/reference/components/dma-mesh-ea-decisions-2026-12-10.md'},
+ adr061:{t:'ADR-061 Content safety scanner for generated media (PROPOSED)', f:'adr/ADR-061-content-safety-scanner-for-generated-media.md'},
+ packA:{t:'Pack A: skill invocation and the tool loop', f:'architecture/reference/components/dma-group-a-skill-invocation-build-pack.md'},
+ packBL:{t:'Packs B and L: context and the improvement ledger', f:'architecture/reference/components/dma-group-bl-context-and-ledger-build-pack.md'},
+ packC:{t:'Pack C: observation', f:'architecture/reference/components/dma-group-c-observation-build-pack.md'},
+ packD:{t:'Pack D: inference for skills', f:'architecture/reference/components/dma-group-d-inference-build-pack.md'},
+ packE:{t:'Pack E: media (images first)', f:'architecture/reference/components/dma-group-e-media-build-pack.md'},
+ packF:{t:'Pack F: approvals of the exact version', f:'architecture/reference/components/dma-group-f-approvals-build-pack.md'},
+ packG:{t:'Pack G: executors (Instagram publish first)', f:'architecture/reference/components/dma-group-g-executors-build-pack.md'},
+ packH:{t:'Pack H: connections', f:'architecture/reference/components/dma-group-h-connections-build-pack.md'},
+ packI:{t:'Pack I: consent and policy checks', f:'architecture/reference/components/dma-group-i-consent-policy-build-pack.md'},
+ packJ:{t:'Pack J: inbox, contact record and lead case', f:'architecture/reference/components/dma-group-j-inbox-contact-build-pack.md'},
+ packK:{t:'Pack K: scheduler', f:'architecture/reference/components/dma-group-k-scheduler-build-pack.md'},
+ packM:{t:'Pack M: credit guard', f:'architecture/reference/components/dma-group-m-credit-guard-build-pack.md'},
+ packN:{t:'Pack N: owner notifications', f:'architecture/reference/components/dma-group-n-owner-notifications-build-pack.md'}
+});
+
+// One build pack per group (B and L share one). reqs = number of requirements, each with a test.
+SA.PACKS=[
+ {g:'A', doc:'packA', reqs:16, built:'Part: adapter routes, envelope, descriptor, step operations exist', fresh:'Tool loop, WAITING_TOOLS, tool-results route, closed tool arguments, tool-declarations file', needs:['REQ-01'], first:'Extract replay fixtures, then the schemas and the orchestrator'},
+ {g:'B', doc:'packBL', reqs:19, built:'Mostly: Agent Operation items, profile fields and the proposal intake already carry provenance', fresh:'Context read route, provenance rule, baselines, the ledger tables and score', needs:['REQ-07'], first:'Context read and the provenance refusal rule'},
+ {g:'L', doc:'packBL', reqs:0, built:'Real-work timeline and outcome trace', fresh:'Prediction, result, reconciliation, lesson, score, public benchmarks', needs:['REQ-07'], first:'After the pilot has produced results'},
+ {g:'C', doc:'packC', reqs:15, built:'Gateway reservation, YouTube public read, call ledger, connected Instagram media', fresh:'Observation tool, Places and site audit adapters, safe fetching, fact cache', needs:['REQ-02'], first:'SafeFetcher and the registry rows'},
+ {g:'D', doc:'packD', reqs:13, built:'The whole governed inference chain for conversation replies', fresh:'A second operation kind for skills and versioned prompt layers', needs:['REQ-11'], first:'PromptComposer and the new kind behind a setting'},
+ {g:'E', doc:'packE', reqs:23, built:'Nothing for media; text checks inside DMA only', fresh:'Media job, safety scan (Azure AI Content Safety, ADR-061), label stamping, asset store; images first', needs:['ADR-061'], first:'Job state machine with a fake vendor and scanner'},
+ {g:'F', doc:'packF', reqs:25, built:'Mostly: Agent Operation approval and the WC-170 locked artifact with two decisions', fresh:'Proposal mapping, approval act 1 evidence, per-artifact scope act 2, expiry, withdraw route', needs:['CE-1','CE-2'], first:'ProposalApplier and the item-to-artifact mapping'},
+ {g:'G', doc:'packG', reqs:20, built:'Facebook text publish, publish authority, sandbox limit, repair handling', fresh:'Instagram media publish, delivery URLs, publication intents, reconciliation, Check and CE before the provider', needs:['REQ-02','REQ-08','CE-2'], first:'Move the Graph version, then the fake-client state machine'},
+ {g:'H', doc:'packH', reqs:12, built:'Mostly: connect, test, revoke, health runner, one interface', fresh:'Richer facts, scope map, connection events', needs:[], first:'Richer ConnectionFacts and the derived health'},
+ {g:'I', doc:'packI', reqs:15, built:'Constitutional Engine evaluators for spend, honesty, AI security', fresh:'Nine business and channel checks, rule sets, verdict store', needs:['REQ-06'], first:'Verdict store and the deterministic checks'},
+ {g:'J', doc:'packJ', reqs:13, built:'Lead states and rules in DMA code; the aggregate is specified', fresh:'Contact, thread, consent and merge storage on a fake channel', needs:['REQ-07'], first:'Align the lead states to the contract'},
+ {g:'K', doc:'packK', reqs:16, built:'The owner calendar and publish step in the Agent Operation; Temporal in PR', fresh:'Slot planner, scheduler workflow, publish-due route', needs:['REQ-12'], first:'SlotPlanner as a pure function'},
+ {g:'M', doc:'packM', reqs:14, built:'Mostly: offering-usage reserve, settle, release, reconcile; spend chain', fresh:'Estimate, ladder, reservation expiry, balance, catalogue entries', needs:['REQ-04'], first:'Estimate route and LadderGuard'},
+ {g:'N', doc:'packN', reqs:12, built:'Mostly: one alert policy, WhatsApp decisions, controls', fresh:'Agent-declared alert route, digest builder, body composer', needs:[], first:'Classification rows and the digest builder'}
+];
+
+// Order of work for the Platform IT Expert (the same table is in the start-here page).
+SA.BUILD_ORDER=[
+ ['1','Replay fixtures from the walkthrough and contract pages','all','none','S0'],
+ ['2','Tool loop, closed tool arguments, tool declarations, adapter 1.1','A','REQ-01','S0'],
+ ['3','Credit guard: estimate, ladder, expiry, balance','M','REQ-04','S0'],
+ ['4','Governed inference for skills and prompt layers','D','REQ-11','S0'],
+ ['5','Observation: Places, site audit, YouTube, connected Instagram','C','REQ-02','S0 S1'],
+ ['6','Context read and proposal provenance','B','REQ-07','S0'],
+ ['7','Proposal mapping, approval expiry','F','REQ-12','S0'],
+ ['8','Connection facts and events','H','none','S1'],
+ ['9','Alert declaration and the approval digest','N','none','S1'],
+ ['10','Policy checks','I','REQ-06','S2'],
+ ['11','Slot planning and publish-due','K','REQ-12','S2'],
+ ['12','Graph API version move (own Work Contract)','REQ-08','Founder','before 13'],
+ ['13','Instagram media publish and delivery URLs','G','REQ-02, REQ-12, REQ-08','S2'],
+ ['14','Media images','E','REQ-13','S2'],
+ ['15','Inbox and lead case on a fake channel','J','REQ-07','S4'],
+ ['16','Reply executors and boost executors','G later','REQ-05, Meta review','S3 S4']
+];
+
+// Deliverables now.
+SA.DELIVERABLES=[
+ {id:'D1', t:'Promotion into reference architecture and ADR requests', st:'review', pr:'716', wc:'WC-208', doneWhen:'Each item is in architecture/reference/ or has a raised ADR request', note:'Written; PR #716 open and green. Corrections after the build packs are in WC-211.', docs:['ref','req','wc208']},
+ {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'All 14 groups have a build pack: 13 files, 213 requirements, each with a test, plus the closed tool arguments. The Enterprise Architect session has answered REQ-12 and REQ-13. Committed locally, not yet pushed.', docs:['eadec','adr061','packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','schema','overlay']},
+ {id:'D3', t:'Reuse map: which existing seam each group extends and what is new', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'No group builds what already exists', note:'Every pack opens with what exists (verified by path) and what is new; summarized on the packs page.', docs:['review']},
+ {id:'D4', t:'Slice plan S0 to S6 with Work Components, tests, Docker path, Founder gates', st:'part', pr:'', wc:'one per Work Component', doneWhen:'Each contract names its tests, its Founder gate and its rollback', note:'Build order and gates are written (start-here). The per-slice Work Contracts are written when each slice is authorized.', docs:['start']},
+ {id:'D5', t:'Production readiness: what is declared but not provisioned, secrets, outside gates', st:'plan', pr:'', wc:'not yet numbered', doneWhen:'A dated list of what blocks production, each with an owner', note:'Infrastructure and outside gates are listed in start-here; dates need your inputs.', docs:['start']}
+];
+
+// Requests to the Enterprise Architect, now thirteen.
+SA.REQS=SA.REQS.concat([
+ {id:'REQ-10', t:'Exception-only approval by standing rule', kind:'Constitutional design', owner:'Enterprise Architect, Founder', rec:'Not at launch; later only for named low-risk types, never for spend, first contact, claims, real-person media or boost changes', blocks:'Nothing at launch', founder:false, accepted:'Founder position FD-3 recorded.'},
+ {id:'REQ-11', t:'A second inference operation kind for skills', kind:'Amend ADR-029', owner:'Enterprise Architect', rec:'Approve SKILL_COMPLETION with composed, versioned layers and one-tier fallback', blocks:'Pack D changes D1 to D3', founder:false, accepted:'Founder approved, FD-14. ADR still needed.'},
+ {id:'REQ-12', t:'Two lifecycles, one owner record', kind:'Confirm mapping', owner:'Enterprise Architect', rec:'ANSWERED: accept with conditions. Item approval is the APPROVAL decision; PublishAuthority may not be the scope confirmation; scope is a separate per-artifact owner act', blocks:'Packs F, K, G until CE-1 and CE-2 land', founder:false, accepted:'Answered 10 Dec 2026 by the Enterprise Architect session; FD-23 corrected.'},
+ {id:'REQ-13', t:'Content safety scanner for generated media', kind:'New ADR', owner:'Enterprise Architect, Security Architect, counsel', rec:'ANSWERED: Azure AI Content Safety in southindia, a library in AI Runtime; scan the exact post-label bytes; fail closed; no bytes kept; reportable class to a designated officer by a counsel-defined manual procedure; uploads off', blocks:'Pack E beyond fakes, until ADR-061 is accepted', founder:true, accepted:'ADR-061 PROPOSED, 10 Dec 2026. Your acceptance is needed.'}
+]);
+
+// Pull requests and local branches.
+SA.PRS=[
+ {n:'714', title:'Record the DMA brainstorm and the solution architect handover (WC-206)', st:'done', date:'9 Dec 2026', office:'Enterprise Architect', maps:'All EA outcomes E1 to E12'},
+ {n:'715', title:'Publish the DMA working papers from the blog (WC-207)', st:'done', date:'10 Dec 2026', office:'Platform IT Expert', maps:'Visibility of every EA page'},
+ {n:'716', title:'Promote the DMA mesh and raise ADR requests (WC-208)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1', note:'Open and green (51 checks passed). Waiting for Founder review and merge.'},
+ {n:'local', title:'Solution architecture pages: home, analysis, plan, mesh blueprint, packs, reviews (WC-209)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'Navigation of every EA outcome to its SA artifact', note:'Committed on ib/209; not pushed. Pushing also lands the pages on the Demo portal.'},
+ {n:'local', title:'Build packs for groups A, F, D, H, K, N (WC-210)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D2, D3', note:'Committed on ib/210; not pushed.'},
+ {n:'local', title:'Decision record, packs C, M, I, G, E, J, B and L, reviews and start-here (WC-211)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D2, D3, D4', note:'Committed on ib/210; not pushed.'},
+ {n:'later', title:'Slice Work Contracts and production readiness (D4, D5)', st:'plan', date:'', office:'Chief Solution Architect', maps:'E7, E9', note:'Written when the Founder authorizes each slice.'}
+];
+
+// Pending tasks now.
+SA.TASKS=[
+ {id:'T1', t:'Review and merge PR #716', who:'Founder', st:'review', by:'', deliv:'D1'},
+ {id:'T2', t:'Review the pages and packs on the codespace URL; confirm or reverse the delegated decisions FD-1 to FD-24', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T3', t:'Ask the Enterprise Architect to record REQ-01 to REQ-07 and REQ-10 to REQ-12 as ADRs or references', who:'Founder, Enterprise Architect', st:'part', by:'', deliv:'D2'},
+ {id:'T4', t:'Accept or amend ADR-061 (content safety scanner). The Enterprise Architect session has run; nothing real is stored until you accept', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T4b', t:'Work Contract for Constitutional Engine hardening CE-1, CE-2, CE-3: CE-2 must land before the sandbox publishing limit is lifted', who:'Platform IT Expert, Enterprise Architect', st:'plan', by:'T3', deliv:'D4'},
+ {id:'T5', t:'Push the three local branches and open the pull requests in order after #716 merges (this also lands the pages on Demo)', who:'Chief Solution Architect on the Founder\u2019s word', st:'ready', by:'T1', deliv:'D2'},
+ {id:'T6', t:'FA-1: engage counsel and send the one brief', who:'Founder', st:'plan', by:'', deliv:'D5'},
+ {id:'T7', t:'FA-2: submit the digest, urgent and repair WhatsApp templates in English, Hindi and Marathi', who:'Founder', st:'plan', by:'', deliv:'D5'},
+ {id:'T8', t:'FA-3: choose the pilot owner and decide when to lift the sandbox publishing limit for her', who:'Founder', st:'plan', by:'', deliv:'D5'},
+ {id:'T9', t:'Implementation Work Contracts, one per Work Component in the build order, each with its requirement ledger and your session authorization', who:'Platform IT Expert', st:'plan', by:'T3', deliv:'D4'},
+ {id:'T10', t:'Move the Graph API default off v21.0 before 21 Jan 2027 (own Work Contract)', who:'Platform IT Expert', st:'plan', by:'Founder authorization', deliv:'D4'},
+ {id:'T11', t:'D5 production readiness list with owners and dates', who:'Chief Solution Architect', st:'plan', by:'T6, T7, T8', deliv:'D5'}
+];
+
+// Findings added after reading the code for the packs.
+SA.FINDINGS=SA.FINDINGS.concat([
+ {sev:'A', t:'Two approval lifecycles are both built and do not know each other', ev:'WC-174 Agent Operation items (ProposeAsync, ApproveAsync, PublishAsync) and WC-170 locked artifacts (RealWorkArtifactService, ArtifactBindingEvaluator). AgentOperationService has no reference to real work.', impact:'A DMA proposal could land in the wrong one, or the owner could be asked twice.', fix:'FD-23 and REQ-12: the item is the owner\u2019s record; the platform creates the artifact from the approved version.'},
+ {sev:'A', t:'A tool loop written with generators cannot resume on another replica', ev:'DMA keeps no state between calls (ADR-049); a Python generator cannot be serialized.', impact:'The loop would fail when a call lands on a different replica.', fix:'Step functions over explicit state; fixed in pack A.'},
+ {sev:'A', t:'Per-tool arguments had no schema', ev:'The first schema only said args is an object.', impact:'Every implementer would invent the arguments.', fix:'Nine closed argument schemas; 17 validation cases pass.'},
+ {sev:'B', t:'The credit guard already exists, twice', ev:'Billing Engine offering-usage reserve, settle, release, reconcile; WC-170 spend chain authorize, reserve, charge, reconcile; the gateway refuses to run without a reservation.', impact:'A new guard would have duplicated billing.', fix:'Pack M extends them: estimate, ladder, expiry, balance.'},
+ {sev:'B', t:'The owner alert policy already exists', ev:'AlertPolicy and AlertPolicyService (PG-24): classes, channels, quiet hours 23:00 to 06:00, 30 counted a month.', impact:'The mesh examples (owner hours 08:00 to 21:00, WhatsApp weekly note) disagreed with it.', fix:'Pack N maps onto the policy; four decisions FD-6 to FD-9.'},
+ {sev:'B', t:'Executors are not a new service', ev:'ICustomerConnectionInterface and the Agent Operation publish path already publish text to Facebook; the publication contract defines the operations, states and errors. Instagram media publishing is the new part.', impact:'The mesh drew executors as Professional Runtime workflows.', fix:'Pack G adds operations to the existing interface and path.'},
+ {sev:'A', t:'The first approval mapping would have minted a false evidence record', ev:'FD-23 derived SCOPE_CONFIRMATION from PublishAuthority, a per-relationship boolean with no digest, Decision Space version, target or evidence. The Enterprise Architect session read the code: ApproveAsync records no CE evidence, PublishAsync calls neither Check nor the CE, and ArtifactBindingEvaluator accepts any two distinct GUIDs.', impact:'A decision about an exact artifact would be recorded that nobody made (C-023), and the two DC-3 decisions would merge into one.', fix:'REQ-12 answered: scope is a separate per-artifact owner act; CE-1 and CE-2 harden the evaluator before the sandbox limit is lifted.'},
+ {sev:'B', t:'The first image vendor in the register looks discontinued', ev:'Google Vertex lists imagen-4.0-fast-generate-001 as discontinued (fetched 10 Dec 2026); the Gemini API page reports a shutdown of 17 Aug 2026 (secondary).', impact:'Pack E\u2019s first vendor, price and region may change.', fix:'Business Architect re-confirms before any build or spend; the scanner decision is vendor-neutral.'},
+ {sev:'B', t:'C-061 names an event the Constitutional Engine does not have', ev:'CSAM_DETECTED does not exist in src/ (searched). C-061\u2019s cost note understates the scan price about tenfold.', impact:'The reportable-class path has nothing to raise.', fix:'CE-3; the claim\u2019s cost note is the Founder\u2019s to correct.'},
+ {sev:'B', t:'The lead aggregate is specified and partly coded; the coded states differ from the contract', ev:'Contract section 7.5 and lead_management.py.', impact:'Inbox design would have forked the states.', fix:'Pack J first task: align the enum to the contract.'},
+ {sev:'B', t:'Observation needs safe fetching and has no permitted Instagram public read', ev:'Site audit fetches addresses a customer names; the register has no verified no-login Instagram or Facebook read.', impact:'Server-side request forgery risk; the profiling headline case had no source.', fix:'SafeFetcher controls; source instagram.connected_media from the owner\u2019s own connection.'},
+ {sev:'B', t:'Media is the only genuinely new group and needs a scanner decision', ev:'No image, clip or voice code exists; C-061 requires a mandatory scan.', impact:'Nothing real can be stored until the scanner is chosen.', fix:'ADR-061 (PROPOSED, 10 Dec 2026): Azure AI Content Safety in southindia. Your acceptance is needed before anything real is stored.'}
+]);
+
+// Group owners and seams after the packs.
+(function(){
+ const by=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
+ Object.assign(by.B,{owner:'BP (Agent Operation items and a context read)', seam:'Agent Operation items and profile fields; ProposeAsync intake', today:'Mostly built'});
+ Object.assign(by.C,{owner:'PR through the gateway library', seam:'Gateway reservation, YouTube public read, call ledger, connected Instagram media'});
+ Object.assign(by.D,{owner:'AIR with BP resolve and settle', seam:'The governed inference chain (WC-134), prompt layers new'});
+ Object.assign(by.E,{owner:'AIR', today:'Not built'});
+ Object.assign(by.F,{owner:'BP (Agent Operation item, WC-170 artifact)', seam:'Agent Operation approval; WC-170 locked artifacts and decisions', today:'Mostly built'});
+ Object.assign(by.G,{owner:'BP (Agent Operation publish path)', seam:'ICustomerConnectionInterface, publication contract section 8, Facebook text publish live', today:'Text built; Instagram media new'});
+ Object.assign(by.H,{today:'Mostly built'});
+ Object.assign(by.I,{seam:'Constitutional Engine evaluators stay authoritative; business and channel checks new'});
+ Object.assign(by.J,{seam:'Lead aggregate (contract 7.5) and lead_management.py; storage new'});
+ Object.assign(by.K,{owner:'PR plans slots; BP calendar and publish path', seam:'Agent Operation calendar (MoveAsync) and publish; Temporal in PR'});
+ Object.assign(by.L,{owner:'BP ledger; results from the real-work timeline', seam:'Real-work events, timeline and outcome trace', today:'Timeline built; ledger new'});
+ Object.assign(by.M,{seam:'Billing Engine offering-usage chain and the WC-170 spend chain', today:'Mostly built'});
+ Object.assign(by.N,{seam:'Alert policy PG-24, WhatsApp decisions, alert controls', today:'Mostly built'});
+ SA.GROUPS.forEach(g=>{g.start='pack'; g.why='A build pack is written; the decisions listed under Open requests must be recorded before the build.'});
+})();
+
+// Outcome statuses after the packs.
+(function(){
+ const e=Object.fromEntries(SA.EA_OUTCOMES.map(x=>[x.id,x]));
+ Object.assign(e.E1,{st:'review', sa:[['packA','Pack A: operations, tool loop and declarations'],['ref','Reference section 7: skill unit standard'],['req','REQ-03']]});
+ Object.assign(e.E2,{st:'review', sa:[['packA','Pack A: the tool loop'],['ref','Reference sections 3 to 6'],['decisions','FD-1: Professional Runtime is the only caller']], gap:'Accepted by the Founder (FD-1). The Enterprise Architect still has to record it as an ADR.'});
+ Object.assign(e.E3,{st:'review', sa:[['packC','Pack C: observation'],['packI','Pack I: consent and policy'],['packM','Pack M: credit guard']], gap:'Written. REQ-02, REQ-04 and REQ-06 are for the Enterprise Architect to record.'});
+ Object.assign(e.E4,{st:'review', sa:[['packJ','Pack J: inbox and contact'],['packBL','Packs B and L: context and ledger'],['packG','Pack G: executors']], gap:'Written. REQ-07 for the Enterprise Architect; Instagram limits are re-read at build time.'});
+ Object.assign(e.E5,{st:'review', sa:[['packA','Pack A'],['packD','Pack D'],['packE','Pack E'],['packF','Pack F'],['packH','Pack H'],['packK','Pack K'],['packN','Pack N']], gap:'Written for all seven groups.'});
+ Object.assign(e.E6,{st:'part', sa:[['packM','Pack M: credit guard'],['decisions','FD-15 and FD-16']], gap:'Decided: keep the floor, pilot without a price. Margin at the candidate prices is 17, 28 and 40 percent against 55.'});
+ Object.assign(e.E7,{st:'part', sa:[['start','Build order and gates'],['plan','Slice plan on the plan page']], gap:'Build order written; per-slice Work Contracts follow your authorization.'});
+ Object.assign(e.E8,{st:'part', sa:[['review','Simulations and replay fixtures'],['start','Fixture extraction as the first work component']], gap:'Replay tests read fixtures extracted from the pages; pilot numbers are still placeholders.'});
+ Object.assign(e.E10,{st:'review', sa:[['decisions','Decision record FD-1 to FD-24'],['req','REQ-05']], gap:'All Founder decisions carried; FD-2 on the boost needs the Enterprise Architect and counsel to confirm.'});
+ Object.assign(e.E11,{st:'review', sa:[['packA','Every pack opens with what exists and what is new'],['analysis','Group readiness matrix']], gap:'Done in each pack with paths verified.'});
+ SA.EA_OUTCOMES.push({id:'E13', outcome:'Founder decisions on open points, analysed in the Founder\u2019s role', ea:[['solution-architect-handover.html','Handover section 2']], sa:[['decisions','Decision record'],['review','Reviews and simulations']], del:'D2', st:'review', reqs:[], gap:'Reversible; the Founder confirms on review.'});
+})();
+SA.asOf='10 Dec 2026, after the build packs';
+
+// Review results (full text in the review and simulation record).
+SA.REVIEW={
+ totals:{findings:36, fixed:20, byDesign:3, open:13},
+ lenses:[['Compliance',11],['Technical',14],['Process',5],['Business',6]],
+ open:[
+  ['CR-4','Compliance','The included boost as inside C-056 is a working rule; the reading of a ratified claim is the Enterprise Architect\u2019s and counsel\u2019s','Enterprise Architect, counsel'],
+  ['CR-5','Compliance','Delegated decisions need the Founder\u2019s confirmation on review','Founder'],
+  ['CR-21','Technical','Instagram limits and the Graph version (v21.0 expires 21 Jan 2027) are re-read at build time','Platform IT Expert'],
+  ['CR-22','Technical','Temporal task queue and capacity for the scheduler','Platform Architect'],
+  ['CR-24','Process','Three local branches to push in order after PR #716 merges','Chief Solution Architect on the Founder\u2019s word'],
+  ['CR-28','Business','Margins at the candidate prices are 17, 28 and 40 percent against the 55 percent floor','Founder (FD-16: keep the floor, pilot without a price)'],
+  ['CR-29','Business','Sandbox-only publishing: the pilot owner\u2019s real page gets nothing until the limit is lifted','Founder (FA-3), after CE-2'],
+  ['CR-30','Business','The pilot has no inbox channel, so the enquiry journey cannot be shown','Founder (set expectations)'],
+  ['CR-31','Business','Counsel, WhatsApp template approval and Meta review are on the critical path','Founder (FA-1, FA-2)'],
+  ['CR-32','Business','The two-minutes-a-day owner target is unproven','Pilot measures it'],
+  ['CR-34','Technical','The Constitutional Engine verifies no evidence and PublishAsync does not call Check or the CE','CE-1 and CE-2 under a new Work Contract; before the sandbox limit is lifted'],
+  ['CR-35','Business','The first image vendor in the register looks discontinued','Business Architect'],
+  ['CR-36','Technical','CSAM_DETECTED does not exist in the Constitutional Engine; the claim\u2019s cost note is off tenfold','CE-3; the Founder for the claim']
+ ],
+ fixedHighlights:[
+  ['A','FD-23 derived the scope decision from a standing permission, which would mint a false evidence record','Rejected by the Enterprise Architect session; scope is a separate per-artifact owner act'],
+  ['A','A tool loop written with generators cannot resume on another replica','Explicit step functions over state'],
+  ['A','Per-tool arguments had no schema','Nine closed schemas, 17 validation cases pass'],
+  ['A','Nothing said what authorizes code','Four gates in the start-here page'],
+  ['A','The profiling headline case had no permitted Instagram source','Source from the owner\u2019s own connection'],
+  ['B','Switch names broke the settings policy','Renamed to dma_* keys with the S6 steps'],
+  ['B','REQ-10 to REQ-13 were missing from the request list','Added, with REQ-12 and REQ-13 answered'],
+  ['B','Packs listed decided points as open','Each carries a decided-since note']
+ ],
+ sim1:[
+  ['Which command runs which test?','Not in the packs','Start-here section 4'],
+  ['What are the arguments of each tool?','Not stated','Nine closed schemas'],
+  ['Where is loop state kept and where does it run?','Not stated','Existing backend; inside the dispatch activity'],
+  ['How does DMA resume on another replica?','Generator wording','Step functions'],
+  ['Where are the replay conversations?','Inside HTML pages','Fixture extraction is the first work component'],
+  ['Which scanner?','Interface only','ADR-061 (proposed)'],
+  ['Which Temporal queue?','Not stated','Open, Platform Architect']
+ ],
+ sim2:[
+  ['Day 0 first chat','Questions one at a time, reflecting what was seen','Instagram rhythm needs her own connection'],
+  ['Every active day','One WhatsApp message: three things, about two minutes (about \u20B90.115 as a utility message)','Template approval is your action; portal until then'],
+  ['Approving','Act 1 approve, act 2 confirm the plan once from the digest','Two taps; CE-2 must land before live publishing'],
+  ['Publishing','Posts go out inside caps and quiet hours after she confirms','Sandbox only until you lift it for her'],
+  ['She revokes Instagram','One plain message; queued posts stop','Works'],
+  ['A month in','A weekly line in the digest; an improvement view only with 60 days of data','Honest \u201Cnot enough data\u201D']
+ ],
+ cost:[
+  ['Starter',701,1838,999,17],['Runner',1226,3215,1999,28],['Winner',1776,4657,3499,40]
+ ]
+};
