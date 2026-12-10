@@ -1,0 +1,8 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-210
+contract_path: work-contracts/WC-210-dma-mesh-build-packs-batch-1.md
+contract_digest: 3caae141da3cc17ef96ca82314ea0ecca6fe6c57b77989eb9da3b12e3b2f6352
+implementation_scope: false
+result: NOT_APPLICABLE
+not_applicable_reason: WC-210 is a documentation-only contract that authorizes no implementation.
+requirements: []

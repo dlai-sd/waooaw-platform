@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work contracts and skill release plan</title>
+<link rel="stylesheet" href="sa.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{background:rgba(148,163,184,.15);color:#e2e8f0;border:1px solid rgba(148,163,184,.35);border-radius:50px;padding:3px 11px;font-size:12.5px;cursor:pointer;margin:2px}
+.chip.on{background:rgba(250,204,21,.25);border-color:#facc15;color:#fff}
+.tag{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10.5px;font-weight:800;margin-right:4px}
+.ex{background:rgba(74,222,128,.2);color:#4ade80}.nw{background:rgba(250,204,21,.2);color:#facc15}.bl{background:rgba(248,113,113,.2);color:#f87171}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Work contracts and the skill release plan</h1>
+<p class="subtitle">Eight sizable contracts, one pull request each, in the order that releases the most skills per requirement. Every contract traces back to the blueprint, the build packs and the skill packs, and carries your four execution rules.</p>
+</header>
+<div class="ok"><b>Result in one line:</b> engine first (with the common conversation layer), then owner memory and loop, then <b>9 skills</b> are ready; publishing hands take it to <b>22</b>, pictures to <b>37</b>, the inbox to <b>42</b>. 571 requirement rows, each with one test. All contracts are drafts: nothing is authorized to build.</div>
+<div class="kpis" id="kpis"></div>
+
+<h2 class="sh">1 · The eight contracts</h2>
+<p class="lead">Click a contract name to read it. “Blocked” rows wait for a pack or a decision that is not written yet; the implementer must not start them.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>Contract</th><th>Objective, in plain words</th><th>Stack</th><th>Rows</th><th>Needs first</th><th>Skills released</th><th>Buildable now?</th></tr></thead><tbody id="wcs"></tbody></table></div>
+
+<h2 class="sh">2 · Why this order: the alternatives that were analysed</h2>
+<p class="lead">Measure: skills already ready while each contract is being built, times its rows. Higher is better. Skills depend on other skills, which is what made the first estimate (19 ready after two contracts) wrong; the corrected figure is 9.</p>
+<div class="panel"><table><thead><tr><th></th><th>Alternative</th><th>Skills ready after each step</th><th>Score</th><th>Verdict</th></tr></thead><tbody id="alts"></tbody></table></div>
+
+<h2 class="sh">3 · The 42 skills: when each is released</h2>
+<p class="lead">A skill is ready when the platform groups it needs are delivered and the skills it depends on are ready. Filter by contract, pack status or the kind of gate.</p>
+<div class="panel">
+<div class="bar"><select id="f-c"></select><select id="f-p"></select><select id="f-g"></select><button id="reset" class="chip">Reset</button> <span id="cnt" style="color:#94a3b8;font-size:13px"></span></div>
+<table><thead><tr><th>Release</th><th>Skill</th><th>Plan depth S/R/W</th><th>Platform groups</th><th>Needs skills</th><th>Gate</th><th>Skill pack</th></tr></thead><tbody id="sk"></tbody></table></div>
+
+<h2 class="sh">4 · What every contract tells the Platform IT Expert</h2>
+<div class="panel"><ol style="line-height:1.8;margin:0 0 0 18px">
+<li><b>Analyse first, then plan.</b> Combine similar work (same stack, same component, same business outcome) to save time and cost.</li>
+<li><b>Implement all stories first.</b> No Docker testing after each story.</li>
+<li><b>Test once, at the end.</b> One complete Docker pass after every story; fix by requirement id; one final pass.</li>
+<li><b>Do not run the commit or pull request pre-checks locally.</b> Let the real pull request checks run, but follow the pull request rules.</li>
+<li><b>Do not watch</b> pull request or batch progress. Push, report, stop.</li>
+</ol></div>
+
+<h2 class="sh">5 · Read next</h2>
+<div class="cards" id="reads"></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="sa-data.js"></script>
+<script src="sa-skills-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-contracts.html');
+const WCS=[
+ ['212','skill-engine','Skill engine, with the common conversation layer','The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, and every skill routes, speaks and directs the owner through one layer','Python, Terraform',89,1,'Decisions recorded as ADRs','none yet (the shared engine)','Yes, after the ADRs are recorded'],
+ ['213','owner-memory-and-loop','Owner memory and loop','The platform remembers, tells the owner, lets her approve proposals and learns from results; includes the Graph v27.0 move','.NET',67,0,'WC-212','enables the next contract','Yes; Graph move is date-critical (21 Jan 2027)'],
+ ['214','first-release-skills','First-release skills (nine)','A confirmed picture of the business, a ranked fix list, guided set-up, a theme and an offer, all in one voice','DMA image',124,0,'WC-212, WC-213 on Demo','<b>9</b>','Yes'],
+ ['215','trusted-approval-for-publishing','Trusted approval for publishing','The engine verifies the owner’s real approval so nothing can be forged; CE-1, CE-2, CE-3','.NET',39,0,'WC-213','none directly','Yes; you name the engine reviewer'],
+ ['216','rules-and-scheduler','Rules and scheduler','Everything proposed is checked against the rules; approved content is planned into slots','.NET, Python',40,0,'WC-215','none directly','Yes'],
+ ['217','publishing-hands-and-skills','Publishing hands and the skills they release','Approved content is published once with a receipt, Facebook first; channel-dependent skills go live','.NET, DMA image',103,1,'WC-213, 215, 216','<b>13</b> (22 in all)','Pipeline and 6 skills; 7 skills and executors owed'],
+ ['218','pictures-and-skills','Pictures, Instagram and the skills they release','Safe labelled pictures and previews; Instagram posts with pictures','Python, Terraform, DMA image',89,2,'WC-217, ADR-061, vendor decision','<b>15</b> (37 in all)','After the vendor decision and spend; 11 skills owed'],
+ ['219','inbox-environments-and-skills','Inbox and contact book, environment readiness, skills','The owner’s customers’ enquiries as one thread with consent; UAT and Production become provisionable','.NET, Terraform, DMA image',20,3,'WC-217, 218, counsel, partners','<b>5</b> (42 in all)','Inbox yes; the rest blocked']
+];
+const files={'212':'wc212','213':'wc213','214':'wc214','215':'wc215','216':'wc216','217':'wc217','218':'wc218','219':'wc219'};
+const total=WCS.reduce((a,w)=>a+w[5],0),blocked=WCS.reduce((a,w)=>a+w[6],0);
+$('kpis').innerHTML=[[WCS.length,'Contracts (one PR each)'],[total,'Requirement rows with a test'],[blocked,'Blocked rows'],[19,'Skills fully specified (of 42)'],[23,'Skill packs still owed']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+$('wcs').innerHTML=WCS.map(w=>'<tr><td><b>WC-'+w[0]+'</b></td><td><a href="'+docHref(files[w[0]])+'">'+w[2]+'</a></td><td>'+w[3]+'</td><td>'+w[4]+'</td><td>'+w[5]+(w[6]?' <span class="tag bl">'+w[6]+' blocked</span>':'')+'</td><td>'+w[7]+'</td><td>'+w[8]+'</td><td>'+w[9]+'</td></tr>').join('');
+const ALTS=[['A','Posting first (the plan before this one)','0 until the improvement ledger lands last, then 42','0','Rejected: every skill ends in Improve; Instagram cannot post without pictures'],
+['B','One contract per delivery-path slice (the first drafts)','0, 9, 37, 42','1,402','Rejected: carries the publishing machinery before any skill runs'],
+['C','All 14 groups first, then skills','0 until the end','0','Rejected: longest time to customer value'],
+['D','One skill family at a time','not scored','n/a','Rejected: families depend on each other and rebuild shared parts'],
+['E','<b>Engine and memory first, then the doing capabilities by skills released per row</b>','0, <b>9</b>, 9, 9, <b>22</b>, <b>37</b>, 42','<b>2,117</b>','<b>Chosen</b> (51 percent above B; best of the eight valid orders)']];
+$('alts').innerHTML=ALTS.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td><td>'+a[3]+'</td><td>'+a[4]+'</td></tr>').join('');
+const S=window.SKILLS,F={c:'',p:'',g:''};
+const sel=(id,l,o)=>{$(id).innerHTML='<option value="">'+l+'</option>'+o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')};
+sel('f-c','Any contract',[['WC-214','WC-214 first release (9)'],['WC-217','WC-217 publishing hands (13)'],['WC-218','WC-218 pictures (15)'],['WC-219','WC-219 inbox (5)']]);
+sel('f-p','Any pack status',[['spec','Specified (19)'],['owed','Pack owed (23)']]);
+sel('f-g','Any gate',[['outside','Needs an outside party'],['own','Owner and public data only']]);
+const pk={w1:'Wave 1 pack',w2:'Wave 2 pack',w3:'Wave 3 pack'};
+function draw(){
+ const rows=S.filter(s=>(!F.c||s.contract===F.c)&&(!F.p||(F.p==='owed'?s.pack==='owed':s.pack!=='owed'))&&(!F.g||(F.g==='outside'?s.gate==='outside party':s.gate!=='outside party')));
+ $('sk').innerHTML=rows.map(s=>'<tr><td>step '+s.step+' · '+s.contract+'</td><td><b>'+s.id+'</b> '+s.name+'<br><span style="color:#94a3b8">'+s.today+'</span></td><td>'+s.depth+'</td><td>'+s.groups+'</td><td>'+s.needs+'</td><td>'+s.gate+'</td><td>'+(s.pack==='owed'?'<span class="tag nw">owed</span>':'<a href="'+docHref('skills'+s.pack.slice(1))+'">'+pk[s.pack]+'</a>')+'</td></tr>').join('');
+ $('cnt').textContent=rows.length+' of '+S.length+' skills';
+}
+[['f-c','c'],['f-p','p'],['f-g','g']].forEach(a=>{$(a[0]).onchange=()=>{F[a[1]]=$(a[0]).value;draw()}});
+$('reset').onclick=()=>{F.c=F.p=F.g='';['f-c','f-p','f-g'].forEach(i=>$(i).value='');draw()};
+draw();
+$('reads').innerHTML=['handover2','sequencing','mvpplan','packO','skilltemplate','skills1','skills2','skills3','start','decisions'].map(k=>'<a class="card" href="'+docHref(k)+'"><b>'+SA.DOCS[k].t+'</b></a>').join('');
+</script>
+</body>
+</html>

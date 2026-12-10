@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviews and simulations of the solution work</title>
+<link rel="stylesheet" href="sa.css">
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Reviews and simulations</h1>
+<p class="subtitle">What the author review, the critique review (compliance, technical, process, business) and two simulation runs found, what was fixed, and what is still open with an owner. The Enterprise Architect single-pass session you requested is included.</p>
+</header>
+<div class="ok"><b>Result in one line:</b> 45 findings, 29 fixed, 3 accepted or open by design, 13 open with an owner. The one decision that mattered most: the first approval design would have recorded a decision the owner never made, and the Enterprise Architect rejected it. Full record: <span id="rec"></span>.</div>
+<div class="kpis" id="kpis"></div>
+
+<h2 class="sh">1 · Still open, with an owner</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Lens</th><th>Finding</th><th>Owner</th></tr></thead><tbody id="open"></tbody></table></div>
+
+<h2 class="sh">2 · The most important fixes made in this pass</h2>
+<div class="panel"><table><thead><tr><th>Severity</th><th>Defect</th><th>Fix</th></tr></thead><tbody id="fixed"></tbody></table></div>
+
+<h2 class="sh">3 · Enterprise Architect single-pass session (read and write, as you asked)</h2>
+<div class="panel"><table><thead><tr><th>Request</th><th>Decision</th><th>Where</th></tr></thead><tbody id="ea"></tbody></table></div>
+
+<h2 class="sh">3b · Four further office sessions (Enterprise, Business, Platform Architect, Platform IT Expert)</h2>
+<div class="panel"><table><thead><tr><th>Office</th><th>Result</th><th>Your action</th></tr></thead><tbody id="b3"></tbody></table></div>
+<p class="lead" id="b3docs"></p>
+
+<h2 class="sh">4 · Simulation one: the Platform IT Expert tries to build without asking a question</h2>
+<p class="lead">Every question that could not be answered from the pack was a gap. Ten gaps in pack A alone were fixed; two remain with owners.</p>
+<div class="panel"><table><thead><tr><th>Question the implementer asks</th><th>Before</th><th>Now</th></tr></thead><tbody id="sim1"></tbody></table></div>
+
+<h2 class="sh">5 · Simulation two: Rupali for a month, and the Founder’s view of the same month</h2>
+<div class="panel"><table><thead><tr><th>Moment</th><th>What she sees</th><th>Result</th></tr></thead><tbody id="sim2"></tbody></table></div>
+<p class="lead">The Founder’s numbers come from your own cost model, run in Docker with its default placeholders (P50 with the 50 percent buffer, infrastructure and the included boost). The owner digest adds only about ₹3.5 a month, so it is not what moves the margin: the candidate prices are.</p>
+<div class="panel"><table><thead><tr><th>Plan</th><th>Platform cost a month</th><th>Price that meets the 55% floor (incl. GST)</th><th>Candidate price</th><th>Margin at the candidate</th></tr></thead><tbody id="cost"></tbody></table></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="sa-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-review.html');
+const R=SA.REVIEW;
+$('rec').innerHTML=docLink('review');
+$('kpis').innerHTML=[[R.totals.findings,'Findings'],[R.totals.fixed,'Fixed'],[R.totals.open,'Open with an owner'],[R.totals.byDesign,'By design']].concat(R.lenses.map(l=>[l[1],l[0]])).map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+$('open').innerHTML=R.open.map(o=>'<tr><td><b>'+o[0]+'</b></td><td>'+o[1]+'</td><td>'+o[2]+'</td><td>'+o[3]+'</td></tr>').join('');
+$('fixed').innerHTML=R.fixedHighlights.map(f=>'<tr><td><span class="sev '+f[0]+'">'+f[0]+'</span></td><td>'+f[1]+'</td><td>'+f[2]+'</td></tr>').join('');
+$('ea').innerHTML=
+ '<tr><td>REQ-13 content safety scanner</td><td><b>Azure AI Content Safety in southindia</b>, a library in AI Runtime; scan the exact post-label bytes; fail closed; no bytes kept; a reportable finding halts the relationship and goes to a designated officer by a procedure counsel defines. Customer uploads stay off.</td><td>'+docLink('adr061')+' (proposed, your acceptance)</td></tr>'+
+ '<tr><td>REQ-12 two lifecycles</td><td><b>Accept with conditions.</b> The item approval can be the approval decision. The standing publish permission cannot be the scope decision; scope is a separate per-artifact owner act. The Constitutional Engine must be hardened (CE-2) before the sandbox limit is lifted.</td><td>'+docLink('eadec')+'</td></tr>'+
+ '<tr><td>A side finding</td><td>The register’s GO for the first image vendor looks stale (the model appears discontinued). Re-confirm before any build or spend.</td><td>Pack E 14.6</td></tr>';
+$('b3').innerHTML=R.batch3.map(b=>'<tr><td><b>'+b[0]+'</b></td><td>'+b[1]+'</td><td>'+b[2]+'</td></tr>').join('');
+$('b3docs').innerHTML='Records: '+['eab2','bavendor','pa','itfacts','wcgraph','wcce','counsel','adr062','adr063','adr064','adr065','adr066','adr067','adr068'].map(docLink).join(' · ');
+$('sim1').innerHTML=R.sim1.map(s=>'<tr><td>'+s[0]+'</td><td>'+s[1]+'</td><td>'+s[2]+'</td></tr>').join('');
+$('sim2').innerHTML=R.sim2.map(s=>'<tr><td>'+s[0]+'</td><td>'+s[1]+'</td><td>'+s[2]+'</td></tr>').join('');
+$('cost').innerHTML=R.cost.map(c=>'<tr><td><b>'+c[0]+'</b></td><td>₹'+c[1].toLocaleString('en-IN')+'</td><td>₹'+c[2].toLocaleString('en-IN')+'</td><td>₹'+c[3].toLocaleString('en-IN')+'</td><td>'+c[4]+'%</td></tr>').join('');
+</script>
+</body>
+</html>

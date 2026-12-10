@@ -1,0 +1,47 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;padding:32px 20px}
+.container{max-width:1400px;margin:0 auto}
+a{color:#60a5fa}
+.back{display:inline-block;margin:0 10px 14px 0;font-size:13px;text-decoration:none;border:2px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:50px}
+.back.on{background:rgba(96,165,250,.18);border-color:#60a5fa;color:#fff}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:32px;font-weight:800;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.subtitle{color:#94a3b8;font-size:15px;max-width:1100px;margin:0 auto;line-height:1.6}
+.warn{background:rgba(255,152,0,.1);border:2px solid rgba(255,152,0,.35);border-radius:12px;padding:14px 18px;margin:18px 0;color:#ffa726;font-size:13.5px;line-height:1.6}
+.ok{background:rgba(74,222,128,.08);border:2px solid rgba(74,222,128,.3);border-radius:12px;padding:14px 18px;margin:18px 0;color:#86efac;font-size:13.5px;line-height:1.6}
+h2.sh{font-size:22px;margin:30px 0 8px}
+p.lead{color:#94a3b8;font-size:14px;margin-bottom:12px;max-width:1150px;line-height:1.6}
+.panel{background:rgba(30,41,59,.8);border-radius:16px;padding:20px;margin-bottom:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);font-size:12.5px;vertical-align:top;line-height:1.55}
+th{background:rgba(167,139,250,.12);color:#a78bfa;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+code{background:rgba(148,163,184,.15);padding:1px 6px;border-radius:5px;font-size:11.5px}
+.pill{display:inline-block;padding:2px 10px;border-radius:50px;font-size:11px;font-weight:800;white-space:nowrap}
+.s-done{background:rgba(74,222,128,.2);color:#4ade80}
+.s-review{background:rgba(96,165,250,.22);color:#60a5fa}
+.s-ready{background:rgba(250,204,21,.2);color:#facc15}
+.s-part{background:rgba(251,146,60,.22);color:#fb923c}
+.s-block{background:rgba(239,68,68,.22);color:#f87171}
+.s-plan{background:rgba(148,163,184,.2);color:#cbd5e1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpi{background:rgba(30,41,59,.8);border-radius:14px;padding:14px 16px;text-align:center}
+.kpi b{display:block;font-size:28px;color:#fff}
+.kpi span{font-size:11.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:rgba(30,41,59,.8);border:2px solid rgba(167,139,250,.25);border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.6;text-decoration:none;color:#cbd5e1;display:block}
+.card b{color:#fff;display:block;margin-bottom:4px}
+.dec{border-left:4px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.sev{display:inline-block;padding:2px 10px;border-radius:50px;font-size:11px;font-weight:800}
+.A{background:rgba(239,68,68,.25);color:#f87171}.B{background:rgba(245,158,11,.25);color:#fbbf24}.C{background:rgba(148,163,184,.2);color:#cbd5e1}
+select{background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:6px 10px;font-size:13px}
+.bar{height:9px;border-radius:6px;background:#a78bfa;display:inline-block;vertical-align:middle}
+.foot{color:#64748b;font-size:12px;text-align:center;margin-top:26px}
+#doc{background:rgba(30,41,59,.8);border-radius:16px;padding:28px 32px;line-height:1.7;font-size:14px;color:#cbd5e1}
+#doc h1{font-size:28px;margin-bottom:12px}
+#doc h2{font-size:21px;color:#fff;margin:28px 0 8px;padding-top:6px;border-top:1px solid rgba(148,163,184,.2)}
+#doc h3{font-size:16px;color:#c4b5fd;margin:18px 0 6px}
+#doc p{margin:8px 0}
+#doc ul,#doc ol{padding-left:22px;margin:8px 0}
+#doc table{display:block;overflow-x:auto;margin:10px 0 14px}
+#doc strong{color:#fff}
+#doc hr{border:0;border-top:1px solid rgba(148,163,184,.25);margin:18px 0}

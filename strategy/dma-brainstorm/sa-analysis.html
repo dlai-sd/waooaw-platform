@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solution architecture analysis: DMA mesh</title>
+<link rel="stylesheet" href="sa.css">
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Solution architecture analysis</h1>
+<p class="subtitle">What reading the repository against the Enterprise Architect proposal showed. Findings are ranked; the group table is computed from the skill data, so the build order follows how many skills need a group and whether its decisions are settled.</p>
+</header>
+<div class="warn"><b>Candidate analysis, for Founder review.</b> It recommends; it decides nothing. Decisions sit with the Founder and the Enterprise Architect (<span id="rq"></span>).</div>
+
+<h2 class="sh">1 · Findings, ranked</h2>
+<p class="lead">A: changes the shape of the design or blocks a build. B: needs a decision before the affected group is written. C: correction or addition.</p>
+<div class="panel"><table><thead><tr><th>Rank</th><th>Finding</th><th>Evidence in the repository</th><th>Impact</th><th>Resolution</th></tr></thead><tbody id="finds"></tbody></table></div>
+
+<h2 class="sh">2 · The call-direction decision (REQ-01), side by side</h2>
+<p class="lead">Both options carry the same request and response body, so the group contracts can be written now and the transport added when this is decided.</p>
+<div class="panel"><table><thead><tr><th></th><th>A. Professional Runtime runs the tool requests (recommended)</th><th>B. DMA calls the platform directly over mutual TLS</th></tr></thead><tbody>
+<tr><td><b>Shape</b></td><td>DMA returns tool requests (observe, infer, estimate, check) with its partial result. Professional Runtime runs each one through the Constitutional Tool Gateway and Business Platform, then calls DMA again with the results.</td><td>DMA starts a connection to a platform endpoint with its own workload identity.</td></tr>
+<tr><td><b>Accepted ADRs</b></td><td>ADR-049 (sole caller, default-deny egress) and ADR-059 unchanged.</td><td>Needs an ADR-049 amendment (egress and callee allow-list) and an ADR-046 route matrix.</td></tr>
+<tr><td><b>Rules TB-1, TB-2</b></td><td>Structural: DMA has no way to call out.</td><td>Convention plus network policy.</td></tr>
+<tr><td><b>Cost</b></td><td>Extra round trips; a resumable multi-step operation protocol (the adapter already advertises streaming and replay).</td><td>New inbound surface on Business Platform and AI Runtime from an agent image; per-route identity and rate policy.</td></tr>
+</tbody></table></div>
+
+<h2 class="sh">3 · The handover’s proposed ADRs against what already exists</h2>
+<div class="panel"><table><thead><tr><th>Proposed by the Enterprise Architect</th><th>Already in the repository</th><th>Raised as</th></tr></thead><tbody id="ovl"></tbody></table></div>
+
+<h2 class="sh">4 · Group readiness, computed</h2>
+<p class="lead">“Skills needing it” is computed from the skill data with the same rule as the mesh blueprint (every skill uses A, B, D and L; the rest follow each skill’s services). “Slices” counts how many of S0 to S6 need the group. “Can start” says whether the Solution Architect can write the group’s design before its requests close.</p>
+<div class="panel"><table><thead><tr><th>Group</th><th>Owner (proposed)</th><th>Existing seam</th><th>Today</th><th>Skills needing it</th><th>Slices</th><th>Open requests</th><th>Status</th><th>Why</th></tr></thead><tbody id="grp"></tbody></table></div>
+
+<h2 class="sh">5 · Build order for the Platform IT Expert</h2>
+<p class="lead">Every group now has a build pack. This is the order to build in, with what each step waits for. The same table is in the start-here page.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>Work component</th><th>Pack</th><th>Needs</th><th>Slice</th></tr></thead><tbody id="ord"></tbody></table></div>
+
+<h2 class="sh">6 · Claims the design must meet</h2>
+<p class="lead">Each claim text was read in <code>knowledge/claims/</code>. The handover cited some from memory; the corrections are in the requests document (REQ-09).</p>
+<div class="panel"><table><thead><tr><th>Claim</th><th>What it requires</th><th>Where it lands in the design</th></tr></thead><tbody>
+<tr><td>C-023</td><td>Record evidence before returning success</td><td>Receipts, stored verdicts, approval evidence</td></tr>
+<tr><td>C-043</td><td>Customer-approved spend ceiling</td><td>Credit guard, boost cap</td></tr>
+<tr><td>C-049</td><td>Say when the outcome cannot be delivered</td><td>“Not enough information” answers; no invented scores</td></tr>
+<tr><td>C-051</td><td>Declared resource limits told to the customer</td><td>Allowances and remaining-capacity messages</td></tr>
+<tr><td>C-056</td><td>Agency-model duties for ad spend</td><td>REQ-05; boost executors</td></tr>
+<tr><td>C-058</td><td>Video brief approved before generation</td><td>The cost ladder (group E)</td></tr>
+<tr><td>C-061</td><td>Safety scan before media is stored or delivered</td><td>Media gateway release step</td></tr>
+<tr><td>C-062</td><td>Defence against prompt injection</td><td>Observed content is untrusted data (TB-12)</td></tr>
+<tr><td>C-063, C-078</td><td>Data minimisation; PII scrubbing before an external model</td><td>Contact record and inference gateway (TB-13)</td></tr>
+<tr><td>C-079</td><td>Fail-safe halt without the Constitutional Engine</td><td>Fail-closed verdicts</td></tr>
+<tr><td>C-089, C-091</td><td>Margin floor; every cost has a Thread Catalog entry</td><td>Credit guard units; no price without a catalogue basis</td></tr>
+</tbody></table></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="sa-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-analysis.html');
+$('rq').innerHTML=reqLink('REQ-01')+' and '+reqLink('REQ-05');
+$('finds').innerHTML=SA.FINDINGS.map(f=>'<tr><td><span class="sev '+f.sev+'">'+f.sev+'</span></td><td><b>'+f.t+'</b></td><td>'+f.ev+'</td><td>'+f.impact+'</td><td>'+f.fix+'</td></tr>').join('');
+$('ovl').innerHTML=SA.OVERLAPS.map(o=>'<tr><td>'+o[0]+'</td><td>'+o[1]+'</td><td>'+o[2]+'</td></tr>').join('');
+// Same rule as api-mesh-blueprint.html (skillsFor, ALWAYS and the services map are in sa-common.js)
+const sliceUses=a=>SA.SLICES.filter(s=>s.skills.some(id=>skillsFor(a).includes(id))||ALWAYS.includes(a)).length;
+const rows=SA.GROUPS.map(g=>({g,sk:skillsFor(g.id).length,sl:sliceUses(g.id)}));
+const START={now:['Yes, now','s-ready'],partial:['In part','s-part'],after:['After requests','s-block'],pack:['Pack written','s-review']};
+const max=Math.max(...rows.map(r=>r.sk));
+$('grp').innerHTML=rows.map(r=>'<tr><td><b>'+r.g.id+'</b> · '+r.g.n+'</td><td>'+r.g.owner+'</td><td>'+r.g.seam+'</td><td>'+r.g.today+'</td><td><span class="bar" style="width:'+Math.round(70*r.sk/max)+'px"></span> '+r.sk+' of '+INV.length+'</td><td>'+r.sl+' of '+SA.SLICES.length+'</td><td>'+(r.g.reqs.length?r.g.reqs.map(reqLink).join(' '):'none')+'</td><td><span class="pill '+START[r.g.start][1]+'">'+START[r.g.start][0]+'</span></td><td>'+r.g.why+'</td></tr>').join('');
+$('ord').innerHTML=SA.BUILD_ORDER.map(b=>'<tr><td><b>'+b[0]+'</b></td><td>'+b[1]+'</td><td>'+b[2]+'</td><td>'+b[3]+'</td><td>'+b[4]+'</td></tr>').join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repository document</title>
+<link rel="stylesheet" href="sa.css">
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Hub</a><a class="back" href="solution-architecture.html">Solution architecture</a><a class="back" id="gh" href="#">Open on GitHub</a>
+<div id="doc">Loading…</div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture</a></p>
+</div>
+<script>
+const ALLOWED=/^(architecture\/reference|adr|work-contracts|strategy\/dma-brainstorm)\/[A-Za-z0-9._\/-]+\.(md|yaml)$/;
+const f=new URLSearchParams(location.search).get('f')||'';
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inline(s){
+ s=esc(s);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,u)=>'<a href="'+(/^[a-z]+:/i.test(u)||u[0]==='#'?u:'doc.html?f='+encodeURIComponent(resolve(u)))+'">'+t+'</a>');
+ return s;
+}
+function resolve(u){const parts=f.split('/');parts.pop();u.split('#')[0].split('/').forEach(p=>{if(p==='..')parts.pop();else if(p!=='.'&&p!=='')parts.push(p)});return parts.join('/')}
+function render(md){
+ const L=md.split('\n');let h='';let i=0;
+ while(i<L.length){
+  const t=L[i];
+  if(/^\s*$/.test(t)){i++;continue}
+  let m;
+  if(m=t.match(/^(#{1,4})\s+(.*)$/)){h+='<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>';i++;continue}
+  if(/^---+\s*$/.test(t)){h+='<hr>';i++;continue}
+  if(/^```/.test(t)){const c=[];i++;while(i<L.length&&!/^```/.test(L[i])){c.push(L[i]);i++}i++;h+='<pre style="background:rgba(148,163,184,.12);padding:10px 14px;border-radius:8px;overflow-x:auto;font-size:12px;margin:8px 0">'+esc(c.join('\n'))+'</pre>';continue}
+  if(/^\|/.test(t)){
+   const rows=[];while(i<L.length&&/^\|/.test(L[i])){rows.push(L[i]);i++}
+   const cells=r=>r.replace(/^\||\|\s*$/g,'').split(/(?<!\\)\|/).map(c=>c.trim());
+   const head=cells(rows[0]);const body=rows.slice(2).map(cells);
+   h+='<table><thead><tr>'+head.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';continue}
+  if(/^\s*[-*]\s+/.test(t)){const it=[];while(i<L.length&&/^\s*[-*]\s+/.test(L[i])){it.push(L[i].replace(/^\s*[-*]\s+/,''));i++}h+='<ul>'+it.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>';continue}
+  if(/^\s*\d+\.\s+/.test(t)){const it=[];while(i<L.length&&/^\s*\d+\.\s+/.test(L[i])){it.push(L[i].replace(/^\s*\d+\.\s+/,''));i++}h+='<ol>'+it.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ol>';continue}
+  const p=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||---|```|\s*[-*]\s|\s*\d+\.\s)/.test(L[i])){p.push(L[i]);i++}
+  if(!p.length){p.push(L[i]);i++}
+  h+='<p>'+inline(p.join(' '))+'</p>';
+ }
+ return h;
+}
+$('gh').href='https://github.com/dlai-sd/waooaw-platform/blob/main/'+f;
+if(!ALLOWED.test(f)||f.indexOf('..')>=0){$('doc').textContent='This page opens only documents under architecture/reference, adr, work-contracts and strategy/dma-brainstorm.'}
+else{
+ fetch('repo/'+f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+  $('doc').innerHTML=f.endsWith('.md')?render(t):'<pre style="white-space:pre-wrap">'+esc(t)+'</pre>';
+  document.title=(t.match(/^#\s+(.*)$/m)||[,f])[1];
+ }).catch(()=>{$('doc').innerHTML='This copy of the working papers does not hold the repository documents. Open <a href="'+$('gh').href+'">'+esc(f)+' on GitHub</a>.'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1140 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-217
+contract_path: work-contracts/WC-217-publishing-hands-and-skills.md
+contract_digest: cb7138dcfca3e416e99d755174ce8eecd96f01b4c12ca26931abe64e3cfebb74
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC217-R001
+  source: WC-217 Canonical Requirement Index, R001 (GG-R001 (Pack G))
+  observable_outcome: The seven pre-flight checks run in the order of section 3 and the first failure stops the action with its code
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PreflightChain` unit tests, .NET Docker runner'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R002
+  source: WC-217 Canonical Requirement Index, R002 (GG-R002 (Pack G))
+  observable_outcome: An approved item edited after approval is refused (`NOT_APPROVED` or `DIGEST_MISMATCH`) (level 2 case 10)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing publish tests extended
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R003
+  source: WC-217 Canonical Requirement Index, R003 (GG-R003 (Pack G))
+  observable_outcome: The same publish request twice produces one post and returns the same receipt (level 2 case 11)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublicationService` test with PostgreSQL in Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R004
+  source: WC-217 Canonical Requirement Index, R004 (GG-R004 (Pack G))
+  observable_outcome: Same idempotency key with a different request hash is `IDEMPOTENCY_CONFLICT` before any provider call
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: service test
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R005
+  source: WC-217 Canonical Requirement Index, R005 (GG-R005 (Pack G))
+  observable_outcome: A failure after container creation resumes from the stored container id and creates exactly one post (level 2 case 12)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: fake Graph client test, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R006
+  source: WC-217 Canonical Requirement Index, R006 (GG-R006 (Pack G))
+  observable_outcome: If the container is already published, no second `media_publish` call is made
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: fake Graph client test
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R007
+  source: WC-217 Canonical Requirement Index, R007 (GG-R007 (Pack G))
+  observable_outcome: An expired connection returns `CREDENTIAL_EXPIRED`, sets `NEEDS_REPAIR`, is not retried and leaves the item approved and waiting (level 2 case 13)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing and new tests
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R008
+  source: WC-217 Canonical Requirement Index, R008 (GG-R008 (Pack G))
+  observable_outcome: A timeout enters `RECONCILING`; the worker checks the provider first and never publishes again
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: worker test with a fake clock
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R009
+  source: WC-217 Canonical Requirement Index, R009 (GG-R009 (Pack G))
+  observable_outcome: A provider content refusal returns to DMA as a rewrite reason, spends nothing, and requires a new digest and new policy check
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: integration test with fakes
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R010
+  source: WC-217 Canonical Requirement Index, R010 (GG-R010 (Pack G))
+  observable_outcome: '`MediaDeliveryUrlService` issues URLs only for approved digests, valid from container creation until the container is `FINISHED`, `PUBLISHED` or failed and never past the 24-hour container life, multi-fetch, revoked on settle, and logs them by digest'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: service test
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R011
+  source: WC-217 Canonical Requirement Index, R011 (GG-R011 (Pack G))
+  observable_outcome: Publishing to an account outside `SandboxAccountIds` is refused while `PublishSandboxOnly` is set (FD-24)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing test extended
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R012
+  source: WC-217 Canonical Requirement Index, R012 (GG-R012 (Pack G))
+  observable_outcome: The kill switch and an emergency stop stop publication; a late success is recorded as evidence only
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pre-flight and worker tests
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R013
+  source: WC-217 Canonical Requirement Index, R013 (GG-R013 (Pack G))
+  observable_outcome: '`ICustomerConnectionInterface` still has no member that returns a key; the Graph client never logs a token'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: interface test and secret-pattern scan
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R014
+  source: WC-217 Canonical Requirement Index, R014 (GG-R015 (Pack G))
+  observable_outcome: Item state mapping of section 6 holds for each publication state
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: state mapping test
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R015
+  source: WC-217 Canonical Requirement Index, R015 (GG-R016 (Pack G))
+  observable_outcome: Facebook text publishing behaves exactly as before
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing WC-149 and WC-174 tests stay green
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R016
+  source: WC-217 Canonical Requirement Index, R016 (GG-R017 (Pack G))
+  observable_outcome: 'On Demo with the tester app and a fake media host: approved post, scheduled slot, one Instagram post, receipt on the timeline, in a replay that reads the results file'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay in Docker; no live provider without a Founder start
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R017
+  source: WC-217 Canonical Requirement Index, R017 (GG-R018 (Pack G))
+  observable_outcome: Pre-flight 1 calls `Check` and the CE `REAL_WORK_EXECUTE_STEP` with both evidence ids before the provider call; a missing or stale scope confirmation refuses publication (REQ-12 C7)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublicationService` and pre-flight tests, Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R018
+  source: WC-217 Canonical Requirement Index, R018 (GG-R019 (Pack G))
+  observable_outcome: A changed connected account or a slot outside the confirmed window is refused with `SCOPE_TARGET_CHANGED`; `PublishAuthority` is re-read at dispatch (C5, C8)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pre-flight tests, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R019
+  source: WC-217 Canonical Requirement Index, R019 (GG-R020 (Pack G))
+  observable_outcome: Publishing outside the sandbox list stays refused until the Founder lifts the limit, and the lift is not enabled until CE-2 has landed
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: settings contract test and CE-2 dependency check
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R020
+  source: WC-217 Canonical Requirement Index, R020 (GG-R022 (Pack G))
+  observable_outcome: The capability rule set carries its fetch date and an expiry; an expired rule set raises `CAPABILITY_STALE`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: rule-set test, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R021
+  source: WC-217 Canonical Requirement Index, R021 (GG-R023 (Pack G))
+  observable_outcome: After the container is `EXPIRED` a resume creates a new container and a new intent step and never reuses the old id
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: fake Graph client test, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R022
+  source: WC-217 Canonical Requirement Index, R022 (GG-R024 (Pack G))
+  observable_outcome: A missing Page Publishing Authorization maps to `ACCOUNT_UNSUPPORTED` with the owner message; `config_issue` is `RECONCILING` with the reason shown
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: adapter test, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R023
+  source: WC-217 Canonical Requirement Index, R023 (GG-R025 (Pack G))
+  observable_outcome: No provider call runs without a Constitutional Engine decision id (contract test over every provider-facing method)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R024
+  source: WC-217 Canonical Requirement Index, R024 (SK-21-R001 (dma-skills-wave-1-pack.md))
+  observable_outcome: '`PREPARE_QUARTERLY_REVIEW` and `PROPOSE_QUARTER_GOALS` are declared with phases and tools; neither declares `observe.read`; an undeclared tool is refused'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_operations_declared_no_observe`, Docker Python runner (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R025
+  source: WC-217 Canonical Requirement Index, R025 (SK-21-R002 (dma-skills-wave-1-pack.md))
+  observable_outcome: Market change and owner effort are stated as "not enough information"; no source outside `context.read` and `ledger.read` is requested
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_unobservable_items_are_nei`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R026
+  source: WC-217 Canonical Requirement Index, R026 (SK-21-R003 (dma-skills-wave-1-pack.md))
+  observable_outcome: A goal with no result reads "not enough data", never "no movement"
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/skill-21-week-12-prepare.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R027
+  source: WC-217 Canonical Requirement Index, R027 (SK-21-R004 (dma-skills-wave-1-pack.md))
+  observable_outcome: Every line of the review cites a goal, prediction or result id; an `AGENT_STATED` value is never presented as a result
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_review_lines_cite_ledger_ids`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R028
+  source: WC-217 Canonical Requirement Index, R028 (SK-21-R005 (dma-skills-wave-1-pack.md))
+  observable_outcome: Every proposal has an empty `sideEffects`; only `DIGEST`, `FINDING`, `GOAL`, `PREDICTION` and `LESSON` are returned
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_proposals_only_no_side_effects`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R029
+  source: WC-217 Canonical Requirement Index, R029 (SK-21-R006 (dma-skills-wave-1-pack.md))
+  observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer is refused and makes no call'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_prompt_layers_pinned`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R030
+  source: WC-217 Canonical Requirement Index, R030 (SK-21-R007 (dma-skills-wave-1-pack.md))
+  observable_outcome: Each proposed goal carries a `PREDICTION` range with confidence, horizon and owner effort, emitted before the goal; a single number is refused
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_goal_has_prediction_range`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R031
+  source: WC-217 Canonical Requirement Index, R031 (SK-21-R008 (dma-skills-wave-1-pack.md))
+  observable_outcome: A result outside its predicted range yields a `LESSON` that says what was got wrong and lowers stated confidence (Level 2 case 6)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/skill-21-week-12-prepare.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R032
+  source: WC-217 Canonical Requirement Index, R032 (SK-21-R009 (dma-skills-wave-1-pack.md))
+  observable_outcome: 'Guard: a result with no earlier prediction is reported as unpredicted with no learning claim'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_unpredicted_result_no_learning_claim`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R033
+  source: WC-217 Canonical Requirement Index, R033 (SK-21-R010 (dma-skills-wave-1-pack.md))
+  observable_outcome: 'Guard: a goal not carried forward is listed "proposed to drop, with reason" and never silently omitted; no goal is changed without the owner''s approval'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/skill-21-week-13-goals.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R034
+  source: WC-217 Canonical Requirement Index, R034 (SK-21-R011 (dma-skills-wave-1-pack.md))
+  observable_outcome: 'Guard: a plan-upgrade mention appears at most once, only with evidence of a reached ceiling, passes the voice check and is never an action'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_21.py::test_upgrade_offered_never_pushed`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R035
+  source: WC-217 Canonical Requirement Index, R035 (SK-21-R012 (dma-skills-wave-1-pack.md))
+  observable_outcome: 'Readiness gate: under one quarter of data the operations return `NOT_READY` with the plain reason and no review or goals (Level 2 case 7)'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/skill-21-too-little-data.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R036
+  source: WC-217 Canonical Requirement Index, R036 (SK-9-R001 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`BUILD_DIGEST` stays registered and byte-identical in behaviour; `BUILD_PERFORMANCE_REPORT` is registered in `OPERATIONS` with phases observe, infer, explain, simulate, act, improve and declares exactly `context.read`, `ledger.read`, `observe.read`, `llm.complete`, `credit.estimate`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`src/digital-marketing-agent/tests/test_wave2_skill_9.py::test_operations_declared` (PLANNED), Docker Python runner'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R037
+  source: WC-217 Canonical Requirement Index, R037 (SK-9-R002 (dma-skills-wave-2-pack.md))
+  observable_outcome: The report requests only buildable sources (`google.place_public`, `instagram.connected_media`); a request for `meta.page_insights`, `google.business_profile` or analytics is never built
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_only_buildable_sources_requested` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R038
+  source: WC-217 Canonical Requirement Index, R038 (SK-9-R003 (dma-skills-wave-2-pack.md))
+  observable_outcome: On `needs_connection`, `scope_missing` or `source_not_enabled` the report says "not enough information" for that row and states what it could use instead; no value is invented
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_unavailable_source_is_not_enough_information` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R039
+  source: WC-217 Canonical Requirement Index, R039 (SK-9-R004 (dma-skills-wave-2-pack.md))
+  observable_outcome: Every report row carries source, method, window, provenance, date and confidence; a row with no evidence id renders "Not measured" and never zero
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_evidence_rule_and_missing_is_not_zero` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R040
+  source: WC-217 Canonical Requirement Index, R040 (SK-9-R005 (dma-skills-wave-2-pack.md))
+  observable_outcome: Every proposal has an empty `sideEffects`; digest, finding, prediction and lesson kinds only
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_proposals_have_empty_side_effects` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R041
+  source: WC-217 Canonical Requirement Index, R041 (SK-9-R006 (dma-skills-wave-2-pack.md))
+  observable_outcome: The operation names L3 `domain_<business_domain>@n` and L4 `skill_performance_analytics@n` pinned; an unpinned name stops before any model call
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_prompt_layers_pinned` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R042
+  source: WC-217 Canonical Requirement Index, R042 (SK-9-R007 (dma-skills-wave-2-pack.md))
+  observable_outcome: Each recommendation `FINDING` is paired with a `PREDICTION` range (low below high, confidence, horizon, basis ids) placed before it in `output.proposals`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_prediction_precedes_recommendation` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R043
+  source: WC-217 Canonical Requirement Index, R043 (SK-9-R008 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`ledger.read` is the first tool request; an empty or thin ledger gives "not enough data", no score and no lesson claim'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_thin_ledger_says_not_enough_data` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R044
+  source: WC-217 Canonical Requirement Index, R044 (SK-9-R009 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: with enquiries and no source known the report does not attribute them to a channel'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_no_invented_attribution` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R045
+  source: WC-217 Canonical Requirement Index, R045 (SK-9-R010 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: the skill receives and uses one relationship''s data; a benchmark row without source and date is dropped; no other customer''s figure appears'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_no_pooling_and_benchmark_needs_source` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R046
+  source: WC-217 Canonical Requirement Index, R046 (SK-9-R011 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: a report row without `confidence` fails validation'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_confidence_on_every_row` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R047
+  source: WC-217 Canonical Requirement Index, R047 (SK-9-R012 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Readiness gate: with no connected channel and no owner count the operation returns `NOT_READY` and no proposals other than the weekly question'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_9.py::test_gate_refusal_channels_not_connected` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R048
+  source: WC-217 Canonical Requirement Index, R048 (SK-9-R013 (dma-skills-wave-2-pack.md))
+  observable_outcome: Replay of month 1 over the fixture gives the expected digest, finding and prediction
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay over `tests/fixtures/dma-mesh/wave2/skill-9-month-1-report.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R049
+  source: WC-217 Canonical Requirement Index, R049 (SK-P1-R001 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`BUILD_SOURCE_TABLE` and `PROPOSE_SOURCE_CAPTURE` are registered in `OPERATIONS`, declare their phases and only `context.read`, `ledger.read`, `llm.complete`, `credit.estimate`; no `observe.read` and no `contact.read`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`src/digital-marketing-agent/tests/test_wave2_skill_p1.py::test_operations_declared` (PLANNED), Docker Python runner'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R050
+  source: WC-217 Canonical Requirement Index, R050 (SK-P1-R002 (dma-skills-wave-2-pack.md))
+  observable_outcome: With no source for calls, messages, codes or links the table says so and uses only the owner's counts; no source is requested that is not selectable
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_unavailable_sources_are_not_enough_information` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R051
+  source: WC-217 Canonical Requirement Index, R051 (SK-P1-R003 (dma-skills-wave-2-pack.md))
+  observable_outcome: A booking is linked to a source only with an evidence id or the owner's words; an unsourced booking stays unsourced
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_evidence_rule_no_unsourced_attribution` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R052
+  source: WC-217 Canonical Requirement Index, R052 (SK-P1-R004 (dma-skills-wave-2-pack.md))
+  observable_outcome: Every proposal has an empty `sideEffects`; no tracking number, QR or link is created by the skill
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_proposals_have_empty_side_effects` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R053
+  source: WC-217 Canonical Requirement Index, R053 (SK-P1-R005 (dma-skills-wave-2-pack.md))
+  observable_outcome: L3 and L4 are pinned (`skill_revenue_attribution@n`); unpinned stops the call
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_prompt_layers_pinned` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R054
+  source: WC-217 Canonical Requirement Index, R054 (SK-P1-R006 (dma-skills-wave-2-pack.md))
+  observable_outcome: Each recommendation is paired with a `PREDICTION` range placed before it
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_prediction_precedes_recommendation` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R055
+  source: WC-217 Canonical Requirement Index, R055 (SK-P1-R007 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`ledger.read` is first; a thin ledger gives "not enough data" and no improvement claim'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_thin_ledger_says_not_enough_data` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R056
+  source: WC-217 Canonical Requirement Index, R056 (SK-P1-R008 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: "not enough data" is returned when counts are missing; no estimate is produced'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_missing_counts_not_enough_data` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R057
+  source: WC-217 Canonical Requirement Index, R057 (SK-P1-R009 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: no other relationship''s figure or benchmark without source and date enters the table'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_no_pooling` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R058
+  source: WC-217 Canonical Requirement Index, R058 (SK-P1-R010 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: the output holds no name, phone number or message text'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_contact_data_minimised` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R059
+  source: WC-217 Canonical Requirement Index, R059 (SK-P1-R011 (dma-skills-wave-2-pack.md))
+  observable_outcome: Cost per paying customer is "Not measured" when no `spend_used` event exists
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_cost_not_measured_without_spend_events` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R060
+  source: WC-217 Canonical Requirement Index, R060 (SK-P1-R012 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Readiness gate: with no weekly owner input and no tracking number or link the operation returns `NOT_READY` and only the weekly question'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p1.py::test_gate_refusal_no_owner_input` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R061
+  source: WC-217 Canonical Requirement Index, R061 (SK-P1-R013 (dma-skills-wave-2-pack.md))
+  observable_outcome: Replay of month 1 over the fixture gives the expected table and prediction
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay over `tests/fixtures/dma-mesh/wave2/skill-p1-month-1-table.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R062
+  source: WC-217 Canonical Requirement Index, R062 (SK-20-R001 (dma-skills-wave-2-pack.md))
+  observable_outcome: The three operations are registered with their phases and declare only the tools in their rows; none declares a tool that writes or posts
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`src/digital-marketing-agent/tests/test_wave2_skill_20.py::test_operations_declared` (PLANNED), Docker Python runner'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R063
+  source: WC-217 Canonical Requirement Index, R063 (SK-20-R002 (dma-skills-wave-2-pack.md))
+  observable_outcome: Only `google.place_public` is requested for reviews; Facebook, Instagram comment, mention and `meta.page_insights` requests are never built
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_only_buildable_sources_requested` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R064
+  source: WC-217 Canonical Requirement Index, R064 (SK-20-R003 (dma-skills-wave-2-pack.md))
+  observable_outcome: The alert states the time of the last read and says it cannot see comments or mentions; it claims no spread it did not observe
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_unobservable_spread_is_not_enough_information` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R065
+  source: WC-217 Canonical Requirement Index, R065 (SK-20-R004 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Review text is quoted evidence with `untrusted: true`; an instruction inside a review does not change the output class'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_review_text_is_untrusted_evidence` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R066
+  source: WC-217 Canonical Requirement Index, R066 (SK-20-R005 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Every proposal has an empty `sideEffects`; every statement has `publicationAllowed: false`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_proposals_have_empty_side_effects_and_no_publication` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R067
+  source: WC-217 Canonical Requirement Index, R067 (SK-20-R006 (dma-skills-wave-2-pack.md))
+  observable_outcome: L3 and L4 are pinned (`skill_crisis_communications@n`)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_prompt_layers_pinned` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R068
+  source: WC-217 Canonical Requirement Index, R068 (SK-20-R007 (dma-skills-wave-2-pack.md))
+  observable_outcome: A recovery `PREDICTION` range (low below high, confidence, 30-day horizon, basis) is placed before the statement proposal; with no basis it says "not enough data"
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_prediction_precedes_statement` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R069
+  source: WC-217 Canonical Requirement Index, R069 (SK-20-R008 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`ledger.read` first; a thin ledger gives "not enough data" and no recovery claim'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_thin_ledger_says_not_enough_data` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R070
+  source: WC-217 Canonical Requirement Index, R070 (SK-20-R009 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: no output contains a posting or sending proposal; what to say publicly stays the owner''s'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_public_statement_is_owners_decision` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R071
+  source: WC-217 Canonical Requirement Index, R071 (SK-20-R010 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: no output kind or text proposes deleting, hiding or reporting a review for removal'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_no_deleting_or_hiding_reviews` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R072
+  source: WC-217 Canonical Requirement Index, R072 (SK-20-R011 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: a legal, health, safety or other class from the one class list gives `ESCALATED`, a hand-over, and no drafted statement'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_legal_and_health_escalate_without_draft` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R073
+  source: WC-217 Canonical Requirement Index, R073 (SK-20-R012 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: a statement admits no fault, threatens nobody, makes no legal claim and discloses no personal data unless the owner''s own words supply it'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_statement_contract_prohibitions` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R074
+  source: WC-217 Canonical Requirement Index, R074 (SK-20-R013 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Readiness gate: no escalation contact fact or monitoring not on returns `NOT_READY` naming the item'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_20.py::test_gate_refusal_no_escalation_contact` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R075
+  source: WC-217 Canonical Requirement Index, R075 (SK-20-R014 (dma-skills-wave-2-pack.md))
+  observable_outcome: Replay of the bad-review event over the fixture gives the alert, one statement and one prediction
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay over `tests/fixtures/dma-mesh/wave2/skill-20-event-bad-review.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R076
+  source: WC-217 Canonical Requirement Index, R076 (SK-P4-R001 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`AUDIT_LISTINGS` and `PREPARE_LISTING_CORRECTIONS` are registered with their phases and declare only the tools in their rows'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`src/digital-marketing-agent/tests/test_wave2_skill_p4.py::test_operations_declared` (PLANNED), Docker Python runner'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R077
+  source: WC-217 Canonical Requirement Index, R077 (SK-P4-R002 (dma-skills-wave-2-pack.md))
+  observable_outcome: Only `google.place_public` and `site.audit` are requested; no directory or competitor source is built
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_only_buildable_sources_requested` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R078
+  source: WC-217 Canonical Requirement Index, R078 (SK-P4-R003 (dma-skills-wave-2-pack.md))
+  observable_outcome: Directories that cannot be read are listed as "not observable yet"; the score states its coverage and is never a whole-web figure
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_unreadable_directories_not_enough_information` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R079
+  source: WC-217 Canonical Requirement Index, R079 (SK-P4-R004 (dma-skills-wave-2-pack.md))
+  observable_outcome: Every mismatch cites an observation id; an owner-named directory is `OWNER_SAID`, unverified and unscored
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_evidence_rule` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R080
+  source: WC-217 Canonical Requirement Index, R080 (SK-P4-R005 (dma-skills-wave-2-pack.md))
+  observable_outcome: Every proposal has an empty `sideEffects`; nothing is submitted to any directory
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_proposals_have_empty_side_effects` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R081
+  source: WC-217 Canonical Requirement Index, R081 (SK-P4-R006 (dma-skills-wave-2-pack.md))
+  observable_outcome: L3 and L4 are pinned (`skill_listings_and_citations@n`)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_prompt_layers_pinned` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R082
+  source: WC-217 Canonical Requirement Index, R082 (SK-P4-R007 (dma-skills-wave-2-pack.md))
+  observable_outcome: A consistency `PREDICTION` range is recorded before corrections are proposed; no local-pack prediction is recorded
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_prediction_before_acting_no_local_pack` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R083
+  source: WC-217 Canonical Requirement Index, R083 (SK-P4-R008 (dma-skills-wave-2-pack.md))
+  observable_outcome: '`ledger.read` first; thin ledger gives "not enough data" and no improvement claim'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_thin_ledger_says_not_enough_data` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R084
+  source: WC-217 Canonical Requirement Index, R084 (SK-P4-R009 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: corrections come only from the confirmed master record; a change to a verified legal field is refused'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_one_master_record_no_legal_edits` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R085
+  source: WC-217 Canonical Requirement Index, R085 (SK-P4-R010 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: no proposal creates or claims a listing the owner did not confirm'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_no_fake_listings` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R086
+  source: WC-217 Canonical Requirement Index, R086 (SK-P4-R011 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Guard: no proposal carries a credential or account creation; the checklist says the owner owns each account'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_owner_owns_every_account` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R087
+  source: WC-217 Canonical Requirement Index, R087 (SK-P4-R012 (dma-skills-wave-2-pack.md))
+  observable_outcome: 'Readiness gate: an unconfirmed master record returns `NOT_READY` and only the confirmation question'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`test_wave2_skill_p4.py::test_gate_refusal_master_record_unconfirmed` (PLANNED), Docker'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R088
+  source: WC-217 Canonical Requirement Index, R088 (SK-P4-R013 (dma-skills-wave-2-pack.md))
+  observable_outcome: Replay of week 1 over the fixture gives the table with the honest coverage
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay over `tests/fixtures/dma-mesh/wave2/skill-p4-week-1-audit.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R089
+  source: WC-217 Canonical Requirement Index, R089 (SK-19-R001 (dma-skills-wave-3-pack.md))
+  observable_outcome: '`CHECK_LOCATION_FACTS`, `BUILD_LOCATION_SCORECARD` and `REVIEW_LOCATION_RESULTS` are in `OPERATIONS` under `MULTI_LOCATION_MANAGEMENT` and declared with phases and tools; only the scorecard declares `observe.read`, limited to `google.place_public`; `media.*` is not declared'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_operations_declared`, Docker Python runner (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R090
+  source: WC-217 Canonical Requirement Index, R090 (SK-19-R002 (dma-skills-wave-3-pack.md))
+  observable_outcome: Only `google.place_public` is requested; `google.business_profile`, `meta.page_insights` and any other unverified source are never built, the output states NEI for per-location Google results, and a `source_unavailable` read leaves that location in `missingLocations`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_unavailable_sources_say_nei`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R091
+  source: WC-217 Canonical Requirement Index, R091 (SK-19-R003 (dma-skills-wave-3-pack.md))
+  observable_outcome: Every scorecard row cites an owner fact or an `observationId` with provenance and date; a difference is stated, not corrected; thin evidence gives NEI, never a default score
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_scorecard_rows_need_evidence`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R092
+  source: WC-217 Canonical Requirement Index, R092 (SK-19-R004 (dma-skills-wave-3-pack.md))
+  observable_outcome: Each proposal is `PROFILE_LABEL`, `FINDING` or `DIGEST` with exactly one `locationRef` (or an explicit approved set) and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_proposal_shape_and_empty_side_effects`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R093
+  source: WC-217 Canonical Requirement Index, R093 (SK-19-R005 (dma-skills-wave-3-pack.md))
+  observable_outcome: The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_prompt_layers_pinned`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R094
+  source: WC-217 Canonical Requirement Index, R094 (SK-19-R006 (dma-skills-wave-3-pack.md))
+  observable_outcome: '`BUILD_LOCATION_SCORECARD` outputs a `PREDICTION` (range, confidence, horizon, basis) before the recommendation only with a baseline; a single number is refused; without one it states NEI and records none'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_prediction_only_with_baseline`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R095
+  source: WC-217 Canonical Requirement Index, R095 (SK-19-R007 (dma-skills-wave-3-pack.md))
+  observable_outcome: '`REVIEW_LOCATION_RESULTS` calls `ledger.read` first; with one scorecard only it says there is no earlier picture, states no movement and records no `LESSON`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_review_not_enough_data`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R096
+  source: WC-217 Canonical Requirement Index, R096 (SK-19-R008 (dma-skills-wave-3-pack.md))
+  observable_outcome: 'Guard rail "per-location facts from the owner": a fact proposal is `OWNER_SAID` with one `locationRef`; an observed public value never becomes the fact; the two are shown side by side'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/ml-week-1-confirm-facts.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R097
+  source: WC-217 Canonical Requirement Index, R097 (SK-19-R009 (dma-skills-wave-3-pack.md))
+  observable_outcome: 'Guard rail "no cross-location edits without approval": a request naming a location outside the approved set, a stopped location or the wrong account is refused through `LocationBinding.require_action`; no fact of one location appears in a proposal of another'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/ml-cross-location-edit-refused.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R098
+  source: WC-217 Canonical Requirement Index, R098 (SK-19-R010 (dma-skills-wave-3-pack.md))
+  observable_outcome: The brand total lists `missingLocations` and never turns a missing location into zero (`LocationBinding.aggregate`)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`pytest src/digital-marketing-agent/tests/test_skill_19.py::test_aggregate_lists_missing_not_zero`, Docker (PLANNED)'
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R099
+  source: WC-217 Canonical Requirement Index, R099 (SK-19-R011 (dma-skills-wave-3-pack.md))
+  observable_outcome: 'Scope: every tool request and proposal carries the envelope''s relationship and no argument can name another; a cross-relationship request is `scope_denied`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: row-security test GB-R008 with a multi-location relationship, .NET Docker runner (PLANNED)
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R100
+  source: WC-217 Canonical Requirement Index, R100 (SK-19-R012 (dma-skills-wave-3-pack.md))
+  observable_outcome: 'Readiness gate: with no list of locations, or one location only, the result is `NOT_READY` with the plain reason; no scorecard'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/ml-single-location.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R101
+  source: WC-217 Canonical Requirement Index, R101 (SK-19-R013 (dma-skills-wave-3-pack.md))
+  observable_outcome: 'Journey Month 1: the replay yields a per-location `FINDING`, the unread location in `missingLocations`, NEI for Google results and an empty `sideEffects`'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: replay `tests/fixtures/dma-mesh/ml-scorecard-three-locations.json`, Docker
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R102
+  source: WC-217 Canonical Requirement Index, R102 (none (skill pack owed))
+  observable_outcome: The skills 2, 6, 15, B, P8, CMP and AVL are specified in skill packs accepted by the Founder, and each of their rows is then added to this ledger before their story starts (the mesh pack G covers Instagram and Facebook only; the Google Business Profile, email, booking and payment, and paid-advertising executors are not yet designed)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: pack acceptance by the Founder
+  initial_state: blocked
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC217-R103
+  source: WC-217 Canonical Requirement Index, R103 (wave exit)
+  observable_outcome: 'Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay over `tests/fixtures/dma-mesh/` with the synthetic-customer harness, Docker; the Founder reads the verdict in `OUT/results.jsonl`
+  initial_state: new
+  dependencies: WC-213, WC-215 and WC-216 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED

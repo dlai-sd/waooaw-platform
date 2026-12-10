@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesh blueprint: DMA, skills and the WAOOAW platform, down to the classes</title>
+<link rel="stylesheet" href="sa.css">
+<style>
+svg{width:100%;height:auto;background:rgba(15,23,42,.6);border-radius:14px}
+.ln{stroke:#94a3b8;stroke-width:2;fill:none}
+.sel{cursor:pointer}
+pre{background:rgba(148,163,184,.1);padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:12px;line-height:1.55;color:#cbd5e1}
+.tag{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10.5px;font-weight:800;margin-right:4px}
+.ex{background:rgba(74,222,128,.2);color:#4ade80}.nw{background:rgba(250,204,21,.2);color:#facc15}
+ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{background:rgba(148,163,184,.15);color:#e2e8f0;border:1px solid rgba(148,163,184,.35);border-radius:50px;padding:3px 11px;font-size:12.5px;cursor:pointer;margin:2px}
+.chip.on{background:rgba(250,204,21,.25);border-color:#facc15;color:#fff}
+.detail{margin-top:12px;padding:14px 16px;border-radius:10px;background:rgba(148,163,184,.08)}
+.detail td{vertical-align:top}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Mesh blueprint: DMA, skills and the platform</h1>
+<p class="subtitle">One picture, then the same mesh at three levels of detail: the interface each group exposes, the API route that carries it, and the classes that implement it, with what already exists in the repository and what is new.</p>
+</header>
+<div class="warn"><b>Built on your approval of the recommendations (10 Dec 2026):</b> Professional Runtime is the only caller of DMA, and DMA asks for what it needs through a tool loop (REQ-01 option A). <span class="tag ex">exists</span> means found in the repository on 10 Dec 2026 and verified by path; <span class="tag nw">new</span> is a proposal for the per-group designs. Class names are working names and an Enterprise Architect ADR must accept the call path before any code. No implementation is authorized.</div>
+
+<h2 class="sh">1 · The picture, with drill-down</h2>
+<p class="lead">Every arrow into DMA comes from Professional Runtime. DMA has no outbound path, no credentials and no provider call (rules TB-1, TB-2, TB-8). Letters are the 14 API groups. <b>Click</b> a box, an arrow or a group letter to open its interface, API, classes, build pack and records. <b>Filter</b> to dim everything else: by group, runtime, delivery slice, how much is built, or a step of the worked journey (filters combine).</p>
+<div class="panel">
+<div class="bar"><select id="pick"><option value="">All groups</option></select>
+<select id="f-rt"></select><select id="f-sl"></select><select id="f-st"></select><select id="f-step"></select>
+<button id="reset" class="chip">Reset</button> <span id="count" style="color:#94a3b8;font-size:13px"></span></div>
+<svg id="svg" viewBox="0 0 1200 700" role="img" aria-label="Mesh picture"></svg>
+<div id="chips" style="margin-top:8px"></div>
+<div id="detail" class="detail"></div></div>
+
+<h2 class="sh">1b · Slice and dice</h2>
+<p class="lead">The same 14 groups regrouped by one question. Pick how to cut them; click a group to drill down above.</p>
+<div class="panel"><select id="by"><option value="sl">By delivery slice (S0 to S6)</option><option value="rt">By runtime</option><option value="st">By how much is built</option><option value="adr">By the record to accept (ADR)</option><option value="step">By step of the worked journey</option></select>
+<div id="bucket" style="margin-top:10px"></div></div>
+
+<h2 class="sh">2 · How DMA works with the platform: the tool loop</h2>
+<p class="lead">DMA never calls out. When a skill needs something, it says so in its answer; Professional Runtime does it, with its own identity, and calls DMA again with the result. Steps 1 and 5 use the existing adapter routes; steps 2 and 4 are the adapter 1.1 extension of <code>agent-runtime-adapter-v1.openapi.yaml</code>.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>From → to</th><th>Call</th><th>What passes</th><th>Class</th></tr></thead><tbody id="loop"></tbody></table></div>
+<div class="panel"><b style="color:#fff">Shape of the two new messages (adapter 1.1, validated against the closed schema in Docker)</b>
+<pre>// DMA → PR, response of POST /internal/v1/invocations  (or of …/tool-results)
+{ "schemaVersion": "1.1.0", "invocationId": "…uuid…", "state": "WAITING_TOOLS", "stateVersion": 3, "replayed": false,
+  "updatedAt": "2026-12-10T03:00:00Z", "stepNumber": 1,
+  "toolRequests": [
+    { "id": "tr_1", "group": "C", "tool": "observe.read", "costClass": "read", "required": true, "purpose": "read her recent posts",
+      "args": { "source": "instagram.connected_media", "target": {"connectionId": "…"}, "question": "posting_rhythm",
+                "window": {"days": 90}, "purpose": "customer_profiling" } },
+    { "id": "tr_2", "group": "D", "tool": "llm.complete", "costClass": "model_mid", "required": true, "purpose": "draft the explanation",
+      "args": { "promptLayers": {"L1":"house_rules@3","L2":"marketing_doctrine@5","L4":"skill_profiling@7"}, "tier": "mid",
+                "input": {"text": "…", "language": "en-IN"}, "contextRefs": ["obs_4c1e"] } } ],
+  "continuation": { "token": "ct_71f0a2b9", "stateDigest": "sha256:…", "state": { } },
+  "limits": { "maxSteps": 6, "maxToolRequestsPerStep": 8 } }
+
+// PR → DMA, POST /internal/v1/invocations/{id}/tool-results
+{ "schemaVersion": "1.1.0", "invocationId": "…uuid…", "stepNumber": 1, "continuationToken": "ct_71f0a2b9", "continuation": { },
+  "toolResults": [
+    { "id": "tr_1", "status": "OK", "data": {"facts": [{"key":"posts_last_90d","value":3,"provenance":"OBSERVED"}]},
+      "costRupees": 0.4, "limitations": [], "untrusted": true },
+    { "id": "tr_2", "status": "OK", "data": {"text": "…", "modelUsed": "mid-tier"}, "costRupees": 0.9, "limitations": [], "untrusted": false } ] }</pre></div>
+
+<h2 class="sh">3 · Interface → API → classes, group by group</h2>
+<p class="lead">Pick a group, or read them all. “API” lists the route that carries the interface. “Spec” is the OpenAPI file it belongs to or will be written into (deliverable 2).</p>
+<div class="panel"><table><thead><tr><th>Group</th><th>Interface</th><th>API</th><th>Runs in</th><th>Classes</th><th>Decision still open</th></tr></thead><tbody id="grp"></tbody></table></div>
+
+<h2 class="sh">4 · Class map</h2>
+<p class="lead">How the classes connect across the three runtimes for one invocation. Solid names exist; names marked * are new.</p>
+<div class="panel"><pre id="cm"></pre></div>
+
+<h2 class="sh">5 · One worked journey: a post from theme to published</h2>
+<p class="lead">Twelve steps. Each names the group, the call and the class that does it. It uses the same loop for every skill; only the tools requested differ.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>Who</th><th>Group</th><th>What happens</th><th>Call</th><th>Class</th></tr></thead><tbody id="jr"></tbody></table></div>
+
+<h2 class="sh">6 · What this adds to the earlier findings</h2>
+<div class="dec"><b>What the build packs corrected (10 Dec 2026).</b> Reading the code for the thirteen packs changed this page\u2019s first draft, so the tables above now follow the packs:
+<ul class="t" style="margin-top:6px"><li><b>Credit guard (M):</b> the Billing Engine already has an <b>offering-usage</b> chain (reserve, settle, release, reconcile) and the WC-170 spend chain; the guard adds estimate, the ladder, expiry and balance.</li>
+<li><b>Approvals (F):</b> the owner\u2019s record is the Agent Operation item. Two owner acts: approve the exact version, then confirm this artifact on this account and time. The standing publish permission is not scope evidence (Enterprise Architect, REQ-12).</li>
+<li><b>Executors (G):</b> they are operations on the existing connection interface run from the Agent Operation publish path in Business Platform, not Professional Runtime workflows. Instagram media publishing is the new part.</li>
+<li><b>Notifications (N):</b> they use the one alert policy that already exists (quiet hours 23:00 to 06:00).</li>
+<li><b>Wire operations (A):</b> the wire operation stays the domain operation; the six steps are internal phases.</li></ul></div>
+<div class="dec"><b>What the four office sessions changed (10 Dec 2026, batch 3).</b>
+<ul class="t" style="margin-top:6px"><li><b>Instagram is not reachable yet (G, C):</b> the built Meta connection asks for three Page scopes only, so a scope-extension step and the tester app come first.</li>
+<li><b>Executors (G):</b> operations on the connection interface in Business Platform, not gateway tools (ADR-063, proposed).</li>
+<li><b>Images (E):</b> Imagen 4 is retired; the recommended vendor is Vertex gemini-3.1-flash-lite-image, about ₹3.6 an image, processed outside India. Your decision.</li>
+<li><b>Scheduler (K):</b> its own queue; Demo only until Temporal Cloud is wired for UAT.</li>
+<li><b>Stop switch:</b> Business Platform data you toggle from the operations area, not a deployment setting.</li></ul></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="sa-data.js"></script>
+<script src="sa-mesh-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-mesh.html');
+const M=MESH, gById=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
+SA.GROUPS.forEach(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.id+' · '+g.n;$('pick').appendChild(o)});
+$('loop').innerHTML=M.LOOP.map(l=>'<tr><td><b>'+l[0]+'</b></td><td>'+l[1]+'</td><td><code>'+l[2]+'</code></td><td>'+l[3]+'</td><td>'+l[4]+'</td></tr>').join('');
+const li=a=>'<ul class="t">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+$('grp').innerHTML=SA.GROUPS.map(g=>{const d=M.GROUPS[g.id];return '<tr data-g="'+g.id+'"><td><b>'+g.id+'</b> · '+g.n+'<br><span style="color:#94a3b8">'+g.today+'</span></td><td><code>'+d.iface+'</code></td><td>'+li(d.api.map(x=>x.replace(/^NEW /,'<span class="tag nw">new</span>')))+'<span style="color:#94a3b8">Spec: '+d.spec+'</span></td><td>'+d.where+'</td><td><span class="tag ex">exists</span>'+li(d.ex)+'<span class="tag nw">new</span>'+li(d.nw)+'</td><td>'+(g.reqs.length?g.reqs.map(reqLink).join(' '):'none')+'</td></tr>'}).join('');
+$('jr').innerHTML=M.JOURNEY.map(j=>'<tr><td><b>'+j[0]+'</b></td><td>'+j[1]+'</td><td>'+j[2]+'</td><td>'+j[3]+'</td><td><code>'+j[4]+'</code></td><td>'+j[5]+'</td></tr>').join('');
+$('cm').textContent=
+'PROFESSIONAL RUNTIME (Python)                         DMA IMAGE (Python, private)\n'+
+'  AgentRuntimeAdapterGateway ──execute()──────────►    private_server → adapter._handle\n'+
+'        │  AdapterResolver, AdapterClient                   └─ SkillOperationRouter*  → SkillCatalogue*\n'+
+'        │                                                        └─ Skill (observe | infer | explain | simulate | plan | improve)\n'+
+'        │                                                             ├─ PromptStack* (L1..L6)\n'+
+'  ToolLoopOrchestrator* ◄──WAITING_TOOLS[ToolRequest*]──────          └─ ProposalGuard*  (sideEffects = [])\n'+
+'        │ for each ToolRequest*\n'+
+'        ├─ C   ► ConstitutionalToolGateway (needs a RESERVED receipt) ► CE.ValidateAction ► ObservationToolHandler*\n'+
+'        ├─ D   ► BP resolve ► reserve ► AIR GovernedInferenceToolGateway ► settle     (PromptComposer*)\n'+
+'        ├─ M   ► WBE offering-usage estimate* ► reserve ► settle ► release            (LadderGuard*)\n'+
+'        ├─ B,I,J ► BP: ContextReadService* | PolicyCheckService* | ContactToolHandler*\n'+
+'        └─ tool-results ──────────────────────────────────►  continue the same invocation\n'+
+'\n'+
+'AFTER THE PROPOSAL (no DMA in the path)\n'+
+'  ProposalApplier* ► BP ProposeAsync (suggestion item) ► digest to the owner (AlertPolicyService)\n'+
+'  Owner act 1 ► ApproveAsync ► artifact + APPROVAL        Owner act 2 ► ConfirmScopeAsync ► SCOPE_CONFIRMATION (this account, this time)\n'+
+'  SlotPlanner* ► SchedulerWorkflow* ► publish-due ► PreflightChain* ► Check + CE ► ICustomerConnectionInterface.PublishMediaAsync* (key never leaves BP)\n'+
+'        ► receipt ► ResultEventPublisher* ► /internal/v1/real-work/events ► ImprovementLedgerService* ► next invocation (L5)';
+</script>
+<script src="sa-mesh-view.js"></script>
+</body>
+</html>

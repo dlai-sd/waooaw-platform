@@ -30,6 +30,8 @@ may need a new decision.
 
 ## 3. The Requests
 
+**Status after the Enterprise Architect's second session (2026-12-10):** REQ-01 → ADR-062, REQ-02 → ADR-063, REQ-03 → ADR-064, REQ-11 → ADR-065, REQ-04 → ADR-066, REQ-06 → ADR-067, REQ-07 → ADR-068 (all PROPOSED, awaiting the Founder). REQ-05 answered by an interpretation memo (inside C-056; counsel for legal and tax). REQ-10 deferred (not an ADR). REQ-12 and REQ-13 answered earlier (ADR-061). REQ-08 pins: Graph v27.0, fallback v25.0 (see the draft Work Contract). REQ-09 unchanged.
+
 Each request states the decision needed, why the existing text is not enough, the options, this office's recommendation (a
 recommendation, not a decision), what it blocks, and the owner.
 
@@ -160,6 +162,43 @@ Handover section 7.3 cites claims "from memory" and asks that each be checked. C
 | C-061 "content safety" | Mandatory content safety scan before media is stored or delivered | Correct; add to group E |
 
 Claims the handover omitted and the reference now cites: C-043, C-051, C-058, C-062, C-078, C-079.
+
+### REQ-10 Exception-only approval (raised by pack F)
+
+- **Decision needed:** whether a Decision Space may delegate approval and scope confirmation to a standing rule for named low-risk artifact types, with `APPROVAL` evidence marked `STANDING_RULE` bound to the rule version, and what `ArtifactBindingEvaluator` must require.
+- **Why:** DC-3 of the AE-02 contract says a consequential step runs only with both records for the exact artifact, recorded by the owner or a named delegate. An automatic approval changes what the Constitutional Engine accepts.
+- **Founder position (FD-3):** not at launch; later only for answers inside the approved price list and reminders from an approved template. Never for a first message to a new contact, spend, a claim about results, media of a real person, or a boost change.
+- **Owner:** Enterprise Architect, Founder. **Blocks:** nothing at launch.
+
+### REQ-11 A second inference operation kind (raised by pack D)
+
+- **Decision needed:** may the conversation-inference chain admit `SKILL_COMPLETION` with an optional conversation id, composed versioned prompt layers sealed by Business Platform, and one-tier fallback. Amend ADR-029 (Amendment 3) or record under REQ-02.
+- **Founder position (FD-14):** approved. **Owner:** Enterprise Architect. **Blocks:** pack D changes D1 to D3.
+
+### REQ-12 Two lifecycles, one owner record (raised by pack G) - ANSWERED 2026-12-10
+
+- **Answer (Enterprise Architect single-pass session): ACCEPT WITH CONDITIONS, scope mapping rejected.** The item approval may be the `APPROVAL` decision when the platform creates the artifact from the approved row. `PublishAuthority` may **not** be the `SCOPE_CONFIRMATION`; scope is a separate per-artifact owner or delegate act at scheduling. Conditions C1 to C12 and Constitutional Engine changes CE-1 to CE-3 are in [dma-mesh-ea-decisions-2026-12-10.md](dma-mesh-ea-decisions-2026-12-10.md). No ADR-062.
+- **Original question:** confirm that an Agent Operation item approval plus the owner's standing publish authority satisfies the two decisions of DC-3. FD-23 is corrected accordingly.
+
+### REQ-13 Content safety scanner (raised by pack E) - ANSWERED 2026-12-10 as ADR-061 (PROPOSED)
+
+- **Answer:** Azure AI Content Safety in `southindia`, a library in AI Runtime behind `IContentSafetyScanner`, called through the gateway tool `content_safety.scan`; scan the exact post-label bytes before storage; fail closed; no bytes kept in quarantine; the reportable class halts the relationship and goes to a designated officer by a manual, counsel-defined procedure; customer uploads stay off. Full text: [ADR-061](../../../adr/ADR-061-content-safety-scanner-for-generated-media.md). **Founder acceptance required.**
+
+### Corrections to earlier requests after reading the code (2026-12-10)
+
+| Request | Correction |
+|---|---|
+| REQ-02 | Group G executors are not Professional Runtime tools. They are operations on `ICustomerConnectionInterface` called from the Agent Operation publish path in Business Platform (pack G). Observation (C) still runs in Professional Runtime through the gateway; media (E) in AI Runtime |
+| REQ-04 | The credit guard is not new: it extends the Billing Engine **offering-usage** chain (`reserve`, `settle`, `release`, `reconcile`) and the WC-170 spend chain. Adds `estimate`, the ladder, reservation expiry and balance (pack M) |
+| REQ-06 | Constitutional rules (spend ceiling, honest limitation, AI security) stay in the Constitutional Engine evaluators; group I adds only business and channel rules (pack I) |
+| REQ-07 | The lead aggregate is already specified (contract section 7.5) and partly coded; group J adds contact, thread and consent storage (pack J). Provenance mapping for context is in packs B and L |
+
+### REQ-14 The conversation layer: router, voice, direction and language (raised by pack O)
+
+- **Decision needed:** extend ADR-043 (skill architecture, the intent crystallizer, skills pinned at session open) and rule TB-11 (one conversational voice) so that (a) a conversation with several pinned skills is routed to the right skill by a router instead of raising `CONVERSATION_SKILL_SELECTION_REQUIRED`, (b) skills return a structured `OwnerMessage` and the platform composes every owner-facing message, (c) a journey planner chooses the one next step from the skill prerequisites, and (d) language (Marathi, Hindi, English) has an owner.
+- **Recommendation:** accept as an extension of ADR-043 and TB-11; the routing classification may use the `SKILL_COMPLETION` kind of ADR-065 or its own purpose (decision for the Enterprise Architect).
+- **Blocks:** nothing is built without it being recorded; the engine contract carries the build behind the flag `dma_conversation_layer_enabled`.
+- **Founder direction:** 2026-12-10, "this shall go in engine work contract ... executed at earliest so all skills produce consistent experience for customers".
 
 ## 4. What Can Start Before The Requests Close
 
