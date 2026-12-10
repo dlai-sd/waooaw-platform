@@ -8,7 +8,8 @@
     "acceptance_synthetic_whatsapp_messages_per_minute": 60,
     "employment_protocol_enabled": true,
     "employment_protocol_rollback_epoch": 0,
-    "web_conversation_enabled": true
+    "web_conversation_enabled": true,
+    "graph_api_version": "v27.0"
   },
   "platform_access": {
     "founders": [

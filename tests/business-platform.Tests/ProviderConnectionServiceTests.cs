@@ -52,6 +52,7 @@ public sealed class ProviderConnectionServiceTests(ProviderConnectionServiceFixt
     {
         var options = new MetaConnectionOptions
         {
+            GraphVersion = "v99.0",
             RedirectUri = configured
                 ? "https://app.waooaw.test/api/provider-connections/meta/callback"
                 : "",

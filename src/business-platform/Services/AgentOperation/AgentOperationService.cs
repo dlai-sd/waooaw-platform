@@ -1,11 +1,13 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R006, R007, R013, R014, R015, R017, R018, R020, R021, R030, R031, R032, R036
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R028, WC213-R030, WC213-R031, WC213-R046, WC213-R067
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Waooaw.BusinessPlatform.Services.Context;
 using Waooaw.BusinessPlatform.Services.Workbench;
 
 namespace Waooaw.BusinessPlatform.Services.AgentOperation;
@@ -214,7 +216,8 @@ public sealed class AgentOperationService(
     IOperationAlertSink alerts,
     TimeProvider clock,
     bool requireProfileFirst = true,
-    IOperationConversationNotice? notices = null
+    IOperationConversationNotice? notices = null,
+    IProposalGovernance? governance = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -2283,7 +2286,9 @@ public sealed class AgentOperationService(
                 if (goal is null || goal.Payload.ValueKind != JsonValueKind.Object)
                     continue;
                 var request = new GoalRequest(
-                    goal.Payload.GetProperty("baseline").GetString() ?? string.Empty,
+                    goal.Payload.GetProperty("baseline") is { ValueKind: JsonValueKind.String } text
+                        ? text.GetString() ?? string.Empty
+                        : goal.Payload.GetProperty("baseline").GetRawText(),
                     target,
                     goal.Payload.GetProperty("evidenceSource").GetString() ?? string.Empty,
                     goal.Payload.GetProperty("cadence").GetString() ?? string.Empty,
@@ -2653,6 +2658,7 @@ public sealed class AgentOperationService(
         var items = (await store.ListAsync(caller.TenantId, caller.RelationshipId, ct)).ToList();
         var refused = new List<ProposalRefusal>();
         var stored = 0;
+        var ledgerStored = 0;
         var profileIncomplete = false;
         if (
             requireProfileFirst
@@ -2676,11 +2682,37 @@ public sealed class AgentOperationService(
         }
         foreach (var proposal in proposals)
         {
+            // WC213-R046: a prediction or lesson belongs to the improvement ledger. It is never stored as an item, so it can never reach the calendar.
+            // With the ledger off the kind stays unknown to the intake and is refused as invalid, as before.
+            if (
+                governance is { LedgerEnabled: true }
+                && OperationVocabulary.Kinds.LedgerRouted.Contains(proposal.Kind)
+            )
+            {
+                var ledgerCode = await governance.RecordLedgerKindAsync(caller, proposal, ct);
+                if (ledgerCode is null)
+                {
+                    stored++;
+                    ledgerStored++;
+                }
+                else
+                    refused.Add(new ProposalRefusal(proposal.ProposalKey, ledgerCode));
+                continue;
+            }
             if (profileIncomplete && ProfileGatedKinds.Contains(proposal.Kind))
             {
                 refused.Add(
                     new ProposalRefusal(proposal.ProposalKey, AgentOperationCodes.GateBlocked)
                 );
+                continue;
+            }
+            // WC213-R028, R030, R031: with the memory switch on, provenance and a goal's baseline are required before anything is stored.
+            if (
+                governance is { ProvenanceRequired: true }
+                && ProposalProvenanceRules.Check(proposal) is { } provenanceCode
+            )
+            {
+                refused.Add(new ProposalRefusal(proposal.ProposalKey, provenanceCode));
                 continue;
             }
             var code = Validate(
@@ -2784,7 +2816,7 @@ public sealed class AgentOperationService(
             if (proposal.Kind == OperationVocabulary.Kinds.Digest)
                 await RaiseBehindPaceAsync(caller, payload, ct);
         }
-        if (stored > 0 && items.Any(OperationPlanRules.IsWaiting))
+        if (stored - ledgerStored > 0 && items.Any(OperationPlanRules.IsWaiting))
             await alerts.RaiseAsync(
                 caller.TenantId,
                 caller.RelationshipId,

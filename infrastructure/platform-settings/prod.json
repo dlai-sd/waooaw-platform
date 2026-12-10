@@ -1,1 +1,5 @@
-{}
+{
+  "feature_settings": {
+    "graph_api_version": "v21.0"
+  }
+}

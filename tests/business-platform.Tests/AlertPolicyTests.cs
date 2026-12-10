@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R005, WC171-R006, WC171-R007
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R048, WC213-R051, WC213-R052, WC213-R053, WC213-R059
 // Constitutional basis: C-001, C-005, C-007, C-023, C-049, C-059, C-063, C-076
 // IB: IB-171
 
@@ -247,4 +248,123 @@ public sealed class AlertPolicyTests
         Assert.False(AlertPolicy.InQuietHours(TimeSpan.FromHours(6)));
         Assert.False(AlertPolicy.InQuietHours(TimeSpan.FromHours(22.9)));
     }
+
+    // WC213-R048: every declared signal of the owner-notification pack is classified by the policy, whatever severity the producer states.
+    [Theory]
+    [InlineData(AlertSignals.ApprovalsWaiting, "HIGH", AlertClasses.ActionRequired, "APPROVALS")]
+    [InlineData(AlertSignals.ApprovalsWaiting, "INFO", AlertClasses.ActionRequired, "APPROVALS")]
+    [InlineData(AlertSignals.SafetyConcern, "LOW", AlertClasses.Floor, "SAFETY")]
+    [InlineData(AlertSignals.ExecutionSlipped, "MEDIUM", AlertClasses.AtRisk, "EXECUTION")]
+    [InlineData(AlertSignals.ConnectionAction, "HIGH", AlertClasses.ActionRequired, "CONNECTION")]
+    [InlineData(AlertSignals.WeeklyNote, "INFO", AlertClasses.Information, "WEEKLY_NOTE")]
+    [InlineData(AlertSignals.Nudge, "MEDIUM", AlertClasses.AtRisk, "NUDGE")]
+    public void EveryDeclaredSignalIsClassifiedByThePolicyAndNotByTheProducer(
+        string signal,
+        string severity,
+        string expected,
+        string category
+    )
+    {
+        Assert.Equal(
+            expected,
+            AlertPolicy.Classify(Event(AlertSources.AgentDeclared, severity, signal))
+        );
+        Assert.Equal(category, AlertPolicy.DeclaredSignals[signal].Category);
+    }
+
+    // WC213-R051: the safety signal is a floor alert: uncounted, unmutable, and it bypasses quiet hours.
+    [Fact]
+    public void ASafetyConcernIsAFloorAlertThatBypassesQuietHoursAndCannotBeMuted()
+    {
+        var alertClass = AlertPolicy.Classify(
+            Event(AlertSources.AgentDeclared, "LOW", AlertSignals.SafetyConcern)
+        );
+
+        Assert.Equal(AlertClasses.Floor, alertClass);
+        Assert.False(AlertPolicy.IsMutable(alertClass));
+        Assert.False(AlertPolicy.Rules[alertClass].CountsAgainstAllowance);
+        Assert.Contains("SAFETY", AlertPolicy.FloorCategories);
+        Assert.Equal(
+            WhatsAppDecisions.SendUncounted,
+            AlertPolicy.DecideWhatsApp(alertClass, Facts(muted: true, hour: 23))
+        );
+    }
+
+    // WC213-R052: a digest at 23:30 India time reaches the portal and is held for WhatsApp.
+    [Fact]
+    public void AnApprovalDigestAtHalfPastElevenAtNightIsHeldForWhatsApp() =>
+        Assert.Equal(
+            WhatsAppDecisions.QuietHours,
+            AlertPolicy.DecideWhatsApp(
+                AlertClasses.ActionRequired,
+                new DeliveryFacts(true, true, false, false, new TimeSpan(23, 30, 0))
+            )
+        );
+
+    // WC213-R053: no WhatsApp without consent, with STOP, with the gate closed or when muted; the class stays portal-visible.
+    [Theory]
+    [InlineData(
+        AlertClasses.ActionRequired,
+        false,
+        false,
+        true,
+        false,
+        11,
+        WhatsAppDecisions.NoConsent
+    )]
+    [InlineData(
+        AlertClasses.ActionRequired,
+        true,
+        true,
+        true,
+        false,
+        11,
+        WhatsAppDecisions.StopReceived
+    )]
+    [InlineData(
+        AlertClasses.ActionRequired,
+        true,
+        false,
+        false,
+        false,
+        11,
+        WhatsAppDecisions.GateClosed
+    )]
+    [InlineData(AlertClasses.AtRisk, true, false, true, true, 11, WhatsAppDecisions.Muted)]
+    [InlineData(
+        AlertClasses.Information,
+        true,
+        false,
+        true,
+        false,
+        11,
+        WhatsAppDecisions.ClassNotEligible
+    )]
+    [InlineData(AlertClasses.ActionRequired, true, false, true, false, 11, WhatsAppDecisions.Send)]
+    public void WhatsAppIsHeldBackForEveryReasonThePackNamesAndNeverForTheDigestWhenAllGatesAllow(
+        string alertClass,
+        bool consent,
+        bool stop,
+        bool gate,
+        bool muted,
+        int hour,
+        string expected
+    ) =>
+        Assert.Equal(
+            expected,
+            AlertPolicy.DecideWhatsApp(alertClass, Facts(gate, consent, stop, muted, hour))
+        );
+
+    // WC213-R059: an unknown source or signal is refused as a declaration, never guessed.
+    [Theory]
+    [InlineData(AlertSources.AgentDeclared, "NOT_A_SIGNAL", false)]
+    [InlineData(AlertSources.AgentDeclared, "approvals_waiting", false)]
+    [InlineData(AlertSources.BillingThreshold, AlertSignals.ApprovalsWaiting, false)]
+    [InlineData("SOMETHING_NEW", AlertSignals.Nudge, false)]
+    [InlineData(AlertSources.AgentDeclared, AlertSignals.Nudge, true)]
+    public void AnUnknownDeclaredSignalOrSourceIsNotKnown(
+        string source,
+        string signal,
+        bool known
+    ) => Assert.Equal(known, AlertPolicy.IsKnownDeclaredSignal(source, signal));
 }

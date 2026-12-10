@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R007, WC149-R008, WC149-R009
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R011, WC213-R017, WC213-R022, WC213-R026
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using System.Security.Cryptography;
@@ -8,6 +9,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Connections;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -55,6 +57,16 @@ public interface IProviderConnectionService
 
     Task<ProviderConnectionStart> StartMetaAsync(Guid tenantId, Guid actorId, CancellationToken ct);
 
+    /// <summary>
+    /// The explicit owner re-consent step (WC213-R026): the same Meta allow screen, asking for the Instagram scopes as well. It is
+    /// never started by any other call, and a connection that has not gone through it reports no Instagram capability.
+    /// </summary>
+    Task<ProviderConnectionStart> StartMetaUpgradeAsync(
+        Guid tenantId,
+        Guid actorId,
+        CancellationToken ct
+    );
+
     Task<ProviderConnectionSummary> CompleteMetaAsync(
         Guid tenantId,
         Guid actorId,
@@ -84,8 +96,9 @@ public sealed partial class ProviderConnectionService(
     IMetaGraphClient graph,
     MetaConnectionOptions options,
     TimeProvider clock,
-    ILogger<ProviderConnectionService> logger
-) : IProviderConnectionService
+    ILogger<ProviderConnectionService> logger,
+    ConnectionEventOptions? events = null
+) : IProviderConnectionService, IProviderConnectionPurge
 {
     public const string MetaProvider = "meta";
     public static readonly TimeSpan StateLifetime = TimeSpan.FromMinutes(10);
@@ -118,9 +131,22 @@ public sealed partial class ProviderConnectionService(
             ct
         );
 
-    public async Task<ProviderConnectionStart> StartMetaAsync(
+    public Task<ProviderConnectionStart> StartMetaAsync(
         Guid tenantId,
         Guid actorId,
+        CancellationToken ct
+    ) => StartMetaCoreAsync(tenantId, actorId, MetaScopeSets.Base, ct);
+
+    public Task<ProviderConnectionStart> StartMetaUpgradeAsync(
+        Guid tenantId,
+        Guid actorId,
+        CancellationToken ct
+    ) => StartMetaCoreAsync(tenantId, actorId, MetaScopeSets.Instagram, ct);
+
+    private async Task<ProviderConnectionStart> StartMetaCoreAsync(
+        Guid tenantId,
+        Guid actorId,
+        string scopeSet,
         CancellationToken ct
     )
     {
@@ -159,6 +185,7 @@ public sealed partial class ProviderConnectionService(
                         TenantId = tenantId,
                         ActorId = actorId,
                         Provider = MetaProvider,
+                        ScopeSet = scopeSet,
                         CreatedAt = now,
                         ExpiresAt = expires,
                     }
@@ -169,7 +196,7 @@ public sealed partial class ProviderConnectionService(
             ct
         );
         return new ProviderConnectionStart(
-            options.AuthorizationUrl(appId, state).ToString(),
+            options.AuthorizationUrl(appId, state, scopeSet).ToString(),
             expires
         );
     }
@@ -201,6 +228,18 @@ public sealed partial class ProviderConnectionService(
             );
         var now = clock.GetUtcNow();
         var hash = Digest(request.State);
+        var scopeSet =
+            await InTenantAsync(
+                tenantId,
+                db =>
+                    db.States.AsNoTracking()
+                        .Where(s =>
+                            s.StateHash == hash && s.TenantId == tenantId && s.ActorId == actorId
+                        )
+                        .Select(s => s.ScopeSet)
+                        .SingleOrDefaultAsync(ct),
+                ct
+            ) ?? MetaScopeSets.Base;
         // The state is consumed before anything else so a replay, a wrong tenant or a wrong actor can never succeed.
         var consumed = await InTenantAsync(
             tenantId,
@@ -299,14 +338,30 @@ public sealed partial class ProviderConnectionService(
                         };
                         db.Connections.Add(row);
                     }
+                    var hadInstagram =
+                        row.Scopes.Contains(
+                            MetaConnectionOptions.InstagramPublishScope,
+                            StringComparer.Ordinal
+                        )
+                        && row.Status != CustomerConnectionStatuses.Revoked;
                     row.Status = CustomerConnectionStatuses.Connected;
                     row.AccountName = page.Name;
-                    row.Scopes = [.. MetaConnectionOptions.Scopes];
+                    row.Scopes = [.. MetaConnectionOptions.ScopesFor(scopeSet)];
                     row.SecretVersion = version;
                     row.ExpiresAt = null;
                     row.ConnectedAt = now;
                     row.RevokedAt = null;
                     row.CreatedBy = actorId;
+                    ConnectionEventPublisher.Stage(
+                        db,
+                        events,
+                        row,
+                        ConnectionChanges.Granted,
+                        scopeSet == MetaScopeSets.Instagram ? ConnectionReasons.ScopeGranted
+                            : hadInstagram ? ConnectionReasons.ScopeReduced
+                            : ConnectionReasons.Granted,
+                        now
+                    );
                     await db.SaveChangesAsync(ct);
                     return Summary(row);
                 },
@@ -357,8 +412,10 @@ public sealed partial class ProviderConnectionService(
         var now = clock.GetUtcNow();
         await InTenantAsync(
             tenantId,
-            db =>
-                db.Connections.Where(c =>
+            async db =>
+            {
+                var updated = await db
+                    .Connections.Where(c =>
                         c.Id == connectionId
                         && c.TenantId == tenantId
                         && c.Status != CustomerConnectionStatuses.Revoked
@@ -368,7 +425,23 @@ public sealed partial class ProviderConnectionService(
                             set.SetProperty(c => c.Status, CustomerConnectionStatuses.Revoked)
                                 .SetProperty(c => c.RevokedAt, now),
                         ct
-                    ),
+                    );
+                // The event is written in the same transaction as the revoke, so a rolled-back revoke leaves no event.
+                if (
+                    updated == 1
+                    && ConnectionEventPublisher.Stage(
+                        db,
+                        events,
+                        connection,
+                        ConnectionChanges.Revoked,
+                        ConnectionReasons.OwnerRevoked,
+                        now
+                    )
+                        is not null
+                )
+                    await db.SaveChangesAsync(ct);
+                return updated;
+            },
             ct
         );
         logger.LogInformation(
@@ -377,6 +450,72 @@ public sealed partial class ProviderConnectionService(
             connectionId,
             actorId
         );
+    }
+
+    public async Task<int> PurgeTenantConnectionsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    )
+    {
+        var rows = await InTenantAsync(
+            tenantId,
+            async db =>
+                (IReadOnlyList<CustomerProviderConnection>)
+                    await db
+                        .Connections.AsNoTracking()
+                        .Where(c => c.TenantId == tenantId)
+                        .ToListAsync(ct),
+            ct
+        );
+        foreach (var row in rows)
+        {
+            try
+            {
+                // Deleting a secret that is already gone is not an error, so a repeated purge finishes the job.
+                await vault.DeleteSecretAsync(row.SecretName, ct);
+            }
+            catch (ProviderSecretStoreException)
+            {
+                throw VaultUnavailable();
+            }
+        }
+        var now = clock.GetUtcNow();
+        var removed = await InTenantAsync(
+            tenantId,
+            async db =>
+            {
+                foreach (var row in rows.Where(r => r.Status != CustomerConnectionStatuses.Revoked))
+                    ConnectionEventPublisher.Stage(
+                        db,
+                        events,
+                        row,
+                        ConnectionChanges.Revoked,
+                        ConnectionReasons.OwnerRevoked,
+                        now,
+                        relationshipId
+                    );
+                var deleted = 0;
+                if (db.ChangeTracker.HasChanges())
+                    await db.SaveChangesAsync(ct);
+                // The application role cannot DELETE connection rows; this definer function removes one tenant's rows and refuses any
+                // other tenant than the one the transaction is scoped to.
+                deleted = await db
+                    .Database.SqlQuery<int>(
+                        $"SELECT business.connections_purge_tenant({tenantId}) AS \"Value\""
+                    )
+                    .SingleAsync(ct);
+                return deleted;
+            },
+            ct
+        );
+        logger.LogInformation(
+            "Provider connections purged after termination: tenant={TenantId} relationship={RelationshipId} connections={Count}",
+            tenantId,
+            relationshipId,
+            removed
+        );
+        return removed;
     }
 
     public async Task<ProviderConnectionPublishResult> PublishAsync(
@@ -433,7 +572,7 @@ public sealed partial class ProviderConnectionService(
         }
         if (string.IsNullOrEmpty(token))
         {
-            await MarkNeedsRepairAsync(tenantId, connectionId, ct);
+            await MarkNeedsRepairAsync(tenantId, connection, ct);
             throw NeedsRepair();
         }
 
@@ -444,7 +583,7 @@ public sealed partial class ProviderConnectionService(
         }
         catch (MetaGraphException failure) when (failure.Failure == MetaGraphFailure.AuthRejected)
         {
-            await MarkNeedsRepairAsync(tenantId, connectionId, ct);
+            await MarkNeedsRepairAsync(tenantId, connection, ct);
             throw NeedsRepair();
         }
         catch (MetaGraphException failure)
@@ -480,12 +619,18 @@ public sealed partial class ProviderConnectionService(
             "The connection was not found."
         );
 
-    private Task MarkNeedsRepairAsync(Guid tenantId, Guid connectionId, CancellationToken ct) =>
+    private Task MarkNeedsRepairAsync(
+        Guid tenantId,
+        CustomerProviderConnection connection,
+        CancellationToken ct
+    ) =>
         InTenantAsync(
             tenantId,
-            db =>
-                db.Connections.Where(c =>
-                        c.Id == connectionId
+            async db =>
+            {
+                var updated = await db
+                    .Connections.Where(c =>
+                        c.Id == connection.Id
                         && c.TenantId == tenantId
                         && c.Status == CustomerConnectionStatuses.Connected
                     )
@@ -493,7 +638,22 @@ public sealed partial class ProviderConnectionService(
                         set =>
                             set.SetProperty(c => c.Status, CustomerConnectionStatuses.NeedsRepair),
                         ct
-                    ),
+                    );
+                if (
+                    updated == 1
+                    && ConnectionEventPublisher.Stage(
+                        db,
+                        events,
+                        connection,
+                        ConnectionChanges.NeedsRepair,
+                        ConnectionReasons.ProviderRefused,
+                        clock.GetUtcNow()
+                    )
+                        is not null
+                )
+                    await db.SaveChangesAsync(ct);
+                return updated;
+            },
             ct
         );
 

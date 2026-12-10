@@ -1,16 +1,17 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R008, WC149-R009
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R005, WC213-R007, WC213-R026
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Waooaw.BusinessPlatform.Infrastructure;
 
 namespace Waooaw.BusinessPlatform.Services;
 
 public sealed partial class MetaConnectionOptions
 {
     public const string SectionName = "ProviderConnections:Meta";
-    public const string DefaultGraphVersion = "v21.0";
     public const string GraphHost = "graph.facebook.com";
     public const string DialogHost = "www.facebook.com";
 
@@ -21,21 +22,46 @@ public sealed partial class MetaConnectionOptions
         "pages_read_engagement",
     ];
 
-    public string GraphVersion { get; init; } = DefaultGraphVersion;
+    public const string InstagramPublishScope = "instagram_content_publish";
+
+    public static readonly IReadOnlyList<string> InstagramScopes =
+    [
+        "instagram_basic",
+        InstagramPublishScope,
+    ];
+
+    /// <summary>The scopes one allow screen asks for. The Instagram set is reachable only through the owner's re-consent step.</summary>
+    public static IReadOnlyList<string> ScopesFor(string scopeSet) =>
+        scopeSet == MetaScopeSets.Instagram ? [.. Scopes, .. InstagramScopes] : Scopes;
+
+    // WC-213 (GVM-R005): the Graph version is the per-environment setting graph_api_version; no code names a version.
+    public string GraphVersion { get; init; } = string.Empty;
     public string RedirectUri { get; init; } = string.Empty;
 
-    [GeneratedRegex(@"^v[0-9]{1,2}\.[0-9]{1,2}$")]
+    [GeneratedRegex(@"^v[0-9]{1,2}\.[0-9]{1,2}\z")]
     private static partial Regex VersionPattern();
+
+    public static bool IsWellFormedVersion(string? version) =>
+        version is { Length: > 0 } && VersionPattern().IsMatch(version);
+
+    /// <summary>The version every Graph URL carries; a missing or malformed value fails closed and is never echoed.</summary>
+    public string RequiredGraphVersion =>
+        IsWellFormedVersion(GraphVersion)
+            ? GraphVersion
+            : throw new InvalidOperationException(
+                $"{SectionName}:GraphVersion is missing or malformed."
+            );
 
     public static MetaConnectionOptions From(IConfiguration configuration)
     {
-        var version = configuration[$"{SectionName}:GraphVersion"]?.Trim();
+        var version = configuration[$"{SectionName}:GraphVersion"];
+        if (!IsWellFormedVersion(version))
+            throw new InvalidOperationException(
+                $"{SectionName}:GraphVersion is missing or malformed."
+            );
         return new()
         {
-            GraphVersion =
-                version is { Length: > 0 } && VersionPattern().IsMatch(version)
-                    ? version
-                    : DefaultGraphVersion,
+            GraphVersion = version!,
             RedirectUri = configuration[$"{SectionName}:RedirectUri"]?.Trim() ?? string.Empty,
         };
     }
@@ -48,7 +74,7 @@ public sealed partial class MetaConnectionOptions
             ? uri
             : null;
 
-    public Uri AuthorizationUrl(string appId, string state)
+    public Uri AuthorizationUrl(string appId, string state, string scopeSet = MetaScopeSets.Base)
     {
         var query = string.Join(
             "&",
@@ -58,10 +84,10 @@ public sealed partial class MetaConnectionOptions
                 ["redirect_uri"] = RedirectUri,
                 ["state"] = state,
                 ["response_type"] = "code",
-                ["scope"] = string.Join(',', Scopes),
+                ["scope"] = string.Join(',', ScopesFor(scopeSet)),
             }.Select(pair => $"{pair.Key}={Uri.EscapeDataString(pair.Value)}")
         );
-        return new Uri($"https://{DialogHost}/{GraphVersion}/dialog/oauth?{query}");
+        return new Uri($"https://{DialogHost}/{RequiredGraphVersion}/dialog/oauth?{query}");
     }
 }
 
@@ -387,6 +413,8 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
         CancellationToken ct
     )
     {
+        if (!MetaConnectionOptions.IsWellFormedVersion(options.GraphVersion))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
         var uri = new Uri(
             $"https://{MetaConnectionOptions.GraphHost}/{options.GraphVersion}/{path}"
         );

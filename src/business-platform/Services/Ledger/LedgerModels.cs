@@ -1,0 +1,205 @@
+// Implements: architecture/reference/components/dma-group-bl-context-and-ledger-build-pack.md §5.2 and §9 (ledger records and errors)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R037, WC213-R038, WC213-R039, WC213-R040, WC213-R041, WC213-R042, WC213-R043
+// Constitutional basis: C-023, C-049, C-059, C-062, C-063, FD-22
+
+namespace Waooaw.BusinessPlatform.Services.Ledger;
+
+/// <summary>The relationship a ledger call is for. Every row read or written belongs to exactly one.</summary>
+public readonly record struct LedgerScope(Guid TenantId, Guid RelationshipId);
+
+public static class LedgerErrors
+{
+    public const string NotEnoughData = "not_enough_data";
+    public const string ScopeDenied = "scope_denied";
+    public const string PredictionMissing = "prediction_missing";
+    public const string RangeRequired = "prediction_range_required";
+    public const string PredictionInvalid = "prediction_invalid";
+    public const string LessonInvalid = "lesson_invalid";
+    public const string ResultInvalid = "result_invalid";
+    public const string AgentStatedNotReconciled = "agent_stated_not_reconciled";
+    public const string EvidenceRequired = "evidence_required";
+    public const string ReconciliationNotFound = "reconciliation_not_found";
+    public const string WindowInvalid = "window_invalid";
+}
+
+public static class ResultDerivations
+{
+    public const string Independent = "INDEPENDENT";
+    public const string AgentStated = "AGENT_STATED";
+}
+
+public sealed record PredictionRecord(
+    string PredictionId,
+    string SkillId,
+    string? SkillVersion,
+    string? Operation,
+    string? InvocationId,
+    string Metric,
+    decimal Low,
+    decimal High,
+    string Unit,
+    string Confidence,
+    int HorizonDays,
+    IReadOnlyList<string> Basis,
+    DateTimeOffset CreatedAt
+);
+
+public sealed record ResultRecord(
+    string ResultId,
+    string EventId,
+    long Sequence,
+    string Metric,
+    decimal Value,
+    string Unit,
+    DateTimeOffset MeasuredAt,
+    string Source,
+    string WorkItemId,
+    string EvidenceId,
+    string Derivation,
+    bool PredictionMissing,
+    DateTimeOffset RecordedAt
+);
+
+public sealed record ReconciliationRecord(
+    string ReconciliationId,
+    string PredictionId,
+    string ResultId,
+    bool InRange,
+    decimal ErrorSize,
+    DateTimeOffset ComputedAt
+);
+
+public sealed record LessonRecord(
+    string LessonId,
+    string SkillId,
+    string Text,
+    string? Hypothesis,
+    string? Outcome,
+    string? CreatedFromReconciliationId,
+    DateTimeOffset CreatedAt
+);
+
+public sealed record BenchmarkRow(
+    string Domain,
+    string? City,
+    string Metric,
+    decimal? ValueLow,
+    decimal? ValueHigh,
+    string ValueText,
+    string Source,
+    DateOnly SourceDate,
+    DateTimeOffset RetrievedAt
+);
+
+/// <summary>What a skill proposes as a prediction. A range, a confidence word and a horizon; a single number has nowhere to go.</summary>
+public sealed record PredictionInput(
+    string SkillId,
+    string? SkillVersion,
+    string? Operation,
+    string? InvocationId,
+    string Metric,
+    decimal? Low,
+    decimal? High,
+    string Unit,
+    string Confidence,
+    int HorizonDays,
+    IReadOnlyList<string> Basis
+);
+
+public sealed record LessonInput(
+    string SkillId,
+    string Text,
+    string? Hypothesis,
+    string? Outcome,
+    string? ReconciliationId
+);
+
+/// <summary>A result as the platform observed it. Only the platform builds one; there is no route for a skill to supply it.</summary>
+public sealed record ResultInput(
+    string EventId,
+    long Sequence,
+    string Metric,
+    decimal Value,
+    string Unit,
+    DateTimeOffset MeasuredAt,
+    string Source,
+    string WorkItemId,
+    string EvidenceId,
+    string Derivation
+);
+
+/// <summary>What recording a result did. A replay or a superseded earlier sequence changes nothing; a result with no earlier prediction is flagged.</summary>
+public sealed record ResultOutcome(
+    string? ResultId,
+    bool Duplicate,
+    bool Superseded,
+    bool PredictionMissing,
+    ReconciliationRecord? Reconciliation,
+    string? RefusalCode
+);
+
+public sealed record LedgerContextReconciliation(
+    string PredictionId,
+    string Metric,
+    decimal Low,
+    decimal High,
+    string Unit,
+    decimal Actual,
+    bool InRange,
+    decimal ErrorSize,
+    DateTimeOffset ComputedAt
+);
+
+public sealed record LedgerCalibration(int Reconciled, int InRange);
+
+/// <summary>What worked and failed before for this customer: the lessons and the reconciled predictions of one skill.</summary>
+public sealed record LedgerContext(
+    string Skill,
+    IReadOnlyList<LessonRecord> Lessons,
+    IReadOnlyList<LedgerContextReconciliation> Reconciliations,
+    LedgerCalibration Calibration,
+    int ResultsWithoutPrediction
+);
+
+public sealed record ScoreHave(int Days, int Samples);
+
+public sealed record ScoreNeed(int Days, bool Baseline);
+
+/// <summary>An improvement score, or <c>not_enough_data</c> with what exists and what is needed. A score is never invented.</summary>
+public sealed record ImprovementScore(
+    string Status,
+    ScoreHave Have,
+    ScoreNeed Need,
+    string? Message,
+    string? Measure = null,
+    decimal? Baseline = null,
+    decimal? Current = null,
+    decimal? Change = null,
+    decimal? ImprovementPercent = null,
+    string? Confidence = null,
+    DateTimeOffset? BaselineAsOf = null,
+    string? BaselineSource = null
+);
+
+public sealed record GoalBaseline(
+    string Measure,
+    decimal Baseline,
+    DateTimeOffset? AsOf,
+    string? Source,
+    bool LowerIsBetter
+);
+
+public sealed record OwnHistory(decimal? Last90Days, string? Unit, int Samples);
+
+/// <summary>Public figures with source and date, plus the customer's own history. Nothing here comes from another customer.</summary>
+public sealed record BenchmarkView(
+    IReadOnlyList<BenchmarkRow> Public,
+    OwnHistory Own,
+    bool PooledFromOtherCustomers,
+    IReadOnlyList<string> Limitations
+);
+
+public sealed class LedgerException(string code) : Exception(code)
+{
+    public string Code { get; } = code;
+}

@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R005, WC171-R006
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R056
 // Constitutional basis: C-001, C-005, C-007, C-023, C-049, C-059, C-063
 // IB: IB-171
 
@@ -232,18 +233,27 @@ public sealed class AlertPolicyService(
                     ? WhatsAppDecisions.AllowanceExhausted
                     : WhatsAppDecisions.AllowanceUnavailable;
         }
-        var sent = await sender.SendAsync(
-            new AlertSendRequest(
-                record.TenantId,
-                record.RelationshipId,
-                record.AlertId,
-                record.AlertClass,
-                record.Category,
-                options.Value.SandboxRecipientsOnly,
-                outsideServiceWindow
-            ),
-            cancellationToken
-        );
+        bool sent;
+        try
+        {
+            sent = await sender.SendAsync(
+                new AlertSendRequest(
+                    record.TenantId,
+                    record.RelationshipId,
+                    record.AlertId,
+                    record.AlertClass,
+                    record.Category,
+                    options.Value.SandboxRecipientsOnly,
+                    outsideServiceWindow
+                ),
+                cancellationToken
+            );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // WC213-R056: a failing WhatsApp send never takes the portal delivery with it; it is recorded as a failed delivery.
+            sent = false;
+        }
         return sent ? decision : WhatsAppDecisions.SenderUnavailable;
     }
 

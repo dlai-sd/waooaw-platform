@@ -1835,7 +1835,14 @@ def test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment()
 
     assert "ProviderConnections__VaultUrl = local.wid_vault_url" in contract
     assert "ProviderConnections__SecretPrefix" not in contract
-    assert 'ProviderConnections__Meta__GraphVersion = "v21.0"' in contract
+    # WC213-R003: the Graph version is the per-environment setting, never a literal; a null value emits no variable.
+    assert "ProviderConnections__Meta__GraphVersion = var.feature_settings.graph_api_version" in contract
+    assert "var.feature_settings.graph_api_version == null ? {}" in contract
+    assert "v21.0" not in contract
+    feature_settings = squash(read_contract("modules/workload/feature-settings.tf"))
+    assert "META_GRAPH_API_VERSION = var.feature_settings.graph_api_version" in feature_settings
+    assert "graph_api_version = optional(string)" in feature_settings
+    assert "graph_api_version = optional(string," not in feature_settings
     assert (
         'ProviderConnections__Meta__RedirectUri = "${local.service_urls.web}/api/provider-connections/meta/callback"' in contract
     )

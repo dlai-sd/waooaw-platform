@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R007, WC149-R008, WC149-R009
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R024, WC213-R026
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using System.Text.Json;
@@ -42,6 +43,13 @@ public sealed class ProviderConnectionsController(
     [HttpPost("meta/start")]
     public Task<IActionResult> StartAsync(CancellationToken ct) =>
         RunAsync(async (tenant, actor) => Ok(await connections.StartMetaAsync(tenant, actor, ct)));
+
+    /// <summary>The explicit owner re-consent step that adds the Instagram scopes (WC213-R026). Nothing else asks for them.</summary>
+    [HttpPost("meta/upgrade/start")]
+    public Task<IActionResult> StartUpgradeAsync(CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) => Ok(await connections.StartMetaUpgradeAsync(tenant, actor, ct))
+        );
 
     [HttpPost("meta/callback")]
     public Task<IActionResult> CallbackAsync(CancellationToken ct) =>

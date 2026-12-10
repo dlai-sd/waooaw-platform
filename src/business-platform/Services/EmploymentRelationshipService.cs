@@ -1,11 +1,13 @@
 // Implements: architecture/reference/product/ae01-solution-contract.md § Canonical API and Compatibility
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-04
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R011
 // constitutional_basis: C-005, C-023, C-026, C-059
 
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Connections;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -114,18 +116,21 @@ public sealed class EmploymentRelationshipService
     private readonly IRelationshipConstitutionalGateway _constitutionalGateway;
     private readonly ILogger<EmploymentRelationshipService> _logger;
     private readonly IPlatformAccountGateway? _platformAccounts;
+    private readonly IProviderConnectionPurge? _connectionPurge;
 
     public EmploymentRelationshipService(
         IDbContextFactory<EmploymentRelationshipDbContext> dbFactory,
         IRelationshipConstitutionalGateway constitutionalGateway,
         ILogger<EmploymentRelationshipService> logger,
-        IPlatformAccountGateway? platformAccounts = null
+        IPlatformAccountGateway? platformAccounts = null,
+        IProviderConnectionPurge? connectionPurge = null
     )
     {
         _dbFactory = dbFactory;
         _constitutionalGateway = constitutionalGateway;
         _logger = logger;
         _platformAccounts = platformAccounts;
+        _connectionPurge = connectionPurge;
     }
 
     /// <summary>One setup grant per relationship: the key is derived from the relationship, so a replay creates none.</summary>
@@ -915,7 +920,54 @@ public sealed class EmploymentRelationshipService
         );
 
         await db.SaveChangesAsync(cancellationToken);
+        if (targetState == EmploymentRelationshipState.Terminated)
+            await PurgeConnectionsAfterTerminationAsync(
+                db,
+                tenantId,
+                relationshipId,
+                cancellationToken
+            );
         return relationship;
+    }
+
+    /// <summary>
+    /// WC213-R011: when a hire ends and the customer has no other live hire, the customer's provider secrets and connection rows
+    /// are removed. A connection belongs to the customer, not to one hire, so a customer who still has another hire keeps it.
+    /// </summary>
+    private async Task PurgeConnectionsAfterTerminationAsync(
+        EmploymentRelationshipDbContext db,
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (_connectionPurge is null)
+            return;
+        try
+        {
+            var otherLiveHire = await db.EmploymentRelationships.AnyAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId != relationshipId
+                    && value.State != EmploymentRelationshipState.Terminated,
+                cancellationToken
+            );
+            if (!otherLiveHire)
+                await _connectionPurge.PurgeTenantConnectionsAsync(
+                    tenantId,
+                    relationshipId,
+                    cancellationToken
+                );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The termination is already committed; the purge is repeated by the next one or by an operator.
+            _logger.LogWarning(
+                "Provider connections were not purged after termination: relationship={RelationshipId} reason={Reason}",
+                relationshipId,
+                exception.GetType().Name
+            );
+        }
     }
 
     public async Task<EmploymentRelationship?> CommitEmergencyStopAsync(

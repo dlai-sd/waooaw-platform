@@ -2310,6 +2310,86 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc213-01-connection-events-outbox.sql",
+   "sha": "83293414ee2b76d6",
+   "lines": 78,
+   "symbols": [
+    "table business.connection_events_outbox",
+    "index idx_connection_events_outbox_undelivered",
+    "index idx_connection_events_outbox_tenant",
+    "policy connection_events_outbox_tenant_isolation",
+    "policy connection_events_outbox_owner",
+    "function business.connection_events_due",
+    "function business.connection_event_delivered"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc213-02-meta-scope-upgrade.sql",
+   "sha": "50d84dc78a719584",
+   "lines": 46,
+   "symbols": [
+    "function business.connections_purge_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "sha": "25751d1275d4d261",
+   "lines": 107,
+   "symbols": [
+    "function business.wc213_append_only",
+    "table business.context_facts",
+    "index idx_context_facts_relationship",
+    "index idx_context_facts_google",
+    "table business.memory_deletion_records",
+    "index idx_memory_deletion_records_relationship",
+    "function business.wc213_deletion_record_immutable",
+    "trigger trg_context_facts_append_only",
+    "trigger trg_memory_deletion_records_immutable",
+    "policy context_facts_relationship_isolation",
+    "policy context_facts_owner",
+    "policy memory_deletion_records_tenant_isolation",
+    "policy memory_deletion_records_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "sha": "a0c7200aa9a5daa1",
+   "lines": 171,
+   "symbols": [
+    "table business.ledger_predictions",
+    "index idx_ledger_predictions_metric",
+    "table business.ledger_results",
+    "index idx_ledger_results_metric",
+    "table business.ledger_reconciliations",
+    "index idx_ledger_reconciliations_relationship",
+    "table business.ledger_lessons",
+    "index idx_ledger_lessons_skill",
+    "table business.benchmarks",
+    "index idx_benchmarks_lookup",
+    "trigger trg_ledger_predictions_append_only",
+    "trigger trg_ledger_results_append_only",
+    "trigger trg_ledger_reconciliations_append_only",
+    "trigger trg_ledger_lessons_append_only",
+    "policy ledger_predictions_relationship_isolation",
+    "policy ledger_predictions_owner",
+    "policy ledger_results_relationship_isolation",
+    "policy ledger_results_owner",
+    "policy ledger_reconciliations_relationship_isolation",
+    "policy ledger_reconciliations_owner",
+    "policy ledger_lessons_relationship_isolation",
+    "policy ledger_lessons_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+   "sha": "f575cf2f24f2d590",
+   "lines": 105,
+   "symbols": [
+    "function business.wc213_purge_google_derived",
+    "function business.wc213_erase_relationship"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

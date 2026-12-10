@@ -1,4 +1,5 @@
 // Implements: tests/QA-STRATEGY.md §5.1 Unit Tests
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R006
 // constitutional_basis: C-005, C-023, C-049, C-059, C-076
 using System.Net;
 using System.Security.Claims;
@@ -34,7 +35,8 @@ public sealed class InfrastructureWorkflowCoverageTests
                 called = true;
                 return Task.CompletedTask;
             },
-            NullLogger<TenantIsolationMiddleware>.Instance);
+            NullLogger<TenantIsolationMiddleware>.Instance
+        );
         var context = new DefaultHttpContext();
         context.Request.Path = path;
 
@@ -55,8 +57,13 @@ public sealed class InfrastructureWorkflowCoverageTests
         Assert.Equal("application/problem+json", context.Response.ContentType);
         context.Response.Body.Position = 0;
         using var problem = await JsonDocument.ParseAsync(context.Response.Body);
-        Assert.Equal("IDENTITY_SESSION_REQUIRED", problem.RootElement.GetProperty("code").GetString());
-        Assert.True(Guid.TryParse(problem.RootElement.GetProperty("correlationId").GetString(), out _));
+        Assert.Equal(
+            "IDENTITY_SESSION_REQUIRED",
+            problem.RootElement.GetProperty("code").GetString()
+        );
+        Assert.True(
+            Guid.TryParse(problem.RootElement.GetProperty("correlationId").GetString(), out _)
+        );
         Assert.False(problem.RootElement.TryGetProperty("traceId", out _));
     }
 
@@ -94,7 +101,8 @@ public sealed class InfrastructureWorkflowCoverageTests
                 called = true;
                 return Task.CompletedTask;
             },
-            NullLogger<TenantIsolationMiddleware>.Instance);
+            NullLogger<TenantIsolationMiddleware>.Instance
+        );
         var tenantId = Guid.NewGuid();
         var context = MatchedContext(
             "/api/v1/providers",
@@ -104,7 +112,10 @@ public sealed class InfrastructureWorkflowCoverageTests
         await middleware.InvokeAsync(context);
 
         Assert.True(called);
-        Assert.Equal(tenantId.ToString("D"), context.Items[TenantIsolationMiddleware.TenantIdItemKey]);
+        Assert.Equal(
+            tenantId.ToString("D"),
+            context.Items[TenantIsolationMiddleware.TenantIdItemKey]
+        );
     }
 
     [Fact]
@@ -307,19 +318,64 @@ public sealed class InfrastructureWorkflowCoverageTests
     }
 
     [Fact]
+    public void BusinessPlatformDoesNotStartWithoutAGraphVersion()
+    {
+        // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R006
+        static WebApplicationFactory<Program> Host(string version) =>
+            new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            {
+                builder.UseEnvironment("Production");
+                // Program reads the version while the host is being built, before the in-memory collection below applies.
+                builder.UseSetting("ProviderConnections:Meta:GraphVersion", version);
+                builder.ConfigureAppConfiguration(
+                    (_, configuration) =>
+                        configuration.AddInMemoryCollection(
+                            new Dictionary<string, string?>
+                            {
+                                ["IdentityEnvironment:Keycloak:Issuer"] =
+                                    "http://keycloak:8080/realms/waooaw",
+                                ["Keycloak:Authority"] =
+                                    "https://identity.example.test/realms/waooaw",
+                                ["Keycloak:RequireHttpsMetadata"] = "true",
+                                ["Conversation:CursorHmacKey"] = new string('c', 32),
+                                ["ProviderConnections:Meta:GraphVersion"] = version,
+                            }
+                        )
+                );
+            });
+
+        using (var started = Host("v99.0"))
+        using (started.CreateClient()) { }
+
+        using var refused = Host(string.Empty);
+        var failure = Record.Exception(() => refused.CreateClient());
+
+        Assert.NotNull(failure);
+        for (var inner = failure; inner is not null; inner = inner.InnerException)
+            if (inner.Message.Contains("GraphVersion", StringComparison.Ordinal))
+                return;
+        Assert.Fail("The host stopped, but not because the Graph version is missing: " + failure);
+    }
+
+    [Fact]
     public async Task ProductionHealth_LivenessPassesButReadinessFailsWithoutSchema()
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Production");
-            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["IdentityEnvironment:Keycloak:Issuer"] = "http://keycloak:8080/realms/waooaw",
-                    ["Keycloak:Authority"] = "https://identity.example.test/realms/waooaw",
-                    ["Keycloak:RequireHttpsMetadata"] = "true",
-                    ["Conversation:CursorHmacKey"] = new string('c', 32),
-                }));
+            builder.ConfigureAppConfiguration(
+                (_, configuration) =>
+                    configuration.AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["IdentityEnvironment:Keycloak:Issuer"] =
+                                "http://keycloak:8080/realms/waooaw",
+                            ["Keycloak:Authority"] = "https://identity.example.test/realms/waooaw",
+                            ["Keycloak:RequireHttpsMetadata"] = "true",
+                            ["Conversation:CursorHmacKey"] = new string('c', 32),
+                        }
+                    )
+            );
         });
         using var client = factory.CreateClient();
 
@@ -344,10 +400,25 @@ public sealed class InfrastructureWorkflowCoverageTests
 
         Assert.Equal(6, handler.Requests.Count);
         Assert.Equal(2, handler.Requests.Count(value => value.Path == "/meter/alert"));
-        Assert.Contains(handler.Requests, value => value.Path == "/api/v1/sessions/customer/mode" && value.Body.Contains("DEGRADED"));
-        Assert.Contains(handler.Requests, value => value.Path == "/api/v1/campaigns/pause" && value.Body.Contains("RENEWAL_FAILURE_DAY7"));
-        Assert.Contains(handler.Requests, value => value.Path == "/api/v1/contracts/contract/suspend");
-        Assert.Contains(handler.Requests, value => value.Path == "/api/v1/contracts/contract/terminate");
+        Assert.Contains(
+            handler.Requests,
+            value =>
+                value.Path == "/api/v1/sessions/customer/mode" && value.Body.Contains("DEGRADED")
+        );
+        Assert.Contains(
+            handler.Requests,
+            value =>
+                value.Path == "/api/v1/campaigns/pause"
+                && value.Body.Contains("RENEWAL_FAILURE_DAY7")
+        );
+        Assert.Contains(
+            handler.Requests,
+            value => value.Path == "/api/v1/contracts/contract/suspend"
+        );
+        Assert.Contains(
+            handler.Requests,
+            value => value.Path == "/api/v1/contracts/contract/terminate"
+        );
     }
 
     [Fact]
@@ -355,7 +426,14 @@ public sealed class InfrastructureWorkflowCoverageTests
     {
         var gateway = new UnconfiguredRelationshipWorkspaceOwnerGateway();
         var context = new RelationshipOwnerContext(
-            "actor", "EMPLOYER", Guid.NewGuid(), Guid.NewGuid(), 1, Guid.NewGuid().ToString(), Guid.NewGuid());
+            "actor",
+            "EMPLOYER",
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            1,
+            Guid.NewGuid().ToString(),
+            Guid.NewGuid()
+        );
 
         Assert.Null(await gateway.GetExecutionAsync(context, CancellationToken.None));
         Assert.Null(await gateway.GetCommercialAsync(context, CancellationToken.None));
@@ -366,19 +444,32 @@ public sealed class InfrastructureWorkflowCoverageTests
     {
         var service = new EmploymentService(
             new ConfigurationBuilder().Build(),
-            NullLogger<EmploymentService>.Instance);
+            NullLogger<EmploymentService>.Instance
+        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterCustomerAsync(
-            new RegisterCustomerRequest("Name\nQuoted", "customer\\\"@example.com", Guid.NewGuid().ToString()),
-            CancellationToken.None));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.HireAgentAsync(
-            new HireAgentRequest("contract", "DMA", "skill", "1", 100, "1"),
-            CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.RegisterCustomerAsync(
+                new RegisterCustomerRequest(
+                    "Name\nQuoted",
+                    "customer\\\"@example.com",
+                    Guid.NewGuid().ToString()
+                ),
+                CancellationToken.None
+            )
+        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.HireAgentAsync(
+                new HireAgentRequest("contract", "DMA", "skill", "1", 100, "1"),
+                CancellationToken.None
+            )
+        );
     }
 
-    private static TenantIsolationMiddleware MiddlewareThatMustNotContinue() => new(
-        _ => throw new InvalidOperationException("Request must not continue."),
-        NullLogger<TenantIsolationMiddleware>.Instance);
+    private static TenantIsolationMiddleware MiddlewareThatMustNotContinue() =>
+        new(
+            _ => throw new InvalidOperationException("Request must not continue."),
+            NullLogger<TenantIsolationMiddleware>.Instance
+        );
 
     private static DefaultHttpContext Context(string path, params Claim[] claims)
     {
@@ -395,16 +486,19 @@ public sealed class InfrastructureWorkflowCoverageTests
     private static DefaultHttpContext MatchedContext(string path, params Claim[] claims)
     {
         var context = Context(path, claims);
-        context.SetEndpoint(new Endpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(), path));
+        context.SetEndpoint(
+            new Endpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(), path)
+        );
         return context;
     }
 
     private sealed class NamedClientFactory(RecordingHandler handler) : IHttpClientFactory
     {
-        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false)
-        {
-            BaseAddress = new Uri(name == "WBE" ? "https://wbe.test" : "https://paas.test"),
-        };
+        public HttpClient CreateClient(string name) =>
+            new(handler, disposeHandler: false)
+            {
+                BaseAddress = new Uri(name == "WBE" ? "https://wbe.test" : "https://paas.test"),
+            };
     }
 
     private sealed class RecordingHandler : HttpMessageHandler
@@ -413,11 +507,17 @@ public sealed class InfrastructureWorkflowCoverageTests
 
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken
+        )
         {
-            Requests.Add((
-                request.RequestUri!.AbsolutePath,
-                request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken)));
+            Requests.Add(
+                (
+                    request.RequestUri!.AbsolutePath,
+                    request.Content is null
+                        ? string.Empty
+                        : await request.Content.ReadAsStringAsync(cancellationToken)
+                )
+            );
             return new HttpResponseMessage(HttpStatusCode.OK);
         }
     }

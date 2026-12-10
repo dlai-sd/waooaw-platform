@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R007, R013, R015, R030, R036
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R028, WC213-R030, WC213-R031, WC213-R046
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Text.Json;
@@ -25,6 +26,17 @@ public static class OperationVocabulary
         public const string Presence = "PRESENCE";
         public const string Finding = "FINDING";
         public const string Digest = "DIGEST";
+        public const string Prediction = "PREDICTION";
+        public const string Lesson = "LESSON";
+
+        // WC213-R046: ledger kinds are routed to the improvement ledger. They are never calendar items and never reach the owner's plan.
+        public static readonly IReadOnlySet<string> LedgerRouted = new HashSet<string>(
+            StringComparer.Ordinal
+        )
+        {
+            Prediction,
+            Lesson,
+        };
 
         public static readonly IReadOnlySet<string> Calendar = new HashSet<string>(
             StringComparer.Ordinal
@@ -309,6 +321,9 @@ public static class AgentOperationCodes
     public const string Stopped = "OPERATION_RELATIONSHIP_STOPPED";
     public const string NotEnabled = "OPERATION_NOT_ENABLED_YET";
     public const string Conflict = "OPERATION_CONFLICT";
+    public const string ProvenanceMissing = "DMA_PROVENANCE_MISSING";
+    public const string ProvenanceReserved = "OPERATION_PROVENANCE_RESERVED";
+    public const string GoalBaselineMissing = "OPERATION_GOAL_BASELINE_MISSING";
 }
 
 /// <summary>The result of one agent proposal batch: what was stored and what was refused, each with its reason.</summary>

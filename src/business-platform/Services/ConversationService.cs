@@ -1,5 +1,6 @@
 // Implements: architecture/reference/components/conversation-core.md § Public BP Contract; WC-134 R006
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R010
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R060, WC213-R061
 // constitutional_basis: C-001, C-005, C-023, C-026, C-049, C-059, C-063
 
 using System.Diagnostics;
@@ -520,6 +521,7 @@ public sealed class ConversationService
     private readonly IConversationBatchTaskResolver? _batchTaskResolver;
     private readonly ConversationBatchingOptions _batching;
     private readonly ConversationSkillCatalogue? _skillCatalogue;
+    private readonly IConversationSkillRouter? _skillRouter;
 
     public ConversationService(
         IDbContextFactory<ConversationStoreDbContext> conversationFactory,
@@ -536,10 +538,12 @@ public sealed class ConversationService
         WhatsAppRelationshipRouting? whatsAppRouting = null,
         IConversationBatchTaskResolver? batchTaskResolver = null,
         IOptions<ConversationBatchingOptions>? batchingOptions = null,
-        ConversationSkillCatalogue? skillCatalogue = null
+        ConversationSkillCatalogue? skillCatalogue = null,
+        IConversationSkillRouter? skillRouter = null
     )
     {
         _skillCatalogue = skillCatalogue;
+        _skillRouter = skillRouter;
         _conversationFactory = conversationFactory;
         _relationshipFactory = relationshipFactory;
         _constitutionalGateway = constitutionalGateway;
@@ -802,6 +806,20 @@ public sealed class ConversationService
                 .OrderByDescending(value => value.Sequence)
                 .Select(value => value.SkillId)
                 .FirstOrDefaultAsync(cancellationToken);
+            // WC213-R060: with the conversation layer on, the router picks among the pinned skills; the relationship is
+            // already known not to be stopped, so a stopped one never reaches the router (WC213-R061).
+            if (_skillRouter is { Enabled: true })
+            {
+                var routed = await _skillRouter.ChooseAsync(
+                    new ConversationRoutingRequest(tenantId, relationshipId, skills, current),
+                    cancellationToken
+                );
+                if (routed is not null && skills.Contains(routed, StringComparer.Ordinal))
+                {
+                    WhatsAppRelationshipRouting.RequireIngressReadRelease(_whatsAppExecution);
+                    return routed;
+                }
+            }
             if (current is not null && skills.Contains(current, StringComparer.Ordinal))
             {
                 WhatsAppRelationshipRouting.RequireIngressReadRelease(_whatsAppExecution);

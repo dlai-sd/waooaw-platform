@@ -1,11 +1,13 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R010, R018, R022, R023, R034
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R014, WC213-R016
 // Constitutional basis: C-001, C-023, C-059, C-063, C-083, C-084
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.Alerts;
+using Waooaw.BusinessPlatform.Services.Connections;
 using Waooaw.BusinessPlatform.Services.Workbench;
 
 namespace Waooaw.BusinessPlatform.Services.AgentOperation;
@@ -247,12 +249,20 @@ public sealed class ConversationOperationNotice(
     }
 }
 
+/// <summary>
+/// What a caller may know about a connected account: scopes, derived health and times (WC213-R014). Never a key, token, vault
+/// path or secret-like value; every member is an id, a name, a closed status, a scope name or a time.
+/// </summary>
 public sealed record ConnectionFacts(
     Guid ConnectionId,
     string Connector,
     string Status,
     string AccountId,
-    string AccountName
+    string AccountName,
+    IReadOnlyList<string>? Scopes = null,
+    string Health = ConnectionHealth.Ok,
+    DateTimeOffset? LastVerifiedAt = null,
+    DateTimeOffset? ExpiresAt = null
 );
 
 public sealed record ConnectedPost(string ProviderPostId, DateTimeOffset PublishedAt);
@@ -280,10 +290,31 @@ public interface ICustomerConnectionInterface
 /// <summary>The as-built custody (WC-149) behind the interface: a Meta Page connection held in the platform's key custody.</summary>
 public sealed class ProviderCustodyConnectionInterface(
     IProviderConnectionService custody,
-    ISocialConnectionService social
+    ISocialConnectionService social,
+    TimeProvider? clock = null
 ) : ICustomerConnectionInterface
 {
     public const string InstagramPublishScope = "instagram_content_publish";
+
+    private ConnectionFacts Fact(ProviderConnectionSummary connection, string connector) =>
+        new(
+            connection.Id,
+            connector,
+            connection.Status,
+            connection.AccountId,
+            connection.AccountName,
+            [.. connection.Scopes],
+            ConnectionHealthDeriver.Derive(
+                connection.Status,
+                connection.ConnectedAt,
+                connection.LastVerifiedAt,
+                connection.ExpiresAt,
+                connection.LastFailureCode,
+                (clock ?? TimeProvider.System).GetUtcNow()
+            ),
+            connection.LastVerifiedAt,
+            connection.ExpiresAt
+        );
 
     public async Task<IReadOnlyList<ConnectionFacts>> ListAsync(Guid tenantId, CancellationToken ct)
     {
@@ -295,15 +326,7 @@ public sealed class ProviderCustodyConnectionInterface(
                 && connection.Status != CustomerConnectionStatuses.Revoked
             )
         )
-            facts.Add(
-                new ConnectionFacts(
-                    connection.Id,
-                    "LINKEDIN",
-                    connection.Status,
-                    connection.AccountId,
-                    connection.AccountName
-                )
-            );
+            facts.Add(Fact(connection, "LINKEDIN"));
         foreach (
             var connection in connections.Where(connection =>
                 connection.Provider == ProviderConnectionService.MetaProvider
@@ -311,25 +334,9 @@ public sealed class ProviderCustodyConnectionInterface(
             )
         )
         {
-            facts.Add(
-                new ConnectionFacts(
-                    connection.Id,
-                    "META_FACEBOOK",
-                    connection.Status,
-                    connection.AccountId,
-                    connection.AccountName
-                )
-            );
+            facts.Add(Fact(connection, "META_FACEBOOK"));
             if (connection.Scopes.Contains(InstagramPublishScope, StringComparer.Ordinal))
-                facts.Add(
-                    new ConnectionFacts(
-                        connection.Id,
-                        "META_INSTAGRAM",
-                        connection.Status,
-                        connection.AccountId,
-                        connection.AccountName
-                    )
-                );
+                facts.Add(Fact(connection, "META_INSTAGRAM"));
         }
         return facts;
     }

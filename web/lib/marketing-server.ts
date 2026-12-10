@@ -108,7 +108,14 @@ export async function dispatchAcquisitionEvent(
     /^\d{5,30}$/.test(environment.META_PIXEL_ID ?? '') &&
     environment.META_ACCESS_TOKEN
   ) {
-    const endpoint = new URL(`https://graph.facebook.com/v21.0/${environment.META_PIXEL_ID}/events`);
+    const graphVersion = environment.META_GRAPH_API_VERSION ?? '';
+    if (!/^v\d{1,2}\.\d{1,2}$/.test(graphVersion)) {
+      // WC-213 (GVM-R008): the Graph version is a per-environment setting with no default, so without it Meta is not called.
+      logServerFailure('web.marketing.graph_version_missing', new Error('Graph API version missing or malformed'));
+      deliveries.push(Promise.resolve<DestinationResult>({ destination: 'meta', result: 'DISABLED' }));
+      return Promise.all(deliveries);
+    }
+    const endpoint = new URL(`https://graph.facebook.com/${graphVersion}/${environment.META_PIXEL_ID}/events`);
     endpoint.searchParams.set('access_token', environment.META_ACCESS_TOKEN);
     deliveries.push(
       deliver('meta', () =>

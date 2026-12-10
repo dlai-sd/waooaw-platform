@@ -134,6 +134,8 @@ services:
       Keycloak__Audience: waooaw-platform
       Keycloak__RequireHttpsMetadata: "false"
       IdentitySecurityEvents__Ingest__SigningKey: ${IDENTITY_EVENT_SIGNING_KEY:?IDENTITY_EVENT_SIGNING_KEY is required}
+      # WC-213: the Graph version is required with no default in code; qualification makes no Meta call.
+      ProviderConnections__Meta__GraphVersion: ${META_GRAPH_API_VERSION:-v99.0}
     depends_on:
       constitutional-engine:
         condition: service_healthy

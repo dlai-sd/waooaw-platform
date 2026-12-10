@@ -21,6 +21,8 @@ type ConnectionRoute = { operationId: string; method: 'GET' | 'POST'; pattern: R
 const connectionRoutes: readonly ConnectionRoute[] = [
   { operationId: 'listConnections', method: 'GET', pattern: /^$/ },
   { operationId: 'startMetaConnection', method: 'POST', pattern: /^meta\/start$/ },
+  // WC-213 (GG-R021): the owner's explicit re-consent step that adds the Instagram scopes. Nothing else asks for them.
+  { operationId: 'startMetaScopeUpgrade', method: 'POST', pattern: /^meta\/upgrade\/start$/ },
   { operationId: 'revokeConnection', method: 'POST', pattern: new RegExp(`^${uuid}/revoke$`) },
   { operationId: 'publishPost', method: 'POST', pattern: new RegExp(`^${uuid}/publish$`) },
   { operationId: 'listPlatforms', method: 'GET', pattern: /^platforms$/ },

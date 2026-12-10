@@ -32,6 +32,7 @@ variable "feature_settings" {
     dma_improvement_ledger_enabled    = optional(bool, false)
     dma_approval_expiry_enabled       = optional(bool, false)
     dma_approval_window_hours         = optional(number, 24)
+    dma_approval_long_window_hours    = optional(number, 72)
     dma_connection_events_enabled     = optional(bool, false)
     dma_agent_declared_alerts_enabled = optional(bool, false)
     dma_policy_checks_enabled         = optional(bool, false)
@@ -47,6 +48,9 @@ variable "feature_settings" {
     dma_inbox_enabled                 = optional(bool, false)
     dma_conversation_layer_enabled    = optional(bool, false)
     dma_languages                     = optional(list(string), ["en-IN"])
+    # WC-213 (GVM-R003): the Meta Graph API version every Graph call uses. Required per environment by the deployment inputs;
+    # there is no default value anywhere, so a missing value emits no variable and the Business Platform refuses to start.
+    graph_api_version = optional(string)
   })
   default = {}
 
@@ -110,18 +114,24 @@ variable "feature_settings" {
     condition = alltrue([
       for value in [
         [var.feature_settings.dma_approval_window_hours, 1, 168],
+        [var.feature_settings.dma_approval_long_window_hours, 1, 168],
         [var.feature_settings.dma_daily_cap_instagram, 0, 10],
         [var.feature_settings.dma_daily_cap_facebook, 0, 10],
         [var.feature_settings.dma_post_gap_minutes, 0, 240],
         [var.feature_settings.dma_retry_delay_minutes, 1, 60],
       ] : value[0] >= value[1] && value[0] <= value[2] && value[0] == floor(value[0])
     ])
-    error_message = "dma_approval_window_hours must be 1 to 168, the daily caps 0 to 10, dma_post_gap_minutes 0 to 240 and dma_retry_delay_minutes 1 to 60, all whole numbers."
+    error_message = "dma_approval_window_hours and dma_approval_long_window_hours must be 1 to 168, the daily caps 0 to 10, dma_post_gap_minutes 0 to 240 and dma_retry_delay_minutes 1 to 60, all whole numbers."
   }
 
   validation {
     condition     = can(regex("^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$", var.feature_settings.dma_publish_quiet_window))
     error_message = "dma_publish_quiet_window must be written HH:MM-HH:MM."
+  }
+
+  validation {
+    condition     = var.feature_settings.graph_api_version == null || can(regex("^v[0-9]{1,2}\\.[0-9]{1,2}$", var.feature_settings.graph_api_version))
+    error_message = "graph_api_version must be a Graph version such as v27.0."
   }
 
   validation {
@@ -177,6 +187,7 @@ locals {
         SkillEngine__ImprovementLedgerEnabled                 = tostring(var.feature_settings.dma_improvement_ledger_enabled)
         SkillEngine__ApprovalExpiryEnabled                    = tostring(var.feature_settings.dma_approval_expiry_enabled)
         SkillEngine__ApprovalWindowHours                      = tostring(var.feature_settings.dma_approval_window_hours)
+        SkillEngine__ApprovalLongWindowHours                  = tostring(var.feature_settings.dma_approval_long_window_hours)
         SkillEngine__ConnectionEventsEnabled                  = tostring(var.feature_settings.dma_connection_events_enabled)
         SkillEngine__AgentDeclaredAlertsEnabled               = tostring(var.feature_settings.dma_agent_declared_alerts_enabled)
         SkillEngine__InstagramPublishEnabled                  = tostring(var.feature_settings.dma_instagram_publish_enabled)
@@ -193,9 +204,12 @@ locals {
         )
       ]...)
     )
-    "web" = {
-      WC120_CONVERSATION_ENABLED = tostring(var.feature_settings.web_conversation_enabled)
-    }
+    "web" = merge(
+      {
+        WC120_CONVERSATION_ENABLED = tostring(var.feature_settings.web_conversation_enabled)
+      },
+      var.feature_settings.graph_api_version == null ? {} : { META_GRAPH_API_VERSION = var.feature_settings.graph_api_version }
+    )
     "billing-engine" = {
       WALLET_AUTHORITY               = var.feature_settings.wallet_authority
       TRIAL_IDENTITY_BINDING_MODE    = var.feature_settings.trial_identity_binding_mode

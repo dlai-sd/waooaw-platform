@@ -1,4 +1,5 @@
 // Implements: architecture/reference/product/ae02-real-work-solution-contract.md DC-3 Decision steps (WC170-R006)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R063
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063
 // IB: IB-170
 
@@ -59,7 +60,8 @@ public sealed class RealWorkDecisionService(
     RealWorkArtifactService artifacts,
     IRelationshipConstitutionalGateway constitutional,
     TimeProvider clock,
-    IDecisionSpaceVersions? versions = null
+    IDecisionSpaceVersions? versions = null,
+    ApprovalDecidedNotifier? notifier = null
 )
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -121,6 +123,7 @@ public sealed class RealWorkDecisionService(
             null
         );
         artifacts.Lock(tenantId, relationshipId, artifactId, artifactDigest, evidenceId);
+        Announce(tenantId, relationshipId, decision);
         return decision;
     }
 
@@ -164,7 +167,7 @@ public sealed class RealWorkDecisionService(
             checked((int)decisionSpaceVersion),
             cancellationToken
         );
-        return Record(
+        var confirmed = Record(
             tenantId,
             relationshipId,
             DecisionKinds.ScopeConfirmation,
@@ -174,6 +177,8 @@ public sealed class RealWorkDecisionService(
             actorId,
             decisionSpaceVersion
         );
+        Announce(tenantId, relationshipId, confirmed);
+        return confirmed;
     }
 
     public ArtifactDecisionState Check(
@@ -217,6 +222,20 @@ public sealed class RealWorkDecisionService(
             reason
         );
     }
+
+    // WC213-R063: tell the dispatcher once per recorded decision; the push never blocks or fails the owner's act.
+    private void Announce(Guid tenantId, Guid relationshipId, DecisionView decision) =>
+        notifier?.Dispatch(
+            new ApprovalDecidedNotice(
+                tenantId,
+                relationshipId,
+                decision.ArtifactId,
+                decision.ArtifactDigest,
+                decision.Kind,
+                decision.EvidenceId,
+                decision.DecidedAt
+            )
+        );
 
     private ArtifactView BindExactVersion(
         Guid tenantId,

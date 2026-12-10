@@ -1,4 +1,5 @@
 // Implements: architecture/reference/product/ae02-real-work-solution-contract.md DC-2 to DC-5 customer projections (WC170-R005 to WC170-R008)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R066
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063
 // IB: IB-170
 
@@ -26,7 +27,8 @@ public sealed class RealWorkController(
     RealWorkArtifactService artifacts,
     RealWorkDecisionService decisions,
     RealWorkTimelineService timeline,
-    RealWorkOutcomeService outcomes
+    RealWorkOutcomeService outcomes,
+    Waooaw.BusinessPlatform.Services.Alerts.IOwnerLanguageSource? languages = null
 ) : ControllerBase
 {
     [HttpGet("artifacts")]
@@ -97,10 +99,15 @@ public sealed class RealWorkController(
     public async Task<IActionResult> GetTimelineAsync(
         Guid relationshipId,
         CancellationToken cancellationToken
-    ) =>
-        await TenantAsync(relationshipId, cancellationToken) is { } tenantId
-            ? Ok(timeline.Read(tenantId, relationshipId))
-            : NotAccessible();
+    )
+    {
+        if (await TenantAsync(relationshipId, cancellationToken) is not { } tenantId)
+            return NotAccessible();
+        var language = languages is null
+            ? null
+            : await languages.GetAsync(tenantId, relationshipId, cancellationToken);
+        return Ok(timeline.Read(tenantId, relationshipId, language));
+    }
 
     [HttpGet("outcomes")]
     public async Task<IActionResult> GetOutcomesAsync(

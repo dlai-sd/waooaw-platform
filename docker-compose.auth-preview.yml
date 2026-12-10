@@ -124,6 +124,8 @@ services:
       WhatsApp__WebhookSecret: ${WHATSAPP_WEBHOOK_SECRET:?WHATSAPP_WEBHOOK_SECRET is required}
       WhatsApp__TenantTokenKey: ${WHATSAPP_TENANT_TOKEN_KEY:?WHATSAPP_TENANT_TOKEN_KEY is required}
       Conversation__CursorHmacKey: ${CONVERSATION_CURSOR_HMAC_KEY:?CONVERSATION_CURSOR_HMAC_KEY is required}
+      # WC-213: the Graph version is required with no default in code; the preview makes no Meta call.
+      ProviderConnections__Meta__GraphVersion: ${META_GRAPH_API_VERSION:-v99.0}
       ChannelContinuity__EnvelopeHmacKey: ${CHANNEL_CONTINUITY_HMAC_KEY:?CHANNEL_CONTINUITY_HMAC_KEY is required}
       IdentityProviderPreview__EnabledProviders__0: GOOGLE
       IdentityProviderPreview__EnabledProviders__1: FACEBOOK

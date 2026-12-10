@@ -1,4 +1,5 @@
 // Implements: architecture/reference/product/ae02-real-work-solution-contract.md DC-4 Execution status and action timeline (WC170-R007, WC170-R010)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R066
 // Constitutional basis: C-001, C-005, C-023, C-049, C-059, C-063
 // IB: IB-170
 
@@ -47,6 +48,8 @@ public static class TimelineReasons
     public const string AwaitingProviderProof = "AWAITING_PROVIDER_PROOF";
     public const string PolicyBlocked = "POLICY_BLOCKED";
     public const string TimedOut = "TIMED_OUT";
+    public const string Withdrawn = "WITHDRAWN";
+    public const string ApprovalExpired = "APPROVAL_EXPIRED";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>([
         EmergencyStop,
@@ -56,6 +59,8 @@ public static class TimelineReasons
         AwaitingProviderProof,
         PolicyBlocked,
         TimedOut,
+        Withdrawn,
+        ApprovalExpired,
     ]);
 }
 
@@ -246,9 +251,24 @@ public sealed partial class RealWorkTimelineService(
         return view with { Sequence = record.Sequence };
     }
 
-    public TimelineView Read(Guid tenantId, Guid relationshipId)
+    public TimelineView Read(Guid tenantId, Guid relationshipId, string? language = null)
     {
         var events = Events(tenantId, relationshipId);
+        var (resolved, _) = Alerts.AlertBodyComposer.Resolve(language);
+        if (resolved != Alerts.AlertBodyComposer.English)
+            events = events
+                .Select(item =>
+                    item with
+                    {
+                        Sentence = SentenceIn(
+                            resolved,
+                            item.WorkItemType,
+                            item.State,
+                            item.ReasonCode
+                        ),
+                    }
+                )
+                .ToArray();
         var items = events
             .Where(item => item.WorkItemType is not (StopWorkItemType or StopClearedWorkItemType))
             .GroupBy(item => item.WorkItemId)
@@ -329,11 +349,26 @@ public sealed partial class RealWorkTimelineService(
         || !ReferencePattern().IsMatch(value)
         || OpaqueRunPattern().IsMatch(value);
 
+    /// <summary>The sentence in the owner's language: English is the original wording, Hindi and Marathi are native (WC213-R066).</summary>
+    public static string SentenceIn(
+        string language,
+        string workItemType,
+        string state,
+        string? reason
+    ) =>
+        language is Alerts.AlertBodyComposer.Hindi or Alerts.AlertBodyComposer.Marathi
+            ? RealWorkSentences.Compose(language, state, reason)
+            : Sentence(workItemType, state, reason);
+
     private static string Sentence(string workItemType, string state, string? reason)
     {
         var what = Humanize(workItemType);
         return (state, reason) switch
         {
+            (TimelineStates.Halted, TimelineReasons.Withdrawn) =>
+                $"The {what} was withdrawn and will not run.",
+            (TimelineStates.Halted, TimelineReasons.ApprovalExpired) =>
+                $"The approval for the {what} expired, so nothing ran. A fresh decision is needed.",
             (_, TimelineReasons.UnknownOutcome) =>
                 $"We do not know yet how the {what} turned out. We are checking and will not repeat it blindly.",
             (_, TimelineReasons.AwaitingProviderProof) =>

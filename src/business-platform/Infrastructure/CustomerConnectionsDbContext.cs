@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R007
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R017, WC213-R026
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using Microsoft.EntityFrameworkCore;
@@ -97,6 +98,31 @@ public sealed class ProviderConnectionState
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? ConsumedAt { get; set; }
+
+    /// <summary>The scope set the owner agreed to ask for: Base (the Page scopes) or Instagram (Base plus the Instagram scopes).</summary>
+    public string ScopeSet { get; set; } = MetaScopeSets.Base;
+}
+
+public static class MetaScopeSets
+{
+    public const string Base = "BASE";
+    public const string Instagram = "INSTAGRAM";
+}
+
+/// <summary>One `connection.changed` row in the outbox. It holds ids, a closed change and reason, and scope names, never a secret.</summary>
+public sealed class ConnectionEventRow
+{
+    public Guid EventId { get; set; } = Guid.NewGuid();
+    public Guid TenantId { get; set; }
+    public Guid? RelationshipId { get; set; }
+    public Guid ConnectionId { get; set; }
+    public string Connector { get; set; } = string.Empty;
+    public string Change { get; set; } = string.Empty;
+    public string ReasonCode { get; set; } = string.Empty;
+    public List<string> ScopesNow { get; set; } = [];
+    public DateTimeOffset OccurredAt { get; set; }
+    public DateTimeOffset? DeliveredAt { get; set; }
+    public int DeliveryAttempts { get; set; }
 }
 
 public sealed class CustomerConnectionsDbContext : DbContext
@@ -108,6 +134,7 @@ public sealed class CustomerConnectionsDbContext : DbContext
     public DbSet<ProviderConnectionState> States => Set<ProviderConnectionState>();
     public DbSet<SocialPerformanceSnapshot> Snapshots => Set<SocialPerformanceSnapshot>();
     public DbSet<SocialConnectionCall> Calls => Set<SocialConnectionCall>();
+    public DbSet<ConnectionEventRow> ConnectionEvents => Set<ConnectionEventRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -144,6 +171,24 @@ public sealed class CustomerConnectionsDbContext : DbContext
             e.Property(s => s.CreatedAt).HasColumnName("created_at");
             e.Property(s => s.ExpiresAt).HasColumnName("expires_at");
             e.Property(s => s.ConsumedAt).HasColumnName("consumed_at");
+            e.Property(s => s.ScopeSet).HasColumnName("scope_set");
+        });
+
+        modelBuilder.Entity<ConnectionEventRow>(e =>
+        {
+            e.ToTable("connection_events_outbox", "business");
+            e.HasKey(x => x.EventId);
+            e.Property(x => x.EventId).HasColumnName("event_id").ValueGeneratedNever();
+            e.Property(x => x.TenantId).HasColumnName("tenant_id");
+            e.Property(x => x.RelationshipId).HasColumnName("relationship_id");
+            e.Property(x => x.ConnectionId).HasColumnName("connection_id");
+            e.Property(x => x.Connector).HasColumnName("connector");
+            e.Property(x => x.Change).HasColumnName("change");
+            e.Property(x => x.ReasonCode).HasColumnName("reason_code");
+            e.Property(x => x.ScopesNow).HasColumnName("scopes_now").HasColumnType("text[]");
+            e.Property(x => x.OccurredAt).HasColumnName("occurred_at");
+            e.Property(x => x.DeliveredAt).HasColumnName("delivered_at");
+            e.Property(x => x.DeliveryAttempts).HasColumnName("delivery_attempts");
         });
 
         modelBuilder.Entity<SocialPerformanceSnapshot>(e =>
