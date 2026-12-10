@@ -38,6 +38,8 @@ In scope: `architecture/reference/components/dma-mesh-decision-record.md`, `dma-
 
 Out of scope, each needing its own authority: any file under `src/`, `web/`, `infrastructure/` or `tests/`; an ADR or `adr/ADR-INDEX.md`; any change to `strategy/dma-brainstorm/` (the Founder asked on 2026-12-10 that the working-paper pages stay as they are until he asks); a legal opinion; a published price; deployment; provider activation; spend.
 
+Exceptions authorized by the Founder on 2026-12-10, which supersede the exclusions of an ADR, `adr/ADR-INDEX.md` and `strategy/dma-brainstorm/` above: (1) a single-pass, read and write session of the Enterprise Architect office, which created `adr/ADR-061-content-safety-scanner-for-generated-media.md` (Status PROPOSED), its session record `architecture/reference/components/dma-mesh-ea-decisions-2026-12-10.md` and one row in `adr/ADR-INDEX.md`; (2) "update your pages on codespace and when we plan PR, we push those pages as well so they land on demo portal", which authorizes changes to `strategy/dma-brainstorm/` (the solution architecture pages, including the build packs and the reviews) under WC-209 and WC-211. The ADR-INDEX count line ("60 ADRs") is one behind and is for the Enterprise Architect to correct.
+
 ## Definition Of Done
 
 - The decision record states each decision, its basis and what would reopen it, and lists what the delegation does not cover.
