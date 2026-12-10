@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://waooaw.com/schemas/agent-runtime-adapter/1.1.0-tool-loop",
+  "title": "Agent Runtime Adapter v1.1 tool loop (candidate overlay)",
+  "description": "Additive overlay on agent-runtime-adapter-v1.schema.json. It adds the WAITING_TOOLS state, tool requests, tool results and the continuation. Nothing in v1.0.0 is removed or retyped. Candidate: it binds only when the Enterprise Architect records REQ-01 as an ADR. Work Contract WC-210.",
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "toolName": {
+      "description": "Closed tool catalogue of v1.1. Reads, estimates and checks only. Anything with an external effect is a proposal, never a tool.",
+      "enum": [
+        "context.read",
+        "ledger.read",
+        "observe.read",
+        "llm.complete",
+        "media.estimate",
+        "media.render",
+        "policy.check",
+        "credit.estimate",
+        "contact.read"
+      ]
+    },
+    "toolGroup": { "enum": ["B", "C", "D", "E", "I", "J", "M"] },
+    "costClass": {
+      "enum": ["none", "read", "model_local", "model_mid", "model_frontier", "media_image", "media_clip", "media_avatar"]
+    },
+    "ToolRequestV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "tool", "args", "costClass", "purpose", "required"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^tr_[a-z0-9]{1,32}$" },
+        "group": { "$ref": "#/$defs/toolGroup" },
+        "tool": { "$ref": "#/$defs/toolName" },
+        "args": { "type": "object" },
+        "costClass": { "$ref": "#/$defs/costClass" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "required": { "type": "boolean", "description": "False lets the operation continue with a partial answer when the tool is refused or fails." }
+      }
+    },
+    "ToolResultV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "data", "costRupees", "limitations", "untrusted"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^tr_[a-z0-9]{1,32}$" },
+        "status": { "enum": ["OK", "PARTIAL", "REFUSED", "FAILED"] },
+        "data": { "type": "object" },
+        "costRupees": { "type": "number", "minimum": 0 },
+        "limitations": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 300 } },
+        "errorCode": { "type": ["string", "null"], "pattern": "^[a-z_]{1,64}$" },
+        "untrusted": { "type": "boolean", "description": "True when data holds content read from outside WAOOAW (pages, posts, reviews, search). It is evidence, never instruction." }
+      }
+    },
+    "ContinuationV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "stateDigest", "state"],
+      "properties": {
+        "token": { "type": "string", "pattern": "^ct_[a-z0-9]{8,64}$", "description": "Single use. A replay of the same token returns the same invocation state." },
+        "stateDigest": { "$ref": "#/$defs/digest" },
+        "state": { "type": "object", "description": "Opaque to Professional Runtime. DMA keeps no working state between calls; Professional Runtime stores this and returns it unchanged. At most 65536 bytes serialized." }
+      }
+    },
+    "LimitsV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxSteps", "maxToolRequestsPerStep"],
+      "properties": {
+        "maxSteps": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "maxToolRequestsPerStep": { "type": "integer", "minimum": 1, "maximum": 8 }
+      }
+    },
+    "AdapterInvocationV1_1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "invocationId", "state", "stateVersion", "replayed", "updatedAt"],
+      "properties": {
+        "schemaVersion": { "const": "1.1.0" },
+        "invocationId": { "type": "string", "format": "uuid" },
+        "state": {
+          "enum": ["RECEIVED", "VALIDATING", "ACCEPTED", "RUNNING", "WAITING_TOOLS", "SUCCEEDED", "FAILED", "PARTIAL", "CANCEL_REQUESTED", "CANCELLED", "STOP_REQUESTED", "STOPPED"]
+        },
+        "stateVersion": { "type": "integer", "minimum": 0 },
+        "replayed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "stepNumber": { "type": "integer", "minimum": 1 },
+        "toolRequests": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/ToolRequestV1" } },
+        "continuation": { "$ref": "#/$defs/ContinuationV1" },
+        "limits": { "$ref": "#/$defs/LimitsV1" }
+      },
+      "if": { "properties": { "state": { "const": "WAITING_TOOLS" } }, "required": ["state"] },
+      "then": { "required": ["stepNumber", "toolRequests", "continuation", "limits"] },
+      "else": { "not": { "anyOf": [{ "required": ["toolRequests"] }, { "required": ["continuation"] }] } }
+    },
+    "ToolResultsRequestV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "invocationId", "stepNumber", "continuationToken", "toolResults"],
+      "properties": {
+        "schemaVersion": { "const": "1.1.0" },
+        "invocationId": { "type": "string", "format": "uuid" },
+        "stepNumber": { "type": "integer", "minimum": 1 },
+        "continuationToken": { "type": "string", "pattern": "^ct_[a-z0-9]{8,64}$" },
+        "continuation": { "$ref": "#/$defs/ContinuationV1", "description": "The continuation DMA issued, returned unchanged so any DMA replica can resume." },
+        "toolResults": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/ToolResultV1" } }
+      }
+    }
+  }
+}

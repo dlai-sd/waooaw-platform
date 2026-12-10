@@ -1,0 +1,77 @@
+openapi: "3.1.0"
+info:
+  title: WAOOAW Agent Runtime Adapter API, v1.1 tool loop (candidate overlay)
+  version: "1.1.0-candidate.1"
+  description: |
+    Additive overlay on agent-runtime-adapter-v1.openapi.yaml. It adds one route and the WAITING_TOOLS state. Every v1.0.0
+    route, header and schema is unchanged. Professional Runtime remains the only caller (ADR-049); the adapter makes no
+    outbound call. Candidate: binds only when the Enterprise Architect records REQ-01 as an ADR. Work Contract WC-210.
+servers:
+  - url: https://agent-runtime-adapter:8443
+    description: Environment-private workload endpoint
+security:
+  - WorkloadIdentity: []
+paths:
+  /internal/v1/invocations:
+    post:
+      operationId: executeAdapterInvocation
+      description: |
+        Unchanged route. When the descriptor lists the capability tool-loop and the request body negotiates schemaVersion 1.1.0,
+        the 200 or 202 response may carry state WAITING_TOOLS with toolRequests and a continuation.
+      responses:
+        "200": { $ref: "#/components/responses/AdapterInvocationV1_1" }
+        "202": { $ref: "#/components/responses/AdapterInvocationV1_1" }
+  /internal/v1/invocations/{invocationId}/tool-results:
+    post:
+      operationId: submitAdapterToolResults
+      tags: [Adapter]
+      summary: Professional Runtime returns the results of the tools DMA asked for and the invocation continues
+      parameters:
+        - { $ref: "#/components/parameters/InvocationId" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+        - { $ref: "#/components/parameters/CorrelationId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json#/$defs/ToolResultsRequestV1" }
+      responses:
+        "200":
+          description: Next state. WAITING_TOOLS again, or a terminal or RUNNING state. A replay returns the same body with replayed true.
+          content:
+            application/json:
+              schema: { $ref: "./schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json#/$defs/AdapterInvocationV1_1" }
+        "202": { $ref: "#/components/responses/AdapterInvocationV1_1" }
+        "404": { $ref: "#/components/responses/AdapterError" }
+        "409": { $ref: "#/components/responses/AdapterError" }
+        "422": { $ref: "#/components/responses/AdapterError" }
+components:
+  securitySchemes:
+    WorkloadIdentity:
+      type: mutualTLS
+      description: Unchanged from v1.0.0
+  parameters:
+    InvocationId: { name: invocationId, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 256 } }
+    CorrelationId: { name: X-Correlation-ID, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 256 } }
+  responses:
+    AdapterInvocationV1_1:
+      description: Deterministic invocation state, v1.1
+      content:
+        application/json:
+          schema: { $ref: "./schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json#/$defs/AdapterInvocationV1_1" }
+    AdapterError:
+      description: RFC 9457 problem details with an ADAPTER_ code
+      content:
+        application/problem+json:
+          schema: { $ref: "./schemas/agent-runtime-adapter-v1.schema.json#/$defs/ProblemDetail" }
+x-descriptor-delta:
+  capabilities: Adds the value "tool-loop" to AdapterDescriptorV1.capabilities. Professional Runtime sends schemaVersion 1.1.0 only to an adapter whose descriptor lists it and whose compatibleMinorVersions include a 1.1.x entry.
+  compatibleMinorVersions: Adds a 1.1.x entry. An adapter that lists neither stays on 1.0.0 and receives its facts in the payload as today.
+x-new-error-codes:
+  - ADAPTER_TOOL_NOT_DECLARED
+  - ADAPTER_TOOL_LIMIT_REACHED
+  - ADAPTER_CONTINUATION_INVALID
+  - ADAPTER_TOOL_RESULTS_MISMATCH
+  - ADAPTER_STEP_DEADLINE
+  - ADAPTER_PROPOSAL_HAS_SIDE_EFFECT
