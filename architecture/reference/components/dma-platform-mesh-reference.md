@@ -12,6 +12,7 @@
 | Source of the content | `strategy/dma-brainstorm/` (Enterprise Architect proposal of 9 December 2026), checked against the repository on 10 December 2026 |
 | Founder decisions carried | D1 to D15 in [HANDOVER-TO-SOLUTION-ARCHITECT.md](../../../strategy/dma-brainstorm/HANDOVER-TO-SOLUTION-ARCHITECT.md) section 2 |
 | Next deliverable | Per-group OpenAPI contracts (deliverable 2, its own Work Contract), which may not start for a group until its **[ADR]** rows are resolved |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 4). ADR-069 (executors E1 to E5, addendum to ADR-063), ADR-070 (the conversation layer) and ADR-071 (closed proposal kinds and stable skill ids) are PROPOSED, taken in the Founder's role pending his confirmation |
 
 This file exists so that nothing a Solution Architect needs lives only under `strategy/`. It does not repeat the scenario
 JSON or the owner-voice examples; those stay in the brainstorm pages and become conformance fixtures in deliverable 2.
@@ -46,7 +47,7 @@ Rules TB-1 to TB-11 restate rules R1 to R11 of the mesh blueprint. The right col
 | TB-8 | **Private by default.** DMA is internal-only. It is reached only from Professional Runtime over mutual TLS with an exact workload identity. No customer bearer token reaches DMA | ADR-049 (Professional Runtime is the sole ordinary caller); ADR-046; ADR-059 | Unmarked |
 | TB-9 | **Versioned contracts.** The skill catalogue, schemas and prompt layers are versioned; a new skill version is replayed against the test conversations before it is switched on | ADR-043 section 5 (skill versioning); ADR-054 to 056 (acceptance evidence) | **[ADR]** adds prompt layers and replay |
 | TB-10 | **Fail safe and visible.** A gateway failure leaves the artifact unexecuted and tells the owner. No silent retry spends money | ADR-031 and C-079 (fail-safe halt); ADR-042 exception translator | Unmarked |
-| TB-11 | **One conversational voice** for everything an owner or an owner's customer reads. The shared prompt layer L2 carries the conduct; the policy check `voice.conduct` verifies it before approval | Founder D5; profiling walkthrough | **[ADR]** |
+| TB-11 | **One conversational voice.** Every message an owner reads is composed by the platform's conversation layer in one voice; **a skill returns structure (`OwnerMessage`), never owner prose.** The shared prompt layer L2 carries the conduct; the policy check `voice.conduct` and the composer call one linter. A message to an owner's customer is a different object: a skill-authored draft inside a proposal (`MESSAGE_REPLY` or `MESSAGE_OUTBOUND`), checked by group I with the same linter and approved by the owner as an exact artifact | Founder D5; profiling walkthrough; ADR-070 decisions 1, 5 and 8 (PROPOSED, taken in the Founder's role pending his confirmation; pack O) | **[ADR]** |
 
 Two further rules come from the repository, not the brainstorm:
 
@@ -106,10 +107,10 @@ owner and seam columns above. **Where this section and a pack disagree, the pack
 | A | The wire operation stays the domain operation (`(skill_id, operation)` in `OPERATIONS`); observe, infer, explain, simulate, plan and improve are internal phases, not wire operations | A |
 | B | Mostly built in the Agent Operation items and the profile field list (`ProposeAsync` is the only intake); provenance maps onto `Origin`, `SourceRef` and the author states | B and L |
 | C | The gateway already requires a Billing Engine reservation before every call; a public-read pattern exists (YouTube, call ledger); a safe-fetch control is new and mandatory | C |
-| D | Extends the existing governed inference chain with a second operation kind; prompt layers are new | D |
+| D | Extends the existing governed inference chain with a second operation kind (`SKILL_COMPLETION`) and a third (`CONVERSATION_SERVICE`, ADR-070); prompt layers are new | D |
 | E | The only genuinely new group; images first | E |
 | F | Owner records are Agent Operation items (FD-23); WC-170 artifacts are created from approved versions | F |
-| G | Executors are operations on `ICustomerConnectionInterface` run from the Agent Operation publish path in BP, not PR workflows; Instagram media publishing is the new part | G |
+| G | Executors are operations on `ICustomerConnectionInterface` run from the Agent Operation publish path in BP, not PR workflows; Instagram media publishing is the new part. ADR-069 (PROPOSED): one CE action type `REAL_WORK_EXECUTE_STEP` with a closed `operation` field, one `SandboxGuard`, one narrow interface per family over one custody component | G |
 | H | Largely built; adds richer facts, a scope map and connection events | H |
 | I | Business and channel rules only; Constitutional Engine evaluators stay authoritative | I |
 | J | The lead aggregate is specified (contract 7.5); contact, thread and consent storage is new | J |
@@ -117,6 +118,7 @@ owner and seam columns above. **Where this section and a pack disagree, the pack
 | L | Results come from the real-work timeline and outcome trace; the ledger is new | B and L |
 | M | Extends the Billing Engine offering-usage chain; adds estimate, ladder, expiry, balance | M |
 | N | Maps onto the existing alert policy PG-24; no second policy | N |
+| O | A fifteenth group, added after the blueprint: the conversation layer (router, `OwnerMessage`, voice composer, journey planner, language), in Professional Runtime with its inference on the kind `CONVERSATION_SERVICE`. ADR-070 (PROPOSED, taken in the Founder's role pending his confirmation) extends ADR-043 and TB-11 | O |
 
 ## 6. Shared Envelope And Conventions
 
@@ -167,6 +169,8 @@ from the adapter. Which is authoritative for a DMA skill is REQ-03 question 1. T
 `strategy/dma-brainstorm/skills-data.js` and `skills-full-*.js`. Skill identifiers there (for example `4`, `P5`, `TH`) must be
 reconciled with the DMA specification numbering before generation (handover item 10).
 
+**Closed vocabularies, DECIDED 2026-12-10 (Enterprise Architect, batch 3 sections 3.3 and 3.4):** ADR-071 (PROPOSED, taken in the Founder's role pending his confirmation) fixes the closed list of 18 proposal kinds (a proposal has a kind and a payload type), the stable skill id as the only wire id (41 ids for the 42 catalogue skills; skills 4 and 5 share `SOCIAL_CONTENT_CREATION_AND_PUBLISHING` with a required `channel`), catalogue codes as labels in `catalogueCodes[]`, scheme-qualified `legacyAliases` that never resolve a skill, and the manifest `prerequisites` and `proposalTypes[]` blocks. The skill manifest is the only authoring source (ADR-064). Identifiers in the brainstorm data are labels, not wire ids.
+
 ## 8. Gateways And Executors
 
 ### 8.1 Observation sources (group C) [ADR] REQ-02
@@ -215,6 +219,8 @@ Order fixed by the Founder (D12): Instagram publish, then owner-approved reply e
 Promotion path per executor: emulator, tester or sandbox account on Demo, live with a customer allow-list, general
 availability. A step passes by its conformance cases, not by date. Receipts carry provider object id, link, time and actual
 cost, and feed the credit guard (commit) and the ledger (result).
+
+**ADR-069 pointer (PROPOSED, taken in the Founder's role pending his confirmation; addendum 1 to ADR-063):** the admitted executor operations are closed by name and by effect class (`PUBLIC_POST`, `PUBLIC_RECORD_EDIT`, `PUBLIC_REPLY`, `DIRECT_MESSAGE`, `SPEND`, `MONEY_REQUEST`, `RESERVATION`); a public reply counts; every consequential call is the CE action type `REAL_WORK_EXECUTE_STEP` with a required closed `operation` field; pre-flight step 5 is one `SandboxGuard.Check(family, targetKind, targetRef)` for all families, on by default and failing closed; each family has its own narrow interface over one custody component; bookings are stored in the Contact Book of ADR-068; a connected read is not an executor and runs in BP. Decision 6 of ADR-069 (a pause that removes risk may run while the Constitutional Engine is unavailable, only for triggers already latched) is severable and needs the Founder's separate acceptance; until then the stricter rule stands.
 
 ## 9. Credit Guard And Cost Ladder (group M) [ADR] REQ-04
 

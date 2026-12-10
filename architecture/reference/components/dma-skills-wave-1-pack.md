@@ -15,6 +15,7 @@
 | Mesh packs it stands on | [A](dma-group-a-skill-invocation-build-pack.md) (nine tools, loop), [C](dma-group-c-observation-build-pack.md) section 4 (the only buildable sources), [D](dma-group-d-inference-build-pack.md) (layers, tiers), [B and L](dma-group-bl-context-and-ledger-build-pack.md) (context, provenance, ledger), [F](dma-group-f-approvals-build-pack.md) (proposal to item), [N](dma-group-n-owner-notifications-build-pack.md) (digest), [H](dma-group-h-connections-build-pack.md) (connection facts), [G](dma-group-g-executors-build-pack.md) (executors), [M](dma-group-m-credit-guard-build-pack.md) (units) |
 | Existing code read | [adapter.py](../../../src/digital-marketing-agent/digital_marketing/adapter.py) `OPERATIONS`, [skills.py](../../../src/digital-marketing-agent/digital_marketing/skills.py), [operation.py](../../../src/digital-marketing-agent/digital_marketing/operation.py), [employment.py](../../../src/digital-marketing-agent/digital_marketing/employment.py) (`MATURITY_DIMENSIONS`, `assess_maturity`) |
 | Not authorized by this pack | Any file under `src/`, any runnable code, any change to `ROADMAP.md`, a Class 1 document or an ADR. Building each skill needs its own Work Contract and the Founder's implementation authorization |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA](dma-mesh-ea-batch-3-2026-12-10.md) item 14; [BA](dma-mesh-ba-batch-2-2026-12-10.md) PC-1 to PC-6). ADR-069, ADR-070 and ADR-071 are PROPOSED, taken in the Founder's role, pending his confirmation; every BA score, threshold and window is a launch default (LD) the Founder-in-role confirms |
 
 ## 2. The Seven Skills And Their Platform Step
 
@@ -31,6 +32,8 @@ Platform step, groups and gate class are from the sequencing analysis section 9.
 | P10 | Presence repair | F2 | B/B/B | 2 | C, Fc, H | owner and public data | prop | `PRESENCE_REPAIR` (proposed) |
 
 Build order inside the wave (data `NEEDS`): 0 first; then 1, 1b, P9 (each needs 0); then 13 (needs 0 and 1) and P10 (needs 0 and 1b); 21 last (data `NEEDS` lists skill 9, see gap G21-1).
+
+Wire-id rule (ADR-071 and Enterprise Architect record section 3.4, PROPOSED, taken in the Founder's role, pending his confirmation): the stable id is the only wire id; catalogue codes (0, 1b, P9, ...) are labels in `catalogueCodes[]`, never on the wire and never aliases. The seven ids above are the ids of the 41-id table; none of them carries a legacy alias.
 
 ## 3. Conventions Used In Every Skill Section
 
@@ -76,8 +79,8 @@ Raised once here; each skill section lists the ones it depends on and adds its o
 | WG-2 | `context.read` kinds are `facts, profile, goals, connections, approved_offers, brand` (pack B and L B2). None returns earlier **findings** or a **gap list**, which 1b, 13 and P10 need from skills 0, 1 and 1b | Chief Solution Architect (pack B and L addendum) |
 | WG-3 | The data names no model tier. This pack proposes `mid` for drafting and judgement and `local` only as the fallback; no `frontier` in wave 1 | Platform IT Expert after the first replay (pack D 13.3); L4 release by the skill owner (FD-14) |
 | WG-4 | No L3 domain layer or L4 skill layer is registered; `prompt_layers` does not exist yet. L3 owner is the Founder until a domain owner exists (FD-14) | Founder |
-| WG-5 | The per-channel profile checklist (SH-10) is data the EA lists under "knowledge" for 1b, P9 and P10 but has not written | Business Architect with the Enterprise Architect |
-| WG-6 | Sources the data wants but no pack can build: competitor reads (`competitor.public`), Instagram and Facebook public reads, `meta.ad_library`, `search.local_results` (no provider, no ADR), `google.business_profile`, `meta.page_insights`. AI-answer mentions have **no source in pack C at all** | Enterprise Architect (pack C 14.1 and 14.2); Founder's long-lead playbook |
+| WG-5 | DECIDED 2026-12-10 (Business Architect, record section 1.2): the per-channel profile checklist (SH-10) is one checklist per channel built from the baseline items, with Core, Standard and Polish weights, not-applicable items removed from the denominator, and a 70 percent coverage rule (see skill 1b section 1, LD values). Still owed: the item list per channel and what each source can report, by the Enterprise Architect | Enterprise Architect |
+| WG-6 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.5) per source. **Now:** a competitor read through `google.place_public` against a place the owner names (conditions in skill 13 G13-1). **After a named step:** `site.audit` on a competitor's site (fetch worker I-4 and its qualification); `google.business_profile`, Search Console and web analytics (Google joins the connection interface with a scope group each, Google OAuth verification, Business Profile API Basic access on a verified pilot profile 60 days or older, a Thread Catalog unit, the custody decision; until then owner-given figures are `OWNER_SAID`, never `INDEPENDENT`); `meta.page_insights` (the Meta scope-extension step and App Review). **Not buildable:** `competitor.public`, `facebook.page_public`, `instagram.public_profile` (no verified no-login route; Instagram Business Discovery through the owner's connected account is a different source after the Meta scope step and review), `meta.ad_library`, `search.local_results` (no provider; needs a technology-choice ADR), and AI-answer mentions (no agreed method; needs a bounded evidence study, then an ADR). Nothing here is selectable until its unit is registered (C-091) | Enterprise Architect (pack C 14.1 and 14.2); Platform IT Expert; Business Architect; Founder |
 | WG-7 | Pack G (section 4.1 and 12) has no executor that edits a profile field, posts to a Page or Google profile for the purpose of set-up, or replies to a review (`gbp.review.reply` is the Founder's second step). Skills 1b, P9 and P10 therefore propose text and tasks the owner applies by hand | Enterprise Architect (executor scope); Founder (step order D12) |
 | WG-8 | Results for the goal measures arrive only as platform events (pack B and L 5.3). Skill 9 (wave 2) and the owner's weekly count are the planned sources; whether an owner-reported count is `INDEPENDENT` for scoring (DC-5) is not decided | Enterprise Architect |
 | WG-9 | The template shows `tests/digital-marketing-agent/` as an example path; existing DMA tests live in `src/digital-marketing-agent/tests/` and `tests/fixtures/dma-mesh/` does not exist yet (mesh start-here section 7: first Work Component). This pack uses the existing location | Chief Solution Architect; Platform IT Expert |
@@ -105,7 +108,7 @@ Raised once here; each skill section lists the ones it depends on and adds its o
 #### 1. Owner outcome and goal
 
 **Outcome (data):** "The agent knows my business, goals and budget."
-**Goal measure (data):** profile completeness and share of claims checked against evidence.
+**Goal measure (data):** profile completeness and share of claims checked against evidence. **Definitions (DECIDED 2026-12-10, Business Architect, record section 1.1; LD = launch default, tuned from pilot data, not a market benchmark):** both numbers are computed by the platform or by code from stored items, never by the model, and each shows its coverage. *Profile completeness* = confirmed mandatory fields ÷ mandatory fields; "mandatory" is the set marked mandatory in `induction-requirements.v1.json` (the Enterprise Architect owns the list and reconciles the 6, 13 and 17 field lists of G0-2); a field is confirmed only when the owner confirmed it (`CONFIRMED`) or it is `OBSERVED` with an evidence reference and not disputed; an `OWNER_SAID` field counts as half until confirmed (LD); optional fields never lower the score. *Claims-checked share* = checkable owner claims that now carry an evidence verdict (supported or contradicted) ÷ checkable owner claims; a claim is checkable only if a buildable source can observe it (posting rhythm, rating, hours, site contact path); the rest are listed as "not checkable" and left out of the denominator, never counted as checked. Computed from `PROFILE_LABEL` provenance and `evidenceRefs`.
 **Baseline (data, `FULL['0'].baseline`):** the first observation itself: 90 days of posts, reviews, profile completeness, site, local search and three competitors. See the honesty rows in section 3: local search and competitors are not observable yet.
 **Goal (data, `FULL['0'].goal`, prose):** a confirmed one-page picture within the first session, a 90-day goal from the owner's own baseline, and a monthly refresh that shows what moved.
 
@@ -222,7 +225,8 @@ The data entry has **no guard field** for skill 0; these come from the walkthrou
 | SK-0-R011 | No output asks for a password or credential, and a credential-looking value in tool `args` is refused | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_no_credential_requested`, Docker (PLANNED) |
 | SK-0-R012 | Owner-facing text goes through `policy.check` `claims.domain`; a guarantee or before-and-after skin claim is changed or held, never sent as is | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_claims_checked_before_owner_sees_text`, Docker (PLANNED) |
 | SK-0-R013 | A turn asks exactly one objective question and never asks a fact already observed; the voice check runs on the turn | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_one_question_never_asks_observed`, Docker (PLANNED) |
-| SK-0-R014 | Readiness gate: until the owner has confirmed the required fields, no picture is marked ready and no `GOAL` is proposed; the result is `NOT_READY` with the plain reason | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_goal_refused_before_owner_confirms`, Docker (PLANNED) |
+| SK-0-R014 | Readiness gate G1 (amended 2026-12-10, record section 1.1): the gate is met only at 100 percent of mandatory fields confirmed; below that no picture is marked ready and no `GOAL` is proposed, and the result is `NOT_READY` with the plain reason | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_goal_refused_before_owner_confirms`, Docker (PLANNED) |
+| SK-0-R015 | Profile completeness and claims-checked share are computed by code from item states and evidence refs by the section 1 formulas (`OWNER_SAID` counts half until confirmed (LD); a claim no buildable source can observe is "not checkable" and stays out of the denominator); the model never supplies either number, and each is returned with its coverage | `pytest src/digital-marketing-agent/tests/test_skill_0.py::test_completeness_and_claims_checked_computed`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
@@ -232,7 +236,7 @@ The data entry has **no guard field** for skill 0; these come from the walkthrou
 | G0-2 | Three profile field lists differ: code `PROFILE_FIELDS` (6), `induction-requirements.v1.json` (17 requirements), walkthrough `KEYS` (13). The walkthrough's service area rule (core, reach, beyond) has no field in the code or the induction list | Enterprise Architect |
 | G0-3 | `induction_turn` asks open mandatory requirements in reference order with generic wording; the walkthrough asks consultative areas in its own order and wording through a model. Decide whether the loop version extends `INDUCTION_TURN` or adds a new operation, and which order wins | Chief Solution Architect with the Enterprise Architect |
 | G0-4 | Local search position, competitor posts and reviews, Instagram and Facebook public reads cannot be observed (WG-6); the walkthrough's scores for search visibility and the competitor comparison cannot be produced today | Enterprise Architect |
-| G0-5 | "Share of claims checked against evidence" (goal measure) has no definition of who computes it or from what | Business Architect with the Enterprise Architect |
+| G0-5 | DECIDED 2026-12-10 (Business Architect, record section 1.1): the platform or code computes both goal numbers, the claims-checked share as checkable claims with an evidence verdict ÷ checkable claims, from `PROFILE_LABEL` provenance and evidence refs (definitions in section 1; row SK-0-R015). Remaining owner: the Enterprise Architect for the mandatory-field list (G0-2); the Chief Solution Architect for the item-state count in pack B and L | Enterprise Architect; Chief Solution Architect |
 | G0-6 | The monthly "what moved" note has no notification kind in pack N (weekly summary is portal only; WhatsApp needs a policy change, N 12.3) | Founder |
 | G0-7 | What raises a trigger refresh (profile change, score drop) is not in any pack | Chief Solution Architect |
 | G0-8 | Also depends on WG-1, WG-3, WG-4, WG-8, WG-10, WG-11, WG-12, WG-13 | see section 5 |
@@ -287,7 +291,7 @@ The audit score itself is computed by code, not by the model: `assess_maturity` 
 | YouTube public counts | `youtube.public` | Buildable now | NEI |
 | Local search position | `search.local_results` | Not observable yet: no provider, no ADR (pack C 14.2) | "I can't check local search yet." Search-visibility evidence missing |
 | AI-answer mentions | none | Not observable yet: no source in pack C | NEI |
-| The same reads for three competitors | `competitor.public` | Not observable yet: unverified. Whether `site.audit` or `google.place_public` may target a named competitor is not decided (G1-2); until it is, they are not requested | No competitor comparison, no "gap to the nearest competitor" |
+| The same reads for three competitors | `competitor.public` | Not observable yet: unverified. Whether `site.audit` or `google.place_public` may target a named competitor is answered in G13-1 (decided 2026-12-10, record section 3.5); whether this skill requests competitor targets itself is still open (G1-2), so it requests none until that is written | No competitor comparison, no "gap to the nearest competitor" |
 | Google Business Profile and website analytics (deeper score) | `google.business_profile` | Not observable yet: needs the owner's Allow, Google access approval and a pilot profile older than 60 days | The owner may state her own figures (`OWNER_SAID`); the score does not use them as evidence of measurement |
 | Public benchmarks for the domain and city | benchmark service `GET /internal/v1/benchmarks` (pack B and L 5.5) | Public sources only, with source and date; the sources are not decided (BL 13.4) | "No benchmark for this domain and city yet"; no "good enough" band |
 | Change since the last read | `context.read` facts, `ledger.read` | Buildable now (platform). Raw Google-derived facts expire after 30 days, so movement of those is shown from the kept derived number with its date and source (FD-21) | If no earlier read, no movement is stated |
@@ -319,7 +323,7 @@ The audit score itself is computed by code, not by the model: `assess_maturity` 
 | Prediction recorded before acting | The expected lift of each ranked fix, as a range with confidence; the score if posting rhythm, review count and site speed improve, as ranges. Horizon: the quarter |
 | Result events | The next read of the same dimensions; enquiry counts from platform events once they exist (WG-8) |
 | Cadence | Quarterly on Starter; monthly on Runner and Winner (data). The trigger is not defined before the scheduler (WG-13) |
-| Experiments (data) | Re-weight dimensions by what predicted enquiries for this business; add or drop an observation source. Re-weighting is blocked by the equal-weight rule of the code (G1-5); a source cannot be added by the skill because the source list is closed and set by registry rows |
+| Experiments (data) | Re-weight dimensions by what predicted enquiries for this business; add or drop an observation source. Re-weighting is not done at launch: equal weights stay (G1-5, decided 2026-12-10), and it may come later per customer from the ledger only; a source cannot be added by the skill because the source list is closed and set by registry rows |
 | What it keeps (data) | The dimensions that predict enquiries for this customer; retires those that never move; the benchmark set refreshed from public data only |
 | "Not enough data" rule | With data under the platform minimum the skill states no movement, no re-weighting and no improvement score |
 
@@ -367,18 +371,19 @@ The audit score itself is computed by code, not by the model: `assess_maturity` 
 | SK-1-R012 | Guard: no `GOAL` is proposed until the owner has confirmed the findings; the result is `NOT_READY` | `pytest src/digital-marketing-agent/tests/test_skill_1.py::test_goal_refused_before_owner_confirms`, Docker (PLANNED) |
 | SK-1-R013 | Readiness gate "public data only": with no handle, link or place named and no connection, `ASSESS_MATURITY` returns `NOT_READY`, asks for the handle and publishes no score | `pytest src/digital-marketing-agent/tests/test_skill_1.py::test_not_ready_without_public_target`, Docker (PLANNED) |
 | SK-1-R014 | A disputed dimension is excluded and listed missing, and both views are kept | replay `tests/fixtures/dma-mesh/skill-1-owner-disputes-a-dimension.json`, Docker |
+| SK-1-R015 | Equal weights stay (decision of 2026-12-10, record section 1.7, G1-5): a dimension counts as "evidenced" only when it carries at least one evidence reference; no per-domain "good enough" band is shown or stored (G1-7); the owner's own goal ladder defines good enough | `pytest src/digital-marketing-agent/tests/test_skill_1.py::test_equal_weights_evidenced_rule_no_bands`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| G1-1 | Which of the ten dimensions the buildable sources can evidence is not mapped. With only Google place data, site audit, YouTube and connected Instagram media, the Day-1 rung "7 of 10 with evidence" may not be reachable, and the skill will then show `MATURITY_ASSESSMENT_IN_PROGRESS` with coverage and no score. The dimension-to-evidence map is the data's open item "which dimensions to weight for each domain" in another form | Enterprise Architect with the Business Architect |
-| G1-2 | Competitor comparison is not observable (WG-6). Open: may `site.audit` and `google.place_public` target a competitor the owner names? Pack C 6 says competitor reads exist but the only competitor source is not selectable | Enterprise Architect |
+| G1-1 | Which of the ten dimensions the buildable sources can evidence is not mapped. With only Google place data, site audit, YouTube and connected Instagram media, the Day-1 rung "7 of 10 with evidence" may not be reachable, and the skill will then show `MATURITY_ASSESSMENT_IN_PROGRESS` with coverage and no score. The dimension-to-evidence map is the data's open item "which dimensions to weight for each domain" in another form. DECIDED 2026-12-10 (Business Architect, record section 1.7): a dimension is "evidenced" when it has at least one evidence reference (row SK-1-R015); the map itself stays open | Enterprise Architect with the Business Architect |
+| G1-2 | Competitor comparison is not observable (WG-6). The question "may `site.audit` and `google.place_public` target a competitor the owner names?" is answered by the Enterprise Architect (record section 3.5; see G13-1): yes, under the conditions stated there, owned by skill 13. Still open: whether this skill requests competitor targets itself or reads skill 13's confirmed set; until that is written, SK-1-R002 stands | Chief Solution Architect |
 | G1-3 | AI-answer mentions have no source in any pack | Enterprise Architect |
 | G1-4 | Data dimension names and code ids differ in wording (for example "trust" and `GOVERNANCE_AND_TRUST`; "engagement" and `CUSTOMER_ENGAGEMENT`). The order matches; the mapping is not written down | Enterprise Architect |
-| G1-5 | Data improve step re-weights dimensions by what predicted enquiries; the code and its test use **equal weights**. Data and code disagree | Enterprise Architect |
+| G1-5 | DECIDED 2026-12-10 (Business Architect, record section 1.7): equal weights stay, because the code and its test use them. Re-weighting is possible only per customer from the ledger, later, never pooled (FD-22). The data's improve step is not built at launch; see section 6 | Business Architect |
 | G1-6 | How much the owner may dispute and how disputes are recorded is open in the data; the code only has a `disputed` flag per dimension | Enterprise Architect |
-| G1-7 | The data's gap "no definition of good enough per domain" proposes target bands in the domain pack; none exist and benchmark sources are not decided (BL 13.4) | Business Architect with the Founder |
+| G1-7 | DECIDED 2026-12-10 (Business Architect, record section 1.7): no per-domain "good enough" bands until a benchmark source exists (BL 13.4); the owner's own goal ladder defines good enough | Business Architect |
 | G1-8 | Also depends on WG-1, WG-2, WG-3, WG-4, WG-8, WG-10, WG-11, WG-12, WG-13 | see section 5 |
 
 ### Skill 1b: Account health and standard set-up
@@ -397,7 +402,7 @@ The audit score itself is computed by code, not by the model: `assess_maturity` 
 #### 1. Owner outcome and goal
 
 **Outcome (data):** "My Page, Instagram, Google and website are set up the right way."
-**Goal measure (data):** account completeness score at 30, 60 and 90 days.
+**Goal measure (data):** account completeness score at 30, 60 and 90 days. **Definition (DECIDED 2026-12-10, Business Architect, record section 1.2; weights and cut-offs are LD, tuned from pilot data):** one checklist per channel (Google profile, Facebook Page, Instagram profile, website) built from the baseline items below; an item applies by channel and business type, and one that does not apply (a service-area business that hides its address) is marked not applicable and leaves the denominator. Weights: **Core** 3 (name, category, a working contact route, address or service area, hours); **Standard** 2 (services list, bio, profile photo, links); **Polish** 1 (banner, linked accounts, tracking, policy pages). Channel score = weight of items passing ÷ weight of applicable and observed items, as a percent; overall = mean of the owner's connected channels, equal weights (nothing supports weighting channels differently). A score is shown only when observed items carry at least **70 percent of the applicable weight** (LD); otherwise "coverage N percent, no score". "Complete" = all Core items pass **and** the score is at least **80 percent** (LD). Until Facebook and Instagram fields can be read (WG-6, G1b-3) their items count only as `OWNER_SAID` and lower coverage.
 **Baseline (data):** account completeness score across each channel: name, photo, bio, hours, services, buttons, links, linked accounts, tracking, policy pages.
 
 | Ladder (data, unchanged) | When |
@@ -501,13 +506,14 @@ All new. Re-checks are the same operation with `cadence` in the payload (`FIRST`
 | SK-1B-R012 | Guard: every drafted text goes through `policy.check`; an `ALLOW_WITH_CHANGES` verdict is applied and re-checked before the owner sees it | `pytest src/digital-marketing-agent/tests/test_skill_1b.py::test_drafts_policy_checked`, Docker (PLANNED) |
 | SK-1B-R013 | Readiness gate: for a channel with no connection fact, `PROPOSE_SETUP_FIXES` returns `NOT_READY` for that channel with the plain reason and drafts only what the owner can paste | `pytest src/digital-marketing-agent/tests/test_skill_1b.py::test_not_ready_without_connection`, Docker (PLANNED) |
 | SK-1B-R014 | Journey "Day 2": drafts and owner tasks are returned together with no sign-in request | replay `tests/fixtures/dma-mesh/skill-1b-day-2-fixes-and-owner-tasks.json`, Docker |
+| SK-1B-R015 | The completeness score follows the section 1 definition (record section 1.2): Core 3, Standard 2, Polish 1 (LD) over applicable and observed items; not-applicable items leave the denominator; below 70 percent coverage (LD) the result reads "coverage N percent, no score"; "complete" needs every Core item passing and a score of at least 80 percent (LD); the overall score is the equal-weight mean of connected channels | `pytest src/digital-marketing-agent/tests/test_skill_1b.py::test_completeness_weights_coverage_and_complete_label`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
 | G1b-1 | The data says "fix what it can through approved connections". No executor edits a profile field, and Google writes need `google.business_profile` (gated). In this wave every fix is an item the owner applies by hand (WG-7) | Enterprise Architect |
-| G1b-2 | The per-channel checklist does not exist (WG-5) and the completeness formula (how items become a percentage, and the weight of each) is not defined | Business Architect with the Enterprise Architect |
+| G1b-2 | DECIDED 2026-12-10 (Business Architect, record section 1.2): the per-channel checklist, the Core, Standard and Polish weights, the percent formula, the 70 percent coverage rule and the "complete" label are in section 1 and row SK-1B-R015 (LD values). Remaining: the item list per channel and what each source can report (Enterprise Architect) | Enterprise Architect |
 | G1b-3 | Facebook Page and Instagram profile fields cannot be observed (WG-6); only connection facts are known. Completeness for those channels depends on what the owner tells | Enterprise Architect |
 | G1b-4 | The data's gap asks for a "do not edit" list of verified fields kept in the asset library; the asset library is not built (group E, step 4) and the list is not written. Until then the skill protects legal name and address only, as the data guard rail says | Enterprise Architect |
 | G1b-5 | The data's open question "which fixes may be made without asking each time" is closed by pack F: every proposal needs explicit approval; exception-only mode is deferred (REQ-10) | Enterprise Architect |
@@ -555,8 +561,8 @@ All new. The competitor names reach the skill through the existing induction req
 |---|---|---|---|
 | Competitor posts, reels, formats, rhythm | `competitor.public`, `instagram.public_profile`, `facebook.page_public` | Not observable yet: unverified (pack C 14.1) | "I can't read their posts yet." No rhythm or format claim |
 | Competitor ads | `meta.ad_library` | Not observable yet: unverified, identity verification needed | NEI; no "ad activity" claim |
-| Competitor reviews and rating; what customers praise or complain about | `google.place_public` on the competitor's place | Source is buildable, but **whether it may target a named competitor is not decided** (G13-1). Until decided it is not requested. If allowed: rating, count and at most the latest five reviews, kept 30 days, stored against this relationship only (GC-R007) | "I can't read their reviews yet." With five reviews at most, any praise or complaint theme is labelled thin |
-| Competitor website changes and new listings | `site.audit` on the competitor's site; listings have no source | Same undecided target question for `site.audit`; a "change" needs two of our own reads over time. Listings: not observable yet | NEI |
+| Competitor reviews and rating; what customers praise or complain about | `google.place_public` on the competitor's place | **Buildable now, with conditions** (DECIDED 2026-12-10, Enterprise Architect, record section 3.5, G13-1): the register grades Places lookups GO with no customer consent, and the 30-day and no-comparison limits concern the owner's own Business Profile data, not a competitor. The owner names or confirms each place; rating, count and at most the latest five reviews, kept 30 days with the `google_derived` tag, stored against the requesting relationship only, never shown to another customer and never aggregated across customers (GC-R007, FD-22); the permission is a source-policy target class supplied by the platform, not a payload flag typed by a skill; a one-time terms check by the Platform IT Expert for a named third-party place, with `terms_blocked` if it fails | "I can't read their reviews yet" while the target class is not enabled or `terms_blocked`. With five reviews at most, any praise or complaint theme is labelled thin |
+| Competitor website changes and new listings | `site.audit` on the competitor's site; listings have no source | **After** the safe-fetch worker (I-4) and its qualification, fixtures before (DECIDED 2026-12-10, record section 3.5): public URL, robots honoured, facts only (speed, mobile, pages, contact path), no page text kept beyond facts, one request per host per second; same ownership and retention conditions; a "change" needs two of our own reads over time. Listings: not observable yet | NEI |
 | Competitor offers | none | Not observable yet; the owner may tell what she knows (`OWNER_SAID`) | Labelled as the owner's word, not as observed |
 | Competitor search position | `search.local_results` | Not observable yet: no provider, no ADR (pack C 14.2) | NEI |
 | The business's own side of each comparison | `context.read` (facts, profile), `google.place_public`, `site.audit`, `instagram.connected_media` | Buildable now (Instagram after the scope step) | A comparison needs both sides; with one side missing no gap is stated |
@@ -605,15 +611,15 @@ All new. The competitor names reach the skill through the existing induction req
 | Operation | Units |
 |---|---|
 | `PROPOSE_COMPARISON_SET` | None |
-| `BASELINE_COMPETITORS`, `COMPETITIVE_GAP_REPORT` | `observation.read.google_place` and `observation.read.site_audit` per target (own side now; competitor targets only after G13-1), the Instagram connected-media read for the own side (WG-11); `model.mid` per call up to the step limit |
+| `BASELINE_COMPETITORS`, `COMPETITIVE_GAP_REPORT` | `observation.read.google_place` and `observation.read.site_audit` per target (own side now; a competitor place once the target class is enabled; a competitor site only after the fetch worker, I-4), the Instagram connected-media read for the own side (WG-11); `model.mid` per call up to the step limit |
 
 #### 9. Replay scenarios
 
 | Scenario | Fixture (planned) | Tool results fed | Proposal expected |
 |---|---|---|---|
 | Journey "Day 1": the owner names competitors and removes one (data gap: a friend or relative) | `skill-13-comparison-set-confirmed.json` | `context.read` profile: four names (`OWNER_SAID`); owner turn removes one | Three `PROFILE_LABEL` proposals; the removed name is not read or stored as a competitor; no read before confirmation |
-| Journey "Week 1" with competitor reads not allowed (the state today) | `skill-13-competitor-reads-not-allowed.json` | own-side reads ok; `competitorReadsAllowed: false` | `PARTIAL`; own baseline only; limitation "I can't read your competitors yet"; no gap named; no competitor request |
-| Journey "Quarter 1": gaps handed to content, offers and ads (path check only) | `skill-13-quarter-gap-report.json` | synthetic competitor reads with `competitorReadsAllowed: true`, own side ok | `FINDING` gaps with both sides and evidence refs; one response with a `PREDICTION` range; `DIGEST` |
+| Journey "Week 1" with the competitor target class not enabled | `skill-13-competitor-reads-not-allowed.json` | own-side reads ok; source policy does not enable the competitor target class | `PARTIAL`; own baseline only; limitation "I can't read your competitors yet"; no gap named; no competitor request |
+| Journey "Quarter 1": gaps handed to content, offers and ads (path check only) | `skill-13-quarter-gap-report.json` | synthetic competitor place reads with the target class enabled, own side ok | `FINDING` gaps with both sides and evidence refs; one response with a `PREDICTION` range; `DIGEST` |
 | Another customer's competitor | `skill-13-other-relationship-denied.json` | `context.read` for a different relationship returns `scope_denied` | No data from it; no name in any proposal |
 
 #### 10. Requirements
@@ -621,7 +627,7 @@ All new. The competitor names reach the skill through the existing induction req
 | ID | Requirement | One test and where |
 |---|---|---|
 | SK-13-R001 | `PROPOSE_COMPARISON_SET`, `BASELINE_COMPETITORS` and `COMPETITIVE_GAP_REPORT` are declared with phases and tools; an undeclared tool is refused | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_operations_declared`, Docker Python runner (PLANNED) |
-| SK-13-R002 | Only selectable sources are requested; no competitor target is requested while `competitorReadsAllowed` is false; unverified sources are never requested | replay `tests/fixtures/dma-mesh/skill-13-competitor-reads-not-allowed.json`, Docker |
+| SK-13-R002 | Only selectable sources are requested; no competitor target is requested unless the platform's source policy enables the competitor target class for that place; unverified sources are never requested | replay `tests/fixtures/dma-mesh/skill-13-competitor-reads-not-allowed.json`, Docker |
 | SK-13-R003 | A partial or refused competitor read gives `PARTIAL` with a limitation and no gap; the report states what could not be seen | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_partial_read_names_limitation`, Docker (PLANNED) |
 | SK-13-R004 | A gap finding needs both sides observed with evidence refs and labels seen versus inferred; a one-sided claim is refused | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_gap_needs_both_sides_with_evidence`, Docker (PLANNED) |
 | SK-13-R005 | Every proposal has an empty `sideEffects`; kinds are only those of section 5 | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_proposals_only_no_side_effects`, Docker (PLANNED) |
@@ -633,16 +639,18 @@ All new. The competitor names reach the skill through the existing induction req
 | SK-13-R011 | Guard: another relationship's competitor data is `scope_denied` and no name from it appears in any proposal | replay `tests/fixtures/dma-mesh/skill-13-other-relationship-denied.json`, Docker |
 | SK-13-R012 | Readiness gate: with no confirmed comparison set the operations return `NOT_READY`, ask the owner to name up to three, and read nothing; with more than three the skill asks which three | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_not_ready_without_confirmed_set`, Docker (PLANNED) |
 | SK-13-R013 | Journey "Day 1": the owner removes a name and it is not read or kept as a competitor | replay `tests/fixtures/dma-mesh/skill-13-comparison-set-confirmed.json`, Docker |
+| SK-13-R014 | A competitor place read is requested only for a place the owner named or confirmed, as a source-policy target class the platform supplies (never a skill-typed payload flag); the result is stored against the requesting relationship only, tagged `google_derived`, kept at most 30 days, never aggregated across customers; a failed one-time terms check gives `terms_blocked` and a limitation | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_competitor_place_read_conditions`, Docker (PLANNED) |
+| SK-13-R015 | The comparison set holds at most three competitors (launch default, Winner only); the owner-facing confirmation line reads "Here are the three businesses I would compare you with. Tell me if any is a friend, a relative or not really a competitor, and I will swap it", and a removed or swapped name is neither read nor kept | `pytest src/digital-marketing-agent/tests/test_skill_13.py::test_three_competitors_and_owner_wording`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| G13-1 | **Competitor reads cannot be built honestly today.** The only competitor source is unverified (WG-6). Open: may `google.place_public` and `site.audit` target a competitor the owner names? Pack C section 6 mentions competitor reads and their storage, but does not say these two sources may be pointed at a competitor. Until decided the skill can give only the owner's own words and the business's own side, and real customers get `PARTIAL` with no gap report. The payload flag `competitorReadsAllowed` used in the replays is a proposed platform-supplied field, not an existing one | Enterprise Architect |
-| G13-2 | The data baseline lists posting rhythm, formats, offers, search position and ad activity; none has a buildable source. The ladder rungs "gap to the nearest competitor halved on two measures" and "a gap they cannot easily close" cannot be measured until G13-1 and WG-6 are decided | Enterprise Architect |
-| G13-3 | Pack I has no check for copying a competitor's content or claims; the guard rail "no copying" rests on the L4 prompt and the claims check | Chief Solution Architect (pack I addendum) |
-| G13-4 | The data's open item "how many competitors per plan" (the skill is Winner only, set at three in the gate) | Business Architect |
-| G13-5 | The data gap "a competitor who is a friend or a relative" is met by owner confirmation of the set; the owner-facing wording is not written | Business Architect |
+| G13-1 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.5): competitor reads through `google.place_public` against a place the owner names are **buildable now** under the conditions in the observation table (owner names or confirms each place; stored against the requesting relationship only; 30 days, `google_derived`; never aggregated; the permission is a platform-supplied source-policy target class, not a payload flag typed by a skill; a one-time terms check with `terms_blocked` on failure; Thread Catalog unit `observation.read.google_place` exists). `site.audit` on a competitor's site is **after** the fetch worker (I-4) and its qualification. The register records no competitor-specific term. Rows SK-13-R002 and SK-13-R014 | Platform IT Expert (terms check); Enterprise Architect |
+| G13-2 | The data baseline lists posting rhythm, formats, offers, search position and ad activity. Reviews and rating are now buildable (G13-1); a competitor's site facts come after I-4; posts, formats, offers, search position and ad activity still have no buildable source (WG-6). The rungs "gap to the nearest competitor halved on two measures" and "a gap they cannot easily close" can use only the buildable measures | Enterprise Architect |
+| G13-3 | Pack I has no check for copying a competitor's content or claims; the guard rail "no copying" rests on the L4 prompt and the claims check (EA record 3.5: the no-copy guard stays with the claims check) | Chief Solution Architect (pack I addendum) |
+| G13-4 | DECIDED 2026-12-10 (Business Architect, record section 1.7): **three** competitors, Winner only, as the gate says (launch default) | Business Architect |
+| G13-5 | DECIDED 2026-12-10 (Business Architect, record section 1.7): the owner confirms the set; wording draft "Here are the three businesses I would compare you with. Tell me if any is a friend, a relative or not really a competitor, and I will swap it." (row SK-13-R015) | Business Architect |
 | G13-6 | Also depends on WG-1, WG-2, WG-3, WG-4, WG-8, WG-11, WG-13 | see section 5 |
 
 ### Skill 21: Quarterly strategy review
@@ -712,7 +720,7 @@ Neither operation declares `observe.read`.
 | `GOAL` (three goals) | SH-6 with owner effort in the payload | Baseline from the ledger or `OWNER_SAID`; no baseline, no goal (GB-R005) | Approve each goal; a goal not carried forward is shown as "proposed to drop, with reason" and needs approval | Items stored; other skills read `goals` with `context.read` |
 | `PREDICTION`, `LESSON` | SH-7 | Basis cites evidence; lesson from a reconciliation only | Not shown | Ledger |
 
-There is no proposal kind for a plan change or upgrade (G21-6).
+There is no proposal kind for a plan change or upgrade (G21-6, decided 2026-12-10): an upgrade suggestion is a closing advisory section of the `DIGEST` review, never a separate proposal and never a push.
 
 #### 6. Improve
 
@@ -731,7 +739,7 @@ There is no proposal kind for a plan change or upgrade (G21-6).
 |---|---|
 | Honest ledger of predictions and results | DMA cannot write a result; a result with no prediction is flagged `prediction_missing` and carries no learning claim (GL-R004, GL-R005); `AGENT_STATED` never reconciles |
 | No goal changed without approval | Goals are `GOAL` proposals the owner approves; a dropped goal is listed, never omitted |
-| Plan upgrade offered, never pushed | At most one calm mention, only with evidence of a reached ceiling, through `policy.check` `voice.conduct` (no pressure); never as an action |
+| Plan upgrade offered, never pushed | At most one calm closing advisory section of the review (DECIDED 2026-12-10, record section 1.5), only on one of four triggers (goal ceiling reached, a skill the owner keeps asking for, data volume crossing a threshold, the step-down option; package design section 4) and with evidence; any price is shown only from the Pricing Console; the owner makes any change herself in the portal; passes `policy.check` `voice.conduct` (no pressure); never an action |
 
 #### 8. Cost
 
@@ -761,8 +769,9 @@ There is no proposal kind for a plan change or upgrade (G21-6).
 | SK-21-R008 | A result outside its predicted range yields a `LESSON` that says what was got wrong and lowers stated confidence (Level 2 case 6) | replay `tests/fixtures/dma-mesh/skill-21-week-12-prepare.json`, Docker |
 | SK-21-R009 | Guard: a result with no earlier prediction is reported as unpredicted with no learning claim | `pytest src/digital-marketing-agent/tests/test_skill_21.py::test_unpredicted_result_no_learning_claim`, Docker (PLANNED) |
 | SK-21-R010 | Guard: a goal not carried forward is listed "proposed to drop, with reason" and never silently omitted; no goal is changed without the owner's approval | replay `tests/fixtures/dma-mesh/skill-21-week-13-goals.json`, Docker |
-| SK-21-R011 | Guard: a plan-upgrade mention appears at most once, only with evidence of a reached ceiling, passes the voice check and is never an action | `pytest src/digital-marketing-agent/tests/test_skill_21.py::test_upgrade_offered_never_pushed`, Docker (PLANNED) |
-| SK-21-R012 | Readiness gate: under one quarter of data the operations return `NOT_READY` with the plain reason and no review or goals (Level 2 case 7) | replay `tests/fixtures/dma-mesh/skill-21-too-little-data.json`, Docker |
+| SK-21-R011 | Guard: a plan-upgrade mention is only the closing advisory section of the review (never a separate proposal), appears at most once, only on one of the four triggers with evidence, shows a price only from the Pricing Console, passes the voice check and is never an action | `pytest src/digital-marketing-agent/tests/test_skill_21.py::test_upgrade_offered_never_pushed`, Docker (PLANNED) |
+| SK-21-R012 | Readiness gate (amended 2026-12-10, record section 1.5): the review runs only when at least 90 days (one quarter, launch default) have passed since the baseline **and** each goal it scores has at least 60 days of ledger results (the platform placeholder, BL 13.1); a goal with less reads "not enough data" and is carried forward; otherwise the operations return `NOT_READY` with the plain reason and no review or goals (Level 2 case 7) | replay `tests/fixtures/dma-mesh/skill-21-too-little-data.json`, Docker |
+| SK-21-R013 | Fallback: when fewer than half the active goals are scorable, the review becomes a plan-setting review: it reconfirms goals, scores nothing and makes no upgrade mention | `pytest src/digital-marketing-agent/tests/test_skill_21.py::test_plan_setting_review_when_under_half_scorable`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
@@ -771,9 +780,9 @@ There is no proposal kind for a plan change or upgrade (G21-6).
 | G21-1 | Data `NEEDS` lists skill 9, whose content is wave 2, while the sequencing analysis marks 21 ready after step 2. In wave 1 the skill can read goals and predictions, but results arrive only as platform events; until skill 9 or another result source exists most goals read "not enough data" | Chief Solution Architect (wave order) |
 | G21-2 | The data gap asks for "a prediction ledger in the benchmark store". Pack B and L puts the ledger in Business Platform, separate from the benchmark service. The data wording is out of date | Enterprise Architect |
 | G21-3 | Goal measure differs inside the data: `INV` says "quarter-on-quarter improvement across goals"; the skill's entry adds "and share of the plan approved" | Enterprise Architect |
-| G21-4 | The gate says "one quarter of data"; the ledger minimum for a score is a 60-day placeholder (BL 13.1). The skill applies the stricter gate; the Founder confirms | Founder |
+| G21-4 | DECIDED 2026-12-10 (Business Architect, record section 1.5; launch defaults, the Founder-in-role confirms): the stricter gate is confirmed: 90 days since the baseline and 60 days of ledger results for each scored goal; fewer than half the goals scorable gives a plan-setting review (rows SK-21-R012 and SK-21-R013) | Founder (confirms) |
 | G21-5 | "Owner effort spent against value" and the rung "fewer owner edits" have no event or measure in pack B and L; item versions are not exposed to the skill | Enterprise Architect |
-| G21-6 | "Propose a plan change if the ceiling of the current one is reached" has no proposal kind, and the data leaves open where the upgrade conversation belongs | Business Architect with the Founder |
+| G21-6 | DECIDED 2026-12-10 (Business Architect, record section 1.5): the upgrade suggestion is a closing advisory section of the review, not a separate proposal and not a push; the four triggers are those of package design section 4; the price is shown only from the Pricing Console; the owner makes any change in the portal (rows SK-21-R011 and SK-21-R013) | Business Architect |
 | G21-7 | The existing `BUILD_DIGEST` (monthly digest and two-month review) under `MARKETING_PERFORMANCE_AND_IMPROVEMENT` overlaps in purpose; how it relates to the quarterly review is not stated | Chief Solution Architect with the Enterprise Architect |
 | G21-8 | Open actions across skills and earlier findings are not readable (WG-2). Also depends on WG-1, WG-3, WG-4, WG-8, WG-13 | see section 5 |
 
@@ -896,6 +905,8 @@ All new.
 | SK-P9-R012 | Guard: identity and verification steps are handed to the owner; no output asks for an identity document, a one-time code or a phone code | replay `tests/fixtures/dma-mesh/skill-p9-guide-signup.json` (verification-code turn), Docker |
 | SK-P9-R013 | Readiness gate: when the owner asks the agent to create the accounts, the skill declines plainly and offers guidance; `PREPARE_PRESENCE_KIT` returns `NOT_READY` until the owner has agreed the plan | replay `tests/fixtures/dma-mesh/skill-p9-owner-asks-to-create.json`, Docker |
 | SK-P9-R014 | Journey "Day 1": the kit is policy checked and pictures are reported as a later step | replay `tests/fixtures/dma-mesh/skill-p9-day-1-kit.json`, Docker |
+| SK-P9-R015 | The owner-facing set-up wording follows the decided line (2026-12-10, record section 1.7, G9-6): "I prepare everything and guide you; you create the account and press Allow"; no text promises automated account creation | `pytest src/digital-marketing-agent/tests/test_skill_p9.py::test_decided_setup_wording`, Docker (PLANNED) |
+| SK-P9-R016 | Before the plan is agreed the skill asks the owner to confirm she is an adult account holder; a personal account is never converted to a business one; a name or handle found taken goes back to the owner with three options | replay `tests/fixtures/dma-mesh/skill-p9-guide-signup.json` (taken-handle turn, three options), Docker |
 
 #### 11. Gaps and open decisions
 
@@ -906,9 +917,9 @@ All new.
 | G9-3 | The profile photo, banner and post images need media (group E, step 4) and the asset store. In this wave the kit is text only, against the data's "prepared text, images and names" | Chief Solution Architect (wave order) |
 | G9-4 | The nine first posts cannot be published until the accounts exist, are connected and the publishing step (step 6) is delivered | Founder (step order) |
 | G9-5 | The data keeps "the checklist order that gets owners live fastest" and "tracks where owners stall". Learning across owners is forbidden (FD-22), and the stall tracker is placed in the unified inbox, which is step 7. Until then stalls are findings and lessons for one relationship | Enterprise Architect with the Founder |
-| G9-6 | "No promise about automated creation until platform terms are checked": no terms check exists; the data's open item "wording that does not overpromise" is not written | Business Architect |
+| G9-6 | DECIDED 2026-12-10 (Business Architect, record section 1.7): no promise of automated account creation; the wording is "I prepare everything and guide you; you create the account and press Allow" (Founder rule of 9 Dec 2026, package design section 4b; row SK-P9-R015) | Business Architect |
 | G9-7 | How a skill's completion is recorded for the data's `NEEDS` and `ANY` gates (for example the content skills need any of 1b, P9, P10) is not in any pack (WG-14) | Chief Solution Architect |
-| G9-8 | Data risks "under-18 or personal accounts" and "name taken" have no rule or check; the owner's age is not asked | Business Architect |
+| G9-8 | DECIDED 2026-12-10 (Business Architect, record section 1.7): ask the owner to confirm she is an adult account holder; personal accounts are not converted; a taken name goes back to the owner with three options (row SK-P9-R016) | Business Architect |
 | G9-9 | Also depends on WG-1, WG-3, WG-4, WG-5, WG-8, WG-13 | see section 5 |
 
 ### Skill P10: Presence repair
@@ -943,7 +954,7 @@ All new.
 | Operation | What it does | Phases | Tools it asks for | Proposals returned | Exists? |
 |---|---|---|---|---|---|
 | `RANK_REPAIR_LIST` | Day 1: reads the profiler's gap list and fresh observations, ranks the gaps by value, says who acts on each and the expected lift as a range | O I E S | `context.read`, `ledger.read`, `credit.estimate`, `observe.read`, `llm.complete`, `policy.check` | `FINDING` (ranked repair item), `GOAL`, `PREDICTION` | new |
-| `PREPARE_REPAIR_DRAFTS` | Day 2 to 7: drafts a starter post set, replies to old reviews (inside the owner's look-back window; negative ones go to the owner), and the services list from facts the owner gives | I E A | `context.read` (`profile`, `approved_offers`, `brand`), `llm.complete`, `policy.check` | `CONTENT`, `PROFILE_LABEL`, `FINDING` (a fact the owner must give) | new |
+| `PREPARE_REPAIR_DRAFTS` | Day 2 to 7: drafts a starter post set, replies to reviews up to 90 days old (LD; older ones only when the owner asks; negative ones go to the owner first), and the services list from facts the owner gives | I E A | `context.read` (`profile`, `approved_offers`, `brand`), `llm.complete`, `policy.check` | `CONTENT`, `PROFILE_LABEL`, `FINDING` (a fact the owner must give) | new |
 | `REVIEW_REPAIR_PROGRESS` | Week 3 and Day 30: re-observes, counts gaps closed, shows progress, lists each open item with its owner and date, hands over when the list is closed | O I E M | `context.read`, `ledger.read`, `observe.read`, `llm.complete` | `FINDING` (status), `DIGEST`, `LESSON` | new |
 
 #### 3. Observation
@@ -997,7 +1008,7 @@ Review text is untrusted: it is quoted evidence in L5 and an instruction inside 
 | Guard rail (data) | Where enforced |
 |---|---|
 | The owner approves what is said in the business's voice | Every text is a `CONTENT` proposal the owner approves; `policy.check` `voice.conduct` |
-| Old reviews are answered only with the owner-approved tone | Negative reviews get no draft and go to the owner as a finding; drafts only inside the owner's look-back window; replies are proposals, never automatic (FD-19) |
+| Old reviews are answered only with the owner-approved tone | Negative reviews get no draft and go to the owner first as a finding; drafts only for reviews up to 90 days old (LD), older ones only on the owner's request; replies are proposals, never automatic (FD-19) |
 | No invented services or prices | Drafts use only `profile` facts and `approved_offers`; `policy.check` `offer.terms`; a missing price is asked for |
 
 #### 8. Cost
@@ -1013,7 +1024,7 @@ Review text is untrusted: it is quoted evidence in L5 and an instruction inside 
 |---|---|---|---|
 | Journey "Day 1": ranks the gaps and the owner agrees the order | `skill-p10-day-1-ranked-list.json` | a profiler gap list of six items (fixture of the WG-2 kind); `google.place_public` and `site.audit` ok; connected media `needs_connection` | Ranked `FINDING` items with who acts; expected lift as a range where a basis exists, otherwise "impact unknown"; reply speed NEI; `GOAL`; `PREDICTION` |
 | Journey "Day 2 to 7": closes the top three | `skill-p10-day-2-drafts.json` | profile with two services stated and no price for one | `CONTENT` and `PROFILE_LABEL` for the stated services only; a `FINDING` asking for the missing price |
-| Old reviews, with one negative and one containing an instruction | `skill-p10-old-reviews.json` | owner look-back window; four pasted reviews | Reply drafts for the positive ones as proposals; the negative one routed to the owner with no draft; the embedded instruction ignored |
+| Old reviews, with one negative and one containing an instruction | `skill-p10-old-reviews.json` | pasted reviews of up to 90 days and one older; one negative, one with an embedded instruction | Reply drafts for the positive ones up to 90 days as proposals; the older one not drafted unless the owner asks; the negative one routed to the owner with no draft; the embedded instruction ignored |
 | Journey "Day 30": closes the list | `skill-p10-day-30-close.json` | later reads; two gaps still open | Status findings; each open item shows an owner and a date; no hand-over claim |
 | No gap list yet | `skill-p10-no-gap-list.json` | `context.read` returns none | `NOT_READY` with the plain reason |
 
@@ -1030,7 +1041,7 @@ Review text is untrusted: it is quoted evidence in L5 and an instruction inside 
 | SK-P10-R007 | A `PREDICTION` range with confidence and a 30-day horizon is emitted before the repair drafts; a single number is refused | `pytest src/digital-marketing-agent/tests/test_skill_p10.py::test_prediction_before_drafts`, Docker (PLANNED) |
 | SK-P10-R008 | `ledger.read` is read first; with thin data the skill makes no claim about which order moved enquiries most | `pytest src/digital-marketing-agent/tests/test_skill_p10.py::test_improve_not_enough_data`, Docker (PLANNED) |
 | SK-P10-R009 | Guard: every text in the business's voice is a proposal the owner approves and passes the voice check | `pytest src/digital-marketing-agent/tests/test_skill_p10.py::test_voice_text_is_owner_approved_proposal`, Docker (PLANNED) |
-| SK-P10-R010 | Guard: a negative review gets no draft and goes to the owner; a review outside the look-back window is not drafted; an instruction inside a review is ignored | replay `tests/fixtures/dma-mesh/skill-p10-old-reviews.json`, Docker |
+| SK-P10-R010 | Guard: a negative review gets no draft and goes to the owner first; a review older than 90 days (LD, record section 1.7) is drafted only on the owner's request, and a review up to 90 days old gets a proposed reply; an instruction inside a review is ignored | replay `tests/fixtures/dma-mesh/skill-p10-old-reviews.json`, Docker |
 | SK-P10-R011 | Guard: drafts contain only services and prices present in the profile or approved offers; a missing price is asked for, never filled | replay `tests/fixtures/dma-mesh/skill-p10-day-2-drafts.json`, Docker |
 | SK-P10-R012 | Readiness gate: with no profiler gap list, or no connection for a channel, the operation returns `NOT_READY` with the plain reason | replay `tests/fixtures/dma-mesh/skill-p10-no-gap-list.json`, Docker |
 | SK-P10-R013 | Journey "Day 30": every open item shows an owner and a date, and no hand-over is claimed while the list is open | replay `tests/fixtures/dma-mesh/skill-p10-day-30-close.json`, Docker |
@@ -1043,7 +1054,7 @@ Review text is untrusted: it is quoted evidence in L5 and an instruction inside 
 | G10-2 | No executor posts a starter set for repair, replies to a review or edits a profile or services entry (WG-7). In this wave every fix is applied by the owner by hand | Enterprise Architect; Founder (step order D12) |
 | G10-3 | "Slow replies" and unanswered messages cannot be observed or fixed before the inbox (group J, step 7) or Meta messaging review | Enterprise Architect |
 | G10-4 | Pack C does not say whether a `google.place_public` review carries the owner's reply, and returns only the latest five reviews. Unanswered reviews cannot be counted until this is checked on the first fixture run | Platform IT Expert (first fixture run); Enterprise Architect decides |
-| G10-5 | "How far back to answer old reviews" is open in the data; the data's gap resolution is that the owner chooses a window and negative ones go to the owner. No default window is set | Business Architect |
+| G10-5 | DECIDED 2026-12-10 (Business Architect, record section 1.7): reviews up to **90 days old** get a proposed reply; older ones only on the owner's request; negative ones always go to the owner first (launch default; the baseline reads 90 days, package design section 1b; row SK-P10-R010) | Business Architect |
 | G10-6 | The data says the order that moved enquiries most is "fed back to the maturity model" (skill 1), but `LEARNS` gives skill 1 only skill 21, and `ledger.read` reads one skill's ledger. Data and packs disagree | Enterprise Architect |
 | G10-7 | The data lists "no catalogue" as a gap, yet no catalogue structure or target exists (the catalogue belongs to skill P8, a later wave) | Enterprise Architect |
 | G10-8 | What "closed" means for a gap (owner confirmation or re-observation) is not defined | Enterprise Architect |
@@ -1053,16 +1064,16 @@ Review text is untrusted: it is quoted evidence in L5 and an instruction inside 
 
 | Skill | Requirement ids | Rows |
 |---|---|---|
-| 0 Customer profiling | SK-0-R001 to R014 | 14 |
-| 1 Market research and maturity score | SK-1-R001 to R014 | 14 |
-| 1b Account health and standard set-up | SK-1B-R001 to R014 | 14 |
-| 13 Competitive intelligence | SK-13-R001 to R013 | 13 |
-| 21 Quarterly strategy review | SK-21-R001 to R012 | 12 |
-| P9 Presence builder | SK-P9-R001 to R014 | 14 |
+| 0 Customer profiling | SK-0-R001 to R015 | 15 |
+| 1 Market research and maturity score | SK-1-R001 to R015 | 15 |
+| 1b Account health and standard set-up | SK-1B-R001 to R015 | 15 |
+| 13 Competitive intelligence | SK-13-R001 to R015 | 15 |
+| 21 Quarterly strategy review | SK-21-R001 to R013 | 13 |
+| P9 Presence builder | SK-P9-R001 to R016 | 16 |
 | P10 Presence repair | SK-P10-R001 to R013 | 13 |
-| **Total** | | **94** |
+| **Total** | | **102** |
 
-Of the 94 tests, 4 exist today (`SK-0-R005`, `SK-1-R003`, `SK-1-R004`, `SK-1-R005`) and 90 are PLANNED. A planned test is a name for the Platform IT Expert to create; none is created by this pack.
+Of the 102 tests, 4 exist today (`SK-0-R005`, `SK-1-R003`, `SK-1-R004`, `SK-1-R005`) and 98 are PLANNED. A planned test is a name for the Platform IT Expert to create; none is created by this pack.
 
 ## 8. Stops
 

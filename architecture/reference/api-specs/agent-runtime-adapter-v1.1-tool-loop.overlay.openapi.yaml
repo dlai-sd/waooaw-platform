@@ -1,11 +1,13 @@
 openapi: "3.1.0"
 info:
   title: WAOOAW Agent Runtime Adapter API, v1.1 tool loop (candidate overlay)
-  version: "1.1.0-candidate.1"
+  version: "1.1.0-candidate.2"
   description: |
-    Additive overlay on agent-runtime-adapter-v1.openapi.yaml. It adds one route and the WAITING_TOOLS state. Every v1.0.0
-    route, header and schema is unchanged. Professional Runtime remains the only caller (ADR-049); the adapter makes no
-    outbound call. Candidate: binds only when the Enterprise Architect records REQ-01 as an ADR. Work Contract WC-210.
+    Additive overlay on agent-runtime-adapter-v1.openapi.yaml. It adds one route, the WAITING_TOOLS state, the OwnerMessage
+    object in the terminal result and the identity and planning fields of the skill block. Every v1.0.0 route, header and
+    schema is unchanged. Professional Runtime remains the only caller (ADR-049); the adapter makes no outbound call.
+    Candidate: binds only when the Enterprise Architect records REQ-01 as an ADR. The OwnerMessage and the skill block
+    fields rest on ADR-070 and ADR-071 (PROPOSED, taken in the Founder's role, pending his confirmation). Work Contract WC-210.
 servers:
   - url: https://agent-runtime-adapter:8443
     description: Environment-private workload endpoint
@@ -45,7 +47,28 @@ paths:
         "404": { $ref: "#/components/responses/AdapterError" }
         "409": { $ref: "#/components/responses/AdapterError" }
         "422": { $ref: "#/components/responses/AdapterError" }
+  /internal/v1/invocations/{invocationId}/result:
+    get:
+      operationId: getAdapterResult
+      tags: [Adapter]
+      description: |
+        Unchanged route. For an invocation that negotiated schemaVersion 1.1.0 the terminal output may carry ownerMessage,
+        the only place a skill speaks to the owner, as structure. The adapter refuses any other owner-facing prose in the
+        output with ADAPTER_OWNER_PROSE_REFUSED. A 1.0.0 invocation keeps the v1.0.0 result.
+      parameters:
+        - { $ref: "#/components/parameters/InvocationId" }
+      responses:
+        "200":
+          description: Terminal or partial execution facts, v1.1
+          content:
+            application/json:
+              schema: { $ref: "./schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json#/$defs/AdapterResultV1_1" }
+        "202": { description: Invocation remains non-terminal }
 components:
+  schemas:
+    SkillBlockIdentityV1_1:
+      description: The identity and planning fields added to the skill block (catalogueCodes, prerequisites, proposalTypes, scheme-qualified legacyAliases). Carried in the admitted manifest, not on a route.
+      $ref: "./schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json#/$defs/SkillBlockIdentityV1_1"
   securitySchemes:
     WorkloadIdentity:
       type: mutualTLS
@@ -75,3 +98,4 @@ x-new-error-codes:
   - ADAPTER_TOOL_RESULTS_MISMATCH
   - ADAPTER_STEP_DEADLINE
   - ADAPTER_PROPOSAL_HAS_SIDE_EFFECT
+  - ADAPTER_OWNER_PROSE_REFUSED

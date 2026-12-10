@@ -9,7 +9,7 @@
 
 ## 1. Read this first (two minutes)
 
-The Enterprise Architect handed the Digital Marketing Agent (DMA) brainstorm to the Chief Solution Architect. The Chief Solution Architect decomposed it, without redesigning it, into 14 API groups (A to N), 14 mesh build packs with 261 requirements (A to O), **seven skill packs with 631 requirements covering all 42 skills**, an **executors pack with 69 requirements** (Google profile, email, ads and boost, booking and payment, replies and WhatsApp), one wire contract and **eight Work Contracts**, sequenced engine-first (see `architecture/reference/components/dma-mesh-sequencing-analysis-and-decision.md`). Each requirement has one test and a Docker location. You build from those. You do not design.
+The Enterprise Architect handed the Digital Marketing Agent (DMA) brainstorm to the Chief Solution Architect. The Chief Solution Architect decomposed it, without redesigning it, into 14 API groups (A to N), 14 mesh build packs with 319 requirements (A to O), **seven skill packs with 608 requirements covering all 42 skills**, an **executors pack with 73 requirements** (Google profile, email, ads and boost, booking and payment, replies and WhatsApp), one wire contract and **eight Work Contracts**, sequenced engine-first (see `architecture/reference/components/dma-mesh-sequencing-analysis-and-decision.md`). Each requirement has one test and a Docker location. You build from those. You do not design.
 
 The rule that holds everywhere: **DMA proposes, the platform executes.** DMA never holds a provider or model credential, never calls out, and returns proposals with empty side effects. Professional Runtime is its only caller. When DMA needs something it says so (`WAITING_TOOLS`) and the platform does it.
 
@@ -63,16 +63,16 @@ A browsable view is on the preview site (`sa-packs.html`, `sa-mesh.html`, `sa-re
 
 | Contract | Objective | Stack | Rows | Buildable? |
 |---|---|---|---|---|
-| `WC-212` Skill engine | The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, **and every skill routes, speaks and directs the owner through one common conversation layer (pack O)** | Python, Terraform | 89 | Yes, after the ADRs are recorded and the Founder authorizes |
-| `WC-213` Owner memory and loop | The platform remembers, tells the owner, lets her approve proposals, learns from results; includes the Graph version move (v27.0 as a setting) and the Business Platform part of the conversation layer | .NET | 67 | Yes; Graph move is date-critical (v21.0 ends 2027-01-21; moved by 2027-01-14) |
-| `WC-214` First-release skills | Nine skills that depend on nothing but WC-212 and WC-213: profiling, research, account health, competitor view, presence builder and repair, theme engine, offer advisor, agency operations; each speaks through the conversation layer | DMA image | 124 | Yes, after WC-212 and WC-213 are deployed on Demo |
-| `WC-215` Trusted approval for publishing | The engine verifies the owner's real approval; CE-1, CE-2, CE-3 | .NET | 39 | Yes; **CE-2 before `PublishSandboxOnly` is lifted**; the Founder names the engine reviewer |
-| `WC-216` Rules and scheduler | Policy checks and slot planning | .NET, Python | 40 | Yes, after WC-215 |
-| `WC-217` Publishing hands, Google profile and booking executors, and ten skills | The publish pipeline (Facebook first), two executors and the skills that need a connected channel | .NET, DMA image | 184 | Pipeline yes; executors need Google verification and a merchant account |
-| `WC-218` Pictures, Instagram, ads executor and sixteen skills | Safe media with the scanner, Instagram specifics, campaigns and boost inside a cap | Python, Terraform, .NET, DMA image | 269 | After ADR-061, the vendor decision and spend; ads wait for counsel. **Large: club by stack in your plan; you may propose splitting it** |
-| `WC-219` Inbox, channel executors, environments and seven skills | The owner's customers' enquiries as one thread with consent, email and replies, UAT and Production readiness | .NET, Terraform, DMA image | 140 | Inbox yes; real channels blocked on Meta review, the WhatsApp partner and counsel |
+| `WC-212` Skill engine | The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, **and every skill routes, speaks and directs the owner through one common conversation layer (pack O)** | Python, Terraform | 112 | Yes, after the ADRs are recorded and the Founder authorizes |
+| `WC-213` Owner memory and loop | The platform remembers, tells the owner, lets her approve proposals, learns from results; includes the Graph version move (v27.0 as a setting) and the Business Platform part of the conversation layer | .NET | 68 | Yes; Graph move is date-critical (v21.0 ends 2027-01-21; moved by 2027-01-14) |
+| `WC-214` First-release skills | Nine skills that depend on nothing but WC-212 and WC-213: profiling, research, account health, competitor view, presence builder and repair, theme engine, offer advisor, agency operations; each speaks through the conversation layer | DMA image | 134 | Yes, after WC-212 and WC-213 are deployed on Demo |
+| `WC-215` Trusted approval for publishing | The engine verifies the owner's real approval; CE-1, CE-2, CE-3 | .NET | 46 | Yes; **CE-2 before `PublishSandboxOnly` is lifted**; the Founder names the engine reviewer |
+| `WC-216` Rules and scheduler | Policy checks and slot planning | .NET, Python | 49 | Yes, after WC-215 |
+| `WC-217` Publishing hands, Google profile and booking executors, and ten skills | The publish pipeline (Facebook first), two executors and the skills that need a connected channel | .NET, DMA image | 200 | Pipeline yes; executors need Google verification and a merchant account |
+| `WC-218` Pictures, Instagram, ads executor and sixteen skills | Safe media with the scanner, Instagram specifics, campaigns and boost inside a cap | Python, Terraform, .NET, DMA image | 291 | After ADR-061, the vendor decision and spend; ads wait for counsel. **Large: club by stack in your plan; you may propose splitting it** |
+| `WC-219` Inbox, channel executors, environments and seven skills | The owner's customers' enquiries as one thread with consent, email and replies, UAT and Production readiness | .NET, Terraform, DMA image | 155 | Inbox yes; real channels blocked on Meta review, the WhatsApp partner and counsel |
 
-Total 952 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row. Skills are released in the order of their readiness (section 5 table of the sequencing decision): nine after WC-214, 19 after WC-217, 35 after WC-218, 42 after WC-219.
+Total 1,055 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row. Skills are released in the order of their readiness (section 5 table of the sequencing decision): nine after WC-214, 19 after WC-217, 35 after WC-218, 42 after WC-219.
 
 ## 6. How to work
 
@@ -117,8 +117,8 @@ These gaps are mine, not yours. Until each is delivered, the contract that needs
 
 | # | Owed | Needed by |
 |---|---|---|
-| 1 | **Done:** skill packs for all 42 skills and the executors pack. What they raised is owed as decisions, below | n/a |
-| 2 | The ADR-063 addendum for the four new executors, proposal kinds for customer messages and spend plans (Enterprise Architect), and counsel rows for customer lists, rewards, tax and payment status (Founder, in the counsel brief) | WC-217, WC-218, WC-219 (their blocked rows) |
+| 1 | **Done:** skill packs for all 42 skills, the executors pack, the Enterprise Architect decisions (ADR-069 to ADR-071, record `dma-mesh-ea-batch-3-2026-12-10.md`) and the Business Architect decisions (`dma-mesh-ba-batch-2-2026-12-10.md`), applied to the packs | n/a |
+| 2 | **Founder-only or outside, still open:** engage counsel and send the brief (now with CQ-BA-1 to CQ-BA-20 and the executor questions); register the new Thread Catalog units; the Google Cloud project and OAuth verification, and the custody decision before any live Google token; the Razorpay Technology Partner conversation; Temporal Cloud authorization before UAT; the Security Architect's view on fetch-worker authentication | WC-217, WC-218, WC-219 (their blocked rows) |
 | 3 | A pack B and L addendum for the context kinds the skill packs need (findings, gap list, approved themes and scripts, locations and clients), a refresh trigger for weekly, monthly and quarterly runs, and a "skill finished" record so one skill can depend on another | before WC-214 is authorized |
 | 4 | Thread Catalog unit values (Founder, from the Pricing Console) | before any enable (FA-6) |
 

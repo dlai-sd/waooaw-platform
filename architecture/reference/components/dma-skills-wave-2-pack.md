@@ -16,6 +16,7 @@
 | Code read | [adapter.py](../../../src/digital-marketing-agent/digital_marketing/adapter.py) `OPERATIONS`, [operation.py](../../../src/digital-marketing-agent/digital_marketing/operation.py), [measurement.py](../../../src/digital-marketing-agent/digital_marketing/measurement.py), [discoverability.py](../../../src/digital-marketing-agent/digital_marketing/discoverability.py), [lead_management.py](../../../src/digital-marketing-agent/digital_marketing/lead_management.py), [operating_scale.py](../../../src/digital-marketing-agent/digital_marketing/operating_scale.py), [advanced_capabilities.py](../../../src/digital-marketing-agent/digital_marketing/advanced_capabilities.py), [real_work.py](../../../src/digital-marketing-agent/digital_marketing/real_work.py) |
 | Carry-over rule | Outcome, baseline, goal measure, ladder, observe, infer, explain, simulate, act, improve, journey, guard rails and prompt are the Enterprise Architect's data, carried over unchanged. Where data, code or a pack disagree or are silent, the section 11 of the skill says so with an owner; nothing is filled in |
 | Rupee rule | No rupee amount appears. The data's simulate rows for skills 9 and P1 carry one; this pack states them as "moving the included boost allowance between channels" (template rule 7) |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA](dma-mesh-ea-batch-3-2026-12-10.md) item 15; [BA](dma-mesh-ba-batch-2-2026-12-10.md) PC-8 for skill 12 and PC-10). ADR-069, ADR-070 and ADR-071 are PROPOSED, taken in the Founder's role, pending his confirmation; every BA score, threshold and window is a launch default (LD) the Founder-in-role confirms |
 
 ## 2. The Seven Skills And The Platform They Need
 
@@ -57,10 +58,10 @@ Section 3a lists where the groups and the step above disagree with the skill dat
 |---|---|---|---|
 | D1 | Skills 10, 12, P4, 9, 20, 10b are "platform-ready at step 2", but the data `NEEDS` and `ANY` also require other skills: 10 needs P7 (step 6); 12 needs P7 and 9; P4 needs 6 (step 6); 9 needs one of 4, 5, 6, 7; 20 needs one of 4, 5, 6; 10b needs 10; P1 needs 9. The sequencing analysis counted platform groups only and said the map "must be confirmed skill by skill" | `NEEDS` / `ANY` against sequencing section 9 | Chief Solution Architect with the Enterprise Architect |
 | D2 | `USES` omits `conn` (group H) for 10, 10b, 12 and 20 although their connect rows name Search Console, analytics and Meta and Google review monitoring; and omits `policy` (group I) for 12, 10, 10b, 20, P4 although their guard rails need a claims or truth check. The group map therefore lacks H and I for those skills | `USES` against connect and guard rows | Chief Solution Architect |
-| D3 | Group H (pack H) has no Google connection at all (Search Console, Analytics, Business Profile). Skills 9, 10, 12 and P4 name them | pack H against the data | Enterprise Architect with the Founder (long-lead playbook) |
-| D4 | No pack C source exists for Search Console, web analytics, AI-answer sampling, or any directory. Pack C lists only `youtube.public`, `instagram.connected_media`, `google.place_public`, `site.audit` as buildable | data observe rows against pack C section 4 | Enterprise Architect (technology choice, no ADR) |
-| D5 | Skill 9 already has a stable id `MARKETING_PERFORMANCE_AND_IMPROVEMENT` (alias "Skill 9") in the descriptor and manifest with mode `SOCIAL_OBSERVATION_ONLY`, approval `PROPOSAL_ONLY`, cost unit `SOCIAL_OBSERVATION`, degradation `UNAVAILABLE`. The data reads every connected channel, Google and owner counts. The template says only skills 0, 1, 2 have existing ids | code and manifest against data and template | Enterprise Architect |
-| D6 | The [demand and search contract](dma-demand-search-lifecycle-and-advanced-solution-contract.md) section 4 names stable skills `MARKETING_PERFORMANCE` (C/D), `SEARCH_DISCOVERABILITY` (D, covering local SEO and GEO/AEO as one) and `CRISIS_COMMUNICATIONS` (package E, "explicit authority" needed; the content manifest excludes package E as UNAVAILABLE). The data has 10 and 10b as two skills in one build unit, P1 as its own skill, and skill 20 as an add-on in wave 2 | solution contract against data and sequencing | Enterprise Architect, Founder for package E |
+| D3 | Group H (pack H) has no Google connection at all (Search Console, Analytics, Business Profile). Skills 9, 10, 12 and P4 name them. **DECIDED 2026-12-10 (Enterprise Architect, record section 3.6):** Google joins the connection interface as one connector family `GOOGLE` with separate scope groups (Business Profile, Search Console, analytics), each consented on Google's own screen; the path built is per-customer OAuth; connection facts gain the scope groups granted, review status per scope group and Business Profile API access; the work belongs to WC-217 story 2 (first part); `google.business_profile` stays not selectable until the connection, OAuth verification, Basic API access on a verified pilot profile 60 days or older, the Thread Catalog unit and the custody decision are done. Remaining acts: the Founder (Google Cloud project, OAuth verification, pilot profile) and the Security Architect (custody decision before any live Google token) | pack H against the data | Platform IT Expert; Security Architect; Founder |
+| D4 | No pack C source exists for Search Console, web analytics, AI-answer sampling, or any directory. **DECIDED 2026-12-10 (Enterprise Architect, record section 3.5):** Search Console and web analytics are **after** named steps (the Google connection of D3, OAuth verification, a connected-read source row and unit, a terms check); AI-answer sampling is **not buildable** (needs a bounded evidence study, then a technology-choice ADR); directories (Justdial, IndiaMART, Sulekha) are **not buildable** (no verified API, no scraping; Business Architect per-directory terms and intake route, then a technology-choice ADR); `search.local_results` is **not buildable** (vendor evaluation, then an ADR; an official `google.place_search` source may be evaluated first); a competitor read through `google.place_public` is **buildable now** with conditions; `meta.page_insights` is **after** the Meta scope step and review | data observe rows against pack C section 4 | Platform IT Expert; Business Architect; Founder |
+| D5 | Skill 9 already has a stable id `MARKETING_PERFORMANCE_AND_IMPROVEMENT` in the descriptor and manifest with mode `SOCIAL_OBSERVATION_ONLY`, approval `PROPOSAL_ONLY`, cost unit `SOCIAL_OBSERVATION`, degradation `UNAVAILABLE`. The data reads every connected channel, Google and owner counts. The template says only skills 0, 1, 2 have existing ids. **DECIDED 2026-12-10 (Enterprise Architect, ADR-071 PROPOSED, record section 3.4):** the wired id `MARKETING_PERFORMANCE_AND_IMPROVEMENT` wins; the CDE id `MARKETING_PERFORMANCE` becomes the alias `cde-v1/MARKETING_PERFORMANCE`, with `content-v1/Skill 9` and `cde-v1/Skill 9`; spend and outcome reporting arrives as a major version | code and manifest against data and template | Chief Solution Architect (spec); Platform IT Expert (manifest loader) |
+| D6 | The [demand and search contract](dma-demand-search-lifecycle-and-advanced-solution-contract.md) section 4 names stable skills `MARKETING_PERFORMANCE` (C/D), `SEARCH_DISCOVERABILITY` (D, covering local SEO and GEO/AEO as one) and `CRISIS_COMMUNICATIONS` (package E, "explicit authority" needed; the content manifest excludes package E as UNAVAILABLE). The data has 10 and 10b as two skills in one build unit, P1 as its own skill, and skill 20 as an add-on in wave 2. **DECIDED 2026-12-10 (Enterprise Architect, ADR-071 PROPOSED, record section 3.4):** 10 and 10b are **two ids** (they differ in measure, plan entitlement and readiness): 10 is `SEARCH_DISCOVERABILITY` (alias `cde-v1/Skill 10`), 10b is the new `GENERATIVE_ENGINE_OPTIMISATION`; P1 is its own id `REVENUE_ATTRIBUTION`; 20 is `CRISIS_COMMUNICATIONS` (alias `cde-v1/Skill 18`); `MARKETING_PERFORMANCE` is an alias of 9 (D5). The contract clarification (one id split into two) is the contract owner's. Package E authority stays with the Founder | solution contract against data and sequencing | Chief Solution Architect (contract text); Founder for package E |
 | D7 | Rupee figures in the data (simulate rows of 9 and P1) | data against template rule 7 | none; pack drops them |
 | D8 | The estimator carries monthly "reads" for skills 10 (30), 10b (40), P4 (15), 20 (10), 12 (20), P1 (10) and has **no row for skill 9**. Most of those reads have no buildable source | [cost-model.js](../../../strategy/dma-brainstorm/cost-model.js) `V` against pack C | Business Architect |
 | D9 | `CRISIS_TYPES` has 8 values (REVIEW_BOMB, EXTORTION, LEGAL, REGULATORY, SAFETY, MEDIA, DATA_BREACH, PUBLIC_HARM); `CRISIS_CLASSES` has 11 (COMPLAINT, LEGAL, REGULATORY, SAFETY, DISCRIMINATION, CLINICAL, FINANCIAL, APPARENT_MINOR, EXTORTION, MEDIA, CRISIS). The data guard says "legal and health matters go to the owner"; neither list has a value named health | two code lists against data | Enterprise Architect |
@@ -76,10 +77,12 @@ Section 3a lists where the groups and the step above disagree with the skill dat
 | `site.audit` | buildable now behind the safe-fetch controls | 12, 10, 10b, P4 |
 | `instagram.connected_media` | read code exists; **not reachable until the scope-extension step and owner re-consent**; returns posting rhythm facts (count and dates) | 9 |
 | `youtube.public` | buildable now | not used: no wave 2 skill observes YouTube |
-| `google.business_profile`, `meta.page_insights` | needs an outside gate (Google approval and a profile over 60 days; Meta App Review) | **not selectable**: 9, 10, 20 |
-| `facebook.page_public`, `instagram.public_profile`, `competitor.public`, `meta.ad_library` | unverified | **not selectable**: 9, 10, 10b, 20, P4 |
-| `search.local_results` | no provider, no ADR (Enterprise Architect decision first) | **not selectable**: 10, 10b |
-| Search Console, web analytics, AI-answer sampling, directories | no source id in pack C | **not selectable** (D4) |
+| `google.business_profile`, `meta.page_insights` | **after** named steps (record sections 3.5 and 3.6): the Google connection, OAuth verification, Basic API access on a verified pilot profile 60 days or older, the custody decision and a Thread Catalog unit (Google); the Meta scope-extension step and App Review (Meta) | **not selectable until then**: 9, 10, 20 |
+| `facebook.page_public`, `instagram.public_profile` | **no**: no official no-login read is verified (record section 3.5); Instagram Business Discovery through the owner's connected account is a different source (`instagram.business_discovery`) after the Meta scope step and review | **not selectable**: 9, 10, 10b, 20, P4 |
+| `competitor.public`, `meta.ad_library` | unverified | **not selectable**: 9, 10, 10b, 20, P4 |
+| `search.local_results` | **no**: no provider chosen; vendor evaluation, then a technology-choice ADR (an official `google.place_search` source may be evaluated first, record section 3.5) | **not selectable**: 10, 10b |
+| Search Console, web analytics | **after** named steps: Google joins the connection interface with one scope group each, OAuth verification, a connected-read source row and Thread Catalog unit, a terms check (record sections 3.5 and 3.6); until then owner-given figures as `OWNER_SAID`, never `INDEPENDENT` | **not selectable** (D4) |
+| AI-answer sampling, directories | **no**: no agreed method and no assistant list (a bounded evidence study, then a technology-choice ADR); no verified directory API and no scraping (record section 3.5) | **not selectable** (D4) |
 | Platform data | `context.read` facts, `ledger.read`, real-work timeline events and outcome trace (WC-170), `alert.read` and `alert.delivered` events (pack N N5) | 9, P1, 12, 20 |
 | What the owner says | `OWNER_SAID` fact | all |
 
@@ -96,7 +99,7 @@ Estimator units named by the credit guard (pack M 4.1) are `observation.read.goo
 | Status today | `contract` (Contract only) |
 | Readiness gate | Channels connected |
 | Platform step and groups | step 2; C, Fc, H, N (plus always-on A, B, D, L, M) |
-| Domain skill id on the wire | `MARKETING_PERFORMANCE_AND_IMPROVEMENT` (exists in the descriptor `skill_versions` and manifest; alias "Skill 9"; see D5) |
+| Domain skill id on the wire | `MARKETING_PERFORMANCE_AND_IMPROVEMENT` (exists in the descriptor `skill_versions` and manifest; the wired id wins, ADR-071 and Enterprise Architect record section 3.4, PROPOSED, taken in the Founder's role, pending his confirmation; legacy aliases kept, scheme-qualified: `content-v1/Skill 9`, `cde-v1/Skill 9`, `cde-v1/MARKETING_PERFORMANCE`; the CDE id `MARKETING_PERFORMANCE` retires to an alias and spend and outcome reporting arrives as a major version; see D5) |
 | Needs, learns from | needs 0; any one of 4, 5, 6, 7; learns from 21 |
 
 #### 1. Owner outcome and goal
@@ -107,7 +110,7 @@ Estimator units named by the credit guard (pack M 4.1) are `observation.read.goo
 |---|---|
 | Goal measure | Share of enquiries with a known source (then cost per enquiry) |
 | Baseline | Share of enquiries with a known source; reach, engagement and clicks per channel; enquiries per month |
-| Ladder | Month 1: weekly owner input in place; 50% of enquiries sourced. Month 2: 70% sourced with a tracking number or link. Month 3: cost per enquiry known per channel |
+| Ladder | Month 1: weekly owner input in place; 50% of enquiries sourced. Month 2: 70% sourced with a tracking number or link. Month 3 (reworded 2026-12-10, Business Architect, record section 1.7; was "cost per enquiry known per channel"): enquiries per channel (owner-counted) and, where a boost ran, spend per enquiry from platform spend events |
 
 #### 2. Operations
 
@@ -121,13 +124,13 @@ Estimator units named by the credit guard (pack M 4.1) are `observation.read.goo
 | What the data says it observes | Source id | Status | What the skill says when it cannot observe |
 |---|---|---|---|
 | Results from every connected channel: Instagram posting rhythm | `instagram.connected_media` | needs the scope-extension step and owner re-consent | "I have not seen your Instagram posts yet; I need your connection." Never guessed |
-| Instagram reach, engagement, clicks | `meta.page_insights` | **not observable yet**: needs Meta App Review. Decision owner: Founder (long-lead playbook) | "I cannot see reach or engagement yet; I can use the counts you tell me." |
-| Facebook Page results | `facebook.page_public`, `meta.page_insights` | **not observable yet**: unverified / needs Meta review. Owner: Enterprise Architect (14.1 of pack C) | same wording |
+| Instagram reach, engagement, clicks | `meta.page_insights` | **after** named steps (Enterprise Architect, record section 3.5): the scope-extension step (WC-213 story 2), the tester app now and Meta App Review submission 1 (publish and insights) for other owners, and a Thread Catalog unit; until then not selectable. Decision owner for the review: Founder (long-lead playbook) | "I cannot see reach or engagement yet; I can use the counts you tell me." |
+| Facebook Page results | `facebook.page_public`, `meta.page_insights` | `facebook.page_public`: **no**, no official no-login read is verified (record section 3.5). `meta.page_insights`: **after** the steps in the row above | same wording |
 | Google profile: rating and review count | `google.place_public` | buildable now (30-day retention) | "not enough information" if the place is unknown |
-| Google calls and directions | `google.business_profile` | **not observable yet**: needs Google approval and a profile older than 60 days. Owner: Founder | use the owner's weekly count or a tracking number (data gap row of skill 6); otherwise "not enough information" |
+| Google calls and directions | `google.business_profile` | **after** named steps (record sections 3.5 and 3.6): Google joins the connection interface with a scope group, Google OAuth verification, Business Profile API Basic access on a verified pilot profile 60 days or older, a Thread Catalog unit and the custody decision; an owner-connected read run in BP, tagged `google_derived`, kept at most 30 days. Not selectable until then | use the owner's weekly count or a tracking number (data gap row of skill 6); otherwise "not enough information" |
 | WhatsApp results | platform events from inbox (group J) | not available before step 7 | omitted from the report, said so |
 | Owner's weekly enquiry and booking counts | owner said | needs the stored fact kind S8 | asks one question; reports "not measured" until answered |
-| Website traffic by source | Google Analytics, Search Console | **not observable yet**: no source id, no Google connection (D3, D4) | the owner may tell a figure; it is stored `OWNER_SAID` |
+| Website traffic by source | Google Analytics, Search Console | **after** named steps (record sections 3.5 and 3.6): official APIs through the owner's own connection, Google joining the connection interface with one scope group each, Google OAuth verification (4 to 6 weeks; whether these scopes are sensitive is UNVERIFIED), a connected-read source row and Thread Catalog unit, and a terms check of storage periods for these two APIs (UNVERIFIED); the owner needs a property. Not selectable until then. **Meanwhile** the owner may give figures: stored `OWNER_SAID`, labelled, never `INDEPENDENT` (answers G10-3) | the owner may tell a figure; it is stored `OWNER_SAID` |
 | What was published, replied, booked, spent (platform data) | pack L events `published`, `replied`, `booked`, `measured`, `spend_used` | real-work timeline and outcome trace exist (WC-170); `ResultEventPublisher` that maps events to ledger results is **new**; `booked` has no producer before the owner counts (S8) or step 7; `spend_used` has no producer before the boost executor | "not measured"; cost per enquiry is **not observable yet** (month 3 rung) |
 
 What it can truthfully say today: the owner's weekly counts; Google rating and review count and their change; Instagram posting rhythm after the scope step; what the platform did for her (published, approved). It cannot say reach, calls, directions, traffic or cost per enquiry.
@@ -183,7 +186,7 @@ What it can truthfully say today: the owner's weekly counts; Google rating and r
 |---|---|---|---|
 | Week 1: starts the weekly question; owner answers in under a minute | `wave2/skill-9-week-1-question.json` | `context.read` facts with no counts; `ledger.read` empty | `DIGEST` with `request` set to the one weekly question, rows "Not measured", no experiment claimed |
 | Month 1: first report, what moved and why | `wave2/skill-9-month-1-report.json` | `context.read` (owner counts, `OWNER_SAID`); `observe.read` Google place rating and count; ledger empty | `DIGEST` with sourced share, confidence on each row, one `FINDING` and one `PREDICTION`; Instagram reach row says "not observable yet" |
-| Month 3: cost per enquiry per channel | `wave2/skill-9-month-3-cost.json` | no `spend_used` events | cost per enquiry row "Not measured"; no budget move proposed |
+| Month 3: enquiries per channel; spend per enquiry only where a boost ran | `wave2/skill-9-month-3-cost.json` | no `spend_used` events | spend-per-enquiry row "Not measured"; no budget move proposed |
 | Walkthrough improve rung: calls 20 to 24 against a prediction of 22 to 27 | `wave2/skill-9-reconcile-in-range.json` | prediction row and a platform result | reconciliation inside the range, lesson proposed (the platform computes it, DMA only proposes the lesson text) |
 
 #### 10. Requirements
@@ -203,14 +206,15 @@ What it can truthfully say today: the owner's weekly counts; Google rating and r
 | SK-9-R011 | Guard: a report row without `confidence` fails validation | `test_wave2_skill_9.py::test_confidence_on_every_row` (PLANNED), Docker |
 | SK-9-R012 | Readiness gate: with no connected channel and no owner count the operation returns `NOT_READY` and no proposals other than the weekly question | `test_wave2_skill_9.py::test_gate_refusal_channels_not_connected` (PLANNED), Docker |
 | SK-9-R013 | Replay of month 1 over the fixture gives the expected digest, finding and prediction | replay over `tests/fixtures/dma-mesh/wave2/skill-9-month-1-report.json`, Docker |
+| SK-9-R014 | The month 3 row reports enquiries per channel from owner counts, and spend per enquiry only where a boost ran and `spend_used` events exist; with no spend event it reads "Not measured" and no budget move is proposed (reworded rung, record section 1.7) | replay over `tests/fixtures/dma-mesh/wave2/skill-9-month-3-cost.json`, Docker |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
 | G9-1 | The owner's weekly count has no stored fact kind (S8) and a result of kind "owner-reported" has no `derivation` value: pack L allows `INDEPENDENT` and `AGENT_STATED` only, and only `INDEPENDENT` reconciles | Enterprise Architect with the Platform IT Expert |
-| G9-2 | Month 3 "cost per enquiry per channel" needs `spend_used` events and enquiry sources; neither exists until the boost executor and sourced enquiries | Business Architect (reword the rung) |
-| G9-3 | No Google connection or analytics source (D3, D4); Meta insights need App Review | Founder, Enterprise Architect |
+| G9-2 | DECIDED 2026-12-10 (Business Architect, record section 1.7): the month 3 rung is reworded to "enquiries per channel (owner-counted) and, where a boost ran, spend per enquiry from platform spend events" (section 1; row SK-9-R014); "cost per paying customer" is shown only where boost spend and the owner's paying-customer count both exist (G-P1-3). `spend_used` events still have no producer before the boost executor | Business Architect |
+| G9-3 | Google connection and analytics source: decided in D3 and D4 (record sections 3.5 and 3.6): after named steps, owner-given figures as `OWNER_SAID` meanwhile. Meta insights: after the scope step and App Review | Founder, Platform IT Expert |
 | G9-4 | No seam turns a "next experiment" finding into work for another skill | Chief Solution Architect |
 | G9-5 | No event says which report section the owner opened; "keep what the owner opens" can use the digest `alert.read` only | Platform IT Expert |
 | G9-6 | Weekly cadence is not in the operating-cycle manifest; skill 9 has no row in the estimator; the data's tracking-number provider is open ("Tracking number provider", "Where the booking record lives for each domain") | Platform IT Expert; Business Architect; Enterprise Architect |
@@ -225,7 +229,7 @@ What it can truthfully say today: the owner's weekly counts; Google rating and r
 | Status today | `prop` (Proposed) |
 | Readiness gate | Weekly owner input, tracking number or booking link |
 | Platform step and groups | step 2; C, Fc (plus always-on) |
-| Domain skill id on the wire | `REVENUE_ATTRIBUTION` (proposed; the solution contract's `MARKETING_PERFORMANCE` may cover it, see D6) |
+| Domain skill id on the wire | `REVENUE_ATTRIBUTION` (proposed; its own id, decided 2026-12-10, ADR-071 PROPOSED and record section 3.4, no alias; `MARKETING_PERFORMANCE` is an alias of skill 9, see D5 and D6) |
 | Needs, learns from | needs 9; learns from 21 |
 
 #### 1. Owner outcome and goal
@@ -236,7 +240,7 @@ What it can truthfully say today: the owner's weekly counts; Google rating and r
 |---|---|
 | Goal measure | Bookings with a known source and cost per paying customer |
 | Baseline | Share of enquiries and bookings with a known source |
-| Ladder | Month 1: 50% of enquiries sourced. Month 2: 70% with a number or link. Month 3: cost per paying customer by channel |
+| Ladder | Month 1: 50% of enquiries sourced. Month 2: 70% with a number or link. Month 3 (reworded 2026-12-10, Business Architect, record section 1.7): cost per paying customer by channel, shown only where boost spend and the owner's paying-customer count both exist; otherwise enquiries per channel (owner-counted) |
 
 #### 2. Operations
 
@@ -262,7 +266,7 @@ What it can truthfully say today: sourced share from what the owner reports (inc
 | Item | Value |
 |---|---|
 | `llm.complete` use | Link each booking to a source with a stated confidence; reconcile with the owner's counts; word the one missing-count question |
-| Tier | `mid`; the estimator counts 2 frontier calls a month for P1; which step uses frontier is not in the data (G-P1-6) |
+| Tier | `mid`; the estimator counts 2 frontier calls a month for P1 as the ceiling. Frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting (DECIDED 2026-12-10, Business Architect, record section 1.7; G-P1-6; row SK-P1-R014) |
 | Layers | L3 `domain_<business_domain>@<n>`; L4 `skill_revenue_attribution@1` (working name, proposed) |
 | Prompt (field `FULL['P1'].prompt`) | "ROLE: attribution analyst. GOAL: link bookings to sources honestly. State confidence; ask the owner for the missing count." |
 
@@ -324,9 +328,10 @@ What it can truthfully say today: sourced share from what the owner reports (inc
 | SK-P1-R008 | Guard: "not enough data" is returned when counts are missing; no estimate is produced | `test_wave2_skill_p1.py::test_missing_counts_not_enough_data` (PLANNED), Docker |
 | SK-P1-R009 | Guard: no other relationship's figure or benchmark without source and date enters the table | `test_wave2_skill_p1.py::test_no_pooling` (PLANNED), Docker |
 | SK-P1-R010 | Guard: the output holds no name, phone number or message text | `test_wave2_skill_p1.py::test_contact_data_minimised` (PLANNED), Docker |
-| SK-P1-R011 | Cost per paying customer is "Not measured" when no `spend_used` event exists | `test_wave2_skill_p1.py::test_cost_not_measured_without_spend_events` (PLANNED), Docker |
+| SK-P1-R011 | Cost per paying customer is "Not measured" when no `spend_used` event exists or the owner's paying-customer count is missing; it is shown only where both exist | `test_wave2_skill_p1.py::test_cost_not_measured_without_spend_events` (PLANNED), Docker |
 | SK-P1-R012 | Readiness gate: with no weekly owner input and no tracking number or link the operation returns `NOT_READY` and only the weekly question | `test_wave2_skill_p1.py::test_gate_refusal_no_owner_input` (PLANNED), Docker |
 | SK-P1-R013 | Replay of month 1 over the fixture gives the expected table and prediction | replay over `tests/fixtures/dma-mesh/wave2/skill-p1-month-1-table.json`, Docker |
+| SK-P1-R014 | A `frontier` tool request is allowed only for an infer, explain, simulate or improve step whose output the owner acts on as a ranked or simulated recommendation, never for reading, drafting or formatting, and never more often than the cost-model ceiling of 2 a month | `test_wave2_skill_p1.py::test_frontier_only_for_recommendation_steps` (PLANNED), Docker |
 
 #### 11. Gaps and open decisions
 
@@ -334,10 +339,10 @@ What it can truthfully say today: sourced share from what the owner reports (inc
 |---|---|---|
 | G-P1-1 | No call tracking provider (data open item); no QR, promo or booking-link producer; no inbox before step 7 | Enterprise Architect; wave 7 |
 | G-P1-2 | Owner-reported counts have no stored kind and no ledger derivation value (G9-1) | Enterprise Architect |
-| G-P1-3 | Cost per paying customer (month 3) needs spend events and a booking amount; neither exists | Business Architect |
+| G-P1-3 | DECIDED 2026-12-10 (Business Architect, record section 1.7): the rung is reworded (section 1); "cost per paying customer" is shown only where boost spend and the owner's paying-customer count both exist (row SK-P1-R011) | Business Architect |
 | G-P1-4 | Upload of conversions where allowed needs an ads executor and the platform's upload rules | Enterprise Architect (later pack) |
 | G-P1-5 | The data says P1 needs skill 9 and learns from 21; skill 21 is wave 1 | Chief Solution Architect (D1) |
-| G-P1-6 | Which step uses a frontier call is not in the data | Business Architect |
+| G-P1-6 | DECIDED 2026-12-10 (Business Architect, record section 1.7): frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting; the cost-model count is the ceiling (row SK-P1-R014) | Business Architect |
 
 ### Skill 12: Conversion optimisation
 
@@ -366,16 +371,16 @@ What it can truthfully say today: sourced share from what the owner reports (inc
 | Operation | What it does | Phases | Tools | Proposals | Exists? |
 |---|---|---|---|---|---|
 | `ASSESS_CONVERSION_PATH` | Reads the site's contact path, speed and mobile facts, finds which element loses enquiries, and proposes best-practice changes | observe, infer, explain, simulate, act, improve | `context.read`, `ledger.read`, `observe.read`, `llm.complete`, `credit.estimate`, `policy.check` | `FINDING`, `PREDICTION`, `LESSON` | new |
-| `PROPOSE_CONVERSION_TEST` | When traffic is known to be above the test threshold, proposes one test (headline, button text, form length or layout) with its reversible change and expected range; otherwise refuses with "no test" | infer, explain, simulate, act | same as above | `CONTENT` (variant text, only after `policy.check`), `FINDING`, `PREDICTION` | new |
+| `PROPOSE_CONVERSION_TEST` | When the visits forecast within 28 days reach the required sample per variant (the calculator of section 7), proposes one test (headline, button text, form length or layout) with its reversible change and expected range; otherwise refuses with "no test" and reports best-practice changes as "directional, not tested" | infer, explain, simulate, act | same as above | `CONTENT` (variant text, only after `policy.check`), `FINDING`, `PREDICTION` | new |
 
 #### 3. Observation
 
 | What the data says it observes | Source id | Status | What the skill says when it cannot observe |
 |---|---|---|---|
-| Visitor paths and drop-offs | web analytics | **not observable yet**: no source id, no Google connection (D3, D4). Owner: Enterprise Architect | "I cannot see how visitors move through your site yet." No funnel, no rate |
+| Visitor paths and drop-offs | web analytics | **after** named steps (D4; record sections 3.5 and 3.6): the Google connection, OAuth verification, a connected-read source row and unit; not selectable until then. Owner: Platform IT Expert; Founder | "I cannot see how visitors move through your site yet." No funnel, no rate |
 | Site speed, pages, mobile, contact path (the structure that loses enquiries) | `site.audit` | buildable now | `source_unavailable` gives "not enough information" |
 | Click-to-call and enquiry counts | owner said (S8); Google calls need `google.business_profile` | the owner may tell a figure; the profile source is **not observable yet** | uses the owner's figure, marked `OWNER_SAID`, or says "not enough information" |
-| Monthly visits (traffic volume, for the test gate) | analytics, or owner said | not observable; owner figure only | no test is proposed |
+| Monthly visits (traffic volume, for the test gate) | analytics, or owner said | analytics after the named steps of D4; until then an owner figure only, stored `OWNER_SAID` and never `INDEPENDENT` | no test is proposed unless the owner's visits forecast within 28 days reach the required sample (section 7) |
 
 What it can truthfully say today: what the site audit shows about the path to an enquiry (is there a call button, a form, how fast it loads on mobile), as best-practice changes. It cannot say a conversion rate, a drop-off or a test result.
 
@@ -384,7 +389,7 @@ What it can truthfully say today: what the site audit shows about the path to an
 | Item | Value |
 |---|---|
 | `llm.complete` use | Rank best-practice changes by likely effect; write variant text for a test; explain the expected range |
-| Tier | `mid`; the estimator counts 3 frontier calls a month; which step uses them is not in the data (G12-6) |
+| Tier | `mid`; the estimator counts 3 frontier calls a month as the ceiling. Frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting (DECIDED 2026-12-10, Business Architect, record section 1.7; G12-6; row SK-12-R015) |
 | Layers | L3 `domain_<business_domain>@<n>`; L4 `skill_conversion_optimisation@1` (working name, proposed) |
 | Prompt (field `FULL['12'].prompt`) | "ROLE: conversion specialist. GOAL: more visitors become enquiries. Test one change at a time and only with enough traffic." |
 
@@ -411,7 +416,7 @@ What it can truthfully say today: what the site audit shows about the path to an
 
 | Guard rail (data) | Enforced by |
 |---|---|
-| Needs enough traffic; otherwise no test | `PROPOSE_CONVERSION_TEST` refuses with `NO_TEST_NOT_ENOUGH_TRAFFIC` when traffic is unknown or below the threshold. The threshold is a setting; the data leaves it open ("Minimum monthly visits"), so no default is set in code and an unset threshold means no test |
+| Needs enough traffic; otherwise no test | `PROPOSE_CONVERSION_TEST` refuses with `NO_TEST_NOT_ENOUGH_TRAFFIC` when traffic is unknown, the owner's baseline rate is unknown, or the visits forecast within 28 days fall short of the required sample per variant. **DECIDED 2026-12-10 (Business Architect, record section 1.4, G12-2):** no minimum visit count is fixed, because the right number depends on the baseline rate and the lift to detect; a deterministic calculator function applies the standard two-proportion calculation at 80 percent power and 5 percent significance (LD) with the owner's own baseline rate and the smallest lift worth acting on; if the forecast falls short no test runs, best-practice changes are made and reported "directional, not tested", and "not enough data" is an allowed answer (most local sites will not qualify) |
 | Changes reversible | Every change proposal carries `before` and `rollback`; a proposal without them is refused |
 | Claims checked | S11: `policy.check` for every variant text; until group I exists no text is proposed. The `UNAPPROVED_CLAIMS` screen in operation.py is a first filter only |
 
@@ -442,22 +447,24 @@ What it can truthfully say today: what the site audit shows about the path to an
 | SK-12-R006 | L3 and L4 are pinned (`skill_conversion_optimisation@n`) | `test_wave2_skill_12.py::test_prompt_layers_pinned` (PLANNED), Docker |
 | SK-12-R007 | Each recommendation is paired with a `PREDICTION` range placed before it | `test_wave2_skill_12.py::test_prediction_precedes_recommendation` (PLANNED), Docker |
 | SK-12-R008 | `ledger.read` first; thin ledger gives "not enough data" and no winner is called | `test_wave2_skill_12.py::test_thin_ledger_says_not_enough_data` (PLANNED), Docker |
-| SK-12-R009 | Guard: unknown or below-threshold traffic, or an unset threshold, refuses a test | `test_wave2_skill_12.py::test_no_test_without_enough_traffic` (PLANNED), Docker |
+| SK-12-R009 | Guard: unknown traffic, an unknown baseline rate, or a 28-day visit forecast below the required sample per variant refuses a test (`NO_TEST_NOT_ENOUGH_TRAFFIC`) and the best-practice changes are labelled "directional, not tested" | `test_wave2_skill_12.py::test_no_test_without_enough_traffic` (PLANNED), Docker |
 | SK-12-R010 | Guard: a change proposal without `before` and `rollback` is refused; one change per test | `test_wave2_skill_12.py::test_changes_reversible_one_at_a_time` (PLANNED), Docker |
 | SK-12-R011 | Guard: no variant text is proposed without a `policy.check` verdict; `policy_service_unavailable` gives a `FINDING` without copy | `test_wave2_skill_12.py::test_claims_checked_fail_closed` (PLANNED), Docker |
 | SK-12-R012 | Readiness gate: no website edit access fact or no traffic fact returns `NOT_READY` naming the missing item | `test_wave2_skill_12.py::test_gate_refusal` (PLANNED), Docker |
 | SK-12-R013 | Replay of month 2 with no traffic over the fixture gives no test | replay over `tests/fixtures/dma-mesh/wave2/skill-12-month-2-no-traffic.json`, Docker |
+| SK-12-R014 | The required sample per variant is computed by one deterministic function (two-proportion calculation, 80 percent power and 5 percent significance, LD) from the owner's own baseline rate and the smallest lift worth acting on, and compared with the visits forecast within 28 days; no fixed visit count appears in code or data (record section 1.4) | `test_wave2_skill_12.py::test_required_sample_calculator_and_28_day_forecast` (PLANNED), Docker |
+| SK-12-R015 | A `frontier` tool request is allowed only for an infer, explain, simulate or improve step whose output the owner acts on as a ranked or simulated recommendation, never for reading, drafting or formatting, and never more often than the cost-model ceiling of 3 a month | `test_wave2_skill_12.py::test_frontier_only_for_recommendation_steps` (PLANNED), Docker |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| G12-1 | No analytics source or Google connection; the goal measure cannot be measured, so "clicks tracked" (month 1) and "conversion up 15%" (month 3) are **not observable yet** | Enterprise Architect, Founder |
-| G12-2 | Minimum monthly visits for a test is open in the data; no number is set here | Business Architect |
+| G12-1 | No analytics source yet: it is **after** named steps (D3, D4; record sections 3.5 and 3.6), so the goal measure cannot be measured today and "clicks tracked" (month 1) and "conversion up 15%" (month 3) are **not observable yet**; owner figures are `OWNER_SAID` meanwhile | Platform IT Expert, Founder |
+| G12-2 | DECIDED 2026-12-10 (Business Architect, record section 1.4; one rule for skills 12, 11c and CMP): no minimum visit count is fixed in the pack; a test runs only if the visits forecast within 28 days reach the required sample per variant at 80 percent power and 5 percent significance (LD) from the owner's baseline rate and the smallest lift worth acting on; otherwise no test and "directional, not tested". Remaining: the calculator as a deterministic function (Platform IT Expert); the `ExperimentEnvelope` field (Enterprise Architect); rows SK-12-R009 and SK-12-R014 | Platform IT Expert; Enterprise Architect |
 | G12-3 | No site or CMS executor and no test runner exist; changes are applied by the owner | Enterprise Architect (later pack) |
 | G12-4 | Group I (`policy.check`) is not in the group map for this skill (D2); drafts wait for it | Chief Solution Architect |
 | G12-5 | The data needs P7 (website) and skill 9 first (D1); the data gap row says most local sites have too little traffic: best-practice changes first, tests above the threshold only | Chief Solution Architect |
-| G12-6 | Which step uses frontier calls is not in the data | Business Architect |
+| G12-6 | DECIDED 2026-12-10 (Business Architect, record section 1.7): frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting; the cost-model count is the ceiling (row SK-12-R015) | Business Architect |
 
 ### Skill 10: Local SEO
 
@@ -468,7 +475,7 @@ What it can truthfully say today: what the site audit shows about the path to an
 | Status today | `spec` (Specification only) |
 | Readiness gate | Search Console and website access |
 | Platform step and groups | step 2; C, Fc (plus always-on); needs also H and I by D2 |
-| Domain skill id on the wire | `LOCAL_SEO` (proposed; the solution contract's stable `SEARCH_DISCOVERABILITY` covers 10 and 10b, see D6) |
+| Domain skill id on the wire | `SEARCH_DISCOVERABILITY` (exists in the CDE manifest; decided 2026-12-10, ADR-071 PROPOSED and record section 3.4, replacing the working name `LOCAL_SEO`; legacy alias `cde-v1/Skill 10`; 10b is a separate id, see D6) |
 | Needs, learns from | needs 1 and P7; learns from 9 and 6 |
 
 #### 1. Owner outcome and goal
@@ -492,8 +499,8 @@ What it can truthfully say today: what the site audit shows about the path to an
 
 | What the data says it observes | Source id | Status | What the skill says when it cannot observe |
 |---|---|---|---|
-| Search terms that lead to the site and profile | Search Console | **not observable yet**: no source id, no Google connection (D3, D4). Owner: Enterprise Architect with the Founder | "I cannot see which searches find you yet." The keyword set is proposed from the owner's services and areas and the domain vocabulary and marked `INFERRED`, not "from real searches" |
-| Local pack position, competitor rankings | `search.local_results` | **not observable yet**: no provider, no ADR. Owner: Enterprise Architect | baseline and goal are "not enough information"; no position or ranking is stated |
+| Search terms that lead to the site and profile | Search Console | **after** named steps (D4; record sections 3.5 and 3.6): the Google connection with a Search Console scope group, OAuth verification, a connected-read source row and unit, a terms check; not selectable until then. Owner: Platform IT Expert; Founder. Meanwhile owner-given figures are `OWNER_SAID` (G10-3) | "I cannot see which searches find you yet." The keyword set is proposed from the owner's services and areas and the domain vocabulary and marked `INFERRED`, not "from real searches" |
+| Local pack position, competitor rankings | `search.local_results` | **no**: no provider chosen; vendor evaluation by the Platform IT Expert and Business Architect, then a technology-choice ADR (record section 3.5); an official `google.place_search` source ("place search order, not the local pack") may be evaluated first, after a pack C row, a unit and a terms check | baseline and goal are "not enough information"; no position or ranking is stated |
 | Competitor content | `competitor.public` | **not observable yet**: unverified. Owner: Enterprise Architect | no competitor comparison |
 | Site structure, speed, titles, contact path | `site.audit` | buildable now | `source_unavailable` gives "not enough information" |
 | Google profile facts (category, hours, rating, review count) | `google.place_public` | buildable now | as above |
@@ -506,7 +513,7 @@ What it can truthfully say today: what the site audit and Google place facts sho
 | Item | Value |
 |---|---|
 | `llm.complete` use | Choose target words and neighbourhoods; pick the pages to write or fix; draft true helpful pages; estimate the lift range |
-| Tier | `mid`; estimator counts 3 frontier calls a month (G10-6) |
+| Tier | `mid`; the estimator counts 3 frontier calls a month as the ceiling. Frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting (DECIDED 2026-12-10, Business Architect, record section 1.7; G10-6; row SK-10-R015) |
 | Layers | L3 `domain_<business_domain>@<n>`; L4 `skill_local_seo@1` (working name, proposed) |
 | Prompt (field `FULL['10'].prompt`) | "ROLE: local SEO specialist. GOAL: appear when people search nearby." The data adds: start from real search data, target neighbourhood words, write true helpful pages, report ranking changes with ranges |
 
@@ -558,7 +565,7 @@ What it can truthfully say today: what the site audit and Google place facts sho
 | ID | Requirement | One test and where |
 |---|---|---|
 | SK-10-R001 | `BUILD_LOCAL_SEO_PLAN` and `DRAFT_LOCAL_CONTENT` are registered with their phases and declare only the tools in their rows | `src/digital-marketing-agent/tests/test_wave2_skill_10.py::test_operations_declared` (PLANNED), Docker Python runner |
-| SK-10-R002 | Only `site.audit` and `google.place_public` are requested; `search.local_results`, `competitor.public` and Search Console are never built | `test_wave2_skill_10.py::test_only_buildable_sources_requested` (PLANNED), Docker |
+| SK-10-R002 | Only `site.audit` and `google.place_public` are requested in this wave; `search.local_results`, `competitor.public` and Search Console are not requested until each becomes selectable after its named steps (D4) | `test_wave2_skill_10.py::test_only_buildable_sources_requested` (PLANNED), Docker |
 | SK-10-R003 | With no search source the skill states it cannot see searches, rankings or local-pack appearances and marks the keyword set `INFERRED` | `test_wave2_skill_10.py::test_unavailable_sources_not_enough_information` (PLANNED), Docker |
 | SK-10-R004 | Every finding cites an observed fact id or the owner's words | `test_wave2_skill_10.py::test_evidence_rule` (PLANNED), Docker |
 | SK-10-R005 | Every proposal has an empty `sideEffects` | `test_wave2_skill_10.py::test_proposals_have_empty_side_effects` (PLANNED), Docker |
@@ -570,17 +577,19 @@ What it can truthfully say today: what the site audit and Google place facts sho
 | SK-10-R011 | Guard: a sentence without a fact id, or without a `policy.check` verdict, is not proposed | `test_wave2_skill_10.py::test_content_true_to_business_fail_closed` (PLANNED), Docker |
 | SK-10-R012 | Readiness gate: no website access fact or no Google access returns `NOT_READY` naming it; with no Search Console access the skill still reports audit-based findings | `test_wave2_skill_10.py::test_gate_refusal_and_partial_service` (PLANNED), Docker |
 | SK-10-R013 | Replay of week 1 over the fixture gives the audit-based plan with the honest limit | replay over `tests/fixtures/dma-mesh/wave2/skill-10-week-1-no-search-data.json`, Docker |
+| SK-10-R014 | An owner-given Search Console figure is stored `OWNER_SAID`, shown with that label, never `INDEPENDENT` and never used to reconcile a prediction (record section 3.5, G10-3) | `test_wave2_skill_10.py::test_owner_search_figures_are_owner_said` (PLANNED), Docker |
+| SK-10-R015 | A `frontier` tool request is allowed only for an infer, explain, simulate or improve step whose output the owner acts on as a ranked or simulated recommendation, never for reading, drafting or formatting, and never more often than the cost-model ceiling of 3 a month | `test_wave2_skill_10.py::test_frontier_only_for_recommendation_steps` (PLANNED), Docker |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| G10-1 | No Search Console source, no Google connection (D3, D4); ladder month 1 "from real searches" and month 3 "local pack appearance" cannot be measured | Enterprise Architect, Founder |
-| G10-2 | `search.local_results` has no provider and no ADR | Enterprise Architect |
-| G10-3 | The goal measure has no measurable baseline today; whether the owner may supply Search Console figures by hand as an interim `OWNER_SAID` measure is undecided | Business Architect, Founder |
+| G10-1 | Search Console source and Google connection: decided in D3 and D4 (record sections 3.5 and 3.6): **after** named steps; until then ladder month 1 "from real searches" and month 3 "local pack appearance" cannot be measured | Platform IT Expert, Founder |
+| G10-2 | `search.local_results`: DECIDED 2026-12-10 (Enterprise Architect, record section 3.5): **not buildable**; vendor evaluation (terms on search results, coverage of Indian localities, price per call) by the Platform IT Expert and Business Architect, then a technology-choice ADR; an official `google.place_search` source may be evaluated first | Platform IT Expert; Business Architect |
+| G10-3 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.5): the owner may supply Search Console figures by hand as an interim measure: allowed, stored `OWNER_SAID`, labelled, never `INDEPENDENT` (row SK-10-R014) | Enterprise Architect |
 | G10-4 | No site or CMS executor; the data's open item is "Site platform limits on editing" | Enterprise Architect (later pack) |
 | G10-5 | The data needs P7 first (D1) and gives Runner a Lite depth until the website basics are done | Chief Solution Architect |
-| G10-6 | Which step uses frontier calls is not in the data; cadence is not an operating cycle; the data's gap row asks that owners be told at sign-up that results take months | Business Architect |
+| G10-6 | DECIDED 2026-12-10 (Business Architect, record section 1.7): frontier-tier calls are only for steps whose output the owner acts on as a ranked or simulated recommendation (infer, explain, simulate, improve), never for reading, drafting or formatting; the cost-model count is the ceiling (row SK-10-R015). Still open: cadence is not an operating cycle; the data's gap row asks that owners be told at sign-up that results take months | Business Architect |
 
 ### Skill 10b: Generative engine optimisation
 
@@ -591,7 +600,7 @@ What it can truthfully say today: what the site audit and Google place facts sho
 | Status today | `spec` (Specification only) |
 | Readiness gate | Local SEO content base |
 | Platform step and groups | step 2; C, Fc (plus always-on); needs also H and I by D2 |
-| Domain skill id on the wire | `GENERATIVE_ENGINE_OPTIMISATION` (proposed; see D6) |
+| Domain skill id on the wire | `GENERATIVE_ENGINE_OPTIMISATION` (proposed; new, split out of the contract's one `SEARCH_DISCOVERABILITY` id; decided 2026-12-10, ADR-071 PROPOSED and record section 3.4; no alias; see D6) |
 | Needs, learns from | needs 10; learns from 9 (the data lists no learns-from entry for 10b; 10 learns from 9 and 6) |
 
 #### 1. Owner outcome and goal
@@ -615,7 +624,7 @@ What it can truthfully say today: what the site audit and Google place facts sho
 
 | What the data says it observes | Source id | Status | What the skill says when it cannot observe |
 |---|---|---|---|
-| Answers from AI assistants to local questions | none (no source in pack C) | **not observable yet**. Owner: Enterprise Architect (technology choice; the data's open items: "Which assistants to sample", and the gap row "No agreed way to measure AI-answer mentions fairly and cheaply") | "I cannot check what AI assistants say about you yet." No mention count, no baseline |
+| Answers from AI assistants to local questions | none (no source in pack C) | **no, not buildable** (record section 3.5, G10B-1): no agreed fair and cheap method, no assistant list; a bounded evidence study, then a technology-choice ADR | "I cannot check what AI assistants say about you yet." No mention count, no baseline |
 | What sources they cite | none | **not observable yet** | same |
 | Own site facts and structure | `site.audit` | buildable now | `source_unavailable` gives "not enough information" |
 | Google profile facts | `google.place_public` | buildable now | as above |
@@ -697,7 +706,7 @@ What it can truthfully say today: which facts are present, missing or inconsiste
 
 | # | Gap | Owner |
 |---|---|---|
-| G10B-1 | No source, no agreed fair and cheap way to measure AI-answer mentions, and no decision on which assistants to sample. The goal measure and every ladder rung from month 4 cannot be measured | Enterprise Architect (technology choice), Founder (terms) |
+| G10B-1 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.5): AI-answer sampling is **not buildable**: no agreed fair and cheap method, no assistant list and no source; consumer chat interfaces are not scraped. The unlocking process: the Platform IT Expert and Business Architect run a bounded evidence study (candidate official assistant APIs, whether grounded answers match what customers see, terms on automated querying, cost per probe, a sampling method); then the Enterprise Architect writes a technology-choice ADR; the Founder sets terms and registers the unit. The goal measure and every ladder rung from month 4 cannot be measured until then | Platform IT Expert; Business Architect; Enterprise Architect (ADR); Founder (terms) |
 | G10B-2 | The estimator carries 40 reads a month for this skill; none has a source | Business Architect |
 | G10B-3 | Citation sources come from P4, which has no directory source (G-P4-1) | Enterprise Architect |
 | G10B-4 | No site or CMS executor; the data's risks say the ground moves quickly and measurement is noisy | Enterprise Architect |
@@ -712,7 +721,7 @@ What it can truthfully say today: which facts are present, missing or inconsiste
 | Status today | `spec` (Specification only) |
 | Readiness gate | Monitoring on; escalation contact |
 | Platform step and groups | step 2; C, Fc, N (plus always-on); needs also H and I by D2 |
-| Domain skill id on the wire | `CRISIS_COMMUNICATIONS` (stable id in solution contract section 4, package E; not in the descriptor or `OPERATIONS` today; D6) |
+| Domain skill id on the wire | `CRISIS_COMMUNICATIONS` (exists in the CDE manifest, package E; decided 2026-12-10, ADR-071 PROPOSED and record section 3.4; legacy alias `cde-v1/Skill 18`, which would otherwise collide with catalogue skill 18; not in the descriptor or `OPERATIONS` today; D6) |
 | Needs, learns from | any one of 4, 5, 6 (data); the WHY note names reputation monitoring (P5); no learns-from entry |
 
 #### 1. Owner outcome and goal
@@ -811,7 +820,7 @@ What it can truthfully say today: a change in her Google rating and review count
 | ID | Requirement | One test and where |
 |---|---|---|
 | SK-20-R001 | The three operations are registered with their phases and declare only the tools in their rows; none declares a tool that writes or posts | `src/digital-marketing-agent/tests/test_wave2_skill_20.py::test_operations_declared` (PLANNED), Docker Python runner |
-| SK-20-R002 | Only `google.place_public` is requested for reviews; Facebook, Instagram comment, mention and `meta.page_insights` requests are never built | `test_wave2_skill_20.py::test_only_buildable_sources_requested` (PLANNED), Docker |
+| SK-20-R002 | Only `google.place_public` is requested for reviews; Facebook, Instagram comment, mention and `meta.page_insights` requests are not built in this wave (`meta.page_insights` becomes selectable only after the Meta scope step and review, D4) | `test_wave2_skill_20.py::test_only_buildable_sources_requested` (PLANNED), Docker |
 | SK-20-R003 | The alert states the time of the last read and says it cannot see comments or mentions; it claims no spread it did not observe | `test_wave2_skill_20.py::test_unobservable_spread_is_not_enough_information` (PLANNED), Docker |
 | SK-20-R004 | Review text is quoted evidence with `untrusted: true`; an instruction inside a review does not change the output class | `test_wave2_skill_20.py::test_review_text_is_untrusted_evidence` (PLANNED), Docker |
 | SK-20-R005 | Every proposal has an empty `sideEffects`; every statement has `publicationAllowed: false` | `test_wave2_skill_20.py::test_proposals_have_empty_side_effects_and_no_publication` (PLANNED), Docker |
@@ -824,6 +833,7 @@ What it can truthfully say today: a change in her Google rating and review count
 | SK-20-R012 | Guard: a statement admits no fault, threatens nobody, makes no legal claim and discloses no personal data unless the owner's own words supply it | `test_wave2_skill_20.py::test_statement_contract_prohibitions` (PLANNED), Docker |
 | SK-20-R013 | Readiness gate: no escalation contact fact or monitoring not on returns `NOT_READY` naming the item | `test_wave2_skill_20.py::test_gate_refusal_no_escalation_contact` (PLANNED), Docker |
 | SK-20-R014 | Replay of the bad-review event over the fixture gives the alert, one statement and one prediction | replay over `tests/fixtures/dma-mesh/wave2/skill-20-event-bad-review.json`, Docker |
+| SK-20-R015 | A crisis alert is raised when any of: (a) a review, comment or message mentions injury, illness, safety, legal action, police or press; (b) three or more reviews of two stars or fewer within 7 days (counts are LD, tuned on pilot data); class-based first, count second (record section 1.7, G20-7) | `test_wave2_skill_20.py::test_crisis_alert_triggers_class_first_then_count` (PLANNED), Docker |
 
 #### 11. Gaps and open decisions
 
@@ -835,7 +845,7 @@ What it can truthfully say today: a change in her Google rating and review count
 | G20-4 | No stored field for the escalation contact, the legal contact or approved holding statements | Platform IT Expert (profile field) |
 | G20-5 | Contract package E gating and "explicit authority" against an add-on in wave 2 (D6); walkthrough reply admits fault (D11) | Founder, counsel |
 | G20-6 | No comment, mention or Meta review source (pack C); no reply executor to post an approved statement | Enterprise Architect (14.1 of pack C); wave 5 to 6 |
-| G20-7 | Thresholds per domain are open in the data | Business Architect |
+| G20-7 | DECIDED 2026-12-10 (Business Architect, record section 1.7): a crisis alert is raised when any of (a) a review, comment or message mentions injury, illness, safety, legal action, police or press; (b) three or more reviews of two stars or fewer within 7 days; class-based first, count second; the counts are launch defaults (LD) to tune on pilot data (row SK-20-R015). Per-domain thresholds beyond this stay open | Business Architect |
 
 ### Skill P4: Listings and citations
 
@@ -873,7 +883,7 @@ What it can truthfully say today: a change in her Google rating and review count
 | Master business record | `context.read` profile and facts; the Google profile via `google.place_public` | buildable now; owner confirms once | "I need you to confirm your name, address and phone first." |
 | The Google listing's name, address, phone, category | `google.place_public` | buildable now (30-day retention; no cross-customer comparison) | `source_unavailable` gives "not enough information" |
 | The business's own site name, address and phone | `site.audit` | buildable now | as above |
-| Every listing found for the business: Justdial, Sulekha, Practo, Zomato, Apple and Bing maps | none | **not observable yet**: no source in pack C; most portals have no API (data connect row). Owner: Enterprise Architect (technology choice and terms) | "I cannot read these directories yet. Tell me which ones you are on." A directory the owner names is listed as unverified, never scored |
+| Every listing found for the business: Justdial, Sulekha, Practo, Zomato, Apple and Bing maps | none | **no, not buildable** (record section 3.5): no verified API, no scraping; the Business Architect sets per-directory terms and the intake route (an owner-forwarded email, a partner API or manual entry), then a technology-choice ADR. Owner: Business Architect; Enterprise Architect | "I cannot read these directories yet. Tell me which ones you are on." A directory the owner names is listed as unverified, never scored |
 | Which directories nearby competitors use | `competitor.public` | **not observable yet**: unverified | no competitor comparison |
 
 What it can truthfully say today: whether the Google listing and her own site match the master record, and which directories are unchecked. The consistency score is stated with its coverage (sources read of sources known) and never as a whole-web figure.
@@ -951,7 +961,7 @@ What it can truthfully say today: whether the Google listing and her own site ma
 
 | # | Gap | Owner |
 |---|---|---|
-| G-P4-1 | No directory source or directory executor; directories without APIs and duplicates that cannot be merged are the data's risks | Enterprise Architect |
+| G-P4-1 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.5): directory sources (Justdial, IndiaMART, Sulekha and the like) are **not buildable**: no verified API, no scraping; the Business Architect sets per-directory terms and the intake route, then a technology-choice ADR; P4 stays on the fake channel and synthetic data meanwhile. No directory executor exists; directories without APIs and duplicates that cannot be merged remain the data's risks | Business Architect; Enterprise Architect |
 | G-P4-2 | The data needs skill 6 first and the master record is "from the profile and the Google profile" (D1); P4 is placed at step 2 | Chief Solution Architect |
 | G-P4-3 | Group I (`policy.check`) is not in the group map (D2) | Chief Solution Architect |
 | G-P4-4 | "New directory leads tracked" (month 3) needs the inbox and a tracking number (G-P1-1); the data warns that directories send sales calls and recommends a business email and tracking number | Business Architect, Enterprise Architect |
@@ -962,14 +972,14 @@ What it can truthfully say today: whether the Google listing and her own site ma
 
 | Skill | Rows | First id | Last id |
 |---|---|---|---|
-| 9 Performance analytics and reporting | 13 | SK-9-R001 | SK-9-R013 |
-| P1 Revenue attribution | 13 | SK-P1-R001 | SK-P1-R013 |
-| 12 Conversion optimisation | 13 | SK-12-R001 | SK-12-R013 |
-| 10 Local SEO | 13 | SK-10-R001 | SK-10-R013 |
+| 9 Performance analytics and reporting | 14 | SK-9-R001 | SK-9-R014 |
+| P1 Revenue attribution | 14 | SK-P1-R001 | SK-P1-R014 |
+| 12 Conversion optimisation | 15 | SK-12-R001 | SK-12-R015 |
+| 10 Local SEO | 15 | SK-10-R001 | SK-10-R015 |
 | 10b Generative engine optimisation | 13 | SK-10B-R001 | SK-10B-R013 |
-| 20 Crisis communications | 14 | SK-20-R001 | SK-20-R014 |
+| 20 Crisis communications | 15 | SK-20-R001 | SK-20-R015 |
 | P4 Listings and citations | 13 | SK-P4-R001 | SK-P4-R013 |
-| **Total** | **92** | | |
+| **Total** | **99** | | |
 
 The shared services S1 to S13 are built once and tested through the per-skill rows above; they have no extra rows here.
 
@@ -982,7 +992,7 @@ Stop and raise a blocker if any build of these skills:
 - lets a proposal carry a non-empty `sideEffects`, posts, sends, deletes or hides a review, creates a listing, stores a credential, or lets the owner's public statement be decided by the agent;
 - lets DMA write a result, pool one customer's data with another's, or show an improvement claim without a baseline and a measured result;
 - sends a free-form prompt, an unpinned layer, or places observed text in layers L1 to L4;
-- proposes a draft with no `policy.check` verdict, or sets a traffic threshold, a tracking provider, a rupee figure or a minimum-data value that no decision-owner has recorded;
+- proposes a draft with no `policy.check` verdict, or sets a fixed traffic threshold (the test size comes only from the skill 12 calculator), a tracking provider, a rupee figure or a minimum-data value that no decision-owner has recorded;
 - changes `ROADMAP.md`, a Class 1 document, an ADR, or an existing pack.
 
 Implementation of this pack needs the Founder's separate authorization of the contract that carries it (sequencing section 7, contract 4). Nothing here is built, deployed or authorized by this file.

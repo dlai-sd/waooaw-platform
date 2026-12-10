@@ -20,7 +20,7 @@
 <h1>Work contracts and the skill release plan</h1>
 <p class="subtitle">Eight sizable contracts, one pull request each, in the order that releases the most skills per requirement. Every contract traces back to the blueprint, the build packs and the skill packs, and carries your four execution rules.</p>
 </header>
-<div class="ok"><b>Result in one line:</b> engine first (with the common conversation layer), then owner memory and loop, then <b>9 skills</b> are ready; publishing hands take it to <b>19</b>, pictures to <b>35</b>, the inbox to <b>42</b>. <b>All 42 skills and 5 executors are now specified</b>; 952 requirement rows, each with one test. All contracts are drafts: nothing is authorized to build.</div>
+<div class="ok"><b>Result in one line:</b> engine first (with the common conversation layer), then owner memory and loop, then <b>9 skills</b> are ready; publishing hands take it to <b>19</b>, pictures to <b>35</b>, the inbox to <b>42</b>. <b>All 42 skills and 5 executors are specified and the architect decisions are applied</b>; 1,055 requirement rows, each with one test. All contracts are drafts: nothing is authorized to build.</div>
 <div class="kpis" id="kpis"></div>
 
 <h2 class="sh">1 · The eight contracts</h2>
@@ -57,14 +57,14 @@
 <script>
 $('nav').innerHTML=nav('sa-contracts.html');
 const WCS=[
- ['212','skill-engine','Skill engine, with the common conversation layer','The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, and every skill routes, speaks and directs the owner through one layer','Python, Terraform',89,1,'Decisions recorded as ADRs','none yet (the shared engine)','Yes, after the ADRs are recorded'],
- ['213','owner-memory-and-loop','Owner memory and loop','The platform remembers, tells the owner, lets her approve proposals and learns from results; includes the Graph v27.0 move','.NET',67,0,'WC-212','enables the next contract','Yes; Graph move is date-critical (21 Jan 2027)'],
- ['214','first-release-skills','First-release skills (nine)','A confirmed picture of the business, a ranked fix list, guided set-up, a theme and an offer, all in one voice','DMA image',124,0,'WC-212, WC-213 on Demo','<b>9</b>','Yes'],
- ['215','trusted-approval-for-publishing','Trusted approval for publishing','The engine verifies the owner’s real approval so nothing can be forged; CE-1, CE-2, CE-3','.NET',39,0,'WC-213','none directly','Yes; you name the engine reviewer'],
- ['216','rules-and-scheduler','Rules and scheduler','Everything proposed is checked against the rules; approved content is planned into slots','.NET, Python',40,0,'WC-215','none directly','Yes'],
- ['217','publishing-hands-and-skills','Publishing hands, Google profile and booking executors, ten skills','Approved content is published once with a receipt, Facebook first; channel-dependent skills go live','.NET, DMA image',184,4,'WC-213, 215, 216','<b>10</b> (19 in all)','Pipeline yes; executors need Google verification and a merchant account'],
- ['218','pictures-ads-and-skills','Pictures, Instagram, ads executor and sixteen skills','Safe labelled pictures and previews; Instagram posts with pictures; campaigns and boost inside a cap','Python, Terraform, .NET, DMA image',269,3,'WC-217, ADR-061, vendor decision, counsel','<b>16</b> (35 in all)','After the vendor decision and spend; ads wait for counsel. Large: the Platform IT Expert may split it'],
- ['219','inbox-channels-environments-and-skills','Inbox and contact book, channel executors, environments, seven skills','The owner’s customers’ enquiries as one thread with consent; email and replies; UAT and Production become provisionable','.NET, Terraform, DMA image',140,9,'WC-217, 218, counsel, partners','<b>7</b> (42 in all)','Inbox yes; real channels blocked on Meta review, the WhatsApp partner and counsel']
+ ['212','skill-engine','Skill engine, with the common conversation layer','The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, and every skill routes, speaks and directs the owner through one layer','Python, Terraform',112,1,'Decisions recorded as ADRs','none yet (the shared engine)','Yes, after the ADRs are recorded'],
+ ['213','owner-memory-and-loop','Owner memory and loop','The platform remembers, tells the owner, lets her approve proposals and learns from results; includes the Graph v27.0 move','.NET',68,0,'WC-212','enables the next contract','Yes; Graph move is date-critical (21 Jan 2027)'],
+ ['214','first-release-skills','First-release skills (nine)','A confirmed picture of the business, a ranked fix list, guided set-up, a theme and an offer, all in one voice','DMA image',134,0,'WC-212, WC-213 on Demo','<b>9</b>','Yes'],
+ ['215','trusted-approval-for-publishing','Trusted approval for publishing','The engine verifies the owner’s real approval so nothing can be forged; CE-1, CE-2, CE-3','.NET',46,0,'WC-213','none directly','Yes; you name the engine reviewer'],
+ ['216','rules-and-scheduler','Rules and scheduler','Everything proposed is checked against the rules; approved content is planned into slots','.NET, Python',49,0,'WC-215','none directly','Yes'],
+ ['217','publishing-hands-and-skills','Publishing hands, Google profile and booking executors, ten skills','Approved content is published once with a receipt, Facebook first; channel-dependent skills go live','.NET, DMA image',200,4,'WC-213, 215, 216','<b>10</b> (19 in all)','Pipeline yes; executors need Google verification and a merchant account'],
+ ['218','pictures-ads-and-skills','Pictures, Instagram, ads executor and sixteen skills','Safe labelled pictures and previews; Instagram posts with pictures; campaigns and boost inside a cap','Python, Terraform, .NET, DMA image',291,3,'WC-217, ADR-061, vendor decision, counsel','<b>16</b> (35 in all)','After the vendor decision and spend; ads wait for counsel. Large: the Platform IT Expert may split it'],
+ ['219','inbox-channels-environments-and-skills','Inbox and contact book, channel executors, environments, seven skills','The owner’s customers’ enquiries as one thread with consent; email and replies; UAT and Production become provisionable','.NET, Terraform, DMA image',155,9,'WC-217, 218, counsel, partners','<b>7</b> (42 in all)','Inbox yes; real channels blocked on Meta review, the WhatsApp partner and counsel']
 ];
 const files={'212':'wc212','213':'wc213','214':'wc214','215':'wc215','216':'wc216','217':'wc217','218':'wc218','219':'wc219'};
 const total=WCS.reduce((a,w)=>a+w[5],0),blocked=WCS.reduce((a,w)=>a+w[6],0);
@@ -90,7 +90,7 @@ function draw(){
 [['f-c','c'],['f-p','p'],['f-g','g']].forEach(a=>{$(a[0]).onchange=()=>{F[a[1]]=$(a[0]).value;draw()}});
 $('reset').onclick=()=>{F.c=F.p=F.g='';['f-c','f-p','f-g'].forEach(i=>$(i).value='');draw()};
 draw();
-$('reads').innerHTML=['handover2','sequencing','packO','executors','skilltemplate','skills1','skills2','skills3','skills4','skills5','skills6','skills7','start','decisions'].map(k=>'<a class="card" href="'+docHref(k)+'"><b>'+SA.DOCS[k].t+'</b></a>').join('');
+$('reads').innerHTML=['handover2','sequencing','ea3','ba2','packO','executors','skilltemplate','skills1','skills2','skills3','skills4','skills5','skills6','skills7','start','decisions'].map(k=>'<a class="card" href="'+docHref(k)+'"><b>'+SA.DOCS[k].t+'</b></a>').join('');
 </script>
 </body>
 </html>

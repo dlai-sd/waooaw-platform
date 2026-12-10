@@ -517,4 +517,46 @@ SA.TASKS=[
  Object.assign(e.E1,{sa:[['packA','Pack A: operations, tool loop and declarations'],['packO','Pack O: the conversation layer'],['skilltemplate','Skill pack template'],['skills1','Skill packs, wave 1'],['skills2','Skill packs, wave 2'],['skills3','Skill packs, wave 3']], gap:'All 42 skills and 5 executors are specified; the packs raised decisions for the Enterprise Architect, Business Architect and you.'});
 })();
 SA.REVIEW.totals={findings:45, fixed:29, byDesign:3, open:13};
-SA.asOf='10 Dec 2026, after the work contracts';
+
+/* ==== After the Enterprise Architect batch 3 and the Business Architect batch 2 (10 Dec 2026) ==== */
+Object.assign(SA.DOCS,{
+ ea3:{t:'Enterprise Architect batch 3: twelve decisions on the skill and executor packs', f:'architecture/reference/components/dma-mesh-ea-batch-3-2026-12-10.md'},
+ ba2:{t:'Business Architect batch 2: scores, message rules, providers, candidates, margin', f:'architecture/reference/components/dma-mesh-ba-batch-2-2026-12-10.md'},
+ adr069:{t:'ADR-069 Executors E1 to E5, addendum to ADR-063 (PROPOSED)', f:'adr/ADR-069-executors-e1-to-e5-addendum-to-adr-063.md'},
+ adr070:{t:'ADR-070 Conversation layer: router, owner message, voice, planner, language (PROPOSED)', f:'adr/ADR-070-conversation-layer-router-owner-message-voice-planner-language.md'},
+ adr071:{t:'ADR-071 Closed vocabularies: proposal kinds and stable skill ids (PROPOSED)', f:'adr/ADR-071-closed-vocabularies-proposal-kinds-and-stable-skill-ids.md'}
+});
+Object.assign(SA.DOCS,{
+ skills1:{t:'Skill pack wave 1: know where I stand (7 skills, 102 requirements)', f:'architecture/reference/components/dma-skills-wave-1-pack.md'},
+ skills2:{t:'Skill pack wave 2: see what works, and be found (7 skills, 99 requirements)', f:'architecture/reference/components/dma-skills-wave-2-pack.md'},
+ skills3:{t:'Skill pack wave 3: plan, offers, add-ons (5 skills, 72 requirements)', f:'architecture/reference/components/dma-skills-wave-3-pack.md'},
+ skills4:{t:'Skill pack wave 4: calendar, Google profile, email, feedback, booking, campaign, availability (7 skills, 99 requirements)', f:'architecture/reference/components/dma-skills-wave-4-pack.md'},
+ skills5:{t:'Skill pack wave 5: Instagram, Facebook, website, ads, audiences, creative optimisation (6 skills, 88 requirements)', f:'architecture/reference/components/dma-skills-wave-5-pack.md'},
+ skills6:{t:'Skill pack wave 6: video, creators, storyboard, brand kit, print (5 skills, 75 requirements)', f:'architecture/reference/components/dma-skills-wave-6-pack.md'},
+ skills7:{t:'Skill pack wave 7: WhatsApp, lead conversations, lifecycle, reputation, lead sources (5 skills, 73 requirements)', f:'architecture/reference/components/dma-skills-wave-7-pack.md'},
+ executors:{t:'Executors pack: Google profile, email, ads and boost, booking and payment, replies and WhatsApp (73 requirements)', f:'architecture/reference/components/dma-executors-pack.md'},
+ wc212:{t:'WC-212 Skill engine with the conversation layer (112 rows)', f:'work-contracts/WC-212-skill-engine.md'},
+ wc213:{t:'WC-213 Owner memory and loop, with the Graph v27.0 move (68 rows)', f:'work-contracts/WC-213-owner-memory-and-loop.md'},
+ wc214:{t:'WC-214 First-release skills, nine skills (134 rows)', f:'work-contracts/WC-214-first-release-skills.md'},
+ wc215:{t:'WC-215 Trusted approval for publishing (46 rows)', f:'work-contracts/WC-215-trusted-approval-for-publishing.md'},
+ wc216:{t:'WC-216 Rules and scheduler (49 rows)', f:'work-contracts/WC-216-rules-and-scheduler.md'},
+ wc217:{t:'WC-217 Publishing hands, Google profile and booking executors, ten skills (200 rows)', f:'work-contracts/WC-217-publishing-hands-and-skills.md'},
+ wc218:{t:'WC-218 Pictures, Instagram, ads executor and sixteen skills (291 rows)', f:'work-contracts/WC-218-pictures-ads-and-skills.md'},
+ wc219:{t:'WC-219 Inbox, channel executors, environments, seven skills (155 rows)', f:'work-contracts/WC-219-inbox-channels-environments-and-skills.md'}
+});
+(function(){
+ const n={A:24,B:21,C:20,D:20,E:27,F:31,G:31,H:19,I:27,J:22,K:20,M:20,N:12,O:25,L:0};
+ SA.PACKS.forEach(p=>{p.reqs=n[p.g]});
+ SA.DELIVERABLES.find(x=>x.id==='D2').note='15 groups (A to O) have a pack: 14 files, 319 requirements, the closed tool arguments with the OwnerMessage, seven skill packs for all 42 skills (608 requirements) and an executors pack (73). The Enterprise Architect and Business Architect decisions of 10 Dec are applied.';
+ SA.DELIVERABLES.find(x=>x.id==='D4').note='Eight engine-first contracts, 1,055 requirement rows, each with its ledger; the sequencing alternatives are analysed; the handover to the Platform IT Expert is written.';
+ SA.REQS.forEach(r=>{if(r.id==='REQ-14')r.accepted='Answered by ADR-070 (PROPOSED, taken in your role); the router has its own operation kind.'});
+ SA.TASKS=SA.TASKS.filter(t=>!['T10','T11','T12'].includes(t.id)).concat([
+  {id:'T10', t:'Confirm or reverse the decisions taken in your role on 10 Dec (FD-26 to FD-34): the ADR-069 to ADR-071 acceptance, one wallet model, 24-hour approval class, candidate skills, owner-hosted websites, metered clips and voice, email and payment recommendations', who:'Founder', st:'ready', by:'', deliv:'D2'},
+  {id:'T11', t:'Engage counsel and send the brief: it now has the 15 original questions, CQ-BA-1 to CQ-BA-20 and the five executor question sets', who:'Founder', st:'ready', by:'', deliv:'D5'},
+  {id:'T12', t:'Register the new Thread Catalog units under C-091 and decide how to close the margin gap (the 55% floor is not met at the candidate prices)', who:'Founder', st:'ready', by:'', deliv:'D5'},
+  {id:'T14b', t:'Start the Google Cloud project and OAuth verification when the Google connection is demonstrable on Demo; decide custody before any live Google token', who:'Founder, Security Architect', st:'plan', by:'', deliv:'D5'},
+  {id:'T14c', t:'Open the Razorpay Technology Partner conversation (written answers owed)', who:'Founder', st:'plan', by:'', deliv:'D5'},
+  {id:'T14d', t:'Security Architect view on the fetch worker authentication; Enterprise Architect appends the ADR-015 amendment note', who:'Security Architect, Enterprise Architect', st:'plan', by:'', deliv:'D5'}
+ ]);
+})();
+SA.asOf='10 Dec 2026, after the work contracts and the architect decisions';

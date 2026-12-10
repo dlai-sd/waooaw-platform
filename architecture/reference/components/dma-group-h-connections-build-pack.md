@@ -10,6 +10,7 @@
 | Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation is authorized |
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group H, TB-2; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md); `architecture/reference/security/customer-connection-custody-decision-2026-11-26.md`; WC-149, WC-174, WC-199 |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 8, section 3.6; ADR-069 decision 4, PROPOSED, taken in the Founder's role pending his confirmation). Requirements: 19 (GH-R001 to GH-R012, GH-R020 to GH-R026) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -18,11 +19,19 @@
 | U1 | **Custody**: the connection record stays the `ProviderCustodyConnectionInterface` Key Vault custody. Add a **termination purge test** and a **swap-custody test**; the keep-or-exit custody decision is taken before `PublishSandboxOnly` is lifted for any pilot owner | ADR-063 section 6 |
 | U2 | **The Meta connection needs a scope-extension step** before Instagram works (pack G section 1a U1); this pack owns the re-consent screen text and the "needs upgrade" health state | IT Expert facts |
 | U3 | Add requirements GH-R020 to GH-R021 | this update |
+| U4 | **Google joins the connection interface** as one connector family `GOOGLE` with **separate scope groups** (Business Profile, Search Console, analytics), each consented on Google's own screen and never silently. **The path built is per-customer OAuth** (answers D-GBP-1; the manager-invitation route is unverified and a client who invites a personal account may block it). `invalid_grant` gives `NEEDS_REPAIR`. Connection facts gain the scope groups granted, **review status per scope group** (`NOT_SUBMITTED`, `IN_REVIEW`, `VERIFIED`, `TESTING_ONLY`: testing-mode tokens expire in 7 days and an unverified app is capped at 100 users), **API access** for Business Profile (`QUOTA_0`, `APPROVED`) and a **location reference per Google location** (the `SandboxGuard` target kind `GBP_LOCATION` and skill 19 need it). The connection belongs to WC-217 story 2 as its first part; WC-213 story 2 only keeps the scope map and readiness machinery provider-neutral data, with no live Google token in step 2 | EA batch 3 item 8, section 3.6 |
+| U5 | **Custody class per family.** Each connector family has its own narrow interface over one custody component (ADR-069 decision 4, pack G U12); a payment or ads credential never shares a type with a social token. **Google Business Profile is the second connector family**, so the keep-or-exit custody decision of ADR-063 section 6 comes **before any live Google token**, not only before the sandbox lift. That decision is routed to the Founder (this office with the Security Architect bring it, EA batch 3 Q6) | EA batch 3 item 8, sections 3.2 (d) and 3.6, F-7 |
+| U6 | Add requirements GH-R022 to GH-R026 | EA batch 3 item 8 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
 | GH-R020 | Terminating a hire purges the customer's provider secrets and connection rows for that relationship | termination test, .NET Docker runner |
 | GH-R021 | Swapping the custody backend keeps every connection readable through the same interface | contract test, .NET Docker runner |
+| GH-R022 | `GOOGLE` is one connector family with separate scope groups (Business Profile, Search Console, analytics); a scope group is requested only through an explicit owner step on Google's own screen, never silently, and `invalid_grant` sets `NEEDS_REPAIR` | connection service tests with a fake Google OAuth client, .NET Docker runner |
+| GH-R023 | Connection facts for `GOOGLE` carry the scope groups granted, `reviewStatus` per scope group (`NOT_SUBMITTED`, `IN_REVIEW`, `VERIFIED`, `TESTING_ONLY`) and `apiAccess` for Business Profile (`QUOTA_0`, `APPROVED`), and never a key, token or vault path | contract test over the response schema and a pattern scan, .NET Docker runner |
+| GH-R024 | Each Google location is a separate versioned reference inside the one connection, returned in the facts, and the `SandboxGuard` target kind `GBP_LOCATION` is read from it | facts and guard contract test, .NET Docker runner |
+| GH-R025 | The `GOOGLE` family stores no live token while the custody keep-or-exit decision is not recorded; with the setting off or absent the connect flow refuses (fail closed) | connection service test with the custody setting, .NET Docker runner |
+| GH-R026 | The scope map and readiness comparison take Google rows as data with no Google-specific code path, and the fixture matrix of GH-R006 passes for a `GOOGLE` fixture with no live token | pure-function test, Docker |
 
 ## 2. The Finding That Shapes This Pack
 
@@ -41,7 +50,7 @@ read, a per-skill scope map, and an event so a revoke or repair stops queued wor
 | Connection record | `ProviderConnectionService.cs` | `Id, Provider, Status, AccountName, AccountId, Scopes[], ExpiresAt, ConnectedAt, LastVerifiedAt, LastFailureCode` |
 | The one interface | `ICustomerConnectionInterface` in `src/business-platform/Services/AgentOperation/AgentOperationPorts.cs` | `ListAsync(tenantId)` returns `ConnectionFacts(ConnectionId, Connector, Status, AccountId, AccountName)`; `PublishAsync(...)` returns `ConnectedPost`; throws `ConnectionNeedsRepairException` |
 | Health | `SocialConnectionHealthRunner` (`SocialConnectionHealthWorker.cs`) | About daily: renew and light read; refusal sets `NEEDS_REPAIR` and raises one alert through `ISocialRepairNotifier`; purges expired snapshots |
-| Custody | Custody decision of 26 Nov 2026 (an experiment) | Key in Key Vault as `customer-connection-{id}`, read only inside BP at publish time; the exit path changes only what sits behind the interface |
+| Custody | Custody decision of 26 Nov 2026 (an experiment) | Key in Key Vault as `customer-connection-{id}`, read only inside BP at publish time; the exit path changes only what sits behind the interface. A second connector family (`GOOGLE`, U4) triggers the keep-or-exit decision before any live Google token (U5) |
 
 ## 4. What Changes
 
@@ -53,6 +62,7 @@ read, a per-skill scope map, and an event so a revoke or repair stops queued wor
 | H4 | **Connection events** (outbox): `connection.changed` with `change` in `GRANTED`, `SCOPE_UPGRADE_NEEDED`, `NEEDS_REPAIR`, `REVOKED`, written in the same database transaction as the change | A revoke must reach PR in seconds |
 | H5 | `ConnectionEventConsumer` in PR: on `REVOKED` or `NEEDS_REPAIR` cancels queued executions for that provider (group K) and appends a timeline event; on `SCOPE_UPGRADE_NEEDED` asks group N for one plain prompt with a Connect action | Level 3 cases 9 and 10 |
 | H6 | The repair and upgrade prompt opens the **provider's own** allow screen through the existing `start` routes. No password and no token passes through WAOOAW screens or DMA | C-063, custody decision |
+| H7 | **The `GOOGLE` family** (U4): scope groups, `reviewStatus` per scope group, `apiAccess` and a location reference per Google location join the H1 facts for a `GOOGLE` connection; the scope map (H3) and readiness (section 6) accept Google rows as data | Google joins the connection interface (EA batch 3 section 3.6) |
 
 ## 5. Wire Contract
 
@@ -76,6 +86,8 @@ the delegated tenant)
 `connector` values are those of the existing platform registry; `status` and `health` are closed sets (section 6). No field
 may carry a key, a token or a vault path; a contract test fails if any property name or value matches the repository's
 credential patterns.
+
+For a `GOOGLE` connection (H7) each entry also carries `scopeGroups[]` (the groups granted), `reviewStatus` per scope group (`NOT_SUBMITTED`, `IN_REVIEW`, `VERIFIED`, `TESTING_ONLY`), `apiAccess` for Business Profile (`QUOTA_0`, `APPROVED`) and `locations[]` (one reference per Google location). Same rule: no key, token or vault path.
 
 ### 5.2 Event (H4)
 
@@ -189,14 +201,15 @@ outbox rows are ignorable; no migration needs undoing. The custody experiment ke
 
 | # | Question | Owner |
 |---|---|---|
-| 14.1 | Custody: token vault (ADR-021) or Key Vault behind the interface (experiment of 26 Nov 2026); this pack is independent of the answer because callers see only the interface (REQ-02) | Enterprise Architect, Founder |
-| 14.2 | Meta permissions per skill depend on App Review outcomes; the scope map lists what is needed, not what is approved | Founder (long-lead playbook) |
+| 14.1 | Custody: token vault (ADR-021) or Key Vault behind the interface (experiment of 26 Nov 2026); this pack is independent of the answer because callers see only the interface (REQ-02). **Trigger DECIDED 2026-12-10 (Enterprise Architect, record section 3.6):** Google is the second connector family, so the decision comes before any live Google token; the decision itself is **ROUTED to the Founder** | Enterprise Architect, Founder (Security Architect advises) |
+| 14.2 | Meta permissions per skill depend on App Review outcomes; the scope map lists what is needed, not what is approved. Google: OAuth verification (4 to 6 weeks; whether Search Console and analytics scopes are sensitive is UNVERIFIED) starts when the connection is demonstrable on Demo, authorized by the Founder (EA batch 3 Q6) | Founder (long-lead playbook) |
+| 14.4 | **DECIDED 2026-12-10 (Enterprise Architect, record section 3.6):** the Google path built is per-customer OAuth (D-GBP-1); the manager-invitation route is unverified and not built | Enterprise Architect (decided) |
 | 14.3 | The 60-second health cache is a placeholder | Platform IT Expert |
 
 Stop and raise a blocker if any design returns a key to a caller, lets DMA call H2, or requests a permission silently.
 
 ## 15. Done Oracle
 
-Pack H is built when GH-R001 to GH-R012 pass in Docker at the recorded head, the existing connection tests are unchanged, the
+Pack H is built when GH-R001 to GH-R012 and GH-R020 to GH-R026 pass in Docker at the recorded head, the existing connection tests are unchanged, the
 secret-absence scan is clean, and a synthetic-customer replay shows revoke stopping queued work and a scope-upgrade prompt.
 Nothing is deployed without a separate Founder start.

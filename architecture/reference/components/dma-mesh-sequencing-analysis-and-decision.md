@@ -72,7 +72,7 @@ The skill packs follow the template [dma-skill-pack-template.md](dma-skill-pack-
 | [wave 5](dma-skills-wave-5-pack.md) (Instagram, Facebook, website, ads, audiences, creative optimisation) | 4, 5, P7, 11, 11b, 11c |
 | [wave 6](dma-skills-wave-6-pack.md) (video, creators, storyboard, brand kit, print) | 8, P6, SB, BR, PR |
 | [wave 7](dma-skills-wave-7-pack.md) (WhatsApp, lead conversations, lifecycle, reputation, lead sources) | 7, 7b, 16, P5, LDS |
-| [executors pack](dma-executors-pack.md) (Google profile, email, ads and boost, booking and payment, replies and WhatsApp; 69 requirements) | needed by the skills above |
+| [executors pack](dma-executors-pack.md) (Google profile, email, ads and boost, booking and payment, replies and WhatsApp; 73 requirements) | needed by the skills above |
 
 | Delivered with | Skills | Packs available |
 |---|---|---|
@@ -81,7 +81,7 @@ The skill packs follow the template [dma-skill-pack-template.md](dma-skill-pack-
 | WC-218, pictures | 10, 10b, 12, SP, BR, SB, 8, P6, PR, 4, 5, P7, 11, 11b, 11c, CMP (**16**) | all specified; executor E3 ads and boost specified |
 | WC-219, inbox | 7, 7b, 16, P5, LDS, 15, B (**7**) | all specified; executors E2 email and E5 messaging specified |
 
-**All 42 skills are now specified (631 requirements in seven skill packs) and 69 executor requirements are written.** What remains owed is listed in section 11.
+**All 42 skills are specified (608 requirements in seven skill packs) and five executors are specified (73 requirements); the Enterprise Architect and Business Architect decisions of 2026-12-10 are applied to them.** What remains owed is listed in section 11.
 
 ## 7. Contract List After The Decision
 
@@ -102,7 +102,7 @@ Contracts 1 and 2 are sequential; 3 and 4 can follow contract 2 in parallel (dif
 
 | Risk | Treatment |
 |---|---|
-| The skill content (42 skills) is unplanned volume | All 42 skills are specified in seven packs (631 requirements) plus an executors pack (69); the work is now volume to build, not volume to design |
+| The skill content (42 skills) is unplanned volume | All 42 skills are specified in seven packs (608 requirements) plus an executors pack (73), with the architect decisions applied; the work is now volume to build, not volume to design |
 | Only nine skills are customer-visible after two contracts, and they give proposals only | Stated plainly; it is the cost of the dependency order. The nine are the on-ramp: profile, research, set-up, repair, competitor view, themes, offers |
 | The approval split (core for advisory, publishing for artifacts) is my reading of pack F | Row classification in section 10; confirm at authorization |
 | The skill-to-group map is derived | Checked per skill in the packs; the wave 2 session already found five groups the map omitted (H for some skills, I for claims) |
@@ -169,5 +169,5 @@ Release step is the step of section 5 at which the skill is ready. "Groups" are 
 ## 11. What I Do Next, In Order
 
 1. Contracts re-cut, the conversation layer added to the engine, all 42 skill packs and the executors pack written (done).
-2. Write the addenda the packs raised: pack B and L context kinds, proposal kinds for customer messages and spend plans, the ADR-063 addendum for the new executors (Enterprise Architect), and counsel rows for customer lists, rewards, tax and payment status.
+2. Done on 2026-12-10: the Enterprise Architect batch 3 ([record](dma-mesh-ea-batch-3-2026-12-10.md), ADR-069 to ADR-071) and the Business Architect batch 2 ([record](dma-mesh-ba-batch-2-2026-12-10.md)) decided the open questions and the decisions are applied. What remains is Founder-only or outside: counsel, spend, registrations, provider conversations (the handover memo, section 9).
 3. Then the pull request for the documentation work, as the Founder directed, after the handover memo.
