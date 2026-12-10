@@ -41,7 +41,7 @@ class ManifestError(ValueError):
         self.detail = detail
 
 
-class UnknownSkill(KeyError):
+class UnknownSkillError(KeyError):
     """Only a stable id resolves a skill: not a catalogue code, not an alias."""
 
 
@@ -84,7 +84,7 @@ class SkillRegistry:
         try:
             return self._blocks[skill_id]
         except KeyError:
-            raise UnknownSkill(skill_id) from None
+            raise UnknownSkillError(skill_id) from None
 
 
 def _require(condition: bool, code: str, detail: str) -> None:
@@ -96,7 +96,11 @@ def _ids(values: Any, where: str) -> tuple[str, ...]:
     _require(isinstance(values, list), "SKILL_BLOCK_INVALID", f"{where} must be a list")
     _require(len(set(values)) == len(values), "SKILL_BLOCK_INVALID", f"{where} must not repeat an id")
     for value in values:
-        _require(isinstance(value, str) and STABLE_ID.fullmatch(value) is not None, "SKILL_BLOCK_INVALID", f"{where}: {value!r} is not a stable id")
+        _require(
+            isinstance(value, str) and STABLE_ID.fullmatch(value) is not None,
+            "SKILL_BLOCK_INVALID",
+            f"{where}: {value!r} is not a stable id",
+        )
     return tuple(values)
 
 
@@ -107,7 +111,9 @@ def parse_skill_block(raw: Mapping[str, Any]) -> SkillBlock:
     unknown = set(raw) - BLOCK_FIELDS
     _require(not unknown, "SKILL_BLOCK_INVALID", f"unknown fields {sorted(unknown)}")
     skill_id = raw["skillId"]
-    _require(isinstance(skill_id, str) and STABLE_ID.fullmatch(skill_id) is not None, "SKILL_BLOCK_INVALID", f"skillId {skill_id!r}")
+    _require(
+        isinstance(skill_id, str) and STABLE_ID.fullmatch(skill_id) is not None, "SKILL_BLOCK_INVALID", f"skillId {skill_id!r}"
+    )
     codes = raw["catalogueCodes"]
     _require(
         isinstance(codes, list) and 1 <= len(codes) <= 4 and len(set(codes)) == len(codes)
@@ -118,7 +124,9 @@ def parse_skill_block(raw: Mapping[str, Any]) -> SkillBlock:
     _require(isinstance(aliases, list) and len(set(aliases)) == len(aliases), "SKILL_BLOCK_INVALID", f"{skill_id}: legacyAliases")
     for alias in aliases:
         _require(isinstance(alias, str), "SKILL_BLOCK_INVALID", f"{skill_id}: alias {alias!r}")
-        _require(QUALIFIED_ALIAS.fullmatch(alias) is not None, "ALIAS_NOT_QUALIFIED", f"{skill_id}: {alias!r} must be <scheme>/<label>")
+        _require(
+            QUALIFIED_ALIAS.fullmatch(alias) is not None, "ALIAS_NOT_QUALIFIED", f"{skill_id}: {alias!r} must be <scheme>/<label>"
+        )
     prerequisites = raw["prerequisites"]
     _require(
         isinstance(prerequisites, Mapping) and set(prerequisites) == {"needs", "anyOf"},
@@ -139,12 +147,18 @@ def parse_skill_block(raw: Mapping[str, Any]) -> SkillBlock:
             isinstance(entry, Mapping) and set(entry) == {"kind", "payloadType", "schemaDigest"},
             "SKILL_BLOCK_INVALID", f"{skill_id}: proposalTypes entry",
         )  # fmt: skip
-        _require(entry["kind"] in PROPOSAL_KINDS, "PROPOSAL_KIND_UNKNOWN", f"{skill_id}: {entry['kind']!r} is outside the closed list")
+        _require(
+            entry["kind"] in PROPOSAL_KINDS, "PROPOSAL_KIND_UNKNOWN", f"{skill_id}: {entry['kind']!r} is outside the closed list"
+        )
         _require(
             isinstance(entry["payloadType"], str) and PAYLOAD_TYPE.fullmatch(entry["payloadType"]) is not None,
             "SKILL_BLOCK_INVALID", f"{skill_id}: payloadType",
         )  # fmt: skip
-        _require(isinstance(entry["schemaDigest"], str) and DIGEST.fullmatch(entry["schemaDigest"]) is not None, "SKILL_BLOCK_INVALID", f"{skill_id}: schemaDigest")
+        _require(
+            isinstance(entry["schemaDigest"], str) and DIGEST.fullmatch(entry["schemaDigest"]) is not None,
+            "SKILL_BLOCK_INVALID",
+            f"{skill_id}: schemaDigest",
+        )
         proposal_types.append(ProposalType(entry["kind"], entry["payloadType"], entry["schemaDigest"]))
     _require(
         len({(item.kind, item.payload_type) for item in proposal_types}) == len(proposal_types),
@@ -167,22 +181,36 @@ def build_registry(
     alias_owner: dict[str, str] = {}
 
     def claim_alias(alias: Any, skill_id: str) -> None:
-        _require(isinstance(alias, str) and QUALIFIED_ALIAS.fullmatch(alias) is not None, "ALIAS_NOT_QUALIFIED", f"{skill_id}: {alias!r} must be <scheme>/<label>")
-        _require(alias_owner.setdefault(alias, skill_id) == skill_id, "ALIAS_COLLISION", f"{alias!r} is claimed by two stable ids")
+        _require(
+            isinstance(alias, str) and QUALIFIED_ALIAS.fullmatch(alias) is not None,
+            "ALIAS_NOT_QUALIFIED",
+            f"{skill_id}: {alias!r} must be <scheme>/<label>",
+        )
+        _require(
+            alias_owner.setdefault(alias, skill_id) == skill_id, "ALIAS_COLLISION", f"{alias!r} is claimed by two stable ids"
+        )
 
     for manifest in block_manifests:
         for raw in manifest.get("skills", []):
             block = parse_skill_block(raw)
             _require(block.skill_id not in blocks, "SKILL_ID_REPEATED", block.skill_id)
             for code in block.catalogue_codes:
-                _require(code_owner.setdefault(code, block.skill_id) == block.skill_id, "CATALOGUE_CODE_COLLISION", f"code {code!r} names two stable ids")
+                _require(
+                    code_owner.setdefault(code, block.skill_id) == block.skill_id,
+                    "CATALOGUE_CODE_COLLISION",
+                    f"code {code!r} names two stable ids",
+                )
             blocks[block.skill_id] = block
             for alias in block.legacy_aliases:
                 claim_alias(alias, block.skill_id)
     for manifest in alias_manifests:
         for entry in manifest.get("skills", []):
             skill_id = entry.get("stableId")
-            _require(isinstance(skill_id, str) and STABLE_ID.fullmatch(skill_id) is not None, "SKILL_BLOCK_INVALID", f"stableId {skill_id!r}")
+            _require(
+                isinstance(skill_id, str) and STABLE_ID.fullmatch(skill_id) is not None,
+                "SKILL_BLOCK_INVALID",
+                f"stableId {skill_id!r}",
+            )
             for alias in entry.get("legacyAliases", []):
                 claim_alias(alias, skill_id)
     return SkillRegistry(tuple(blocks.values()), alias_owner)

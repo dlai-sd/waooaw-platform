@@ -22,7 +22,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from employment_auth import EmploymentAuthError
 from employment_persistence import EmploymentDispatchStoppedError
-from pii.scrubber import ScrubFailed, scrub
+from pii.scrubber import ScrubFailedError, scrub
 from providers.hosted.base import HOSTED_ADAPTER_HOSTS, MODEL_NAME
 
 logger = logging.getLogger(__name__)
@@ -192,7 +192,9 @@ def _flag(name: str) -> bool:
 
 
 def skill_completion_key(binding: SkillCompletionBinding) -> UUID:
-    return uuid5(NAMESPACE_URL, f"waooaw:skill-completion:{binding.invocation_id}:{binding.step_number}:{binding.tool_request_id}")
+    return uuid5(
+        NAMESPACE_URL, f"waooaw:skill-completion:{binding.invocation_id}:{binding.step_number}:{binding.tool_request_id}"
+    )
 
 
 def conversation_service_key(conversation_id: UUID, binding: ConversationServiceBinding) -> UUID:
@@ -728,8 +730,10 @@ class GovernedGenerationService:
                 # call is refused; there is no unscrubbed fallback (ADR-065 decision 5).
                 try:
                     scrubbed = scrub(request.input.text)
-                    dispatch = request.model_copy(update={"input": GenerationInput(text=scrubbed.text, language=request.input.language)})
-                except (ScrubFailed, ValueError) as error:
+                    dispatch = request.model_copy(
+                        update={"input": GenerationInput(text=scrubbed.text, language=request.input.language)}
+                    )
+                except (ScrubFailedError, ValueError) as error:
                     raise ValueError("Scrub step failed") from error
                 scrubbed_classes = list(scrubbed.classes)
                 binding, fallback_from = await self._available_binding(request, context, key, binding)

@@ -32,15 +32,19 @@ class ReservationSweeper:
         """Expire due holds; returns how many were freed."""
         async with self._sessions() as session:
             due = (
-                await session.execute(
-                    text(
-                        """SELECT reservation_id, tenant_id FROM business.offering_component_reservations
+                (
+                    await session.execute(
+                        text(
+                            """SELECT reservation_id, tenant_id FROM business.offering_component_reservations
                            WHERE state='RESERVED' AND expires_at IS NOT NULL AND expires_at <= :now
                            ORDER BY expires_at LIMIT :limit"""
-                    ),
-                    {"now": self._now(), "limit": limit},
+                        ),
+                        {"now": self._now(), "limit": limit},
+                    )
                 )
-            ).mappings().all()
+                .mappings()
+                .all()
+            )
         freed = 0
         for row in due:
             if await self._expire(UUID(str(row["reservation_id"])), UUID(str(row["tenant_id"]))):
@@ -50,14 +54,18 @@ class ReservationSweeper:
     async def _expire(self, reservation_id: UUID, tenant_id: UUID) -> bool:
         async with self._sessions() as session, session.begin():
             row = (
-                await session.execute(
-                    text(
-                        """SELECT allocation_id, maximum_units FROM business.offering_component_reservations
+                (
+                    await session.execute(
+                        text(
+                            """SELECT allocation_id, maximum_units FROM business.offering_component_reservations
                            WHERE reservation_id=:reservation AND state='RESERVED' FOR UPDATE SKIP LOCKED"""
-                    ),
-                    {"reservation": str(reservation_id)},
+                        ),
+                        {"reservation": str(reservation_id)},
+                    )
                 )
-            ).mappings().one_or_none()
+                .mappings()
+                .one_or_none()
+            )
             if row is None:
                 return False
             now = self._now()

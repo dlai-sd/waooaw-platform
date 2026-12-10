@@ -34,9 +34,7 @@ _UUID = String(36).with_variant(Uuid(as_uuid=False), "postgresql")
 
 
 def canonical_digest(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-    ).hexdigest()
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 
 def _setting(settings: object | None, name: str, default: object) -> object:
@@ -96,32 +94,24 @@ class AllowanceDenied(ValueError):
 
 
 class OfferingAllowanceService(IOfferingAllowanceService):
-    def __init__(
-        self, sessions: async_sessionmaker[AsyncSession], settings: object | None = None
-    ) -> None:
+    def __init__(self, sessions: async_sessionmaker[AsyncSession], settings: object | None = None) -> None:
         self._sessions = sessions
         self._settings = settings
 
-    async def _mirror(
-        self, session: AsyncSession, tenant_id: UUID, reservation_id: UUID, operation: str
-    ) -> None:
+    async def _mirror(self, session: AsyncSession, tenant_id: UUID, reservation_id: UUID, operation: str) -> None:
         mode = wallet_authority(self._settings)
         if mode == "LEGACY":
             return
         mirror = WalletMirror(
             session,
-            ledger=WalletLedger(
-                session, overrun_tolerance_paise=wallet_overrun_tolerance(self._settings)
-            ),
+            ledger=WalletLedger(session, overrun_tolerance_paise=wallet_overrun_tolerance(self._settings)),
         )
         if mode == "WALLET":
             try:
                 await mirror.sync_reservation(tenant_id, reservation_id)
             except WalletError as error:
                 raise AllowanceDenied(
-                    "ALLOWANCE_EXHAUSTED"
-                    if error.code == "WALLET_INSUFFICIENT"
-                    else "ALLOWANCE_WALLET_UNAVAILABLE"
+                    "ALLOWANCE_EXHAUSTED" if error.code == "WALLET_INSUFFICIENT" else "ALLOWANCE_WALLET_UNAVAILABLE"
                 ) from error
             return
         try:
@@ -174,32 +164,35 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             raise AllowanceDenied("ALLOWANCE_REQUEST_INVALID")
         async with self._sessions() as session, session.begin():
             existing = (
-                await session.execute(
-                    text(
-                        """SELECT * FROM business.offering_component_reservations
+                (
+                    await session.execute(
+                        text(
+                            """SELECT * FROM business.offering_component_reservations
                            WHERE tenant_id=:tenant AND relationship_id=:relationship
                              AND idempotency_key=:idempotency FOR UPDATE"""
-                    ),
-                    {
-                        "tenant": str(identity.tenant_id),
-                        "relationship": str(identity.relationship_id),
-                        "idempotency": str(identity.idempotency_key),
-                    },
+                        ),
+                        {
+                            "tenant": str(identity.tenant_id),
+                            "relationship": str(identity.relationship_id),
+                            "idempotency": str(identity.idempotency_key),
+                        },
+                    )
                 )
-            ).mappings().one_or_none()
+                .mappings()
+                .one_or_none()
+            )
             if existing is not None:
                 if not self._same(existing, identity) or existing.maximum_units != maximum_units:
                     raise AllowanceConflict("ALLOWANCE_IDEMPOTENCY_CONFLICT")
-                await self._mirror(
-                    session, identity.tenant_id, UUID(str(existing.reservation_id)), "reserve"
-                )
+                await self._mirror(session, identity.tenant_id, UUID(str(existing.reservation_id)), "reserve")
                 return self._receipt(existing, True)
 
             now = datetime.now(timezone.utc)
             resolved = (
-                await session.execute(
-                    text(
-                        """
+                (
+                    await session.execute(
+                        text(
+                            """
                         SELECT a.*, allocation.allocation_id, allocation.granted_units,
                                allocation.reserved_units, allocation.settled_units,
                                allocation.admission_fenced, tc.thread_id,
@@ -244,17 +237,20 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                           )
                         FOR UPDATE OF allocation
                         """
-                    ),
-                    {
-                        "tenant": str(identity.tenant_id),
-                        "relationship": str(identity.relationship_id),
-                        "component": identity.component_id,
-                        "professional_type": identity.professional_type,
-                        "professional_version": identity.professional_version,
-                        "now": now,
-                    },
+                        ),
+                        {
+                            "tenant": str(identity.tenant_id),
+                            "relationship": str(identity.relationship_id),
+                            "component": identity.component_id,
+                            "professional_type": identity.professional_type,
+                            "professional_version": identity.professional_version,
+                            "now": now,
+                        },
+                    )
                 )
-            ).mappings().one_or_none()
+                .mappings()
+                .one_or_none()
+            )
             if resolved is None:
                 raise AllowanceDenied("ALLOWANCE_AUTHORITY_UNAVAILABLE")
             if resolved.admission_fenced:
@@ -262,24 +258,26 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             available = resolved.granted_units - resolved.reserved_units - resolved.settled_units
             if resolved.trial_id is not None:
                 trial_units = (
-                    await session.execute(
-                        text(
-                            """SELECT units_granted,units_consumed
+                    (
+                        await session.execute(
+                            text(
+                                """SELECT units_granted,units_consumed
                                FROM business.trial_free_unit_ledger
                                WHERE trial_id=:trial AND thread_type=:component
                                FOR UPDATE"""
-                        ),
-                        {
-                            "trial": str(resolved.trial_id),
-                            "component": identity.component_id,
-                        },
+                            ),
+                            {
+                                "trial": str(resolved.trial_id),
+                                "component": identity.component_id,
+                            },
+                        )
                     )
-                ).mappings().one()
+                    .mappings()
+                    .one()
+                )
                 available = min(
                     available,
-                    trial_units.units_granted
-                    - trial_units.units_consumed
-                    - resolved.reserved_units,
+                    trial_units.units_granted - trial_units.units_consumed - resolved.reserved_units,
                 )
             if maximum_units > available and wallet_authority(self._settings) != "WALLET":
                 raise AllowanceDenied("ALLOWANCE_EXHAUSTED")
@@ -360,8 +358,14 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             )
             await self._mirror(session, identity.tenant_id, reservation_id, "reserve")
             return AllowanceReceipt(
-                reservation_id, "RESERVED", maximum_units, raw, marked,
-                identity.component_id, UUID(str(resolved.provider_account_id)), rate_version
+                reservation_id,
+                "RESERVED",
+                maximum_units,
+                raw,
+                marked,
+                identity.component_id,
+                UUID(str(resolved.provider_account_id)),
+                rate_version,
             )
 
     async def settle(
@@ -402,13 +406,21 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                         :component,:reservation)"""
                 ),
                 {
-                    "id": str(uuid4()), "provider": str(row.provider_account_id),
-                    "component": row.component_id, "customer": str(row.customer_id),
-                    "tenant": str(row.tenant_id), "relationship": str(row.relationship_id),
-                    "agent": str(row.agent_instance_id), "skill": row.skill_id,
-                    "skill_version": row.skill_version, "work_item": str(row.work_item_id),
-                    "invocation": str(row.invocation_id), "raw": raw, "marked": marked,
-                    "period": now.date().replace(day=1), "now": now,
+                    "id": str(uuid4()),
+                    "provider": str(row.provider_account_id),
+                    "component": row.component_id,
+                    "customer": str(row.customer_id),
+                    "tenant": str(row.tenant_id),
+                    "relationship": str(row.relationship_id),
+                    "agent": str(row.agent_instance_id),
+                    "skill": row.skill_id,
+                    "skill_version": row.skill_version,
+                    "work_item": str(row.work_item_id),
+                    "invocation": str(row.invocation_id),
+                    "raw": raw,
+                    "marked": marked,
+                    "period": now.date().replace(day=1),
+                    "now": now,
                     "reservation": str(reservation_id),
                 },
             )
@@ -421,8 +433,12 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                        WHERE reservation_id=:reservation"""
                 ),
                 {
-                    "actual": actual_units, "raw": raw, "marked": marked, "now": now,
-                    "evidence": str(settlement_evidence_id), "reservation": str(reservation_id),
+                    "actual": actual_units,
+                    "raw": raw,
+                    "marked": marked,
+                    "now": now,
+                    "evidence": str(settlement_evidence_id),
+                    "reservation": str(reservation_id),
                 },
             )
             await session.execute(
@@ -434,7 +450,8 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                        WHERE allocation_id=:allocation"""
                 ),
                 {
-                    "maximum": row.maximum_units, "actual": actual_units,
+                    "maximum": row.maximum_units,
+                    "actual": actual_units,
                     "allocation": str(row.allocation_id),
                 },
             )
@@ -454,9 +471,14 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 )
             await self._mirror(session, identity.tenant_id, reservation_id, "settle")
             return AllowanceReceipt(
-                reservation_id, "SETTLED", row.maximum_units,
-                row.reserved_raw_paise, row.reserved_marked_up_paise,
-                row.catalogue_thread_id, UUID(str(row.provider_account_id)), row.rate_version
+                reservation_id,
+                "SETTLED",
+                row.maximum_units,
+                row.reserved_raw_paise,
+                row.reserved_marked_up_paise,
+                row.catalogue_thread_id,
+                UUID(str(row.provider_account_id)),
+                row.rate_version,
             )
 
     async def record_late_settlement(
@@ -499,7 +521,9 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             )
             if inserted.rowcount:
                 await session.execute(
-                    text("UPDATE business.offering_component_allocations SET admission_fenced=TRUE WHERE allocation_id=:allocation"),
+                    text(
+                        "UPDATE business.offering_component_allocations SET admission_fenced=TRUE WHERE allocation_id=:allocation"
+                    ),
                     {"allocation": str(row.allocation_id)},
                 )
             return bool(inserted.rowcount)
@@ -538,51 +562,60 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             )
             await self._mirror(session, identity.tenant_id, reservation_id, "release")
             return AllowanceReceipt(
-                reservation_id, "RELEASED", row.maximum_units,
-                row.reserved_raw_paise, row.reserved_marked_up_paise,
-                row.catalogue_thread_id, UUID(str(row.provider_account_id)), row.rate_version
+                reservation_id,
+                "RELEASED",
+                row.maximum_units,
+                row.reserved_raw_paise,
+                row.reserved_marked_up_paise,
+                row.catalogue_thread_id,
+                UUID(str(row.provider_account_id)),
+                row.rate_version,
             )
 
     async def reconcile(self, identity: AllowanceIdentity) -> AllowanceReceipt | None:
         async with self._sessions() as session:
             row = (
-                await session.execute(
-                    text(
-                        """SELECT * FROM business.offering_component_reservations
+                (
+                    await session.execute(
+                        text(
+                            """SELECT * FROM business.offering_component_reservations
                            WHERE tenant_id=:tenant AND relationship_id=:relationship
                              AND idempotency_key=:idempotency"""
-                    ),
-                    {
-                        "tenant": str(identity.tenant_id),
-                        "relationship": str(identity.relationship_id),
-                        "idempotency": str(identity.idempotency_key),
-                    },
+                        ),
+                        {
+                            "tenant": str(identity.tenant_id),
+                            "relationship": str(identity.relationship_id),
+                            "idempotency": str(identity.idempotency_key),
+                        },
+                    )
                 )
-            ).mappings().one_or_none()
+                .mappings()
+                .one_or_none()
+            )
             if row is None:
                 return None
             if not self._same(row, identity):
                 raise AllowanceConflict("ALLOWANCE_IDEMPOTENCY_CONFLICT")
             if wallet_authority(self._settings) != "LEGACY":
                 # Reconcile repairs a dropped mirror write, then commits it with its own transaction.
-                await self._mirror(
-                    session, identity.tenant_id, UUID(str(row.reservation_id)), "reconcile"
-                )
+                await self._mirror(session, identity.tenant_id, UUID(str(row.reservation_id)), "reconcile")
                 await session.commit()
             return self._receipt(row, True)
 
-    async def _locked(
-        self, session: AsyncSession, identity: AllowanceIdentity, reservation_id: UUID
-    ) -> object:
+    async def _locked(self, session: AsyncSession, identity: AllowanceIdentity, reservation_id: UUID) -> object:
         row = (
-            await session.execute(
-                text(
-                    """SELECT * FROM business.offering_component_reservations
+            (
+                await session.execute(
+                    text(
+                        """SELECT * FROM business.offering_component_reservations
                        WHERE reservation_id=:reservation FOR UPDATE"""
-                ),
-                {"reservation": str(reservation_id)},
+                    ),
+                    {"reservation": str(reservation_id)},
+                )
             )
-        ).mappings().one_or_none()
+            .mappings()
+            .one_or_none()
+        )
         if row is None or not self._same(row, identity):
             raise AllowanceDenied("ALLOWANCE_RESERVATION_NOT_FOUND")
         return row

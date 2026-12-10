@@ -94,7 +94,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
     # WC-172 R010: refuse to start when the environment, payment mode, key and readiness state disagree.
     mode = require_consistent_mode(
-        settings.WAOOAW_ENVIRONMENT, settings.RAZORPAY_PAYMENT_MODE, settings.RAZORPAY_KEY_ID,
+        settings.WAOOAW_ENVIRONMENT,
+        settings.RAZORPAY_PAYMENT_MODE,
+        settings.RAZORPAY_KEY_ID,
         settings.RAZORPAY_READINESS_STATE,
     )
     logger.info("Payment mode environment=%s mode=%s key=%s", mode.environment, mode.payment_mode, mode.key_mode)

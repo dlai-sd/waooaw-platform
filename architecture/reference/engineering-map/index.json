@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 100,
-   "digest": "4b6d846eacae6a60",
+   "digest": "4e11e067d8460f4f",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 127,
-   "digest": "f1425094fd7c6e23",
+   "digest": "79012b50bc4a243b",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -26,7 +26,7 @@
   },
   "ai-runtime": {
    "files": 57,
-   "digest": "bcefcfe1bc51efec",
+   "digest": "b7957c80b7ea965a",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
    "code": [
     "src/ai-runtime"
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 198,
-   "digest": "a77700f90e94f195",
+   "digest": "7f0661c1f3595456",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -59,7 +59,7 @@
   },
   "safe-fetch-worker": {
    "files": 5,
-   "digest": "711b2043b0bb3432",
+   "digest": "20ac8f8e69b07aa7",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 630,
-   "digest": "14f2fd58119525d7",
+   "digest": "60fd4f9f42dabe8a",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -92,7 +92,7 @@
   },
   "terraform": {
    "files": 32,
-   "digest": "d6471dfab0cdddd5",
+   "digest": "68ff71e2fcdbfab6",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

@@ -75,11 +75,7 @@ class Settings(BaseSettings):
 
     @property
     def razorpay_enabled_method_families(self) -> tuple[str, ...]:
-        return tuple(
-            method.strip().upper()
-            for method in self.RAZORPAY_ENABLED_METHOD_FAMILIES.split(",")
-            if method.strip()
-        )
+        return tuple(method.strip().upper() for method in self.RAZORPAY_ENABLED_METHOD_FAMILIES.split(",") if method.strip())
 
 
 settings = Settings()

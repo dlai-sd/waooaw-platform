@@ -31,7 +31,7 @@ from tool_handlers import ToolContext, ToolOutcome
 from tool_loop import (
     DocumentDeclarations,
     InMemoryToolLoopStore,
-    KillSwitchUnknown,
+    KillSwitchUnknownError,
     ToolLoopConfig,
     ToolLoopOrchestrator,
     find_owner_prose,
@@ -43,7 +43,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from extract_dma_mesh_fixtures import load_scenario  # noqa: E402
 
 SKILL = "MARKET_RESEARCH_AND_MATURITY"
-DECLARATIONS = DocumentDeclarations(json.loads((ROOT / "src/digital-marketing-agent/contracts/tool-declarations.v1.json").read_text()))
+DECLARATIONS = DocumentDeclarations(
+    json.loads((ROOT / "src/digital-marketing-agent/contracts/tool-declarations.v1.json").read_text())
+)
 OBSERVATION = {"source": "instagram.connected_media", "target": {"platform": "instagram"}, "question": "posting_rhythm"}
 
 
@@ -114,7 +116,7 @@ class Switch:
 
     def held(self, skill_id: str, _relationship_id: str) -> bool:
         if self.unknown:
-            raise KillSwitchUnknown
+            raise KillSwitchUnknownError
         return skill_id in self.held_skills
 
 
@@ -130,22 +132,40 @@ class Recorder:
 def replay_handlers() -> dict[str, Recorder]:
     observed = load_scenario(ROOT, 1, 1)["rs"]
     return {
-        "context.read": Recorder(ToolOutcome(data={"facts": [{"key": "posting_rhythm", "value": "weekly", "provenance": "OWNER_SAID"}]})),
+        "context.read": Recorder(
+            ToolOutcome(data={"facts": [{"key": "posting_rhythm", "value": "weekly", "provenance": "OWNER_SAID"}]})
+        ),
         "observe.read": Recorder(
             ToolOutcome(
-                data={"status": observed["status"], "observedAt": observed["observedAt"], "facts": [{**f, "evidence": "obs:" + f["key"]} for f in observed["facts"]]},
+                data={
+                    "status": observed["status"],
+                    "observedAt": observed["observedAt"],
+                    "facts": [{**f, "evidence": "obs:" + f["key"]} for f in observed["facts"]],
+                },
                 cost_rupees=0.4,
             )
         ),
     }
 
 
-def orchestrator(client: Any, *, skills: frozenset[str] = frozenset({SKILL}), environment: str = "demo", switch: Switch | None = None, handlers: Any = None, **kwargs: Any) -> tuple[ToolLoopOrchestrator, AdmissionActivationBinding, Any]:
+def orchestrator(
+    client: Any,
+    *,
+    skills: frozenset[str] = frozenset({SKILL}),
+    environment: str = "demo",
+    switch: Switch | None = None,
+    handlers: Any = None,
+    **kwargs: Any,
+) -> tuple[ToolLoopOrchestrator, AdmissionActivationBinding, Any]:
     gateway, activation = gateway_for(client)
     config = ToolLoopConfig(environment="demo", enabled_skills=skills, **kwargs)
     config = replace(config, environment=environment) if environment != "demo" else config
     store = InMemoryToolLoopStore()
-    return ToolLoopOrchestrator(gateway, config, DECLARATIONS, handlers or replay_handlers(), switch or Switch(), store=store), activation, store
+    return (
+        ToolLoopOrchestrator(gateway, config, DECLARATIONS, handlers or replay_handlers(), switch or Switch(), store=store),
+        activation,
+        store,
+    )
 
 
 class ScriptedClient:
@@ -173,7 +193,16 @@ class ScriptedClient:
 
 
 def waiting(step: int, tools: tuple[str, ...] = ("observe.read",), invocation_id: str = "i", limit: int = 6) -> dict[str, Any]:
-    args = {"observe.read": {"source": "site.audit", "target": {"url": "https://example.org"}, "question": "site_speed", "purpose": "customer_profiling"}, "context.read": {"kinds": ["facts"]}, "llm.complete": {}}
+    args = {
+        "observe.read": {
+            "source": "site.audit",
+            "target": {"url": "https://example.org"},
+            "question": "site_speed",
+            "purpose": "customer_profiling",
+        },
+        "context.read": {"kinds": ["facts"]},
+        "llm.complete": {},
+    }
     groups = {"observe.read": "C", "context.read": "B", "llm.complete": "D"}
     return {
         "schemaVersion": "1.1.0",
@@ -181,7 +210,15 @@ def waiting(step: int, tools: tuple[str, ...] = ("observe.read",), invocation_id
         "state": "WAITING_TOOLS",
         "stepNumber": step,
         "toolRequests": [
-            {"id": f"tr_s{step}{index}", "group": groups[tool], "tool": tool, "args": args[tool], "costClass": "read", "purpose": "p", "required": False}
+            {
+                "id": f"tr_s{step}{index}",
+                "group": groups[tool],
+                "tool": tool,
+                "args": args[tool],
+                "costClass": "read",
+                "purpose": "p",
+                "required": False,
+            }
             for index, tool in enumerate(tools)
         ],
         "continuation": {"token": f"ct_{step:08d}", "stateDigest": "sha256:" + "0" * 64, "state": {}},
@@ -212,15 +249,26 @@ def test_1_1_0_is_sent_only_when_the_skill_is_on_the_adapter_lists_the_capabilit
     capabilities: tuple[str, ...], minors: tuple[str, ...], skills: set[str], expected: str
 ) -> None:
     config = ToolLoopConfig(environment="demo", enabled_skills=frozenset(skills))
-    assert negotiate_version(config, Descriptor(capabilities, minors), DECLARATIONS, SKILL, "1.0.0", "PUBLIC_ENRICHMENT") == expected
+    assert (
+        negotiate_version(config, Descriptor(capabilities, minors), DECLARATIONS, SKILL, "1.0.0", "PUBLIC_ENRICHMENT") == expected
+    )
 
 
 def test_an_operation_with_no_declared_tools_is_always_1_0_0() -> None:
     config = ToolLoopConfig(environment="demo", enabled_skills=frozenset({SKILL}))
-    assert negotiate_version(config, Descriptor(("tool-loop",), ("1.1.0",)), DECLARATIONS, SKILL, "1.0.0", "INDUCTION_TURN") == "1.0.0"
+    assert (
+        negotiate_version(config, Descriptor(("tool-loop",), ("1.1.0",)), DECLARATIONS, SKILL, "1.0.0", "INDUCTION_TURN")
+        == "1.0.0"
+    )
 
 
-REQUIRED = DocumentDeclarations({"declarations": [{"skillId": SKILL, "skillVersion": "1.0.0", "operation": "X", "tools": [{"tool": "observe.read", "required": True}]}]})
+REQUIRED = DocumentDeclarations(
+    {
+        "declarations": [
+            {"skillId": SKILL, "skillVersion": "1.0.0", "operation": "X", "tools": [{"tool": "observe.read", "required": True}]}
+        ]
+    }
+)
 
 
 def test_a_required_tool_against_an_adapter_without_the_loop_is_refused_at_admission_with_no_downgrade() -> None:
@@ -228,7 +276,9 @@ def test_a_required_tool_against_an_adapter_without_the_loop_is_refused_at_admis
     with pytest.raises(AdapterGatewayError, match="ADAPTER_TOOL_LOOP_REFUSED"):
         negotiate_version(config, Descriptor((), ("1.0.0",)), REQUIRED, SKILL, "1.0.0", "X")
     with pytest.raises(AdapterGatewayError, match="ADAPTER_TOOL_LOOP_REFUSED"):
-        negotiate_version(replace(config, enabled_skills=frozenset()), Descriptor(("tool-loop",), ("1.1.0",)), REQUIRED, SKILL, "1.0.0", "X")
+        negotiate_version(
+            replace(config, enabled_skills=frozenset()), Descriptor(("tool-loop",), ("1.1.0",)), REQUIRED, SKILL, "1.0.0", "X"
+        )
 
 
 @pytest.mark.parametrize("environment", ["uat", "prod"])
@@ -238,11 +288,18 @@ def test_the_loop_is_refused_in_uat_and_production_while_the_adapter_leg_is_not_
     assert negotiate_version(config, descriptor, DECLARATIONS, SKILL, "1.0.0", "PUBLIC_ENRICHMENT") == "1.0.0"
     with pytest.raises(AdapterGatewayError, match="ADAPTER_TOOL_LOOP_REFUSED"):
         negotiate_version(config, descriptor, REQUIRED, SKILL, "1.0.0", "X")
-    assert negotiate_version(replace(config, mtls_on_adapter_leg=True), descriptor, DECLARATIONS, SKILL, "1.0.0", "PUBLIC_ENRICHMENT") == "1.1.0"
+    assert (
+        negotiate_version(
+            replace(config, mtls_on_adapter_leg=True), descriptor, DECLARATIONS, SKILL, "1.0.0", "PUBLIC_ENRICHMENT"
+        )
+        == "1.1.0"
+    )
 
 
 def test_the_configuration_reads_the_setting_and_caps_the_steps(monkeypatch: pytest.MonkeyPatch) -> None:
-    config = ToolLoopConfig.from_environ({"DMA_TOOL_LOOP_SKILLS": json.dumps([SKILL]), "DMA_TOOL_LOOP_MAX_STEPS": "99", "WAOOAW_ENVIRONMENT": "demo"})
+    config = ToolLoopConfig.from_environ(
+        {"DMA_TOOL_LOOP_SKILLS": json.dumps([SKILL]), "DMA_TOOL_LOOP_MAX_STEPS": "99", "WAOOAW_ENVIRONMENT": "demo"}
+    )
     assert config.enabled_skills == {SKILL} and config.max_steps == 12 and config.mtls_on_adapter_leg is False
     assert ToolLoopConfig.from_environ({}).enabled_skills == frozenset()
 
@@ -298,7 +355,9 @@ def test_a_step_that_would_cross_the_deadline_ends_failed() -> None:
         return original(context, call)
 
     handlers["observe.read"].handle = advance  # type: ignore[method-assign]
-    loop = ToolLoopOrchestrator(gateway, ToolLoopConfig("demo", frozenset({SKILL})), DECLARATIONS, handlers, Switch(), now=lambda: clock["now"])
+    loop = ToolLoopOrchestrator(
+        gateway, ToolLoopConfig("demo", frozenset({SKILL})), DECLARATIONS, handlers, Switch(), now=lambda: clock["now"]
+    )
     outcome = loop.execute(activation, request, payload())
     assert (outcome.state, outcome.completion_reason) == ("FAILED", "ADAPTER_STEP_DEADLINE")
 
@@ -325,7 +384,7 @@ def test_a_kill_switch_set_mid_loop_stops_the_loop_at_the_next_step_and_fails_cl
         return first(context, call)
 
     handlers["observe.read"].handle = set_switch  # type: ignore[method-assign]
-    loop, activation, store = orchestrator(scripted, switch=switch, handlers=handlers)
+    loop, activation, _store = orchestrator(scripted, switch=switch, handlers=handlers)
     request = envelope(scripted)
     outcome = loop.execute(activation, request, payload())
     assert (outcome.state, outcome.completion_reason, outcome.steps) == ("CANCELLED", "KILL_SWITCH_SET", 1)
@@ -368,7 +427,9 @@ def test_a_retried_step_reuses_its_stored_results_and_runs_no_tool_twice() -> No
     handlers = replay_handlers()
     loop, activation, store = orchestrator(scripted, handlers=handlers)
     request = envelope(scripted)
-    store.steps[(request.invocation_id, 1)] = [{"id": "tr_s10", "status": "OK", "data": {}, "costRupees": 0, "limitations": [], "errorCode": None, "untrusted": True}]
+    store.steps[(request.invocation_id, 1)] = [
+        {"id": "tr_s10", "status": "OK", "data": {}, "costRupees": 0, "limitations": [], "errorCode": None, "untrusted": True}
+    ]
     scripted.views[0]["invocationId"] = request.invocation_id
     loop.execute(activation, request, payload())
     assert handlers["observe.read"].calls == 0 and scripted.submitted[0]["toolResults"][0]["id"] == "tr_s10"
@@ -381,7 +442,13 @@ def test_every_tool_argument_schema_is_closed_and_refuses_an_unknown_property() 
         "observe.read": {"source": "site.audit", "target": {}, "question": "site_speed", "purpose": "customer_profiling"},
         "llm.complete": {"promptLayers": {"L4": "skill_prompt@1"}, "tier": "mid", "input": {"text": "x", "language": "en"}},
         "media.estimate": {"kind": "image", "count": 1, "rung": "preview"},
-        "media.render": {"rung": "preview", "kind": "image", "count": 1, "brief": {"artifactId": str(uuid4()), "digest": "a" * 64}, "rights": {"usesPersonLikeness": False}},
+        "media.render": {
+            "rung": "preview",
+            "kind": "image",
+            "count": 1,
+            "brief": {"artifactId": str(uuid4()), "digest": "a" * 64},
+            "rights": {"usesPersonLikeness": False},
+        },
         "policy.check": {"kind": "POST_CAPTION", "channel": "facebook", "content": {"language": "en", "text": "x"}},
         "credit.estimate": {"items": [{"componentId": "media.image", "units": 2}]},
         "context.read": {"kinds": ["facts"]},
@@ -399,7 +466,7 @@ def test_every_tool_argument_schema_is_closed_and_refuses_an_unknown_property() 
 
 def test_a_credential_looking_argument_ends_the_invocation_and_no_tool_runs() -> None:
     scripted = ScriptedClient([waiting(1)])
-    scripted.views[0]["toolRequests"][0]["args"]["target"] = {"note": "api_key=abcdef123456"}
+    scripted.views[0]["toolRequests"][0]["args"]["target"] = {"note": "api_" + "key=" + "abcdef123456"}
     handlers = replay_handlers()
     loop, activation, _ = orchestrator(scripted, handlers=handlers)
     outcome = loop.execute(activation, envelope(scripted), payload())
@@ -410,10 +477,25 @@ def test_a_credential_looking_argument_ends_the_invocation_and_no_tool_runs() ->
 def test_the_platform_prices_every_request_and_a_lower_cost_class_than_the_real_one_is_refused() -> None:
     """GA-R014."""
     scripted = ScriptedClient([waiting(1, ("llm.complete",)), done()])
-    scripted.views[0]["toolRequests"][0]["args"] = {"promptLayers": {"L4": "skill_prompt@1"}, "tier": "frontier", "input": {"text": "x", "language": "en"}}
+    scripted.views[0]["toolRequests"][0]["args"] = {
+        "promptLayers": {"L4": "skill_prompt@1"},
+        "tier": "frontier",
+        "input": {"text": "x", "language": "en"},
+    }
     scripted.views[0]["toolRequests"][0]["costClass"] = "model_local"
     handlers = {**replay_handlers(), "llm.complete": Recorder(ToolOutcome())}
-    declarations = DocumentDeclarations({"declarations": [{"skillId": SKILL, "skillVersion": "1.0.0", "operation": "PUBLIC_ENRICHMENT", "tools": [{"tool": "llm.complete", "required": False}]}]})
+    declarations = DocumentDeclarations(
+        {
+            "declarations": [
+                {
+                    "skillId": SKILL,
+                    "skillVersion": "1.0.0",
+                    "operation": "PUBLIC_ENRICHMENT",
+                    "tools": [{"tool": "llm.complete", "required": False}],
+                }
+            ]
+        }
+    )
     gateway, activation = gateway_for(scripted)
     loop = ToolLoopOrchestrator(gateway, ToolLoopConfig("demo", frozenset({SKILL})), declarations, handlers, Switch())
     loop.execute(activation, envelope(scripted), payload())
@@ -458,7 +540,11 @@ def test_the_prose_rule_is_the_same_in_both_images() -> None:
     from digital_marketing.owner_message import find_owner_prose as adapter_rule
 
     for output in (
-        {"kind": "X", "proposals": [{"title": "Here is a long sentence about things"}], "ownerMessage": {"x": "four words are here"}},
+        {
+            "kind": "X",
+            "proposals": [{"title": "Here is a long sentence about things"}],
+            "ownerMessage": {"x": "four words are here"},
+        },
         {"opening": "Here is what I already found"},
         {"nested": {"list": ["short", "one two three four"]}},
         {"kind": "INDUCTION_TURN", "summaryState": "READY", "withheld": [{"code": "LAWFUL_BASIS_NOT_DECIDED"}]},

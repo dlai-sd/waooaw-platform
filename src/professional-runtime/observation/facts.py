@@ -18,7 +18,7 @@ FACT_KEY = re.compile(r"^[a-z][a-z0-9_.]{1,63}$")
 BODY_KEYS = frozenset({"body", "html", "text", "content", "page"})
 
 
-class SourceDown(Exception):
+class SourceDownError(Exception):
     """The provider could not be read. Carries only a stable reason; the handler states it as a limitation."""
 
     def __init__(self, reason: str = "source_unavailable") -> None:

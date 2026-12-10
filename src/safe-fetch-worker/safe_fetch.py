@@ -27,12 +27,23 @@ MAX_FACTS = 200
 HOST_INTERVAL_SECONDS = 1.0
 USER_AGENT = "WAOOAW-SiteAudit/1.0 (+https://waooaw.com/bot; bot@waooaw.com)"
 ALLOWED_TYPES = ("text/html", "text/plain", "application/xml", "text/xml")
-REFUSALS = frozenset({"target_forbidden", "too_large", "too_slow", "bad_type", "robots_disallowed", "redirect_limit", "tls_failed", "target_invalid"})
+REFUSALS = frozenset(
+    {
+        "target_forbidden",
+        "too_large",
+        "too_slow",
+        "bad_type",
+        "robots_disallowed",
+        "redirect_limit",
+        "tls_failed",
+        "target_invalid",
+    }
+)
 _NUMERIC_HOST = re.compile(r"^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$", re.IGNORECASE)
 _BLOCKED_V4 = [ipaddress.ip_network(net) for net in ("100.64.0.0/10", "192.0.0.0/24", "198.18.0.0/15", "240.0.0.0/4")]
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     """A closed reason; never carries the URL, a query string or any content."""
 
     def __init__(self, reason: str) -> None:
@@ -74,13 +85,13 @@ def validate_url(url: str, blocked_hosts: Sequence[str] = ()) -> tuple[str, str]
     try:
         port = parts.port
     except ValueError as error:
-        raise Refused("target_invalid") from error
+        raise RefusedError("target_invalid") from error
     if parts.scheme != "https" or not host or parts.username is not None or parts.password is not None or port not in (None, 443):
-        raise Refused("target_forbidden")
+        raise RefusedError("target_forbidden")
     if _NUMERIC_HOST.fullmatch(host) or ":" in host or host.startswith("[") or "." not in host:
-        raise Refused("target_forbidden")
+        raise RefusedError("target_forbidden")
     if any(host == name or host.endswith("." + name) for name in blocked_hosts):
-        raise Refused("target_forbidden")
+        raise RefusedError("target_forbidden")
     return host, (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
 
 
@@ -110,7 +121,7 @@ class SystemResolver:  # pragma: no cover
         try:
             return sorted({info[4][0] for info in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
         except OSError as error:
-            raise Refused("target_forbidden") from error
+            raise RefusedError("target_forbidden") from error
         finally:
             socket.setdefaulttimeout(previous)
 
@@ -130,15 +141,23 @@ class PinnedTransport:  # pragma: no cover
     def get(self, ip: str, host: str, path: str, headers: dict[str, str], timeout: float, max_bytes: int) -> Response:
         connection = _PinnedConnection(ip, host, timeout)
         try:
-            connection.request("GET", path, headers={**headers, "Host": host, "Connection": "close", "Accept-Encoding": "identity"})
+            connection.request(
+                "GET", path, headers={**headers, "Host": host, "Connection": "close", "Accept-Encoding": "identity"}
+            )
             peer = connection.sock.getpeername()[0] if connection.sock else ""
             response = connection.getresponse()
             body = response.read(max_bytes + 1)
-            return Response(response.status, {key.lower(): value for key, value in response.getheaders()}, body[:max_bytes], peer, len(body) > max_bytes)
+            return Response(
+                response.status,
+                {key.lower(): value for key, value in response.getheaders()},
+                body[:max_bytes],
+                peer,
+                len(body) > max_bytes,
+            )
         except ssl.SSLError as error:
-            raise Refused("tls_failed") from error
+            raise RefusedError("tls_failed") from error
         except (OSError, http.client.HTTPException) as error:
-            raise Refused("too_slow") from error
+            raise RefusedError("too_slow") from error
         finally:
             connection.close()
 
@@ -242,25 +261,30 @@ class SafeFetcher:
         host, path = validate_url(url, self._blocked)
         remaining = deadline - self._clock()
         if remaining <= 0:
-            raise Refused("too_slow")
+            raise RefusedError("too_slow")
         # One resolution per hop, every answer must be public, and the connection goes to a validated address (no rebinding).
         addresses = self._resolver.resolve(host, min(RESOLVE_SECONDS, remaining))
         if not addresses or not all(is_public(address) for address in addresses):
-            raise Refused("target_forbidden")
+            raise RefusedError("target_forbidden")
         if self._clock() >= deadline:
-            raise Refused("too_slow")
+            raise RefusedError("too_slow")
         if not self._allowed_by_robots(host, path, addresses[0], deadline):
-            raise Refused("robots_disallowed")
+            raise RefusedError("robots_disallowed")
         self._pace(host)
         response = self._transport.get(
-            addresses[0], host, path, {"User-Agent": USER_AGENT, "Accept": ", ".join(ALLOWED_TYPES)}, max(0.1, deadline - self._clock()), self._max_bytes
+            addresses[0],
+            host,
+            path,
+            {"User-Agent": USER_AGENT, "Accept": ", ".join(ALLOWED_TYPES)},
+            max(0.1, deadline - self._clock()),
+            self._max_bytes,
         )
         if not is_public(response.peer):
-            raise Refused("target_forbidden")
+            raise RefusedError("target_forbidden")
         if self._clock() > deadline:
-            raise Refused("too_slow")
+            raise RefusedError("too_slow")
         if response.truncated:
-            raise Refused("too_large")
+            raise RefusedError("too_large")
         return response
 
     def _allowed_by_robots(self, host: str, path: str, ip: str, deadline: float) -> bool:
@@ -269,16 +293,18 @@ class SafeFetcher:
             parser = urllib.robotparser.RobotFileParser()
             try:
                 self._pace(host)
-                response = self._transport.get(ip, host, "/robots.txt", {"User-Agent": USER_AGENT}, max(0.1, deadline - self._clock()), 512 * 1024)
+                response = self._transport.get(
+                    ip, host, "/robots.txt", {"User-Agent": USER_AGENT}, max(0.1, deadline - self._clock()), 512 * 1024
+                )
                 if not is_public(response.peer):
-                    raise Refused("target_forbidden")
+                    raise RefusedError("target_forbidden")
                 if response.status in (401, 403):
                     parser.disallow_all = True
                 elif response.status == 200:
                     parser.parse(response.body.decode("utf-8", "replace").splitlines())
                 else:
                     parser.allow_all = True
-            except Refused as refusal:
+            except RefusedError as refusal:
                 if refusal.reason == "target_forbidden":
                     raise
                 # A robots.txt that cannot be read is treated as absent, as the standard says.
@@ -295,17 +321,17 @@ class SafeFetcher:
             if response.status in (301, 302, 303, 307, 308):
                 location = response.headers.get("location")
                 if not location or hop == MAX_REDIRECTS:
-                    raise Refused("redirect_limit")
+                    raise RefusedError("redirect_limit")
                 # Each redirect target is re-validated from the start, including a relative one.
                 current = urljoin(current, location)
                 continue
             kind = response.headers.get("content-type", "").split(";")[0].strip().lower()
             if kind not in ALLOWED_TYPES:
-                raise Refused("bad_type")
+                raise RefusedError("bad_type")
             elapsed = int((self._clock() - started) * 1000)
             text = response.body.decode("utf-8", "replace") if kind in ("text/html", "text/plain") else ""
             return AuditFacts(facts_from_html(text, response.status, elapsed, len(response.body)))
-        raise Refused("redirect_limit")
+        raise RefusedError("redirect_limit")
 
 
 def url_digest(url: str) -> str:

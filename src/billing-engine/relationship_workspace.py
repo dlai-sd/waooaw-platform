@@ -105,8 +105,7 @@ class WorkloadAuth:
 
     @classmethod
     def from_holder(cls, holder: CredentialHolder, trust_domain: str, audience: str | None = None) -> WorkloadAuth:
-        verifier = DelegatedContextVerifier(
-            holder.grants, holder.delegation_keys, ReplayStore(), anchors=holder.anchors)
+        verifier = DelegatedContextVerifier(holder.grants, holder.delegation_keys, ReplayStore(), anchors=holder.anchors)
         return cls(verifier, trust_domain, audience, holder)
 
     @classmethod
@@ -147,9 +146,15 @@ class CommercialProjection(StrictModel):
 
 class CommercialPayload(StrictModel):
     command_kind: Literal[
-        "CHANGE_BUDGET_CEILING", "CHANGE_PACING", "REQUEST_ALLOWANCE_ADDITION",
-        "PAUSE_RELATIONSHIP", "RESUME_RELATIONSHIP", "RENEW_RELATIONSHIP", "TERMINATE_RELATIONSHIP",
-        "UPGRADE_PACKAGE", "DOWNGRADE_PACKAGE",
+        "CHANGE_BUDGET_CEILING",
+        "CHANGE_PACING",
+        "REQUEST_ALLOWANCE_ADDITION",
+        "PAUSE_RELATIONSHIP",
+        "RESUME_RELATIONSHIP",
+        "RENEW_RELATIONSHIP",
+        "TERMINATE_RELATIONSHIP",
+        "UPGRADE_PACKAGE",
+        "DOWNGRADE_PACKAGE",
     ] = Field(alias="commandKind")
     amount_inr_paise: int | None = Field(default=None, alias="amountInrPaise", ge=0)
     pacing_choice: str | None = Field(default=None, alias="pacingChoice", min_length=1, max_length=64)
@@ -255,19 +260,30 @@ class OfferingUsageReceipt(CamelStrictModel):
 
 def _unavailable_projection(relationship_id: uuid.UUID, at: datetime) -> CommercialProjection:
     return CommercialProjection(
-        schemaVersion="1.0", relationshipId=relationship_id, projectionVersion="unavailable-1",
-        producedAt=at, currencyState="UNAVAILABLE",
-        actuals="Actual use unavailable", allowance="Allowance unavailable",
-        budget="Budget unavailable", forecast="Forecast unavailable",
+        schemaVersion="1.0",
+        relationshipId=relationship_id,
+        projectionVersion="unavailable-1",
+        producedAt=at,
+        currencyState="UNAVAILABLE",
+        actuals="Actual use unavailable",
+        allowance="Allowance unavailable",
+        budget="Budget unavailable",
+        forecast="Forecast unavailable",
         thresholds="Threshold state unavailable",
         commercialConsequences="Consequential commercial commands are blocked",
     )
 
 
-_LIFECYCLE_KINDS = frozenset({
-    "PAUSE_RELATIONSHIP", "RESUME_RELATIONSHIP", "RENEW_RELATIONSHIP", "TERMINATE_RELATIONSHIP",
-    "UPGRADE_PACKAGE", "DOWNGRADE_PACKAGE",
-})
+_LIFECYCLE_KINDS = frozenset(
+    {
+        "PAUSE_RELATIONSHIP",
+        "RESUME_RELATIONSHIP",
+        "RENEW_RELATIONSHIP",
+        "TERMINATE_RELATIONSHIP",
+        "UPGRADE_PACKAGE",
+        "DOWNGRADE_PACKAGE",
+    }
+)
 
 
 def _tenant(value: str) -> uuid.UUID:
@@ -300,8 +316,11 @@ class CommercialStore:
 
     def _lifecycle(self, session: Any) -> LifecycleService:
         return LifecycleService(
-            session, rates=self._rates or SqlPackageReferenceData(session), packages=self._packages,
-            policy=self._policy, now=self._now,
+            session,
+            rates=self._rates or SqlPackageReferenceData(session),
+            packages=self._packages,
+            policy=self._policy,
+            now=self._now,
         )
 
     async def projection(self, tenant_id: str, relationship_id: uuid.UUID) -> CommercialProjection:
@@ -311,8 +330,12 @@ class CommercialStore:
             body = await self._builder(session).build(tenant, relationship_id)
             if body is not None:
                 await repository.save_projection(
-                    tenant, relationship_id, body["projectionVersion"], body,
-                    datetime.fromisoformat(body["producedAt"]), datetime.fromisoformat(body["validUntil"]),
+                    tenant,
+                    relationship_id,
+                    body["projectionVersion"],
+                    body,
+                    datetime.fromisoformat(body["producedAt"]),
+                    datetime.fromisoformat(body["validUntil"]),
                 )
                 await session.commit()
                 return CommercialProjection.model_validate(body)
@@ -328,8 +351,12 @@ class CommercialStore:
         body = projection.model_dump(by_alias=True, mode="json", exclude_none=True)
         async with self._open() as session:
             await CommercialRepository(session).save_projection(
-                _tenant(tenant_id), projection.relationship_id, projection.projection_version, body,
-                projection.produced_at, projection.valid_until,
+                _tenant(tenant_id),
+                projection.relationship_id,
+                projection.projection_version,
+                body,
+                projection.produced_at,
+                projection.valid_until,
             )
             await session.commit()
 
@@ -370,8 +397,12 @@ class CommercialStore:
                 status = "CONFLICT"
             elif payload.command_kind in _LIFECYCLE_KINDS:
                 result = await self._lifecycle(session).execute(
-                    payload.command_kind, tenant, relationship_id, command_id,
-                    component_ids=payload.component_ids, target_package_code=payload.target_package_code,
+                    payload.command_kind,
+                    tenant,
+                    relationship_id,
+                    command_id,
+                    component_ids=payload.component_ids,
+                    target_package_code=payload.target_package_code,
                 )
                 status = result.status
                 fields = {
@@ -382,17 +413,35 @@ class CommercialStore:
                     "export_available_until": result.export_available_until,
                     "blocked_reason": result.blocked_reason,
                 }
-            receipt = CommercialReceipt(schemaVersion="1.0", commandId=command_id,
-                commandKind=payload.command_kind, status=status, acceptedAt=accepted, replayed=False)
-            outcome = CommercialOutcome(schemaVersion="1.0", commandId=command_id,
-                commandKind=payload.command_kind, status=status, relationshipId=relationship_id,
+            receipt = CommercialReceipt(
+                schemaVersion="1.0",
+                commandId=command_id,
+                commandKind=payload.command_kind,
+                status=status,
+                acceptedAt=accepted,
+                replayed=False,
+            )
+            outcome = CommercialOutcome(
+                schemaVersion="1.0",
+                commandId=command_id,
+                commandKind=payload.command_kind,
+                status=status,
+                relationshipId=relationship_id,
                 resolvedAt=accepted if status in {"COMPLETED", "BLOCKED", "UNAVAILABLE", "CONFLICT", "REJECTED"} else None,
-                **fields)
+                **fields,
+            )
             await repository.insert_command(
-                command_id, tenant, relationship_id, binding, digest, payload.command_kind, status,
+                command_id,
+                tenant,
+                relationship_id,
+                binding,
+                digest,
+                payload.command_kind,
+                status,
                 receipt.model_dump(by_alias=True, mode="json"),
                 outcome.model_dump(by_alias=True, mode="json"),
-                accepted, outcome.resolved_at,
+                accepted,
+                outcome.resolved_at,
             )
             await session.commit()
             return receipt
@@ -421,8 +470,14 @@ def _digest(value: object | None) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def _authorize(request: Request, route: str, operation: str, relationship_id: uuid.UUID,
-    body: object | None = None, idempotency_key: str | None = None) -> DelegatedContext:
+def _authorize(
+    request: Request,
+    route: str,
+    operation: str,
+    relationship_id: uuid.UUID,
+    body: object | None = None,
+    idempotency_key: str | None = None,
+) -> DelegatedContext:
     auth: WorkloadAuth | None = getattr(request.app.state, "relationship_workload_auth", None)
     certificate_der = request.scope.get("state", {}).get(PEER_CERTIFICATE_STATE_KEY)
     authorization = request.headers.get("Authorization", "")
@@ -431,12 +486,22 @@ def _authorize(request: Request, route: str, operation: str, relationship_id: uu
         raise ServiceAuthError("SERVICE_AUTHENTICATION_FAILED")
     peer_identity = extract_peer_identity(x509.load_der_x509_certificate(certificate_der), auth.trust_domain)
     return auth.verifier.verify(
-        authorization.removeprefix("Bearer "), peer_identity, auth.audience, request.method,
-        route, operation, 1, _digest(body),
-        lambda context: context.relationship_id == str(relationship_id)
-        and bool(context.tenant_id) and bool(context.actor_subject)
-        and context.correlation_id == correlation_id
-        and (idempotency_key is None or context.idempotency_key == idempotency_key))
+        authorization.removeprefix("Bearer "),
+        peer_identity,
+        auth.audience,
+        request.method,
+        route,
+        operation,
+        1,
+        _digest(body),
+        lambda context: (
+            context.relationship_id == str(relationship_id)
+            and bool(context.tenant_id)
+            and bool(context.actor_subject)
+            and context.correlation_id == correlation_id
+            and (idempotency_key is None or context.idempotency_key == idempotency_key)
+        ),
+    )
 
 
 def _rebind_paid_activation(
@@ -453,7 +518,8 @@ def _rebind_paid_activation(
         and context.idempotency_key == idempotency_key == str(body.correlation_id)
         and context.correlation_id == str(body.correlation_id)
         and context.relationship_id == str(relationship_id)
-        and context.expected_versions == {
+        and context.expected_versions
+        == {
             "activation_intent": str(body.activation_intent_id),
             "contract": str(body.contract_version),
         }
@@ -474,7 +540,8 @@ def _rebind_offerability_validation(
         and context.purpose == "validateRelationshipOfferability"
         and context.subject_reference == body.offering_id
         and context.relationship_id == str(relationship_id)
-        and context.expected_versions == {
+        and context.expected_versions
+        == {
             "agent_type": body.agent_type,
             "bundle_tier": body.bundle_tier,
             "offering": body.offering_id,
@@ -526,9 +593,7 @@ def _offering_identity(
 
 
 def _usage_response(receipt: object) -> OfferingUsageReceipt:
-    return OfferingUsageReceipt.model_validate(
-        {"schemaVersion": "1.0", **receipt.__dict__}
-    )
+    return OfferingUsageReceipt.model_validate({"schemaVersion": "1.0", **receipt.__dict__})
 
 
 async def _offering_command(
@@ -542,9 +607,7 @@ async def _offering_command(
     operation = f"{action}OfferingComponentUsage"
     payload = body.model_dump(by_alias=True, mode="json")
     try:
-        context = _authorize(
-            request, route, operation, relationship_id, payload, idempotency_key
-        )
+        context = _authorize(request, route, operation, relationship_id, payload, idempotency_key)
         identity = _offering_identity(context, relationship_id, idempotency_key, body)
         service = OfferingAllowanceService(get_session_factory())
         if action == "reserve":
@@ -564,9 +627,7 @@ async def _offering_command(
                 or body.maximum_units is not None
             ):
                 raise AllowanceConflict("ALLOWANCE_SETTLEMENT_SHAPE_INVALID")
-            receipt = await service.settle(
-                identity, body.reservation_id, body.actual_units, body.outcome_evidence_id
-            )
+            receipt = await service.settle(identity, body.reservation_id, body.actual_units, body.outcome_evidence_id)
         elif action == "release":
             if (
                 body.reservation_id is None
@@ -575,15 +636,9 @@ async def _offering_command(
                 or body.maximum_units is not None
             ):
                 raise AllowanceConflict("ALLOWANCE_RELEASE_SHAPE_INVALID")
-            receipt = await service.release(
-                identity, body.reservation_id, body.outcome_evidence_id
-            )
+            receipt = await service.release(identity, body.reservation_id, body.outcome_evidence_id)
         else:
-            if (
-                body.maximum_units is not None
-                or body.actual_units is not None
-                or body.outcome_evidence_id is not None
-            ):
+            if body.maximum_units is not None or body.actual_units is not None or body.outcome_evidence_id is not None:
                 raise AllowanceConflict("ALLOWANCE_RECONCILE_SHAPE_INVALID")
             receipt = await service.reconcile(identity)
             if receipt is None:
@@ -679,7 +734,9 @@ def _estimate_enabled() -> bool:
     return Settings().DMA_CREDIT_ESTIMATE_ENABLED
 
 
-def _authorize_estimate(request: Request, route: str, operation: str, relationship_id: uuid.UUID, body: object | None, key: str | None) -> uuid.UUID:
+def _authorize_estimate(
+    request: Request, route: str, operation: str, relationship_id: uuid.UUID, body: object | None, key: str | None
+) -> uuid.UUID:
     context = _authorize(request, route, operation, relationship_id, body, key)
     if context.effective_role not in {"SYSTEM", "PROFESSIONAL"} or context.purpose != "OFFERING_COMPONENT_USAGE":
         raise ServiceAuthError("SERVICE_AUTHORIZATION_DENIED")
@@ -698,13 +755,19 @@ async def estimate_offering_usage(
         raise HTTPException(status_code=404, detail="WBE_CREDIT_ESTIMATE_DISABLED")
     try:
         tenant = _authorize_estimate(
-            request, "/internal/v1/relationships/{relationshipId}/offering-usage/estimate", "estimateOfferingComponentUsage",
-            relationship_id, body.model_dump(by_alias=True, mode="json"), idempotency_key)
+            request,
+            "/internal/v1/relationships/{relationshipId}/offering-usage/estimate",
+            "estimateOfferingComponentUsage",
+            relationship_id,
+            body.model_dump(by_alias=True, mode="json"),
+            idempotency_key,
+        )
     except ServiceAuthError:
         raise HTTPException(status_code=401, detail="WBE_OFFERING_USAGE_UNAUTHORIZED") from None
     service = CreditEstimateService(get_session_factory())
     return await service.estimate(
-        tenant, relationship_id, [EstimateItem(item.component_id, item.units) for item in body.items], body.ladder)
+        tenant, relationship_id, [EstimateItem(item.component_id, item.units) for item in body.items], body.ladder
+    )
 
 
 @router.get("/{relationship_id}/offering-usage/balance")
@@ -714,8 +777,13 @@ async def offering_usage_balance(relationship_id: uuid.UUID, request: Request) -
         raise HTTPException(status_code=404, detail="WBE_CREDIT_ESTIMATE_DISABLED")
     try:
         tenant = _authorize_estimate(
-            request, "/internal/v1/relationships/{relationshipId}/offering-usage/balance", "getOfferingComponentBalance",
-            relationship_id, None, None)
+            request,
+            "/internal/v1/relationships/{relationshipId}/offering-usage/balance",
+            "getOfferingComponentBalance",
+            relationship_id,
+            None,
+            None,
+        )
     except ServiceAuthError:
         raise HTTPException(status_code=401, detail="WBE_OFFERING_USAGE_UNAUTHORIZED") from None
     return await CreditEstimateService(get_session_factory()).balance(tenant, relationship_id)
@@ -726,8 +794,12 @@ async def get_projection(
     relationship_id: uuid.UUID, request: Request, store: CommercialStore = Depends(get_store)
 ) -> CommercialProjection:
     try:
-        context = _authorize(request, "/internal/v1/relationships/{relationshipId}/commercial-projection",
-            "getRelationshipCommercialProjection", relationship_id)
+        context = _authorize(
+            request,
+            "/internal/v1/relationships/{relationshipId}/commercial-projection",
+            "getRelationshipCommercialProjection",
+            relationship_id,
+        )
         logger.info("service_auth decision=allow target=billing-engine operation=projection policy_version=1.0")
         return await store.projection(context.tenant_id, relationship_id)
     except ServiceAuthError as exc:
@@ -762,29 +834,33 @@ async def activate_paid_relationship(
                 raise HTTPException(status_code=422, detail="COMMERCIAL_OUTCOME_MATERIAL_REQUIRED")
             wallet = WalletService(db=db, redis_client=redis_client)
             if body.commercial_outcome_kind == "ZERO_PRICE_SATISFIED":
-                result = await ZeroPriceActivationService(db, wallet).activate(ZeroPriceActivationRequest(
-                    tenant_id=uuid.UUID(context.tenant_id),
-                    relationship_id=relationship_id,
-                    activation_intent_id=body.activation_intent_id,
-                    accepted_contract_id=body.accepted_contract_id,
-                    contract_version=body.contract_version,
-                    contract_acceptance_id=body.contract_acceptance_id,
-                    commercial_outcome_reference=outcome_reference,
-                    commercial_evidence_id=evidence_id,
-                    correlation_id=body.correlation_id,
-                ))
+                result = await ZeroPriceActivationService(db, wallet).activate(
+                    ZeroPriceActivationRequest(
+                        tenant_id=uuid.UUID(context.tenant_id),
+                        relationship_id=relationship_id,
+                        activation_intent_id=body.activation_intent_id,
+                        accepted_contract_id=body.accepted_contract_id,
+                        contract_version=body.contract_version,
+                        contract_acceptance_id=body.contract_acceptance_id,
+                        commercial_outcome_reference=outcome_reference,
+                        commercial_evidence_id=evidence_id,
+                        correlation_id=body.correlation_id,
+                    )
+                )
             else:
-                result = await PaidActivationService(db, wallet).activate(PaidActivationRequest(
-                    tenant_id=uuid.UUID(context.tenant_id),
-                    relationship_id=relationship_id,
-                    activation_intent_id=body.activation_intent_id,
-                    accepted_contract_id=body.accepted_contract_id,
-                    contract_version=body.contract_version,
-                    contract_acceptance_id=body.contract_acceptance_id,
-                    payment_reference=outcome_reference,
-                    payment_evidence_id=evidence_id,
-                    correlation_id=body.correlation_id,
-                ))
+                result = await PaidActivationService(db, wallet).activate(
+                    PaidActivationRequest(
+                        tenant_id=uuid.UUID(context.tenant_id),
+                        relationship_id=relationship_id,
+                        activation_intent_id=body.activation_intent_id,
+                        accepted_contract_id=body.accepted_contract_id,
+                        contract_version=body.contract_version,
+                        contract_acceptance_id=body.contract_acceptance_id,
+                        payment_reference=outcome_reference,
+                        payment_evidence_id=evidence_id,
+                        correlation_id=body.correlation_id,
+                    )
+                )
         finally:
             await redis_client.aclose()
     return {"subscription_id": str(result.subscription_id), "status": result.status}
@@ -824,14 +900,16 @@ async def validate_relationship_offerability(
         logger.warning("offerability_validation state=unavailable relationship_bound=true")
         raise HTTPException(status_code=503, detail="WBE_OFFERABILITY_UNAVAILABLE") from None
 
-    version_source = ":".join((
-        validated_body.agent_type,
-        validated_body.bundle_tier,
-        str(validation.cost_floor_paise),
-        str(validation.minimum_compliant_price_paise),
-        str(validation.proposed_price_paise),
-        validation.outcome,
-    ))
+    version_source = ":".join(
+        (
+            validated_body.agent_type,
+            validated_body.bundle_tier,
+            str(validation.cost_floor_paise),
+            str(validation.minimum_compliant_price_paise),
+            str(validation.proposed_price_paise),
+            validation.outcome,
+        )
+    )
     result = OfferabilityValidationResult(
         schemaVersion="1.0",
         relationshipId=relationship_id,
@@ -847,14 +925,26 @@ async def validate_relationship_offerability(
     return result.model_dump(by_alias=True, mode="json")
 
 
-@router.post("/{relationship_id}/commercial-commands", response_model=CommercialReceipt, response_model_by_alias=True, status_code=202)
-async def submit_command(relationship_id: uuid.UUID, command: CommercialCommandRequest,
-    request: Request, idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
-    store: CommercialStore = Depends(get_store)) -> CommercialReceipt:
+@router.post(
+    "/{relationship_id}/commercial-commands", response_model=CommercialReceipt, response_model_by_alias=True, status_code=202
+)
+async def submit_command(
+    relationship_id: uuid.UUID,
+    command: CommercialCommandRequest,
+    request: Request,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    store: CommercialStore = Depends(get_store),
+) -> CommercialReceipt:
     body = command.model_dump(by_alias=True, mode="json")
     try:
-        context = _authorize(request, "/internal/v1/relationships/{relationshipId}/commercial-commands",
-            "submitRelationshipCommercialCommand", relationship_id, body, idempotency_key)
+        context = _authorize(
+            request,
+            "/internal/v1/relationships/{relationshipId}/commercial-commands",
+            "submitRelationshipCommercialCommand",
+            relationship_id,
+            body,
+            idempotency_key,
+        )
         return await store.submit(context, command, idempotency_key)
     except ServiceAuthError as exc:
         logger.warning("service_auth decision=deny target=billing-engine operation=command reason_class=%s", exc.code)
@@ -862,11 +952,16 @@ async def submit_command(relationship_id: uuid.UUID, command: CommercialCommandR
 
 
 @router.get("/{relationship_id}/commercial-commands/{command_id}", response_model=CommercialOutcome, response_model_by_alias=True)
-async def get_command(relationship_id: uuid.UUID, command_id: uuid.UUID,
-    request: Request, store: CommercialStore = Depends(get_store)) -> CommercialOutcome:
+async def get_command(
+    relationship_id: uuid.UUID, command_id: uuid.UUID, request: Request, store: CommercialStore = Depends(get_store)
+) -> CommercialOutcome:
     try:
-        context = _authorize(request, "/internal/v1/relationships/{relationshipId}/commercial-commands/{commandId}",
-            "getRelationshipCommercialCommand", relationship_id)
+        context = _authorize(
+            request,
+            "/internal/v1/relationships/{relationshipId}/commercial-commands/{commandId}",
+            "getRelationshipCommercialCommand",
+            relationship_id,
+        )
     except ServiceAuthError as exc:
         logger.warning("service_auth decision=deny target=billing-engine operation=reconciliation reason_class=%s", exc.code)
         raise HTTPException(status_code=401, detail="WBE_COMMERCIAL_UNAUTHORIZED") from None
@@ -910,17 +1005,20 @@ _COMPONENT_REFUSAL_STATUS = {
 }
 
 
-def _component_unit_call(service: ComponentUnitService, tenant: uuid.UUID, relationship_id: uuid.UUID,
-    body: ComponentUnitCommand, key: uuid.UUID):
+def _component_unit_call(
+    service: ComponentUnitService, tenant: uuid.UUID, relationship_id: uuid.UUID, body: ComponentUnitCommand, key: uuid.UUID
+):
     component = body.component_id
     if body.action == "CONSUME" and body.completion_evidence_id is not None:
-        return service.consume(tenant, relationship_id, component, body.completion_evidence_id, key,
-            outcome=body.outcome or "COMPLETED")
+        return service.consume(
+            tenant, relationship_id, component, body.completion_evidence_id, key, outcome=body.outcome or "COMPLETED"
+        )
     if body.action == "SELECT" and body.item_ref:
         return service.select(tenant, relationship_id, component, body.item_ref, body.connection_proof_id, key)
     if body.action == "SWAP" and body.item_ref and body.previous_item_ref:
-        return service.swap(tenant, relationship_id, component, body.previous_item_ref, body.item_ref,
-            body.connection_proof_id, key)
+        return service.swap(
+            tenant, relationship_id, component, body.previous_item_ref, body.item_ref, body.connection_proof_id, key
+        )
     if body.action == "DESELECT" and body.item_ref:
         return service.deselect(tenant, relationship_id, component, body.item_ref, key)
     if body.action == "ACCESS":
@@ -944,8 +1042,7 @@ def _rebind_component_unit(
         raise ServiceAuthError("SERVICE_AUTHORIZATION_DENIED")
 
 
-@router.post("/{relationship_id}/component-units/consume", response_model=ComponentUnitResult,
-    response_model_by_alias=True)
+@router.post("/{relationship_id}/component-units/consume", response_model=ComponentUnitResult, response_model_by_alias=True)
 async def apply_component_unit(
     relationship_id: uuid.UUID,
     body: ComponentUnitCommand,
@@ -956,8 +1053,13 @@ async def apply_component_unit(
     payload = body.model_dump(by_alias=True, mode="json", exclude_none=True)
     try:
         context = _authorize(
-            request, "/internal/v1/relationships/{relationshipId}/component-units/consume",
-            "applyRelationshipComponentUnit", relationship_id, payload, idempotency_key)
+            request,
+            "/internal/v1/relationships/{relationshipId}/component-units/consume",
+            "applyRelationshipComponentUnit",
+            relationship_id,
+            payload,
+            idempotency_key,
+        )
         _rebind_component_unit(context, relationship_id, idempotency_key, body)
         key = uuid.UUID(idempotency_key)
     except ServiceAuthError as exc:
@@ -977,11 +1079,19 @@ async def apply_component_unit(
         except ComponentUnitError as refusal:
             await session.rollback()
             raise HTTPException(status_code=_COMPONENT_REFUSAL_STATUS.get(refusal.code, 422), detail=refusal.code) from None
-    return ComponentUnitResult.model_validate({
-        "schemaVersion": "1.0", "componentId": receipt.component_id, "kind": receipt.kind,
-        "entryId": receipt.entry_id, "quantity": receipt.quantity, "used": receipt.used,
-        "remaining": receipt.remaining, "released": receipt.released, "replayed": receipt.replayed,
-    })
+    return ComponentUnitResult.model_validate(
+        {
+            "schemaVersion": "1.0",
+            "componentId": receipt.component_id,
+            "kind": receipt.kind,
+            "entryId": receipt.entry_id,
+            "quantity": receipt.quantity,
+            "used": receipt.used,
+            "remaining": receipt.remaining,
+            "released": receipt.released,
+            "replayed": receipt.replayed,
+        }
+    )
 
 
 async def _swaps_per_period(session: Any) -> int:

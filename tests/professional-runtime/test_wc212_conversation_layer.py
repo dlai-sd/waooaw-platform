@@ -10,7 +10,7 @@ from uuid import UUID
 
 import pytest
 from conversation_layer import owner_message as pr_owner_message
-from conversation_layer.composer import ApprovalItem, CustomerDraftNotComposed, VoiceComposer
+from conversation_layer.composer import ApprovalItem, CustomerDraftNotComposedError, VoiceComposer
 from conversation_layer.language import LanguageService
 from conversation_layer.layer import ConversationLayer, ContinuityStore
 from conversation_layer.planner import JourneyPlanner, prerequisites_from_manifest
@@ -20,7 +20,7 @@ from conversation_layer.router import (
     REFUSED,
     RULE,
     ConversationRouter,
-    ConversationServiceUnavailable,
+    ConversationServiceUnavailableError,
     PlanSkill,
     RoutingInput,
 )
@@ -50,7 +50,7 @@ class FakeService:
     def generate(self, *, purpose: str, conversation_id: UUID, turn_id: UUID, relationship_id: str, payload: dict) -> dict:
         self.calls.append((purpose, conversation_id, turn_id, payload))
         if self.fail:
-            raise ConversationServiceUnavailable(self.fail)
+            raise ConversationServiceUnavailableError(self.fail)
         return self.answers.pop(0)
 
 
@@ -72,7 +72,9 @@ def router(service=None, ready=frozenset(), held=None, *, layer=True, model=True
         return skill_id in state
 
     switch.held = held_fn
-    return ConversationRouter(service, planner(set(ready)), switch, timeline or Timeline(), layer_enabled=layer, model_enabled=model)
+    return ConversationRouter(
+        service, planner(set(ready)), switch, timeline or Timeline(), layer_enabled=layer, model_enabled=model
+    )
 
 
 def turn(skills, text="help me", **kwargs) -> RoutingInput:
@@ -95,14 +97,25 @@ def test_rules_decide_before_any_model_call() -> None:
 def test_model_classifies_when_rules_do_not_decide_and_low_confidence_asks_one_question() -> None:
     service = FakeService(
         [
-            {"skillId": "CUSTOMER_PROFILING", "operation": "run", "mode": "RUN", "reasonCode": "owner_wants_profile", "confidence": "HIGH"},
+            {
+                "skillId": "CUSTOMER_PROFILING",
+                "operation": "run",
+                "mode": "RUN",
+                "reasonCode": "owner_wants_profile",
+                "confidence": "HIGH",
+            },
             {"skillId": "CUSTOMER_PROFILING", "operation": "run", "mode": "RUN", "reasonCode": "unsure", "confidence": "LOW"},
         ]
     )
     r = router(service)
     skills = plan("CUSTOMER_PROFILING")
     first = r.route(turn(skills))
-    assert (first.mode, first.skill_id, first.reason_code, first.confidence) == (MODEL, "CUSTOMER_PROFILING", "owner_wants_profile", "HIGH")
+    assert (first.mode, first.skill_id, first.reason_code, first.confidence) == (
+        MODEL,
+        "CUSTOMER_PROFILING",
+        "owner_wants_profile",
+        "HIGH",
+    )
     assert service.calls[0][0] == "ROUTE"
     second = r.route(turn(skills))
     assert second.mode == CLARIFY and second.owner_message["ask"]["code"] == "which_part_to_work_on"
@@ -113,16 +126,22 @@ def test_model_classifies_when_rules_do_not_decide_and_low_confidence_asks_one_q
 def test_an_invalid_or_unavailable_model_answer_asks_instead_of_guessing() -> None:
     skills = plan("CUSTOMER_PROFILING")
     assert router(FakeService([{"skillId": 7, "confidence": "HIGH"}])).route(turn(skills)).reason_code == "decision_invalid"
-    assert router(FakeService([{"skillId": "CUSTOMER_PROFILING", "reasonCode": "x", "confidence": "HIGH", "text": "hi"}])).route(
-        turn(skills)
-    ).reason_code == "decision_invalid"
+    assert (
+        router(FakeService([{"skillId": "CUSTOMER_PROFILING", "reasonCode": "x", "confidence": "HIGH", "text": "hi"}]))
+        .route(turn(skills))
+        .reason_code
+        == "decision_invalid"
+    )
     assert router(FakeService(fail="outcome_unknown")).route(turn(skills)).reason_code == "model_unavailable"
 
 
 # R070
 def test_router_never_selects_a_skill_outside_the_plan_not_ready_or_held() -> None:
     skills = plan("MARKET_RESEARCH_AND_MATURITY", "CUSTOMER_PROFILING")
-    answer = lambda skill: {"skillId": skill, "operation": "run", "reasonCode": "r", "confidence": "HIGH"}  # noqa: E731
+
+    def answer(skill: str) -> dict:
+        return {"skillId": skill, "operation": "run", "reasonCode": "r", "confidence": "HIGH"}
+
     outside = router(FakeService([answer("CAMPAIGN_THEME_ENGINE")])).route(turn(skills))
     assert (outside.mode, outside.reason_code) == (REFUSED, "not_in_plan")
     not_ready = router(FakeService([answer("MARKET_RESEARCH_AND_MATURITY")])).route(turn(skills))
@@ -153,7 +172,9 @@ def test_a_routing_decision_is_a_timeline_event_without_model_text_and_none_when
     assert event == "conversation.routing_decision"
     assert set(data) == {"skillId", "operation", "mode", "reasonCode"} and "private words" not in json.dumps(data)
     off = Timeline()
-    router(FakeService(), layer=False, timeline=off).route(turn(plan("CUSTOMER_PROFILING"), pending_question_skill="CUSTOMER_PROFILING"))
+    router(FakeService(), layer=False, timeline=off).route(
+        turn(plan("CUSTOMER_PROFILING"), pending_question_skill="CUSTOMER_PROFILING")
+    )
     assert off.events == []
 
 
@@ -195,7 +216,16 @@ def test_planner_handles_any_of_groups_and_prerequisites_outside_the_plan() -> N
 def test_the_owner_message_copy_equals_the_dma_copy() -> None:
     from digital_marketing import owner_message as dma
 
-    for name in ("MAX_OBSERVED", "MAX_UNKNOWN", "MAX_OPTIONS", "MAX_EVIDENCE_REFS", "MAX_PARAMS", "MAX_PARAM_TEXT", "OWNER_MESSAGE_KEYS", "ITEM_KEYS"):
+    for name in (
+        "MAX_OBSERVED",
+        "MAX_UNKNOWN",
+        "MAX_OPTIONS",
+        "MAX_EVIDENCE_REFS",
+        "MAX_PARAMS",
+        "MAX_PARAM_TEXT",
+        "OWNER_MESSAGE_KEYS",
+        "ITEM_KEYS",
+    ):
         assert getattr(pr_owner_message, name) == getattr(dma, name), name
     assert pr_owner_message.CODE.pattern == dma.CODE.pattern
 
@@ -252,9 +282,15 @@ def test_with_the_kind_off_composing_calls_no_model() -> None:
     [
         (VoiceInput("Which area? And which price?"), "MORE_THAN_ONE_QUESTION"),
         (VoiceInput("Which area do you serve?", observed_anchors=["412 followers"]), "NO_REFLECTION_BEFORE_QUESTION"),
-        (VoiceInput("I see 412 followers. Do you work in Kothrud?", observed_anchors=["412"], known_topics=["Kothrud"]), "ASKS_FOR_A_KNOWN_FACT"),
+        (
+            VoiceInput("I see 412 followers. Do you work in Kothrud?", observed_anchors=["412"], known_topics=["Kothrud"]),
+            "ASKS_FOR_A_KNOWN_FACT",
+        ),
         (VoiceInput("I see 412 followers.", observed_anchors=["412"]), "NO_NEXT_STEP"),
-        (VoiceInput("I see 412 followers. Which area do you serve?", observed_anchors=["412"], unknown_anchors=["price"]), "UNKNOWN_NOT_STATED"),
+        (
+            VoiceInput("I see 412 followers. Which area do you serve?", observed_anchors=["412"], unknown_anchors=["price"]),
+            "UNKNOWN_NOT_STATED",
+        ),
         (VoiceInput("It costs ₹500. Which area do you serve?"), "RUPEE_OR_MARKUP"),
         (VoiceInput("a" * 1201 + "?"), "LENGTH_OR_CONTROL"),
         (VoiceInput("x" * 401 + ". Which area?"), "SENTENCE_TOO_LONG"),
@@ -305,9 +341,9 @@ def test_language_preference_is_an_owner_said_fact_and_a_language_not_enabled_fa
 def test_a_customer_draft_is_never_composed_and_reaches_the_owner_exactly_as_written() -> None:
     c = composer()
     draft = {"kind": "MESSAGE_REPLY", "draftText": "Hello, thank you for asking. Which date suits you?"}
-    with pytest.raises(CustomerDraftNotComposed):
+    with pytest.raises(CustomerDraftNotComposedError):
         c.compose_proposal(draft)
-    with pytest.raises(CustomerDraftNotComposed):
+    with pytest.raises(CustomerDraftNotComposedError):
         c.compose_proposal({"kind": "MESSAGE_OUTBOUND"})
     item = c.customer_draft(draft)
     assert item == ApprovalItem("MESSAGE_REPLY", draft["draftText"], ())
@@ -329,7 +365,9 @@ def test_a_skill_hand_over_reads_context_records_one_event_and_the_owner_is_not_
     continuity = ContinuityStore(Context(), timeline, layer_enabled=True)
     handed = continuity.hand_over(REL, "CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY")
     assert handed.known_topics == ("service area",)
-    assert timeline.events == [(REL, "conversation.skill_handover", {"fromSkillId": "CUSTOMER_PROFILING", "toSkillId": "MARKET_RESEARCH_AND_MATURITY"})]
+    assert timeline.events == [
+        (REL, "conversation.skill_handover", {"fromSkillId": "CUSTOMER_PROFILING", "toSkillId": "MARKET_RESEARCH_AND_MATURITY"})
+    ]
     continuity.hand_over(REL, "MARKET_RESEARCH_AND_MATURITY", "MARKET_RESEARCH_AND_MATURITY")
     assert len(timeline.events) == 1
 
@@ -357,11 +395,22 @@ def test_a_skill_hand_over_reads_context_records_one_event_and_the_owner_is_not_
 def test_the_induction_turn_runs_through_the_layer_with_the_same_words() -> None:
     from trial_induction import render_reply
 
-    induction = {"kind": "INDUCTION_TURN", "sideEffects": [], "summaryState": "PARTIAL", "opening": "Thank you.", "nextQuestion": {"text": "Where do your clients live?"}}
+    induction = {
+        "kind": "INDUCTION_TURN",
+        "sideEffects": [],
+        "summaryState": "PARTIAL",
+        "opening": "Thank you.",
+        "nextQuestion": {"text": "Where do your clients live?"},
+    }
     timeline = Timeline()
     layer = ConversationLayer(
-        router(FakeService()), composer(), planner(set()), ContinuityStore(type("C", (), {"read": lambda *_: {}})(), timeline, layer_enabled=True),
-        type("S", (), {})(), timeline, layer_enabled=True,
+        router(FakeService()),
+        composer(),
+        planner(set()),
+        ContinuityStore(type("C", (), {"read": lambda *_: {}})(), timeline, layer_enabled=True),
+        type("S", (), {})(),
+        timeline,
+        layer_enabled=True,
     )
     assert layer.induction_reply(induction, REL) == render_reply(induction)
     assert timeline.events[0][1] == "conversation.induction_turn" and timeline.events[0][2] == {"lintRules": []}
@@ -393,7 +442,9 @@ class Estimate:
 def test_routing_and_composing_are_estimated_first_and_keyed_by_conversation_turn_and_purpose() -> None:
     generation, estimate = Generation(), Estimate()
     service = GovernedConversationService(generation, estimate, {"ROUTE": "model.mid", "COMPOSE": "model.mid"}, enabled=True)
-    answer = service.generate(purpose="ROUTE", conversation_id=CONVERSATION, turn_id=TURN, relationship_id=REL, payload={"turnText": "hi"})
+    answer = service.generate(
+        purpose="ROUTE", conversation_id=CONVERSATION, turn_id=TURN, relationship_id=REL, payload={"turnText": "hi"}
+    )
     assert answer == {"skillId": "CUSTOMER_PROFILING"} and estimate.items == [[{"componentId": "model.mid", "units": 1}]]
     body = generation.bodies[0]
     assert body["conversationService"] == {"purpose": "ROUTE", "turnId": str(TURN)} and "skillCompletion" not in body
@@ -410,18 +461,18 @@ def test_the_service_refuses_when_off_over_the_allowance_or_when_the_chain_fails
 
     components = {"ROUTE": "model.mid", "COMPOSE": "model.mid"}
     generation = Generation()
-    with pytest.raises(ConversationServiceUnavailable, match="disabled"):
+    with pytest.raises(ConversationServiceUnavailableError, match="disabled"):
         call(GovernedConversationService(generation, Estimate(), components, enabled=False))
     assert generation.bodies == []
-    with pytest.raises(ConversationServiceUnavailable, match="allowance_reached"):
+    with pytest.raises(ConversationServiceUnavailableError, match="allowance_reached"):
         call(GovernedConversationService(generation, Estimate("NEEDS_OWNER_YES"), components, enabled=True))
-    with pytest.raises(ConversationServiceUnavailable, match="outcome_unknown"):
+    with pytest.raises(ConversationServiceUnavailableError, match="outcome_unknown"):
         call(GovernedConversationService(Generation(boom=True), Estimate(), components, enabled=True))
-    with pytest.raises(ConversationServiceUnavailable, match="BUDGET_EXCEEDED"):
+    with pytest.raises(ConversationServiceUnavailableError, match="BUDGET_EXCEEDED"):
         call(GovernedConversationService(Generation(state="REFUSED"), Estimate(), components, enabled=True))
-    with pytest.raises(ConversationServiceUnavailable, match="answer_invalid"):
+    with pytest.raises(ConversationServiceUnavailableError, match="answer_invalid"):
         call(GovernedConversationService(Generation(text="not json"), Estimate(), components, enabled=True))
-    with pytest.raises(ConversationServiceUnavailable, match="purpose_unknown"):
+    with pytest.raises(ConversationServiceUnavailableError, match="purpose_unknown"):
         call(GovernedConversationService(generation, Estimate(), {}, enabled=True))
     composed = call(GovernedConversationService(Generation(text="Plain words."), Estimate(), components, enabled=True), "COMPOSE")
     assert composed == {"text": "Plain words."}
@@ -459,14 +510,21 @@ def test_the_profiling_walkthrough_replays_through_router_skill_composer_and_pla
             turn(plan("CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"), pending_question_skill="CUSTOMER_PROFILING"),
             current_skill="CUSTOMER_PROFILING",
         )
-        assert reply.text == step["a"] and reply.skill_id == "CUSTOMER_PROFILING" and len(reply.text) <= 1200 and "₹" not in reply.text
+        assert (
+            reply.text == step["a"]
+            and reply.skill_id == "CUSTOMER_PROFILING"
+            and len(reply.text) <= 1200
+            and "₹" not in reply.text
+        )
         # The brainstorm page's own example lines are not all within the house voice: some ask two or three things at once. The linter
         # must flag exactly those (GO-R007) and pass every other line on all three rules.
         if step["a"].count("?") > 1:
             flagged.append(step["a"])
             assert "MORE_THAN_ONE_QUESTION" in reply.lint_rules
         else:
-            assert all(rule not in reply.lint_rules for rule in ("MORE_THAN_ONE_QUESTION", "ASKS_FOR_A_KNOWN_FACT", "RUPEE_OR_MARKUP"))
+            assert all(
+                rule not in reply.lint_rules for rule in ("MORE_THAN_ONE_QUESTION", "ASKS_FOR_A_KNOWN_FACT", "RUPEE_OR_MARKUP")
+            )
         known.extend(step.get("set", {}))
     assert {event for _, event, _ in timeline.events} == {"conversation.routing_decision"}
     assert len(steps) >= 5 and all(label for label in labels.values()) and flagged
@@ -505,5 +563,5 @@ def test_a_refused_route_is_worded_by_the_composer_without_a_rupee_amount() -> N
     ],
 )
 def test_the_owner_message_copy_refuses_every_malformed_structure(bad: object) -> None:
-    with pytest.raises(pr_owner_message.OwnerMessageInvalid):
+    with pytest.raises(pr_owner_message.OwnerMessageInvalidError):
         pr_owner_message.validate_owner_message(bad)

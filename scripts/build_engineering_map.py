@@ -20,21 +20,72 @@ OUT = ROOT / "architecture/reference/engineering-map"
 SKIP_PARTS = {"bin", "obj", "node_modules", "generated", "Generated", "__pycache__", ".next", "Clients"}
 # One slice is one unit of work an agent can pick: where its code and tests are and how to run them in Docker.
 SLICES: dict[str, dict[str, Any]] = {
-    "professional-runtime": {"code": ["src/professional-runtime"], "tests": ["tests/professional-runtime"], "suffixes": [".py"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime"},
-    "digital-marketing-agent": {"code": ["src/digital-marketing-agent", "src/agent-adapters"], "tests": ["src/digital-marketing-agent/tests"], "suffixes": [".py", ".json"], "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests"},
-    "ai-runtime": {"code": ["src/ai-runtime"], "tests": ["tests/ai-runtime"], "suffixes": [".py"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime"},
-    "billing-engine": {"code": ["src/billing-engine"], "tests": ["tests/billing-engine"], "suffixes": [".py"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine"},
-    "trust-layer": {"code": ["src/trust-layer"], "tests": ["tests/trust-layer"], "suffixes": [".py"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/trust-layer"},
-    "safe-fetch-worker": {"code": ["src/safe-fetch-worker"], "tests": ["tests/safe-fetch-worker"], "suffixes": [".py"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker"},
-    "business-platform": {"code": ["src/business-platform"], "tests": ["tests/business-platform.Tests"], "suffixes": [".cs"], "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>"},
-    "postgres-init": {"code": ["infrastructure/postgres/init"], "tests": ["tests/pipeline/test_wc124_init_chain_lint.py"], "suffixes": [".sql"], "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py"},
-    "terraform": {"code": ["infrastructure/terraform/phase2"], "tests": ["tests/pipeline/test_goal006_terraform_foundations.py"], "suffixes": [".tf"], "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules"},
+    "professional-runtime": {
+        "code": ["src/professional-runtime"],
+        "tests": ["tests/professional-runtime"],
+        "suffixes": [".py"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
+    },
+    "digital-marketing-agent": {
+        "code": ["src/digital-marketing-agent", "src/agent-adapters"],
+        "tests": ["src/digital-marketing-agent/tests"],
+        "suffixes": [".py", ".json"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
+    },
+    "ai-runtime": {
+        "code": ["src/ai-runtime"],
+        "tests": ["tests/ai-runtime"],
+        "suffixes": [".py"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
+    },
+    "billing-engine": {
+        "code": ["src/billing-engine"],
+        "tests": ["tests/billing-engine"],
+        "suffixes": [".py"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
+    },
+    "trust-layer": {
+        "code": ["src/trust-layer"],
+        "tests": ["tests/trust-layer"],
+        "suffixes": [".py"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/trust-layer",
+    },
+    "safe-fetch-worker": {
+        "code": ["src/safe-fetch-worker"],
+        "tests": ["tests/safe-fetch-worker"],
+        "suffixes": [".py"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
+    },
+    "business-platform": {
+        "code": ["src/business-platform"],
+        "tests": ["tests/business-platform.Tests"],
+        "suffixes": [".cs"],
+        "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
+    },
+    "postgres-init": {
+        "code": ["infrastructure/postgres/init"],
+        "tests": ["tests/pipeline/test_wc124_init_chain_lint.py"],
+        "suffixes": [".sql"],
+        "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
+    },
+    "terraform": {
+        "code": ["infrastructure/terraform/phase2"],
+        "tests": ["tests/pipeline/test_goal006_terraform_foundations.py"],
+        "suffixes": [".tf"],
+        "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
+    },
 }
 # Contracts whose requirement ids are traced to files by text. Add a contract here when a run implements it.
 TRACED = {"WC212"}
 REQUIREMENT = re.compile(r"\b(WC\d{2,4}-R\d{3})\b")
-CSHARP = re.compile(r"^\s*(?:public|internal)\s+(?:sealed\s+|static\s+|abstract\s+|partial\s+)*(class|record|interface|enum|struct)\s+(\w+)", re.MULTILINE)
-SQL = re.compile(r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(TABLE|FUNCTION|TRIGGER|INDEX|POLICY|VIEW|TYPE)\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w.\"]+)", re.MULTILINE | re.IGNORECASE)
+CSHARP = re.compile(
+    r"^\s*(?:public|internal)\s+(?:sealed\s+|static\s+|abstract\s+|partial\s+)*(class|record|interface|enum|struct)\s+(\w+)",
+    re.MULTILINE,
+)
+SQL = re.compile(
+    r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(TABLE|FUNCTION|TRIGGER|INDEX|POLICY|VIEW|TYPE)\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w.\"]+)",
+    re.MULTILINE | re.IGNORECASE,
+)
 TF = re.compile(r'^(resource|variable|output|module)\s+"([^"]+)"(?:\s+"([^"]+)")?', re.MULTILINE)
 
 
@@ -48,9 +99,17 @@ def symbols(path: Path, text: str) -> list[str]:
             tree = ast.parse(text)
         except SyntaxError:
             return []
-        return [f"{'class' if isinstance(node, ast.ClassDef) else 'def'} {node.name}:{node.lineno}" for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))]
+        return [
+            f"{'class' if isinstance(node, ast.ClassDef) else 'def'} {node.name}:{node.lineno}"
+            for node in tree.body
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
     if path.suffix == ".cs":
-        return [f"{kind} {name}:{text.count(chr(10), 0, match.start()) + 1}" for match in CSHARP.finditer(text) for kind, name in [match.groups()]]
+        return [
+            f"{kind} {name}:{text.count(chr(10), 0, match.start()) + 1}"
+            for match in CSHARP.finditer(text)
+            for kind, name in [match.groups()]
+        ]
     if path.suffix == ".sql":
         return [f"{kind.lower()} {name}" for kind, name in SQL.findall(text)]
     if path.suffix == ".tf":
@@ -84,17 +143,43 @@ def build() -> dict[str, str]:
             entries.append(entry)
             for requirement in dict.fromkeys(REQUIREMENT.findall(text)):
                 traces.setdefault(requirement.split("-")[0], {}).setdefault(requirement, []).append(relative)
-        slice_text = json.dumps({"slice": name, "code": spec["code"], "tests": spec["tests"], "run": spec["run"], "files": entries}, indent=1) + "\n"
+        slice_text = (
+            json.dumps(
+                {"slice": name, "code": spec["code"], "tests": spec["tests"], "run": spec["run"], "files": entries}, indent=1
+            )
+            + "\n"
+        )
         out[f"slices/{name}.json"] = slice_text
-        index["slices"][name] = {"files": len(entries), "digest": digest(slice_text.encode()), "run": spec["run"], "code": spec["code"], "tests": spec["tests"]}
+        index["slices"][name] = {
+            "files": len(entries),
+            "digest": digest(slice_text.encode()),
+            "run": spec["run"],
+            "code": spec["code"],
+            "tests": spec["tests"],
+        }
     for ledger in sorted((ROOT / "work-contracts").glob("WC-*-requirements.yaml")):
         data = yaml.safe_load(ledger.read_text(encoding="utf-8")) or {}
         if data.get("work_contract", "").replace("-", "") not in TRACED:
             continue
-        rows = {row["requirement_id"]: {"result": row.get("result", "PLANNED"), "evidence": row.get("evidence_refs", [])} for row in data.get("requirements", []) if row.get("evidence_refs") or row.get("result") in {"BLOCKED", "FOUNDER_RESERVED"}}
+        rows = {
+            row["requirement_id"]: {"result": row.get("result", "PLANNED"), "evidence": row.get("evidence_refs", [])}
+            for row in data.get("requirements", [])
+            if row.get("evidence_refs") or row.get("result") in {"BLOCKED", "FOUNDER_RESERVED"}
+        }
         if rows:
-            out[f"trace/{data['work_contract']}.json"] = json.dumps({"work_contract": data["work_contract"], "ledger": ledger.relative_to(ROOT).as_posix(), "rows": rows}, indent=1) + "\n"
-    out["trace/requirement-mentions.json"] = json.dumps({k: {r: sorted(set(p)) for r, p in sorted(v.items())} for k, v in sorted(traces.items()) if k in TRACED}, indent=1) + "\n"
+            out[f"trace/{data['work_contract']}.json"] = (
+                json.dumps(
+                    {"work_contract": data["work_contract"], "ledger": ledger.relative_to(ROOT).as_posix(), "rows": rows},
+                    indent=1,
+                )
+                + "\n"
+            )
+    out["trace/requirement-mentions.json"] = (
+        json.dumps(
+            {k: {r: sorted(set(p)) for r, p in sorted(v.items())} for k, v in sorted(traces.items()) if k in TRACED}, indent=1
+        )
+        + "\n"
+    )
     out["index.json"] = json.dumps(index, indent=1) + "\n"
     return out
 
@@ -117,7 +202,9 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
-    group.add_argument("--find", metavar="TERM", help="print the files and symbols whose path or name contains TERM (case-insensitive)")
+    group.add_argument(
+        "--find", metavar="TERM", help="print the files and symbols whose path or name contains TERM (case-insensitive)"
+    )
     args = parser.parse_args()
     if args.find:
         return find(args.find)
@@ -131,7 +218,11 @@ def main() -> int:
             stale.unlink()
         print(f"engineering map written: {len(built)} files")
         return 0
-    stale = [relative for relative, text in built.items() if not (OUT / relative).is_file() or (OUT / relative).read_text(encoding="utf-8") != text]
+    stale = [
+        relative
+        for relative, text in built.items()
+        if not (OUT / relative).is_file() or (OUT / relative).read_text(encoding="utf-8") != text
+    ]
     stale += [p.relative_to(OUT).as_posix() for p in OUT.rglob("*.json") if p.relative_to(OUT).as_posix() not in built]
     if stale:
         print("engineering map is stale; run scripts/run_engineering_map.sh:", *stale[:20], sep="\n  ")

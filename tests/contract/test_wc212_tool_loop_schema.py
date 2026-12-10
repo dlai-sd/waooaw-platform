@@ -48,7 +48,10 @@ def invalid(name: str, instance: Any) -> bool:
 def start_loop() -> tuple[Any, AdapterInvocationEnvelopeV1, dict[str, Any]]:
     adapter = create_adapter()
     descriptor = adapter.describe()
-    payload = {"operation": "PUBLIC_ENRICHMENT", "observations": [{"source": "site.audit", "target": {"url": "https://example.org"}, "question": "site_speed"}]}
+    payload = {
+        "operation": "PUBLIC_ENRICHMENT",
+        "observations": [{"source": "site.audit", "target": {"url": "https://example.org"}, "question": "site_speed"}],
+    }
     envelope = AdapterInvocationEnvelopeV1(
         schema_version="1.1.0",
         tenant_ref="tenant-1",
@@ -88,7 +91,9 @@ def test_waiting_tools_validates_and_other_states_forbid_tool_fields() -> None:
     terminal = {**view, "state": "SUCCEEDED"}
     assert invalid("AdapterInvocationV1_1", terminal)
     for forbidden in ("toolRequests", "continuation"):
-        done = {key: value for key, value in terminal.items() if key not in {"stepNumber", "toolRequests", "continuation", "limits"}}
+        done = {
+            key: value for key, value in terminal.items() if key not in {"stepNumber", "toolRequests", "continuation", "limits"}
+        }
         validate("AdapterInvocationV1_1", done)
         assert forbidden not in done
 
@@ -106,13 +111,28 @@ def test_the_terminal_result_carries_owner_content_only_as_the_closed_owner_mess
     """WC212-R009 (GA-R020): a missing field, an unknown field or a second ask is refused by the schema."""
     adapter, envelope, view = start_loop()
     results = [
-        {"id": request["id"], "status": "OK", "data": {"status": "ok", "facts": [{"key": "site_speed", "value": 2.1, "provenance": "OBSERVED"}]} if request["tool"] == "observe.read" else {"facts": []}, "costRupees": 0.4, "limitations": [], "untrusted": request["tool"] == "observe.read"}
+        {
+            "id": request["id"],
+            "status": "OK",
+            "data": {"status": "ok", "facts": [{"key": "site_speed", "value": 2.1, "provenance": "OBSERVED"}]}
+            if request["tool"] == "observe.read"
+            else {"facts": []},
+            "costRupees": 0.4,
+            "limitations": [],
+            "untrusted": request["tool"] == "observe.read",
+        }
         for request in view["toolRequests"]
     ]
     adapter.submit_tool_results(
         envelope,
         envelope.invocation_id,
-        {"schemaVersion": "1.1.0", "invocationId": view["invocationId"], "stepNumber": 1, "continuationToken": view["continuation"]["token"], "toolResults": results},
+        {
+            "schemaVersion": "1.1.0",
+            "invocationId": view["invocationId"],
+            "stepNumber": 1,
+            "continuationToken": view["continuation"]["token"],
+            "toolResults": results,
+        },
     )
     result = adapter.result(envelope, envelope.invocation_id)
     wire = {

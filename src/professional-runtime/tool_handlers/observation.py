@@ -11,7 +11,7 @@ from typing import Any, Protocol
 from observation.cache import HIT, RETENTION_EXPIRED, CacheEntry, Clock, ObservationCachePort, cache_key, utc_now
 from observation.executor import GatewayPort
 from observation.facts import Fact, normalise
-from observation.registry import ObservationSourceRegistry, SourceNotEnabled, SourceRow
+from observation.registry import ObservationSourceRegistry, SourceNotEnabledError, SourceRow
 from tool_handlers import ToolContext, ToolOutcome
 
 COMPETITOR_CLASS = "OWNER_NAMED_COMPETITOR"
@@ -65,7 +65,7 @@ class ObservationToolHandler:
         competitor = target_class == COMPETITOR_CLASS
         try:
             row = self._registry.resolve(source, competitor=competitor)
-        except SourceNotEnabled:
+        except SourceNotEnabledError:
             return ToolOutcome.refused("source_not_enabled", "This source is not available yet")
         if target_class is None or (row.target_classes and target_class not in row.target_classes):
             return ToolOutcome.refused("target_forbidden", "This target is not one the owner named or owns")
@@ -103,11 +103,21 @@ class ObservationToolHandler:
             # No RESERVED receipt: the gateway ran no source adapter.
             return ToolOutcome.refused("reservation_required")
         except Exception as blocked:
-            return ToolOutcome.refused("constitutional_blocked" if type(blocked).__name__ == "ConstitutionalBlockError" else "source_unavailable")
+            return ToolOutcome.refused(
+                "constitutional_blocked" if type(blocked).__name__ == "ConstitutionalBlockError" else "source_unavailable"
+            )
         return self._finish(context, row, key, now, args, answer, limitations, lookup.state == RETENTION_EXPIRED)
 
     def _finish(
-        self, context: ToolContext, row: SourceRow, key: str, now: Any, args: dict[str, Any], answer: dict[str, Any], limitations: list[str], expired: bool
+        self,
+        context: ToolContext,
+        row: SourceRow,
+        key: str,
+        now: Any,
+        args: dict[str, Any],
+        answer: dict[str, Any],
+        limitations: list[str],
+        expired: bool,
     ) -> ToolOutcome:
         status = str(answer.get("status", "source_unavailable"))
         limitations = [*limitations, *answer.get("limitations", [])]
@@ -140,7 +150,9 @@ class ObservationToolHandler:
         return self._ok(entry, row, False, cost, reads, limitations, status)
 
     @staticmethod
-    def _ok(entry: CacheEntry, row: SourceRow, from_cache: bool, cost: float, reads: int, limitations: list[str], status: str) -> ToolOutcome:
+    def _ok(
+        entry: CacheEntry, row: SourceRow, from_cache: bool, cost: float, reads: int, limitations: list[str], status: str
+    ) -> ToolOutcome:
         data = {
             "status": status,
             "observationId": entry.observation_id,
@@ -150,5 +162,10 @@ class ObservationToolHandler:
             "cost": {"rupees": cost, "reads": reads},
         }
         # Quoted free text from outside stays flagged and is only ever evidence (L5), never part of a layer.
-        return ToolOutcome(status="PARTIAL" if status == "partial" else "OK", data=data, cost_rupees=cost, limitations=limitations, untrusted=True)
-
+        return ToolOutcome(
+            status="PARTIAL" if status == "partial" else "OK",
+            data=data,
+            cost_rupees=cost,
+            limitations=limitations,
+            untrusted=True,
+        )

@@ -13,7 +13,7 @@ from uuid import UUID
 
 from conversation_layer.language import FALLBACK, LanguageService
 from conversation_layer.owner_message import validate_owner_message
-from conversation_layer.router import ConversationServicePort, ConversationServiceUnavailable
+from conversation_layer.router import ConversationServicePort, ConversationServiceUnavailableError
 from conversation_layer.voice_conduct import CHANNEL_CAPS, VoiceConductLinter, VoiceInput
 
 CUSTOMER_DRAFT_KINDS = frozenset({"MESSAGE_REPLY", "MESSAGE_OUTBOUND"})
@@ -27,7 +27,7 @@ PHRASES = {
 HONEST_FALLBACK = "template"
 
 
-class CustomerDraftNotComposed(ValueError):
+class CustomerDraftNotComposedError(ValueError):
     """A customer-facing draft belongs to the skill that wrote it; this layer neither writes nor rewrites it."""
 
 
@@ -141,7 +141,7 @@ class VoiceComposer:
                 relationship_id=relationship_id,
                 payload={"ownerMessage": dict(message), "language": language, "channel": channel},
             )
-        except ConversationServiceUnavailable:
+        except ConversationServiceUnavailableError:
             return None
         text = answer.get("text")
         return text.strip() if isinstance(text, str) else None
@@ -181,5 +181,5 @@ class VoiceComposer:
     def compose_proposal(self, proposal: Mapping[str, Any]) -> ComposedMessage:
         """The one refusal of the boundary: a customer draft is never composed or rewritten here (GO-R024)."""
         if proposal.get("kind") in CUSTOMER_DRAFT_KINDS:
-            raise CustomerDraftNotComposed(str(proposal["kind"]))
+            raise CustomerDraftNotComposedError(str(proposal["kind"]))
         raise ValueError("only an owner message is composed")

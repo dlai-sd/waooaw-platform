@@ -21,7 +21,11 @@ MAXIMUM_INDEX_BYTES = 6144
 
 def test_the_committed_map_equals_a_fresh_build() -> None:
     built = engineering_map.build()
-    stale = [relative for relative, text in built.items() if not (engineering_map.OUT / relative).is_file() or (engineering_map.OUT / relative).read_text(encoding="utf-8") != text]
+    stale = [
+        relative
+        for relative, text in built.items()
+        if not (engineering_map.OUT / relative).is_file() or (engineering_map.OUT / relative).read_text(encoding="utf-8") != text
+    ]
     assert not stale, f"Run scripts/run_engineering_map.sh --write and commit the result: {stale[:10]}"
 
 
@@ -40,7 +44,9 @@ def test_every_slice_in_the_index_has_a_file_with_the_recorded_digest_and_every_
 
 
 def test_every_repository_path_the_guide_names_exists() -> None:
-    names = set(re.findall(r"`((?:src|tests|scripts|infrastructure|architecture)/[\w./{}*,-]+?)`", GUIDE.read_text(encoding="utf-8")))
+    names = set(
+        re.findall(r"`((?:src|tests|scripts|infrastructure|architecture)/[\w./{}*,-]+?)`", GUIDE.read_text(encoding="utf-8"))
+    )
     missing = []
     for name in sorted(names):
         if "{" in name or "*" in name or "<" in name:
@@ -72,6 +78,7 @@ def test_every_office_bootstrap_instructions_and_the_pr_template_require_the_map
     missing = [
         str(path.relative_to(ROOT))
         for path in required
-        if GUIDE_PATH.split("/")[-1] not in path.read_text(encoding="utf-8") or RUN_COMMAND not in path.read_text(encoding="utf-8")
+        if GUIDE_PATH.split("/")[-1] not in path.read_text(encoding="utf-8")
+        or RUN_COMMAND not in path.read_text(encoding="utf-8")
     ]
     assert not missing, f"These entry points do not require the engineering map: {missing}"

@@ -93,7 +93,9 @@ def test_the_proto_billing_carries_declares_every_name_its_adapter_uses() -> Non
     assert not missing, f"The engine's proto lacks names Billing's adapter uses: {missing}"
     adapter = (SOURCE / "billing-engine" / "ce_validator.py").read_text(encoding="utf-8")
     used = set(re.findall(r"protobuf\.([A-Z_]+[A-Z])\b", adapter))
-    assert used <= set(BILLING_PROTO_NAMES) | {"ValidateActionRequest"}, f"Add to BILLING_PROTO_NAMES: {used - set(BILLING_PROTO_NAMES)}"
+    assert used <= set(BILLING_PROTO_NAMES) | {"ValidateActionRequest"}, (
+        f"Add to BILLING_PROTO_NAMES: {used - set(BILLING_PROTO_NAMES)}"
+    )
 
 
 def test_every_service_copy_of_the_engine_proto_is_the_engines_own() -> None:

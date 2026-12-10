@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-import pytest
 
 from credit.ladder import DENY, NEEDS_OWNER_YES, PROCEED, check
 from tool_handlers import ToolContext
@@ -63,7 +62,9 @@ class Port:
 
 
 def handler(port: Port, *, estimate: bool = True, ladder: bool = True) -> CreditToolHandler:
-    return CreditToolHandler(port, lambda _context, artifact: artifact == PREVIEW, estimate_enabled=estimate, ladder_enabled=ladder)
+    return CreditToolHandler(
+        port, lambda _context, artifact: artifact == PREVIEW, estimate_enabled=estimate, ladder_enabled=ladder
+    )
 
 
 def request(args: dict[str, Any]) -> dict[str, Any]:
@@ -78,7 +79,9 @@ def test_the_ladder_refuses_before_billing_engine_is_asked() -> None:
     outcome = handler(port).handle(CONTEXT, request({"items": ITEMS, "ladder": {"rung": "final"}}))
     assert (outcome.status, outcome.error_code, outcome.data["decision"]) == ("REFUSED", "ladder_not_satisfied", DENY)
     assert port.calls == []
-    second = handler(port).handle(CONTEXT, request({"items": ITEMS, "ladder": {"rung": "final", "approvedPreviewArtifactId": PREVIEW, "retryNumber": 2}}))
+    second = handler(port).handle(
+        CONTEXT, request({"items": ITEMS, "ladder": {"rung": "final", "approvedPreviewArtifactId": PREVIEW, "retryNumber": 2}})
+    )
     assert second.status == "OK" and second.data["decision"] == NEEDS_OWNER_YES and port.calls == []
 
 
@@ -90,12 +93,16 @@ def test_a_proceed_comes_back_with_the_estimate_and_costs_nothing() -> None:
 
 def test_allowance_reached_returns_the_two_choices_and_never_charges() -> None:
     """GM-R011."""
-    outcome = handler(Port({"decision": "NEEDS_OWNER_YES", "reason": "ALLOWANCE_REACHED", "estimate": {}})).handle(CONTEXT, request({"items": ITEMS}))
+    outcome = handler(Port({"decision": "NEEDS_OWNER_YES", "reason": "ALLOWANCE_REACHED", "estimate": {}})).handle(
+        CONTEXT, request({"items": ITEMS})
+    )
     assert outcome.data["choices"] == ALLOWANCE_CHOICES and outcome.data["charged"] is False and outcome.cost_rupees == 0
 
 
 def test_an_unpriced_component_is_refused_with_its_reason_and_an_unreachable_billing_engine_fails_closed() -> None:
-    unpriced = handler(Port({"decision": "DENY", "reason": "PRICE_UNKNOWN", "estimate": None})).handle(CONTEXT, request({"items": ITEMS}))
+    unpriced = handler(Port({"decision": "DENY", "reason": "PRICE_UNKNOWN", "estimate": None})).handle(
+        CONTEXT, request({"items": ITEMS})
+    )
     assert (unpriced.status, unpriced.error_code) == ("REFUSED", "price_unknown")
     closed = handler(Port(RuntimeError("down"))).handle(CONTEXT, request({"items": ITEMS}))
     assert (closed.status, closed.error_code) == ("REFUSED", "credit_service_unavailable")
@@ -104,7 +111,11 @@ def test_an_unpriced_component_is_refused_with_its_reason_and_an_unreachable_bil
 def test_a_skill_that_supplies_a_rupee_amount_or_a_rate_is_rejected() -> None:
     """GM-R012."""
     port = Port({"decision": "PROCEED", "reason": "NONE"})
-    for args in ({"items": ITEMS, "rupees": 5}, {"items": [{"componentId": "media.image", "units": 1, "pricePaise": 10}]}, {"items": ITEMS, "rate": 1}):
+    for args in (
+        {"items": ITEMS, "rupees": 5},
+        {"items": [{"componentId": "media.image", "units": 1, "pricePaise": 10}]},
+        {"items": ITEMS, "rate": 1},
+    ):
         assert handler(port).handle(CONTEXT, request(args)).error_code == "price_supplied_by_skill"
     assert port.calls == []
 

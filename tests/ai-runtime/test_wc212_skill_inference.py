@@ -13,16 +13,16 @@ from uuid import uuid4
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
-from test_conversation_generation import Provider, Store, scenario  # noqa: E402
+from test_conversation_generation import Provider, Store, scenario
 
-from conversation_generation import (  # noqa: E402
+from conversation_generation import (
     GenerationRequest,
     GovernedGenerationService,
     canonical,
     conversation_service_key,
     skill_completion_key,
 )
-from pii.scrubber import ScrubFailed, scrub  # noqa: E402
+from pii.scrubber import ScrubFailedError, scrub
 
 PERSONAL = "Reach Meera on meera.k@example.org or +91 98765 43210, PAN ABCDE1234F, card 4111 1111 1111 1111, from 10.1.2.3."
 
@@ -35,13 +35,24 @@ def build(kind: str, *, conversation: bool = True, extra: dict | None = None, te
     payload["input"]["text"] = text
     payload["operationalMandate"]["conversationOperation"]["kind"] = kind
     if kind == "SKILL_COMPLETION":
-        block = {"invocationId": str(uuid4()), "stepNumber": 2, "toolRequestId": "tr_s2a", "skillId": "MARKET_RESEARCH_AND_MATURITY", "skillVersion": "1.0.0", "operation": "PUBLIC_ENRICHMENT"}
+        block = {
+            "invocationId": str(uuid4()),
+            "stepNumber": 2,
+            "toolRequestId": "tr_s2a",
+            "skillId": "MARKET_RESEARCH_AND_MATURITY",
+            "skillVersion": "1.0.0",
+            "operation": "PUBLIC_ENRICHMENT",
+        }
         payload["skillCompletion"] = block
-        key = skill_completion_key(type("B", (), {"invocation_id": block["invocationId"], "step_number": 2, "tool_request_id": "tr_s2a"})())
+        key = skill_completion_key(
+            type("B", (), {"invocation_id": block["invocationId"], "step_number": 2, "tool_request_id": "tr_s2a"})()
+        )
     elif kind == "CONVERSATION_SERVICE":
         block = {"purpose": "ROUTE", "turnId": str(uuid4())}
         payload["conversationService"] = block
-        key = conversation_service_key(payload["conversationId"], type("B", (), {"turn_id": block["turnId"], "purpose": "ROUTE"})())
+        key = conversation_service_key(
+            payload["conversationId"], type("B", (), {"turn_id": block["turnId"], "purpose": "ROUTE"})()
+        )
     else:
         key = uuid4()
     if not conversation:
@@ -115,7 +126,9 @@ async def test_conversation_id_is_optional_only_for_a_skill_completion() -> None
     """GD-R010, GD-R015, GO-R019."""
     request, context, key, owner, _ = build("SKILL_COMPLETION", conversation=False)
     assert request.conversation_id is None
-    assert (await GovernedGenerationService(Store(), owner, RecordingProvider()).execute(request, context, key, recovery=False)).state == "COMPLETED"
+    assert (
+        await GovernedGenerationService(Store(), owner, RecordingProvider()).execute(request, context, key, recovery=False)
+    ).state == "COMPLETED"
     for kind in ("PROFESSIONAL_RESPONSE", "CONVERSATION_SERVICE"):
         missing, context, key, owner, _ = build(kind, conversation=False)
         with pytest.raises(ValueError):
@@ -125,7 +138,19 @@ async def test_conversation_id_is_optional_only_for_a_skill_completion() -> None
 @pytest.mark.parametrize(
     ("kind", "extra"),
     [
-        ("CONVERSATION_SERVICE", {"skillCompletion": {"invocationId": str(uuid4()), "stepNumber": 1, "toolRequestId": "tr_s1a", "skillId": "SKILL_X", "skillVersion": "1", "operation": "OP"}}),
+        (
+            "CONVERSATION_SERVICE",
+            {
+                "skillCompletion": {
+                    "invocationId": str(uuid4()),
+                    "stepNumber": 1,
+                    "toolRequestId": "tr_s1a",
+                    "skillId": "SKILL_X",
+                    "skillVersion": "1",
+                    "operation": "OP",
+                }
+            },
+        ),
         ("SKILL_COMPLETION", {"conversationService": {"purpose": "ROUTE", "turnId": str(uuid4())}}),
         ("PROFESSIONAL_RESPONSE", {"conversationService": {"purpose": "COMPOSE", "turnId": str(uuid4())}}),
     ],
@@ -208,7 +233,7 @@ def test_the_scrub_replaces_each_recognized_class_and_names_it(text: str, expect
 def test_the_scrub_leaves_ordinary_numbers_alone_and_a_non_text_input_fails_closed() -> None:
     kept = "Order 4111 1111 1111 1112 is a failed Luhn number and 12 posts in 90 days stay."
     assert scrub(kept).text == kept and scrub(kept).classes == ()
-    with pytest.raises(ScrubFailed):
+    with pytest.raises(ScrubFailedError):
         scrub(None)  # type: ignore[arg-type]
 
 
@@ -216,7 +241,7 @@ async def test_a_failed_scrub_refuses_the_call_with_no_unscrubbed_fallback(monke
     import conversation_generation as module
 
     def broken(_text: str):
-        raise ScrubFailed("down")
+        raise ScrubFailedError("down")
 
     monkeypatch.setattr(module, "scrub", broken)
     request, context, key, owner, _ = build("SKILL_COMPLETION")

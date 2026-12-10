@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "src" / "professional-runtime"))
 
 from fetch_app import create_app  # noqa: E402
 from fetch_auth import AUDIENCE, TokenVerifier  # noqa: E402
-from safe_fetch import MAX_REDIRECTS, Refused, Response, SafeFetcher, is_public, url_digest, validate_url  # noqa: E402
+from safe_fetch import MAX_REDIRECTS, RefusedError, Response, SafeFetcher, is_public, url_digest, validate_url  # noqa: E402
 
 PAGE = (
     b"<html><head><title>x</title><meta name='viewport' content='w'><meta name='description' content='d'></head>"
@@ -80,8 +80,24 @@ def fetcher(routes: dict[str, Response], table: dict[str, list[str]] | None = No
 @pytest.mark.parametrize(
     "address",
     [
-        "127.0.0.1", "10.0.0.5", "172.16.3.4", "192.168.1.1", "169.254.169.254", "0.0.0.0", "100.64.0.1", "224.0.0.1", "240.0.0.1",
-        "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "::ffff:10.1.2.3", "::ffff:169.254.169.254", "ff02::1", "2002:7f00:1::1", "not-an-ip",
+        "127.0.0.1",
+        "10.0.0.5",
+        "172.16.3.4",
+        "192.168.1.1",
+        "169.254.169.254",
+        "0.0.0.0",
+        "100.64.0.1",
+        "224.0.0.1",
+        "240.0.0.1",
+        "::1",
+        "fe80::1",
+        "fc00::1",
+        "::ffff:127.0.0.1",
+        "::ffff:10.1.2.3",
+        "::ffff:169.254.169.254",
+        "ff02::1",
+        "2002:7f00:1::1",
+        "not-an-ip",
     ],
 )
 def test_non_public_addresses_are_refused(address: str) -> None:
@@ -96,14 +112,24 @@ def test_public_addresses_are_allowed(address: str) -> None:
 @pytest.mark.parametrize(
     "url",
     [
-        "http://example.com/", "https://127.0.0.1/", "https://2130706433/", "https://0x7f.0.0.1/", "https://0177.0.0.1/", "https://[::1]/",
-        "https://user:pw@example.com/", "https://example.com:8443/", "ftp://example.com/", "https://localhost/", "https://internal/",
-        "https://kv.vault.azure.net/", "https://app.internal.waooaw.com/",
+        "http://example.com/",
+        "https://127.0.0.1/",
+        "https://2130706433/",
+        "https://0x7f.0.0.1/",
+        "https://0177.0.0.1/",
+        "https://[::1]/",
+        "https://user:pw@example.com/",
+        "https://example.com:8443/",
+        "ftp://example.com/",
+        "https://localhost/",
+        "https://internal/",
+        "https://kv.vault.azure.net/",
+        "https://app.internal.waooaw.com/",
     ],
 )
 def test_forbidden_urls_are_refused_before_any_lookup(url: str) -> None:
     resolver = Resolver({})
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         validate_url(url, ["vault.azure.net", "internal.waooaw.com"])
     assert caught.value.reason in {"target_forbidden", "target_invalid"}
     assert resolver.calls == []
@@ -111,7 +137,7 @@ def test_forbidden_urls_are_refused_before_any_lookup(url: str) -> None:
 
 def test_a_hostname_that_resolves_to_a_private_address_is_refused_even_when_another_answer_is_public() -> None:
     f, transport, _ = fetcher({}, {"evil.example.com": ["93.184.216.34", "10.0.0.9"]})
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         f.audit("https://evil.example.com/")
     assert caught.value.reason == "target_forbidden" and transport.requests == []
 
@@ -120,11 +146,11 @@ def test_a_redirect_to_a_private_name_or_address_is_refused_after_a_public_first
     f, transport, _ = fetcher(
         {"a.example.com/": redirect("https://b.example.com/"), "b.example.com/": redirect("https://127.0.0.1/admin")},
     )
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         f.audit("https://a.example.com/")
     assert caught.value.reason == "target_forbidden"
     f2, _, _ = fetcher({"a.example.com/": redirect("https://internal.example.com/")}, {"internal.example.com": ["192.168.0.4"]})
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         f2.audit("https://a.example.com/")
     assert caught.value.reason == "target_forbidden"
     assert all(request[0] == "93.184.216.34" for request in transport.requests)
@@ -132,16 +158,21 @@ def test_a_redirect_to_a_private_name_or_address_is_refused_after_a_public_first
 
 def test_the_connected_peer_must_be_public_too() -> None:
     f, _, _ = fetcher({"a.example.com/": html()}, peer="10.1.1.1")
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         f.audit("https://a.example.com/")
     assert caught.value.reason == "target_forbidden"
 
 
 # R099
 def test_redirect_limit_and_relative_redirects() -> None:
-    routes = {"a.example.com/": redirect("/1"), "a.example.com/1": redirect("/2"), "a.example.com/2": redirect("/3"), "a.example.com/3": redirect("/4")}
+    routes = {
+        "a.example.com/": redirect("/1"),
+        "a.example.com/1": redirect("/2"),
+        "a.example.com/2": redirect("/3"),
+        "a.example.com/3": redirect("/4"),
+    }
     f, _, _ = fetcher(routes)
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         f.audit("https://a.example.com/")
     assert caught.value.reason == "redirect_limit" and MAX_REDIRECTS == 3
     ok, _, _ = fetcher({"a.example.com/": redirect("/final"), "a.example.com/final": html()})
@@ -150,11 +181,11 @@ def test_redirect_limit_and_relative_redirects() -> None:
 
 def test_size_type_and_time_limits() -> None:
     big, _, _ = fetcher({"a.example.com/": Response(200, {"content-type": "text/html"}, b"x", "93.184.216.34", truncated=True)})
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         big.audit("https://a.example.com/")
     assert caught.value.reason == "too_large"
     kind, _, _ = fetcher({"a.example.com/": Response(200, {"content-type": "application/pdf"}, b"%PDF", "93.184.216.34")})
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         kind.audit("https://a.example.com/")
     assert caught.value.reason == "bad_type"
 
@@ -165,21 +196,23 @@ def test_size_type_and_time_limits() -> None:
 
     clock = Clock()
     slow = SafeFetcher(Slow({}), Transport({"a.example.com/": html()}), clock=clock, sleep=clock.sleep)
-    with pytest.raises(Refused) as caught:
+    with pytest.raises(RefusedError) as caught:
         slow.audit("https://a.example.com/")
     assert caught.value.reason == "too_slow"
 
 
 def test_robots_rules_are_honoured_and_the_request_names_waooaw_with_no_cookie() -> None:
-    f, transport, _ = fetcher({"a.example.com/private/x": html(), "a.example.com/open": html()}, robots="User-agent: *\nDisallow: /private/")
-    with pytest.raises(Refused) as caught:
+    f, transport, _ = fetcher(
+        {"a.example.com/private/x": html(), "a.example.com/open": html()}, robots="User-agent: *\nDisallow: /private/"
+    )
+    with pytest.raises(RefusedError) as caught:
         f.audit("https://a.example.com/private/x")
     assert caught.value.reason == "robots_disallowed"
     f.audit("https://a.example.com/open")
     page_headers = transport.requests[-1][3]
     assert "WAOOAW" in page_headers["User-Agent"] and not any(key.lower() in {"cookie", "authorization"} for key in page_headers)
     closed, _, _ = fetcher({"a.example.com/x": html()}, robots="User-agent: *\nDisallow: /")
-    with pytest.raises(Refused):
+    with pytest.raises(RefusedError):
         closed.audit("https://a.example.com/x")
 
 
@@ -239,11 +272,24 @@ def test_a_valid_token_gets_facts_and_a_replayed_or_foreign_token_gets_401() -> 
 
 @pytest.mark.parametrize(
     "override",
-    [{"aud": "urn:other"}, {"env": "prod"}, {"exp": 5000}, {"exp": 900}, {"urlDigest": "sha256:" + "0" * 64}, {"tenant": ""}, {"relationship": ""}],
+    [
+        {"aud": "urn:other"},
+        {"env": "prod"},
+        {"exp": 5000},
+        {"exp": 900},
+        {"urlDigest": "sha256:" + "0" * 64},
+        {"tenant": ""},
+        {"relationship": ""},
+    ],
 )
 def test_token_claims_are_all_checked(override: dict[str, object]) -> None:
     key, url = Ed25519PrivateKey.generate(), "https://a.example.com/"
-    assert worker(key).post("/v1/fetch", json=body(url), headers={"Authorization": f"Bearer {signed(key, url, **override)}"}).status_code == 401
+    assert (
+        worker(key)
+        .post("/v1/fetch", json=body(url), headers={"Authorization": f"Bearer {signed(key, url, **override)}"})
+        .status_code
+        == 401
+    )
     assert AUDIENCE == "urn:waooaw:service:safe-fetch-worker"
 
 

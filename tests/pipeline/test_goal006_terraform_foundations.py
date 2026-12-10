@@ -302,7 +302,7 @@ def test_demo_temporal_lifecycle_and_member_readiness_are_fail_closed() -> None:
     # Container Apps probes connect over loopback; the image's default bind (replica IP) made
     # every single-container revision fail its startup probe while the frontend served gRPC.
     assert re.search(r'name\s*=\s*"BIND_ON_IP"\s*\n\s*value\s*=\s*"0\.0\.0\.0"', temporal)
-    assert 'export TEMPORAL_BROADCAST_ADDRESS="$(hostname -i | awk \'{print $1}\')"' in temporal
+    assert "export TEMPORAL_BROADCAST_ADDRESS=\"$(hostname -i | awk '{print $1}')\"" in temporal
     assert 'export TEMPORAL_ADDRESS="127.0.0.1:7233"' in temporal
     assert "exec /etc/temporal/entrypoint.sh autosetup" in temporal
     assert "min_replicas = local.runtime_dependencies_enabled ? 1 : 0" in temporal
@@ -329,12 +329,10 @@ def test_every_container_app_declares_its_workload_profile() -> None:
     # azurerm 4.14 otherwise plans `workload_profile_name: "Consumption" -> null` for all 16 apps
     # on every apply (run 39428513813 workload-plan.json), hiding the real template changes.
     contract = read_contract("modules/workload/main.tf")
-    resources = [
-        block for block in hcl2.loads(contract).get("resource", []) if '"azurerm_container_app"' in block
-    ]
+    resources = [block for block in hcl2.loads(contract).get("resource", []) if '"azurerm_container_app"' in block]
     assert len(resources) == 6
     for block in resources:
-        (name, body), = block['"azurerm_container_app"'].items()
+        ((name, body),) = block['"azurerm_container_app"'].items()
         assert body.get("workload_profile_name") == '"Consumption"', name
 
 
@@ -371,7 +369,7 @@ def test_keycloak_realm_import_matches_the_web_oidc_contract() -> None:
     assert "replace_secret DEMO_FOUNDER_PASSWORD" in keycloak_migration
     assert "Keycloak realm contains unresolved secret placeholders" in keycloak_migration
     assert 'scope                = var.key_vault_secret_resource_ids["web"]' in contract
-    assert 'principal_id         = azurerm_user_assigned_identity.keycloak_migration[0].principal_id' in contract
+    assert "principal_id         = azurerm_user_assigned_identity.keycloak_migration[0].principal_id" in contract
     for alias in (
         "google-client-id",
         "google-client-secret",
@@ -484,9 +482,7 @@ def test_runtime_dependencies_can_activate_without_release_members() -> None:
     auth_redis = contract.split('resource "azurerm_container_app" "auth_redis"', 1)[1].split(
         'resource "azurerm_container_app" "pgbouncer"', 1
     )[0]
-    dependency_flag = variables.split('variable "dependency_activation_enabled"', 1)[1].split(
-        "variable ", 1
-    )[0]
+    dependency_flag = variables.split('variable "dependency_activation_enabled"', 1)[1].split("variable ", 1)[0]
 
     assert "runtime_dependencies_enabled = var.dependency_activation_enabled || var.application_activation_enabled" in contract
     assert re.search(r"default\s*=\s*false", dependency_flag)
@@ -908,14 +904,9 @@ def test_release_qualification_retains_docker_azure_cli_runtime_evidence() -> No
         "goal006-local-azure-runtime}" in release_runner
     )
     assert 'mkdir -p "$goal006_evidence_dir"' in release_runner
-    assert release_runner.index('mkdir -p "$goal006_evidence_dir"') < release_runner.index(
-        "run_release_lane preflight"
-    )
+    assert release_runner.index('mkdir -p "$goal006_evidence_dir"') < release_runner.index("run_release_lane preflight")
     assert "goal006-local-azure-runtime-${{ github.run_id }}" in workflow
-    assert (
-        "test-results/wc109/runs/*/release-qualification/goal006-local-azure-runtime/"
-        in workflow
-    )
+    assert "test-results/wc109/runs/*/release-qualification/goal006-local-azure-runtime/" in workflow
     assert "if-no-files-found: error" in workflow
 
 
@@ -950,9 +941,7 @@ def test_oidc_policy_requires_exact_governed_refs_and_workflows() -> None:
 
 def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     workflow = (REPO_ROOT / ".github/workflows/environment-deployment.yaml").read_text(encoding="utf-8")
-    verification = (REPO_ROOT / ".github/workflows/environment-deployment-verification.yaml").read_text(
-        encoding="utf-8"
-    )
+    verification = (REPO_ROOT / ".github/workflows/environment-deployment-verification.yaml").read_text(encoding="utf-8")
     deploy = (REPO_ROOT / ".github/workflows/deploy.yaml").read_text(encoding="utf-8")
 
     assert "hashicorp/setup-terraform" not in workflow
@@ -973,7 +962,7 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     assert "BREAK_FIX" not in workflow
     assert 'test "$CALLER_WORKFLOW_REF" = "$EXPECTED_CALLER_WORKFLOW_REF"' in workflow
     assert "BREAK_FIX" not in verification
-    assert 'test "$CONTROL_SHA" = \'${{ inputs.release_sha }}\'' in verification
+    assert "test \"$CONTROL_SHA\" = '${{ inputs.release_sha }}'" in verification
     assert "control_sha: ${{ needs.authorize.outputs.control_sha }}" in deploy
     assert "break_fix" not in deploy
     assert 'case "$TARGET_ENVIRONMENT" in demo|uat|prod)' in workflow
@@ -987,11 +976,8 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     assert "db-server-breakglass-admin" in workflow
     assert 'export TF_VAR_postgresql_password_auth_enabled="$password_auth_enabled"' in workflow
     assert 'export TF_VAR_database_bootstrap_admin_enabled="$bootstrap_admin_enabled"' in workflow
-    assert (
-        'export TF_VAR_database_provisioner_vault_access_enabled="$provisioner_vault_access_enabled"'
-        in workflow
-    )
-    assert "terraform import -input=false -lock-timeout=5m \"$secret_address\" \"$secret_id\"" in workflow
+    assert 'export TF_VAR_database_provisioner_vault_access_enabled="$provisioner_vault_access_enabled"' in workflow
+    assert 'terraform import -input=false -lock-timeout=5m "$secret_address" "$secret_id"' in workflow
     assert (
         "ARM_CLIENT_ID: ${{ steps.plan-b-foundation-identity.outputs.client_id "
         "|| needs.resolve-environment.outputs.control_plane_client_id }}"
@@ -1008,14 +994,10 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
         assert 'alias                           = "deployment"' in foundation_root
         assert "azurerm.deployment = azurerm.deployment" in foundation_root
         assert 'variable "deployment_client_id"' in foundation_variables
-    assert workflow.count(
-        "ARM_CLIENT_ID: ${{ steps.foundation.outputs.deployment_client_id }}"
-    ) >= 5
+    assert workflow.count("ARM_CLIENT_ID: ${{ steps.foundation.outputs.deployment_client_id }}") >= 5
     # Within the private terraform job, environment authorization precedes the first cloud login.
-    terraform_job = workflow[workflow.index("\n  terraform:\n"):workflow.index("\n  cleanup-private:\n")]
-    assert terraform_job.index("Enforce selected environment authorization") < terraform_job.index(
-        "azure/login@"
-    )
+    terraform_job = workflow[workflow.index("\n  terraform:\n") : workflow.index("\n  cleanup-private:\n")]
+    assert terraform_job.index("Enforce selected environment authorization") < terraform_job.index("azure/login@")
     assert "azure/login@v" not in workflow  # every action is pinned to a reviewed commit
     assert "Reject stale release before cloud access" in workflow
     assert 'timeframe:"Custom"' in workflow.replace(" ", "")
@@ -1136,8 +1118,12 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     assert 'name  = "SQL_MAX_IDLE_CONNS"\n        value = "1"' in temporal
     for evidence in ("wc124-activation-readiness.json", "wc124-connection-budget-post-activation.json"):
         assert workflow.count(evidence) == 2, evidence  # produced once, uploaded once
-    assert workflow.count("if: inputs.apply") == 49  # WC-177 adds the database update and the vendor reuse decision; includes WC-134 dispatch rollout fencing, Demo WhatsApp activation and its Azure login refresh (#600), the WC-143 chain record fetch, decision and fact capture, the ADR-046 workload credential issuance gate, and the WC-168 Demo quiesce for a reused database chain
-    assert workflow.count("always() && inputs.apply") == 7  # includes the three WC-132 recovery/window guards and the WC-177 stage timings
+    assert (
+        workflow.count("if: inputs.apply") == 49
+    )  # WC-177 adds the database update and the vendor reuse decision; includes WC-134 dispatch rollout fencing, Demo WhatsApp activation and its Azure login refresh (#600), the WC-143 chain record fetch, decision and fact capture, the ADR-046 workload credential issuance gate, and the WC-168 Demo quiesce for a reused database chain
+    assert (
+        workflow.count("always() && inputs.apply") == 7
+    )  # includes the three WC-132 recovery/window guards and the WC-177 stage timings
     assert '--context "state_account=$TFSTATE_STORAGE_ACCOUNT"' in workflow
     assert '--context "external_environment=$external_environment"' in workflow
     assert "if: inputs.apply || steps.foundation-cache.outputs.cache_hit != 'true'" in workflow
@@ -1176,7 +1162,7 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     for apply_command, provenance_guard in (
         (
             "terraform apply -input=false -auto-approve foundation.tfplan",
-            'test \'${{ inputs.release_sha }}\' = "$latest_main_sha"',
+            "test '${{ inputs.release_sha }}' = \"$latest_main_sha\"",
         ),
         (
             "terraform apply -input=false -auto-approve workload-migration.tfplan",
@@ -1324,9 +1310,17 @@ exit 1
 
 def test_whatsapp_tls_rejects_non_demo_hostname_before_cloud_use() -> None:
     completed = subprocess.run(
-        ["bash", str(REPO_ROOT / "scripts/goal006_bind_demo_managed_certificates.sh"),
-         "demo", "synthetic-rg", "synthetic-cae", "api.demo.waooaw.com"],
-        capture_output=True, text=True, check=False,
+        [
+            "bash",
+            str(REPO_ROOT / "scripts/goal006_bind_demo_managed_certificates.sh"),
+            "demo",
+            "synthetic-rg",
+            "synthetic-cae",
+            "api.demo.waooaw.com",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert completed.returncode != 0
     assert "not an admitted dedicated Demo hostname" in completed.stderr
@@ -1426,7 +1420,10 @@ def test_environment_deployment_is_authorized_without_changing_promotion_state()
     assert "value: ${{ jobs.terraform.outputs.apply_result }}" in deployment
     terraform_job = deployment.split("\n  terraform:\n", 1)[1].split("\n  cleanup-private:\n", 1)[0]
     assert "apply_result: ${{ steps.apply_result.outputs.result }}" in terraform_job
-    assert 'id: apply_result\n        if: always()\n        run: echo "result=${{ job.status }}" >> "$GITHUB_OUTPUT"' in terraform_job
+    assert (
+        'id: apply_result\n        if: always()\n        run: echo "result=${{ job.status }}" >> "$GITHUB_OUTPUT"'
+        in terraform_job
+    )
     assert "needs.deploy.result == 'success'" in publish_job
     assert "needs.verify" not in publish_job
     for internal_input in (
@@ -1698,21 +1695,32 @@ def test_workload_identity_jobs_use_the_pinned_image_on_a_schedule_and_ship_the_
     assert "azure-cli@sha256:4faeb3c955086c3842d4f8cf0ff1d900ce3a1c68c6e6c6430c5e8a3cb882c5aa" in workload
     assert '"ca-rotator" = { mode = "ca", cron = "23 2 * * *" }' in workload
     assert '"leaf-issuer" = { mode = "leaf", cron = "*/30 * * * *" }' in workload
-    for source in ("scripts/wid_issuer.py", "scripts/workload_identity_issuance.py", "infrastructure/workload-identity/registry.yaml"):
+    for source in (
+        "scripts/wid_issuer.py",
+        "scripts/workload_identity_issuance.py",
+        "infrastructure/workload-identity/registry.yaml",
+    ):
         assert (REPO_ROOT / source).is_file()
         assert source in workload
     assert "length(local.wid_issuer_secrets) <= 18" in workload
     assert "PYTHONPATH=/usr/lib64/az/lib/python3.12/site-packages" in workload
     assert 'storage_type = "Secret"' in workload
-    for alert in ("wid-issuer-failed", "wid-leaf-issuer-silent", "wid-credential-warning", "wid-credential-critical", "wid-ca-expiry"):
+    for alert in (
+        "wid-issuer-failed",
+        "wid-leaf-issuer-silent",
+        "wid-credential-warning",
+        "wid-credential-critical",
+        "wid-ca-expiry",
+    ):
         assert f'"{alert}" = {{' in workload
+
 
 def test_services_read_keyvault_credentials_and_expose_private_listeners_in_every_environment() -> None:
     main = read_contract("modules/workload/main.tf")
     workload = squash(wid_contract())
 
     assert 'WAOOAW_WID_SOURCE = "keyvault"' in workload
-    assert 'WAOOAW_WID_ENVIRONMENT = var.environment' in workload
+    assert "WAOOAW_WID_ENVIRONMENT = var.environment" in workload
     assert "contains(keys(local.wid_member_environment), each.key)" in main
     assert '"billing-engine" = 5444' in workload and '"professional-runtime" = 5443' in workload
     assert '"ai-runtime" = 5444' in workload and '"agent-runtime-adapter-digital-marketing" = 8444' in workload
@@ -1720,12 +1728,21 @@ def test_services_read_keyvault_credentials_and_expose_private_listeners_in_ever
         'wid_workloads = ["business-platform", "billing-engine", "professional-runtime", "ai-runtime", "domain-adapter-dma"]'
         in workload
     )
-    assert 'ProviderProbe__BaseUrl = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"' in workload
+    assert (
+        'ProviderProbe__BaseUrl = "https://ca-${var.environment}-ai-runtime:${local.wid_private_listeners["ai-runtime"]}"'
+        in workload
+    )
     assert '"business-platform" = 5445' in workload
     assert 'WorkloadInbound__Port = tostring(local.wid_private_listeners["business-platform"])' in workload
-    assert 'AIR_CONVERSATION_GENERATION_OWNER_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"' in workload
+    assert (
+        'AIR_CONVERSATION_GENERATION_OWNER_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"'
+        in workload
+    )
     assert "DATABASE_URL" not in workload and "AIR_CONVERSATION_TOKENIZER_DIRECTORY" not in workload
-    assert "BillingEngine__RelationshipWorkspaceBaseUrl" in workload and "ProfessionalRuntime__RelationshipWorkspaceBaseUrl" in workload
+    assert (
+        "BillingEngine__RelationshipWorkspaceBaseUrl" in workload
+        and "ProfessionalRuntime__RelationshipWorkspaceBaseUrl" in workload
+    )
     action = workload.split('resource "azapi_resource_action" "wid_private_listener"', 1)[1].split("} resource", 1)[0]
     assert "external = false" in action and 'method = "PATCH"' in action
     assert "workload-trust" not in main and "professional_runtime_demo_entrypoint" not in main
@@ -1819,8 +1836,13 @@ def test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment()
     assert "ProviderConnections__VaultUrl = local.wid_vault_url" in contract
     assert "ProviderConnections__SecretPrefix" not in contract
     assert 'ProviderConnections__Meta__GraphVersion = "v21.0"' in contract
-    assert 'ProviderConnections__Meta__RedirectUri = "${local.service_urls.web}/api/provider-connections/meta/callback"' in contract
-    assert 'ProviderConnections__YouTube__RedirectUri = "${local.service_urls.web}/api/provider-connections/youtube/callback"' in contract
+    assert (
+        'ProviderConnections__Meta__RedirectUri = "${local.service_urls.web}/api/provider-connections/meta/callback"' in contract
+    )
+    assert (
+        'ProviderConnections__YouTube__RedirectUri = "${local.service_urls.web}/api/provider-connections/youtube/callback"'
+        in contract
+    )
     assert 'ProviderConnections__YouTube__VerificationRecorded = var.environment == "demo" ? "true" : "false"' in contract
     assert '"ai-runtime" = var.application_activation_enabled ? var.air_min_replicas : 0' in main
     assert re.search(r'variable "air_min_replicas" \{[^}]*default = 1', variables)
@@ -1848,7 +1870,7 @@ def test_terraform_holds_no_provider_secret_values() -> None:
     contract = provider_credentials_contract()
 
     assert "azurerm_key_vault_secret" not in contract and "random_password" not in contract
-    assert not re.search(r'^\s*value\s*=', contract, re.MULTILINE)
+    assert not re.search(r"^\s*value\s*=", contract, re.MULTILINE)
     assert not re.search(r'azurerm_key_vault_secret"\s+"[^"]*provider', module_text)
     assert not re.search(r'name\s*=\s*"provider-', module_text)
 
@@ -1880,13 +1902,15 @@ def _evaluate(condition: str, *, apply: bool, cache_hit: bool, password_auth: bo
         python = python.replace(text, repr(value))
     python = python.replace("||", " or ").replace("&&", " and ")
     assert re.fullmatch(r"[\sTrueFalsandor()]*", python), f"unsupported expression: {condition!r}"
-    return bool(eval(python, {"__builtins__": {}}, {}))  # noqa: S307 - input is restricted to the pattern above
+    return bool(eval(python, {"__builtins__": {}}, {}))
 
 
 @pytest.mark.parametrize("apply", [True, False])
 @pytest.mark.parametrize("cache_hit", [True, False])
 @pytest.mark.parametrize("password_auth", [True, False])
-def test_foundation_plan_identity_steps_follow_the_plan_step_in_every_state(apply: bool, cache_hit: bool, password_auth: bool) -> None:
+def test_foundation_plan_identity_steps_follow_the_plan_step_in_every_state(
+    apply: bool, cache_hit: bool, password_auth: bool
+) -> None:
     # WC-166 state table (apply x cache x password authentication). Defect: a plan-only run with a foundation-cache
     # miss refreshed Key Vault keys and secrets as the constrained bootstrap identity, which holds no vault data-plane
     # role, so the plan failed with ForbiddenByRbac (run 45213486537).
@@ -1906,7 +1930,10 @@ def test_the_reproducing_state_logs_in_as_the_deployment_identity_before_plannin
     reproduction = {"apply": False, "cache_hit": False, "password_auth": True}
     assert _evaluate(_step_condition(workflow, "Terraform foundation plan"), **reproduction)
     assert all(_evaluate(_step_condition(workflow, step), **reproduction) for step in PLAN_IDENTITY_STEPS)
-    order = [workflow.index(f"      - name: {name}\n") for name in (*PLAN_IDENTITY_STEPS, "Terraform foundation plan", "Terraform foundation apply")]
+    order = [
+        workflow.index(f"      - name: {name}\n")
+        for name in (*PLAN_IDENTITY_STEPS, "Terraform foundation plan", "Terraform foundation apply")
+    ]
     assert order == sorted(order)
 
 

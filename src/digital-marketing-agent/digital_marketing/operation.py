@@ -626,7 +626,12 @@ def enrichment_resume(state: dict[str, Any], results: dict[str, dict[str, Any]])
         data = result.get("data", {}) if isinstance(result.get("data"), dict) else {}
         facts = [fact for fact in data.get("facts", []) if isinstance(fact, dict) and isinstance(fact.get("key"), str)]
         if result.get("status") not in {"OK", "PARTIAL"} or data.get("status") not in {"ok", "partial"} or not facts:
-            unknown_items.append(item("source.unavailable", {"source": entry["source"], "status": _plain(data.get("status", result.get("status", "unknown")), 40)}))
+            unknown_items.append(
+                item(
+                    "source.unavailable",
+                    {"source": entry["source"], "status": _plain(data.get("status", result.get("status", "unknown")), 40)},
+                )
+            )
             continue
         topic = entry["question"]
         observed_at = _plain(data.get("observedAt", ""), 40)
@@ -642,10 +647,24 @@ def enrichment_resume(state: dict[str, Any], results: dict[str, dict[str, Any]])
                     "sourceRef": fact_evidence or entry["source"],
                     "reason": f"Read from {entry['source']}.",
                     "confidence": 0.8,
-                    "payload": {"type": "PUBLIC_FOOTPRINT_FINDING", "basis": OBSERVATION_BASIS[entry["source"]], "observedAt": observed_at},
+                    "payload": {
+                        "type": "PUBLIC_FOOTPRINT_FINDING",
+                        "basis": OBSERVATION_BASIS[entry["source"]],
+                        "observedAt": observed_at,
+                    },
                 }
             )
-            observed_items.append(item("fact.observed", {"topic": topic, "key": _plain(fact["key"], 64), "value": _plain(fact.get("value"), 120), "source": entry["source"]}))
+            observed_items.append(
+                item(
+                    "fact.observed",
+                    {
+                        "topic": topic,
+                        "key": _plain(fact["key"], 64),
+                        "value": _plain(fact.get("value"), 120),
+                        "source": entry["source"],
+                    },
+                )
+            )
         if topic in said:
             proposals.append(
                 {

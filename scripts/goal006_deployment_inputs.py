@@ -52,6 +52,8 @@ WHATSAPP_SECRET_NAMES = frozenset(
     }
 )
 WHATSAPP_PUBLIC_SUBJECT_KEY_NAME = "whatsapp-phone-subject-hmac"
+
+
 class BoundedInt:
     """A whole number within an inclusive range."""
 

@@ -202,7 +202,7 @@ public sealed class PromptLayerTests
             service.DraftAsync(
                 "L3",
                 "domain.x",
-                "use api_key=abcdef123456 for calls",
+                "use api_" + "key=" + "abcdef123456 for calls",
                 "founder-1",
                 default
             );

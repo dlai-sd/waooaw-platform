@@ -60,7 +60,13 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
             "freshness": _obj(["maxAgeHours"], {"maxAgeHours": {"type": "integer", "minimum": 0, "maximum": 168}}),
             "purpose": {
                 "type": "string",
-                "enum": ["customer_profiling", "competitive_intelligence", "google_profile_skill", "set_up_health", "performance_review"],
+                "enum": [
+                    "customer_profiling",
+                    "competitive_intelligence",
+                    "google_profile_skill",
+                    "set_up_health",
+                    "performance_review",
+                ],
             },
         },
     ),
@@ -71,9 +77,16 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
             "tier": {"type": "string", "enum": ["local", "mid", "frontier"]},
             "input": _obj(
                 ["text", "language"],
-                {"text": {"type": "string", "minLength": 1, "maxLength": 32000}, "language": {"type": "string", "minLength": 2, "maxLength": 35}},
+                {
+                    "text": {"type": "string", "minLength": 1, "maxLength": 32000},
+                    "language": {"type": "string", "minLength": 2, "maxLength": 35},
+                },
             ),
-            "contextRefs": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": r"(obs|fact|ledger)_[a-z0-9]{1,40}"}},
+            "contextRefs": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {"type": "string", "pattern": r"(obs|fact|ledger)_[a-z0-9]{1,40}"},
+            },
         },
     ),
     "media.estimate": _obj(
@@ -103,7 +116,9 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
             ),
             "approvedSketchArtifactId": _NULLABLE_UUID,
             "approvedPreviewArtifactId": _NULLABLE_UUID,
-            "rights": _obj(["usesPersonLikeness"], {"usesPersonLikeness": {"type": "boolean"}, "likenessConsentId": _NULLABLE_UUID}),
+            "rights": _obj(
+                ["usesPersonLikeness"], {"usesPersonLikeness": {"type": "boolean"}, "likenessConsentId": _NULLABLE_UUID}
+            ),
         },
     ),
     "policy.check": _obj(
@@ -114,7 +129,10 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
             "contactId": {"anyOf": [{"type": "string", "maxLength": 64}, {"type": "null"}]},
             "content": _obj(
                 ["language", "text"],
-                {"language": {"type": "string", "minLength": 2, "maxLength": 35}, "text": {"type": "string", "minLength": 1, "maxLength": 10000}},
+                {
+                    "language": {"type": "string", "minLength": 2, "maxLength": 35},
+                    "text": {"type": "string", "minLength": 1, "maxLength": 10000},
+                },
             ),
             "context": {"type": "object", "maxProperties": 10},
             "when": {"type": "string"},
@@ -129,7 +147,10 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
                 "maxItems": 10,
                 "items": _obj(
                     ["componentId", "units"],
-                    {"componentId": {"type": "string", "pattern": r"[a-z0-9_.]{3,50}"}, "units": {"type": "integer", "minimum": 1, "maximum": 1000}},
+                    {
+                        "componentId": {"type": "string", "pattern": r"[a-z0-9_.]{3,50}"},
+                        "units": {"type": "integer", "minimum": 1, "maximum": 1000},
+                    },
                 ),
             },
             "ladder": _obj(
@@ -157,7 +178,10 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
     ),
     "ledger.read": _obj(
         ["skill"],
-        {"skill": {"type": "string", "minLength": 1, "maxLength": 100}, "days": {"type": "integer", "minimum": 1, "maximum": 365}},
+        {
+            "skill": {"type": "string", "minLength": 1, "maxLength": 100},
+            "days": {"type": "integer", "minimum": 1, "maximum": 365},
+        },
     ),
     "contact.read": _obj(["contactId"], {"contactId": {"type": "string", "minLength": 1, "maxLength": 64}}),
 }
@@ -208,7 +232,11 @@ def _check(schema: Mapping[str, Any], value: Any, path: str) -> None:
         ):
             raise ArgumentError(path)
     elif kind == "integer":
-        if not isinstance(value, int) or isinstance(value, bool) or not schema.get("minimum", -(10**12)) <= value <= schema.get("maximum", 10**12):
+        if (
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or not schema.get("minimum", -(10**12)) <= value <= schema.get("maximum", 10**12)
+        ):
             raise ArgumentError(path)
     elif kind == "boolean":
         if not isinstance(value, bool):
@@ -266,7 +294,11 @@ class ToolCatalogue:
         if tool == "observe.read":
             return "read"
         if tool == "llm.complete":
-            return {"local": "model_local", "mid": "model_mid", "frontier": "model_frontier"}.get(str(args.get("tier")), "model_frontier")
+            return {"local": "model_local", "mid": "model_mid", "frontier": "model_frontier"}.get(
+                str(args.get("tier")), "model_frontier"
+            )
         if tool == "media.render":
-            return {"image": "media_image", "clip": "media_clip", "avatar": "media_avatar"}.get(str(args.get("kind")), "media_avatar")
+            return {"image": "media_image", "clip": "media_clip", "avatar": "media_avatar"}.get(
+                str(args.get("kind")), "media_avatar"
+            )
         return "none"

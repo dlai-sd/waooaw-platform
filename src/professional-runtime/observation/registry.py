@@ -17,7 +17,9 @@ GOOGLE_RETENTION_DAYS = 30
 # and is refused in every environment whatever a registry row says (GC-R012): `instagram.public_profile`, `facebook.page_public`,
 # `google.business_profile`, `meta.page_insights`, `search_console`, `analytics`, `search.local_results`, directories and
 # `meta.ad_library` are deliberately absent.
-SELECTABLE_SOURCES = frozenset({"youtube.public", "instagram.connected_media", "google.place_public", "site.audit", "google.place_search"})
+SELECTABLE_SOURCES = frozenset(
+    {"youtube.public", "instagram.connected_media", "google.place_public", "site.audit", "google.place_search"}
+)
 # Selectable only once a terms check is recorded on the row (GC-R018).
 TERMS_CHECK_REQUIRED = frozenset({"google.place_search"})
 # Sources whose results are Google-derived: kept 30 days, never returned to another relationship.
@@ -33,7 +35,7 @@ SOURCE_UNITS = {
 PLACE_SEARCH_LABEL = "place search order, not the local pack"
 
 
-class SourceNotEnabled(Exception):
+class SourceNotEnabledError(Exception):
     """No registry row, no active Thread Catalog unit, or a source the build never selects. No call is made."""
 
 
@@ -66,14 +68,14 @@ class ObservationSourceRegistry:
 
     def resolve(self, source: str, *, competitor: bool = False) -> SourceRow:
         if source not in SELECTABLE_SOURCES:
-            raise SourceNotEnabled(source)
+            raise SourceNotEnabledError(source)
         raw = self._rows.rows().get(source)
         if raw is None:
-            raise SourceNotEnabled(source)
+            raise SourceNotEnabledError(source)
         unit = SOURCE_UNITS[source]
         # The unit must exist, be authorised by the Founder and be active before the source is enabled (C-091, FD-15).
         if raw.get("threadUnit") != unit or not self._unit_active(unit):
-            raise SourceNotEnabled(source)
+            raise SourceNotEnabledError(source)
         row = SourceRow(
             source=source,
             access=str(raw["access"]),
@@ -84,8 +86,8 @@ class ObservationSourceRegistry:
             target_classes=frozenset(raw.get("targetClasses", [])),
         )
         if source in TERMS_CHECK_REQUIRED and not row.terms_checked:
-            raise SourceNotEnabled(source)
+            raise SourceNotEnabledError(source)
         # A competitor site is read only after the fetch worker and its qualification exist (GC-R019).
         if source == "site.audit" and competitor and not self._fetch_worker_qualified:
-            raise SourceNotEnabled(source)
+            raise SourceNotEnabledError(source)
         return row

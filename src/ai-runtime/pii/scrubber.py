@@ -26,7 +26,7 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
-class ScrubFailed(RuntimeError):
+class ScrubFailedError(RuntimeError):
     """The scrub step could not run; the caller must refuse the call."""
 
 
@@ -50,7 +50,7 @@ def _luhn(digits: str) -> bool:
 def scrub(text: str) -> ScrubResult:
     """Replace recognized personal data with ``[CLASS]`` and report the classes replaced."""
     if not isinstance(text, str):
-        raise ScrubFailed("SCRUB_INPUT_INVALID")
+        raise ScrubFailedError("SCRUB_INPUT_INVALID")
     found: list[str] = []
     for name, pattern in _PATTERNS:
 

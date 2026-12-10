@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from typing import Any, Protocol
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from conversation_layer.router import ConversationServiceUnavailable
+from conversation_layer.router import ConversationServiceUnavailableError
 from credit.ladder import DENY, NEEDS_OWNER_YES
 
 
@@ -43,19 +43,21 @@ class GovernedConversationService:
         self._components = dict(components)
         self._enabled = enabled
 
-    def generate(self, *, purpose: str, conversation_id: UUID, turn_id: UUID, relationship_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def generate(
+        self, *, purpose: str, conversation_id: UUID, turn_id: UUID, relationship_id: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
         # While the kind is off (no confirmed scrub step) neither routing nor composing calls a model (GO-R020).
         if not self._enabled:
-            raise ConversationServiceUnavailable("conversation_service_disabled")
+            raise ConversationServiceUnavailableError("conversation_service_disabled")
         component = self._components.get(purpose)
         if component is None:
-            raise ConversationServiceUnavailable("purpose_unknown")
+            raise ConversationServiceUnavailableError("purpose_unknown")
         try:
             answer = self._estimate.estimate([{"componentId": component, "units": 1}])
         except Exception as error:
-            raise ConversationServiceUnavailable("credit_service_unavailable") from error
+            raise ConversationServiceUnavailableError("credit_service_unavailable") from error
         if answer.get("decision") in (DENY, NEEDS_OWNER_YES):
-            raise ConversationServiceUnavailable("allowance_reached")
+            raise ConversationServiceUnavailableError("allowance_reached")
         body = {
             "schemaVersion": "1.0",
             "relationshipRef": relationship_id,
@@ -68,14 +70,14 @@ class GovernedConversationService:
         try:
             result = self._generation.generate(body)
         except Exception as error:
-            raise ConversationServiceUnavailable("outcome_unknown") from error
+            raise ConversationServiceUnavailableError("outcome_unknown") from error
         if result.get("state") != "COMPLETED" or not isinstance(result.get("text"), str):
-            raise ConversationServiceUnavailable(str(result.get("reason", "model_unavailable")))
+            raise ConversationServiceUnavailableError(str(result.get("reason", "model_unavailable")))
         try:
             parsed = json.loads(result["text"])
         except ValueError:
             # A COMPOSE answer is the message text itself; a ROUTE answer must be a decision object.
             parsed = {"text": result["text"]} if purpose == "COMPOSE" else None
         if not isinstance(parsed, dict):
-            raise ConversationServiceUnavailable("answer_invalid")
+            raise ConversationServiceUnavailableError("answer_invalid")
         return parsed

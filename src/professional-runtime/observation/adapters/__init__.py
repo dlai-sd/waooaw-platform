@@ -7,7 +7,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
 
-from observation.facts import AdapterResult, Fact, ObservationRequest, SourceDown, normalise
+from observation.facts import AdapterResult, Fact, ObservationRequest, SourceDownError, normalise
 from observation.registry import PLACE_SEARCH_LABEL, GOOGLE_DERIVED
 
 INSTAGRAM_SCOPE = "instagram_basic"
@@ -52,8 +52,12 @@ class YouTubePublicAdapter:
         channel = str(request.target.get("channel", ""))
         data = self._port.read(channel)
         evidence = f"youtube:{channel}"
-        facts = [Fact(key, data[key], f"{evidence}#{key}") for key in ("subscriber_count", "video_count", "view_count") if key in data]
-        return AdapterResult("ok" if facts else "partial", facts, [] if facts else ["No public counts were returned for this channel"])
+        facts = [
+            Fact(key, data[key], f"{evidence}#{key}") for key in ("subscriber_count", "video_count", "view_count") if key in data
+        ]
+        return AdapterResult(
+            "ok" if facts else "partial", facts, [] if facts else ["No public counts were returned for this channel"]
+        )
 
 
 class InstagramConnectedMediaAdapter:
@@ -68,7 +72,9 @@ class InstagramConnectedMediaAdapter:
         if not data.get("connected"):
             return AdapterResult("needs_connection", [], ["Instagram is not connected; the posting rhythm is not observed"], 0)
         if INSTAGRAM_SCOPE not in data.get("scopes", []):
-            return AdapterResult("scope_missing", [], ["The connection does not carry instagram_basic; the scope step comes first"], 0)
+            return AdapterResult(
+                "scope_missing", [], ["The connection does not carry instagram_basic; the scope step comes first"], 0
+            )
         days = request.window_days or 90
         since = self._clock() - timedelta(days=days)
         stamps = sorted(
@@ -85,7 +91,10 @@ class InstagramConnectedMediaAdapter:
         ]
         if stamps:
             facts.append(Fact("last_post_at", stamps[-1].date().isoformat(), "instagram:connected#last_post_at"))
-        facts.extend(Fact(f"post_date_{index + 1}", stamp.date().isoformat(), "instagram:connected#post_dates") for index, stamp in enumerate(recent[-MAX_POSTING_DATES:]))
+        facts.extend(
+            Fact(f"post_date_{index + 1}", stamp.date().isoformat(), "instagram:connected#post_dates")
+            for index, stamp in enumerate(recent[-MAX_POSTING_DATES:])
+        )
         return AdapterResult("ok", facts, [])
 
 
@@ -114,7 +123,14 @@ class PlacesAdapter:
     def _search(self, request: ObservationRequest) -> AdapterResult:
         data = self._port.search(request.relationship_id, str(request.target.get("query", "")))
         facts = [
-            Fact(f"search_rank_{index + 1}", str(name)[:200], f"places:search#{index + 1}", tags=(GOOGLE_DERIVED,), label=PLACE_SEARCH_LABEL, quoted=True)
+            Fact(
+                f"search_rank_{index + 1}",
+                str(name)[:200],
+                f"places:search#{index + 1}",
+                tags=(GOOGLE_DERIVED,),
+                label=PLACE_SEARCH_LABEL,
+                quoted=True,
+            )
             for index, name in enumerate(data.get("results", []))
         ]
         return AdapterResult("ok" if facts else "partial", facts, [PLACE_SEARCH_LABEL])
@@ -131,7 +147,13 @@ class SiteAuditAdapter:
         data = self._port.audit(url)
         raw = data.get("facts", [])
         limitations: list[str] = []
-        facts = [Fact(str(item.get("key", "")), item.get("value"), f"site:{url}#{item.get('key', '')}", quoted=bool(item.get("quoted"))) for item in raw if isinstance(item, dict)]
+        facts = [
+            Fact(
+                str(item.get("key", "")), item.get("value"), f"site:{url}#{item.get('key', '')}", quoted=bool(item.get("quoted"))
+            )
+            for item in raw
+            if isinstance(item, dict)
+        ]
         facts = normalise(facts, limitations)
         if data.get("robots_blocked"):
             return AdapterResult("partial", facts, [*limitations, "The site's robots rules did not allow every page"])
@@ -142,7 +164,7 @@ def guard(adapter: SourceAdapter, request: ObservationRequest) -> AdapterResult:
     """A down source returns what was read plus a limitation and never an invented fact."""
     try:
         return adapter.read(request)
-    except SourceDown as down:
+    except SourceDownError as down:
         return AdapterResult("source_unavailable", [], [f"The source could not be read ({down.reason})"], 0)
     except (OSError, TimeoutError, KeyError, ValueError):
         return AdapterResult("source_unavailable", [], ["The source could not be read"], 0)

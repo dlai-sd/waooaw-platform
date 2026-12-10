@@ -237,7 +237,7 @@ public sealed class WC212AdminControllerTests
             .Be(400);
         StatusOf(
                 await founder.DraftAsync(
-                    new("L4", "skill.profiling", "api_key=abcdef123456"),
+                    new("L4", "skill.profiling", "api_" + "key=" + "abcdef123456"),
                     default
                 )
             )

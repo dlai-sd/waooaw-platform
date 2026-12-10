@@ -30,7 +30,7 @@ _WORD = re.compile(r"[^\W\d_]+")
 STRUCTURED_OUTPUT_KEYS = frozenset({"ownerMessage", "proposals"})
 
 
-class KillSwitchUnknown(RuntimeError):
+class KillSwitchUnknownError(RuntimeError):
     """The kill switch could not be read; the loop fails closed."""
 
 
@@ -48,7 +48,9 @@ class DocumentDeclarations:
 
     def __init__(self, document: Mapping[str, Any]) -> None:
         self._tools = {
-            (entry["skillId"], entry["skillVersion"], entry["operation"]): {tool["tool"]: bool(tool["required"]) for tool in entry["tools"]}
+            (entry["skillId"], entry["skillVersion"], entry["operation"]): {
+                tool["tool"]: bool(tool["required"]) for tool in entry["tools"]
+            }
             for entry in document.get("declarations", [])
         }
 
@@ -90,7 +92,9 @@ def negotiate_version(
     """
     declared = declarations.tools_for(skill_id, skill_version, operation)
     requires_loop = any(declared.values())
-    capable = TOOL_LOOP_CAPABILITY in descriptor.capabilities and any(_MINOR_1_1.fullmatch(v) for v in descriptor.compatible_minor_versions)
+    capable = TOOL_LOOP_CAPABILITY in descriptor.capabilities and any(
+        _MINOR_1_1.fullmatch(v) for v in descriptor.compatible_minor_versions
+    )
     if config.environment in MTLS_REQUIRED_ENVIRONMENTS and not config.mtls_on_adapter_leg:
         if requires_loop:
             raise AdapterGatewayError("ADAPTER_TOOL_LOOP_REFUSED")
@@ -222,7 +226,7 @@ class ToolLoopOrchestrator:
         try:
             if self._kill_switch.held(envelope.skill_id, envelope.relationship_id):
                 raise AdapterGatewayError("skill_disabled")
-        except KillSwitchUnknown as error:
+        except KillSwitchUnknownError as error:
             raise AdapterGatewayError("kill_switch_unknown") from error
 
     def _loop(self, activation: Any, envelope: Any, operation: str, view: dict[str, Any]) -> LoopOutcome:
@@ -236,7 +240,7 @@ class ToolLoopOrchestrator:
             try:
                 if self._kill_switch.held(envelope.skill_id, envelope.relationship_id):
                     return self._end(activation, envelope, "CANCELLED", "KILL_SWITCH_SET", steps, spent, view)
-            except KillSwitchUnknown:
+            except KillSwitchUnknownError:
                 return self._end(activation, envelope, "CANCELLED", "kill_switch_unknown", steps, spent, view)
             if step > limit:
                 return self._end(activation, envelope, "FAILED", "ADAPTER_TOOL_LIMIT_REACHED", steps, spent, view)
@@ -320,7 +324,15 @@ class ToolLoopOrchestrator:
         }
 
     def _end(
-        self, activation: Any, envelope: Any, state: str, reason: str, steps: int, spent: float, view: dict[str, Any], cancel: bool = True
+        self,
+        activation: Any,
+        envelope: Any,
+        state: str,
+        reason: str,
+        steps: int,
+        spent: float,
+        view: dict[str, Any],
+        cancel: bool = True,
     ) -> LoopOutcome:
         if cancel:
             try:
@@ -330,7 +342,9 @@ class ToolLoopOrchestrator:
         self._store.record_end(envelope.invocation_id, state, reason)
         return LoopOutcome(state, reason, steps, spent, view)
 
-    def _finish(self, activation: Any, envelope: Any, view: dict[str, Any], steps: int, spent: float, version: str) -> LoopOutcome:
+    def _finish(
+        self, activation: Any, envelope: Any, view: dict[str, Any], steps: int, spent: float, version: str
+    ) -> LoopOutcome:
         state = view["state"]
         result = None
         if state in {"SUCCEEDED", "PARTIAL"}:

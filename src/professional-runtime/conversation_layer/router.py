@@ -21,7 +21,7 @@ ROUTING_EVENT = "conversation.routing_decision"
 FORBIDDEN_DECISION_KEYS = frozenset({"text", "message", "completion", "prompt"})
 
 
-class ConversationServiceUnavailable(RuntimeError):
+class ConversationServiceUnavailableError(RuntimeError):
     """The governed inference chain refused or failed. The reason is a stable code, never model text."""
 
     def __init__(self, code: str) -> None:
@@ -32,7 +32,9 @@ class ConversationServiceUnavailable(RuntimeError):
 class ConversationServicePort(Protocol):  # pragma: no cover
     """The CONVERSATION_SERVICE kind through the chain of pack D. Idempotent by (conversationId, turnId, purpose)."""
 
-    def generate(self, *, purpose: str, conversation_id: UUID, turn_id: UUID, relationship_id: str, payload: dict[str, Any]) -> dict[str, Any]: ...
+    def generate(
+        self, *, purpose: str, conversation_id: UUID, turn_id: UUID, relationship_id: str, payload: dict[str, Any]
+    ) -> dict[str, Any]: ...
 
 
 class TimelinePort(Protocol):  # pragma: no cover
@@ -180,7 +182,7 @@ class ConversationRouter:
                     "skills": [{"skillId": s.skill_id, "operations": list(s.operations)} for s in routing.plan],
                 },
             )
-        except ConversationServiceUnavailable:
+        except ConversationServiceUnavailableError:
             return RoutingDecision(CLARIFY, "model_unavailable", owner_message=_message(ask="which_part_to_work_on"))
         skill_id, confidence = answer.get("skillId"), answer.get("confidence")
         if (
@@ -192,6 +194,7 @@ class ConversationRouter:
             return RoutingDecision(CLARIFY, "decision_invalid", owner_message=_message(ask="which_part_to_work_on"))
         if confidence == "LOW":
             # One plain question and never "pick a skill".
-            return RoutingDecision(CLARIFY, "low_confidence", confidence=confidence, owner_message=_message(ask="which_part_to_work_on"))
+            return RoutingDecision(
+                CLARIFY, "low_confidence", confidence=confidence, owner_message=_message(ask="which_part_to_work_on")
+            )
         return self._admit(routing, plan, skill_id, answer.get("operation"), MODEL, str(answer["reasonCode"]), confidence)
-

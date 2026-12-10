@@ -24,7 +24,7 @@ from observation.registry import SOURCE_UNITS, ObservationSourceRegistry
 from tool_catalogue import TOOLS, ArgumentError, ToolCatalogue
 from tool_handlers import ToolContext, ToolOutcome
 from tool_handlers.observation import OWN_CLASS, ObservationToolHandler
-from tool_loop import KillSwitchUnknown
+from tool_loop import KillSwitchUnknownError
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("wc212_loop_helpers", ROOT / "tests/professional-runtime/test_wc212_tool_loop.py")
@@ -56,7 +56,13 @@ class FakeSources:
 
 class Registry:
     def rows(self) -> dict:
-        return {"instagram.connected_media": {"access": "owner_connection", "cacheTtlHours": 24, "threadUnit": SOURCE_UNITS["instagram.connected_media"]}}
+        return {
+            "instagram.connected_media": {
+                "access": "owner_connection",
+                "cacheTtlHours": 24,
+                "threadUnit": SOURCE_UNITS["instagram.connected_media"],
+            }
+        }
 
 
 class Policy:
@@ -77,7 +83,9 @@ def observation_handler() -> ObservationToolHandler:
 def run_skill() -> tuple[dict[str, Any], Any, Any]:
     adapter = helpers.create_adapter()
     handlers = {
-        "context.read": helpers.Recorder(ToolOutcome(data={"facts": [{"key": "posting_rhythm", "value": "weekly", "provenance": "OWNER_SAID"}]})),
+        "context.read": helpers.Recorder(
+            ToolOutcome(data={"facts": [{"key": "posting_rhythm", "value": "weekly", "provenance": "OWNER_SAID"}]})
+        ),
         "observe.read": observation_handler(),
     }
     loop, activation, store = helpers.orchestrator(adapter, handlers=handlers)
@@ -92,10 +100,15 @@ def test_the_profiling_walkthrough_replays_through_router_skill_composer_and_pla
     planner = JourneyPlanner(prerequisites_from_manifest(MANIFEST), lambda skill_id: skill_id in ready)
     switch = BusinessPlatformKillSwitch(lambda skill_id, relationship_id: False)
     router = ConversationRouter(None, planner, switch, timeline, layer_enabled=True, model_enabled=False)
-    plan = [PlanSkill("MARKET_RESEARCH_AND_MATURITY", ("PUBLIC_ENRICHMENT",), "PUBLIC_ENRICHMENT"), PlanSkill("CUSTOMER_PROFILING", ("INDUCTION_TURN",), "INDUCTION_TURN")]
+    plan = [
+        PlanSkill("MARKET_RESEARCH_AND_MATURITY", ("PUBLIC_ENRICHMENT",), "PUBLIC_ENRICHMENT"),
+        PlanSkill("CUSTOMER_PROFILING", ("INDUCTION_TURN",), "INDUCTION_TURN"),
+    ]
 
     # Router: the owner's open question belongs to the skill that asked it, decided with no model call.
-    decision = router.route(RoutingInput(CONVERSATION, TURN, "rel-1", "yes weekly", plan, pending_question_skill="MARKET_RESEARCH_AND_MATURITY"))
+    decision = router.route(
+        RoutingInput(CONVERSATION, TURN, "rel-1", "yes weekly", plan, pending_question_skill="MARKET_RESEARCH_AND_MATURITY")
+    )
     assert (decision.mode, decision.skill_id, decision.operation) == ("RULE", "MARKET_RESEARCH_AND_MATURITY", "PUBLIC_ENRICHMENT")
 
     # Skill: the tool loop runs context.read and observe.read through the real handler over fake sources, then the closed OwnerMessage.
@@ -135,5 +148,5 @@ def test_a_tenth_tool_is_refused_and_the_catalogue_is_exactly_the_nine() -> None
 def test_the_kill_switch_adapter_fails_closed() -> None:
     assert BusinessPlatformKillSwitch(lambda *_: True).held("S", "r") is True
     for bad in (lambda *_: (_ for _ in ()).throw(OSError()), lambda *_: "no", lambda *_: None):
-        with pytest.raises(KillSwitchUnknown):
+        with pytest.raises(KillSwitchUnknownError):
             BusinessPlatformKillSwitch(bad).held("S", "r")

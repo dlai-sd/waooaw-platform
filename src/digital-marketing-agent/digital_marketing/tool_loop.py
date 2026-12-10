@@ -27,13 +27,13 @@ from .operation import (
     enrichment_start,
 )
 from .owner_message import (
-    OwnerMessageInvalid,
+    OwnerMessageInvalidError,
     find_owner_prose,
     item,
     owner_message,
     validate_owner_message,
 )
-from .skill_manifest import SkillRegistry, UnknownSkill
+from .skill_manifest import SkillRegistry, UnknownSkillError
 from .skills import SkillInputDenied
 
 DECLARATIONS_PATH = Path(__file__).resolve().parent.parent / "contracts" / "tool-declarations.v1.json"
@@ -55,7 +55,7 @@ PAYLOAD_TYPES: dict[tuple[str, str], dict[str, str]] = {
 }
 
 
-class ToolNotDeclared(ValueError):  # noqa: N818 - domain denial term
+class ToolNotDeclaredError(ValueError):
     """The skill version does not declare this tool for this operation (C-041)."""
 
 
@@ -91,7 +91,7 @@ class ToolRequestBuilder:
         self, tool: str, args: dict[str, Any], cost_class: str, purpose: str, required: bool, suffix: str
     ) -> dict[str, Any]:
         if tool not in self._declared:
-            raise ToolNotDeclared(tool)
+            raise ToolNotDeclaredError(tool)
         return {
             "id": f"tr_s{self._step}{suffix}",
             "group": TOOL_GROUPS[tool],
@@ -118,7 +118,12 @@ class ContinuationCodec:
 class SkillOperationRouter:
     """Starts an operation, and on `tool-results` resumes it from `continuation` alone (pure step functions)."""
 
-    def __init__(self, registry: SkillRegistry, declarations: ToolDeclarations, operations: Mapping[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]]) -> None:
+    def __init__(
+        self,
+        registry: SkillRegistry,
+        declarations: ToolDeclarations,
+        operations: Mapping[tuple[str, str], Callable[[dict[str, Any]], dict[str, Any]]],
+    ) -> None:
         self._registry = registry
         self._declarations = declarations
         self._operations = operations
@@ -136,7 +141,7 @@ class SkillOperationRouter:
                 if planned is not None:
                     return NeedsTools(planned["state"], tuple(planned["tool_requests"]))
             return Done(to_v1_1_output(key, self._operations[key](payload)))
-        except (KeyError, SkillInputDenied, ToolNotDeclared) as error:
+        except (KeyError, SkillInputDenied, ToolNotDeclaredError) as error:
             raise AdapterContractError("ADAPTER_DOMAIN_INPUT_DENIED", envelope.correlation_id) from error
 
     def resume(self, envelope: Any, state: dict[str, Any], results: Mapping[str, dict[str, Any]]) -> NeedsTools | Done:
@@ -179,8 +184,14 @@ def to_v1_1_output(key: tuple[str, str], output: dict[str, Any]) -> dict[str, An
         )
     elif "ownerMessage" not in converted:
         converted["ownerMessage"] = owner_message(
-            observed=[item("proposals.ready", {"kind": str(output.get("kind", "PROPOSALS")).lower(), "count": len(stamped)})] if stamped else [],
-            unknown=[item("proposal.withheld", {"code": str(withheld.get("code", "withheld")).lower()}) for withheld in output.get("withheld", []) if isinstance(withheld, dict)],
+            observed=[item("proposals.ready", {"kind": str(output.get("kind", "PROPOSALS")).lower(), "count": len(stamped)})]
+            if stamped
+            else [],
+            unknown=[
+                item("proposal.withheld", {"code": str(withheld.get("code", "withheld")).lower()})
+                for withheld in output.get("withheld", [])
+                if isinstance(withheld, dict)
+            ],
             next_step=item("proposals.review") if stamped else None,
         )
     return converted
@@ -200,7 +211,9 @@ def _induction_message(output: dict[str, Any], proposals: list[dict[str, Any]]) 
     return owner_message(
         observed=observed,
         ask=ask,
-        next_step=None if ask else item("induction.review_profile", {"state": str(output.get("summaryState", "INCOMPLETE")).lower()}),
+        next_step=None
+        if ask
+        else item("induction.review_profile", {"state": str(output.get("summaryState", "INCOMPLETE")).lower()}),
     )
 
 
@@ -219,14 +232,14 @@ class OutputGuard:
         if "ownerMessage" in output:
             try:
                 validate_owner_message(output["ownerMessage"])
-            except OwnerMessageInvalid as error:
+            except OwnerMessageInvalidError as error:
                 raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id) from error
         if find_owner_prose(output):
             raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id)
         if proposals:
             try:
                 block = self._registry.block(envelope.skill_id)
-            except UnknownSkill as error:
+            except UnknownSkillError as error:
                 raise AdapterContractError("ADAPTER_PROPOSAL_UNDECLARED", envelope.correlation_id) from error
             for proposal in proposals:
                 payload = proposal.get("payload")

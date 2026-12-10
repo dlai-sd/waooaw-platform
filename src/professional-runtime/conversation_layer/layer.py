@@ -96,7 +96,14 @@ class ConversationLayer:
     ) -> LayerReply:
         decision = self._router.route(routing)
         if decision.mode in (REFUSED, CLARIFY) or decision.skill_id is None:
-            message = decision.owner_message or {"observed": [], "unknown": [], "ask": None, "nextStep": None, "options": [], "evidenceRefs": []}
+            message = decision.owner_message or {
+                "observed": [],
+                "unknown": [],
+                "ask": None,
+                "nextStep": None,
+                "options": [],
+                "evidenceRefs": [],
+            }
             composed = self._compose(message, routing, language, channel, ())
             return LayerReply(composed.text, decision, composed, None, composed.lint_rules)
         handed = self._continuity.hand_over(routing.relationship_id, current_skill, decision.skill_id)
@@ -141,4 +148,3 @@ class ConversationLayer:
         if self._layer_enabled:
             self._timeline.record(relationship_id, INDUCTION_EVENT, {"lintRules": result.rules})
         return text
-

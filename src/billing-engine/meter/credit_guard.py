@@ -32,11 +32,11 @@ DENY: Final = "DENY"
 MAXIMUM_ITEMS: Final = 10
 
 
-class FundingDenied(ValueError):
+class FundingDeniedError(ValueError):
     """A funding source was used for something it must never buy; ``str(error)`` is the stable code."""
 
 
-class TopUpInfeasible(ValueError):
+class TopUpInfeasibleError(ValueError):
     """No top-up contents can hold the margin floor at this price and ration."""
 
 
@@ -133,14 +133,17 @@ class CreditEstimateService:
         self._sessions = sessions
         self._now = now or (lambda: datetime.now(timezone.utc))
 
-    async def _facts(self, session: AsyncSession, tenant: UUID, relationship: UUID, component_ids: list[str]) -> dict[str, ComponentFacts]:
+    async def _facts(
+        self, session: AsyncSession, tenant: UUID, relationship: UUID, component_ids: list[str]
+    ) -> dict[str, ComponentFacts]:
         now = self._now()
         facts: dict[str, ComponentFacts] = {}
         for component in dict.fromkeys(component_ids):
             row = (
-                await session.execute(
-                    text(
-                        """
+                (
+                    await session.execute(
+                        text(
+                            """
                         SELECT tc.thread_id, tc.status, tc.founder_authorized_at, tc.raw_cost_inr_paise,
                                tc.marked_up_cost_paise, tc.updated_at,
                                allocation.granted_units, allocation.reserved_units, allocation.settled_units,
@@ -152,10 +155,13 @@ class CreditEstimateService:
                          AND :now >= allocation.period_start AND :now < allocation.period_end
                         WHERE tc.thread_id = :component
                         """
-                    ),
-                    {"tenant": str(tenant), "relationship": str(relationship), "component": component, "now": now},
+                        ),
+                        {"tenant": str(tenant), "relationship": str(relationship), "component": component, "now": now},
+                    )
                 )
-            ).mappings().one_or_none()
+                .mappings()
+                .one_or_none()
+            )
             if row is None:
                 continue
             facts[component] = ComponentFacts(
@@ -184,19 +190,23 @@ class CreditEstimateService:
         now = self._now()
         async with self._sessions() as session:
             rows = (
-                await session.execute(
-                    text(
-                        """
+                (
+                    await session.execute(
+                        text(
+                            """
                         SELECT component_id, granted_units, reserved_units, settled_units, period_end
                         FROM business.offering_component_allocations
                         WHERE tenant_id = :tenant AND relationship_id = :relationship
                           AND :now >= period_start AND :now < period_end
                         ORDER BY component_id
                         """
-                    ),
-                    {"tenant": str(tenant), "relationship": str(relationship), "now": now},
+                        ),
+                        {"tenant": str(tenant), "relationship": str(relationship), "now": now},
+                    )
                 )
-            ).mappings().all()
+                .mappings()
+                .all()
+            )
         components = []
         for row in rows:
             granted = int(row["granted_units"])
@@ -213,13 +223,20 @@ class CreditEstimateService:
         return {
             "schemaVersion": "1.0",
             "components": components,
-            "summary": {"capacity": "REACHED" if components and all(c["capacity"] == "REACHED" for c in components) else "AVAILABLE"},
+            "summary": {
+                "capacity": "REACHED" if components and all(c["capacity"] == "REACHED" for c in components) else "AVAILABLE"
+            },
         }
 
 
 def allowance_reached_choices() -> dict[str, Any]:
     """Allowance reached returns the owner's two choices and never charges (GM-R011): wait for the next period, or buy a top-up."""
-    return {"decision": NEEDS_OWNER_YES, "reason": "ALLOWANCE_REACHED", "choices": ["WAIT_FOR_NEXT_PERIOD", "BUY_TOP_UP"], "charged": False}
+    return {
+        "decision": NEEDS_OWNER_YES,
+        "reason": "ALLOWANCE_REACHED",
+        "choices": ["WAIT_FOR_NEXT_PERIOD", "BUY_TOP_UP"],
+        "charged": False,
+    }
 
 
 @dataclass(frozen=True)
@@ -244,16 +261,16 @@ def derive_topup(
     ``floor_fraction`` and the ration come from the Pricing records; this function holds no margin of its own.
     """
     if monthly_hire_price_paise <= 0 or sum(ration_percent.values()) != 100 or set(ration_percent) - set(unit_raw_paise):
-        raise TopUpInfeasible("TOPUP_CONFIGURATION_INVALID")
+        raise TopUpInfeasibleError("TOPUP_CONFIGURATION_INVALID")
     price = int(monthly_hire_price_paise * TOPUP_PRICE_FRACTION)
     budget = price * (1 - floor_fraction)
     weighted = sum(Fraction(share, 100) * unit_raw_paise[component] for component, share in ration_percent.items())
     if weighted <= 0:
-        raise TopUpInfeasible("TOPUP_UNIT_COST_UNKNOWN")
+        raise TopUpInfeasibleError("TOPUP_UNIT_COST_UNKNOWN")
     total = int(budget / weighted)
     units = {component: total * share // 100 for component, share in ration_percent.items()}
     if not any(units.values()):
-        raise TopUpInfeasible("TOPUP_FLOOR_CANNOT_BE_HELD")
+        raise TopUpInfeasibleError("TOPUP_FLOOR_CANNOT_BE_HELD")
     pack = TopUpPack(price, units, sum(units[c] * unit_raw_paise[c] for c in units))
     assert_margin_floor(pack, floor_fraction)
     return pack
@@ -262,16 +279,16 @@ def derive_topup(
 def assert_margin_floor(pack: TopUpPack, floor_fraction: Fraction) -> None:
     """Fails the build (the test) and rejects a configuration whose margin would fall under the floor (GM-R021)."""
     if pack.price_paise <= 0 or pack.margin() < floor_fraction:
-        raise TopUpInfeasible("TOPUP_MARGIN_BELOW_FLOOR")
+        raise TopUpInfeasibleError("TOPUP_MARGIN_BELOW_FLOOR")
 
 
 def check_funding(source: str, component_id: str) -> None:
     """A credit top-up never funds ad spend and ad spend never buys credit units (ADR-066 decision 8)."""
     is_boost = component_id.startswith(("boost.", "ads."))
     if source == CREDIT_TOPUP and is_boost:
-        raise FundingDenied("TOPUP_CANNOT_FUND_BOOST")
+        raise FundingDeniedError("TOPUP_CANNOT_FUND_BOOST")
     if source in {AD_SPEND, GRANT_INCLUDED} and not is_boost:
-        raise FundingDenied("AD_SPEND_CANNOT_BUY_UNITS")
+        raise FundingDeniedError("AD_SPEND_CANNOT_BUY_UNITS")
 
 
 DORMANT_FUNDING = frozenset({"CUSTOMER_FUNDED_TOPUP", "INVOICE_2_LINE", "TOPUP_FEE"})
@@ -280,4 +297,4 @@ DORMANT_FUNDING = frozenset({"CUSTOMER_FUNDED_TOPUP", "INVOICE_2_LINE", "TOPUP_F
 def require_dormant_funding_enabled(kind: str, settings: object | None = None) -> None:
     """The customer-funded top-up, Invoice 2 and the 10% fee stay dormant until the Founder enables them (GM-R024, FD-2)."""
     if kind in DORMANT_FUNDING and getattr(settings, "DMA_CUSTOMER_FUNDED_TOPUP_ENABLED", False) is not True:
-        raise FundingDenied("DORMANT_UNTIL_FOUNDER_ENABLES")
+        raise FundingDeniedError("DORMANT_UNTIL_FOUNDER_ENABLES")

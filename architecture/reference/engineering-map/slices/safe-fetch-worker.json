@@ -10,20 +10,20 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "41837c9b88a30aab",
-   "lines": 83,
+   "sha": "e5599f0deeb71ac5",
+   "lines": 88,
    "symbols": [
     "class FetchRequest:24",
     "def create_app:33",
-    "def build_from_environment:78"
+    "def build_from_environment:83"
    ]
   },
   {
    "path": "src/safe-fetch-worker/fetch_auth.py",
-   "sha": "e7eebe1f03da8073",
+   "sha": "a47b36e697566088",
    "lines": 73,
    "symbols": [
-    "class Unauthorized:24",
+    "class UnauthorizedError:24",
     "def b64url:28",
     "def b64url_decode:32",
     "class TokenVerifier:37"
@@ -36,29 +36,29 @@
   },
   {
    "path": "src/safe-fetch-worker/safe_fetch.py",
-   "sha": "0ea00aea9ab9a336",
-   "lines": 313,
+   "sha": "f2deddb9b1add136",
+   "lines": 339,
    "symbols": [
-    "class Refused:35",
-    "def is_public:44",
-    "def validate_url:70",
-    "class Resolver:87",
-    "class Response:92",
-    "class Transport:100",
-    "class SystemResolver:104",
-    "class _PinnedConnection:118",
-    "class PinnedTransport:129",
-    "class AuditFacts:147",
-    "class _Extractor:152",
-    "def facts_from_html:192",
-    "class SafeFetcher:214",
-    "def url_digest:311"
+    "class RefusedError:46",
+    "def is_public:55",
+    "def validate_url:81",
+    "class Resolver:98",
+    "class Response:103",
+    "class Transport:111",
+    "class SystemResolver:115",
+    "class _PinnedConnection:129",
+    "class PinnedTransport:140",
+    "class AuditFacts:166",
+    "class _Extractor:171",
+    "def facts_from_html:211",
+    "class SafeFetcher:233",
+    "def url_digest:337"
    ]
   },
   {
    "path": "tests/safe-fetch-worker/test_wc212_safe_fetch.py",
-   "sha": "c7a8b401ad62098c",
-   "lines": 266,
+   "sha": "198e5c52886485f9",
+   "lines": 312,
    "symbols": [
     "class Resolver:31",
     "class Transport:40",
@@ -66,24 +66,24 @@
     "def redirect:57",
     "class Clock:61",
     "def fetcher:73",
-    "def test_non_public_addresses_are_refused:87",
-    "def test_public_addresses_are_allowed:92",
-    "def test_forbidden_urls_are_refused_before_any_lookup:104",
-    "def test_a_hostname_that_resolves_to_a_private_address_is_refused_even_when_another_answer_is_public:112",
-    "def test_a_redirect_to_a_private_name_or_address_is_refused_after_a_public_first_hop:119",
-    "def test_the_connected_peer_must_be_public_too:133",
-    "def test_redirect_limit_and_relative_redirects:141",
-    "def test_size_type_and_time_limits:151",
-    "def test_robots_rules_are_honoured_and_the_request_names_waooaw_with_no_cookie:173",
-    "def test_one_request_per_host_per_second:186",
-    "def test_site_audit_returns_facts_only_and_an_injected_instruction_never_leaves_the_page:194",
-    "def signed:205",
-    "def worker:219",
-    "def body:224",
-    "def test_a_valid_token_gets_facts_and_a_replayed_or_foreign_token_gets_401:228",
-    "def test_token_claims_are_all_checked:244",
-    "def test_a_refusal_is_a_closed_reason_and_the_log_holds_no_url_path:250",
-    "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:258"
+    "def test_non_public_addresses_are_refused:103",
+    "def test_public_addresses_are_allowed:108",
+    "def test_forbidden_urls_are_refused_before_any_lookup:130",
+    "def test_a_hostname_that_resolves_to_a_private_address_is_refused_even_when_another_answer_is_public:138",
+    "def test_a_redirect_to_a_private_name_or_address_is_refused_after_a_public_first_hop:145",
+    "def test_the_connected_peer_must_be_public_too:159",
+    "def test_redirect_limit_and_relative_redirects:167",
+    "def test_size_type_and_time_limits:182",
+    "def test_robots_rules_are_honoured_and_the_request_names_waooaw_with_no_cookie:204",
+    "def test_one_request_per_host_per_second:219",
+    "def test_site_audit_returns_facts_only_and_an_injected_instruction_never_leaves_the_page:227",
+    "def signed:238",
+    "def worker:252",
+    "def body:257",
+    "def test_a_valid_token_gets_facts_and_a_replayed_or_foreign_token_gets_401:261",
+    "def test_token_claims_are_all_checked:285",
+    "def test_a_refusal_is_a_closed_reason_and_the_log_holds_no_url_path:296",
+    "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:304"
    ]
   }
  ]

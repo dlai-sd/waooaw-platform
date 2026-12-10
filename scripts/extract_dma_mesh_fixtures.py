@@ -271,7 +271,7 @@ def check(root: Path) -> list[str]:
 def write(root: Path) -> int:
     expected = build_fixture_set(root)
     base = root / FIXTURES
-    for stale in (base.rglob("*.json") if base.is_dir() else []):
+    for stale in base.rglob("*.json") if base.is_dir() else []:
         stale.unlink()
     for name, value in expected.items():
         path = base / name

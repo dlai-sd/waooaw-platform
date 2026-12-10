@@ -84,7 +84,9 @@ class InferenceToolHandler:
         if answer["decision"] == DENY:
             return ToolOutcome.refused(str(answer["reason"]).lower())
         if answer["decision"] == NEEDS_OWNER_YES:
-            return ToolOutcome(status="REFUSED", error_code="allowance_reached", data={"decision": NEEDS_OWNER_YES, "charged": False})
+            return ToolOutcome(
+                status="REFUSED", error_code="allowance_reached", data={"decision": NEEDS_OWNER_YES, "charged": False}
+            )
         quotes = self._evidence(context, list(args.get("contextRefs", [])))
         text = args["input"]["text"] + ("\n\n" + quote_evidence(quotes) if quotes else "")
         body = {
@@ -103,7 +105,10 @@ class InferenceToolHandler:
             return ToolOutcome(status="FAILED", error_code="outcome_unknown")
         if result.get("state") != "COMPLETED":
             reason = str(result.get("reason", ""))
-            return ToolOutcome(status="FAILED" if result.get("state") == "UNRESOLVED" else "REFUSED", error_code=REASON_CODES.get(reason, "model_unavailable"))
+            return ToolOutcome(
+                status="FAILED" if result.get("state") == "UNRESOLVED" else "REFUSED",
+                error_code=REASON_CODES.get(reason, "model_unavailable"),
+            )
         return ToolOutcome(
             data={
                 "text": result["text"],

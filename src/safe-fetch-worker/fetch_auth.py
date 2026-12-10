@@ -21,7 +21,7 @@ AUDIENCE = "urn:waooaw:service:safe-fetch-worker"
 MAX_LIFETIME_SECONDS = 60
 
 
-class Unauthorized(Exception):
+class UnauthorizedError(Exception):
     """The caller has no valid token. The reason is never returned to the caller."""
 
 
@@ -47,10 +47,10 @@ class TokenVerifier:
             header = json.loads(b64url_decode(header_part))
             claims = json.loads(b64url_decode(payload_part))
             if header.get("alg") != "EdDSA":
-                raise Unauthorized
+                raise UnauthorizedError
             self.public_key.verify(b64url_decode(signature_part), f"{header_part}.{payload_part}".encode("ascii"))
         except (ValueError, KeyError, InvalidSignature, TypeError) as error:
-            raise Unauthorized from error
+            raise UnauthorizedError from error
         now = self.clock()
         if (
             claims.get("aud") != AUDIENCE
@@ -64,9 +64,9 @@ class TokenVerifier:
             or not claims.get("relationship")
             or not isinstance(claims.get("jti"), str)
         ):
-            raise Unauthorized
+            raise UnauthorizedError
         self._seen = {jti: expiry for jti, expiry in self._seen.items() if expiry > now}
         if claims["jti"] in self._seen:
-            raise Unauthorized
+            raise UnauthorizedError
         self._seen[claims["jti"]] = float(claims["exp"])
         return claims

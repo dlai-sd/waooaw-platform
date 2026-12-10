@@ -11,11 +11,11 @@ import time
 from typing import Any
 from urllib.parse import urlsplit
 
-from fetch_auth import TokenVerifier, Unauthorized
+from fetch_auth import TokenVerifier, UnauthorizedError
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from safe_fetch import Refused, SafeFetcher, url_digest
+from safe_fetch import RefusedError, SafeFetcher, url_digest
 
 logger = logging.getLogger("safe-fetch-worker")
 MAX_CONCURRENT = 20
@@ -43,9 +43,9 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
         digest = url_digest(body.url)
         try:
             if not authorization or not authorization.startswith("Bearer "):
-                raise Unauthorized
+                raise UnauthorizedError
             claims = verifier.verify(authorization[7:], digest)
-        except Unauthorized:
+        except UnauthorizedError:
             raise HTTPException(status_code=401, detail="unauthorized") from None
         if state["active"] >= MAX_CONCURRENT:
             raise HTTPException(status_code=429, detail="busy")
@@ -55,8 +55,13 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
         try:
             result = fetcher.audit(body.url)
             outcome, reason = "ok", None
-            payload = {"requestId": body.request_id, "status": "ok", "facts": result.facts, "robotsBlocked": result.robots_blocked}
-        except Refused as refusal:
+            payload = {
+                "requestId": body.request_id,
+                "status": "ok",
+                "facts": result.facts,
+                "robotsBlocked": result.robots_blocked,
+            }
+        except RefusedError as refusal:
             outcome, reason = "refused", refusal.reason
             payload = {"requestId": body.request_id, "status": "refused", "reason": refusal.reason, "facts": []}
         finally:

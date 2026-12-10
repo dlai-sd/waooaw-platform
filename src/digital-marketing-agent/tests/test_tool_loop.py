@@ -18,15 +18,27 @@ import pytest
 
 from digital_marketing import create_adapter
 from digital_marketing.adapter import OPERATIONS
-from digital_marketing.owner_message import find_owner_prose, owner_message, validate_owner_message, OwnerMessageInvalid, item
+from digital_marketing.owner_message import (
+    find_owner_prose,
+    owner_message,
+    validate_owner_message,
+    OwnerMessageInvalidError,
+    item,
+)
 from digital_marketing.skill_manifest import (
     CONTRACTS,
     ManifestError,
-    UnknownSkill,
+    UnknownSkillError,
     build_registry,
     load_default_registry,
 )
-from digital_marketing.tool_loop import OutputGuard, SkillOperationRouter, ToolDeclarations, ToolNotDeclared, ToolRequestBuilder
+from digital_marketing.tool_loop import (
+    OutputGuard,
+    SkillOperationRouter,
+    ToolDeclarations,
+    ToolNotDeclaredError,
+    ToolRequestBuilder,
+)
 from extract_dma_mesh_fixtures import load_scenario
 from runtime_contract import AdapterContractError, InvocationState, NeedsTools, ReferenceAdapter
 from runtime_contract.models import AdapterInvocationEnvelopeV1
@@ -40,7 +52,9 @@ def digest(payload: dict[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
 
 
-def envelope(adapter: ReferenceAdapter, payload: dict[str, Any], *, version: str = "1.1.0", skill: str = SKILL, **changes: Any) -> AdapterInvocationEnvelopeV1:
+def envelope(
+    adapter: ReferenceAdapter, payload: dict[str, Any], *, version: str = "1.1.0", skill: str = SKILL, **changes: Any
+) -> AdapterInvocationEnvelopeV1:
     descriptor = adapter.describe()
     values: dict[str, Any] = {
         "schema_version": version,
@@ -81,14 +95,25 @@ def tool_results(view: dict[str, Any], *, said: str | None = "weekly") -> dict[s
     for request in view["toolRequests"]:
         if request["tool"] == "context.read":
             facts = [{"key": "posting_rhythm", "value": said, "provenance": "OWNER_SAID"}] if said else []
-            results.append({"id": request["id"], "status": "OK", "data": {"facts": facts}, "costRupees": 0, "limitations": [], "untrusted": False})
+            results.append(
+                {
+                    "id": request["id"],
+                    "status": "OK",
+                    "data": {"facts": facts},
+                    "costRupees": 0,
+                    "limitations": [],
+                    "untrusted": False,
+                }
+            )
         else:
             data = {
                 "status": observed["status"],
                 "observedAt": observed["observedAt"],
                 "facts": [{**fact, "evidence": "instagram:own#" + fact["key"]} for fact in observed["facts"]],
             }
-            results.append({"id": request["id"], "status": "OK", "data": data, "costRupees": 0.4, "limitations": [], "untrusted": True})
+            results.append(
+                {"id": request["id"], "status": "OK", "data": data, "costRupees": 0.4, "limitations": [], "untrusted": True}
+            )
     return {
         "schemaVersion": "1.1.0",
         "invocationId": view["invocationId"],
@@ -99,7 +124,9 @@ def tool_results(view: dict[str, Any], *, said: str | None = "weekly") -> dict[s
     }
 
 
-def start(adapter: ReferenceAdapter, payload: dict[str, Any] | None = None, **changes: Any) -> tuple[AdapterInvocationEnvelopeV1, dict[str, Any]]:
+def start(
+    adapter: ReferenceAdapter, payload: dict[str, Any] | None = None, **changes: Any
+) -> tuple[AdapterInvocationEnvelopeV1, dict[str, Any]]:
     payload = payload or enrichment_payload()
     current = envelope(adapter, payload, **changes)
     adapter.execute(current, payload)
@@ -135,7 +162,9 @@ def test_a_1_1_0_request_waits_with_declared_tools_a_continuation_and_limits(ada
     assert observe["group"] == "C" and observe["costClass"] == "read" and observe["required"] is False
 
 
-def test_the_replayed_profiling_walkthrough_finishes_with_the_said_and_observed_facts_side_by_side(adapter: ReferenceAdapter) -> None:
+def test_the_replayed_profiling_walkthrough_finishes_with_the_said_and_observed_facts_side_by_side(
+    adapter: ReferenceAdapter,
+) -> None:
     """GA-R016 and GC-R014 (DMA half): context and observation in one step, then proposals and a closed OwnerMessage."""
     current, view = start(adapter)
     body = adapter.submit_tool_results(current, current.invocation_id, tool_results(view))
@@ -159,7 +188,9 @@ def test_tool_results_are_idempotent_and_run_nothing_twice(adapter: ReferenceAda
     first = adapter.submit_tool_results(current, current.invocation_id, request)
     again = adapter.submit_tool_results(current, current.invocation_id, request)
     assert again["replayed"] is True and {**again, "replayed": False} == first
-    assert adapter._invocations[current.invocation_id].state_version == adapter.status(current, current.invocation_id).state_version
+    assert (
+        adapter._invocations[current.invocation_id].state_version == adapter.status(current, current.invocation_id).state_version
+    )
 
 
 def test_a_wrong_token_or_wrong_ids_are_refused_and_the_invocation_keeps_waiting(adapter: ReferenceAdapter) -> None:
@@ -188,7 +219,15 @@ class LoopingStepper:
         self.tool = tool
 
     def _needs(self, step: int) -> NeedsTools:
-        request = {"id": f"tr_s{step}a", "group": "B" if self.tool.startswith("context") else "D", "tool": self.tool, "args": {}, "costClass": "none", "purpose": "loop", "required": False}
+        request = {
+            "id": f"tr_s{step}a",
+            "group": "B" if self.tool.startswith("context") else "D",
+            "tool": self.tool,
+            "args": {},
+            "costClass": "none",
+            "purpose": "loop",
+            "required": False,
+        }
         return NeedsTools({"op": "LOOP", "step": step}, (request,))
 
     def start(self, _envelope: Any, _payload: dict[str, Any]) -> NeedsTools:
@@ -212,7 +251,10 @@ def results_for(view: dict[str, Any]) -> dict[str, Any]:
         "invocationId": view["invocationId"],
         "stepNumber": view["stepNumber"],
         "continuationToken": view["continuation"]["token"],
-        "toolResults": [{"id": request["id"], "status": "OK", "data": {}, "costRupees": 0, "limitations": [], "untrusted": False} for request in view["toolRequests"]],
+        "toolResults": [
+            {"id": request["id"], "status": "OK", "data": {}, "costRupees": 0, "limitations": [], "untrusted": False}
+            for request in view["toolRequests"]
+        ],
     }
 
 
@@ -276,7 +318,17 @@ def test_two_routers_give_the_same_next_step() -> None:
     current = envelope(adapter, enrichment_payload())
     started = one.start(current, enrichment_payload())
     assert isinstance(started, NeedsTools)
-    results = {request["id"]: {"id": request["id"], "status": "REFUSED", "data": {}, "costRupees": 0, "limitations": [], "untrusted": False} for request in started.tool_requests}
+    results = {
+        request["id"]: {
+            "id": request["id"],
+            "status": "REFUSED",
+            "data": {},
+            "costRupees": 0,
+            "limitations": [],
+            "untrusted": False,
+        }
+        for request in started.tool_requests
+    }
     assert one.resume(current, started.state, results) == two.resume(current, started.state, results)
 
 
@@ -303,14 +355,43 @@ OPERATION_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
         "profile": {"businessDomain": "Dental", "location": "Pune, Maharashtra", "language": "en"},
         "enabledLayers": ["FESTIVAL"],
         "window": {"start": "2026-12-01", "end": "2026-12-31"},
-        "candidates": [{"candidateId": "a", "layer": "FESTIVAL", "title": "Festival event", "date": "2026-12-12", "sourceUrl": "https://example.org/calendar", "observedAt": "2026-11-26T10:00:00Z"}],
+        "candidates": [
+            {
+                "candidateId": "a",
+                "layer": "FESTIVAL",
+                "title": "Festival event",
+                "date": "2026-12-12",
+                "sourceUrl": "https://example.org/calendar",
+                "observedAt": "2026-11-26T10:00:00Z",
+            }
+        ],
     },
-    ("CONTENT_STRATEGY_AND_CALENDAR", "BUILD_PLAN_LEVEL"): {"operation": "BUILD_PLAN_LEVEL", "level": "MASTER_THEME", "month": "2026-12", "eventTitles": ["Diwali"]},
+    ("CONTENT_STRATEGY_AND_CALENDAR", "BUILD_PLAN_LEVEL"): {
+        "operation": "BUILD_PLAN_LEVEL",
+        "level": "MASTER_THEME",
+        "month": "2026-12",
+        "eventTitles": ["Diwali"],
+    },
     ("CUSTOMER_PROFILING", "INDUCTION_TURN"): {"operation": "INDUCTION_TURN", "engagementMode": "TRIAL", "firstTurn": True},
-    ("MARKET_RESEARCH_AND_MATURITY", "INDUCTION_TURN"): {"operation": "INDUCTION_TURN", "engagementMode": "TRIAL", "answeredTurns": 1},
+    ("MARKET_RESEARCH_AND_MATURITY", "INDUCTION_TURN"): {
+        "operation": "INDUCTION_TURN",
+        "engagementMode": "TRIAL",
+        "answeredTurns": 1,
+    },
     ("CONTENT_STRATEGY_AND_CALENDAR", "INDUCTION_TURN"): {"operation": "INDUCTION_TURN", "engagementMode": "TRIAL"},
     ("CUSTOMER_PROFILING", "PROPOSE_GOALS"): {"operation": "PROPOSE_GOALS", "skills": ["CUSTOMER_PROFILING"], "baselines": {}},
-    ("MARKET_RESEARCH_AND_MATURITY", "PUBLIC_ENRICHMENT"): {"operation": "PUBLIC_ENRICHMENT", "facts": [{"factId": "f1", "basis": "PUBLIC_PAGE", "label": "Hours", "value": "9 to 6", "sourceUrl": "https://example.org/hours"}]},
+    ("MARKET_RESEARCH_AND_MATURITY", "PUBLIC_ENRICHMENT"): {
+        "operation": "PUBLIC_ENRICHMENT",
+        "facts": [
+            {
+                "factId": "f1",
+                "basis": "PUBLIC_PAGE",
+                "label": "Hours",
+                "value": "9 to 6",
+                "sourceUrl": "https://example.org/hours",
+            }
+        ],
+    },
     ("SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "CREATE_DRAFTS"): {
         "operation": "CREATE_DRAFTS",
         "story": {"title": "Smile checkup week", "message": "Book a free smile checkup this week.", "layer": "FESTIVAL"},
@@ -364,10 +445,18 @@ def test_a_proposal_with_a_side_effect_or_an_undeclared_payload_type_ends_failed
     """GA-R010 and GA-R024."""
     for output, code in (
         ({"proposals": [], "sideEffects": [{"effect": "POST"}]}, "ADAPTER_PROPOSAL_HAS_SIDE_EFFECT"),
-        ({"proposals": [{"kind": "FINDING", "payload": {"type": "NOT_DECLARED"}, "sideEffects": []}], "sideEffects": []}, "ADAPTER_PROPOSAL_UNDECLARED"),
-        ({"proposals": [{"kind": "MESSAGE_OUTBOUND", "payload": {"type": "INDUCTION_PROFILE_LABEL"}}], "sideEffects": []}, "ADAPTER_PROPOSAL_UNDECLARED"),
+        (
+            {"proposals": [{"kind": "FINDING", "payload": {"type": "NOT_DECLARED"}, "sideEffects": []}], "sideEffects": []},
+            "ADAPTER_PROPOSAL_UNDECLARED",
+        ),
+        (
+            {"proposals": [{"kind": "MESSAGE_OUTBOUND", "payload": {"type": "INDUCTION_PROFILE_LABEL"}}], "sideEffects": []},
+            "ADAPTER_PROPOSAL_UNDECLARED",
+        ),
     ):
-        guarded = ReferenceAdapter(create_adapter().describe(), lambda _e, _p, result=output: result, output_guard=OutputGuard(load_default_registry()))
+        guarded = ReferenceAdapter(
+            create_adapter().describe(), lambda _e, _p, result=output: result, output_guard=OutputGuard(load_default_registry())
+        )
         current = envelope(guarded, {"operation": "X"})
         with pytest.raises(AdapterContractError) as error:
             guarded.execute(current, {"operation": "X"})
@@ -376,7 +465,9 @@ def test_a_proposal_with_a_side_effect_or_an_undeclared_payload_type_ends_failed
 
 def test_the_owner_message_schema_is_closed() -> None:
     """GA-R020 and GO-R005 (the code half; the JSON schema half is in tests/contract)."""
-    valid = owner_message(observed=[item("fact.said", {"topic": "posting_rhythm", "value": "weekly"})], next_step=item("findings.review"))
+    valid = owner_message(
+        observed=[item("fact.said", {"topic": "posting_rhythm", "value": "weekly"})], next_step=item("findings.review")
+    )
     assert validate_owner_message(valid) == valid
     for broken in (
         {key: value for key, value in valid.items() if key != "unknown"},
@@ -386,7 +477,7 @@ def test_the_owner_message_schema_is_closed() -> None:
         {**valid, "nextStep": {"code": "Not A Code"}},
         {**valid, "options": [{"code": "ok.code", "params": {"k": {"nested": 1}}}]},
     ):
-        with pytest.raises(OwnerMessageInvalid):
+        with pytest.raises(OwnerMessageInvalidError):
             validate_owner_message(broken)
 
 
@@ -394,12 +485,13 @@ def test_the_request_builder_refuses_an_undeclared_tool_at_build_time() -> None:
     builder = ToolRequestBuilder(ToolDeclarations.load(), SKILL, "1.0.0", "PUBLIC_ENRICHMENT")
     built = builder("observe.read", {}, "read", "p", True, "o1")
     assert built["id"] == "tr_s1o1" and built["required"] is False
-    with pytest.raises(ToolNotDeclared):
+    with pytest.raises(ToolNotDeclaredError):
         builder("llm.complete", {}, "model_mid", "p", False, "x")
 
 
 def test_dma_makes_no_outbound_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     """GA-R011: a socket attempt in any operation fails, and the image has no egress rule."""
+
     def refuse(*_args: Any, **_kwargs: Any) -> None:
         raise AssertionError("DMA opened a connection")
 
@@ -429,7 +521,13 @@ def block(skill_id: str = "SKILL_ONE", **changes: Any) -> dict[str, Any]:
 def test_the_default_manifests_load_and_every_block_has_the_required_fields() -> None:
     """GA-R022."""
     registry = load_default_registry()
-    assert registry.skill_ids == {"CUSTOMER_PROFILING", SKILL, "CONTENT_STRATEGY_AND_CALENDAR", "SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "MARKETING_PERFORMANCE_AND_IMPROVEMENT"}
+    assert registry.skill_ids == {
+        "CUSTOMER_PROFILING",
+        SKILL,
+        "CONTENT_STRATEGY_AND_CALENDAR",
+        "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+        "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+    }
     assert registry.block("SOCIAL_CONTENT_CREATION_AND_PUBLISHING").catalogue_codes == ("4", "5")
     for name in ("skillId", "catalogueCodes", "prerequisites", "proposalTypes"):
         raw = block()
@@ -442,7 +540,9 @@ def test_the_default_manifests_load_and_every_block_has_the_required_fields() ->
     for digest_file in (CONTRACTS / "proposal-payloads").glob("*.schema.json"):
         name = digest_file.name.removesuffix(".schema.json")
         expected = "sha256:" + hashlib.sha256(digest_file.read_bytes()).hexdigest()
-        declared = {t.schema_digest for b in load_default_registry()._blocks.values() for t in b.proposal_types if t.payload_type == name}
+        declared = {
+            t.schema_digest for b in load_default_registry()._blocks.values() for t in b.proposal_types if t.payload_type == name
+        }
         assert declared == {expected}, name
 
 
@@ -451,13 +551,20 @@ def test_aliases_never_resolve_a_skill_and_every_collision_is_refused() -> None:
     registry = load_default_registry()
     assert registry.aliases["cde-v1/Skill 12"] == "LEAD_MANAGEMENT"
     for label in ("Skill 12", "cde-v1/Skill 12", "1", "MARKETING_PERFORMANCE"):
-        with pytest.raises(UnknownSkill):
+        with pytest.raises(UnknownSkillError):
             registry.block(label)
     unqualified = {"skills": [{"stableId": "LEAD_MANAGEMENT", "legacyAliases": ["Skill 12"]}]}
     with pytest.raises(ManifestError) as error:
         build_registry([{"skills": [block()]}], [unqualified])
     assert error.value.code == "ALIAS_NOT_QUALIFIED"
-    shared = [{"skills": [{"stableId": "AAA_ONE", "legacyAliases": ["cde-v1/Skill 12"]}, {"stableId": "BBB_TWO", "legacyAliases": ["cde-v1/Skill 12"]}]}]
+    shared = [
+        {
+            "skills": [
+                {"stableId": "AAA_ONE", "legacyAliases": ["cde-v1/Skill 12"]},
+                {"stableId": "BBB_TWO", "legacyAliases": ["cde-v1/Skill 12"]},
+            ]
+        }
+    ]
     with pytest.raises(ManifestError) as collision:
         build_registry([], shared)
     assert collision.value.code == "ALIAS_COLLISION"

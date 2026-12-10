@@ -16,7 +16,7 @@ from typing import Any, Protocol
 import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from observation.facts import SourceDown
+from observation.facts import SourceDownError
 
 AUDIENCE = "urn:waooaw:service:safe-fetch-worker"
 LIFETIME_SECONDS = 30
@@ -44,7 +44,7 @@ class FetchWorkerClient:
         self._base_url = base_url.rstrip("/") if base_url else None
         self._key = key
         self._environment = environment
-        self._transport = transport or httpx.Client()  # type: ignore[assignment]
+        self._transport = transport or httpx.Client()
         self._clock = clock
 
     def token(self, url: str, tenant: str, relationship: str) -> str:
@@ -69,7 +69,7 @@ class FetchWorkerClient:
 
     def audit(self, url: str, tenant: str, relationship: str) -> dict[str, Any]:
         if self._base_url is None:
-            raise SourceDown("fetch_worker_not_configured")
+            raise SourceDownError("fetch_worker_not_configured")
         response = self._transport.post(
             f"{self._base_url}/v1/fetch",
             json={"requestId": uuid.uuid4().hex, "url": url, "maxBytes": 2 * 1024 * 1024, "timeoutMs": 10000, "robots": True},
@@ -77,8 +77,8 @@ class FetchWorkerClient:
             timeout=12.0,
         )
         if response.status_code != 200:
-            raise SourceDown("fetch_worker_refused")
+            raise SourceDownError("fetch_worker_refused")
         data = response.json()
         if data.get("status") != "ok":
-            raise SourceDown(str(data.get("reason", "fetch_refused")))
+            raise SourceDownError(str(data.get("reason", "fetch_refused")))
         return {"facts": data.get("facts", []), "robots_blocked": bool(data.get("robotsBlocked"))}

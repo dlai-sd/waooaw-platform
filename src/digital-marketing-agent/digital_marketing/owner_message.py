@@ -27,7 +27,7 @@ PROSE_MINIMUM_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+")
 
 
-class OwnerMessageInvalid(ValueError):
+class OwnerMessageInvalidError(ValueError):
     """The structure is not the closed OwnerMessage schema."""
 
 
@@ -43,29 +43,31 @@ def item(code: str, params: Mapping[str, Any] | None = None, evidence_refs: Sequ
 
 def _check_item(value: Any, where: str) -> None:
     if not isinstance(value, Mapping) or not set(value) <= ITEM_KEYS or "code" not in value:
-        raise OwnerMessageInvalid(f"{where} is not an owner message item")
+        raise OwnerMessageInvalidError(f"{where} is not an owner message item")
     if not isinstance(value["code"], str) or not CODE.fullmatch(value["code"]):
-        raise OwnerMessageInvalid(f"{where}.code")
+        raise OwnerMessageInvalidError(f"{where}.code")
     params = value.get("params", {})
     if not isinstance(params, Mapping) or len(params) > MAX_PARAMS:
-        raise OwnerMessageInvalid(f"{where}.params")
+        raise OwnerMessageInvalidError(f"{where}.params")
     for key, param in params.items():
-        scalar = param is None or isinstance(param, (bool, int, float)) or (isinstance(param, str) and len(param) <= MAX_PARAM_TEXT)
+        scalar = (
+            param is None or isinstance(param, (bool, int, float)) or (isinstance(param, str) and len(param) <= MAX_PARAM_TEXT)
+        )
         if not isinstance(key, str) or not scalar:
-            raise OwnerMessageInvalid(f"{where}.params.{key}")
+            raise OwnerMessageInvalidError(f"{where}.params.{key}")
     refs = value.get("evidenceRefs", [])
     if not isinstance(refs, list) or not all(isinstance(ref, str) and 1 <= len(ref) <= 256 for ref in refs):
-        raise OwnerMessageInvalid(f"{where}.evidenceRefs")
+        raise OwnerMessageInvalidError(f"{where}.evidenceRefs")
 
 
 def validate_owner_message(value: Any) -> dict[str, Any]:
     """Refuse a missing field, an unknown field, a second question or an over-long list."""
     if not isinstance(value, Mapping) or set(value) != OWNER_MESSAGE_KEYS:
-        raise OwnerMessageInvalid("ownerMessage must have exactly " + ", ".join(sorted(OWNER_MESSAGE_KEYS)))
+        raise OwnerMessageInvalidError("ownerMessage must have exactly " + ", ".join(sorted(OWNER_MESSAGE_KEYS)))
     for name, limit in (("observed", MAX_OBSERVED), ("unknown", MAX_UNKNOWN), ("options", MAX_OPTIONS)):
         entries = value[name]
         if not isinstance(entries, list) or len(entries) > limit:
-            raise OwnerMessageInvalid(f"{name} must be a list of at most {limit}")
+            raise OwnerMessageInvalidError(f"{name} must be a list of at most {limit}")
         for index, entry in enumerate(entries):
             _check_item(entry, f"{name}[{index}]")
     for name in ("ask", "nextStep"):
@@ -73,9 +75,9 @@ def validate_owner_message(value: Any) -> dict[str, Any]:
             _check_item(value[name], name)
     refs = value["evidenceRefs"]
     if not isinstance(refs, list) or len(refs) > MAX_EVIDENCE_REFS or len(set(refs)) != len(refs):
-        raise OwnerMessageInvalid("evidenceRefs")
+        raise OwnerMessageInvalidError("evidenceRefs")
     if not all(isinstance(ref, str) and 1 <= len(ref) <= 256 for ref in refs):
-        raise OwnerMessageInvalid("evidenceRefs")
+        raise OwnerMessageInvalidError("evidenceRefs")
     return dict(value)
 
 

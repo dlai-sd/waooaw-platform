@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from tool_loop import KillSwitchUnknown
+from tool_loop import KillSwitchUnknownError
 
 
 class BusinessPlatformKillSwitch:
@@ -20,7 +20,7 @@ class BusinessPlatformKillSwitch:
         try:
             answer = self._read(skill_id, relationship_id)
         except Exception as error:
-            raise KillSwitchUnknown from error
+            raise KillSwitchUnknownError from error
         if not isinstance(answer, bool):
-            raise KillSwitchUnknown
+            raise KillSwitchUnknownError
         return answer
