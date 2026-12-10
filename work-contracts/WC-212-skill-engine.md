@@ -7,8 +7,8 @@
 | Authoring office | Chief Solution Architect (Office 05, INST-005), 2026-12-10 |
 | Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract |
-| Objective | The agent can ask the platform for what it needs, the cost is counted, and public facts are read honestly |
-| Customer value | Nothing visible alone: every skill runs on this engine. It is the first of two contracts that make 19 of the 42 skills platform-ready |
+| Objective | The agent can ask the platform for what it needs, the cost is counted, public facts are read honestly, and every skill routes, speaks and directs the owner through one common conversation layer |
+| Customer value | Nothing visible alone: every skill runs on this engine and speaks through its one voice, so every customer gets a consistent experience. It is the first of two contracts that make the first nine skills ready |
 | Skills enabled | none directly (the shared engine) |
 | Technology stacks clubbed | Python (Professional Runtime, DMA image, AI Runtime, Billing Engine), SQL init chain, JSON fixtures, Terraform (fetch worker, default off) |
 | Depends on | ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else |
@@ -43,11 +43,11 @@ Trace key: **groups** are the 14 API groups of the mesh blueprint (`strategy/dma
 
 | Trace | Value |
 |---|---|
-| Groups | A, D, M, C (and settings under all) |
+| Groups | A, D, M, C, O (and settings under all) |
 | Journey steps | 1 to 6 of the worked journey (invoke, WAITING_TOOLS, observe, results, estimate and infer, proposal) |
 | Build order | Build order rows 1 to 5 |
-| ADRs | ADR-062, ADR-063, ADR-064, ADR-065, ADR-066 |
-| Sources | `architecture/reference/components/dma-group-a-skill-invocation-build-pack.md`; `architecture/reference/components/dma-group-m-credit-guard-build-pack.md`; `architecture/reference/components/dma-group-d-inference-build-pack.md`; `architecture/reference/components/dma-group-c-observation-build-pack.md` |
+| ADRs | ADR-062, ADR-063, ADR-064, ADR-065, ADR-066; ADR-043 and TB-11 extended by REQ-14 |
+| Sources | `architecture/reference/components/dma-group-a-skill-invocation-build-pack.md`; `architecture/reference/components/dma-group-m-credit-guard-build-pack.md`; `architecture/reference/components/dma-group-d-inference-build-pack.md`; `architecture/reference/components/dma-group-o-conversation-layer-build-pack.md`; `architecture/reference/components/dma-group-c-observation-build-pack.md` |
 | Also read | `dma-mesh-implementation-start-here.md`, `dma-mesh-decision-record.md` (FD-1 to FD-25), `dma-mesh-platform-architect-2026-12-10.md`, `dma-mesh-it-expert-facts-2026-12-10.md`, the wire contract under `architecture/reference/api-specs/` |
 
 ## Order Of Work (stories)
@@ -61,8 +61,9 @@ A story may be split but not reordered ahead of what it needs. Per the Execution
 | 3 | Tool loop and the closed tool arguments (pack A) | ADR-062, ADR-064 | WC212-R006 to WC212-R024 |
 | 4 | Credit guard: estimate, ladder, expiry, balance (pack M) | ADR-066; the catalogue rows of story 2 | WC212-R025 to WC212-R041 |
 | 5 | Governed inference for skills (pack D) | ADR-065; the personal-data scrub step confirmed or built (C-078) before the kind is enabled | WC212-R042 to WC212-R055 |
-| 6 | Observation with safe fetching, and the fetch worker (pack C) | ADR-063; the fetch worker authentication choice and spend (Founder, Enterprise Architect, Security Architect) | WC212-R056 to WC212-R072 |
-| 7 | Engine exit | all previous stories | WC212-R073 |
+| 6 | Conversation layer: router, owner message, voice, direction and language (pack O) | pack D layers; a fake context port until WC-213; ADR-043 and TB-11 (REQ-14 raised to the Enterprise Architect) | WC212-R056 to WC212-R071 |
+| 7 | Observation with safe fetching, and the fetch worker (pack C) | ADR-063; the fetch worker authentication choice and spend (Founder, Enterprise Architect, Security Architect) | WC212-R072 to WC212-R088 |
+| 8 | Engine exit | all previous stories | WC212-R089 |
 
 ## Canonical Requirement Index
 
@@ -125,24 +126,40 @@ One stable `WC212-RNNN` identifier per normative obligation. The last column is 
 | WC212-R053 | Layer publish is Founder-only; a credential-looking layer text is refused | BP controller tests, Docker | GD-R012 (Pack D) |
 | WC212-R054 | The inference tool in a replayed profiling walkthrough returns text with a named model and cost, with no live provider (fake provider) | acceptance replay, Docker | GD-R013 (Pack D) |
 | WC212-R055 | A skill that sends `L1` or `L2` different from the BP-chosen versions is refused | prompt layer test, Docker | GD-R014 (Pack D) |
-| WC212-R056 | `observe.read` runs only through `ConstitutionalToolGateway`; no source adapter can run without a `RESERVED` receipt | gateway test, Python Docker | GC-R001 (Pack C) |
-| WC212-R057 | A source with no registry row or no Thread Catalog unit is `source_not_enabled` and makes no call | registry test, Docker | GC-R002 (Pack C) |
-| WC212-R058 | A fresh cache hit returns `fromCache: true`, cost 0, and makes no call | handler test, Docker | GC-R003 (Pack C) |
-| WC212-R059 | A down source returns `partial` or `source_unavailable` with a limitation and no invented fact | adapter test with a failing fake, Docker | GC-R004 (Pack C) |
-| WC212-R060 | The read budget refuses before the provider is contacted and returns `read_budget_reached` | `ObservationCallLedger` test with PostgreSQL in Docker | GC-R005 (Pack C) |
-| WC212-R061 | A Google-derived fact older than 30 days is not returned (`retention_expired`) and is purged | retention and purge test, Docker | GC-R006 (Pack C) |
-| WC212-R062 | A competitor read is stored only against the requesting relationship; another relationship cannot read it | row-security test, Docker | GC-R007 (Pack C) |
-| WC212-R063 | `SafeFetcher` refuses private, loopback, link-local, metadata and IPv4-mapped addresses, and a hostname that resolves to one, including after a redirect | fixture matrix test, Docker | GC-R008 (Pack C) |
-| WC212-R064 | `SafeFetcher` enforces scheme, redirect count, size and time limits and honours robots rules | local test server in Docker | GC-R009 (Pack C) |
-| WC212-R065 | Page text is returned as quoted evidence with `untrusted: true`; an injected instruction in a fixture page does not reach layers L1 to L4 | prompt-injection fixture test (C-062), Docker | GC-R010 (Pack C) |
-| WC212-R066 | `site.audit` returns facts only (no page body) and at most 200 facts | adapter test, Docker | GC-R011 (Pack C) |
-| WC212-R067 | The tool result and logs contain no key, token or vault path | secret-pattern scan, Docker | GC-R012 (Pack C) |
-| WC212-R068 | Sources marked unverified in section 4 are not selectable in any environment | registry test, Docker | GC-R013 (Pack C) |
-| WC212-R069 | Profiling replay: public presence read (Places and site audit fixtures) feeds `enrich_public_footprint`, and a Said-versus-Observed gap appears with both facts | acceptance replay, Docker | GC-R014 (Pack C) |
-| WC212-R070 | `instagram.connected_media` reads only the owner's connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED` | adapter test with a fake Graph client, Docker | GC-R015 (Pack C) |
-| WC212-R071 | A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read | adapter test, Docker | GC-R016 (Pack C) |
-| WC212-R072 | Fetch worker for `site.audit`: an always-warm app in its own Container Apps environment, subnet and network security group, reachable only through a one-way private endpoint, with no secret in its environment; independent negative tests prove it cannot reach the platform network or any secret | INST-015 negative tests and Demo qualification; the authentication choice (signed token against mutual TLS) is decided by the Enterprise Architect and Security Architect first | PA 2.1 to 2.6 |
-| WC212-R073 | Engine exit: the profiling walkthrough replays pass in Docker with a fake provider and fake observation sources; every tool result carries its cost; a tool outside the nine is refused | acceptance replay over `tests/fixtures/dma-mesh/`, Docker; verdict in `OUT/results.jsonl` | sequencing decision step 1 |
+| WC212-R056 | The router resolves a turn deterministically, before any model call, when a question is pending (to the skill that asked), an approval item is open (to its skill) or the owner gives an explicit command | router unit tests over replayed walkthrough turns, Docker | GO-R001 (Pack O) |
+| WC212-R057 | When rules do not decide, the router classifies through the governed inference chain and returns a decision with a reason; with low confidence it asks **one** clarifying question and never asks the owner to name a skill | router test with a fake model, Docker | GO-R002 (Pack O) |
+| WC212-R058 | The router never selects a skill outside the relationship's plan or whose prerequisites are not ready; it says plainly that it is not part of her plan or not ready yet, with no rupee amount | router test over the skill graph fixture, Docker | GO-R003 (Pack O) |
+| WC212-R059 | A skill returns an `OwnerMessage` of a closed schema (`observed`, `unknown`, `ask`, `nextStep`, `options`, `evidenceRefs`); a skill that returns free prose for the owner is refused at the adapter boundary | closed-schema validation test in the overlay schema, Docker | GO-R005 (Pack O) |
+| WC212-R060 | The composer renders an `OwnerMessage` in her language and channel using only the pinned layers L1, L2 and L3; the same input gives the same structure | composer test with a fake model, Docker | GO-R006 (Pack O) |
+| WC212-R061 | A composed message has zero or one question, reflects at least one observed or said fact before the question when one exists, and states each unknown plainly | `VoiceConductLinter` tests, Docker | GO-R007 (Pack O) |
+| WC212-R062 | The layer never asks for a fact that is present in the context (observed or said) | linter test over a context fixture, Docker | GO-R008 (Pack O) |
+| WC212-R063 | Every composed message ends with exactly one next step or one question, except an explicit close | linter test, Docker | GO-R009 (Pack O) |
+| WC212-R064 | The `JourneyPlanner` chooses the next step from the skill prerequisites, her plan depth and goals; the same inputs give the same choice; it never proposes a skill whose prerequisite is not ready | planner test over the skill graph, Docker | GO-R010 (Pack O) |
+| WC212-R065 | Her language preference is stored as an `OWNER_SAID` fact; messages are composed natively in en-IN, hi-IN and mr-IN where enabled; a language not enabled falls back to English with one honest line | language service tests, Docker | GO-R011 (Pack O) |
+| WC212-R066 | Channel renderings (portal, WhatsApp) respect the length caps (the induction cap of 1,200 characters stays the maximum reply) and share the language rules of `AlertBodyComposer` | rendering tests, Docker | GO-R012 (Pack O) |
+| WC212-R067 | `VoiceConductLinter` is one implementation: pack I's `voice.conduct` and the composer call the same code | import-identity test, Docker | GO-R013 (Pack O) |
+| WC212-R068 | When a turn moves from one skill to another, the new skill receives the context through `context.read`, the owner is not asked again for what is known, and the hand-over is a timeline event | continuity test with fakes, Docker | GO-R014 (Pack O) |
+| WC212-R069 | The existing induction turn runs through the layer and the profiling walkthrough replay passes with the same meaning | acceptance replay over the walkthrough fixtures, Docker | GO-R015 (Pack O) |
+| WC212-R070 | Routing and composing calls are metered through the credit guard; `credit.estimate` returns units for a turn and no rupee value appears in any message | metering test, Docker | GO-R017 (Pack O) |
+| WC212-R071 | The profiling walkthrough replays end to end through router, skill, composer and planner with fakes and produces messages that satisfy GO-R007 to GO-R009 | acceptance replay, Docker | GO-R018 (Pack O) |
+| WC212-R072 | `observe.read` runs only through `ConstitutionalToolGateway`; no source adapter can run without a `RESERVED` receipt | gateway test, Python Docker | GC-R001 (Pack C) |
+| WC212-R073 | A source with no registry row or no Thread Catalog unit is `source_not_enabled` and makes no call | registry test, Docker | GC-R002 (Pack C) |
+| WC212-R074 | A fresh cache hit returns `fromCache: true`, cost 0, and makes no call | handler test, Docker | GC-R003 (Pack C) |
+| WC212-R075 | A down source returns `partial` or `source_unavailable` with a limitation and no invented fact | adapter test with a failing fake, Docker | GC-R004 (Pack C) |
+| WC212-R076 | The read budget refuses before the provider is contacted and returns `read_budget_reached` | `ObservationCallLedger` test with PostgreSQL in Docker | GC-R005 (Pack C) |
+| WC212-R077 | A Google-derived fact older than 30 days is not returned (`retention_expired`) and is purged | retention and purge test, Docker | GC-R006 (Pack C) |
+| WC212-R078 | A competitor read is stored only against the requesting relationship; another relationship cannot read it | row-security test, Docker | GC-R007 (Pack C) |
+| WC212-R079 | `SafeFetcher` refuses private, loopback, link-local, metadata and IPv4-mapped addresses, and a hostname that resolves to one, including after a redirect | fixture matrix test, Docker | GC-R008 (Pack C) |
+| WC212-R080 | `SafeFetcher` enforces scheme, redirect count, size and time limits and honours robots rules | local test server in Docker | GC-R009 (Pack C) |
+| WC212-R081 | Page text is returned as quoted evidence with `untrusted: true`; an injected instruction in a fixture page does not reach layers L1 to L4 | prompt-injection fixture test (C-062), Docker | GC-R010 (Pack C) |
+| WC212-R082 | `site.audit` returns facts only (no page body) and at most 200 facts | adapter test, Docker | GC-R011 (Pack C) |
+| WC212-R083 | The tool result and logs contain no key, token or vault path | secret-pattern scan, Docker | GC-R012 (Pack C) |
+| WC212-R084 | Sources marked unverified in section 4 are not selectable in any environment | registry test, Docker | GC-R013 (Pack C) |
+| WC212-R085 | Profiling replay: public presence read (Places and site audit fixtures) feeds `enrich_public_footprint`, and a Said-versus-Observed gap appears with both facts | acceptance replay, Docker | GC-R014 (Pack C) |
+| WC212-R086 | `instagram.connected_media` reads only the owner's connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED` | adapter test with a fake Graph client, Docker | GC-R015 (Pack C) |
+| WC212-R087 | A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read | adapter test, Docker | GC-R016 (Pack C) |
+| WC212-R088 | Fetch worker for `site.audit`: an always-warm app in its own Container Apps environment, subnet and network security group, reachable only through a one-way private endpoint, with no secret in its environment; independent negative tests prove it cannot reach the platform network or any secret | INST-015 negative tests and Demo qualification; the authentication choice (signed token against mutual TLS) is decided by the Enterprise Architect and Security Architect first | PA 2.1 to 2.6 |
+| WC212-R089 | Engine exit: the profiling walkthrough replays pass in Docker with a fake provider and fake observation sources; every tool result carries its cost; a tool outside the nine is refused | acceptance replay over `tests/fixtures/dma-mesh/`, Docker; verdict in `OUT/results.jsonl` | sequencing decision step 1 |
 
 ## Founder Gates
 
@@ -196,6 +213,10 @@ Behind a per-environment flag `dma_skill_completion_enabled`, off by default. St
 Founder's own test account; the Founder starts any live-provider run. Rollback: turn the flag off; the conversation path and its
 tables are untouched; `prompt_layers` rows stay and are ignored.
 
+### Pack O: rollout and rollback
+
+Default off (`dma_conversation_layer_enabled`). Demo first with synthetic customers; each language is a separate Founder-authorized setting after native-speaker sampling. Rollback: set the flag off; conversations return to the single-skill behaviour and the existing induction reply. No data migration; the language preference is an ordinary fact.
+
 ### Pack C: rollout and rollback
 
 Setting `dma_observation_sources` (the list of enabled sources, empty by default). Stage 1 on Demo with fixtures and fakes. Stage 2 with live `google.place_public`
@@ -226,6 +247,10 @@ ladder rung refused. Nothing is deployed without a separate Founder start.
 Pack D is built when GD-R001 to GD-R013 pass in Docker at the recorded head, the WC-134 conversation suite is unchanged, the
 flag is off by default, and a Demo replay shows a skill completion with a named model and cost. Nothing is deployed without a
 separate Founder start.
+
+### Pack O: done oracle
+
+The profiling walkthrough replay passes through the router, an `OwnerMessage`, the composer and the planner with fakes in Docker; every composed message satisfies the voice linter; with the flag off nothing changes in the existing conversation tests; the two language gates are recorded; and no skill returns free prose.
 
 ### Pack C: done oracle
 
@@ -283,6 +308,16 @@ Stop and raise a blocker if any design lets a skill name a price, runs an unpric
 
 Stop and raise a blocker if a design lets DMA or PR choose the model or the rate, lets a free-form prompt through, or sends
 unscrubbed personal data to an external model.
+
+### Pack O: open decisions and stops
+
+| # | Decision or stop | Owner |
+|---|---|---|
+| 1 | REQ-14: extend ADR-043 and TB-11 with the router, composer and direction (raised, not decided) | Enterprise Architect |
+| 2 | Who owns the L3 domain prompt layer for the house voice and the native-speaker sampling for Hindi and Marathi (a language is enabled only after it) | Founder |
+| 3 | Whether the routing classification uses the `SKILL_COMPLETION` kind of ADR-065 or its own purpose | Enterprise Architect |
+| 4 | The exact `OwnerMessage` field limits and the closing phrases per channel | Chief Solution Architect with the Platform IT Expert at plan time |
+| Stop | Any design where a skill sends or writes prose to the owner directly, a router that selects a skill outside her plan, or a message that asks for a known fact | stop and raise a blocker |
 
 ### Pack C: open decisions and stops
 

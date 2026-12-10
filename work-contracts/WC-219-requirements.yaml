@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-219
-contract_path: work-contracts/WC-219-conversations-environments-and-skills.md
-contract_digest: 88adf40060727da3c627dd03d70cc20afb0d9b79462ec43d2dc057c0b1aa647f
+contract_path: work-contracts/WC-219-inbox-environments-and-skills.md
+contract_digest: 5c1d843dfdaa9a85919348f9fa1fc55d4ca616b8d10b5ec6413088f6c15f316b
 implementation_scope: true
 result: PLANNED
 requirements:

@@ -1,4 +1,4 @@
-# WC-219 - Conversations, Environment Readiness And The Five Skills They Release
+# WC-219 - Inbox And Contact Book, Environment Readiness And The Five Skills They Release
 
 ## Record Control
 
@@ -7,7 +7,7 @@
 | Authoring office | Chief Solution Architect (Office 05, INST-005), 2026-12-10 |
 | Status | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** |
 | Implementing office | Platform IT Expert (Office 10, INST-010), only after current-session Founder authorization of this contract |
-| Objective | Enquiries reach the owner as one conversation with a contact record and consent, and UAT and Production become provisionable |
+| Objective | Enquiries from the owner's customers reach her as one inbox thread with a contact record and consent, and UAT and Production become provisionable |
 | Customer value | Win and keep customers: WhatsApp, lead conversations, lifecycle, reputation and local lead sources |
 | Skills enabled | 7 WhatsApp, 7b lead conversations, 16 customer lifecycle, P5 reputation, LDS local lead sources (packs owed) |
 | Technology stacks clubbed | Business Platform .NET (inbox, contact book), Terraform (UAT and Production readiness), Python (DMA image skills) |
@@ -58,7 +58,7 @@ A story may be split but not reordered ahead of what it needs. Per the Execution
 | 1 | Inbox, contact record and lead case on a fake channel (pack J) | ADR-068; ADR-057 is a soft dependency and still PROPOSED | WC219-R001 to WC219-R016 |
 | 2 | UAT and Production readiness | Founder decisions | WC219-R017 to WC219-R018 |
 | 3 | Skills and channel executors still owed | packs accepted by the Founder; Meta messaging review; the WhatsApp partner; counsel | WC219-R019 |
-| 4 | Conversations exit | all previous stories | WC219-R020 |
+| 4 | Inbox exit | all previous stories | WC219-R020 |
 
 ## Canonical Requirement Index
 

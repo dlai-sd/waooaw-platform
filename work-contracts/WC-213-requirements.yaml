@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-213
 contract_path: work-contracts/WC-213-owner-memory-and-loop.md
-contract_digest: 75554bb59f3bb4495e51ddbd5f587d470c39cf9bdbab4b026a2574e282133a0f
+contract_digest: 283d07c52f103b138b4359d26a988de78d0be92e5f59ccdfc3acf23f9b95208d
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -644,7 +644,29 @@ requirements:
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC213-R059
-  source: WC-213 Canonical Requirement Index, R059 (GF-R007 (Pack F))
+  source: WC-213 Canonical Requirement Index, R059 (GO-R004 (Pack O))
+  observable_outcome: With the flag off, `ResolveChannelSkillAsync` behaves exactly as before; with it on and several skills pinned, no `CONVERSATION_SKILL_SELECTION_REQUIRED` is raised and the router's choice is used
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ConversationService` tests, .NET Docker runner'
+  initial_state: new
+  dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R060
+  source: WC-213 Canonical Requirement Index, R060 (GO-R016 (Pack O))
+  observable_outcome: A stopped relationship receives no composed message and no routing decision (`EnsureRelationshipNotStopped` is preserved)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`ConversationService` test, .NET Docker runner'
+  initial_state: new
+  dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC213-R061
+  source: WC-213 Canonical Requirement Index, R061 (GF-R007 (Pack F))
   observable_outcome: The window is read from settings per plan; a missing setting in an environment fails start-up loudly
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -654,8 +676,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R060
-  source: WC-213 Canonical Requirement Index, R060 (GF-R008 (Pack F))
+- requirement_id: WC213-R062
+  source: WC-213 Canonical Requirement Index, R062 (GF-R008 (Pack F))
   observable_outcome: '`approval.decided` reaches PR; if the push fails, polling dispatches within the polling interval and never twice'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -665,8 +687,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R061
-  source: WC-213 Canonical Requirement Index, R061 (GF-R009 (Pack F))
+- requirement_id: WC213-R063
+  source: WC-213 Canonical Requirement Index, R063 (GF-R009 (Pack F))
   observable_outcome: Withdraw moves `PROPOSED` to `SUPERSEDED`; a withdrawn artifact cannot be approved
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -676,8 +698,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R062
-  source: WC-213 Canonical Requirement Index, R062 (GF-R011 (Pack F))
+- requirement_id: WC213-R064
+  source: WC-213 Canonical Requirement Index, R064 (GF-R011 (Pack F))
   observable_outcome: Only the customer owner or a named delegate may approve; another tenant's artifact is not accessible (404)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -687,8 +709,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R063
-  source: WC-213 Canonical Requirement Index, R063 (GF-R012 (Pack F))
+- requirement_id: WC213-R065
+  source: WC-213 Canonical Requirement Index, R065 (GF-R012 (Pack F))
   observable_outcome: The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -698,8 +720,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R064
-  source: WC-213 Canonical Requirement Index, R064 (GF-R014 (Pack F))
+- requirement_id: WC213-R066
+  source: WC-213 Canonical Requirement Index, R066 (GF-R014 (Pack F))
   observable_outcome: A DMA proposal is stored through `ProposeAsync` as a suggestion item (origin `AGENT`, never applied); it creates **no** WC-170 artifact until the owner approves a version (FD-23)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -709,8 +731,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC213-R065
-  source: WC-213 Canonical Requirement Index, R065 (sequencing decision step 2)
+- requirement_id: WC213-R067
+  source: WC-213 Canonical Requirement Index, R067 (sequencing decision step 2)
   observable_outcome: 'Memory and loop exit: on Demo with fakes, a proposal from a replayed skill is stored with provenance, reaches the owner in a digest in her language, is approved by her, a prediction is recorded before acting and a later result event is reconciled; start-up fails without a Graph version'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so

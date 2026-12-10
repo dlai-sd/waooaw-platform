@@ -43,11 +43,11 @@ Trace key: **groups** are the 14 API groups of the mesh blueprint (`strategy/dma
 
 | Trace | Value |
 |---|---|
-| Groups | H, B, L, N, F (approval core) |
+| Groups | H, B, L, N, F (approval core), O (Business Platform part) |
 | Journey steps | 3 (context), 7 (proposal stored), 8 (owner digest), 12 (results and ledger) |
 | Build order | Build order rows 6, 8, 9, 12; the approval core of 7 |
 | ADRs | ADR-063, ADR-068; REQ-12 conditions C1 to C12 (core part) |
-| Sources | `architecture/reference/components/dma-group-h-connections-build-pack.md`; `architecture/reference/components/dma-group-g-executors-build-pack.md`; `architecture/reference/components/dma-group-bl-context-and-ledger-build-pack.md`; `architecture/reference/components/dma-group-n-owner-notifications-build-pack.md`; `architecture/reference/components/dma-group-f-approvals-build-pack.md`; `architecture/reference/components/dma-mesh-spec-graph-version-move.md` |
+| Sources | `architecture/reference/components/dma-group-h-connections-build-pack.md`; `architecture/reference/components/dma-group-g-executors-build-pack.md`; `architecture/reference/components/dma-group-bl-context-and-ledger-build-pack.md`; `architecture/reference/components/dma-group-n-owner-notifications-build-pack.md`; `architecture/reference/components/dma-group-o-conversation-layer-build-pack.md`; `architecture/reference/components/dma-group-f-approvals-build-pack.md`; `architecture/reference/components/dma-mesh-spec-graph-version-move.md` |
 | Also read | `dma-mesh-implementation-start-here.md`, `dma-mesh-decision-record.md` (FD-1 to FD-25), `dma-mesh-platform-architect-2026-12-10.md`, `dma-mesh-it-expert-facts-2026-12-10.md`, the wire contract under `architecture/reference/api-specs/` |
 
 ## Order Of Work (stories)
@@ -61,8 +61,9 @@ A story may be split but not reordered ahead of what it needs. Per the Execution
 | 3 | Context read and proposal provenance (pack B) | ADR-068 | WC213-R026 to WC213-R035 |
 | 4 | Improvement ledger: prediction, result, reconciliation, lesson, score, benchmarks (pack L) | ADR-068 | WC213-R036 to WC213-R046 |
 | 5 | Owner digest and alerts (pack N) | none | WC213-R047 to WC213-R058 |
-| 6 | Approval core: a proposal becomes an item the owner approves (pack F, core rows) | REQ-12 answered | WC213-R059 to WC213-R064 |
-| 7 | Memory and loop exit | all previous stories | WC213-R065 |
+| 6 | Conversation routing in Business Platform: several pinned skills, and a stopped relationship (pack O) | WC-212 conversation layer | WC213-R059 to WC213-R060 |
+| 7 | Approval core: a proposal becomes an item the owner approves (pack F, core rows) | REQ-12 answered | WC213-R061 to WC213-R066 |
+| 8 | Memory and loop exit | all previous stories | WC213-R067 |
 
 ## Canonical Requirement Index
 
@@ -128,13 +129,15 @@ One stable `WC213-RNNN` identifier per normative obligation. The last column is 
 | WC213-R056 | The same declaration twice (same dedup key) returns the same alert (`deduplicated: true`) | service test, Docker | GN-R010 (Pack N) |
 | WC213-R057 | PR declares `EXECUTION_SLIPPED` after a scheduler slip and `CONNECTION_ACTION` after a connection event, once each (packs K and H) | PR test with a fake BP client, Docker | GN-R011 (Pack N) |
 | WC213-R058 | An unknown signal is refused (`ALERT_SOURCE_UNKNOWN`), never guessed | policy test | GN-R012 (Pack N) |
-| WC213-R059 | The window is read from settings per plan; a missing setting in an environment fails start-up loudly | settings contract test (ADR-058), Docker | GF-R007 (Pack F) |
-| WC213-R060 | `approval.decided` reaches PR; if the push fails, polling dispatches within the polling interval and never twice | PR test with a failing notifier, Docker | GF-R008 (Pack F) |
-| WC213-R061 | Withdraw moves `PROPOSED` to `SUPERSEDED`; a withdrawn artifact cannot be approved | BP test, Docker | GF-R009 (Pack F) |
-| WC213-R062 | Only the customer owner or a named delegate may approve; another tenant's artifact is not accessible (404) | existing tenant-isolation tests extended, Docker | GF-R011 (Pack F) |
-| WC213-R063 | The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language | timeline tests, Docker | GF-R012 (Pack F) |
-| WC213-R064 | A DMA proposal is stored through `ProposeAsync` as a suggestion item (origin `AGENT`, never applied); it creates **no** WC-170 artifact until the owner approves a version (FD-23) | BP test with PostgreSQL in Docker | GF-R014 (Pack F) |
-| WC213-R065 | Memory and loop exit: on Demo with fakes, a proposal from a replayed skill is stored with provenance, reaches the owner in a digest in her language, is approved by her, a prediction is recorded before acting and a later result event is reconciled; start-up fails without a Graph version | acceptance replay, Docker; the Founder reads the verdict | sequencing decision step 2 |
+| WC213-R059 | With the flag off, `ResolveChannelSkillAsync` behaves exactly as before; with it on and several skills pinned, no `CONVERSATION_SKILL_SELECTION_REQUIRED` is raised and the router's choice is used | `ConversationService` tests, .NET Docker runner | GO-R004 (Pack O) |
+| WC213-R060 | A stopped relationship receives no composed message and no routing decision (`EnsureRelationshipNotStopped` is preserved) | `ConversationService` test, .NET Docker runner | GO-R016 (Pack O) |
+| WC213-R061 | The window is read from settings per plan; a missing setting in an environment fails start-up loudly | settings contract test (ADR-058), Docker | GF-R007 (Pack F) |
+| WC213-R062 | `approval.decided` reaches PR; if the push fails, polling dispatches within the polling interval and never twice | PR test with a failing notifier, Docker | GF-R008 (Pack F) |
+| WC213-R063 | Withdraw moves `PROPOSED` to `SUPERSEDED`; a withdrawn artifact cannot be approved | BP test, Docker | GF-R009 (Pack F) |
+| WC213-R064 | Only the customer owner or a named delegate may approve; another tenant's artifact is not accessible (404) | existing tenant-isolation tests extended, Docker | GF-R011 (Pack F) |
+| WC213-R065 | The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language | timeline tests, Docker | GF-R012 (Pack F) |
+| WC213-R066 | A DMA proposal is stored through `ProposeAsync` as a suggestion item (origin `AGENT`, never applied); it creates **no** WC-170 artifact until the owner approves a version (FD-23) | BP test with PostgreSQL in Docker | GF-R014 (Pack F) |
+| WC213-R067 | Memory and loop exit: on Demo with fakes, a proposal from a replayed skill is stored with provenance, reaches the owner in a digest in her language, is approved by her, a prediction is recorded before acting and a later result event is reconciled; start-up fails without a Graph version | acceptance replay, Docker; the Founder reads the verdict | sequencing decision step 2 |
 
 ## Founder Gates
 
@@ -190,6 +193,10 @@ minimum is met.
 N1 ships behind the existing proactive WhatsApp gate (off by default) and a flag `dma_agent_declared_alerts_enabled`, off by default. Stage 1
 on Demo with sandbox recipients only. Rollback: flag off; the existing alert sources are unaffected.
 
+### Pack O: rollout and rollback
+
+Default off (`dma_conversation_layer_enabled`). Demo first with synthetic customers; each language is a separate Founder-authorized setting after native-speaker sampling. Rollback: set the flag off; conversations return to the single-skill behaviour and the existing induction reply. No data migration; the language preference is an ordinary fact.
+
 ### Pack F: rollout and rollback
 
 Rollout follows the existing WC-170 real-work gate (`ReadinessV1` shows `enabled` and `rollbackEpoch`). F2 and F3 ship behind
@@ -229,6 +236,10 @@ result, a reconciliation and a lesson used on the next run. Nothing is deployed 
 Pack N is built when GN-R001 to GN-R012 pass in Docker at the recorded head, the existing alert and WhatsApp decision tests are
 unchanged, no producer can choose a class or channel, and a Demo replay with sandbox recipients shows one digest for eight
 approvals. Nothing is deployed without a separate Founder start.
+
+### Pack O: done oracle
+
+The profiling walkthrough replay passes through the router, an `OwnerMessage`, the composer and the planner with fakes in Docker; every composed message satisfies the voice linter; with the flag off nothing changes in the existing conversation tests; the two language gates are recorded; and no skill returns free prose.
 
 ### Pack F: done oracle
 
@@ -283,6 +294,16 @@ retries a spending action automatically, or publishes outside the sandbox list w
 
 Stop and raise a blocker if any design lets DMA write a result, pools data across customers, or shows an improvement claim without a
 baseline and a measured result.
+
+### Pack O: open decisions and stops
+
+| # | Decision or stop | Owner |
+|---|---|---|
+| 1 | REQ-14: extend ADR-043 and TB-11 with the router, composer and direction (raised, not decided) | Enterprise Architect |
+| 2 | Who owns the L3 domain prompt layer for the house voice and the native-speaker sampling for Hindi and Marathi (a language is enabled only after it) | Founder |
+| 3 | Whether the routing classification uses the `SKILL_COMPLETION` kind of ADR-065 or its own purpose | Enterprise Architect |
+| 4 | The exact `OwnerMessage` field limits and the closing phrases per channel | Chief Solution Architect with the Platform IT Expert at plan time |
+| Stop | Any design where a skill sends or writes prose to the owner directly, a router that selects a skill outside her plan, or a message that asks for a known fact | stop and raise a blocker |
 
 ### Pack F: open decisions and stops
 

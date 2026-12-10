@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-214
 contract_path: work-contracts/WC-214-first-release-skills.md
-contract_digest: 4fae0e5fcdc1d3d1bda87d67893f36660abcec5ef3d5cd1a6cf1e69d128377d6
+contract_digest: 3c66f66acbbed2d3bf9e8aa63e3917daf245c35ea4406267ad9fc713d4412d25
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -1348,7 +1348,18 @@ requirements:
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC214-R123
-  source: WC-214 Canonical Requirement Index, R123 (wave exit)
+  source: WC-214 Canonical Requirement Index, R123 (pack O GO-R005, GO-R018)
+  observable_outcome: Every owner-facing output of the nine skills is an `OwnerMessage` of the closed schema and passes through the router, the composer and the voice linter; no skill returns prose to the owner directly, and the nine skills speak with one voice in the profiling walkthrough replay
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test over every skill of the wave and the acceptance replay, Docker
+  initial_state: new
+  dependencies: WC-212 and WC-213 merged and deployed on Demo
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC214-R124
+  source: WC-214 Canonical Requirement Index, R124 (wave exit)
   observable_outcome: 'Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so

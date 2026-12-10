@@ -193,6 +193,13 @@ Claims the handover omitted and the reference now cites: C-043, C-051, C-058, C-
 | REQ-06 | Constitutional rules (spend ceiling, honest limitation, AI security) stay in the Constitutional Engine evaluators; group I adds only business and channel rules (pack I) |
 | REQ-07 | The lead aggregate is already specified (contract section 7.5) and partly coded; group J adds contact, thread and consent storage (pack J). Provenance mapping for context is in packs B and L |
 
+### REQ-14 The conversation layer: router, voice, direction and language (raised by pack O)
+
+- **Decision needed:** extend ADR-043 (skill architecture, the intent crystallizer, skills pinned at session open) and rule TB-11 (one conversational voice) so that (a) a conversation with several pinned skills is routed to the right skill by a router instead of raising `CONVERSATION_SKILL_SELECTION_REQUIRED`, (b) skills return a structured `OwnerMessage` and the platform composes every owner-facing message, (c) a journey planner chooses the one next step from the skill prerequisites, and (d) language (Marathi, Hindi, English) has an owner.
+- **Recommendation:** accept as an extension of ADR-043 and TB-11; the routing classification may use the `SKILL_COMPLETION` kind of ADR-065 or its own purpose (decision for the Enterprise Architect).
+- **Blocks:** nothing is built without it being recorded; the engine contract carries the build behind the flag `dma_conversation_layer_enabled`.
+- **Founder direction:** 2026-12-10, "this shall go in engine work contract ... executed at earliest so all skills produce consistent experience for customers".
+
 ## 4. What Can Start Before The Requests Close
 
 | Group | Blocking requests | Deliverable 2 may start |

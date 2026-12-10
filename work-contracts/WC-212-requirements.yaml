@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-212
 contract_path: work-contracts/WC-212-skill-engine.md
-contract_digest: deb394915e2b10e9c6568f53e9a23b2617933459682f07bf48d9a5c770a2af51
+contract_digest: a8a60645cc1947d7f3e1df60860383c45c7ca964195f7ae67a1fd633aad6fb89
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -611,7 +611,183 @@ requirements:
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC212-R056
-  source: WC-212 Canonical Requirement Index, R056 (GC-R001 (Pack C))
+  source: WC-212 Canonical Requirement Index, R056 (GO-R001 (Pack O))
+  observable_outcome: The router resolves a turn deterministically, before any model call, when a question is pending (to the skill that asked), an approval item is open (to its skill) or the owner gives an explicit command
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: router unit tests over replayed walkthrough turns, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R057
+  source: WC-212 Canonical Requirement Index, R057 (GO-R002 (Pack O))
+  observable_outcome: When rules do not decide, the router classifies through the governed inference chain and returns a decision with a reason; with low confidence it asks **one** clarifying question and never asks the owner to name a skill
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: router test with a fake model, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R058
+  source: WC-212 Canonical Requirement Index, R058 (GO-R003 (Pack O))
+  observable_outcome: The router never selects a skill outside the relationship's plan or whose prerequisites are not ready; it says plainly that it is not part of her plan or not ready yet, with no rupee amount
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: router test over the skill graph fixture, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R059
+  source: WC-212 Canonical Requirement Index, R059 (GO-R005 (Pack O))
+  observable_outcome: A skill returns an `OwnerMessage` of a closed schema (`observed`, `unknown`, `ask`, `nextStep`, `options`, `evidenceRefs`); a skill that returns free prose for the owner is refused at the adapter boundary
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: closed-schema validation test in the overlay schema, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R060
+  source: WC-212 Canonical Requirement Index, R060 (GO-R006 (Pack O))
+  observable_outcome: The composer renders an `OwnerMessage` in her language and channel using only the pinned layers L1, L2 and L3; the same input gives the same structure
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: composer test with a fake model, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R061
+  source: WC-212 Canonical Requirement Index, R061 (GO-R007 (Pack O))
+  observable_outcome: A composed message has zero or one question, reflects at least one observed or said fact before the question when one exists, and states each unknown plainly
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`VoiceConductLinter` tests, Docker'
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R062
+  source: WC-212 Canonical Requirement Index, R062 (GO-R008 (Pack O))
+  observable_outcome: The layer never asks for a fact that is present in the context (observed or said)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: linter test over a context fixture, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R063
+  source: WC-212 Canonical Requirement Index, R063 (GO-R009 (Pack O))
+  observable_outcome: Every composed message ends with exactly one next step or one question, except an explicit close
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: linter test, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R064
+  source: WC-212 Canonical Requirement Index, R064 (GO-R010 (Pack O))
+  observable_outcome: The `JourneyPlanner` chooses the next step from the skill prerequisites, her plan depth and goals; the same inputs give the same choice; it never proposes a skill whose prerequisite is not ready
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: planner test over the skill graph, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R065
+  source: WC-212 Canonical Requirement Index, R065 (GO-R011 (Pack O))
+  observable_outcome: Her language preference is stored as an `OWNER_SAID` fact; messages are composed natively in en-IN, hi-IN and mr-IN where enabled; a language not enabled falls back to English with one honest line
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: language service tests, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R066
+  source: WC-212 Canonical Requirement Index, R066 (GO-R012 (Pack O))
+  observable_outcome: Channel renderings (portal, WhatsApp) respect the length caps (the induction cap of 1,200 characters stays the maximum reply) and share the language rules of `AlertBodyComposer`
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: rendering tests, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R067
+  source: WC-212 Canonical Requirement Index, R067 (GO-R013 (Pack O))
+  observable_outcome: '`VoiceConductLinter` is one implementation: pack I''s `voice.conduct` and the composer call the same code'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: import-identity test, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R068
+  source: WC-212 Canonical Requirement Index, R068 (GO-R014 (Pack O))
+  observable_outcome: When a turn moves from one skill to another, the new skill receives the context through `context.read`, the owner is not asked again for what is known, and the hand-over is a timeline event
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: continuity test with fakes, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R069
+  source: WC-212 Canonical Requirement Index, R069 (GO-R015 (Pack O))
+  observable_outcome: The existing induction turn runs through the layer and the profiling walkthrough replay passes with the same meaning
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay over the walkthrough fixtures, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R070
+  source: WC-212 Canonical Requirement Index, R070 (GO-R017 (Pack O))
+  observable_outcome: Routing and composing calls are metered through the credit guard; `credit.estimate` returns units for a turn and no rupee value appears in any message
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: metering test, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R071
+  source: WC-212 Canonical Requirement Index, R071 (GO-R018 (Pack O))
+  observable_outcome: The profiling walkthrough replays end to end through router, skill, composer and planner with fakes and produces messages that satisfy GO-R007 to GO-R009
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay, Docker
+  initial_state: new
+  dependencies: ADR-062 to ADR-068 recorded Accepted by the Enterprise Architect (approved by the Founder 2026-12-10). Nothing else
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC212-R072
+  source: WC-212 Canonical Requirement Index, R072 (GC-R001 (Pack C))
   observable_outcome: '`observe.read` runs only through `ConstitutionalToolGateway`; no source adapter can run without a `RESERVED` receipt'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -621,8 +797,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R057
-  source: WC-212 Canonical Requirement Index, R057 (GC-R002 (Pack C))
+- requirement_id: WC212-R073
+  source: WC-212 Canonical Requirement Index, R073 (GC-R002 (Pack C))
   observable_outcome: A source with no registry row or no Thread Catalog unit is `source_not_enabled` and makes no call
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -632,8 +808,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R058
-  source: WC-212 Canonical Requirement Index, R058 (GC-R003 (Pack C))
+- requirement_id: WC212-R074
+  source: WC-212 Canonical Requirement Index, R074 (GC-R003 (Pack C))
   observable_outcome: 'A fresh cache hit returns `fromCache: true`, cost 0, and makes no call'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -643,8 +819,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R059
-  source: WC-212 Canonical Requirement Index, R059 (GC-R004 (Pack C))
+- requirement_id: WC212-R075
+  source: WC-212 Canonical Requirement Index, R075 (GC-R004 (Pack C))
   observable_outcome: A down source returns `partial` or `source_unavailable` with a limitation and no invented fact
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -654,8 +830,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R060
-  source: WC-212 Canonical Requirement Index, R060 (GC-R005 (Pack C))
+- requirement_id: WC212-R076
+  source: WC-212 Canonical Requirement Index, R076 (GC-R005 (Pack C))
   observable_outcome: The read budget refuses before the provider is contacted and returns `read_budget_reached`
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -665,8 +841,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R061
-  source: WC-212 Canonical Requirement Index, R061 (GC-R006 (Pack C))
+- requirement_id: WC212-R077
+  source: WC-212 Canonical Requirement Index, R077 (GC-R006 (Pack C))
   observable_outcome: A Google-derived fact older than 30 days is not returned (`retention_expired`) and is purged
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -676,8 +852,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R062
-  source: WC-212 Canonical Requirement Index, R062 (GC-R007 (Pack C))
+- requirement_id: WC212-R078
+  source: WC-212 Canonical Requirement Index, R078 (GC-R007 (Pack C))
   observable_outcome: A competitor read is stored only against the requesting relationship; another relationship cannot read it
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -687,8 +863,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R063
-  source: WC-212 Canonical Requirement Index, R063 (GC-R008 (Pack C))
+- requirement_id: WC212-R079
+  source: WC-212 Canonical Requirement Index, R079 (GC-R008 (Pack C))
   observable_outcome: '`SafeFetcher` refuses private, loopback, link-local, metadata and IPv4-mapped addresses, and a hostname that resolves to one, including after a redirect'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -698,8 +874,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R064
-  source: WC-212 Canonical Requirement Index, R064 (GC-R009 (Pack C))
+- requirement_id: WC212-R080
+  source: WC-212 Canonical Requirement Index, R080 (GC-R009 (Pack C))
   observable_outcome: '`SafeFetcher` enforces scheme, redirect count, size and time limits and honours robots rules'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -709,8 +885,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R065
-  source: WC-212 Canonical Requirement Index, R065 (GC-R010 (Pack C))
+- requirement_id: WC212-R081
+  source: WC-212 Canonical Requirement Index, R081 (GC-R010 (Pack C))
   observable_outcome: 'Page text is returned as quoted evidence with `untrusted: true`; an injected instruction in a fixture page does not reach layers L1 to L4'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -720,8 +896,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R066
-  source: WC-212 Canonical Requirement Index, R066 (GC-R011 (Pack C))
+- requirement_id: WC212-R082
+  source: WC-212 Canonical Requirement Index, R082 (GC-R011 (Pack C))
   observable_outcome: '`site.audit` returns facts only (no page body) and at most 200 facts'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -731,8 +907,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R067
-  source: WC-212 Canonical Requirement Index, R067 (GC-R012 (Pack C))
+- requirement_id: WC212-R083
+  source: WC-212 Canonical Requirement Index, R083 (GC-R012 (Pack C))
   observable_outcome: The tool result and logs contain no key, token or vault path
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -742,8 +918,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R068
-  source: WC-212 Canonical Requirement Index, R068 (GC-R013 (Pack C))
+- requirement_id: WC212-R084
+  source: WC-212 Canonical Requirement Index, R084 (GC-R013 (Pack C))
   observable_outcome: Sources marked unverified in section 4 are not selectable in any environment
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -753,8 +929,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R069
-  source: WC-212 Canonical Requirement Index, R069 (GC-R014 (Pack C))
+- requirement_id: WC212-R085
+  source: WC-212 Canonical Requirement Index, R085 (GC-R014 (Pack C))
   observable_outcome: 'Profiling replay: public presence read (Places and site audit fixtures) feeds `enrich_public_footprint`, and a Said-versus-Observed gap appears with both facts'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -764,8 +940,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R070
-  source: WC-212 Canonical Requirement Index, R070 (GC-R015 (Pack C))
+- requirement_id: WC212-R086
+  source: WC-212 Canonical Requirement Index, R086 (GC-R015 (Pack C))
   observable_outcome: '`instagram.connected_media` reads only the owner''s connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED`'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -775,8 +951,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R071
-  source: WC-212 Canonical Requirement Index, R071 (GC-R016 (Pack C))
+- requirement_id: WC212-R087
+  source: WC-212 Canonical Requirement Index, R087 (GC-R016 (Pack C))
   observable_outcome: A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -786,8 +962,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R072
-  source: WC-212 Canonical Requirement Index, R072 (PA 2.1 to 2.6)
+- requirement_id: WC212-R088
+  source: WC-212 Canonical Requirement Index, R088 (PA 2.1 to 2.6)
   observable_outcome: 'Fetch worker for `site.audit`: an always-warm app in its own Container Apps environment, subnet and network security group, reachable only through a one-way private endpoint, with no secret in its environment; independent negative tests prove it cannot reach the platform network or any secret'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
@@ -797,8 +973,8 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC212-R073
-  source: WC-212 Canonical Requirement Index, R073 (sequencing decision step 1)
+- requirement_id: WC212-R089
+  source: WC-212 Canonical Requirement Index, R089 (sequencing decision step 1)
   observable_outcome: 'Engine exit: the profiling walkthrough replays pass in Docker with a fake provider and fake observation sources; every tool result carries its cost; a tool outside the nine is refused'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so

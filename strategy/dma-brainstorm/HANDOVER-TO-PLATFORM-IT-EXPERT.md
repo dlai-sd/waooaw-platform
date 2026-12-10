@@ -43,6 +43,7 @@ A browsable view is on the preview site (`sa-packs.html`, `sa-mesh.html`, `sa-re
 | 9 | No publishing outside `SandboxAccountIds` until the Founder lifts the limit for a named pilot owner, and not before WC-215 (CE-2) has landed | FD-24 |
 | 10 | Graph API: the latest stable version (v27.0 on 2026-12-10), held as a setting with no default in code | FD-25 |
 | 11 | Content safety: Azure AI Content Safety in `southindia` as a library in AI Runtime; fail closed | ADR-061 |
+| 11a | **One conversation layer for every skill** (Founder, 2026-12-10): the router picks the skill, skills return a structured `OwnerMessage` (never prose), the platform composes it in one voice and her language, and one next step ends every message. Built in the engine contract, first | pack O, REQ-14 |
 | 12 | Settings: every new key is a default-off `dma_*` key; UAT and Production stay `{}` until the Founder authorizes values in a pull request | settings policy S1 to S9 |
 
 ## 4. Reuse before building (verified in the code on 2026-12-10)
@@ -62,16 +63,16 @@ A browsable view is on the preview site (`sa-packs.html`, `sa-mesh.html`, `sa-re
 
 | Contract | Objective | Stack | Rows | Buildable? |
 |---|---|---|---|---|
-| `WC-212` Skill engine | The agent can ask the platform for what it needs, cost is counted, public facts are read honestly | Python, Terraform | 73 | Yes, after the ADRs are recorded and the Founder authorizes |
-| `WC-213` Owner memory and loop | The platform remembers, tells the owner, lets her approve proposals, learns from results; includes the Graph version move (v27.0 as a setting) | .NET | 65 | Yes; Graph move is date-critical (v21.0 ends 2027-01-21; moved by 2027-01-14) |
-| `WC-214` First-release skills | Nine skills that depend on nothing but WC-212 and WC-213: profiling, research, account health, competitor view, presence builder and repair, theme engine, offer advisor, agency operations | DMA image | 123 | Yes, after WC-212 and WC-213 are deployed on Demo |
+| `WC-212` Skill engine | The agent can ask the platform for what it needs, cost is counted, public facts are read honestly, **and every skill routes, speaks and directs the owner through one common conversation layer (pack O)** | Python, Terraform | 89 | Yes, after the ADRs are recorded and the Founder authorizes |
+| `WC-213` Owner memory and loop | The platform remembers, tells the owner, lets her approve proposals, learns from results; includes the Graph version move (v27.0 as a setting) and the Business Platform part of the conversation layer | .NET | 67 | Yes; Graph move is date-critical (v21.0 ends 2027-01-21; moved by 2027-01-14) |
+| `WC-214` First-release skills | Nine skills that depend on nothing but WC-212 and WC-213: profiling, research, account health, competitor view, presence builder and repair, theme engine, offer advisor, agency operations; each speaks through the conversation layer | DMA image | 124 | Yes, after WC-212 and WC-213 are deployed on Demo |
 | `WC-215` Trusted approval for publishing | The engine verifies the owner's real approval; CE-1, CE-2, CE-3 | .NET | 39 | Yes; **CE-2 before `PublishSandboxOnly` is lifted**; the Founder names the engine reviewer |
 | `WC-216` Rules and scheduler | Policy checks and slot planning | .NET, Python | 40 | Yes, after WC-215 |
 | `WC-217` Publishing hands and the skills they release | The publish pipeline (Facebook first) and 6 specified skills; 7 skills and 4 executors are owed | .NET, DMA image | 103 | Pipeline and six skills yes; the rest blocked on packs |
 | `WC-218` Pictures and the skills they release | Safe media with the scanner, Instagram specifics, 4 specified skills; 11 skills are owed | Python, Terraform, DMA image | 89 | Yes after ADR-061, the vendor decision and spend; the owed skills blocked |
-| `WC-219` Conversations, environment readiness and skills | Inbox and contact book, UAT and Production readiness, 5 skills (all owed) | .NET, Terraform | 20 | Pack J yes; the rest blocked |
+| `WC-219` Inbox and contact book, environment readiness and skills | The owner's customers' enquiries as one inbox thread, UAT and Production readiness, 5 skills (all owed) | .NET, Terraform | 20 | Pack J yes; the rest blocked |
 
-Total 552 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row. Skills are released in the order of their readiness (section 5 table of the sequencing decision): nine after WC-213, 22 after WC-217, 37 after WC-218, 42 after WC-219.
+Total 571 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row. Skills are released in the order of their readiness (section 5 table of the sequencing decision): nine after WC-213, 22 after WC-217, 37 after WC-218, 42 after WC-219.
 
 ## 6. How to work
 

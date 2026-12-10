@@ -65,7 +65,8 @@ A story may be split but not reordered ahead of what it needs. Per the Execution
 | 7 | Skill TH | the shared services of its wave file | WC214-R083 to WC214-R096 |
 | 8 | Skill OFR | the shared services of its wave file | WC214-R097 to WC214-R109 |
 | 9 | Skill 18 | the shared services of its wave file | WC214-R110 to WC214-R122 |
-| 10 | First-release exit | all nine skills | WC214-R123 |
+| 10 | Conversation layer adoption by the nine skills | WC-212 conversation layer (pack O) | WC214-R123 |
+| 11 | First-release exit | all nine skills | WC214-R124 |
 
 ## Canonical Requirement Index
 
@@ -195,7 +196,8 @@ One stable `WC214-RNNN` identifier per normative obligation. The last column is 
 | WC214-R120 | Readiness gate: when the profile does not confirm an agency, the result is `NOT_READY` with the plain reason; no proposal | replay `tests/fixtures/dma-mesh/ag-not-an-agency.json`, Docker | SK-18-R011 (dma-skills-wave-3-pack.md) |
 | WC214-R121 | The three blocked operations are in neither `OPERATIONS` nor `tool-declarations.v1.json`; a request for one is refused (`ADAPTER_DOMAIN_INPUT_DENIED`) | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_blocked_operations_not_exposed`, Docker (PLANNED) | SK-18-R012 (dma-skills-wave-3-pack.md) |
 | WC214-R122 | Journey Week 1: the replay yields one client `FINDING` with "not measured" for a goal with no baseline and no portfolio claim | replay `tests/fixtures/dma-mesh/ag-client-status-single-relationship.json`, Docker | SK-18-R013 (dma-skills-wave-3-pack.md) |
-| WC214-R123 | Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published | acceptance replay over `tests/fixtures/dma-mesh/` with the synthetic-customer harness, Docker; the Founder reads the verdict in `OUT/results.jsonl` | wave exit |
+| WC214-R123 | Every owner-facing output of the nine skills is an `OwnerMessage` of the closed schema and passes through the router, the composer and the voice linter; no skill returns prose to the owner directly, and the nine skills speak with one voice in the profiling walkthrough replay | contract test over every skill of the wave and the acceptance replay, Docker | pack O GO-R005, GO-R018 |
+| WC214-R124 | Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published | acceptance replay over `tests/fixtures/dma-mesh/` with the synthetic-customer harness, Docker; the Founder reads the verdict in `OUT/results.jsonl` | wave exit |
 
 ## Founder Gates
 

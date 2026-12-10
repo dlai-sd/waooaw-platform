@@ -26,6 +26,7 @@
 | The 13 build packs describe the **mesh**. **No pack yet specifies a skill**: its operations, tools, proposal types, prompt layers, goal measure and improve step | the packs, the handover |
 | Skills depend on other skills: **38 of the 42** have a required prerequisite skill, and 12 also need one of a group (a connected channel skill, for example). Analytics (9) needs at least one of Instagram, Facebook, Google profile or WhatsApp in place | `NEEDS` and `ANY` in the skill data |
 | 22 of 42 skills need no publishing, scheduling, media or inbox group, but only 9 of them have no prerequisite skill that needs one | analysis |
+| **No common conversation layer exists.** The owner's conversation resolves to one skill or raises `CONVERSATION_SKILL_SELECTION_REQUIRED`; the voice is a prompt layer plus a late check; the Enterprise Architect's `lang` service (Marathi, Hindi, English) is mapped to no group. Without it 42 skills would each pick their own tone and none would know what the owner should do next. **Added by the Founder's direction as group O, built in the engine** ([pack O](dma-group-o-conversation-layer-build-pack.md)) | Founder, 2026-12-10; `ConversationService.ResolveChannelSkillAsync` |
 
 The real roof is the skills, and the previous plan covered neither them nor the order in which they unlock.
 
@@ -39,7 +40,7 @@ Measure: **skills waiting.** For each contract in order, the number of skills al
 | B | **One contract per delivery-path slice** (the first drafts) | Spine, know and set up, stay visible, enquiries | 0, 9, 37, 42 | **1,402** (credited with the ledger in the spine; as written 0) | Rejected: the spine carries the publishing machinery before any skill runs |
 | C | **All 14 groups first, then skills** | Every group, then the skills | 0 until the end | **0** | Rejected: longest time to customer value |
 | D | **One skill family at a time, end to end** | For example all of "Be found", then "Stay visible" | not scored | n/a | Rejected: families depend on each other (for example 9 needs a channel skill) and each rebuilds the shared parts |
-| **E** | **Engine and memory first, the nine free skills, then the doing capabilities by skills released per row** | Engine, memory, trusted approval, rules and scheduler, hands, pictures, conversations | 0, **9**, 9, 9, **22**, **37**, 42 | **2,117** (best of the eight valid orders; worst 1,374) | **Chosen** (51 percent above the first drafts) |
+| **E** | **Engine and memory first, the nine free skills, then the doing capabilities by skills released per row** | Engine, memory, trusted approval, rules and scheduler, hands, pictures, inbox | 0, **9**, 9, 9, **22**, **37**, 42 | **2,117** (best of the eight valid orders; worst 1,374) | **Chosen** (51 percent above the first drafts) |
 
 Putting the rules and the publishing hands before pictures beats putting pictures first (2,117 against 1,939), because many skills need a connected channel skill (Google profile, Facebook, email) that only the publishing hands provide. Instagram itself needs pictures, so it is released with them; the pipeline is proven on Facebook text first.
 
@@ -49,13 +50,13 @@ Rows are pack requirement rows. "Newly ready" lists skills that become ready at 
 
 | Step | Platform contract | Stack | Rows | Skills newly ready |
 |---|---|---|---|---|
-| 1 | **Skill engine:** tool loop, governed inference, credit guard, observation, settings, catalogue, fixtures, fetch worker | Python and Terraform | 73 | none (0) |
+| 1 | **Skill engine:** tool loop, governed inference, **the conversation layer (router, one voice, direction, language)**, credit guard, observation, settings, catalogue, fixtures, fetch worker | Python and Terraform | 89 | none (0) |
 | 2 | **Owner memory and loop:** Graph version move, connection facts and Meta scope step, context read, the improvement ledger, owner digest, approval core | Business Platform .NET | 64 | **9 (9)**: 0, 1, 1b, 13, 18, P9, P10, TH, OFR |
 | 3 | **Trusted approval for publishing:** engine hardening and the artifact, evidence and scope acts | .NET | 39 | none (9) |
 | 4 | **Rules and scheduler:** policy checks, slot planning, the scheduler runtime | .NET and Python | 39 | none (9) |
 | 5 | **Publishing hands:** the publish pipeline, Facebook first | .NET | 23 | **13 (22)**: 21, 2, 6, P4, 15, B, P8, 9, P1, 20, 19, CMP, AVL |
 | 6 | **Pictures (studio):** media with the scanner, asset store, Instagram | Python and Terraform | 28 | **15 (37)**: 4, 5, 8, P6, 10, 10b, P7, 11, 11b, 11c, 12, SP, SB, BR, PR |
-| 7 | **Conversations:** inbox, contact book, lead case | .NET | 16 | **5 (42)**: 7, 7b, 16, P5, LDS |
+| 7 | **Inbox and contact book** (the owner's customers' enquiries): inbox, contact book, lead case | .NET | 16 | **5 (42)**: 7, 7b, 16, P5, LDS |
 
 ## 6. Skills: Specified In Three Packs, Delivered By Readiness
 
@@ -73,20 +74,20 @@ The skill packs follow the template [dma-skill-pack-template.md](dma-skill-pack-
 | Contract 3, after the owner memory and loop | 0, 1, 1b, 13, 18, P9, P10, TH, OFR (**9**) | all nine are specified |
 | The publishing hands | 21, 9, P1, 20, P4, 19 (6 specified); 2, 6, 15, B, P8, CMP, AVL (7 owed) | six of 13 |
 | Pictures | 10, 10b, 12, SP (4 specified); 4, 5, 8, P6, P7, 11, 11b, 11c, SB, BR, PR (11 owed) | four of 15 |
-| Conversations | 7, 7b, 16, P5, LDS (5 owed) | none |
+| Inbox and contact book | 7, 7b, 16, P5, LDS (5 owed) | none |
 
 ## 7. Contract List After The Decision
 
 | # | Contract (one pull request) | Stack | Delivers |
 |---|---|---|---|
-| 1 | Skill engine | Python, Terraform | step 1 |
+| 1 | Skill engine, with the conversation layer | Python, Terraform | step 1 |
 | 2 | Owner memory and loop | .NET | step 2 |
 | 3 | First-release skills (nine) | DMA image | skills of step 2 |
 | 4 | Trusted approval for publishing | .NET | step 3 |
 | 5 | Rules and scheduler | .NET, Python | step 4 |
 | 6 | Publishing hands and the 13 skills it releases | .NET, DMA image | step 5 |
 | 7 | Pictures and the 15 skills they release | Python, DMA image, Terraform | step 6 |
-| 8 | Conversations, environment readiness and the five skills they release | .NET, Terraform, DMA image | step 7 |
+| 8 | Inbox and contact book, environment readiness and the five skills they release | .NET, Terraform, DMA image | step 7 |
 
 Contracts 1 and 2 are sequential; 3 and 4 can follow contract 2 in parallel (different stacks and files). Contracts 6 to 8 contain rows blocked on owed skill packs; those rows are added to the ledger when the Founder accepts the pack. The Graph move is the first story of contract 2 and has the 2027-01-02 split rule. Every contract carries the Execution Instructions (analyse and club first, implement all stories, one Docker pass at the end, no local pre-checks, no watching).
 
@@ -102,7 +103,7 @@ Contracts 1 and 2 are sequential; 3 and 4 can follow contract 2 in parallel (dif
 
 ## 9. The Skills, Release Step And Prerequisites
 
-Release step is the step of section 5 at which the skill is ready. "Groups" are those beyond the always-on A, B, D, L, M. "Needs" are skill prerequisites from the skill data (`any [..]` means one of the group).
+Release step is the step of section 5 at which the skill is ready. "Groups" are those beyond the always-on A, B, D, L, M and O (the conversation layer). "Needs" are skill prerequisites from the skill data (`any [..]` means one of the group).
 
 | Step | Skill | Fam | Depth S/R/W | Groups | Needs | Gate class | Today |
 |---|---|---|---|---|---|---|---|
@@ -160,6 +161,6 @@ Release step is the step of section 5 at which the skill is ready. "Groups" are 
 
 ## 11. What I Do Next, In Order
 
-1. Review the three skill packs, then re-cut the contracts and ledgers from section 7 (replacing the nine drafts) and update the handover memo.
+1. Contracts re-cut and the conversation layer added to the engine (done); the handover memo updated.
 2. Write the skill packs of the 23 owed skills in the order of release (the six executor packs they need come with them).
 3. Then the pull request for the documentation work, as the Founder directed, after the handover memo.
