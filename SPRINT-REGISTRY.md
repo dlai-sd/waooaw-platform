@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-09 · **Version:** 1.45.0 · **Work Contracts:** 198 Work Contracts recorded · 138 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-10 · **Version:** 1.45.0 · **Work Contracts:** 199 Work Contracts recorded · 139 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,8 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-207 | DMA Working Papers On The Public Blog | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-10)**, limited to the stories in Authority An | none recorded |
+| WC-208 | DMA Mesh Promotion Into Reference Architecture And ADR Requests | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | none recorded |
+| WC-207 | DMA Working Papers On The Public Blog | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-10)**, limited to the stories in Authority An | #715 |
 | WC-206 | Digital Marketing Agent Brainstorm Record And Handover To The Chief Solution Architect | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #714 |
 | WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #713, #712 |
 | WC-204 | Fixes From The Demo Synthetic Customer Walk, And Landing Page Polish | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #711, #709 |

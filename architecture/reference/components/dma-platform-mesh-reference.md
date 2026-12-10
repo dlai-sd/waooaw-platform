@@ -11,7 +11,7 @@
 | Binding force | Sections marked **[ADR]** bind only when the matching request in [dma-platform-mesh-adr-requests.md](dma-platform-mesh-adr-requests.md) is accepted by the Enterprise Architect and the Founder. Unmarked sections restate decisions already fixed by an accepted ADR, a ratified claim or a recorded Founder decision |
 | Source of the content | `strategy/dma-brainstorm/` (Enterprise Architect proposal of 9 December 2026), checked against the repository on 10 December 2026 |
 | Founder decisions carried | D1 to D15 in [HANDOVER-TO-SOLUTION-ARCHITECT.md](../../../strategy/dma-brainstorm/HANDOVER-TO-SOLUTION-ARCHITECT.md) section 2 |
-| Next deliverable | Per-group OpenAPI contracts (WC-209 and later), which may not start for a group until its **[ADR]** rows are resolved |
+| Next deliverable | Per-group OpenAPI contracts (deliverable 2, its own Work Contract), which may not start for a group until its **[ADR]** rows are resolved |
 
 This file exists so that nothing a Solution Architect needs lives only under `strategy/`. It does not repeat the scenario
 JSON or the owner-voice examples; those stay in the brainstorm pages and become conformance fixtures in deliverable 2.
