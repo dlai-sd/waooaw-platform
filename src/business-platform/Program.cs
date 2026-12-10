@@ -1011,6 +1011,9 @@ Waooaw.WorkloadIdentity.InferenceWorkloadValidator.ConfigureTransport(
 builder.Services.AddScoped<ConversationInferenceEvidence>();
 builder.Services.AddScoped<ConversationEnvironmentSpendOwner>();
 builder.Services.AddScoped<IConversationInferenceOwner, ConversationInferenceOwner>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.IPromptLayerStore, Waooaw.BusinessPlatform.Services.PromptLayers.SqlPromptLayerStore>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.PromptComposer>();
+builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.PromptLayers.PromptLayerService>();
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

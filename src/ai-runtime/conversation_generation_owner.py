@@ -95,7 +95,7 @@ class BusinessPlatformGenerationOwner:
     ) -> httpx.Response:
         body: dict[str, object] = {
             "executionId": str(request.execution_id),
-            "conversationId": str(request.conversation_id),
+            "conversationId": None if request.conversation_id is None else str(request.conversation_id),
             "contributionRef": str(request.contribution_ref),
             "relationshipRef": str(request.relationship_ref),
             "requestDigest": request.request_digest,
@@ -105,6 +105,10 @@ class BusinessPlatformGenerationOwner:
         }
         if request.batch is not None:
             body["batch"] = request.batch.model_dump(by_alias=True, mode="json")
+        if request.skill_completion is not None:
+            body["skillCompletion"] = request.skill_completion.model_dump(by_alias=True, mode="json")
+        if request.conversation_service is not None:
+            body["conversationService"] = request.conversation_service.model_dump(by_alias=True, mode="json")
         if permit is not None:
             body["reservationId"] = str(permit.reservation_id)
             body["commercialReservationId"] = str(permit.commercial_reservation_id)

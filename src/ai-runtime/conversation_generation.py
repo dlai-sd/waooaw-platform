@@ -8,10 +8,11 @@ import hmac
 import itertools
 import json
 import logging
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Protocol
 from collections.abc import Awaitable, Callable
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 from urllib.parse import urlparse
 
 import httpx
@@ -21,6 +22,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from employment_auth import EmploymentAuthError
 from employment_persistence import EmploymentDispatchStoppedError
+from pii.scrubber import ScrubFailed, scrub
 from providers.hosted.base import HOSTED_ADAPTER_HOSTS, MODEL_NAME
 
 logger = logging.getLogger(__name__)
@@ -156,17 +158,94 @@ class BatchGenerationBinding(BaseModel):
                 raise ValueError("Generation batch source authority differs")
 
 
+class SkillCompletionBinding(BaseModel):
+    """ADR-065 decision 2: which tool request of which invocation step this model call answers."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    invocation_id: UUID = Field(alias="invocationId")
+    step_number: int = Field(alias="stepNumber", ge=1, le=12)
+    tool_request_id: str = Field(alias="toolRequestId", pattern=r"^tr_[a-z0-9]{1,32}$")
+    skill_id: str = Field(alias="skillId", pattern=r"^[A-Z][A-Z0-9_]{2,63}$")
+    skill_version: str = Field(alias="skillVersion", min_length=1, max_length=64)
+    operation: str = Field(min_length=1, max_length=64)
+
+
+class ConversationServiceBinding(BaseModel):
+    """ADR-070 decision 3: the router and the composer have no skill, only a conversation turn and a purpose."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    purpose: Literal["ROUTE", "COMPOSE"]
+    turn_id: UUID = Field(alias="turnId")
+
+
+PROFESSIONAL_RESPONSE = "PROFESSIONAL_RESPONSE"
+SKILL_COMPLETION = "SKILL_COMPLETION"
+CONVERSATION_SERVICE = "CONVERSATION_SERVICE"
+GENERATION_KINDS = frozenset({PROFESSIONAL_RESPONSE, SKILL_COMPLETION, CONVERSATION_SERVICE})
+SCRUBBED_KINDS = frozenset({SKILL_COMPLETION, CONVERSATION_SERVICE})
+# One tier down only, never up and never sideways (ADR-065 decision 4).
+TIER_BELOW = {"FRONTIER": "MID", "MID": "LOCAL"}
+
+
+def _flag(name: str) -> bool:
+    return os.environ.get(name, "false").strip().lower() == "true"
+
+
+def skill_completion_key(binding: SkillCompletionBinding) -> UUID:
+    return uuid5(NAMESPACE_URL, f"waooaw:skill-completion:{binding.invocation_id}:{binding.step_number}:{binding.tool_request_id}")
+
+
+def conversation_service_key(conversation_id: UUID, binding: ConversationServiceBinding) -> UUID:
+    return uuid5(NAMESPACE_URL, f"waooaw:conversation-service:{conversation_id}:{binding.turn_id}:{binding.purpose}")
+
+
 class GenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
     schema_version: Literal["1.0"] = Field(alias="schemaVersion")
     relationship_ref: UUID = Field(alias="relationshipRef")
-    conversation_id: UUID = Field(alias="conversationId")
+    # Optional only for SKILL_COMPLETION; a PROFESSIONAL_RESPONSE and a CONVERSATION_SERVICE call without one is refused (GD-R010).
+    conversation_id: UUID | None = Field(default=None, alias="conversationId")
     execution_id: UUID = Field(alias="executionId")
     contribution_ref: UUID = Field(alias="contributionRef")
     operational_mandate: dict[str, Any] = Field(alias="operationalMandate")
     input: GenerationInput
     batch: BatchGenerationBinding | None = None
+    skill_completion: SkillCompletionBinding | None = Field(default=None, alias="skillCompletion")
+    conversation_service: ConversationServiceBinding | None = Field(default=None, alias="conversationService")
     request_digest: str = Field(alias="requestDigest", pattern=r"^[0-9a-f]{64}$")
+
+    def verify_kind(self, idempotency_key: UUID, recovery: bool = False) -> str:
+        """The operation kinds and their shapes: one request shape per kind, and a disabled kind makes no model call.
+
+        Reading back an original outcome (recovery) is never blocked by a switch that was turned off since.
+        """
+        operation = self.operational_mandate.get("conversationOperation")
+        kind = operation.get("kind") if isinstance(operation, dict) else None
+        if kind not in GENERATION_KINDS:
+            raise ValueError("Generation kind is not admitted")
+        if kind == PROFESSIONAL_RESPONSE:
+            if self.conversation_id is None or self.skill_completion is not None or self.conversation_service is not None:
+                raise ValueError("A conversation reply is bound to a conversation only")
+        elif kind == SKILL_COMPLETION:
+            if (
+                self.skill_completion is None
+                or self.conversation_service is not None
+                or self.batch is not None
+                or not (recovery or _flag("DMA_SKILL_COMPLETION_ENABLED"))
+                or skill_completion_key(self.skill_completion) != idempotency_key
+            ):
+                raise ValueError("Skill completion is not admitted for this request")
+        else:
+            if (
+                self.conversation_id is None
+                or self.conversation_service is None
+                or self.skill_completion is not None
+                or self.batch is not None
+                or not (recovery or _flag("DMA_CONVERSATION_LAYER_ENABLED"))
+                or conversation_service_key(self.conversation_id, self.conversation_service) != idempotency_key
+            ):
+                raise ValueError("Conversation service is not admitted for this request")
+        return str(kind)
 
     def verify_binding(self, context: Any, idempotency_key: UUID, *, recovery: bool) -> None:
         payload = self.model_dump(by_alias=True, mode="json", exclude={"request_digest"})
@@ -192,7 +271,7 @@ class GenerationRequest(BaseModel):
             or mandate.get("actorRole") != context.effective_role
             or not idempotency_matches
             or not isinstance(operation, dict)
-            or operation.get("kind") != "PROFESSIONAL_RESPONSE"
+            or operation.get("kind") not in GENERATION_KINDS
             or operation.get("governedAction") not in mandate.get("permittedActions", [])
             or operation.get("governedAction") in mandate.get("exclusions", [])
             or mandate.get("stopped") is not False
@@ -206,6 +285,7 @@ class GenerationRequest(BaseModel):
         ):
             raise ValueError("Generation is not bound to the accepted agent skill and relationship")
         deadline = datetime.fromisoformat(str(mandate["deadline"]).replace("Z", "+00:00"))
+        self.verify_kind(idempotency_key, recovery)
         if deadline.tzinfo is None or (not recovery and deadline <= datetime.now(timezone.utc)):
             raise ValueError("Generation authority expired")
         if context.command_id != str(self.execution_id):
@@ -225,6 +305,10 @@ class GenerationResult(BaseModel):
     reservation_id: UUID | None = Field(default=None, alias="reservationId")
     commercial_reservation_id: UUID | None = Field(default=None, alias="commercialReservationId")
     evidence_id: UUID | None = Field(default=None, alias="evidenceId")
+    # WC-212: the model that answered, the tier it fell back from, and the classes the scrub replaced (SKILL_COMPLETION and CONVERSATION_SERVICE only).
+    model_used: str | None = Field(default=None, alias="modelUsed")
+    fallback_from: str | None = Field(default=None, alias="fallbackFrom")
+    scrubbed_classes: list[str] | None = Field(default=None, alias="scrubbedClasses")
 
     @model_validator(mode="after")
     def terminal_shape(self) -> GenerationResult:
@@ -558,6 +642,21 @@ class GovernedGenerationService:
             retainedAt=retained_at,
         )
 
+    async def _available_binding(
+        self, request: GenerationRequest, context: Any, key: UUID, binding: InferenceBinding
+    ) -> tuple[InferenceBinding, str | None]:
+        """The requested tier, or exactly one tier down when it is unavailable, and which tier it fell back from (ADR-065 decision 4)."""
+        available = getattr(self.provider, "available", None)
+        if available is None or await available(binding):
+            return binding, None
+        resolve_lower = getattr(self.owner, "resolve_lower_tier", None)
+        if TIER_BELOW.get(binding.tier) is None or resolve_lower is None:
+            raise ValueError("Requested model tier is unavailable")
+        lower = await resolve_lower(request, context, key, binding)
+        if lower is None or lower.tier != TIER_BELOW[binding.tier] or not await available(lower):
+            raise ValueError("The tier below is unavailable or is not exactly one tier down")
+        return lower, binding.tier
+
     async def _release_recovered(
         self, request: GenerationRequest, context: Any, key: UUID, result: GenerationResult | None
     ) -> GenerationResult | None:
@@ -623,6 +722,17 @@ class GovernedGenerationService:
         try:
             binding = await self.owner.resolve(request, context, key)
             operation = request.operational_mandate["conversationOperation"]
+            dispatch, scrubbed_classes, fallback_from = request, None, None
+            if operation["kind"] in SCRUBBED_KINDS:
+                # C-078: personal data is replaced before any model sees the input, for every tier. If the scrub step fails the
+                # call is refused; there is no unscrubbed fallback (ADR-065 decision 5).
+                try:
+                    scrubbed = scrub(request.input.text)
+                    dispatch = request.model_copy(update={"input": GenerationInput(text=scrubbed.text, language=request.input.language)})
+                except (ScrubFailed, ValueError) as error:
+                    raise ValueError("Scrub step failed") from error
+                scrubbed_classes = list(scrubbed.classes)
+                binding, fallback_from = await self._available_binding(request, context, key, binding)
             if (
                 binding.prompt_digest != operation["promptPolicy"]["digest"]
                 or binding.prompt_version != operation["promptPolicy"]["version"]
@@ -635,7 +745,7 @@ class GovernedGenerationService:
                 or binding.region not in binding.residency_regions
             ):
                 raise ValueError("Resolved policy does not admit this agent skill")
-            input_tokens = self.provider.count_prompt(binding, request)
+            input_tokens = self.provider.count_prompt(binding, dispatch)
             if input_tokens > 8192:
                 raise ValueError("Bound tokenizer rejects prompt above 8192 tokens")
             reservation_requested = True
@@ -658,7 +768,7 @@ class GovernedGenerationService:
                 await self.owner.settle(request, context, key, permit, reported_input, reported_output)
 
             provider_started = True
-            text, reported_input, output_tokens = await self.provider.generate(binding, request, permit, authorize, settle)
+            text, reported_input, output_tokens = await self.provider.generate(binding, dispatch, permit, authorize, settle)
             if not text.strip() or "\x00" in text or len(text) > 32000 or reported_input != input_tokens or output_tokens > 2048:
                 raise ValueError("Provider output or token usage is outside the admitted bounds")
             await authorize()
@@ -672,6 +782,9 @@ class GovernedGenerationService:
                 reservationId=permit.reservation_id,
                 commercialReservationId=permit.commercial_reservation_id,
                 evidenceId=permit.evidence_id,
+                modelUsed=binding.model if operation["kind"] in SCRUBBED_KINDS else None,
+                fallbackFrom=fallback_from,
+                scrubbedClasses=scrubbed_classes,
             )
         except (ValueError, OSError, TimeoutError, httpx.HTTPError) as error:
             logger.warning("Governed generation withheld: %s", type(error).__name__)
@@ -761,7 +874,13 @@ async def _execute(
             if content_read
             else await service.execute(body, context, key, recovery=recovery)
         )
-        return JSONResponse(result.model_dump(by_alias=True, mode="json"))
+        dumped = result.model_dump(by_alias=True, mode="json")
+        if not content_read:
+            # A conversation reply keeps its original wire shape: the new optional fields appear only when they carry a value.
+            for name in ("modelUsed", "fallbackFrom", "scrubbedClasses"):
+                if dumped.get(name) is None:
+                    dumped.pop(name, None)
+        return JSONResponse(dumped)
     except EmploymentAuthError:
         return JSONResponse({"code": "GENERATION_UNAUTHORIZED"}, status_code=401)
     except EmploymentDispatchStoppedError:
