@@ -3,13 +3,13 @@
 **From:** Chief Solution Architect (Office 05, INST-005), Founder session of 10 December 2026
 **To:** Platform IT Expert (Office 10, INST-010)
 **Status:** documentation only. It authorizes no implementation. Each Work Contract named below needs its own current-session Founder authorization (BOOTSTRAP implementation gate: a Work Contract, an issue or a priority label is not authorization).
-**Where the specification lives:** `architecture/reference/components/` (thirteen build packs, the decision record, the start-here page), `architecture/reference/api-specs/` (the tool-loop wire contract), `adr/ADR-061` to `ADR-068`, and `work-contracts/WC-212` to `WC-220`.
+**Where the specification lives:** `architecture/reference/components/` (thirteen build packs, three skill packs and the template, two component specifications, the decision record, the sequencing decision, the start-here page), `architecture/reference/api-specs/` (the tool-loop wire contract), `adr/ADR-061` to `ADR-068`, and `work-contracts/WC-212` to `WC-220`.
 
 ---
 
 ## 1. Read this first (two minutes)
 
-The Enterprise Architect handed the Digital Marketing Agent (DMA) brainstorm to the Chief Solution Architect. The Chief Solution Architect decomposed it, without redesigning it, into 14 API groups (A to N), 13 build packs with 243 requirements (each with one test and a Docker location), one wire contract and nine Work Contracts, one per slice S0 to S6, with S0 holding the Graph API version move and the Constitutional Engine hardening. You build from those. You do not design.
+The Enterprise Architect handed the Digital Marketing Agent (DMA) brainstorm to the Chief Solution Architect. The Chief Solution Architect decomposed it, without redesigning it, into 14 API groups (A to N), 13 mesh build packs with 243 requirements, **three skill packs with 252 requirements for 19 of the 42 skills**, one wire contract and **eight Work Contracts**, sequenced engine-first (see `architecture/reference/components/dma-mesh-sequencing-analysis-and-decision.md`). Each requirement has one test and a Docker location. You build from those. You do not design.
 
 The rule that holds everywhere: **DMA proposes, the platform executes.** DMA never holds a provider or model credential, never calls out, and returns proposals with empty side effects. Professional Runtime is its only caller. When DMA needs something it says so (`WAITING_TOOLS`) and the platform does it.
 
@@ -19,8 +19,9 @@ The rule that holds everywhere: **DMA proposes, the platform executes.** DMA nev
 |---|---|---|
 | 1 | This memo | Fixed decisions, contract map, how to work, when to stop |
 | 2 | `architecture/reference/components/dma-mesh-implementation-start-here.md` | Gates, build order, Docker commands, settings keys, infrastructure |
-| 3 | `architecture/reference/components/dma-mesh-decision-record.md` | FD-1 to FD-25 and the Founder-only actions |
-| 4 | The Work Contract you are authorized for, then each pack it names | The pack text is the specification; the contract is the authority to build it |
+| 3 | `architecture/reference/components/dma-mesh-decision-record.md` and `dma-mesh-sequencing-analysis-and-decision.md` | FD-1 to FD-25, the Founder-only actions, and why the work is in this order |
+| 4 | The Work Contract you are authorized for, then each pack, specification and skill pack it names | The pack text is the specification; the contract is the authority to build it |
+| 4a | `architecture/reference/components/dma-skill-pack-template.md` and `dma-skills-wave-1-pack.md`, `-2-`, `-3-` | What a skill is in the mesh, and the specification of 19 skills |
 | 5 | `adr/ADR-061` to `ADR-068` | The binding records (approved by the Founder on 2026-12-10; the Enterprise Architect records them Accepted) |
 | 6 | `architecture/reference/components/dma-mesh-it-expert-facts-2026-12-10.md` and `dma-mesh-platform-architect-2026-12-10.md` | Provider facts you gave and the infrastructure design |
 | 7 | `architecture/reference/components/dma-mesh-review-and-simulation-record.md` | What was found wrong and fixed, and what is still open |
@@ -39,7 +40,7 @@ A browsable view is on the preview site (`sa-packs.html`, `sa-mesh.html`, `sa-re
 | 6 | Policy checks run before the owner sees an item; the Constitutional Engine is final at execution; an unavailable policy service is a system hold the owner cannot approve away | FD-17, ADR-067 |
 | 7 | A Contact Book per relationship, row-secured; a stop request survives erasure | FD-20, ADR-068 |
 | 8 | **Two owner acts, never merged:** act 1 approves the exact version (the Agent Operation item is the owner's record); act 2 confirms this artifact on this account and time. `PublishAuthority` is a permission, never scope evidence, and a system actor never creates either record | FD-23, REQ-12 |
-| 9 | No publishing outside `SandboxAccountIds` until the Founder lifts the limit for a named pilot owner, and not before WC-214 (CE-2) has landed | FD-24 |
+| 9 | No publishing outside `SandboxAccountIds` until the Founder lifts the limit for a named pilot owner, and not before WC-215 (CE-2) has landed | FD-24 |
 | 10 | Graph API: the latest stable version (v27.0 on 2026-12-10), held as a setting with no default in code | FD-25 |
 | 11 | Content safety: Azure AI Content Safety in `southindia` as a library in AI Runtime; fail closed | ADR-061 |
 | 12 | Settings: every new key is a default-off `dma_*` key; UAT and Production stay `{}` until the Founder authorizes values in a pull request | settings policy S1 to S9 |
@@ -57,31 +58,31 @@ A browsable view is on the preview site (`sa-packs.html`, `sa-mesh.html`, `sa-re
 | Leads | Contract section 7.5 and `lead_management.py` | A second lead state set |
 | Publishing | Publication contract section 8 and the Facebook text publish path | A parallel publish workflow |
 
-## 5. The nine contracts
+## 5. The eight contracts (one pull request each)
 
-| Contract | Slice | Content | Requirements | Buildable? |
+| Contract | Objective | Stack | Rows | Buildable? |
 |---|---|---|---|---|
-| `WC-212` | S0 Spine | Replay fixtures, settings machinery and Thread Catalog rows, tool loop (A), credit guard (M), inference (D), public observation on fixtures (C), context read (B), approval link (F) | 104 | Yes, after ADRs recorded and your authorization |
-| `WC-213` | S0 | Graph API version move: `graph_api_version` as a required per-environment setting | 10 | Yes; date-critical (v21.0 ends 2027-01-21; move UAT and Production by 2027-01-14) |
-| `WC-214` | S0 | Constitutional Engine hardening CE-1, CE-2, CE-3 and the publish evidence guard | 20 | Yes; **CE-2 before `PublishSandboxOnly` is lifted** |
-| `WC-215` | S1 Know and set up | Connection facts (H), owner notifications (N), Instagram scope extension and connected read, registry rows, fetch worker | 32 | Yes, with Founder actions (tester app, Places key, fetch worker spend) |
-| `WC-216` | S2 Stay visible | Policy checks (I), scheduler runtime and slot planning (K), asset store and Content Safety, images (E), Instagram publish executor (G) | 91 | Yes, after WC-213 and WC-214 and the Founder's vendor and spend decisions |
-| `WC-217` | S3 Be found and trusted | Google profile, reviews, fair review requests | 4 | **No: design-gated.** The packs are owed |
-| `WC-218` | S4 Get enquiries | Inbox, contact record, lead case (J); reply, campaign and boost executors; UAT readiness | 21 | Pack J yes; the rest design-gated |
-| `WC-219` | S5 Learn and grow | Improvement ledger (L); experiments and reviews; production hardening | 15 | Pack L yes after pilot data; the rest design-gated |
-| `WC-220` | S6 Media, print, add-ons | Clips, avatar, voice, print, directories, multi-location, agency add-ons | 3 | **No: design-gated.** The packs are owed |
+| `WC-212` Skill engine | The agent can ask the platform for what it needs, cost is counted, public facts are read honestly | Python, Terraform | 73 | Yes, after the ADRs are recorded and the Founder authorizes |
+| `WC-213` Owner memory and loop | The platform remembers, tells the owner, lets her approve proposals, learns from results; includes the Graph version move (v27.0 as a setting) | .NET | 65 | Yes; Graph move is date-critical (v21.0 ends 2027-01-21; moved by 2027-01-14) |
+| `WC-214` First-release skills | Nine skills that depend on nothing but WC-212 and WC-213: profiling, research, account health, competitor view, presence builder and repair, theme engine, offer advisor, agency operations | DMA image | 123 | Yes, after WC-212 and WC-213 are deployed on Demo |
+| `WC-215` Trusted approval for publishing | The engine verifies the owner's real approval; CE-1, CE-2, CE-3 | .NET | 39 | Yes; **CE-2 before `PublishSandboxOnly` is lifted**; the Founder names the engine reviewer |
+| `WC-216` Rules and scheduler | Policy checks and slot planning | .NET, Python | 40 | Yes, after WC-215 |
+| `WC-217` Publishing hands and the skills they release | The publish pipeline (Facebook first) and 6 specified skills; 7 skills and 4 executors are owed | .NET, DMA image | 103 | Pipeline and six skills yes; the rest blocked on packs |
+| `WC-218` Pictures and the skills they release | Safe media with the scanner, Instagram specifics, 4 specified skills; 11 skills are owed | Python, Terraform, DMA image | 89 | Yes after ADR-061, the vendor decision and spend; the owed skills blocked |
+| `WC-219` Conversations, environment readiness and skills | Inbox and contact book, UAT and Production readiness, 5 skills (all owed) | .NET, Terraform | 20 | Pack J yes; the rest blocked |
 
-Total 300 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row.
+Total 552 requirement rows. Rows marked `blocked` in a ledger wait for a pack, a decision or an outside party. Do not start a blocked row. Skills are released in the order of their readiness (section 5 table of the sequencing decision): nine after WC-213, 22 after WC-217, 37 after WC-218, 42 after WC-219.
 
 ## 6. How to work
 
 1. **Authorization.** Present your plan only after the Founder authorizes a contract in the current session. Validate its ledger first (`scripts/validate_requirement_ledger.py`, in the Docker Python runner). The contract may not advance to `IMPLEMENTATION_AUTHORIZED` until that passes.
-2. **Order.** Follow the "Order Of Work" table in the contract. A story may be split, never reordered ahead of what it needs.
-3. **Docker only.** No host Python, no virtual environment. Commands are in the contract and in section 4 of the start-here page. If a runner is missing, stop and report.
-4. **Evidence.** For every requirement, run the named test at the recorded head and put the evidence in the ledger. The acceptance verdict is `OUT/results.jsonl`, not the green tick.
-5. **Switches.** Every new capability is a default-off `dma_*` setting. Never turn one on in UAT or Production. Demo values are set in a pull request that quotes the Founder's authorization.
-6. **Commits and PR.** Conventional commit subjects (not sentence case, no WC number first), body lines of 100 characters or fewer, the `Co-authored-by` trailer. Before the final commit run `sh scripts/run_platform_state_refresh.sh`; then `scripts/prepare_pr_body.sh` (with `bash`, a body file inside the repository, `--expected-worktree "$PWD"` and `--expected-head "$(git rev-parse HEAD)"`). **The Founder merges; you never do.**
-7. **Header.** Every `src/` file starts with the C-059 header naming the pack section it implements.
+2. **Analyse first, then plan.** Read the whole contract and every document it names, then write one strategic implementation plan before any code. Combine similar work (same stack, same component, same business outcome) to save time and cost.
+3. **Implement all stories first.** Do not run Docker tests after each story. Write the tests alongside the code. Then plan **one complete Docker test pass** after every story is implemented; fix failures by requirement id and re-run only the failing groups, then one final full pass. Commands are in the contract and in section 4 of the start-here page. No host Python, no virtual environment; if a runner is missing, stop and report.
+4. **Do not run the pre-checks of commit or PR preparation locally.** Let the real pull request checks run, but follow the pull request rules (template headings, conventional commit subjects that are not sentence case and do not start with a WC number, body lines of 100 characters or fewer, the `Co-authored-by` trailer, the ledger bound to the contract digest). **The Founder merges; you never do.**
+5. **Do not watch.** Do not poll or wait on pull request progress or any batch run. Push, report, and stop.
+6. **Evidence.** For every requirement record the evidence in the ledger from the final run. The acceptance verdict is `OUT/results.jsonl`, not the green tick.
+7. **Switches.** Every new capability is a default-off `dma_*` setting. Never turn one on in UAT or Production. Demo values are set in a pull request that quotes the Founder's authorization.
+8. **Header.** Every `src/` file starts with the C-059 header naming the pack section it implements.
 
 ## 7. When to stop and raise a blocker
 
@@ -101,7 +102,7 @@ A blocker names the requirement id, what the pack says, what you found, and what
 
 | # | Weakness | Where |
 |---|---|---|
-| 1 | The built Meta connection asks for three Page scopes only, so Instagram is unreachable until the scope-extension step (WC-215) | pack G 1a U1; IT Expert facts G2 |
+| 1 | The built Meta connection asks for three Page scopes only, so Instagram is unreachable until the scope-extension step (WC-213) | pack G 1a U1; IT Expert facts G2 |
 | 2 | Pack G's delivery URL rule (multi-fetch for the container life) is a hypothesis; Meta states only that the image must be public at the time of the attempt | pack G section 5 |
 | 3 | The 72-hour sleeping workflow on Demo is unproven (the dev dynamic config shows a 24-hour cap) | pack K 1a U3; PA P4 |
 | 4 | Instagram limits (50 vs 100 posts a day) are inconsistent across Meta's own pages; read the live quota | IT Expert facts G4 |
@@ -115,12 +116,12 @@ These gaps are mine, not yours. Until each is delivered, the contract that needs
 
 | # | Owed | Needed by |
 |---|---|---|
-| 1 | The per-skill conversion list for the skills first served in S1 (1b, P9, P10, BR) and S2 (TH, 2, 4, 5, SB, 9): which tools each uses and which step functions it needs | before WC-215 is authorized |
-| 2 | The Google Business Profile executor pack and the reply executor pack | WC-217, WC-218 |
-| 3 | The boost and campaign pack (after the counsel brief and the Founder's reading of the EA memo) | WC-218 |
-| 4 | The experiments and quarterly review pack | WC-219 |
-| 5 | Packs for clips, avatar, voice, print, directories, multi-location and agency add-ons | WC-220 |
-| 6 | Thread Catalog unit values (Founder, from the Pricing Console) | before any enable (FA-6) |
+| 1 | Skill packs for the 23 skills not yet specified: 2, 4, 5, 6, P7, 8, 11, 11b, 11c, 15, B, P6, P8, PR, SB, BR, AVL, CMP, 7, 7b, 16, P5, LDS | WC-217, WC-218, WC-219 (their blocked rows) |
+| 2 | The executor packs for the Google Business Profile, paid advertising and the boost (after the counsel brief and the Founder's reading of the EA memo), email, booking and payment, replies and WhatsApp | WC-217, WC-219 |
+| 3 | A pack B and L addendum for the context kinds the skill packs need (findings, gap list, approved themes and scripts, locations and clients), a refresh trigger for weekly, monthly and quarterly runs, and a "skill finished" record so one skill can depend on another | before WC-214 is authorized |
+| 4 | Thread Catalog unit values (Founder, from the Pricing Console) | before any enable (FA-6) |
+
+The decisions the three skill packs raised are in each pack's "Gaps and open decisions" sections: for the Enterprise Architect (competitor reads, search and analytics sources, a Google connection, how an agency and a multi-location owner are modelled), the Business Architect (score definitions, profile checklist, test thresholds) and the Founder (the L3 prompt layer owner, whether SP and OFR candidates are accepted, fault admission wording with counsel).
 
 ## 10. What blocks production (dated, with owners)
 
@@ -130,7 +131,7 @@ Nothing here turns on Production. These are the items that must exist first; dat
 |---|---|---|---|
 | 1 | Graph API v21.0 ends; UAT and Production values moved | Founder authorizes, Platform IT Expert (WC-213) | **Move by 2027-01-14; v21.0 ends 2027-01-21** |
 | 2 | Website live for the site-based skills | Founder | 2027-01-15 |
-| 3 | `PublishSandboxOnly` lift for a named pilot owner | Founder, after WC-214 lands | No date |
+| 3 | `PublishSandboxOnly` lift for a named pilot owner | Founder, after WC-215 lands | No date |
 | 4 | Meta App Review and Business Verification (`instagram_basic`, `instagram_content_publish`, messaging) | Founder, Meta | No date |
 | 5 | Counsel engaged and the brief answered (15 questions drafted) | Founder, counsel | No date |
 | 6 | WhatsApp templates approved (nine) and the WhatsApp partner | Founder | No date |

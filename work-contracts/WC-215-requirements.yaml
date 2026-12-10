@@ -1,359 +1,436 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-215
-contract_path: work-contracts/WC-215-s1-know-and-set-up.md
-contract_digest: 333d78c14ec79f810cd58e6722f62ad822e81612f100f08973094014cef03af8
+contract_path: work-contracts/WC-215-trusted-approval-for-publishing.md
+contract_digest: 108a829d1c34ffbf4d808197b92feb7b21a76e943837bc4b106b78c0bffe2604
 implementation_scope: true
 result: PLANNED
 requirements:
 - requirement_id: WC215-R001
-  source: WC-215 Canonical Requirement Index, R001 (GH-R020 (Pack H))
-  observable_outcome: Terminating a hire purges the customer's provider secrets and connection rows for that relationship
+  source: WC-215 Canonical Requirement Index, R001 (CEH-R001 (specification))
+  observable_outcome: With CE-1 on, a decision action whose `ApprovalType` is Unspecified, Synthetic, CalendarAuthorized or PreAuthorized is denied; `CustomerExplicit` passes this check
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: termination test, .NET Docker runner
+  test_path_or_plan: '`ADecisionNeedsCustomerExplicitApproval` (theory) in `tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs`; CE, `ArtifactBindingEvaluatorTests`'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R002
-  source: WC-215 Canonical Requirement Index, R002 (GH-R021 (Pack H))
-  observable_outcome: Swapping the custody backend keeps every connection readable through the same interface
+  source: WC-215 Canonical Requirement Index, R002 (CEH-R002 (specification))
+  observable_outcome: With CE-1 on, a decision action whose `DcmCategory` is Unspecified or ConsistentSufficient is denied
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: contract test, .NET Docker runner
+  test_path_or_plan: '`ADecisionNeedsDeterministicRequired` (theory), same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R003
-  source: WC-215 Canonical Requirement Index, R003 (GH-R001 (Pack H))
-  observable_outcome: '`ConnectionFacts` and H2 carry scopes, health and times, and **never** a key, token, vault path or secret-like value'
+  source: WC-215 Canonical Requirement Index, R003 (CEH-R003 (specification))
+  observable_outcome: With CE-1 on, a decision action without `actorId`, with a non-GUID or an all-zero `actorId` is denied; with all three present it is allowed
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: contract test over the response schema and a pattern scan, .NET Docker runner
+  test_path_or_plan: '`ADecisionNeedsAPresentActorId` (theory), same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R004
-  source: WC-215 Canonical Requirement Index, R004 (GH-R002 (Pack H))
-  observable_outcome: '`ICustomerConnectionInterface` still has no member that returns a key (WC174-R034)'
+  source: WC-215 Canonical Requirement Index, R004 (CEH-R004 (specification))
+  observable_outcome: 'With both CE flags off the evaluator behaves exactly as today: the existing `ArtifactBindingEvaluatorTests` pass unmodified and two random distinct GUIDs still allow an execute step'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing interface test stays green
+  test_path_or_plan: the existing test class, unchanged; CE, `ArtifactBindingEvaluatorTests`
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R005
-  source: WC-215 Canonical Requirement Index, R005 (GH-R003 (Pack H))
-  observable_outcome: '`health` is derived exactly per section 6 for each status and time fixture'
+  source: WC-215 Canonical Requirement Index, R005 (CEH-R013 (specification))
+  observable_outcome: The three flags are closed `feature_settings` keys, booleans only, default off; an unknown or non-boolean value fails before Terraform; absent means off
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: '`ConnectionHealthDeriver` unit test, Docker'
+  test_path_or_plan: '`test_ce_hardening_flags_are_closed_boolean_and_default_off`; PY, `tests/pipeline/test_goal006_deployment_inputs.py`'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R006
-  source: WC-215 Canonical Requirement Index, R006 (GH-R004 (Pack H))
-  observable_outcome: A revoke writes `connection.changed` in the same transaction; if the transaction rolls back no event exists
+  source: WC-215 Canonical Requirement Index, R006 (CEH-R005 (specification))
+  observable_outcome: With CE-2 on, an execute step is denied `EVIDENCE_NOT_FOUND` when either evidence id is unknown, or belongs to another tenant
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: BP test with PostgreSQL in Docker
+  test_path_or_plan: '`ExecutionIsDeniedForUnknownOrOtherTenantEvidence` in new `tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs`; CE, `ArtifactBindingEvidenceVerificationTests`'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R007
-  source: WC-215 Canonical Requirement Index, R007 (GH-R005 (Pack H))
-  observable_outcome: PR applies each event once (duplicate `eventId` ignored) and cancels queued executions for that provider within the test interval
+  source: WC-215 Canonical Requirement Index, R007 (CEH-R006 (specification))
+  observable_outcome: Evidence that belongs to another contract (relationship) is denied `EVIDENCE_CONTRACT_MISMATCH`
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: '`ConnectionEventConsumer` test, Python Docker'
+  test_path_or_plan: '`ExecutionIsDeniedWhenEvidenceBelongsToAnotherContract`, same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R008
-  source: WC-215 Canonical Requirement Index, R008 (GH-R006 (Pack H))
-  observable_outcome: '`ScopeReadiness` returns the four results for the fixture matrix and never `READY` for publish without `forPublish` scopes'
+  source: WC-215 Canonical Requirement Index, R008 (CEH-R007 (specification))
+  observable_outcome: Wrong action types (approval id pointing at a scope record, the two swapped, or an unrelated type) are denied `EVIDENCE_ACTION_TYPE_MISMATCH`; a record whose state is not `APPROVED` is denied `EVIDENCE_STATE_INVALID`
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: pure-function test, Docker
+  test_path_or_plan: '`ExecutionIsDeniedForWrongActionTypeOrState`, same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R009
-  source: WC-215 Canonical Requirement Index, R009 (GH-R007 (Pack H))
-  observable_outcome: A skill needing a new scope produces `SCOPE_UPGRADE_NEEDED` and one prompt; the existing capability keeps working (level 3 case 10)
+  source: WC-215 Canonical Requirement Index, R009 (CEH-R008 (specification))
+  observable_outcome: Evidence whose recorded `artifactId` or `artifactDigest` differs from the step's is denied `ARTIFACT_BINDING_MISMATCH` (one changed hex digit is enough)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: PR test with a fake notifier, Docker
+  test_path_or_plan: '`ExecutionIsDeniedWhenEvidenceNamesAnotherArtifactOrDigest`, same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R010
-  source: WC-215 Canonical Requirement Index, R010 (GH-R008 (Pack H))
-  observable_outcome: After revoke, DMA is invoked with that channel absent and answers on public data; no queued post for it remains (level 3 case 9)
+  source: WC-215 Canonical Requirement Index, R010 (CEH-R009 (specification))
+  observable_outcome: A scope record whose Decision Space version differs from the request's is denied `SCOPE_CONFIRMATION_STALE`
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: PR and DMA replay, Docker
+  test_path_or_plan: '`ExecutionIsDeniedForAStaleDecisionSpaceVersion`, same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R011
-  source: WC-215 Canonical Requirement Index, R011 (GH-R009 (Pack H))
-  observable_outcome: A publish refusal sets `NEEDS_REPAIR`, is not retried, and leaves the approved artifact waiting
+  source: WC-215 Canonical Requirement Index, R011 (CEH-R010 (specification))
+  observable_outcome: With a fake clock, an approval or a scope record older than `approvalWindowHours` is denied `APPROVAL_EXPIRED` or `SCOPE_CONFIRMATION_EXPIRED`; a missing window, zero, or more than 72 is denied `APPROVAL_WINDOW_INVALID`; exactly at the window passes
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing publish tests extended, Docker
+  test_path_or_plan: '`ExecutionHonoursTheBoundedApprovalWindow` (theory), same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R012
-  source: WC-215 Canonical Requirement Index, R012 (GH-R010 (Pack H))
-  observable_outcome: H2 refuses another tenant's relationship (404) and any non-PR caller (403)
+  source: WC-215 Canonical Requirement Index, R012 (CEH-R011 (specification))
+  observable_outcome: A failing evidence lookup (exception or timeout) denies with `EVIDENCE_UNAVAILABLE`; the evaluator never allows on failure
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: route authorization test, Docker
+  test_path_or_plan: '`ALookupFailureFailsClosed`, same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R013
-  source: WC-215 Canonical Requirement Index, R013 (GH-R011 (Pack H))
-  observable_outcome: Existing customer routes behave as before
+  source: WC-215 Canonical Requirement Index, R013 (CEH-R012 (specification))
+  observable_outcome: 'End to end through the CE service with the full evaluator registry as in `Program.cs`: two records written by the real `RecordEvidence` with the exact JSON the Business Platform gateway sends, then `REAL_WORK_EXECUTE_STEP`, is allowed; a tampered digest is denied; no other evaluator denies the new action types'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing provider-connection tests stay green, Docker
+  test_path_or_plan: '`AGenuineApprovedAndConfirmedPairIsAllowedEndToEnd` in `tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs` (new); CE, `ArtifactBindingServiceTests`'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R014
-  source: WC-215 Canonical Requirement Index, R014 (GH-R012 (Pack H))
-  observable_outcome: A secret-absence scan of the PR and DMA images and the test logs finds nothing
+  source: WC-215 Canonical Requirement Index, R014 (CEH-R014 (specification))
+  observable_outcome: A valid `CSAM_DETECTED` (basis contains `C-061`, state `EXECUTED`, whitelisted content) writes the evidence row, the audit-sink record and the relationship stop, and returns the evidence id
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing scan job, Docker
+  test_path_or_plan: '`AValidCsamDetectedEventRecordsEvidenceAndHaltsTheRelationship` in new `tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs`; CE, `CsamDetectedEventTests`'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R015
-  source: WC-215 Canonical Requirement Index, R015 (GN-R001 (Pack N))
-  observable_outcome: A declared event is classified by the policy for each row of section 4; the request cannot choose class or channel
+  source: WC-215 Canonical Requirement Index, R015 (CEH-R015 (specification))
+  observable_outcome: A `CSAM_DETECTED` with an extra key, a missing `C-061` basis, a wrong state or content over 2 KB is `INVALID_ARGUMENT` and stores nothing and halts nothing
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: '`tests/business-platform.Tests/AlertPolicyTests.cs` extended, .NET Docker runner'
+  test_path_or_plan: '`AMalformedCsamDetectedEventIsRefusedAndStoresNothing` (theory), same file; CE, same'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R016
-  source: WC-215 Canonical Requirement Index, R016 (GN-R002 (Pack N))
-  observable_outcome: A request containing a class or channel is rejected with `ALERT_CLASS_NOT_ALLOWED`
+  source: WC-215 Canonical Requirement Index, R016 (GF-R001 (Pack F))
+  observable_outcome: A DMA proposal maps field by field per 4.1 and BP computes the digest; the same content gives the same digest regardless of property order
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: controller test, Docker
+  test_path_or_plan: '`ProposalApplier` unit test and `RealWorkDigest` test, Docker (Python runner and .NET runner)'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R017
-  source: WC-215 Canonical Requirement Index, R017 (GN-R003 (Pack N))
-  observable_outcome: Eight waiting approvals produce one primary message per day for the relationship; a ninth updates the same alert
+  source: WC-215 Canonical Requirement Index, R017 (GF-R002 (Pack F))
+  observable_outcome: Registering the same proposal twice returns the same artifact (idempotent)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: '`ApprovalDigestBuilder` test, Docker'
+  test_path_or_plan: PR unit test and BP test with PostgreSQL in Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R018
-  source: WC-215 Canonical Requirement Index, R018 (GN-R004 (Pack N))
-  observable_outcome: '`SAFETY` is `FLOOR`, bypasses quiet hours, is uncounted and cannot be muted'
+  source: WC-215 Canonical Requirement Index, R018 (GF-R003 (Pack F))
+  observable_outcome: An edited proposal has a new digest and a new artifact; the old approval does not apply
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing policy tests stay green; one new row
+  test_path_or_plan: BP test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R019
-  source: WC-215 Canonical Requirement Index, R019 (GN-R005 (Pack N))
-  observable_outcome: An `ACTION_REQUIRED` digest at 23:30 India time reaches the portal and is held for WhatsApp (`PORTAL_ONLY_QUIET_HOURS`)
+  source: WC-215 Canonical Requirement Index, R019 (GF-R004 (Pack F))
+  observable_outcome: '`ACCEPT_ARTIFACT_VERSION` with a wrong digest is refused (`REAL_WORK_DIGEST_MISMATCH`)'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: policy test
+  test_path_or_plan: existing decision tests extended, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R020
-  source: WC-215 Canonical Requirement Index, R020 (GN-R006 (Pack N))
-  observable_outcome: WhatsApp is not sent without consent, with STOP, with the gate closed, when muted or when the allowance is exhausted; the portal always receives it
+  source: WC-215 Canonical Requirement Index, R020 (GF-R005 (Pack F))
+  observable_outcome: Scope confirmation before approval is refused
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: existing WhatsApp decision tests extended
+  test_path_or_plan: existing test stays green
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R021
-  source: WC-215 Canonical Requirement Index, R021 (GN-R007 (Pack N))
-  observable_outcome: The body is composed in the owner's language when known and falls back to English; the text offers one clear next step and no `approve_routine` action
+  source: WC-215 Canonical Requirement Index, R021 (GF-R006 (Pack F))
+  observable_outcome: An approval older than the window gives `APPROVAL_EXPIRED` from `Check` and returns the artifact to `PROPOSED`; execution is refused (level 3 case 7)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: composer test with fixtures (Marathi, Hindi, English), Docker
+  test_path_or_plan: new BP and CE tests with a fake clock, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R022
-  source: WC-215 Canonical Requirement Index, R022 (GN-R008 (Pack N))
-  observable_outcome: The digest names counts and titles only; no customer message text or contact detail
+  source: WC-215 Canonical Requirement Index, R022 (GF-R010 (Pack F))
+  observable_outcome: A policy `ALLOW_WITH_CHANGES` or `BLOCK` verdict keeps the artifact from being shown as ready to approve
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: composer test
+  test_path_or_plan: BP test with a fake policy service, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R023
-  source: WC-215 Canonical Requirement Index, R023 (GN-R009 (Pack N))
-  observable_outcome: Delivery failure on WhatsApp leaves the portal delivery and appends `alert.failed`
+  source: WC-215 Canonical Requirement Index, R023 (GF-R013 (Pack F))
+  observable_outcome: 'Walkthrough replay: proposal, owner approval by portal, scope confirmation, dispatch refused before and allowed after, on a synthetic customer'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: worker test with a failing sender, Docker
+  test_path_or_plan: acceptance replay in Docker; the result is read from the results file, not the green step
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R024
-  source: WC-215 Canonical Requirement Index, R024 (GN-R010 (Pack N))
-  observable_outcome: 'The same declaration twice (same dedup key) returns the same alert (`deduplicated: true`)'
+  source: WC-215 Canonical Requirement Index, R024 (GF-R015 (Pack F))
+  observable_outcome: Approving an item version creates, in the same owner act, the WC-170 artifact whose `Content` is the canonical JSON of exactly what the executor will send (text, platform, every media asset as `{assetId, digest}`), computes the digest in BP from the stored approved row (never a client value), stores the link `(tenant, relationship, itemId, approvedVersionNo) → (artifactId, digest)`, and records `APPROVAL` through `RealWorkDecisionService`; changing any byte of text or any media digest changes the digest (C2)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: service test, Docker
+  test_path_or_plan: BP test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R025
-  source: WC-215 Canonical Requirement Index, R025 (GN-R011 (Pack N))
-  observable_outcome: PR declares `EXECUTION_SLIPPED` after a scheduler slip and `CONNECTION_ACTION` after a connection event, once each (packs K and H)
+  source: WC-215 Canonical Requirement Index, R025 (GF-R017 (Pack F))
+  observable_outcome: '`SCOPE_CONFIRMATION` comes only from the owner''s or delegate''s separate per-artifact act, never from `PublishAuthority` and never from a system actor; it binds artifact id, digest, server-read Decision Space version, platform, account id and window (C1, C4, C5)'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: PR test with a fake BP client, Docker
+  test_path_or_plan: BP test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R026
-  source: WC-215 Canonical Requirement Index, R026 (GN-R012 (Pack N))
-  observable_outcome: An unknown signal is refused (`ALERT_SOURCE_UNKNOWN`), never guessed
+  source: WC-215 Canonical Requirement Index, R026 (GF-R018 (Pack F))
+  observable_outcome: Approval and scope are refused for agent, steward and system audiences; `ApprovalType.CustomerExplicit` is sent only for these human acts; an empty, stub-suffixed or unknown evidence id never locks or confirms (C3)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: policy test
+  test_path_or_plan: BP and CE gateway tests, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R027
-  source: WC-215 Canonical Requirement Index, R027 (GG-R021 (Pack G))
-  observable_outcome: The Meta connect flow requests the extra scopes only through an explicit owner re-consent step; an existing Page-only connection reports no `META_INSTAGRAM` until it is upgraded
+  source: WC-215 Canonical Requirement Index, R027 (GF-R019 (Pack F))
+  observable_outcome: A changed account or a moved slot outside the confirmed window gives `SCOPE_TARGET_CHANGED` and needs a fresh owner act; a changed Decision Space version gives `SCOPE_CONFIRMATION_STALE` (C5)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: connection service tests, .NET Docker runner
+  test_path_or_plan: BP test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R028
-  source: WC-215 Canonical Requirement Index, R028 (GC-R015 (Pack C))
-  observable_outcome: '`instagram.connected_media` reads only the owner''s connected account, returns `needs_connection` without one and `scope_missing` without `instagram_basic`, and returns posting rhythm facts (count and dates) tagged `OBSERVED`'
+  source: WC-215 Canonical Requirement Index, R028 (GF-R020 (Pack F))
+  observable_outcome: A slot the planner writes is not publishable until the owner or delegate confirms it, singly or in a batch from the digest with one record per slot; a system actor can only trigger `PublishAsync` for a slot that already has both records (C6)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: adapter test with a fake Graph client, Docker
+  test_path_or_plan: BP test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R029
-  source: WC-215 Canonical Requirement Index, R029 (GC-R016 (Pack C))
-  observable_outcome: A connection without the `instagram_basic` scope returns `scope_missing`; the scope-extension step is a prerequisite for any live Instagram read
+  source: WC-215 Canonical Requirement Index, R029 (GF-R021 (Pack F))
+  observable_outcome: '`PublishAsync` calls `RealWorkDecisionService.Check` and CE `REAL_WORK_EXECUTE_STEP` with both evidence ids before `connections.PublishAsync`; existing guards stay (C7)'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: adapter test, Docker
+  test_path_or_plan: '`AgentOperationService` tests extended, Docker'
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R030
-  source: WC-215 Canonical Requirement Index, R030 (PA 5.1 to 5.4)
-  observable_outcome: Provider registry row `provider-google-places` exists with no placeholder secret; the Founder enters the key through the registry screen; the key is never present in a result, log or image
+  source: WC-215 Canonical Requirement Index, R030 (GF-R022 (Pack F))
+  observable_outcome: '`PublishAuthority` grant and revoke are recorded as CE evidence, re-read at dispatch, and revocation halts any pending publish (C8)'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: registry and redaction tests, Docker; Founder key entry recorded on Demo
+  test_path_or_plan: BP and CE tests, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R031
-  source: WC-215 Canonical Requirement Index, R031 (PA 2.1 to 2.6)
-  observable_outcome: 'Fetch worker for `site.audit`: an always-warm app in its own Container Apps environment, subnet and network security group, reachable only through a one-way private endpoint, with no secret in its environment; independent negative tests prove it cannot reach the platform network or any secret'
+  source: WC-215 Canonical Requirement Index, R031 (GF-R023 (Pack F))
+  observable_outcome: An approval or a scope confirmation older than its window is refused at publish and returns the item to "needs approval" (C9; FD-4)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: INST-015 negative tests and Demo qualification; the authentication choice (signed token against mutual TLS) is decided by the Enterprise Architect and Security Architect first
-  initial_state: blocked
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder); blocked until its pack or decision exists
+  test_path_or_plan: fake-clock test, Docker
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC215-R032
-  source: WC-215 Canonical Requirement Index, R032 (delivery path S1)
-  observable_outcome: 'Slice exit: with two pilot owners on Demo, a first confirmed picture from public data appears within 10 minutes, and the owners confirm "yes, that is my business" on at least 8 of 10 dimensions'
+  source: WC-215 Canonical Requirement Index, R032 (GF-R024 (Pack F))
+  observable_outcome: The item is not schedulable and not shown as approved until the artifact link and `APPROVAL` evidence exist; a CE failure leaves a retriable state with deterministic command ids; replay returns the same artifact and evidence (C11); the card shows two labelled steps (C12)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: Demo concierge acceptance with two pilot owners; the Founder reads the verdict
+  test_path_or_plan: BP test and a screen test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 delivered on Demo; ADR-063; the Meta tester app and Places key (Founder)
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R033
+  source: WC-215 Canonical Requirement Index, R033 (GF-R025 (Pack F))
+  observable_outcome: 'CE-1 and CE-2: the evaluator requires `CustomerExplicit`, `DeterministicRequired` and an `actorId` for decision actions, and for execution looks up both evidence ids and checks existence, tenant, action types, digest, Decision Space version and window'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: CE tests, .NET Docker runner (required before `PublishSandboxOnly` is lifted)
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R034
+  source: WC-215 Canonical Requirement Index, R034 (GF-R016 (Pack F))
+  observable_outcome: Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: existing `AgentOperationService` tests extended, Docker
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R035
+  source: WC-215 Canonical Requirement Index, R035 (CEH-R016 (specification))
+  observable_outcome: The Business Platform gateway sends the execute step with the exact envelope (`artifactId`, `artifactDigest`, `artifactStatus`, `approvalEvidenceId`, `scopeEvidenceId`, `approvalWindowHours`), `DcmCategory = DeterministicRequired`, `ApprovalType = CalendarAuthorized`, the server-read Decision Space version and the tenant header, and records no evidence
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`TheExecuteStepIsSentWithTheExactEnvelope` in `tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs` (existing, extended); BP, `ConstitutionalGrpcCoverageTests`'
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R036
+  source: WC-215 Canonical Requirement Index, R036 (CEH-R017 (specification))
+  observable_outcome: With the guard on, `PublishAsync` calls the link lookup, `Check` and the CE execute step in that order **before** `connections.PublishAsync`; each refusal (no link, `APPROVAL_MISSING`, `SCOPE_CONFIRMATION_MISSING`, `SCOPE_CONFIRMATION_STALE`, `DIGEST_MISMATCH`, CE deny, CE unavailable, no window) leaves the fake connection with **zero** calls and the item not published; the existing guards still fire first
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublishIsRefusedBeforeTheProviderCallUnlessBothEvidenceRecordsVerify` (theory) in `tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests`'
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R037
+  source: WC-215 Canonical Requirement Index, R037 (CEH-R018 (specification))
+  observable_outcome: 'With the guard off, `PublishAsync` is unchanged: the existing publish tests (exact approved version, authority, tested connection, sandbox, repair, failure) pass unmodified'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: the existing publish tests in `AgentOperationServiceTests.cs`, unchanged; BP, `AgentOperationServiceTests`
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R038
+  source: WC-215 Canonical Requirement Index, R038 (CEH-R019 (specification))
+  observable_outcome: '`SetPublishAuthorityAsync` records grant and revoke as CE evidence with the real participant as actor and the server-read Decision Space version; a CE denial or outage leaves the stored authority unchanged; a revoke makes a pending `PublishAsync` refuse'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`PublishAuthorityChangesAreRecordedAsEvidenceAndFailClosed` in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests`'
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC215-R039
+  source: WC-215 Canonical Requirement Index, R039 (CEH-R020 (specification))
+  observable_outcome: '`SaveSettingsAsync` refuses `PublishSandboxOnly = false` (`CE_EVIDENCE_VERIFICATION_REQUIRED`) unless the guard is on and a canary execute step with random evidence ids is **denied** by the CE; a CE that allows it, or is unreachable, keeps the limit on'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: '`TheSandboxLimitCannotBeLiftedUntilTheEngineVerifiesEvidence` (theory) in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests`'
+  initial_state: new
+  dependencies: WC-213 merged (approval core)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED

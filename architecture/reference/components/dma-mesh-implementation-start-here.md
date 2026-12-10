@@ -48,7 +48,7 @@ Build in this order. Each row is one Work Component; a row may be split but not 
 
 The ledger half of B and L, and anything for groups not in the first pilot (S3 onward), waits until the pilot has run.
 
-**Work Contracts (2026-12-10):** one per slice, `WC-212` (S0 spine), `WC-213` (S0 Graph API version move), `WC-214` (S0 Constitutional Engine hardening), `WC-215` (S1), `WC-216` (S2), `WC-217` (S3, design-gated), `WC-218` (S4), `WC-219` (S5), `WC-220` (S6, design-gated), with ledgers and the handover memo `strategy/dma-brainstorm/HANDOVER-TO-PLATFORM-IT-EXPERT.md`. The rows above are carried into them; the contracts govern the order of work.
+**Work Contracts (2026-12-10, engine-first decision):** `WC-212` skill engine, `WC-213` owner memory and loop (with the Graph version move), `WC-214` first-release skills, `WC-215` trusted approval for publishing, `WC-216` rules and scheduler, `WC-217` publishing hands and skills, `WC-218` pictures and skills, `WC-219` conversations, environments and skills, with ledgers and the handover memo `strategy/dma-brainstorm/HANDOVER-TO-PLATFORM-IT-EXPERT.md`. The rows above are carried into them; the contracts and `dma-mesh-sequencing-analysis-and-decision.md` govern the order of work, which differs from the build order table above (skills are released by readiness).
 
 ## 4. How To Run The Checks (Docker only)
 
@@ -89,7 +89,7 @@ until the Founder authorizes values in a pull request.
 | `dma_inbox_enabled` | J | off |
 | `dma_kill_switch_skills`, `dma_kill_switch_relationships` | FD-11 | **Not created** if ADR-063 is accepted: the kill switch is Business Platform data toggled from the Founder operations area (a deployment is not "one invocation") |
 
-**Platform Architect notes** ([record](dma-mesh-platform-architect-2026-12-10.md) section 6): the list above grows to about 24 keys once every pack's switches are counted (26 with the two kill-switch keys). Six keys are lists, a time window or a string, and the validator in `goal006_deployment_inputs.py` accepts only booleans, whole numbers and fixed word lists, so **new closed types come first** (infrastructure step I-0). `graph_api_version` is today a Terraform literal (`provider-credentials.tf` about line 51) with two more pins and a silent fallback; see [WC-213](../../../work-contracts/WC-213-graph-api-version-move.md).
+**Platform Architect notes** ([record](dma-mesh-platform-architect-2026-12-10.md) section 6): the list above grows to about 24 keys once every pack's switches are counted (26 with the two kill-switch keys). Six keys are lists, a time window or a string, and the validator in `goal006_deployment_inputs.py` accepts only booleans, whole numbers and fixed word lists, so **new closed types come first** (infrastructure step I-0). `graph_api_version` is today a Terraform literal (`provider-credentials.tf` about line 51) with two more pins and a silent fallback; see [the Graph move specification](dma-mesh-spec-graph-version-move.md) (a story of WC-213).
 
 ## 6. Infrastructure And Secrets The Packs Assume
 

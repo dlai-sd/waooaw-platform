@@ -374,8 +374,8 @@ Object.assign(SA.DOCS,{
  bavendor:{t:'Business Architect: image vendor and cost', f:'architecture/reference/components/dma-mesh-ba-image-vendor-2026-12-10.md'},
  pa:{t:'Platform Architect: infrastructure requests and sequence', f:'architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md'},
  itfacts:{t:'Platform IT Expert: Meta and Graph facts (docs only)', f:'architecture/reference/components/dma-mesh-it-expert-facts-2026-12-10.md'},
- wcgraph:{t:'WC-213 Graph API version move (S0, 10 requirements)', f:'work-contracts/WC-213-graph-api-version-move.md'},
- wcce:{t:'WC-214 Constitutional Engine hardening (S0, 20 requirements)', f:'work-contracts/WC-214-constitutional-engine-hardening.md'},
+ wcgraph:{t:'Specification: Graph API version move (a story of WC-213, 10 requirements)', f:'architecture/reference/components/dma-mesh-spec-graph-version-move.md'},
+ wcce:{t:'Specification: Constitutional Engine hardening (stories of WC-215, 20 requirements)', f:'architecture/reference/components/dma-mesh-spec-ce-hardening.md'},
  counsel:{t:'Counsel brief draft (15 questions) for the Founder to send', f:'architecture/reference/components/dma-mesh-counsel-brief-draft.md'}
 });
 (function(){

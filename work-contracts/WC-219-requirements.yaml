@@ -1,172 +1,227 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-219
-contract_path: work-contracts/WC-219-s5-learn-and-grow.md
-contract_digest: fe0189a87723532a64695812f0750faa204b4279a10165ae7af3c69ec261a10d
+contract_path: work-contracts/WC-219-conversations-environments-and-skills.md
+contract_digest: 88adf40060727da3c627dd03d70cc20afb0d9b79462ec43d2dc057c0b1aa647f
 implementation_scope: true
 result: PLANNED
 requirements:
 - requirement_id: WC219-R001
-  source: WC-219 Canonical Requirement Index, R001 (GL-R001 (Packs B and L))
-  observable_outcome: A prediction is a range with confidence and horizon; a single number is refused
+  source: WC-219 Canonical Requirement Index, R001 (GJ-R020 (Pack J))
+  observable_outcome: Every lead state of contract 7.5 has a thread mapping, tested by enumerating the state list
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: ledger test
+  test_path_or_plan: mapping test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R002
-  source: WC-219 Canonical Requirement Index, R002 (GL-R002 (Packs B and L))
-  observable_outcome: 'A result outside the range is reconciled as `inRange: false` with the error size and a lesson can be recorded (level 2 case 6)'
+  source: WC-219 Canonical Requirement Index, R002 (GJ-R021 (Pack J))
+  observable_outcome: The same person across two relationships produces two different hashes
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: reconciliation test
+  test_path_or_plan: hashing test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R003
-  source: WC-219 Canonical Requirement Index, R003 (GL-R003 (Packs B and L))
-  observable_outcome: A skill asking for a score with 3 weeks of data gets `not_enough_data`; no score is invented (level 2 case 7)
+  source: WC-219 Canonical Requirement Index, R003 (GJ-R022 (Pack J))
+  observable_outcome: Erasure removes the contact and keeps the suppression entry
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: score test
+  test_path_or_plan: erasure test, Docker
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R004
-  source: WC-219 Canonical Requirement Index, R004 (GL-R004 (Packs B and L))
-  observable_outcome: DMA cannot write a result; only platform events map to results; an `AGENT_STATED` value never reconciles
+  source: WC-219 Canonical Requirement Index, R004 (GJ-R001 (Pack J))
+  observable_outcome: The lead state enum and transitions equal section 7.5 exactly; an illegal transition is refused
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: result mapping test
+  test_path_or_plan: '`lead_management` tests, Python Docker'
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R005
-  source: WC-219 Canonical Requirement Index, R005 (GL-R005 (Packs B and L))
-  observable_outcome: A result with no prior prediction is stored flagged `prediction_missing`, with no learning claim
+  source: WC-219 Canonical Requirement Index, R005 (GJ-R002 (Pack J))
+  observable_outcome: A message from an ad creates a contact and thread with the campaign as source and a reply-only consent entry (level 2 case 1)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: ledger test
+  test_path_or_plan: inbox service test, .NET Docker runner with PostgreSQL
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R006
-  source: WC-219 Canonical Requirement Index, R006 (GL-R006 (Packs B and L))
-  observable_outcome: Benchmarks carry source and date and contain no data from another customer (level 2 case 9)
+  source: WC-219 Canonical Requirement Index, R006 (GJ-R003 (Pack J))
+  observable_outcome: The same person on a second channel produces a merge proposal; it merges automatically only with her own typed link, else the owner confirms (level 2 case 2)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: benchmark test with a pooling-detector fixture
+  test_path_or_plan: merge tests
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R007
-  source: WC-219 Canonical Requirement Index, R007 (GL-R007 (Packs B and L))
-  observable_outcome: Event replay and reorder resolve to one logical result by `eventId` and `sequence`
+  source: WC-219 Canonical Requirement Index, R007 (GJ-R004 (Pack J))
+  observable_outcome: When the owner types, the thread is muted before the next DMA reply is accepted; the reply is refused with `thread_muted` (level 2 case 3)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: event mapping test
+  test_path_or_plan: thread test with concurrency
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R008
-  source: WC-219 Canonical Requirement Index, R008 (GL-R008 (Packs B and L))
-  observable_outcome: Google-derived raw rows older than 30 days are purged; derived numbers keep their date and source
+  source: WC-219 Canonical Requirement Index, R008 (GJ-R005 (Pack J))
+  observable_outcome: STOP revokes all marketing, cancels queued marketing items, sends one confirmation and records time and wording (level 2 case 4)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: retention job test, fake clock
+  test_path_or_plan: consent test
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R009
-  source: WC-219 Canonical Requirement Index, R009 (GL-R009 (Packs B and L))
-  observable_outcome: Erasure removes context and ledger rows for the relationship and writes a deletion record
+  source: WC-219 Canonical Requirement Index, R009 (GJ-R006 (Pack J))
+  observable_outcome: Erasure removes or anonymises the contact and keeps only what law requires (level 2 case 5)
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
   test_path_or_plan: erasure test
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R010
-  source: WC-219 Canonical Requirement Index, R010 (GL-R010 (Packs B and L))
-  observable_outcome: A `PREDICTION` or `LESSON` proposal never appears on the owner's calendar
+  source: WC-219 Canonical Requirement Index, R010 (GJ-R007 (Pack J))
+  observable_outcome: A takeover class forces `HUMAN_TAKEOVER`; DMA cannot make a prohibited commitment
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: routing test
+  test_path_or_plan: lead case tests
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R011
-  source: WC-219 Canonical Requirement Index, R011 (GL-R011 (Packs B and L))
-  observable_outcome: 'Profiling and content replays: prediction before acting, result by event, reconciliation computed, lesson read at the next run'
+  source: WC-219 Canonical Requirement Index, R011 (GJ-R008 (Pack J))
+  observable_outcome: A webhook with a bad signature is refused; a repeat is ignored; a same-id different-digest event is `IDEMPOTENCY_CONFLICT`
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: acceptance replay, Docker
+  test_path_or_plan: receiver tests
   initial_state: new
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R012
-  source: WC-219 Canonical Requirement Index, R012 (none (pack owed))
-  observable_outcome: Weekly improvement notes, experiments and the quarterly review read only ledger rows with a prediction and a result, and state 'not enough data' otherwise
+  source: WC-219 Canonical Requirement Index, R012 (GJ-R009 (Pack J))
+  observable_outcome: '`contact.read` returns only this relationship''s contact; any other id is `contact_not_found`'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: skill replay tests over the ledger fixtures, Docker
-  initial_state: blocked
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  test_path_or_plan: row-security test
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R013
-  source: WC-219 Canonical Requirement Index, R013 (none (pack owed; Founder pricing records))
-  observable_outcome: Plan upgrades are offered only from measured ceilings in the owner's own ledger, never from a guess
+  source: WC-219 Canonical Requirement Index, R013 (GJ-R010 (Pack J))
+  observable_outcome: Identities are stored as keyed hashes plus masked forms; logs and tool results never show a full number
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: offer rule test, Docker
-  initial_state: blocked
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  test_path_or_plan: storage and log scan test
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
 - requirement_id: WC219-R014
-  source: WC-219 Canonical Requirement Index, R014 (PA I-9)
+  source: WC-219 Canonical Requirement Index, R014 (GJ-R011 (Pack J))
+  observable_outcome: A contact's lead state and thread state stay consistent per the table in section 3
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: state mapping test
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R015
+  source: WC-219 Canonical Requirement Index, R015 (GJ-R012 (Pack J))
+  observable_outcome: Pack I's `IConsentReader` and `IContactThreadReader` return the consent and window facts for the fixtures
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: contract test with pack I fakes
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R016
+  source: WC-219 Canonical Requirement Index, R016 (GJ-R013 (Pack J))
+  observable_outcome: 'Lead-handling replay: enquiry, qualification, a discount question held for the owner, a booking, with a fake channel and no real number'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay in Docker
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R017
+  source: WC-219 Canonical Requirement Index, R017 (PA 1.9, I-8)
+  observable_outcome: 'Temporal Cloud wiring and certificates for UAT: namespace, address and client certificate in Terraform and secrets, retention, and the cost premise of ADR-015 accepted or the plan changed; the ADR-015 environment-name note is made by the Enterprise Architect'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: Terraform plan and a UAT connectivity check; Founder decision recorded
+  initial_state: blocked
+  dependencies: WC-217 and WC-218 merged; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R018
+  source: WC-219 Canonical Requirement Index, R018 (PA I-9)
   observable_outcome: 'Production hardening before any Production start: `pr_min_replicas = 2`, the ZRS decision for assets, the NAT Gateway decision and flow logs'
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
   test_path_or_plan: Terraform plan and Founder decisions recorded
   initial_state: blocked
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  dependencies: WC-217 and WC-218 merged; blocked until its pack or decision exists
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
-- requirement_id: WC219-R015
-  source: WC-219 Canonical Requirement Index, R015 (delivery path S5)
-  observable_outcome: 'Slice exit: a pilot owner''s 90-day goal ladder shows measured improvement against her baseline and approvals are getting lighter'
+- requirement_id: WC219-R019
+  source: WC-219 Canonical Requirement Index, R019 (none (skill pack owed))
+  observable_outcome: The skills 7, 7b, 16, P5 and LDS are specified in skill packs accepted by the Founder, and each of their rows is then added to this ledger before their story starts and the reply, WhatsApp and lead-source executors
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
-  test_path_or_plan: pilot measurement read from the ledger; the Founder reads the verdict
+  test_path_or_plan: pack acceptance by the Founder
   initial_state: blocked
-  dependencies: Founder authorization; WC-212 to WC-218 delivered; 60 days of pilot data; blocked until its pack or decision exists
+  dependencies: WC-217 and WC-218 merged; blocked until its pack or decision exists
+  completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
+  residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
+  result: PLANNED
+- requirement_id: WC219-R020
+  source: WC-219 Canonical Requirement Index, R020 (wave exit)
+  observable_outcome: 'Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published'
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and replays over tests/fixtures/dma-mesh; Demo acceptance where the test says so
+  test_path_or_plan: acceptance replay over `tests/fixtures/dma-mesh/` with the synthetic-customer harness, Docker; the Founder reads the verdict in `OUT/results.jsonl`
+  initial_state: new
+  dependencies: WC-217 and WC-218 merged
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED

@@ -58,7 +58,7 @@ Clubbing criteria, in order: one customer outcome; the same technology stack and
 | Contract 4 | Policy checks, scheduler and the generic publish pipeline are one customer outcome ("approved posts go out on time") |
 | Contract 5 | Images, scanner, asset store and the Instagram specifics are one outcome and one Founder gate (ADR-061, vendor, spend) |
 
-Replaces the nine drafts: `WC-212` and `WC-213` and parts of `WC-215` become contract 1 and 2; `WC-214` becomes contract 3; `WC-216` is split into 4 and 5; `WC-218` and `WC-219` become 6 and 7; `WC-217` and `WC-220` become "later" and need packs first. Nothing is dropped: every pack row and every row of the Graph move and the engine hardening lands in one of the seven contracts or in the owed designs (the four MVP-path contracts carry 45 to 68 rows each).
+(Superseded: the nine drafts were replaced by the eight contracts of the sequencing decision.) Nothing is dropped: every pack row and every row of the Graph move and the engine hardening lands in one of the seven contracts or in the owed designs (the four MVP-path contracts carry 45 to 68 rows each).
 
 ## 5. Each Contract In Detail (traceable to the blueprint)
 
