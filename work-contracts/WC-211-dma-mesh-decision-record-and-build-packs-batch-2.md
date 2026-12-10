@@ -30,6 +30,8 @@ The Founder delegated the open points to the Chief Solution Architect, to be ana
 
 Each pack follows the section pattern of WC-210. Requirement identifiers are `G<letter>-R<number>`.
 
+Status in this record: decision record, C, M, I and G are written. Packs E, J, B and L are pending. Reading the code for pack G found two built lifecycles (WC-174 Agent Operation and WC-170 real work); decision FD-23 and REQ-12 reconcile them, and packs F and K carry a reconciliation addendum.
+
 ## Authority And Scope
 
 In scope: `architecture/reference/components/dma-mesh-decision-record.md`, `dma-group-*-build-pack.md` for the groups above, and this contract with its ledger.

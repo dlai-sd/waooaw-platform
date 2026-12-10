@@ -89,6 +89,23 @@ These are placeholders the packs named. They are **adopted as launch defaults fo
 | Model call ceiling | 30 seconds | D |
 | Approval window | 24 hours (72 for briefs and calendars) | F |
 
+### 3.7 Found while writing batch 2: two approval lifecycles already exist
+
+Reading the code for pack G showed that the platform has **two built lifecycles** that the packs A to N had not reconciled: the
+**Agent Operation** of WC-174 (AO-M1), where the owner sees calendar items with versions, approves a version, schedules and
+publishes (`AgentOperationService`, `ApproveAsync`, `MoveAsync`, `PublishAsync`, states `PROPOSED`, `DRAFT`, `APPROVED`,
+`SCHEDULED`, `PUBLISHED`, `PUBLISH_FAILED`), and the **real-work artifact** of WC-170 (`RealWorkArtifactService`, CE
+`ArtifactBindingEvaluator`). `AgentOperationService` has no reference to real work. The owner lives in the first; Constitutional
+Engine binding lives in the second.
+
+| # | Point | Founder-view analysis | Decision | Revisit when |
+|---|---|---|---|---|
+| FD-23 | System of record for DMA content | The owner already knows the calendar screens. A second place to approve would double her work and break trust | **The Agent Operation item is the owner's one record.** A DMA proposal becomes an item (`CreateItemAsync`); she approves a version (`ApproveAsync`) and gives publish authority once (`PublishAuthority`), as built. **The platform creates the WC-170 artifact from the approved item version** and writes `APPROVAL` evidence from her item approval and `SCOPE_CONFIRMATION` evidence from her publish-authority grant, both bound to the digest, so CE binding holds with no second owner screen and the two acts stay two acts. Scheduling automation triggers the **same publish path** with a system actor | The Enterprise Architect finds that DC-3 does not accept this mapping (REQ-12) |
+| FD-24 | Where publishing is allowed | AO-M1 limits publishing to test accounts through `PublishSandboxOnly` and `SandboxAccountIds` | **Keep the sandbox limit** until the Founder lifts it for a named pilot owner; no executor bypasses it | The Founder names a pilot owner for live publishing (FA-3) |
+
+REQ-12 (new, to the Enterprise Architect): confirm that an Agent Operation item approval plus the owner's standing publish
+authority satisfies the two distinct decisions of DC-3 of the AE-02 contract, with both evidence records bound to the artifact digest.
+
 ## 4. Founder Actions That Cannot Be Delegated
 
 | # | Action | Why it stays with the Founder |

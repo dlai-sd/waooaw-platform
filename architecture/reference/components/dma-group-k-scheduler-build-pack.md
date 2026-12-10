@@ -18,6 +18,20 @@ quiet hours, run it, retry once where retrying costs nothing, and report a slip 
 Professional Runtime (PR) beside its Temporal workflows. DMA only **proposes** a preferred time; it never runs the queue
 (rule TB-1) and never retries (TB-10).
 
+## 2a. Reconciliation (FD-23): The Calendar Already Exists
+
+The owner's calendar and publish step are built in BP by WC-174 (`AgentOperationService`: `MoveAsync` places an item in a slot,
+state `SCHEDULED`; `PublishAsync` publishes the approved version through `ICustomerConnectionInterface`, honouring
+`PublishAuthority`, `PublishSandboxOnly` and `SandboxAccountIds`). **Nothing publishes at a time automatically today**; the owner
+triggers it. This pack therefore does not add a second calendar:
+
+| Part | Owner | Rule |
+|---|---|---|
+| Slot choice | `SlotPlanner` (PR) | Proposes a slot for an approved item; BP writes it with `MoveAsync` as a system actor, so the owner sees it on her calendar and can move it |
+| Waiting and firing | `SchedulerWorkflow` (PR, Temporal) | At the slot calls the new BP internal route `POST /internal/v1/agent-operation/items/{itemId}:publish-due` |
+| The publish itself | `AgentOperationService.PublishAsync` path | Same code as the owner's click, with a system actor; every existing refusal applies (`NOT_APPROVED`, `PUBLISH_AUTHORITY_MISSING`, `NOT_CONNECTED`, `SANDBOX_ONLY`) |
+| Booking record | `schedule_bookings` (PR) | Keyed by item id and version; a workflow record, not the calendar |
+
 ## 3. What Exists (verified 2026-12-10)
 
 | Item | Where | Use here |
@@ -150,6 +164,9 @@ a gauge of bookings per channel per day; delay from `scheduledFor` to receipt.
 | GK-R011 | Settings are read per plan; a missing setting fails start-up loudly | settings contract test |
 | GK-R012 | Schedule rows are invisible across tenants | row-security test, Docker |
 | GK-R013 | Replay of the content walkthrough: approved post scheduled, published inside caps, receipt on the timeline | acceptance replay in Docker; read the results file, not the green step |
+| GK-R014 | The planner's slot appears on the owner's calendar as a `SCHEDULED` item written by a system actor, and the owner can move it | BP test with PostgreSQL in Docker |
+| GK-R015 | `publish-due` runs the same code path as the owner's publish and applies every existing refusal, including `SANDBOX_ONLY` for an account outside the sandbox list (FD-24) | BP tests, Docker |
+| GK-R016 | If the owner moves or edits the item before the slot, the workflow follows the new slot or cancels on a new version | workflow test, Docker |
 
 ## 13. Conformance Cases Carried Unchanged
 

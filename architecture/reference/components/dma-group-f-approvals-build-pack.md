@@ -21,6 +21,26 @@ This pack therefore **reuses it**, maps a DMA proposal onto it, and adds only wh
 approval, a clear event to the dispatcher, and a decision on exception-only mode. The blueprint page's group F row is out of
 date and is corrected when the Founder next lets the pages change.
 
+The blueprint page's group F row and the packs F and K as first written assumed the WC-170 lifecycle alone. See decision FD-23 in
+[dma-mesh-decision-record.md](dma-mesh-decision-record.md) and the reconciliation addendum in section 2a below.
+
+## 2a. Reconciliation Addendum (FD-23): The Owner's Record Is The Agent Operation Item
+
+A second built lifecycle exists: WC-174's Agent Operation items in `src/business-platform/Services/AgentOperation/`
+(`AgentOperationService`: `CreateItemAsync`, `ApproveAsync` with `ApprovedVersionNo`, `MoveAsync`, `PublishAsync`; states
+`PROPOSED, DRAFT, APPROVED, SCHEDULED, PUBLISHED, PUBLISH_FAILED`). The owner sees and approves **these**. The mapping:
+
+| Step | Owner-facing (WC-174, built) | CE-binding (WC-170, built) | Rule |
+|---|---|---|---|
+| DMA proposal arrives | `CreateItemAsync` creates an item, state `PROPOSED` or `DRAFT`, with the proposal body and a version number | none yet | `ProposalApplier` calls a new BP internal route that creates the item; it no longer calls `ARTIFACT_PROPOSAL` first |
+| Owner approves | `ApproveAsync(itemId, version)`: state `APPROVED`, `ApprovedVersionNo` set | BP then calls `RealWorkArtifactService.Propose` with the approved version's content, and records `APPROVAL` evidence bound to `RealWorkDigest.Of(content)` | One owner act; the digest binds the exact version |
+| Publish authority | `state.PublishAuthority` granted once by the owner | BP records `SCOPE_CONFIRMATION` evidence bound to the Decision Space version and the same digest, from that grant | The two decisions stay two owner acts (DC-3) |
+| Schedule and publish | `MoveAsync`, `PublishAsync` | `Check(...)` before the provider call | Pack K and G drive the same path |
+| Edit after approval | `EditAsync` creates a new version | new digest, new artifact, no inherited approval | Same as pack F section 4.1 |
+
+REQ-12 asks the Enterprise Architect to confirm the mapping. Until then packs F, K and G are candidates on this mapping. Their
+requirement tables carry the extra tests GF-R014 to GF-R016 below.
+
 ## 3. What Exists (verified 2026-12-10)
 
 | Capability | Where | Behaviour |
@@ -152,6 +172,9 @@ Identity, rate and tenant rules are those of the existing routes (tenant-scoped 
 | GF-R011 | Only the customer owner or a named delegate may approve; another tenant's artifact is not accessible (404) | existing tenant-isolation tests extended, Docker |
 | GF-R012 | The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language | timeline tests, Docker |
 | GF-R013 | Walkthrough replay: proposal, owner approval by portal, scope confirmation, dispatch refused before and allowed after, on a synthetic customer | acceptance replay in Docker; the result is read from the results file, not the green step |
+| GF-R014 | A DMA proposal creates an Agent Operation item (state `PROPOSED` or `DRAFT`); it creates **no** WC-170 artifact until the owner approves a version (FD-23) | BP test with PostgreSQL in Docker |
+| GF-R015 | Approving an item version creates the WC-170 artifact for that version's content with `APPROVAL` evidence bound to its digest; granting publish authority creates `SCOPE_CONFIRMATION` evidence bound to the same digest; neither is created without the owner's act | BP test, Docker |
+| GF-R016 | Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code) | existing `AgentOperationService` tests extended, Docker |
 
 ## 10. Conformance Cases
 
