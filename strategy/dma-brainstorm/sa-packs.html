@@ -11,7 +11,7 @@
 <div id="nav"></div>
 <header>
 <h1>Build packs for the Platform IT Expert</h1>
-<p class="subtitle">One pack for every group of the mesh. Each says what already exists (checked by path in the repository), what is new, the wire contract, the states, the files and classes, the errors, and a test for every rule, so the implementer does not have to invent anything.</p>
+<p class="subtitle">One pack for every group of the mesh (A to O, with the conversation layer). Each says what already exists (checked by path in the repository), what is new, the wire contract, the states, the files and classes, the errors, and a test for every rule, so the implementer does not have to invent anything.</p>
 </header>
 <div class="warn"><b>Candidates for your review. Nothing is authorized to build.</b> Code needs all four gates below. Class and file names are working names until the Enterprise Architect records the decisions the packs depend on.</div>
 <div class="kpis" id="kpis"></div>
@@ -26,6 +26,10 @@
 
 <h2 class="sh">The packs</h2>
 <div class="panel"><table><thead><tr><th>Group</th><th>Pack</th><th>Requirements (each has a test)</th><th>Already built</th><th>New</th><th>Waits for</th><th>First task</th></tr></thead><tbody id="packs"></tbody></table></div>
+
+<h2 class="sh">Skill packs and the executors pack</h2>
+<p class="lead">The mesh packs say how DMA and the platform talk. These say what each skill does: its operations, tools, proposals, improve step and tests, and which executor it needs. All 42 skills are specified.</p>
+<div class="panel"><table><thead><tr><th>Pack</th><th>Skills</th><th>Contract that releases them</th></tr></thead><tbody id="skp"></tbody></table></div>
 
 <h2 class="sh">Build order</h2>
 <p class="lead">This is the order to build in. A step may be split but not moved ahead of what it needs.</p>
@@ -42,8 +46,9 @@
 $('nav').innerHTML=nav('sa-packs.html');
 const g=Object.fromEntries(SA.GROUPS.map(x=>[x.id,x]));
 const total=SA.PACKS.reduce((a,p)=>a+p.reqs,0);
-$('kpis').innerHTML=[[SA.PACKS.length,'Groups with a pack'],[13,'Pack files'],[total,'Requirements with a test'],[9,'Closed tool schemas'],[SA.BUILD_ORDER.length,'Work components in order']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+$('kpis').innerHTML=[[SA.PACKS.length,'Groups with a pack'],[14,'Mesh pack files'],[7,'Skill packs (42 skills, 608 requirements)'],[1,'Executors pack (73)'],[total,'Requirements with a test'],[9,'Closed tool schemas'],[SA.BUILD_ORDER.length,'Work components in order']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
 $('packs').innerHTML=SA.PACKS.map(p=>'<tr><td><b>'+p.g+'</b> · '+g[p.g].n+'</td><td>'+docLink(p.doc)+'</td><td>'+(p.reqs||'in pack B')+'</td><td>'+p.built+'</td><td>'+p.fresh+'</td><td>'+(p.needs.length?p.needs.map(n=>/^REQ/.test(n)?reqLink(n):n).join(' '):'nothing')+'</td><td>'+p.first+'</td></tr>').join('');
+$('skp').innerHTML=[['skills1','0, 1, 1b, 13, 21, P9, P10','WC-214 (and 21 in WC-217)'],['skills2','9, P1, 12, 10, 10b, 20, P4','WC-217 and WC-218'],['skills3','TH, SP, OFR, 18, 19','WC-214, WC-217, WC-218'],['skills4','2, 6, 15, B, P8, CMP, AVL','WC-217, WC-218, WC-219'],['skills5','4, 5, P7, 11, 11b, 11c','WC-218'],['skills6','8, P6, SB, BR, PR','WC-218'],['skills7','7, 7b, 16, P5, LDS','WC-219'],['executors','Google profile, email, ads and boost, booking and payment, replies and WhatsApp','WC-217, WC-218, WC-219'],['skilltemplate','The template every skill pack follows','n/a']].map(r=>'<tr><td>'+docLink(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
 $('order').innerHTML=SA.BUILD_ORDER.map(b=>'<tr><td><b>'+b[0]+'</b></td><td>'+b[1]+'</td><td>'+b[2]+'</td><td>'+b[3]+'</td><td>'+b[4]+'</td></tr>').join('');
 $('reads').innerHTML=['start','decisions','eadec','adr061','schema','review'].map(k=>'<a class="card" href="'+docHref(k)+'"><b>'+SA.DOCS[k].t+'</b></a>').join('');
 </script>

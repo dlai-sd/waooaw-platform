@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decisions taken and what is still open</title>
+<link rel="stylesheet" href="sa.css">
+<style>
+.tag{display:inline-block;padding:1px 8px;border-radius:50px;font-size:10.5px;font-weight:800;margin-right:4px}
+.d{background:rgba(74,222,128,.2);color:#4ade80}.r{background:rgba(250,204,21,.2);color:#facc15}.f{background:rgba(248,113,113,.2);color:#f87171}.c{background:rgba(96,165,250,.2);color:#60a5fa}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Decisions taken, and what is still open</h1>
+<p class="subtitle">On 10 Dec 2026 the Enterprise Architect and the Business Architect each answered one bundle of requests. This page shows what was decided, what I took in your role (reversible), what the numbers say about margin, and what only you or an outside party can do.</p>
+</header>
+<div class="ok"><b>Result in one line:</b> 12 architecture questions and 10 business questions were answered; every pack, the schema, the overlay and the eight contracts now carry the answers. What is left is yours (counsel, spend, registrations, provider conversations) or outside (Meta, Google, Razorpay, the WhatsApp partner).</div>
+<div class="kpis" id="kpis"></div>
+
+<h2 class="sh">1 · Architecture records (ADRs)</h2>
+<div class="panel"><table><thead><tr><th>ADR</th><th>What it settles, in plain words</th><th>State</th></tr></thead><tbody id="adrs"></tbody></table></div>
+
+<h2 class="sh">2 · Decisions I took in your role (FD-26 to FD-34). Reversible: confirm or reverse</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Topic</th><th>Decision</th><th>Reopened if</th></tr></thead><tbody id="fds"></tbody></table></div>
+
+<h2 class="sh">3 · What the Enterprise Architect decided (record: 12 answers)</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Question</th><th>Outcome</th></tr></thead><tbody id="ea"></tbody></table></div>
+
+<h2 class="sh">4 · What the Business Architect decided (record: 10 answers)</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Question</th><th>Outcome</th></tr></thead><tbody id="ba"></tbody></table></div>
+
+<h2 class="sh">5 · Margin check: the 55% floor is not met at the candidate prices</h2>
+<p class="lead">Hand-calculated by the Business Architect from the cost model; to be re-run in the cost-model Docker run after the model defects below are corrected. Pilot owners are served without a customer price (FD-16); this is the evidence for setting package prices after the pilot.</p>
+<div class="panel"><table><thead><tr><th>Plan</th><th>Platform cost a month (with buffer)</th><th>Price meeting the floor (incl. GST)</th><th>Margin at ₹999 / 1,999 / 3,499</th><th>Margin at ₹1,499 / 2,499 / 3,999</th></tr></thead><tbody id="mg"></tbody></table></div>
+<div class="warn" style="margin-top:10px"><b>Why:</b> fixed infrastructure and the included boost cost ₹480 (Starter) and ₹680 (Runner, Winner) a month before any usage, so no usage change closes the gap. <b>Only Winner meets the floor</b>, and only at ₹3,999 with clips, avatar and voice metered. <b>Model defects to correct first:</b> skill 9 has no cost row, Starter is charged clips the plan text excludes, and the avatar minute unit is below the vendor's low end. <b>Your choice:</b> lower fixed cost, meter media, or set higher package prices after the pilot.</div>
+
+<h2 class="sh">6 · Still open: yours, or outside</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>What</th><th>Who</th></tr></thead><tbody id="open"></tbody></table></div>
+
+<h2 class="sh">7 · What the packs found that did not match the code</h2>
+<div class="panel"><table><thead><tr><th>Finding</th><th>Resolved by</th></tr></thead><tbody id="dis"></tbody></table></div>
+
+<h2 class="sh">8 · Read next</h2>
+<div class="cards" id="reads"></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="sa-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-decisions.html');
+const tg=(c,t)=>'<span class="tag '+c+'">'+t+'</span>';
+const ADRS=[
+ ['<a href="'+docHref('adr061')+'">ADR-061</a>','Safety scan of every AI-made image before it can be shown or posted; scanner down means nothing goes out',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr062')+'">ADR-062</a>','Only Professional Runtime calls the marketing agent; the agent answers with "I need X" requests',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr063')+'">ADR-063</a>','Posting is done by the platform’s own connection code; you can stop one skill or one customer; fails closed',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr064')+'">ADR-064</a>','The agent’s skill list is the source of truth; the platform picks the house-rules text',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr065')+'">ADR-065</a>','Skills may use the AI model with fixed, versioned instructions; off until personal-data scrubbing is confirmed',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr066')+'">ADR-066</a>','Cost estimated and reserved before work; top-up 25% of the monthly price, sized to hold the margin floor',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr067')+'">ADR-067</a>','Rules checked before the owner sees anything; Constitutional Engine has the final say; a policy outage is a hold the owner cannot approve away',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr068')+'">ADR-068</a>','A private contact book per business; a STOP request survives erasure',tg('d','Approved by you; EA records Accepted')],
+ ['<a href="'+docHref('adr069')+'">ADR-069</a>','The five executors (Google profile, email, ads, booking, replies): one safety guard, closed action names, a safe-direction pause only for stopping spend',tg('r','Proposed; taken in your role; confirm (pause separately)')],
+ ['<a href="'+docHref('adr070')+'">ADR-070</a>','The conversation layer: a router picks the skill, skills return structure not prose, one voice, one next step, language',tg('r','Proposed; taken in your role; confirm')],
+ ['<a href="'+docHref('adr071')+'">ADR-071</a>','Closed lists: 18 proposal kinds and 41 stable skill ids for 42 skills (skills 4 and 5 share one)',tg('r','Proposed; taken in your role; confirm')]
+];
+$('adrs').innerHTML=ADRS.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>').join('');
+const FDS=[
+ ['FD-26','ADR-069 to 071 cited as “proposed, taken in your role”','The packs need one citation form until you answer; an ADR cannot be self-accepted','You reject one of them'],
+ ['FD-27','One wallet model for the boost','The customer’s ad-spend record stays as the C-056 instrument; the included boost is a WAOOAW-funded grant entry; the customer-funded top-up, Invoice 2 and the 10% fee stay dormant until the accountant and counsel advise','Counsel or the accountant disagrees'],
+ ['FD-28','Approval window for offers and emails','24 hours for an offer and every email send (a launch default); a Winner sequence plan keeps 72 hours but each send is approved separately','You name another window'],
+ ['FD-29','Candidate skills','Accept with conditions: brand kit, storyboard, screenplay, offer advisor, campaign manager, availability planner, print. Local lead sources on hold','You reverse an acceptance'],
+ ['FD-30','Websites and media','The owner holds the domain and hosting at launch; clips, avatar and voice are metered credits, not included allowance','You want WAOOAW hosting or included media'],
+ ['FD-31','Who marks an item “simple”','The plan, never a skill, the model or the owner at run time; you set which classes are simple per plan','You prefer another rule'],
+ ['FD-32','Email provider (a recommendation, not a purchase)','Azure Communication Services Email, India geography; fallback Amazon SES Mumbai behind the same interface','Microsoft will not confirm in writing, or you choose another'],
+ ['FD-33','Merchant model for booking and payment (pending counsel and Razorpay)','The owner’s own Razorpay account, connected by her; she is merchant of record; WAOOAW stays outside the flow of funds','Counsel or Razorpay says otherwise'],
+ ['FD-34','Interim consent rule for the owner’s customers','Eight points: live, purpose-specific consent checked again at send time; a customer-started chat allows replies only; STOP works within minutes and survives erasure; an imported list or a declaration is not proof','A ratified consent claim exists']
+];
+$('fds').innerHTML=FDS.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td><td>'+a[3]+'</td></tr>').join('')+'<tr><td colspan="4" style="color:#94a3b8">Full text: <a href="'+docHref('decisions')+'">decision record</a></td></tr>';
+const EA=[
+ ['1','Conversation layer (REQ-14)',tg('d','Decided')+' Accept as an extension; the router has its own operation kind (ADR-070)'],
+ ['2','Executors E1 to E5',tg('d','Decided')+' One safety guard, closed action names, pause carve-out (ADR-069)'],
+ ['3','Proposal vocabulary',tg('d','Decided')+' 18 closed kinds; governance of additions (ADR-071)'],
+ ['4','Skills 4 and 5; stable ids',tg('d','Decided')+' One id for 4 and 5; 41 ids for 42 skills; alias rule'],
+ ['5','Observation sources',tg('d','Decided')+' Each source: buildable now, after a named step, or not buildable'],
+ ['6','Google connection',tg('d','Decided')+' Google joins the connection interface, first part of WC-217; business-profile source stays off until named steps'],
+ ['7','Agency and multi-location',tg('d','Decided')+' A rule; invitations, roles and white-label stay undecided; '+tg('f','Founder: one named delegate enough?')],
+ ['8','Lead states',tg('d','Decided')+' Contract 7.5 governs; the code aligns'],
+ ['9','End-customer consent',tg('d','Decided')+' Interim rule; '+tg('f','Founder: propose a claim after counsel’s first answer')],
+ ['10','Boost wallet model',tg('d','Decided')+' One model (FD-27); also fixed a contradiction in the earlier memo; '+tg('f','Founder confirms')],
+ ['11','Approvals',tg('d','Decided')+' The stricter reading: no exception-only approval or “wins automatically” at launch; a cross-post is two items'],
+ ['12','Fetch worker authentication; ADR-015 note',tg('r','Routed')+' to the Security Architect with a position; the note does not block UAT, Temporal Cloud wiring and your spend do']
+];
+$('ea').innerHTML=EA.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>').join('');
+const BA=[
+ ['1','Scores and thresholds',tg('d','Decided')+' Launch defaults for profile completeness, site health, test size, review minimum data, agency and location scores'],
+ ['2','Rules for messages to the owner’s customers',tg('d','Decided')+' Windows, caps, 24-hour email approval, reply targets; stricter set until counsel answers'],
+ ['3','Review-asking policy',tg('d','Decided')+' One identical ask to every eligible customer; no gating, no incentive; “ask happy customers” retired'],
+ ['4','Thread Catalog units',tg('r','Recommended')+' Structure and sourced values only; '+tg('f','Founder registers')],
+ ['5','Email provider',tg('r','Recommended')+' Azure Communication Services Email; Amazon SES Mumbai fallback; '+tg('f','Founder')],
+ ['6','Merchant model',tg('r','Recommended')+' The owner’s own Razorpay account; '+tg('c','Counsel')+tg('f','Razorpay answers')],
+ ['7','Candidate skills',tg('d','Decided')+' Seven accepted with conditions; local lead sources on hold; websites owner-hosted; media metered'],
+ ['8','Print and “simple”',tg('d','Decided')+' Print presets as data; the plan marks “simple”'],
+ ['9','Counsel questions',tg('c','Counsel')+' CQ-BA-1 to CQ-BA-20 formulated and added to the brief'],
+ ['10','Margin',tg('f','Founder')+' Floor not met at either candidate price set (section 5)']
+];
+$('ba').innerHTML=BA.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>').join('');
+$('mg').innerHTML=[['Starter','₹732','₹1,920','13.5%','42.4%'],['Runner','₹1,303','₹3,417','23.1%','38.5%'],['Winner (media included)','₹1,878','₹4,925','36.7%','44.6%'],['Winner (clips, avatar, voice metered)','₹1,437','₹3,769','51.5%','<b>57.6%</b>']].map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
+const OPEN=[
+ ['1','Confirm or reverse FD-26 to FD-34 and ADR-069 to 071 (the pause rule of ADR-069 separately)','You'],
+ ['2','Engage counsel and send the brief: 15 original questions, CQ-BA-1 to CQ-BA-20 and the five executor sets','You'],
+ ['3','Register the new Thread Catalog units under C-091; decide how to close the margin gap','You'],
+ ['4','Choose and authorize the email provider account (at a separate start)','You'],
+ ['5','Open the Razorpay Technology Partner conversation; name the pilot owner','You'],
+ ['6','Google Cloud project and OAuth verification when the connection works on Demo; the custody decision before any live Google token','You, Security Architect'],
+ ['7','Authorize Temporal Cloud before UAT; name the engine reviewer; name the approval window if you want one other than 24 hours; one delegate for agencies?','You'],
+ ['8','Fetch worker authentication (signed token against mutual TLS); the ADR-015 amendment note','Security Architect, Enterprise Architect'],
+ ['9','Record ADR-061 to ADR-068 as Accepted; decide ADR-069 to 071','Enterprise Architect (then you)'],
+ ['10','Meta App Review and Business Verification; the WhatsApp partner; Google review; Razorpay live keys','You with the outside parties']
+];
+$('open').innerHTML=OPEN.map(a=>'<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>').join('');
+const DIS=[
+ ['Skills 4 and 5 are two skills in the data but one in the code and contracts','One id (ADR-071)'],
+ ['Lead states: 22 in the code, 27 in contract 7.5','Contract governs; the code aligns (first task of the inbox pack)'],
+ ['The coded draft-post function hard-codes caption and hashtag limits','Rule-set data per pack G'],
+ ['Skill data rupee figures and “wins automatically” / exception-only approval','Not carried; future, not launch behaviour'],
+ ['The reputation walkthrough admits fault; contract 9.4 forbids it','Replies never admit fault; counsel question CQ-BA-12'],
+ ['The group map omitted groups for several skills; some skills depend on consent that arrives with the inbox','Release steps corrected: email and feedback move to the inbox step; campaign manager to pictures'],
+ ['ADR-069 admits no deletion, but pack G listed Instagram delete','Held']
+];
+$('dis').innerHTML=DIS.map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>').join('');
+$('kpis').innerHTML=[[3,'New ADRs (proposed)'],[9,'Decisions in your role'],[22,'Questions answered'],[20,'New counsel questions'],[1055,'Requirement rows in 8 contracts']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+$('reads').innerHTML=['ea3','ba2','decisions','counsel','executors','sequencing'].map(k=>'<a class="card" href="'+docHref(k)+'"><b>'+SA.DOCS[k].t+'</b></a>').join('');
+</script>
+</body>
+</html>
