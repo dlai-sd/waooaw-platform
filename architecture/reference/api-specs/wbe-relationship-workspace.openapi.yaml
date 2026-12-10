@@ -74,6 +74,42 @@ paths:
       <<: *offeringUsageCommand
       operationId: reconcileOfferingComponentUsage
       summary: Read the exact reservation outcome without creating new authority
+  /internal/v1/relationships/{relationshipId}/offering-usage/estimate:
+    post:
+      tags: [Relationship Commercial Projection]
+      operationId: estimateOfferingComponentUsage
+      x-internal: true
+      summary: Estimate components and units with no hold (PROCEED, NEEDS_OWNER_YES or DENY)
+      description: |
+        WC-212 (pack M, ADR-066). Names components and units only; a rupee amount from the caller is refused. Creates no row,
+        so the same request returns the same answer. Off unless DMA_CREDIT_ESTIMATE_ENABLED is set. Reasons: NONE,
+        ALLOWANCE_REACHED, PRICE_UNKNOWN (LADDER_NOT_SATISFIED and SECOND_RETRY are decided in Professional Runtime).
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: The estimate and the allowance left }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /internal/v1/relationships/{relationshipId}/offering-usage/balance:
+    get:
+      tags: [Relationship Commercial Projection]
+      operationId: getOfferingComponentBalance
+      x-internal: true
+      summary: What is left of the relationship's allowance, with no unit names in the words
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200": { description: Remaining units and a capacity word per component }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /internal/v1/relationships/{relationshipId}/offerability-validation:
     post:

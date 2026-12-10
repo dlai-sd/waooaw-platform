@@ -15,7 +15,7 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -37,6 +37,24 @@ def canonical_digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     ).hexdigest()
+
+
+def _setting(settings: object | None, name: str, default: object) -> object:
+    if settings is None:
+        from config import settings as loaded
+
+        settings = loaded
+    return getattr(settings, name, default)
+
+
+def reservation_expiry_enabled(settings: object | None = None) -> bool:
+    """WC-212 (ADR-066 decision 5): off by default, so the existing reserve, settle and release behave as before."""
+    return _setting(settings, "DMA_RESERVATION_EXPIRY_ENABLED", False) is True
+
+
+def reservation_hold_minutes(settings: object | None = None) -> int:
+    value = _setting(settings, "DMA_RESERVATION_HOLD_MINUTES", 15)
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 15
 
 
 @dataclass(frozen=True)
@@ -267,6 +285,11 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 raise AllowanceDenied("ALLOWANCE_EXHAUSTED")
 
             reservation_id = uuid4()
+            expires_at = (
+                now + timedelta(minutes=reservation_hold_minutes(self._settings))
+                if reservation_expiry_enabled(self._settings)
+                else None
+            )
             raw = maximum_units * resolved.raw_cost_inr_paise
             marked = maximum_units * resolved.marked_up_cost_paise
             rate_version = hashlib.sha256(
@@ -284,16 +307,20 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                      skill_version,work_item_id,invocation_id,component_id,idempotency_key,
                      request_digest,owner_evidence_id,catalogue_thread_id,provider_account_id,
                      rate_version,raw_unit_cost_paise,marked_up_unit_cost_paise,maximum_units,
-                     reserved_raw_paise,reserved_marked_up_paise,state,reserved_at)
+                     reserved_raw_paise,reserved_marked_up_paise,state,reserved_at"""
+                    + (",expires_at" if expires_at is not None else "")
+                    + """)
                     VALUES
                     (:reservation,:allocation,:tenant,:customer,:relationship,
                      :contract,:contract_version,:bundle,:trial,:agent,:professional_type,
                      :professional_version,:skill,:skill_version,:work_item,:invocation,
                      :component,:idempotency,:request_digest,:evidence,:component,:provider,
-                     :rate_version,:raw_unit,:marked_unit,:maximum,:raw,:marked,'RESERVED',:now)
-                    """
+                     :rate_version,:raw_unit,:marked_unit,:maximum,:raw,:marked,'RESERVED',:now"""
+                    + (",:expires" if expires_at is not None else "")
+                    + ")"
                 ),
                 {
+                    "expires": expires_at,
                     "reservation": str(reservation_id),
                     "allocation": str(resolved.allocation_id),
                     "tenant": str(identity.tenant_id),
@@ -350,6 +377,9 @@ class OfferingAllowanceService(IOfferingAllowanceService):
             row = await self._locked(session, identity, reservation_id)
             raw = actual_units * row.raw_unit_cost_paise
             marked = actual_units * row.marked_up_unit_cost_paise
+            if row.state == "EXPIRED":
+                # The hold freed itself; the handler estimates again and never runs on an old hold (ADR-066 decision 5).
+                raise AllowanceDenied("ESTIMATE_EXPIRED")
             if row.state != "RESERVED":
                 if (
                     row.state != "SETTLED"
@@ -428,6 +458,51 @@ class OfferingAllowanceService(IOfferingAllowanceService):
                 row.reserved_raw_paise, row.reserved_marked_up_paise,
                 row.catalogue_thread_id, UUID(str(row.provider_account_id)), row.rate_version
             )
+
+    async def record_late_settlement(
+        self,
+        identity: AllowanceIdentity,
+        reservation_id: UUID,
+        actual_units: int,
+        settlement_evidence_id: UUID,
+    ) -> bool:
+        """A provider call ran after its hold expired: the cost is the platform's, never the customer's (ADR-066 decision 5).
+
+        The customer's allocation counters are not touched; the allocation is fenced so no new spend is admitted until the
+        discrepancy is reconciled. Idempotent: a second record of the same reservation changes nothing and returns False.
+        """
+        if actual_units < 0:
+            raise AllowanceConflict("ALLOWANCE_USAGE_INVALID")
+        async with self._sessions() as session, session.begin():
+            row = await self._locked(session, identity, reservation_id)
+            if row.state != "EXPIRED":
+                raise AllowanceConflict("ALLOWANCE_LATE_SETTLEMENT_NOT_EXPIRED")
+            inserted = await session.execute(
+                text(
+                    """INSERT INTO business.offering_late_settlements
+                       (late_settlement_id,reservation_id,tenant_id,relationship_id,component_id,
+                        actual_units,actual_raw_paise,settlement_evidence_id,recorded_at)
+                       VALUES (:id,:reservation,:tenant,:relationship,:component,:units,:raw,:evidence,:now)
+                       ON CONFLICT (reservation_id) DO NOTHING"""
+                ),
+                {
+                    "id": str(uuid4()),
+                    "reservation": str(reservation_id),
+                    "tenant": str(row.tenant_id),
+                    "relationship": str(row.relationship_id),
+                    "component": row.component_id,
+                    "units": actual_units,
+                    "raw": actual_units * row.raw_unit_cost_paise,
+                    "evidence": str(settlement_evidence_id),
+                    "now": datetime.now(timezone.utc),
+                },
+            )
+            if inserted.rowcount:
+                await session.execute(
+                    text("UPDATE business.offering_component_allocations SET admission_fenced=TRUE WHERE allocation_id=:allocation"),
+                    {"allocation": str(row.allocation_id)},
+                )
+            return bool(inserted.rowcount)
 
     async def release(
         self,

@@ -29,6 +29,7 @@ from payment.razorpay_client import set_charge_guard
 from payment.renewals import run_renewal_sweep
 from markup.router import router as pricing_router
 from markup import thread_catalog
+from meter.reservation_sweeper import ReservationSweeper
 from meter.router import router as meter_router
 from meter.service import MeterService
 from procurement.router import router as procurement_router
@@ -150,6 +151,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         replace_existing=True,
         kwargs={"open_session": get_session_factory()},
     )
+
+    if settings.DMA_RESERVATION_EXPIRY_ENABLED:
+        # WC-212 (ADR-066 decision 5): an unused hold frees itself. Off by default; the existing jobs are untouched.
+        scheduler.add_job(
+            ReservationSweeper(get_session_factory(), settings).run,
+            trigger=IntervalTrigger(minutes=1),
+            id="wbe_reservation_expiry_sweep",
+            name="WBE offering reservation expiry sweep",
+            replace_existing=True,
+        )
 
     credential_runtime = getattr(app.state, "credential_runtime", None)
     credential_refresh = (

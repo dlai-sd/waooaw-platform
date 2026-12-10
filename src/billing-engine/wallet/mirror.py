@@ -148,6 +148,11 @@ class WalletMirror:
             receipt = await self._ledger.release(
                 tenant_id, reservation_id, UUID(str(row["non_dispatch_evidence_id"]))
             )
+        elif row["state"] == "EXPIRED":
+            # WC-212: a hold that was never used frees the wallet hold exactly as a release does.
+            receipt = await self._ledger.release(
+                tenant_id, reservation_id, uuid5(NAMESPACE_URL, f"waooaw:offering-reservation-expired:{reservation_id}")
+            )
         return MirrorOutcome(
             reservation_id, False, account_id=receipt.account_id, wallet_state=receipt.state
         )

@@ -132,7 +132,16 @@ ARGUMENT_SCHEMAS: dict[str, dict[str, Any]] = {
                     {"componentId": {"type": "string", "pattern": r"[a-z0-9_.]{3,50}"}, "units": {"type": "integer", "minimum": 1, "maximum": 1000}},
                 ),
             },
-            "ladder": _obj(["rung"], {"rung": _TIER, "approvedSketchArtifactId": _NULLABLE_UUID}),
+            "ladder": _obj(
+                ["rung"],
+                {
+                    "rung": _TIER,
+                    "approvedSketchArtifactId": _NULLABLE_UUID,
+                    "approvedPreviewArtifactId": _NULLABLE_UUID,
+                    "simple": {"type": "boolean"},
+                    "retryNumber": {"type": "integer", "minimum": 0, "maximum": 10},
+                },
+            ),
         },
     ),
     "context.read": _obj(

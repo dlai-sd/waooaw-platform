@@ -41,6 +41,7 @@ from meter.allowance_service import (
     OfferingAllowanceService,
 )
 from meter.component_units import ComponentUnitError, ComponentUnitService
+from meter.credit_guard import CreditEstimateService, EstimateItem
 from payment.lifecycle import LifecycleService, effective_policy
 from payment.models import PaidActivationRequest, ZeroPriceActivationRequest
 from payment.paid_activation import PaidActivationService
@@ -655,6 +656,69 @@ async def reconcile_offering_usage(
     idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
 ) -> OfferingUsageReceipt:
     return await _offering_command("reconcile", relationship_id, body, request, idempotency_key)
+
+
+class OfferingEstimateItem(CamelStrictModel):
+    component_id: str = Field(min_length=1, max_length=50)
+    units: int = Field(gt=0)
+
+
+class OfferingEstimateCommand(CamelStrictModel):
+    """An estimate names components and units only; a rupee amount from the caller is refused by the strict model (ADR-066 decision 3)."""
+
+    schema_version: Literal["1.0"]
+    invocation_id: uuid.UUID
+    work_item_id: uuid.UUID
+    skill_id: str = Field(min_length=1, max_length=100)
+    skill_version: str = Field(min_length=1, max_length=64)
+    items: list[OfferingEstimateItem] = Field(min_length=1, max_length=10)
+    ladder: dict[str, Any] | None = None
+
+
+def _estimate_enabled() -> bool:
+    return Settings().DMA_CREDIT_ESTIMATE_ENABLED
+
+
+def _authorize_estimate(request: Request, route: str, operation: str, relationship_id: uuid.UUID, body: object | None, key: str | None) -> uuid.UUID:
+    context = _authorize(request, route, operation, relationship_id, body, key)
+    if context.effective_role not in {"SYSTEM", "PROFESSIONAL"} or context.purpose != "OFFERING_COMPONENT_USAGE":
+        raise ServiceAuthError("SERVICE_AUTHORIZATION_DENIED")
+    return _tenant(context.tenant_id)
+
+
+@router.post("/{relationship_id}/offering-usage/estimate")
+async def estimate_offering_usage(
+    relationship_id: uuid.UUID,
+    body: OfferingEstimateCommand,
+    request: Request,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+) -> dict[str, Any]:
+    """PROCEED, NEEDS_OWNER_YES or DENY with a range and the allowance left; it holds nothing and writes nothing (GM-R002)."""
+    if not _estimate_enabled():
+        raise HTTPException(status_code=404, detail="WBE_CREDIT_ESTIMATE_DISABLED")
+    try:
+        tenant = _authorize_estimate(
+            request, "/internal/v1/relationships/{relationshipId}/offering-usage/estimate", "estimateOfferingComponentUsage",
+            relationship_id, body.model_dump(by_alias=True, mode="json"), idempotency_key)
+    except ServiceAuthError:
+        raise HTTPException(status_code=401, detail="WBE_OFFERING_USAGE_UNAUTHORIZED") from None
+    service = CreditEstimateService(get_session_factory())
+    return await service.estimate(
+        tenant, relationship_id, [EstimateItem(item.component_id, item.units) for item in body.items], body.ladder)
+
+
+@router.get("/{relationship_id}/offering-usage/balance")
+async def offering_usage_balance(relationship_id: uuid.UUID, request: Request) -> dict[str, Any]:
+    """What is left of this relationship's allowance, in capacities and units with no unit names (C-051)."""
+    if not _estimate_enabled():
+        raise HTTPException(status_code=404, detail="WBE_CREDIT_ESTIMATE_DISABLED")
+    try:
+        tenant = _authorize_estimate(
+            request, "/internal/v1/relationships/{relationshipId}/offering-usage/balance", "getOfferingComponentBalance",
+            relationship_id, None, None)
+    except ServiceAuthError:
+        raise HTTPException(status_code=401, detail="WBE_OFFERING_USAGE_UNAUTHORIZED") from None
+    return await CreditEstimateService(get_session_factory()).balance(tenant, relationship_id)
 
 
 @router.get("/{relationship_id}/commercial-projection", response_model=CommercialProjection, response_model_by_alias=True)

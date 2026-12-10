@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     RAZORPAY_PAYMENT_MODE: Literal["TEST", "LIVE"] = "TEST"
     WALLET_AUTHORITY: Literal["LEGACY", "SHADOW", "WALLET"] = "LEGACY"
     WALLET_OVERRUN_TOLERANCE_PAISE: int = Field(default=0, ge=0)
+    # WC-212 (pack M, ADR-066): the credit guard switches, off unless a Founder-authorized setting turns them on.
+    DMA_CREDIT_ESTIMATE_ENABLED: bool = False
+    DMA_RESERVATION_EXPIRY_ENABLED: bool = False
+    # A placeholder hold (pack M 12.4), measured in the replay; it is a time, not a price.
+    DMA_RESERVATION_HOLD_MINUTES: PositiveInt = 15
 
     @property
     def database_url(self) -> str:

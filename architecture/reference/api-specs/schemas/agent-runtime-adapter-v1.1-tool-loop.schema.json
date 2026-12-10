@@ -250,7 +250,13 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["rung"],
-          "properties": { "rung": { "enum": ["sketch", "preview", "final"] }, "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" } }
+          "properties": {
+            "rung": { "enum": ["sketch", "preview", "final"] },
+            "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" },
+            "approvedPreviewArtifactId": { "type": ["string", "null"], "format": "uuid" },
+            "simple": { "type": "boolean", "description": "The plan marks the item simple, so a preview needs no sketch." },
+            "retryNumber": { "type": "integer", "minimum": 0, "maximum": 10, "description": "Which retry of one item this is; the second is the owner's to approve." }
+          }
         }
       }
     },

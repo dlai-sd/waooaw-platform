@@ -80,6 +80,8 @@ route_grants:
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/offering-usage/settle", operation: settleOfferingComponentUsage, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/offering-usage/release", operation: releaseOfferingComponentUsage, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/offering-usage/reconcile", operation: reconcileOfferingComponentUsage, contract_major: 1 }
+  - { caller: professional-runtime, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/offering-usage/estimate", operation: estimateOfferingComponentUsage, contract_major: 1 }
+  - { caller: professional-runtime, target: billing-engine, method: GET, route: "/internal/v1/relationships/{relationshipId}/offering-usage/balance", operation: getOfferingComponentBalance, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/wallet/parity", operation: wbeGetWalletParity, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/relationships/{relationshipId}/setup-grant", operation: wbeOpenSetupGrant, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: POST, route: "/internal/v1/wallet/accounts/reserve", operation: wbeReserveWalletAccount, contract_major: 1 }
