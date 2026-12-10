@@ -24,14 +24,15 @@
 <a class="card" href="sa-contracts.html" style="border-color:#facc15"><b>★ Work contracts and the skill release plan</b>Eight sizable contracts in the order that releases the most skills per requirement, the 42 skills by release step, the alternatives analysed, and your four execution rules.</a>
 <a class="card" href="sa-packs.html" style="border-color:#facc15"><b>★ Build packs: one per group, 319 requirements with tests</b>What the Platform IT Expert builds from: what exists, what is new, the contract, the files, the tests, the build order and the four gates before code.</a>
 <a class="card" href="sa-review.html" style="border-color:#facc15"><b>★ Reviews and simulations</b>Author review, critique (compliance, technical, process, business), the Enterprise Architect session you requested, and two simulation runs.</a>
-<a class="card" id="c-ea" href="#"><b>Enterprise Architect session: ADR-061 and REQ-12</b>Scanner chosen (needs your acceptance); the approval design corrected.</a>
-<a class="card" id="c-dec" href="#"><b>Founder decision record (FD-1 to FD-24)</b>Each decision with its reason and what would reopen it; reversible.</a>
+<a class="card" href="doc.html?f=strategy%2Fdma-brainstorm%2FHANDOVER-TO-PLATFORM-IT-EXPERT.md" style="border-color:#facc15"><b>★ Handover to the Platform IT Expert</b>Fixed decisions, the eight contracts, how to work, when to stop, what blocks production.</a>
+<a class="card" id="c-ea" href="#"><b>Enterprise Architect sessions</b>The scanner and approval design (ADR-061), the seven ADRs of batch 2, and batch 3 (ADR-069 to ADR-071, twelve decisions).</a>
+<a class="card" id="c-dec" href="#"><b>Founder decision record (FD-1 to FD-34)</b>Each decision with its reason and what would reopen it; FD-26 to FD-34 were taken in your role on 10 Dec and wait for your confirmation.</a>
 <a class="card" href="sa-analysis.html"><b>Analysis</b>Findings against the repository, group readiness, which ADRs overlap, and the recommended order for the group designs.</a>
 <a class="card" href="sa-plan.html"><b>Plan, pull requests and pending tasks</b>The five deliverables, every request to the Enterprise Architect, pull request mapping and pending tasks.</a>
 <a class="card" id="c-ref" href="#"><b>Reference: DMA and platform mesh</b>The promoted rules, group table, envelope, error vocabulary and gateway rules (candidate).</a>
-<a class="card" id="c-req" href="#"><b>ADR requests REQ-01 to REQ-09</b>What the Enterprise Architect has to decide, with options and a recommendation each.</a>
+<a class="card" id="c-req" href="#"><b>ADR requests REQ-01 to REQ-14</b>What the Enterprise Architect had to decide, with options and a recommendation each; REQ-01 to REQ-04, REQ-06, REQ-07, REQ-11 and REQ-14 are answered by ADR-062 to ADR-070.</a>
 <a class="card" id="c-ho" href="#"><b>Handover from the Enterprise Architect</b>The note this work started from: fixed decisions D1 to D15, what to promote, stop conditions.</a>
-<a class="card" href="api-mesh-blueprint.html"><b>EA: API mesh blueprint</b>The 14 groups and 11 rules the solution design decomposes.</a>
+<a class="card" href="api-mesh-blueprint.html"><b>EA: API mesh blueprint</b>The 14 groups and 11 rules the solution design decomposes (a fifteenth group, the conversation layer, was added on 10 Dec).</a>
 </div>
 <h2 class="sh">Enterprise architecture outcomes and the solution artifacts that answer them</h2>
 <p class="lead">Each row is one outcome from the Enterprise Architect pages. Left: where it lives on this hub. Right: the solution artifact, the deliverable that completes it (D1 to D5), and what is still open.</p>
@@ -54,7 +55,7 @@
 <script>
 $('nav').innerHTML=nav('solution-architecture.html');
 $('asof').textContent=$('asof2').textContent=SA.asOf;
-$('c-ref').href=docHref('ref');$('c-req').href=docHref('req');$('c-ho').href=docHref('handover');$('c-ea').href=docHref('eadec');$('c-dec').href=docHref('decisions');
+$('c-ref').href=docHref('ref');$('c-req').href=docHref('req');$('c-ho').href=docHref('handover');$('c-ea').href=docHref('ea3');$('c-dec').href=docHref('decisions');
 const cnt=(arr,s)=>arr.filter(x=>x.st===s).length;
 $('kpis').innerHTML=[
  [SA.EA_OUTCOMES.length,'EA outcomes mapped'],

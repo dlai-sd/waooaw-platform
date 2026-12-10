@@ -559,4 +559,25 @@ Object.assign(SA.DOCS,{
   {id:'T14d', t:'Security Architect view on the fetch worker authentication; Enterprise Architect appends the ADR-015 amendment note', who:'Security Architect, Enterprise Architect', st:'plan', by:'', deliv:'D5'}
  ]);
 })();
+
+/* ==== Page audit, 10 Dec 2026 (after #717 merged): outcome texts, pull requests, titles ==== */
+(function(){
+ const e=Object.fromEntries(SA.EA_OUTCOMES.map(x=>[x.id,x]));
+ Object.assign(e.E2,{gap:'Accepted by you (FD-1). ADR-062 and ADR-070 (the conversation layer) record it; ADR-062 awaits the Enterprise Architect\u2019s \u201cAccepted\u201d.'});
+ Object.assign(e.E3,{gap:'Written. ADR-063, ADR-066, ADR-067 and ADR-069 answer REQ-02, REQ-04, REQ-06 and the executors; the Enterprise Architect records the first four as Accepted.'});
+ Object.assign(e.E4,{gap:'Written. ADR-068 answers REQ-07; consent is an interim rule (FD-34) until counsel answers; no real channel exists yet.'});
+ Object.assign(e.E5,{gap:'Written for all 15 groups, all 42 skills and 5 executors (14 mesh packs, 7 skill packs, 1 executors pack).'});
+ Object.assign(e.E6,{gap:'Decided: keep the floor, pilot without a price (FD-16). The Business Architect\u2019s check: the floor is not met at the candidate prices; only Winner at \u20B93,999 with media metered reaches it. Your choice: lower fixed cost, meter media, or higher prices after the pilot.'});
+ Object.assign(e.E8,{gap:'Replay tests read fixtures extracted from the pages (first story of WC-212); pilot numbers are still placeholders.'});
+ Object.assign(e.E10,{sa:[['decisions','Decision record FD-1 to FD-34'],['req','REQ-05']], gap:'All your decisions are carried; FD-2 on the boost is settled as one wallet model (FD-27) pending your confirmation and counsel.'});
+ SA.DOCS.decisions.t='Founder decision record (FD-1 to FD-34; FD-26 to FD-34 taken in your role)';
+ SA.DOCS.req.t='ADR requests REQ-01 to REQ-14 to the Enterprise Architect';
+ SA.PRS=[
+  {n:'714', title:'Record the DMA brainstorm and the solution architect handover (WC-206)', st:'done', date:'9 Dec 2026', office:'Enterprise Architect', maps:'All EA outcomes E1 to E12'},
+  {n:'715', title:'Publish the DMA working papers from the blog (WC-207)', st:'done', date:'10 Dec 2026', office:'Platform IT Expert', maps:'Visibility of every EA page'},
+  {n:'716', title:'Promote the DMA mesh and raise ADR requests (WC-208)', st:'done', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1', note:'Merged.'},
+  {n:'717', title:'Solution architecture pages, 14 build packs, 3 skill packs, 8 work contracts, ADR-061 to ADR-068, the handover (WC-209 to WC-211)', st:'done', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1 to D5', note:'Merged by you at 08:19 UTC.'},
+  {n:'718', title:'The remaining 23 skill packs, the executors pack, the architect decisions (ADR-069 to ADR-071), the re-cut contracts and the decisions page (WC-211)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D2 to D5', note:'Open. Merging it also lands these pages on the Demo portal.'}
+ ];
+})();
 SA.asOf='10 Dec 2026, after the work contracts and the architect decisions';

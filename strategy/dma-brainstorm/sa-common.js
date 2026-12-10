@@ -9,7 +9,7 @@ const prLink=n=>/^\d+$/.test(n)?'<a href="https://github.com/dlai-sd/waooaw-plat
 const reqLink=r=>'<a href="'+docHref('req')+'">'+r+'</a>';
 // Same rule as api-mesh-blueprint.html: every skill uses A, B, D and L; the rest follow each skill's services.
 const SVC2API={conn:['H'],cons:['I'],lang:[],appr:['F'],sched:['K'],media:['E'],obs:['C'],asset:['B'],bench:['B','L'],notify:['N'],credit:['M'],policy:['I'],inbox:['J']};
-const ALWAYS=['A','B','D','L'];
+const ALWAYS=['A','B','D','L','O'];
 const G_SKILLS=['4','5','7','7b','11','6','P5','15','16','2','LDS','AVL','P7','PR','P8'];
 const skillsFor=a=>INV.filter(r=>ALWAYS.includes(a)||(USES[r[0]]||[]).some(s=>(SVC2API[s]||[]).includes(a))||(a==='G'&&G_SKILLS.includes(r[0]))).map(r=>r[0]);
 const groupsForSkills=ids=>[...new Set(ids.flatMap(id=>Object.keys(SVC2API).flatMap(k=>(USES[id]||[]).includes(k)?SVC2API[k]:[])).concat(ALWAYS,G_SKILLS.some(s=>ids.includes(s))?['G']:[]))].sort();
