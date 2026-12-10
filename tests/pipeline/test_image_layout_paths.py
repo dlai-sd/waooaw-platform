@@ -28,6 +28,12 @@ ALLOWED = {
         "resolves to /app, where the Dockerfile copies the contracts (checked by "
         "test_the_digital_marketing_image_copies_the_contracts_its_module_reads)"
     ),
+    "digital-marketing-agent/digital_marketing/skill_manifest.py": (
+        "resolves to /app, where the Dockerfile copies the contracts beside digital_marketing (WC-212)"
+    ),
+    "digital-marketing-agent/digital_marketing/tool_loop.py": (
+        "resolves to /app, where the Dockerfile copies the contracts beside digital_marketing (WC-212)"
+    ),
 }
 
 

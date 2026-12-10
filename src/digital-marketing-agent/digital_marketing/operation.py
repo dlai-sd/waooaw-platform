@@ -592,18 +592,18 @@ def enrichment_start(payload: dict[str, Any], request: Any) -> dict[str, Any] | 
         raise SkillInputDenied("DMA_ENRICHMENT_INPUT_INVALID")
     requests = [request("context.read", {"kinds": ["facts"]}, "none", "what the owner has said", False, "c")]
     plan = []
-    for index, item in enumerate(observations, 1):
-        if not isinstance(item, dict) or item.get("source") not in OBSERVATION_BASIS:
+    for index, observation in enumerate(observations, 1):
+        if not isinstance(observation, dict) or observation.get("source") not in OBSERVATION_BASIS:
             raise SkillInputDenied("DMA_ENRICHMENT_SOURCE_FORBIDDEN")
-        question, target = item.get("question"), item.get("target")
+        question, target = observation.get("question"), observation.get("target")
         if not isinstance(question, str) or not _QUESTION.fullmatch(question) or not isinstance(target, dict) or len(target) > 4:
             raise SkillInputDenied("DMA_ENRICHMENT_INPUT_INVALID")
-        args: dict[str, Any] = {"source": item["source"], "target": target, "question": question, "purpose": purpose}
+        args: dict[str, Any] = {"source": observation["source"], "target": target, "question": question, "purpose": purpose}
         for optional in ("window", "freshness"):
-            if optional in item:
-                args[optional] = item[optional]
-        requests.append(request("observe.read", args, "read", f"read {item['source']}", False, f"o{index}"))
-        plan.append({"id": requests[-1]["id"], "source": item["source"], "question": question})
+            if optional in observation:
+                args[optional] = observation[optional]
+        requests.append(request("observe.read", args, "read", f"read {observation['source']}", False, f"o{index}"))
+        plan.append({"id": requests[-1]["id"], "source": observation["source"], "question": question})
     return {"state": {"op": "PUBLIC_ENRICHMENT", "contextId": requests[0]["id"], "plan": plan}, "tool_requests": requests}
 
 

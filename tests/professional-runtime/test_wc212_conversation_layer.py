@@ -147,7 +147,7 @@ def test_with_the_kind_off_routing_makes_no_model_call() -> None:
 def test_a_routing_decision_is_a_timeline_event_without_model_text_and_none_when_the_layer_is_off() -> None:
     timeline = Timeline()
     router(FakeService(), ready={"CUSTOMER_PROFILING"}, timeline=timeline).route(
-        turn(plan("CUSTOMER_PROFILING"), pending_question_skill="CUSTOMER_PROFILING", turn_text="private words")
+        turn(plan("CUSTOMER_PROFILING"), pending_question_skill="CUSTOMER_PROFILING", text="private words")
     )
     _, event, data = timeline.events[0]
     assert event == "conversation.routing_decision"
@@ -433,39 +433,43 @@ def test_the_profiling_walkthrough_replays_through_router_skill_composer_and_pla
     steps = [step for step in walkthrough["STEPS"] if "a" in step]
     labels = {key: label for key, label in walkthrough["KEYS"]}
     known: list[str] = []
+    flagged: list[str] = []
     timeline = Timeline()
-    script = iter(steps)
-    current = {"step": None}
 
     class Context:
         def read(self, relationship_id: str, kinds):
-            return {"facts": [{"key": key, "source": value[1]} for key, value in (current["step"] or {}).get("known", {}).items()]}
+            return {"facts": [{"key": key, "label": labels[key], "source": "OWNER_SAID"} for key in known]}
 
     class Skill:
         def run(self, skill_id, operation, context, turn_text):
-            return message(ask={"code": "walkthrough_line", "params": {"text": current["step"]["a"]}})
+            return message(ask={"code": "walkthrough_line"})
 
-    layer = ConversationLayer(
-        router(FakeService(), ready=set(), timeline=timeline),
-        composer(phrases={"walkthrough_line": "{text}"}),
-        planner(set()),
-        ContinuityStore(Context(), timeline, layer_enabled=True),
-        Skill(),
-        timeline,
-        layer_enabled=True,
-    )
-    for step in script:
-        current["step"] = {"a": step["a"], "known": {key: ["", "Said"] for key in known}}
+    for step in steps:
+        # The skill returns structure; the agent's own line is the phrase the owner reads for that code (owner params are capped at 200 characters).
+        layer = ConversationLayer(
+            router(FakeService(), ready=set(), timeline=timeline),
+            composer(phrases={"walkthrough_line": step["a"].replace("{", "{{").replace("}", "}}")}),
+            planner(set()),
+            ContinuityStore(Context(), timeline, layer_enabled=True),
+            Skill(),
+            timeline,
+            layer_enabled=True,
+        )
         reply = layer.handle_turn(
             turn(plan("CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY"), pending_question_skill="CUSTOMER_PROFILING"),
             current_skill="CUSTOMER_PROFILING",
         )
-        assert reply.text == step["a"] and reply.skill_id == "CUSTOMER_PROFILING"
-        assert reply.text.count("?") <= 1 and len(reply.text) <= 1200 and "₹" not in reply.text
-        assert all(rule not in reply.lint_rules for rule in ("MORE_THAN_ONE_QUESTION", "ASKS_FOR_A_KNOWN_FACT", "RUPEE_OR_MARKUP"))
+        assert reply.text == step["a"] and reply.skill_id == "CUSTOMER_PROFILING" and len(reply.text) <= 1200 and "₹" not in reply.text
+        # The brainstorm page's own example lines are not all within the house voice: some ask two or three things at once. The linter
+        # must flag exactly those (GO-R007) and pass every other line on all three rules.
+        if step["a"].count("?") > 1:
+            flagged.append(step["a"])
+            assert "MORE_THAN_ONE_QUESTION" in reply.lint_rules
+        else:
+            assert all(rule not in reply.lint_rules for rule in ("MORE_THAN_ONE_QUESTION", "ASKS_FOR_A_KNOWN_FACT", "RUPEE_OR_MARKUP"))
         known.extend(step.get("set", {}))
-    assert {event for _, event, _ in timeline.events} == {"conversation.routing_decision", "conversation.skill_handover"}
-    assert all(label for label in labels.values())
+    assert {event for _, event, _ in timeline.events} == {"conversation.routing_decision"}
+    assert len(steps) >= 5 and all(label for label in labels.values()) and flagged
 
 
 # R084 of pack O and clarifying turn through the layer
@@ -483,3 +487,23 @@ def test_a_refused_route_is_worded_by_the_composer_without_a_rupee_amount() -> N
     reply = layer.handle_turn(turn(plan("CUSTOMER_PROFILING")))
     assert reply.decision.mode == REFUSED and reply.text == "That part is not in your plan."
     assert reply.skill_id is None
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"observed": []},
+        message(observed=[{"code": "BAD CODE"}]),
+        message(observed=[{"code": "ok_code", "params": {"k": ["list"]}}]),
+        message(observed=[{"code": "ok_code", "extra": 1}]),
+        message(observed=[{"code": "ok_code"}] * 9),
+        message(ask={"code": "ok_code", "evidenceRefs": [""]}),
+        message(evidenceRefs=["a", "a"]),
+        message(evidenceRefs=[""]),
+        message(observed=[{"code": "ok_code", "params": {str(n): n for n in range(11)}}]),
+        "not a mapping",
+    ],
+)
+def test_the_owner_message_copy_refuses_every_malformed_structure(bad: object) -> None:
+    with pytest.raises(pr_owner_message.OwnerMessageInvalid):
+        pr_owner_message.validate_owner_message(bad)

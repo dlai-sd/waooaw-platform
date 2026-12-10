@@ -82,10 +82,16 @@ public sealed class PromptComposer(IPromptLayerStore store)
 {
     public async Task<ComposedPrompt> ComposeAsync(PromptLayerPins pins, CancellationToken ct)
     {
-        var l1 = await store.CurrentPublishedAsync("L1", ct) ?? throw new PromptLayerException(PromptLayerRules.Unknown);
-        var l2 = await store.CurrentPublishedAsync("L2", ct) ?? throw new PromptLayerException(PromptLayerRules.Unknown);
+        var l1 =
+            await store.CurrentPublishedAsync("L1", ct)
+            ?? throw new PromptLayerException(PromptLayerRules.Unknown);
+        var l2 =
+            await store.CurrentPublishedAsync("L2", ct)
+            ?? throw new PromptLayerException(PromptLayerRules.Unknown);
         // A skill image cannot pin a weaker house rule: an echo that differs is refused (GD-R014).
-        if ((pins.L1 is not null && pins.L1 != l1.Pin) || (pins.L2 is not null && pins.L2 != l2.Pin))
+        if (
+            (pins.L1 is not null && pins.L1 != l1.Pin) || (pins.L2 is not null && pins.L2 != l2.Pin)
+        )
             throw new PromptLayerException(PromptLayerRules.Unknown);
         var l3 = await PinnedAsync(pins.L3, "L3", ct);
         var l4 = await PinnedAsync(pins.L4, "L4", ct);
@@ -99,7 +105,12 @@ public sealed class PromptComposer(IPromptLayerStore store)
     }
 
     /// <summary>The conversation layer: L4 is <c>conversation.route@v</c> or <c>conversation.compose@v</c> from the pinned conversation layer version.</summary>
-    public Task<ComposedPrompt> ComposeConversationAsync(string purpose, int conversationLayerVersion, string domainLayerPin, CancellationToken ct)
+    public Task<ComposedPrompt> ComposeConversationAsync(
+        string purpose,
+        int conversationLayerVersion,
+        string domainLayerPin,
+        CancellationToken ct
+    )
     {
         var name = purpose switch
         {
@@ -107,7 +118,10 @@ public sealed class PromptComposer(IPromptLayerStore store)
             "COMPOSE" => PromptLayerRules.ConversationCompose,
             _ => throw new PromptLayerException(PromptLayerRules.Unknown),
         };
-        return ComposeAsync(new PromptLayerPins(null, null, domainLayerPin, $"{name}@{conversationLayerVersion}"), ct);
+        return ComposeAsync(
+            new PromptLayerPins(null, null, domainLayerPin, $"{name}@{conversationLayerVersion}"),
+            ct
+        );
     }
 
     private async Task<PromptLayer> PinnedAsync(string pin, string layer, CancellationToken ct)
@@ -123,12 +137,27 @@ public sealed class PromptComposer(IPromptLayerStore store)
 /// <summary>Publish, retire and release. The Founder-only rule is enforced by the controller that calls this service.</summary>
 public sealed class PromptLayerService(IPromptLayerStore store)
 {
-    public async Task<PromptLayer> DraftAsync(string layer, string name, string text, string owner, CancellationToken ct)
+    public async Task<PromptLayer> DraftAsync(
+        string layer,
+        string name,
+        string text,
+        string owner,
+        CancellationToken ct
+    )
     {
         if (PromptLayerRules.LooksLikeACredential(text))
             throw new PromptLayerException(PromptLayerRules.CredentialLooking);
         var version = await store.NextVersionAsync(name, ct);
-        var created = new PromptLayer(Guid.NewGuid(), layer, name, version, text, PromptLayerRules.Digest(text), "DRAFT", owner);
+        var created = new PromptLayer(
+            Guid.NewGuid(),
+            layer,
+            name,
+            version,
+            text,
+            PromptLayerRules.Digest(text),
+            "DRAFT",
+            owner
+        );
         await store.AddDraftAsync(created, ct);
         return created;
     }
@@ -137,7 +166,11 @@ public sealed class PromptLayerService(IPromptLayerStore store)
     /// A layer is published only after its replay set passed (ADR-064 section 4). The conversation layers and every L1 and L2
     /// change are gated the same way; a failing report blocks the publish and nothing moves.
     /// </summary>
-    public async Task<PromptLayer> PublishAsync(Guid layerId, ReplayReport report, CancellationToken ct)
+    public async Task<PromptLayer> PublishAsync(
+        Guid layerId,
+        ReplayReport report,
+        CancellationToken ct
+    )
     {
         if (!report.Passed)
             throw new PromptLayerException(PromptLayerRules.ReplayNotPassed);
@@ -146,5 +179,6 @@ public sealed class PromptLayerService(IPromptLayerStore store)
         return (await store.FindByIdAsync(layerId, ct))!;
     }
 
-    public Task RetireAsync(Guid layerId, CancellationToken ct) => store.MarkRetiredAsync(layerId, ct);
+    public Task RetireAsync(Guid layerId, CancellationToken ct) =>
+        store.MarkRetiredAsync(layerId, ct);
 }

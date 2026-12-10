@@ -27,7 +27,7 @@ def check(
 ) -> LadderVerdict:
     """A pure function over artifact states, run before any reserve. ``approved`` says whether the platform holds that artifact as approved for this relationship.
 
-    An id typed by DMA is only a claim: it counts when the platform confirms it. The ceilings of an item and of a month are
+    An id typed by a skill is only a claim: it counts when the platform confirms it. The ceilings of an item and of a month are
     WBE's to enforce atomically in reserve; they are read from the Pricing records and are not decided here.
     """
     if not ladder:

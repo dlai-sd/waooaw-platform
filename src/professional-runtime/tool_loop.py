@@ -302,7 +302,7 @@ class ToolLoopOrchestrator:
             return ToolOutcome.refused("tool_not_available")
         try:
             outcome = handler.handle(context, request)
-        except Exception:  # a handler failure is a result DMA can read, never an unhandled error in the loop
+        except Exception:  # a handler failure is a result the skill can read, never an unhandled error in the loop
             return ToolOutcome(status="FAILED", error_code="tool_failed")
         return outcome
 

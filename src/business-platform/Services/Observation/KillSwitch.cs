@@ -4,7 +4,15 @@ using Npgsql;
 
 namespace Waooaw.BusinessPlatform.Services.Observation;
 
-public sealed record KillSwitchChange(string SkillId, Guid? RelationshipId, bool Held, string Reason, string ChangedBy, Guid EvidenceId, DateTimeOffset ChangedAt);
+public sealed record KillSwitchChange(
+    string SkillId,
+    Guid? RelationshipId,
+    bool Held,
+    string Reason,
+    string ChangedBy,
+    Guid EvidenceId,
+    DateTimeOffset ChangedAt
+);
 
 public interface IKillSwitchStore
 {
@@ -15,7 +23,14 @@ public interface IKillSwitchStore
 /// <summary>Records the constitutional evidence of one toggle and returns its id. A toggle without evidence is not made.</summary>
 public interface IKillSwitchEvidence
 {
-    Task<Guid> RecordAsync(string subject, string skillId, Guid? relationshipId, bool held, string reason, CancellationToken ct);
+    Task<Guid> RecordAsync(
+        string subject,
+        string skillId,
+        Guid? relationshipId,
+        bool held,
+        string reason,
+        CancellationToken ct
+    );
 }
 
 public sealed class KillSwitchEvidenceUnavailableException : Exception;
@@ -23,8 +38,14 @@ public sealed class KillSwitchEvidenceUnavailableException : Exception;
 /// <summary>Until the Constitutional Engine call is wired for this action, no toggle can be recorded: the switch is never changed without evidence.</summary>
 public sealed class UnconfiguredKillSwitchEvidence : IKillSwitchEvidence
 {
-    public Task<Guid> RecordAsync(string subject, string skillId, Guid? relationshipId, bool held, string reason, CancellationToken ct) =>
-        Task.FromException<Guid>(new KillSwitchEvidenceUnavailableException());
+    public Task<Guid> RecordAsync(
+        string subject,
+        string skillId,
+        Guid? relationshipId,
+        bool held,
+        string reason,
+        CancellationToken ct
+    ) => Task.FromException<Guid>(new KillSwitchEvidenceUnavailableException());
 }
 
 public sealed class PostgresKillSwitchStore(string connectionString) : IKillSwitchStore
@@ -35,7 +56,8 @@ public sealed class PostgresKillSwitchStore(string connectionString) : IKillSwit
         await connection.OpenAsync(ct);
         await using var command = new NpgsqlCommand(
             "INSERT INTO business.skill_kill_switch_events (skill_id, relationship_id, held, reason, changed_by, evidence_id, changed_at) VALUES (@s,@r,@h,@why,@by,@e,@at)",
-            connection);
+            connection
+        );
         command.Parameters.AddWithValue("s", change.SkillId);
         command.Parameters.AddWithValue("r", (object?)change.RelationshipId ?? DBNull.Value);
         command.Parameters.AddWithValue("h", change.Held);
@@ -50,28 +72,60 @@ public sealed class PostgresKillSwitchStore(string connectionString) : IKillSwit
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand("SELECT business.skill_is_held(@s, @r)", connection);
+        await using var command = new NpgsqlCommand(
+            "SELECT business.skill_is_held(@s, @r)",
+            connection
+        );
         command.Parameters.AddWithValue("s", skillId);
         command.Parameters.AddWithValue("r", relationshipId);
         return (bool)(await command.ExecuteScalarAsync(ct))!;
     }
 }
 
-public sealed class KillSwitchService(IKillSwitchStore store, IKillSwitchEvidence evidence, TimeProvider clock)
+public sealed class KillSwitchService(
+    IKillSwitchStore store,
+    IKillSwitchEvidence evidence,
+    TimeProvider clock
+)
 {
-    private static readonly System.Text.RegularExpressions.Regex SkillIdPattern = new("^[A-Z][A-Z0-9_]{2,63}$");
+    private static readonly System.Text.RegularExpressions.Regex SkillIdPattern = new(
+        "^[A-Z][A-Z0-9_]{2,63}$"
+    );
 
     /// <summary>Evidence first, then the event. If the evidence cannot be recorded, the switch does not change.</summary>
-    public async Task<KillSwitchChange> SetAsync(string founder, string skillId, Guid? relationshipId, bool held, string reason, CancellationToken ct)
+    public async Task<KillSwitchChange> SetAsync(
+        string founder,
+        string skillId,
+        Guid? relationshipId,
+        bool held,
+        string reason,
+        CancellationToken ct
+    )
     {
         if (!SkillIdPattern.IsMatch(skillId) || reason.Trim().Length is < 3 or > 300)
             throw new ArgumentException("kill_switch_invalid");
-        var evidenceId = await evidence.RecordAsync(founder, skillId, relationshipId, held, reason.Trim(), ct);
-        var change = new KillSwitchChange(skillId, relationshipId, held, reason.Trim(), founder, evidenceId, clock.GetUtcNow());
+        var evidenceId = await evidence.RecordAsync(
+            founder,
+            skillId,
+            relationshipId,
+            held,
+            reason.Trim(),
+            ct
+        );
+        var change = new KillSwitchChange(
+            skillId,
+            relationshipId,
+            held,
+            reason.Trim(),
+            founder,
+            evidenceId,
+            clock.GetUtcNow()
+        );
         await store.AppendAsync(change, ct);
         return change;
     }
 
     /// <summary>What Professional Runtime reads. A read that fails is an error, never "not held": the caller fails closed.</summary>
-    public Task<bool> HeldAsync(string skillId, Guid relationshipId, CancellationToken ct) => store.IsHeldAsync(skillId, relationshipId, ct);
+    public Task<bool> HeldAsync(string skillId, Guid relationshipId, CancellationToken ct) =>
+        store.IsHeldAsync(skillId, relationshipId, ct);
 }

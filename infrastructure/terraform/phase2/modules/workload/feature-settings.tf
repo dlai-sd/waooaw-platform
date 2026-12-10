@@ -169,21 +169,21 @@ locals {
         EmploymentReadiness__ProfessionalRuntimeUrl           = local.service_urls.professional_runtime
         EmploymentReadiness__AiRuntimeUrl                     = local.service_urls.ai_runtime
         EmploymentReadiness__DomainAdapterUrl                 = local.service_urls.dma_adapter
-        Dma__SkillCompletionEnabled                           = tostring(var.feature_settings.dma_skill_completion_enabled)
-        Dma__CreditEstimateEnabled                            = tostring(var.feature_settings.dma_credit_estimate_enabled)
-        Dma__ReservationExpiryEnabled                         = tostring(var.feature_settings.dma_reservation_expiry_enabled)
-        Dma__ObservationSources                               = jsonencode(var.feature_settings.dma_observation_sources)
-        Dma__ContextReadEnabled                               = tostring(var.feature_settings.dma_context_read_enabled)
-        Dma__ImprovementLedgerEnabled                         = tostring(var.feature_settings.dma_improvement_ledger_enabled)
-        Dma__ApprovalExpiryEnabled                            = tostring(var.feature_settings.dma_approval_expiry_enabled)
-        Dma__ApprovalWindowHours                              = tostring(var.feature_settings.dma_approval_window_hours)
-        Dma__ConnectionEventsEnabled                          = tostring(var.feature_settings.dma_connection_events_enabled)
-        Dma__AgentDeclaredAlertsEnabled                       = tostring(var.feature_settings.dma_agent_declared_alerts_enabled)
-        Dma__InstagramPublishEnabled                          = tostring(var.feature_settings.dma_instagram_publish_enabled)
-        Dma__MediaUploadsEnabled                              = tostring(var.feature_settings.dma_media_uploads_enabled)
-        Dma__InboxEnabled                                     = tostring(var.feature_settings.dma_inbox_enabled)
-        Dma__ConversationLayerEnabled                         = tostring(var.feature_settings.dma_conversation_layer_enabled)
-        Dma__Languages                                        = jsonencode(var.feature_settings.dma_languages)
+        SkillEngine__SkillCompletionEnabled                   = tostring(var.feature_settings.dma_skill_completion_enabled)
+        SkillEngine__CreditEstimateEnabled                    = tostring(var.feature_settings.dma_credit_estimate_enabled)
+        SkillEngine__ReservationExpiryEnabled                 = tostring(var.feature_settings.dma_reservation_expiry_enabled)
+        SkillEngine__ObservationSources                       = jsonencode(var.feature_settings.dma_observation_sources)
+        SkillEngine__ContextReadEnabled                       = tostring(var.feature_settings.dma_context_read_enabled)
+        SkillEngine__ImprovementLedgerEnabled                 = tostring(var.feature_settings.dma_improvement_ledger_enabled)
+        SkillEngine__ApprovalExpiryEnabled                    = tostring(var.feature_settings.dma_approval_expiry_enabled)
+        SkillEngine__ApprovalWindowHours                      = tostring(var.feature_settings.dma_approval_window_hours)
+        SkillEngine__ConnectionEventsEnabled                  = tostring(var.feature_settings.dma_connection_events_enabled)
+        SkillEngine__AgentDeclaredAlertsEnabled               = tostring(var.feature_settings.dma_agent_declared_alerts_enabled)
+        SkillEngine__InstagramPublishEnabled                  = tostring(var.feature_settings.dma_instagram_publish_enabled)
+        SkillEngine__MediaUploadsEnabled                      = tostring(var.feature_settings.dma_media_uploads_enabled)
+        SkillEngine__InboxEnabled                             = tostring(var.feature_settings.dma_inbox_enabled)
+        SkillEngine__ConversationLayerEnabled                 = tostring(var.feature_settings.dma_conversation_layer_enabled)
+        SkillEngine__Languages                                = jsonencode(var.feature_settings.dma_languages)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(

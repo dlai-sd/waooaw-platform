@@ -3,9 +3,8 @@
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using Waooaw.BusinessPlatform.Services.PlatformAccess;
 
-namespace Waooaw.BusinessPlatform.Controllers;
+namespace Waooaw.BusinessPlatform.Services.PlatformAccess;
 
 /// <summary>Founder-only gate and RFC 7807 problems shared by the WC-212 admin controllers (prompt layers, kill switch).</summary>
 public static class FounderAdminGate
@@ -15,21 +14,41 @@ public static class FounderAdminGate
     {
         var subject = Subject(user);
         if (user.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(subject))
-            return Problem(401, $"{codePrefix}_FORBIDDEN", "A signed-in administrator is required.");
+            return Problem(
+                401,
+                $"{codePrefix}_FORBIDDEN",
+                "A signed-in administrator is required."
+            );
         if (!IsFounder(user))
-            return Problem(403, $"{codePrefix}_FORBIDDEN", "Only the Founder may use this operation.");
+            return Problem(
+                403,
+                $"{codePrefix}_FORBIDDEN",
+                "Only the Founder may use this operation."
+            );
         if (write && !PlatformRoles.HasStepUp(user, DateTimeOffset.UtcNow))
-            return Problem(403, $"{codePrefix}_STEP_UP_REQUIRED", "This operation needs a fresh step-up authentication.");
+            return Problem(
+                403,
+                $"{codePrefix}_STEP_UP_REQUIRED",
+                "This operation needs a fresh step-up authentication."
+            );
         return null;
     }
 
     public static string? Subject(ClaimsPrincipal user) =>
-        user.FindFirstValue("participant_id") ?? user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+        user.FindFirstValue("participant_id")
+        ?? user.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? user.FindFirstValue("sub");
 
     private static bool IsFounder(ClaimsPrincipal user) =>
         user.IsInRole(PlatformRoles.Founder)
         || user.Claims.Where(claim => claim.Type is ClaimTypes.Role or "role" or "participant_role")
-            .Any(claim => string.Equals(claim.Value, PlatformRoles.Founder, StringComparison.OrdinalIgnoreCase));
+            .Any(claim =>
+                string.Equals(
+                    claim.Value,
+                    PlatformRoles.Founder,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
 
     public static IActionResult Problem(int status, string code, string detail)
     {

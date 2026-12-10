@@ -322,7 +322,7 @@ def test_youtube_and_places_adapters_tag_and_cap_their_facts() -> None:
             return {}
 
     places = PlacesAdapter(Pl()).read(ObservationRequest("google.place_public", {"placeId": "p"}, "rating", "customer_profiling", "r", target_class=OWN_CLASS))
-    reviews = [fact for fact in places.facts if fact.key.startswith("review_")]
+    reviews = [fact for fact in places.facts if fact.key.startswith("review_") and fact.key != "review_count"]
     assert len(reviews) == 5 and all(f.quoted and "google_derived" in f.tags for f in reviews) and "Reviews beyond the latest five are not returned" in places.limitations
 
 
@@ -352,3 +352,65 @@ def test_profiling_replay_public_presence_feeds_enrichment_with_the_said_and_obs
     both = [proposal for proposal in output["proposals"] if proposal["payload"]["type"] == "SAID_VS_OBSERVED"]
     assert len(both) == 1 and both[0]["payload"]["said"]["value"] == "weekly" and both[0]["payload"]["observed"]["value"]["posts_in_window"] == 3
     assert output["sideEffects"] == []
+
+
+# --- the worker client, the executor and the gateway bridge ---------------------------------------------------------------------
+def test_the_fetch_client_signs_a_short_token_and_returns_facts_only() -> None:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from observation.fetch_client import FetchWorkerClient
+
+    class Response:
+        def __init__(self, status: int, body: dict) -> None:
+            self.status_code, self._body = status, body
+
+        def json(self) -> dict:
+            return self._body
+
+    class Transport:
+        def __init__(self, response: Response) -> None:
+            self.response, self.posts = response, []
+
+        def post(self, url: str, json: dict, headers: dict, timeout: float) -> Response:
+            self.posts.append((url, json, headers))
+            return self.response
+
+    key = Ed25519PrivateKey.generate()
+    good = Transport(Response(200, {"status": "ok", "facts": [{"key": "has_title", "value": True}], "robotsBlocked": False}))
+    client = FetchWorkerClient("https://worker.invalid/", key, "demo", good, clock=lambda: 1000.0)
+    assert client.audit("https://a.example.com/", "t", "r") == {"facts": [{"key": "has_title", "value": True}], "robots_blocked": False}
+    url, body, headers = good.posts[0]
+    assert url == "https://worker.invalid/v1/fetch" and body["robots"] is True and headers["Authorization"].startswith("Bearer ")
+    for response in (Response(500, {}), Response(200, {"status": "refused", "reason": "target_forbidden"})):
+        with pytest.raises(SourceDown):
+            FetchWorkerClient("https://worker.invalid", key, "demo", Transport(response)).audit("https://a.example.com/", "t", "r")
+    with pytest.raises(SourceDown):
+        FetchWorkerClient(None, key, "demo", Transport(Response(200, {}))).audit("https://a.example.com/", "t", "r")
+
+
+def test_the_executor_runs_only_a_registered_adapter_and_the_bridge_maps_a_gateway_error() -> None:
+    import asyncio
+
+    from observation.facts import AdapterResult
+
+    class Adapter:
+        def read(self, request: ObservationRequest) -> AdapterResult:
+            return AdapterResult("ok", [Fact("rating", 4.5, "e")], [], 1)
+
+    executor = ObservationExecutor({"google.place_public": Adapter()})
+    args = {"source": "google.place_public", "target": {}, "question": "q", "purpose": "customer_profiling", "relationshipId": "r"}
+    answer = asyncio.run(executor("observe.read", args, None, None))
+    assert answer["status"] == "ok" and answer["facts"][0].key == "rating"
+    with pytest.raises(RuntimeError):
+        asyncio.run(executor("observe.read", {**args, "source": "site.audit"}, None, None))
+    with pytest.raises(RuntimeError):
+        asyncio.run(executor("llm.complete", args, None, None))
+
+    class Failed:
+        error, result = object(), None
+
+    class Gateway:
+        async def call(self, tool_name: str, args: dict, session: object) -> object:
+            return Failed()
+
+    assert SyncGateway(Gateway(), lambda context: None).call("observe.read", args, CONTEXT)["status"] == "source_unavailable"

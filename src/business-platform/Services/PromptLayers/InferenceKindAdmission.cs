@@ -8,7 +8,14 @@ using Microsoft.Extensions.Configuration;
 
 namespace Waooaw.BusinessPlatform.Services.PromptLayers;
 
-public sealed record SkillCompletionRequestBlock(Guid InvocationId, int StepNumber, string ToolRequestId, string SkillId, string SkillVersion, string Operation);
+public sealed record SkillCompletionRequestBlock(
+    Guid InvocationId,
+    int StepNumber,
+    string ToolRequestId,
+    string SkillId,
+    string SkillVersion,
+    string Operation
+);
 
 public sealed record ConversationServiceRequestBlock(string Purpose, Guid TurnId);
 
@@ -35,12 +42,24 @@ public static partial class InferenceKindAdmission
     private static partial Regex SkillIdPattern();
 
     public static bool SkillCompletionEnabled(IConfiguration configuration) =>
-        string.Equals(configuration["Dma:SkillCompletionEnabled"], "true", StringComparison.OrdinalIgnoreCase);
+        string.Equals(
+            configuration["SkillEngine:SkillCompletionEnabled"],
+            "true",
+            StringComparison.OrdinalIgnoreCase
+        );
 
     public static bool ConversationLayerEnabled(IConfiguration configuration) =>
-        string.Equals(configuration["Dma:ConversationLayerEnabled"], "true", StringComparison.OrdinalIgnoreCase);
+        string.Equals(
+            configuration["SkillEngine:ConversationLayerEnabled"],
+            "true",
+            StringComparison.OrdinalIgnoreCase
+        );
 
-    public static Guid AdmitSkillCompletion(IConfiguration configuration, SkillCompletionRequestBlock? block, Guid? conversationId)
+    public static Guid AdmitSkillCompletion(
+        IConfiguration configuration,
+        SkillCompletionRequestBlock? block,
+        Guid? conversationId
+    )
     {
         if (!SkillCompletionEnabled(configuration))
             throw new InferenceKindRefusedException("inference_kind_disabled");
@@ -53,17 +72,25 @@ public static partial class InferenceKindAdmission
             || string.IsNullOrWhiteSpace(block.Operation)
         )
             throw new InferenceKindRefusedException("inference_binding_invalid");
-        return NameBased($"waooaw:skill-completion:{block.InvocationId:D}:{block.StepNumber}:{block.ToolRequestId}");
+        return NameBased(
+            $"waooaw:skill-completion:{block.InvocationId:D}:{block.StepNumber}:{block.ToolRequestId}"
+        );
     }
 
-    public static Guid AdmitConversationService(IConfiguration configuration, ConversationServiceRequestBlock? block, Guid? conversationId)
+    public static Guid AdmitConversationService(
+        IConfiguration configuration,
+        ConversationServiceRequestBlock? block,
+        Guid? conversationId
+    )
     {
         if (!ConversationLayerEnabled(configuration))
             throw new InferenceKindRefusedException("inference_kind_disabled");
         // A conversation service call belongs to a conversation turn: no conversation, no call (GD-R010).
         if (block is null || block.Purpose is not ("ROUTE" or "COMPOSE") || conversationId is null)
             throw new InferenceKindRefusedException("inference_binding_invalid");
-        return NameBased($"waooaw:conversation-service:{conversationId.Value:D}:{block.TurnId:D}:{block.Purpose}");
+        return NameBased(
+            $"waooaw:conversation-service:{conversationId.Value:D}:{block.TurnId:D}:{block.Purpose}"
+        );
     }
 
     /// <summary>RFC 4122 version 5 UUID in the URL namespace, equal to Python's <c>uuid5(NAMESPACE_URL, name)</c>.</summary>

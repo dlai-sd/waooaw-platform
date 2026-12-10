@@ -247,6 +247,8 @@ def test_a_step_that_would_cross_the_deadline_ends_failed() -> None:
     with pytest.raises(AdapterContractError) as error:
         looping.submit_tool_results(current, current.invocation_id, results_for(view))
     assert error.value.code == "ADAPTER_STEP_DEADLINE"
+    # Status of an expired envelope is refused by design, so read the invocation back inside the deadline.
+    clock["now"] -= timedelta(seconds=31)
     assert looping.status(current, current.invocation_id).state == InvocationState.FAILED
 
 

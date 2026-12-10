@@ -1,4 +1,4 @@
-"""Tool handlers of the tool loop: one per group, each running through the platform's own gates and never trusting DMA's hints."""
+"""Tool handlers of the tool loop: one per group, each running through the platform's own gates and never trusting the skill's hints."""
 
 # Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §6.1 (ToolHandler and the handlers of 4.3)
 # Constitutional basis: C-023, C-041, C-062
@@ -30,7 +30,7 @@ class ToolContext:
 
 @dataclass
 class ToolOutcome:
-    """What a handler returns; the orchestrator turns it into the ToolResultV1 DMA reads."""
+    """What a handler returns; the orchestrator turns it into the ToolResultV1 the skill reads."""
 
     status: str = "OK"
     data: dict[str, Any] = field(default_factory=dict)

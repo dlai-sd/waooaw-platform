@@ -720,7 +720,7 @@ class GovernedGenerationService:
         provider_started = False
         reservation_requested = False
         try:
-            binding = await self.owner.resolve(request, context, key)
+            binding = resolved = await self.owner.resolve(request, context, key)
             operation = request.operational_mandate["conversationOperation"]
             dispatch, scrubbed_classes, fallback_from = request, None, None
             if operation["kind"] in SCRUBBED_KINDS:
@@ -757,7 +757,8 @@ class GovernedGenerationService:
 
             async def authorize() -> None:
                 request.verify_binding(context, key, recovery=False)
-                if await self.owner.resolve(request, context, key) != binding:
+                # Authority is the one Business Platform resolved; a one-tier fallback binding is derived from it, not a new authority.
+                if await self.owner.resolve(request, context, key) != resolved:
                     raise ValueError("Current inference authority changed")
                 if permit is None or permit.expires_at <= datetime.now(timezone.utc):
                     raise ValueError("Dispatch permit expired")

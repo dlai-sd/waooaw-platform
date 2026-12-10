@@ -29,8 +29,7 @@ BEGIN
     RAISE EXCEPTION 'Kill switch events are append-only' USING ERRCODE = '55000';
 END $$;
 
-DROP TRIGGER IF EXISTS skill_kill_switch_append_only ON business.skill_kill_switch_events;
-CREATE TRIGGER skill_kill_switch_append_only
+CREATE OR REPLACE TRIGGER skill_kill_switch_append_only
     BEFORE UPDATE OR DELETE ON business.skill_kill_switch_events
     FOR EACH ROW EXECUTE FUNCTION business.guard_skill_kill_switch_append_only();
 

@@ -247,6 +247,8 @@ class SafeFetcher:
         addresses = self._resolver.resolve(host, min(RESOLVE_SECONDS, remaining))
         if not addresses or not all(is_public(address) for address in addresses):
             raise Refused("target_forbidden")
+        if self._clock() >= deadline:
+            raise Refused("too_slow")
         if not self._allowed_by_robots(host, path, addresses[0], deadline):
             raise Refused("robots_disallowed")
         self._pace(host)
@@ -255,6 +257,8 @@ class SafeFetcher:
         )
         if not is_public(response.peer):
             raise Refused("target_forbidden")
+        if self._clock() > deadline:
+            raise Refused("too_slow")
         if response.truncated:
             raise Refused("too_large")
         return response

@@ -49,24 +49,6 @@ BEGIN
 END
 $expiry_state$;
 
-CREATE INDEX IF NOT EXISTS offering_reservation_expiry_sweep
-    ON business.offering_component_reservations (expires_at)
-    WHERE state = 'RESERVED' AND expires_at IS NOT NULL;
-
-CREATE TABLE IF NOT EXISTS business.offering_late_settlements (
-    late_settlement_id UUID PRIMARY KEY,
-    reservation_id UUID NOT NULL UNIQUE REFERENCES business.offering_component_reservations(reservation_id),
-    tenant_id UUID NOT NULL,
-    relationship_id UUID NOT NULL,
-    component_id TEXT NOT NULL,
-    actual_units BIGINT NOT NULL CHECK (actual_units >= 0),
-    actual_raw_paise BIGINT NOT NULL CHECK (actual_raw_paise >= 0),
-    absorbed_by TEXT NOT NULL DEFAULT 'PLATFORM' CHECK (absorbed_by = 'PLATFORM'),
-    settlement_evidence_id UUID NOT NULL,
-    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-REVOKE ALL ON business.offering_late_settlements FROM PUBLIC, business_app;
-GRANT SELECT, INSERT ON business.offering_late_settlements TO wbe_app;
 
 SET LOCAL ROLE bp_owner;
 CREATE OR REPLACE FUNCTION business.guard_offering_usage_immutable() RETURNS trigger
@@ -101,3 +83,22 @@ BEGIN
     END IF;
     RETURN NEW;
 END $$;
+
+-- The schema owner creates and keeps the table (wbe_owner has no CREATE on the schema); the reservation id is unique and checked by the
+-- writer, not by a foreign key, because the schema owner holds no privilege on the reservation table. No sweep index is created for
+-- the same reason (creating one needs CREATE on the schema and ownership of the table together); the sweep reads a bounded batch.
+CREATE TABLE IF NOT EXISTS business.offering_late_settlements (
+    late_settlement_id UUID PRIMARY KEY,
+    reservation_id UUID NOT NULL UNIQUE,
+    tenant_id UUID NOT NULL,
+    relationship_id UUID NOT NULL,
+    component_id TEXT NOT NULL,
+    actual_units BIGINT NOT NULL CHECK (actual_units >= 0),
+    actual_raw_paise BIGINT NOT NULL CHECK (actual_raw_paise >= 0),
+    absorbed_by TEXT NOT NULL DEFAULT 'PLATFORM' CHECK (absorbed_by = 'PLATFORM'),
+    settlement_evidence_id UUID NOT NULL,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+REVOKE ALL ON business.offering_late_settlements FROM PUBLIC, business_app;
+GRANT SELECT, INSERT ON business.offering_late_settlements TO wbe_app;

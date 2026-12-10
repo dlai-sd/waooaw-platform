@@ -49,7 +49,8 @@ class ContinuityStore:
     def hand_over(self, relationship_id: str, from_skill: str | None, to_skill: str) -> HandOver:
         read = self._context.read(relationship_id, CONTEXT_KINDS)
         facts = read.get("facts", [])
-        topics = tuple(dict.fromkeys(humanise(str(fact["key"])) for fact in facts if "key" in fact))
+        # A fact may carry the plain label the owner knows it by; the key is only the fallback.
+        topics = tuple(dict.fromkeys(str(fact.get("label") or humanise(str(fact["key"]))) for fact in facts if "key" in fact))
         if self._layer_enabled and from_skill != to_skill:
             self._timeline.record(relationship_id, HANDOVER_EVENT, {"fromSkillId": from_skill, "toSkillId": to_skill})
         return HandOver(read, topics)

@@ -8,4 +8,4 @@ import uvicorn
 from fetch_app import build_from_environment
 
 if __name__ == "__main__":  # pragma: no cover
-    uvicorn.run(build_from_environment(), host="0.0.0.0", port=8080, access_log=False)  # noqa: S104
+    uvicorn.run(build_from_environment(), host="0.0.0.0", port=8080, access_log=False)

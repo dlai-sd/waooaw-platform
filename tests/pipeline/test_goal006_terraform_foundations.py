@@ -1836,7 +1836,7 @@ def test_provider_credential_settings_reach_business_platform_and_ai_runtime_in_
     assert "ProviderCredentials__VaultUrl = local.wid_vault_url" in contract
     assert "PROVIDER_CREDENTIALS_VAULT_URL = local.wid_vault_url" in contract
     assert 'local.provider_credentials_runtime["business-platform"])' in main
-    assert '}, local.provider_credentials_runtime["ai-runtime"])' in main
+    assert '}, local.feature_settings_runtime["ai-runtime"], local.provider_credentials_runtime["ai-runtime"])' in main
     assert "BP_BASE_URL = local.service_urls.business_platform" in main
     assert "local.provider_credentials_identity_env[each.key]" in main
     for environment in ENVIRONMENTS:

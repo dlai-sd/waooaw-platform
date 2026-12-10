@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS business.prompt_layer_replay_reports (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE business.prompt_layers OWNER TO bp_owner;
+ALTER TABLE business.prompt_layer_replay_reports OWNER TO bp_owner;
+
 CREATE OR REPLACE FUNCTION business.guard_prompt_layer_immutable() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -50,8 +53,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
-DROP TRIGGER IF EXISTS prompt_layers_immutable ON business.prompt_layers;
-CREATE TRIGGER prompt_layers_immutable
+CREATE OR REPLACE TRIGGER prompt_layers_immutable
     BEFORE UPDATE OR DELETE ON business.prompt_layers
     FOR EACH ROW EXECUTE FUNCTION business.guard_prompt_layer_immutable();
 

@@ -49,7 +49,7 @@ class GatewayPort(Protocol):  # pragma: no cover
 
 
 class SyncGateway:
-    """Runs the async ConstitutionalToolGateway for the synchronous tool loop. The session is built from the invocation, never from DMA."""
+    """Runs the async ConstitutionalToolGateway for the synchronous tool loop. The session is built from the invocation, never from the skill."""
 
     def __init__(self, gateway: Any, session: Callable[[ToolContext], Any]) -> None:
         self._gateway = gateway

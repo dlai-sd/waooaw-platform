@@ -1,4 +1,4 @@
-"""The closed OwnerMessage as Professional Runtime reads it. The DMA image has its own copy; a test keeps the two equal."""
+"""The closed OwnerMessage as Professional Runtime reads it. The skill image has its own copy; a test keeps the two equal."""
 
 # Implements: architecture/reference/components/dma-group-o-conversation-layer-build-pack.md §3 (OwnerMessage, closed schema)
 # Constitutional basis: C-049, C-062, C-063

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS business.observations (
     observation_id TEXT PRIMARY KEY CHECK (observation_id ~ '^obs_[a-z0-9]{4,40}$'),
     tenant_id UUID NOT NULL,
     relationship_id UUID NOT NULL,
-    source TEXT NOT NULL CHECK (source ~ '^[a-z_]+\.[a-z_]+$'),
+    source TEXT NOT NULL CHECK (source ~ '^[a-z_]+(\.[a-z_]+)?$'),
     target_hash TEXT NOT NULL CHECK (target_hash ~ '^[0-9a-f]{64}$'),
     purpose TEXT NOT NULL CHECK (purpose IN
         ('customer_profiling', 'competitive_intelligence', 'google_profile_skill', 'set_up_health', 'performance_review')),
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS business.observation_reads (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     relationship_id UUID NOT NULL,
-    source TEXT NOT NULL CHECK (source ~ '^[a-z_]+\.[a-z_]+$'),
+    source TEXT NOT NULL CHECK (source ~ '^[a-z_]+(\.[a-z_]+)?$'),
     month_start DATE NOT NULL,
     outcome TEXT NOT NULL CHECK (outcome IN ('OK', 'REFUSED', 'FAILED')),
     failure_code TEXT CHECK (failure_code IS NULL OR failure_code ~ '^[a-z_]{3,60}$'),

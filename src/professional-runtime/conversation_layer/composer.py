@@ -149,15 +149,16 @@ class VoiceComposer:
     def _template(self, message: Mapping[str, Any], honest_line: str | None, channel: str) -> str:
         cap = CHANNEL_CAPS.get(channel, min(CHANNEL_CAPS.values()))
         observed = [_item_text(item, self._phrases) for item in message["observed"]]
-        unknown = [_item_text(item, self._phrases) for item in message["unknown"]]
+        # An unknown with a worded phrase is a plain sentence of its own; the others are listed after "I do not know yet".
+        stated = [_item_text(item, self._phrases) for item in message["unknown"] if item["code"] in self._phrases]
+        unknown = [_item_text(item, self._phrases) for item in message["unknown"] if item["code"] not in self._phrases]
         ask, step = message["ask"], message["nextStep"]
         closing = _item_text(ask, self._phrases) if ask else (_item_text(step, self._phrases) if step else "")
-        if closing and not _is_question(closing) and ask:
-            closing = f"{closing}?"
         while True:
             parts = [honest_line] if honest_line else []
             if observed:
                 parts.append("Here is what I can see: " + "; ".join(observed) + ".")
+            parts.extend(stated)
             if unknown:
                 parts.append("I do not know yet: " + "; ".join(unknown) + ".")
             if closing:
@@ -166,7 +167,7 @@ class VoiceComposer:
             if len(text) <= cap or not (observed or unknown):
                 return text
             # Shed the lowest-priority statement first: observed facts go before unknowns, last first.
-            (observed if len(observed) > 1 or not unknown else unknown).pop()
+            (observed if observed and (len(observed) > 1 or not unknown) else unknown).pop()
 
     def customer_draft(self, proposal: Mapping[str, Any]) -> ApprovalItem:
         """A MESSAGE_REPLY or MESSAGE_OUTBOUND draft reaches the owner exactly as written, checked with the same linter."""

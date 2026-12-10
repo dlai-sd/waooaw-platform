@@ -114,7 +114,7 @@ class ObservationToolHandler:
         facts = normalise([fact for fact in answer.get("facts", []) if isinstance(fact, Fact)], limitations)
         cost = float(answer.get("costRupees", 0.0))
         reads = int(answer.get("reads", 1))
-        if status not in ("ok", "partial") or not facts and status == "ok":
+        if status not in ("ok", "partial") or (not facts and status == "ok"):
             mapped = STATUS_MAP.get(status, ("FAILED", "source_unavailable"))
             code = "retention_expired" if expired and mapped[1] == "source_unavailable" else mapped[1]
             return ToolOutcome(

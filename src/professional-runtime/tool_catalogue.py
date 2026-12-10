@@ -1,4 +1,4 @@
-"""The closed catalogue of nine tools DMA may ask Professional Runtime for, with a closed argument schema for each."""
+"""The closed catalogue of nine tools a skill may ask Professional Runtime for, with a closed argument schema for each."""
 
 # Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §4.3, §4.6 and §6.1 (ToolCatalogue)
 # Implements: adr/ADR-062-professional-runtime-sole-caller-and-adapter-tool-loop.md decisions 4 and 5
@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 # tool -> (group, cost classes the call can really have). There is no tool that writes, sends, publishes, pays or stores.
 TOOLS: dict[str, str] = {
@@ -239,7 +239,7 @@ class CatalogueEntry:
 class ToolCatalogue:
     """Validates every request against its closed schema before any handler runs; an unknown property is refused."""
 
-    entries = {tool: CatalogueEntry(tool, group) for tool, group in TOOLS.items()}
+    entries: ClassVar[dict[str, CatalogueEntry]] = {tool: CatalogueEntry(tool, group) for tool, group in TOOLS.items()}
 
     @staticmethod
     def group_of(tool: str) -> str:
@@ -262,7 +262,7 @@ class ToolCatalogue:
 
     @staticmethod
     def real_cost_class(tool: str, args: Mapping[str, Any]) -> str:
-        """The cost class Professional Runtime prices the call at, whatever DMA's hint says."""
+        """The cost class Professional Runtime prices the call at, whatever the skill's hint says."""
         if tool == "observe.read":
             return "read"
         if tool == "llm.complete":

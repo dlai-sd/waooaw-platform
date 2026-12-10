@@ -101,7 +101,7 @@ async def seed(sessions, *, granted: int = 10, price_known: bool = True) -> dict
             {"c": component, "status": "ACTIVE" if price_known else "PENDING_FOUNDER_AUTH", "authorized": now if price_known else None, "provider": provider},
         )
         await session.execute(
-            text("INSERT INTO institutional.bundle_profiles (id, agent_type, bundle_tier, display_name, thread_rations, cost_floor_paise, status, founder_authorized_at, is_active) VALUES (:id, :agent, 'T', 'test', '{}', 1, 'ACTIVE', :now, TRUE)"),
+            text("INSERT INTO institutional.bundle_profiles (id, agent_type, bundle_tier, display_name, thread_rations, cost_floor_paise, status, founder_authorized_at, is_active, agent_version) VALUES (:id, :agent, 'T', 'test', '{}', 1, 'ACTIVE', :now, TRUE, '1.0.0')"),
             {"id": bundle, "agent": f"A{uuid4().hex[:8]}", "now": now},
         )
         agent = (await session.execute(text("SELECT agent_type FROM institutional.bundle_profiles WHERE id = :id"), {"id": bundle})).scalar_one()
@@ -246,6 +246,8 @@ def test_the_trigger_allows_reserved_to_expired_and_nothing_after_it(cursor) -> 
     import psycopg2
 
     cursor.execute(EXPIRY_SQL.read_text(encoding="utf-8"))
+    # The migration runs as the table owner; the seed insert below needs the test connection's own role.
+    cursor.execute("RESET ROLE")
     cursor.execute("SET LOCAL session_replication_role = replica")
     reservation, allocation, tenant, relationship = (str(uuid4()) for _ in range(4))
     cursor.execute(

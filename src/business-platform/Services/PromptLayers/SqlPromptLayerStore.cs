@@ -6,7 +6,8 @@ using Waooaw.BusinessPlatform.Infrastructure;
 namespace Waooaw.BusinessPlatform.Services.PromptLayers;
 
 /// <summary>The layer registry on PostgreSQL. Layers are platform-wide; the table is append-only and a published text never changes.</summary>
-public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbContext> contexts) : IPromptLayerStore
+public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbContext> contexts)
+    : IPromptLayerStore
 {
     private sealed class LayerRow
     {
@@ -19,7 +20,8 @@ public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbCon
         public string Status { get; set; } = "";
         public string Owner { get; set; } = "";
 
-        public PromptLayer ToLayer() => new(LayerId, Layer, Name, Version, Text, TextDigest, Status, Owner);
+        public PromptLayer ToLayer() =>
+            new(LayerId, Layer, Name, Version, Text, TextDigest, Status, Owner);
     }
 
     private sealed class ReportRow
@@ -73,7 +75,7 @@ public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbCon
                     ORDER BY published_at DESC, version DESC LIMIT 1
                     """
                 )
-                .FirstOrDefaultAsync(ct)
+                .SingleOrDefaultAsync(ct)
         )?.ToLayer();
     }
 
@@ -81,7 +83,9 @@ public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbCon
     {
         await using var db = await contexts.CreateDbContextAsync(ct);
         var current = await db
-            .Database.SqlQuery<int>($"""SELECT COALESCE(MAX(version), 0) AS "Value" FROM business.prompt_layers WHERE name = {name}""")
+            .Database.SqlQuery<int>(
+                $"""SELECT COALESCE(MAX(version), 0) AS "Value" FROM business.prompt_layers WHERE name = {name}"""
+            )
             .SingleAsync(ct);
         return current + 1;
     }
@@ -126,7 +130,7 @@ public sealed class SqlPromptLayerStore(IDbContextFactory<ConversationStoreDbCon
                 WHERE layer_id = {layerId} ORDER BY created_at DESC LIMIT 1
                 """
             )
-            .FirstOrDefaultAsync(ct);
+            .SingleOrDefaultAsync(ct);
         return row is null ? null : new ReplayReport(row.ReportDigest, row.Passed);
     }
 

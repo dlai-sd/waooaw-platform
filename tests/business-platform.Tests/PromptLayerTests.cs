@@ -25,7 +25,9 @@ public sealed class PromptLayerTests
             Task.FromResult(Layers.LastOrDefault(l => l.Layer == layer && l.Status == "PUBLISHED"));
 
         public Task<int> NextVersionAsync(string name, CancellationToken ct) =>
-            Task.FromResult(Layers.Where(l => l.Name == name).Select(l => l.Version).DefaultIfEmpty(0).Max() + 1);
+            Task.FromResult(
+                Layers.Where(l => l.Name == name).Select(l => l.Version).DefaultIfEmpty(0).Max() + 1
+            );
 
         public Task AddDraftAsync(PromptLayer layer, CancellationToken ct)
         {
@@ -33,12 +35,19 @@ public sealed class PromptLayerTests
             return Task.CompletedTask;
         }
 
-        public Task MarkPublishedAsync(Guid layerId, CancellationToken ct) => Move(layerId, "PUBLISHED");
+        public Task MarkPublishedAsync(Guid layerId, CancellationToken ct) =>
+            Move(layerId, "PUBLISHED");
 
-        public Task MarkRetiredAsync(Guid layerId, CancellationToken ct) => Move(layerId, "RETIRED");
+        public Task MarkRetiredAsync(Guid layerId, CancellationToken ct) =>
+            Move(layerId, "RETIRED");
 
         public Task<ReplayReport?> LatestReplayAsync(Guid layerId, CancellationToken ct) =>
-            Task.FromResult(Reports.Where(r => r.Id == layerId).Select(r => (ReplayReport?)r.Report).LastOrDefault());
+            Task.FromResult(
+                Reports
+                    .Where(r => r.Id == layerId)
+                    .Select(r => (ReplayReport?)r.Report)
+                    .LastOrDefault()
+            );
 
         public Task AddReplayAsync(Guid layerId, ReplayReport report, CancellationToken ct)
         {
@@ -60,9 +69,23 @@ public sealed class PromptLayerTests
     {
         var store = new FakeStore();
         var service = new PromptLayerService(store);
-        foreach (var (layer, name) in new[] { ("L1", "house.rules"), ("L2", "tone.core"), ("L3", "domain.marketing"), ("L4", "skill.profiling") })
+        foreach (
+            var (layer, name) in new[]
+            {
+                ("L1", "house.rules"),
+                ("L2", "tone.core"),
+                ("L3", "domain.marketing"),
+                ("L4", "skill.profiling"),
+            }
+        )
         {
-            var draft = await service.DraftAsync(layer, name, $"text of {name}", "founder-1", default);
+            var draft = await service.DraftAsync(
+                layer,
+                name,
+                $"text of {name}",
+                "founder-1",
+                default
+            );
             await service.PublishAsync(draft.LayerId, Passed, default);
         }
         return (store, service);
@@ -76,9 +99,17 @@ public sealed class PromptLayerTests
         var pins = new PromptLayerPins(null, null, "domain.marketing@1", "skill.profiling@1");
 
         var first = await composer.ComposeAsync(pins, default);
-        first.PromptVersion.Should().Be("house.rules@1,tone.core@1,domain.marketing@1,skill.profiling@1");
+        first
+            .PromptVersion.Should()
+            .Be("house.rules@1,tone.core@1,domain.marketing@1,skill.profiling@1");
 
-        var second = await service.DraftAsync("L4", "skill.profiling", "text two", "founder-1", default);
+        var second = await service.DraftAsync(
+            "L4",
+            "skill.profiling",
+            "text two",
+            "founder-1",
+            default
+        );
         await service.PublishAsync(second.LayerId, Passed, default);
         var next = await composer.ComposeAsync(pins with { L4 = "skill.profiling@2" }, default);
         next.PromptDigest.Should().NotBe(first.PromptDigest);
@@ -92,8 +123,14 @@ public sealed class PromptLayerTests
     public async Task Compose_Refuses_Unknown_Or_Wrong_Layer_Pins(string l3)
     {
         var (store, _) = await SeededAsync();
-        var act = () => new PromptComposer(store).ComposeAsync(new PromptLayerPins(null, null, l3, "skill.profiling@1"), default);
-        (await act.Should().ThrowAsync<PromptLayerException>()).Which.Code.Should().Be("prompt_version_unknown");
+        var act = () =>
+            new PromptComposer(store).ComposeAsync(
+                new PromptLayerPins(null, null, l3, "skill.profiling@1"),
+                default
+            );
+        (await act.Should().ThrowAsync<PromptLayerException>())
+            .Which.Code.Should()
+            .Be("prompt_version_unknown");
     }
 
     [Fact]
@@ -101,17 +138,33 @@ public sealed class PromptLayerTests
     {
         var (store, _) = await SeededAsync();
         var act = () =>
-            new PromptComposer(store).ComposeAsync(new PromptLayerPins("house.rules@7", null, "domain.marketing@1", "skill.profiling@1"), default);
-        (await act.Should().ThrowAsync<PromptLayerException>()).Which.Code.Should().Be("prompt_version_unknown");
+            new PromptComposer(store).ComposeAsync(
+                new PromptLayerPins(
+                    "house.rules@7",
+                    null,
+                    "domain.marketing@1",
+                    "skill.profiling@1"
+                ),
+                default
+            );
+        (await act.Should().ThrowAsync<PromptLayerException>())
+            .Which.Code.Should()
+            .Be("prompt_version_unknown");
     }
 
     [Fact]
     public async Task A_Retired_Layer_Can_No_Longer_Be_Pinned()
     {
         var (store, service) = await SeededAsync();
-        await service.RetireAsync(store.Layers.Single(l => l.Name == "skill.profiling").LayerId, default);
+        await service.RetireAsync(
+            store.Layers.Single(l => l.Name == "skill.profiling").LayerId,
+            default
+        );
         var act = () =>
-            new PromptComposer(store).ComposeAsync(new PromptLayerPins(null, null, "domain.marketing@1", "skill.profiling@1"), default);
+            new PromptComposer(store).ComposeAsync(
+                new PromptLayerPins(null, null, "domain.marketing@1", "skill.profiling@1"),
+                default
+            );
         await act.Should().ThrowAsync<PromptLayerException>();
     }
 
@@ -120,11 +173,24 @@ public sealed class PromptLayerTests
     {
         var store = new FakeStore();
         var service = new PromptLayerService(store);
-        var draft = await service.DraftAsync("L4", "conversation.route", "route text", "founder-1", default);
+        var draft = await service.DraftAsync(
+            "L4",
+            "conversation.route",
+            "route text",
+            "founder-1",
+            default
+        );
 
-        var act = () => service.PublishAsync(draft.LayerId, new ReplayReport("sha256:" + new string('b', 64), false), default);
+        var act = () =>
+            service.PublishAsync(
+                draft.LayerId,
+                new ReplayReport("sha256:" + new string('b', 64), false),
+                default
+            );
 
-        (await act.Should().ThrowAsync<PromptLayerException>()).Which.Code.Should().Be("prompt_layer_replay_not_passed");
+        (await act.Should().ThrowAsync<PromptLayerException>())
+            .Which.Code.Should()
+            .Be("prompt_layer_replay_not_passed");
         store.Layers.Single().Status.Should().Be("DRAFT");
     }
 
@@ -132,8 +198,17 @@ public sealed class PromptLayerTests
     public async Task Draft_Refuses_A_Credential_Looking_Text()
     {
         var service = new PromptLayerService(new FakeStore());
-        var act = () => service.DraftAsync("L3", "domain.x", "use api_key=abcdef123456 for calls", "founder-1", default);
-        (await act.Should().ThrowAsync<PromptLayerException>()).Which.Code.Should().Be("prompt_layer_credential_refused");
+        var act = () =>
+            service.DraftAsync(
+                "L3",
+                "domain.x",
+                "use api_key=abcdef123456 for calls",
+                "founder-1",
+                default
+            );
+        (await act.Should().ThrowAsync<PromptLayerException>())
+            .Which.Code.Should()
+            .Be("prompt_layer_credential_refused");
     }
 
     [Fact]
@@ -141,13 +216,36 @@ public sealed class PromptLayerTests
     {
         var store = new FakeStore();
         var service = new PromptLayerService(store);
-        foreach (var (layer, name) in new[] { ("L1", "house.rules"), ("L2", "tone.core"), ("L3", "domain.marketing"), ("L4", "conversation.route") })
-            await service.PublishAsync((await service.DraftAsync(layer, name, name, "f", default)).LayerId, Passed, default);
+        foreach (
+            var (layer, name) in new[]
+            {
+                ("L1", "house.rules"),
+                ("L2", "tone.core"),
+                ("L3", "domain.marketing"),
+                ("L4", "conversation.route"),
+            }
+        )
+            await service.PublishAsync(
+                (await service.DraftAsync(layer, name, name, "f", default)).LayerId,
+                Passed,
+                default
+            );
 
-        var composed = await new PromptComposer(store).ComposeConversationAsync("ROUTE", 1, "domain.marketing@1", default);
+        var composed = await new PromptComposer(store).ComposeConversationAsync(
+            "ROUTE",
+            1,
+            "domain.marketing@1",
+            default
+        );
         composed.PromptVersion.Should().EndWith("conversation.route@1");
 
-        var act = () => new PromptComposer(store).ComposeConversationAsync("COMPOSE", 1, "domain.marketing@1", default);
+        var act = () =>
+            new PromptComposer(store).ComposeConversationAsync(
+                "COMPOSE",
+                1,
+                "domain.marketing@1",
+                default
+            );
         await act.Should().ThrowAsync<PromptLayerException>();
     }
 
@@ -156,8 +254,8 @@ public sealed class PromptLayerTests
             .AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
-                    ["Dma:SkillCompletionEnabled"] = skill ? "true" : "false",
-                    ["Dma:ConversationLayerEnabled"] = conversation ? "true" : "false",
+                    ["SkillEngine:SkillCompletionEnabled"] = skill ? "true" : "false",
+                    ["SkillEngine:ConversationLayerEnabled"] = conversation ? "true" : "false",
                 }
             )
             .Build();
@@ -168,10 +266,28 @@ public sealed class PromptLayerTests
     [Fact]
     public void Kinds_Are_Refused_While_Their_Flag_Is_Off()
     {
-        var skill = () => InferenceKindAdmission.AdmitSkillCompletion(Flags(false, false), new(One, 2, "tr_ab12", "BRAND_PROFILING", "1.0.0", "enrichment"), null);
-        var conversation = () => InferenceKindAdmission.AdmitConversationService(Flags(false, false), new("ROUTE", Two), One);
-        skill.Should().Throw<InferenceKindRefusedException>().Which.Code.Should().Be("inference_kind_disabled");
-        conversation.Should().Throw<InferenceKindRefusedException>().Which.Code.Should().Be("inference_kind_disabled");
+        var skill = () =>
+            InferenceKindAdmission.AdmitSkillCompletion(
+                Flags(false, false),
+                new(One, 2, "tr_ab12", "BRAND_PROFILING", "1.0.0", "enrichment"),
+                null
+            );
+        var conversation = () =>
+            InferenceKindAdmission.AdmitConversationService(
+                Flags(false, false),
+                new("ROUTE", Two),
+                One
+            );
+        skill
+            .Should()
+            .Throw<InferenceKindRefusedException>()
+            .Which.Code.Should()
+            .Be("inference_kind_disabled");
+        conversation
+            .Should()
+            .Throw<InferenceKindRefusedException>()
+            .Which.Code.Should()
+            .Be("inference_kind_disabled");
     }
 
     [Fact]
@@ -182,7 +298,11 @@ public sealed class PromptLayerTests
             .Should()
             .Be(Guid.Parse("60881a72-892f-5865-8860-12da6c48ebfd"));
         InferenceKindAdmission
-            .AdmitSkillCompletion(Flags(true, false), new(One, 2, "tr_ab12", "BRAND_PROFILING", "1.0.0", "enrichment"), null)
+            .AdmitSkillCompletion(
+                Flags(true, false),
+                new(One, 2, "tr_ab12", "BRAND_PROFILING", "1.0.0", "enrichment"),
+                null
+            )
             .Should()
             .Be(Guid.Parse("2dc55ed6-7d52-55f7-bc09-988a1282c690"));
     }
@@ -190,17 +310,41 @@ public sealed class PromptLayerTests
     [Fact]
     public void A_Conversation_Service_Call_Without_A_Conversation_Or_With_A_Bad_Purpose_Is_Refused()
     {
-        var noConversation = () => InferenceKindAdmission.AdmitConversationService(Flags(false, true), new("ROUTE", Two), null);
-        var badPurpose = () => InferenceKindAdmission.AdmitConversationService(Flags(false, true), new("SUMMARISE", Two), One);
-        noConversation.Should().Throw<InferenceKindRefusedException>().Which.Code.Should().Be("inference_binding_invalid");
+        var noConversation = () =>
+            InferenceKindAdmission.AdmitConversationService(
+                Flags(false, true),
+                new("ROUTE", Two),
+                null
+            );
+        var badPurpose = () =>
+            InferenceKindAdmission.AdmitConversationService(
+                Flags(false, true),
+                new("SUMMARISE", Two),
+                One
+            );
+        noConversation
+            .Should()
+            .Throw<InferenceKindRefusedException>()
+            .Which.Code.Should()
+            .Be("inference_binding_invalid");
         badPurpose.Should().Throw<InferenceKindRefusedException>();
     }
 
     [Fact]
     public void A_Skill_Completion_With_A_Malformed_Binding_Is_Refused()
     {
-        var bad = () => InferenceKindAdmission.AdmitSkillCompletion(Flags(true, false), new(One, 13, "tr_ab12", "BRAND_PROFILING", "1.0.0", "x"), null);
-        var badId = () => InferenceKindAdmission.AdmitSkillCompletion(Flags(true, false), new(One, 1, "TR AB", "BRAND_PROFILING", "1.0.0", "x"), null);
+        var bad = () =>
+            InferenceKindAdmission.AdmitSkillCompletion(
+                Flags(true, false),
+                new(One, 13, "tr_ab12", "BRAND_PROFILING", "1.0.0", "x"),
+                null
+            );
+        var badId = () =>
+            InferenceKindAdmission.AdmitSkillCompletion(
+                Flags(true, false),
+                new(One, 1, "TR AB", "BRAND_PROFILING", "1.0.0", "x"),
+                null
+            );
         bad.Should().Throw<InferenceKindRefusedException>();
         badId.Should().Throw<InferenceKindRefusedException>();
     }

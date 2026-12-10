@@ -112,7 +112,7 @@ def test_every_dma_key_reaches_a_service_through_a_runtime_map() -> None:
         assert f"var.feature_settings.{key}" in runtime, key
     for service in ("professional-runtime", "ai-runtime"):
         assert f'local.feature_settings_runtime["{service}"]' in MAIN_TF
-    assert "Dma__SkillCompletionEnabled" in _runtime_block("business-platform")
+    assert "SkillEngine__SkillCompletionEnabled" in _runtime_block("business-platform")
     assert "DMA_CREDIT_ESTIMATE_ENABLED" in _runtime_block("billing-engine")
 
 
