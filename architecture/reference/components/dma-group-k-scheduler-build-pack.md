@@ -10,6 +10,7 @@
 | Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation is authorized |
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group K, TB-10; [dma-group-f-approvals-build-pack.md](dma-group-f-approvals-build-pack.md); ADR-015 (Temporal), ADR-018; `architecture/reference/temporal-workflow-definitions.md`; `product/ae02-real-work-solution-contract.md` DC-4 |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) PC-24, section 1.7: the Google profile post cap and window; [EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) section 3.12 (b): U4 corrected to the primary pricing page; the ADR-015 amendment note itself is owed to ADR-015). Requirements: 20 (GK-R001 to GK-R016, GK-R020 to GK-R023) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -18,14 +19,16 @@
 | U1 | **15.3 answered:** the scheduler gets its **own `scheduler-queue`** and a second `Worker` inside the Professional Runtime app. No new Azure resource. The Temporal server exists only on Demo; Temporal Cloud wiring for UAT and Production is absent from Terraform, so the scheduler is a **Demo-only build** until that is wired (before any UAT) | Platform Architect P1 |
 | U2 | **Fire time with a late or absent worker**: due timers fire together after an outage, so dispatch **re-checks the quiet window, the daily cap and the gap**, not only binding, readiness and stop. Temporal retries are **off** on the dispatch activity | Platform Architect P5 |
 | U3 | **A 72-hour sleeping workflow must be proven on Demo** (the dev dynamic config shows a 24 hour cap, unconfirmed); set the workflow's own run timeout explicitly | Platform Architect P4 |
-| U4 | ADR-015's $25 per namespace premise looks stale (about $100 on current price pages, secondary); EA and Founder decide before UAT | Platform Architect P3 |
+| U4 | ADR-015's $25 per namespace premise looks stale (about $100 on current price pages, secondary); EA and Founder decide before UAT. **Corrected 2026-12-10 (EA batch 3 section 3.12 (b)):** the primary pricing page read that day shows a self-signup plan "from $0 a month" with no base fee, billed on Actions and Storage; the $100 minimum was **not** confirmed on the primary page. The premise becomes usage-based: the Platform Architect recomputes UAT and Production from expected Actions (scheduler timers and signals included) and the Founder accepts the figure before the first namespace is created. Nothing blocks UAT here except the Cloud wiring (absent from Terraform) and the Founder's account, namespace and spend authorization | Platform Architect P3; EA batch 3 |
 | U5 | Add requirements GK-R020 to GK-R022 | this update |
+| U6 | **Google profile post cap and window (BA batch 2 PC-24, section 1.7, launch default LD):** at most **one Google profile post a day**, quiet window 22:00 to 08:00 in the business's time zone, the Facebook launch default of this pack until a source says otherwise; add GK-R023 | BA batch 2 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
 | GK-R020 | After a simulated outage, a due slot inside the quiet window is not published | dispatch test, Docker |
 | GK-R021 | The dispatch activity has retries off | workflow policy test, Docker |
 | GK-R022 | A workflow sleeping 72 hours is not terminated | Demo qualification (INST-010) |
+| GK-R023 | For a Google profile post the planner applies a daily cap of one and the quiet window 22:00 to 08:00 in the business's time zone, read from the schedule settings per plan, never from code; a second post the same day moves to the next day's first allowed slot | `SlotPlanner` unit test, Python Docker |
 
 ## 2. Purpose And Boundary
 
@@ -197,7 +200,7 @@ documented signal; bookings are ignorable.
 
 ## 15. Open Decisions And Stops
 
-**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): section 3.6 adopts the launch defaults (2 Instagram and 1 Facebook post a day, quiet window 22:00 to 08:00 in the business's time zone, 30-minute gap, one retry after 5 minutes for non-spending actions) and FD-23 and FD-24 (the calendar and publish path are the Agent Operation's; the sandbox limit applies). Rows 15.1 and 15.2 are therefore answered; 15.3 stays open. **Quiet hours are two different things:** the publishing quiet window here is a schedule setting for posts; `quiet_hours` in pack I protects messages to people, and the owner alert quiet hours (23:00 to 06:00) are the alert policy of pack N. They are separate settings and must not be merged.
+**Decided since this pack was written** ([dma-mesh-decision-record.md](dma-mesh-decision-record.md)): section 3.6 adopts the launch defaults (2 Instagram and 1 Facebook post a day, quiet window 22:00 to 08:00 in the business's time zone, 30-minute gap, one retry after 5 minutes for non-spending actions) and FD-23 and FD-24 (the calendar and publish path are the Agent Operation's; the sandbox limit applies). **Decided 2026-12-10 (Business Architect, PC-24, launch default):** one Google profile post a day at most, quiet window 22:00 to 08:00 in the business's time zone. Rows 15.1 and 15.2 are therefore answered; 15.3 stays open. **Quiet hours are two different things:** the publishing quiet window here is a schedule setting for posts; `quiet_hours` in pack I protects messages to people, and the owner alert quiet hours (23:00 to 06:00) are the alert policy of pack N. They are separate settings and must not be merged.
 
 | # | Question | Owner |
 |---|---|---|
@@ -210,6 +213,6 @@ approval.
 
 ## 16. Done Oracle
 
-Pack K is built when GK-R001 to GK-R013 pass in Docker at the recorded head with the Temporal test environment, the flag is
+Pack K is built when GK-R001 to GK-R013 and GK-R020 to GK-R023 pass in Docker at the recorded head with the Temporal test environment, the flag is
 off by default, and a synthetic-customer replay shows a post scheduled, moved by the quiet window and published once. Nothing
 is deployed without a separate Founder start.

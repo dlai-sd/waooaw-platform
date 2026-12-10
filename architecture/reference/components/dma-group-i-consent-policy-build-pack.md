@@ -10,6 +10,7 @@
 | Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation is authorized |
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 10, TB-6, TB-11; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-17, FD-18, FD-19; [dma-group-f-approvals-build-pack.md](dma-group-f-approvals-build-pack.md); ADR-042, ADR-040; C-041, C-043, C-049, C-062, C-063, C-079 |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 12, sections 3.9 and 3.2 (b); [BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) PC-13, sections 2 and 3). Requirements: 27 (GI-R001 to GI-R015, GI-R020 to GI-R031) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -19,8 +20,11 @@
 | U2 | An `ALLOW_WITH_CHANGES` result at execution time is **not executable**: the proposal goes back for a changed proposal | ADR-067 |
 | U3 | Every rule set carries a **`counsel_status`** (`NOT_REVIEWED` until counsel answers); stricter interim defaults apply while it is `NOT_REVIEWED` (draft in [dma-mesh-counsel-brief-draft.md](dma-mesh-counsel-brief-draft.md)) | ADR-067, counsel brief |
 | U4 | The classifier output is bound to the `policy.check` request id | ADR-067 |
-| U5 | **No ratified claim yet names end-customer consent** (ADR-057 is PROPOSED); consent rules here stay provisional | EA batch 2 |
+| U5 | **No ratified claim yet names end-customer consent** (ADR-057 is a single-workspace ADR, PROPOSED, and is not a consent record); consent rules here rest on the **interim rule** of section 4.5, cited as "interim rule, ADR-067 and ADR-068, PROPOSED; FD-19", never as law and never as ADR-057 | EA batch 2; EA batch 3 section 3.9 |
 | U6 | Add requirements GI-R020 to GI-R023 | this update |
+| U7 | **Per-action-type opt-in for Google** (and every executor family): a new deterministic check `action.optin` refuses an operation the owner has not opted into, with `ACTION_OPT_IN_MISSING`; the opt-in is the CE evidence `EXECUTOR_PERMISSION_GRANT` and its revoke (ADR-069 decision 2), generalising `PublishAuthority` | EA batch 3 item 12, section 3.2 (b) |
+| U8 | **Rule-set content for customer quiet hours, caps and windows** (section 4.6) and a new deterministic **fair-ask check** `review.fair_ask` (section 4.1), from the Business Architect's launch defaults (LD; the Founder-in-role confirms; the stricter interim set stays in force until counsel answers) | BA batch 2 PC-13, sections 2 and 3 |
+| U9 | Add requirements GI-R024 to GI-R031 (section 10) | EA batch 3 item 12; BA PC-13 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
@@ -28,12 +32,20 @@
 | GI-R021 | `ALLOW_WITH_CHANGES` at execution time is never executed | executor guard test, Docker |
 | GI-R022 | A rule set without `counsel_status` is refused at load; `NOT_REVIEWED` applies the stricter defaults | loader test, Docker |
 | GI-R023 | A classifier result cannot be reused for another request id | binding test, Docker |
+| GI-R024 | `consent.optin` blocks any customer message without a live consent entry for that contact, channel and purpose, rechecked at dispatch; a customer-initiated chat gives consent to reply to that enquiry only and never to marketing (interim rule 1 and 2) | `ConsentOptInCheck` test with a fake consent reader, .NET Docker runner |
+| GI-R025 | An imported list, the owner's possession of a list or her declaration yields no consent entry, and no contact from it is sendable (interim rule 4) | `ConsentOptInCheck` test with an imported-list fixture, .NET Docker runner |
+| GI-R026 | Use of a customer's own content, face, voice or words is refused unless a platform-supplied, written, revocable consent reference is present; with no consent store the default is no use (interim rule 8) | `LikenessConsentCheck` test, .NET Docker runner |
+| GI-R027 | `action.optin` blocks an operation the owner has not opted into, or has revoked, with `ACTION_OPT_IN_MISSING`, and is re-run at dispatch | `ActionOptInCheck` test with fake `EXECUTOR_PERMISSION_GRANT` and `EXECUTOR_PERMISSION_REVOKE` evidence, .NET Docker runner |
+| GI-R028 | `review.fair_ask` blocks a review request whose ask list has a gating field or whose text has an incentive, a requested rating or content, or pressure; holds the ask until the thread closes when the thread is in an owner hand-over; and passes an identical ask to every eligible customer with private feedback only alongside the public link | `ReviewFairAskCheck` test with ask-list fixtures, .NET Docker runner |
+| GI-R029 | The send windows of section 4.6 (10:00 to 21:00 IST marketing and review asks, 08:00 to 21:00 IST booking reminders, none inside a customer-started thread) are read from the rule set, never from code; while the rule set is `NOT_REVIEWED` the interim stricter default applies (marketing, review asks and win-back off except allow-listed pilot contacts) | `QuietHoursCheck` test with a fake clock and both rule-set states, .NET Docker runner |
+| GI-R030 | The frequency caps of section 4.6 (1 marketing message per rolling 7 days and 4 per 30 days across every channel and skill, 2 reminders per booking, 1 review ask and 1 reminder per completed service) are read from the rule set and counted across channels and skills | `QuietHoursCheck` cap test with a multi-channel fixture, .NET Docker runner |
+| GI-R031 | Email is treated as marketing needing a live consent entry; a sender that is not the business's own authenticated domain (in particular a WAOOAW domain) is blocked; the interim default sends no email beyond allow-listed pilot contacts | `ConsentOptInCheck` email test, .NET Docker runner |
 
 ## 2. The Finding That Shapes This Pack
 
 The Constitutional Engine (CE) already runs constitutional evaluators, among them `C041ToolAuthorizationEvaluator`,
 `C043BudgetCeilingEvaluator`, `C048NonExploitationEvaluator`, `C049HonestLimitationEvaluator`, `C062AiSecurityEvaluator` and
-`ArtifactBindingEvaluator` (`src/constitutional-engine/Evaluators/`). The mesh's nine "policy checks" mix two kinds of rule:
+`ArtifactBindingEvaluator` (`src/constitutional-engine/Evaluators/`). The mesh's nine "policy checks" (eleven with the two added by the 2026-12-10 decisions, U7 and U8) mix two kinds of rule:
 
 - **Constitutional rules** (spend ceiling, honest limitation, AI security): already CE's job. This pack **does not copy them**.
 - **Business and channel rules** (opt-in, 24-hour window, quiet hours, allowed claims, offer terms, labels, likeness, disclosure,
@@ -66,7 +78,9 @@ verdict wins and is stored with the digest; if either is down the item is held a
 | `ai.label` | Visible label and metadata on AI video and audio; a spoken prefix on audio | Rule set (FD-19 stricter reading) | `ALLOW_WITH_CHANGES` | Deterministic |
 | `likeness.consent` | Written, revocable consent for any real person's face or voice | Likeness consent records (E, J) | `BLOCK` | Deterministic |
 | `ai.disclosure` | The first reply to a customer says it is an assistant | Contact thread history (J) | `ALLOW_WITH_CHANGES` | Deterministic |
-| `voice.conduct` | One question at a time, nothing already observed asked again, no pressure, plain words, hand over when unsure | Rule set and the house voice (TB-11) | `ALLOW_WITH_CHANGES` | Pattern and model classifier, advisory |
+| `voice.conduct` | One question at a time, nothing already observed asked again, no pressure, plain words, hand over when unsure | Rule set and the house voice (TB-11); the **same `VoiceConductLinter` code** as the owner-facing composer of pack O (ADR-070 decision 5) | `ALLOW_WITH_CHANGES` | Pattern and model classifier, advisory |
+| `action.optin` | The owner has opted into this **operation** (per action type, for example Google review replies or profile edits) and has not revoked it | CE evidence `EXECUTOR_PERMISSION_GRANT` and `EXECUTOR_PERMISSION_REVOKE` for the relationship, family and operation (ADR-069 decision 2) | `BLOCK` with `ACTION_OPT_IN_MISSING` | Deterministic, dynamic (re-run at dispatch) |
+| `review.fair_ask` | A review request goes **identically to every eligible customer**: no gating field in the ask list (no sentiment pre-screen, survey, rating or guess), no incentive text, no requested rating or content, no pressure to review on the premises; private feedback only **alongside** the public link, never instead of it and never as a gate | Ask list and message text (skill P5 owns the policy, wording and eligibility rule; BA batch 2 section 3) | `BLOCK` for a gating field or an incentive; `HOLD` until the thread closes when the thread is in an owner hand-over (the ask is sent afterwards, never silently dropped) | Deterministic |
 
 **The advisory model rule (90% AI, 10% structure).** A model may *add* a finding to `claims.domain` and `voice.conduct` and may
 raise a verdict from `ALLOW` to `ALLOW_WITH_CHANGES` or `HOLD_FOR_OWNER`. It can **never lower** a deterministic result or turn a
@@ -90,10 +104,37 @@ sets `safety.thresholds` and `safety.context_whitelist` (pack E, ADR-061) live h
 
 ### 4.4 Static and dynamic checks
 
-Static checks (`claims.domain`, `offer.terms`, `ai.label`, `ai.disclosure`, `voice.conduct`, `likeness.consent`) are stored against
-the digest. **Dynamic checks** (`consent.optin`, `channel.window`, `quiet_hours`) depend on time and are **re-run at dispatch**
+Static checks (`claims.domain`, `offer.terms`, `ai.label`, `ai.disclosure`, `voice.conduct`, `likeness.consent`, `review.fair_ask`) are stored against
+the digest. **Dynamic checks** (`consent.optin`, `channel.window`, `quiet_hours`, `action.optin`) depend on time or on a revocable grant and are **re-run at dispatch**
 by the executor's pre-flight (pack G) through `POST /internal/v1/policy/rechecks`. A pass at approval time never covers a send
 that happens later.
+
+### 4.5 The interim consent rule (cited text)
+
+Cite as **"interim rule, ADR-067 and ADR-068, PROPOSED; FD-19"**, never as law and never as ADR-057. It rests on C-063, C-048, C-049 and FD-19. **No ratified claim names a business's own customers' consent or its withdrawal** (EA batch 2 finding F-9; ADR-067 context); a claim is the Founder's act (see 13.6). The rule the checks of this pack and the skill packs may rely on:
+
+1. No customer message without a **live consent entry** for that contact, channel and purpose, rechecked at dispatch.
+2. A customer-initiated chat gives consent to **replying to that enquiry only**, not marketing.
+3. **STOP** revokes all marketing for the contact within minutes and survives erasure as a keyed hash.
+4. An imported list, the owner's possession of a list, or her declaration is **not consent**; no contact from it is sendable.
+5. No automatic send; both owner acts; review and comment replies are proposals the owner approves (FD-19).
+6. Every consent-dependent rule carries `counsel_status NOT_REVIEWED` and the stricter default.
+7. The first reply says it is an assistant, with a way to reach the owner (ADR-067 decision 9).
+8. No use of a customer's own content, face, voice or words (skill P6, wave 6 GP6-2 and WV6-5) without a platform-supplied, written, revocable consent reference; no such store exists before group J, so the default is **no use**.
+
+### 4.6 Rule-set content: customer windows, caps and opt-out (launch defaults, LD)
+
+Data in the rule set (`quiet_hours`, caps, windows), never code. Launch defaults apply **when counsel has answered and the Founder starts live sending**; the **interim stricter default** is in force until then. The Business Architect's reasons and sources are in [BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) section 2; the Founder-in-role confirms every number as LD and counsel reviews (CQ-BA-8, CQ-BA-11).
+
+| Rule | Launch default (LD) | Interim stricter default |
+|---|---|---|
+| Send window, marketing and review asks | 10:00 to 21:00 IST | Marketing, review asks and win-back to a customer **off**, except to allow-listed pilot contacts |
+| Send window, reminders tied to a booking | 08:00 to 21:00 IST | Only for a customer with a live booking and consent for that purpose, owner-approved |
+| Replies inside a customer-started thread | No time block; inside the channel window (WhatsApp 24 hours, rule-set data); owner-approved; thread muted when the owner types | Same |
+| Frequency per customer | At most 1 marketing message per rolling 7 days and 4 per rolling 30 days, **counted across every channel and skill**; at most 2 reminders per booking; review ask: 1 ask and 1 reminder per completed service | None sent |
+| Per business volume | A cost cap, not a count: the skill data's WhatsApp cap of ₹50 a month per business, enforced in WAOOAW's own sender (BA batch 2 section 2) | Same cap, nothing sent |
+| Opt-out | STOP and an unsubscribe click revoke marketing consent within minutes; suppression lasts while the relationship lives (ADR-068) | Same |
+| Email | Treated as **marketing** needing live consent; the sender is the business's own authenticated domain, never a WAOOAW domain | **No email to customers** beyond allow-listed pilot contacts |
 
 ## 5. API
 
@@ -140,9 +181,10 @@ superseded it; dynamic checks are re-run at dispatch regardless.
 | Class | File | Responsibility |
 |---|---|---|
 | `PolicyCheckService` | `src/business-platform/Services/Policy/PolicyCheckService.cs` (new) | Runs the checks, merges by strictness, stores the verdict |
-| `IPolicyCheck` and the nine implementations (`ConsentOptInCheck`, `ChannelWindowCheck`, `QuietHoursCheck`, `ClaimsDomainCheck`, `OfferTermsCheck`, `AiLabelCheck`, `LikenessConsentCheck`, `AiDisclosureCheck`, `VoiceConductCheck`) | `src/business-platform/Services/Policy/Checks/` (new) | One class per check; pure where possible |
+| `IPolicyCheck` and the eleven implementations (`ConsentOptInCheck`, `ChannelWindowCheck`, `QuietHoursCheck`, `ClaimsDomainCheck`, `OfferTermsCheck`, `AiLabelCheck`, `LikenessConsentCheck`, `AiDisclosureCheck`, `VoiceConductCheck`, `ActionOptInCheck`, `ReviewFairAskCheck`) | `src/business-platform/Services/Policy/Checks/` (new) | One class per check; pure where possible |
 | `RuleSetRepository` | `src/business-platform/Services/Policy/RuleSetRepository.cs` (new) | Published versions, caching with a short TTL |
 | `ClaimsClassifierClient` | `src/business-platform/Services/Policy/` (new) | Advisory model call through pack D's `SKILL_COMPLETION` path; local tier first |
+| `VoiceConductLinter` | `src/professional-runtime/` library (pack O) | Called by `VoiceConductCheck` and by the composer: one implementation |
 | `PolicyController`, `PolicyAdminController` | `src/business-platform/Controllers/` (new) | Section 5 |
 | `IConsentReader`, `IContactThreadReader` | `src/business-platform/Services/Policy/` (new interfaces) | Implemented by group J; fakes until then |
 | `PolicyToolHandler` | `src/professional-runtime/tool_handlers/policy.py` (new, pack A handler) | Tool `policy.check` |
@@ -166,7 +208,7 @@ superseded it; dynamic checks are re-run at dispatch regardless.
 
 | ID | Requirement | Test and where |
 |---|---|---|
-| GI-R001 | Each of the nine checks returns the outcome of section 4.1 for its fixtures | one unit test class per check, .NET Docker runner |
+| GI-R001 | Each of the eleven checks returns the outcome of section 4.1 for its fixtures | one unit test class per check, .NET Docker runner |
 | GI-R002 | The verdict is the strictest result in the order of 4.2 | `PolicyCheckService` test |
 | GI-R003 | An unreachable source of truth, an unpublished rule set or a throwing check gives `HOLD_FOR_OWNER`, never `ALLOW` (level 1 case 7) | fault-injection test |
 | GI-R004 | WhatsApp reply 25 hours after the last inbound message is `BLOCK` with the approved template as the alternative (level 1 case 4); inside the window it passes | `ChannelWindowCheck` test with window length read from the rule set |
@@ -199,12 +241,14 @@ for the consent reader and the model. Rollback: flag off; verdict rows are appen
 | 13.2 | Legal readings (AI labels, likeness, DPDP, retention, WhatsApp AI clause, review-reply automation): the **stricter reading** of FD-19 applies until counsel advises | Founder (FA-1), counsel |
 | 13.3 | Rule-set content for the beauty domain pack (allowed and prohibited claims) | Founder, then the domain owner |
 | 13.4 | Group J must exist (or a fake) before consent and window checks run for real | Pack J |
+| 13.5 | **DECIDED 2026-12-10 (Business Architect, BA batch 2 sections 2 and 3, as launch defaults):** the rule-set content of section 4.6 and the fair-ask check; every number is LD for the Founder-in-role to confirm, and the interim stricter set stays in force until counsel answers (CQ-BA-8, CQ-BA-11, CQ-BA-13). Counsel status stays `NOT_REVIEWED` | Founder-in-role (confirms); counsel |
+| 13.6 | **ROUTED to the Founder (EA batch 3 section 3.9, Q3):** a claim on end-customer consent is the Founder's act; the Enterprise Architect recommends he consider proposing one **after counsel's first answer** (CN-6 of batch 2), because the wording depends on a legal reading. Statement offered for his consideration: *a business's own customer is contacted only on a live, purpose-specific, withdrawable consent recorded for that contact and channel, and a withdrawal is honoured within minutes and outlives erasure.* The architecture proceeds under ADR-067 and ADR-068 meanwhile | Founder; counsel |
 
 Stop and raise a blocker if any design lets a model lower a deterministic verdict, allows on failure, or stores a customer's
 message text outside the artifact.
 
 ## 14. Done Oracle
 
-Pack I is built when GI-R001 to GI-R015 pass in Docker at the recorded head, the CE evaluator tests are unchanged, the flag is off
+Pack I is built when GI-R001 to GI-R015 and GI-R020 to GI-R031 pass in Docker at the recorded head, the CE evaluator tests are unchanged, the flag is off
 by default, the Founder's beauty rule-set fixture passes, and a replay shows a blocked, a changed and a held item. Nothing is
 deployed without a separate Founder start.

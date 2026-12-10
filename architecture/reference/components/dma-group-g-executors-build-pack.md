@@ -11,6 +11,7 @@
 | Reader | Platform IT Expert (INST-010) |
 | Scope of this pack | The shared executor frame and the **first** executor, `instagram.post_content`. Owner-approved reply executors and boost executors are named in section 12 and get their own packs |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 8.2 to 8.3; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-2, FD-10, FD-12, FD-23, FD-24; DMA publication contract (`dma-content-and-social-publication-solution-contract.md` sections 8.1 to 8.4); packs F, H, I, K, M |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 7; ADR-069, PROPOSED, taken in the Founder's role pending his confirmation). Requirements: 31 (GG-R001 to GG-R031) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -27,6 +28,11 @@ Sources: the Platform IT Expert facts record (Meta documentation fetched 2026-12
 | U7 | **Live publishing needs App Review** (`instagram_basic` also needs review) and **Business Verification** for Advanced Access; submissions in progress are limited to three; the screencast must show a photo post published to the feed. Open items for the first Demo proof: token type (Page or User), fetch timing and retries, visibility of a tester's post, idempotency of `media_publish` | IT Expert facts G16, G18 |
 | U8 | **Executors are operations on `ICustomerConnectionInterface` in Business Platform, not gateway tools.** No provider call runs without a Constitutional Engine decision id (a contract test); the provider-facing intent is owned by BP (read of the publication contract's invariant 3); pre-flight 6 reads the kill switch fail-closed. **Decision point: keep or exit Key Vault custody before `PublishSandboxOnly` is lifted for any pilot owner** | ADR-063 |
 | U9 | Add requirements GG-R021 to GG-R025 | this update |
+| U10 | **`SandboxGuard` generalises the sandbox limit.** One `SandboxGuard.Check(family, targetKind, targetRef)` at pre-flight 5 of every executor, refusing with `SANDBOX_ONLY`. Families: `META_PUBLISH` (today's `PublishSandboxOnly` and `SandboxAccountIds`, unchanged and aliased), `GOOGLE_PROFILE` (target kind `GBP_LOCATION`), `EMAIL` (`RECIPIENT_DOMAIN` or address hash), `ADS` (`AD_ACCOUNT`), `PAYMENT` (`PAYEE_ACCOUNT`, test mode only), `MESSAGING` (`ACCOUNT` or `NUMBER`). On by default per family and environment; an absent or unreadable setting means on; entries are opaque ids or hashes; only the Founder changes an entry or lifts a family, each change written as CE evidence; the lift is per family, per relationship and per environment, only after CE-2, the custody keep-or-exit decision and a named pilot owner (FA-3); spend and payment also stay in provider test mode until the Founder starts live | EA batch 3 item 7, section 3.2 (a); ADR-069 decision 3 |
+| U11 | **One CE action type for every executor call:** `REAL_WORK_EXECUTE_STEP` with a required, closed `operation` field. No executor mints its own action type, because `ArtifactBindingEvaluator` returns Allow for an unknown type. The admitted operations (ADR-069 decision 1) are `gbp.post.create`, `gbp.profile.update`, `gbp.review.reply`, `email.send`, `meta.ads.boost.create`, `.activate`, `.pause`, `meta.ads.budget.update`, `booking.hold`, `.confirm`, `.cancel`, `payment.link.create`, `instagram.comment.reply`, `facebook.comment.reply`, `meta.private_reply.send`, `instagram.dm.reply`, `facebook.messenger.reply`, `whatsapp.session.reply`, `whatsapp.template.send`, each with one closed effect class (`PUBLIC_POST`, `PUBLIC_RECORD_EDIT`, `PUBLIC_REPLY`, `DIRECT_MESSAGE`, `SPEND`, `MONEY_REQUEST`, `RESERVATION`); a public reply counts. The owner acts keep `EMPLOYMENT_ACCEPT_ARTIFACT_VERSION` and `EMPLOYMENT_CONFIRM_SCOPE_BOUNDARY`. New evidence-only types: `EXECUTOR_PERMISSION_GRANT`, `EXECUTOR_PERMISSION_REVOKE`, `KILL_SWITCH_SET`, `KILL_SWITCH_CLEAR`, `SPEND_HALT_RECORDED`. **CE-4** (Constitutional Engine owner): deny a missing or unlisted `operation` | EA batch 3 item 7, section 3.2 (b); ADR-069 decisions 1 and 2 |
+| U12 | **One narrow interface per family over one custody component** (working names `IGoogleProfileConnection`, `IEmailConnection`, `IAdsConnection`, `IBookingPaymentConnection`, `IMessagingConnection`; the Platform IT Expert may rename), so a custody swap is proved family by family. `ICustomerConnectionInterface` of section 4.2 is not grown to cover them. No family member returns a key, token, vault path or webhook secret | EA batch 3 item 7, section 3.2 (d); ADR-069 decision 4 |
+| U13 | **Named pause exception (severable; needs the Founder's separate acceptance of ADR-069 decision 6).** While the Constitutional Engine is unavailable only `meta.ads.boost.pause` at the provider and local cancellation of queued sends may run, only when the trigger is already latched in BP (customer Emergency Stop, Founder kill switch, a stop rule inside the approved artifact, approval expiry, revoked connection or access, spend discrepancy, the fail-safe halt itself). The pause cites the CE decision id of the approved create, can only set paused, and a durable `safe_direction_journal` row is written before the call; `SPEND_HALT_RECORDED` goes to CE on recovery, in order, before any other operation. A discretionary owner pause is not included (she has the Emergency Stop). **If the Founder declines, the stricter rule stands:** no provider call without a CE decision id, including a pause | EA batch 3 item 7, section 3.2 (c); ADR-069 decision 6 |
+| U14 | Add requirements GG-R026 to GG-R031 and amend GG-R011, GG-R013, GG-R018, GG-R020 and GG-R025 | EA batch 3 item 7 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
@@ -34,7 +40,13 @@ Sources: the Platform IT Expert facts record (Meta documentation fetched 2026-12
 | GG-R022 | The capability rule set carries its fetch date and an expiry; an expired rule set raises `CAPABILITY_STALE` | rule-set test, Docker |
 | GG-R023 | After the container is `EXPIRED` a resume creates a new container and a new intent step and never reuses the old id | fake Graph client test, Docker |
 | GG-R024 | A missing Page Publishing Authorization maps to `ACCOUNT_UNSUPPORTED` with the owner message; `config_issue` is `RECONCILING` with the reason shown | adapter test, Docker |
-| GG-R025 | No provider call runs without a Constitutional Engine decision id (contract test over every provider-facing method) | contract test, Docker |
+| GG-R025 | No provider call runs without a Constitutional Engine decision id (contract test over every provider-facing method); the only exception is the one named safe-direction pause path of U13, present only if the Founder accepts ADR-069 decision 6, and a second test proves no other operation uses it | contract test, Docker |
+| GG-R026 | Every executor calls `SandboxGuard.Check(family, targetKind, targetRef)` before any provider client; a missing, absent or unreadable setting means the guard is on, and a lift of one family never lifts another | executor contract test over every family, Docker |
+| GG-R027 | `REAL_WORK_EXECUTE_STEP` carries a required closed `operation` field from the admitted list of U11 and each operation maps to exactly one closed effect class; a missing or unlisted `operation` is denied by `ArtifactBindingEvaluator` (CE-4) | CE evaluator tests and an operation registry test, Docker |
+| GG-R028 | The evidence-only action types `EXECUTOR_PERMISSION_GRANT`, `EXECUTOR_PERMISSION_REVOKE`, `KILL_SWITCH_SET`, `KILL_SWITCH_CLEAR` and `SPEND_HALT_RECORDED` are written through `RecordEvidence` and execute nothing | CE evidence tests, Docker |
+| GG-R029 | Each executor family has its own narrow interface over one custody component, and a reflection test over every type of the connections namespace finds no member that returns a key, token, vault path or webhook secret | reflection test, .NET Docker runner |
+| GG-R030 | A safe-direction pause (U13) runs only for `meta.ads.boost.pause` or local cancellation of queued sends, only for a latched trigger, cites the approved create's CE decision id, can only set paused and writes a durable `safe_direction_journal` row before the provider call; a discretionary owner pause is refused while CE is unavailable | pause path test with a fake provider and a fake CE outage, Docker |
+| GG-R031 | `SPEND_HALT_RECORDED` is submitted to CE on recovery in journal order before any other operation, with the delay recorded, and a journal row not submitted within the bounded time raises an alert to the platform owner | journal recovery test with a fake clock, Docker |
 
 ## 2. The Finding That Shapes This Pack
 
@@ -54,6 +66,8 @@ The executor frame is **already specified and partly built**; the mesh must not 
 So "an executor" here means: **a new operation on the existing connection interface and adapter, called from the existing
 publish path**, not a new service. The pre-flight is the sum of checks already owned by packs F, H, I, K and M, run in one order.
 
+**ADR-069 (PROPOSED, taken in the Founder's role pending his confirmation) fixes the frame for the executors that follow** (E1 Google profile, E2 email, E3 ads and boost, E4 booking and payment, E5 replies and messages): one CE action type (`REAL_WORK_EXECUTE_STEP` with a closed `operation`, U11), one `SandboxGuard` for all families (U10), one narrow interface per family over one custody component (U12), and the named pause exception only if the Founder accepts decision 6 (U13). Each executor still has its own pack, flag and fake provider client first.
+
 ## 3. Pre-Flight, In Order
 
 Every executor runs these seven checks. A failure stops the action, writes a timeline event and tells the owner once (pack N).
@@ -64,7 +78,7 @@ Every executor runs these seven checks. A failure stops the action, writes a tim
 | 2 | A current policy verdict `ALLOW` exists for the digest, and the dynamic checks pass now | Pack I | `policy_blocked`, `window_closed`, `consent_missing` |
 | 3 | Any cost has a valid reservation | Pack M | `allowance_reached`, `estimate_expired` |
 | 4 | The connection is `READY` for publishing with the `forPublish` scopes | Pack H | `needs_connection`, `scope_missing`, `needs_repair`, `revoked` |
-| 5 | The slot is allowed: caps, quiet window, minimum gap, sandbox limit, **and the scope target equals the confirmed target** (same platform, same connected account id, time inside the confirmed window); `PublishAuthority` is re-read and still granted | Pack K, pack F and FD-24 | `cap_reached`, `quiet_hours`, `conflict`, `SANDBOX_ONLY`, `SCOPE_TARGET_CHANGED`, `PUBLISH_AUTHORITY_MISSING` |
+| 5 | The slot is allowed: caps, quiet window, minimum gap, the `SandboxGuard` check for the family and target (U10), **and the scope target equals the confirmed target** (same platform, same connected account id, time inside the confirmed window); `PublishAuthority` is re-read and still granted | Pack K, pack F and FD-24 | `cap_reached`, `quiet_hours`, `conflict`, `SANDBOX_ONLY`, `SCOPE_TARGET_CHANGED`, `PUBLISH_AUTHORITY_MISSING` |
 | 6 | No kill switch is set for this skill or relationship (FD-11) and no emergency stop is recorded | Platform setting, DC-4 | `kill_switch`, `STOPPED` |
 | 7 | The idempotency key has not already succeeded; a repeat returns the original receipt | This pack | none (returns the receipt) |
 
@@ -78,7 +92,7 @@ The Constitutional Engine validation of ADR-042 runs in the same pipeline and is
 |---|---|---|
 | `instagram.post_content` | Create, process and publish one exact Instagram rendering | `ACCEPTED`, `PROCESSING`, `PUBLISHED`, `FAILED`, `OUTCOME_UNKNOWN` |
 | `instagram.get_publish_status` | Reconcile the container or media for the original intent; never accepts new content | `PROCESSING`, `PUBLISHED`, `FAILED`, `NOT_FOUND_UNPROVEN`, `OUTCOME_UNKNOWN` |
-| `instagram.delete_content` | Delete one exact published object when supported and separately authorized | `DELETE_ACCEPTED`, `DELETED`, `DELETE_UNSUPPORTED`, `FAILED`, `OUTCOME_UNKNOWN` |
+| `instagram.delete_content` | Delete one exact published object when supported and separately authorized. **Held:** ADR-069 does not admit any deletion (each needs its own addendum), so this operation stays specified and is not enabled | `DELETE_ACCEPTED`, `DELETED`, `DELETE_UNSUPPORTED`, `FAILED`, `OUTCOME_UNKNOWN` |
 
 ### 4.2 Connection interface extension (the only place a provider is touched)
 
@@ -166,7 +180,7 @@ publication_ref, receipt_digest, created_at, updated_at)` with unique `(tenant_i
 - Provider tokens stay in Key Vault behind the interface (FD-12). Callers get receipts, never keys.
 - The publish route and `publish-due` are signed workload calls; the owner route keeps its existing authorization.
 - Logs and events hold ids, digests and codes, never captions or asset content beyond digests.
-- The sandbox limit (FD-24) applies to every executor until the Founder lifts it for a named pilot owner.
+- The sandbox limit (FD-24) applies to every executor, through the `SandboxGuard` of its family (U10), until the Founder lifts it for a named pilot owner.
 - An executor refuses any content whose digest differs from the approved version.
 
 ## 9. Errors
@@ -191,16 +205,16 @@ provider refusal returned to DMA for a rewrite and a **new** check; `rate_limite
 | GG-R008 | A timeout enters `RECONCILING`; the worker checks the provider first and never publishes again | worker test with a fake clock |
 | GG-R009 | A provider content refusal returns to DMA as a rewrite reason, spends nothing, and requires a new digest and new policy check | integration test with fakes |
 | GG-R010 | `MediaDeliveryUrlService` issues URLs only for approved digests, valid from container creation until the container is `FINISHED`, `PUBLISHED` or failed and never past the 24-hour container life, multi-fetch, revoked on settle, and logs them by digest | service test |
-| GG-R011 | Publishing to an account outside `SandboxAccountIds` is refused while `PublishSandboxOnly` is set (FD-24) | existing test extended |
+| GG-R011 | Publishing to a target outside the allow-list of its family is refused with `SANDBOX_ONLY` while the family's `SandboxGuard` is on; for `META_PUBLISH` this is today's `PublishSandboxOnly` and `SandboxAccountIds`, aliased and unchanged (FD-24) | existing test extended |
 | GG-R012 | The kill switch and an emergency stop stop publication; a late success is recorded as evidence only | pre-flight and worker tests |
-| GG-R013 | `ICustomerConnectionInterface` still has no member that returns a key; the Graph client never logs a token | interface test and secret-pattern scan |
+| GG-R013 | No connection interface or family interface has a member that returns a key (U12); the Graph client never logs a token | interface test and secret-pattern scan |
 | GG-R014 | The Graph version comes from settings; start-up fails if it is missing | settings contract test |
 | GG-R015 | Item state mapping of section 6 holds for each publication state | state mapping test |
 | GG-R016 | Facebook text publishing behaves exactly as before | existing WC-149 and WC-174 tests stay green |
 | GG-R017 | On Demo with the tester app and a fake media host: approved post, scheduled slot, one Instagram post, receipt on the timeline, in a replay that reads the results file | acceptance replay in Docker; no live provider without a Founder start |
-| GG-R018 | Pre-flight 1 calls `Check` and the CE `REAL_WORK_EXECUTE_STEP` with both evidence ids before the provider call; a missing or stale scope confirmation refuses publication (REQ-12 C7) | `PublicationService` and pre-flight tests, Docker |
+| GG-R018 | Pre-flight 1 calls `Check` and the CE `REAL_WORK_EXECUTE_STEP` (with its required closed `operation`, U11) with both evidence ids before the provider call; a missing or stale scope confirmation refuses publication (REQ-12 C7); CE denies a missing or unlisted `operation` (CE-4) | `PublicationService` and pre-flight tests, Docker |
 | GG-R019 | A changed connected account or a slot outside the confirmed window is refused with `SCOPE_TARGET_CHANGED`; `PublishAuthority` is re-read at dispatch (C5, C8) | pre-flight tests, Docker |
-| GG-R020 | Publishing outside the sandbox list stays refused until the Founder lifts the limit, and the lift is not enabled until CE-2 has landed | settings contract test and CE-2 dependency check |
+| GG-R020 | Publishing outside the sandbox list stays refused until the Founder lifts the limit for that family, relationship and environment, and the lift is not enabled until CE-2 has landed, the custody keep-or-exit decision is recorded and a pilot owner is named | settings contract test and CE-2 dependency check |
 
 ## 11. Conformance Cases Carried Unchanged
 
@@ -213,10 +227,10 @@ would pass the cap) belongs to the boost pack and is held.
 
 | Executor | Why separate | Prerequisite |
 |---|---|---|
-| `instagram.comment.reply`, `facebook.comment.reply`, `gbp.review.reply` | Reply executors are the Founder's second step (D12); replies are **proposals the owner approves, never automatic** (FD-19) | Meta comments permission (second App Review); Google access; pack J for threads |
-| `whatsapp.session.reply`, `whatsapp.template.send` | Business number needs the partner route (parked) | Partner decision |
-| `meta.ads.boost.*` | Third step (D12) and held for the constitutional confirmation of FD-2 | REQ-05 confirmation, Meta Full access, pack M boost accounting |
-| `email.send`, `website.publish`, `media.render` | Not first; render is pack E | Sender authentication; owner-owned domain |
+| `instagram.comment.reply`, `facebook.comment.reply`, `gbp.review.reply` | Reply executors are the Founder's second step (D12); replies are **proposals the owner approves, never automatic** (FD-19). Admitted as operations with effect class `PUBLIC_REPLY` by ADR-069 | Meta comments permission (second App Review); Google access; pack J for threads |
+| `whatsapp.session.reply`, `whatsapp.template.send` | Business number needs the partner route (parked). Admitted as operations (`DIRECT_MESSAGE`) by ADR-069 | Partner decision |
+| `meta.ads.boost.*` | Third step (D12) and held for the constitutional confirmation of FD-2. Admitted as operations (`SPEND`) by ADR-069; the pause carve-out is U13 | REQ-05 confirmation, Meta Full access, pack M boost accounting |
+| `email.send`, `website.publish`, `media.render` | Not first; render is pack E. `email.send` is admitted by ADR-069 (`DIRECT_MESSAGE`); `website.publish` is not admitted | Sender authentication; owner-owned domain |
 
 ## 13. Open Decisions And Stops
 
@@ -226,6 +240,7 @@ would pass the cap) belongs to the boost pack and is held.
 | 13.2 | Graph API version: the default in code is `v21.0`, which the handover says expires on 21 January 2027; the version moves under its own Work Contract before this executor is built (REQ-08) | Platform IT Expert, Founder authorization |
 | 13.3 | Live Instagram publishing needs `instagram_content_publish` approved through App Review; until then testers only | Founder (long-lead playbook) |
 | 13.4 | Whether the publication contract's intent table exists in code | Platform IT Expert, first task |
+| 13.5 | **DECIDED 2026-12-10 (Enterprise Architect, record section 3.2):** the sandbox allow-list generalises to one `SandboxGuard` (XD-3), no executor gets its own CE action type (XD-5), one interface per family over one custody component (XD-1), a public reply counts for the addendum rule (XD-4); ADR-069, PROPOSED, taken in the Founder's role pending his confirmation. The pause carve-out (decision 6) is severable and needs the Founder's separate acceptance | Enterprise Architect (decided); Founder (acceptance; decision 6 separately); CE owner (CE-4); Security Architect |
 
 Stop and raise a blocker if any design returns a provider token, publishes content whose digest differs from the approved one,
 retries a spending action automatically, or publishes outside the sandbox list without the Founder's lift.
@@ -238,7 +253,7 @@ working for Facebook text publishing; `publication_intents` rows are append-only
 
 ## 15. Done Oracle
 
-Pack G is built when GG-R001 to GG-R017 pass in Docker at the recorded head, the Facebook text path and the WC-149 and
+Pack G is built when GG-R001 to GG-R031 pass in Docker at the recorded head (GG-R030 and GG-R031 only if the Founder accepts ADR-069 decision 6; otherwise the stricter rule is tested instead), the Facebook text path and the WC-149 and
 WC-174 publish tests are unchanged, no provider token is returned or logged, the Graph version comes from settings, and a replay
 shows exactly one Instagram post through a fake host. Nothing is deployed, connected or published live without a separate
 Founder start.

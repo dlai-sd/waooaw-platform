@@ -11,12 +11,18 @@
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) TB-4 and section 5, `product/ae02-real-work-solution-contract.md` DC-2 to DC-4, `api-specs/real-work.openapi.yaml`, `api-specs/conversational-employment-business-platform.openapi.yaml` |
 | Companion | [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md) (where proposals come from) |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) items 10 and 17 to 18 as far as they touch this pack, sections 3.3 and 3.11; [BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) section 2; ADR-071, PROPOSED, taken in the Founder's role pending his confirmation). Requirements: 31 (GF-R001 to GF-R031) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
 | # | Change | Source |
 |---|---|---|
 | U1 | **Exception-only approval (REQ-10) is deferred**, not an ADR. This pack keeps explicit owner approval for every proposal; the EA's conditions S1 to S6 are recorded in the EA batch 2 record section 3 for a later change | EA batch 2 |
+| U2 | **Artifact types and approval classes follow the closed list of 18 proposal kinds** (ADR-071): the kind is the artifact type, the payload type travels inside the exact `Content`; section 4.3 gives the class per kind | EA batch 3 item 10, section 3.3 |
+| U3 | **A cross-post is two items** (one artifact per platform, account and time, REQ-12 C2 and C5); a batch tap from the digest records one `APPROVAL` and one `SCOPE_CONFIRMATION` per item, never one record for several artifacts. Skill 5's "one approval" is one **tap**, not one record | EA batch 3 items 10 and 18, sections 3.3 and 3.11 (c) |
+| U4 | **The window is 24 hours for an offer, for a reply and for every email send** (until the Founder names a window for an offer and an email: batch 3 Q4 routed; BA launch default, to be confirmed by the Founder-in-role); a Winner email sequence plan keeps the 72-hour plan window but **each send is approved separately** and re-checks the offer at dispatch (`offer.terms`). This supersedes the 72-hour working value of wave 4 G15-7 | EA batch 3 item 10; BA batch 2 section 2 (PC-12) |
+| U5 | **The stricter reading is confirmed** for skills 2, 5, 11 and 11c: skill 2 "exception-only approval" cannot be built at launch (each post is its own item with both owner acts); skill 11c "wins automatically" cannot be built (a rotation or any budget or creative change is a successor and never eligible for a standing rule); **a pause caused by a stop rule the owner approved inside the artifact, by the kill switch, an Emergency Stop or expiry is the execution of the approved artifact, not a new approval**; a discretionary pause or any budget change a skill proposes is its own approval and a successor | EA batch 3 items 17, 18, 30, section 3.11 |
+| U6 | Add requirements GF-R026 to GF-R031 (section 9) | this update |
 
 ## 2. The Finding That Shapes This Pack
 
@@ -58,7 +64,7 @@ requires `ApprovalType = CustomerExplicit`, `DcmCategory = DeterministicRequired
 Decision Space version and window; **CE-2 is required before `PublishSandboxOnly` is lifted** (FA-3); **CE-3** a
 `CSAM_DETECTED` event type (pack E). Today the evaluator accepts any two distinct GUIDs.
 
-Packs F, K and G now bind on this corrected mapping; the requirement tables carry GF-R014 to GF-R024.
+Packs F, K and G now bind on this corrected mapping; the requirement tables carry GF-R014 to GF-R031.
 
 ## 3. What Exists (verified 2026-12-10)
 
@@ -91,7 +97,7 @@ DMA terminal output.proposals[i]
 
 | DMA proposal field | `ArtifactProposal` field | Rule |
 |---|---|---|
-| `kind` (for example `POST`, `MESSAGE_REPLY`, `CAMPAIGN_BRIEF`) | `ArtifactType` | Upper snake case, 3 to 64 characters (`^[A-Z][A-Z0-9_]{2,63}$`). New kinds are added to the skill manifest first |
+| `kind` (one of the 18 closed kinds of ADR-071, for example `CONTENT`, `MESSAGE_REPLY`, `CAMPAIGN_BRIEF`) | `ArtifactType` | The kind, upper snake case, 3 to 64 characters (`^[A-Z][A-Z0-9_]{2,63}$`). The payload type (for example `POST`, `HOLDING_STATEMENT`) travels inside the exact `Content`, so the digest covers it. A kind outside the list is refused (`DMA_PROPOSAL_KIND_UNKNOWN`) and a dormant kind is refused (`KIND_NOT_ENABLED`); a new kind is an addendum to ADR-071 |
 | `content` | `Content` | The exact JSON the executor will use. Nothing outside it is executed |
 | `summary` | `PlainLanguageSummary` | One plain sentence in the owner's language and the house voice (TB-11) |
 | `limitations[]` | `Limitations` | Carries DMA's honest limits and any policy `ALLOW_WITH_CHANGES` notes |
@@ -101,6 +107,20 @@ DMA terminal output.proposals[i]
 
 Digest format: BP and CE use bare lowercase hex. The adapter envelope uses `sha256:<hex>`. The conversion is
 `"sha256:" + hex` and happens only in `ProposalApplier`; nowhere else.
+
+### 4.3 Approval class per kind (ADR-071)
+
+| Kind | Route | Owner acts and class |
+|---|---|---|
+| `EVENT`, `PLAN_NODE`, `CONTENT`, `PROFILE_LABEL`, `FINDING`, `DIGEST`, `GOAL` | owner item | As today: a post and a reply 24 hours, a content calendar 72 hours (F3) |
+| `PREDICTION`, `LESSON` | ledger | None; never on the calendar (ADR-068) |
+| `MESSAGE_REPLY` | owner item, then artifact | Both owner acts; 24-hour class |
+| `MESSAGE_OUTBOUND` | owner item, then artifact | Both owner acts for every send; 24-hour class (email: until the Founder names the window); purpose-specific live consent; never a standing rule |
+| `OFFER` | owner item | Advisory; the owner's figures only; 24-hour class unless the Founder names another; on approval the platform writes an `approved_offers` entry, the base of `offer.terms` |
+| `CAMPAIGN_BRIEF` | owner item | Advisory; 72-hour class (FD-4) |
+| `SPEND_PLAN` (dormant) | owner item, then artifact | Both owner acts; every change a successor; never a standing rule; dormant until the E3 flag, the Founder's acceptance of the boost memo and counsel CB-2 and CB-4 |
+| `BOOKING_REQUEST` (dormant) | owner item, then artifact | Both owner acts; 24-hour class; dormant until the E4 flag and the merchant-account decision |
+| `HANDOVER`, `LEAD_TRANSITION`, `CONTACT_FACT` | group J (pack J section 5.2) | No approval class: internal state or an owner alert; closed when the owner acts, validated by `LeadCaseService`, or correctable by the owner |
 
 ### 4.2 Policy verdict against the digest
 
@@ -114,7 +134,7 @@ digest, so a stale verdict can never cover an edited text.
 |---|---|---|---|
 | F1 | `ProposalApplier` mapping and idempotent `ARTIFACT_PROPOSAL` call (section 4.1) | Joins pack A to the existing lifecycle | PR |
 | F2 | **Approval expiry.** An approval older than its window does not authorize execution. `Check(...)` returns `APPROVAL_EXPIRED`; the artifact returns to `PROPOSED` for a fresh decision | Level 3 case 7: an old yes is not a new yes. Offers and prices change | BP, CE |
-| F3 | Approval window setting: `dma_approval_window_hours` per plan, **24 for posts and replies, 72 for a campaign brief or content calendar** (FD-4) | Needed for F2 | BP settings (per-environment settings policy) |
+| F3 | Approval window setting: `dma_approval_window_hours` per plan, **24 for posts, replies, offers and every email send, 72 for a campaign brief, a content calendar or a sequence plan** (FD-4; BA batch 2 section 2). The 24-hour class for an offer and an email holds until the Founder names a window (batch 3 Q4) | Needed for F2 | BP settings (per-environment settings policy) |
 | F4 | `approval.decided` notification to the dispatcher. PR already reads the timeline; this adds a push so dispatch starts within seconds, with a polling fallback | Speed for the owner's "approved, now live" moment | BP → PR |
 | F5 | Withdraw: owner or system may move a `PROPOSED` artifact to `SUPERSEDED` without a successor (for example when the policy check later fails) | Keeps the approval queue clean | BP |
 
@@ -203,6 +223,12 @@ Identity, rate and tenant rules are those of the existing routes (tenant-scoped 
 | GF-R024 | The item is not schedulable and not shown as approved until the artifact link and `APPROVAL` evidence exist; a CE failure leaves a retriable state with deterministic command ids; replay returns the same artifact and evidence (C11); the card shows two labelled steps (C12) | BP test and a screen test, Docker |
 | GF-R025 | CE-1 and CE-2: the evaluator requires `CustomerExplicit`, `DeterministicRequired` and an `actorId` for decision actions, and for execution looks up both evidence ids and checks existence, tenant, action types, digest, Decision Space version and window | CE tests, .NET Docker runner (required before `PublishSandboxOnly` is lifted) |
 | GF-R016 | Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code) | existing `AgentOperationService` tests extended, Docker |
+| GF-R026 | `ProposalApplier` maps only the 18 closed kinds of ADR-071 to an `ArtifactType` and carries the payload type inside the exact `Content`; an unknown kind is refused with `DMA_PROPOSAL_KIND_UNKNOWN` and a dormant kind (`SPEND_PLAN`, `BOOKING_REQUEST`) with `KIND_NOT_ENABLED`, creating no artifact | `ProposalApplier` unit test, Python Docker |
+| GF-R027 | A cross-post is two items, each with its own artifact, digest, account and time; a batch tap from the digest records one `APPROVAL` and one `SCOPE_CONFIRMATION` per item and never one record for several artifacts | BP test over a two-platform fixture, Docker |
+| GF-R028 | The approval window is 24 hours for `MESSAGE_REPLY`, `MESSAGE_OUTBOUND` (every email send), `OFFER` and `BOOKING_REQUEST` and 72 hours for `CAMPAIGN_BRIEF` and a sequence plan; each send of a sequence is approved separately and re-checks `offer.terms` at dispatch | settings and expiry test with a fake clock, Docker |
+| GF-R029 | Approving an `OFFER` item makes the platform write an `approved_offers` entry; a skill never writes it, and an offer change needs a fresh approval | BP test, Docker |
+| GF-R030 | A pause caused by a stop rule inside the approved artifact, the kill switch, an Emergency Stop or approval expiry executes the approved artifact and needs no new approval; a discretionary pause or a budget or creative change proposed by a skill is its own item, a successor with new owner acts | BP and executor pre-flight test, Docker |
+| GF-R031 | No kind is eligible for a standing rule at launch (FD-3); `MESSAGE_OUTBOUND`, `SPEND_PLAN` and `BOOKING_REQUEST` are never eligible, and a skill 2 calendar post and a skill 11c rotation each need both owner acts | BP approval-class test over the kind table, Docker |
 
 ## 10. Conformance Cases
 
@@ -228,12 +254,14 @@ an appended timeline record).
 | 12.1 | REQ-10 exception-only mode (section 5.1). **REQ-12 is answered** (accept with conditions; scope from a per-artifact owner act, not from `PublishAuthority`) in the Enterprise Architect session record. A standing scope grant bound to Decision Space version, platforms, accounts, artifact types and an expiry is the later option and travels with REQ-10 | Enterprise Architect, Founder |
 | 12.2 | Approval window default (24 hours) and per-plan values | Business Architect, Founder after the pilot |
 | 12.3 | Whether a delegate (staff member) of the owner may approve DMA artifacts by default | Founder; existing Decision Space rules apply until decided |
+| 12.4 | **DECIDED 2026-12-10 (Enterprise Architect, record section 3.11):** the stricter reading is confirmed for skills 2, 5, 11 and 11c (U5); a stop-rule, kill-switch, Emergency Stop or expiry pause is the execution of the approved artifact | Chief Solution Architect (applies); Enterprise Architect (the data file note, item 30) |
+| 12.5 | **ROUTED to the Founder (batch 3 Q4):** name the approval window for an offer and for an email send; the 24-hour class applies until he does | Founder |
 
 Stop and raise a blocker if any design lets DMA supply a digest, lets an artifact execute without both decisions, or lets an
 approval cover a changed text.
 
 ## 13. Done Oracle
 
-Pack F is built when GF-R001 to GF-R013 pass in Docker at the recorded head, the existing WC-170 decision and binding tests
+Pack F is built when GF-R001 to GF-R031 pass in Docker at the recorded head, the existing WC-170 decision and binding tests
 stay green, the expiry flag is off by default, and a synthetic-customer replay shows dispatch refused before and allowed after
 both decisions. Nothing is deployed without a separate Founder start.

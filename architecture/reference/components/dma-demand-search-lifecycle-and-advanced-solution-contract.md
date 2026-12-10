@@ -85,7 +85,7 @@ customer traffic, spend, data upload, customer contact, or activation.
 | Environment platform secrets | Reuse ADR-014 Azure Key Vault references by managed identity | Separate Demo/UAT/Production vault and identity boundaries |
 | Customer-specific non-OAuth credentials | Reuse an accepted Azure-hosted customer credential owner when it supports the exact credential class | If no accepted owner exists, the dependent story stops; WC-118 cannot invent a vault service |
 | Campaign creative/assets/publication evidence | Reuse WC-117 | Paid media cannot silently redefine draft or rights truth |
-| Lead/booking/customer outcome owner | Reuse the accepted customer-domain record owner and booking/CRM integration when pinned at WC-118 baseline | No generic lead database or booking product may be invented |
+| Lead/booking/customer outcome owner | Reuse the accepted customer-domain record owner and booking/CRM integration when pinned at WC-118 baseline | No generic lead database or booking product may be invented. **Reading (ADR-069 decision 7, PROPOSED, taken in the Founder's role pending his confirmation; EA batch 3 finding F-4):** a booking made through WAOOAW is a minimal record (`booking_holds`) stored in the Business Platform Contact Book of ADR-068, per relationship; it is not a booking product (no calendar, staff scheduling or rules engine); the owner's own calendar is not integrated at launch; `providerAdoptionStops.booking` stays `NOT_CONFIGURED` |
 | Search evidence | Adopt official Search Console/Business Profile/analytics APIs behind accepted MCP owners; public observation remains terms-bound | Paid SEO data provider remains a separate adopt/ADR decision |
 | Website changes | Reuse an accepted CMS/customer-asset owner behind MCP | Without an accepted owner, deliver approved change packages only |
 | Email/lifecycle transport | Provider-neutral `email-mcp` contract | Named provider adoption, sender-domain setup, and live credentials require accepted decision and hosted authority |
@@ -100,19 +100,22 @@ customer traffic, spend, data upload, customer contact, or activation.
 | `PAID_MEDIA_MANAGEMENT` | C | Plan, approve, fund, launch, monitor, pause, reconcile, and report Meta/Google campaigns under ADR-026 | Unapproved spend, unsupported provider/account model |
 | `FIRST_PARTY_AUDIENCE_ACTIVATION` | C sub-gate | Purpose-specific minimized audience activation after lawful-basis, eligibility, suppression, transfer, and deletion gates | Treating employment or CRM possession as consent |
 | `LEAD_MANAGEMENT` | C | Capture, acknowledge, deduplicate, qualify, route, nurture, book/handoff, and record outcome using customer rules | Autonomous price/legal/clinical/inventory commitments |
-| `MARKETING_PERFORMANCE` | C/D | Evidence, freshness, attribution limits, spend/outcome reporting, and improvement proposal | Fabricated conversion or causal certainty |
-| `SEARCH_DISCOVERABILITY` | D | Local SEO, traditional search, GEO/AEO assessment, approved content/change packages, and evidence | Rank/citation guarantees or manipulative pages |
+| `MARKETING_PERFORMANCE_AND_IMPROVEMENT` | C/D | Evidence, freshness, attribution limits, spend/outcome reporting, and improvement proposal | Fabricated conversion or causal certainty |
+| `SEARCH_DISCOVERABILITY` | D | Local SEO, traditional search assessment, approved content/change packages, and evidence | Rank/citation guarantees or manipulative pages |
+| `GENERATIVE_ENGINE_OPTIMISATION` | D | GEO/AEO assessment (mentions in AI answers), approved content/change packages, and evidence | Rank/citation guarantees or manipulative pages |
 | `CUSTOMER_LIFECYCLE` | D | Consented lifecycle, retention, reactivation, suppression, and outcome measurement | Purchased/scraped lists or contact after withdrawal |
 | `MULTI_LOCATION_OPERATIONS` | D | Location hierarchy, scoped approvals, account routing, local consistency, and aggregate reporting | Cross-location budget/account/lead leakage |
 | `REPUTATION_AND_RESPONSE` | D | Monitor, classify, propose, approve, publish where authorized, and escalate sensitive/crisis matters | Fabricated reviews or autonomous crisis response |
 | `INSTITUTIONAL_MARKETING` | E | WAOOAW-only self-marketing under institutional authority | Appearing in customer catalogues or using customer assets |
 | `ADVANCED_CREATIVE_OPTIMIZATION` | E | Approved creative variants and bounded experiments using qualified Package B/C evidence | Model-selected spend/authority or unapproved claims |
-| `ADVANCED_MULTI_CLIENT_INTELLIGENCE` | E | Thresholded, privacy-preserving aggregate learning | Customer-level export, ranking, or competitive exploitation |
+| `ADVANCED_MULTI_CLIENT_INTELLIGENCE` | E | **NOT ADMITTED (EA batch 3 finding F-1, 2026-12-10).** Was: thresholded, privacy-preserving aggregate learning. ADR-068 decision 8 and FD-22 forbid cross-customer pooling, not even anonymised or aggregated; the package is default-off and is not one of the 42 catalogue skills. Any reconsideration is a Founder decision | Customer-level export, ranking, or competitive exploitation |
 | `CRISIS_COMMUNICATIONS` | E | Detection, immediate escalation, evidence preservation, and approved response | Autonomous publication or legal/regulatory response |
 
 Legacy numeric labels are aliases only. The active DMA specification and manifest must resolve the
 Skill 14 collision by assigning institutional marketing only to `INSTITUTIONAL_MARKETING`; customer
 reputation behavior uses `REPUTATION_AND_RESPONSE`.
+
+Clarification of 2026-12-10 (EA batch 3 sections 3.4 and 6, ADR-071; PROPOSED, taken in the Founder's role pending his confirmation): local SEO and traditional search stay under `SEARCH_DISCOVERABILITY`; GEO/AEO is split out as `GENERATIVE_ENGINE_OPTIMISATION` because its measure (mentions in AI answers), its plan entitlement and its readiness (no source yet) differ. `MARKETING_PERFORMANCE_AND_IMPROVEMENT` is the one stable id of the performance skill (the id wired in the content manifest, the descriptor and the employment manifest); `MARKETING_PERFORMANCE` becomes the alias `cde-v1/MARKETING_PERFORMANCE`, and spend and outcome reporting arrives as a major version of that skill. An alias is written `<scheme>/<label>` and never resolves a skill.
 
 ## 5. Owner And Trust-Boundary Map
 
@@ -335,9 +338,13 @@ ROUTED | BOOKED | HANDED_OFF | NURTURING -> WON | LOST | NO_RESPONSE | UNKNOWN_O
 ```
 
 Sensitive, disputed, high-value, complaint, apparent-minor, unsupported-domain, or outside-authority
-cases require human takeover. DMA never autonomously makes price, legal, clinical, inventory,
+cases require human takeover. The machine value of the unsupported-domain class is `UNSUPPORTED_DOMAIN` (upper snake case of the contract words, as for the other classes). DMA never autonomously makes price, legal, clinical, inventory,
 eligibility, credit, or service guarantees. Conversion evidence names source, method, window,
 confidence, and attribution limits; missing conversion remains unknown.
+
+Two outcome names are kept and are **not merged** (clarification of 2026-12-10, EA batch 3 section 3.8): `OUTCOME_UNKNOWN` is operational: what the routing or booking step did cannot be proven, so it is reconciled and never retried blind (the same word as the platform effect state). `UNKNOWN_OUTCOME` is commercial: the enquiry ended and nobody knows whether it was won; a missing conversion stays unknown.
+
+States with no exit in the machine above (`ESCALATED`, `EXPIRED`, `FAILED`, `HUMAN_TAKEOVER`, `NEEDS_INPUT`, `UNQUALIFIED`, `OUTCOME_UNKNOWN`) allow **no** transition until this contract lists exits. The exits the Enterprise Architect **recommends, not decided** and routed to the contract owner and the Business Architect to confirm: `NEEDS_INPUT` to `QUALIFICATION_PENDING`, `UNQUALIFIED` or `EXPIRED`; `HUMAN_TAKEOVER` to `ROUTED`, `BOOKING_PENDING`, `HANDED_OFF`, `WON`, `LOST`, `NO_RESPONSE` or `SUPPRESSED`; `ESCALATED` to `HUMAN_TAKEOVER` or `EXPIRED`; `FAILED` to `ROUTING_PENDING` (owner-approved retry) or `HUMAN_TAKEOVER`; `OUTCOME_UNKNOWN` to `ROUTED`, `BOOKED` or `FAILED` after reconciliation; `UNQUALIFIED` to `NURTURE_PENDING`, `LOST` or `SUPPRESSED`. `EXISTING_CUSTOMER` is a fact of the contact, not a state of an enquiry.
 
 ## 8. Package D Contract - Search, Lifecycle, And Operating Scale
 

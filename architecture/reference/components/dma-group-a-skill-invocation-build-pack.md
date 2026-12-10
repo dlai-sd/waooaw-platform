@@ -12,6 +12,7 @@
 | Reader | Platform IT Expert (INST-010), who builds from this pack without asking a design question |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) sections 3 to 6, [dma-platform-mesh-adr-requests.md](dma-platform-mesh-adr-requests.md) REQ-01, ADR-049, ADR-059, ADR-046 |
 | Machine contract | [agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml](../api-specs/agent-runtime-adapter-v1.1-tool-loop.overlay.openapi.yaml) and [schema](../api-specs/schemas/agent-runtime-adapter-v1.1-tool-loop.schema.json) |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 3; ADR-070 and ADR-071, PROPOSED, taken in the Founder's role pending his confirmation). Requirements: 24 (GA-R001 to GA-R024) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -25,12 +26,20 @@ The Enterprise Architect drafted the binding records ([ADR-062](../../../adr/ADR
 | U4 | Declared tools are read from `tool-declarations.v1.json` **inside the admitted image** through the manifest, never from repository text | ADR-064 |
 | U5 | The **kill switch is checked at the start and at every step**, fail closed; `tool-results` acknowledgement deadline 5 seconds | ADR-063, ADR-062 |
 | U6 | Add requirements GA-R017 to GA-R019 (below) | EA batch 2 |
+| U7 | **`OwnerMessage` in the terminal result.** A skill speaks to the owner only through the closed `OwnerMessage` object (`observed[]`, `unknown[]`, `ask`, `nextStep`, `options[]`, `evidenceRefs[]`); the conversation layer composes the words (pack O). A skill result that carries free owner prose is refused at the adapter boundary with `ADAPTER_OWNER_PROSE_REFUSED`. Field length limits and closing phrases per channel are not yet set (pack O open decision 4) | EA batch 3 item 3, ADR-070 decisions 1 and 4 (PROPOSED, taken in the Founder's role) |
+| U8 | **The skill block gains** `catalogueCodes[]`, `prerequisites` (`needs[]` and `anyOf[][]` of stable ids, read by the planner and the router, never from the brainstorm data files) and `proposalTypes[]` (kind, payload type, schema digest, kinds from the closed list of 18); `legacyAliases` are scheme-qualified (`<scheme>/<label>`) and never resolve a skill. One stable id per deployable unit; skills 4 and 5 share `SOCIAL_CONTENT_CREATION_AND_PUBLISHING` | EA batch 3 items 3 and 22, ADR-071 B (PROPOSED, taken in the Founder's role) |
+| U9 | Add requirements GA-R020 to GA-R024 (below) | EA batch 3 item 3 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
 | GA-R017 | The capability `tool-loop` is refused in UAT and Production while the PR leg is not on mutual TLS | settings and admission test, Docker |
 | GA-R018 | Version negotiation: the pinned schema version is the first request's; a required tool against a non-`tool-loop` adapter is refused at admission; no runtime downgrade | negotiation matrix test, Docker |
 | GA-R019 | A kill switch set mid-loop stops the loop at the next step, fail closed | orchestrator test, Docker |
+| GA-R020 | A terminal result for a 1.1.0 request carries the owner-facing content only as `output.ownerMessage` of the closed `OwnerMessage` schema; a missing field, an unknown field or a second `ask` is refused by the schema | `tests/contract/` schema test over fixtures, Docker |
+| GA-R021 | A result whose output carries free owner prose outside `ownerMessage` is refused at the adapter boundary with `ADAPTER_OWNER_PROSE_REFUSED` and the owner receives nothing from it | DMA test over all `OPERATIONS` plus a PR adapter-gateway test with a prose fixture, Docker |
+| GA-R022 | The manifest loader requires the skill block fields `skillId`, `catalogueCodes`, `prerequisites` and `proposalTypes` and validates them against `SkillBlockIdentityV1_1`; `prerequisites` hold stable ids only | manifest loader unit test over the manifests of `src/digital-marketing-agent/contracts/`, Docker |
+| GA-R023 | The loader refuses an unqualified numeric alias, an alias under two stable ids, two stable ids for one catalogue code and a stable id repeated across manifests; an alias never resolves a skill | manifest loader unit test with collision fixtures (the five colliding CDE aliases), Docker |
+| GA-R024 | A `proposalTypes[]` entry whose kind is outside the closed list of 18 kinds is refused by the loader; a proposal whose kind and payload type are not declared by the skill version is refused before the result is returned | loader and `ProposalGuard` unit test, Docker |
 
 ## 2. Purpose
 
@@ -70,8 +79,7 @@ DMA ever opening a connection, holding a credential or causing an effect (rules 
 | 4 | PR → DMA | `POST /internal/v1/invocations/{id}/tool-results` | `ToolResultsRequestV1`: same `stepNumber`, `continuationToken`, the `continuation` unchanged, `toolResults[1..8]` in any order, each by `id` |
 | 5 | DMA → PR | Response | `WAITING_TOOLS` again (back to step 3), or `RUNNING`, or a terminal state; the result is read from the existing `.../result` route as today |
 
-The terminal answer is the existing `AdapterResultV1`. Its `output` holds the proposals. The tool loop adds nothing to the
-terminal shape.
+The terminal answer is the existing `AdapterResultV1`. Its `output` holds the proposals. For a request that negotiated 1.1.0 the result is `AdapterResultV1_1` (same fields, `schemaVersion` 1.1.0) and its `output` may also carry `ownerMessage`, the closed `OwnerMessage` object, which is the only way a skill speaks to the owner (section 4.7). The loop itself adds nothing else to the terminal shape.
 
 ### 4.3 Tool catalogue (closed, v1.1)
 
@@ -112,6 +120,12 @@ The loop runs **inside the existing dispatch activity** that today calls `AgentR
 ### 4.6 Per-tool arguments
 
 The `args` of each tool have a closed JSON schema in the v1.1 schema file (`ObserveReadArgs`, `LlmCompleteArgs`, `MediaEstimateArgs`, `MediaRenderArgs`, `PolicyCheckArgs`, `CreditEstimateArgs`, `ContextReadArgs`, `LedgerReadArgs`, `ContactReadArgs`). `ToolCatalogue` validates every request against them before any handler runs; an unknown property is refused.
+
+### 4.7 The owner message and the skill block
+
+**`OwnerMessage`** (schema `OwnerMessage`; ADR-070 decisions 1 and 4, PROPOSED, taken in the Founder's role pending his confirmation). A skill never writes prose for the owner. It returns `output.ownerMessage` with `observed[]`, `unknown[]`, `ask` (zero or one question, else null), `nextStep` (the one step, else null), `options[]` and `evidenceRefs[]`. Each statement is a code plus values, not a sentence. The conversation layer of pack O (router, composer, linter, planner) composes the words in her language and channel. The adapter refuses any other owner-facing prose in the output with `ADAPTER_OWNER_PROSE_REFUSED` (409, no retry). Customer-facing drafts are not owner messages: they are skill-authored proposals of kind `MESSAGE_REPLY` or `MESSAGE_OUTBOUND` (ADR-071), checked by group I. Field length limits and closing phrases per channel stay open (pack O open decision 4) and are recorded in the schema file when set.
+
+**The skill block fields** (schema `SkillBlockIdentityV1_1`; ADR-071 B, PROPOSED, taken in the Founder's role pending his confirmation; one source, the admitted manifest, ADR-064): `skillId` (the stable id, UPPER_SNAKE, 3 to 64 characters, unique across all manifests); `catalogueCodes[]` (labels from the catalogue, never on the wire, never aliases; skills 4 and 5 share one id and list `"4"` and `"5"` with a required `channel`); `prerequisites` (`needs[]` and `anyOf[][]` of stable ids, read by the planner and router of pack O; a prerequisite is met only on the BP fact `skill_outcome_ready`); `proposalTypes[]` (kind, payload type, schema digest; kinds from the closed list of 18 of ADR-071; a payload type is switched on only after the replay set passes); `legacyAliases` as `<scheme>/<label>` only (for example `cde-v1/Skill 12`). The loader refuses an unqualified numeric alias, an alias under two ids and two ids for one catalogue code. An id is not changed in place once a relationship holds it. The manifests under `src/digital-marketing-agent/contracts/` are changed by the Platform IT Expert after this specification (EA batch 3 item 22).
 
 ## 5. State Machine
 
@@ -187,6 +201,7 @@ is regenerated from them, not edited by hand.
 | `ADAPTER_TOOL_RESULTS_MISMATCH` | 422 | Result ids do not match the requests of that step | No |
 | `ADAPTER_STEP_DEADLINE` | 409 | The envelope deadline would be crossed | No |
 | `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT` | 409 | A proposal carried an effect | No |
+| `ADAPTER_OWNER_PROSE_REFUSED` | 409 | A result carried owner-facing prose outside the closed `ownerMessage` object | No |
 | Tool-level `errorCode` (inside a result) | 200 | The tool codes of the group packs: `source_unavailable`, `terms_blocked`, `allowance_reached`, `prompt_version_unknown`, `ladder_not_satisfied`, `policy_service_unavailable` | By DMA's rule |
 
 All errors are RFC 9457 problem details with `code`, `correlationId` and `retryable`, as in v1.0.0.
@@ -250,6 +265,6 @@ non-empty side-effects list.
 
 ## 14. Done Oracle
 
-Pack A is built when GA-R001 to GA-R016 pass in Docker at the recorded head, the v1.0.0 regression is unchanged, the
+Pack A is built when GA-R001 to GA-R024 pass in Docker at the recorded head, the v1.0.0 regression is unchanged, the
 profiling replay passes in the acceptance results, and the Founder has seen a synthetic-customer run on Demo. Nothing is
 deployed without a separate Founder start.

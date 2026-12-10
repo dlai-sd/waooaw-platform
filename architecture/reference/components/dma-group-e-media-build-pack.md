@@ -10,6 +10,7 @@
 | Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation, vendor account or spend is authorized |
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) group E, TB-5; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-10, FD-19; packs A, I, M, G; C-058, C-060, C-061; `strategy/dma-brainstorm/go-no-go.html` rows MD1 to MD7 (read 2026-12-09) |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) PC-26, section 8.1, as far as section 2 of this pack). Requirements: 27 (GE-R001 to GE-R027) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -22,12 +23,14 @@
 | U5 | A registry row with a retired or unknown model id returns `vendor_not_enabled` before spend; add a quarterly vendor re-check to the runbook | BA vendor session |
 | U6 | **Asset store and scanner infrastructure**: a private blob container in the foundation storage account (private endpoint, managed identity only, no shared keys or SAS, soft delete off, app-run retention); Azure AI Content Safety S0 in `southindia`, local auth off, private endpoint unverified for this account kind; the scanner states it cannot detect illegal child-exploitation images, which is why ADR-061 is prevention plus rapid halt | Platform Architect requests 3 and 4 |
 | U7 | Add requirements GE-R024 to GE-R026 | this update |
+| U8 | **Print presets are rule-set data** (section 2a), from the Business Architect: card, flyer and banner sizes and bleed as versioned data, the owner's printer is the authority and she confirms the size before any file is made; no print vendor in the first build (compute only); no print release until a print-export route exists. Add GE-R027 | BA batch 2 PC-26, section 8.1 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
 | GE-R024 | A registry row with a retired or unknown model id returns `vendor_not_enabled` before any spend | registry test, Docker |
 | GE-R025 | Output is JPEG, sRGB, within 8 MB and Meta's size and aspect range; anything else is refused in the pre-flight; a re-encode keeps WAOOAW's own provenance metadata | job and stamper tests, Docker |
 | GE-R026 | The processing region of the image vendor ("global, any Google location") and the scanner's (`southindia`) are recorded with every job | job test, Docker |
+| GE-R027 | Print presets (section 2a) are versioned rule-set data, never constants in code; a print file is made only after the owner has confirmed the size, and without a preset or a confirmed size no file is made | rule-set loader and print-plan test, Docker |
 
 ## 2. The Finding That Shapes This Pack
 
@@ -47,6 +50,17 @@ marks GO. Clips, avatar and voice are designed at interface level and built late
 | Indian-language voice | Sarvam Bulbul V4 Flash: GO (Marathi not shown on the pages read; test first) | No |
 | Owner avatar | HeyGen: GO-WITH-CHANGE (price and training opt-out to confirm; written consent required) | No |
 | Kling direct | **NO-GO** | Never |
+| Print-ready files (cards, flyers, banners; skill PR) | No vendor; compute only (a PDF with bleed from the approved artwork); the unit `print.export` has no value yet (pack M 4.1a) | No: **no release until a print-export route exists** (the Platform Architect's, GPR-1); presets below are data |
+
+### 2a. Print presets (rule-set data, BA batch 2 section 8.1)
+
+Carried as **versioned rule-set data, not code**. The sources are secondary and disagree on the card size, which is why **the owner's printer decides** and the owner confirms the size before any file is made. No Indian standards-body page was read. This authors the data's "print sizes and bleed rules" knowledge item.
+
+| Item | Presets | Bleed and finishing |
+|---|---|---|
+| Visiting card | **88.9 × 50.8 mm (3.5 × 2 in)** default; also 90 × 54 mm and 88 × 55 mm | 3 mm bleed each side (file 94.9 × 56.8 mm for the default), safe zone about 3 to 4 mm inside the trim, 300 dpi, CMYK PDF, fonts outlined |
+| Flyer and pamphlet | **A5 148 × 210 mm** (hand-out default), A4 210 × 297 mm, A6 105 × 148 mm, DL 99 × 210 mm | 3 mm bleed, text at least 4 mm inside the trim; A4 with bleed is 216 × 303 mm |
+| Banner (flex) | Sizes in **feet**: 3 × 2, 4 × 3, 6 × 3, 8 × 4, 10 × 5; also 2 × 3, 3 × 6, 4 × 6 | **Printer-specific extra margin** for eyelets and stitching, so no bleed value is carried; about 72 to 100 pixels per inch at full size |
 
 ## 3. What Exists And What Is New
 

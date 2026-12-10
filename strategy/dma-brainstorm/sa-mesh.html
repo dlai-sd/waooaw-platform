@@ -29,19 +29,19 @@ ul.t{padding-left:16px}ul.t li{margin-bottom:3px}
 </header>
 <div class="warn"><b>Built on your approval of the recommendations (10 Dec 2026):</b> Professional Runtime is the only caller of DMA, and DMA asks for what it needs through a tool loop (REQ-01 option A). <span class="tag ex">exists</span> means found in the repository on 10 Dec 2026 and verified by path; <span class="tag nw">new</span> is a proposal for the per-group designs. Class names are working names and an Enterprise Architect ADR must accept the call path before any code. No implementation is authorized.</div>
 
-<h2 class="sh">1 · The picture, with drill-down</h2>
-<p class="lead">Every arrow into DMA comes from Professional Runtime. DMA has no outbound path, no credentials and no provider call (rules TB-1, TB-2, TB-8). Letters are the 14 API groups. <b>Click</b> a box, an arrow or a group letter to open its interface, API, classes, build pack and records. <b>Filter</b> to dim everything else: by group, runtime, delivery slice, how much is built, or a step of the worked journey (filters combine).</p>
+<h2 class="sh">1 · The picture, with drill-down (15 groups: A to O)</h2>
+<p class="lead">Every arrow into DMA comes from Professional Runtime. DMA has no outbound path, no credentials and no provider call (rules TB-1, TB-2, TB-8). Letters are the 15 API groups (O, the conversation layer, was added on 10 Dec). <b>Click</b> a box, an arrow or a group letter to open its interface, API, classes, build pack and records. <b>Filter</b> to dim everything else: by group, runtime, delivery slice, how much is built, or a step of the worked journey (filters combine).</p>
 <div class="panel">
 <div class="bar"><select id="pick"><option value="">All groups</option></select>
-<select id="f-rt"></select><select id="f-sl"></select><select id="f-st"></select><select id="f-step"></select>
+<select id="f-rt"></select><select id="f-wc"></select><select id="f-sl"></select><select id="f-st"></select><select id="f-step"></select>
 <button id="reset" class="chip">Reset</button> <span id="count" style="color:#94a3b8;font-size:13px"></span></div>
 <svg id="svg" viewBox="0 0 1200 700" role="img" aria-label="Mesh picture"></svg>
 <div id="chips" style="margin-top:8px"></div>
 <div id="detail" class="detail"></div></div>
 
 <h2 class="sh">1b · Slice and dice</h2>
-<p class="lead">The same 14 groups regrouped by one question. Pick how to cut them; click a group to drill down above.</p>
-<div class="panel"><select id="by"><option value="sl">By delivery slice (S0 to S6)</option><option value="rt">By runtime</option><option value="st">By how much is built</option><option value="adr">By the record to accept (ADR)</option><option value="step">By step of the worked journey</option></select>
+<p class="lead">The same 14 groups regrouped by one question. Pick how to cut them (by work contract is the build order the Platform IT Expert follows); click a group to drill down above.</p>
+<div class="panel"><select id="by"><option value="wc">By work contract (WC-212 to WC-219)</option><option value="sl">By delivery slice (S0 to S6)</option><option value="rt">By runtime</option><option value="st">By how much is built</option><option value="adr">By the record to accept (ADR)</option><option value="step">By step of the worked journey</option></select>
 <div id="bucket" style="margin-top:10px"></div></div>
 
 <h2 class="sh">2 · How DMA works with the platform: the tool loop</h2>

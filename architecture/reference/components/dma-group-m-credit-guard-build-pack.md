@@ -10,6 +10,7 @@
 | Status | **CANDIDATE FOR FOUNDER REVIEW.** Documentation only. No implementation is authorized |
 | Reader | Platform IT Expert (INST-010) |
 | Parent documents | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md) section 9; [dma-mesh-decision-record.md](dma-mesh-decision-record.md) FD-15, FD-16; ADR-034; C-088 to C-091, C-043, C-051; `product/ae02-real-work-solution-contract.md` DC-6; [dma-group-a-skill-invocation-build-pack.md](dma-group-a-skill-invocation-build-pack.md) |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 13, section 3.10; [BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) PC-16, section 4, as far as section 4.1 of this pack). Requirements: 20 (GM-R001 to GM-R014, GM-R020 to GM-R025) |
 
 ## 1a. Updates After The Office Sessions (2026-12-10, batch 3)
 
@@ -19,12 +20,18 @@
 | U2 | **Top-up contents are derived** from the price so the 55% floor holds; the 25% price is the rule, the contents are the output (C-089) | ADR-066 |
 | U3 | The unit list includes **`boost.included_spend`**. A credit top-up **never funds ad spend** | ADR-066 |
 | U4 | Add requirements GM-R020 to GM-R022 | this update |
+| U5 | **One wallet model (EA batch 3 section 3.10), contingent on the Founder's acceptance of the batch 2 reading (FF-2); one confirmation is routed to the Founder (Q2).** The customer's Ad Spend Wallet **record** (`ad_spend_wallets`, `ad_spend_ledger`, bucket `ad_spend`) stays as the C-056 segregation instrument. The included boost is typed WAOOAW-funded **`GRANT_INCLUDED`** entries (no cash value, not refundable, not transferable, lapse at period end), spent first, with no fee and no invoice. The **customer-funded top-up, Invoice 2 and the 10% fee are dormant**: not offered, not opened, not enabled, until the Founder decides after the chartered accountant's and counsel's advice; no customer-funded entry is enabled. The wallet record holds no customer money until then. ADR-026 sections 2 to 4 stay accepted text and are amended then | EA batch 3 item 13, section 3.10 |
+| U6 | **Unit notes for the Founder to register under C-091** (section 4.1a): names and bases only; no rate is typed here. Includes `email.message` and the Google connected reads, from the Business Architect's list | EA batch 3 item 13; BA batch 2 PC-16, section 4 |
+| U7 | Add requirements GM-R023 to GM-R025 (section 9) | EA batch 3 item 13 |
 
 | ID | Requirement | Test and where |
 |---|---|---|
 | GM-R020 | A late settlement over the allowance is booked as platform cost, not to the customer | settle test, .NET Docker runner |
 | GM-R021 | Top-up contents recompute from the plan price and fail the build if margin would fall under the floor | calculator test, Docker |
 | GM-R022 | A credit top-up cannot be used by the boost executor | guard test, Docker |
+| GM-R023 | The included boost is booked as WAOOAW-funded `GRANT_INCLUDED` entries in `ad_spend_ledger` (bucket `ad_spend`) of the customer's `ad_spend_wallets` record: no cash value, not refundable, not transferable, lapsing at period end, spent first, with no fee and no invoice; the wallet record holds no customer money | ledger test with PostgreSQL in Docker |
+| GM-R024 | A customer-funded top-up entry, an Invoice 2 line and the 10% fee cannot be created while the Founder has not enabled them; the request is refused and nothing is written | guard test with the dormant setting, Docker |
+| GM-R025 | Ad spend never buys credit units: a `GRANT_INCLUDED` or any `ad_spend` entry cannot settle a unit component (ADR-066 decision 8), the converse of GM-R022 | guard test, Docker |
 
 ## 2. The Finding That Shapes This Pack
 
@@ -49,7 +56,7 @@ tool in pack A is metered before it runs. No second ledger is built.
 | M4 | **Components for the new metered things** | Reads, mid and frontier model calls, images, clips, avatar minutes, template messages need Thread Catalog entries (C-091) before they are enabled |
 | M5 | **Owner-readable balance** | C-051: tell the owner remaining capacity in plain terms |
 | M6 | **Top-up purchase** | Decided as 25% of the monthly hire price (D7, FD-15); the purchase flow is recorded as deferred in WC-136 |
-| M7 | **Included boost accounting** | WAOOAW-paid, inside C-056 for visibility (FD-2); held until its constitutional confirmation |
+| M7 | **Included boost accounting** | WAOOAW-paid, inside C-056 for segregation and visibility (FD-2); run as `GRANT_INCLUDED` entries per update U5; held until the Founder's acceptance of the boost memo and counsel CB-2 and CB-4 |
 
 ## 4. Design
 
@@ -62,10 +69,31 @@ tool in pack A is metered before it runs. No second ledger is built.
 | Image, clip, avatar minute | Offering usage, unit = 1 item, 5 seconds, 1 minute | `media.image`, `media.clip_5s`, `media.avatar_minute` |
 | Content safety scan (pack E, ADR-061) | Offering usage, unit = 1 image scan, 1 text scan, 1 wasted render | `media.scan_image`, `media.scan_text`, `media.scan_waste`; registered by the Founder before any enablement; a discarded render is not charged to the owner |
 | WhatsApp template message | Offering usage, unit = 1 message | `whatsapp.template_utility`, `whatsapp.template_marketing` |
-| Boost | Spend chain (`authorize` then `reserve` then `charge` then `reconcile`) after the artifact is approved and scope-confirmed | held (FD-2) |
+| Boost | Spend chain (`authorize` then `reserve` then `charge` then `reconcile`) after the artifact is approved and scope-confirmed; the included boost is booked as `GRANT_INCLUDED` entries in `ad_spend_ledger` (U5); no customer-funded entry is enabled | held (FD-2) |
 
 Money and units: the owner never sees units. Rupee figures come from the Founder-set rates in the Thread Catalog and the binding
 (pack D). **No rate, allowance or price is typed into a skill or into this pack.**
+
+### 4.1a Units the Founder registers before they are enabled (C-091, FD-15; names and bases only)
+
+A component without a Thread Catalog entry is `price_unknown` and does not run (GM-R008). The Founder registers each unit; the Business Architect's reasons, vendor facts and indicative arithmetic are in [BA batch 2](dma-mesh-ba-batch-2-2026-12-10.md) section 4 and are **not copied here**. Every value below reads **"Pricing Console, Founder values"**. At the same Founder action the FX baseline is re-baselined and the superseded image-generation unit is marked superseded for DMA (BA section 4).
+
+| Unit (proposed name) | Measures | Used by | Note |
+|---|---|---|---|
+| `observation.read.instagram_media` | One connected-media read | Skills 0, 1, 2, 4, 9 | New; the read-cost placeholder applies until measured |
+| `observation.read.google_business_profile` | One read of reviews or insights after Google access approval | Skills 6, P5, 20, 9, 19 | New; no per-call Google fee is recorded; a connected read run in BP (pack C GC-R019) |
+| `observation.read.<source>` for every other source (`search_console`, `analytics`, `meta_page_insights`, `meta_ads_insights`, directory intake) | One read of that source | Skills 9, 10, 12, 11, 11c, P4 | **Rule:** each source registers its own unit before it is enabled; the value starts at the placeholder until measured |
+| `email.message` | One email accepted by the provider for one recipient | E2: skills 15, 16, B, TH | New; the value follows the Founder's provider choice (recommended Azure Communication Services Email, fallback Amazon SES Mumbai; not a purchase) |
+| `whatsapp.service_reply` | One free-form reply inside the 24-hour window | E5 `whatsapp.session.reply`; skill 7b | New; the Founder decides whether to register or absorb (Meta bills service messages after a free allowance) |
+| `whatsapp.template_marketing`, `whatsapp.template_utility` | One template message | E5 `whatsapp.template.send`; skills 7, 16, B | Existing; the hard monthly cap per business is enforced in WAOOAW's own sender and is not a unit |
+| `boost.included_spend` | Rupees of platform-funded boost granted | E3; skills 11, CMP | Existing; held until the boost memo and counsel CB-2 and CB-4 are answered |
+| `ads.topup_fee` | The fee on an owner-chosen ad top-up | E3 wallet | **Dormant** (U5): not a free-standing price; the declared fee of C-056 and ADR-026 applies only when the Founder enables a top-up |
+| `ads.audience_upload` | One customer-list upload to an ad platform | Skill 11b | Blocked by counsel (CQ-BA-1) |
+| `media.voice_1k_chars` (**missing in this pack**) | 1,000 characters of generated speech | Skill 8 (Winner narration), later SP | New; Marathi support is not shown on the pages read, so the value waits for a Marathi test |
+| `media.image` | One 1K image | Skills 4, 5, 8, SB, BR, PR, P7, P9, P10, 11c | Existing name, **new value** after the Founder's vendor decision |
+| `media.clip_5s`, `media.avatar_minute` | 5 seconds; one minute | Skill 8 | Existing; the clip unit and the cost-model values are to be confirmed on a real invoice (BA flag) |
+| `print.export` | One print-ready file (PDF with bleed) | PR (print collateral) | New; compute only, no vendor in the first build |
+| E1 (Google profile post, hours, reply) and E4 (booking and payment) | none | E1, E4 | No unit: no per-call fee recorded; the gateway fee is on the owner's own merchant account |
 
 ### 4.2 Estimate (M1), new route (this is what the mesh tool `credit.estimate` of pack A calls)
 
@@ -181,13 +209,14 @@ undoing.
 |---|---|---|
 | 12.1 | Per-component allowances, item ceilings and month caps per plan from the reverse estimate plus 50% | Business Architect, Founder after the pilot (FD-16) |
 | 12.2 | Top-up purchase flow and contents (deferred in WC-136) | Separate Work Contract |
-| 12.3 | Included boost accounting after the constitutional confirmation of FD-2 | Enterprise Architect, Founder |
+| 12.3 | Included boost accounting. **DECIDED 2026-12-10 (Enterprise Architect, record section 3.10):** one wallet model (U5), contingent on the Founder's acceptance of the batch 2 reading (FF-2). **ROUTED to the Founder (Q2):** confirm that the customer-funded top-up, Invoice 2 and the 10% fee stay dormant until the accountant's and counsel's advice, with the included boost as grant entries; if he prefers to retire the top-up, ADR-026 sections 2 to 4 are superseded by an amendment and the grant model still stands | Enterprise Architect (decided); Founder (confirmation) |
+| 12.5 | **ROUTED to the Founder (C-091):** register the units of section 4.1a and set their values in the Pricing Console; no unit runs before its entry exists | Founder |
 | 12.4 | Default hold of 15 minutes | Platform IT Expert after replay |
 
 Stop and raise a blocker if any design lets a skill name a price, runs an unpriced component, or bypasses the reservation.
 
 ## 13. Done Oracle
 
-Pack M is built when GM-R001 to GM-R014 pass in Docker at the recorded head, the existing ADR-034, WC-134 and WC-170 billing
+Pack M is built when GM-R001 to GM-R014 and GM-R020 to GM-R025 pass in Docker at the recorded head, the existing ADR-034, WC-134 and WC-170 billing
 tests are unchanged, every enabled component has a Thread Catalog entry, and a replay shows previews metered and a skipped
 ladder rung refused. Nothing is deployed without a separate Founder start.

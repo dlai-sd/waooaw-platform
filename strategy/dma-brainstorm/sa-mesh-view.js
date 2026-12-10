@@ -12,6 +12,8 @@ const GBOX={A:['pr','dma'],B:['bp'],C:['pr','gw'],D:['air'],E:['air'],F:['bp'],G
 const STATUS={A:'part',B:'mostly',C:'part',D:'mostly',E:'new',F:'mostly',G:'part',H:'mostly',I:'part',J:'part',K:'part',L:'part',M:'mostly',N:'mostly',O:'new'};
 const STLAB={mostly:'Mostly built',part:'Partly built',new:'New'};
 const ADRS={A:['adr062','adr064'],B:['adr068'],C:['adr063'],D:['adr065','adr064'],E:['adr061','adr063'],F:[],G:['adr063'],H:['adr063'],I:['adr067'],J:['adr068'],K:[],L:['adr068'],M:['adr066'],N:[],O:[]};
+const WCMAP={A:['WC-212'],D:['WC-212'],M:['WC-212','WC-218'],C:['WC-212'],O:['WC-212','WC-213'],B:['WC-213'],L:['WC-213'],H:['WC-213','WC-217'],N:['WC-213'],F:['WC-213','WC-215'],I:['WC-216'],K:['WC-216'],G:['WC-215','WC-217','WC-218'],E:['WC-218'],J:['WC-219']};
+const WCNAME={'WC-212':'WC-212 skill engine','WC-213':'WC-213 owner memory and loop','WC-215':'WC-215 trusted approval','WC-216':'WC-216 rules and scheduler','WC-217':'WC-217 publishing hands','WC-218':'WC-218 pictures and ads','WC-219':'WC-219 inbox and channels'};
 const SLICE_NAME={S0:'S0 Spine',S1:'S1 Know and set up',S2:'S2 Stay visible',S3:'S3 Be found and trusted',S4:'S4 Get enquiries',S5:'S5 Learn and grow',S6:'S6 Media, print and add-ons'};
 const SLICES={};GIDS.forEach(g=>SLICES[g]=[]);
 SA.BUILD_ORDER.forEach(r=>{(r[2].match(/\b[A-O]\b/g)||[]).forEach(g=>(r[4].match(/S\d/g)||[]).forEach(s=>{if(SLICES[g]&&!SLICES[g].includes(s))SLICES[g].push(s)}))});
@@ -31,11 +33,11 @@ M.ARROWS=[
 ];
 const wbe=M.BOXES.find(b=>b.id==='wbe');wbe.x=1020;wbe.w=150;
 
-const F={g:'',rt:'',sl:'',st:'',step:''};
+const F={g:'',rt:'',sl:'',st:'',step:'',wc:''};
 const active=()=>Object.values(F).some(Boolean);
 function onSet(){
  return new Set(GIDS.filter(g=>
-  (!F.g||g===F.g)&&(!F.rt||GBOX[g].includes(F.rt))&&(!F.sl||SLICES[g].includes(F.sl))&&(!F.st||STATUS[g]===F.st)&&(!F.step||(STEPS[g]||[]).includes(F.step))));
+  (!F.g||g===F.g)&&(!F.rt||GBOX[g].includes(F.rt))&&(!F.sl||SLICES[g].includes(F.sl))&&(!F.wc||WCMAP[g].includes(F.wc))&&(!F.st||STATUS[g]===F.st)&&(!F.step||(STEPS[g]||[]).includes(F.step))));
 }
 const chip=g=>'<button class="chip" data-g="'+g+'">'+g+' · '+gById[g].n+'</button>';
 const li=a=>'<ul class="t">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -73,7 +75,7 @@ function draw(){
 function groupDetail(g){
  const d=M.GROUPS[g],G=gById[g],p=pById[g];
  return '<h3 style="color:#fff;margin:0 0 6px">Group '+g+' · '+G.n+'</h3>'+
- '<p class="lead" style="margin:0 0 8px"><span class="tag '+(STATUS[g]==='new'?'nw':'ex')+'">'+STLAB[STATUS[g]]+'</span> Runs in: '+GBOX[g].map(b=>BOXNAME[b]).join(', ')+' · Slices: '+(SLICES[g].map(s=>SLICE_NAME[s]).join(', ')||'not yet placed')+' · Journey steps: '+((STEPS[g]||[]).join(', ')||'none')+'</p>'+
+ '<p class="lead" style="margin:0 0 8px"><span class="tag '+(STATUS[g]==='new'?'nw':'ex')+'">'+STLAB[STATUS[g]]+'</span> Runs in: '+GBOX[g].map(b=>BOXNAME[b]).join(', ')+' · Work contracts: '+WCMAP[g].map(w=>WCNAME[w]).join(', ')+' · Slices: '+(SLICES[g].map(s=>SLICE_NAME[s]).join(', ')||'not yet placed')+' · Journey steps: '+((STEPS[g]||[]).join(', ')||'none')+'</p>'+
  '<table><tbody>'+
  '<tr><td><b>Interface</b></td><td><code>'+d.iface+'</code></td></tr>'+
  '<tr><td><b>API</b></td><td>'+li(d.api.map(x=>x.replace(/^NEW /,'<span class="tag nw">new</span> ')))+'<span style="color:#94a3b8">Spec: '+d.spec+'</span></td></tr>'+
@@ -101,12 +103,13 @@ function bucketed(by){
  GIDS.forEach(g=>{
   if(by==='rt')GBOX[g].forEach(b=>add(BOXNAME[b],g));
   else if(by==='sl')(SLICES[g].length?SLICES[g]:['none']).forEach(s=>add(SLICE_NAME[s]||'No slice yet',g));
+  else if(by==='wc')WCMAP[g].forEach(w=>add(WCNAME[w],g));
   else if(by==='st')add(STLAB[STATUS[g]],g);
   else if(by==='adr')(ADRS[g].length?ADRS[g]:['none']).forEach(a=>add(a==='none'?'No ADR needed':SA.DOCS[a].t,g));
   else if(by==='step')(STEPS[g]||['none']).forEach(s=>add(s==='none'?'Not in the worked journey':'Step '+s+': '+M.JOURNEY[+s-1][3],g));
  });
  const keys=Object.keys(rows).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- return '<table><thead><tr><th>'+({rt:'Runtime',sl:'Slice',st:'How much is built',adr:'Record to accept',step:'Journey step'}[by])+'</th><th>Groups</th><th>Requirements</th></tr></thead><tbody>'+
+ return '<table><thead><tr><th>'+({rt:'Runtime',wc:'Work contract',sl:'Slice',st:'How much is built',adr:'Record to accept',step:'Journey step'}[by])+'</th><th>Groups</th><th>Requirements</th></tr></thead><tbody>'+
   keys.map(k=>'<tr><td>'+k+'</td><td>'+rows[k].map(chip).join(' ')+'</td><td>'+rows[k].reduce((s,g)=>s+(pById[g].reqs),0)+'</td></tr>').join('')+'</tbody></table>';
 }
 
@@ -115,14 +118,15 @@ function sel(id,label,opts){
  $(id).innerHTML='<option value="">'+label+'</option>'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
 }
 sel('f-rt','Any runtime',M.BOXES.filter(b=>!['ch'].includes(b.id)).map(b=>[b.id,BOXNAME[b.id]]));
+sel('f-wc','Any work contract',Object.entries(WCNAME));
 sel('f-sl','Any slice',Object.entries(SLICE_NAME));
 sel('f-st','Any build state',Object.entries(STLAB));
 sel('f-step','Any journey step',M.JOURNEY.map(j=>[j[0],'Step '+j[0]+': '+j[3].slice(0,48)]));
-const map={pick:'g','f-rt':'rt','f-sl':'sl','f-st':'st','f-step':'step'};
+const map={pick:'g','f-rt':'rt','f-sl':'sl','f-wc':'wc','f-st':'st','f-step':'step'};
 Object.keys(map).forEach(id=>{$(id).onchange=()=>{F[map[id]]=$(id).value;draw();if(F.g)show(groupDetail(F.g))}});
 $('reset').onclick=()=>{Object.keys(F).forEach(k=>F[k]='');Object.keys(map).forEach(id=>$(id).value='');draw();$('detail').innerHTML='<p style="color:#94a3b8">Click a box, an arrow, a group letter or a row to see its interface, API, classes, build pack and records.</p>'};
 $('by').onchange=()=>{$('bucket').innerHTML=bucketed($('by').value)};
-$('by').value='sl';$('bucket').innerHTML=bucketed('sl');
+$('by').value='wc';$('bucket').innerHTML=bucketed('wc');
 
 document.addEventListener('click',e=>{
  const c=e.target.closest('.chip');

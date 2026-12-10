@@ -11,11 +11,12 @@
 | Why | The Founder: the plan paid attention to a small part (publishing) and not to the 42 skills, the blueprint and the classes already built as artifacts. A sequencing choice has to be argued against alternatives, not offered for approval |
 | Method | The 42 skills, their services and their prerequisites come from `strategy/dma-brainstorm/skills-data.js` (`INV`, `USES`, `NEEDS`, `ANY`). A skill needs the API groups of the services it uses (the mesh blueprint's rule), plus the tool loop, context, inference, ledger and credit guard. **A skill is ready only when its groups are delivered and the skills it needs are ready** (`NEEDS`, and one of each `ANY` group). Row counts are pack requirement rows. The analysis ran in Docker (`node:22-alpine`) |
 | Correction made while writing the skill packs | The first version of this analysis ignored the skill-to-skill prerequisites and claimed **19** skills ready after two contracts. The skill-pack session for wave 2 found that skills such as 10 (needs the website skill P7), 12, P4 (needs Google Business Profile, skill 6) and 9 (needs a connected channel skill) cannot be released that early. With the prerequisites counted the figure is **9**, and the best later order changed. Both are corrected below |
+| Second correction, from the last four skill packs | Skills 15 (email) and B (feedback) send to the owner's customers, so they need consent, which arrives only with the inbox: they move from the publishing hands to the inbox step. Skill CMP needs a channel skill (4, 5, 11 or 15), so it moves to the pictures step. Result: 19 skills ready after the hands (not 22), 35 after pictures (not 37), 42 after the inbox. The order of steps is unchanged and still the best of the eight valid orders (2,001; the first drafts score 1,370) |
 | Honest limits | The skill-to-group map is the Enterprise Architect's services map plus my rule and must be confirmed in each skill pack. "Ready" is platform readiness; the skill content is built from the skill packs (section 6) |
 
 ## 2. Decision
 
-**Build the skill engine and the owner memory and loop first, then release the nine skills that depend on nothing else, then add the doing capabilities in the order that releases the most skills per row: trusted approval for publishing, rules and scheduler, publishing hands, pictures, conversations.** After two platform contracts (137 rows) **9 of the 42 skills are ready (7 of the 18 Starter skills)**, 8 of them needing nothing from an outside party beyond the owner and public data; after the publishing hands (238 rows) 22 are ready; after pictures 37; after conversations all 42.
+**Build the skill engine and the owner memory and loop first, then release the nine skills that depend on nothing else, then add the doing capabilities in the order that releases the most skills per row: trusted approval for publishing, rules and scheduler, publishing hands, pictures, conversations.** After two platform contracts (137 rows) **9 of the 42 skills are ready (7 of the 18 Starter skills)**, 8 of them needing nothing from an outside party beyond the owner and public data; after the publishing hands (238 rows) 19 are ready; after pictures 35; after the inbox all 42.
 
 ## 3. The Finding That Was Missing
 
@@ -37,12 +38,12 @@ Measure: **skills waiting.** For each contract in order, the number of skills al
 | # | Alternative | Order | Skills ready after each step | Score | Verdict |
 |---|---|---|---|---|---|
 | A | **Posting first** (my last plan) | Foundation, brain, trusted approval, posting, pictures, inbox, learning | 0 until the ledger lands last, then 42 | **0** | Rejected: every skill ends in Improve; Instagram cannot post without pictures; none of the skills is ready until the end |
-| B | **One contract per delivery-path slice** (the first drafts) | Spine, know and set up, stay visible, enquiries | 0, 9, 37, 42 | **1,402** (credited with the ledger in the spine; as written 0) | Rejected: the spine carries the publishing machinery before any skill runs |
+| B | **One contract per delivery-path slice** (the first drafts) | Spine, know and set up, stay visible, enquiries | 0, 9, 35, 42 | **1,370** (credited with the ledger in the spine; as written 0) | Rejected: the spine carries the publishing machinery before any skill runs |
 | C | **All 14 groups first, then skills** | Every group, then the skills | 0 until the end | **0** | Rejected: longest time to customer value |
 | D | **One skill family at a time, end to end** | For example all of "Be found", then "Stay visible" | not scored | n/a | Rejected: families depend on each other (for example 9 needs a channel skill) and each rebuilds the shared parts |
-| **E** | **Engine and memory first, the nine free skills, then the doing capabilities by skills released per row** | Engine, memory, trusted approval, rules and scheduler, hands, pictures, inbox | 0, **9**, 9, 9, **22**, **37**, 42 | **2,117** (best of the eight valid orders; worst 1,374) | **Chosen** (51 percent above the first drafts) |
+| **E** | **Engine and memory first, the nine free skills, then the doing capabilities by skills released per row** | Engine, memory, trusted approval, rules and scheduler, hands, pictures, inbox | 0, **9**, 9, 9, **19**, **35**, 42 | **2,001** (best of the eight valid orders; worst 1,374) | **Chosen** (46 percent above the first drafts) |
 
-Putting the rules and the publishing hands before pictures beats putting pictures first (2,117 against 1,939), because many skills need a connected channel skill (Google profile, Facebook, email) that only the publishing hands provide. Instagram itself needs pictures, so it is released with them; the pipeline is proven on Facebook text first.
+Putting the rules and the publishing hands before pictures beats putting pictures first (2,001 against 1,907), because many skills need a connected channel skill (Google profile, Facebook, email) that only the publishing hands provide. Instagram itself needs pictures, so it is released with them; the pipeline is proven on Facebook text first.
 
 ## 5. What The Decision Delivers, Step By Step
 
@@ -54,9 +55,9 @@ Rows are pack requirement rows. "Newly ready" lists skills that become ready at 
 | 2 | **Owner memory and loop:** Graph version move, connection facts and Meta scope step, context read, the improvement ledger, owner digest, approval core | Business Platform .NET | 64 | **9 (9)**: 0, 1, 1b, 13, 18, P9, P10, TH, OFR |
 | 3 | **Trusted approval for publishing:** engine hardening and the artifact, evidence and scope acts | .NET | 39 | none (9) |
 | 4 | **Rules and scheduler:** policy checks, slot planning, the scheduler runtime | .NET and Python | 39 | none (9) |
-| 5 | **Publishing hands:** the publish pipeline, Facebook first | .NET | 23 | **13 (22)**: 21, 2, 6, P4, 15, B, P8, 9, P1, 20, 19, CMP, AVL |
-| 6 | **Pictures (studio):** media with the scanner, asset store, Instagram | Python and Terraform | 28 | **15 (37)**: 4, 5, 8, P6, 10, 10b, P7, 11, 11b, 11c, 12, SP, SB, BR, PR |
-| 7 | **Inbox and contact book** (the owner's customers' enquiries): inbox, contact book, lead case | .NET | 16 | **5 (42)**: 7, 7b, 16, P5, LDS |
+| 5 | **Publishing hands:** the publish pipeline, Facebook first, the Google profile and booking executors | .NET | 23 | **10 (19)**: 21, 2, 6, P4, P8, 9, P1, 20, 19, AVL |
+| 6 | **Pictures (studio):** media with the scanner, asset store, Instagram, the ads and boost executor | Python and Terraform | 28 | **16 (35)**: 4, 5, 8, P6, 10, 10b, P7, 11, 11b, 11c, 12, SP, SB, BR, PR, CMP |
+| 7 | **Inbox and contact book** (the owner's customers' enquiries): inbox, contact book, lead case, the email and messaging executors, consent | .NET | 16 | **7 (42)**: 7, 7b, 16, P5, LDS, 15, B |
 
 ## 6. Skills: Specified In Three Packs, Delivered By Readiness
 
@@ -67,14 +68,20 @@ The skill packs follow the template [dma-skill-pack-template.md](dma-skill-pack-
 | [wave 1](dma-skills-wave-1-pack.md) (know where I stand) | 0, 1, 1b, 13, 21, P9, P10 |
 | [wave 2](dma-skills-wave-2-pack.md) (see what works, and be found) | 9, P1, 12, 10, 10b, 20, P4 |
 | [wave 3](dma-skills-wave-3-pack.md) (plan, offers, add-ons) | TH, SP, OFR, 18, 19 |
-| owed (not yet written) | 2, 4, 5, 6, P7, 8, 11, 11b, 11c, 15, B, P6, P8, PR, SB, BR, AVL, CMP, 7, 7b, 16, P5, LDS (23 skills) |
+| [wave 4](dma-skills-wave-4-pack.md) (calendar, Google profile, email, feedback, booking, campaign, availability) | 2, 6, 15, B, P8, CMP, AVL |
+| [wave 5](dma-skills-wave-5-pack.md) (Instagram, Facebook, website, ads, audiences, creative optimisation) | 4, 5, P7, 11, 11b, 11c |
+| [wave 6](dma-skills-wave-6-pack.md) (video, creators, storyboard, brand kit, print) | 8, P6, SB, BR, PR |
+| [wave 7](dma-skills-wave-7-pack.md) (WhatsApp, lead conversations, lifecycle, reputation, lead sources) | 7, 7b, 16, P5, LDS |
+| [executors pack](dma-executors-pack.md) (Google profile, email, ads and boost, booking and payment, replies and WhatsApp; 73 requirements) | needed by the skills above |
 
 | Delivered with | Skills | Packs available |
 |---|---|---|
-| Contract 3, after the owner memory and loop | 0, 1, 1b, 13, 18, P9, P10, TH, OFR (**9**) | all nine are specified |
-| The publishing hands | 21, 9, P1, 20, P4, 19 (6 specified); 2, 6, 15, B, P8, CMP, AVL (7 owed) | six of 13 |
-| Pictures | 10, 10b, 12, SP (4 specified); 4, 5, 8, P6, P7, 11, 11b, 11c, SB, BR, PR (11 owed) | four of 15 |
-| Inbox and contact book | 7, 7b, 16, P5, LDS (5 owed) | none |
+| WC-214, after the owner memory and loop | 0, 1, 1b, 13, 18, P9, P10, TH, OFR (**9**) | all specified |
+| WC-217, the publishing hands | 21, 9, P1, 20, P4, 19, 2, 6, P8, AVL (**10**) | all specified; executors E1 Google profile and E4 booking specified |
+| WC-218, pictures | 10, 10b, 12, SP, BR, SB, 8, P6, PR, 4, 5, P7, 11, 11b, 11c, CMP (**16**) | all specified; executor E3 ads and boost specified |
+| WC-219, inbox | 7, 7b, 16, P5, LDS, 15, B (**7**) | all specified; executors E2 email and E5 messaging specified |
+
+**All 42 skills are specified (608 requirements in seven skill packs) and five executors are specified (73 requirements); the Enterprise Architect and Business Architect decisions of 2026-12-10 are applied to them.** What remains owed is listed in section 11.
 
 ## 7. Contract List After The Decision
 
@@ -85,9 +92,9 @@ The skill packs follow the template [dma-skill-pack-template.md](dma-skill-pack-
 | 3 | First-release skills (nine) | DMA image | skills of step 2 |
 | 4 | Trusted approval for publishing | .NET | step 3 |
 | 5 | Rules and scheduler | .NET, Python | step 4 |
-| 6 | Publishing hands and the 13 skills it releases | .NET, DMA image | step 5 |
-| 7 | Pictures and the 15 skills they release | Python, DMA image, Terraform | step 6 |
-| 8 | Inbox and contact book, environment readiness and the five skills they release | .NET, Terraform, DMA image | step 7 |
+| 6 | Publishing hands, two executors and the 10 skills they release | .NET, DMA image | step 5 |
+| 7 | Pictures, the ads executor and the 16 skills they release | Python, DMA image, Terraform | step 6 |
+| 8 | Inbox and contact book, two executors, environment readiness and the 7 skills they release | .NET, Terraform, DMA image | step 7 |
 
 Contracts 1 and 2 are sequential; 3 and 4 can follow contract 2 in parallel (different stacks and files). Contracts 6 to 8 contain rows blocked on owed skill packs; those rows are added to the ledger when the Founder accepts the pack. The Graph move is the first story of contract 2 and has the 2027-01-02 split rule. Every contract carries the Execution Instructions (analyse and club first, implement all stories, one Docker pass at the end, no local pre-checks, no watching).
 
@@ -95,7 +102,7 @@ Contracts 1 and 2 are sequential; 3 and 4 can follow contract 2 in parallel (dif
 
 | Risk | Treatment |
 |---|---|
-| The skill content (42 skills) is unplanned volume | Skill packs for 19 skills are written (wave 1, 2 and 3 files); 23 skills are owed, written ahead of the contract that releases them |
+| The skill content (42 skills) is unplanned volume | All 42 skills are specified in seven packs (608 requirements) plus an executors pack (73), with the architect decisions applied; the work is now volume to build, not volume to design |
 | Only nine skills are customer-visible after two contracts, and they give proposals only | Stated plainly; it is the cost of the dependency order. The nine are the on-ramp: profile, research, set-up, repair, competitor view, themes, offers |
 | The approval split (core for advisory, publishing for artifacts) is my reading of pack F | Row classification in section 10; confirm at authorization |
 | The skill-to-group map is derived | Checked per skill in the packs; the wave 2 session already found five groups the map omitted (H for some skills, I for claims) |
@@ -120,14 +127,14 @@ Release step is the step of section 5 at which the skill is ready. "Groups" are 
 | 5 | 2 Content calendar and production plan | F3 | L/F/F | Fc, Fp, G, I, K | 0, 1, TH, any 1b/P9/P10 | owner and public data | code |
 | 5 | 6 Google Business Profile | F2 | L/F/F | C, Fc, Fp, G, H, I, K | 0, any 1b/P9/P10 | outside party | spec |
 | 5 | P4 Listings and citations | F2 | N/L/F | C, Fc, H | 6 | outside party | prop |
-| 5 | 15 Email marketing | F5 | N/L/F | Fc, Fp, G, I, K | 0 | owner and public data | spec |
-| 5 | B Feedback and referral | F5 | N/N/F | Fc, I, N | 15, any 7/15 | owner and public data | spec |
+| 7 | 15 Email marketing | F5 | N/L/F | Fc, Fp, G, I, J, K | 0 | owner and public data | spec |
+| 7 | B Feedback and referral | F5 | N/N/F | Fc, I, J, N | 15, any 7/15 | owner and public data | spec |
 | 5 | P8 Booking, payment and catalogue | F5 | N/N/A | Fc, Fp, G, H | 0 | outside party | prop |
 | 5 | 9 Performance analytics | F6 | L/F/F | C, Fc, H, N | 0, any 4/5/6/7 | owner and public data | contract |
 | 5 | P1 Revenue attribution | F6 | N/F/F | C, Fc | 9 | owner and public data | prop |
 | 5 | 20 Crisis communications | F7 | A/A/F | C, Fc, N | any 4/5/6 | owner and public data | spec |
 | 5 | 19 Multi-location management | F8 | A/A/A | Fc, H | 6 | owner and public data | spec |
-| 5 | CMP Campaign manager | F4 | N/F/F | C, Fc, I, N | TH, any 4/5/11/15 | owner and public data | prop |
+| 6 | CMP Campaign manager | F4 | N/F/F | C, Fc, I, N | TH, any 4/5/11/15 | owner and public data | prop |
 | 5 | AVL Availability and travel planner | F4 | N/L/F | Fc, Fp, G, H, K, N | 0 | owner and public data | prop |
 | 6 | 4 Instagram content and publishing | F3 | L/F/F | E, Fc, Fp, G, H, I, K | 2, any 1b/P9/P10 | outside party | contract |
 | 6 | 5 Facebook Page management | F3 | L/F/F | E, Fc, Fp, G, H, I, K | 2, any 1b/P9/P10 | outside party | contract |
@@ -161,6 +168,6 @@ Release step is the step of section 5 at which the skill is ready. "Groups" are 
 
 ## 11. What I Do Next, In Order
 
-1. Contracts re-cut and the conversation layer added to the engine (done); the handover memo updated.
-2. Write the skill packs of the 23 owed skills in the order of release (the six executor packs they need come with them).
+1. Contracts re-cut, the conversation layer added to the engine, all 42 skill packs and the executors pack written (done).
+2. Done on 2026-12-10: the Enterprise Architect batch 3 ([record](dma-mesh-ea-batch-3-2026-12-10.md), ADR-069 to ADR-071) and the Business Architect batch 2 ([record](dma-mesh-ba-batch-2-2026-12-10.md)) decided the open questions and the decisions are applied. What remains is Founder-only or outside: counsel, spend, registrations, provider conversations (the handover memo, section 9).
 3. Then the pull request for the documentation work, as the Founder directed, after the handover memo.

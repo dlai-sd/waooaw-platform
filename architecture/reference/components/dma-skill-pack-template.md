@@ -27,6 +27,9 @@ A skill is a set of **domain operations** the Professional Runtime invokes on th
 7. **No rupee amount, limit or allowance** in a skill. Costs are named units (a `credit.estimate` of units) priced in the Thread Catalog.
 8. **Prompts are pinned layers** (`L3` domain layer, `L4` skill layer, version-pinned) chosen by the platform. A skill never sends a free-form system prompt.
 9. **One test per requirement**, with its Docker location. Replay scenarios come from the fixtures under `tests/fixtures/dma-mesh/` (mesh start-here section 7).
+10. **Owner-facing output is an `OwnerMessage`, never prose.** A skill returns `observed[]`, `unknown[]`, `ask` (zero or one question), `nextStep`, `options[]` and `evidenceRefs[]`; the platform conversation layer (pack O: router, composer, voice linter, journey planner, language service) composes the words in one voice and her language. Each skill section states what its `OwnerMessage` carries per operation and has one requirement that it returns the closed structure.
+11. **Executors are not in the skill.** A skill that needs something done (post, send, reply, book, pay, boost) returns a proposal and names the executor it needs; if the executor has no pack yet, the requirement is blocked and the gap names the missing executor pack.
+12. **Release order.** A skill is released when the platform groups it needs and the skills it depends on are ready (the sequencing decision, section 9). The section's header states its release step and contract.
 
 ## 3a. Requirement Identifier
 

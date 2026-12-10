@@ -463,9 +463,16 @@ Object.assign(SA.DOCS,{
  wc214:{t:'WC-214 First-release skills, nine skills (124 rows)', f:'work-contracts/WC-214-first-release-skills.md'},
  wc215:{t:'WC-215 Trusted approval for publishing (39 rows)', f:'work-contracts/WC-215-trusted-approval-for-publishing.md'},
  wc216:{t:'WC-216 Rules and scheduler (40 rows)', f:'work-contracts/WC-216-rules-and-scheduler.md'},
- wc217:{t:'WC-217 Publishing hands and the skills they release (103 rows)', f:'work-contracts/WC-217-publishing-hands-and-skills.md'},
- wc218:{t:'WC-218 Pictures and the skills they release (89 rows)', f:'work-contracts/WC-218-pictures-and-skills.md'},
- wc219:{t:'WC-219 Inbox and contact book, environments, skills (20 rows)', f:'work-contracts/WC-219-inbox-environments-and-skills.md'}
+ wc217:{t:'WC-217 Publishing hands, Google profile and booking executors, ten skills (184 rows)', f:'work-contracts/WC-217-publishing-hands-and-skills.md'},
+ wc218:{t:'WC-218 Pictures, Instagram, ads executor and sixteen skills (269 rows)', f:'work-contracts/WC-218-pictures-ads-and-skills.md'},
+ wc219:{t:'WC-219 Inbox, channel executors, environments, seven skills (140 rows)', f:'work-contracts/WC-219-inbox-channels-environments-and-skills.md'}
+});
+Object.assign(SA.DOCS,{
+ skills4:{t:'Skill pack wave 4: calendar, Google profile, email, feedback, booking, campaign, availability (7 skills, 95 requirements)', f:'architecture/reference/components/dma-skills-wave-4-pack.md'},
+ skills5:{t:'Skill pack wave 5: Instagram, Facebook, website, ads, audiences, creative optimisation (6 skills, 84 requirements)', f:'architecture/reference/components/dma-skills-wave-5-pack.md'},
+ skills6:{t:'Skill pack wave 6: video, creators, storyboard, brand kit, print (5 skills, 69 requirements)', f:'architecture/reference/components/dma-skills-wave-6-pack.md'},
+ skills7:{t:'Skill pack wave 7: WhatsApp, lead conversations, lifecycle, reputation, lead sources (5 skills, 67 requirements)', f:'architecture/reference/components/dma-skills-wave-7-pack.md'},
+ executors:{t:'Executors pack: Google profile, email, ads and boost, booking and payment, replies and WhatsApp (69 requirements)', f:'architecture/reference/components/dma-executors-pack.md'}
 });
 Object.assign(SA.DOCS,{
  wcgraph:{t:'Specification: Graph API version move (a story of WC-213, 10 requirements)', f:'architecture/reference/components/dma-mesh-spec-graph-version-move.md'},
@@ -478,9 +485,9 @@ SA.REQS.push({id:'REQ-14', t:'The conversation layer: router, voice, direction a
 SA.REQS.forEach(r=>{if(['REQ-01','REQ-02','REQ-03','REQ-04','REQ-06','REQ-07','REQ-11'].includes(r.id)){r.founder=false;r.accepted='ADR-061 to ADR-068 approved by you on 10 Dec 2026; the Enterprise Architect records them Accepted.'}if(r.id==='REQ-13'){r.founder=false;r.accepted='ADR-061 approved by you on 10 Dec 2026.'}});
 SA.DELIVERABLES=[
  {id:'D1', t:'Promotion into reference architecture and ADR requests', st:'review', pr:'716', wc:'WC-208', doneWhen:'Each item is in architecture/reference/ or has a raised ADR request', note:'Merged as PR #716 on 10 Dec 2026; later corrections and ADRs 061 to 068 are in the documentation pull request.', docs:['ref','req','wc208']},
- {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'15 groups (A to O) have a pack: 14 files, 261 requirements, plus the closed tool arguments and three skill packs for 19 skills (252 requirements).', docs:['packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','packO','schema','overlay','skills1','skills2','skills3','skilltemplate']},
+ {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'15 groups (A to O) have a pack: 14 files, 261 requirements, the closed tool arguments, seven skill packs for all 42 skills (631 requirements) and an executors pack (69).', docs:['packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','packO','schema','overlay','skills1','skills2','skills3','skilltemplate']},
  {id:'D3', t:'Reuse map: which existing seam each group extends and what is new', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'No group builds what already exists', note:'Every pack opens with what exists (verified by path) and what is new.', docs:['review']},
- {id:'D4', t:'Work contracts: sizable, sequenced by customer value and dependencies, each with tests, gates and rollback', st:'review', pr:'', wc:'WC-212 to WC-219', doneWhen:'Each contract names its tests, its Founder gate and its rollback', note:'Eight engine-first contracts, 571 requirement rows, each with its ledger; the sequencing alternatives are analysed; the handover to the Platform IT Expert is written.', docs:['sequencing','wc212','wc213','wc214','wc215','wc216','wc217','wc218','wc219','handover2']},
+ {id:'D4', t:'Work contracts: sizable, sequenced by customer value and dependencies, each with tests, gates and rollback', st:'review', pr:'', wc:'WC-212 to WC-219', doneWhen:'Each contract names its tests, its Founder gate and its rollback', note:'Eight engine-first contracts, 952 requirement rows, each with its ledger; the sequencing alternatives are analysed; the handover to the Platform IT Expert is written.', docs:['sequencing','wc212','wc213','wc214','wc215','wc216','wc217','wc218','wc219','handover2']},
  {id:'D5', t:'Production readiness: what is declared but not provisioned, secrets, outside gates', st:'part', pr:'', wc:'WC-219 and the handover', doneWhen:'A dated list of what blocks production, each with an owner', note:'The blocker list with owners is in the handover memo (section 10); most items have no date because none is set.', docs:['handover2','start']}
 ];
 SA.PRS=[
@@ -499,7 +506,7 @@ SA.TASKS=[
  {id:'T7', t:'Create the Meta tester app, check which access it already has, and submit App Review for Instagram', who:'Founder', st:'ready', by:'', deliv:'D5'},
  {id:'T8', t:'Choose the pilot owners and, later, decide when to lift the sandbox publishing limit for one (only after WC-215 lands)', who:'Founder', st:'plan', by:'', deliv:'D5'},
  {id:'T9', t:'Authorize the implementation session for WC-212 (skill engine) once ADRs are recorded; the Platform IT Expert then plans, implements all stories, tests once, and raises the pull request', who:'Founder, Platform IT Expert', st:'plan', by:'T1, T2', deliv:'D4'},
- {id:'T10', t:'Write the 23 owed skill packs and the executor packs (Google profile, ads and boost, email, booking, replies, WhatsApp), in release order', who:'Chief Solution Architect', st:'ready', by:'', deliv:'D2'},
+ {id:'T10', t:'Write the addenda the skill packs raised: pack B and L context kinds, proposal kinds for customer messages and spend plans, ADR-063 addendum for the new executors, counsel rows for customer lists, rewards, tax and payment status', who:'Chief Solution Architect, Enterprise Architect', st:'ready', by:'', deliv:'D2'},
  {id:'T11', t:'Pack B and L addendum: context kinds the skills need, a refresh trigger, a skill-finished record', who:'Chief Solution Architect', st:'plan', by:'', deliv:'D2'},
  {id:'T12', t:'Decisions raised by the skill packs: competitor reads, search and analytics sources, a Google connection, how an agency and a multi-location owner are modelled', who:'Enterprise Architect, Business Architect', st:'plan', by:'', deliv:'D2'},
  {id:'T13', t:'Fetch worker authentication (signed token against mutual TLS) and the Temporal Cloud price and wiring before any UAT', who:'Enterprise Architect, Security Architect, Founder', st:'plan', by:'', deliv:'D5'}
@@ -507,7 +514,70 @@ SA.TASKS=[
 (function(){
  const e=Object.fromEntries(SA.EA_OUTCOMES.map(x=>[x.id,x]));
  Object.assign(e.E7,{st:'review', sa:[['sequencing','Sequencing decision: why this order'],['handover2','Handover to the Platform IT Expert'],['wc212','WC-212 skill engine'],['wc219','WC-219 inbox and environments']], gap:'Eight contracts are written and drafted for your review; none is authorized to build.'});
- Object.assign(e.E1,{sa:[['packA','Pack A: operations, tool loop and declarations'],['packO','Pack O: the conversation layer'],['skilltemplate','Skill pack template'],['skills1','Skill packs, wave 1'],['skills2','Skill packs, wave 2'],['skills3','Skill packs, wave 3']], gap:'19 of 42 skills are specified; 23 are owed.'});
+ Object.assign(e.E1,{sa:[['packA','Pack A: operations, tool loop and declarations'],['packO','Pack O: the conversation layer'],['skilltemplate','Skill pack template'],['skills1','Skill packs, wave 1'],['skills2','Skill packs, wave 2'],['skills3','Skill packs, wave 3']], gap:'All 42 skills and 5 executors are specified; the packs raised decisions for the Enterprise Architect, Business Architect and you.'});
 })();
 SA.REVIEW.totals={findings:45, fixed:29, byDesign:3, open:13};
-SA.asOf='10 Dec 2026, after the work contracts';
+
+/* ==== After the Enterprise Architect batch 3 and the Business Architect batch 2 (10 Dec 2026) ==== */
+Object.assign(SA.DOCS,{
+ ea3:{t:'Enterprise Architect batch 3: twelve decisions on the skill and executor packs', f:'architecture/reference/components/dma-mesh-ea-batch-3-2026-12-10.md'},
+ ba2:{t:'Business Architect batch 2: scores, message rules, providers, candidates, margin', f:'architecture/reference/components/dma-mesh-ba-batch-2-2026-12-10.md'},
+ adr069:{t:'ADR-069 Executors E1 to E5, addendum to ADR-063 (PROPOSED)', f:'adr/ADR-069-executors-e1-to-e5-addendum-to-adr-063.md'},
+ adr070:{t:'ADR-070 Conversation layer: router, owner message, voice, planner, language (PROPOSED)', f:'adr/ADR-070-conversation-layer-router-owner-message-voice-planner-language.md'},
+ adr071:{t:'ADR-071 Closed vocabularies: proposal kinds and stable skill ids (PROPOSED)', f:'adr/ADR-071-closed-vocabularies-proposal-kinds-and-stable-skill-ids.md'}
+});
+Object.assign(SA.DOCS,{
+ skills1:{t:'Skill pack wave 1: know where I stand (7 skills, 102 requirements)', f:'architecture/reference/components/dma-skills-wave-1-pack.md'},
+ skills2:{t:'Skill pack wave 2: see what works, and be found (7 skills, 99 requirements)', f:'architecture/reference/components/dma-skills-wave-2-pack.md'},
+ skills3:{t:'Skill pack wave 3: plan, offers, add-ons (5 skills, 72 requirements)', f:'architecture/reference/components/dma-skills-wave-3-pack.md'},
+ skills4:{t:'Skill pack wave 4: calendar, Google profile, email, feedback, booking, campaign, availability (7 skills, 99 requirements)', f:'architecture/reference/components/dma-skills-wave-4-pack.md'},
+ skills5:{t:'Skill pack wave 5: Instagram, Facebook, website, ads, audiences, creative optimisation (6 skills, 88 requirements)', f:'architecture/reference/components/dma-skills-wave-5-pack.md'},
+ skills6:{t:'Skill pack wave 6: video, creators, storyboard, brand kit, print (5 skills, 75 requirements)', f:'architecture/reference/components/dma-skills-wave-6-pack.md'},
+ skills7:{t:'Skill pack wave 7: WhatsApp, lead conversations, lifecycle, reputation, lead sources (5 skills, 73 requirements)', f:'architecture/reference/components/dma-skills-wave-7-pack.md'},
+ executors:{t:'Executors pack: Google profile, email, ads and boost, booking and payment, replies and WhatsApp (73 requirements)', f:'architecture/reference/components/dma-executors-pack.md'},
+ wc212:{t:'WC-212 Skill engine with the conversation layer (112 rows)', f:'work-contracts/WC-212-skill-engine.md'},
+ wc213:{t:'WC-213 Owner memory and loop, with the Graph v27.0 move (68 rows)', f:'work-contracts/WC-213-owner-memory-and-loop.md'},
+ wc214:{t:'WC-214 First-release skills, nine skills (134 rows)', f:'work-contracts/WC-214-first-release-skills.md'},
+ wc215:{t:'WC-215 Trusted approval for publishing (46 rows)', f:'work-contracts/WC-215-trusted-approval-for-publishing.md'},
+ wc216:{t:'WC-216 Rules and scheduler (49 rows)', f:'work-contracts/WC-216-rules-and-scheduler.md'},
+ wc217:{t:'WC-217 Publishing hands, Google profile and booking executors, ten skills (200 rows)', f:'work-contracts/WC-217-publishing-hands-and-skills.md'},
+ wc218:{t:'WC-218 Pictures, Instagram, ads executor and sixteen skills (291 rows)', f:'work-contracts/WC-218-pictures-ads-and-skills.md'},
+ wc219:{t:'WC-219 Inbox, channel executors, environments, seven skills (155 rows)', f:'work-contracts/WC-219-inbox-channels-environments-and-skills.md'}
+});
+(function(){
+ const n={A:24,B:21,C:20,D:20,E:27,F:31,G:31,H:19,I:27,J:22,K:20,M:20,N:12,O:25,L:0};
+ SA.PACKS.forEach(p=>{p.reqs=n[p.g]});
+ SA.DELIVERABLES.find(x=>x.id==='D2').note='15 groups (A to O) have a pack: 14 files, 319 requirements, the closed tool arguments with the OwnerMessage, seven skill packs for all 42 skills (608 requirements) and an executors pack (73). The Enterprise Architect and Business Architect decisions of 10 Dec are applied.';
+ SA.DELIVERABLES.find(x=>x.id==='D4').note='Eight engine-first contracts, 1,055 requirement rows, each with its ledger; the sequencing alternatives are analysed; the handover to the Platform IT Expert is written.';
+ SA.REQS.forEach(r=>{if(r.id==='REQ-14')r.accepted='Answered by ADR-070 (PROPOSED, taken in your role); the router has its own operation kind.'});
+ SA.TASKS=SA.TASKS.filter(t=>!['T10','T11','T12'].includes(t.id)).concat([
+  {id:'T10', t:'Confirm or reverse the decisions taken in your role on 10 Dec (FD-26 to FD-34): the ADR-069 to ADR-071 acceptance, one wallet model, 24-hour approval class, candidate skills, owner-hosted websites, metered clips and voice, email and payment recommendations', who:'Founder', st:'ready', by:'', deliv:'D2'},
+  {id:'T11', t:'Engage counsel and send the brief: it now has the 15 original questions, CQ-BA-1 to CQ-BA-20 and the five executor question sets', who:'Founder', st:'ready', by:'', deliv:'D5'},
+  {id:'T12', t:'Register the new Thread Catalog units under C-091 and decide how to close the margin gap (the 55% floor is not met at the candidate prices)', who:'Founder', st:'ready', by:'', deliv:'D5'},
+  {id:'T14b', t:'Start the Google Cloud project and OAuth verification when the Google connection is demonstrable on Demo; decide custody before any live Google token', who:'Founder, Security Architect', st:'plan', by:'', deliv:'D5'},
+  {id:'T14c', t:'Open the Razorpay Technology Partner conversation (written answers owed)', who:'Founder', st:'plan', by:'', deliv:'D5'},
+  {id:'T14d', t:'Security Architect view on the fetch worker authentication; Enterprise Architect appends the ADR-015 amendment note', who:'Security Architect, Enterprise Architect', st:'plan', by:'', deliv:'D5'}
+ ]);
+})();
+
+/* ==== Page audit, 10 Dec 2026 (after #717 merged): outcome texts, pull requests, titles ==== */
+(function(){
+ const e=Object.fromEntries(SA.EA_OUTCOMES.map(x=>[x.id,x]));
+ Object.assign(e.E2,{gap:'Accepted by you (FD-1). ADR-062 and ADR-070 (the conversation layer) record it; ADR-062 awaits the Enterprise Architect\u2019s \u201cAccepted\u201d.'});
+ Object.assign(e.E3,{gap:'Written. ADR-063, ADR-066, ADR-067 and ADR-069 answer REQ-02, REQ-04, REQ-06 and the executors; the Enterprise Architect records the first four as Accepted.'});
+ Object.assign(e.E4,{gap:'Written. ADR-068 answers REQ-07; consent is an interim rule (FD-34) until counsel answers; no real channel exists yet.'});
+ Object.assign(e.E5,{gap:'Written for all 15 groups, all 42 skills and 5 executors (14 mesh packs, 7 skill packs, 1 executors pack).'});
+ Object.assign(e.E6,{gap:'Decided: keep the floor, pilot without a price (FD-16). The Business Architect\u2019s check: the floor is not met at the candidate prices; only Winner at \u20B93,999 with media metered reaches it. Your choice: lower fixed cost, meter media, or higher prices after the pilot.'});
+ Object.assign(e.E8,{gap:'Replay tests read fixtures extracted from the pages (first story of WC-212); pilot numbers are still placeholders.'});
+ Object.assign(e.E10,{sa:[['decisions','Decision record FD-1 to FD-34'],['req','REQ-05']], gap:'All your decisions are carried; FD-2 on the boost is settled as one wallet model (FD-27) pending your confirmation and counsel.'});
+ SA.DOCS.decisions.t='Founder decision record (FD-1 to FD-34; FD-26 to FD-34 taken in your role)';
+ SA.DOCS.req.t='ADR requests REQ-01 to REQ-14 to the Enterprise Architect';
+ SA.PRS=[
+  {n:'714', title:'Record the DMA brainstorm and the solution architect handover (WC-206)', st:'done', date:'9 Dec 2026', office:'Enterprise Architect', maps:'All EA outcomes E1 to E12'},
+  {n:'715', title:'Publish the DMA working papers from the blog (WC-207)', st:'done', date:'10 Dec 2026', office:'Platform IT Expert', maps:'Visibility of every EA page'},
+  {n:'716', title:'Promote the DMA mesh and raise ADR requests (WC-208)', st:'done', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1', note:'Merged.'},
+  {n:'717', title:'Solution architecture pages, 14 build packs, 3 skill packs, 8 work contracts, ADR-061 to ADR-068, the handover (WC-209 to WC-211)', st:'done', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1 to D5', note:'Merged by you at 08:19 UTC.'},
+  {n:'718', title:'The remaining 23 skill packs, the executors pack, the architect decisions (ADR-069 to ADR-071), the re-cut contracts and the decisions page (WC-211)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D2 to D5', note:'Open. Merging it also lands these pages on the Demo portal.'}
+ ];
+})();
+SA.asOf='10 Dec 2026, after the work contracts and the architect decisions';

@@ -46,7 +46,7 @@ Trace key: **groups** are the 14 API groups of the mesh blueprint (`strategy/dma
 | Journey steps | 9, 10 (act 2) |
 | Build order | Build order rows 7 (publishing part), 12a |
 | ADRs | ADR-061 (CE-3); REQ-12 conditions C1 to C12 |
-| Sources | `architecture/reference/components/dma-group-f-approvals-build-pack.md`; `architecture/reference/components/dma-mesh-spec-ce-hardening.md` |
+| Sources | `architecture/reference/components/dma-group-f-approvals-build-pack.md`; `architecture/reference/components/dma-group-g-executors-build-pack.md`; `architecture/reference/components/dma-mesh-spec-ce-hardening.md` |
 | Also read | `dma-mesh-implementation-start-here.md`, `dma-mesh-decision-record.md` (FD-1 to FD-25), `dma-mesh-platform-architect-2026-12-10.md`, `dma-mesh-it-expert-facts-2026-12-10.md`, the wire contract under `architecture/reference/api-specs/` |
 
 ## Order Of Work (stories)
@@ -58,8 +58,8 @@ A story may be split but not reordered ahead of what it needs. Per the Execution
 | 1 | CE-1: customer-explicit, deterministic decisions only | none | WC215-R001 to WC215-R005 |
 | 2 | CE-2: both evidence ids looked up and bound to tenant, relationship, digest and action | story 1 | WC215-R006 to WC215-R013 |
 | 3 | CE-3: the `CSAM_DETECTED` event | none | WC215-R014 to WC215-R015 |
-| 4 | Approval publishing part: artifact from the approved version, evidence, scope act, expiry, withdraw (pack F) | stories 1 and 2 | WC215-R016 to WC215-R034 |
-| 5 | Publish evidence guard and the sandbox-lift canary | stories 1 to 4 | WC215-R035 to WC215-R039 |
+| 4 | Approval publishing part: artifact from the approved version, evidence, scope act, expiry, withdraw (pack F) | stories 1 and 2 | WC215-R016 to WC215-R040 |
+| 5 | Publish evidence guard and the sandbox-lift canary | stories 1 to 4 | WC215-R041 to WC215-R046 |
 
 ## Canonical Requirement Index
 
@@ -101,11 +101,18 @@ One stable `WC215-RNNN` identifier per normative obligation. The last column is 
 | WC215-R032 | The item is not schedulable and not shown as approved until the artifact link and `APPROVAL` evidence exist; a CE failure leaves a retriable state with deterministic command ids; replay returns the same artifact and evidence (C11); the card shows two labelled steps (C12) | BP test and a screen test, Docker | GF-R024 (Pack F) |
 | WC215-R033 | CE-1 and CE-2: the evaluator requires `CustomerExplicit`, `DeterministicRequired` and an `actorId` for decision actions, and for execution looks up both evidence ids and checks existence, tenant, action types, digest, Decision Space version and window | CE tests, .NET Docker runner (required before `PublishSandboxOnly` is lifted) | GF-R025 (Pack F) |
 | WC215-R034 | Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code) | existing `AgentOperationService` tests extended, Docker | GF-R016 (Pack F) |
-| WC215-R035 | The Business Platform gateway sends the execute step with the exact envelope (`artifactId`, `artifactDigest`, `artifactStatus`, `approvalEvidenceId`, `scopeEvidenceId`, `approvalWindowHours`), `DcmCategory = DeterministicRequired`, `ApprovalType = CalendarAuthorized`, the server-read Decision Space version and the tenant header, and records no evidence | `TheExecuteStepIsSentWithTheExactEnvelope` in `tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs` (existing, extended); BP, `ConstitutionalGrpcCoverageTests` | CEH-R016 (specification) |
-| WC215-R036 | With the guard on, `PublishAsync` calls the link lookup, `Check` and the CE execute step in that order **before** `connections.PublishAsync`; each refusal (no link, `APPROVAL_MISSING`, `SCOPE_CONFIRMATION_MISSING`, `SCOPE_CONFIRMATION_STALE`, `DIGEST_MISMATCH`, CE deny, CE unavailable, no window) leaves the fake connection with **zero** calls and the item not published; the existing guards still fire first | `PublishIsRefusedBeforeTheProviderCallUnlessBothEvidenceRecordsVerify` (theory) in `tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R017 (specification) |
-| WC215-R037 | With the guard off, `PublishAsync` is unchanged: the existing publish tests (exact approved version, authority, tested connection, sandbox, repair, failure) pass unmodified | the existing publish tests in `AgentOperationServiceTests.cs`, unchanged; BP, `AgentOperationServiceTests` | CEH-R018 (specification) |
-| WC215-R038 | `SetPublishAuthorityAsync` records grant and revoke as CE evidence with the real participant as actor and the server-read Decision Space version; a CE denial or outage leaves the stored authority unchanged; a revoke makes a pending `PublishAsync` refuse | `PublishAuthorityChangesAreRecordedAsEvidenceAndFailClosed` in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R019 (specification) |
-| WC215-R039 | `SaveSettingsAsync` refuses `PublishSandboxOnly = false` (`CE_EVIDENCE_VERIFICATION_REQUIRED`) unless the guard is on and a canary execute step with random evidence ids is **denied** by the CE; a CE that allows it, or is unreachable, keeps the limit on | `TheSandboxLimitCannotBeLiftedUntilTheEngineVerifiesEvidence` (theory) in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R020 (specification) |
+| WC215-R035 | `ProposalApplier` maps only the 18 closed kinds of ADR-071 to an `ArtifactType` and carries the payload type inside the exact `Content`; an unknown kind is refused with `DMA_PROPOSAL_KIND_UNKNOWN` and a dormant kind (`SPEND_PLAN`, `BOOKING_REQUEST`) with `KIND_NOT_ENABLED`, creating no artifact | `ProposalApplier` unit test, Python Docker | GF-R026 (Pack F) |
+| WC215-R036 | A cross-post is two items, each with its own artifact, digest, account and time; a batch tap from the digest records one `APPROVAL` and one `SCOPE_CONFIRMATION` per item and never one record for several artifacts | BP test over a two-platform fixture, Docker | GF-R027 (Pack F) |
+| WC215-R037 | The approval window is 24 hours for `MESSAGE_REPLY`, `MESSAGE_OUTBOUND` (every email send), `OFFER` and `BOOKING_REQUEST` and 72 hours for `CAMPAIGN_BRIEF` and a sequence plan; each send of a sequence is approved separately and re-checks `offer.terms` at dispatch | settings and expiry test with a fake clock, Docker | GF-R028 (Pack F) |
+| WC215-R038 | Approving an `OFFER` item makes the platform write an `approved_offers` entry; a skill never writes it, and an offer change needs a fresh approval | BP test, Docker | GF-R029 (Pack F) |
+| WC215-R039 | A pause caused by a stop rule inside the approved artifact, the kill switch, an Emergency Stop or approval expiry executes the approved artifact and needs no new approval; a discretionary pause or a budget or creative change proposed by a skill is its own item, a successor with new owner acts | BP and executor pre-flight test, Docker | GF-R030 (Pack F) |
+| WC215-R040 | No kind is eligible for a standing rule at launch (FD-3); `MESSAGE_OUTBOUND`, `SPEND_PLAN` and `BOOKING_REQUEST` are never eligible, and a skill 2 calendar post and a skill 11c rotation each need both owner acts | BP approval-class test over the kind table, Docker | GF-R031 (Pack F) |
+| WC215-R041 | The Business Platform gateway sends the execute step with the exact envelope (`artifactId`, `artifactDigest`, `artifactStatus`, `approvalEvidenceId`, `scopeEvidenceId`, `approvalWindowHours`), `DcmCategory = DeterministicRequired`, `ApprovalType = CalendarAuthorized`, the server-read Decision Space version and the tenant header, and records no evidence | `TheExecuteStepIsSentWithTheExactEnvelope` in `tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs` (existing, extended); BP, `ConstitutionalGrpcCoverageTests` | CEH-R016 (specification) |
+| WC215-R042 | With the guard on, `PublishAsync` calls the link lookup, `Check` and the CE execute step in that order **before** `connections.PublishAsync`; each refusal (no link, `APPROVAL_MISSING`, `SCOPE_CONFIRMATION_MISSING`, `SCOPE_CONFIRMATION_STALE`, `DIGEST_MISMATCH`, CE deny, CE unavailable, no window) leaves the fake connection with **zero** calls and the item not published; the existing guards still fire first | `PublishIsRefusedBeforeTheProviderCallUnlessBothEvidenceRecordsVerify` (theory) in `tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R017 (specification) |
+| WC215-R043 | With the guard off, `PublishAsync` is unchanged: the existing publish tests (exact approved version, authority, tested connection, sandbox, repair, failure) pass unmodified | the existing publish tests in `AgentOperationServiceTests.cs`, unchanged; BP, `AgentOperationServiceTests` | CEH-R018 (specification) |
+| WC215-R044 | `SetPublishAuthorityAsync` records grant and revoke as CE evidence with the real participant as actor and the server-read Decision Space version; a CE denial or outage leaves the stored authority unchanged; a revoke makes a pending `PublishAsync` refuse | `PublishAuthorityChangesAreRecordedAsEvidenceAndFailClosed` in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R019 (specification) |
+| WC215-R045 | `SaveSettingsAsync` refuses `PublishSandboxOnly = false` (`CE_EVIDENCE_VERIFICATION_REQUIRED`) unless the guard is on and a canary execute step with random evidence ids is **denied** by the CE; a CE that allows it, or is unreachable, keeps the limit on | `TheSandboxLimitCannotBeLiftedUntilTheEngineVerifiesEvidence` (theory) in `AgentOperationServiceTests.cs`; BP, `AgentOperationServiceTests` | CEH-R020 (specification) |
+| WC215-R046 | The evidence-only action types `EXECUTOR_PERMISSION_GRANT`, `EXECUTOR_PERMISSION_REVOKE`, `KILL_SWITCH_SET`, `KILL_SWITCH_CLEAR` and `SPEND_HALT_RECORDED` are written through `RecordEvidence` and execute nothing | CE evidence tests, Docker | GG-R028 (Pack G) |
 
 ## Founder Gates
 
@@ -145,6 +152,12 @@ so existing approvals are unaffected until the flag is turned on per environment
 needs undoing because expiry is evaluated, not stored as a status change that older code cannot read (the expiry event is
 an appended timeline record).
 
+### Pack G: rollout and rollback
+
+Flag `dma_instagram_publish_enabled`, off by default, per environment. Stage 1: Docker with a fake Graph client. Stage 2: Demo with the
+tester app and the Founder's own test account, started by the Founder. Rollback: flag off; the Agent Operation item keeps
+working for Facebook text publishing; `publication_intents` rows are append-only and ignorable.
+
 ## Definition Of Done
 
 - Every row of the index has its test passing in Docker at the head recorded in the pull request body (one full pass at the end), and `scripts/validate_requirement_ledger.py` passes against the ledger bound to this file's digest.
@@ -154,9 +167,16 @@ an appended timeline record).
 
 ### Pack F: done oracle
 
-Pack F is built when GF-R001 to GF-R013 pass in Docker at the recorded head, the existing WC-170 decision and binding tests
+Pack F is built when GF-R001 to GF-R031 pass in Docker at the recorded head, the existing WC-170 decision and binding tests
 stay green, the expiry flag is off by default, and a synthetic-customer replay shows dispatch refused before and allowed after
 both decisions. Nothing is deployed without a separate Founder start.
+
+### Pack G: done oracle
+
+Pack G is built when GG-R001 to GG-R031 pass in Docker at the recorded head (GG-R030 and GG-R031 only if the Founder accepts ADR-069 decision 6; otherwise the stricter rule is tested instead), the Facebook text path and the WC-149 and
+WC-174 publish tests are unchanged, no provider token is returned or logged, the Graph version comes from settings, and a replay
+shows exactly one Instagram post through a fake host. Nothing is deployed, connected or published live without a separate
+Founder start.
 
 ## Stop Conditions
 
@@ -179,6 +199,21 @@ both decisions. Nothing is deployed without a separate Founder start.
 | 12.1 | REQ-10 exception-only mode (section 5.1). **REQ-12 is answered** (accept with conditions; scope from a per-artifact owner act, not from `PublishAuthority`) in the Enterprise Architect session record. A standing scope grant bound to Decision Space version, platforms, accounts, artifact types and an expiry is the later option and travels with REQ-10 | Enterprise Architect, Founder |
 | 12.2 | Approval window default (24 hours) and per-plan values | Business Architect, Founder after the pilot |
 | 12.3 | Whether a delegate (staff member) of the owner may approve DMA artifacts by default | Founder; existing Decision Space rules apply until decided |
+| 12.4 | **DECIDED 2026-12-10 (Enterprise Architect, record section 3.11):** the stricter reading is confirmed for skills 2, 5, 11 and 11c (U5); a stop-rule, kill-switch, Emergency Stop or expiry pause is the execution of the approved artifact | Chief Solution Architect (applies); Enterprise Architect (the data file note, item 30) |
+| 12.5 | **ROUTED to the Founder (batch 3 Q4):** name the approval window for an offer and for an email send; the 24-hour class applies until he does | Founder |
 
 Stop and raise a blocker if any design lets DMA supply a digest, lets an artifact execute without both decisions, or lets an
 approval cover a changed text.
+
+### Pack G: open decisions and stops
+
+| # | Question | Owner |
+|---|---|---|
+| 13.1 | Current Instagram capability limits (caption length, media types and sizes, per-account daily publishing limit) are re-read from Meta's documentation at build time and stored as rule-set data | Platform IT Expert |
+| 13.2 | Graph API version: the default in code is `v21.0`, which the handover says expires on 21 January 2027; the version moves under its own Work Contract before this executor is built (REQ-08) | Platform IT Expert, Founder authorization |
+| 13.3 | Live Instagram publishing needs `instagram_content_publish` approved through App Review; until then testers only | Founder (long-lead playbook) |
+| 13.4 | Whether the publication contract's intent table exists in code | Platform IT Expert, first task |
+| 13.5 | **DECIDED 2026-12-10 (Enterprise Architect, record section 3.2):** the sandbox allow-list generalises to one `SandboxGuard` (XD-3), no executor gets its own CE action type (XD-5), one interface per family over one custody component (XD-1), a public reply counts for the addendum rule (XD-4); ADR-069, PROPOSED, taken in the Founder's role pending his confirmation. The pause carve-out (decision 6) is severable and needs the Founder's separate acceptance | Enterprise Architect (decided); Founder (acceptance; decision 6 separately); CE owner (CE-4); Security Architect |
+
+Stop and raise a blocker if any design returns a provider token, publishes content whose digest differs from the approved one,
+retries a spending action automatically, or publishes outside the sandbox list without the Founder's lift.

@@ -10,6 +10,7 @@
 | Work Contract | WC-208 (deliverable 1 of 5) |
 | Status | **RAISED.** Nothing here is decided. This office does not create or amend an ADR (C-031 and the office Decision Space) |
 | Companion | [dma-platform-mesh-reference.md](dma-platform-mesh-reference.md), whose **[ADR]** rows point here |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA batch 3](dma-mesh-ea-batch-3-2026-12-10.md) item 5) |
 
 ## 2. Finding That Changes The Handover
 
@@ -31,6 +32,8 @@ may need a new decision.
 ## 3. The Requests
 
 **Status after the Enterprise Architect's second session (2026-12-10):** REQ-01 → ADR-062, REQ-02 → ADR-063, REQ-03 → ADR-064, REQ-11 → ADR-065, REQ-04 → ADR-066, REQ-06 → ADR-067, REQ-07 → ADR-068 (all PROPOSED, awaiting the Founder). REQ-05 answered by an interpretation memo (inside C-056; counsel for legal and tax). REQ-10 deferred (not an ADR). REQ-12 and REQ-13 answered earlier (ADR-061). REQ-08 pins: Graph v27.0, fallback v25.0 (see the draft Work Contract). REQ-09 unchanged.
+
+**Status after the Enterprise Architect's third session (2026-12-10, [batch 3](dma-mesh-ea-batch-3-2026-12-10.md)):** REQ-14 → **ADR-070** (answered, section below). **ADR-069** (executors E1 to E5, addendum 1 to ADR-063: answers XD-1, XD-3, XD-4, XD-5, D-ADS-3 and D-BKP-3 of the executors pack; not a numbered request) and **ADR-071** (closed proposal kinds and stable skill ids, follow-up to REQ-03) are also **PROPOSED, taken in the Founder's role, pending his confirmation**. The Founder accepts, amends or rejects each on its own, and decision 6 of ADR-069 (the safe-direction pause while the Constitutional Engine is unavailable) separately (batch 3 question Q1).
 
 Each request states the decision needed, why the existing text is not enough, the options, this office's recommendation (a
 recommendation, not a decision), what it blocks, and the owner.
@@ -193,11 +196,12 @@ Claims the handover omitted and the reference now cites: C-043, C-051, C-058, C-
 | REQ-06 | Constitutional rules (spend ceiling, honest limitation, AI security) stay in the Constitutional Engine evaluators; group I adds only business and channel rules (pack I) |
 | REQ-07 | The lead aggregate is already specified (contract section 7.5) and partly coded; group J adds contact, thread and consent storage (pack J). Provenance mapping for context is in packs B and L |
 
-### REQ-14 The conversation layer: router, voice, direction and language (raised by pack O)
+### REQ-14 The conversation layer: router, voice, direction and language (raised by pack O) - ANSWERED 2026-12-10 as ADR-070 (PROPOSED)
 
+- **Answer (Enterprise Architect, [batch 3](dma-mesh-ea-batch-3-2026-12-10.md) section 3.1): ACCEPT** as an extension of ADR-043 and TB-11, recorded as [ADR-070](../../../adr/ADR-070-conversation-layer-router-owner-message-voice-planner-language.md) (PROPOSED, taken in the Founder's role, pending his confirmation; it amends ADR-029 as Amendment 4). The routing classification does **not** use `SKILL_COMPLETION`; it has its own operation kind `CONVERSATION_SERVICE` with purposes `ROUTE` and `COMPOSE`, a required conversation id and no skill block, on the same governed chain. Customer messages are not composed by the layer (skill-authored proposals under group I). The planner reads prerequisites from the admitted manifest (ADR-071) and the BP fact `skill_outcome_ready`.
 - **Decision needed:** extend ADR-043 (skill architecture, the intent crystallizer, skills pinned at session open) and rule TB-11 (one conversational voice) so that (a) a conversation with several pinned skills is routed to the right skill by a router instead of raising `CONVERSATION_SKILL_SELECTION_REQUIRED`, (b) skills return a structured `OwnerMessage` and the platform composes every owner-facing message, (c) a journey planner chooses the one next step from the skill prerequisites, and (d) language (Marathi, Hindi, English) has an owner.
-- **Recommendation:** accept as an extension of ADR-043 and TB-11; the routing classification may use the `SKILL_COMPLETION` kind of ADR-065 or its own purpose (decision for the Enterprise Architect).
-- **Blocks:** nothing is built without it being recorded; the engine contract carries the build behind the flag `dma_conversation_layer_enabled`.
+- **Recommendation (as raised):** accept as an extension of ADR-043 and TB-11; the routing classification may use the `SKILL_COMPLETION` kind of ADR-065 or its own purpose (decision for the Enterprise Architect; decided: its own kind).
+- **Blocks:** nothing is built without it being recorded; the engine contract carries the build behind the flag `dma_conversation_layer_enabled`. Still owed: the Founder's confirmation of ADR-070.
 - **Founder direction:** 2026-12-10, "this shall go in engine work contract ... executed at earliest so all skills produce consistent experience for customers".
 
 ## 4. What Can Start Before The Requests Close

@@ -15,18 +15,19 @@
 | Mesh packs it stands on | [A](dma-group-a-skill-invocation-build-pack.md) (nine tools, loop), [C](dma-group-c-observation-build-pack.md) section 4 (the only buildable sources), [D](dma-group-d-inference-build-pack.md) (layers, tiers), [B and L](dma-group-bl-context-and-ledger-build-pack.md) (context, provenance, ledger), [F](dma-group-f-approvals-build-pack.md) (proposal to item, approval windows), [K](dma-group-k-scheduler-build-pack.md) (slots are proposals), [M](dma-group-m-credit-guard-build-pack.md) (cost units), [I](dma-group-i-consent-policy-build-pack.md) (policy checks), [H](dma-group-h-connections-build-pack.md) (connections), [decision record](dma-mesh-decision-record.md) (FD-5, FD-22), [MVP plan](dma-mesh-mvp-and-work-contract-plan.md) (tools of later groups answer `not_enabled`) |
 | Existing code read | [adapter.py](../../../src/digital-marketing-agent/digital_marketing/adapter.py) (`OPERATIONS`), [operation.py](../../../src/digital-marketing-agent/digital_marketing/operation.py) (`build_plan_level`, `research_calendar_events`, `build_digest`, `GOAL_TEMPLATES`, `SENSITIVE_LAYERS`), [skills.py](../../../src/digital-marketing-agent/digital_marketing/skills.py) (`create_content_strategy`), [content.py](../../../src/digital-marketing-agent/digital_marketing/content.py) (`CustomerContentInput.approved_offer`), [operating_scale.py](../../../src/digital-marketing-agent/digital_marketing/operating_scale.py) (`LocationBinding`), [evaluation.py](../../../src/digital-marketing-agent/digital_marketing/evaluation.py) (`AGENCY_OPERATIONS`, `MULTI_LOCATION_MANAGEMENT` trial recipes), [employment.py](../../../src/digital-marketing-agent/digital_marketing/employment.py) (`STABLE_SKILLS`); Business Platform [AgentOperationModels.cs](../../../src/business-platform/Services/AgentOperation/AgentOperationModels.cs) (closed proposal vocabulary); [paid_demand.py](../../../src/digital-marketing-agent/digital_marketing/paid_demand.py) and [content_service.py](../../../src/digital-marketing-agent/digital_marketing/content_service.py) were read and hold nothing for these five skills |
 | Not authorized by this pack | Any file under `src/`, any runnable code, any change to `ROADMAP.md`, a Class 1 document, an ADR or another pack. Building each skill needs its own Work Contract and the Founder's implementation authorization |
+| Decisions applied | 2026-12-10, from the Enterprise Architect batch 3 and Business Architect batch 2 records ([EA](dma-mesh-ea-batch-3-2026-12-10.md) item 16; [BA](dma-mesh-ba-batch-2-2026-12-10.md) PC-9 and PC-19). ADR-069, ADR-070 and ADR-071 are PROPOSED, taken in the Founder's role, pending his confirmation; every BA score, threshold and window is a launch default (LD) the Founder-in-role confirms |
 
 ## 2. The Five Skills And Their Platform Step
 
-Platform step, groups and gate class are from the sequencing analysis section 9. Groups are those beyond the always-on A, B, D, L, M. "Today" is the data's status word. No wire id of these five exists in `OPERATIONS`, `_handle` or `STABLE_SKILLS`; every wire id below is a working name (proposed).
+Platform step, groups and gate class are from the sequencing analysis section 9. Groups are those beyond the always-on A, B, D, L, M. "Today" is the data's status word. Wire ids follow ADR-071 and Enterprise Architect record section 3.4 (PROPOSED, taken in the Founder's role, pending his confirmation): the stable id is the only wire id; catalogue codes (TH, SP, OFR, 18, 19) are labels in `catalogueCodes[]`, never on the wire. Of the five, only `MULTI_LOCATION_OPERATIONS` exists today (in the CDE manifest); the others are working names (proposed) and none exists in `OPERATIONS`, `_handle` or `STABLE_SKILLS`.
 
 | Skill | Name | Family | Plan depth S/R/W | Step | Groups | Gate class | Today | Wire id |
 |---|---|---|---|---|---|---|---|---|
 | TH | Campaign and theme engine | F3 Stay visible | L/F/F | 2 | C, Fc | owner and public data | spec | `CAMPAIGN_THEME_ENGINE` (proposed) |
 | SP | Screenplay and narration writer (**candidate**) | F3 | N/F/F | 2 | Fc | owner and public data | prop | `SCREENPLAY_AND_NARRATION` (proposed) |
 | OFR | Offer and pricing advisor (**candidate**) | F4 Get enquiries | N/L/F | 2 | C, Fc | owner and public data | prop | `OFFER_AND_PRICING_ADVISOR` (proposed) |
-| 18 | Agency operations | F8 Grow bigger | A/A/A | 2 | Fc, N | owner and public data | spec | `AGENCY_OPERATIONS` (proposed; same word as the trial recipe key in `evaluation.py`) |
-| 19 | Multi-location management | F8 | A/A/A | 2 | Fc, H | owner and public data | spec | `MULTI_LOCATION_MANAGEMENT` (proposed; same word as the trial recipe key) |
+| 18 | Agency operations | F8 Grow bigger | A/A/A | 2 | Fc, N | owner and public data | spec | `AGENCY_OPERATIONS` (proposed; also a trial recipe key in `evaluation.py`, a different namespace) |
+| 19 | Multi-location management | F8 | A/A/A | 2 | Fc, H | owner and public data | spec | `MULTI_LOCATION_OPERATIONS` (exists in the CDE manifest; legacy alias `cde-v1/Skill 15`; the working name `MULTI_LOCATION_MANAGEMENT` is dropped and stays only the trial recipe key) |
 
 Depth letters: F full, L lite, A add-on, N not in plan. Build order inside the wave (data `NEEDS`): TH, OFR and 18 need only skill 0 (TH and OFR also skill 1); SP needs TH and BR (BR is wave 4, gap WG3-1); 19 needs skill 6 (wave 6, gap WG3-1).
 
@@ -38,7 +39,7 @@ Depth letters: F full, L lite, A add-on, N not in plan. Build order inside the w
 | Honest phrase | Where a source cannot be read the skill says what it could not see and why, and adds a limitation; it never scores or infers the missing fact. Short form **NEI** = "not enough information". For the ledger the phrase is "not enough data" |
 | Provenance | `OWNER_SAID`, `OBSERVED`, `INFERRED`, each with a date. A fact the skill reads from `context.read` keeps the provenance the platform gave it. DMA never writes an observed fact or a result |
 | Standard result | Every operation returns `{kind, status, limitations[], proposals[], sideEffects: []}`. `status` is `COMPLETE`, `PARTIAL` (a source or check was missing) or `NOT_READY` (a readiness gate is not met; no proposal). `ProposalGuard` fails the invocation on a non-empty `sideEffects` (GA-R010) |
-| Proposal kinds | `ProposeAsync` accepts `EVENT, PLAN_NODE, CONTENT, PROFILE_LABEL, FINDING, DIGEST, GOAL` (`OperationVocabulary.Kinds.AgentProposable`, closed by WC174-R033); `PREDICTION` and `LESSON` are ledger kinds routed to the ledger, never to the owner's calendar (GL-R010) |
+| Proposal kinds | `ProposeAsync` accepts the closed list `OperationVocabulary.Kinds.AgentProposable`, widened by ADR-071 (PROPOSED, taken in the Founder's role, pending his confirmation) to 18 kinds; BP refuses any other (`DMA_PROPOSAL_KIND_UNKNOWN`). Wave 3 uses `PLAN_NODE` (TH and SP; payload types `MASTER_THEME`, `THEME_LEVEL`, `STORY`), `OFFER` (OFR), `PROFILE_LABEL`, `FINDING`, `DIGEST`; `PREDICTION` and `LESSON` are ledger kinds routed to the ledger, never to the owner's calendar (GL-R010). A new payload type is declared in the skill version's manifest (`proposalTypes[]`) |
 | After approval | The owner's record is the Agent Operation item (FD-23). An advisory item is confirmed, edited, hidden or approved by the owner (`ConfirmLabelAsync`, `EditAsync`, `HideAsync`, `ApproveAsync`); nothing is executed. Where the data's "act" is a doing (post, publish, edit an outside profile) no executor exists in this wave: "nothing yet" |
 | Tools | `context.read`, `ledger.read`, `observe.read`, `llm.complete`, `policy.check`, `credit.estimate` (pack A 4.3). `media.*` and `contact.read` are not declared by any of the five. Each operation is declared in `src/digital-marketing-agent/contracts/tool-declarations.v1.json` (new) |
 | `policy.check` today | Group I is step 5. Until built the tool answers `not_enabled` (MVP plan, tool loop section). A skill then adds the limitation "not checked by the platform yet" and relies on its own deterministic rules; it never reports a check as passed (gap WG3-2) |
@@ -55,7 +56,7 @@ Depth letters: F full, L lite, A add-on, N not in plan. Build order inside the w
 |---|---|---|---|---|
 | SH3-1 | **Season and festival calendar source** | TH, OFR (season) | One versioned **L3 domain layer** content block (seasons, festivals, school terms, allowed claims by domain; pack D layer table) read through the pinned layer. The ranking helpers `suggest_layers` and `research_calendar_events` in `operation.py` (skill 2, exist) are reused, not copied. Pack C has **no** festival or city-event source | A sensitive layer (`RELIGION`, `POLITICS`) is used only when the owner switched it on (`SENSITIVE_LAYERS`, exists). Who owns the calendar per city is open (gap WG3-4) |
 | SH3-2 | **Prompt layer family** | all five | One L3 per business domain (shared) and five L4 layers (`skill.theme_engine`, `skill.screenplay`, `skill.offer_advisor`, `skill.agency_operations`, `skill.multi_location`; working names) with one structure: ROLE, GOAL, EVIDENCE RULES, OUTPUT, IMPROVE. Registered in BP `prompt_layers`, pinned `name@version` (GD-R002) | An L4 is released only after its replay set passes (FD-14, ADR-064) |
-| SH3-3 | **Plan proposal shape** | TH, SP, OFR | Fields of `OperationProposal` (pack B and L section 3: `ProposalKey, Kind, Layer, LevelId, ParentProposalKey, Title, Body, StartDate, EndDate, SourceRef, Reason, Confidence, Payload`) with one `payload` structure: `evidence[] {id, provenance, observedAt}`, `expectedRange?`, `limitations[]`, `alternativesKey?`, `modelUsed`. TH and SP use `PLAN_NODE` (the node shape `_node` in `operation.py`, exists); OFR needs a kind that does not exist (gap WG3-3). One builder refuses an empty `evidence[]` | One helper for the node, one validator |
+| SH3-3 | **Plan proposal shape** | TH, SP, OFR | Fields of `OperationProposal` (pack B and L section 3: `ProposalKey, Kind, Layer, LevelId, ParentProposalKey, Title, Body, StartDate, EndDate, SourceRef, Reason, Confidence, Payload`) with one `payload` structure: `evidence[] {id, provenance, observedAt}`, `expectedRange?`, `limitations[]`, `alternativesKey?`, `modelUsed`. TH and SP use `PLAN_NODE` (the node shape `_node` in `operation.py`, exists); OFR uses the `OFFER` kind (ADR-071, PROPOSED; gap WG3-3). One builder refuses an empty `evidence[]` | One helper for the node, one validator |
 | SH3-4 | **Prediction builder** | all five | `PREDICTION` proposal: `metric, low, high, unit, confidence, horizonDays, basis[]` (GL-R001). Refuses a single number or an empty basis. Written before the act phase. Where no baseline exists the skill states NEI and records none (pack L 5.1: "not enough data" is an allowed answer) | Routed to the ledger, not the calendar |
 | SH3-5 | **NEI and limitation renderer** | all five | One function and one wording set: what could not be seen, why, how it could be found out, in the owner's language and the one voice (profiling tone) | Never a default low score |
 | SH3-6 | **Readiness-gate check** | all five | One check at the start of every operation: missing gate input gives `NOT_READY`, the plain reason and one objective question; no proposal | The gate text is the data's |
@@ -71,20 +72,20 @@ Each skill section lists the ones it depends on and adds its own.
 |---|---|---|
 | WG3-1 | Data `NEEDS` disagree with the sequencing: SP needs BR (brand kit, wave 4, step 4) and 19 needs skill 6 (wave 6, step 6), yet both are listed as platform-ready at step 2 with gate class "owner and public data". 19's data also names "per-location access, P6 gates" (Google verification) for the Google profile. This pack lets SP read the brand voice through `context.read` kind `brand` and lets 19 work from public reads and owner facts; the rest waits | Enterprise Architect (data), Chief Solution Architect (sequencing) |
 | WG3-2 | The guard rails of TH, SP and OFR (claims, discount claims, AI label, language) rely on the policy checker (group I, step 5), but the sequencing lists neither group I nor step 5 for them. Until group I exists these checks cannot run; skills ship with "not checked by the platform yet" limitations. Whether wave 3 may reach an owner before step 5 is open | Founder (release order); Enterprise Architect (enforcement point) |
-| WG3-3 | The closed proposal vocabulary has no `OFFER` kind (`AgentProposable` is `EVENT, PLAN_NODE, CONTENT, PROFILE_LABEL, FINDING, DIGEST, GOAL`; WC174-R033). OFR cannot propose an offer as an item until a kind is added or an existing kind is chosen | Enterprise Architect with Platform Architect |
+| WG3-3 | DECIDED 2026-12-10 (Enterprise Architect, ADR-071 PROPOSED, record section 3.3): the closed vocabulary gains the kind `OFFER` ("an offer or price structure; on approval it becomes an `approved_offers` entry, the base of `offer.terms`"); the working name `OFFER_PROPOSAL` is dropped. BP refuses any kind outside the 18 of ADR-071 (`DMA_PROPOSAL_KIND_UNKNOWN`). Remaining: the platform code in the same pull request as its consumer (Platform IT Expert) | Platform IT Expert; Chief Solution Architect |
 | WG3-4 | No pack has a festival, season or city-event source; the data's open item "who owns the festival calendar per city" is unanswered. This pack puts seasons in the L3 layer (pack D: domain owner) and says nothing about city events | Founder (L3 owner, pack D 13.2); Business Architect |
 | WG3-5 | Layer id spelling: level 3 case 3 writes `domain_beauty@4` and `skill_content_theme@7`; wave 1 and this pack write `domain.<domain>@v` and `skill.<name>@v`. No L3 or L4 layer is registered and `prompt_layers` does not exist yet | Chief Solution Architect (naming); Founder (L3 owner until a domain owner exists, FD-14) |
-| WG3-6 | Sources the data wants and no pack can build: `competitor.public` (TH, OFR, SP), `instagram.public_profile`, `facebook.page_public`, `search.local_results` (no provider, no ADR), `google.business_profile` (19), `meta.page_insights` (TH, SP, 19) | Enterprise Architect (pack C open decisions) |
+| WG3-6 | Sources the data wants (statuses per Enterprise Architect record section 3.5, 2026-12-10): `competitor.public`, `instagram.public_profile`, `facebook.page_public` **no** (no verified route; no scraping); `search.local_results` **no** (no provider; vendor evaluation, then a technology-choice ADR); `google.business_profile` (19) and `meta.page_insights` (TH, SP, 19) **after** named steps (the Google connection, OAuth verification, Basic API access, a unit and the custody decision; the Meta scope step and App Review). The one competitor read that is buildable now is `google.place_public` on a place the owner names (skill 13 G13-1); whether TH, SP and OFR request it is not decided here, and none of the three declares `observe.read` | Chief Solution Architect (whether the wave 3 skills use the competitor place read); Platform IT Expert |
 | WG3-7 | Results arrive only as platform events (`published, replied, booked, measured, opted_out, spend_used`, pack L 5.3). Before publishing (step 6) and conversations (step 7) the only results are the owner's own counts (data input `booking`). No event exists for "script approved first time" or "offer converted". Whether an owner-reported count is `INDEPENDENT` for scoring (DC-5) is undecided | Enterprise Architect; Chief Solution Architect (pack L addendum) |
-| WG3-8 | `context.read` kinds are `facts, profile, goals, connections, approved_offers, brand` (pack B and L B2). None returns **approved plan items** (an approved theme, an approved script), **items pending approval**, a **location list** or a **client list**. TH, SP and OFR hand work to later skills through approved items, so they cannot be read by tool today (skill 2 receives its approved parent in the invocation payload, as `build_plan_level` does). The kinds are closed in `ContextReadArgs` | Chief Solution Architect (pack B and L addendum); Enterprise Architect if an ADR-062 addendum is needed |
+| WG3-8 | `context.read` kinds are `facts, profile, goals, connections, approved_offers, brand` (pack B and L B2). None returns **approved plan items** (an approved theme, an approved script), **items pending approval**, a **location list** or a **client list**. TH, SP and OFR hand work to later skills through approved items, so they cannot be read by tool today (skill 2 receives its approved parent in the invocation payload, as `build_plan_level` does). The kinds are closed in `ContextReadArgs`. **Decided 2026-12-10 (Enterprise Architect, record section 3.7):** a new `context.read` kind `locations` is accepted in principle (a pack B and L addendum by the Chief Solution Architect and an ADR-062 addendum for the closed argument schema are owed); no kind for a client list is accepted, because no skill receives another relationship's data. Approved plan items and items pending approval stay open | Chief Solution Architect (pack B and L addendum); Enterprise Architect (ADR-062 addendum) |
 | WG3-9 | The data names no model tier. TH: `frontier` for the master-theme call as in level 3 case 3 (carried), `mid` for the rest; the other four propose `mid`. Confirm at the first replay | Platform IT Expert (pack D 13.3); L4 release by the skill owner |
 | WG3-10 | Benchmarks (data knowledge: "theme performance benchmarks by domain", "offer patterns by domain") have a route in pack B and L (`GET /internal/v1/benchmarks`) but none of the nine tools carries it; level 2 case 9 names a `benchmarks` operation without a tool | Chief Solution Architect (pack A and B and L); ADR-062 addendum if a tool is added |
 | WG3-11 | Wave 3 fixtures do not exist; `tests/fixtures/dma-mesh/` does not exist yet. The scenarios of section 9 are authored from journey rows; only the cases marked "carried" come from a contract page | Platform IT Expert (first Work Component) with Chief Solution Architect |
-| WG3-12 | Approval window class: pack F gives 24 hours for posts and replies and 72 hours for a campaign brief or content calendar (FD-4). A theme, a script and an offer are not named; level 3 case 7 says "offers and prices change", so an old yes must not stand | Business Architect (pack F 12.2); Founder |
+| WG3-12 | Approval window class: pack F gives 24 hours for posts and replies and 72 hours for a campaign brief or content calendar (FD-4). **Offer: DECIDED (Business Architect, record section 7.1; Enterprise Architect record section 4 item 10):** the 24-hour class, so an old yes does not stand, until the Founder names a window (his question Q4 of record section 5); an offer change is a successor needing a new approval (row SK-OFR-R014). A theme and a script are still not named | Business Architect (theme and script windows, pack F 12.2); Founder (offer window) |
 | WG3-13 | "Keep as templates" (TH, OFR) and "a library of the owner's phrases" (SP) have no home: the ledger stores metrics and ids, not message text (pack B and L section 8); the asset library service is `prop` in the data and in no mesh group | Chief Solution Architect (pack B and L); Enterprise Architect |
 | WG3-14 | The goal of each wave-3 skill cannot enter the monthly digest: `GOAL_TEMPLATES` in `operation.py` names five other skill ids and `build_digest` refuses an unknown one (`DMA_DIGEST_GOAL_INVALID`). Two `GOAL` payload shapes exist (code `propose_goals`; pack B and L B3) | Chief Solution Architect (pack B and L addendum); Enterprise Architect |
 | WG3-15 | Wire skill ids and operation names are working names; the adapter descriptor lists three skills (`skill_versions`) and `STABLE_SKILLS` has three. `tool-declarations.v1.json` does not exist | Platform IT Expert when authorized; Enterprise Architect (manifest) |
-| WG3-16 | Tenancy for an agency (18) and for several locations (19) is not decided; sections 18 and 19 state what is modelled today and the open decisions D-18-1 to D-18-6 and D-19-1 to D-19-5 | Enterprise Architect |
+| WG3-16 | Tenancy for an agency (18) and for several locations (19): **DECIDED as a rule 2026-12-10 (Enterprise Architect, record section 3.7)**: one relationship per business, never one per location; each agency client business is its own relationship and the agency is a principal holding membership grants in several relationships; a portfolio view is a Business Platform composed view and no skill receives another relationship's data. Sections 18 and 19 state the rule and what stays undecided (D-18-2, D-18-4, D-18-6, parts of D-18-3, D-19-1 to D-19-5) | Founder (FD-5); Enterprise Architect (addendum to ADR-057 once accepted) |
 
 ## 6. Skill Sections
 
@@ -238,7 +239,7 @@ All fixtures are PLANNED under `tests/fixtures/dma-mesh/`.
 
 ### Skill SP: Screenplay and narration writer
 
-**Candidate skill.** The data marks SP "(candidate)" with status `prop` (proposed). Everything below is carried from the data as a **proposal**; building it needs the Founder's acceptance of the skill, which no document records. It is part of the merged unit "Content studio (screenplay, storyboard, preview)" with SB (wave 4).
+**Candidate skill.** The data marks SP "(candidate)" with status `prop` (proposed). Everything below is carried from the data as a **proposal**; building it needs the Founder's acceptance of the skill, which no document records. It is part of the merged unit "Content studio (screenplay, storyboard, preview)" with SB (wave 4). **Business Architect verdict 2026-12-10 (record sections 7 and 7.1): ACCEPT WITH CONDITIONS**, for the Founder-in-role to record (the acceptance is his; until he records it the skill stays unaccepted and ST-6 applies). Plan placement: Runner and Winner, not Starter. Release: WC-218, after BR. Conditions: text scripts only; no avatar or voice script until likeness and voice consent are settled (counsel brief row 6, GSP-7); Marathi and Hindi narration needs a native-speaker check before any voice (GSP-3); the script goes into skill 2's `STORY` node (GSP-2, with the Enterprise Architect).
 
 | Field | Value |
 |---|---|
@@ -355,23 +356,24 @@ No media, scan or observation unit.
 | SK-SP-R011 | Guard rail "AI label planned": a script that plans a synthetic voice sets `aiLabelPlanned: true`; one that does not leaves it false; the skill never marks the label applied | `pytest src/digital-marketing-agent/tests/test_skill_sp.py::test_ai_label_planned_flag`, Docker (PLANNED) |
 | SK-SP-R012 | Readiness gate: without an approved theme or a brand voice the result is `NOT_READY`, one question, no node | replay `tests/fixtures/dma-mesh/sp-no-approved-theme.json`, Docker |
 | SK-SP-R013 | Journey Day 1: the replay yields a prediction, then one `STORY` node with scenes, on-screen text, narration, shot list and no media request | replay `tests/fixtures/dma-mesh/sp-script-with-shot-list.json`, Docker |
+| SK-SP-R014 | Candidate condition (record section 7.1): the output is a text script only; a plan depth that names avatar or voice scripts still returns the text script and no avatar or voice payload until likeness and voice consent are settled | `pytest src/digital-marketing-agent/tests/test_skill_sp.py::test_text_scripts_only_no_avatar_or_voice`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| GSP-1 | SP is a **candidate** (data status `prop`): the skill itself is unaccepted. Data `NEEDS` SP on BR (wave 4) while the sequencing makes SP ready at step 2 (WG3-1). This pack reads the brand voice from `context.read` `brand` and gives `NOT_READY` when it is empty | Founder (acceptance); Enterprise Architect |
+| GSP-1 | SP is a **candidate** (data status `prop`): the skill itself is unaccepted. Business Architect verdict 2026-12-10 (record section 7): ACCEPT WITH CONDITIONS (see the header of this section); the Founder-in-role records the acceptance. Data `NEEDS` SP on BR (wave 4) while the sequencing makes SP ready at step 2 (WG3-1). This pack reads the brand voice from `context.read` `brand` and gives `NOT_READY` when it is empty | Founder (records acceptance); Enterprise Architect |
 | GSP-2 | Where the script lives: skill 2's `STORY` node already carries a template `screenplay`; this pack proposes SP fills that node. Decision needed with GTH-2 | Enterprise Architect |
-| GSP-3 | Data gap: narration in Marathi and Hindi needs a native check before voice generation (data fix: a language sampling step in the language service). No pack, group or step provides it | Business Architect; Enterprise Architect |
+| GSP-3 | Data gap: narration in Marathi and Hindi needs a native check before voice generation (data fix: a language sampling step in the language service). No pack, group or step provides it. Business Architect condition 2026-12-10 (record section 7.1): a native-speaker check and the owner's approval of a spoken sample before any voice; no voice in this wave | Business Architect; Enterprise Architect |
 | GSP-4 | Watch-through and competitor reels are not observable (WG3-6); no result event for first-time approval or watch-through (WG3-7) | Enterprise Architect |
 | GSP-5 | The owner's phrase library has no store (WG3-13); the owner's edits are not readable by tool (WG3-8) | Chief Solution Architect |
 | GSP-6 | Data open item: "how much of the owner's own voice to imitate" has no decision | Founder |
-| GSP-7 | Plan rule "Winner: avatar and voice scripts" depends on likeness and voice consent and AI labels (pack E, I); nothing is generated in this wave | Enterprise Architect (counsel brief) |
+| GSP-7 | Plan rule "Winner: avatar and voice scripts" depends on likeness and voice consent and AI labels (pack E, I); nothing is generated in this wave, and per the Business Architect condition (record section 7.1) no avatar or voice script is written until they are settled (row SK-SP-R014) | Enterprise Architect (counsel brief) |
 | GSP-8 | Policy checks not available before step 5 (WG3-2); tier proposed (WG3-9); fixtures (WG3-11); ids (WG3-15); layer ids (WG3-5) | see section 5 |
 
 ### Skill OFR: Offer and pricing advisor
 
-**Candidate skill.** The data marks OFR "(candidate)", status `prop`. Its data is a proposal until the Founder accepts the skill. **Prices, discounts, limits and margins are the owner's.** The skill proposes the structure of an offer (what is given, to whom, until when, on what terms, in plain words) and takes every figure from the owner; no rupee amount appears in this section or in any proposal the skill writes by itself.
+**Candidate skill.** The data marks OFR "(candidate)", status `prop`. Its data is a proposal until the Founder accepts the skill. **Business Architect verdict 2026-12-10 (record sections 7 and 7.1): ACCEPT WITH CONDITIONS**, for the Founder-in-role to record (until he does, the skill stays unaccepted and ST-6 applies). Plan placement: Runner lite, Winner full. Release: WC-214 step 2, no outside gate. Conditions: every price and discount is the owner's figure (GOFR-4); discount claims wait for counsel (CQ-BA-14, GOFR-6); no competitor price claim without a source (GOFR-3); the capacity cap comes from AVL when it exists (GOFR-5); an offer change needs a 24-hour approval so an old yes does not stand (WG3-12). **Prices, discounts, limits and margins are the owner's.** The skill proposes the structure of an offer (what is given, to whom, until when, on what terms, in plain words) and takes every figure from the owner; no rupee amount appears in this section or in any proposal the skill writes by itself.
 
 | Field | Value |
 |---|---|
@@ -398,7 +400,7 @@ All three are **new**.
 
 | Operation | What it does | Phases | Tools it asks for | Proposals it returns |
 |---|---|---|---|---|
-| `PROPOSE_OFFERS` (new) | From the owner's service list, prices and margin floor and the season, proposes **three** offers (what, for whom, why now) with expected demand and margin in plain words | O, I, E, S, A | `context.read` (`facts`, `approved_offers`, `profile`, `goals`), `ledger.read`, `llm.complete` (mid), `credit.estimate` | Three offer proposals sharing one `alternativesKey` (kind open, WG3-3) |
+| `PROPOSE_OFFERS` (new) | From the owner's service list, prices and margin floor and the season, proposes **three** offers (what, for whom, why now) with expected demand and margin in plain words | O, I, E, S, A | `context.read` (`facts`, `approved_offers`, `profile`, `goals`), `ledger.read`, `llm.complete` (mid), `credit.estimate` | Three offer proposals sharing one `alternativesKey` (kind `OFFER`, WG3-3) |
 | `DRAFT_OFFER_TERMS` (new) | After the owner picks one and sets the limit and margin floor: drafts the terms in plain words (who, what, until when, limit), simulates demand and margin at the owner's options, hands the terms to the checkers | I, E, S, A | `context.read`, `ledger.read`, `llm.complete` (mid), `policy.check` (`offer.terms`, `claims.domain`), `credit.estimate` | `PREDICTION` first, then the terms proposal |
 | `REVIEW_OFFER_RESULTS` (new) | Per campaign: reads enquiries and conversion per offer, keeps what raised bookings without hurting margin, proposes the next offer | O, I, E, M | `ledger.read`, `context.read`, `llm.complete` (mid) | `LESSON`, `FINDING` (or NEI); the next offer is a fresh `PROPOSE_OFFERS` |
 
@@ -425,12 +427,12 @@ All three are **new**.
 
 | Proposal type | Fields | Provenance rule | What the owner approves | What the platform does after approval |
 |---|---|---|---|---|
-| Offer options | Working name `OFFER_PROPOSAL` x3; `title, body, startDate, endDate, payload {audience, give, termsDraft, priceRef, discountValue?, limit?, marginFloorRef, evidence[], expectedRange?, limitations[], alternativesKey}` | `priceRef`, `discountValue`, `limit`, `marginFloorRef` are `OWNER_SAID` or **absent**; the skill never writes one; absent means `NEEDS_INPUT` for that field. Reasons cite evidence with provenance and date | Picks one and sets the limit and margin floor (data journey Week 0: "picks and sets the limit") | Kind not in the closed vocabulary (WG3-3). Path from an approved offer to context kind `approved_offers` is not defined in pack B and L (GOFR-2). Hand to CMP (wave 5): nothing yet |
+| Offer options | Kind `OFFER` x3 (ADR-071, PROPOSED); `title, body, startDate, endDate, payload {audience, give, termsDraft, priceRef, discountValue?, limit?, marginFloorRef, evidence[], expectedRange?, limitations[], alternativesKey}` | `priceRef`, `discountValue`, `limit`, `marginFloorRef` are `OWNER_SAID` or **absent**; the skill never writes one; absent means `NEEDS_INPUT` for that field. Reasons cite evidence with provenance and date | Picks one and sets the limit and margin floor (data journey Week 0: "picks and sets the limit") | On approval the offer becomes an `approved_offers` entry, the base of `offer.terms` (ADR-071; GOFR-2). Hand to CMP (wave 5): nothing yet |
 | Offer terms | The chosen offer with `terms[]` in plain words: who it is for, what is given, until when, limit; `policyVerdict` or "not checked by the platform yet" | Figures from the owner only; terms cite the owner's approved list | Approves (journey Week 1) | Policy `offer.terms` compares with the owner's approved list and sends an extra discount to the owner (`HOLD_FOR_OWNER`, pack I 4.1) once group I exists |
 | Prediction | `PREDICTION`: metrics "enquiries per offer" and "offer conversion rate"; horizon 28 days (journey "Week 4"; confirm at replay); range and confidence, `basis[]` | Range only; NEI without baseline | Not shown | Ledger |
 | Lesson | `LESSON`, `FINDING` | Cites reconciliation | Reads | Ledger |
 
-An approval has a window (WG3-12): "offers and prices change", so an old yes does not stand (level 3 case 7).
+An approval has a window (WG3-12): "offers and prices change", so an old yes does not stand (level 3 case 7); the offer class is 24 hours until the Founder names a window.
 
 #### 6. Improve
 
@@ -479,7 +481,7 @@ No observation or media unit.
 | SK-OFR-R001 | `PROPOSE_OFFERS`, `DRAFT_OFFER_TERMS` and `REVIEW_OFFER_RESULTS` are in `OPERATIONS` under `OFFER_AND_PRICING_ADVISOR` and declared with phases and tools; `observe.read` and `media.*` are not declared | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_operations_declared`, Docker Python runner (PLANNED) |
 | SK-OFR-R002 | No source is requested; `competitor.public` and `search.local_results` are never built, and the output states NEI for competitor prices and demand | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_unavailable_sources_say_nei`, Docker (PLANNED) |
 | SK-OFR-R003 | Every reason in an offer cites evidence with provenance and date; an expected demand range appears only with a basis, otherwise NEI | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_offer_needs_evidence`, Docker (PLANNED) |
-| SK-OFR-R004 | Each offer proposal carries the fields of section 5 and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`; the kind is the one decided for WG3-3 | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_offer_shape_and_empty_side_effects`, Docker (PLANNED) |
+| SK-OFR-R004 | Each offer proposal is of kind `OFFER`, carries the fields of section 5 and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT` | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_offer_shape_and_empty_side_effects`, Docker (PLANNED) |
 | SK-OFR-R005 | The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_prompt_layers_pinned`, Docker (PLANNED) |
 | SK-OFR-R006 | `DRAFT_OFFER_TERMS` outputs a `PREDICTION` (range, confidence, horizon, basis) before the terms; a single number is refused; none without a baseline | replay `tests/fixtures/dma-mesh/ofr-owner-picks-and-sets-limit.json`, Docker |
 | SK-OFR-R007 | `REVIEW_OFFER_RESULTS` calls `ledger.read` first; with thin data it says "not enough data", records no `LESSON` and claims no result | replay `tests/fixtures/dma-mesh/ofr-week-4-thin-results.json`, Docker |
@@ -489,24 +491,26 @@ No observation or media unit.
 | SK-OFR-R011 | Readiness gate: without the owner's service list and prices the result is `NOT_READY` with one question; no offer is proposed | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_not_ready_without_services_and_prices`, Docker (PLANNED) |
 | SK-OFR-R012 | No figure originates in the skill: every number in a proposal's price, discount, limit or margin field equals a value in the `context.read` result or the owner's turn; any other is refused | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_no_figure_without_owner_source`, Docker (PLANNED) |
 | SK-OFR-R013 | Journey Week 0: the replay yields three offers with owner-sourced figure fields and NEI for competitor prices and demand | replay `tests/fixtures/dma-mesh/ofr-three-offers.json`, Docker |
+| SK-OFR-R014 | An `OFFER` proposal and its terms carry the 24-hour approval class (until the Founder names a window); an approval older than the window does not stand, and a changed offer is a successor that needs a new approval | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_offer_24_hour_class_and_successor`, Docker (PLANNED) |
+| SK-OFR-R015 | A discount, "was and now" price or limited-offer claim in a proposal is held for the owner and carries `counsel_status NOT_REVIEWED` with the stricter default until counsel answers (CQ-BA-14); a competitor price claim without a source is never emitted | `pytest src/digital-marketing-agent/tests/test_skill_ofr.py::test_discount_claims_held_counsel_not_reviewed`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
 | # | Gap | Owner |
 |---|---|---|
-| GOFR-1 | OFR is a **candidate** (data status `prop`); unaccepted. No `OFFER` proposal kind exists (WG3-3); the working name `OFFER_PROPOSAL` stands until decided | Founder (acceptance); Enterprise Architect with Platform Architect |
-| GOFR-2 | Pack B and L reads `approved_offers` but defines no writer: how an approved offer becomes the owner's approved offer list (the base of `offer.terms`) is not specified. Code has one `approved_offer` string for drafts only | Chief Solution Architect (pack B and L); Platform Architect |
+| GOFR-1 | OFR is a **candidate** (data status `prop`); unaccepted. The `OFFER` kind is decided (WG3-3). Business Architect verdict 2026-12-10 (record section 7): ACCEPT WITH CONDITIONS (see the header of this section); the Founder-in-role records the acceptance | Founder (records acceptance); Platform IT Expert |
+| GOFR-2 | DECIDED 2026-12-10 (Enterprise Architect, ADR-071 PROPOSED, record section 3.3): on approval an `OFFER` becomes an `approved_offers` entry, the base of `offer.terms`. Remaining: the pack B and L writer text and its route (Chief Solution Architect; Platform Architect). Code has one `approved_offer` string for drafts only | Chief Solution Architect (pack B and L); Platform Architect |
 | GOFR-3 | Competitor prices and demand are not observable (WG3-6); the data's second and third observations are NEI at launch | Enterprise Architect |
 | GOFR-4 | Data open item "who sets prices" is still open; the guard rail fixes limit and margin floor as the owner's, and this pack keeps every figure the owner's. Where the margin floor is stored has no named field | Business Architect; Platform Architect |
 | GOFR-5 | Data gap: capacity limit from the availability planner (AVL, wave 6) caps the offer; no capacity source exists in wave 3 | Chief Solution Architect (sequence) |
-| GOFR-6 | "Check legality" (prompt) and "Discount claim rules" (knowledge): `offer.terms` compares with the owner's list and `claims.domain` covers platform and domain claims; no consumer-law rule set for discount claims is in any pack | Founder (counsel brief); Business Architect |
+| GOFR-6 | "Check legality" (prompt) and "Discount claim rules" (knowledge): `offer.terms` compares with the owner's list and `claims.domain` covers platform and domain claims; no consumer-law rule set for discount claims is in any pack. Business Architect 2026-12-10 (record sections 7.1 and 9): discount claims wait for counsel (CQ-BA-14); `counsel_status` stays NOT_REVIEWED with the stricter default (row SK-OFR-R015) | Founder (counsel brief); Business Architect |
 | GOFR-7 | Offer to theme link: TH reads the approved offer through `approved_offers`; the data `LEARNS` TH from OFR, and OFR from 9 and P1 (wave 2), whose results arrive after steps 6 and 7 (WG3-7) | Chief Solution Architect |
-| GOFR-8 | Price and package tests (Winner) change what the owner charges: window and approval class not decided (WG3-12) | Business Architect |
+| GOFR-8 | Price and package tests (Winner) change what the owner charges: each is an offer change with the 24-hour class and a successor approval (WG3-12, row SK-OFR-R014) | Business Architect |
 | GOFR-9 | Policy checks (WG3-2), tier (WG3-9), benchmarks (WG3-10), templates (WG3-13), goals (WG3-14), fixtures (WG3-11), ids (WG3-15, WG3-5) | see section 5 |
 
 ### Skill 18: Agency operations
 
-This skill raises a tenant-isolation question that no pack, ADR or code decides. Read section 11 before building. **Nothing here designs a tenancy model.**
+This skill raises a tenant-isolation question that the Enterprise Architect decided as a rule on 2026-12-10 (record section 3.7); parts stay undecided. Read section 11 before building. **Nothing here designs a tenancy model beyond that rule.**
 
 | Field | Value |
 |---|---|
@@ -523,20 +527,20 @@ This skill raises a tenant-isolation question that no pack, ADR or code decides.
 | Item | Carried over from the data |
 |---|---|
 | Outcome | "One account for several client businesses" |
-| Goal measure | Portfolio delivery score (no definition in the data, D-18-5) |
+| Goal measure | Portfolio delivery score. **Definition (DECIDED 2026-12-10, Business Architect, record section 1.6; LD):** per client business, the **approved items delivered in the period ÷ approved items due**, and the **customer enquiries first-answered within the reply-time target ÷ enquiries** (the targets of record section 2: draft ready for the owner within 2 minutes, the customer's first reply within 1 hour in the owner's business hours, all launch defaults); the agency view is the **mean of the per-client shares plus the list of clients below target**, carrying counts and shares only and **never the content** of another relationship; capacity input: pending approvals per approver and their age. The agency view is a Business Platform composed view, not a skill output (D-18-1, D-18-3). Counts and shares only; a share with no events reads "not measured" |
 | Baseline | Clients, deliverables and response times |
 | Ladder | Month 1: all clients on one dashboard. Month 2: delivery score tracked. Month 3: response times within target |
 
 #### 2. Operations
 
-**Scope rule (SH3-7).** Every operation runs against **one relationship** from the envelope and reads nothing from another (pack B and L B5, `scope_denied`, GB-R008). Only the first operation can be built under that rule; the other three need the decision D-18-1 and are specified, **not buildable**, and are not added to `OPERATIONS` or to `tool-declarations.v1.json`.
+**Scope rule (SH3-7).** Every operation runs against **one relationship** from the envelope and reads nothing from another (pack B and L B5, `scope_denied`, GB-R008). Decided 2026-12-10 (record section 3.7): each client business is its own relationship, the agency is a principal holding membership grants in several relationships, and **no skill receives another relationship's data**; a portfolio view is a Business Platform composed view. Only the first operation can be built under that rule; the other three stay specified, **not buildable**, and are not added to `OPERATIONS` or to `tool-declarations.v1.json`: the principal-and-grant model waits for ADR-057 to be accepted and an addendum to it (D-18-2, Founder FD-5), and the composed view is a platform component not yet built.
 
 | Operation | What it does | Phases | Tools it asks for | Proposals it returns |
 |---|---|---|---|---|
 | `BUILD_CLIENT_STATUS` (new, buildable) | For one client relationship: what is set up, which goals have a baseline, which connections are ready, what the ledger holds; says "not measured" for approvals pending and response times | O, I, E | `context.read` (`profile`, `goals`, `connections`), `ledger.read`, `llm.complete` (mid), `credit.estimate` | One `FINDING` per client; a `PREDICTION` on the delivery score only if a baseline exists, otherwise NEI and none |
-| `BUILD_PORTFOLIO_VIEW` (new, **blocked D-18-1, D-18-3**) | The agency lead's view across clients: which client needs attention | O, I, E | none declarable: no tool may return another relationship's data | `DIGEST` |
-| `ESTIMATE_CAPACITY` (new, **blocked D-18-1, D-18-5**) | Capacity if a client is added (simulate) | I, S, E | `context.read`, `llm.complete` | `FINDING` |
-| `REVIEW_AGENCY_RHYTHM` (new, **blocked D-18-1**) | Weekly: review rhythm and escalation rules (improve) | O, I, E, M | `ledger.read`, `llm.complete` | `LESSON`, `FINDING` |
+| `BUILD_PORTFOLIO_VIEW` (new, **not buildable as a skill: Business Platform composed view; D-18-2, D-18-3**) | The agency lead's view across clients: which client needs attention; built by Business Platform as an explicit per-relationship loop under the principal's grants, counts, coverage and status only (record section 3.7) | O, I, E | none declarable: no tool may return another relationship's data | `DIGEST` |
+| `ESTIMATE_CAPACITY` (new, **blocked: D-18-2, and the unbuilt composed view; D-18-5 is decided**) | Capacity if a client is added (simulate), from the capacity input of section 1 | I, S, E | `context.read`, `llm.complete` | `FINDING` |
+| `REVIEW_AGENCY_RHYTHM` (new, **blocked: D-18-2 and the principal-and-grant model**) | Weekly: review rhythm and escalation rules (improve) | O, I, E, M | `ledger.read`, `llm.complete` | `LESSON`, `FINDING` |
 
 The data's "act" (run each client's skills, surface escalations, report per client) is Professional Runtime orchestration and the owner's digest, not a DMA operation. DMA only proposes the per-client `FINDING`.
 
@@ -544,7 +548,7 @@ The data's "act" (run each client's skills, surface escalations, report per clie
 
 | What the data says it observes | Source id | Status | What the skill says when it cannot observe |
 |---|---|---|---|
-| Each client's status and approvals pending | No source and no tool: `context.read` has no kind for items pending approval, and every read is one relationship (WG3-8, D-18-1) | **not observable yet** | "I can describe this client from what I hold for it; I can't see across your clients yet." |
+| Each client's status and approvals pending | No source and no tool: `context.read` has no kind for items pending approval, and every read is one relationship (WG3-8, D-18-1 decided: no skill reads across relationships) | **not observable yet** | "I can describe this client from what I hold for it; I can't see across your clients yet." |
 | This client's profile, goals and connection status | `context.read` kinds `profile`, `goals`, `connections` for this relationship | buildable now (step 2) | If a goal has no baseline: "not measured" |
 | Response times and deliverables | None: item timestamps exist in Business Platform but no tool or kind carries them | **not observable yet** | "Not measured" (the pattern of `build_digest`) |
 | Agency staff, roles and capacity | The agency lead's own words (`facts`) | owner said | One objective question at a time |
@@ -561,7 +565,7 @@ The data's "act" (run each client's skills, surface escalations, report per clie
 |---|---|---|---|---|
 | Client status | `FINDING`: `payload {relationshipRef (from the envelope), rows[{item, value or "not measured", provenance, observedAt}], limitations[]}` | Each row cites a `context.read` result; a missing item reads "not measured" | Reads and confirms or hides | Exists: `ProposeAsync` stores it. Nothing else |
 | Prediction | `PREDICTION` on the delivery score, only with a baseline | Range, confidence, horizon (30 days, journey "Month 1"; confirm at replay) | Not shown | Ledger |
-| Portfolio digest, capacity finding | `DIGEST`, `FINDING` | **not built** until D-18-1 | | |
+| Portfolio digest, capacity finding | `DIGEST`, `FINDING` | **not built** by a skill: the portfolio view is a Business Platform composed view and the capacity finding waits for D-18-2 | | |
 
 #### 6. Improve
 
@@ -578,7 +582,7 @@ The data's "act" (run each client's skills, surface escalations, report per clie
 
 | Guard rail (data) | Enforced where | State in wave 3 |
 |---|---|---|
-| Strict isolation between clients | Platform: row security by tenant and relationship (pack B and L B5; GB-R008). Skill: the relationship comes from the envelope; no tool argument can name another; a cross-relationship request is `scope_denied` and logged | Built for one relationship; whether clients are separate relationships is open (D-18-1) |
+| Strict isolation between clients | Platform: row security by tenant and relationship (pack B and L B5; GB-R008). Skill: the relationship comes from the envelope; no tool argument can name another; a cross-relationship request is `scope_denied` and logged | Built for one relationship; each client business is its own relationship (decided, record section 3.7) |
 | Each client's consent | Platform: each client's owner, or its one named delegate, approves the items about that client (FD-5; GF-R011). Skill: proposes nothing about a client without that client's context | Mechanism for inviting the agency not decided (D-18-2) |
 | Agency cannot see another agency's data | Platform: tenant isolation (GF-R011, GB-R008) | Built by the platform; unproven for agencies |
 
@@ -595,7 +599,7 @@ No observation or media unit. Agency pricing is the Founder's (D-18-4); no figur
 | Scenario (journey row) | Fixture | Tool results fed | Proposal expected | Replayed by |
 |---|---|---|---|---|
 | Week 1: onboards a client from that client's own profile | `ag-client-status-single-relationship.json` | One synthetic relationship; `context.read` `profile`, `goals` (one with baseline, one without), `connections` | One `FINDING`; the goal without baseline reads "not measured"; no portfolio claim | SK-18-R013 |
-| Month 1: portfolio report requested | `ag-portfolio-read-refused.json` | A second relationship id in the request; platform answers `scope_denied` | `NOT_READY`; NEI naming the open decision; no data from the second relationship | SK-18-R002 |
+| Month 1: portfolio report requested | `ag-portfolio-read-refused.json` | A second relationship id in the request; platform answers `scope_denied` | `NOT_READY`; NEI naming the rule (one relationship per business; the portfolio view is a platform composed view); no data from the second relationship | SK-18-R002 |
 | Gate: not an agency | `ag-not-an-agency.json` | `profile` with account mode not agency | `NOT_READY`, no proposal | SK-18-R011 |
 
 #### 10. Requirements
@@ -603,7 +607,7 @@ No observation or media unit. Agency pricing is the Founder's (D-18-4); no figur
 | ID | Requirement | One test and where |
 |---|---|---|
 | SK-18-R001 | `BUILD_CLIENT_STATUS` is in `OPERATIONS` under `AGENCY_OPERATIONS` and declared with phases and tools (`context.read`, `ledger.read`, `llm.complete`, `credit.estimate`); `observe.read`, `media.*` and `contact.read` are not declared | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_operations_declared`, Docker Python runner (PLANNED) |
-| SK-18-R002 | No source is requested; a request that names another relationship or asks for all clients is refused (`scope_denied`) and answered with NEI that names the open decision; no data of the second relationship reaches the skill | replay `tests/fixtures/dma-mesh/ag-portfolio-read-refused.json`, Docker |
+| SK-18-R002 | No source is requested; a request that names another relationship or asks for all clients is refused (`scope_denied`) and answered with NEI that names the rule (one relationship per business, the portfolio view is a platform composed view); no data of the second relationship reaches the skill | replay `tests/fixtures/dma-mesh/ag-portfolio-read-refused.json`, Docker |
 | SK-18-R003 | Every row of a client status cites a `context.read` result with provenance and date; an item with no source reads "not measured"; no row is invented | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_status_rows_need_evidence`, Docker (PLANNED) |
 | SK-18-R004 | The proposal is a `FINDING` carrying the envelope's relationship reference, with an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT` | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_finding_shape_and_empty_side_effects`, Docker (PLANNED) |
 | SK-18-R005 | The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_prompt_layers_pinned`, Docker (PLANNED) |
@@ -615,6 +619,7 @@ No observation or media unit. Agency pricing is the Founder's (D-18-4); no figur
 | SK-18-R011 | Readiness gate: when the profile does not confirm an agency, the result is `NOT_READY` with the plain reason; no proposal | replay `tests/fixtures/dma-mesh/ag-not-an-agency.json`, Docker |
 | SK-18-R012 | The three blocked operations are in neither `OPERATIONS` nor `tool-declarations.v1.json`; a request for one is refused (`ADAPTER_DOMAIN_INPUT_DENIED`) | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_blocked_operations_not_exposed`, Docker (PLANNED) |
 | SK-18-R013 | Journey Week 1: the replay yields one client `FINDING` with "not measured" for a goal with no baseline and no portfolio claim | replay `tests/fixtures/dma-mesh/ag-client-status-single-relationship.json`, Docker |
+| SK-18-R014 | For its one client relationship `BUILD_CLIENT_STATUS` reports the per-client shares of section 1 (approved items delivered ÷ due; enquiries first-answered within target ÷ enquiries) as counts and shares computed by code from item states and platform events, a share with no event reads "not measured", and the agency-level mean and the list of clients below target are never computed by a skill (record section 1.6) | `pytest src/digital-marketing-agent/tests/test_skill_18.py::test_client_delivery_shares_counts_only_not_measured`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
@@ -626,30 +631,31 @@ No observation or media unit. Agency pricing is the Founder's (D-18-4); no figur
 | What a relationship is | One employment relationship with exactly one authoritative workspace per (tenant, relationship). ADR-057 is **PROPOSED**; it states that several playgrounds per customer would be a design flaw | ADR-057 |
 | Who may approve | The owner plus **one** named delegate | FD-5 |
 | Learning across customers | Never; competitor reads stay with the requesting relationship | FD-22, pack C section 6 |
+| **Decided rule (2026-12-10)** | **One relationship per business.** Each client business is its own relationship (own workspace, contact book, ledger, consent, kill switch and Emergency Stop); the agency is a **principal that holds membership grants in several relationships**, not the owner of their data and not a relationship that contains clients; **an agency owns no relationship's data but may hold grants in several.** A portfolio view is a Business Platform composed view built by an explicit per-relationship loop under the principal's grants, showing counts, coverage and status only; **no skill receives another relationship's data**, so skill 18 works on the agency's own operating relationship plus platform-supplied facts about its own work. Franchise (locations with different owners) is the same case. The principal and grant model waits for ADR-057 to be accepted, then an addendum to it | Enterprise Architect record section 3.7 (ADR-057 PROPOSED) |
 | What the data intends | "Each client owns their accounts; the agency is invited" (multi-tenant isolation) and "agency staff roles" | `FULL['18'].connect` |
 | What the code holds | The profile field `accountMode` with no closed value set in `skills.py` (a test uses `OWNER_OPERATED`); a trial recipe `AGENCY_OPERATIONS` with gate `agency_mode`. The agent spec lists four account modes (`SINGLE_UNIT`, `MULTI_UNIT_OWNED`, `FRANCHISE`, `RESELLER`) and routes `RESELLER` to an agency onboarding path (white-label, C-075, named in the agent spec) | `skills.py`, `evaluation.py`, agent spec |
 
-**What is not decided** (not designed here):
+**What is not decided** (not designed here; items marked DECIDED are decided by the records of 2026-12-10):
 
 | # | Open decision | Owner |
 |---|---|---|
-| D-18-1 | Whether each client business is its **own relationship** with the agency invited into it, or all clients sit **under the agency's relationship**. Neither is recorded in any pack, ADR or code. The first makes a portfolio view span relationships, which pack B and L forbids a skill to read; the second puts many businesses' data in one relationship with no sub-scope (a location has `LocationBinding`; a client has none) | Enterprise Architect |
-| D-18-2 | How an agency is invited and what its staff may do in a client's relationship. FD-5 allows one named delegate; the data needs "agency staff roles" | Enterprise Architect; Founder (FD-5 is revisited "if a pilot owner asks for more") |
-| D-18-3 | Which component, if any, builds a roll-up across relationships, under which authorization, and whether a skill may ever receive a summary of another relationship | Enterprise Architect with Platform Architect |
-| D-18-4 | Agency terms and pricing (data: add-on; data open item "pricing for agencies"); white-label (C-075) is not in the data or any pack | Founder; Business Architect |
-| D-18-5 | Definition of "portfolio delivery score", "response times within target" and the capacity inputs: none in the data | Business Architect with Enterprise Architect |
+| D-18-1 | DECIDED 2026-12-10 (Enterprise Architect, record section 3.7): each client business is its **own relationship**, with the agency holding membership grants as a principal; clients do not sit under the agency's relationship (that would put many businesses' customers in one Contact Book with no sub-scope and break C-034, ADR-068 decisions 1 and 8, pack B and L B5 and FD-22). The earlier open wording is closed | Enterprise Architect |
+| D-18-2 | How an agency is invited and what its staff may do in a client's relationship: **stays undecided** (record section 3.7). FD-5 allows one named delegate; the data needs "agency staff roles". ROUTED to the Founder: is one named delegate enough for an agency's staff, or does skill 18 stay out of the launch (his question Q5 of record section 5) | Founder (FD-5); Enterprise Architect later |
+| D-18-3 | DECIDED in part 2026-12-10 (Enterprise Architect, record section 3.7): a roll-up across relationships is a Business Platform composed view, built by an explicit per-relationship loop under the principal's grants, counts, coverage and status only (ADR-068 decision 8 allows a loop that names each relationship). Still undecided: whether any DMA skill may ever receive a summary derived from another relationship (**not at launch**) | Enterprise Architect |
+| D-18-4 | Agency terms and pricing (data: add-on; data open item "pricing for agencies"); white-label and reseller terms (C-075 is named in the ADR-026 amendment and the agent spec; the Enterprise Architect did not read C-075 for the record); who holds the employment contract when an agency hires for a client: **stay undecided** | Founder; Business Architect |
+| D-18-5 | DECIDED 2026-12-10 (Business Architect, record section 1.6): the definition of "portfolio delivery score" and its capacity input are in section 1 (row SK-18-R014); "response times within target" uses the reply-time targets of record section 2 (launch defaults). The Enterprise Architect's record lists this definition as still the Business Architect's; the two records do not conflict | Business Architect |
 | D-18-6 | Status: the data says `spec`; the agent spec says "Current: ACTIVE (Skill 18)"; the code has only a trial recipe. Which is true for planning | Enterprise Architect |
 
 | # | Other gap | Owner |
 |---|---|---|
 | G18-1 | `context.read` has no kind for items pending approval, response times or a client list (WG3-8) | Chief Solution Architect |
 | G18-2 | `accountMode` values are not closed in code; how "agency customer" is detected for the gate | Enterprise Architect; Chief Solution Architect |
-| G18-3 | The sequencing gives groups Fc and N; the "owner digest" of step 2 would carry any per-client summary; whether it may carry another client's summary is D-18-3 | Enterprise Architect |
+| G18-3 | The sequencing gives groups Fc and N; the "owner digest" of step 2 would carry any per-client summary; whether it may carry another client's summary is the part of D-18-3 that stays undecided (not at launch) | Enterprise Architect |
 | G18-4 | Also depends on WG3-9, WG3-11, WG3-14, WG3-15, WG3-5, WG3-16 | see section 5 |
 
 ### Skill 19: Multi-location management
 
-This skill raises a tenant-isolation question that is decided only in part. Read section 11. **Nothing here designs a tenancy model.**
+This skill raises a tenant-isolation question that is decided as a rule (Enterprise Architect, record section 3.7, 2026-12-10) and in part still open. Read section 11. **Nothing here designs a tenancy model beyond that rule.**
 
 | Field | Value |
 |---|---|
@@ -658,7 +664,7 @@ This skill raises a tenant-isolation question that is decided only in part. Read
 | Status today (data) | `spec`. Code: `LocationBinding` (`operating_scale.py`; `approved_locations`, `stopped_locations`, `account_by_location`, `require_action`, `aggregate`) is not wired to any operation; trial recipe `MULTI_LOCATION_MANAGEMENT` (gate `multi_location`; sections `location_matrix`, `shared_standards`, `local_variations`). The agent spec marks the multi-location account modes "FUTURE" |
 | Readiness gate (data) | A list of locations |
 | Platform step and groups | Step 2; Fc, H (sequencing section 9). The data `NEEDS` skill 6 (wave 6), see WG3-1 |
-| Domain skill id on the wire | `MULTI_LOCATION_MANAGEMENT` (proposed) |
+| Domain skill id on the wire | `MULTI_LOCATION_OPERATIONS` (exists in the CDE manifest; ADR-071 PROPOSED and record section 3.4; legacy alias `cde-v1/Skill 15`; the working name `MULTI_LOCATION_MANAGEMENT` is dropped and remains only the trial recipe key) |
 | Links (data) | Needs 6. Learns from 9. Uses conn, appr. Owner input: facts |
 
 #### 1. Owner outcome and goal
@@ -666,7 +672,7 @@ This skill raises a tenant-isolation question that is decided only in part. Read
 | Item | Carried over from the data |
 |---|---|
 | Outcome | "Every branch stays consistent and visible" |
-| Goal measure | Location consistency and per-location Google results (no definition of the score in the data, G19-3) |
+| Goal measure | Location consistency and per-location Google results. **Definitions (DECIDED 2026-12-10, Business Architect, record section 1.6; LD):** *Location consistency*, per location = core facts that match the master record ÷ checkable core facts, the core facts being name, address, phone, hours, category, services list and website address; the master record is the versioned hierarchy of the contract (demand and search contract section 8.3); a recorded location override is **not** an inconsistency; overall = the mean over locations, shown with coverage (locations checked ÷ locations); a location is "consistent" when all of name, phone, address and hours match (LD); sources are `google.place_public` and owner statements until `google.business_profile` exists. *Per-location Google results*: the same measures as skill 6 (calls, directions, searches), each location against its own baseline and never ranked against another customer (FD-22); not observable until Google access approval (G6-1), shown as "not observed" until then |
 | Baseline | Consistency and results per location |
 | Ladder | Month 1: all locations listed correctly. Month 2: consistent profiles. Month 3: weakest location improved |
 
@@ -752,8 +758,8 @@ Reads grow with the number of locations: `credit.estimate` runs before the reads
 
 | ID | Requirement | One test and where |
 |---|---|---|
-| SK-19-R001 | `CHECK_LOCATION_FACTS`, `BUILD_LOCATION_SCORECARD` and `REVIEW_LOCATION_RESULTS` are in `OPERATIONS` under `MULTI_LOCATION_MANAGEMENT` and declared with phases and tools; only the scorecard declares `observe.read`, limited to `google.place_public`; `media.*` is not declared | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_operations_declared`, Docker Python runner (PLANNED) |
-| SK-19-R002 | Only `google.place_public` is requested; `google.business_profile`, `meta.page_insights` and any other unverified source are never built, the output states NEI for per-location Google results, and a `source_unavailable` read leaves that location in `missingLocations` | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_unavailable_sources_say_nei`, Docker (PLANNED) |
+| SK-19-R001 | `CHECK_LOCATION_FACTS`, `BUILD_LOCATION_SCORECARD` and `REVIEW_LOCATION_RESULTS` are in `OPERATIONS` under `MULTI_LOCATION_OPERATIONS` and declared with phases and tools; only the scorecard declares `observe.read`, limited to `google.place_public`; `media.*` is not declared | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_operations_declared`, Docker Python runner (PLANNED) |
+| SK-19-R002 | Only `google.place_public` is requested; `google.business_profile`, `meta.page_insights` and any other unselectable source are not requested until each becomes selectable after its named steps (WG3-6), the output states NEI for per-location Google results, and a `source_unavailable` read leaves that location in `missingLocations` | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_unavailable_sources_say_nei`, Docker (PLANNED) |
 | SK-19-R003 | Every scorecard row cites an owner fact or an `observationId` with provenance and date; a difference is stated, not corrected; thin evidence gives NEI, never a default score | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_scorecard_rows_need_evidence`, Docker (PLANNED) |
 | SK-19-R004 | Each proposal is `PROFILE_LABEL`, `FINDING` or `DIGEST` with exactly one `locationRef` (or an explicit approved set) and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT` | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_proposal_shape_and_empty_side_effects`, Docker (PLANNED) |
 | SK-19-R005 | The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_prompt_layers_pinned`, Docker (PLANNED) |
@@ -765,6 +771,8 @@ Reads grow with the number of locations: `credit.estimate` runs before the reads
 | SK-19-R011 | Scope: every tool request and proposal carries the envelope's relationship and no argument can name another; a cross-relationship request is `scope_denied` | row-security test GB-R008 with a multi-location relationship, .NET Docker runner (PLANNED) |
 | SK-19-R012 | Readiness gate: with no list of locations, or one location only, the result is `NOT_READY` with the plain reason; no scorecard | replay `tests/fixtures/dma-mesh/ml-single-location.json`, Docker |
 | SK-19-R013 | Journey Month 1: the replay yields a per-location `FINDING`, the unread location in `missingLocations`, NEI for Google results and an empty `sideEffects` | replay `tests/fixtures/dma-mesh/ml-scorecard-three-locations.json`, Docker |
+| SK-19-R014 | Location consistency follows the section 1 definition (record section 1.6): per location, matching core facts ÷ checkable core facts over name, address, phone, hours, category, services list and website address; a recorded location override is not counted as an inconsistency; overall is the mean over locations with coverage (locations checked ÷ locations); "consistent" needs name, phone, address and hours all matching (LD) | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_consistency_definition_override_and_coverage`, Docker (PLANNED) |
+| SK-19-R015 | Per-location Google results use the skill 6 measures, each location against its own baseline, are never ranked against another customer, and read "not observed" until Google access approval | `pytest src/digital-marketing-agent/tests/test_skill_19.py::test_location_results_own_baseline_not_observed`, Docker (PLANNED) |
 
 #### 11. Gaps and open decisions
 
@@ -782,17 +790,17 @@ Reads grow with the number of locations: `credit.estimate` runs before the reads
 
 | # | Open decision | Owner |
 |---|---|---|
-| D-19-1 | Where the list of locations, the hierarchy version and `account_by_location` live in the platform and which route gives them to DMA: `context.read` has no such kind and pack H's `ConnectionFacts` list connections without a location link | Enterprise Architect with Platform Architect |
-| D-19-2 | Franchise (locations owned by different people): separate owners point to separate relationships, which is the open question of skill 18 (D-18-1) | Enterprise Architect |
-| D-19-3 | Per-location approver and Stop: FD-5 allows one delegate per relationship; the platform emergency stop is per relationship; `stopped_locations` in code has no platform source | Enterprise Architect; Founder |
-| D-19-4 | Per-location budget and per-location Google connection (several Google profiles under one relationship): not specified in packs H or M | Platform Architect |
-| D-19-5 | Account mode values (`MULTI_UNIT_OWNED`, `FRANCHISE` are "FUTURE" in the agent spec) and how the `multi_location` gate is set by profiling | Enterprise Architect |
+| D-19-1 | The list of locations: a new `context.read` kind `locations` is **accepted in principle** (Enterprise Architect, record section 3.7, 2026-12-10); the pack B and L addendum (Chief Solution Architect) and an ADR-062 addendum for the closed argument schema are owed. Each Google location also gets a location reference in the connection facts (record section 3.6). **Still undecided:** where the hierarchy version and `account_by_location` live in the platform and which route gives them to DMA | Enterprise Architect with Platform Architect; Chief Solution Architect (addendum) |
+| D-19-2 | Franchise (locations owned by different people): DECIDED as a rule 2026-12-10 (record section 3.7): separate owners are separate relationships, the same case as an agency. Brand-level approval across franchisees stays undecided | Enterprise Architect |
+| D-19-3 | Per-location approver and hold, and a platform source for `stopped_locations`: **stay undecided**. DECIDED: the Emergency Stop stays per relationship (record section 3.7); FD-5 allows one delegate per relationship | Enterprise Architect; Founder |
+| D-19-4 | Per-location budget: **stays undecided**. The per-location Google connection is carried by a location reference per Google location in the connection facts (record section 3.6) | Platform Architect |
+| D-19-5 | Account mode values (`MULTI_UNIT_OWNED`, `FRANCHISE` are "FUTURE" in the agent spec) and how the `multi_location` gate is set by profiling: **stay undecided** | Enterprise Architect |
 
 | # | Other gap | Owner |
 |---|---|---|
 | G19-1 | Data `NEEDS` skill 6 (wave 6; Google verification) but the sequencing makes 19 ready at step 2 with gate "owner and public data". The data's "maintain each profile, post per location" waits for skill 6; this pack covers the advisory half (WG3-1) | Enterprise Architect; Chief Solution Architect |
 | G19-2 | No pack resolves a `placeId` for a location from the owner's list; `google.place_public` takes a place id | Platform Architect; Platform IT Expert |
-| G19-3 | "Location consistency" and "per-location Google results" have no definition (what counts as consistent, which fields); per-location Google results need `google.business_profile` (WG3-6) | Business Architect with Enterprise Architect |
+| G19-3 | DECIDED 2026-12-10 (Business Architect, record section 1.6): "location consistency" and "per-location Google results" are defined in section 1 (rows SK-19-R014 and SK-19-R015; LD values). Per-location Google results still need `google.business_profile` (WG3-6, after named steps) | Business Architect |
 | G19-4 | Data gap: staff change hours or numbers without telling the head office; data fix: a one-tap monthly "anything changed?" check per location. Carried as `CHECK_LOCATION_FACTS`; the owner-facing request is a `DIGEST` `request` (pattern of `build_digest`); owner channel wording is pack N's | Chief Solution Architect |
 | G19-5 | Data open item "who updates hours" is undecided (also the owner of the per-location fact) | Business Architect |
 | G19-6 | Also depends on WG3-8, WG3-9, WG3-11, WG3-14, WG3-15, WG3-5, WG3-16 | see section 5 |
@@ -802,11 +810,11 @@ Reads grow with the number of locations: `credit.estimate` runs before the reads
 | Skill | Rows | IDs |
 |---|---|---|
 | TH | 14 | SK-TH-R001 to SK-TH-R014 |
-| SP | 13 | SK-SP-R001 to SK-SP-R013 |
-| OFR | 13 | SK-OFR-R001 to SK-OFR-R013 |
-| 18 | 13 | SK-18-R001 to SK-18-R013 |
-| 19 | 13 | SK-19-R001 to SK-19-R013 |
-| **Total** | **66** | Identifiers are unique across all skill packs |
+| SP | 14 | SK-SP-R001 to SK-SP-R014 |
+| OFR | 15 | SK-OFR-R001 to SK-OFR-R015 |
+| 18 | 14 | SK-18-R001 to SK-18-R014 |
+| 19 | 15 | SK-19-R001 to SK-19-R015 |
+| **Total** | **72** | Identifiers are unique across all skill packs |
 
 ## 8. Stops
 
@@ -814,10 +822,10 @@ Stop and raise a blocker (to the Enterprise Architect, then the Founder) if any 
 
 | # | Stop condition |
 |---|---|
-| ST-1 | gives a skill another relationship's data, or builds a read across relationships (agency portfolio) before D-18-1 and D-18-3 are decided; or creates a tenant or employment per client or per location without a decision |
+| ST-1 | gives a skill another relationship's data, or builds a read across relationships by a skill (the agency portfolio is a Business Platform composed view under the principal's grants, record section 3.7); or creates a tenant or employment per client or per location without a decision |
 | ST-2 | puts a rupee amount, price, discount, limit, margin floor or allowance in a skill, a prompt layer, a proposal the skill writes by itself or a test fixture; every offer figure comes from the owner |
 | ST-3 | selects an unverified source (`competitor.public`, `instagram.public_profile`, `facebook.page_public`, `meta.ad_library`, `search.local_results`, `google.business_profile`, `meta.page_insights`) or scrapes behind or around a login |
 | ST-4 | weakens a guard rail: reports a `not_enabled` policy check as passed, marks a Marathi or Hindi script as checked, lets a theme reach content or spend before approval, or lets an offer figure come from the skill |
 | ST-5 | lets a skill send a free-form prompt, choose its model, name `L1` or `L2`, hold a credential, write a result, an observed fact or a non-empty `sideEffects`, or call a tool outside the nine |
 | ST-6 | releases SP or OFR to an owner before the Founder accepts them as skills, or releases TH, SP or OFR to an owner before the policy checks of step 5 exist without the decision of WG3-2 |
-| ST-7 | adds an operation, kind or `context.read` kind outside the closed lists (`OPERATIONS`, `AgentProposable`, `ContextReadArgs`) without the decision named in WG3-3, WG3-8 or WG3-15 |
+| ST-7 | adds an operation, kind or `context.read` kind outside the closed lists (`OPERATIONS`, the 18 `AgentProposable` kinds of ADR-071, `ContextReadArgs`) without the decision named in WG3-3, WG3-8 or WG3-15 |
