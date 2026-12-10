@@ -29,6 +29,8 @@ WORKDIR /app
 COPY --from=build --chown=waooaw:waooaw /app/.next/standalone ./
 COPY --from=build --chown=waooaw:waooaw /app/.next/static ./.next/static
 COPY --from=build --chown=waooaw:waooaw /app/public ./public
+COPY --from=build --chown=waooaw:waooaw /app/public ./public
+COPY --chown=waooaw:waooaw strategy/dma-brainstorm ./public/dma-brainstorm
 COPY --chown=waooaw:waooaw legal ./legal
 USER waooaw
 EXPOSE 3000

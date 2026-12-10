@@ -1,0 +1,56 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-207
+contract_path: work-contracts/WC-207-dma-working-papers-on-the-public-blog.md
+contract_digest: 46a75926222114a77dda96d762870ec550af27aae2404f79b15e70e41f94ef55
+implementation_scope: true
+result: QUALIFIED
+
+requirement_defaults: &defaults
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: 'Docker: biome, tsc, Jest suite, production image build run locally, headers and files fetched from the running image, and a Playwright run in Chromium against the running image'
+  initial_state: new
+  dependencies: 'Founder authorization given 2026-12-10; Founder review and merge; the Founder starts Demo and the Demo deployment of the new web image'
+  residual_risk: 'The pages are public on Demo with cost, margin and legal notes by the Founder decision; the Demo read-back is not claimed here'
+  completion_rule: 'The checks pass at the head recorded in the pull request body'
+  result: PASS
+
+requirements:
+  - <<: *defaults
+    requirement_id: WC207-R001
+    source: 'WC-207 Canonical Requirement Index, R001'
+    observable_outcome: 'The built web image serves every file of strategy/dma-brainstorm/ under /dma-brainstorm/ with status 200, and the hub links resolve to files that exist'
+    test_path_or_plan: 'Built web/Dockerfile, ran the image, fetched every .html, .js and .md file with curl and checked every relative link against the folder'
+    evidence_refs:
+      - web/Dockerfile
+      - strategy/dma-brainstorm/index.html
+
+  - <<: *defaults
+    requirement_id: WC207-R002
+    source: 'WC-207 Canonical Requirement Index, R002'
+    observable_outcome: '/dma-brainstorm/* answers with the closed policy and noindex, nofollow; /blogs and other routes keep the nonce policy; the pages run in a real browser under that policy with no policy violation and no page error'
+    test_path_or_plan: 'Middleware unit test; headers read from the running image; Playwright run in Chromium over eleven pages, including a hostile skill id'
+    evidence_refs:
+      - web/middleware.ts
+      - web/lib/content-security-policy.ts
+      - web/__tests__/app/session-middleware.test.ts
+
+  - <<: *defaults
+    requirement_id: WC207-R003
+    source: 'WC-207 Canonical Requirement Index, R003'
+    observable_outcome: 'The public blog index and the new article link to /dma-brainstorm/index.html, and the article states that the papers are unfinished and that prices are candidates, not offers'
+    test_path_or_plan: 'Catalogue unit test; blog index and article HTML fetched from the running image; Playwright click-through from the blog to the hub'
+    evidence_refs:
+      - web/config/blogs.ts
+      - web/config/blogs.test.ts
+      - web/app/(public)/blogs/page.tsx
+      - web/app/(public)/blogs/[slug]/page.tsx
+
+  - <<: *defaults
+    requirement_id: WC207-R004
+    source: 'WC-207 Canonical Requirement Index, R004'
+    observable_outcome: 'No customer-portal route, API, schema, dependency or other public route changes'
+    test_path_or_plan: 'Diff review against the scope; the whole web Jest suite (272 suites passed) and tsc; the home page and the sign-in redirect of /home checked on the running image'
+    evidence_refs:
+      - web/package.json
+      - web/jest.config.mjs
+      - web/biome.json

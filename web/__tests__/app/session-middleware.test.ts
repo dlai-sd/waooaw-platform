@@ -32,6 +32,18 @@ describe('session migration middleware', () => {
     expect(home.headers.get('location')).toBe('https://app.example/login');
   });
 
+  it('serves the working papers under their own closed policy and keeps them out of search', async () => {
+    const response = await middleware(new NextRequest('https://app.example/dma-brainstorm/index.html'));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-security-policy')).toContain("script-src 'self' 'unsafe-inline'");
+    expect(response.headers.get('content-security-policy')).toContain("default-src 'none'");
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    const blog = await middleware(new NextRequest('https://app.example/blogs'));
+    expect(blog.headers.get('content-security-policy')).toContain("'strict-dynamic'");
+    expect(blog.headers.get('content-security-policy')).not.toContain("'unsafe-inline'; style");
+  });
+
   it('keeps the legacy JWT cookie authoritative while disabled', async () => {
     process.env.WAOOAW_SERVER_SESSION_MODE = 'disabled';
     const response = await middleware(

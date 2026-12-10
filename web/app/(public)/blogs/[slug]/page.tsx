@@ -47,6 +47,13 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       {article.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {article.papersHref ? (
+        <p>
+          <a className="primary-link" href={article.papersHref}>
+            Open the working papers
+          </a>
+        </p>
+      ) : null}
       <a className="primary-link" href={`/professionals/${article.relatedProfessional}`}>
         Explore the related professional
       </a>

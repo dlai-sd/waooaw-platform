@@ -4,7 +4,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { listPublishedArticles } from '@/config/blogs';
 import { listPublicProfessionals } from '@/config/professionals';
-import { contentSecurityPolicy } from '@/lib/content-security-policy';
+import { contentSecurityPolicy, workingPapersContentSecurityPolicy } from '@/lib/content-security-policy';
 import { safeReturnTarget } from '@/lib/safe-return';
 import { serverSessionMode } from '@/lib/server-session-mode';
 
@@ -70,6 +70,12 @@ export default async function middleware(request: NextRequest) {
         request
       );
     return secure(publicResponse(request, nonce), nonce, request);
+  }
+  if (family === 'dma-brainstorm') {
+    const response = NextResponse.next();
+    response.headers.set('Content-Security-Policy', workingPapersContentSecurityPolicy);
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
   }
   if (family === 'blogs') {
     if (extra || (slug && !articleSlugs.has(slug)))
