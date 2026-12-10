@@ -444,3 +444,70 @@ SA.REVIEW.batch3=[
 ];
 SA.REVIEW.sim1=SA.REVIEW.sim1.map(s=>s[0]==='Which Temporal queue?'?['Which Temporal queue?','Not stated','Own scheduler-queue; Demo only until Temporal Cloud is wired']:s);
 SA.asOf='10 Dec 2026, after the four office sessions';
+
+/* ================================================================================================================
+   AFTER THE SEQUENCING DECISION (10 Dec 2026). Eight engine-first work contracts, three skill packs for 19 skills, the
+   conversation layer (group O), the handover to the Platform IT Expert, and the documentation pull request.
+   ================================================================================================================ */
+Object.assign(SA.DOCS,{
+ handover2:{t:'Handover to the Platform IT Expert', f:'strategy/dma-brainstorm/HANDOVER-TO-PLATFORM-IT-EXPERT.md'},
+ sequencing:{t:'Sequencing alternatives and the decision (engine first)', f:'architecture/reference/components/dma-mesh-sequencing-analysis-and-decision.md'},
+ mvpplan:{t:'MVP and dependency plan (superseded in part by the sequencing decision)', f:'architecture/reference/components/dma-mesh-mvp-and-work-contract-plan.md'},
+ packO:{t:'Pack O: the conversation layer (router, one voice, direction, language)', f:'architecture/reference/components/dma-group-o-conversation-layer-build-pack.md'},
+ skilltemplate:{t:'Skill pack template and rules', f:'architecture/reference/components/dma-skill-pack-template.md'},
+ skills1:{t:'Skill pack wave 1: know where I stand (7 skills, 94 requirements)', f:'architecture/reference/components/dma-skills-wave-1-pack.md'},
+ skills2:{t:'Skill pack wave 2: see what works, and be found (7 skills, 92 requirements)', f:'architecture/reference/components/dma-skills-wave-2-pack.md'},
+ skills3:{t:'Skill pack wave 3: plan, offers, add-ons (5 skills, 66 requirements)', f:'architecture/reference/components/dma-skills-wave-3-pack.md'},
+ wc212:{t:'WC-212 Skill engine with the conversation layer (89 rows)', f:'work-contracts/WC-212-skill-engine.md'},
+ wc213:{t:'WC-213 Owner memory and loop, with the Graph v27.0 move (67 rows)', f:'work-contracts/WC-213-owner-memory-and-loop.md'},
+ wc214:{t:'WC-214 First-release skills, nine skills (124 rows)', f:'work-contracts/WC-214-first-release-skills.md'},
+ wc215:{t:'WC-215 Trusted approval for publishing (39 rows)', f:'work-contracts/WC-215-trusted-approval-for-publishing.md'},
+ wc216:{t:'WC-216 Rules and scheduler (40 rows)', f:'work-contracts/WC-216-rules-and-scheduler.md'},
+ wc217:{t:'WC-217 Publishing hands and the skills they release (103 rows)', f:'work-contracts/WC-217-publishing-hands-and-skills.md'},
+ wc218:{t:'WC-218 Pictures and the skills they release (89 rows)', f:'work-contracts/WC-218-pictures-and-skills.md'},
+ wc219:{t:'WC-219 Inbox and contact book, environments, skills (20 rows)', f:'work-contracts/WC-219-inbox-environments-and-skills.md'}
+});
+Object.assign(SA.DOCS,{
+ wcgraph:{t:'Specification: Graph API version move (a story of WC-213, 10 requirements)', f:'architecture/reference/components/dma-mesh-spec-graph-version-move.md'},
+ wcce:{t:'Specification: Constitutional Engine hardening (stories of WC-215, 20 requirements)', f:'architecture/reference/components/dma-mesh-spec-ce-hardening.md'}
+});
+SA.GROUPS.push({id:'O', n:'Conversation layer', owner:'PR (router, composer, planner); BP (routing of several pinned skills)', seam:'ConversationService.ResolveChannelSkillAsync, skill_resolver.py, trial_induction.py, AlertBodyComposer', today:'Not built: a conversation resolves to one skill or stops', reqs:['REQ-14'], start:'pack', why:'Added on the Founder\u2019s direction: every skill routes, speaks and directs the owner through one layer.'});
+SA.PACKS.push({g:'O', doc:'packO', reqs:18, built:'Single-skill routing, the induction reply, the alert body composer, the house voice as a prompt layer', fresh:'Router, structured owner message, one voice composer and linter, journey planner, language service, hand-over between skills', needs:['REQ-14'], first:'Router rules over replayed walkthrough turns, then the owner message schema'});
+SA.BUILD_ORDER.splice(2,0,['2b','Conversation layer: router, owner message, voice, direction, language (built in the engine contract, Business Platform part in the memory contract)','O','REQ-14','S0']);
+SA.REQS.push({id:'REQ-14', t:'The conversation layer: router, voice, direction and language', kind:'Extend ADR-043 and TB-11', owner:'Enterprise Architect', rec:'Accept as an extension: a router replaces CONVERSATION_SKILL_SELECTION_REQUIRED, skills return a structured owner message, the platform composes it in one voice, a planner chooses the one next step, language has an owner', blocks:'Nothing is built without it being recorded; the layer is behind a setting', founder:false, accepted:'Raised 10 Dec 2026 on your direction.'});
+SA.REQS.forEach(r=>{if(['REQ-01','REQ-02','REQ-03','REQ-04','REQ-06','REQ-07','REQ-11'].includes(r.id)){r.founder=false;r.accepted='ADR-061 to ADR-068 approved by you on 10 Dec 2026; the Enterprise Architect records them Accepted.'}if(r.id==='REQ-13'){r.founder=false;r.accepted='ADR-061 approved by you on 10 Dec 2026.'}});
+SA.DELIVERABLES=[
+ {id:'D1', t:'Promotion into reference architecture and ADR requests', st:'review', pr:'716', wc:'WC-208', doneWhen:'Each item is in architecture/reference/ or has a raised ADR request', note:'Merged as PR #716 on 10 Dec 2026; later corrections and ADRs 061 to 068 are in the documentation pull request.', docs:['ref','req','wc208']},
+ {id:'D2', t:'Solution design per API group: contracts, states, classes, errors, tests', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'A platform engineer can build each group without asking a question', note:'15 groups (A to O) have a pack: 14 files, 261 requirements, plus the closed tool arguments and three skill packs for 19 skills (252 requirements).', docs:['packA','packBL','packC','packD','packE','packF','packG','packH','packI','packJ','packK','packM','packN','packO','schema','overlay','skills1','skills2','skills3','skilltemplate']},
+ {id:'D3', t:'Reuse map: which existing seam each group extends and what is new', st:'review', pr:'', wc:'WC-210, WC-211', doneWhen:'No group builds what already exists', note:'Every pack opens with what exists (verified by path) and what is new.', docs:['review']},
+ {id:'D4', t:'Work contracts: sizable, sequenced by customer value and dependencies, each with tests, gates and rollback', st:'review', pr:'', wc:'WC-212 to WC-219', doneWhen:'Each contract names its tests, its Founder gate and its rollback', note:'Eight engine-first contracts, 571 requirement rows, each with its ledger; the sequencing alternatives are analysed; the handover to the Platform IT Expert is written.', docs:['sequencing','wc212','wc213','wc214','wc215','wc216','wc217','wc218','wc219','handover2']},
+ {id:'D5', t:'Production readiness: what is declared but not provisioned, secrets, outside gates', st:'part', pr:'', wc:'WC-219 and the handover', doneWhen:'A dated list of what blocks production, each with an owner', note:'The blocker list with owners is in the handover memo (section 10); most items have no date because none is set.', docs:['handover2','start']}
+];
+SA.PRS=[
+ {n:'714', title:'Record the DMA brainstorm and the solution architect handover (WC-206)', st:'done', date:'9 Dec 2026', office:'Enterprise Architect', maps:'All EA outcomes E1 to E12'},
+ {n:'715', title:'Publish the DMA working papers from the blog (WC-207)', st:'done', date:'10 Dec 2026', office:'Platform IT Expert', maps:'Visibility of every EA page'},
+ {n:'716', title:'Promote the DMA mesh and raise ADR requests (WC-208)', st:'done', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1', note:'Merged.'},
+ {n:'next', title:'Solution architecture pages, 14 build packs, 3 skill packs, 8 work contracts, ADR-061 to ADR-068 and the handover (WC-209 to WC-211)', st:'review', date:'10 Dec 2026', office:'Chief Solution Architect', maps:'D1 to D5, E1 to E13', note:'One documentation pull request; merging it also lands these pages on the Demo portal.'}
+];
+SA.TASKS=[
+ {id:'T1', t:'Review and merge the documentation pull request (pages, packs, skill packs, eight contracts, ADRs 061 to 068, handover)', who:'Founder', st:'review', by:'', deliv:'D1 to D5'},
+ {id:'T2', t:'Record ADR-061 to ADR-068 as Accepted (you approved them on 10 Dec) and decide REQ-14, the conversation layer', who:'Enterprise Architect', st:'ready', by:'', deliv:'D2'},
+ {id:'T3', t:'Name the Constitutional Engine reviewer: the engine change needs a named review before merge', who:'Founder', st:'ready', by:'', deliv:'D4'},
+ {id:'T4', t:'Choose the image vendor (Vertex gemini-3.1-flash-lite-image recommended, about \u20B93.6 an image, processed outside India)', who:'Founder', st:'ready', by:'', deliv:'D2'},
+ {id:'T5', t:'Send the counsel brief (15 questions drafted)', who:'Founder', st:'ready', by:'', deliv:'D5'},
+ {id:'T6', t:'Submit the nine WhatsApp templates (the digest uses the portal until approved)', who:'Founder', st:'ready', by:'', deliv:'D5'},
+ {id:'T7', t:'Create the Meta tester app, check which access it already has, and submit App Review for Instagram', who:'Founder', st:'ready', by:'', deliv:'D5'},
+ {id:'T8', t:'Choose the pilot owners and, later, decide when to lift the sandbox publishing limit for one (only after WC-215 lands)', who:'Founder', st:'plan', by:'', deliv:'D5'},
+ {id:'T9', t:'Authorize the implementation session for WC-212 (skill engine) once ADRs are recorded; the Platform IT Expert then plans, implements all stories, tests once, and raises the pull request', who:'Founder, Platform IT Expert', st:'plan', by:'T1, T2', deliv:'D4'},
+ {id:'T10', t:'Write the 23 owed skill packs and the executor packs (Google profile, ads and boost, email, booking, replies, WhatsApp), in release order', who:'Chief Solution Architect', st:'ready', by:'', deliv:'D2'},
+ {id:'T11', t:'Pack B and L addendum: context kinds the skills need, a refresh trigger, a skill-finished record', who:'Chief Solution Architect', st:'plan', by:'', deliv:'D2'},
+ {id:'T12', t:'Decisions raised by the skill packs: competitor reads, search and analytics sources, a Google connection, how an agency and a multi-location owner are modelled', who:'Enterprise Architect, Business Architect', st:'plan', by:'', deliv:'D2'},
+ {id:'T13', t:'Fetch worker authentication (signed token against mutual TLS) and the Temporal Cloud price and wiring before any UAT', who:'Enterprise Architect, Security Architect, Founder', st:'plan', by:'', deliv:'D5'}
+];
+(function(){
+ const e=Object.fromEntries(SA.EA_OUTCOMES.map(x=>[x.id,x]));
+ Object.assign(e.E7,{st:'review', sa:[['sequencing','Sequencing decision: why this order'],['handover2','Handover to the Platform IT Expert'],['wc212','WC-212 skill engine'],['wc219','WC-219 inbox and environments']], gap:'Eight contracts are written and drafted for your review; none is authorized to build.'});
+ Object.assign(e.E1,{sa:[['packA','Pack A: operations, tool loop and declarations'],['packO','Pack O: the conversation layer'],['skilltemplate','Skill pack template'],['skills1','Skill packs, wave 1'],['skills2','Skill packs, wave 2'],['skills3','Skill packs, wave 3']], gap:'19 of 42 skills are specified; 23 are owed.'});
+})();
+SA.REVIEW.totals={findings:45, fixed:29, byDesign:3, open:13};
+SA.asOf='10 Dec 2026, after the work contracts';

@@ -8,15 +8,15 @@ const gById=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
 const pById=Object.fromEntries(SA.PACKS.map(p=>[p.g,p]));
 const BOXNAME=Object.fromEntries(M.BOXES.map(b=>[b.id,b.t.replace(/ \(.*$/,'')]));
 // Where each group runs (box ids of the picture). G and C also touch providers and sources through the gateway or the connection.
-const GBOX={A:['pr','dma'],B:['bp'],C:['pr','gw'],D:['air'],E:['air'],F:['bp'],G:['bp','ext'],H:['bp'],I:['bp'],J:['bp'],K:['pr','bp'],L:['bp'],M:['wbe'],N:['bp']};
-const STATUS={A:'part',B:'mostly',C:'part',D:'mostly',E:'new',F:'mostly',G:'part',H:'mostly',I:'part',J:'part',K:'part',L:'part',M:'mostly',N:'mostly'};
+const GBOX={A:['pr','dma'],B:['bp'],C:['pr','gw'],D:['air'],E:['air'],F:['bp'],G:['bp','ext'],H:['bp'],I:['bp'],J:['bp'],K:['pr','bp'],L:['bp'],M:['wbe'],N:['bp'],O:['pr','bp']};
+const STATUS={A:'part',B:'mostly',C:'part',D:'mostly',E:'new',F:'mostly',G:'part',H:'mostly',I:'part',J:'part',K:'part',L:'part',M:'mostly',N:'mostly',O:'new'};
 const STLAB={mostly:'Mostly built',part:'Partly built',new:'New'};
-const ADRS={A:['adr062','adr064'],B:['adr068'],C:['adr063'],D:['adr065','adr064'],E:['adr061','adr063'],F:[],G:['adr063'],H:['adr063'],I:['adr067'],J:['adr068'],K:[],L:['adr068'],M:['adr066'],N:[]};
+const ADRS={A:['adr062','adr064'],B:['adr068'],C:['adr063'],D:['adr065','adr064'],E:['adr061','adr063'],F:[],G:['adr063'],H:['adr063'],I:['adr067'],J:['adr068'],K:[],L:['adr068'],M:['adr066'],N:[],O:[]};
 const SLICE_NAME={S0:'S0 Spine',S1:'S1 Know and set up',S2:'S2 Stay visible',S3:'S3 Be found and trusted',S4:'S4 Get enquiries',S5:'S5 Learn and grow',S6:'S6 Media, print and add-ons'};
 const SLICES={};GIDS.forEach(g=>SLICES[g]=[]);
-SA.BUILD_ORDER.forEach(r=>{(r[2].match(/\b[A-N]\b/g)||[]).forEach(g=>(r[4].match(/S\d/g)||[]).forEach(s=>{if(SLICES[g]&&!SLICES[g].includes(s))SLICES[g].push(s)}))});
+SA.BUILD_ORDER.forEach(r=>{(r[2].match(/\b[A-O]\b/g)||[]).forEach(g=>(r[4].match(/S\d/g)||[]).forEach(s=>{if(SLICES[g]&&!SLICES[g].includes(s))SLICES[g].push(s)}))});
 if(!SLICES.L.length)SLICES.L=['S5'];
-const STEPS={};M.JOURNEY.forEach(j=>(j[2].match(/\b[A-N]\b/g)||[]).forEach(g=>{(STEPS[g]=STEPS[g]||[]).push(j[0])}));
+const STEPS={};M.JOURNEY.forEach(j=>(j[2].match(/\b[A-O]\b/g)||[]).forEach(g=>{(STEPS[g]=STEPS[g]||[]).push(j[0])}));
 
 // Arrows: from, to, label, points, label position (l = left of the line), groups the arrow carries.
 M.ARROWS=[
