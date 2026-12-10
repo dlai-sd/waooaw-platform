@@ -176,7 +176,7 @@ def parse_js_literal(text: str) -> Any:
 
 def _page_script(root: Path, page: str) -> str:
     html = (root / PAGES / f"{page}.html").read_text(encoding="utf-8")
-    match = re.search(r"<script>(.*?)</script>", html, re.DOTALL)
+    match = re.search(r"<script>(.*?)</script\s*>", html, re.DOTALL | re.IGNORECASE)
     if match is None:
         raise JsLiteralError(f"{page} has no inline script")
     return match.group(1)

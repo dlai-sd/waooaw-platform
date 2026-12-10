@@ -59,7 +59,7 @@
   },
   "safe-fetch-worker": {
    "files": 5,
-   "digest": "20ac8f8e69b07aa7",
+   "digest": "d9317a866cce7a3c",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"

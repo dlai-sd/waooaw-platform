@@ -205,7 +205,13 @@ class _Extractor(HTMLParser):
             href = values.get("href", "").lower()
             self.tel |= href.startswith("tel:")
             self.mailto |= href.startswith("mailto:")
-            self.whatsapp |= "wa.me/" in href or "api.whatsapp.com" in href
+            self.whatsapp |= _is_whatsapp_link(href)
+
+
+def _is_whatsapp_link(href: str) -> bool:
+    """A WhatsApp contact link is judged by its host, not by a substring that could sit anywhere in the address."""
+    host = (urlsplit(href).hostname or "").lower()
+    return host in {"wa.me", "api.whatsapp.com", "www.whatsapp.com", "chat.whatsapp.com"}
 
 
 def facts_from_html(html: str, status: int, elapsed_ms: int, size: int) -> list[dict[str, object]]:

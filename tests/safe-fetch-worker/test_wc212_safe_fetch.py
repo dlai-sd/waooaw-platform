@@ -309,3 +309,12 @@ def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code(
         assert not PATTERN.search(text), path.name
     dockerfile = (ROOT / "src" / "safe-fetch-worker" / "Dockerfile").read_text(encoding="utf-8")
     assert "ENV " not in dockerfile and "ARG SECURITY_REFRESH" in dockerfile and "USER fetcher" in dockerfile
+
+
+def test_a_whatsapp_link_is_judged_by_its_host_not_by_a_substring() -> None:
+    from safe_fetch import _is_whatsapp_link
+
+    assert _is_whatsapp_link("https://wa.me/919800000000") and _is_whatsapp_link("https://api.whatsapp.com/send?phone=1")
+    assert not _is_whatsapp_link("https://evil.example.com/?next=wa.me/1") and not _is_whatsapp_link(
+        "https://api.whatsapp.com.evil.example/"
+    )

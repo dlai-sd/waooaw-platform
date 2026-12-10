@@ -10,12 +10,12 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "e5599f0deeb71ac5",
-   "lines": 88,
+   "sha": "90a2780a8628436a",
+   "lines": 90,
    "symbols": [
-    "class FetchRequest:24",
-    "def create_app:33",
-    "def build_from_environment:83"
+    "class FetchRequest:25",
+    "def create_app:34",
+    "def build_from_environment:85"
    ]
   },
   {
@@ -36,8 +36,8 @@
   },
   {
    "path": "src/safe-fetch-worker/safe_fetch.py",
-   "sha": "f2deddb9b1add136",
-   "lines": 339,
+   "sha": "02cc835e3536e1f3",
+   "lines": 345,
    "symbols": [
     "class RefusedError:46",
     "def is_public:55",
@@ -50,15 +50,16 @@
     "class PinnedTransport:140",
     "class AuditFacts:166",
     "class _Extractor:171",
-    "def facts_from_html:211",
-    "class SafeFetcher:233",
-    "def url_digest:337"
+    "def _is_whatsapp_link:211",
+    "def facts_from_html:217",
+    "class SafeFetcher:239",
+    "def url_digest:343"
    ]
   },
   {
    "path": "tests/safe-fetch-worker/test_wc212_safe_fetch.py",
-   "sha": "198e5c52886485f9",
-   "lines": 312,
+   "sha": "6bfe7da0d688ddb8",
+   "lines": 321,
    "symbols": [
     "class Resolver:31",
     "class Transport:40",
@@ -83,7 +84,8 @@
     "def test_a_valid_token_gets_facts_and_a_replayed_or_foreign_token_gets_401:261",
     "def test_token_claims_are_all_checked:285",
     "def test_a_refusal_is_a_closed_reason_and_the_log_holds_no_url_path:296",
-    "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:304"
+    "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:304",
+    "def test_a_whatsapp_link_is_judged_by_its_host_not_by_a_substring:314"
    ]
   }
  ]

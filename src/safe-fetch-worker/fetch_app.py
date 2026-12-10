@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import os
 import time
 from typing import Any
@@ -51,7 +52,8 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
             raise HTTPException(status_code=429, detail="busy")
         state["active"] += 1
         started = time.monotonic()
-        host = urlsplit(body.url).hostname or ""
+        # The host comes from the caller: keep only characters a host name can hold, so a log line cannot be forged.
+        host = re.sub(r"[^a-z0-9.-]", "_", (urlsplit(body.url).hostname or "").lower())[:253]
         try:
             result = fetcher.audit(body.url)
             outcome, reason = "ok", None
