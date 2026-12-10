@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "THEME_LEVEL: payload of a PLAN_NODE proposal at level WEEKLY_THEME or INDIVIDUAL_THEME (skill CAMPAIGN_THEME_ENGINE)",
+  "type": "object",
+  "required": ["type", "evidence", "limitations", "modelUsed", "policyVerdict"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "THEME_LEVEL" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" },
+    "policyVerdict": { "enum": ["PASS", null] }
+  }
+}

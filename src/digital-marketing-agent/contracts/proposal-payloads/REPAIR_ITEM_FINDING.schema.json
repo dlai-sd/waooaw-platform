@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPAIR_ITEM_FINDING: payload of a FINDING proposal that is one ranked repair item, a review that goes to the owner first, or a fact the owner must give",
+  "type": "object",
+  "required": ["type", "skillId", "operation", "gapRef", "kind", "channel", "rank", "whoActs", "state", "expectedLift", "provenance", "evidenceRefs", "observedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPAIR_ITEM_FINDING" },
+    "skillId": { "const": "PRESENCE_REPAIR" },
+    "operation": { "enum": ["RANK_REPAIR_LIST", "PREPARE_REPAIR_DRAFTS", "REVIEW_REPAIR_PROGRESS"] },
+    "gapRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "kind": { "enum": ["posting_rhythm", "profile_fields", "catalogue", "reply_speed", "reviews", "services"] },
+    "channel": { "enum": ["google_business", "instagram", "facebook", "website"] },
+    "rank": { "type": "integer", "minimum": 1 },
+    "whoActs": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "state": { "enum": ["OPEN", "CLOSED", "OWNER_NEEDED"] },
+    "expectedLift": {
+      "oneOf": [
+        { "const": "impact_unknown" },
+        {
+          "type": "object",
+          "required": ["low", "high", "unit", "confidence", "basis"],
+          "properties": {
+            "low": { "type": "number" },
+            "high": { "type": "number" },
+            "unit": { "type": "string" },
+            "confidence": { "enum": ["low", "medium", "high"] },
+            "basis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "provenance": { "enum": ["OWNER_SAID", "OBSERVED"] },
+    "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "observedAt": { "type": "string" },
+    "dueDate": { "type": ["string", "null"] },
+    "closedBy": { "type": ["string", "null"] },
+    "route": { "const": "OWNER_FIRST" },
+    "factNeeded": {
+      "type": "object",
+      "required": ["key", "service"],
+      "additionalProperties": false,
+      "properties": { "key": { "const": "price" }, "service": { "type": "string", "maxLength": 80 } }
+    }
+  }
+}

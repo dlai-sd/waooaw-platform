@@ -1,0 +1,21 @@
+{
+  "scenario": "Skill 18 gate: the profile does not confirm an agency; the result is NOT_READY with the plain reason and no proposal",
+  "skillId": "AGENCY_OPERATIONS",
+  "operation": "BUILD_CLIENT_STATUS",
+  "payload": { "language": "en", "relationshipRef": "rel_client_a" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "prof_mode", "key": "accountMode", "value": "OWNER_OPERATED", "provenance": "OWNER_SAID", "observedAt": "2026-12-06", "state": "CONFIRMED" }
+        ],
+        "goals": [],
+        "connections": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid", "json": { "summary": "Not used." } } }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario": "Day 0: the owner has no accounts; the checklist is planned, the handle limitation is stated and no reach range is invented",
+  "skillId": "PRESENCE_BUILDER",
+  "operation": "PLAN_PRESENCE",
+  "payload": { "asOf": "2026-12-10", "language": "en", "wantedSources": ["handle.availability", "competitor.public"] },
+  "results": [
+    { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "facts": [
+            { "key": "has_no_accounts", "value": true, "provenance": "OWNER_SAID" },
+            { "key": "business_name", "value": "Rupali Bridal Studio", "provenance": "OWNER_SAID" }
+          ],
+          "connections": []
+        }
+      }
+    },
+    { "match": { "tool": "llm.complete" }, "result": { "data": { "order": ["google_business", "instagram", "facebook"] } } }
+  ],
+  "expect": {
+    "status": "COMPLETE",
+    "kinds": ["FINDING", "FINDING", "FINDING", "GOAL"],
+    "firstTools": ["ledger.read", "context.read"],
+    "forbiddenRequests": [{ "tool": "observe.read" }],
+    "ownerMessage": {
+      "observed": ["setup.you_create_you_allow", "account.personal_never_converted"],
+      "unknown": ["handle.not_checkable", "data.not_enough", "source.not_observable_yet"],
+      "ask": "plan.confirm_adult_account_holder"
+    }
+  }
+}

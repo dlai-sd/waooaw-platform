@@ -1,0 +1,38 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "CUSTOMER_PROFILING",
+  "operation": "FIRST_PICTURE",
+  "scenario": "Hand-authored, synthetic. Instagram is not connected: the read is refused with needs_connection. No rhythm is invented; the owner is asked.",
+  "payload": {
+    "operation": "FIRST_PICTURE",
+    "stage": "OPEN",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [
+      { "source": "instagram.connected_media", "target": { "platform": "instagram" }, "question": "posting_rhythm", "window": { "days": 90 } }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "goals": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:instagram.connected_media": {
+      "status": "REFUSED",
+      "errorCode": "needs_connection",
+      "data": { "status": "needs_connection", "facts": [] }
+    }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "requestedSources": ["instagram.connected_media"],
+    "status": "PARTIAL",
+    "proposalKinds": [],
+    "unknownCodes": ["source.unavailable"],
+    "limitationSources": ["instagram.connected_media"],
+    "limitationStatus": { "instagram.connected_media": "needs_connection" },
+    "askCode": "topic.ask",
+    "noFindingKeys": ["posts_last_90d", "days_since_last_post"]
+  }
+}

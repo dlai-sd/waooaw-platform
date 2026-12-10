@@ -6581,7 +6581,7 @@
   },
   {
    "path": "tests/business-platform.Tests/WC213LedgerTests.cs",
-   "sha": "50c154ad3de32e5b",
+   "sha": "ad1ce4214d403daa",
    "lines": 735,
    "symbols": [
     "class WC213LedgerTests:13"

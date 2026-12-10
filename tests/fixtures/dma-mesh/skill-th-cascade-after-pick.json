@@ -1,0 +1,101 @@
+{
+  "scenario": "TH day 3: the owner approved one master theme; the cascade builds a prediction first, then weekly and post themes chained to the master",
+  "skillId": "CAMPAIGN_THEME_ENGINE",
+  "operation": "BUILD_THEME_CASCADE",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "month": "2027-01",
+    "platforms": ["INSTAGRAM", "FACEBOOK"],
+    "enabledLayers": ["FESTIVAL", "SEASON"],
+    "parent": {
+      "level": "MASTER_THEME",
+      "approved": true,
+      "key": "master_wedding_trial",
+      "title": "Wedding season: the trial session first",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-31"
+    },
+    "calendar": {
+      "layerRef": "domain_beauty_artist@1",
+      "asOf": "2026-12-01",
+      "entries": [
+        { "id": "cal_wedding_season", "title": "Wedding season", "layer": "SEASON" },
+        { "id": "cal_new_year", "title": "New year", "layer": "FESTIVAL" }
+      ]
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "prof_mode", "key": "accountMode", "value": "OWNER_OPERATED", "provenance": "OWNER_SAID", "observedAt": "2026-12-02", "state": "CONFIRMED" },
+          { "id": "prof_score", "key": "maturity_score", "value": 3, "provenance": "INFERRED", "observedAt": "2026-12-03", "state": "CONFIRMED" }
+        ],
+        "facts": [
+          { "id": "fact_signature", "key": "signature_service", "value": "bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_enquiries", "key": "enquiries_per_week", "value": "6", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" }
+        ],
+        "goals": [],
+        "approved_offers": [
+          { "id": "off_trial", "key": "offer", "value": "bridal trial session", "provenance": "OWNER", "observedAt": "2026-12-04", "state": "CONFIRMED" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "policy.check": { "status": "REFUSED", "data": {}, "errorCode": "not_enabled" },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "prediction": {
+            "metric": "theme_engagement",
+            "low": 4,
+            "high": 8,
+            "unit": "enquiries per week",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["fact_enquiries"]
+          },
+          "weekly": [
+            {
+              "title": "Week 1: meet the trial session",
+              "reason": "Starts the story the owner approved.",
+              "evidenceIds": ["off_trial"],
+              "startDate": "2027-01-04",
+              "endDate": "2027-01-10"
+            },
+            {
+              "title": "Week 2: a bride's morning",
+              "reason": "Shows the season the owner works in.",
+              "evidenceIds": ["cal_wedding_season"],
+              "startDate": "2027-01-11",
+              "endDate": "2027-01-17"
+            }
+          ],
+          "individual": [
+            {
+              "title": "The trial session, step by step",
+              "reason": "One idea for the first week.",
+              "evidenceIds": ["off_trial"],
+              "weekIndex": 0,
+              "platform": "instagram",
+              "date": "2027-01-05"
+            },
+            {
+              "title": "A bride's morning in one picture",
+              "reason": "One idea for the second week.",
+              "evidenceIds": ["cal_wedding_season"],
+              "weekIndex": 1,
+              "platform": "facebook",
+              "date": "2027-01-12"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

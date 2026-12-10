@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPAIR_DRAFT_TEXT: payload of a CONTENT proposal, an exact text (a starter post, a review reply, a services list) the owner approves and applies by hand",
+  "type": "object",
+  "required": ["type", "target", "language", "text", "usedServices", "provenance", "policy", "appliedBy"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPAIR_DRAFT_TEXT" },
+    "target": {
+      "type": "object",
+      "required": ["channel"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": { "enum": ["google_business", "instagram", "facebook"] },
+        "field": { "type": "string", "pattern": "^(post_[1-5]|services_list)$" },
+        "reviewRef": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "usedServices": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+    "provenance": { "enum": ["OWNER_SAID_OR_CONFIRMED", "QUOTED_REVIEW"] },
+    "policy": {
+      "type": "object",
+      "required": ["verdict", "ruleSetVersion"],
+      "properties": { "verdict": { "const": "ALLOW" }, "ruleSetVersion": { "type": "string" } }
+    },
+    "appliedBy": { "const": "OWNER" }
+  }
+}

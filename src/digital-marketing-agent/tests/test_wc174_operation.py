@@ -374,7 +374,8 @@ def test_every_operation_is_a_skill_invocation_inside_a_declared_skill_and_adds_
     declared = set(create_adapter().describe().skill_versions)
 
     assert {skill for skill, _ in OPERATIONS} <= declared
-    assert len(OPERATIONS) == 9
+    # The nine operations that existed before WC-214 are still there; the first-release skills add their own.
+    assert len(OPERATIONS) >= 9
     assert all(callable(handler) for handler in OPERATIONS.values())
 
 
@@ -394,5 +395,7 @@ def test_first_trial_turn_comes_from_the_packaged_requirements_and_asks_one_plai
 
 
 def test_the_induction_turn_is_reachable_from_each_trial_skill() -> None:
-    for skill in ("CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"):
+    for skill in ("MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"):
         assert OPERATIONS[(skill, "INDUCTION_TURN")] is induction_turn
+    # Skill 0 wraps the same turn with the one-question rule (WC214-R013); the tests of that skill compare the two outputs.
+    assert callable(OPERATIONS[("CUSTOMER_PROFILING", "INDUCTION_TURN")])

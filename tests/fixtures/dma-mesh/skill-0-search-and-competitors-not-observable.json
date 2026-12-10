@@ -1,0 +1,69 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "CUSTOMER_PROFILING",
+  "operation": "FIRST_PICTURE",
+  "scenario": "Hand-authored, synthetic. Local search and the competitors cannot be read. Only the four selectable sources are requested; the others become limitations and no comparison is drawn.",
+  "payload": {
+    "operation": "FIRST_PICTURE",
+    "stage": "OPEN",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [
+      { "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "rating" },
+      { "source": "site.audit", "target": { "url": "https://rupali.example/" }, "question": "site_contact_path" },
+      { "source": "search.local_results", "target": { "query": "bridal makeup pune" }, "question": "local_position" },
+      { "source": "competitor.public", "target": { "name": "rival one" }, "question": "recent_posts", "competitor": true },
+      { "source": "instagram.public_profile", "target": { "handle": "rupali.bridal" }, "question": "followers_count" },
+      { "source": "facebook.page_public", "target": { "page": "rupali.bridal" }, "question": "page_posts" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "key": "named_competitors", "value": "two studios she loses clients to", "provenance": "OWNER_SAID", "turnId": "turn_09", "observedAt": "2026-12-09" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g1",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [
+          { "key": "rating", "value": 4.6 },
+          { "key": "review_count", "value": 38 }
+        ]
+      }
+    },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_s1",
+        "observedAt": "2026-12-09T09:31:00Z",
+        "facts": [{ "key": "contact_path", "value": true }]
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "text": "{\"summary\": \"The Google profile and the website are readable; local search and competitors are not.\"}" } },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read", "observe.read"],
+    "requestedSources": ["google.place_public", "site.audit"],
+    "neverRequestedSources": ["search.local_results", "competitor.public", "instagram.public_profile", "facebook.page_public"],
+    "status": "PARTIAL",
+    "proposalKinds": ["FINDING", "FINDING", "FINDING", "FINDING"],
+    "unknownCodes": ["source.not_observable_yet"],
+    "limitationSources": ["search.local_results", "competitor.public", "instagram.public_profile", "facebook.page_public"],
+    "outputEquals": { "score": null }
+  }
+}

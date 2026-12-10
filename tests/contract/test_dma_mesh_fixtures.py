@@ -12,6 +12,7 @@ import pytest
 
 from extract_dma_mesh_fixtures import (
     FIXTURES,
+    HAND_AUTHORED_PREFIX,
     JsLiteralError,
     build_fixture_set,
     check,
@@ -27,7 +28,8 @@ MINIMUM_SCENARIO_TEXT = 40
 def test_every_fixture_equals_the_page_data_it_came_from() -> None:
     """WC212-R001: a missing, changed or foreign fixture file fails."""
     assert check(ROOT) == []
-    assert len(build_fixture_set(ROOT)) == len(list((ROOT / FIXTURES).rglob("*.json")))
+    extracts = [p for p in (ROOT / FIXTURES).rglob("*.json") if not p.name.startswith(HAND_AUTHORED_PREFIX)]
+    assert len(build_fixture_set(ROOT)) == len(extracts)
 
 
 def test_a_fixture_that_drifts_from_its_page_is_reported(tmp_path: Path) -> None:

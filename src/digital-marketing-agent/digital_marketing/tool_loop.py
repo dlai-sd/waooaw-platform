@@ -22,6 +22,8 @@ from runtime_contract.tool_loop import (
     issue_continuation,
 )
 
+from .skill_registry import PAYLOAD_TYPES as FIRST_RELEASE_PAYLOAD_TYPES
+from .skill_registry import STEPPED_OPERATIONS as FIRST_RELEASE_STEPPED
 from .operation import (
     enrichment_resume,
     enrichment_start,
@@ -53,6 +55,11 @@ PAYLOAD_TYPES: dict[tuple[str, str], dict[str, str]] = {
     ("SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "CREATE_DRAFTS"): {"CONTENT": "PLATFORM_DRAFT"},
     ("MARKETING_PERFORMANCE_AND_IMPROVEMENT", "BUILD_DIGEST"): {"DIGEST": "MONTHLY_DIGEST"},
 }
+
+
+# WC-214: the nine first-release skills add their own stepped operations and payload types.
+STEPPED_OPERATIONS.update(FIRST_RELEASE_STEPPED)
+PAYLOAD_TYPES.update(FIRST_RELEASE_PAYLOAD_TYPES)
 
 
 class ToolNotDeclaredError(ValueError):
@@ -148,7 +155,14 @@ class SkillOperationRouter:
         stepped = STEPPED_OPERATIONS.get((envelope.skill_id, str(state.get("op"))))
         if stepped is None:
             raise AdapterContractError("ADAPTER_CONTINUATION_INVALID", envelope.correlation_id)
-        return Done(stepped[1](state, dict(results)))
+        outcome = stepped[1](state, dict(results))
+        # A later step may ask for more tools (reads, then a model call, then the policy check): the resume function returns
+        # either a NeedsTools or a mapping with exactly the keys `state` and `tool_requests`. Anything else is the terminal output.
+        if isinstance(outcome, NeedsTools):
+            return outcome
+        if isinstance(outcome, dict) and set(outcome) == {"state", "tool_requests"}:
+            return NeedsTools(outcome["state"], tuple(outcome["tool_requests"]))
+        return Done(outcome)
 
     def declares(self, envelope: Any, state: dict[str, Any], tool: str) -> bool:
         return tool in self._declarations.tools_for(envelope.skill_id, envelope.skill_version, str(state.get("op")))

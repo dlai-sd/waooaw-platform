@@ -1,0 +1,69 @@
+{
+  "scenario": "TH day 1 and 2: three master themes from the owner's facts, one approved offer and the season; results and competitors are not readable",
+  "skillId": "CAMPAIGN_THEME_ENGINE",
+  "operation": "PROPOSE_MASTER_THEMES",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "month": "2027-01",
+    "enabledLayers": ["FESTIVAL", "SEASON"],
+    "calendar": {
+      "layerRef": "domain_beauty_artist@1",
+      "asOf": "2026-12-01",
+      "entries": [
+        { "id": "cal_wedding_season", "title": "Wedding season", "layer": "SEASON" },
+        { "id": "cal_harvest_festival", "title": "Harvest festival", "layer": "FESTIVAL" },
+        { "id": "cal_new_year", "title": "New year", "layer": "FESTIVAL" }
+      ]
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "prof_mode", "key": "accountMode", "value": "OWNER_OPERATED", "provenance": "OWNER_SAID", "observedAt": "2026-12-02", "state": "CONFIRMED" },
+          { "id": "prof_score", "key": "maturity_score", "value": 3, "provenance": "INFERRED", "observedAt": "2026-12-03", "state": "CONFIRMED" }
+        ],
+        "facts": [
+          { "id": "fact_signature", "key": "signature_service", "value": "bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "goals": [],
+        "approved_offers": [
+          { "id": "off_trial", "key": "offer", "value": "bridal trial session", "provenance": "OWNER", "observedAt": "2026-12-04", "state": "CONFIRMED" }
+        ],
+        "brand": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "frontier",
+        "json": {
+          "options": [
+            {
+              "title": "Wedding season: the trial session first",
+              "reason": "Brides book in this season and the owner already offers a trial session.",
+              "evidenceIds": ["cal_wedding_season", "off_trial"],
+              "layer": "SEASON"
+            },
+            {
+              "title": "Harvest festival glow",
+              "reason": "The owner's signature work suits festival looks.",
+              "evidenceIds": ["cal_harvest_festival", "fact_signature"],
+              "layer": "FESTIVAL"
+            },
+            {
+              "title": "New year, new look",
+              "reason": "The calendar marks a new year and the owner works on appearance.",
+              "evidenceIds": ["cal_new_year", "fact_signature"],
+              "layer": "FESTIVAL"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

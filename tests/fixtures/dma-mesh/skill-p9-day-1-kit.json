@@ -1,0 +1,41 @@
+{
+  "scenario": "Day 1: the plan is agreed; text for each channel is drafted from confirmed facts only, an invented number is withheld and every text is policy checked",
+  "skillId": "PRESENCE_BUILDER",
+  "operation": "PREPARE_PRESENCE_KIT",
+  "payload": { "planAgreed": true, "channels": ["instagram", "facebook"], "language": "en" },
+  "results": [
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "facts": [
+            { "key": "business_name", "value": "Rupali Bridal Studio", "provenance": "CONFIRMED" },
+            { "key": "city", "value": "Pune", "provenance": "CONFIRMED" },
+            { "key": "service", "value": "bridal makeup", "provenance": "OWNER_SAID" }
+          ]
+        }
+      }
+    },
+    {
+      "match": { "tool": "llm.complete" },
+      "result": {
+        "data": {
+          "items": [
+            { "channel": "instagram", "field": "bio", "text": "Rupali Bridal Studio in Pune. Bridal makeup that feels like you.", "usedFacts": ["business_name", "city"] },
+            { "channel": "instagram", "field": "post_1", "text": "Meet Rupali Bridal Studio in Pune.", "usedFacts": ["business_name", "city"] },
+            { "channel": "facebook", "field": "description", "text": "Bridal makeup by Rupali Bridal Studio, Pune.", "usedFacts": ["business_name", "city", "service"] },
+            { "channel": "facebook", "field": "bio", "text": "Call us on 9876543210 today", "usedFacts": ["business_name"] }
+          ]
+        }
+      }
+    },
+    { "match": { "tool": "policy.check" }, "result": { "data": { "verdict": "ALLOW", "ruleSetVersion": "fixture-1" } } }
+  ],
+  "expect": {
+    "status": "PARTIAL",
+    "kinds": ["CONTENT", "CONTENT", "CONTENT"],
+    "firstTools": ["context.read", "llm.complete", "policy.check"],
+    "ownerMessage": { "unknown": ["pictures.later_step", "handle.not_checkable"], "observed": ["kit.ready"] },
+    "absent": ["9876543210"]
+  }
+}

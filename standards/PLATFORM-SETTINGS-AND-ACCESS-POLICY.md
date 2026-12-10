@@ -17,6 +17,7 @@
 | S7 | The private blob is reachable only from the private runner. Never bypass that (no account key, SAS, public-network toggle or ad hoc privileged job; WC-124). To change a blob value, use the deployment path. |
 | S8 | Founder-gated values (for example `wallet_authority: WALLET`, WhatsApp STOP acknowledgement) change in UAT or Production only with Founder authorization quoted in the PR. |
 | S9 | WC-170 activation switches follow S6: `employment_protocol_enabled` (default off), `employment_protocol_rollback_epoch` (whole number, default 0; it is never reused and raising it blocks in-flight employment commands with evidence and rewrites no history) and `web_conversation_enabled` (default off; it becomes the web `WC120_CONVERSATION_ENABLED` setting). Demo values were authorized for WC-170 only; the Founder-only read-back is `GET /api/v1/admin/employment/readiness`. |
+| S10 | `graph_api_version` (WC-213, Graph version spec) is a **required, no-default** setting in every environment: a well-formed `vNN.N` value that sets the Meta Graph version for Business Platform and the web Conversions API. A missing or malformed value stops the host from starting. A newer version is adopted by a settings change only, with the Founder's authorization quoted in the PR (S8). Founder authorization of 2026-12-10: demo `v27.0`; UAT and Production explicit `v21.0` until a settings-only PR moves them (by 2027-01-14, because `v21.0` stops working on 2027-01-21). |
 
 ## 2. Roles and access
 

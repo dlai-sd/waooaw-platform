@@ -1,0 +1,41 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "ACCOUNT_SETUP_AND_HEALTH",
+  "operation": "PROPOSE_SETUP_FIXES",
+  "scenario": "Hand-authored, synthetic. The Google address differs from the website address. The legal name and the address are never drafted or edited: the disagreement becomes one owner question and an owner task.",
+  "payload": {
+    "operation": "PROPOSE_SETUP_FIXES",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-10",
+    "gaps": [
+      {
+        "channel": "google",
+        "checklistItem": "address",
+        "state": "OWNER_NEEDED",
+        "disagrees": true,
+        "evidenceRefs": ["observation:obs_g1", "observation:obs_s1"],
+        "observedAt": "2026-12-09T09:30:00Z"
+      },
+      { "channel": "google", "checklistItem": "name", "state": "DOING", "evidenceRefs": ["observation:obs_g1"], "observedAt": "2026-12-09T09:30:00Z" }
+    ]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "connections": [{ "channel": "google", "state": "CONNECTED" }],
+        "profile": [{ "key": "legal_name", "value": "Rupali Bridal Studio", "provenance": "OWNER_SAID", "turnId": "turn_03", "observedAt": "2026-12-09" }],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["context.read", "credit.estimate"],
+    "status": "COMPLETE",
+    "proposalKinds": ["FINDING", "FINDING"],
+    "askCode": "consistency.ask"
+  }
+}

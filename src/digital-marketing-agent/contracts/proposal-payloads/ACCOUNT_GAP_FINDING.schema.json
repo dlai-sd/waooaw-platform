@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACCOUNT_GAP_FINDING: payload of a FINDING proposal for one checklist item of one channel; a not-observed item never becomes a finding",
+  "type": "object",
+  "required": ["type", "channel", "checklistItem", "state", "provenance", "observedAt", "evidenceRefs", "skillId", "operation"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "ACCOUNT_GAP_FINDING" },
+    "channel": { "enum": ["google", "website", "facebook", "instagram"] },
+    "checklistItem": { "type": "string", "pattern": "^[a-z][a-z_]{2,40}$" },
+    "state": { "enum": ["DOING", "OWNER_NEEDED"] },
+    "rank": { "type": "integer", "minimum": 1 },
+    "actor": { "const": "OWNER" },
+    "ownerTask": {
+      "type": "object",
+      "required": ["code", "where"],
+      "properties": { "code": { "type": "string" }, "where": { "enum": ["platform_screen", "own_account"] } }
+    },
+    "provenance": { "enum": ["OWNER_SAID", "OBSERVED", "INFERRED"] },
+    "observedAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "skillId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+    "operation": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" }
+  }
+}

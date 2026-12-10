@@ -1,0 +1,86 @@
+{
+  "scenario": "Quarter 1: both sides are read with the competitor place target enabled; gaps and leads carry both sides, a range precedes the one response",
+  "skillId": "COMPETITIVE_INTELLIGENCE",
+  "operation": "COMPETITIVE_GAP_REPORT",
+  "payload": {
+    "asOf": "2026-12-10",
+    "language": "en",
+    "comparisonSet": [
+      { "labelRef": "cmp_glow", "name": "Glow Studio Baner", "placeRef": "place:glow-studio-baner", "confirmed": true },
+      { "labelRef": "cmp_meera", "name": "Meera Makeup Artist", "placeRef": "place:meera-makeup", "confirmed": true }
+    ],
+    "own": { "placeRef": "place:rupali-studio" },
+    "sourcePolicy": { "targetClasses": ["own_place", "competitor_place"] }
+  },
+  "results": [
+    {
+      "match": { "tool": "ledger.read" },
+      "result": {
+        "data": {
+          "results": [
+            { "resultId": "res_a1", "metric": "enquiries_90d", "value": 20, "unit": "count", "derivation": "INDEPENDENT" },
+            { "resultId": "res_a2", "metric": "enquiries_90d", "value": 26, "unit": "count", "derivation": "INDEPENDENT" },
+            { "resultId": "res_a3", "metric": "enquiries_90d", "value": 31, "unit": "count", "derivation": "INDEPENDENT" },
+            { "resultId": "res_a4", "metric": "enquiries_90d", "value": 35, "unit": "count", "derivation": "INDEPENDENT" }
+          ]
+        }
+      }
+    },
+    { "match": { "tool": "context.read" }, "result": { "data": { "facts": [] } } },
+    { "match": { "tool": "credit.estimate" }, "result": { "data": { "status": "estimated" } } },
+    {
+      "match": { "tool": "observe.read", "target": { "place": "place:rupali-studio" } },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-09T10:00:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.2, "evidence": "obs:own-place#rating" },
+            { "key": "review_count", "value": 31, "evidence": "obs:own-place#review_count" }
+          ]
+        }
+      }
+    },
+    {
+      "match": { "tool": "observe.read", "target": { "place": "place:glow-studio-baner" } },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-09T10:05:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.7, "evidence": "obs:glow-place#rating" },
+            { "key": "review_count", "value": 120, "evidence": "obs:glow-place#review_count" }
+          ],
+          "reviews": [{ "text": "Patient team and a calm trial session before the wedding day" }]
+        }
+      }
+    },
+    {
+      "match": { "tool": "observe.read", "target": { "place": "place:meera-makeup" } },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-09T10:06:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.0, "evidence": "obs:meera-place#rating" },
+            { "key": "review_count", "value": 25, "evidence": "obs:meera-place#review_count" }
+          ],
+          "reviews": [{ "text": "Quick service but the booking was confusing" }]
+        }
+      }
+    },
+    {
+      "match": { "tool": "llm.complete" },
+      "result": {
+        "data": { "response": { "text": "Invite each happy client to leave a short review after the appointment and answer every review within two days." } }
+      }
+    },
+    { "match": { "tool": "policy.check" }, "result": { "data": { "verdict": "ALLOW", "ruleSetVersion": "fixture-1" } } }
+  ],
+  "expect": {
+    "status": "COMPLETE",
+    "kinds": ["FINDING", "FINDING", "FINDING", "FINDING", "PREDICTION", "FINDING", "DIGEST"],
+    "firstTools": ["ledger.read", "context.read"],
+    "ownerMessage": { "observed": ["gap.found"], "unknown": ["source.not_observable_yet"] }
+  }
+}

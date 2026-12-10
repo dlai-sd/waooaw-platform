@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PRESENCE_NAME_LABEL: payload of a PROFILE_LABEL proposal, the name, handle or category the owner chose",
+  "type": "object",
+  "required": ["type", "channel", "field", "value", "provenance", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PRESENCE_NAME_LABEL" },
+    "channel": { "enum": ["google_business", "instagram", "facebook", "none"] },
+    "field": { "enum": ["name", "handle", "category"] },
+    "value": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "provenance": { "const": "OWNER_SAID" },
+    "state": { "const": "PROPOSED" }
+  }
+}

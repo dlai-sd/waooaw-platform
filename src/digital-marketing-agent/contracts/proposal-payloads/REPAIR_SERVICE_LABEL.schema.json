@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPAIR_SERVICE_LABEL: payload of a PROFILE_LABEL proposal, a service the owner stated; a price appears only if she gave one",
+  "type": "object",
+  "required": ["type", "name", "price", "provenance", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPAIR_SERVICE_LABEL" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "price": { "type": ["string", "null"], "maxLength": 40 },
+    "provenance": { "const": "OWNER_SAID" },
+    "state": { "const": "PROPOSED" }
+  }
+}

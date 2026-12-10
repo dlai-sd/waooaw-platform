@@ -249,6 +249,9 @@ def load_walkthrough(root: Path, page: str) -> dict[str, Any]:
     return json.loads((root / FIXTURES / "walkthroughs" / f"{page}.json").read_text(encoding="utf-8"))["constants"]
 
 
+HAND_AUTHORED_PREFIX = "skill-"
+
+
 def _render(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=False) + "\n"
 
@@ -263,7 +266,12 @@ def check(root: Path) -> list[str]:
             problems.append(f"missing {name}")
         elif json.loads(path.read_text(encoding="utf-8")) != value:
             problems.append(f"differs from its page: {name}")
-    on_disk = {p.relative_to(base).as_posix() for p in base.rglob("*.json")} if base.is_dir() else set()
+    # Skill replay fixtures (skill-*.json) are authored by hand beside the page extracts; only the extracts are checked against the pages.
+    on_disk = (
+        {p.relative_to(base).as_posix() for p in base.rglob("*.json") if not p.name.startswith(HAND_AUTHORED_PREFIX)}
+        if base.is_dir()
+        else set()
+    )
     problems.extend(f"not from any page: {name}" for name in sorted(on_disk - set(expected)))
     return problems
 
@@ -272,7 +280,8 @@ def write(root: Path) -> int:
     expected = build_fixture_set(root)
     base = root / FIXTURES
     for stale in base.rglob("*.json") if base.is_dir() else []:
-        stale.unlink()
+        if not stale.name.startswith(HAND_AUTHORED_PREFIX):
+            stale.unlink()
     for name, value in expected.items():
         path = base / name
         path.parent.mkdir(parents=True, exist_ok=True)

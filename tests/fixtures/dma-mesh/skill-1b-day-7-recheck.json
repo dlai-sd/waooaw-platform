@@ -1,0 +1,49 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "ACCOUNT_SETUP_AND_HEALTH",
+  "operation": "CHECK_ACCOUNT_HEALTH",
+  "scenario": "Hand-authored, synthetic. Day 7 re-check: the Google profile is now complete, so the score moves from the earlier score. The ledger is thin, so nothing is said about the effect on enquiries or which order of fixes worked.",
+  "payload": {
+    "operation": "CHECK_ACCOUNT_HEALTH",
+    "cadence": "WEEKLY",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-16",
+    "previous": { "overall": 72.0, "channels": { "google": 72.0 } },
+    "observations": [{ "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "profile_fields" }]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "connections": [{ "channel": "google", "state": "CONNECTED" }], "profile": [], "brand": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g7",
+        "observedAt": "2026-12-16T09:30:00Z",
+        "facts": [
+          { "key": "name", "value": "Rupali Bridal Studio" },
+          { "key": "category", "value": "Makeup artist" },
+          { "key": "phone", "value": "+91 98765 43210" },
+          { "key": "address", "value": "12 Lake Road, Pune" },
+          { "key": "hours", "value": "Mon to Sat 10:00 to 19:00" },
+          { "key": "services", "value": "Bridal makeup" },
+          { "key": "description", "value": "Bridal makeup artist in Pune" },
+          { "key": "photo_count", "value": 5 },
+          { "key": "website", "value": "https://rupali.example/" },
+          { "key": "cover_photo", "value": true }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "requestedSources": ["google.place_public"],
+    "status": "PARTIAL",
+    "proposalKinds": [],
+    "unknownCodes": ["not_enough_data"],
+    "outputEquals": { "effectObserved": null, "orderEvidence": null, "movement": { "overall": 28.0, "channels": { "google": 28.0 } } }
+  }
+}

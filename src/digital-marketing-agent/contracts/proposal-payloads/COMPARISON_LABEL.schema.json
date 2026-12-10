@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "COMPARISON_LABEL: payload of a PROFILE_LABEL proposal that names one business of the comparison set",
+  "type": "object",
+  "required": ["type", "role", "provenance", "name", "labelRef", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "COMPARISON_LABEL" },
+    "role": { "const": "COMPETITOR" },
+    "provenance": { "const": "OWNER_SAID" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "labelRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "state": { "const": "PROPOSED" }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "scenario": "Day 2 to 7: two services stated and one has no price; only those services appear, the missing price is asked for and an invented price is withheld",
+  "skillId": "PRESENCE_REPAIR",
+  "operation": "PREPARE_REPAIR_DRAFTS",
+  "payload": { "predictionState": "NOT_ENOUGH_DATA", "starterPosts": 1, "servicesList": true, "language": "en" },
+  "results": [
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "profile": {
+            "services": [
+              { "name": "Bridal makeup", "price": "bridal rate card A", "provenance": "OWNER_SAID" },
+              { "name": "Party makeup", "price": null, "provenance": "OWNER_SAID" }
+            ]
+          },
+          "approved_offers": [],
+          "facts": []
+        }
+      }
+    },
+    {
+      "match": { "tool": "llm.complete" },
+      "result": {
+        "data": {
+          "items": [
+            { "target": { "channel": "instagram", "field": "post_1" }, "text": "Bridal makeup, planned around your day.", "usedServices": ["Bridal makeup"] },
+            {
+              "target": { "channel": "facebook", "field": "services_list" },
+              "text": "Bridal makeup and party makeup.",
+              "usedServices": ["Bridal makeup", "Party makeup"]
+            },
+            { "target": { "channel": "facebook", "field": "post_1" }, "text": "Party makeup for 2999 only", "usedServices": ["Party makeup"] }
+          ]
+        }
+      }
+    },
+    { "match": { "tool": "policy.check" }, "result": { "data": { "verdict": "ALLOW", "ruleSetVersion": "fixture-1" } } }
+  ],
+  "expect": {
+    "status": "PARTIAL",
+    "kinds": ["PROFILE_LABEL", "PROFILE_LABEL", "FINDING", "CONTENT", "CONTENT"],
+    "firstTools": ["context.read", "llm.complete", "policy.check"],
+    "ownerMessage": { "unknown": ["price.needed", "draft.withheld"], "observed": ["drafts.ready"] },
+    "absent": ["2999"]
+  }
+}

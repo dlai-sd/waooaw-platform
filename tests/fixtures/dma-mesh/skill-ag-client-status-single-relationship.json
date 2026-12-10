@@ -1,0 +1,47 @@
+{
+  "scenario": "Skill 18 week 1: one client relationship, described from its own profile, goals and connections; the goal with no baseline reads not measured",
+  "skillId": "AGENCY_OPERATIONS",
+  "operation": "BUILD_CLIENT_STATUS",
+  "payload": {
+    "language": "en",
+    "relationshipRef": "rel_client_a",
+    "replyTargetMinutes": 60,
+    "deliveryItems": [
+      { "itemId": "item_1", "state": "DELIVERED", "dueInPeriod": true },
+      { "itemId": "item_2", "state": "DELIVERED", "dueInPeriod": true },
+      { "itemId": "item_3", "state": "APPROVED", "dueInPeriod": true },
+      { "itemId": "item_4", "state": "DRAFT", "dueInPeriod": true },
+      { "itemId": "item_5", "state": "DELIVERED", "dueInPeriod": false }
+    ],
+    "enquiryEvents": [
+      { "enquiryId": "enq_1", "firstReplyMinutes": 20 },
+      { "enquiryId": "enq_2", "firstReplyMinutes": 95 },
+      { "enquiryId": "enq_2", "firstReplyMinutes": 95 },
+      { "enquiryId": "enq_3", "firstReplyMinutes": null },
+      { "enquiryId": "enq_4", "firstReplyMinutes": 45 }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "prof_mode", "key": "accountMode", "value": "RESELLER", "provenance": "OWNER_SAID", "observedAt": "2026-12-06", "state": "CONFIRMED" }
+        ],
+        "goals": [
+          { "id": "goal_reach", "key": "reach", "baseline": "1200", "provenance": "OBSERVED", "observedAt": "2026-12-01" },
+          { "id": "goal_enquiries", "key": "enquiries", "baseline": null, "provenance": "OBSERVED", "observedAt": "2026-12-01" }
+        ],
+        "connections": [
+          { "id": "conn_instagram", "key": "instagram", "state": "ready", "provenance": "OBSERVED", "observedAt": "2026-12-07" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": { "modelUsed": "mid", "json": { "summary": "Set up and connected; one goal still has no baseline." } }
+    }
+  }
+}

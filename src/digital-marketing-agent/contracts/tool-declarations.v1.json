@@ -8,8 +8,648 @@
       "skillVersion": "1.0.0",
       "operation": "PUBLIC_ENRICHMENT",
       "tools": [
-        { "tool": "context.read", "required": false },
-        { "tool": "observe.read", "required": false }
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "skillVersion": "1.0.0",
+      "operation": "INDUCTION_TURN",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_GOALS",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "skillVersion": "1.0.0",
+      "operation": "FIRST_PICTURE",
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "skillVersion": "1.0.0",
+      "operation": "REFRESH_PICTURE",
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillVersion": "1.0.0",
+      "operation": "ASSESS_MATURITY",
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillVersion": "1.0.0",
+      "operation": "REFRESH_MATURITY",
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_ACCOUNT_HEALTH",
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_SETUP_FIXES",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_COMPARISON_SET",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "skillVersion": "1.0.0",
+      "operation": "BASELINE_COMPETITORS",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "skillVersion": "1.0.0",
+      "operation": "COMPETITIVE_GAP_REPORT",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_PRESENCE",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_PRESENCE_KIT",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "skillVersion": "1.0.0",
+      "operation": "GUIDE_SETUP_STEP",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "skillVersion": "1.0.0",
+      "operation": "RANK_REPAIR_LIST",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_REPAIR_DRAFTS",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_REPAIR_PROGRESS",
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_MASTER_THEMES",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_THEME_CASCADE",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_THEME_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_OFFERS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_OFFER_TERMS",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_OFFER_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "AGENCY_OPERATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_CLIENT_STATUS",
+      "phases": [
+        "O",
+        "I",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
       ]
     }
   ]

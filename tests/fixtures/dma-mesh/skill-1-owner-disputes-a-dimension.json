@@ -1,0 +1,56 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "MARKET_RESEARCH_AND_MATURITY",
+  "operation": "ASSESS_MATURITY",
+  "scenario": "Hand-authored, synthetic. Evidence for eight dimensions exists (synthetic; it exercises the publish path only). The owner disputes one dimension: it is excluded and listed missing, the score is recomputed from the rest, and both views are kept.",
+  "payload": {
+    "operation": "ASSESS_MATURITY",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [{ "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "rating" }],
+    "dimensionInputs": [
+      { "dimensionId": "BUSINESS_DIRECTION", "score": 6, "evidenceRefs": ["ev_01"], "confidence": 0.7 },
+      { "dimensionId": "ONLINE_PRESENCE", "score": 7, "evidenceRefs": ["ev_02"], "confidence": 0.7 },
+      { "dimensionId": "SEARCH_VISIBILITY", "score": 5, "evidenceRefs": ["ev_03"], "confidence": 0.6 },
+      { "dimensionId": "CONTENT_CONSISTENCY", "score": 4, "evidenceRefs": ["ev_04"], "confidence": 0.7 },
+      { "dimensionId": "CUSTOMER_ENGAGEMENT", "score": 6, "evidenceRefs": ["ev_05"], "confidence": 0.6 },
+      { "dimensionId": "LEAD_HANDLING", "score": 5, "evidenceRefs": ["ev_06"], "confidence": 0.6 },
+      { "dimensionId": "CUSTOMER_RETENTION", "score": 9, "evidenceRefs": ["ev_07"], "confidence": 0.5 },
+      { "dimensionId": "MEASUREMENT", "score": 3, "evidenceRefs": ["ev_08"], "confidence": 0.7 }
+    ],
+    "disputedDimensions": ["CUSTOMER_RETENTION"],
+    "ownerViews": { "CUSTOMER_RETENTION": "Most clients come back every year." }
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "goals": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g1",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [{ "key": "rating", "value": 4.6 }]
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "text": "{\"summary\": \"Measurement and content consistency are the weakest dimensions.\", \"dimensions\": {}, \"fixes\": []}" } },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "status": "PARTIAL",
+    "proposalKinds": ["FINDING", "FINDING", "FINDING", "FINDING", "FINDING", "FINDING", "FINDING", "FINDING", "FINDING"],
+    "outputEquals": {
+      "maturity": {
+        "state": "PUBLISHED",
+        "auditScore": "5.1",
+        "displayLevel": 5,
+        "evidenceCoverage": "7/10",
+        "missingDimensions": ["CUSTOMER_RETENTION", "IMPROVEMENT_DISCIPLINE", "GOVERNANCE_AND_TRUST"]
+      }
+    }
+  }
+}
