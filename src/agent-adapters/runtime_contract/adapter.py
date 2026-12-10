@@ -24,11 +24,27 @@ from .models import (
     AdapterResultV1,
     InvocationState,
 )
+from .tool_loop import (
+    DEFAULT_MAX_STEPS,
+    MAXIMUM_REQUESTS_PER_STEP,
+    MAXIMUM_STEPS,
+    TOOL_LOOP_CAPABILITY,
+    TOOL_LOOP_VERSION,
+    Done,
+    NeedsTools,
+    StepHandler,
+    ToolLoopError,
+    continuation_is_valid,
+    invocation_view,
+    issue_continuation,
+    validate_tool_requests,
+)
 
 
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 _VERSION = re.compile(r"^1\.[0-9]+\.[0-9]+$")
 _MODES = frozenset({"TRIAL", "LIVE", "PLANNING"})
+_TOKEN = re.compile(r"^ct_[a-z0-9]{8,64}$")
 
 
 class AdapterContractError(RuntimeError):
@@ -49,10 +65,18 @@ class ReferenceAdapter:
         descriptor: AdapterDescriptorV1,
         handler: Callable[[AdapterInvocationEnvelopeV1, dict[str, Any]], dict[str, Any]],
         now: Callable[[], datetime] | None = None,
+        stepper: StepHandler | None = None,
+        output_guard: Callable[[AdapterInvocationEnvelopeV1, dict[str, Any]], None] | None = None,
+        max_steps: int = DEFAULT_MAX_STEPS,
     ) -> None:
         self._descriptor = descriptor
         self._handler = handler
         self._now = now or (lambda: datetime.now(timezone.utc))
+        # WC-212: an adapter that lists the tool-loop capability supplies the stepper that resumes an operation from its
+        # continuation; the guard checks every terminal output (empty side effects, no owner prose outside ownerMessage).
+        self._stepper = stepper
+        self._output_guard = output_guard
+        self._max_steps = max(1, min(max_steps, MAXIMUM_STEPS))
         self._invocations: dict[str, AdapterInvocationV1] = {}
         self._replays: dict[tuple[str, str, str, str, str], tuple[str, str]] = {}
         self._events: dict[str, list[AdapterEventV1]] = {}
@@ -99,23 +123,32 @@ class ReferenceAdapter:
             if scope in self._stopped_instances:
                 raise self._error("ADAPTER_STOPPED", envelope)
 
-            invocation = AdapterInvocationV1(envelope=envelope)
+            invocation = AdapterInvocationV1(
+                envelope=envelope,
+                schema_version=TOOL_LOOP_VERSION if envelope.schema_version == TOOL_LOOP_VERSION else "1.0.0",
+            )
             self._invocations[envelope.invocation_id] = invocation
             self._replays[replay_key] = (envelope.payload_digest, envelope.invocation_id)
             self._transition(invocation, InvocationState.VALIDATING)
             self._transition(invocation, InvocationState.ACCEPTED)
             self._transition(invocation, InvocationState.RUNNING)
         try:
-            output = self._handler(envelope, payload)
+            outcome = self._start_step(envelope, payload)
+            if isinstance(outcome, NeedsTools):
+                with self._lock:
+                    if invocation.state not in TERMINAL_STATES:
+                        self._wait_for_tools(invocation, outcome, 1)
+                return invocation
+            output = outcome.output if isinstance(outcome, Done) else self._handler(envelope, payload)
             with self._lock:
                 if invocation.state in {InvocationState.STOPPED, InvocationState.CANCELLED}:
                     return invocation
-                invocation.output = output
-                invocation.completion_reason = "COMPLETED"
-                self._transition(invocation, InvocationState.SUCCEEDED)
-        except AdapterContractError:
+                self._succeed(invocation, output)
+        except AdapterContractError as error:
             with self._lock:
                 if invocation.state in TERMINAL_STATES:
+                    if invocation.completion_reason == error.code:
+                        raise
                     return invocation
                 invocation.completion_reason = "DOMAIN_DENIED"
                 self._transition(invocation, InvocationState.FAILED)
@@ -128,6 +161,96 @@ class ReferenceAdapter:
                 self._transition(invocation, InvocationState.FAILED)
             raise self._error("ADAPTER_INTERNAL_FAILURE", envelope) from exc
         return invocation
+
+    def submit_tool_results(
+        self,
+        envelope: AdapterInvocationEnvelopeV1,
+        invocation_id: str,
+        request: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Continue a WAITING_TOOLS invocation from the results of the tools it asked for (ADR-062 decision 8).
+
+        Idempotent by (invocation, step, token): a replay returns the original body with ``replayed`` true and runs
+        nothing. Any replica can resume, because everything a step needs is in the continuation Professional Runtime
+        returns unchanged.
+        """
+        self._validate_envelope(envelope, consequential=True, permit_expired=True)
+        step, token = request.get("stepNumber"), request.get("continuationToken")
+        results = request.get("toolResults")
+        if (
+            request.get("invocationId") != invocation_id
+            or request.get("schemaVersion") != TOOL_LOOP_VERSION
+            or envelope.invocation_id != invocation_id
+            or not isinstance(step, int)
+            or isinstance(step, bool)
+            or step < 1
+            or not isinstance(token, str)
+            or not _TOKEN.fullmatch(token)
+            or not isinstance(results, list)
+            or not 1 <= len(results) <= MAXIMUM_REQUESTS_PER_STEP
+            or self._stepper is None
+        ):
+            raise self._error("ADAPTER_REQUEST_INVALID", envelope)
+        with self._lock:
+            invocation = self._invocations.get(invocation_id)
+            if invocation is None:
+                invocation = self._adopt(envelope, invocation_id, step, token, request.get("continuation"))
+            else:
+                owned = (
+                    invocation.envelope.tenant_ref == envelope.tenant_ref
+                    and invocation.envelope.relationship_id == envelope.relationship_id
+                    and invocation.envelope.agent_instance_id == envelope.agent_instance_id
+                    and invocation.schema_version == TOOL_LOOP_VERSION
+                )
+                if not owned:
+                    raise self._error("ADAPTER_NOT_ACCESSIBLE", envelope)
+            previous = invocation.step_responses.get((step, token))
+            if previous is not None:
+                return {**previous, "replayed": True}
+            if invocation.state in TERMINAL_STATES or invocation.state in {
+                InvocationState.CANCEL_REQUESTED,
+                InvocationState.STOP_REQUESTED,
+            }:
+                # A result that arrives after cancel or stop is evidence only; nothing is dispatched.
+                late = f"late-tool-result:{token}"
+                if late not in invocation.evidence_references:
+                    invocation.evidence_references = (*invocation.evidence_references, late)
+                return invocation_view(invocation)
+            current = invocation.continuation or {}
+            if (
+                invocation.state != InvocationState.WAITING_TOOLS
+                or step != invocation.step_number
+                or token != current.get("token")
+                or (
+                    request.get("continuation") is not None
+                    and not continuation_is_valid(invocation_id, step, request["continuation"])
+                )
+            ):
+                raise self._error("ADAPTER_CONTINUATION_INVALID", envelope)
+            expected_ids = set(current["state"]["requestIds"])
+            by_id = {item.get("id"): item for item in results if isinstance(item, dict)}
+            if len(by_id) != len(results) or set(by_id) != expected_ids:
+                raise self._error("ADAPTER_TOOL_RESULTS_MISMATCH", envelope)
+            if envelope.deadline_utc() <= self._now():
+                invocation.completion_reason = "ADAPTER_STEP_DEADLINE"
+                self._transition(invocation, InvocationState.FAILED)
+                raise self._error("ADAPTER_STEP_DEADLINE", envelope)
+            self._transition(invocation, InvocationState.RUNNING)
+            try:
+                outcome = self._stepper.resume(envelope, dict(current["state"]["operation"]), by_id)
+                if isinstance(outcome, NeedsTools):
+                    self._wait_for_tools(invocation, outcome, step + 1)
+                else:
+                    self._succeed(invocation, outcome.output)
+            except AdapterContractError:
+                raise
+            except Exception as exc:
+                invocation.completion_reason = "INTERNAL_FAILURE"
+                self._transition(invocation, InvocationState.FAILED)
+                raise self._error("ADAPTER_INTERNAL_FAILURE", envelope) from exc
+            view = invocation_view(invocation)
+            invocation.step_responses[(step, token)] = view
+            return dict(view)
 
     def status(self, envelope: AdapterInvocationEnvelopeV1, invocation_id: str) -> AdapterInvocationV1:
         self._validate_envelope(envelope, consequential=False)
@@ -195,7 +318,7 @@ class ReferenceAdapter:
             raise self._error("ADAPTER_RESULT_UNRESOLVED", envelope, retryable=True)
         output = invocation.output or {}
         return AdapterResultV1(
-            schema_version="1.0.0",
+            schema_version=invocation.schema_version,
             invocation_id=invocation_id,
             state=invocation.state,
             completion_reason=invocation.completion_reason or "UNKNOWN",
@@ -206,6 +329,85 @@ class ReferenceAdapter:
             started_at=invocation.created_at,
             completed_at=invocation.updated_at,
         )
+
+    def _start_step(self, envelope: AdapterInvocationEnvelopeV1, payload: dict[str, Any]) -> NeedsTools | Done | None:
+        """Only a request that negotiated 1.1.0 against an adapter that lists the capability can yield (ADR-062 decision 10)."""
+        if (
+            self._stepper is None
+            or envelope.schema_version != TOOL_LOOP_VERSION
+            or TOOL_LOOP_CAPABILITY not in self._descriptor.capabilities
+        ):
+            return None
+        return self._stepper.start(envelope, payload)
+
+    def _fail(self, invocation: AdapterInvocationV1, code: str) -> AdapterContractError:
+        invocation.completion_reason = code
+        self._transition(invocation, InvocationState.FAILED)
+        return self._error(code, invocation.envelope)
+
+    def _wait_for_tools(self, invocation: AdapterInvocationV1, needs: NeedsTools, step_number: int) -> None:
+        if step_number > self._max_steps:
+            raise self._fail(invocation, "ADAPTER_TOOL_LIMIT_REACHED")
+        envelope = invocation.envelope
+        try:
+            requests = validate_tool_requests(needs.tool_requests)
+            if self._stepper is None or not all(
+                self._stepper.declares(envelope, dict(needs.state), request["tool"]) for request in requests
+            ):
+                raise ToolLoopError("ADAPTER_TOOL_NOT_DECLARED")
+            # The adapter wraps the operation's own state with the ids of this step, so any replica can check the results.
+            continuation = issue_continuation(
+                envelope.invocation_id,
+                step_number,
+                {"requestIds": [request["id"] for request in requests], "operation": dict(needs.state)},
+            )
+        except ToolLoopError as error:
+            raise self._fail(invocation, error.code) from error
+        invocation.step_number = step_number
+        invocation.tool_requests = requests
+        invocation.continuation = continuation
+        invocation.limits = {"maxSteps": self._max_steps, "maxToolRequestsPerStep": MAXIMUM_REQUESTS_PER_STEP}
+        self._transition(invocation, InvocationState.WAITING_TOOLS)
+
+    def _succeed(self, invocation: AdapterInvocationV1, output: dict[str, Any]) -> None:
+        if self._output_guard is not None:
+            try:
+                self._output_guard(invocation.envelope, output)
+            except AdapterContractError as error:
+                raise self._fail(invocation, error.code) from error
+        invocation.output = output
+        invocation.completion_reason = "COMPLETED"
+        invocation.tool_requests = ()
+        invocation.continuation = None
+        self._transition(invocation, InvocationState.SUCCEEDED)
+
+    def _adopt(
+        self,
+        envelope: AdapterInvocationEnvelopeV1,
+        invocation_id: str,
+        step: int,
+        token: str,
+        continuation: Any,
+    ) -> AdapterInvocationV1:
+        """Resume on a replica that never saw the invocation: the continuation is the only state there is (ADR-049)."""
+        if (
+            not continuation_is_valid(invocation_id, step, continuation)
+            or continuation.get("token") != token
+            or "requestIds" not in continuation["state"]
+            or "operation" not in continuation["state"]
+            or envelope.schema_version != TOOL_LOOP_VERSION
+            or self._scope(envelope) in self._stopped_instances
+        ):
+            raise self._error("ADAPTER_CONTINUATION_INVALID", envelope)
+        invocation = AdapterInvocationV1(
+            envelope=envelope,
+            state=InvocationState.WAITING_TOOLS,
+            schema_version=TOOL_LOOP_VERSION,
+            step_number=step,
+            continuation=dict(continuation),
+        )
+        self._invocations[invocation_id] = invocation
+        return invocation
 
     def _validate_envelope(
         self,

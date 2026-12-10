@@ -13,6 +13,7 @@ from .models import (
     AdapterResultV1,
     InvocationState,
 )
+from .tool_loop import Done, NeedsTools, StepHandler
 
 __all__ = [
     "AdapterContractError",
@@ -21,7 +22,10 @@ __all__ = [
     "AdapterInvocationEnvelopeV1",
     "AdapterInvocationV1",
     "AdapterResultV1",
+    "Done",
     "EmploymentDomainSemantics",
     "InvocationState",
+    "NeedsTools",
     "ReferenceAdapter",
+    "StepHandler",
 ]

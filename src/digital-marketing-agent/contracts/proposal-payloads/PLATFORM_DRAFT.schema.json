@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PLATFORM_DRAFT: payload of a CONTENT proposal drafted for one platform",
+  "type": "object",
+  "required": ["type", "reviewChecks", "tone", "hashtags"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PLATFORM_DRAFT" },
+    "reviewChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkId", "passed", "detail"],
+        "properties": { "checkId": { "type": "string" }, "passed": { "type": "boolean" }, "detail": { "type": "string" } }
+      }
+    },
+    "tone": { "type": "string" },
+    "hashtags": { "type": "array", "items": { "type": "string" } }
+  }
+}

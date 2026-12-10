@@ -16,6 +16,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .employment import _load_json
+from .owner_message import item, owner_message
 from .skills import SkillInputDenied, _is_private_host
 
 SENSITIVE_LAYERS = frozenset({"RELIGION", "POLITICS"})
@@ -549,5 +550,135 @@ def build_digest(payload: dict[str, Any]) -> dict[str, Any]:
                 },
             }
         ],
+        "sideEffects": [],
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# WC-212 tool loop (ADR-062): an operation that must observe before it answers is written as pure step functions.
+# `start` returns the tools it needs and the state to resume from, `resume` finishes from the results. It is never a
+# generator: DMA keeps no state between calls, so any replica resumes from `continuation.state` alone.
+# ---------------------------------------------------------------------------------------------------------------------
+OBSERVATION_BASIS = {
+    "google.place_public": "GOOGLE_LISTING",
+    "site.audit": "PUBLIC_PAGE",
+    "youtube.public": "PUBLIC_PAGE",
+    "instagram.connected_media": "CONNECTED_ACCOUNT",
+}
+MAXIMUM_OBSERVATIONS = 4
+_QUESTION = re.compile(r"^[a-z_]{3,64}$")
+_OBSERVATION_PURPOSES = frozenset(
+    {"customer_profiling", "competitive_intelligence", "google_profile_skill", "set_up_health", "performance_review"}
+)
+
+
+def _plain(value: Any, maximum: int = 500) -> str:
+    return _UNSAFE_TEXT.sub("", str(value)).strip()[:maximum]
+
+
+def enrichment_start(payload: dict[str, Any], request: Any) -> dict[str, Any] | None:
+    """Plan the reads: what the owner said (context.read) and each named public or connected source (observe.read).
+
+    Returns None when the payload carries no `observations`: the operation then runs as in 1.0.0 on the facts in the
+    payload, so a platform without the loop loses nothing.
+    """
+    observations = payload.get("observations")
+    if observations is None:
+        return None
+    if not isinstance(observations, list) or not 1 <= len(observations) <= MAXIMUM_OBSERVATIONS:
+        raise SkillInputDenied("DMA_ENRICHMENT_INPUT_INVALID")
+    purpose = payload.get("purpose", "customer_profiling")
+    if purpose not in _OBSERVATION_PURPOSES:
+        raise SkillInputDenied("DMA_ENRICHMENT_INPUT_INVALID")
+    requests = [request("context.read", {"kinds": ["facts"]}, "none", "what the owner has said", False, "c")]
+    plan = []
+    for index, item in enumerate(observations, 1):
+        if not isinstance(item, dict) or item.get("source") not in OBSERVATION_BASIS:
+            raise SkillInputDenied("DMA_ENRICHMENT_SOURCE_FORBIDDEN")
+        question, target = item.get("question"), item.get("target")
+        if not isinstance(question, str) or not _QUESTION.fullmatch(question) or not isinstance(target, dict) or len(target) > 4:
+            raise SkillInputDenied("DMA_ENRICHMENT_INPUT_INVALID")
+        args: dict[str, Any] = {"source": item["source"], "target": target, "question": question, "purpose": purpose}
+        for optional in ("window", "freshness"):
+            if optional in item:
+                args[optional] = item[optional]
+        requests.append(request("observe.read", args, "read", f"read {item['source']}", False, f"o{index}"))
+        plan.append({"id": requests[-1]["id"], "source": item["source"], "question": question})
+    return {"state": {"op": "PUBLIC_ENRICHMENT", "contextId": requests[0]["id"], "plan": plan}, "tool_requests": requests}
+
+
+def enrichment_resume(state: dict[str, Any], results: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Findings from what was observed, and the owner's own words beside it: both are shown, neither is judged."""
+    context = results.get(state["contextId"], {})
+    said = {
+        fact["key"]: fact["value"]
+        for fact in (context.get("data", {}).get("facts", []) if context.get("status") in {"OK", "PARTIAL"} else [])
+        if isinstance(fact, dict) and fact.get("provenance") == "OWNER_SAID" and isinstance(fact.get("key"), str)
+    }
+    proposals: list[dict[str, Any]] = []
+    observed_items: list[dict[str, Any]] = []
+    unknown_items: list[dict[str, Any]] = []
+    evidence: list[str] = []
+    if context.get("status") not in {"OK", "PARTIAL"}:
+        unknown_items.append(item("context.unavailable"))
+    for entry in state["plan"]:
+        result = results.get(entry["id"], {})
+        data = result.get("data", {}) if isinstance(result.get("data"), dict) else {}
+        facts = [fact for fact in data.get("facts", []) if isinstance(fact, dict) and isinstance(fact.get("key"), str)]
+        if result.get("status") not in {"OK", "PARTIAL"} or data.get("status") not in {"ok", "partial"} or not facts:
+            unknown_items.append(item("source.unavailable", {"source": entry["source"], "status": _plain(data.get("status", result.get("status", "unknown")), 40)}))
+            continue
+        topic = entry["question"]
+        observed_at = _plain(data.get("observedAt", ""), 40)
+        for fact in facts:
+            fact_evidence = _plain(fact.get("evidence", ""), 256)
+            evidence.extend([fact_evidence] if fact_evidence else [])
+            proposals.append(
+                {
+                    "proposalKey": _key("finding", entry["source"], fact["key"], _plain(fact.get("value"), 80)),
+                    "kind": "FINDING",
+                    "title": _plain(fact["key"]).replace("_", " ").capitalize()[:160] or "Finding",
+                    "body": _plain(fact.get("value")) or "None",
+                    "sourceRef": fact_evidence or entry["source"],
+                    "reason": f"Read from {entry['source']}.",
+                    "confidence": 0.8,
+                    "payload": {"type": "PUBLIC_FOOTPRINT_FINDING", "basis": OBSERVATION_BASIS[entry["source"]], "observedAt": observed_at},
+                }
+            )
+            observed_items.append(item("fact.observed", {"topic": topic, "key": _plain(fact["key"], 64), "value": _plain(fact.get("value"), 120), "source": entry["source"]}))
+        if topic in said:
+            proposals.append(
+                {
+                    "proposalKey": _key("said-observed", entry["source"], topic),
+                    "kind": "FINDING",
+                    "title": f"{topic.replace('_', ' ').capitalize()}: said and observed",
+                    "body": f"You said {_plain(said[topic], 120)}; the read shows {', '.join(_plain(f['key'], 40) + ' ' + _plain(f.get('value'), 40) for f in facts[:3])}.",
+                    "sourceRef": entry["source"],
+                    "reason": "Both are kept so you can see them side by side.",
+                    "confidence": 0.8,
+                    "payload": {
+                        "type": "SAID_VS_OBSERVED",
+                        "topic": topic,
+                        "said": {"value": said[topic], "provenance": "OWNER_SAID"},
+                        "observed": {
+                            "value": {fact["key"]: fact.get("value") for fact in facts},
+                            "provenance": "OBSERVED",
+                            "evidence": _plain(facts[0].get("evidence", entry["source"]), 256),
+                        },
+                    },
+                }
+            )
+            observed_items.insert(0, item("fact.said", {"topic": topic, "value": _plain(said[topic], 120)}))
+    proposals = proposals[:MAXIMUM_PROPOSALS]
+    return {
+        "kind": "PUBLIC_FOOTPRINT_FINDINGS",
+        "proposals": proposals,
+        "withheld": [],
+        "ownerMessage": owner_message(
+            observed=observed_items,
+            unknown=unknown_items,
+            next_step=item("findings.review", {"count": len(proposals)}) if proposals else item("findings.none"),
+            evidence_refs=evidence,
+        ),
         "sideEffects": [],
     }

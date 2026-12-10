@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PUBLIC_FOOTPRINT_FINDING: payload of a FINDING proposal read from a public source",
+  "type": "object",
+  "required": ["type", "basis", "observedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PUBLIC_FOOTPRINT_FINDING" },
+    "basis": { "enum": ["PUBLIC_PAGE", "GOOGLE_LISTING", "REGISTRY", "OPEN_DATA", "CONNECTED_ACCOUNT"] },
+    "observedAt": { "type": "string" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SKILL_GOAL: payload of a GOAL proposal",
+  "type": "object",
+  "required": ["type", "skillId", "baseline", "target", "evidenceSource", "cadence", "authorityState"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SKILL_GOAL" },
+    "skillId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+    "baseline": { "type": "string" },
+    "target": { "type": "string" },
+    "evidenceSource": { "type": "string" },
+    "cadence": { "enum": ["WEEKLY", "MONTHLY"] },
+    "authorityState": { "type": "string" }
+  }
+}

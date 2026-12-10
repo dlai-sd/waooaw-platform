@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MONTHLY_DIGEST: payload of a DIGEST proposal",
+  "type": "object",
+  "required": ["type", "month", "rows", "recommendation", "request", "goalChanges", "behindPace"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "MONTHLY_DIGEST" },
+    "month": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+    "rows": { "type": "array" },
+    "recommendation": { "type": "string" },
+    "request": {},
+    "goalChanges": {},
+    "behindPace": { "type": "array", "items": { "type": "string" } }
+  }
+}
