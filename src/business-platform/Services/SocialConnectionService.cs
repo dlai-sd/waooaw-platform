@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-199-generic-social-platform-connections.md WC199-R001, WC199-R002, WC199-R003, WC199-R004, WC199-R005, WC199-R006, WC199-R007, WC199-R008, WC199-R009, WC199-R010
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R017
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using System.Security.Cryptography;
@@ -7,6 +8,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Connections;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -129,7 +131,8 @@ public sealed partial class SocialConnectionService(
     IProviderConnectionService connections,
     SocialConnectionOptions options,
     TimeProvider clock,
-    ILogger<SocialConnectionService> logger
+    ILogger<SocialConnectionService> logger,
+    ConnectionEventOptions? events = null
 ) : ISocialConnectionService
 {
     private const int MaximumLiveStates = 10;
@@ -942,14 +945,36 @@ public sealed partial class SocialConnectionService(
         CancellationToken ct
     )
     {
-        await UpdateAsync(
+        await ledger.InTenantAsync(
             tenantId,
-            connectionId,
-            row =>
+            async db =>
             {
+                var row = await db.Connections.SingleOrDefaultAsync(
+                    c => c.Id == connectionId && c.TenantId == tenantId,
+                    ct
+                );
+                if (row is null)
+                    return false;
+                var entering =
+                    row.Status
+                    is not (
+                        CustomerConnectionStatuses.Revoked
+                        or CustomerConnectionStatuses.NeedsRepair
+                    );
                 if (row.Status != CustomerConnectionStatuses.Revoked)
                     row.Status = CustomerConnectionStatuses.NeedsRepair;
                 row.LastFailureCode = code;
+                if (entering)
+                    ConnectionEventPublisher.Stage(
+                        db,
+                        events,
+                        row,
+                        ConnectionChanges.NeedsRepair,
+                        ConnectionReasons.ProviderRefused,
+                        clock.GetUtcNow()
+                    );
+                await db.SaveChangesAsync(ct);
+                return true;
             },
             ct
         );

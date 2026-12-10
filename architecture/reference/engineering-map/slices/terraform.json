@@ -490,8 +490,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "484e26c0b564c59f",
-   "lines": 234,
+   "sha": "7cba9e2462744c50",
+   "lines": 248,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -570,8 +570,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/provider-credentials.tf",
-   "sha": "70b9090553a5229e",
-   "lines": 86,
+   "sha": "e632d7d4636dd373",
+   "lines": 89,
    "symbols": [
     "resource azurerm_role_assignment provider_credential_writer",
     "resource azurerm_role_assignment provider_credential_reader"
@@ -678,8 +678,8 @@
   },
   {
    "path": "tests/pipeline/test_goal006_terraform_foundations.py",
-   "sha": "0164dc6c1083f4ab",
-   "lines": 1949,
+   "sha": "cd2500e5f4cf51f7",
+   "lines": 1956,
    "symbols": [
     "def read_contract:32",
     "def test_live_inventory_requires_pinned_identity_dependencies:38",
@@ -754,13 +754,13 @@
     "def test_provider_secret_roles_are_condition_scoped_to_provider_names_not_vault_wide:1784",
     "def test_no_unconditional_vault_wide_secret_role_is_granted_to_provider_credential_identities:1820",
     "def test_wc149_connection_settings_and_warm_ai_runtime_reach_every_environment:1831",
-    "def test_provider_credential_settings_reach_business_platform_and_ai_runtime_in_every_environment:1854",
-    "def test_terraform_holds_no_provider_secret_values:1868",
-    "def _step_condition:1884",
-    "def _evaluate:1893",
-    "def test_foundation_plan_identity_steps_follow_the_plan_step_in_every_state:1911",
-    "def test_the_reproducing_state_logs_in_as_the_deployment_identity_before_planning:1928",
-    "def test_the_foundation_apply_keeps_its_own_gate_and_the_expression_checker_rejects_unknown_conditions:1940"
+    "def test_provider_credential_settings_reach_business_platform_and_ai_runtime_in_every_environment:1861",
+    "def test_terraform_holds_no_provider_secret_values:1875",
+    "def _step_condition:1891",
+    "def _evaluate:1900",
+    "def test_foundation_plan_identity_steps_follow_the_plan_step_in_every_state:1918",
+    "def test_the_reproducing_state_logs_in_as_the_deployment_identity_before_planning:1935",
+    "def test_the_foundation_apply_keeps_its_own_gate_and_the_expression_checker_rejects_unknown_conditions:1947"
    ]
   }
  ]

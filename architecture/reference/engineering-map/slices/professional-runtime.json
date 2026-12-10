@@ -70,6 +70,66 @@
    ]
   },
   {
+   "path": "src/professional-runtime/approval_notifier.py",
+   "sha": "c0dfa44e97355e4b",
+   "lines": 187,
+   "symbols": [
+    "class ApprovalDecidedError:29",
+    "class ApprovalDecided:34",
+    "class DecisionSource:67",
+    "class Dispatcher:73",
+    "class DispatchLedger:77",
+    "class ApprovalDecidedDispatcher:93",
+    "class ArtifactWithdrawClient:147",
+    "def withdraw_transport:166"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/connection_events/__init__.py",
+   "sha": "4d1472f98738ac4c",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/connection_events/consumer.py",
+   "sha": "0538bf553bb2c07e",
+   "lines": 149,
+   "symbols": [
+    "class AppliedEvents:25",
+    "class QueuedExecutions:33",
+    "class Timeline:39",
+    "class OwnerDeclarer:43",
+    "class InMemoryAppliedEvents:49",
+    "class ApplyResult:64",
+    "def _name:70",
+    "def connection_action_declaration:74",
+    "class ConnectionEventConsumer:96"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/connection_events/events.py",
+   "sha": "b9f2cc49979e9f90",
+   "lines": 114,
+   "symbols": [
+    "class ConnectionEventError:49",
+    "class ConnectionEvent:54",
+    "def _uuid:68",
+    "def parse_event:78"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/connection_events/readiness.py",
+   "sha": "2f2e02291b25cbef",
+   "lines": 92,
+   "symbols": [
+    "class Readiness:24",
+    "def channel_matches:30",
+    "def _names:36",
+    "def _judge:40",
+    "def scope_readiness:56",
+    "def invocation_connections:87"
+   ]
+  },
+  {
    "path": "src/professional-runtime/constitutional_gateway.py",
    "sha": "b1f7e7784ab1ca70",
    "lines": 220,
@@ -439,6 +499,23 @@
    ]
   },
   {
+   "path": "src/professional-runtime/owner_notifications.py",
+   "sha": "bb8e24d976356c22",
+   "lines": 313,
+   "symbols": [
+    "class BusinessPlatformCallError:45",
+    "class AlertDeclarationError:53",
+    "class DeclarationResult:58",
+    "class BusinessPlatformTransport:68",
+    "class SignedBusinessPlatformPost:72",
+    "def alert_transport:152",
+    "def _json_object:175",
+    "class OwnerNotificationClient:183",
+    "def _result:225",
+    "class NotificationDeclarer:243"
+   ]
+  },
+  {
    "path": "src/professional-runtime/private_server.py",
    "sha": "29bba052310ec566",
    "lines": 130,
@@ -793,6 +870,19 @@
     "class ToolContext:13",
     "class ToolOutcome:32",
     "class ToolHandler:47"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/context.py",
+   "sha": "b2e09408560fae21",
+   "lines": 81,
+   "symbols": [
+    "class ScopeDeniedError:15",
+    "class ContextPort:19",
+    "class LedgerPort:25",
+    "def _clean:31",
+    "class ContextToolHandler:35",
+    "class LedgerToolHandler:62"
    ]
   },
   {
@@ -1716,6 +1806,86 @@
     "def test_observed_content_is_always_marked_untrusted_whatever_the_handler_says:520",
     "def test_a_result_that_carries_free_owner_prose_is_refused_and_the_owner_receives_nothing:529",
     "def test_the_prose_rule_is_the_same_in_both_images:539"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc213_approval_notifier.py",
+   "sha": "89fc42da1b8fc92a",
+   "lines": 252,
+   "symbols": [
+    "def _payload:31",
+    "class Source:45",
+    "class Recorder:55",
+    "def test_when_the_push_never_arrives_polling_dispatches_within_one_interval_and_once:68",
+    "def test_a_push_then_a_poll_dispatches_once:89",
+    "def test_a_poll_then_a_late_push_dispatches_once:101",
+    "def test_two_pushes_at_once_dispatch_once:113",
+    "def test_a_dispatch_that_failed_is_retried_by_the_next_poll_and_then_dispatched_once:123",
+    "def test_polling_survives_a_failed_dispatch_and_the_next_interval_dispatches:137",
+    "def test_each_decision_of_an_artifact_is_its_own_dispatch:157",
+    "def test_a_notice_that_is_not_a_well_formed_decision_is_refused:179",
+    "def test_a_notice_missing_a_field_is_refused:189",
+    "def test_the_polling_interval_must_be_positive:197",
+    "def _withdraw:202",
+    "def test_withdraw_posts_the_artifact_to_the_signed_route_and_returns_the_status:215",
+    "def test_a_locked_artifact_refusal_surfaces_the_closed_code:235",
+    "def test_an_unreachable_business_platform_is_reported_not_assumed:244"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc213_connection_events.py",
+   "sha": "6d24a0afb297479b",
+   "lines": 300,
+   "symbols": [
+    "def event:35",
+    "class Queue:53",
+    "class Timeline:67",
+    "class Declarer:75",
+    "def consumer:83",
+    "def test_a_duplicate_event_id_is_applied_once_and_queued_work_for_that_provider_is_cancelled:89",
+    "def test_a_failed_application_releases_the_event_so_the_redelivery_is_applied:106",
+    "def test_an_event_without_a_relationship_applies_to_every_live_relationship_of_the_tenant:130",
+    "def test_a_scope_upgrade_produces_one_prompt_and_the_existing_capability_keeps_working:142",
+    "def test_connection_action_is_declared_once_for_a_repair_and_carries_no_credential:163",
+    "def test_after_a_revoke_the_channel_is_absent_and_no_queued_post_for_it_remains:193",
+    "def test_a_malformed_or_open_event_is_refused_and_never_applied:225",
+    "def test_a_valid_event_parses_to_closed_values:232",
+    "def fixture_matrix:246",
+    "def test_scope_readiness_returns_the_four_results_for_the_fixture_matrix_of_every_family:270",
+    "def test_publishing_is_never_ready_without_for_publish_scopes:287",
+    "def test_the_readiness_comparison_has_no_provider_specific_code_path:296"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc213_context_tool.py",
+   "sha": "26fd0d1bfdf75841",
+   "lines": 122,
+   "symbols": [
+    "class ContextPort:22",
+    "class LedgerPort:34",
+    "def entry:46",
+    "def request:59",
+    "def test_context_read_returns_only_the_kinds_asked_for_with_provenance_and_retention:63",
+    "def test_an_entry_that_looks_like_a_credential_is_left_out_and_said_so:84",
+    "def test_another_relationships_context_is_scope_denied_and_a_failure_reads_nothing:94",
+    "def test_ledger_read_passes_not_enough_data_through_and_refuses_a_denied_scope:105"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc213_owner_notifications.py",
+   "sha": "05c9a57bb4a37c6e",
+   "lines": 211,
+   "symbols": [
+    "class FakeBusinessPlatform:26",
+    "def test_a_slip_is_declared_once_per_artifact_with_the_signal_and_no_class_or_channel:53",
+    "def test_a_connection_action_is_declared_once_per_connection:78",
+    "def test_a_slip_and_a_connection_event_are_each_declared_once:94",
+    "def test_a_declaration_business_platform_could_not_take_is_tried_again:106",
+    "def test_a_refusal_from_business_platform_is_not_remembered_as_declared:119",
+    "def test_an_unknown_signal_or_severity_is_refused_before_any_call:128",
+    "def test_a_response_that_is_not_the_policys_answer_is_refused:142",
+    "def test_the_signed_transport_sends_the_declaration_to_the_alert_route:155",
+    "def test_a_refusal_from_the_route_surfaces_its_closed_code:194"
    ]
   },
   {

@@ -18,6 +18,9 @@ from goal006_deployment_inputs import (
 )
 from goal006_registry_manifest import RELEASE_MEMBERS
 
+# WC-213: every environment must carry the Graph version; fixtures use a version no real Graph release has.
+GRAPH_API_VERSION = "v99.0"
+
 
 def manifest() -> dict[str, Any]:
     images = {member: f"ghcr.io/dlai-sd/{member}@sha256:{'a' * 64}" for member in RELEASE_MEMBERS}
@@ -82,6 +85,7 @@ def configuration(environment: str = "demo") -> dict[str, Any]:
         "planned_incremental_monthly_cost_inr": 1000,
         "cumulative_one_time_cost_inr": 1000,
         "dma_admission_content_digest": "sha256:" + "f" * 64,
+        "feature_settings": {"graph_api_version": GRAPH_API_VERSION},
     }
     values.update({field: f"accepted-{field}" for field in LEASE_FIELDS})
     values["lease_state"] = "ACTIVE"
@@ -206,12 +210,14 @@ def test_nonproduction_inputs_require_lease_and_preserve_exact_tuple(environment
     assert inputs["lease_state"] == "ACTIVE"
     assert inputs["ghcr_packages_public"] is True
     assert "whatsapp_provider" not in inputs
-    assert "feature_settings" not in inputs and "platform_access" not in inputs
+    assert inputs["feature_settings"] == {"graph_api_version": GRAPH_API_VERSION} and "platform_access" not in inputs
 
 
 def configured(environment: str, **fields: Any) -> dict[str, Any]:
     values = configuration(environment)
     values.update(fields)
+    if isinstance(fields.get("feature_settings"), dict):
+        values["feature_settings"] = {"graph_api_version": GRAPH_API_VERSION, **fields["feature_settings"]}
     return values
 
 
@@ -236,7 +242,7 @@ def test_feature_settings_and_founders_pass_through_unchanged_for_any_environmen
             True,
             current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
         )
-        assert inputs["feature_settings"] == settings
+        assert inputs["feature_settings"] == {**settings, "graph_api_version": GRAPH_API_VERSION}
         assert inputs["platform_access"] == access
 
 
@@ -249,7 +255,7 @@ def test_acceptance_synthetic_tenants_setting_is_available_for_demo_and_uat(envi
         True,
         current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
     )
-    assert inputs["feature_settings"] == {"acceptance_synthetic_tenants_enabled": True}
+    assert inputs["feature_settings"] == {"acceptance_synthetic_tenants_enabled": True, "graph_api_version": GRAPH_API_VERSION}
 
 
 @pytest.mark.parametrize(
@@ -329,10 +335,57 @@ def test_wc170_employment_activation_settings_pass_through_for_demo() -> None:
         True,
         current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
     )
-    assert inputs["feature_settings"] == settings
+    assert inputs["feature_settings"] == {**settings, "graph_api_version": GRAPH_API_VERSION}
 
 
 SETTINGS_DIR = Path(__file__).resolve().parents[2] / "infrastructure" / "platform-settings"
+
+
+@pytest.mark.parametrize("value", ["v27.0", "v9.1", "v21.0", "v99.10"])
+def test_graph_api_version_accepts_only_well_formed_versions(value: str) -> None:
+    # Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R001
+    assert feature_settings_inputs({"feature_settings": {"graph_api_version": value}})["feature_settings"] == {
+        "graph_api_version": value
+    }
+
+
+@pytest.mark.parametrize(
+    "value", ["27.0", "v27", "../evil", "", True, 27.0, None, " v27.0", "v27.0 ", "v27.0\n", "v100.0", "v27.0/x", "V27.0"]
+)
+def test_graph_api_version_rejects_everything_else(value: Any) -> None:
+    # Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R001
+    with pytest.raises(ValueError, match="graph_api_version"):
+        feature_settings_inputs({"feature_settings": {"graph_api_version": value}})
+
+
+@pytest.mark.parametrize("environment", ["demo", "uat", "prod"])
+def test_every_environment_requires_graph_api_version(environment: str) -> None:
+    # Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R002
+    values = configured(environment, ce_min_replicas=1, pr_min_replicas=1)
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    assert create_inputs(environment, manifest(), values, True, current_time=now)["feature_settings"] == {
+        "graph_api_version": GRAPH_API_VERSION
+    }
+    for missing in (None, {}, {"workbench_enabled": True}):
+        values = configured(environment, ce_min_replicas=1, pr_min_replicas=1)
+        values.pop("feature_settings")
+        if missing is not None:
+            values["feature_settings"] = missing
+        with pytest.raises(ValueError, match="graph_api_version"):
+            create_inputs(environment, manifest(), values, True, current_time=now)
+
+
+@pytest.mark.parametrize(("environment", "expected"), [("demo", "v27.0"), ("uat", "v21.0"), ("prod", "v21.0")])
+def test_platform_settings_files_carry_a_valid_graph_api_version(environment: str, expected: str) -> None:
+    # Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R004
+    # Founder direction 2026-12-10 recorded in dma-mesh-spec-graph-version-move.md: Demo v27.0; UAT and Production explicit v21.0.
+    import json
+
+    settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+    merged = merge_environment_settings({}, settings)
+    assert feature_settings_inputs(merged)["feature_settings"]["graph_api_version"] == expected
+    override = merge_environment_settings({"feature_settings": {"graph_api_version": "v99.0"}}, settings)
+    assert feature_settings_inputs(override)["feature_settings"]["graph_api_version"] == "v99.0"
 
 
 def test_environment_settings_file_is_the_base_and_the_private_blob_wins_key_by_key() -> None:
@@ -638,7 +691,9 @@ def test_the_database_principals_the_inputs_script_names_match_the_terraform_val
     # The workload module accepts exactly these principals in Demo; a missing or extra one fails planning after a long apply.
     import re
 
-    variables = (SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/variables.tf").read_text(encoding="utf-8")
+    variables = (SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/variables.tf").read_text(
+        encoding="utf-8"
+    )
     block = re.search(r'var\.environment == "demo" \? \[(.*?)\] : \[', variables, re.S)
     assert block is not None
     assert set(re.findall(r'"([a-z-]+)"', block.group(1))) == set(DATABASE_SECRET_NAMES)

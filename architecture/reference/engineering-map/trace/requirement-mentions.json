@@ -110,5 +110,365 @@
   "WC212-R112": [
    "tests/professional-runtime/test_wc212_engine_exit.py"
   ]
+ },
+ "WC213": {
+  "WC213-R003": [
+   "tests/pipeline/test_goal006_terraform_foundations.py"
+  ],
+  "WC213-R005": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
+  ],
+  "WC213-R006": [
+   "tests/business-platform.Tests/InfrastructureWorkflowCoverageTests.cs",
+   "tests/business-platform.Tests/WC213GraphVersionTestHost.cs"
+  ],
+  "WC213-R007": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
+  ],
+  "WC213-R010": [
+   "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
+  ],
+  "WC213-R011": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-02-meta-scope-upgrade.sql",
+   "src/business-platform/Services/Connections/IProviderConnectionPurge.cs",
+   "src/business-platform/Services/Connections/Wc213ARegistration.cs",
+   "src/business-platform/Services/EmploymentRelationshipService.cs",
+   "src/business-platform/Services/ProviderConnectionService.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R012": [
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R013": [
+   "tests/professional-runtime/test_wc213_connection_events.py"
+  ],
+  "WC213-R014": [
+   "src/business-platform/Services/AgentOperation/AgentOperationPorts.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R015": [
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R016": [
+   "src/business-platform/Services/AgentOperation/AgentOperationPorts.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R017": [
+   "src/business-platform/Infrastructure/CustomerConnectionsDbContext.cs",
+   "src/business-platform/Services/ProviderConnectionService.cs",
+   "src/business-platform/Services/SocialConnectionService.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R018": [
+   "tests/professional-runtime/test_wc213_connection_events.py"
+  ],
+  "WC213-R019": [
+   "tests/professional-runtime/test_wc213_connection_events.py"
+  ],
+  "WC213-R020": [
+   "tests/professional-runtime/test_wc213_connection_events.py"
+  ],
+  "WC213-R021": [
+   "tests/professional-runtime/test_wc213_connection_events.py"
+  ],
+  "WC213-R022": [
+   "src/business-platform/Services/ProviderConnectionService.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R023": [
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R024": [
+   "src/business-platform/Controllers/ProviderConnectionsController.cs"
+  ],
+  "WC213-R026": [
+   "src/business-platform/Controllers/ProviderConnectionsController.cs",
+   "src/business-platform/Infrastructure/CustomerConnectionsDbContext.cs",
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "src/business-platform/Services/ProviderConnectionService.cs",
+   "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+  ],
+  "WC213-R027": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "src/business-platform/Controllers/MemoryReadController.cs",
+   "src/business-platform/Services/Context/ContextModels.cs",
+   "src/business-platform/Services/Context/ContextReadService.cs",
+   "src/business-platform/Services/Context/ContextStores.cs",
+   "src/business-platform/Services/Context/MemoryWorkloadAuthority.cs",
+   "src/business-platform/Services/Context/Wc213BRegistration.cs",
+   "src/professional-runtime/tool_handlers/context.py",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
+   "tests/professional-runtime/test_wc213_context_tool.py"
+  ],
+  "WC213-R028": [
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Context/ProposalProvenance.cs",
+   "src/business-platform/Services/Context/Wc213BRegistration.cs",
+   "src/business-platform/Services/Ledger/ProposalGovernance.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R029": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "src/business-platform/Services/Context/ContextFactWriter.cs",
+   "src/business-platform/Services/Context/ContextModels.cs",
+   "src/business-platform/Services/Context/ContextReadService.cs",
+   "src/business-platform/Services/Context/ContextStores.cs",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+  ],
+  "WC213-R030": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Context/ContextFactWriter.cs",
+   "src/business-platform/Services/Context/ContextModels.cs",
+   "src/business-platform/Services/Context/ProposalProvenance.cs",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R031": [
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Context/ProposalProvenance.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R032": [
+   "src/business-platform/Services/Context/ContextFactWriter.cs",
+   "src/business-platform/Services/Context/ContextModels.cs",
+   "src/business-platform/Services/Context/ContextReadService.cs",
+   "src/professional-runtime/tool_handlers/context.py",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "tests/professional-runtime/test_wc213_context_tool.py"
+  ],
+  "WC213-R033": [
+   "src/business-platform/Services/Context/ContextReadService.cs",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs"
+  ],
+  "WC213-R034": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Controllers/MemoryReadController.cs",
+   "src/business-platform/Services/Context/ContextModels.cs",
+   "src/business-platform/Services/Context/ContextReadService.cs",
+   "src/business-platform/Services/Context/ContextStores.cs",
+   "src/business-platform/Services/Context/MemoryWorkloadAuthority.cs",
+   "src/business-platform/Services/Context/Wc213BRegistration.cs",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "src/professional-runtime/tool_handlers/context.py",
+   "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
+   "tests/professional-runtime/test_wc213_context_tool.py"
+  ],
+  "WC213-R035": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+   "src/business-platform/Services/Context/MemoryRetention.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+  ],
+  "WC213-R036": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+   "src/business-platform/Services/Context/MemoryRetention.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+  ],
+  "WC213-R037": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "src/business-platform/Services/Ledger/ProposalGovernance.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R038": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
+  ],
+  "WC213-R039": [
+   "src/business-platform/Controllers/MemoryReadController.cs",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs"
+  ],
+  "WC213-R040": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "src/business-platform/Services/Ledger/ResultEventPublisher.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs"
+  ],
+  "WC213-R041": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
+  ],
+  "WC213-R042": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Controllers/MemoryReadController.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "src/business-platform/Services/Ledger/ResultEventPublisher.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs"
+  ],
+  "WC213-R043": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-04-improvement-ledger.sql",
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "src/business-platform/Services/Ledger/ResultEventPublisher.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs"
+  ],
+  "WC213-R044": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+   "src/business-platform/Services/Context/MemoryRetention.cs",
+   "src/business-platform/Services/Context/Wc213BRegistration.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+  ],
+  "WC213-R045": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-03-context-facts.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc213-05-retention-and-erasure.sql",
+   "src/business-platform/Services/Context/MemoryRetention.cs",
+   "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+  ],
+  "WC213-R046": [
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Context/ProposalProvenance.cs",
+   "src/business-platform/Services/Ledger/ProposalGovernance.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R047": [
+   "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
+  ],
+  "WC213-R048": [
+   "src/business-platform/Services/Alerts/AlertPolicy.cs",
+   "tests/business-platform.Tests/AlertPolicyTests.cs"
+  ],
+  "WC213-R049": [
+   "src/business-platform/Controllers/AlertDeclareController.cs",
+   "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R050": [
+   "src/business-platform/Services/Alerts/ApprovalDigestBuilder.cs",
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R051": [
+   "src/business-platform/Services/Alerts/AlertPolicy.cs",
+   "tests/business-platform.Tests/AlertPolicyTests.cs"
+  ],
+  "WC213-R052": [
+   "tests/business-platform.Tests/AlertPolicyTests.cs"
+  ],
+  "WC213-R053": [
+   "tests/business-platform.Tests/AlertPolicyTests.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R054": [
+   "src/business-platform/Services/Alerts/AlertBodyComposer.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R055": [
+   "src/business-platform/Services/Alerts/AlertBodyComposer.cs",
+   "src/business-platform/Services/Alerts/ApprovalDigestBuilder.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R056": [
+   "src/business-platform/Services/Alerts/AlertPolicyService.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R057": [
+   "src/business-platform/Controllers/AlertDeclareController.cs",
+   "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R058": [
+   "src/professional-runtime/owner_notifications.py",
+   "tests/professional-runtime/test_wc213_connection_events.py",
+   "tests/professional-runtime/test_wc213_owner_notifications.py"
+  ],
+  "WC213-R059": [
+   "src/business-platform/Controllers/AlertDeclareController.cs",
+   "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
+   "src/business-platform/Services/Alerts/AlertPolicy.cs",
+   "tests/business-platform.Tests/AlertPolicyTests.cs",
+   "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+  ],
+  "WC213-R060": [
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "src/business-platform/Services/ConversationService.cs",
+   "src/business-platform/Services/ConversationSkillRouting.cs",
+   "tests/business-platform.Tests/ConversationWhatsAppFitness/WC213ConversationRoutingTests.cs"
+  ],
+  "WC213-R061": [
+   "src/business-platform/Services/ConversationService.cs",
+   "src/business-platform/Services/ConversationSkillRouting.cs",
+   "tests/business-platform.Tests/ConversationWhatsAppFitness/WC213ConversationRoutingTests.cs"
+  ],
+  "WC213-R062": [
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "src/business-platform/Services/RealWork/ApprovalWindowAndNotifier.cs",
+   "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+  ],
+  "WC213-R063": [
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "src/business-platform/Services/RealWork/ApprovalWindowAndNotifier.cs",
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "src/professional-runtime/approval_notifier.py",
+   "tests/business-platform.Tests/WC213ApprovalCoreTests.cs",
+   "tests/professional-runtime/test_wc213_approval_notifier.py"
+  ],
+  "WC213-R064": [
+   "src/business-platform/Controllers/RealWorkWithdrawController.cs",
+   "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "src/business-platform/Services/RealWork/RealWorkArtifactService.cs",
+   "src/business-platform/Services/RealWork/RealWorkWithdrawalService.cs",
+   "src/professional-runtime/approval_notifier.py",
+   "tests/business-platform.Tests/WC213ApprovalCoreTests.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/professional-runtime/test_wc213_approval_notifier.py"
+  ],
+  "WC213-R065": [
+   "tests/business-platform.Tests/RealWorkControllerTests.cs",
+   "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+  ],
+  "WC213-R066": [
+   "src/business-platform/Controllers/RealWorkController.cs",
+   "src/business-platform/Services/RealWork/RealWorkSentences.cs",
+   "src/business-platform/Services/RealWork/RealWorkTimelineService.cs",
+   "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+  ],
+  "WC213-R067": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+  ],
+  "WC213-R068": [
+   "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
+  ]
  }
 }

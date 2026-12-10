@@ -1,0 +1,393 @@
+{
+ "work_contract": "WC-213",
+ "ledger": "work-contracts/WC-213-requirements.yaml",
+ "rows": {
+  "WC213-R001": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC213-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC213-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_goal006_terraform_foundations.py"
+   ]
+  },
+  "WC213-R004": {
+   "result": "FOUNDER_RESERVED",
+   "evidence": [
+    "infrastructure/platform-settings/demo.json",
+    "infrastructure/platform-settings/uat.json",
+    "infrastructure/platform-settings/prod.json",
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC213-R005": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
+   ]
+  },
+  "WC213-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/InfrastructureWorkflowCoverageTests.cs"
+   ]
+  },
+  "WC213-R007": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
+   ]
+  },
+  "WC213-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_graph_version_pins.py"
+   ]
+  },
+  "WC213-R011": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R012": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R013": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_connection_events.py"
+   ]
+  },
+  "WC213-R014": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R015": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R016": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R018": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_connection_events.py"
+   ]
+  },
+  "WC213-R019": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_connection_events.py"
+   ]
+  },
+  "WC213-R020": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_connection_events.py"
+   ]
+  },
+  "WC213-R023": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R024": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ProviderConnectionHttpTests.cs",
+    "tests/business-platform.Tests (full suite: 5344 passed)"
+   ]
+  },
+  "WC213-R026": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ConnectionsTests.cs"
+   ]
+  },
+  "WC213-R027": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ContextReadTests.cs",
+    "tests/professional-runtime/test_wc213_context_tool.py"
+   ]
+  },
+  "WC213-R028": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+   ]
+  },
+  "WC213-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ContextReadTests.cs",
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+   ]
+  },
+  "WC213-R030": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs",
+    "tests/business-platform.Tests/WC213ContextReadTests.cs"
+   ]
+  },
+  "WC213-R031": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+   ]
+  },
+  "WC213-R032": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ContextReadTests.cs",
+    "tests/professional-runtime/test_wc213_context_tool.py"
+   ]
+  },
+  "WC213-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ContextReadTests.cs"
+   ]
+  },
+  "WC213-R034": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
+    "tests/business-platform.Tests/WC213ContextReadTests.cs",
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R035": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+   ]
+  },
+  "WC213-R036": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+   ]
+  },
+  "WC213-R037": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs",
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+   ]
+  },
+  "WC213-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R039": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R041": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R042": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R043": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+   ]
+  },
+  "WC213-R045": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryPostgresTests.cs"
+   ]
+  },
+  "WC213-R046": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+   ]
+  },
+  "WC213-R047": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213LedgerTests.cs"
+   ]
+  },
+  "WC213-R048": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AlertPolicyTests.cs"
+   ]
+  },
+  "WC213-R049": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R050": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R051": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AlertPolicyTests.cs"
+   ]
+  },
+  "WC213-R052": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AlertPolicyTests.cs"
+   ]
+  },
+  "WC213-R053": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AlertPolicyTests.cs",
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R054": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R055": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R056": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R057": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
+   ]
+  },
+  "WC213-R058": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_owner_notifications.py",
+    "tests/professional-runtime/test_wc213_connection_events.py"
+   ]
+  },
+  "WC213-R059": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AlertPolicyTests.cs"
+   ]
+  },
+  "WC213-R060": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ConversationWhatsAppFitness/WC213ConversationRoutingTests.cs"
+   ]
+  },
+  "WC213-R061": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ConversationWhatsAppFitness/WC213ConversationRoutingTests.cs"
+   ]
+  },
+  "WC213-R062": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ApprovalCoreTests.cs",
+    "tests/pipeline/test_wc213_approval_window_setting.py"
+   ]
+  },
+  "WC213-R063": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc213_approval_notifier.py",
+    "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+   ]
+  },
+  "WC213-R064": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+   ]
+  },
+  "WC213-R066": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+   ]
+  },
+  "WC213-R067": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs"
+   ]
+  },
+  "WC213-R068": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
+   ]
+  }
+ }
+}

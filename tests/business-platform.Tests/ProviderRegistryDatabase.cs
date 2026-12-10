@@ -22,6 +22,10 @@ internal sealed class ProviderRegistryDatabase : IAsyncDisposable
         "infrastructure/postgres/init/99zzzzzzzz-wc199-02-youtube-connection.sql";
     public const string SocialInit =
         "infrastructure/postgres/init/99zzzzzzzz-wc199-03-social-connections.sql";
+    public const string ConnectionEventsInit =
+        "infrastructure/postgres/init/99zzzzzzzz-wc213-01-connection-events-outbox.sql";
+    public const string ScopeUpgradeInit =
+        "infrastructure/postgres/init/99zzzzzzzz-wc213-02-meta-scope-upgrade.sql";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg16")
         .WithDatabase("provider_registry")
@@ -44,6 +48,8 @@ internal sealed class ProviderRegistryDatabase : IAsyncDisposable
             await database.ApplyAsync(ConnectionsInit);
             await database.ApplyAsync(YouTubeInit);
             await database.ApplyAsync(SocialInit);
+            await database.ApplyAsync(ConnectionEventsInit);
+            await database.ApplyAsync(ScopeUpgradeInit);
         }
         return database;
     }

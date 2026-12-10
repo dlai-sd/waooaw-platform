@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R005, WC171-R006, WC171-R007
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R048, WC213-R051, WC213-R059
 // Constitutional basis: C-001, C-005, C-007, C-023, C-049, C-059, C-063
 // IB: IB-171
 
@@ -50,6 +51,20 @@ public static class AlertSources
         EmergencyStop,
     ];
 }
+
+/// <summary>WC213-R048: the signals an agent may declare. The producer names the signal; the table below decides everything else.</summary>
+public static class AlertSignals
+{
+    public const string ApprovalsWaiting = "APPROVALS_WAITING";
+    public const string SafetyConcern = "SAFETY_CONCERN";
+    public const string ExecutionSlipped = "EXECUTION_SLIPPED";
+    public const string ConnectionAction = "CONNECTION_ACTION";
+    public const string WeeklyNote = "WEEKLY_NOTE";
+    public const string Nudge = "NUDGE";
+}
+
+/// <summary>What the policy fixes for one declared signal: the class, the category and the event family it folds into.</summary>
+public sealed record DeclaredSignalRule(string Class, string Category, string Family);
 
 public static class AlertChannels
 {
@@ -192,12 +207,42 @@ public static class AlertPolicy
             ? "SPEND_RISK"
             : alert.Signal;
 
+    /// <summary>Section 4 of the owner-notification pack. The class never comes from the producer's severity for these signals.</summary>
+    public static readonly IReadOnlyDictionary<string, DeclaredSignalRule> DeclaredSignals =
+        new Dictionary<string, DeclaredSignalRule>(StringComparer.Ordinal)
+        {
+            [AlertSignals.ApprovalsWaiting] = new(
+                AlertClasses.ActionRequired,
+                "APPROVALS",
+                "APPROVAL_DIGEST"
+            ),
+            [AlertSignals.SafetyConcern] = new(AlertClasses.Floor, "SAFETY", "SAFETY"),
+            [AlertSignals.ExecutionSlipped] = new(
+                AlertClasses.AtRisk,
+                "EXECUTION",
+                "EXECUTION_SLIP"
+            ),
+            [AlertSignals.ConnectionAction] = new(
+                AlertClasses.ActionRequired,
+                "CONNECTION",
+                "CONNECTION"
+            ),
+            [AlertSignals.WeeklyNote] = new(AlertClasses.Information, "WEEKLY_NOTE", "WEEKLY_NOTE"),
+            [AlertSignals.Nudge] = new(AlertClasses.AtRisk, "NUDGE", "NUDGE"),
+        };
+
+    /// <summary>An unknown declared signal is refused, never guessed (ALERT_SOURCE_UNKNOWN).</summary>
+    public static bool IsKnownDeclaredSignal(string source, string signal) =>
+        source == AlertSources.AgentDeclared && DeclaredSignals.ContainsKey(signal);
+
     public static string Classify(AlertEvent alert) =>
         alert.Source switch
         {
             AlertSources.EmergencyStop => AlertClasses.Floor,
             AlertSources.Operations => AlertClasses.Operations,
             AlertSources.SpendDiscrepancy => AlertClasses.ActionRequired,
+            AlertSources.AgentDeclared
+                when DeclaredSignals.TryGetValue(alert.Signal, out var declared) => declared.Class,
             AlertSources.BillingThreshold or AlertSources.AgentDeclared => alert.Severity switch
             {
                 "CRITICAL" or "HIGH" => AlertClasses.ActionRequired,

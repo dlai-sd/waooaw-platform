@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-171-agent-navigation-alerts-and-oversight.md WC171-R011 (B6 tenant check, B8 controller tests)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R065
 // Constitutional basis: C-001, C-023, C-059, C-063, C-076, ADR-046
 // IB: IB-171
 
@@ -283,13 +284,18 @@ public sealed class RealWorkIngestControllerTests(OwnerGatewayIdentityFixture fi
 
 public sealed class RealWorkControllerTests
 {
-    private static RealWorkController Controller(bool gateEnabled, string? tenantItem)
+    private static RealWorkController Controller(
+        bool gateEnabled,
+        string? tenantItem,
+        Action<RealWorkArtifactService>? seed = null
+    )
     {
         var gate = new Mock<IEmploymentProtocolGate>();
         gate.Setup(value => value.Snapshot())
             .Returns(new EmploymentProtocolGateSnapshot("gate", gateEnabled, 1));
         var ledger = new InMemoryRealWorkLedger();
         var artifacts = new RealWorkArtifactService(ledger, TimeProvider.System);
+        seed?.Invoke(artifacts);
         var decisions = new RealWorkDecisionService(
             ledger,
             artifacts,
@@ -347,6 +353,40 @@ public sealed class RealWorkControllerTests
             );
         }
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
+    }
+
+    [Fact]
+    public async Task ARequestFromAnotherTenantNeverSeesAnArtifactAndGetsTheSameNotAccessibleCode()
+    {
+        var ownerTenant = Guid.NewGuid();
+        var relationship = Guid.NewGuid();
+        var artifactId = Guid.Empty;
+        var controller = Controller(
+            true,
+            Guid.NewGuid().ToString(),
+            artifacts =>
+                artifactId = artifacts
+                    .Propose(
+                        ownerTenant,
+                        relationship,
+                        new ArtifactProposal(
+                            "CONTENT",
+                            JsonSerializer.SerializeToElement(new { text = "private offer" }),
+                            "A post."
+                        )
+                    )
+                    .ArtifactId
+        );
+
+        var result = Assert.IsType<ObjectResult>(
+            await controller.GetArtifactAsync(relationship, artifactId, CancellationToken.None)
+        );
+
+        Assert.Equal(404, result.StatusCode);
+        Assert.Equal(
+            "{\"code\":\"EMPLOYMENT_NOT_ACCESSIBLE\"}",
+            JsonSerializer.Serialize(result.Value)
+        );
     }
 
     [Theory]

@@ -131,6 +131,7 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_improvement_ledger_enabled": bool,
     "dma_approval_expiry_enabled": bool,
     "dma_approval_window_hours": BoundedInt(1, 168),
+    "dma_approval_long_window_hours": BoundedInt(1, 168),
     "dma_connection_events_enabled": bool,
     "dma_agent_declared_alerts_enabled": bool,
     "dma_policy_checks_enabled": bool,
@@ -158,6 +159,8 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
     **DMA_FEATURE_SETTING_TYPES,
+    # WC-213 (GVM-R001): the Meta Graph API version, a well-formed version only; required per environment, no default.
+    "graph_api_version": PatternString(r"v[0-9]{1,2}\.[0-9]{1,2}"),
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
@@ -527,6 +530,8 @@ def create_inputs(
     inputs.update(whatsapp_provider_inputs(environment, configuration, manifest))
     inputs.update(whatsapp_monitoring_inputs(environment, configuration, manifest))
     inputs.update(feature_settings_inputs(configuration))
+    if "graph_api_version" not in inputs.get("feature_settings", {}):
+        raise ValueError("feature_settings.graph_api_version is required for every environment")
     if image_registry_server:
         inputs["image_registry_server"] = image_registry_server
         inputs["image_pull_identity_id"] = image_pull_identity_id

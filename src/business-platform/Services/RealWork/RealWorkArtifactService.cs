@@ -1,4 +1,5 @@
 // Implements: architecture/reference/product/ae02-real-work-solution-contract.md DC-2 Locked artifact projection (WC170-R005)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R064
 // Constitutional basis: C-005, C-023, C-049, C-059, C-063
 // IB: IB-170
 
@@ -212,6 +213,29 @@ public sealed partial class RealWorkArtifactService(IRealWorkLedger ledger, Time
                 now
             );
         }
+        return Require(tenantId, relationshipId, artifactId);
+    }
+
+    /// <summary>
+    /// WC213-R064: the owner or the system takes a PROPOSED artifact back without a successor (for example after a later
+    /// policy refusal). It becomes SUPERSEDED, so it can never be approved. Withdrawing twice changes nothing; a locked
+    /// artifact is never withdrawn, because an approval already stands behind it.
+    /// </summary>
+    public ArtifactView Withdraw(Guid tenantId, Guid relationshipId, Guid artifactId)
+    {
+        var artifact = Require(tenantId, relationshipId, artifactId);
+        if (artifact.Status == ArtifactStatus.Superseded)
+            return artifact;
+        if (artifact.Status != ArtifactStatus.Proposed)
+            throw new RealWorkConflictException("REAL_WORK_ARTIFACT_STATE_CONFLICT");
+        ledger.Append(
+            tenantId,
+            relationshipId,
+            RealWorkKinds.ArtifactSuperseded,
+            $"withdrawn:{artifactId:N}",
+            JsonSerializer.SerializeToElement(new ArtifactRefPayload(artifactId, artifact.Digest)),
+            clock.GetUtcNow()
+        );
         return Require(tenantId, relationshipId, artifactId);
     }
 

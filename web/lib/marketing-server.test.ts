@@ -22,9 +22,32 @@ const readyEnvironment = {
   META_ENABLED: 'true',
   META_PIXEL_ID: '1234567890',
   META_ACCESS_TOKEN: 'meta-secret',
+  META_GRAPH_API_VERSION: 'v99.0',
 };
 
 describe('server marketing destinations', () => {
+  it('deliversToMetaOnlyWithAConfiguredGraphVersion', async () => {
+    // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R008
+    const fetcher = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>(
+      async () => new Response(null, { status: 204 })
+    );
+    await dispatchAcquisitionEvent(event, fetcher, readyEnvironment);
+    const metaCall = fetcher.mock.calls.find((call) => String(call[0]).includes('graph.facebook.com'));
+    expect(String(metaCall?.[0])).toContain('https://graph.facebook.com/v99.0/1234567890/events');
+
+    for (const version of [undefined, '', '27.0', 'v27', '../evil', ' v27.0']) {
+      const guarded = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>(
+        async () => new Response(null, { status: 204 })
+      );
+      const results = await dispatchAcquisitionEvent(event, guarded, {
+        ...readyEnvironment,
+        META_GRAPH_API_VERSION: version,
+      });
+      expect(results).toContainEqual({ destination: 'meta', result: 'DISABLED' });
+      expect(guarded.mock.calls.some((call) => String(call[0]).includes('graph.facebook.com'))).toBe(false);
+    }
+  });
+
   it('dispatches independently to ready consent-matched destinations', async () => {
     const fetcher = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>(
       async () => new Response(null, { status: 204 })

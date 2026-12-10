@@ -23,10 +23,12 @@ public sealed class MetaGraphClientTests
     private readonly List<(HttpMethod Method, Uri Uri, string? Auth, string Body)> _seen = [];
     private Func<HttpRequestMessage, HttpResponseMessage> _respond = _ => new(HttpStatusCode.OK);
 
+    private const string TestVersion = "v99.0";
+
     private MetaGraphClient Client() =>
         new(
             new HttpClient(new StandIn(this)),
-            new MetaConnectionOptions { GraphVersion = "v21.0" }
+            new MetaConnectionOptions { GraphVersion = TestVersion }
         );
 
     private sealed class StandIn(MetaGraphClientTests owner) : HttpMessageHandler
@@ -82,7 +84,7 @@ public sealed class MetaGraphClientTests
                 && !url.Contains("user-token-x")
                 && !url.Contains("code-x")
             );
-        _seen[0].Uri.AbsolutePath.Should().Be("/v21.0/oauth/access_token");
+        _seen[0].Uri.AbsolutePath.Should().Be("/v99.0/oauth/access_token");
         _seen[0].Body.Should().Contain("client_secret=app-secret-x");
     }
 
@@ -110,7 +112,7 @@ public sealed class MetaGraphClientTests
         var id = await Client().PublishAsync("42", "page-token", "hello", default);
 
         id.Should().Be("42_9");
-        _seen[0].Uri.AbsolutePath.Should().Be("/v21.0/42/feed");
+        _seen[0].Uri.AbsolutePath.Should().Be("/v99.0/42/feed");
         _seen[0].Auth.Should().Be("Bearer page-token");
         _seen[0].Body.Should().Be("message=hello");
     }
@@ -177,24 +179,139 @@ public sealed class MetaGraphClientTests
     }
 
     [Theory]
-    [InlineData("v21.0", "v21.0")]
-    [InlineData("v9.1", "v9.1")]
-    [InlineData("../evil", "v21.0")]
-    [InlineData("", "v21.0")]
-    public void OnlyWellFormedGraphVersionsAreAccepted(string configured, string expected)
+    [InlineData("v27.0", true)]
+    [InlineData("v9.1", true)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    [InlineData("../evil", false)]
+    [InlineData("27.0", false)]
+    [InlineData("v27", false)]
+    [InlineData(" v27.0", false)]
+    [InlineData("v27.0\n", false)]
+    public void OnlyWellFormedGraphVersionsAreAccepted(string? configured, bool accepted)
     {
-        var options = MetaConnectionOptions.From(
-            new ConfigurationBuilder()
-                .AddInMemoryCollection(
-                    new Dictionary<string, string?>
-                    {
-                        ["ProviderConnections:Meta:GraphVersion"] = configured,
-                    }
-                )
-                .Build()
+        // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R005
+        var settings = new Dictionary<string, string?>();
+        if (configured is not null)
+            settings["ProviderConnections:Meta:GraphVersion"] = configured;
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+
+        if (accepted)
+        {
+            MetaConnectionOptions.From(configuration).GraphVersion.Should().Be(configured);
+            return;
+        }
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            MetaConnectionOptions.From(configuration)
+        );
+        failure.Message.Should().Contain("ProviderConnections:Meta:GraphVersion");
+        if (!string.IsNullOrWhiteSpace(configured))
+            failure.Message.Should().NotContain(configured.Trim());
+    }
+
+    [Fact]
+    public async Task EveryGraphCallCarriesTheConfiguredVersion()
+    {
+        // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R007
+        _respond = _ =>
+            Json(
+                HttpStatusCode.OK,
+                """{"access_token":"t","id":"42_9","data":[],"instagram_business_account":{"id":"17"}}"""
+            );
+        var client = Client();
+
+        await client.ExchangeCodeAsync("111", "secret", "https://app.test/cb", "code", default);
+        await client.ExtendUserTokenAsync("111", "secret", "user", default);
+        await client.ListPagesAsync("user", default);
+        await client.ReadPagePostsAsync("42", "page", 5, default);
+        await client.ReadInstagramMediaAsync("42", "page", 5, default);
+        await client.PublishAsync("42", "page", "hello", default);
+
+        _seen.Should().HaveCount(7);
+        _seen
+            .Should()
+            .OnlyContain(call => call.Uri.AbsolutePath.StartsWith("/" + TestVersion + "/"));
+        var dialog = new MetaConnectionOptions
+        {
+            GraphVersion = TestVersion,
+            RedirectUri = "https://app.test/cb",
+        }.AuthorizationUrl("111", "state");
+        dialog.AbsolutePath.Should().Be("/" + TestVersion + "/dialog/oauth");
+    }
+
+    [Fact]
+    public async Task AClientWithoutAWellFormedVersionMakesNoCall()
+    {
+        // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R005
+        var client = new MetaGraphClient(
+            new HttpClient(new StandIn(this)),
+            new MetaConnectionOptions()
         );
 
-        options.GraphVersion.Should().Be(expected);
+        var failure = await Assert.ThrowsAsync<MetaGraphException>(() =>
+            client.PublishAsync("42", "page", "hello", default)
+        );
+
+        failure.Failure.Should().Be(MetaGraphFailure.Rejected);
+        _seen.Should().BeEmpty();
+        Assert.Throws<InvalidOperationException>(() =>
+            new MetaConnectionOptions { RedirectUri = "https://app.test/cb" }.AuthorizationUrl(
+                "111",
+                "state"
+            )
+        );
+    }
+
+    // The reviewed inventory of Graph calls the client may make (GVM-R010). The Meta changelogs v22.0 to v27.0 were read against it
+    // when this list was reviewed; a new call needs a new review and a new entry here.
+    private static readonly string[] ReviewedCalls =
+    [
+        "GET /{id}/media",
+        "GET /{id}/posts",
+        "GET /{id}?fields=instagram_business_account",
+        "GET /me/accounts",
+        "POST /oauth/access_token",
+        "POST /{id}/feed",
+    ];
+
+    [Fact]
+    public async Task MetaGraphClientIssuesOnlyTheReviewedCalls()
+    {
+        // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R010
+        _respond = _ =>
+            Json(
+                HttpStatusCode.OK,
+                """{"access_token":"t","id":"42_9","data":[],"instagram_business_account":{"id":"17"}}"""
+            );
+        var client = Client();
+
+        await client.ExchangeCodeAsync("111", "secret", "https://app.test/cb", "code", default);
+        await client.ExtendUserTokenAsync("111", "secret", "user", default);
+        await client.ListPagesAsync("user", default);
+        await client.ReadPagePostsAsync("42", "page", 5, default);
+        await client.ReadInstagramMediaAsync("42", "page", 5, default);
+        await client.PublishAsync("42", "page", "hello", default);
+
+        var issued = _seen
+            .Select(call =>
+            {
+                var path = System.Text.RegularExpressions.Regex.Replace(
+                    call.Uri.AbsolutePath,
+                    "^/" + System.Text.RegularExpressions.Regex.Escape(TestVersion),
+                    ""
+                );
+                path = System.Text.RegularExpressions.Regex.Replace(path, "^/[0-9]+", "/{id}");
+                var query = call.Uri.Query.StartsWith("?fields=instagram_business_account")
+                    ? "?fields=instagram_business_account"
+                    : "";
+                return $"{call.Method} {path}{query}";
+            })
+            .Distinct()
+            .Order()
+            .ToArray();
+
+        issued.Should().Equal(ReviewedCalls.Order());
     }
 
     [Theory]
@@ -266,7 +383,7 @@ public sealed class ProviderConnectionsControllerTests
     public async Task StartUsesTheTenantAndActorFromTheSession()
     {
         var start = new ProviderConnectionStart(
-            "https://www.facebook.com/v21.0/dialog/oauth?x=1",
+            "https://www.facebook.com/v99.0/dialog/oauth?x=1",
             DateTimeOffset.UtcNow
         );
         _service.Setup(s => s.StartMetaAsync(_tenant, _actor, default)).ReturnsAsync(start);

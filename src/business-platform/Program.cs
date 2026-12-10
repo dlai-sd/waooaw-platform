@@ -1043,6 +1043,20 @@ builder.Services.AddSingleton<
     Waooaw.BusinessPlatform.Services.Observation.UnconfiguredKillSwitchEvidence
 >();
 builder.Services.AddSingleton<Waooaw.BusinessPlatform.Services.Observation.KillSwitchService>();
+
+// WC-213: owner memory and loop. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.Connections.Wc213ARegistration.AddWc213A(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Context.Wc213BRegistration.AddWc213B(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Alerts.Wc213CRegistration.AddWc213C(
+    builder.Services,
+    builder.Configuration
+);
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

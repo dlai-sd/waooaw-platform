@@ -94,6 +94,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/AlertDeclareController.cs",
+   "sha": "75637b7f3e64afaa",
+   "lines": 102,
+   "symbols": [
+    "class AlertDeclareController:23"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
    "sha": "37f91f5a2fb1399c",
    "lines": 1262,
@@ -347,6 +355,18 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/MemoryReadController.cs",
+   "sha": "54ba280f42b44757",
+   "lines": 175,
+   "symbols": [
+    "record ContextReadRequest:15",
+    "record LedgerContextRequest:18",
+    "record LedgerScoreRequest:21",
+    "record BenchmarkRequest:24",
+    "class MemoryReadController:39"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/NotificationsController.cs",
    "sha": "a60e71def161224c",
    "lines": 173,
@@ -473,11 +493,11 @@
   },
   {
    "path": "src/business-platform/Controllers/ProviderConnectionsController.cs",
-   "sha": "dffa1a0ced22d489",
-   "lines": 202,
+   "sha": "9921692e1cea7269",
+   "lines": 210,
    "symbols": [
-    "record YouTubePublicRequest:12",
-    "class ProviderConnectionsController:24"
+    "record YouTubePublicRequest:13",
+    "class ProviderConnectionsController:25"
    ]
   },
   {
@@ -508,10 +528,10 @@
   },
   {
    "path": "src/business-platform/Controllers/RealWorkController.cs",
-   "sha": "4ad1d39f2a28a3f1",
-   "lines": 156,
+   "sha": "26e45cf97afe68b1",
+   "lines": 163,
    "symbols": [
-    "class RealWorkController:22"
+    "class RealWorkController:23"
    ]
   },
   {
@@ -522,6 +542,22 @@
     "record RealWorkIngestRequest:21",
     "record OperationProposalsInput:33",
     "class RealWorkIngestController:43"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/RealWorkWithdrawController.cs",
+   "sha": "ed857ea099bdb018",
+   "lines": 103,
+   "symbols": [
+    "class RealWorkWithdrawController:22"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/RelationshipConnectionsController.cs",
+   "sha": "8422746e52e5beaf",
+   "lines": 64,
+   "symbols": [
+    "class RelationshipConnectionsController:19"
    ]
   },
   {
@@ -671,17 +707,19 @@
   },
   {
    "path": "src/business-platform/Infrastructure/CustomerConnectionsDbContext.cs",
-   "sha": "ddf222128ee33f21",
-   "lines": 187,
+   "sha": "12520aad2d34f15a",
+   "lines": 232,
    "symbols": [
-    "class CustomerConnectionStatuses:7",
-    "class CustomerProviderConnection:17",
-    "class SocialPerformanceSnapshot:38",
-    "class SocialCallOperations:56",
-    "class SocialCallOutcomes:67",
-    "class SocialConnectionCall:76",
-    "class ProviderConnectionState:91",
-    "class CustomerConnectionsDbContext:101"
+    "class CustomerConnectionStatuses:8",
+    "class CustomerProviderConnection:18",
+    "class SocialPerformanceSnapshot:39",
+    "class SocialCallOperations:57",
+    "class SocialCallOutcomes:68",
+    "class SocialConnectionCall:77",
+    "class ProviderConnectionState:92",
+    "class MetaScopeSets:105",
+    "class ConnectionEventRow:113",
+    "class CustomerConnectionsDbContext:127"
    ]
   },
   {
@@ -906,10 +944,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "59888da6073c806e",
-   "lines": 1510,
+   "sha": "c43ca8f31d0ab92d",
+   "lines": 1524,
    "symbols": [
-    "class Program:1509"
+    "class Program:1523"
    ]
   },
   {
@@ -1043,78 +1081,78 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
-   "sha": "bb2c7c5330e66995",
-   "lines": 346,
+   "sha": "d19130cb59cccc1f",
+   "lines": 361,
    "symbols": [
-    "class OperationVocabulary:11",
-    "class Kinds:14",
-    "class AuthorStates:70",
-    "class States:77",
-    "class Presence:97",
-    "class Routes:118",
-    "class Gates:133",
-    "class Origins:140",
-    "record OperationItem:165",
-    "record RelationshipOperationState:199",
-    "record CustomLayer:231",
-    "record SavedMaturityRow:235",
-    "record SavedMaturity:246",
-    "record AgentOperationSettings:256",
-    "class AgentOperationException:282",
-    "class AgentOperationCodes:293",
-    "record ProposalOutcome:315",
-    "record ProposalRefusal:316",
-    "record OperationProposal:320",
-    "record OperationCaller:337"
+    "class OperationVocabulary:12",
+    "class Kinds:15",
+    "class AuthorStates:82",
+    "class States:89",
+    "class Presence:109",
+    "class Routes:130",
+    "class Gates:145",
+    "class Origins:152",
+    "record OperationItem:177",
+    "record RelationshipOperationState:211",
+    "record CustomLayer:243",
+    "record SavedMaturityRow:247",
+    "record SavedMaturity:258",
+    "record AgentOperationSettings:268",
+    "class AgentOperationException:294",
+    "class AgentOperationCodes:305",
+    "record ProposalOutcome:330",
+    "record ProposalRefusal:331",
+    "record OperationProposal:335",
+    "record OperationCaller:352"
    ]
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationPorts.cs",
-   "sha": "3a93b35992063e34",
-   "lines": 371,
+   "sha": "1c8c22720e360e1e",
+   "lines": 378,
    "symbols": [
-    "record OperationRelationship:14",
-    "interface IOperationRelationshipSource:19",
-    "class WorkbenchOperationRelationshipSource:24",
-    "interface IOperationPackageLimits:49",
-    "class WorkbenchOperationPackageLimits:57",
-    "interface IOperationAlertSink:80",
-    "class PolicyOperationAlertSink:99",
-    "interface IOperationConversationNotice:171",
-    "class ConversationOperationNotice:181",
-    "record ConnectionFacts:249",
-    "record ConnectedPost:257",
-    "class ConnectionNeedsRepairException:259",
-    "interface ICustomerConnectionInterface:266",
-    "class ProviderCustodyConnectionInterface:281"
+    "record OperationRelationship:16",
+    "interface IOperationRelationshipSource:21",
+    "class WorkbenchOperationRelationshipSource:26",
+    "interface IOperationPackageLimits:51",
+    "class WorkbenchOperationPackageLimits:59",
+    "interface IOperationAlertSink:82",
+    "class PolicyOperationAlertSink:101",
+    "interface IOperationConversationNotice:173",
+    "class ConversationOperationNotice:183",
+    "record ConnectionFacts:256",
+    "record ConnectedPost:267",
+    "class ConnectionNeedsRepairException:269",
+    "interface ICustomerConnectionInterface:276",
+    "class ProviderCustodyConnectionInterface:291"
    ]
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
-   "sha": "4d88b5586558902c",
-   "lines": 3123,
+   "sha": "d6ab7aad5706c1d9",
+   "lines": 3155,
    "symbols": [
-    "record ItemView:12",
-    "record NextStep:39",
-    "record ModeReadiness:48",
-    "record ModeView:57",
-    "record LayerView:59",
-    "record PlatformView:68",
-    "record ChatAllowanceView:80",
-    "record LimitView:82",
-    "record GoalSkillView:90",
-    "record ProfileFieldView:94",
-    "record OperationFrame:104",
-    "record CalendarView:126",
-    "record PlanTreeView:137",
-    "record OperationContext:143",
-    "record CreateItemRequest:155",
-    "record EditItemRequest:170",
-    "record GoalRequest:178",
-    "record ShareDay:186",
-    "record ShareView:194",
-    "record AttentionRow:201",
-    "class AgentOperationService:208"
+    "record ItemView:14",
+    "record NextStep:41",
+    "record ModeReadiness:50",
+    "record ModeView:59",
+    "record LayerView:61",
+    "record PlatformView:70",
+    "record ChatAllowanceView:82",
+    "record LimitView:84",
+    "record GoalSkillView:92",
+    "record ProfileFieldView:96",
+    "record OperationFrame:106",
+    "record CalendarView:128",
+    "record PlanTreeView:139",
+    "record OperationContext:145",
+    "record CreateItemRequest:157",
+    "record EditItemRequest:172",
+    "record GoalRequest:180",
+    "record ShareDay:188",
+    "record ShareView:196",
+    "record AttentionRow:203",
+    "class AgentOperationService:210"
    ]
   },
   {
@@ -1203,35 +1241,85 @@
    ]
   },
   {
-   "path": "src/business-platform/Services/Alerts/AlertPolicy.cs",
-   "sha": "bf7e633d7e3a2806",
-   "lines": 308,
+   "path": "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
+   "sha": "b9c42b3bf935a8f6",
+   "lines": 364,
    "symbols": [
-    "class AlertClasses:6",
-    "class AlertSources:35",
-    "class AlertChannels:53",
-    "record EscalationStep:60",
-    "record AlertClassRule:62",
-    "record AlertEvent:73",
-    "class WhatsAppDecisions:86",
-    "record DeliveryFacts:103",
-    "class AlertPolicy:117"
+    "class AgentDeclaredAlertOptions:13",
+    "class AlertDeclarationException:17",
+    "record DeclareAlertContext:22",
+    "record DeclareAlertRequest:28",
+    "record DeclareAlertResult:42",
+    "class AlertDeclarationParser:54",
+    "class AlertDeliveryEvents:204",
+    "class AgentDeclaredAlertService:225"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Alerts/AlertBodyComposer.cs",
+   "sha": "8be99d472d9cc608",
+   "lines": 226,
+   "symbols": [
+    "record AlertBodyItem:9",
+    "record AlertBodyInput:13",
+    "record AlertBody:20",
+    "class AlertBodyComposer:34"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Alerts/AlertPolicy.cs",
+   "sha": "204dca29ca387e27",
+   "lines": 353,
+   "symbols": [
+    "class AlertClasses:7",
+    "class AlertSources:36",
+    "class AlertSignals:56",
+    "record DeclaredSignalRule:67",
+    "class AlertChannels:68",
+    "record EscalationStep:75",
+    "record AlertClassRule:77",
+    "record AlertEvent:88",
+    "class WhatsAppDecisions:101",
+    "record DeliveryFacts:118",
+    "class AlertPolicy:132"
    ]
   },
   {
    "path": "src/business-platform/Services/Alerts/AlertPolicyService.cs",
-   "sha": "198e4b4f06b956e2",
-   "lines": 303,
+   "sha": "74ee25d5ff62a7c2",
+   "lines": 313,
    "symbols": [
-    "class AlertDeliveryOptions:12",
-    "enum AllowanceOutcome:19",
-    "interface IProactiveAllowance:28",
-    "record AlertSendRequest:37",
-    "interface IAlertWhatsAppSender:49",
-    "class UnavailableProactiveAllowance:57",
-    "class ClosedAlertWhatsAppSender:68",
-    "record AlertOutcome:75",
-    "class AlertPolicyService:89"
+    "class AlertDeliveryOptions:13",
+    "enum AllowanceOutcome:20",
+    "interface IProactiveAllowance:29",
+    "record AlertSendRequest:38",
+    "interface IAlertWhatsAppSender:50",
+    "class UnavailableProactiveAllowance:58",
+    "class ClosedAlertWhatsAppSender:69",
+    "record AlertOutcome:76",
+    "class AlertPolicyService:90"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Alerts/ApprovalDigestBuilder.cs",
+   "sha": "302307ea5420dbde",
+   "lines": 135,
+   "symbols": [
+    "record ApprovalDigestItem:7",
+    "record ApprovalDigest:9",
+    "interface IApprovalDigestSource:19",
+    "interface IOwnerLanguageSource:29",
+    "class UnknownOwnerLanguageSource:37",
+    "class ArtifactApprovalDigestSource:48",
+    "class ApprovalDigestBuilder:74"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Alerts/Wc213CRegistration.cs",
+   "sha": "9acc3f0f3d5d7fed",
+   "lines": 52,
+   "symbols": [
+    "class Wc213CRegistration:13"
    ]
   },
   {
@@ -1320,6 +1408,145 @@
    "symbols": [
     "class ConfiguredVoiceMediaGateway:11",
     "class VoiceMediaRetentionWorker:275"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Connections/ConnectionEvents.cs",
+   "sha": "d4468c7b8fd56eeb",
+   "lines": 261,
+   "symbols": [
+    "class ConnectionChanges:8",
+    "class ConnectionReasons:24",
+    "class ConnectionEventOptions:48",
+    "record ConnectionChangedEvent:69",
+    "class ConnectionEventPublisher:82",
+    "interface IConnectionEventSink:140",
+    "record ConnectionEventDispatchRun:144",
+    "class ConnectionEventDispatcher:148",
+    "class ConnectionEventDispatcherHostedService:229"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Connections/ConnectionHealthDeriver.cs",
+   "sha": "7a4661e225bd2745",
+   "lines": 53,
+   "symbols": [
+    "class ConnectionHealth:9",
+    "class ConnectionHealthDeriver:20"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Connections/IProviderConnectionPurge.cs",
+   "sha": "7d222ceb71453ded",
+   "lines": 15,
+   "symbols": [
+    "interface IProviderConnectionPurge:10"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Connections/RelationshipConnections.cs",
+   "sha": "828de960b22f7b20",
+   "lines": 122,
+   "symbols": [
+    "record ConnectionFactView:12",
+    "record RelationshipConnectionsResponse:23",
+    "interface IRelationshipTenantCheck:31",
+    "interface IRelationshipConnectionsGate:37",
+    "class WorkloadRelationshipConnectionsGate:46",
+    "class RelationshipConnectionsService:78",
+    "class EmploymentRelationshipTenantCheck:115"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Connections/Wc213ARegistration.cs",
+   "sha": "70aabcf5dacd5f5e",
+   "lines": 39,
+   "symbols": [
+    "class Wc213ARegistration:8"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ContextFactWriter.cs",
+   "sha": "b2faf7ca077d96e3",
+   "lines": 80,
+   "symbols": [
+    "class ContextFactWriter:15"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ContextModels.cs",
+   "sha": "2744ef0e86e8eb7e",
+   "lines": 121,
+   "symbols": [
+    "class ContextProvenance:11",
+    "class ContextKinds:18",
+    "enum ContextWriter:40",
+    "record ContextFact:48",
+    "record ContextRetention:62",
+    "record ContextEntry:64",
+    "record ContextReadResult:79",
+    "class MemoryScopeDeniedException:86",
+    "class ContextRequestException:88",
+    "interface IScopeDenialLog:95",
+    "class LoggerScopeDenialLog:104"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ContextReadService.cs",
+   "sha": "f8f87b6edb767c34",
+   "lines": 251,
+   "symbols": [
+    "class ContextCredentialScan:14",
+    "class ContextReadService:32"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ContextStores.cs",
+   "sha": "2615023f86017889",
+   "lines": 259,
+   "symbols": [
+    "class ScopedPostgres:12",
+    "interface IContextFactStore:35",
+    "class InMemoryContextFactStore:55",
+    "class PostgresContextFactStore:107",
+    "interface IObservationFactSource:198",
+    "class PostgresObservationFactSource:207"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/MemoryRetention.cs",
+   "sha": "6bbd66fb25737fdd",
+   "lines": 153,
+   "symbols": [
+    "record MemoryDeletionRecord:14",
+    "class PostgresMemoryRetention:26",
+    "class MemoryRetentionHostedService:119"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/MemoryWorkloadAuthority.cs",
+   "sha": "2ffc02f3d1d9e4ea",
+   "lines": 79,
+   "symbols": [
+    "class MemoryAuthorityDeniedException:11",
+    "class MemoryWorkloadAuthority:18"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/ProposalProvenance.cs",
+   "sha": "e2e1d9e0bfe5e6f2",
+   "lines": 113,
+   "symbols": [
+    "interface IProposalGovernance:13",
+    "class ProposalProvenanceRules:28"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Context/Wc213BRegistration.cs",
+   "sha": "e94c16e5ebbcc3ce",
+   "lines": 46,
+   "symbols": [
+    "class Wc213BRegistration:8"
    ]
   },
   {
@@ -1574,44 +1801,44 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "706e0c00c4c62285",
-   "lines": 2617,
+   "sha": "caa9f6b3625392c1",
+   "lines": 2635,
    "symbols": [
-    "class ConversationInputContract:17",
-    "record ConversationTextBlockV1:30",
-    "record ConversationChannelOrigin:37",
-    "record ConversationWorkItemReferenceV1:39",
-    "record SendConversationMessageRequestV1:46",
-    "record UpdateConversationReadPositionRequestV1:63",
-    "record ConversationMessageV1:69",
-    "record ConversationTimelinePageV1:92",
-    "record ConversationSubmissionV1:104",
-    "record ConversationReadPositionV1:113",
-    "record ConversationExecutionStatusV1:120",
-    "record ConversationExecutionCallerV1:131",
-    "record ConversationStreamEventV1:140",
-    "record ConversationCommandResult:152",
-    "record OperationalMandateV1:154",
-    "class ConversationNotAccessibleException:206",
-    "class ConversationIdempotencyConflictException:208",
-    "class ConversationStateConflictException:210",
-    "class ConversationCursorExpiredException:212",
-    "class ConversationRetryNotAllowedException:214",
-    "class ConversationStoppedException:216",
-    "class ConversationExecutionUnavailableException:218",
-    "class OperationalMandateUnavailableException:226",
-    "class ConversationRefusalReason:235",
-    "class ConversationRequestException:253",
-    "class ConversationCursorOptions:255",
-    "class ConversationCursorOptionsValidator:265",
-    "class ConversationCursorHealthCheck:282",
-    "interface IConversationExecutionGateway:303",
-    "interface IOperationalMandateResolver:327",
-    "record OperationalMandateReadiness:348",
-    "class UnconfiguredOperationalMandateResolver:350",
-    "class UnconfiguredConversationExecutionGateway:377",
-    "class ConversationCursorCodec:401",
-    "class ConversationService:498"
+    "class ConversationInputContract:18",
+    "record ConversationTextBlockV1:31",
+    "record ConversationChannelOrigin:38",
+    "record ConversationWorkItemReferenceV1:40",
+    "record SendConversationMessageRequestV1:47",
+    "record UpdateConversationReadPositionRequestV1:64",
+    "record ConversationMessageV1:70",
+    "record ConversationTimelinePageV1:93",
+    "record ConversationSubmissionV1:105",
+    "record ConversationReadPositionV1:114",
+    "record ConversationExecutionStatusV1:121",
+    "record ConversationExecutionCallerV1:132",
+    "record ConversationStreamEventV1:141",
+    "record ConversationCommandResult:153",
+    "record OperationalMandateV1:155",
+    "class ConversationNotAccessibleException:207",
+    "class ConversationIdempotencyConflictException:209",
+    "class ConversationStateConflictException:211",
+    "class ConversationCursorExpiredException:213",
+    "class ConversationRetryNotAllowedException:215",
+    "class ConversationStoppedException:217",
+    "class ConversationExecutionUnavailableException:219",
+    "class OperationalMandateUnavailableException:227",
+    "class ConversationRefusalReason:236",
+    "class ConversationRequestException:254",
+    "class ConversationCursorOptions:256",
+    "class ConversationCursorOptionsValidator:266",
+    "class ConversationCursorHealthCheck:283",
+    "interface IConversationExecutionGateway:304",
+    "interface IOperationalMandateResolver:328",
+    "record OperationalMandateReadiness:349",
+    "class UnconfiguredOperationalMandateResolver:351",
+    "class UnconfiguredConversationExecutionGateway:378",
+    "class ConversationCursorCodec:402",
+    "class ConversationService:499"
    ]
   },
   {
@@ -1628,6 +1855,16 @@
     "record TrialLifecycle:60",
     "record TrialSkillEvaluation:62",
     "class ConversationSkillCatalogue:73"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/ConversationSkillRouting.cs",
+   "sha": "31c3c9c7fd320ab7",
+   "lines": 54,
+   "symbols": [
+    "record ConversationRoutingRequest:10",
+    "interface IConversationSkillRouter:21",
+    "class ConfigurationConversationSkillRouter:36"
    ]
   },
   {
@@ -1881,17 +2118,17 @@
   },
   {
    "path": "src/business-platform/Services/EmploymentRelationshipService.cs",
-   "sha": "fb453c0352c6f50e",
-   "lines": 1078,
+   "sha": "081d391e4f0d9a47",
+   "lines": 1130,
    "symbols": [
-    "record AdmitRelationshipResult:11",
-    "record RelationshipAcquisitionEvidence:13",
-    "record EmploymentRelationshipListItem:22",
-    "record EmploymentRelationshipListPage:30",
-    "record EmergencyStopReleaseAuthorization:35",
-    "class IllegalRelationshipTransitionException:45",
-    "class ProfessionalAdmissionBindingException:50",
-    "class EmploymentRelationshipService:55"
+    "record AdmitRelationshipResult:13",
+    "record RelationshipAcquisitionEvidence:15",
+    "record EmploymentRelationshipListItem:24",
+    "record EmploymentRelationshipListPage:32",
+    "record EmergencyStopReleaseAuthorization:37",
+    "class IllegalRelationshipTransitionException:47",
+    "class ProfessionalAdmissionBindingException:52",
+    "class EmploymentRelationshipService:57"
    ]
   },
   {
@@ -2142,6 +2379,75 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Ledger/ImprovementLedgerService.cs",
+   "sha": "dc975639f2547944",
+   "lines": 519,
+   "symbols": [
+    "record LedgerOptions:15",
+    "interface IGoalBaselineSource:18",
+    "class OperationGoalBaselineSource:27",
+    "class ImprovementLedgerService:106"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/LedgerModels.cs",
+   "sha": "b29bf2a3282ef51f",
+   "lines": 206,
+   "symbols": [
+    "class LedgerErrors:9",
+    "class ResultDerivations:24",
+    "record PredictionRecord:30",
+    "record ResultRecord:46",
+    "record ReconciliationRecord:62",
+    "record LessonRecord:71",
+    "record BenchmarkRow:81",
+    "record PredictionInput:95",
+    "record LessonInput:108",
+    "record ResultInput:118",
+    "record ResultOutcome:132",
+    "record LedgerContextReconciliation:140",
+    "record LedgerCalibration:152",
+    "record LedgerContext:156",
+    "record ScoreHave:163",
+    "record ScoreNeed:165",
+    "record ImprovementScore:169",
+    "record GoalBaseline:183",
+    "record OwnHistory:191",
+    "record BenchmarkView:195",
+    "class LedgerException:201"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/LedgerStores.cs",
+   "sha": "6d62c1c626948a61",
+   "lines": 521,
+   "symbols": [
+    "interface ILedgerStore:15",
+    "class InMemoryLedgerStore:50",
+    "class PostgresLedgerStore:183"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/ProposalGovernance.cs",
+   "sha": "47452e96e28f3f9e",
+   "lines": 112,
+   "symbols": [
+    "class MemorySwitches:12",
+    "class ConfiguredProposalGovernance:22"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Ledger/ResultEventPublisher.cs",
+   "sha": "76631d08e53f7fd5",
+   "lines": 137,
+   "symbols": [
+    "class ResultEventKinds:8",
+    "record PlatformResultEvent:20",
+    "class ResultEventPublisher:38",
+    "class BenchmarkService:104"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/LinkedInAdapter.cs",
    "sha": "91634d60743d3f73",
    "lines": 494,
@@ -2168,16 +2474,16 @@
   },
   {
    "path": "src/business-platform/Services/MetaGraphClient.cs",
-   "sha": "e038f37167a6b084",
-   "lines": 476,
+   "sha": "21c73be5dccf4e8c",
+   "lines": 504,
    "symbols": [
-    "class MetaConnectionOptions:9",
-    "record MetaPage:67",
-    "enum MetaGraphFailure:72",
-    "class MetaGraphException:89",
-    "record MetaPost:96",
-    "interface IMetaGraphClient:104",
-    "class MetaGraphClient:150"
+    "class MetaConnectionOptions:11",
+    "record MetaPage:93",
+    "enum MetaGraphFailure:98",
+    "class MetaGraphException:115",
+    "record MetaPost:122",
+    "interface IMetaGraphClient:130",
+    "class MetaGraphClient:176"
    ]
   },
   {
@@ -2578,17 +2884,17 @@
   },
   {
    "path": "src/business-platform/Services/ProviderConnectionService.cs",
-   "sha": "8bcd5915df23d3a3",
-   "lines": 616,
+   "sha": "3a9d4450fbf5e63f",
+   "lines": 776,
    "symbols": [
-    "record ProviderConnectionSummary:13",
-    "record ProviderConnectionStart:26",
-    "record ProviderConnectionCallbackRequest:28",
-    "record ProviderConnectionPublishRequest:33",
-    "record ProviderConnectionPublishResult:39",
-    "class ProviderConnectionException:44",
-    "interface IProviderConnectionService:51",
-    "class ProviderConnectionService:80"
+    "record ProviderConnectionSummary:15",
+    "record ProviderConnectionStart:28",
+    "record ProviderConnectionCallbackRequest:30",
+    "record ProviderConnectionPublishRequest:35",
+    "record ProviderConnectionPublishResult:41",
+    "class ProviderConnectionException:46",
+    "interface IProviderConnectionService:53",
+    "class ProviderConnectionService:92"
    ]
   },
   {
@@ -2690,30 +2996,44 @@
    ]
   },
   {
-   "path": "src/business-platform/Services/RealWork/RealWorkArtifactService.cs",
-   "sha": "11edcb2c4f5bd0ca",
-   "lines": 310,
+   "path": "src/business-platform/Services/RealWork/ApprovalWindowAndNotifier.cs",
+   "sha": "1b811db4cfba4b48",
+   "lines": 147,
    "symbols": [
-    "class ArtifactStatus:9",
-    "record ArtifactProposal:17",
-    "record ArtifactView:29",
-    "record ArtifactPayload:46",
-    "record ArtifactLockPayload:61",
-    "record ArtifactRefPayload:68",
-    "class RealWorkArtifactService:76"
+    "class ApprovalWindowNotConfiguredException:9",
+    "class ApprovalWindowOptions:18",
+    "class ApprovalWindowStartupCheck:66",
+    "record ApprovalDecidedNotice:79",
+    "interface IApprovalDecidedPublisher:93",
+    "class UnconfiguredApprovalDecidedPublisher:99",
+    "class ApprovalDecidedNotifier:111"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/RealWorkArtifactService.cs",
+   "sha": "f604d34cbeb1beea",
+   "lines": 334,
+   "symbols": [
+    "class ArtifactStatus:10",
+    "record ArtifactProposal:18",
+    "record ArtifactView:30",
+    "record ArtifactPayload:47",
+    "record ArtifactLockPayload:62",
+    "record ArtifactRefPayload:69",
+    "class RealWorkArtifactService:77"
    ]
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
-   "sha": "24073730f907f9b7",
-   "lines": 274,
+   "sha": "8dc895dda6c92dbc",
+   "lines": 293,
    "symbols": [
-    "class DecisionKinds:8",
-    "record DecisionView:19",
-    "record ArtifactDecisionState:34",
-    "interface IDecisionSpaceVersions:45",
-    "class WorkspaceDecisionSpaceVersions:49",
-    "class RealWorkDecisionService:56"
+    "class DecisionKinds:9",
+    "record DecisionView:20",
+    "record ArtifactDecisionState:35",
+    "interface IDecisionSpaceVersions:46",
+    "class WorkspaceDecisionSpaceVersions:50",
+    "class RealWorkDecisionService:57"
    ]
   },
   {
@@ -2746,17 +3066,33 @@
    ]
   },
   {
-   "path": "src/business-platform/Services/RealWork/RealWorkTimelineService.cs",
-   "sha": "6b543a3af8c7969c",
-   "lines": 359,
+   "path": "src/business-platform/Services/RealWork/RealWorkSentences.cs",
+   "sha": "ef041c4697dc0864",
+   "lines": 62,
    "symbols": [
-    "class TimelineStates:11",
-    "class TimelineReasons:40",
-    "record TimelineEventInput:63",
-    "record TimelineEventView:77",
-    "record TimelineWorkItemView:92",
-    "record TimelineView:101",
-    "class RealWorkTimelineService:108"
+    "class RealWorkSentences:10"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/RealWorkTimelineService.cs",
+   "sha": "5ac886e9562b2bb2",
+   "lines": 394,
+   "symbols": [
+    "class TimelineStates:12",
+    "class TimelineReasons:41",
+    "record TimelineEventInput:68",
+    "record TimelineEventView:82",
+    "record TimelineWorkItemView:97",
+    "record TimelineView:106",
+    "class RealWorkTimelineService:113"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/RealWorkWithdrawalService.cs",
+   "sha": "4c413f1ae248907c",
+   "lines": 42,
+   "symbols": [
+    "class RealWorkWithdrawalService:13"
    ]
   },
   {
@@ -2887,17 +3223,17 @@
   },
   {
    "path": "src/business-platform/Services/SocialConnectionService.cs",
-   "sha": "084a2a83212db9f9",
-   "lines": 1221,
+   "sha": "1c0e946f81f8bafc",
+   "lines": 1246,
    "symbols": [
-    "record SocialPlatformView:12",
-    "record SocialPostView:21",
-    "record SocialTestResult:32",
-    "record SocialSnapshotView:40",
-    "enum SocialCheckOutcome:47",
-    "record SocialCheckResult:57",
-    "interface ISocialConnectionService:64",
-    "class SocialConnectionService:124"
+    "record SocialPlatformView:14",
+    "record SocialPostView:23",
+    "record SocialTestResult:34",
+    "record SocialSnapshotView:42",
+    "enum SocialCheckOutcome:49",
+    "record SocialCheckResult:59",
+    "interface ISocialConnectionService:66",
+    "class SocialConnectionService:126"
    ]
   },
   {
@@ -4058,10 +4394,10 @@
   },
   {
    "path": "tests/business-platform.Tests/AlertPolicyTests.cs",
-   "sha": "c7e7cd102495767f",
-   "lines": 251,
+   "sha": "6a39dec633cfc6b8",
+   "lines": 371,
    "symbols": [
-    "class AlertPolicyTests:9"
+    "class AlertPolicyTests:10"
    ]
   },
   {
@@ -4542,6 +4878,14 @@
    "lines": 101,
    "symbols": [
     "class ProactiveClassificationTests:8"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/ConversationWhatsAppFitness/WC213ConversationRoutingTests.cs",
+   "sha": "b5e8159cf7c76f6b",
+   "lines": 190,
+   "symbols": [
+    "class Wc213ConversationRoutingTests:12"
    ]
   },
   {
@@ -5220,10 +5564,10 @@
   },
   {
    "path": "tests/business-platform.Tests/InfrastructureWorkflowCoverageTests.cs",
-   "sha": "f888e376b873bf39",
-   "lines": 425,
+   "sha": "14683dd77987b778",
+   "lines": 525,
    "symbols": [
-    "class InfrastructureWorkflowCoverageTests:19"
+    "class InfrastructureWorkflowCoverageTests:20"
    ]
   },
   {
@@ -5634,18 +5978,18 @@
   },
   {
    "path": "tests/business-platform.Tests/ProviderConnectionHttpTests.cs",
-   "sha": "0bcd26890e16dff5",
-   "lines": 570,
+   "sha": "16776915de23acb2",
+   "lines": 687,
    "symbols": [
     "class MetaGraphClientTests:20",
-    "class ProviderConnectionsControllerTests:211",
-    "class ProviderCredentialResolverTests:504"
+    "class ProviderConnectionsControllerTests:328",
+    "class ProviderCredentialResolverTests:621"
    ]
   },
   {
    "path": "tests/business-platform.Tests/ProviderConnectionServiceTests.cs",
-   "sha": "355467b12e2f03be",
-   "lines": 652,
+   "sha": "8f321fda5cae2ffa",
+   "lines": 653,
    "symbols": [
     "class ProviderConnectionServiceFixture:15",
     "class ProviderConnectionServiceTests:36"
@@ -5718,8 +6062,8 @@
   },
   {
    "path": "tests/business-platform.Tests/ProviderRegistryDatabase.cs",
-   "sha": "d53ee2dd5739cdda",
-   "lines": 81,
+   "sha": "45e47c7da32de77b",
+   "lines": 87,
    "symbols": [
     "class ProviderRegistryDatabase:12"
    ]
@@ -5734,11 +6078,11 @@
   },
   {
    "path": "tests/business-platform.Tests/RealWorkControllerTests.cs",
-   "sha": "210eb1572d257a98",
-   "lines": 366,
+   "sha": "05f5b6b11aa6b5c7",
+   "lines": 406,
    "symbols": [
-    "class RealWorkIngestControllerTests:22",
-    "class RealWorkControllerTests:283"
+    "class RealWorkIngestControllerTests:23",
+    "class RealWorkControllerTests:284"
    ]
   },
   {
@@ -5911,7 +6255,7 @@
   },
   {
    "path": "tests/business-platform.Tests/SocialConnectionServiceTests.cs",
-   "sha": "f062aac7373aed0c",
+   "sha": "916326a62b369671",
    "lines": 1611,
    "symbols": [
     "class SocialConnectionServiceTests:16"
@@ -5919,16 +6263,16 @@
   },
   {
    "path": "tests/business-platform.Tests/SocialProviderClientTests.cs",
-   "sha": "2abcba047bf54b5d",
-   "lines": 804,
+   "sha": "f4ece5afae053f9a",
+   "lines": 1090,
    "symbols": [
     "class ScriptedProvider:15",
     "record Seen:17",
-    "class YouTubeApiClientTests:47",
-    "class LinkedInApiClientTests:311",
-    "class LinkedInAdapterTests:456",
-    "class MetaSocialReadTests:596",
-    "class SocialPlatformFoundationTests:742"
+    "class YouTubeApiClientTests:56",
+    "class LinkedInApiClientTests:379",
+    "class LinkedInAdapterTests:573",
+    "class MetaSocialReadTests:764",
+    "class SocialPlatformFoundationTests:1003"
    ]
   },
   {
@@ -6195,6 +6539,91 @@
    "lines": 512,
    "symbols": [
     "class WC212ObservationPostgresTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213ApprovalCoreTests.cs",
+   "sha": "c1df3c41da829436",
+   "lines": 451,
+   "symbols": [
+    "class WC213ApprovalCoreTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213ConnectionsTests.cs",
+   "sha": "55e57be3cf5009cf",
+   "lines": 973,
+   "symbols": [
+    "class Wc213FixedClock:25",
+    "class WC213ConnectionHealthTests:30",
+    "class WC213ConnectionFactsTests:70",
+    "class WC213RelationshipConnectionsControllerTests:279",
+    "class WC213TerminationPurgeTests:411",
+    "class WC213ConnectionEventsPostgresTests:550"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213ContextReadTests.cs",
+   "sha": "54cb52663075bf2f",
+   "lines": 448,
+   "symbols": [
+    "class Wc213FakeObserved:10",
+    "class WC213ContextReadTests:22"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213GraphVersionTestHost.cs",
+   "sha": "e9584b3db2e5b865",
+   "lines": 23,
+   "symbols": [
+    "class Wc213GraphVersionTestHost:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213LedgerTests.cs",
+   "sha": "50c154ad3de32e5b",
+   "lines": 735,
+   "symbols": [
+    "class WC213LedgerTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs",
+   "sha": "73f18ccfbc624dc4",
+   "lines": 338,
+   "symbols": [
+    "class WC213MemoryAndLoopExitTests:21"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213MemoryPostgresTests.cs",
+   "sha": "9a6e4c207ffffdc3",
+   "lines": 641,
+   "symbols": [
+    "class WC213MemoryDatabase:17",
+    "class WC213MemoryPostgresTests:97"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213OwnerAlertTests.cs",
+   "sha": "444cf42c76567822",
+   "lines": 710,
+   "symbols": [
+    "class WC213AlertBodyComposerTests:22",
+    "class WC213DeclaredAlertServiceTests:152",
+    "class WC213AlertDeclareControllerTests:460"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/WC213ProposalGovernanceTests.cs",
+   "sha": "fa42b6159b733cb8",
+   "lines": 404,
+   "symbols": [
+    "class Wc213Fixtures:16",
+    "class Wc213RecordingDenials:32",
+    "class Wc213Rig:46",
+    "class WC213ProposalGovernanceTests:115",
+    "class WC213ProposalPostgresTests:357"
    ]
   },
   {

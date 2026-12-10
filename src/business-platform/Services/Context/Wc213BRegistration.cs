@@ -1,0 +1,45 @@
+// Implements: architecture/reference/components/dma-group-bl-context-and-ledger-build-pack.md §7 (classes and files) and §12 (rollout: switches off by default)
+// Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R027, WC213-R028, WC213-R034, WC213-R044
+// Constitutional basis: C-023, C-059, C-062, C-063
+
+using Waooaw.BusinessPlatform.Services.Ledger;
+
+namespace Waooaw.BusinessPlatform.Services.Context;
+
+public static class Wc213BRegistration
+{
+    /// <summary>
+    /// Registers the context read, the improvement ledger, the proposal rules and the retention job. Nothing changes for a caller until
+    /// SkillEngine:ContextReadEnabled or SkillEngine:ImprovementLedgerEnabled is true.
+    /// </summary>
+    public static IServiceCollection AddWc213B(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        var connection =
+            configuration.GetConnectionString("EmploymentRelationship")
+            ?? configuration.GetConnectionString("DefaultConnection")
+            ?? "Host=localhost;Database=waooaw_bp;Username=business_app;";
+        services.AddSingleton<IContextFactStore>(_ => new PostgresContextFactStore(connection));
+        services.AddSingleton<IObservationFactSource>(_ => new PostgresObservationFactSource(
+            connection
+        ));
+        services.AddSingleton<ILedgerStore>(_ => new PostgresLedgerStore(connection));
+        services.AddSingleton<IScopeDenialLog, LoggerScopeDenialLog>();
+        services.AddSingleton<ContextFactWriter>();
+        services.AddScoped<ContextReadService>();
+        services.AddScoped<IGoalBaselineSource, OperationGoalBaselineSource>();
+        services.AddScoped<ImprovementLedgerService>();
+        services.AddScoped<ResultEventPublisher>();
+        services.AddScoped<BenchmarkService>();
+        services.AddScoped<IProposalGovernance, ConfiguredProposalGovernance>();
+        services.AddSingleton<MemoryWorkloadAuthority>();
+        services.AddSingleton(provider => new PostgresMemoryRetention(
+            connection,
+            provider.GetRequiredService<TimeProvider>()
+        ));
+        services.AddHostedService<MemoryRetentionHostedService>();
+        return services;
+    }
+}

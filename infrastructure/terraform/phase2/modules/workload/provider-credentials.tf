@@ -44,18 +44,21 @@ locals {
     "ai-runtime"        = "PROVIDER_CREDENTIALS_MANAGED_IDENTITY_CLIENT_ID"
   }
   provider_credentials_runtime = {
-    "business-platform" = {
-      ProviderCredentials__VaultUrl = local.wid_vault_url
-      # WC-149: customer account connections (Meta) reuse the vault and identity under the customer-connection- prefix.
-      ProviderConnections__VaultUrl                = local.wid_vault_url
-      ProviderConnections__ManagedIdentityClientId = azurerm_user_assigned_identity.member["business-platform"].client_id
-      ProviderConnections__Meta__GraphVersion      = "v21.0"
-      ProviderConnections__Meta__RedirectUri       = "${local.service_urls.web}/api/provider-connections/meta/callback"
-      # WC-199: YouTube Connect needs its redirect address and is offered only when the Founder has recorded Google's app
-      # verification (R016). Demo records it so the Founder's test channel can connect; no other environment offers it yet.
-      ProviderConnections__YouTube__RedirectUri          = "${local.service_urls.web}/api/provider-connections/youtube/callback"
-      ProviderConnections__YouTube__VerificationRecorded = var.environment == "demo" ? "true" : "false"
-    }
+    "business-platform" = merge(
+      {
+        ProviderCredentials__VaultUrl = local.wid_vault_url
+        # WC-149: customer account connections (Meta) reuse the vault and identity under the customer-connection- prefix.
+        ProviderConnections__VaultUrl                = local.wid_vault_url
+        ProviderConnections__ManagedIdentityClientId = azurerm_user_assigned_identity.member["business-platform"].client_id
+        ProviderConnections__Meta__RedirectUri       = "${local.service_urls.web}/api/provider-connections/meta/callback"
+        # WC-199: YouTube Connect needs its redirect address and is offered only when the Founder has recorded Google's app
+        # verification (R016). Demo records it so the Founder's test channel can connect; no other environment offers it yet.
+        ProviderConnections__YouTube__RedirectUri          = "${local.service_urls.web}/api/provider-connections/youtube/callback"
+        ProviderConnections__YouTube__VerificationRecorded = var.environment == "demo" ? "true" : "false"
+      },
+      # WC-213 (GVM-R003): the Graph version is the per-environment setting graph_api_version; no version is named here.
+      var.feature_settings.graph_api_version == null ? {} : { ProviderConnections__Meta__GraphVersion = var.feature_settings.graph_api_version }
+    )
     "ai-runtime" = {
       PROVIDER_CREDENTIALS_VAULT_URL = local.wid_vault_url
     }

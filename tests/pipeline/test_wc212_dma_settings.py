@@ -27,6 +27,7 @@ ENVIRONMENT_ROOTS = ("demo", "uat", "prod")
 # Launch defaults of the packs; every other key is false or an empty list.
 LAUNCH_DEFAULTS = {
     "dma_approval_window_hours": 24,
+    "dma_approval_long_window_hours": 72,
     "dma_daily_cap_instagram": 2,
     "dma_daily_cap_facebook": 1,
     "dma_publish_quiet_window": "22:00-08:00",
@@ -117,9 +118,16 @@ def test_every_dma_key_reaches_a_service_through_a_runtime_map() -> None:
 
 
 def test_no_key_is_enabled_by_the_machinery_itself() -> None:
-    """UAT and Production settings stay {} and Demo carries no DMA value until the Founder authorizes one in a pull request."""
+    """Demo, UAT and Production carry no DMA value until the Founder authorizes one in a pull request.
+
+    WC-213 adds the one required non-DMA key, graph_api_version, to every environment (Founder direction 2026-12-10).
+    """
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())
+        assert not [key for key in settings.get("feature_settings", {}) if key.startswith("dma_")], environment
     for environment in ("uat", "prod"):
-        assert json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text()) == {}
+        settings = json.loads((ROOT / f"infrastructure/platform-settings/{environment}.json").read_text())
+        assert settings == {"feature_settings": {"graph_api_version": settings["feature_settings"]["graph_api_version"]}}
     demo = json.loads((ROOT / "infrastructure/platform-settings/demo.json").read_text())
     assert not [key for key in demo.get("feature_settings", {}) if key.startswith("dma_")]
     for environment in ENVIRONMENT_ROOTS:

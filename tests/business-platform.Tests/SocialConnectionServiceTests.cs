@@ -76,7 +76,7 @@ public sealed class SocialConnectionServiceTests(ProviderConnectionServiceFixtur
             _vault,
             new FakeResolver(),
             _meta,
-            new MetaConnectionOptions(),
+            new MetaConnectionOptions { GraphVersion = "v99.0" },
             TimeProvider.System,
             new NullLogger<ProviderConnectionService>()
         );

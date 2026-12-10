@@ -14,7 +14,14 @@ namespace Waooaw.BusinessPlatform.Tests;
 /// <summary>Stands in for a provider over HTTP: records what was sent and answers from a function.</summary>
 internal sealed class ScriptedProvider : HttpMessageHandler
 {
-    public sealed record Seen(HttpMethod Method, Uri Uri, string? Bearer, string? ApiKey, string Body, bool RestLi);
+    public sealed record Seen(
+        HttpMethod Method,
+        Uri Uri,
+        string? Bearer,
+        string? ApiKey,
+        string Body,
+        bool RestLi
+    );
 
     public List<Seen> Requests { get; } = [];
     public Func<Seen, HttpResponseMessage> Respond { get; set; } = _ => new(HttpStatusCode.OK);
@@ -32,7 +39,9 @@ internal sealed class ScriptedProvider : HttpMessageHandler
             request.RequestUri!,
             request.Headers.Authorization?.ToString(),
             request.Headers.TryGetValues("x-goog-api-key", out var keys) ? keys.Single() : null,
-            request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken),
+            request.Content is null
+                ? ""
+                : await request.Content.ReadAsStringAsync(cancellationToken),
             request.Headers.Contains("X-Restli-Protocol-Version")
         );
         Requests.Add(seen);
@@ -57,9 +66,11 @@ public sealed class YouTubeApiClientTests
     [Fact]
     public async Task TheCodeExchangeSendsTheSecretInTheBodyAndReturnsBothTokens()
     {
-        _provider.Respond = _ => ScriptedProvider.Ok("""{"access_token":"acc","refresh_token":"ref"}""");
+        _provider.Respond = _ =>
+            ScriptedProvider.Ok("""{"access_token":"acc","refresh_token":"ref"}""");
 
-        var tokens = await Client().ExchangeCodeAsync("client", "the-secret", "https://app.test/cb", "the-code", default);
+        var tokens = await Client()
+            .ExchangeCodeAsync("client", "the-secret", "https://app.test/cb", "the-code", default);
 
         tokens.AccessToken.Should().Be("acc");
         tokens.RefreshToken.Should().Be("ref");
@@ -75,7 +86,8 @@ public sealed class YouTubeApiClientTests
     {
         _provider.Respond = _ => ScriptedProvider.Ok("""{"access_token":"acc"}""");
 
-        var tokens = await Client().ExchangeCodeAsync("c", "s", "https://app.test/cb", "code", default);
+        var tokens = await Client()
+            .ExchangeCodeAsync("c", "s", "https://app.test/cb", "code", default);
 
         tokens.RefreshToken.Should().BeNull();
     }
@@ -85,7 +97,9 @@ public sealed class YouTubeApiClientTests
     {
         _provider.Respond = _ => ScriptedProvider.Ok("""{"access_token":"fresh"}""");
 
-        (await Client().RefreshAccessTokenAsync("c", "s", "refresh-1", default)).Should().Be("fresh");
+        (await Client().RefreshAccessTokenAsync("c", "s", "refresh-1", default))
+            .Should()
+            .Be("fresh");
 
         _provider.Requests.Single().Body.Should().Contain("grant_type=refresh_token");
     }
@@ -122,7 +136,9 @@ public sealed class YouTubeApiClientTests
     {
         _provider.Respond = _ => ScriptedProvider.Ok(body);
 
-        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default));
+        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() =>
+            Client().GetOwnChannelAsync("a", default)
+        );
 
         failure.Failure.Should().Be(YouTubeFailure.NoChannel);
     }
@@ -130,9 +146,12 @@ public sealed class YouTubeApiClientTests
     [Fact]
     public async Task AChannelMissingItsTitleOrUploadsListIsRefused()
     {
-        _provider.Respond = _ => ScriptedProvider.Ok("""{"items":[{"id":"UCacme","snippet":{"title":"Acme"}}]}""");
+        _provider.Respond = _ =>
+            ScriptedProvider.Ok("""{"items":[{"id":"UCacme","snippet":{"title":"Acme"}}]}""");
 
-        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default));
+        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() =>
+            Client().GetOwnChannelAsync("a", default)
+        );
 
         failure.Failure.Should().Be(YouTubeFailure.Rejected);
     }
@@ -145,11 +164,17 @@ public sealed class YouTubeApiClientTests
     [InlineData(400, """{"error":"invalid_token"}""", YouTubeFailure.AuthRejected)]
     [InlineData(403, """{"error":"quotaExceeded"}""", YouTubeFailure.Rejected)]
     [InlineData(403, """{"error":{"message":"leak"}}""", YouTubeFailure.Rejected)]
-    public async Task GoogleErrorsAreClassifiedWithoutCopyingTheirText(int status, string body, YouTubeFailure expected)
+    public async Task GoogleErrorsAreClassifiedWithoutCopyingTheirText(
+        int status,
+        string body,
+        YouTubeFailure expected
+    )
     {
         _provider.Respond = _ => ScriptedProvider.Json((HttpStatusCode)status, body);
 
-        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default));
+        var failure = await Assert.ThrowsAsync<YouTubeApiException>(() =>
+            Client().GetOwnChannelAsync("a", default)
+        );
 
         failure.Failure.Should().Be(expected);
         failure.Message.Should().NotContain("leak").And.NotContain("quota");
@@ -159,18 +184,30 @@ public sealed class YouTubeApiClientTests
     public async Task ANetworkFailureIsUnavailableAndAHugeResponseIsRefused()
     {
         _provider.Throw = new HttpRequestException("down");
-        (await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default)))
-            .Failure.Should().Be(YouTubeFailure.Unavailable);
+        (
+            await Assert.ThrowsAsync<YouTubeApiException>(() =>
+                Client().GetOwnChannelAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(YouTubeFailure.Unavailable);
 
         _provider.Throw = null;
         _provider.Respond = _ => ScriptedProvider.Ok(new string('a', 600_000));
-        (await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default)))
-            .Failure.Should().Be(YouTubeFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<YouTubeApiException>(() =>
+                Client().GetOwnChannelAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(YouTubeFailure.Rejected);
     }
 
     private HttpResponseMessage VideoRoute(ScriptedProvider.Seen seen) =>
         seen.Uri.AbsolutePath.EndsWith("playlistItems")
-            ? ScriptedProvider.Ok("""{"items":[{"contentDetails":{"videoId":"v1"}},{"contentDetails":{"videoId":"v2"}},{"contentDetails":{}},{"contentDetails":{"videoId":"bad id!"}}]}""")
+            ? ScriptedProvider.Ok(
+                """{"items":[{"contentDetails":{"videoId":"v1"}},{"contentDetails":{"videoId":"v2"}},{"contentDetails":{}},{"contentDetails":{"videoId":"bad id!"}}]}"""
+            )
             : ScriptedProvider.Ok(
                 """
                 {"items":[
@@ -195,7 +232,9 @@ public sealed class YouTubeApiClientTests
         videos[0].Comments.Should().BeNull();
         videos[1].Views.Should().BeNull();
         videos[1].PublishedAt.Should().NotBeNull();
-        _provider.Requests.Should().OnlyContain(r => r.Bearer == "Bearer access-1" && r.ApiKey == null);
+        _provider
+            .Requests.Should()
+            .OnlyContain(r => r.Bearer == "Bearer access-1" && r.ApiKey == null);
         _provider.Requests[1].Uri.ToString().Should().Contain("id=v1,v2").And.NotContain("bad");
     }
 
@@ -239,9 +278,11 @@ public sealed class YouTubeApiClientTests
         _provider.Requests.Single().Uri.AbsolutePath.Should().Be("/revoke");
         _provider.Requests.Single().Body.Should().Contain("token=refresh-1");
 
-        _provider.Respond = _ => ScriptedProvider.Json(HttpStatusCode.BadRequest, """{"error":"invalid_token"}""");
+        _provider.Respond = _ =>
+            ScriptedProvider.Json(HttpStatusCode.BadRequest, """{"error":"invalid_token"}""");
         (await Assert.ThrowsAsync<YouTubeApiException>(() => Client().RevokeAsync("x", default)))
-            .Failure.Should().Be(YouTubeFailure.AuthRejected);
+            .Failure.Should()
+            .Be(YouTubeFailure.AuthRejected);
     }
 
     [Fact]
@@ -249,32 +290,52 @@ public sealed class YouTubeApiClientTests
     {
         _provider.Respond = _ => ScriptedProvider.Ok("[1,2]");
 
-        (await Assert.ThrowsAsync<YouTubeApiException>(() => Client().GetOwnChannelAsync("a", default)))
-            .Failure.Should().Be(YouTubeFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<YouTubeApiException>(() =>
+                Client().GetOwnChannelAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(YouTubeFailure.Rejected);
     }
 
     [Fact]
     public void TheOptionsBuildTheConsentAddressAndOnlyTrustAWellFormedRedirect()
     {
-        var options = new YouTubeConnectionOptions { RedirectUri = "https://app.test/api/provider-connections/youtube/callback" };
+        var options = new YouTubeConnectionOptions
+        {
+            RedirectUri = "https://app.test/api/provider-connections/youtube/callback",
+        };
 
         var url = options.AuthorizationUrl("client-1", "state-1").ToString();
 
-        url.Should().StartWith("https://accounts.google.com/o/oauth2/v2/auth?")
+        url.Should()
+            .StartWith("https://accounts.google.com/o/oauth2/v2/auth?")
             .And.Contain("access_type=offline")
             .And.Contain("include_granted_scopes=true")
             .And.Contain("state=state-1");
-        new YouTubeConnectionOptions { RedirectUri = "http://app.test/cb" }.RedirectUriValue.Should().BeNull();
-        new YouTubeConnectionOptions { RedirectUri = "http://localhost:3000/cb" }.RedirectUriValue.Should().NotBeNull();
+        new YouTubeConnectionOptions { RedirectUri = "http://app.test/cb" }
+            .RedirectUriValue.Should()
+            .BeNull();
+        new YouTubeConnectionOptions { RedirectUri = "http://localhost:3000/cb" }
+            .RedirectUriValue.Should()
+            .NotBeNull();
         YouTubeConnectionOptions
-            .From(new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ProviderConnections:YouTube:VerificationRecorded"] = "true",
-                    ["ProviderConnections:YouTube:RedirectUri"] = " https://app.test/cb ",
-                })
-                .Build())
-            .Should().Match<YouTubeConnectionOptions>(o => o.VerificationRecorded && o.RedirectUri == "https://app.test/cb");
+            .From(
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["ProviderConnections:YouTube:VerificationRecorded"] = "true",
+                            ["ProviderConnections:YouTube:RedirectUri"] = " https://app.test/cb ",
+                        }
+                    )
+                    .Build()
+            )
+            .Should()
+            .Match<YouTubeConnectionOptions>(o =>
+                o.VerificationRecorded && o.RedirectUri == "https://app.test/cb"
+            );
     }
 
     [Theory]
@@ -283,7 +344,10 @@ public sealed class YouTubeApiClientTests
     [InlineData("youtube.com/channel/UCsyntheticchannel0000001", "id=UCsyntheticchannel0000001")]
     [InlineData("UCsyntheticchannel0000001", "id=UCsyntheticchannel0000001")]
     [InlineData("https://www.youtube.com/user/acmebakery", "forUsername=acmebakery")]
-    public async Task PublicChannelReferencesInEveryShapeAreResolvedWithTheKeyInAHeader(string reference, string expected)
+    public async Task PublicChannelReferencesInEveryShapeAreResolvedWithTheKeyInAHeader(
+        string reference,
+        string expected
+    )
     {
         _provider.Respond = _ => ScriptedProvider.Ok(Channel);
 
@@ -301,9 +365,13 @@ public sealed class YouTubeApiClientTests
     [InlineData("https://www.youtube.com/user/bad name")]
     [InlineData("not a channel at all")]
     [InlineData("")]
-    public async Task APublicChannelReferenceThatIsNotAChannelIsRefusedBeforeAnyCall(string reference)
+    public async Task APublicChannelReferenceThatIsNotAChannelIsRefusedBeforeAnyCall(
+        string reference
+    )
     {
-        await Assert.ThrowsAsync<YouTubeApiException>(() => Client().FindPublicChannelAsync("k", reference, default));
+        await Assert.ThrowsAsync<YouTubeApiException>(() =>
+            Client().FindPublicChannelAsync("k", reference, default)
+        );
 
         _provider.Requests.Should().BeEmpty();
     }
@@ -318,9 +386,13 @@ public sealed class LinkedInApiClientTests
     [Fact]
     public async Task TheCodeExchangeReturnsTokensWithTheirLifetimeAndKeepsSecretsOutOfTheUrl()
     {
-        _provider.Respond = _ => ScriptedProvider.Ok("""{"access_token":"acc","refresh_token":"ref","expires_in":5184000}""");
+        _provider.Respond = _ =>
+            ScriptedProvider.Ok(
+                """{"access_token":"acc","refresh_token":"ref","expires_in":5184000}"""
+            );
 
-        var tokens = await Client().ExchangeCodeAsync("client", "the-secret", "https://app.test/cb", "the-code", default);
+        var tokens = await Client()
+            .ExchangeCodeAsync("client", "the-secret", "https://app.test/cb", "the-code", default);
 
         tokens.AccessToken.Should().Be("acc");
         tokens.RefreshToken.Should().Be("ref");
@@ -341,7 +413,11 @@ public sealed class LinkedInApiClientTests
 
         tokens.ExpiresInSeconds.Should().Be(0);
         tokens.RefreshToken.Should().BeNull();
-        _provider.Requests.Single().Body.Should().Contain("grant_type=refresh_token").And.Contain("ref-1");
+        _provider
+            .Requests.Single()
+            .Body.Should()
+            .Contain("grant_type=refresh_token")
+            .And.Contain("ref-1");
     }
 
     [Fact]
@@ -349,8 +425,13 @@ public sealed class LinkedInApiClientTests
     {
         _provider.Respond = _ => ScriptedProvider.Ok("""{"expires_in":10}""");
 
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().RefreshAsync("c", "s", "r", default)))
-            .Failure.Should().Be(SocialFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().RefreshAsync("c", "s", "r", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Rejected);
     }
 
     [Fact]
@@ -365,14 +446,20 @@ public sealed class LinkedInApiClientTests
         (await Client().GetMemberAsync("acc", default)).Name.Should().Be("LinkedIn member");
 
         _provider.Respond = _ => ScriptedProvider.Ok("""{"name":"No id"}""");
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().GetMemberAsync("acc", default)))
-            .Failure.Should().Be(SocialFailure.NoAccount);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().GetMemberAsync("acc", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NoAccount);
     }
 
     [Fact]
     public async Task APostIsSharedAsThePublicMemberWithTheRestLiHeaderAndTheBearerToken()
     {
-        _provider.Respond = _ => ScriptedProvider.Json(HttpStatusCode.Created, """{"id":"urn:li:share:77"}""");
+        _provider.Respond = _ =>
+            ScriptedProvider.Json(HttpStatusCode.Created, """{"id":"urn:li:share:77"}""");
 
         var id = await Client().CreatePostAsync("acc", "abc123", "Hello \"world\"", default);
 
@@ -384,8 +471,7 @@ public sealed class LinkedInApiClientTests
         using var body = JsonDocument.Parse(sent.Body);
         body.RootElement.GetProperty("author").GetString().Should().Be("urn:li:person:abc123");
         body.RootElement.GetProperty("lifecycleState").GetString().Should().Be("PUBLISHED");
-        body.RootElement
-            .GetProperty("specificContent")
+        body.RootElement.GetProperty("specificContent")
             .GetProperty("com.linkedin.ugc.ShareContent")
             .GetProperty("shareCommentary")
             .GetProperty("text")
@@ -398,12 +484,22 @@ public sealed class LinkedInApiClientTests
     public async Task APostWithoutAnIdOrForAnUnsafeMemberIdIsRefusedBeforeSending()
     {
         _provider.Respond = _ => ScriptedProvider.Ok("""{"ok":true}""");
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().CreatePostAsync("a", "abc", "t", default)))
-            .Failure.Should().Be(SocialFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().CreatePostAsync("a", "abc", "t", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Rejected);
 
         _provider.Requests.Clear();
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().CreatePostAsync("a", "../x", "t", default)))
-            .Failure.Should().Be(SocialFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().CreatePostAsync("a", "../x", "t", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Rejected);
         _provider.Requests.Should().BeEmpty();
     }
 
@@ -426,11 +522,17 @@ public sealed class LinkedInApiClientTests
     [InlineData(400, """{"error":"unauthorized_client"}""", SocialFailure.AuthRejected)]
     [InlineData(429, """{"error":"throttled"}""", SocialFailure.Rejected)]
     [InlineData(403, "not json", SocialFailure.Rejected)]
-    public async Task LinkedInErrorsAreClassifiedWithoutCopyingTheirText(int status, string body, SocialFailure expected)
+    public async Task LinkedInErrorsAreClassifiedWithoutCopyingTheirText(
+        int status,
+        string body,
+        SocialFailure expected
+    )
     {
         _provider.Respond = _ => ScriptedProvider.Json((HttpStatusCode)status, body);
 
-        var failure = await Assert.ThrowsAsync<SocialPlatformException>(() => Client().GetMemberAsync("a", default));
+        var failure = await Assert.ThrowsAsync<SocialPlatformException>(() =>
+            Client().GetMemberAsync("a", default)
+        );
 
         failure.Failure.Should().Be(expected);
         failure.Message.Should().NotContain("throttled");
@@ -440,17 +542,32 @@ public sealed class LinkedInApiClientTests
     public async Task ANetworkFailureAHugeResponseAndAnInvalidSuccessBodyAreHandled()
     {
         _provider.Throw = new HttpRequestException("down");
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().GetMemberAsync("a", default)))
-            .Failure.Should().Be(SocialFailure.Unavailable);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().GetMemberAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Unavailable);
 
         _provider.Throw = null;
         _provider.Respond = _ => ScriptedProvider.Ok(new string('a', 300_000));
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().GetMemberAsync("a", default)))
-            .Failure.Should().Be(SocialFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().GetMemberAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Rejected);
 
         _provider.Respond = _ => ScriptedProvider.Ok("[]");
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Client().GetMemberAsync("a", default)))
-            .Failure.Should().Be(SocialFailure.Rejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Client().GetMemberAsync("a", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Rejected);
     }
 }
 
@@ -459,19 +576,26 @@ public sealed class LinkedInAdapterTests
     private static readonly SocialApp App = new("client-1", "secret-1");
     private readonly FakeLinkedInClient _client = new();
 
-    private LinkedInAdapter Adapter(bool offered = true, string redirect = "https://app.test/api/provider-connections/linkedin/callback") =>
-        new(_client, new LinkedInConnectionOptions { Offered = offered, RedirectUri = redirect });
+    private LinkedInAdapter Adapter(
+        bool offered = true,
+        string redirect = "https://app.test/api/provider-connections/linkedin/callback"
+    ) => new(_client, new LinkedInConnectionOptions { Offered = offered, RedirectUri = redirect });
 
     [Fact]
     public void TheConsentAddressNamesTheScopesTheStateAndTheRedirect()
     {
         var url = Adapter().AuthorizationUrl(App, "state-1").ToString();
 
-        url.Should().StartWith("https://www.linkedin.com/oauth/v2/authorization?")
-            .And.Contain("client_id=client-1").And.Contain("state=state-1").And.Contain("w_member_social");
+        url.Should()
+            .StartWith("https://www.linkedin.com/oauth/v2/authorization?")
+            .And.Contain("client_id=client-1")
+            .And.Contain("state=state-1")
+            .And.Contain("w_member_social");
         url.Should().NotContain("secret-1");
-        Assert.Throws<SocialPlatformException>(() => Adapter(redirect: "").AuthorizationUrl(App, "s"))
-            .Failure.Should().Be(SocialFailure.NotConfigured);
+        Assert
+            .Throws<SocialPlatformException>(() => Adapter(redirect: "").AuthorizationUrl(App, "s"))
+            .Failure.Should()
+            .Be(SocialFailure.NotConfigured);
     }
 
     [Fact]
@@ -480,14 +604,25 @@ public sealed class LinkedInAdapterTests
         Adapter(offered: false).Offered.Should().BeFalse();
         var adapter = Adapter();
         adapter.Offered.Should().BeTrue();
-        adapter.Capabilities.Should().Contain(SocialCapability.Publish).And.NotContain(SocialCapability.ReadPosts);
+        adapter
+            .Capabilities.Should()
+            .Contain(SocialCapability.Publish)
+            .And.NotContain(SocialCapability.ReadPosts);
         adapter.Scopes.Should().Contain("w_member_social");
         adapter.DailyCallBudget.Should().BeGreaterThan(0);
         LinkedInConnectionOptions
-            .From(new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?> { ["ProviderConnections:LinkedIn:Offered"] = "true" })
-                .Build())
-            .Offered.Should().BeTrue();
+            .From(
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["ProviderConnections:LinkedIn:Offered"] = "true",
+                        }
+                    )
+                    .Build()
+            )
+            .Offered.Should()
+            .BeTrue();
     }
 
     [Fact]
@@ -499,8 +634,13 @@ public sealed class LinkedInAdapterTests
         grant.ExpiresAt.Should().NotBeNull();
         grant.Credential.Should().Contain("access-1").And.Contain("refresh-1");
         grant.ToString().Should().NotContain("access-1");
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => Adapter(redirect: "").ExchangeAsync(App, "c", default)))
-            .Failure.Should().Be(SocialFailure.NotConfigured);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Adapter(redirect: "").ExchangeAsync(App, "c", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NotConfigured);
     }
 
     [Fact]
@@ -513,16 +653,25 @@ public sealed class LinkedInAdapterTests
 
         id.Should().Be("urn:li:share:1");
         _client.PostedWith.Should().Be(("access-1", "member-1", "Hello"));
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => adapter.PublishAsync(App, "not json", grant.Account, "Hello", default)))
-            .Failure.Should().Be(SocialFailure.AuthRejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                adapter.PublishAsync(App, "not json", grant.Account, "Hello", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.AuthRejected);
     }
 
     [Fact]
     public async Task ReadingIsNotSupportedForLinkedIn()
     {
-        (await Assert.ThrowsAsync<SocialPlatformException>(() =>
-            Adapter().ReadLatestAsync(App, "{}", new SocialAccount("m", "n"), 10, default)))
-            .Failure.Should().Be(SocialFailure.NotSupported);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                Adapter().ReadLatestAsync(App, "{}", new SocialAccount("m", "n"), 10, default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NotSupported);
     }
 
     [Fact]
@@ -569,22 +718,41 @@ public sealed class LinkedInAdapterTests
         public (string Access, string Member, string Text)? PostedWith { get; private set; }
         public List<string> Revoked { get; } = [];
 
-        public Task<LinkedInTokens> ExchangeCodeAsync(string clientId, string clientSecret, string redirectUri, string code, CancellationToken ct) =>
-            Task.FromResult(new LinkedInTokens("access-1", "refresh-1", ExpiresInSeconds));
+        public Task<LinkedInTokens> ExchangeCodeAsync(
+            string clientId,
+            string clientSecret,
+            string redirectUri,
+            string code,
+            CancellationToken ct
+        ) => Task.FromResult(new LinkedInTokens("access-1", "refresh-1", ExpiresInSeconds));
 
-        public Task<LinkedInTokens> RefreshAsync(string clientId, string clientSecret, string refreshToken, CancellationToken ct) =>
-            Task.FromResult(new LinkedInTokens("access-2", null, 60 * 24 * 3600));
+        public Task<LinkedInTokens> RefreshAsync(
+            string clientId,
+            string clientSecret,
+            string refreshToken,
+            CancellationToken ct
+        ) => Task.FromResult(new LinkedInTokens("access-2", null, 60 * 24 * 3600));
 
         public Task<LinkedInMember> GetMemberAsync(string accessToken, CancellationToken ct) =>
             Task.FromResult(new LinkedInMember("member-1", "Member One"));
 
-        public Task<string> CreatePostAsync(string accessToken, string memberId, string text, CancellationToken ct)
+        public Task<string> CreatePostAsync(
+            string accessToken,
+            string memberId,
+            string text,
+            CancellationToken ct
+        )
         {
             PostedWith = (accessToken, memberId, text);
             return Task.FromResult("urn:li:share:1");
         }
 
-        public Task RevokeAsync(string clientId, string clientSecret, string token, CancellationToken ct)
+        public Task RevokeAsync(
+            string clientId,
+            string clientSecret,
+            string token,
+            CancellationToken ct
+        )
         {
             if (RevokeFails)
                 throw new SocialPlatformException(SocialFailure.Unavailable);
@@ -599,10 +767,9 @@ public sealed class MetaSocialReadTests
     private readonly ScriptedProvider _provider = new();
 
     private MetaGraphClient Client() =>
-        new(new HttpClient(_provider), new MetaConnectionOptions { GraphVersion = "v21.0" });
+        new(new HttpClient(_provider), new MetaConnectionOptions { GraphVersion = "v99.0" });
 
-    private const string PagePosts =
-        """
+    private const string PagePosts = """
         {"data":[
           {"id":"100_1","message":"Our new menu\nCome and taste","created_time":"2026-12-01T10:00:00+0000","shares":{"count":2},"reactions":{"summary":{"total_count":7}},"comments":{"summary":{"total_count":3}}},
           {"id":"100_2","created_time":"not a date"},
@@ -618,11 +785,26 @@ public sealed class MetaSocialReadTests
         var posts = await Client().ReadPagePostsAsync("100", "page-token", 5, default);
 
         posts.Should().HaveCount(2);
-        posts[0].Should().Match<MetaPost>(p => p.Likes == 7 && p.Comments == 3 && p.Shares == 2 && p.CreatedAt != null);
-        posts[1].Should().Match<MetaPost>(p => p.Likes == null && p.Comments == null && p.Shares == null && p.CreatedAt == null && p.Text == "");
+        posts[0]
+            .Should()
+            .Match<MetaPost>(p =>
+                p.Likes == 7 && p.Comments == 3 && p.Shares == 2 && p.CreatedAt != null
+            );
+        posts[1]
+            .Should()
+            .Match<MetaPost>(p =>
+                p.Likes == null
+                && p.Comments == null
+                && p.Shares == null
+                && p.CreatedAt == null
+                && p.Text == ""
+            );
         var sent = _provider.Requests.Single();
         sent.Bearer.Should().Be("Bearer page-token");
-        sent.Uri.AbsoluteUri.Should().Contain("/100/posts").And.Contain("limit=5").And.NotContain("page-token");
+        sent.Uri.AbsoluteUri.Should()
+            .Contain("/100/posts")
+            .And.Contain("limit=5")
+            .And.NotContain("page-token");
     }
 
     [Fact]
@@ -632,9 +814,15 @@ public sealed class MetaSocialReadTests
         (await Client().ReadPagePostsAsync("100", "t", 5, default)).Should().BeEmpty();
 
         _provider.Requests.Clear();
-        await Assert.ThrowsAsync<MetaGraphException>(() => Client().ReadPagePostsAsync("../x", "t", 5, default));
-        await Assert.ThrowsAsync<MetaGraphException>(() => Client().ReadPagePostsAsync("100", "t", 0, default));
-        await Assert.ThrowsAsync<MetaGraphException>(() => Client().ReadPagePostsAsync("100", "t", 26, default));
+        await Assert.ThrowsAsync<MetaGraphException>(() =>
+            Client().ReadPagePostsAsync("../x", "t", 5, default)
+        );
+        await Assert.ThrowsAsync<MetaGraphException>(() =>
+            Client().ReadPagePostsAsync("100", "t", 0, default)
+        );
+        await Assert.ThrowsAsync<MetaGraphException>(() =>
+            Client().ReadPagePostsAsync("100", "t", 26, default)
+        );
         _provider.Requests.Should().BeEmpty();
     }
 
@@ -644,12 +832,18 @@ public sealed class MetaSocialReadTests
         _provider.Respond = seen =>
             seen.Uri.AbsolutePath.EndsWith("/100")
                 ? ScriptedProvider.Ok("""{"instagram_business_account":{"id":"900"}}""")
-                : ScriptedProvider.Ok("""{"data":[{"id":"900_1","caption":"Fresh bread","timestamp":"2026-12-01T10:00:00+00:00","like_count":12,"comments_count":4},{"id":"900_2"}]}""");
+                : ScriptedProvider.Ok(
+                    """{"data":[{"id":"900_1","caption":"Fresh bread","timestamp":"2026-12-01T10:00:00+00:00","like_count":12,"comments_count":4},{"id":"900_2"}]}"""
+                );
 
         var media = await Client().ReadInstagramMediaAsync("100", "page-token", 5, default);
 
         media.Should().HaveCount(2);
-        media[0].Should().Match<MetaPost>(p => p.Likes == 12 && p.Comments == 4 && p.Shares == null && p.Text == "Fresh bread");
+        media[0]
+            .Should()
+            .Match<MetaPost>(p =>
+                p.Likes == 12 && p.Comments == 4 && p.Shares == null && p.Text == "Fresh bread"
+            );
         media[1].Likes.Should().BeNull();
         _provider.Requests.Should().HaveCount(2);
         _provider.Requests[1].Uri.AbsoluteUri.Should().Contain("/900/media");
@@ -666,7 +860,9 @@ public sealed class MetaSocialReadTests
 
         failure.Failure.Should().Be(MetaGraphFailure.NoInstagramAccount);
         _provider.Requests.Should().ContainSingle();
-        await Assert.ThrowsAsync<MetaGraphException>(() => Client().ReadInstagramMediaAsync("../x", "t", 5, default));
+        await Assert.ThrowsAsync<MetaGraphException>(() =>
+            Client().ReadInstagramMediaAsync("../x", "t", 5, default)
+        );
     }
 
     [Fact]
@@ -678,25 +874,59 @@ public sealed class MetaSocialReadTests
         var account = new SocialAccount("100", "Acme Page");
 
         var read = await facebook.ReadLatestAsync(null, "page-token", account, 10, default);
-        read.Posts.Should().ContainSingle().Which.Should().Match<SocialPost>(
-            p => p.Title == "Our new menu" && p.Likes == 7 && p.Shares == 2 && p.Views == null);
-        (await facebook.PublishAsync(null, "page-token", account, "Hello", default)).Should().Be("100_55");
+        read.Posts.Should()
+            .ContainSingle()
+            .Which.Should()
+            .Match<SocialPost>(p =>
+                p.Title == "Our new menu" && p.Likes == 7 && p.Shares == 2 && p.Views == null
+            );
+        (await facebook.PublishAsync(null, "page-token", account, "Hello", default))
+            .Should()
+            .Be("100_55");
 
         graph.Failure = MetaGraphFailure.AuthRejected;
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => facebook.ReadLatestAsync(null, "t", account, 10, default)))
-            .Failure.Should().Be(SocialFailure.AuthRejected);
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => facebook.PublishAsync(null, "t", account, "m", default)))
-            .Failure.Should().Be(SocialFailure.AuthRejected);
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => instagram.ReadLatestAsync(null, "t", account, 10, default)))
-            .Failure.Should().Be(SocialFailure.Rejected, "a refused Instagram read never marks the Facebook connection broken");
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                facebook.ReadLatestAsync(null, "t", account, 10, default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.AuthRejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                facebook.PublishAsync(null, "t", account, "m", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.AuthRejected);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                instagram.ReadLatestAsync(null, "t", account, 10, default)
+            )
+        )
+            .Failure.Should()
+            .Be(
+                SocialFailure.Rejected,
+                "a refused Instagram read never marks the Facebook connection broken"
+            );
 
         graph.Failure = MetaGraphFailure.Unavailable;
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => facebook.ReadLatestAsync(null, "t", account, 10, default)))
-            .Failure.Should().Be(SocialFailure.Unavailable);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                facebook.ReadLatestAsync(null, "t", account, 10, default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.Unavailable);
 
         graph.Failure = MetaGraphFailure.NoInstagramAccount;
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => instagram.ReadLatestAsync(null, "t", account, 10, default)))
-            .Failure.Should().Be(SocialFailure.NoAccount);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                instagram.ReadLatestAsync(null, "t", account, 10, default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NoAccount);
 
         graph.Failure = null;
         (await instagram.ReadLatestAsync(null, "t", account, 10, default)).Posts.Should().BeEmpty();
@@ -716,27 +946,58 @@ public sealed class MetaSocialReadTests
                 throw new MetaGraphException(failure);
         }
 
-        public Task<IReadOnlyList<MetaPost>> ReadPagePostsAsync(string pageId, string pageToken, int count, CancellationToken ct)
+        public Task<IReadOnlyList<MetaPost>> ReadPagePostsAsync(
+            string pageId,
+            string pageToken,
+            int count,
+            CancellationToken ct
+        )
         {
             Maybe();
-            return Task.FromResult<IReadOnlyList<MetaPost>>([new("100_1", "Our new menu\nCome and taste", DateTimeOffset.UtcNow, 7, 3, 2)]);
+            return Task.FromResult<IReadOnlyList<MetaPost>>([
+                new("100_1", "Our new menu\nCome and taste", DateTimeOffset.UtcNow, 7, 3, 2),
+            ]);
         }
 
-        public Task<IReadOnlyList<MetaPost>> ReadInstagramMediaAsync(string pageId, string pageToken, int count, CancellationToken ct)
+        public Task<IReadOnlyList<MetaPost>> ReadInstagramMediaAsync(
+            string pageId,
+            string pageToken,
+            int count,
+            CancellationToken ct
+        )
         {
             Maybe();
             return Task.FromResult<IReadOnlyList<MetaPost>>([]);
         }
 
-        public Task<string> PublishAsync(string pageId, string pageToken, string message, CancellationToken ct)
+        public Task<string> PublishAsync(
+            string pageId,
+            string pageToken,
+            string message,
+            CancellationToken ct
+        )
         {
             Maybe();
             return Task.FromResult("100_55");
         }
 
-        public Task<string> ExchangeCodeAsync(string a, string s, string r, string c, CancellationToken ct) => throw new NotSupportedException();
-        public Task<string> ExtendUserTokenAsync(string a, string s, string t, CancellationToken ct) => throw new NotSupportedException();
-        public Task<IReadOnlyList<MetaPage>> ListPagesAsync(string t, CancellationToken ct) => throw new NotSupportedException();
+        public Task<string> ExchangeCodeAsync(
+            string a,
+            string s,
+            string r,
+            string c,
+            CancellationToken ct
+        ) => throw new NotSupportedException();
+
+        public Task<string> ExtendUserTokenAsync(
+            string a,
+            string s,
+            string t,
+            CancellationToken ct
+        ) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<MetaPage>> ListPagesAsync(string t, CancellationToken ct) =>
+            throw new NotSupportedException();
     }
 }
 
@@ -766,17 +1027,41 @@ public sealed class SocialPlatformFoundationTests
         var app = new SocialApp("c", "s");
         var account = new SocialAccount("1", "n");
 
-        Assert.Throws<SocialPlatformException>(() => adapter.AuthorizationUrl(app, "state")).Failure.Should().Be(SocialFailure.NotSupported);
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => adapter.ExchangeAsync(app, "code", default))).Failure.Should().Be(SocialFailure.NotSupported);
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => adapter.ReadLatestAsync(app, "c", account, 1, default))).Failure.Should().Be(SocialFailure.NotSupported);
-        (await Assert.ThrowsAsync<SocialPlatformException>(() => adapter.PublishAsync(app, "c", account, "m", default))).Failure.Should().Be(SocialFailure.NotSupported);
+        Assert
+            .Throws<SocialPlatformException>(() => adapter.AuthorizationUrl(app, "state"))
+            .Failure.Should()
+            .Be(SocialFailure.NotSupported);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                adapter.ExchangeAsync(app, "code", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NotSupported);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                adapter.ReadLatestAsync(app, "c", account, 1, default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NotSupported);
+        (
+            await Assert.ThrowsAsync<SocialPlatformException>(() =>
+                adapter.PublishAsync(app, "c", account, "m", default)
+            )
+        )
+            .Failure.Should()
+            .Be(SocialFailure.NotSupported);
         (await adapter.RenewAsync(app, "c", default)).Should().BeNull();
         await adapter.RevokeAsync(app, "c", default);
         adapter.Scopes.Should().BeEmpty();
         adapter.Offered.Should().BeTrue();
         adapter.RedirectUri.Should().BeNull();
         adapter.DailyCallBudget.Should().BeGreaterThan(0);
-        new SocialGrant(account, "secret-value", [], null).ToString().Should().NotContain("secret-value");
+        new SocialGrant(account, "secret-value", [], null)
+            .ToString()
+            .Should()
+            .NotContain("secret-value");
         new SocialReadResult([], "secret-value").ToString().Should().NotContain("secret-value");
     }
 
@@ -798,6 +1083,7 @@ public sealed class SocialPlatformFoundationTests
         public override string Platform => "bare";
         public override string Provider => "bareprov";
         public override string DisplayName => "Bare";
-        public override IReadOnlySet<SocialCapability> Capabilities { get; } = new HashSet<SocialCapability>();
+        public override IReadOnlySet<SocialCapability> Capabilities { get; } =
+            new HashSet<SocialCapability>();
     }
 }
