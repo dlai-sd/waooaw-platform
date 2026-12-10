@@ -30,7 +30,7 @@ The Founder delegated the open points to the Chief Solution Architect, to be ana
 
 Each pack follows the section pattern of WC-210. Requirement identifiers are `G<letter>-R<number>`.
 
-Status in this record: decision record, C, M, I and G are written. Packs E, J, B and L are pending. Reading the code for pack G found two built lifecycles (WC-174 Agent Operation and WC-170 real work); decision FD-23 and REQ-12 reconcile them, and packs F and K carry a reconciliation addendum.
+Status in this record: the decision record and packs C, M, I, G, E, B and L (written together) and J are written. Reading the code found two built lifecycles (WC-174 Agent Operation and WC-170 real work), a built agent intake (`ProposeAsync`), an existing lead aggregate (contract section 7.5) and the WBE offering-usage chain; decision FD-23 and REQ-12 reconcile the lifecycles, and packs F and K carry a reconciliation addendum. REQ-13 (content safety scanner) is raised in pack E.
 
 ## Authority And Scope
 
