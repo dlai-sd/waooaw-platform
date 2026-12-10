@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solution architecture for the Digital Marketing Agent mesh</title>
+<link rel="stylesheet" href="sa.css">
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Solution architecture for the DMA mesh</h1>
+<p class="subtitle">The Chief Solution Architect’s side of the brainstorm: every Enterprise Architect outcome on this hub, the solution artifact that answers it, and what is still open. Start here to see what is done, what is in review, and what waits for a decision.</p>
+</header>
+<div class="warn"><b>Status: candidate, for Founder review.</b> Nothing here is an approved specification and no implementation is authorized. Where an accepted ADR already covers a rule, the solution work extends the ADR and raises a request to the Enterprise Architect instead of deciding. Facts were read from the repository on <span id="asof"></span>.</div>
+<div class="kpis" id="kpis"></div>
+<h2 class="sh">Needs your decision</h2>
+<div id="decisions"></div>
+<h2 class="sh">Go straight to</h2>
+<div class="cards">
+<a class="card" href="sa-analysis.html"><b>Analysis</b>Findings against the repository, group readiness, which ADRs overlap, and the recommended order for the group designs.</a>
+<a class="card" href="sa-plan.html"><b>Plan, pull requests and pending tasks</b>The five deliverables, every request to the Enterprise Architect, pull request mapping, and the slice plan S0 to S6.</a>
+<a class="card" id="c-ref" href="#"><b>Reference: DMA and platform mesh</b>The promoted rules, group table, envelope, error vocabulary and gateway rules (candidate).</a>
+<a class="card" id="c-req" href="#"><b>ADR requests REQ-01 to REQ-09</b>What the Enterprise Architect has to decide, with options and a recommendation each.</a>
+<a class="card" id="c-ho" href="#"><b>Handover from the Enterprise Architect</b>The note this work started from: fixed decisions D1 to D15, what to promote, stop conditions.</a>
+<a class="card" href="api-mesh-blueprint.html"><b>EA: API mesh blueprint</b>The 14 groups and 11 rules the solution design decomposes.</a>
+</div>
+<h2 class="sh">Enterprise architecture outcomes and the solution artifacts that answer them</h2>
+<p class="lead">Each row is one outcome from the Enterprise Architect pages. Left: where it lives on this hub. Right: the solution artifact, the deliverable that completes it (D1 to D5), and what is still open.</p>
+<div class="panel"><table>
+<thead><tr><th>#</th><th>Enterprise architecture outcome</th><th>Where (EA page)</th><th>Solution artifact</th><th>Deliverable</th><th>Status</th><th>Open</th></tr></thead>
+<tbody id="map"></tbody></table></div>
+<h2 class="sh">How to read the status words</h2>
+<div class="panel" style="font-size:13px;line-height:2">
+<span class="pill s-done">Merged</span> in the main branch ·
+<span class="pill s-review">In review</span> written, waiting for Founder review ·
+<span class="pill s-ready">Can start</span> no open decision, needs a Work Contract and your go ·
+<span class="pill s-part">Partly open</span> part of it can start, part waits ·
+<span class="pill s-block">Needs a decision</span> blocked by a Founder or Enterprise Architect decision ·
+<span class="pill s-plan">Planned</span> not started, depends on earlier work
+</div>
+<p class="foot">Solution Architect office, <span id="asof2"></span>. Data in <code>sa-data.js</code>; change the data, not the pages.</p>
+</div>
+<script src="sa-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('solution-architecture.html');
+$('asof').textContent=$('asof2').textContent=SA.asOf;
+$('c-ref').href=docHref('ref');$('c-req').href=docHref('req');$('c-ho').href=docHref('handover');
+const cnt=(arr,s)=>arr.filter(x=>x.st===s).length;
+$('kpis').innerHTML=[
+ [SA.EA_OUTCOMES.length,'EA outcomes mapped'],
+ [SA.DELIVERABLES.length,'Deliverables (D1 to D5)'],
+ [cnt(SA.DELIVERABLES,'review'),'In review'],
+ [SA.REQS.length,'Requests to the EA'],
+ [SA.REQS.filter(r=>r.founder).length,'Founder decisions'],
+ [SA.GROUPS.filter(g=>g.start==='now').length+' of '+SA.GROUPS.length,'Groups that can start']
+].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+$('decisions').innerHTML=SA.REQS.filter(r=>r.founder).map(r=>'<div class="dec"><b>'+reqLink(r.id)+' · '+r.t+'</b><br>Blocks: '+r.blocks+'.<br>Recommendation (not a decision): '+r.rec+'.</div>').join('');
+$('map').innerHTML=SA.EA_OUTCOMES.map(e=>'<tr><td><b>'+e.id+'</b></td><td>'+e.outcome+'</td><td>'+e.ea.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join('<br>')+'</td><td>'+e.sa.map(x=>{const k=x[0];const href=k==='plan'?'sa-plan.html':k==='analysis'?'sa-analysis.html':docHref(k);return '<a href="'+href+'">'+x[1]+'</a>'}).join('<br>')+'</td><td>'+e.del+'</td><td>'+pill(e.st)+'</td><td>'+e.gap+(e.reqs.length?'<br>'+e.reqs.map(reqLink).join(' '):'')+'</td></tr>').join('');
+</script>
+</body>
+</html>

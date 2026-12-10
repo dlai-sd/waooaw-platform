@@ -1,0 +1,8 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-209
+contract_path: work-contracts/WC-209-solution-architecture-section-on-the-hub.md
+contract_digest: 06d41d5271e95f2411cc4f9de5c3adb0c7fdac8543cc6380b458d8a6a2cb7624
+implementation_scope: false
+result: NOT_APPLICABLE
+not_applicable_reason: WC-209 is a documentation-only contract that authorizes no implementation.
+requirements: []

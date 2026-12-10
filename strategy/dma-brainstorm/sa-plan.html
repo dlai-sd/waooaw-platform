@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solution architecture plan, pull requests and pending tasks</title>
+<link rel="stylesheet" href="sa.css">
+</head>
+<body>
+<div class="container">
+<div id="nav"></div>
+<header>
+<h1>Plan, pull requests and pending tasks</h1>
+<p class="subtitle">The Solution Architect’s five deliverables from the Founder memo of 10 Dec 2026, which pull request carries each, what waits for a decision, and the slice plan S0 to S6 with the groups and decisions each slice depends on.</p>
+</header>
+<div class="warn"><b>Provisional.</b> Statuses follow the pull requests. Work Contract numbers for deliverables 2 to 5 are given when the Founder authorizes each one; none is reserved here. No implementation is authorized.</div>
+
+<h2 class="sh">1 · Deliverables</h2>
+<div class="panel"><table><thead><tr><th>#</th><th>Deliverable</th><th>Done when</th><th>Work Contract</th><th>PR</th><th>Status</th><th>Note</th></tr></thead><tbody id="del"></tbody></table></div>
+
+<h2 class="sh">2 · Pull requests and what each maps to</h2>
+<div class="panel"><table><thead><tr><th>PR</th><th>What</th><th>Office</th><th>State</th><th>Maps to</th><th>Note</th></tr></thead><tbody id="prs"></tbody></table></div>
+
+<h2 class="sh">3 · Pending tasks</h2>
+<p class="lead">Ordered by dependency. “Waits for” names the task or decision that must come first.</p>
+<div class="panel"><table><thead><tr><th>#</th><th>Task</th><th>Who</th><th>Deliverable</th><th>Waits for</th><th>Status</th></tr></thead><tbody id="tasks"></tbody></table></div>
+
+<h2 class="sh">4 · Requests to the Enterprise Architect</h2>
+<p class="lead">Full text, options and the reason each existing ADR is not enough are in the <a id="rl" href="#">requests document</a>.</p>
+<div class="panel"><table><thead><tr><th>Request</th><th>Subject</th><th>Kind</th><th>Owner</th><th>Recommendation (not a decision)</th><th>Blocks</th><th>Founder?</th></tr></thead><tbody id="reqs"></tbody></table></div>
+
+<h2 class="sh">5 · Slice plan (deliverable 4, provisional)</h2>
+<p class="lead">Scope, outside gate and exit test come from the Enterprise Architect delivery path. The groups are computed from each slice’s skills; the requests are those that block those groups. One Work Contract per slice will name its requirement IDs, tests, Docker path, Founder gate and rollback.</p>
+<div class="panel"><table><thead><tr><th>Slice</th><th>Skills</th><th>Mesh groups needed</th><th>Open requests on those groups</th><th>First build</th><th>Outside gate</th><th>Exit test</th><th>Environment</th></tr></thead><tbody id="slices"></tbody></table></div>
+
+<h2 class="sh">6 · Engineering rules every slice contract follows</h2>
+<div class="panel"><ul style="padding-left:20px;font-size:13px;line-height:1.9;color:#cbd5e1">
+<li>Docker only for every check; no host Python or virtual environment.</li>
+<li>Work Contract first, then Founder authorization for the session; a GitHub issue or priority label is not authorization.</li>
+<li>Each source file carries its specification header (C-059); a specification section must be approved before code.</li>
+<li>Coverage gates stay at 90% line and 80% branch. Platform state refresh and PR preparation run once on the final commit.</li>
+<li>The Founder reviews and merges. Nothing is deployed to Demo, UAT or production without a separate Founder start.</li>
+</ul></div>
+<p class="foot"><a href="solution-architecture.html">Back to solution architecture home</a></p>
+</div>
+<script src="skills-data.js"></script>
+<script src="sa-data.js"></script>
+<script src="sa-common.js"></script>
+<script>
+$('nav').innerHTML=nav('sa-plan.html');
+$('rl').href=docHref('req');
+$('del').innerHTML=SA.DELIVERABLES.map(d=>'<tr><td><b>'+d.id+'</b></td><td>'+d.t+'</td><td>'+d.doneWhen+'</td><td>'+d.wc+'</td><td>'+(d.pr?prLink(d.pr):'')+'</td><td>'+pill(d.st)+'</td><td>'+d.note+(d.docs.length?'<br>'+d.docs.map(docLink).join('<br>'):'')+'</td></tr>').join('');
+$('prs').innerHTML=SA.PRS.map(p=>'<tr><td>'+prLink(p.n)+'</td><td>'+p.title+'</td><td>'+p.office+'</td><td>'+pill(p.st)+(p.date?'<br><span style="color:#94a3b8">'+p.date+'</span>':'')+'</td><td>'+p.maps+'</td><td>'+(p.note||'')+'</td></tr>').join('');
+$('tasks').innerHTML=SA.TASKS.map(t=>'<tr><td><b>'+t.id+'</b></td><td>'+t.t+'</td><td>'+t.who+'</td><td>'+t.deliv+'</td><td>'+(t.by||'')+'</td><td>'+pill(t.st)+'</td></tr>').join('');
+$('reqs').innerHTML=SA.REQS.map(r=>'<tr><td><b>'+reqLink(r.id)+'</b></td><td>'+r.t+'</td><td>'+r.kind+'</td><td>'+r.owner+'</td><td>'+r.rec+'</td><td>'+r.blocks+'</td><td>'+(r.founder?'<span class="pill s-block">Yes</span>':'')+'</td></tr>').join('');
+const gById=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
+$('slices').innerHTML=SA.SLICES.map(s=>{
+ const gs=groupsForSkills(s.skills);
+ const rq=[...new Set(gs.flatMap(g=>(gById[g]||{reqs:[]}).reqs).concat(s.extraReqs||[]))].sort();
+ return '<tr><td><b>'+s.id+'</b> · '+s.t+'</td><td>'+s.skills.length+' skills<br><span style="color:#94a3b8">'+s.skills.join(', ')+'</span></td><td>'+gs.join(' ')+'</td><td>'+(rq.length?rq.map(reqLink).join(' '):'none')+'</td><td>'+s.first+'</td><td>'+s.gate+'</td><td>'+s.exit+'</td><td>'+s.env+'</td></tr>';
+}).join('');
+</script>
+</body>
+</html>
