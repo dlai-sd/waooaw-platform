@@ -1,0 +1,269 @@
+{
+  "source": "strategy/dma-brainstorm/campaign-walkthrough.html",
+  "constants": {
+    "CAP": 500,
+    "P": {
+      "cap": 500,
+      "share": 30,
+      "cplA": 70,
+      "cplB": 50,
+      "cplC": 110,
+      "days": 3,
+      "pt": 65,
+      "po": 90
+    },
+    "LAB": {
+      "cap": "Included boost (₹)",
+      "share": "Share used for the test (%)",
+      "cplA": "Cost per enquiry, creative A (₹)",
+      "cplB": "Cost per enquiry, creative B (₹)",
+      "cplC": "Cost per enquiry, creative C (₹)",
+      "days": "Test length (days)",
+      "pt": "Chance a small paid test picks the right winner (%)",
+      "po": "Chance the free organic pre-test picks the right winner (%)"
+    },
+    "R": [
+      {
+        "r": "Offer",
+        "sk": [
+          "OFR"
+        ],
+        "t": "Choose the offer",
+        "what": "Proposes three offers from the profile, season and margins; checks that each is allowed (discount claims) and worth doing; the owner picks one.",
+        "out": "An offer, its terms and its limit",
+        "spend": 0,
+        "gate": "Owner picks and sets the limit",
+        "ready": null,
+        "sample": "A: free bridal skin consult with every trial booked in October.  B: ₹2,000 off a package if booked within 7 days.  C: refer a bride, both get a trial look.  Chosen: A plus B."
+      },
+      {
+        "r": "Brief",
+        "sk": [
+          "CMP",
+          "TH"
+        ],
+        "t": "Campaign brief",
+        "what": "Sets goal, theme, audience zones (core 10 km, reach 30 km), channels, budget, timeline, measure and the stop rules, in one page.",
+        "out": "A one-page campaign brief",
+        "spend": 0,
+        "gate": "Owner approves the brief",
+        "ready": null,
+        "sample": "Goal: 22 enquiries in 4 weeks.  Theme: “Your trial, your wedding day”.  Channels: Instagram and Facebook posts, one boosted post, WhatsApp replies.  Budget: ₹500 (included).  Measure: enquiries and cost per enquiry.  Stop if cost per enquiry passes ₹150 or spend reaches the cap."
+      },
+      {
+        "r": "Ready?",
+        "sk": [
+          "CMP",
+          "1b",
+          "P1"
+        ],
+        "t": "Readiness check",
+        "what": "Before any money moves the agent checks the destination, tracking, the linked Page and the cap. A failed check blocks the launch and fixes it first.",
+        "out": "Pass, or a fix list",
+        "spend": 0,
+        "gate": "Automatic; the owner is told what is missing",
+        "ready": true,
+        "sample": "Tracking number set up: yes.  WhatsApp click-to-chat link: yes.  Page and Instagram linked: yes.  Cap set: ₹500.  Reply within 5 minutes possible: owner away 2 to 4 pm, so replies go to the agent in that window."
+      },
+      {
+        "r": "Pretest",
+        "sk": [
+          "4",
+          "5",
+          "9"
+        ],
+        "t": "Free pre-test with organic posts",
+        "what": "Posts the candidate ideas organically first and reads reach, saves and replies, so the paid test starts with a favourite instead of a guess.",
+        "out": "A ranked shortlist of two variants",
+        "spend": 0,
+        "gate": "None (these are normal approved posts)",
+        "ready": null,
+        "sample": "Carousel “trial look” saved 31 times; reel “wedding look” saved 12; offer post 5. Shortlist: the carousel and the offer post."
+      },
+      {
+        "r": "Creative",
+        "sk": [
+          "8",
+          "SB"
+        ],
+        "t": "Creative set on the credit ladder",
+        "what": "Builds the two chosen creatives through the content studio ladder (script, sketch, preview, final) so credits are not burnt on the way.",
+        "out": "Two ad-ready creatives",
+        "spend": 0,
+        "gate": "Owner approves; credit guard shows the estimate",
+        "ready": null,
+        "sample": "Creative A: carousel with offer line.  Creative B: single image with the ₹2,000 offer."
+      },
+      {
+        "r": "Policy",
+        "sk": [
+          "policy"
+        ],
+        "t": "Policy and claims check",
+        "what": "Checks both ads against platform advertising rules, the beauty domain’s allowed claims (no skin before-and-after, no guaranteed results, age rule for cosmetic content), the offer terms and the disclosure of who pays.",
+        "out": "Pass or fixes",
+        "spend": 0,
+        "gate": "Automatic before the owner sees the ads",
+        "ready": null,
+        "sample": "Creative B: “guaranteed glow” removed.  Both: 18+ audience for cosmetic content.  Result: pass after one fix."
+      },
+      {
+        "r": "Approve",
+        "sk": [
+          "appr"
+        ],
+        "t": "Owner approves the exact ads and the spend",
+        "what": "Shows both ads exactly as they will run, the audience, the cap and the stop rules, in plain words. Nothing runs without this yes.",
+        "out": "Approval record",
+        "spend": 0,
+        "gate": "Owner approves the exact version and the ₹ cap",
+        "ready": null,
+        "sample": "Audience: women 22 to 38 within 10 km, then 10 to 30 km at half the budget.  Cap ₹500.  Stop rule: pause if cost per enquiry above ₹150 for a day."
+      },
+      {
+        "r": "Test",
+        "sk": [
+          "11"
+        ],
+        "t": "Small test",
+        "what": "Runs the shortlist with a small share of the budget for a few days with the stop rule active.",
+        "out": "First results",
+        "spend": "test",
+        "gate": "Stop rule and cap are enforced by the system",
+        "ready": null,
+        "sample": "₹150 over 3 days, split across two ads. Reads cost per enquiry as it arrives."
+      },
+      {
+        "r": "Watch",
+        "sk": [
+          "9",
+          "11"
+        ],
+        "t": "Daily watch",
+        "what": "Reads results each day, compares them with the prediction, pauses anything that breaks a rule, and tells the owner in one sentence.",
+        "out": "Daily one-line update",
+        "spend": 0,
+        "gate": "Automatic; the owner is told only when something changes",
+        "ready": null,
+        "sample": "Day 2: ad B is cheaper per enquiry (₹52) than A (₹78). Both inside the rules."
+      },
+      {
+        "r": "Scale",
+        "sk": [
+          "11"
+        ],
+        "t": "Move the money to the winner",
+        "what": "Shifts the rest of the budget to the better ad within the cap, widens or narrows the audience by what converts, and avoids ad fatigue.",
+        "out": "Budget moved",
+        "spend": "scale",
+        "gate": "Within the approved cap; a rise above it needs the owner",
+        "ready": null,
+        "sample": "₹350 to ad B for the remaining 9 days; reach zone paused (high cost)."
+      },
+      {
+        "r": "Replies",
+        "sk": [
+          "7b",
+          "7"
+        ],
+        "t": "Handle the enquiries",
+        "what": "Answers enquiries from the ad within minutes, qualifies them, books trials or hands over to Rupali, and records the source of each.",
+        "out": "Enquiries answered and sourced",
+        "spend": 0,
+        "gate": "Messages follow consent and approved templates",
+        "ready": null,
+        "sample": "Median reply time 4 minutes. 6 enquiries, 2 trials booked, 1 booking in progress."
+      },
+      {
+        "r": "Close",
+        "sk": [
+          "CMP",
+          "9",
+          "P1",
+          "TH"
+        ],
+        "t": "Close and learn",
+        "what": "Writes the closing report: spend, enquiries, cost per enquiry, bookings and what the prediction got wrong; saves the winning creative and offer as templates; proposes the next campaign.",
+        "out": "Report, templates, next-campaign proposal",
+        "spend": 0,
+        "gate": "Owner reads and agrees the next step",
+        "ready": null,
+        "sample": "₹500 used: 9 enquiries, ₹55 each, 3 bookings. Prediction was 7 to 12. Keep: offer plus carousel. Next: a referral campaign."
+      }
+    ],
+    "chk": [
+      [
+        "dest",
+        "A place to send people (WhatsApp, call or booking link)",
+        true
+      ],
+      [
+        "track",
+        "Tracking source set (number, link or QR)",
+        true
+      ],
+      [
+        "page",
+        "Page and Instagram linked to the ad account",
+        true
+      ],
+      [
+        "cap",
+        "Spend cap set and approved",
+        true
+      ],
+      [
+        "reply",
+        "A reply path within minutes (owner or agent)",
+        true
+      ],
+      [
+        "policy",
+        "Policy check passed",
+        true
+      ]
+    ],
+    "G": [
+      [
+        "No owner of the whole campaign",
+        "Offer, theme, content, ads, replies and results sit in different skills; nobody holds the goal, stop rules and closing report.",
+        "Campaign manager (CMP), a new candidate skill"
+      ],
+      [
+        "Readiness check before any spend",
+        "A launch with no destination, no tracking or no reply path wastes the whole boost.",
+        "Readiness checklist inside CMP (try unticking one on the right)"
+      ],
+      [
+        "Policy and claims checker",
+        "Cosmetic and health content has rules on claims, age and disclosure; one rejected ad costs time and can restrict the account.",
+        "New platform service (added to the map)"
+      ],
+      [
+        "Small budgets cannot run a real A/B test",
+        "At ₹300 to ₹500 results are mostly luck; wrong winners cost more than they save.",
+        "Free organic pre-test, at most two paid variants, results read as directional"
+      ],
+      [
+        "Reply path within minutes",
+        "Enquiries from ads go cold fast; replies are as important as the creative.",
+        "Dependency on lead handling (7b) with a reply-time target; fallback when the owner is away"
+      ],
+      [
+        "Offer legality and margin",
+        "Discount and “free” claims have rules and the owner must be able to honour them.",
+        "Part of the offer advisor (OFR) and the policy checker"
+      ],
+      [
+        "Spend reporting without a bill",
+        "The owner should see “included boost used” without it looking like a charge.",
+        "Pricing and plan wording; open question"
+      ],
+      [
+        "Ad fatigue and refresh",
+        "The same creative stops working; the agent must refresh within the credit ladder.",
+        "Part of the ads unit (creative optimisation) and the content studio"
+      ]
+    ]
+  }
+}

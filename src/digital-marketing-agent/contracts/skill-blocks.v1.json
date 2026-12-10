@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.1",
+  "manifestVersion": "1.0.0",
+  "description": "Identity and planning fields of the skill blocks of the deployable DMA skill units (ADR-064 section 2, ADR-071 B). The manifest is the only authoring source of a skill unit; the Business Platform row is the copy admitted from it. Catalogue codes are labels, never aliases. Prerequisites hold stable ids only. A payload type is declared by name and the digest of its schema file under proposal-payloads/.",
+  "skills": [
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "catalogueCodes": ["0"],
+      "prerequisites": { "needs": [], "anyOf": [] },
+      "proposalTypes": [
+        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
+        { "kind": "GOAL", "payloadType": "SKILL_GOAL", "schemaDigest": "sha256:b96ed5e795ea4b29994bda0ec4c89d6da26387a60052d314841e490729900cbf" }
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "catalogueCodes": ["1"],
+      "prerequisites": { "needs": ["CUSTOMER_PROFILING"], "anyOf": [] },
+      "proposalTypes": [
+        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
+        { "kind": "FINDING", "payloadType": "PUBLIC_FOOTPRINT_FINDING", "schemaDigest": "sha256:49b3502d738d29f93b46deb7d2d360ad7e86c83aeb710693e81326f128208691" },
+        { "kind": "FINDING", "payloadType": "SAID_VS_OBSERVED", "schemaDigest": "sha256:377d490552d772c1c8fce5688e6d05a7cb7b716069fcd1c8abd76f3003ff6086" }
+      ]
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "catalogueCodes": ["2"],
+      "legacyAliases": ["content-v1/Skill 2"],
+      "prerequisites": {
+        "needs": ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CAMPAIGN_THEME_ENGINE"],
+        "anyOf": [["ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_BUILDER", "PRESENCE_REPAIR"]]
+      },
+      "proposalTypes": [
+        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
+        { "kind": "EVENT", "payloadType": "CALENDAR_EVENT", "schemaDigest": "sha256:ffcdd945f223d81bc1e82c396b4c839c15881e08182dc25b319debf67d044ee2" },
+        { "kind": "PLAN_NODE", "payloadType": "PLAN_LEVEL_NODE", "schemaDigest": "sha256:d6e70f91fe89afb6dab34e728cbe18df16e4a54d86e09d9e56d1f36a6b59a731" }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "catalogueCodes": ["4", "5"],
+      "legacyAliases": ["content-v1/Skill 4", "content-v1/Skill 5"],
+      "prerequisites": {
+        "needs": ["CONTENT_STRATEGY_AND_CALENDAR"],
+        "anyOf": [["ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_BUILDER", "PRESENCE_REPAIR"]]
+      },
+      "proposalTypes": [
+        { "kind": "CONTENT", "payloadType": "PLATFORM_DRAFT", "schemaDigest": "sha256:2ecea55f3bb166e5764e7d4d09a0585d69b7c0af530110e49d20093ed8c41dd5" }
+      ]
+    },
+    {
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "catalogueCodes": ["9"],
+      "legacyAliases": ["content-v1/Skill 9", "cde-v1/Skill 9", "cde-v1/MARKETING_PERFORMANCE"],
+      "prerequisites": {
+        "needs": ["CUSTOMER_PROFILING"],
+        "anyOf": [["SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "GOOGLE_BUSINESS_PROFILE", "WHATSAPP_BUSINESS_ENGAGEMENT"]]
+      },
+      "proposalTypes": [
+        { "kind": "DIGEST", "payloadType": "MONTHLY_DIGEST", "schemaDigest": "sha256:c8a43d2b596ea2bb29e66ff1d4ac5ae3148aa04ba76b00adf8a1a672443d0573" }
+      ]
+    }
+  ]
+}

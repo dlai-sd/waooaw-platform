@@ -82,14 +82,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["observed", "unknown", "ask", "nextStep", "options", "evidenceRefs"],
-      "description": "What a skill wants the owner to know and do, as structure. The conversation layer (router, composer, linter, journey planner) is the only author of the words the owner reads (ADR-070 decisions 1 and 4, PROPOSED). Per-field length limits and closing phrases per channel are recorded here at plan time by the Chief Solution Architect with the Business Architect and are not yet set (pack O open decision 4).",
+      "description": "What a skill wants the owner to know and do, as structure. The conversation layer (router, composer, linter, journey planner) is the only author of the words the owner reads (ADR-070 decisions 1 and 4, PROPOSED). Per-field limits recorded at WC-212 plan time by the Platform IT Expert, for the Chief Solution Architect to confirm (pack O open decision 4): at most 8 observed, 8 unknown, 4 options, 20 evidence references, 10 params per item, a param text of at most 200 characters; the closing phrase per channel is composed by the conversation layer from the code, never carried here.",
       "properties": {
-        "observed": { "type": "array", "items": { "$ref": "#/$defs/OwnerMessageItem" }, "description": "What the platform observed or the owner said, reflected before any question." },
-        "unknown": { "type": "array", "items": { "$ref": "#/$defs/OwnerMessageItem" }, "description": "What is not known, to be said plainly." },
+        "observed": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/OwnerMessageItem" }, "description": "What the platform observed or the owner said, reflected before any question." },
+        "unknown": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/OwnerMessageItem" }, "description": "What is not known, to be said plainly." },
         "ask": { "oneOf": [{ "$ref": "#/$defs/OwnerMessageItem" }, { "type": "null" }], "description": "Zero or one question. Null means none." },
         "nextStep": { "oneOf": [{ "$ref": "#/$defs/OwnerMessageItem" }, { "type": "null" }], "description": "The one step the owner is directed to. Null only for an explicit close or when ask carries the one question." },
-        "options": { "type": "array", "items": { "$ref": "#/$defs/OwnerMessageItem" } },
-        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/opaqueRef" } }
+        "options": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/OwnerMessageItem" } },
+        "evidenceRefs": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "$ref": "#/$defs/opaqueRef" } }
       }
     },
     "toolName": {
@@ -250,7 +250,13 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["rung"],
-          "properties": { "rung": { "enum": ["sketch", "preview", "final"] }, "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" } }
+          "properties": {
+            "rung": { "enum": ["sketch", "preview", "final"] },
+            "approvedSketchArtifactId": { "type": ["string", "null"], "format": "uuid" },
+            "approvedPreviewArtifactId": { "type": ["string", "null"], "format": "uuid" },
+            "simple": { "type": "boolean", "description": "The plan marks the item simple, so a preview needs no sketch." },
+            "retryNumber": { "type": "integer", "minimum": 0, "maximum": 10, "description": "Which retry of one item this is; the second is the owner's to approve." }
+          }
         }
       }
     },

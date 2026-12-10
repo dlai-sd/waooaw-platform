@@ -16,6 +16,7 @@ class InvocationState(StrEnum):
     VALIDATING = "VALIDATING"
     ACCEPTED = "ACCEPTED"
     RUNNING = "RUNNING"
+    WAITING_TOOLS = "WAITING_TOOLS"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
     PARTIAL = "PARTIAL"
@@ -99,6 +100,14 @@ class AdapterInvocationV1:
     evidence_references: tuple[str, ...] = ()
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    # WC-212 tool loop (ADR-062): the negotiated version and the working state of the current step. DMA keeps no state
+    # between calls, so everything a resumed step needs travels in `continuation`; these fields only describe the step.
+    schema_version: str = "1.0.0"
+    step_number: int = 0
+    tool_requests: tuple[dict[str, Any], ...] = ()
+    continuation: dict[str, Any] | None = None
+    limits: dict[str, int] | None = None
+    step_responses: dict[tuple[int, str], dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

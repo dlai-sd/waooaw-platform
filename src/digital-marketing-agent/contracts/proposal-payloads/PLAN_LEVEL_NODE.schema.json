@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PLAN_LEVEL_NODE: payload of a PLAN_NODE proposal (master theme, weekly theme, individual theme or story)",
+  "type": "object",
+  "required": ["type"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PLAN_LEVEL_NODE" }
+  }
+}

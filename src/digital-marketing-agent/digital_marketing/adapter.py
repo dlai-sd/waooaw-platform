@@ -2,6 +2,7 @@
 
 # Implements: architecture/reference/components/dma-employment-conformance-work-component.md §4, §20
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
+# Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §6.2 (stepper, ProposalGuard, descriptor)
 # Constitutional basis: C-035, C-059, C-071, C-079
 
 from __future__ import annotations
@@ -20,7 +21,9 @@ from .operation import (
     propose_goals,
     research_calendar_events,
 )
+from .skill_manifest import load_default_registry
 from .skills import SkillInputDenied, create_content_strategy, profile_customer, research_market
+from .tool_loop import OutputGuard, SkillOperationRouter, ToolDeclarations
 
 # WC-174: each mode's work is a skill invocation that returns typed proposals. No new port operation is added: the
 # payload names the operation inside a skill the descriptor already declares.
@@ -60,10 +63,14 @@ def create_adapter() -> ReferenceAdapter:
     admission_content_digest = os.environ.get("DMA_ADMISSION_CONTENT_DIGEST")
     if admission_content_digest is None:
         raise RuntimeError("DMA_ADMISSION_CONTENT_DIGEST is required")
+    registry = load_default_registry()
+    declarations = ToolDeclarations.load()
     return ReferenceAdapter(
         AdapterDescriptorV1(
             protocol_version="1.0.0",
-            compatible_minor_versions=("1.0.0",),
+            # WC-212: 1.1.0 and the tool-loop capability are offered; Professional Runtime sends 1.1.0 only for the skills
+            # its setting dma_tool_loop_skills names, so every other request is a 1.0.0 request exactly as before.
+            compatible_minor_versions=("1.0.0", "1.1.0"),
             professional_type_id="DIGITAL_MARKETING_LOCAL_SERVICE",
             professional_version="1.0.0",
             artifact_digest=artifact_digest,
@@ -79,7 +86,10 @@ def create_adapter() -> ReferenceAdapter:
             },
             schema_digests={"configuration": "sha256:" + "99" * 32, "goal": "sha256:" + "aa" * 32},
             execution_models=("APPROVAL_GATE", "PRE_AUTHORIZED"),
-            capabilities=("planning", "streaming", "cancellation", "stop", "resume", "result-replay"),
+            capabilities=("planning", "streaming", "cancellation", "stop", "resume", "result-replay", "tool-loop"),
         ),
         _handle,
+        stepper=SkillOperationRouter(registry, declarations, OPERATIONS),
+        output_guard=OutputGuard(registry),
+        tool_declarations=declarations.document,
     )

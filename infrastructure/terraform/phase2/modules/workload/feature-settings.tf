@@ -20,6 +20,33 @@ variable "feature_settings" {
     employment_protocol_rollback_epoch = optional(number, 0)
     # WC-170: the web switch that moves the conversation stories from the stream route to the events route.
     web_conversation_enabled = optional(bool, false)
+    # WC-212 (settings policy S1 to S9): the DMA mesh switches. Each is off, empty or its launch default; Demo values enter only in a
+    # pull request that quotes the Founder's authorization, and UAT and Production stay {}.
+    dma_tool_loop_skills              = optional(list(string), [])
+    dma_skill_completion_enabled      = optional(bool, false)
+    dma_credit_estimate_enabled       = optional(bool, false)
+    dma_credit_ladder_enabled         = optional(bool, false)
+    dma_reservation_expiry_enabled    = optional(bool, false)
+    dma_observation_sources           = optional(list(string), [])
+    dma_context_read_enabled          = optional(bool, false)
+    dma_improvement_ledger_enabled    = optional(bool, false)
+    dma_approval_expiry_enabled       = optional(bool, false)
+    dma_approval_window_hours         = optional(number, 24)
+    dma_connection_events_enabled     = optional(bool, false)
+    dma_agent_declared_alerts_enabled = optional(bool, false)
+    dma_policy_checks_enabled         = optional(bool, false)
+    dma_scheduler_enabled             = optional(bool, false)
+    dma_daily_cap_instagram           = optional(number, 2)
+    dma_daily_cap_facebook            = optional(number, 1)
+    dma_publish_quiet_window          = optional(string, "22:00-08:00")
+    dma_post_gap_minutes              = optional(number, 30)
+    dma_retry_delay_minutes           = optional(number, 5)
+    dma_instagram_publish_enabled     = optional(bool, false)
+    dma_media_images_enabled          = optional(bool, false)
+    dma_media_uploads_enabled         = optional(bool, false)
+    dma_inbox_enabled                 = optional(bool, false)
+    dma_conversation_layer_enabled    = optional(bool, false)
+    dma_languages                     = optional(list(string), ["en-IN"])
   })
   default = {}
 
@@ -52,6 +79,54 @@ variable "feature_settings" {
       (var.environment != "prod" || var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute == 0)
     )
     error_message = "acceptance_synthetic_whatsapp_messages_per_minute must be a whole number from 0 to 600 and exists only for Demo and UAT."
+  }
+
+  validation {
+    condition = (
+      length(var.feature_settings.dma_tool_loop_skills) <= 50 &&
+      alltrue([for skill in var.feature_settings.dma_tool_loop_skills : can(regex("^[A-Z][A-Z0-9_]{2,63}$", skill))]) &&
+      length(distinct(var.feature_settings.dma_tool_loop_skills)) == length(var.feature_settings.dma_tool_loop_skills)
+    )
+    error_message = "dma_tool_loop_skills must be at most 50 distinct stable skill ids (UPPER_SNAKE, 3 to 64 characters)."
+  }
+
+  validation {
+    condition = (
+      alltrue([for source in var.feature_settings.dma_observation_sources : contains(["youtube.public", "instagram.connected_media", "google.place_public", "site.audit"], source)]) &&
+      length(distinct(var.feature_settings.dma_observation_sources)) == length(var.feature_settings.dma_observation_sources)
+    )
+    error_message = "dma_observation_sources may name only the verified sources youtube.public, instagram.connected_media, google.place_public and site.audit."
+  }
+
+  validation {
+    condition = (
+      alltrue([for language in var.feature_settings.dma_languages : contains(["en-IN", "hi-IN", "mr-IN"], language)]) &&
+      length(distinct(var.feature_settings.dma_languages)) == length(var.feature_settings.dma_languages)
+    )
+    error_message = "dma_languages must be distinct values of en-IN, hi-IN and mr-IN."
+  }
+
+  validation {
+    condition = alltrue([
+      for value in [
+        [var.feature_settings.dma_approval_window_hours, 1, 168],
+        [var.feature_settings.dma_daily_cap_instagram, 0, 10],
+        [var.feature_settings.dma_daily_cap_facebook, 0, 10],
+        [var.feature_settings.dma_post_gap_minutes, 0, 240],
+        [var.feature_settings.dma_retry_delay_minutes, 1, 60],
+      ] : value[0] >= value[1] && value[0] <= value[2] && value[0] == floor(value[0])
+    ])
+    error_message = "dma_approval_window_hours must be 1 to 168, the daily caps 0 to 10, dma_post_gap_minutes 0 to 240 and dma_retry_delay_minutes 1 to 60, all whole numbers."
+  }
+
+  validation {
+    condition     = can(regex("^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$", var.feature_settings.dma_publish_quiet_window))
+    error_message = "dma_publish_quiet_window must be written HH:MM-HH:MM."
+  }
+
+  validation {
+    condition     = var.environment != "prod" || !var.feature_settings.dma_media_uploads_enabled
+    error_message = "dma_media_uploads_enabled stays off in Production until hash matching is qualified or counsel advises."
   }
 }
 
@@ -94,6 +169,21 @@ locals {
         EmploymentReadiness__ProfessionalRuntimeUrl           = local.service_urls.professional_runtime
         EmploymentReadiness__AiRuntimeUrl                     = local.service_urls.ai_runtime
         EmploymentReadiness__DomainAdapterUrl                 = local.service_urls.dma_adapter
+        SkillEngine__SkillCompletionEnabled                   = tostring(var.feature_settings.dma_skill_completion_enabled)
+        SkillEngine__CreditEstimateEnabled                    = tostring(var.feature_settings.dma_credit_estimate_enabled)
+        SkillEngine__ReservationExpiryEnabled                 = tostring(var.feature_settings.dma_reservation_expiry_enabled)
+        SkillEngine__ObservationSources                       = jsonencode(var.feature_settings.dma_observation_sources)
+        SkillEngine__ContextReadEnabled                       = tostring(var.feature_settings.dma_context_read_enabled)
+        SkillEngine__ImprovementLedgerEnabled                 = tostring(var.feature_settings.dma_improvement_ledger_enabled)
+        SkillEngine__ApprovalExpiryEnabled                    = tostring(var.feature_settings.dma_approval_expiry_enabled)
+        SkillEngine__ApprovalWindowHours                      = tostring(var.feature_settings.dma_approval_window_hours)
+        SkillEngine__ConnectionEventsEnabled                  = tostring(var.feature_settings.dma_connection_events_enabled)
+        SkillEngine__AgentDeclaredAlertsEnabled               = tostring(var.feature_settings.dma_agent_declared_alerts_enabled)
+        SkillEngine__InstagramPublishEnabled                  = tostring(var.feature_settings.dma_instagram_publish_enabled)
+        SkillEngine__MediaUploadsEnabled                      = tostring(var.feature_settings.dma_media_uploads_enabled)
+        SkillEngine__InboxEnabled                             = tostring(var.feature_settings.dma_inbox_enabled)
+        SkillEngine__ConversationLayerEnabled                 = tostring(var.feature_settings.dma_conversation_layer_enabled)
+        SkillEngine__Languages                                = jsonencode(var.feature_settings.dma_languages)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(
@@ -107,8 +197,37 @@ locals {
       WC120_CONVERSATION_ENABLED = tostring(var.feature_settings.web_conversation_enabled)
     }
     "billing-engine" = {
-      WALLET_AUTHORITY            = var.feature_settings.wallet_authority
-      TRIAL_IDENTITY_BINDING_MODE = var.feature_settings.trial_identity_binding_mode
+      WALLET_AUTHORITY               = var.feature_settings.wallet_authority
+      TRIAL_IDENTITY_BINDING_MODE    = var.feature_settings.trial_identity_binding_mode
+      DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
+      DMA_RESERVATION_EXPIRY_ENABLED = tostring(var.feature_settings.dma_reservation_expiry_enabled)
+    }
+    # WC-212 (pack A, C, D, F, K, E, O): the DMA mesh switches Professional Runtime reads. Lists and the quiet window are
+    # passed as JSON or plain text; a value that is absent means off.
+    "professional-runtime" = {
+      DMA_TOOL_LOOP_SKILLS           = jsonencode(var.feature_settings.dma_tool_loop_skills)
+      DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)
+      DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
+      DMA_CREDIT_LADDER_ENABLED      = tostring(var.feature_settings.dma_credit_ladder_enabled)
+      DMA_OBSERVATION_SOURCES        = jsonencode(var.feature_settings.dma_observation_sources)
+      DMA_CONTEXT_READ_ENABLED       = tostring(var.feature_settings.dma_context_read_enabled)
+      DMA_APPROVAL_EXPIRY_ENABLED    = tostring(var.feature_settings.dma_approval_expiry_enabled)
+      DMA_POLICY_CHECKS_ENABLED      = tostring(var.feature_settings.dma_policy_checks_enabled)
+      DMA_SCHEDULER_ENABLED          = tostring(var.feature_settings.dma_scheduler_enabled)
+      DMA_DAILY_CAP_INSTAGRAM        = tostring(var.feature_settings.dma_daily_cap_instagram)
+      DMA_DAILY_CAP_FACEBOOK         = tostring(var.feature_settings.dma_daily_cap_facebook)
+      DMA_PUBLISH_QUIET_WINDOW       = var.feature_settings.dma_publish_quiet_window
+      DMA_POST_GAP_MINUTES           = tostring(var.feature_settings.dma_post_gap_minutes)
+      DMA_RETRY_DELAY_MINUTES        = tostring(var.feature_settings.dma_retry_delay_minutes)
+      DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
+      DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
+      DMA_LANGUAGES                  = jsonencode(var.feature_settings.dma_languages)
+    }
+    "ai-runtime" = {
+      DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)
+      DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
+      DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
+      DMA_MEDIA_UPLOADS_ENABLED      = tostring(var.feature_settings.dma_media_uploads_enabled)
     }
   }
 }

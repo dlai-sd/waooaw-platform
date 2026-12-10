@@ -111,6 +111,7 @@ verify the authoritative remote head without repeating the expensive local gates
 - [ ] Structured logging only — no console.log / print / Console.WriteLine
 - [ ] OTel spans emitted for constitutional events (where applicable)
 - [ ] `conventional commit` format used on all commits
+- [ ] Engineering map (`architecture/reference/ENGINEERING-MAP.md`) regenerated with `scripts/run_engineering_map.sh --write` if code changed, and code was located through it, not by searching the tree
 
 ---
 

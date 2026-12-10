@@ -1,0 +1,44 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 9,
+  "scenario": {
+    "n": "Credit: estimating an image preview",
+    "rq": {
+      "operation": "media.preview",
+      "items": [
+        {
+          "type": "image",
+          "count": 3,
+          "vendor": "auto"
+        }
+      ],
+      "ladder": {
+        "rung": "preview",
+        "approvedSketchId": "skt_31"
+      }
+    },
+    "rs": {
+      "decision": "PROCEED",
+      "estimate": {
+        "rupees": 5.1,
+        "low": 4.2,
+        "high": 6.0,
+        "basis": "price list 2026-12-09; image previews"
+      },
+      "allowance": {
+        "plan": "runner",
+        "month": "2026-12",
+        "remaining": "from the plan allowance"
+      },
+      "ladder": {
+        "requiredRung": "preview",
+        "satisfied": true
+      },
+      "reservationId": "rsv_2a6c",
+      "expiresInSeconds": 900
+    },
+    "why": "A cheap preview, with an approved sketch behind it. The amount is reserved for 15 minutes.",
+    "ow": "I’ll make three small previews first, about ₹5 of your monthly credit. Then you can see the look before anything costly is made."
+  }
+}

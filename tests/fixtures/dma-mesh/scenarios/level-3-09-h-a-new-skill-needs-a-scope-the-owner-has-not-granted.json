@@ -1,0 +1,26 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 9,
+  "scenario": {
+    "n": "H · A new skill needs a scope the owner has not granted",
+    "rq": {
+      "event": "connection.scope_upgrade_needed",
+      "channel": "instagram",
+      "needed": [
+        "instagram_manage_comments"
+      ],
+      "forSkill": "4 (comment replies)"
+    },
+    "rs": {
+      "prompt": {
+        "plain": "To answer comments for you I need one more permission",
+        "screen": "meta_allow"
+      },
+      "grantedYet": false,
+      "fallback": "comment replies stay off"
+    },
+    "why": "Never a silent permission request: the owner sees why, on the platform’s own screen.",
+    "ow": "To reply to comments for you I need one more permission from Instagram. It’s your choice, and everything else keeps working without it. Shall I show you the screen?"
+  }
+}

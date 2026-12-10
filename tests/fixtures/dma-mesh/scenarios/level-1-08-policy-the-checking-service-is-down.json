@@ -1,0 +1,29 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 8,
+  "scenario": {
+    "n": "Policy: the checking service is down",
+    "rq": {
+      "artifact": {
+        "id": "art_99",
+        "hash": "sha256:77be",
+        "kind": "POST_CAPTION"
+      },
+      "channel": "facebook",
+      "content": {
+        "text": "October bridal trial: free skin consult."
+      }
+    },
+    "rs": {
+      "verdict": "HOLD_FOR_OWNER",
+      "error": {
+        "code": "policy_service_unavailable"
+      },
+      "failClosed": true,
+      "note": "Nothing is sent or shown as approved"
+    },
+    "why": "Rule R10 and the fail-closed rule: a failed check is never an ALLOW.",
+    "ow": "I’m not able to check this against our rules right now, so I’ve held it. I’ll tell you the moment it’s ready. Nothing has gone out."
+  }
+}

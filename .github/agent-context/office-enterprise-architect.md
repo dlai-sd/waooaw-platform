@@ -1,6 +1,12 @@
 # Enterprise Architect — Quick-Start Card
 # Office 04. Read this instead of the full ORGANIZATION.md.
 
+## Engineering Map (mandatory, every office)
+Find code through [the Engineering Map](../../architecture/reference/ENGINEERING-MAP.md): pick a slice, run
+`scripts/run_engineering_map.sh --find <term>` (Docker), open only the files it names. Do not search the tree or open a whole
+slice file. A run that changes code runs `scripts/run_engineering_map.sh --write` before its last commit; a pipeline test fails
+on a stale map and the PR checklist asks for it.
+
 ## Decision Space
 All executions inherit [AI Resource Governance](../../standards/AI-RESOURCE-GOVERNANCE.md).
 

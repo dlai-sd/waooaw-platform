@@ -1,0 +1,26 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 6,
+  "scenario": {
+    "n": "B and L · An improvement score with too little data",
+    "rq": {
+      "operation": "ledger.score",
+      "skill": "2",
+      "days": 90
+    },
+    "rs": {
+      "status": "not_enough_data",
+      "have": {
+        "days": 21,
+        "posts": 9
+      },
+      "need": {
+        "days": 60
+      },
+      "message": "Score shown only with at least 60 days of data"
+    },
+    "why": "The ledger will not invent a score. DMA says so and keeps measuring.",
+    "ow": "It’s too early to say how much your posting has improved: I have three weeks of results and I need about two months. I’ll tell you as soon as I can say it honestly."
+  }
+}

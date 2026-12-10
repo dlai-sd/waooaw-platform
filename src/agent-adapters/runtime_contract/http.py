@@ -23,8 +23,11 @@ from .adapter import AdapterContractError, ReferenceAdapter
 from .employment import EmploymentDomainSemantics
 from .employment_routes import register_employment_routes
 from .models import AdapterInvocationEnvelopeV1, AdapterInvocationV1
+from .tool_loop import invocation_view
 
 LOGGER = logging.getLogger("uvicorn.error")
+# Contract errors that are not the default 409 (adapter contract v1.1 overlay).
+PROBLEM_STATUS = {"ADAPTER_TOOL_NOT_DECLARED": 422, "ADAPTER_TOOL_RESULTS_MISMATCH": 422}
 TRUST_DOMAIN_ENVIRONMENT = "WAOOAW_WID_TRUST_DOMAIN"
 PROFESSIONAL_RUNTIME_IDENTITY_PATH = "professional-runtime"
 
@@ -94,14 +97,7 @@ def _envelope(payload: dict[str, Any]) -> AdapterInvocationEnvelopeV1:
 
 
 def _invocation_wire(invocation: AdapterInvocationV1, replayed: bool = False) -> dict[str, Any]:
-    return {
-        "schemaVersion": "1.0.0",
-        "invocationId": invocation.envelope.invocation_id,
-        "state": invocation.state.value,
-        "stateVersion": invocation.state_version,
-        "replayed": replayed,
-        "updatedAt": invocation.updated_at.isoformat(),
-    }
+    return invocation_view(invocation, replayed)
 
 
 def create_app(
@@ -148,7 +144,7 @@ def create_app(
 
     @app.exception_handler(AdapterContractError)
     async def contract_error(_request: Request, error: AdapterContractError) -> JSONResponse:
-        status = 503 if error.retryable else 409
+        status = 503 if error.retryable else PROBLEM_STATUS.get(error.code, 409)
         return JSONResponse(
             status_code=status,
             media_type="application/problem+json",
@@ -170,6 +166,10 @@ def create_app(
     async def describe() -> dict[str, Any]:
         return _wire(adapter.describe())
 
+    @app.get("/internal/v1/tool-declarations", dependencies=[Depends(require_professional_runtime)])
+    async def tool_declarations() -> dict[str, Any]:
+        return adapter.tool_declarations()
+
     @app.get("/internal/v1/health/ready", dependencies=[Depends(require_professional_runtime)])
     async def readiness() -> dict[str, str]:
         return adapter.health()
@@ -186,6 +186,10 @@ def create_app(
     async def execute(payload: dict[str, Any]) -> JSONResponse:
         outcome = adapter.execute(_envelope(payload), payload.get("payload", {}))
         return JSONResponse(status_code=202, content=_invocation_wire(outcome))
+
+    @app.post("/internal/v1/invocations/{invocation_id}/tool-results", dependencies=[Depends(require_professional_runtime)])
+    async def tool_results(invocation_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return adapter.submit_tool_results(_envelope(payload), invocation_id, payload.get("payload", {}))
 
     @app.get("/internal/v1/invocations/{invocation_id}", dependencies=[Depends(require_professional_runtime)])
     async def status(invocation_id: str, payload: dict[str, Any]) -> dict[str, Any]:

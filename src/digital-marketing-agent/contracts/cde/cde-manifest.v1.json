@@ -38,7 +38,7 @@
     {
       "stableId": "PAID_MEDIA_MANAGEMENT",
       "package": "C",
-      "legacyAliases": ["Skill 11"]
+      "legacyAliases": ["cde-v1/Skill 11"]
     },
     {
       "stableId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
@@ -48,52 +48,52 @@
     {
       "stableId": "LEAD_MANAGEMENT",
       "package": "C",
-      "legacyAliases": ["Skill 12"]
+      "legacyAliases": ["cde-v1/Skill 12"]
     },
     {
-      "stableId": "MARKETING_PERFORMANCE",
+      "stableId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
       "package": "C_D",
-      "legacyAliases": ["Skill 9"]
+      "legacyAliases": ["cde-v1/Skill 9", "cde-v1/MARKETING_PERFORMANCE"]
     },
     {
       "stableId": "SEARCH_DISCOVERABILITY",
       "package": "D",
-      "legacyAliases": ["Skill 10"]
+      "legacyAliases": ["cde-v1/Skill 10"]
     },
     {
       "stableId": "CUSTOMER_LIFECYCLE",
       "package": "D",
-      "legacyAliases": ["Skill 13"]
+      "legacyAliases": ["cde-v1/Skill 13"]
     },
     {
       "stableId": "MULTI_LOCATION_OPERATIONS",
       "package": "D",
-      "legacyAliases": ["Skill 15"]
+      "legacyAliases": ["cde-v1/Skill 15"]
     },
     {
       "stableId": "REPUTATION_AND_RESPONSE",
       "package": "D",
-      "legacyAliases": ["Legacy Skill 14 Reputation"]
+      "legacyAliases": ["cde-v1/Legacy Skill 14 Reputation"]
     },
     {
       "stableId": "INSTITUTIONAL_MARKETING",
       "package": "E",
-      "legacyAliases": ["Skill 14"]
+      "legacyAliases": ["cde-v1/Skill 14"]
     },
     {
       "stableId": "ADVANCED_CREATIVE_OPTIMIZATION",
       "package": "E",
-      "legacyAliases": ["Skill 16"]
+      "legacyAliases": ["cde-v1/Skill 16"]
     },
     {
       "stableId": "ADVANCED_MULTI_CLIENT_INTELLIGENCE",
       "package": "E",
-      "legacyAliases": ["Skill 17"]
+      "legacyAliases": ["cde-v1/Skill 17"]
     },
     {
       "stableId": "CRISIS_COMMUNICATIONS",
       "package": "E",
-      "legacyAliases": ["Skill 18"]
+      "legacyAliases": ["cde-v1/Skill 18"]
     }
   ],
   "providerAdoptionStops": {

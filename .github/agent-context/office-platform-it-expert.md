@@ -1,5 +1,11 @@
 # Platform IT Expert (INST-010) - Quick-Start Card
 
+## Engineering Map (mandatory, every office)
+Find code through [the Engineering Map](../../architecture/reference/ENGINEERING-MAP.md): pick a slice, run
+`scripts/run_engineering_map.sh --find <term>` (Docker), open only the files it names. Do not search the tree or open a whole
+slice file. A run that changes code runs `scripts/run_engineering_map.sh --write` before its last commit; a pipeline test fails
+on a stale map and the PR checklist asks for it.
+
 ## Decision Space
 All executions inherit [AI Resource Governance](../../standards/AI-RESOURCE-GOVERNANCE.md).
 
@@ -55,7 +61,10 @@ own PR, access or mutate a provider without exact authority, or invoke another i
    `definer` map); new definer schemas join that map and the probe. Reproduce auth/session faults
    locally with `scripts/run_auth_preview.sh start|probe|stop` (spec §2.5, fresh volume after
    init edits); prove login fixes with `AUTH_PREVIEW_IDP=local` start then `verify-social`.
-4. Read the touched engineering files, nearest tests, and only the ADR/claim sections named by the task.
+4. Locate the touched engineering files with the engineering map first
+   (`architecture/reference/ENGINEERING-MAP.md`: pick a slice, run `scripts/run_engineering_map.sh --find <term>`, never search
+   the tree or open a whole slice file), then read those files, the nearest tests, and only the ADR/claim sections named by the
+   task. Before the last commit run `scripts/run_engineering_map.sh --write` so the map stays current.
 5. For every build or test, use the catalog-owned four-tier sequence: static contract and exact-container execution contract preflight with no image build;
    stack-specific disposable story execution against mounted source; dependency-complete milestone checks;
    then one final qualification per immutable frozen candidate. Ordinary source edits must build neither

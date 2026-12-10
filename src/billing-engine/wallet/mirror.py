@@ -104,10 +104,10 @@ class WalletMirror:
     async def sync_reservation(self, tenant_id: UUID, reservation_id: UUID) -> MirrorOutcome:
         """Write the wallet operations that correspond to the current state of the allowance row."""
         row = (
-            await self._session.execute(
-                _RESERVATION_SQL, {"tenant": str(tenant_id), "reservation": str(reservation_id)}
-            )
-        ).mappings().one_or_none()
+            (await self._session.execute(_RESERVATION_SQL, {"tenant": str(tenant_id), "reservation": str(reservation_id)}))
+            .mappings()
+            .one_or_none()
+        )
         if row is None:
             raise WalletError("WALLET_RESERVATION_UNKNOWN", "allowance reservation")
         reserved = int(row["reserved_marked_up_paise"])
@@ -145,12 +145,13 @@ class WalletMirror:
             else:
                 receipt = await self._ledger.release(tenant_id, reservation_id, evidence)
         elif row["state"] == "RELEASED":
+            receipt = await self._ledger.release(tenant_id, reservation_id, UUID(str(row["non_dispatch_evidence_id"])))
+        elif row["state"] == "EXPIRED":
+            # WC-212: a hold that was never used frees the wallet hold exactly as a release does.
             receipt = await self._ledger.release(
-                tenant_id, reservation_id, UUID(str(row["non_dispatch_evidence_id"]))
+                tenant_id, reservation_id, uuid5(NAMESPACE_URL, f"waooaw:offering-reservation-expired:{reservation_id}")
             )
-        return MirrorOutcome(
-            reservation_id, False, account_id=receipt.account_id, wallet_state=receipt.state
-        )
+        return MirrorOutcome(reservation_id, False, account_id=receipt.account_id, wallet_state=receipt.state)
 
     async def _account(self, tenant_id: UUID, row: object) -> WalletAccount:
         relationship_id = UUID(str(row["relationship_id"]))
@@ -171,9 +172,7 @@ class WalletMirror:
             )
         raise WalletError("WALLET_ACCOUNT_INVALID", "authority_kind")
 
-    async def _ensure_allocation_lot(
-        self, tenant_id: UUID, account: WalletAccount, row: object
-    ) -> None:
+    async def _ensure_allocation_lot(self, tenant_id: UUID, account: WalletAccount, row: object) -> None:
         """Credit the allocation once; a later rate change never rewrites or duplicates the lot."""
         paise = int(row["granted_units"]) * int(row["marked_up_unit_cost_paise"])
         if paise <= 0:
@@ -186,9 +185,7 @@ class WalletMirror:
         is_trial = account.account_class == "TRIAL"
         if is_trial:
             # A trial grant credited at trial start already funds the account; do not double it.
-            granted = await self._session.execute(
-                _TRIAL_GRANT_LOT_SQL, {**keys, "prefix": f"{TRIAL_LOT_PREFIX}%"}
-            )
+            granted = await self._session.execute(_TRIAL_GRANT_LOT_SQL, {**keys, "prefix": f"{TRIAL_LOT_PREFIX}%"})
             if granted.first() is not None:
                 return
         await self._ledger.credit(

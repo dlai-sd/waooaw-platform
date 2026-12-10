@@ -1,0 +1,114 @@
+{
+ "WC212": {
+  "WC212-R004": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-01-dma-engine-catalogue-and-registry.sql",
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R005": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-01-dma-engine-catalogue-and-registry.sql",
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R030": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-02-reservation-expiry.sql",
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R035": [
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R039": [
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R040": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-02-reservation-expiry.sql",
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R043": [
+   "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+  ],
+  "WC212-R051": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-03-prompt-layers.sql",
+   "src/business-platform/Services/PlatformAccess/FounderAdminGate.cs",
+   "tests/business-platform.Tests/PromptLayerTests.cs",
+   "tests/business-platform.Tests/WC212AdminControllerTests.cs"
+  ],
+  "WC212-R059": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-03-prompt-layers.sql",
+   "tests/business-platform.Tests/PromptLayerTests.cs"
+  ],
+  "WC212-R067": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-03-prompt-layers.sql",
+   "tests/business-platform.Tests/PromptLayerTests.cs"
+  ],
+  "WC212-R068": [
+   "tests/professional-runtime/test_wc212_conversation_layer.py"
+  ],
+  "WC212-R083": [
+   "tests/professional-runtime/test_wc212_conversation_layer.py"
+  ],
+  "WC212-R086": [
+   "tests/professional-runtime/test_wc212_conversation_layer.py"
+  ],
+  "WC212-R089": [
+   "tests/professional-runtime/test_wc212_conversation_layer.py"
+  ],
+  "WC212-R091": [
+   "tests/professional-runtime/test_wc212_observation.py"
+  ],
+  "WC212-R092": [
+   "src/business-platform/Services/Observation/ObservationReadServices.cs"
+  ],
+  "WC212-R095": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "src/business-platform/Services/Observation/ObservationReadServices.cs",
+   "src/business-platform/Services/Observation/PostgresObservationStore.cs",
+   "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+  ],
+  "WC212-R096": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "src/business-platform/Services/Observation/PostgresObservationStore.cs",
+   "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+  ],
+  "WC212-R097": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "src/business-platform/Services/Observation/PostgresObservationStore.cs",
+   "tests/business-platform.Tests/WC212ObservationPostgresTests.cs",
+   "tests/professional-runtime/test_wc212_observation.py"
+  ],
+  "WC212-R098": [
+   "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+  ],
+  "WC212-R099": [
+   "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+  ],
+  "WC212-R100": [
+   "tests/professional-runtime/test_wc212_observation.py",
+   "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+  ],
+  "WC212-R101": [
+   "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+  ],
+  "WC212-R102": [
+   "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+  ],
+  "WC212-R107": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "src/business-platform/Services/Observation/ObservationReadServices.cs",
+   "src/business-platform/Services/Observation/PostgresObservationStore.cs",
+   "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+  ],
+  "WC212-R109": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "src/business-platform/Services/Observation/ObservationReadServices.cs",
+   "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+  ],
+  "WC212-R110": [
+   "tests/professional-runtime/test_wc212_observation.py"
+  ],
+  "WC212-R111": [
+   "infrastructure/terraform/phase2/modules/foundation/fetch-worker.tf"
+  ],
+  "WC212-R112": [
+   "tests/professional-runtime/test_wc212_engine_exit.py"
+  ]
+ }
+}

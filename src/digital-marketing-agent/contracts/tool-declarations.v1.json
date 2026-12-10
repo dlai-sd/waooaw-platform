@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "manifestVersion": "1.0.0",
+  "description": "The tools each skill version may ask the platform for, per operation (ADR-062 decision 5a, ADR-064 section 2). The platform admission and the DMA request builder read this one file. A required tool is admitted only against an adapter that lists the tool-loop capability, so there is no runtime downgrade for it; an optional tool keeps the 1.0.0 behaviour when the loop is not available. There is no tool that writes, sends, publishes, pays or stores.",
+  "declarations": [
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "skillVersion": "1.0.0",
+      "operation": "PUBLIC_ENRICHMENT",
+      "tools": [
+        { "tool": "context.read", "required": false },
+        { "tool": "observe.read", "required": false }
+      ]
+    }
+  ]
+}

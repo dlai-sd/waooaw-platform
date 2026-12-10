@@ -1,0 +1,31 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 10,
+  "scenario": {
+    "n": "Credit: a final render with no approved preview",
+    "rq": {
+      "operation": "media.final_render",
+      "items": [
+        {
+          "type": "video_clip",
+          "seconds": 5,
+          "count": 3
+        }
+      ],
+      "ladder": {
+        "rung": "final"
+      }
+    },
+    "rs": {
+      "decision": "DENY",
+      "error": {
+        "code": "ladder_not_satisfied",
+        "detail": "no approved preview"
+      },
+      "estimate": null
+    },
+    "why": "The ladder is enforced in the gateway, so no skill can skip the cheap rungs.",
+    "ow": "I haven’t started the final clips yet: you haven’t seen the preview. Let me show you that first, then you can say go."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 13,
+  "scenario": {
+    "n": "N · An urgent complaint at 22:30",
+    "rq": {
+      "operation": "notify",
+      "kind": "urgent",
+      "reason": "complaint_mentions_skin_reaction",
+      "channel": "whatsapp",
+      "ownerPrefs": {
+        "hours": "08:00-21:00"
+      }
+    },
+    "rs": {
+      "delivered": "immediately",
+      "overrideHours": true,
+      "body": "A customer mentions a skin reaction. I have stopped replying and need you.",
+      "actions": [
+        "call_customer",
+        "reply",
+        "take_over"
+      ]
+    },
+    "why": "Urgent safety matters override the owner’s hours; everything else waits.",
+    "ow": "A customer mentions a skin reaction after her trial. I’ve stopped replying and I need you: would you like to call her, or take over the chat?"
+  }
+}

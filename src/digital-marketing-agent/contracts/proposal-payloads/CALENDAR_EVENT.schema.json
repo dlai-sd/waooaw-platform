@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CALENDAR_EVENT: payload of an EVENT proposal",
+  "type": "object",
+  "required": ["type", "observedAt", "approvalGated"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CALENDAR_EVENT" },
+    "observedAt": { "type": "string" },
+    "approvalGated": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 12,
+  "scenario": {
+    "n": "G · The connection has expired",
+    "rq": {
+      "operation": "execute",
+      "action": "facebook.post.create",
+      "artifactHash": "sha256:ab12"
+    },
+    "rs": {
+      "status": "FAILED",
+      "error": {
+        "code": "auth_expired"
+      },
+      "connection": {
+        "state": "NEEDS_REPAIR"
+      },
+      "retry": false,
+      "ownerAction": {
+        "button": "reconnect_facebook"
+      }
+    },
+    "why": "No retry: the owner must reconnect on Meta’s own screen. The artifact stays approved and waits.",
+    "ow": "Your Facebook connection needs refreshing before I can post. It takes about a minute on Facebook’s own screen. Your post is ready and waiting."
+  }
+}

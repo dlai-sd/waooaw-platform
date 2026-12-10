@@ -1,0 +1,1848 @@
+{
+ "slice": "professional-runtime",
+ "code": [
+  "src/professional-runtime"
+ ],
+ "tests": [
+  "tests/professional-runtime"
+ ],
+ "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
+ "files": [
+  {
+   "path": "src/professional-runtime/__init__.py",
+   "sha": "55bea4d5e4490fc2",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/activities/conversation_dispatch.py",
+   "sha": "e51a49bfc500b888",
+   "lines": 125,
+   "symbols": [
+    "class ConversationDispatchActivity:28"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/activities/execution_loop.py",
+   "sha": "d780650a49356878",
+   "lines": 412,
+   "symbols": [
+    "class SenseInput:20",
+    "class SenseOutput:29",
+    "class RetrieveInput:38",
+    "class RetrieveOutput:47",
+    "class ReasonInput:56",
+    "class ReasonOutput:67",
+    "class ActInput:77",
+    "class ActOutput:88",
+    "class RecordInput:97",
+    "class RecordOutput:111",
+    "def sense:123",
+    "def retrieve:164",
+    "def reason:224",
+    "def act:289",
+    "def record:350"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/adapter_gateway.py",
+   "sha": "4a86bb27a05b72b8",
+   "lines": 295,
+   "symbols": [
+    "class AdapterGatewayError:16",
+    "class AdapterClient:25",
+    "class InvocationStore:45",
+    "class WorkflowDispatcher:53",
+    "class ActiveAdapterBinding:58",
+    "class ResolvedAdapter:70",
+    "class AdapterResolver:75",
+    "class AgentRuntimeAdapterGateway:107",
+    "class AdapterInvocationCoordinator:259"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/admission_guard.py",
+   "sha": "814b69af134d9e76",
+   "lines": 58,
+   "symbols": [
+    "class AdmissionGuardError:17",
+    "class AdmissionActivationBinding:26",
+    "class AdmissionActivationGuard:36"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/constitutional_gateway.py",
+   "sha": "b1f7e7784ab1ca70",
+   "lines": 220,
+   "symbols": [
+    "class EmergencyStopResult:24",
+    "class GrpcConversationConstitutionalGateway:30"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/__init__.py",
+   "sha": "3d45d8e1f49a86c9",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/composer.py",
+   "sha": "dc5951ad0e6e7225",
+   "lines": 186,
+   "symbols": [
+    "class CustomerDraftNotComposedError:30",
+    "class ComposedMessage:35",
+    "class ApprovalItem:43",
+    "def humanise:51",
+    "def _item_text:55",
+    "def _anchors:64",
+    "def _is_question:72",
+    "class VoiceComposer:76"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/language.py",
+   "sha": "7a02bf2241c5bfb6",
+   "lines": 57,
+   "symbols": [
+    "class LanguageChoice:20",
+    "class LanguageService:25"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/layer.py",
+   "sha": "c91c96a99a5d3c95",
+   "lines": 151,
+   "symbols": [
+    "class ContextReadPort:23",
+    "class SkillRunnerPort:29",
+    "class HandOver:36",
+    "class ContinuityStore:41",
+    "class LayerReply:60",
+    "class ConversationLayer:68"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/owner_message.py",
+   "sha": "18737e28bbbc1e35",
+   "lines": 63,
+   "symbols": [
+    "class OwnerMessageInvalidError:22",
+    "def _check_item:26",
+    "def validate_owner_message:45"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/planner.py",
+   "sha": "69af8d3141c6970d",
+   "lines": 77,
+   "symbols": [
+    "class Prerequisites:14",
+    "class NextStep:20",
+    "def prerequisites_from_manifest:26",
+    "class JourneyPlanner:38"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/router.py",
+   "sha": "49c06bb533605a26",
+   "lines": 201,
+   "symbols": [
+    "class ConversationServiceUnavailableError:24",
+    "class ConversationServicePort:32",
+    "class TimelinePort:40",
+    "class KillSwitchPort:44",
+    "class PlanSkill:49",
+    "class RoutingInput:56",
+    "class RoutingDecision:71",
+    "def _message:84",
+    "class ConversationRouter:98"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/service.py",
+   "sha": "6408b3056bb2fe4f",
+   "lines": 84,
+   "symbols": [
+    "class ConversationGenerationPort:17",
+    "class ConversationEstimatePort:23",
+    "def conversation_service_key:27",
+    "class GovernedConversationService:32"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/conversation_layer/voice_conduct.py",
+   "sha": "48ede47740ae7899",
+   "lines": 99,
+   "symbols": [
+    "class VoiceInput:24",
+    "class Violation:37",
+    "class LintResult:43",
+    "def sentences:55",
+    "def _contains_any:59",
+    "class VoiceConductLinter:64"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/credit/__init__.py",
+   "sha": "22dcdce1287296de",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/credit/ladder.py",
+   "sha": "d7f247b6571a048d",
+   "lines": 44,
+   "symbols": [
+    "class LadderVerdict:19",
+    "def check:24"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/domain_vocabulary.py",
+   "sha": "c62dd29965a28626",
+   "lines": 110,
+   "symbols": [
+    "class VocabularyDigestMismatch:22",
+    "class VocabularyNotBound:26",
+    "class VocabularyGap:31",
+    "class ResolvedText:37",
+    "class DomainVocabulary:45",
+    "class VocabularyRegistry:93"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/employment_air_gateway.py",
+   "sha": "65a6459464529be2",
+   "lines": 217,
+   "symbols": [
+    "class EmploymentAirGateway:19"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/employment_protocol.py",
+   "sha": "577eb701d7d7ce42",
+   "lines": 259,
+   "symbols": [
+    "class EmploymentExecutionState:22",
+    "class EmploymentExecutionBinding:43",
+    "class EmploymentExecutionRecord:61",
+    "class EmploymentExecutionError:72",
+    "class EmploymentExecutionStore:76",
+    "def configure_employment_protocol:257"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/entrypoint.py",
+   "sha": "8208e2946a922069",
+   "lines": 99,
+   "symbols": [
+    "class Child:24",
+    "def child_commands:37",
+    "def _spawn:46",
+    "def _stop:50",
+    "def supervise:63",
+    "def main:86"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/evaluation_workflow.py",
+   "sha": "6d8e7bb34e74bbb6",
+   "lines": 315,
+   "symbols": [
+    "class EvaluationState:13",
+    "class AnswerTag:26",
+    "class EvaluationMessage:35",
+    "class AdapterAnswerProposal:41",
+    "class TypedAnswerSegment:52",
+    "class TypedAnswerEnvelope:63",
+    "class TrialCapability:71",
+    "class TrialDemonstrationRequest:79",
+    "class TrialDemonstration:87",
+    "class ProfessionalEvaluationAdapter:98",
+    "class TextSafetyGate:130",
+    "class EvaluationTransitionError:150",
+    "class EvaluationWorkflow:154",
+    "class InterviewAnswerService:170",
+    "class TrialDemonstrationService:257",
+    "def _is_public_uri:310"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/execution_state_persistence.py",
+   "sha": "689de6c8361cadbb",
+   "lines": 467,
+   "symbols": [
+    "class ExecutionStateUnavailableError:78",
+    "class ControlRecord:83",
+    "class ExecutionStateTransaction:91",
+    "class ExecutionStateBackend:118",
+    "class InMemoryExecutionState:127",
+    "class _InMemoryUnitOfWork:146",
+    "class _InMemoryTransaction:159",
+    "class SqlSession:212",
+    "class SqlExecutor:218",
+    "def _text:223",
+    "class PostgresExecutionState:227",
+    "class _PostgresUnitOfWork:245",
+    "class _PostgresTransaction:281",
+    "class AsyncpgSqlExecutor:354",
+    "class _AsyncpgTransaction:437",
+    "class _AsyncpgSession:456"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/execution_timeline.py",
+   "sha": "27074770edbd5b52",
+   "lines": 365,
+   "symbols": [
+    "class WorkItemState:23",
+    "class ReasonCode:32",
+    "class ProviderStatus:42",
+    "class BlindRetryRefused:48",
+    "class ArtifactBindingRefused:52",
+    "class StepBlocked:56",
+    "class SpendRefused:60",
+    "class BarrierDecision:64",
+    "class ArtifactBinding:71",
+    "class WorkItem:90",
+    "class ProviderResult:107",
+    "class TimelineEvent:114",
+    "class TimelineSink:155",
+    "class ConstitutionalStepGate:159",
+    "class StopBarrier:165",
+    "class SpendHook:171",
+    "class ExecutionTimeline:180",
+    "def _late:361"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/intent_crystallizer.py",
+   "sha": "c87d97ad7553185e",
+   "lines": 177,
+   "symbols": [
+    "class StubApprovalRefused:21",
+    "class LockedArtifact:26",
+    "class CrystallizerRequiredError:57",
+    "class LLMClient:73",
+    "class CEApprovalClient:79",
+    "def _artifact_type_from_schema:87",
+    "class IntentCrystallizer:100"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/kill_switch.py",
+   "sha": "fa91884c29da2432",
+   "lines": 27,
+   "symbols": [
+    "class BusinessPlatformKillSwitch:12"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/main.py",
+   "sha": "ffce59259bfedccb",
+   "lines": 822,
+   "symbols": [
+    "def connect_temporal_client:58",
+    "def recover_temporal_worker:90",
+    "def lifespan:131",
+    "def require_conversation_execution_authorization:259",
+    "def _execution_problem_response:292",
+    "def canonical_openapi:296",
+    "def validation_error:714",
+    "def http_error:758",
+    "def health:782"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/mtls_protocol.py",
+   "sha": "9cebd21d1d54a303",
+   "lines": 45,
+   "symbols": [
+    "class MutualTlsH11Protocol:21"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/__init__.py",
+   "sha": "c1c4d442d8ebfa02",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/observation/adapters/__init__.py",
+   "sha": "b7a240983fb2de6e",
+   "lines": 171,
+   "symbols": [
+    "class SourceAdapter:17",
+    "class YouTubePublicPort:21",
+    "class ConnectedMediaPort:27",
+    "class PlacesRoutePort:33",
+    "class FetchWorkerPort:41",
+    "class YouTubePublicAdapter:47",
+    "class InstagramConnectedMediaAdapter:63",
+    "class PlacesAdapter:101",
+    "class SiteAuditAdapter:139",
+    "def guard:163"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/cache.py",
+   "sha": "0d79ff1a14fa901f",
+   "lines": 77,
+   "symbols": [
+    "def cache_key:19",
+    "class CacheEntry:26",
+    "class Lookup:38",
+    "class ObservationCachePort:43",
+    "class InMemoryObservationCache:51",
+    "def utc_now:72"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/executor.py",
+   "sha": "0b194215a26884ea",
+   "lines": 66,
+   "symbols": [
+    "class ObservationExecutor:18",
+    "class GatewayPort:47",
+    "class SyncGateway:51"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/facts.py",
+   "sha": "5eb83acc2043a987",
+   "lines": 98,
+   "symbols": [
+    "class SourceDownError:21",
+    "class Fact:30",
+    "class ObservationRequest:54",
+    "class AdapterResult:65",
+    "def scalar:72",
+    "def normalise:76"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/fetch_client.py",
+   "sha": "70b78df43244d792",
+   "lines": 85,
+   "symbols": [
+    "def _b64:25",
+    "class FetchTransport:29",
+    "class FetchWorkerClient:33"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/observation/registry.py",
+   "sha": "02baeab2c411fd46",
+   "lines": 94,
+   "symbols": [
+    "class SourceNotEnabledError:38",
+    "class SourceRow:43",
+    "class RegistryRows:57",
+    "class ObservationSourceRegistry:63"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/private_server.py",
+   "sha": "29bba052310ec566",
+   "lines": 130,
+   "symbols": [
+    "def keyvault_source:33",
+    "class CredentialGatedProtocol:37",
+    "class HotReloadTlsContext:55",
+    "def private_listener_config:91",
+    "def main:111"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/professionals/__init__.py",
+   "sha": "6db879fcec32a43b",
+   "lines": 2
+  },
+  {
+   "path": "src/professional-runtime/real_work_gateway.py",
+   "sha": "c5b1411a03fc5025",
+   "lines": 193,
+   "symbols": [
+    "class RealWorkDeliveryError:29",
+    "def _refusal_code:33",
+    "def _artifact_payload:41",
+    "class BusinessPlatformRealWorkGateway:56"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/real_work_runtime.py",
+   "sha": "57f9cef612428748",
+   "lines": 99,
+   "symbols": [
+    "class ActionValidator:24",
+    "class RunContext:37",
+    "class CeStopBarrier:46",
+    "class CeStepGate:75",
+    "def timeline_for_run:94"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/relationship_workspace.py",
+   "sha": "474db6cc6042d1e2",
+   "lines": 666,
+   "symbols": [
+    "def _json:66",
+    "class StrictModel:70",
+    "class ExecutionWorkItem:74",
+    "class ExecutionProjection:87",
+    "class PauseWorkPayload:97",
+    "class ResumeWorkPayload:103",
+    "class ProvideWorkInputPayload:108",
+    "class ExecutionControlRequest:120",
+    "class ExecutionControlReceipt:126",
+    "class ExecutionControlOutcome:135",
+    "class RelationshipTrialStartRequest:144",
+    "class RelationshipTrialStartResult:159",
+    "class RelationshipExecutionStore:172",
+    "class WorkloadAuth:376",
+    "def _canonical_digest:412",
+    "def _problem:417",
+    "def _state_unavailable:435",
+    "def authorize_service_request:442",
+    "def authorize_paas_session_start:484",
+    "def get_relationship_execution_projection:504",
+    "def start_relationship_trial:527",
+    "def submit_relationship_execution_control:555",
+    "def get_relationship_execution_control:586",
+    "def probe_service_link:617",
+    "def build_execution_state_backend:646",
+    "def configure_relationship_workspace:658"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/routers/conversation_execution.py",
+   "sha": "f2b1352421e8d3c1",
+   "lines": 2178,
+   "symbols": [
+    "class BPServiceContext:117",
+    "class ConstitutionalDecision:126",
+    "class ConstitutionalGatewayUnavailableError:133",
+    "class ExecutionStoppedDuringDispatchError:137",
+    "class ConversationConstitutionalGateway:141",
+    "def _b64decode:157",
+    "def _decode_service_assertion:161",
+    "def _now_iso:183",
+    "def problem_response:187",
+    "def _request_hash:211",
+    "def _mandate_digest:224",
+    "def _batch_request_hash:231",
+    "def _batch_body_digest:248",
+    "def _batch_mandates_are_valid:258",
+    "def _mandate_is_valid:277",
+    "def _cancellation_hash:299",
+    "def _execution_id:317",
+    "def _state_is_authorized:330",
+    "def _execution_response:349",
+    "def _employment_proposal_payload:366",
+    "def _generation_payload:406",
+    "def _dispatch_professional_generation:445",
+    "def _dispatch_trial_induction:576",
+    "def _dispatch_employment_proposal:650",
+    "def _dispatch_batch_execution:958",
+    "def get_bp_service_context:1063",
+    "def get_conversation_service_context:1091",
+    "def get_temporal_client:1174",
+    "def get_reconciliation_temporal_client:1182",
+    "def _reconciliation_permission_active:1187",
+    "def get_reconciliation_service_context:1195",
+    "def _original_source_digest:1256",
+    "def _validate_terminal_snapshot:1261",
+    "def reconcile_conversation_execution:1326",
+    "def _recover_air_terminal_snapshot:1456",
+    "def get_constitutional_gateway:1630",
+    "def _query_state:1634",
+    "def _query_events:1641",
+    "def _resume_sequence:1646",
+    "def _sse_frame:1655",
+    "def stream_workflow_events:1661",
+    "def start_conversation_execution:1706",
+    "def start_conversation_batch_execution:1875",
+    "def stream_conversation_execution:2046",
+    "def cancel_conversation_execution:2128"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/routers/conversation_models.py",
+   "sha": "dd14e3523fe12b7e",
+   "lines": 573,
+   "symbols": [
+    "class AliasModel:27",
+    "class ExecutionTextV1:31",
+    "class ConversationInferencePolicyReferenceV1:38",
+    "class ConversationOperationBindingV1:44",
+    "class OperationalMandateV1:90",
+    "class InductionContextV1:163",
+    "class StartExecutionRequestV1:174",
+    "class BatchExecutionSourceV1:185",
+    "def batch_source_list_digest:200",
+    "class StartBatchExecutionRequestV1:228",
+    "class BatchExecutionReceiptV1:317",
+    "def _batch_shared_authority:329",
+    "class ProfessionalExecutionState:370",
+    "class ProfessionalExecutionCompletionReason:381",
+    "class ProfessionalExecutionV1:388",
+    "class ExecutionProblemCode:401",
+    "class ExecutionProblemDetail:414",
+    "class HealthResponse:423",
+    "class ProfessionalDeltaV1:430",
+    "class ProfessionalCardProposalV1:436",
+    "class ProfessionalEvidenceEventV1:446",
+    "class ProfessionalTerminalEventV1:451",
+    "class ProfessionalReconciliationEventV1:458",
+    "class ProfessionalHeartbeatV1:462",
+    "class ProfessionalSystemResponseV1:466",
+    "class ProfessionalExecutionEventV1:489",
+    "class OriginalConversationExecutionSourceV1:515",
+    "class ReconcileConversationExecutionRequestV1:527",
+    "class ConversationExecutionReconciliationV1:546"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/routers/emergency_stop.py",
+   "sha": "2a553c2595eaab05",
+   "lines": 401,
+   "symbols": [
+    "class FrameType:32",
+    "class EmergencyStopAuthority:41",
+    "class EmergencyStopCommand:47",
+    "class EmergencyStopConfirmation:54",
+    "def _decode_segment:62",
+    "class KeycloakJWTValidator:66",
+    "def _close_with_error:121",
+    "def _refuse_unauthorized:152",
+    "def emergency_stop_rest:166",
+    "def emergency_stop_websocket:208"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/routers/sessions.py",
+   "sha": "00278dffbd14840c",
+   "lines": 483,
+   "symbols": [
+    "class SessionStartRequest:38",
+    "class SessionStartResponse:53",
+    "class SessionStatusResponse:60",
+    "class SessionTerminateRequest:68",
+    "class SessionTerminateResponse:73",
+    "class SessionPauseRequest:79",
+    "class SessionPauseResponse:83",
+    "class SessionResumeRequest:89",
+    "class SessionResumeResponse:93",
+    "def get_temporal_client:104",
+    "def get_admission_guard:123",
+    "def require_session_workload_context:127",
+    "def _now_iso:151",
+    "def _map_workflow_status:155",
+    "def start_session:182",
+    "def get_session_status:265",
+    "def terminate_session:325",
+    "def session_options:376",
+    "def pause_session:386",
+    "def resume_session:439"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/routers/voice_orchestration.py",
+   "sha": "5d01aa4ce3e39f79",
+   "lines": 367,
+   "symbols": [
+    "class StartVoiceOrchestrationRequest:34",
+    "class VoiceOrchestration:46",
+    "class AirTranscriptionResponse:59",
+    "class AirTranscriptionClient:69",
+    "class StopAuthority:83",
+    "class DependencyUnavailableError:87",
+    "class UnavailableStopAuthority:91",
+    "class ConstitutionalVoiceStopAuthority:96",
+    "class UnavailableAirClient:111",
+    "class HttpAirTranscriptionClient:127",
+    "def get_voice_context:190",
+    "def _problem:214",
+    "def _digest:229",
+    "def _map_air:238",
+    "def start_voice_orchestration:262",
+    "def get_voice_orchestration:311",
+    "def voice_orchestration_options:328",
+    "def cancel_voice_orchestration:337"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/runtime_workload_credentials.py",
+   "sha": "2151ec4a0f811f8b",
+   "lines": 830,
+   "symbols": [
+    "class CredentialError:67",
+    "class CredentialSnapshot:76",
+    "class TrustBundle:104",
+    "def _utcnow:113",
+    "def canonical_json:117",
+    "def _skewed:121",
+    "def _within:126",
+    "def _text:130",
+    "def _integer:137",
+    "def _mapping:144",
+    "def _document:150",
+    "def _certificates:164",
+    "def _one_certificate:176",
+    "def _decimal_set:183",
+    "def _text_set:192",
+    "def _epoch:198",
+    "def _spki:212",
+    "def _anchors:216",
+    "def verify_trust_bundle:237",
+    "def _workload_record:278",
+    "def _expand_route_grants:286",
+    "def grants_for:309",
+    "def delegation_key_from_certificate:329",
+    "def _published_delegation_keys:348",
+    "def _signing_material:368",
+    "def build_snapshot:388",
+    "def load_directory_snapshot:449",
+    "class _NoRedirect:492",
+    "def _http_get:500",
+    "def validate_vault_url:513",
+    "class KeyVaultSecretReader:534",
+    "class CredentialHolder:608",
+    "def authenticate_peer:773",
+    "def register_holder:788",
+    "def shared_holder:793",
+    "def credential_holder_from_environment:797"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/session_executor.py",
+   "sha": "be4a7317073e278e",
+   "lines": 224,
+   "symbols": [
+    "class C041ToolAuthorizationError:20",
+    "class TrialCapabilityDeniedError:37",
+    "class TrialEntitlementUnavailableError:43",
+    "class TrialExpiredError:47",
+    "class ToolDispatcher:51",
+    "class SessionExecutor:63"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/skeleton/paas_engine.py",
+   "sha": "1016fb48ea337a39",
+   "lines": 63,
+   "symbols": [
+    "class IPAASEngine:13",
+    "class PAASSession:39",
+    "class EmergencyStopResult:50",
+    "class SessionNotFoundError:57",
+    "class SessionCreationError:61"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/skill_resolver.py",
+   "sha": "6acbbde70cc6d2de",
+   "lines": 161,
+   "symbols": [
+    "class SkillAssignment:17",
+    "class CrystallizerConfig:25",
+    "class SessionSkillContext:35",
+    "class SkillResolutionError:53",
+    "class SkillResolver:65",
+    "def _merge_into_context:136"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/social_publication.py",
+   "sha": "cdf44b5d6e8e4706",
+   "lines": 168,
+   "symbols": [
+    "class PublicationError:14",
+    "class PublicationState:18",
+    "class PublicationPreconditions:35",
+    "class PublicationIntent:66",
+    "class SocialPublisher:86",
+    "class PublicationCoordinator:90"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/spend_client.py",
+   "sha": "9432e2c9df656c19",
+   "lines": 218,
+   "symbols": [
+    "def _digest:33",
+    "class WbeSpendClient:38",
+    "class ChainSpendHook:172"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_catalogue.py",
+   "sha": "fa3ca9071a2d8398",
+   "lines": 305,
+   "symbols": [
+    "def _obj:47",
+    "class ArgumentError:190",
+    "def _check:194",
+    "def _strings:249",
+    "class CatalogueEntry:262",
+    "class ToolCatalogue:267"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/__init__.py",
+   "sha": "3f0c39a549c18be4",
+   "lines": 49,
+   "symbols": [
+    "class ToolContext:13",
+    "class ToolOutcome:32",
+    "class ToolHandler:47"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/credit.py",
+   "sha": "351e2a12c01c1652",
+   "lines": 69,
+   "symbols": [
+    "class EstimatePort:19",
+    "class CreditToolHandler:25"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/inference.py",
+   "sha": "d650c685e88f8408",
+   "lines": 122,
+   "symbols": [
+    "class GenerationPort:29",
+    "class EstimatePort:35",
+    "def skill_completion_identity:39",
+    "def idempotency_key:50",
+    "def quote_evidence:55",
+    "class InferenceToolHandler:61"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/observation.py",
+   "sha": "3a7c7286f882a3ad",
+   "lines": 172,
+   "symbols": [
+    "class TargetPolicy:31",
+    "class ReadBudget:37",
+    "class ObservationToolHandler:43"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_loop.py",
+   "sha": "b1c5e9f9583f8034",
+   "lines": 358,
+   "symbols": [
+    "class KillSwitchUnknownError:33",
+    "class KillSwitch:37",
+    "class ToolDeclarationSource:42",
+    "class DocumentDeclarations:46",
+    "class ToolLoopConfig:62",
+    "def negotiate_version:80",
+    "def find_owner_prose:109",
+    "class ToolLoopStore:130",
+    "class InMemoryToolLoopStore:138",
+    "class LoopOutcome:158",
+    "def _view:168",
+    "class ToolLoopOrchestrator:187"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/trial_induction.py",
+   "sha": "bca4e9f1cd554cf4",
+   "lines": 177,
+   "symbols": [
+    "class TrialInductionError:34",
+    "def canonical_digest:43",
+    "def workload_uri_from_credentials:48",
+    "def _sentence:57",
+    "def render_reply:63",
+    "class AdapterTrialInductionClient:89"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/workflows/conversation_execution_workflow.py",
+   "sha": "f966271606f61aad",
+   "lines": 291,
+   "symbols": [
+    "class ConversationExecutionInput:16",
+    "class CancellationSignal:39",
+    "class ExecutionEventSignal:46",
+    "class ConversationExecutionWorkflow:54"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/workflows/paas_workflow.py",
+   "sha": "ef8ab8e9d1e0ca9d",
+   "lines": 644,
+   "symbols": [
+    "class SessionState:23",
+    "class DecisionSpace:33",
+    "class PAASSessionInput:46",
+    "class PAASActionInput:58",
+    "class PAASActionResult:65",
+    "class EmergencyStopSignalPayload:74",
+    "class PAASSessionResult:80",
+    "class LoadDecisionSpaceInput:93",
+    "class ValidateAndRecordInput:102",
+    "class ValidateAndRecordResult:115",
+    "class ExecuteActionInput:123",
+    "class RecordAbandonedEvidenceInput:133",
+    "class PauseSessionInput:143",
+    "class ResumeSessionInput:149",
+    "class TerminateSessionInput:154",
+    "def load_decision_space:166",
+    "def validate_and_record_evidence:176",
+    "def execute_action:188",
+    "def record_abandoned_evidence:197",
+    "class PAASSessionWorkflow:212"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/workload_identity.py",
+   "sha": "2b25ee264db3c93f",
+   "lines": 334,
+   "symbols": [
+    "class ServiceAuthError:28",
+    "class RouteGrant:37",
+    "class DelegatedContext:47",
+    "def _encode:74",
+    "def _decode:78",
+    "def _canonical_payload:85",
+    "def sign_delegated_context:98",
+    "def extract_peer_identity:109",
+    "def certificate_uris:133",
+    "def has_extended_key_usage:142",
+    "def _within:149",
+    "def is_ca_certificate:153",
+    "def issued_by:160",
+    "class TrustAnchors:169",
+    "class DelegationKey:200",
+    "def delegation_key_usable:209",
+    "def peer_certificate_trusted:221",
+    "class ReplayStore:226",
+    "class DelegatedContextVerifier:241"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "tests/professional-runtime/conftest.py",
+   "sha": "f0940363a6384d01",
+   "lines": 40,
+   "symbols": [
+    "def client:37"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_admission_guard.py",
+   "sha": "9da39c716c30d929",
+   "lines": 65,
+   "symbols": [
+    "def binding:21",
+    "def test_active_exact_binding_is_admitted:33",
+    "def test_unadmitted_or_inactive_state_fails_closed:38",
+    "def test_mismatched_or_floating_binding_fails_closed:53",
+    "def test_unconfigured_runtime_identity_is_unavailable:62"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_agent_runtime_adapter.py",
+   "sha": "0ae1833aa213c57b",
+   "lines": 717,
+   "symbols": [
+    "def digest:43",
+    "def domain_payload:48",
+    "def envelope:63",
+    "def test_generic_employment_routes_are_absent_without_an_injected_delegated_authorizer:94",
+    "def test_both_professions_pass_one_common_operation_contract:133",
+    "def test_binding_deadline_scope_and_replay_fail_closed_without_leakage:153",
+    "def test_request_validation_and_handler_failures_are_stable:176",
+    "def test_cancel_and_unresolved_result_paths:202",
+    "def test_stop_skips_other_relationships_and_terminal_work:226",
+    "def test_same_relationship_instances_are_isolated_for_status_replay_and_stop:240",
+    "def test_two_tenants_complete_release_one_skill_sequence_on_one_digest_without_crossover:266",
+    "def test_cancel_and_emergency_stop_preempt_active_work_under_250ms:329",
+    "def test_generic_gateway_resolves_exact_artifact_without_type_branch:392",
+    "def test_gateway_denials_stop_resume_and_error_mapping:427",
+    "def test_coordinator_persists_before_workflow_and_dispatch:493",
+    "def test_coordinator_records_unknown_when_retryable_dispatch_cannot_reconcile:541",
+    "def test_coordinator_records_deterministic_denial_without_reconciliation:576",
+    "def test_private_http_transport_requires_pr_identity_and_projects_strict_response:608"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_conversation_dispatch_temporal.py",
+   "sha": "6700519685379b65",
+   "lines": 201,
+   "symbols": [
+    "class PreHeartbeatConversationExecutionWorkflow:23",
+    "def test_real_temporal_replays_pre_heartbeat_dispatch_history:48",
+    "def test_real_temporal_retries_dispatch_and_replays_stopped_history:100",
+    "def test_real_temporal_accepts_and_replays_legacy_input_without_dispatch:166"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_conversation_execution.py",
+   "sha": "5bc0d7db8371c73e",
+   "lines": 3816,
+   "symbols": [
+    "class FakeConstitutionalGateway:71",
+    "class FakeEmergencyStopJWTValidator:103",
+    "class FakeEmergencyStopGateway:113",
+    "class FakeEmploymentAirGateway:130",
+    "class FakeWorkflowHandle:201",
+    "class FakeTemporalClient:314",
+    "class ConnectedRequest:339",
+    "def _encode_segment:344",
+    "def _encode_bytes:349",
+    "def _service_token:353",
+    "def _headers:374",
+    "def _body:381",
+    "def _batch_body:470",
+    "def _refresh_batch_source_digest:519",
+    "def _refresh_batch_mandate_digest:524",
+    "def test_batch_execution_contract_preserves_order_and_each_original_mandate:533",
+    "def test_batch_execution_contract_requires_owner_work_item_binding:549",
+    "def test_batch_execution_contract_rejects_unbound_source_changes:571",
+    "def test_batch_execution_contract_uses_utf16_code_unit_bound:600",
+    "def test_missing_operational_mandate_is_rejected_before_execution:611",
+    "def test_invalid_operational_mandate_is_rejected_before_authorization:638",
+    "def execution_state:666",
+    "def _start:684",
+    "def _retained_recovery:699",
+    "def _recovery_path:802",
+    "def test_fresh_owner_reads_one_retained_snapshot_without_original_impersonation:810",
+    "def test_recovery_preserves_known_failure_or_cancellation_without_reclassification:846",
+    "def test_recovery_unknown_never_schedules_or_manufactures_terminal:869",
+    "def test_recovery_fences_divergent_or_incomplete_original_results:899",
+    "def test_recovery_requires_fresh_exact_read_only_permission_before_lookup:956",
+    "def test_recovery_rechecks_permission_after_snapshot:984",
+    "def test_recovery_requires_workload_peer_not_legacy_service_jwt:1011",
+    "def test_recovery_request_rejects_open_or_coerced_authority_fields:1035",
+    "def test_recovery_cursor_can_replay_terminal_tail_but_not_skip_it:1046",
+    "def test_recovery_timeout_is_unavailable_not_missing_result_or_zero_usage:1068",
+    "def test_recovery_enforces_exact_retained_event_bound:1080",
+    "def test_terminal_snapshot_query_is_read_only_and_never_exposes_nonterminal_output:1100",
+    "def _air_retained_recovery:1119",
+    "def test_fresh_owner_recovers_air_only_output_after_deadline_without_workflow_mutation:1220",
+    "def test_air_only_recovery_never_restarts_or_replaces_uncertain_work:1255",
+    "def test_employment_contribution_dispatches_air_proposal_after_durable_acceptance:1320",
+    "def test_legacy_mandate_serialization_preserves_original_digest:1358",
+    "def test_ordinary_or_undeclared_operation_never_dispatches_employment_patch:1368",
+    "def _dma_hire_body:1396",
+    "def test_a_hire_message_for_an_admitted_dma_skill_is_generated_by_air_not_refused_as_unsupported:1418",
+    "def test_a_spend_cap_refusal_from_air_reaches_the_customer_as_a_plain_limit_message:1439",
+    "def test_operation_policy_drift_is_denied_before_authorization_or_dispatch:1471",
+    "def test_declared_interpretation_uses_its_patch_type_not_channel_heuristics:1491",
+    "def test_pre_policy_execution_remains_unknown_without_redispatch_or_fabricated_failure:1500",
+    "def test_employment_air_failure_preserves_durable_execution_and_requests_reconciliation:1517",
+    "def test_bound_known_air_failure_emits_system_limitation_then_failed_terminal:1539",
+    "def test_empty_proposal_is_reconciliation_not_professional_completion:1563",
+    "def test_transient_air_failure_is_retried_with_same_dispatch_identity:1582",
+    "def test_permanent_air_failure_requires_reconciliation:1617",
+    "def test_lost_air_response_recovers_persisted_proposal_on_retry:1628",
+    "def test_dispatch_rechecks_authority_and_execution_before_air:1662",
+    "def test_dispatch_rejects_mandate_expiring_during_authority_recheck:1713",
+    "def test_dispatch_query_failure_returns_unavailable_without_calling_air:1732",
+    "def test_malformed_air_response_requires_reconciliation:1761",
+    "def test_mismatched_air_proposal_is_not_published:1786",
+    "def test_bp_authentication_is_fail_closed:1808",
+    "def test_start_requires_ce_readiness_and_authorization_before_temporal:1819",
+    "def test_constitutional_decisions_prevent_start:1848",
+    "def test_not_ready_gateway_and_missing_temporal_are_fail_safe:1865",
+    "def test_exited_temporal_worker_is_fail_safe:1882",
+    "def test_start_and_replay_recover_entirely_from_temporal:1895",
+    "def test_batch_start_replays_exact_request_and_rejects_stale_or_divergent_work:1923",
+    "def test_durable_dispatch_requires_temporal_and_constitutional_dependencies:1996",
+    "def test_legacy_replay_records_reconciliation_without_redispatch:2017",
+    "def test_schema_version_has_canonical_unsupported_code:2058",
+    "def test_stream_and_cancel_query_durable_authority_after_app_restart:2068",
+    "def test_stream_rejects_invalid_cursor_and_cross_context:2087",
+    "def test_reconnect_reauthenticates_current_relationship_authority:2100",
+    "def test_distinct_channels_keep_separate_execution_state_for_same_relationship:2118",
+    "def test_terminal_stream_has_canonical_headers_and_closes:2155",
+    "def test_cancel_is_idempotent_and_partial_comes_from_delta:2176",
+    "def test_cancel_without_delta_is_not_partial_and_terminal_replays:2200",
+    "def test_stream_and_cancel_fail_when_temporal_is_missing:2212",
+    "def test_cancel_divergent_key_reuse_conflicts_without_signal:2227",
+    "def test_live_stream_delivers_post_connect_event_and_replays_cursor:2242",
+    "def test_heartbeat_is_typed_and_does_not_advance_durable_cursor:2269",
+    "def test_real_workflow_signal_order_preserves_stopped:2282",
+    "def test_durable_dispatch_is_scheduled_once_and_stop_cancels_it:2327",
+    "def test_dispatch_activity_heartbeats_and_cancels_inflight_request:2367",
+    "def test_dispatch_result_signal_replay_is_idempotent_and_conflicts_are_visible:2394",
+    "def test_legacy_reconciliation_is_idempotent_and_does_not_override_result:2428",
+    "def test_known_result_can_resolve_prior_unknown_outcome_without_conflicting_replay:2473",
+    "def test_exhausted_activity_records_reconciliation_only_without_durable_result:2528",
+    "def test_stopped_before_run_does_not_schedule_dispatch:2579",
+    "def test_start_stores_dispatch_input_before_http_response:2611",
+    "def test_real_workflow_ignores_duplicate_cancel_and_post_terminal_event:2629",
+    "def test_runtime_terminal_event_closes_real_workflow_and_cannot_be_overwritten:2671",
+    "def test_invalid_terminal_signal_records_conflict_without_closing_workflow:2740",
+    "def _now:2775",
+    "def test_validation_error_is_privacy_safe_and_health_reports_worker:2779",
+    "def test_health_degrades_for_missing_bp_auth_or_ce_and_is_unhealthy_without_worker:2800",
+    "def test_service_assertion_claim_variants:2831",
+    "def test_missing_service_secret_is_unauthorized:2840",
+    "def test_non_conversation_validation_uses_problem_contract:2850",
+    "def test_lifespan_registers_conversation_worker:2859",
+    "def test_lifespan_connection_failure_is_fail_safe:2905",
+    "def test_lifespan_retries_transient_temporal_startup_failure:2914",
+    "def test_lifespan_retries_until_temporal_namespace_is_ready:2945",
+    "def test_temporal_cloud_configuration_names_are_supported:2979",
+    "def test_temporal_cloud_requires_cert_and_key_pair:3002",
+    "def test_openapi_conforms_to_canonical_conversation_contract:3009",
+    "def test_grpc_gateway_sends_canonical_validate_action_with_tenant_metadata:3083",
+    "def test_grpc_gateway_requires_constitutional_basis_and_translates_transport_failure:3117",
+    "def test_grpc_gateway_readiness_requires_serving:3138",
+    "def test_grpc_gateway_readiness_fails_closed_on_rpc_error:3153",
+    "def test_grpc_gateway_proto_loading_and_close:3160",
+    "def test_health_uses_canonical_ce_readiness:3179",
+    "def test_grpc_gateway_maps_ce_denial_reasons:3205",
+    "def test_emergency_stop_websocket_refuses_missing_and_invalid_auth:3222",
+    "def test_emergency_stop_rest_confirms_only_from_ce_evidence:3240",
+    "def test_emergency_stop_rest_rejects_missing_or_invalid_auth:3280",
+    "def test_emergency_stop_rest_hides_unauthorized_contract:3296",
+    "def test_emergency_stop_rest_fails_closed_without_ce_confirmation:3309",
+    "def test_keycloak_validator_enforces_rs256_authority_claims:3327",
+    "def test_emergency_stop_websocket_rejects_claim_contract_mismatch:3381",
+    "def test_emergency_stop_websocket_rejects_invalid_frames:3405",
+    "def test_emergency_stop_websocket_rejects_malformed_json_and_missing_ce:3419",
+    "def test_emergency_stop_websocket_handles_disconnect_before_command:3444",
+    "def test_emergency_stop_websocket_handles_ready_send_failure:3453",
+    "def test_emergency_stop_websocket_handles_confirmation_send_failure:3473",
+    "def test_emergency_stop_websocket_handles_close_failure_after_confirmation:3507",
+    "def test_emergency_stop_websocket_ce_failure_sends_no_confirmation:3542",
+    "def test_emergency_stop_websocket_confirms_only_from_ce_evidence:3558",
+    "def test_grpc_gateway_sends_canonical_emergency_stop_with_tenant_metadata:3586",
+    "def test_grpc_gateway_does_not_confirm_pending_stop_propagation:3622",
+    "def test_all_canonical_event_data_variants_are_typed:3670",
+    "def test_problem_codes_match_canonical_openapi:3687",
+    "def test_constitutional_engine_uses_canonical_emergency_stop_signal:3702",
+    "def test_paas_workflow_accepts_canonical_no_payload_emergency_stop:3709",
+    "class FakeTrialInduction:3728",
+    "def _trial_body:3751",
+    "def test_trial_first_message_gets_the_agents_bounded_induction_reply_without_ai_or_actions:3764",
+    "def test_trial_reply_that_the_adapter_cannot_give_ends_with_a_plain_retryable_failure:3787",
+    "def test_live_skill_without_an_operation_never_takes_the_trial_induction_path:3803"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_conversation_service_identity.py",
+   "sha": "8d38a0a29576deeb",
+   "lines": 279,
+   "symbols": [
+    "class PeerCertificateTransport:61",
+    "class SignedExecution:72",
+    "def signed_execution:177",
+    "def test_signed_start_fresh_retry_cancel_and_stream_use_original_execution:181",
+    "def test_wrong_envelope_binding_denies_before_temporal:217",
+    "def test_missing_wrong_and_cross_environment_peer_denied:225",
+    "def test_envelope_replay_denied_but_new_envelope_reuses_durable_outcome:237",
+    "def test_changed_body_and_legacy_jwt_cannot_authorize_execution:246",
+    "def test_cancel_and_stream_rebind_execution_and_cursor:254",
+    "def test_registry_declares_only_exact_conversation_route_grants:269"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_employment_air_gateway.py",
+   "sha": "c63216864b4235f4",
+   "lines": 143,
+   "symbols": [
+    "def _trusted_context:16",
+    "def test_gateway_signs_exact_pr_air_route_and_preserves_trusted_context:46",
+    "def test_gateway_rejects_caller_supplied_relationship_rebinding:97",
+    "def test_keyed_reconciliation_signs_original_identity_on_readonly_operation:116"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_employment_domain_contract.py",
+   "sha": "6c333572a2d13d3b",
+   "lines": 104,
+   "symbols": [
+    "def _ref:22",
+    "def _manifest:30",
+    "def test_cew_fit_17_neutral_agents_implement_the_same_generic_contract:79",
+    "def test_cew_fit_08_performance_assessment_requires_explicit_attribution:89"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_employment_protocol.py",
+   "sha": "7e557282c28d47dd",
+   "lines": 155,
+   "symbols": [
+    "def _binding:18",
+    "def test_reservation_replays_identical_intent_and_rejects_conflict:37",
+    "def test_cew_fit_14_unknown_execution_reconciles_without_blind_retry:51",
+    "def test_terminal_execution_cannot_transition:73",
+    "def test_execution_binding_rejects_incomplete_or_invalid_identity:102",
+    "def test_execution_lookup_and_transition_fail_closed:110",
+    "def test_canonical_execution_digest_is_order_independent:151"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_evaluation_workflow.py",
+   "sha": "2364e55f732348b5",
+   "lines": 174,
+   "symbols": [
+    "class StaticGate:22",
+    "class RecordingAdapter:30",
+    "def make_service:44",
+    "def test_state_machine_allows_only_normative_progression_and_exits:52",
+    "def test_state_machine_rejects_skipped_phase:72",
+    "def test_public_evidence_is_server_validated_and_keeps_payload_separate:79",
+    "def test_invalid_or_forged_adapter_tags_fall_back_to_limitation:113",
+    "def test_safety_gate_denial_never_invokes_adapter:126",
+    "def test_skill_runtime_routes_interview_through_validated_adapter_boundary:140",
+    "def test_skill_runtime_fails_closed_without_evaluation_adapter:167"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_mtls_protocol.py",
+   "sha": "9693e2c5a4c183d2",
+   "lines": 61,
+   "symbols": [
+    "def _protocol:15",
+    "def test_tls_peer_certificate_is_injected_from_transport:24",
+    "def test_plaintext_or_missing_peer_certificate_is_rejected:50"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_paas_runtime.py",
+   "sha": "2b680d434c0af153",
+   "lines": 346,
+   "symbols": [
+    "def _session_input:47",
+    "def _decision_space:59",
+    "def test_temporal_dependency_fails_closed_and_returns_configured_client:71",
+    "def test_session_start_requires_exact_bp_workload_context:83",
+    "def test_session_start_rejects_malformed_contract_id_before_authorization:98",
+    "def test_session_start_fails_closed_when_workload_authentication_fails:109",
+    "def test_workflow_status_mapping_is_complete_and_unknown_safe:121",
+    "def test_router_starts_and_describes_temporal_workflow:135",
+    "def test_router_dispatches_typed_lifecycle_signals:167",
+    "def test_workflow_signals_and_queries_preserve_state_guards:192",
+    "def test_action_hot_path_denies_out_of_scope_budget_and_ce_rejection:222",
+    "def test_action_executes_only_after_evidence_and_updates_budget:252",
+    "def test_emergency_stop_records_abandonment_and_releases_session_state:279",
+    "def test_workflow_run_loads_decision_space_and_terminates_orderly:295",
+    "def test_cancellation_is_never_swallowed_by_router_or_workflow:323",
+    "def _admitted_session_request:331"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_private_server.py",
+   "sha": "742147954b08b16c",
+   "lines": 39,
+   "symbols": [
+    "def test_private_listener_requires_peer_certificate_and_custom_protocol:14",
+    "def test_private_listener_main_enforces_tls_floor_and_runs:27"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_private_server_startup.py",
+   "sha": "0df86baf08281049",
+   "lines": 97,
+   "symbols": [
+    "def stand_in_app:29",
+    "def write_credentials:33",
+    "def served:58",
+    "def test_pr_private_listener_starts_from_the_credential_directory:65",
+    "def test_pr_private_listener_starts_on_the_key_vault_hot_reload_context:80"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_professional_evaluation_runtime.py",
+   "sha": "b88b1a6a58094ee7",
+   "lines": 146,
+   "symbols": [
+    "class ResultAdapter:17",
+    "def test_shared_runtime_rejects_invalid_adapter_results:37",
+    "def test_shared_runtime_rejects_invalid_demonstration_requests:74",
+    "class ThreeSkillAdapter:87",
+    "def test_three_skill_fixture_uses_shared_contract:130"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_real_work_gateway.py",
+   "sha": "0a28fba47bc4cffc",
+   "lines": 172,
+   "symbols": [
+    "def _gateway:31",
+    "def _event:39",
+    "def _context:55",
+    "def test_an_event_is_posted_with_a_signed_envelope_bound_to_the_exact_body:62",
+    "def test_a_proposal_and_a_claim_use_their_own_types_and_the_proposal_wire_names:89",
+    "def test_unicode_text_is_sent_unescaped_so_both_sides_hash_the_same_bytes:115",
+    "def test_a_refusal_or_an_unreachable_platform_is_a_delivery_error_never_assumed_delivered:135",
+    "def test_from_credentials_rejects_a_key_that_is_not_ecdsa_or_ed25519:148"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_relationship_workspace.py",
+   "sha": "1e893cc7a19e61ce",
+   "lines": 258,
+   "symbols": [
+    "def _context:26",
+    "def _request:56",
+    "def test_projection_is_explicitly_unavailable_until_owner_state_exists:70",
+    "def test_work_revisions_preserve_instance_binding_and_tenant_isolation:78",
+    "def test_current_projection_accepts_pending_control_and_exact_replay:112",
+    "def test_stale_version_conflicts_and_unavailable_projection_blocks:133",
+    "def test_idempotency_mismatch_and_cross_tenant_read_fail_closed:153",
+    "def _trial_request:164",
+    "def test_trial_start_is_relationship_bound_and_exactly_fourteen_days:184",
+    "def test_trial_start_rejects_invalid_duration_and_conflicting_binding:196",
+    "def test_trial_replay_rejects_changed_agent_instance:206",
+    "def test_trial_start_verifies_the_digest_of_the_exact_bytes_the_business_platform_signed:216"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_sessions.py",
+   "sha": "fc6900c343133c22",
+   "lines": 371,
+   "symbols": [
+    "class MockPAASSessionWorkflow:16",
+    "class MockTemporalClient:28",
+    "class TestSessionLifecycle:65"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_skill_runtime.py",
+   "sha": "7e8201c386e7cf84",
+   "lines": 401,
+   "symbols": [
+    "class TestCCT_SKILL_UNKNOWN_01:67",
+    "class TestCCT_SKILL_CP_01:129",
+    "class TestCCT_SKILL_CP_02:204",
+    "class TestCCT_SKILL_CP_03:262",
+    "class TestTrialCapabilities:332"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_social_publication.py",
+   "sha": "1b1c565787688bbe",
+   "lines": 137,
+   "symbols": [
+    "class Publisher:21",
+    "def intent:35",
+    "def ready:56",
+    "def test_b2_default_off_and_idempotency_conflict_has_zero_dispatch:60",
+    "def test_durable_intent_precedes_dispatch_and_exact_receipt_publishes:72",
+    "def test_timeout_reconciles_and_stop_rejects_late_authority:90",
+    "def test_provider_nonfinal_outcomes_never_become_published:107",
+    "def test_failed_precondition_is_durable_blocked_and_never_dispatched:117",
+    "def test_correction_limits_remain_truthful:128"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_trial_advisory_mandate_contract.py",
+   "sha": "f79d628e1db9a617",
+   "lines": 139,
+   "symbols": [
+    "def _trial_advisory_body:27",
+    "def _signed:89",
+    "def _context:94",
+    "def test_trial_advisory_mandate_is_accepted_and_reaches_the_deterministic_trial_path:104",
+    "def test_runtime_validation_rejects_zero_revision_counters:119",
+    "def test_runtime_validation_requires_at_least_one_approval_reference_and_a_contract_digest:125",
+    "def test_a_tampered_trial_advisory_mandate_is_refused:132"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_trial_induction.py",
+   "sha": "cdb4e5a0cc1ff69a",
+   "lines": 219,
+   "symbols": [
+    "def _mandate:35",
+    "def _client:58",
+    "def _turn:68",
+    "def test_real_adapter_gives_a_bounded_trial_reply_for_every_trial_skill:81",
+    "def test_adapter_refusals_become_one_stable_error:91",
+    "def test_unreachable_adapter_is_reported_without_exposing_the_cause:104",
+    "def test_a_result_whose_digest_does_not_match_its_output_is_refused:114",
+    "def test_a_finished_induction_says_so_and_still_carries_the_trial_notice:135",
+    "def test_a_turn_that_claims_an_action_or_is_unbounded_is_never_shown:152",
+    "def test_workload_identity_comes_from_the_runtime_credentials_only_when_it_is_a_spiffe_uri:167",
+    "def test_the_trial_notice_is_stated_only_on_the_first_reply:177",
+    "def test_a_platform_note_replaces_the_opening_and_the_same_question_follows:192",
+    "def test_a_note_that_is_too_long_or_empty_is_refused:207"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_voice_orchestration.py",
+   "sha": "2da6b7526fbb2bd2",
+   "lines": 429,
+   "symbols": [
+    "class FakeStopAuthority:32",
+    "class FakeAirClient:40",
+    "def _encode:65",
+    "def _token:69",
+    "def _headers:92",
+    "def _body:100",
+    "def configure_voice_runtime:114",
+    "def test_requires_exact_relationship_authority:126",
+    "def test_stop_blocks_before_air_dispatch:139",
+    "def test_maps_air_review_result_and_replays_without_redispatch:155",
+    "def test_reconciliation_hides_other_tenant_outcome:179",
+    "def test_rejects_nonconforming_contract_before_dispatch:205",
+    "def test_unavailable_stop_authority_fails_closed:219",
+    "def test_conflicting_replay_is_rejected:232",
+    "def test_get_and_cancel_pending_orchestration:252",
+    "def test_cancel_unknown_or_unavailable_is_safe:286",
+    "class FakeConstitutionalGateway:295",
+    "def test_constitutional_stop_authority_maps_allow_stop_and_unavailable:307",
+    "def test_http_air_client_signs_start_and_cancel_requests:325",
+    "def test_malformed_air_start_response_requires_reconciliation:361",
+    "def test_malformed_air_cancel_response_requires_reconciliation:382",
+    "def test_http_air_client_rejects_unexpected_status:418"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc170_real_work.py",
+   "sha": "70ddcbba667f59df",
+   "lines": 360,
+   "symbols": [
+    "def _dma:44",
+    "def _tutor:48",
+    "def test_the_manifest_names_the_real_vocabulary_and_its_exact_digest:57",
+    "def test_a_digest_mismatch_fails_closed:63",
+    "def test_two_businesses_on_one_agent_resolve_different_wording_from_their_selector:69",
+    "def test_two_professions_resolve_through_the_same_code_with_no_agent_branch:81",
+    "def test_an_unknown_token_is_a_named_gap_with_a_limitation_never_blank:97",
+    "def test_an_unknown_business_domain_uses_general_wording_and_says_so:105",
+    "def test_stub_or_empty_approval_never_locks_an_artifact:112",
+    "def test_the_local_content_digest_ignores_property_order:130",
+    "class Sink:137",
+    "class Gate:145",
+    "def _item:156",
+    "def _timeline:168",
+    "def _confirmed:173",
+    "def test_a_step_walks_the_states_and_names_its_artifact_to_the_constitutional_gate:178",
+    "def test_a_step_without_a_binding_or_with_a_denied_gate_is_refused_before_any_provider_call:196",
+    "def test_an_artifact_creating_step_needs_no_binding:217",
+    "def test_a_receipt_without_the_providers_reference_stays_in_progress:227",
+    "def test_a_rejection_fails_with_a_reason:240",
+    "def test_an_unknown_outcome_is_reconciled_and_never_dispatched_again_blindly:252",
+    "def test_emergency_stop_fences_dispatch_before_any_provider_call_and_spares_other_relationships:275",
+    "def test_a_result_that_arrives_after_the_stop_is_halted_evidence_never_success:297",
+    "def test_a_stop_recorded_while_the_step_is_being_announced_still_fences_the_provider_call:313",
+    "def test_an_artifact_creating_step_cannot_carry_a_binding_or_need_provider_proof:339",
+    "def test_a_credential_looking_value_cannot_enter_the_stream:346"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc171_real_work_runtime.py",
+   "sha": "ce875e09fe55f035",
+   "lines": 409,
+   "symbols": [
+    "class Sink:37",
+    "class Gate:45",
+    "class Barrier:50",
+    "class Spend:63",
+    "def _item:79",
+    "class Provider:90",
+    "def _timeline:99",
+    "def test_a_fresh_replica_obeys_a_stop_recorded_elsewhere_because_the_barrier_is_durable:105",
+    "def test_a_barrier_that_cannot_confirm_the_step_refuses_it_and_never_calls_the_provider:118",
+    "def test_a_stop_that_lands_while_the_provider_runs_makes_the_late_result_halted_evidence:130",
+    "def test_a_barrier_that_goes_quiet_after_the_provider_acted_does_not_turn_real_work_into_a_failure:140",
+    "def test_reconcile_after_a_stop_is_halted_never_completed:149",
+    "def test_spend_is_reserved_before_the_call_and_charged_only_with_the_providers_proof:158",
+    "def test_a_refused_reservation_stops_the_step_before_the_provider:169",
+    "def test_a_step_that_costs_money_without_a_spend_chain_does_not_run:181",
+    "def test_a_charge_that_fails_after_the_provider_acted_is_recorded_not_hidden:192",
+    "class Validator:200",
+    "def _run:210",
+    "def test_the_ce_barrier_maps_the_engines_answer:224",
+    "def test_the_ce_barrier_refuses_another_tenants_step_without_asking_the_engine:232",
+    "def test_the_ce_step_gate_passes_the_binding_and_denies_anything_but_allow:240",
+    "def test_a_run_timeline_is_wired_to_the_engine_for_both_gate_and_barrier:251",
+    "class Dispatcher:269",
+    "def _to_result:278",
+    "def test_the_session_executor_runs_a_consequential_tool_only_through_the_stream:283",
+    "def test_the_session_executor_keeps_its_pre_flight_gates_and_refuses_without_a_stream:295",
+    "def test_a_missing_dispatcher_is_an_unknown_outcome_not_a_silent_success:309",
+    "def test_bp_holding_an_unknown_outcome_is_the_durable_blind_retry_refusal:319",
+    "def _spend_client:340",
+    "def test_the_spend_client_posts_a_signed_idempotent_reserve_and_charge:352",
+    "def test_the_spend_client_refuses_instead_of_assuming_money_moved:378",
+    "def test_the_spend_hook_will_not_reserve_or_charge_without_authorization_or_evidence:395"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc172_grouped_grants.py",
+   "sha": "06da9bc823044149",
+   "lines": 52,
+   "symbols": [
+    "def test_grouped_grants_give_the_same_grants_as_the_plain_list:43",
+    "def test_an_unknown_grant_form_is_rejected:49"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc179_trial_request_contract.py",
+   "sha": "019aeb2161acb8a0",
+   "lines": 180,
+   "symbols": [
+    "def _peer_certificate_der:46",
+    "class _PeerCertificate:64",
+    "def _runtime:77",
+    "def _envelope:87",
+    "def _post:119",
+    "def test_the_signing_rule_is_the_digest_of_the_exact_bytes:132",
+    "def test_the_business_platform_trial_request_verifies_and_starts_the_trial:139",
+    "def test_bytes_that_differ_from_the_signed_digest_are_refused_and_the_reason_is_logged:152",
+    "def test_a_digest_of_the_re_serialised_model_is_refused:164",
+    "def test_the_runtime_model_accepts_the_dotnet_offset_form_and_the_fourteen_day_window:175"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc180_execution_state.py",
+   "sha": "12aa181a37687724",
+   "lines": 583,
+   "symbols": [
+    "class FakeDatabase:49",
+    "class FakeExecutor:66",
+    "class FakeSession:87",
+    "def _volatile_backend_factory:159",
+    "def _durable_backend_factory:164",
+    "def backend_factory:170",
+    "def _context:174",
+    "def _control:204",
+    "def _trial:214",
+    "def _work_item:234",
+    "def test_a_restarted_runtime_keeps_the_trial_the_control_and_the_idempotency_record:249",
+    "def test_a_restarted_runtime_keeps_work_items_and_still_refuses_a_stale_revision:272",
+    "def test_two_replicas_accept_one_request_once_even_when_both_receive_it_together:310",
+    "def test_a_trial_accepted_by_one_replica_conflicts_with_a_different_trial_on_another:331",
+    "def test_a_tenant_never_reads_or_replays_another_tenants_state:339",
+    "def test_the_database_transaction_names_the_tenant_and_locks_the_relationship_before_any_row_is_touched:366",
+    "def test_a_session_for_one_tenant_cannot_read_or_write_the_rows_of_another:379",
+    "def test_an_unavailable_database_answers_unavailable_and_never_invents_state:394",
+    "def test_a_failure_in_the_middle_of_a_write_leaves_nothing_behind_and_the_retry_is_not_a_replay:431",
+    "def test_a_tenant_that_is_not_a_uuid_is_refused_by_the_durable_store_instead_of_being_stored:447",
+    "def test_the_endpoints_answer_503_when_the_state_cannot_be_written_and_unavailable_when_it_cannot_be_read:455",
+    "def _app_over:490",
+    "def test_without_a_database_url_the_runtime_uses_volatile_state_and_says_so_once:497",
+    "class _FakeConnection:513",
+    "def test_the_asyncpg_executor_commits_on_success_rolls_back_on_failure_and_opens_one_pool:537"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc180_execution_state_postgres.py",
+   "sha": "f8df37e5e54c461a",
+   "lines": 267,
+   "symbols": [
+    "def _unit_helpers:44",
+    "def _admin:55",
+    "def admin_url:67",
+    "def runtime_url:77",
+    "def replicas:90",
+    "def tenants:105",
+    "def test_the_connection_is_the_real_runtime_role_under_forced_row_security:112",
+    "def test_no_state_table_is_writable_by_the_runtime_role_without_a_policy_for_it:130",
+    "def test_state_written_by_one_process_is_read_back_by_a_new_one:149",
+    "def test_two_replicas_receiving_the_same_request_together_accept_it_once:173",
+    "def test_the_database_isolates_tenants_even_for_the_same_relationship_and_key:196",
+    "def test_the_runtime_role_sees_no_row_without_a_tenant_and_cannot_delete_or_rewrite_what_it_wrote:215",
+    "def test_an_unreachable_database_is_reported_unavailable_not_invented:257"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_conversation_layer.py",
+   "sha": "21fa192ed4c4e788",
+   "lines": 568,
+   "symbols": [
+    "class Timeline:38",
+    "class FakeService:46",
+    "def plan:57",
+    "def planner:61",
+    "def router:65",
+    "def turn:80",
+    "def test_rules_decide_before_any_model_call:85",
+    "def test_model_classifies_when_rules_do_not_decide_and_low_confidence_asks_one_question:97",
+    "def test_an_invalid_or_unavailable_model_answer_asks_instead_of_guessing:126",
+    "def test_router_never_selects_a_skill_outside_the_plan_not_ready_or_held:139",
+    "def test_with_the_kind_off_routing_makes_no_model_call:159",
+    "def test_a_routing_decision_is_a_timeline_event_without_model_text_and_none_when_the_layer_is_off:166",
+    "def test_planner_reads_only_the_manifest_and_a_prerequisite_is_met_only_by_the_reported_fact:182",
+    "def test_planner_handles_any_of_groups_and_prerequisites_outside_the_plan:205",
+    "def test_the_owner_message_copy_equals_the_dma_copy:216",
+    "def message:236",
+    "def composer:240",
+    "def compose:244",
+    "def test_the_template_composer_is_deterministic_reflects_first_and_states_unknowns:249",
+    "def test_model_composition_is_used_when_it_passes_the_linter_and_the_template_is_the_fallback:262",
+    "def test_with_the_kind_off_composing_calls_no_model:273",
+    "def test_the_linter_flags_each_house_voice_rule:300",
+    "def test_the_linter_accepts_a_clean_message_and_an_explicit_close:304",
+    "def test_a_long_template_message_is_shed_to_the_channel_cap:311",
+    "def test_the_composer_and_voice_conduct_share_one_linter_class:318",
+    "def test_language_preference_is_an_owner_said_fact_and_a_language_not_enabled_falls_back_with_one_line:327",
+    "def test_a_customer_draft_is_never_composed_and_reaches_the_owner_exactly_as_written:341",
+    "def test_a_skill_hand_over_reads_context_records_one_event_and_the_owner_is_not_asked_again:358",
+    "def test_the_induction_turn_runs_through_the_layer_with_the_same_words:395",
+    "class Generation:422",
+    "class Estimate:433",
+    "def test_routing_and_composing_are_estimated_first_and_keyed_by_conversation_turn_and_purpose:442",
+    "def test_the_service_refuses_when_off_over_the_allowance_or_when_the_chain_fails:458",
+    "def test_the_profiling_walkthrough_replays_through_router_skill_composer_and_planner:482",
+    "def test_a_refused_route_is_worded_by_the_composer_without_a_rupee_amount:534",
+    "def test_the_owner_message_copy_refuses_every_malformed_structure:565"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_credit.py",
+   "sha": "5051325084e42545",
+   "lines": 128,
+   "symbols": [
+    "def approved_ids:25",
+    "def test_a_final_render_without_an_approved_preview_is_denied_and_a_preview_needs_a_sketch_unless_simple:29",
+    "def test_the_first_retry_is_inside_the_allowance_and_the_second_needs_the_owners_yes:45",
+    "class Port:53",
+    "def handler:64",
+    "def request:70",
+    "def test_the_ladder_refuses_before_billing_engine_is_asked:77",
+    "def test_a_proceed_comes_back_with_the_estimate_and_costs_nothing:88",
+    "def test_allowance_reached_returns_the_two_choices_and_never_charges:94",
+    "def test_an_unpriced_component_is_refused_with_its_reason_and_an_unreachable_billing_engine_fails_closed:102",
+    "def test_a_skill_that_supplies_a_rupee_amount_or_a_rate_is_rejected:111",
+    "def test_the_estimate_is_off_until_a_founder_authorized_setting_turns_it_on:123"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_engine_exit.py",
+   "sha": "aac4ea8f35506475",
+   "lines": 153,
+   "symbols": [
+    "class Timeline:40",
+    "class FakeSources:48",
+    "class Registry:57",
+    "class Policy:68",
+    "class Budget:73",
+    "def observation_handler:78",
+    "def run_skill:83",
+    "def test_the_profiling_walkthrough_replays_through_router_skill_composer_and_planner_with_every_result_costed:97",
+    "def test_a_tenth_tool_is_refused_and_the_catalogue_is_exactly_the_nine:134",
+    "def test_the_kill_switch_adapter_fails_closed:148"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_inference.py",
+   "sha": "08a591239ba74bba",
+   "lines": 119,
+   "symbols": [
+    "class Chain:24",
+    "class Estimate:35",
+    "def handler:55",
+    "def request:59",
+    "def test_the_replayed_inference_returns_text_with_a_named_model_and_its_cost:63",
+    "def test_the_idempotency_key_is_derived_from_the_invocation_step_and_request:82",
+    "def test_observed_content_is_delimited_untrusted_and_an_instruction_inside_it_cannot_close_the_block:92",
+    "def test_a_refused_estimate_or_a_failed_chain_is_a_result_dma_can_read:103",
+    "def test_the_tool_is_off_until_a_founder_authorized_setting_turns_it_on:114"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_observation.py",
+   "sha": "016abc61d0c45445",
+   "lines": 604,
+   "symbols": [
+    "def row:71",
+    "class Rows:83",
+    "class Policy:91",
+    "class Budget:100",
+    "class Gateway:111",
+    "def handler:127",
+    "def request:135",
+    "def test_observe_read_runs_only_through_the_gateway_and_never_without_a_reserved_receipt:150",
+    "def guard_result:216",
+    "def test_a_source_without_a_row_or_unit_is_not_enabled_and_makes_no_call:223",
+    "def test_sources_that_are_no_or_after_a_step_are_not_selectable_whatever_the_row_says:252",
+    "def test_place_search_needs_its_terms_check_and_is_labelled_in_every_fact:260",
+    "def test_a_fresh_cache_hit_costs_nothing_and_makes_no_call:284",
+    "def test_a_down_source_returns_a_limitation_and_no_invented_fact:296",
+    "def test_the_read_budget_refuses_before_the_provider_is_contacted:322",
+    "def test_a_google_derived_fact_older_than_30_days_is_not_returned_and_is_purged:338",
+    "def test_a_competitor_read_is_stored_against_the_requesting_relationship_only:354",
+    "def test_a_competitor_read_runs_only_for_a_target_class_the_platform_supplies:363",
+    "def test_quoted_free_text_is_flagged_and_the_result_holds_no_key_token_or_vault_path:376",
+    "def test_site_audit_returns_facts_only_and_at_most_200_facts:395",
+    "def test_instagram_connected_media_reads_only_the_owners_connection_and_needs_the_scope:413",
+    "def test_connected_scope_failure_maps_to_a_refusal_the_skill_can_read:446",
+    "def test_youtube_and_places_adapters_tag_and_cap_their_facts:453",
+    "def test_a_competitor_site_audit_is_not_enabled_until_the_worker_is_qualified:482",
+    "def test_profiling_replay_public_presence_feeds_enrichment_with_the_said_and_observed_gap:497",
+    "def test_the_fetch_client_signs_a_short_token_and_returns_facts_only:534",
+    "def test_the_executor_runs_only_a_registered_adapter_and_the_bridge_maps_a_gateway_error:572"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc212_tool_loop.py",
+   "sha": "7943d13543fef0ff",
+   "lines": 553,
+   "symbols": [
+    "def payload:52",
+    "def envelope:56",
+    "def gateway_for:86",
+    "class Switch:112",
+    "class Recorder:123",
+    "def replay_handlers:132",
+    "def orchestrator:151",
+    "class ScriptedClient:171",
+    "def waiting:195",
+    "def done:229",
+    "class Descriptor:234",
+    "def test_1_1_0_is_sent_only_when_the_skill_is_on_the_adapter_lists_the_capability_and_a_minor:248",
+    "def test_an_operation_with_no_declared_tools_is_always_1_0_0:257",
+    "def test_a_required_tool_against_an_adapter_without_the_loop_is_refused_at_admission_with_no_downgrade:274",
+    "def test_the_loop_is_refused_in_uat_and_production_while_the_adapter_leg_is_not_on_mutual_tls:285",
+    "def test_the_configuration_reads_the_setting_and_caps_the_steps:299",
+    "def test_the_replayed_profiling_walkthrough_completes_through_two_tool_steps_with_no_live_provider:308",
+    "def test_a_1_0_0_request_runs_as_before_and_never_waits:321",
+    "def test_the_step_limit_ends_the_invocation_failed_on_step_seven_of_six:334",
+    "def test_a_step_that_would_cross_the_deadline_ends_failed:344",
+    "def test_a_request_for_an_undeclared_tool_ends_failed_and_runs_no_tool:365",
+    "def test_a_kill_switch_set_mid_loop_stops_the_loop_at_the_next_step_and_fails_closed:375",
+    "def test_an_emergency_stop_stops_dispatching_tools_at_once:405",
+    "def test_a_retried_step_reuses_its_stored_results_and_runs_no_tool_twice:424",
+    "def test_every_tool_argument_schema_is_closed_and_refuses_an_unknown_property:439",
+    "def test_a_credential_looking_argument_ends_the_invocation_and_no_tool_runs:467",
+    "def test_the_platform_prices_every_request_and_a_lower_cost_class_than_the_real_one_is_refused:477",
+    "def test_a_tool_with_no_handler_is_refused_not_failed_and_a_handler_failure_is_a_result:506",
+    "def test_observed_content_is_always_marked_untrusted_whatever_the_handler_says:520",
+    "def test_a_result_that_carries_free_owner_prose_is_refused_and_the_owner_receives_nothing:529",
+    "def test_the_prose_rule_is_the_same_in_both_images:539"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_workload_credentials.py",
+   "sha": "578646f20c5aae5b",
+   "lines": 1280,
+   "symbols": [
+    "def auth_from_holder:72",
+    "def cloud:77",
+    "def _clean_shared_holder:82",
+    "def accept:88",
+    "def reason_of:93",
+    "def resigned:99",
+    "def secrets:105",
+    "class FakeReader:109",
+    "def keyvault_holder:123",
+    "def envelope:130",
+    "def verify_envelope:160",
+    "def kid_of:174",
+    "def test_valid_bundle_builds_a_snapshot:178",
+    "def test_bundle_that_bends_a_rule_is_rejected:209",
+    "def test_leaf_inside_the_clock_skew_window_is_accepted:213",
+    "def test_expected_trust_domain_and_environment_are_exact:217",
+    "def test_bundle_for_another_workload_or_identity_is_rejected:224",
+    "def test_tampered_foreign_signed_and_foreign_chain_trust_bundles_are_rejected:233",
+    "def test_unissued_or_malformed_documents_mean_no_credential:253",
+    "def test_malformed_trust_bundle_fields_are_schema_errors:277",
+    "def test_root_and_intermediate_must_be_single_certificates:281",
+    "def test_manifest_defects_are_rejected:314",
+    "def test_leaf_and_delegation_from_another_root_are_rejected:319",
+    "def test_revoked_and_stale_delegation_certificates_are_excluded_not_fatal:328",
+    "def test_signed_ca_bundle_extends_the_anchors_with_valid_authorities_only:338",
+    "def test_delegation_signing_material_is_verified_and_kept_secret:347",
+    "def garbage_pem:373",
+    "def test_garbage_private_key_is_a_mismatch_and_never_echoed:379",
+    "def test_refresh_installs_a_snapshot_and_reports_it:388",
+    "def test_refresh_keeps_last_good_credentials_on_every_failure_and_never_logs_secrets:407",
+    "def test_bundle_versions_never_go_backwards:439",
+    "def test_unissued_credentials_report_unissued_then_recover:453",
+    "def test_first_rejection_is_unavailable_not_unissued:461",
+    "def test_subscribers_see_every_swap_and_cannot_break_it:467",
+    "def test_expired_snapshot_fails_closed_and_reports_unavailable:484",
+    "def test_refresh_loop_survives_failures_and_stops_on_request:500",
+    "def test_refresh_without_a_reader_is_inert:522",
+    "def test_key_material_never_appears_in_reprs_or_status:529",
+    "def test_hot_reload_swaps_the_delegation_key_set_without_restart:541",
+    "def test_envelope_key_must_be_active_currently_valid_chained_and_carry_the_oid:560",
+    "def test_workload_auth_follows_the_holder_and_fails_closed_when_expired:603",
+    "def test_peer_authentication_checks_chain_revocation_usage_and_trust_domain:623",
+    "def test_vault_url_accepts_only_https_azure_vault_hosts:645",
+    "def test_vault_url_rejects_everything_else:667",
+    "class FakeHttp:673",
+    "def test_key_vault_reader_uses_the_managed_identity_token_and_rest_api_7_4:687",
+    "def test_key_vault_reader_without_client_id_and_with_token_expiry:703",
+    "def test_key_vault_reader_failures_carry_only_a_reason_code:733",
+    "def test_key_vault_reader_drops_a_rejected_token:740",
+    "def test_default_http_transport_never_follows_redirects_and_maps_failures:749",
+    "def keyvault_environment:786",
+    "def test_keyvault_environment_selects_a_refreshable_holder:796",
+    "def test_keyvault_environment_never_crashes_and_reports_the_reason:820",
+    "def test_no_environment_means_no_credential_holder:828",
+    "class TestDirectoryMode:835",
+    "def request_with:878",
+    "def ready_auth:891",
+    "def test_link_probe_answers_a_granted_authenticated_peer_without_an_actor:897",
+    "def test_link_probe_denies_ungranted_unauthenticated_and_unconfigured_callers:909",
+    "def test_link_probe_is_unavailable_when_the_credential_has_expired:932",
+    "def test_link_probe_is_served_by_the_real_app_and_needs_no_bearer_token:944",
+    "def test_health_reports_the_credential_state_without_secrets:962",
+    "def test_health_without_a_credential_holder_keeps_its_contract:983",
+    "def test_lifespan_runs_the_refresher_and_stops_it_on_shutdown:989",
+    "class Transport:1005",
+    "def test_gated_protocol_refuses_connections_without_a_live_credential_or_trusted_peer:1021",
+    "def serve:1048",
+    "def connect:1070",
+    "def await_outcome:1088",
+    "def test_private_listener_presents_the_reloaded_leaf_without_restart_and_fails_closed:1096",
+    "def test_private_listener_trusts_only_the_current_signed_roots:1126",
+    "def test_private_listener_refuses_to_write_keys_outside_a_tmpfs_directory:1147",
+    "def test_private_listener_configuration_follows_the_credential_source:1154",
+    "def test_private_listener_main_wires_the_holder_into_the_tls_context:1166",
+    "def test_private_listener_main_requires_tls_for_directory_source:1184",
+    "class FakeChild:1192",
+    "def test_supervisor_exits_non_zero_and_stops_the_other_child_when_one_dies:1216",
+    "def test_supervisor_stops_children_on_termination_and_kills_the_unresponsive:1228",
+    "def test_supervisor_polls_until_a_child_exits:1237",
+    "def test_private_listener_is_supervised_only_for_cloud_or_explicit_delivery:1249",
+    "def test_entrypoint_main_translates_signals_into_a_clean_stop:1257",
+    "def test_default_spawn_starts_a_real_child_process:1275"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_workload_identity.py",
+   "sha": "a923015976890da4",
+   "lines": 235,
+   "symbols": [
+    "def _context:38",
+    "def _verifier:68",
+    "def _verify:78",
+    "def _certificate:101",
+    "def test_exact_peer_identity_and_bound_envelope_pass:120",
+    "def test_wrong_binding_fails_closed:146",
+    "def test_signature_tampering_and_unknown_key_are_privacy_safe:160",
+    "def test_signed_noncanonical_payload_is_rejected:175",
+    "def test_target_rebinding_denies_cross_relationship_without_disclosure:187",
+    "def test_envelope_id_is_single_use_but_fresh_envelope_can_retry:198",
+    "def test_wrong_environment_wildcard_and_expired_certificate_are_rejected:219",
+    "def test_revoked_certificate_is_rejected:228"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/wid_pr_cloud_fixture.py",
+   "sha": "754c323b45c13e46",
+   "lines": 274,
+   "symbols": [
+    "def _name:57",
+    "def pem:61",
+    "def key_pem:65",
+    "def key_id:69",
+    "def _ca:74",
+    "class Cloud:90",
+    "def sign:222",
+    "def text:228",
+    "class Pair:233",
+    "def build_pair:248",
+    "def new_cloud:272"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 2,
+  "scenario": {
+    "n": "J · The same person on WhatsApp: a merge proposal",
+    "rq": {
+      "operation": "contact.merge_proposal",
+      "a": {
+        "contactId": "c_meera",
+        "identity": {
+          "instagram": "meera.k"
+        }
+      },
+      "b": {
+        "contactId": "c_new_72",
+        "identity": {
+          "whatsapp": "+91-98xxxxxx12"
+        }
+      },
+      "evidence": [
+        {
+          "type": "typed_by_person",
+          "detail": "she wrote her number in the Instagram chat"
+        },
+        {
+          "type": "same_wedding_date",
+          "detail": "14 Dec"
+        }
+      ]
+    },
+    "rs": {
+      "decision": "MERGED",
+      "confidence": 0.96,
+      "basis": "typed_by_person",
+      "mergedContactId": "c_meera",
+      "threads": [
+        "th_201",
+        "th_202"
+      ],
+      "note": "History kept; consent entries combined; each keeps its own channel window"
+    },
+    "why": "The person gave the link herself, so the merge is safe. With only a matching date the answer would be a proposal for the owner.",
+    "ow": "Meera is now one contact: her Instagram chat and her WhatsApp number are the same person, and she gave me the number herself. You’ll see one conversation."
+  }
+}

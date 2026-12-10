@@ -1,6 +1,7 @@
 """Generic Professional Runtime gateway for admitted private adapters."""
 
 # Implements: architecture/reference/components/professional-runtime.md §7
+# Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §6.1 (submit_tool_results)
 # Constitutional basis: C-023, C-035, C-059, C-065, C-071, C-079, C-080
 
 from __future__ import annotations
@@ -33,6 +34,12 @@ class AdapterClient(Protocol):  # pragma: no cover
     def resume(self, envelope: Any) -> dict[str, str]: ...
 
     def result(self, envelope: Any, invocation_id: str) -> Any: ...
+
+    def submit_tool_results(self, envelope: Any, invocation_id: str, request: dict[str, Any]) -> Any: ...
+
+    def tool_declarations(self) -> dict[str, Any]: ...
+
+    def cancel(self, envelope: Any, invocation_id: str) -> Any: ...
 
 
 class InvocationStore(Protocol):  # pragma: no cover
@@ -212,6 +219,41 @@ class AgentRuntimeAdapterGateway:
     ) -> Any:
         resolved = self.resolve_and_verify(environment, activation)
         return resolved.client.result(envelope, invocation_id)
+
+    def is_stopped(self, envelope: Any) -> bool:
+        """True while the relationship's emergency-stop barrier is set; the loop dispatches no further tool (ADR-062 decision 8)."""
+        return self._stop_barriers.get(self._stop_scope(envelope)) is not None
+
+    def submit_tool_results(
+        self,
+        environment: str,
+        activation: AdmissionActivationBinding,
+        envelope: Any,
+        invocation_id: str,
+        request: dict[str, Any],
+    ) -> Any:
+        resolved = self.resolve_and_verify(environment, activation)
+        try:
+            return resolved.client.submit_tool_results(envelope, invocation_id, request)
+        except AdapterGatewayError:
+            raise
+        except Exception as exc:
+            code = getattr(exc, "code", "ADAPTER_UNAVAILABLE")
+            retryable = bool(getattr(exc, "retryable", code == "ADAPTER_UNAVAILABLE"))
+            raise AdapterGatewayError(code, retryable) from exc
+
+    def cancel(
+        self,
+        environment: str,
+        activation: AdmissionActivationBinding,
+        envelope: Any,
+        invocation_id: str,
+    ) -> Any:
+        resolved = self.resolve_and_verify(environment, activation)
+        try:
+            return resolved.client.cancel(envelope, invocation_id)
+        except Exception as exc:
+            raise AdapterGatewayError(getattr(exc, "code", "ADAPTER_UNAVAILABLE"), True) from exc
 
 
 class AdapterInvocationCoordinator:

@@ -1,0 +1,28 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 4,
+  "scenario": {
+    "n": "J · STOP arrives",
+    "rq": {
+      "event": "consent.changed",
+      "contactId": "c_meera",
+      "change": "STOP",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-10T09:12:00+05:30"
+    },
+    "rs": {
+      "marketing": "revoked",
+      "threads": {
+        "th_202": "CLOSED_FOR_MARKETING"
+      },
+      "queued": {
+        "cancelled": 2
+      },
+      "confirmation": "sent_once",
+      "recordedWith": "time and wording"
+    },
+    "why": "STOP is honoured in minutes. Two queued reminders are cancelled, and one confirmation is sent.",
+    "ow": "Meera asked us to stop messages, so I’ve cancelled her two reminders and confirmed once. I won’t message her again unless she asks."
+  }
+}

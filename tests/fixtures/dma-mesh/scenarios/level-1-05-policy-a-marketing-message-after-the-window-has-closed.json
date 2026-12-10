@@ -1,0 +1,53 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 5,
+  "scenario": {
+    "n": "Policy: a marketing message after the window has closed",
+    "rq": {
+      "artifact": {
+        "id": "art_81",
+        "hash": "sha256:c3d9",
+        "kind": "MESSAGE_FOLLOWUP"
+      },
+      "channel": "whatsapp",
+      "recipient": {
+        "contactId": "c_meera"
+      },
+      "content": {
+        "language": "en-IN",
+        "text": "Hi Meera, still thinking about your trial look? We have two slots left this week!"
+      },
+      "when": "2026-12-11T10:00:00+05:30"
+    },
+    "rs": {
+      "verdict": "BLOCK",
+      "checks": [
+        {
+          "id": "channel.window",
+          "result": "fail",
+          "detail": "her last message was 44 hours ago"
+        },
+        {
+          "id": "consent.optin",
+          "result": "pass"
+        },
+        {
+          "id": "voice.conduct",
+          "result": "warn",
+          "detail": "urgency pressure (“two slots left”)"
+        }
+      ],
+      "alternatives": [
+        {
+          "type": "APPROVED_TEMPLATE",
+          "templateId": "trial_followup_v2",
+          "costRupees": 0.86
+        }
+      ],
+      "ownerNote": "Needs the approved template; costs ₹0.86 of the monthly allowance"
+    },
+    "why": "Free-form text is not allowed outside the window. The alternative is shown with its cost so the credit guard can count it against the ₹50 cap.",
+    "ow": "I can’t send that as a normal message because Meera last wrote 44 hours ago. I can send our approved reminder instead, which uses ₹0.86 of this month’s allowance. I’ve also taken out the “only two slots left” line: it felt pushy. Shall I send the reminder?"
+  }
+}

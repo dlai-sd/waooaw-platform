@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-10 (repository state through PR #717 merged as 76e2b58666; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-10 (repository state through PR #718 merged as 467297c28c; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -37,6 +37,14 @@ operation for configured agents); Founder steps remain: publish the package and 
 (runbook `dma-starter-package-demo.md`); Founder decision D6 (data kept after a Trial) is conservative at 90 days
 and configurable; D3 data erasure is a recorded request, not an automatic erasure. No Demo run of WC-176 has
 happened; Skill 24 live proof follows a Founder-started deployment.
+
+IN PROGRESS (2026-12-11): WC-212 Skill engine (Founder-authorized for this session only) is implemented on branch
+`ib/212/skill-engine` in one pull request for Founder review: tool loop, credit guard, governed inference kinds with the
+personal-data scrub, conversation layer, observation sources, the safe-fetch worker code, the prompt layer registry and the
+Founder kill switch. Every new setting and both inference kinds default off; Thread Catalog units stay `PENDING_FOUNDER_AUTH`
+at value 0. Open (see the pull request body and ledger `note` fields): the fetch worker deployment (R111, blocked on the
+Founder's spend and the authentication decision), the BP owner hook for the two new kinds, the Places key and unit values
+(Founder), and production wiring of the signed PR to BP and AIR calls. No Demo run has happened.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp

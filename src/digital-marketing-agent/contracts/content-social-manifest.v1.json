@@ -24,7 +24,7 @@
       "approvalMode": "EXACT_VERSION",
       "costUnit": "CONTENT_PLAN",
       "degradation": "NEEDS_INPUT",
-      "legacyAliases": ["Skill 2"]
+      "legacyAliases": ["content-v1/Skill 2"]
     },
     {
       "stableId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
@@ -34,7 +34,7 @@
       "approvalMode": "EXACT_VERSION",
       "costUnit": "CONTENT_DRAFT",
       "degradation": "BLOCKED",
-      "legacyAliases": ["Skill 4", "Skill 5"]
+      "legacyAliases": ["content-v1/Skill 4", "content-v1/Skill 5"]
     },
     {
       "stableId": "VISUAL_AND_VIDEO_CONTENT",
@@ -44,7 +44,7 @@
       "approvalMode": "EXACT_RIGHTS_VERSION",
       "costUnit": "CONTENT_ASSET",
       "degradation": "TEXT_ONLY",
-      "legacyAliases": ["Skill 8"]
+      "legacyAliases": ["content-v1/Skill 8"]
     },
     {
       "stableId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
@@ -64,7 +64,7 @@
       "approvalMode": "PROPOSAL_ONLY",
       "costUnit": "SOCIAL_OBSERVATION",
       "degradation": "UNAVAILABLE",
-      "legacyAliases": ["Skill 9"]
+      "legacyAliases": ["content-v1/Skill 9"]
     }
   ],
   "excludedPackages": {

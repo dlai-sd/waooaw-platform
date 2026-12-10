@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAID_VS_OBSERVED: payload of a FINDING proposal that shows what the owner said beside what the platform observed",
+  "type": "object",
+  "required": ["type", "topic", "said", "observed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SAID_VS_OBSERVED" },
+    "topic": { "type": "string", "pattern": "^[a-z_]{3,64}$" },
+    "said": { "type": "object", "required": ["value", "provenance"], "properties": { "value": {}, "provenance": { "const": "OWNER_SAID" } } },
+    "observed": { "type": "object", "required": ["value", "provenance", "evidence"], "properties": { "value": {}, "provenance": { "const": "OBSERVED" }, "evidence": { "type": "string" } } }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "base_sha": "413240b4376da6e86eb074434d3bd5e4dc1c97ac",
+  "changed_file_digest": "40936cac669e81c5241cbe3745fc357ba06e447ab5e43bb6db37704b83862a05",
+  "commit_sha": "4a509f26844a67986143dfb9bcbd1e33d6291e77",
+  "configuration_digest": "1ecddc60183f294dc1f8f0b16b83a014d38440957614540c8b8374b08fcf239d",
+  "executed_count": 3,
+  "expected_reuse_count": 0,
+  "fallback_reasons": [],
+  "first_causal_failure": null,
+  "graph_version": "wc109-prechecks-v14",
+  "max_heavy": 2,
+  "mode": "parallel",
+  "nodes": [
+    {
+      "artifact_digests": {
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/gitleaks.stderr.log": "1d4e76172a18a78729969edafc81c0691b7e5532baf7834a9da8cd0f726d64b3",
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/gitleaks.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "attempts": 1,
+      "authority": {
+        "catalog_version": "wc121-selective-validation-v1",
+        "command_id": "precheck-gitleaks",
+        "environment_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "evidence_schema": "waooaw.pr-prechecks/v4",
+        "gate_id": "precheck:gitleaks",
+        "gate_implementation_digest": "21090bd3a54b462cb20a1ba4881e04bdf0502a1839dbb097534ee810905ae407",
+        "input_digest": "87e4d236c87b4aa113d8103f3842b6278bb8227f4750c0ec3257c158444888cb",
+        "runner_digest": "sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854",
+        "selector_version": "wc104-gate-inputs-v6",
+        "service_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "classification": "none",
+      "completed_at": "2026-12-10T08:02:08.385764+00:00",
+      "evidence_identity": "d056987d8eb030b5b62fe5103606e50367124990837c8893bf658b2682b93374",
+      "exit_code": 0,
+      "name": "gitleaks",
+      "reuse": {
+        "invalidation_reason": "gate-not-reusable",
+        "provenance": "executed",
+        "reused": false,
+        "trust_source": "original-run"
+      },
+      "started_at": "2026-12-10T08:02:06.739536+00:00",
+      "status": "PASS",
+      "stderr_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/gitleaks.stderr.log",
+      "stdout_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/gitleaks.stdout.log"
+    },
+    {
+      "artifact_digests": {
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/scripts_quality.stderr.log": "c12cbfdfdec39a463e989ffc46d8581dbf5a249c1125256ec21731b8ab1e79cd",
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/scripts_quality.stdout.log": "f532aefe848a062bce2527af7e5e0a2ece8e9282270244afd135d1244c38b13e"
+      },
+      "attempts": 1,
+      "authority": {
+        "catalog_version": "wc121-selective-validation-v1",
+        "command_id": "quality-scripts",
+        "environment_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "evidence_schema": "waooaw.pr-prechecks/v4",
+        "gate_id": "quality:scripts",
+        "gate_implementation_digest": "6fe08d4c6d91a2354caebd9694d2be07d7fec95d826be5d0aec397c443f5c29d",
+        "input_digest": "4c9456f76eb55c32eb7a072ff25c692d5a7dac61e0e2f8a00c2f132944744c09",
+        "runner_digest": "sha256:3485be922570a3a337d073e84afe6ccba0df84a10ee8d724417320a51e30cecc",
+        "selector_version": "wc104-gate-inputs-v6",
+        "service_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "classification": "none",
+      "completed_at": "2026-12-10T08:05:20.155299+00:00",
+      "evidence_identity": "abc7e8b63659055cd899e8136429aa9b23cde1807f7005401eb19d6046d6b562",
+      "exit_code": 0,
+      "name": "scripts_quality",
+      "reuse": {
+        "invalidation_reason": "identity-input-or-artifact-invalidated",
+        "provenance": "executed",
+        "reused": false,
+        "trust_source": "original-run"
+      },
+      "started_at": "2026-12-10T08:02:06.740288+00:00",
+      "status": "PASS",
+      "stderr_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/scripts_quality.stderr.log",
+      "stdout_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/scripts_quality.stdout.log"
+    },
+    {
+      "artifact_digests": {
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/typescript_dependency_scan.stderr.log": "3180bb42f7e7a85dece1517f128b261289ff69217c7c892fffb1f449bf6e6263",
+        "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/typescript_dependency_scan.stdout.log": "4cce671c7c3301a379e65ad5b3998ee6d9ac066c8c2c183cd826809694983eef"
+      },
+      "attempts": 1,
+      "authority": {
+        "catalog_version": "wc121-selective-validation-v1",
+        "command_id": "dependency-scan-typescript",
+        "environment_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "evidence_schema": "waooaw.pr-prechecks/v4",
+        "gate_id": "dep-scan:typescript",
+        "gate_implementation_digest": "bdde04201a0f275b3ac901fb9e7f6a6d4ce78681b23c0c2264e24a0ef4628f96",
+        "input_digest": "053f9b24f6391981c829e7121ad0abf802c63902da5870c0eb9231551e4cec31",
+        "runner_digest": "sha256:405a5b6c99e4729a9f0f2318404105d28492dde31220635292aa76d0a001f944",
+        "selector_version": "wc104-gate-inputs-v6",
+        "service_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "classification": "none",
+      "completed_at": "2026-12-10T08:02:12.869782+00:00",
+      "evidence_identity": "86f8bc7a7f59aba6b17f4c45a7faf42a2754a23fa6a6921fd2a4f445cc6c5ca7",
+      "exit_code": 0,
+      "name": "typescript_dependency_scan",
+      "reuse": {
+        "invalidation_reason": "gate-not-reusable",
+        "provenance": "executed",
+        "reused": false,
+        "trust_source": "original-run"
+      },
+      "started_at": "2026-12-10T08:02:06.740457+00:00",
+      "status": "PASS",
+      "stderr_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/typescript_dependency_scan.stderr.log",
+      "stdout_artifact": "/workspaces/waooaw-platform/.git/waooaw/prechecks/4a509f26844a67986143dfb9bcbd1e33d6291e77/typescript_dependency_scan.stdout.log"
+    }
+  ],
+  "passed": true,
+  "reuse_assessments": [
+    {
+      "expected_reuse": false,
+      "name": "gitleaks",
+      "prior_pass_candidate": true,
+      "reason": "gate-not-reusable",
+      "reused": false
+    },
+    {
+      "expected_reuse": false,
+      "name": "scripts_quality",
+      "prior_pass_candidate": true,
+      "reason": "identity-input-or-artifact-invalidated",
+      "reused": false
+    },
+    {
+      "expected_reuse": false,
+      "name": "typescript_dependency_scan",
+      "prior_pass_candidate": true,
+      "reason": "gate-not-reusable",
+      "reused": false
+    }
+  ],
+  "reuse_candidate_count": 3,
+  "reuse_enabled": true,
+  "reused_count": 0,
+  "runner_digest": "fa3113bc30e36bb8b0841b7da4473c8e2debef1a96366756d22ccbab89b9e843",
+  "schema": "waooaw.pr-prechecks/v4"
+}

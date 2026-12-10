@@ -1,0 +1,220 @@
+{
+  "source": "strategy/dma-brainstorm/google-reputation-walkthrough.html",
+  "constants": {
+    "R": [
+      {
+        "r": "Read",
+        "sk": [
+          "6",
+          "1b",
+          "obs"
+        ],
+        "t": "Read the profile and the reviews",
+        "what": "Reads the public profile, the 14 reviews, three nearby competitors and the search terms that lead to Rupali.",
+        "out": "A gap list and review themes",
+        "gate": "None",
+        "comp": 25,
+        "rating": "4.8",
+        "rev": 14,
+        "un": 14,
+        "calls": "about 20 (estimate)",
+        "sample": "Gaps: no hours, no services, no service area, one photo, no posts, address shown. Review themes: “calm and punctual”, “lasted all day”, “travelled to my home”. Competitors average 60 reviews."
+      },
+      {
+        "r": "Type",
+        "sk": [
+          "6",
+          "P9"
+        ],
+        "t": "Choose the right business type",
+        "what": "Rupali works from her home studio and at clients’ venues, so the profile must be a service-area business with the home address hidden.",
+        "out": "Business type and service areas",
+        "gate": "Owner confirms how she wants to be found",
+        "comp": 35,
+        "rating": "4.8",
+        "rev": 14,
+        "un": 14,
+        "calls": "about 20",
+        "sample": "Service areas: Kothrud, Baner, Aundh, Pashan (core); Pimpri and Lonavala on request. Address hidden. Category: bridal makeup artist (primary), beauty salon (secondary only if true)."
+      },
+      {
+        "r": "Fix",
+        "sk": [
+          "6",
+          "1b",
+          "P7"
+        ],
+        "t": "Complete and polish the profile",
+        "what": "Writes the description with neighbourhood words, adds services with prices, hours and a booking link, and plans a photo set. Rupali approves each text.",
+        "out": "A complete profile ready to publish",
+        "gate": "Owner approves the text and prices",
+        "comp": 75,
+        "rating": "4.8",
+        "rev": 14,
+        "un": 14,
+        "calls": "about 20",
+        "sample": "Services: bridal makeup, party makeup, trial look, hair styling. Hours: by appointment, Mon to Sun 8 to 20. Booking link: WhatsApp. Photos: 10 consented looks, face shown only where the client agreed."
+      },
+      {
+        "r": "Verify",
+        "sk": [
+          "6",
+          "conn"
+        ],
+        "t": "Verify and connect",
+        "what": "Guides Rupali through Google’s verification (video or code) and invites WAOOAW as a manager once the profile is 60 days old.",
+        "out": "A verified profile and a manager invite",
+        "gate": "Owner does the verification; presses Allow",
+        "comp": 85,
+        "rating": "4.8",
+        "rev": 14,
+        "un": 14,
+        "calls": "about 20",
+        "sample": "Step 1: record a short video of her tools and a client photo. Step 2: wait for approval. Step 3: Business Profile settings, Managers, invite our address. We never see her password."
+      },
+      {
+        "r": "Reply",
+        "sk": [
+          "P5",
+          "6"
+        ],
+        "t": "Reply to the 14 existing reviews",
+        "what": "Drafts a warm reply for each review in Rupali’s voice, with a neighbourhood word and no sales push. She approves the tone once and any negative reply each time.",
+        "out": "14 approved replies",
+        "gate": "Owner approves tone; negatives go to her first",
+        "comp": 90,
+        "rating": "4.8",
+        "rev": 14,
+        "un": 0,
+        "calls": "about 20",
+        "sample": "“Thank you, Meera. It was a joy to do your trial in Baner and be part of your day. Wishing you both a lovely marriage!”"
+      },
+      {
+        "r": "Ask",
+        "sk": [
+          "P5",
+          "7",
+          "P2"
+        ],
+        "t": "Ask for new reviews fairly",
+        "what": "After each visit and with consent, sends everyone the same short review request with the direct link. Complaints are routed to Rupali separately, never in place of the review link.",
+        "out": "A steady review rhythm",
+        "gate": "Consent and quiet hours; no incentive",
+        "comp": 92,
+        "rating": "4.8",
+        "rev": 26,
+        "un": 0,
+        "calls": "about 21",
+        "sample": "“Thank you for choosing Rupali. If you loved your look, a quick review helps other brides find her: link. Reply STOP to stop messages.”"
+      },
+      {
+        "r": "Post",
+        "sk": [
+          "6",
+          "4"
+        ],
+        "t": "Weekly posts and offers on the profile",
+        "what": "Posts the week’s offer or look on the profile, reusing approved content, with a booking button.",
+        "out": "Fresh posts and offers",
+        "gate": "Same approval as other posts",
+        "comp": 95,
+        "rating": "4.8",
+        "rev": 30,
+        "un": 0,
+        "calls": "about 22",
+        "sample": "“October bridal trial: free skin consult with every trial. Book on WhatsApp.”"
+      },
+      {
+        "r": "Bad one",
+        "sk": [
+          "P5",
+          "20"
+        ],
+        "t": "A bad review arrives",
+        "what": "A one-star review says Rupali was late. The agent alerts her at once, checks the facts (traffic that day), and drafts a calm, specific reply for her to approve. It never argues or hides the review.",
+        "out": "An approved public reply and a follow-up",
+        "gate": "Owner decides; reply within 24 hours",
+        "comp": 95,
+        "rating": "4.7",
+        "rev": 31,
+        "un": 1,
+        "calls": "about 22",
+        "sample": "“I am sorry I was late on your morning, Neha. Traffic was heavy on the Baner road and I should have called ahead. I would like to make it right; please message me.”"
+      },
+      {
+        "r": "Improve",
+        "sk": [
+          "6",
+          "9",
+          "P5"
+        ],
+        "t": "Measure and improve",
+        "what": "After a month, reads calls, directions, reviews and reply time against the baseline, and proposes the next experiment (request timing, photo set, offer wording).",
+        "out": "Monthly note and next experiment",
+        "gate": "None; owner reads",
+        "comp": 96,
+        "rating": "4.7",
+        "rev": 38,
+        "un": 0,
+        "calls": "about 24",
+        "sample": "Reviews 14 to 38, rating 4.7, calls up from 20 to 24 (predicted 22 to 27). Next: ask on the day of the event, not the day after."
+      }
+    ],
+    "P": {
+      "now": 14,
+      "target": 40,
+      "calls": 20,
+      "lift": 8,
+      "rating": 4.8
+    },
+    "LAB": {
+      "now": "Reviews now",
+      "target": "Reviews after 3 months",
+      "calls": "Calls a month now",
+      "lift": "Extra calls for each 10 new reviews (%)",
+      "rating": "Rating"
+    },
+    "G": [
+      [
+        "Business type decision (storefront or service area)",
+        "A wrong choice breaks Google’s guidelines and can suspend the profile.",
+        "Set-up check asks how the business meets customers; service-area rules in the checklist"
+      ],
+      [
+        "Home address privacy",
+        "A home-based artist must not publish her home address.",
+        "Hide address by default for service-area businesses; confirm with the owner"
+      ],
+      [
+        "Photos with people",
+        "Client faces need consent; Google bars a person’s face posted without consent.",
+        "Photo consent record in the asset library and the consent service"
+      ],
+      [
+        "Verification friction",
+        "Video verification needs tools and a client photo some owners do not have ready.",
+        "Guided checklist and a short call; stall tracker (already logged)"
+      ],
+      [
+        "Fair review requests",
+        "Asking only happy customers breaks the rules; complaints must not replace the review link.",
+        "One identical request to all; separate complaint route"
+      ],
+      [
+        "Reply voice and tone",
+        "Replies as the owner need her approval of tone, and an AI voice must not mislead customers.",
+        "Tone approved once; no pretending to be a customer; negative replies approved each time"
+      ],
+      [
+        "Review volume and timing",
+        "Too many requests at once look unnatural.",
+        "A steady rhythm and caps in the consent and policy services"
+      ],
+      [
+        "No official calls data without API access",
+        "Calls and directions come through the profile API, which needs the 60-day rule and approval.",
+        "Owner’s weekly count or a tracking number until access is granted"
+      ]
+    ]
+  }
+}

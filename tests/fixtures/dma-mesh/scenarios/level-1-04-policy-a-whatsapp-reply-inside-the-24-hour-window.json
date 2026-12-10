@@ -1,0 +1,63 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 4,
+  "scenario": {
+    "n": "Policy: a WhatsApp reply inside the 24-hour window",
+    "rq": {
+      "artifact": {
+        "id": "art_77",
+        "hash": "sha256:ab12",
+        "kind": "MESSAGE_REPLY"
+      },
+      "channel": "whatsapp",
+      "recipient": {
+        "contactId": "c_meera"
+      },
+      "content": {
+        "language": "en-IN",
+        "text": "Hi Meera! I am Rupali’s AI assistant. Bridal packages run between ₹15,000 and ₹25,000. What is your wedding date?"
+      },
+      "context": {
+        "domain": "beauty_artist",
+        "campaign": "cmp_trial_look"
+      },
+      "when": "2026-12-09T14:08:00+05:30"
+    },
+    "rs": {
+      "verdict": "ALLOW",
+      "ruleSetVersion": "2026-12-09.1",
+      "checks": [
+        {
+          "id": "consent.optin",
+          "result": "pass"
+        },
+        {
+          "id": "channel.window",
+          "result": "pass",
+          "detail": "open until 2026-12-10 14:07"
+        },
+        {
+          "id": "quiet_hours",
+          "result": "pass"
+        },
+        {
+          "id": "ai.disclosure",
+          "result": "pass"
+        },
+        {
+          "id": "offer.terms",
+          "result": "pass",
+          "detail": "price range from the approved list"
+        },
+        {
+          "id": "voice.conduct",
+          "result": "pass"
+        }
+      ],
+      "storedWith": "sha256:ab12"
+    },
+    "why": "One question, an approved price range, the assistant named, inside the window. The verdict is stored with the artifact hash.",
+    "ow": "Nothing to approve: this reply follows your approved prices and is inside the window, so it goes out within the minute."
+  }
+}

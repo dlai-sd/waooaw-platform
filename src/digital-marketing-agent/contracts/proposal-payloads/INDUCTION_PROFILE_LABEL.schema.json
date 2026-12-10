@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "INDUCTION_PROFILE_LABEL: payload of a PROFILE_LABEL proposal",
+  "type": "object",
+  "required": ["type", "requirementRef", "group"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "INDUCTION_PROFILE_LABEL" },
+    "requirementRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "group": { "type": "string", "minLength": 1, "maxLength": 64 }
+  }
+}

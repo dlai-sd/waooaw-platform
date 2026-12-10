@@ -114,8 +114,8 @@ def test_manifest_has_unique_stable_skills_and_resolves_skill_14() -> None:
     assert manifest["accountModel"] == "WAOOAW_MANAGED"
     assert {package["availability"] for package in manifest["packages"].values()} == {"DEFAULT_OFF"}
     aliases = {alias: skill["stableId"] for skill in manifest["skills"] for alias in skill["legacyAliases"]}
-    assert aliases["Skill 14"] == "INSTITUTIONAL_MARKETING"
-    assert aliases["Legacy Skill 14 Reputation"] == "REPUTATION_AND_RESPONSE"
+    assert aliases["cde-v1/Skill 14"] == "INSTITUTIONAL_MARKETING"
+    assert aliases["cde-v1/Legacy Skill 14 Reputation"] == "REPUTATION_AND_RESPONSE"
     assert set(manifest["providerAdoptionStops"].values()) == {"NOT_CONFIGURED"}
 
 

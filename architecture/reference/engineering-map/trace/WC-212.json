@@ -1,0 +1,652 @@
+{
+ "work_contract": "WC-212",
+ "ledger": "work-contracts/WC-212-requirements.yaml",
+ "rows": {
+  "WC212-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/contract/test_dma_mesh_fixtures.py"
+   ]
+  },
+  "WC212-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_wc212_dma_settings.py"
+   ]
+  },
+  "WC212-R004": {
+   "result": "PASS",
+   "evidence": [
+    "infrastructure/postgres/init/99zzzzzzzz-wc212-01-dma-engine-catalogue-and-registry.sql",
+    "tests/pipeline/test_wc124_init_chain_lint.py",
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R005": {
+   "result": "FOUNDER_RESERVED",
+   "evidence": [
+    "infrastructure/postgres/init/99zzzzzzzz-wc212-01-dma-engine-catalogue-and-registry.sql"
+   ]
+  },
+  "WC212-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py"
+   ]
+  },
+  "WC212-R007": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py"
+   ]
+  },
+  "WC212-R008": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "tests/professional-runtime/test_wc212_engine_exit.py"
+   ]
+  },
+  "WC212-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/contract/test_wc212_tool_loop_schema.py"
+   ]
+  },
+  "WC212-R010": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py",
+    "tests/professional-runtime/test_wc212_tool_loop.py"
+   ]
+  },
+  "WC212-R011": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py",
+    "tests/contract/test_wc212_tool_loop_schema.py"
+   ]
+  },
+  "WC212-R012": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R013": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py",
+    "tests/contract/test_wc212_tool_loop_schema.py"
+   ]
+  },
+  "WC212-R014": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py",
+    "tests/professional-runtime/test_wc212_tool_loop.py"
+   ]
+  },
+  "WC212-R015": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R016": {
+   "result": "PASS",
+   "evidence": [
+    "tests/contract/test_wc212_tool_loop_schema.py"
+   ]
+  },
+  "WC212-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R018": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R019": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R020": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R021": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R022": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R023": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R024": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R025": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R026": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_inference.py",
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R027": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "tests/professional-runtime/test_wc212_credit.py"
+   ]
+  },
+  "WC212-R028": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_tool_loop.py"
+   ]
+  },
+  "WC212-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_tool_loop.py",
+    "tests/professional-runtime/test_wc212_engine_exit.py"
+   ]
+  },
+  "WC212-R030": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R031": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R032": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R034": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R035": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py",
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R036": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_credit.py"
+   ]
+  },
+  "WC212-R037": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_credit.py"
+   ]
+  },
+  "WC212-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py"
+   ]
+  },
+  "WC212-R039": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R041": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py",
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R043": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard_postgres.py"
+   ]
+  },
+  "WC212-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine/test_wc212_credit_guard.py",
+    "tests/professional-runtime/test_wc212_credit.py"
+   ]
+  },
+  "WC212-R045": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_credit.py"
+   ]
+  },
+  "WC212-R046": {
+   "result": "PASS",
+   "evidence": [
+    "tests/billing-engine"
+   ]
+  },
+  "WC212-R048": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R049": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R050": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R051": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs",
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R052": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R053": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_inference.py",
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R054": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_inference.py"
+   ]
+  },
+  "WC212-R055": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R057": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R058": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py"
+   ]
+  },
+  "WC212-R059": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC212AdminControllerTests.cs",
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R060": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_inference.py"
+   ]
+  },
+  "WC212-R061": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R063": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R065": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc212_skill_inference.py",
+    "tests/business-platform.Tests/PromptLayerTests.cs"
+   ]
+  },
+  "WC212-R067": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC212AdminControllerTests.cs",
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R068": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R069": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R070": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R071": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py",
+    "src/digital-marketing-agent/tests/test_tool_loop.py",
+    "tests/contract/test_wc212_tool_loop_schema.py"
+   ]
+  },
+  "WC212-R072": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R073": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R074": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R075": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R076": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R077": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R078": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R079": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R080": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R081": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R082": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R083": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py",
+    "tests/professional-runtime/test_wc212_engine_exit.py"
+   ]
+  },
+  "WC212-R086": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R087": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R088": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R089": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_conversation_layer.py"
+   ]
+  },
+  "WC212-R091": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R092": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R093": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R094": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R095": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R096": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R097": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R098": {
+   "result": "PASS",
+   "evidence": [
+    "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+   ]
+  },
+  "WC212-R099": {
+   "result": "PASS",
+   "evidence": [
+    "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+   ]
+  },
+  "WC212-R100": {
+   "result": "PASS",
+   "evidence": [
+    "tests/safe-fetch-worker/test_wc212_safe_fetch.py",
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R101": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+   ]
+  },
+  "WC212-R102": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/safe-fetch-worker/test_wc212_safe_fetch.py"
+   ]
+  },
+  "WC212-R103": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/pipeline/test_wc212_dma_settings.py"
+   ]
+  },
+  "WC212-R104": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R105": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R106": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R107": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py",
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R108": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R109": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/WC212ObservationPostgresTests.cs"
+   ]
+  },
+  "WC212-R110": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_observation.py"
+   ]
+  },
+  "WC212-R111": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC212-R112": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc212_engine_exit.py"
+   ]
+  }
+ }
+}

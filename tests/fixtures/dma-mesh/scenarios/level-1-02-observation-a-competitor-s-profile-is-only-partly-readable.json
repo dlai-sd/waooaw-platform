@@ -1,0 +1,44 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-1.html",
+  "level": 1,
+  "number": 2,
+  "scenario": {
+    "n": "Observation: a competitor’s profile is only partly readable",
+    "rq": {
+      "source": "competitor.public",
+      "target": {
+        "platform": "instagram",
+        "handle": "baner.bridal.studio"
+      },
+      "question": "posting_rhythm",
+      "window": {
+        "days": 90
+      },
+      "purpose": "competitive_intelligence"
+    },
+    "rs": {
+      "status": "partial",
+      "observationId": "obs_9a20",
+      "facts": [
+        {
+          "key": "followers",
+          "value": 5400,
+          "provenance": "OBSERVED"
+        }
+      ],
+      "limitations": [
+        "Posts are not visible: the account limits public access"
+      ],
+      "error": {
+        "code": "source_unavailable",
+        "retryAfterSeconds": null
+      },
+      "cost": {
+        "rupees": 0.4,
+        "reads": 1
+      }
+    },
+    "why": "The gateway returns what it could read and names the limit. DMA must not infer a posting rhythm from a follower count.",
+    "ow": "I could see how many followers this studio has but not its posts, so I can’t tell you how often they post. I’ll look at the two others and tell you honestly where I’m unsure."
+  }
+}

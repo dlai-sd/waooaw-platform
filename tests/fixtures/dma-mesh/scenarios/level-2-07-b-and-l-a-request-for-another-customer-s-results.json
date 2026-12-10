@@ -1,0 +1,22 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 7,
+  "scenario": {
+    "n": "B and L · A request for another customer’s results",
+    "rq": {
+      "operation": "ledger.context",
+      "skill": "2",
+      "relationship": "rel_other_salon"
+    },
+    "rs": {
+      "error": {
+        "code": "scope_denied",
+        "detail": "the token is bound to rel_rupali_001"
+      },
+      "logged": true
+    },
+    "why": "No cross-customer reads, whatever the skill. The attempt is logged.",
+    "ow": "(Nothing is shown to the owner. The platform team is told that a skill tried to read outside its customer.)"
+  }
+}

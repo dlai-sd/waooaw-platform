@@ -1,0 +1,27 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-2.html",
+  "level": 2,
+  "number": 10,
+  "scenario": {
+    "n": "G · An approved post is edited, then executed",
+    "rq": {
+      "operation": "execute",
+      "action": "facebook.post.create",
+      "artifactHash": "sha256:ab13",
+      "approval": {
+        "decisionId": "dec_55",
+        "approvedHash": "sha256:ab12"
+      }
+    },
+    "rs": {
+      "status": "REFUSED",
+      "error": {
+        "code": "hash_mismatch",
+        "detail": "approved sha256:ab12, received sha256:ab13"
+      },
+      "nextStep": "new policy check and new approval"
+    },
+    "why": "Any edit after approval is a different artifact.",
+    "ow": "I changed one word after you approved the post, so I’ve held it. Here is the new version for you to approve."
+  }
+}

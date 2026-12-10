@@ -1,0 +1,220 @@
+{
+  "source": "strategy/dma-brainstorm/profiling-walkthrough.html",
+  "constants": {
+    "KEYS": [
+      [
+        "model",
+        "How she serves clients"
+      ],
+      [
+        "base",
+        "Base"
+      ],
+      [
+        "area",
+        "Where clients come from"
+      ],
+      [
+        "radius",
+        "Service area rule"
+      ],
+      [
+        "ideal",
+        "Best-fit client"
+      ],
+      [
+        "price",
+        "Typical booking value"
+      ],
+      [
+        "volume",
+        "Enquiries and bookings"
+      ],
+      [
+        "channels",
+        "Channels seen"
+      ],
+      [
+        "activity",
+        "Posting rhythm"
+      ],
+      [
+        "comp",
+        "Who she loses to"
+      ],
+      [
+        "limits",
+        "Her limits"
+      ],
+      [
+        "lang",
+        "Client languages"
+      ],
+      [
+        "goal",
+        "90-day goal"
+      ]
+    ],
+    "STEPS": [
+      {
+        "silent": [
+          "Read public Instagram: 412 followers, 38 posts, 3 posts in the last 90 days, last one 19 days ago, no reels.",
+          "Read Google: 14 reviews, 4.8 stars, hours missing, no service area.",
+          "Searched “bridal makeup artist Kothrud”: not in the first 20 results.",
+          "Looked at two nearby artists: 3 to 4 reels a month and 60+ reviews each."
+        ],
+        "set": {
+          "channels": [
+            "Instagram 412 followers; Google 14 reviews, 4.8 stars",
+            "Observed"
+          ],
+          "activity": [
+            "3 posts in 90 days, last 19 days ago, no reels",
+            "Observed"
+          ]
+        },
+        "gaps": [
+          "Google profile has no hours and no service area",
+          "Not visible in local search for her own area"
+        ]
+      },
+      {
+        "a": "Hello Rupali, I am your marketing expert. I have already looked at your public Instagram and Google page, so we can skip the basics. First a simple one: what do you do, and do clients come to you, or do you go to them?",
+        "o": "Bridal and party makeup. Mostly I go to the client’s home or the wedding hall. Some come to my home studio in Kothrud.",
+        "set": {
+          "model": [
+            "Bridal and party makeup; mostly travels to the client, some at a home studio",
+            "Said"
+          ],
+          "base": [
+            "Kothrud, Pune (home studio)",
+            "Said"
+          ]
+        }
+      },
+      {
+        "a": "Thank you. Then where your clients live is the key question. Think of your last ten bookings: which areas were they in?",
+        "o": "Kothrud, Baner, Aundh, Pashan, two from Pimpri, and one wedding in Lonavala.",
+        "silent": [
+          "Lonavala is about 65 km from Kothrud, so it is far outside a normal day trip."
+        ],
+        "set": {
+          "area": [
+            "Kothrud, Baner, Aundh, Pashan, Pimpri; one in Lonavala",
+            "Said"
+          ]
+        }
+      },
+      {
+        "a": "So most of your work is within about 15 km, with Pimpri at the edge and Lonavala far out. In Pune traffic, 30 km can mean 60 to 90 minutes each way. I suggest 30 km, or about 45 minutes, as your outer limit: a core area up to 10 km where we push hardest, a reach area from 10 to 30 km for brides who ask, and anything beyond as a destination booking with a travel fee. Does that match how you work?",
+        "o": "Yes, but beyond 25 km I want a travel charge.",
+        "set": {
+          "radius": [
+            "Core 0 to 10 km, reach 10 to 30 km, travel charge beyond 25 km, destination bookings by request",
+            "Confirmed"
+          ]
+        },
+        "gaps": [
+          "No service area or travel charge is stated anywhere public"
+        ]
+      },
+      {
+        "a": "Next, your posting. How often do you post, and when was the last time?",
+        "o": "Every week, I post regularly.",
+        "silent": [
+          "Claim checked against evidence: 3 posts in 90 days."
+        ],
+        "set": {},
+        "gaps": [
+          "Said weekly; observed 3 posts in 90 days (claim and evidence differ)"
+        ]
+      },
+      {
+        "a": "Thank you. I see 3 posts in the last 90 days, the last one 19 days ago. I think wedding season keeps you busy. Is that it, or is posting hard for another reason?",
+        "o": "Wedding season, I have no time to post.",
+        "set": {
+          "activity": [
+            "3 posts in 90 days (owner: busy in wedding season, no time)",
+            "Inferred"
+          ]
+        }
+      },
+      {
+        "a": "That is very common, and it is exactly what I can take off you. Which client do you most want more of, and what does a typical booking earn? Also, about how many enquiries and bookings a month?",
+        "o": "Brides, with a trial. Packages are 15,000 to 25,000 rupees. About 15 enquiries a month and 5 of them book.",
+        "silent": [
+          "Booking rate: about 1 in 3, which is healthy for bridal. The limit looks like the number of enquiries, not conversion."
+        ],
+        "set": {
+          "ideal": [
+            "Brides who book a trial",
+            "Said"
+          ],
+          "price": [
+            "₹15,000 to ₹25,000 per package",
+            "Said"
+          ],
+          "volume": [
+            "About 15 enquiries and 5 bookings a month (1 in 3); source of enquiries not tracked",
+            "Inferred"
+          ]
+        },
+        "gaps": [
+          "Where enquiries come from is not tracked"
+        ]
+      },
+      {
+        "a": "Who do you lose brides to?",
+        "o": "Two artists in Baner. One is Mrinal, and one is a studio.",
+        "silent": [
+          "Compared: they post 3 to 4 reels a month and have 60+ reviews. Rupali has 0 reels and 14 reviews."
+        ],
+        "set": {
+          "comp": [
+            "Two Baner artists: more reels and 60+ reviews each",
+            "Observed"
+          ]
+        },
+        "gaps": [
+          "Review count 14 against 60+ and no reels, while brides compare both"
+        ]
+      },
+      {
+        "a": "Three practical questions. How many hours a week can you give this? What should we never say or show? And which languages do your brides use?",
+        "o": "Two hours a week. No before-and-after of skin. Marathi and Hindi mostly, English on Instagram.",
+        "set": {
+          "limits": [
+            "2 hours a week; no before-and-after skin images",
+            "Confirmed"
+          ],
+          "lang": [
+            "Marathi and Hindi with brides; English on Instagram",
+            "Said"
+          ]
+        }
+      },
+      {
+        "a": "Here is what I understand, and please tell me what I got wrong.",
+        "card": true,
+        "o": "Mostly right. But my profit is in bridal trials, not party makeup. Please focus on brides.",
+        "set": {
+          "ideal": [
+            "Brides with trials (priority); party makeup is secondary",
+            "Confirmed"
+          ]
+        }
+      },
+      {
+        "a": "Thank you, I have changed that. Your starting point is 15 enquiries and 5 bookings a month. A 90-day goal I would propose: 22 enquiries with the booking rate held at about 1 in 3, so about 7 bookings. Two first experiments: two reels a month showing trial-to-wedding looks, and a Google profile fix with hours and your service area. Shall we agree this goal?",
+        "o": "Yes, let us do it.",
+        "set": {
+          "goal": [
+            "22 enquiries a month in 90 days (from 15), booking rate about 1 in 3; first experiments: 2 reels a month and Google profile fix",
+            "Confirmed"
+          ]
+        }
+      }
+    ],
+    "SUMMARY": "<h4>What we understand about Rupali’s business (illustrative)</h4><div class=\"f\"><b>Strengths</b><span>Clear bridal offer and prices; healthy 1 in 3 booking rate; 4.8 stars.</span></div><div class=\"f\"><b>Weaknesses</b><span>3 posts in 90 days and no reels; 14 reviews against 60+; Google hours and service area missing; not found for local search.</span></div><div class=\"f\"><b>Opportunities</b><span>Bridal seasons (Oct to Dec, Mar to May); trial-look reels; reviews from past brides; Baner and Aundh brides within the core zone.</span></div><div class=\"f\"><b>Threats</b><span>Two Baner competitors with more reels and reviews; her own limited time (2 hours a week).</span></div><div class=\"f\"><b>Fishbone: not enough enquiries</b><span>Content (rhythm, no reels) · Reputation (review count) · Findability (Google, local search) · Process (source not tracked) · Capacity (time). Offer and pricing look fine.</span></div><div class=\"f\"><b>Scores (of 10)</b><span>Online presence 4 · Content consistency 2 · Search visibility 3 · Reputation 5 · Measurement: not enough information · Retention: not enough information</span></div><div class=\"f\"><b>What if (ranges, low confidence)</b><span>Posting 3 times a week with 2 reels a month: +3 to +7 enquiries. Reviews from 14 to 40: +1 to +4. Google profile and local fix: +2 to +5. Together not simply added: about +5 to +12.</span></div>"
+  }
+}

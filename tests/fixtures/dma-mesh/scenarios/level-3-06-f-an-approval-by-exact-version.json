@@ -1,0 +1,31 @@
+{
+  "source": "strategy/dma-brainstorm/mesh-contracts-level-3.html",
+  "level": 3,
+  "number": 6,
+  "scenario": {
+    "n": "F · An approval by exact version",
+    "rq": {
+      "operation": "approvals.submit",
+      "artifact": {
+        "id": "art_77",
+        "hash": "sha256:ab12",
+        "kind": "POST"
+      },
+      "summary": "Instagram post, Saturday 9 am, offer: free skin consult with every trial",
+      "channel": "whatsapp",
+      "expiresInHours": 24
+    },
+    "rs": {
+      "approvalId": "ap_303",
+      "status": "PENDING",
+      "later": {
+        "event": "approval.decided",
+        "decision": "approved",
+        "byOwnerAt": "2026-12-09T09:01:00+05:30",
+        "hash": "sha256:ab12"
+      }
+    },
+    "why": "The decision is bound to the hash; a changed post needs a new approval.",
+    "ow": "Three things to approve, about two minutes: the Saturday post, a reply to a review, and a reminder for Meera. Tap to see each exactly as it will go."
+  }
+}
