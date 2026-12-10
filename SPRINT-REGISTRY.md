@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-10 · **Version:** 1.45.0 · **Work Contracts:** 199 Work Contracts recorded · 139 with merged-PR evidence · 60 without
+**Last Updated:** 2026-12-10 · **Version:** 1.45.0 · **Work Contracts:** 210 Work Contracts recorded · 140 with merged-PR evidence · 70 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,7 +218,18 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-208 | DMA Mesh Promotion Into Reference Architecture And ADR Requests | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | none recorded |
+| WC-219 | Inbox And Contact Book, Environment Readiness And The Five Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-218 | Pictures: Safe Media With The Scanner, Instagram, And The Fifteen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-217 | Publishing Hands: The Publish Pipeline, And The Thirteen Skills It Releases | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | none recorded |
+| WC-210 | DMA Mesh Build Packs, Batch 1: Groups A, F, D, H, K, N | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | none recorded |
+| WC-209 | Solution Architecture Section On The DMA Working Papers Hub | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | none recorded |
+| WC-208 | DMA Mesh Promotion Into Reference Architecture And ADR Requests | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #716 |
 | WC-207 | DMA Working Papers On The Public Blog | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-10)**, limited to the stories in Authority An | #715 |
 | WC-206 | Digital Marketing Agent Brainstorm Record And Handover To The Chief Solution Architect | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #714 |
 | WC-205 | Agent Workbench Repaint: Who Am I, Our Business With Account Connections, Goals, Performance, And A Name Of The Customer's Choice | **IMPLEMENTATION AUTHORIZED by the Founder in the current session (2026-12-08)**, limited to the stories in Authority An | #713, #712 |

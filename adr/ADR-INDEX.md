@@ -1,6 +1,6 @@
 # ADR Quick Reference
 
-**68 ADRs — one line each (ADR-030 also has a reserved-number note row). Read only the full ADR if you need rationale or alternatives.**
+**68 ADRs — one line each. Read only the full ADR if you need rationale or alternatives.** (ADR-030 also has a reserved-number note row.)
 **Status is recorded per row; ADR-051, ADR-052 and ADR-053 were accepted by the Founder on 2026-11-19.**
 
 | ADR | Decision (one line) | Your constraint | Read full if... |
