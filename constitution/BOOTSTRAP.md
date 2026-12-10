@@ -72,6 +72,7 @@ gh auth status
 - Bootstrap is a routing check, not a repository study. Target at most 2,000 input tokens before READY.
 - Read only named headings or exact sections. Never read a full long file when a compact status, office card, index row, Work Contract control block, or skill section answers the gate.
 - Start from the assigned task, failing check, changed file, or requested skill. Load adjacent implementation and tests before background narrative.
+- **Engineering map.** Find code with `architecture/reference/ENGINEERING-MAP.md` (pick a slice, then `scripts/run_engineering_map.sh --find <term>`, Docker), never by searching the tree or opening a whole slice file. A run that changes code regenerates it with `--write` before its last commit; a pipeline test fails when it is stale.
 - Prefer code, workflows, infrastructure, tests, executable checks, and machine-readable manifests over prose artifacts.
 - Do not create a Work Contract, review record, checkpoint record, architecture document, or status report unless the Founder explicitly asks for it or the current authorized Work Contract makes that exact artifact mandatory.
 - Documentation is downstream of verified engineering. Keep mandatory evidence in the owning existing artifact and update it once after technical validation; do not create parallel summaries.
@@ -497,6 +498,10 @@ Wait for user confirmation. Do not begin work without confirmed role.
 Read only: assigned office row → compact office card → selected skill section → exact Work Contract
 sections → touched engineering files and nearest tests. Load a named ADR/claim section only when a
 concrete decision requires it. Do not narrate or separately document the loaded context.
+Locate engineering files with the engineering map, never by searching the tree: pick a slice in
+architecture/reference/ENGINEERING-MAP.md, then run `scripts/run_engineering_map.sh --find <term>`
+(Docker) and open only the files it names. Any run that changes code regenerates the map with
+`scripts/run_engineering_map.sh --write` before its last commit.
 ```
 
 ---

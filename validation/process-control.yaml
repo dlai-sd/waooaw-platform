@@ -1,6 +1,6 @@
 schema: waooaw.process-control/v2
-revision: 17
-version: r017-72c49fb3d49e
+revision: 18
+version: r018-53dfe5f21119
 authoritative_ref: origin/main
 bootstrap_first: constitution/BOOTSTRAP.md
 source_digests:
@@ -8,7 +8,7 @@ source_digests:
   .github/agent-context/office-platform-it-expert.md: 1500c78bb891620fddf186c5263580bb3b0c2c54b450bc8c8ef11445046bb404
   .github/copilot-instructions.md: 27da05f7128fd73e5b583823a5d53b4904140cd95055e328c2cc0d10c001104a
   architecture/reference/dockerfiles/Dockerfile.test-runner: 855d9ae729104b7730ad903c30dafcbcdaa143b17d7f98b847f5c7825725e2dd
-  constitution/BOOTSTRAP.md: 0ed4085f6e7f7375900e983c41eafd95353e7eb7b23a2ef26f802b1a7a8e0437
+  constitution/BOOTSTRAP.md: c3b702ea36023cd6496d38d494f7723457a72c8e5448f1890ccca764f02d050e
   scripts/derive_platform_state.py: 68702e557c42cca9f9b25e6a771b4236c853f21a9697cd5ab7a5042d7dd34a62
   scripts/prepare_pr_body.py: 94bb86b4fb46eb30031683d81d58670d4c3121844b6036fdb2a65885e39502fa
   scripts/run_platform_state_refresh.sh: f6b5a395d2074b16e90da004a8b9a494cff2bb70139245f724dc226aefbdeb1f
