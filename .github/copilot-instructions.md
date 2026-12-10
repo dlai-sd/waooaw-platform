@@ -12,6 +12,10 @@ Follow AI Resource Governance section 2.1: use verified picker/account informati
 is free, and disclose unknown availability rather than inventing free models. Recommend again only
 when the task or required capability changes; office assignment does not change the client's model.
 
+**Engineering map (every office, every task):** locate code with `architecture/reference/ENGINEERING-MAP.md`
+and `scripts/run_engineering_map.sh --find <term>` (Docker) instead of searching the tree; open only the files it
+names. A run that changes code regenerates the map (`--write`) before its last commit.
+
 Do not start the BOOTSTRAP sequence automatically. Run it only when the Founder explicitly asks for or approves bootstrap in the current conversation. If bootstrap is required but has not been authorized, ask for permission before reading `constitution/BOOTSTRAP.md`.
 
 **CRITICAL — Once bootstrap is authorized, no shortcuts are permitted:**

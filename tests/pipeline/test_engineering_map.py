@@ -54,3 +54,24 @@ def test_the_find_mode_returns_a_known_symbol(capsys) -> None:  # type: ignore[n
     assert engineering_map.find("ToolLoopOrchestrator") == 0
     assert "src/professional-runtime/tool_loop.py" in capsys.readouterr().out
     assert engineering_map.find("no-such-symbol-anywhere") == 1
+
+
+GUIDE_PATH = "architecture/reference/ENGINEERING-MAP.md"
+RUN_COMMAND = "scripts/run_engineering_map.sh"
+
+
+def test_every_office_bootstrap_instructions_and_the_pr_template_require_the_map() -> None:
+    """The map only saves tokens if every agent is told to use it: each entry point names the guide and the command."""
+    required = [
+        ROOT / "constitution/BOOTSTRAP.md",
+        ROOT / ".github/copilot-instructions.md",
+        ROOT / ".github/pull_request_template.md",
+        *sorted((ROOT / ".github/agent-context").glob("office-*.md")),
+    ]
+    assert len(required) >= 11, "the eight office cards, bootstrap, instructions and template must all be checked"
+    missing = [
+        str(path.relative_to(ROOT))
+        for path in required
+        if GUIDE_PATH.split("/")[-1] not in path.read_text(encoding="utf-8") or RUN_COMMAND not in path.read_text(encoding="utf-8")
+    ]
+    assert not missing, f"These entry points do not require the engineering map: {missing}"
