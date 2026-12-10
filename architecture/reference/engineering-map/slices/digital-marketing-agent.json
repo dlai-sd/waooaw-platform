@@ -1,0 +1,1471 @@
+{
+ "slice": "digital-marketing-agent",
+ "code": [
+  "src/digital-marketing-agent",
+  "src/agent-adapters"
+ ],
+ "tests": [
+  "src/digital-marketing-agent/tests"
+ ],
+ "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
+ "files": [
+  {
+   "path": "src/agent-adapters/fixture_orchard/__init__.py",
+   "sha": "25d69a54cc4e00c1",
+   "lines": 4
+  },
+  {
+   "path": "src/agent-adapters/fixture_orchard/adapter.py",
+   "sha": "a78f3a3fa798c16a",
+   "lines": 40,
+   "symbols": [
+    "def _handle:13",
+    "def create_adapter:22"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/fixture_orchard/contracts/employment-interface-manifest.v1.json",
+   "sha": "51c09f3c7860f8e3",
+   "lines": 141
+  },
+  {
+   "path": "src/agent-adapters/fixture_orchard/contracts/requirements.v1.json",
+   "sha": "761ca16e7dc7b7d9",
+   "lines": 10
+  },
+  {
+   "path": "src/agent-adapters/fixture_orchard/service.py",
+   "sha": "e543406443a7760d",
+   "lines": 29,
+   "symbols": [
+    "def create_service_app:18"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/__init__.py",
+   "sha": "f6c001e12b7013d0",
+   "lines": 31
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/adapter.py",
+   "sha": "a5df93c3d4d09c3d",
+   "lines": 511,
+   "symbols": [
+    "class AdapterContractError:50",
+    "class ReferenceAdapter:60"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/declarative.py",
+   "sha": "7d7e60f38c67d650",
+   "lines": 135,
+   "symbols": [
+    "def _error:31",
+    "class DeclarativeEmploymentSemantics:35"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/employment.py",
+   "sha": "79e7ff8943e2f6d1",
+   "lines": 453,
+   "symbols": [
+    "class EmploymentModel:17",
+    "class ImmutableContractReference:25",
+    "class GovernanceReferences:31",
+    "class InductionManifest:38",
+    "class PlanningManifest:47",
+    "class OperationsManifest:56",
+    "class ConformanceScenario:66",
+    "class ExperienceMeasure:81",
+    "class ExperienceGoalType:88",
+    "class ExperiencePlan:96",
+    "class ExperienceCadence:101",
+    "class ExperienceApprovalMode:107",
+    "class ExperienceOperate:112",
+    "class ExperienceTile:118",
+    "class ExperienceNarrative:125",
+    "class ExperienceAlert:132",
+    "class ExperienceMonitor:139",
+    "class ExperienceDomainBlock:145",
+    "class ExperienceSelectableDimension:151",
+    "class ExperienceComponent:156",
+    "class ExperienceChannelSupport:174",
+    "class ExperienceNavigationSurface:180",
+    "class ExperienceNavigationEntry:188",
+    "class ExperienceFlyoutOption:205",
+    "class ExperienceTool:211",
+    "class ExperienceToolGroup:222",
+    "class ExperienceModeGate:229",
+    "class ExperienceMode:235",
+    "class ExperienceEventLayer:245",
+    "class ExperiencePlanLevel:259",
+    "class ExperiencePlatform:265",
+    "class ExperienceManifest:272",
+    "class EmploymentInterfaceManifest:327",
+    "class DomainRequirement:341",
+    "class InductionRequirementSet:351",
+    "class PlanValidationRequest:359",
+    "class PlanValidationAssessment:370",
+    "class MaterialChangeRequest:379",
+    "class MaterialChangeAssessment:392",
+    "class DependencyIsolationRequest:401",
+    "class DependencyIsolationAssessment:409",
+    "class PerformanceAssessment:417",
+    "class EmploymentDomainSemantics:435"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/employment_channel.py",
+   "sha": "01b6a9a7a3a40ef8",
+   "lines": 193,
+   "symbols": [
+    "def _camel:53",
+    "def registry_route:58",
+    "def _same_identifier:67",
+    "def problem_response:74",
+    "class EmploymentChannelAuthorizer:94"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/employment_http.py",
+   "sha": "20956392af96c98b",
+   "lines": 89,
+   "symbols": [
+    "def context_unavailable:34",
+    "def create_employment_app:39"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/employment_routes.py",
+   "sha": "1c15109a5070ec26",
+   "lines": 141,
+   "symbols": [
+    "def register_employment_routes:27"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/http.py",
+   "sha": "dcd45d0bbb76c465",
+   "lines": 228,
+   "symbols": [
+    "def professional_runtime_workload_uri:35",
+    "def _camel:47",
+    "def _wire:52",
+    "def _envelope:66",
+    "def _invocation_wire:99",
+    "def create_app:103"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/models.py",
+   "sha": "edcd01be72ed276b",
+   "lines": 136,
+   "symbols": [
+    "class InvocationState:14",
+    "class AdapterDescriptorV1:41",
+    "class AdapterInvocationEnvelopeV1:61",
+    "class AdapterInvocationV1:94",
+    "class AdapterEventV1:114",
+    "class AdapterResultV1:126"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/mtls_protocol.py",
+   "sha": "bb42ca759af328e7",
+   "lines": 47,
+   "symbols": [
+    "class MutualTlsH11Protocol:23"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/private_listener.py",
+   "sha": "3e507bbfe4eea204",
+   "lines": 238,
+   "symbols": [
+    "class AdapterStartupError:47",
+    "def credential_source:51",
+    "def is_cloud_environment:56",
+    "def require_credential_source:61",
+    "def private_port:67",
+    "def private_listener_enabled:79",
+    "class CredentialGatedProtocol:85",
+    "class HotReloadTlsContext:103",
+    "def private_listener_config:139",
+    "def run_private_listener:164",
+    "class Child:188",
+    "def spawn_process:201",
+    "def _stop:205",
+    "def supervise:218"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/runtime_workload_credentials.py",
+   "sha": "ff85088334e4b0e8",
+   "lines": 830,
+   "symbols": [
+    "class CredentialError:70",
+    "class CredentialSnapshot:79",
+    "class TrustBundle:107",
+    "def _utcnow:116",
+    "def canonical_json:120",
+    "def _skewed:124",
+    "def _within:129",
+    "def _text:133",
+    "def _integer:140",
+    "def _mapping:147",
+    "def _document:153",
+    "def _certificates:167",
+    "def _one_certificate:179",
+    "def _decimal_set:186",
+    "def _text_set:195",
+    "def _epoch:201",
+    "def _spki:215",
+    "def _anchors:219",
+    "def verify_trust_bundle:240",
+    "def _workload_record:281",
+    "def _expand_route_grants:289",
+    "def grants_for:312",
+    "def delegation_key_from_certificate:332",
+    "def _published_delegation_keys:351",
+    "def _signing_material:371",
+    "def build_snapshot:391",
+    "def load_directory_snapshot:449",
+    "class _NoRedirect:492",
+    "def _http_get:500",
+    "def validate_vault_url:513",
+    "class KeyVaultSecretReader:534",
+    "class CredentialHolder:608",
+    "def authenticate_peer:773",
+    "def register_holder:788",
+    "def shared_holder:793",
+    "def credential_holder_from_environment:797"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/tool_loop.py",
+   "sha": "aacda3e3a59416d8",
+   "lines": 143,
+   "symbols": [
+    "class ToolLoopError:42",
+    "class NeedsTools:51",
+    "class Done:59",
+    "class StepHandler:63",
+    "def canonical_json:74",
+    "def state_digest:78",
+    "def issue_continuation:82",
+    "def continuation_is_valid:91",
+    "def validate_tool_requests:101",
+    "def invocation_view:127"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/runtime_contract/workload_identity.py",
+   "sha": "a800623a13841cce",
+   "lines": 336,
+   "symbols": [
+    "class ServiceAuthError:30",
+    "class RouteGrant:39",
+    "class DelegatedContext:49",
+    "def _encode:76",
+    "def _decode:80",
+    "def _canonical_payload:87",
+    "def sign_delegated_context:100",
+    "def extract_peer_identity:111",
+    "def certificate_uris:135",
+    "def has_extended_key_usage:144",
+    "def _within:151",
+    "def is_ca_certificate:155",
+    "def issued_by:162",
+    "class TrustAnchors:171",
+    "class DelegationKey:202",
+    "def delegation_key_usable:211",
+    "def peer_certificate_trusted:223",
+    "class ReplayStore:228",
+    "class DelegatedContextVerifier:243"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/trading/__init__.py",
+   "sha": "6871c8b030df44a2",
+   "lines": 8
+  },
+  {
+   "path": "src/agent-adapters/trading/adapter.py",
+   "sha": "857c757465a16550",
+   "lines": 39,
+   "symbols": [
+    "def _handle:13",
+    "def create_adapter:22"
+   ]
+  },
+  {
+   "path": "src/agent-adapters/trading/service.py",
+   "sha": "af5d201e1ee278db",
+   "lines": 10
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/cde/__init__.py",
+   "sha": "be3a375995119847",
+   "lines": 5
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/cde/cde-manifest.v1.json",
+   "sha": "e65c3ae1a6d9e4f8",
+   "lines": 108
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/cde/foundation.py",
+   "sha": "a7ac96bd1eae2fe6",
+   "lines": 175,
+   "symbols": [
+    "class CdeReason:18",
+    "class CdeDenied:36",
+    "class ExecutionCoordinates:43",
+    "class MutationIntent:68",
+    "class IntentResult:77",
+    "def canonical_digest:84",
+    "def require_reference:89",
+    "def safe_diagnostics:109",
+    "class DeterministicOwnerEmulator:127"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/compatibility-tuple.v1.json",
+   "sha": "552deb5c478ecbb1",
+   "lines": 13
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/content-social-manifest.v1.json",
+   "sha": "8f1633827ed9904d",
+   "lines": 76
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/degradation-profile.v1.json",
+   "sha": "9a61737b766134b7",
+   "lines": 24
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/dependency-graph.v1.json",
+   "sha": "8c1181593f41079e",
+   "lines": 42
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/domain-vocabulary.v1.json",
+   "sha": "9aba408b2d4e8a25",
+   "lines": 130
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/employment-interface-manifest.v1.json",
+   "sha": "7909145dadd0c925",
+   "lines": 509
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/experience-components.v1.json",
+   "sha": "fe14dd6b381a12fd",
+   "lines": 86
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/induction-requirements.v1.json",
+   "sha": "6be8321882249eb1",
+   "lines": 24
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/induction-summary-contract.v1.json",
+   "sha": "f2920dae5ffbb5d3",
+   "lines": 22
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/outcome-contract.v1.json",
+   "sha": "7c28f88caf5407b0",
+   "lines": 22
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/planning-contract.v1.json",
+   "sha": "ac1f545cd4415135",
+   "lines": 19
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_EVENT.schema.json",
+   "sha": "ffcdd945f223d81b",
+   "lines": 13
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/INDUCTION_PROFILE_LABEL.schema.json",
+   "sha": "187a62cb742db012",
+   "lines": 13
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/MONTHLY_DIGEST.schema.json",
+   "sha": "c8a43d2b596ea2bb",
+   "lines": 17
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/PLAN_LEVEL_NODE.schema.json",
+   "sha": "d6e70f91fe89afb6",
+   "lines": 11
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/PLATFORM_DRAFT.schema.json",
+   "sha": "2ecea55f3bb166e5",
+   "lines": 21
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/PUBLIC_FOOTPRINT_FINDING.schema.json",
+   "sha": "49b3502d738d29f9",
+   "lines": 13
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SAID_VS_OBSERVED.schema.json",
+   "sha": "377d490552d772c1",
+   "lines": 14
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SKILL_GOAL.schema.json",
+   "sha": "b96ed5e795ea4b29",
+   "lines": 17
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/schemas/dma-content-strategy-v1.schema.json",
+   "sha": "c479e5bfadfa9a4f",
+   "lines": 50
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/schemas/dma-customer-profiling-v1.schema.json",
+   "sha": "916e65184d907abc",
+   "lines": 54
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/schemas/dma-market-research-v1.schema.json",
+   "sha": "e4f8efd2a9c8674c",
+   "lines": 111
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
+   "sha": "23b9dc232a485f08",
+   "lines": 65
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/tool-declarations.v1.json",
+   "sha": "7d758b6dee566e86",
+   "lines": 17
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/__init__.py",
+   "sha": "2f2a17de0ba5edc0",
+   "lines": 23
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/adapter.py",
+   "sha": "9ec585270ae6eeaf",
+   "lines": 96,
+   "symbols": [
+    "def _handle:44",
+    "def create_adapter:59"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/advanced_capabilities.py",
+   "sha": "0cf6c57200ab9999",
+   "lines": 127,
+   "symbols": [
+    "class InstitutionalBoundary:14",
+    "class ExperimentEnvelope:40",
+    "class AggregateIntelligenceRequest:73",
+    "class CrisisSignal:112"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/build_authority.py",
+   "sha": "40d661a35432ae93",
+   "lines": 100,
+   "symbols": [
+    "class BuildAuthorityDenied:16",
+    "class CandidateBuildAuthorityGate:20",
+    "def run_candidate_build:87"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/content.py",
+   "sha": "a3e3e5c5e964ec11",
+   "lines": 305,
+   "symbols": [
+    "class ContentContractError:18",
+    "class DraftState:22",
+    "class CustomerContentInput:33",
+    "class AssetRights:63",
+    "class GenerationProvenance:96",
+    "class ChannelRendering:113",
+    "class CalendarBinding:125",
+    "class SocialContentDraftVersion:138",
+    "def create_calendar_binding:216",
+    "def render_channel:251",
+    "def canonical_digest:285",
+    "def _rendering_payload:290",
+    "def _is_sha256:303"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/content_service.py",
+   "sha": "9bb85e6c2859949c",
+   "lines": 280,
+   "symbols": [
+    "class ProposalResult:38",
+    "class AirProposalClient:51",
+    "class WbeUsageClient:55",
+    "class EvidenceRecorder:63",
+    "class DraftRequest:68",
+    "class ContentProductionService:84",
+    "class DeterministicAirEmulator:242",
+    "def _combined_alt_text:265",
+    "def _combined_disclosure:277"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/discoverability.py",
+   "sha": "fdd82f5d4504fae5",
+   "lines": 66,
+   "symbols": [
+    "class EvidenceFact:14",
+    "class DiscoverabilityAssessmentVersion:32",
+    "class ApprovedChangePackage:47"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/employment.py",
+   "sha": "8cd5ce3d409d4943",
+   "lines": 533,
+   "symbols": [
+    "class RelationshipContext:81",
+    "class PlanContext:86",
+    "class MaterialChangeContext:96",
+    "class MaturityDimension:101",
+    "class MaturityAssessment:112",
+    "def assess_maturity:120",
+    "def resolve_compatibility_tuple:160",
+    "class DmaEmploymentSemantics:193",
+    "def _load_json:492",
+    "def _resolved_mandatory:500",
+    "def _requirement_payload:509",
+    "def _digest:518",
+    "def _contract_error:523",
+    "def _skills_for_flags:527"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/entrypoint.py",
+   "sha": "b74ab656defe297c",
+   "lines": 69,
+   "symbols": [
+    "def child_commands:26",
+    "def main:50"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/evaluation.py",
+   "sha": "4b94d7c63b443ecb",
+   "lines": 238,
+   "symbols": [
+    "class DemonstrationRecipe:16",
+    "class DigitalMarketingEvaluationAdapter:142"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/lead_management.py",
+   "sha": "0eb9e0bd82b35902",
+   "lines": 203,
+   "symbols": [
+    "class LeadState:16",
+    "class LeadCaseVersion:56",
+    "class WebhookInbox:149",
+    "def require_contact_allowed:169",
+    "class ConversionObservation:179"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/lifecycle.py",
+   "sha": "f02497a2e9923501",
+   "lines": 53,
+   "symbols": [
+    "class LifecycleSequenceVersion:14",
+    "class SuppressionRegistry:39"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/measurement.py",
+   "sha": "3f392ea76a05e942",
+   "lines": 78,
+   "symbols": [
+    "class ObservationState:13",
+    "class MetricObservation:22",
+    "class ObservationSnapshot:33",
+    "class ImprovementProposal:56",
+    "def propose_improvement:66"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/operating_scale.py",
+   "sha": "b813d6fb739ce54b",
+   "lines": 70,
+   "symbols": [
+    "class LocationBinding:14",
+    "class ReputationObservation:52",
+    "class StrategyProposal:64"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/operation.py",
+   "sha": "0644dc4aeeefa0ad",
+   "lines": 685,
+   "symbols": [
+    "def _key:56",
+    "def _text:60",
+    "def _iso:66",
+    "def _public_https:73",
+    "def suggest_layers:80",
+    "def research_calendar_events:89",
+    "def build_plan_level:164",
+    "def _node:225",
+    "def create_platform_drafts:242",
+    "def _media_state:311",
+    "def _packaged_induction_requirements:320",
+    "def induction_turn:334",
+    "def enrich_public_footprint:432",
+    "def propose_goals:469",
+    "def build_digest:501",
+    "def _plain:575",
+    "def enrichment_start:579",
+    "def enrichment_resume:610"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/owner_message.py",
+   "sha": "47f97a495599fbc3",
+   "lines": 126,
+   "symbols": [
+    "class OwnerMessageInvalid:30",
+    "def item:34",
+    "def _check_item:44",
+    "def validate_owner_message:61",
+    "def owner_message:82",
+    "def _is_prose:103",
+    "def find_owner_prose:107"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/paid_demand.py",
+   "sha": "0a9ce89b5cad8c79",
+   "lines": 206,
+   "symbols": [
+    "class CampaignState:14",
+    "class PaidCampaignVersion:31",
+    "class SpendReadiness:121",
+    "class AudienceState:135",
+    "class AudienceActivationVersion:151"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/private_server.py",
+   "sha": "fd464ce584c782ea",
+   "lines": 74,
+   "symbols": [
+    "class ManifestOnlyEmploymentSemantics:27",
+    "def build_employment_semantics:58",
+    "def create_employment_service_app:64",
+    "def main:68"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/real_work.py",
+   "sha": "b519cd3c08f5682d",
+   "lines": 152,
+   "symbols": [
+    "def artifact_proposal:31",
+    "def profile_confirmation:61",
+    "def maturity_scorecard:85",
+    "def maturity_report:114",
+    "def _why_unscored:135",
+    "def _fallback_text:145"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/service.py",
+   "sha": "cad1bd41b64b6946",
+   "lines": 27,
+   "symbols": [
+    "def create_service_app:15"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_manifest.py",
+   "sha": "f3b5c15a1ef8728a",
+   "lines": 201,
+   "symbols": [
+    "class ManifestError:35",
+    "class UnknownSkill:44",
+    "class ProposalType:49",
+    "class SkillBlock:56",
+    "class SkillRegistry:68",
+    "def _require:90",
+    "def _ids:95",
+    "def parse_skill_block:103",
+    "def build_registry:156",
+    "def _read:191",
+    "def load_default_registry:195"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skills.py",
+   "sha": "eea6d69850126dda",
+   "lines": 170,
+   "symbols": [
+    "class SkillInputDenied:17",
+    "def profile_customer:32",
+    "def research_market:60",
+    "def create_content_strategy:126",
+    "def _is_private_host:163"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/tool_loop.py",
+   "sha": "0e45cbeb9a97ca99",
+   "lines": 236,
+   "symbols": [
+    "class ToolNotDeclared:58",
+    "class ToolDeclarations:62",
+    "class ToolRequestBuilder:83",
+    "class ContinuationCodec:106",
+    "class SkillOperationRouter:118",
+    "def to_v1_1_output:152",
+    "def _induction_message:189",
+    "class OutputGuard:207"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/integration/business-platform/digital-marketing-local-service.v1.json",
+   "sha": "330341c705b204b3",
+   "lines": 50
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/__init__.py",
+   "sha": "64f892e2921ecc93",
+   "lines": 5
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/common.py",
+   "sha": "281439dfe231ccb3",
+   "lines": 167,
+   "symbols": [
+    "class SocialToolError:15",
+    "class SocialToolDenied:33",
+    "class SocialToolContext:40",
+    "class CredentialHealth:61",
+    "class PurposeBoundTokenBroker:70",
+    "class CeValidator:91",
+    "def require_configured_reference:95",
+    "def require_ready_credential:114",
+    "class DeterministicTokenBroker:139"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/discoverability/__init__.py",
+   "sha": "99b97fed3bb9234d",
+   "lines": 21,
+   "symbols": [
+    "class DiscoverabilityEmulator:9"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/facebook/__init__.py",
+   "sha": "c841d8829da409bd",
+   "lines": 9
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/facebook/service.py",
+   "sha": "4cec6491161233ca",
+   "lines": 41,
+   "symbols": [
+    "class FacebookMcp:11"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/google_ads/__init__.py",
+   "sha": "9cb4a5f746fbdb88",
+   "lines": 9
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/google_ads/service.py",
+   "sha": "7a1603a253ceb7a9",
+   "lines": 23,
+   "symbols": [
+    "class GoogleAdsEmulator:9"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/instagram/__init__.py",
+   "sha": "4e430f7fde5ca5d4",
+   "lines": 9
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/instagram/service.py",
+   "sha": "97fe125477b206d4",
+   "lines": 41,
+   "symbols": [
+    "class InstagramMcp:11"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/lead_operations/__init__.py",
+   "sha": "9c3383710ebb22d4",
+   "lines": 23,
+   "symbols": [
+    "class LeadOperationsEmulator:9"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/lifecycle/__init__.py",
+   "sha": "6a4d4231eb8f414c",
+   "lines": 25,
+   "symbols": [
+    "class LifecycleEmulator:9"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/meta_ads/__init__.py",
+   "sha": "8b08e38228ebeeac",
+   "lines": 9
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/meta_ads/service.py",
+   "sha": "b6bfdf56a85e213c",
+   "lines": 23,
+   "symbols": [
+    "class MetaAdsEmulator:9"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/platform_analytics/__init__.py",
+   "sha": "c0ce13eb958e8a65",
+   "lines": 9
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/platform_analytics/service.py",
+   "sha": "a45c29bc4f9268c1",
+   "lines": 43,
+   "symbols": [
+    "class PlatformAnalyticsMcp:11"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/mcp/server.py",
+   "sha": "9731abdeb404aab9",
+   "lines": 105,
+   "symbols": [
+    "class AllowingCeEmulator:20",
+    "class SocialToolRequest:26",
+    "def create_app:51"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/cde/__init__.py",
+   "sha": "1b0c79eb9cf9f4d7",
+   "lines": 5
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/cde/test_cde_contracts.py",
+   "sha": "dbb3f8f4f17ee659",
+   "lines": 602,
+   "symbols": [
+    "def coordinates:59",
+    "def intent:77",
+    "def campaign:89",
+    "def test_manifest_has_unique_stable_skills_and_resolves_skill_14:110",
+    "def test_references_fail_closed:135",
+    "def test_execution_isolation_idempotency_stop_and_redaction:145",
+    "def test_campaign_requires_managed_account_reapproval_and_verified_activation:164",
+    "def test_spend_discrepancy_blocks_and_paid_media_operations_are_closed:179",
+    "def test_audience_is_separate_contains_no_raw_identifiers_and_requires_verification:187",
+    "def test_webhook_deduplicates_and_lead_takeover_and_contact_rules_fail_closed:229",
+    "def test_conversion_classes_remain_distinct_and_limited:274",
+    "def test_discoverability_is_evidence_bound_and_missing_owner_is_manual:293",
+    "def test_lifecycle_rejects_bad_sources_and_suppression_fences_dispatch:321",
+    "def test_location_reputation_and_strategy_preserve_scope_and_authority:349",
+    "def test_institutional_experiment_aggregate_and_crisis_boundaries:369",
+    "def test_package_rollback_and_provider_reconciliation_are_isolated:435",
+    "def test_shared_foundation_negative_branches_are_closed:452",
+    "def test_campaign_and_audience_reject_incomplete_or_illegal_state:464",
+    "def test_lead_and_conversion_reject_illegal_or_incomplete_outcomes:489",
+    "def test_discoverability_lifecycle_and_location_negative_branches:523",
+    "def test_advanced_capability_privacy_and_crisis_negative_branches:567"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/conftest.py",
+   "sha": "b5b733a3ac7c9897",
+   "lines": 18
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
+   "sha": "2e69d9298fc7d81b",
+   "lines": 166
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
+   "sha": "3e89e1e039b6821d",
+   "lines": 14
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-valid.json",
+   "sha": "b79d4f653ea4e61a",
+   "lines": 15
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_adr059_adapter_startup.py",
+   "sha": "44efd5fa21e487bc",
+   "lines": 282,
+   "symbols": [
+    "class FakeVault:55",
+    "def _holder:74",
+    "def test_server_authentication_alone_is_enough_for_the_adapter_leaf_and_it_carries_the_probe_grant:84",
+    "def test_a_leaf_without_server_authentication_is_never_loaded:98",
+    "def _free_port:108",
+    "def _client_files:114",
+    "def test_private_listener_refuses_every_connection_until_a_credential_loads_and_picks_up_the_swap:123",
+    "def test_creating_the_plain_app_without_a_professional_runtime_identity_setting_is_a_clear_error:174",
+    "def test_professional_runtime_identity_is_explicit_or_derived_from_the_trust_domain_and_never_demo_by_default:186",
+    "def test_cloud_adapter_refuses_to_start_unless_the_credential_source_is_keyvault:206",
+    "def test_local_and_keyvault_sources_are_accepted:213",
+    "def test_entrypoint_runs_both_listeners_in_cloud_and_only_the_plain_one_without_local_credentials:219",
+    "def test_private_port_defaults_to_8444_and_rejects_invalid_values:230",
+    "class FakeChild:238",
+    "def test_the_process_exits_when_either_listener_stops:262",
+    "def test_a_clean_listener_exit_is_still_a_failure_of_the_container:276"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_adr059_employment_channel.py",
+   "sha": "ae32c9498f036dce",
+   "lines": 518,
+   "symbols": [
+    "class Pki:59",
+    "def pki:132",
+    "def _enforced_holder:137",
+    "def _with_peer:142",
+    "def _call:151",
+    "def employment_app:169",
+    "def test_business_platform_reads_the_embedded_manifest:174",
+    "def test_unknown_agent_type_or_version_is_distinguished_from_an_outage:192",
+    "def test_f1_adapter_refuses_every_untrusted_employment_call:224",
+    "def test_f1_wrong_relationship_is_refused_before_any_lookup:274",
+    "def test_f1_replayed_envelope_is_refused:285",
+    "def test_no_loaded_credential_refuses_every_call:298",
+    "def test_link_probe_requires_the_probe_grant_for_the_exact_peer:309",
+    "def test_context_routes_are_mounted_and_answer_context_unavailable:382",
+    "def test_f2_plain_port_serves_no_employment_route:416",
+    "def test_plain_port_keeps_serving_the_professional_runtime_leg:434",
+    "def _free_port:450",
+    "class _Listener:456",
+    "def _client_context:487",
+    "def test_f1_real_private_listener_refuses_plaintext_and_certificate_less_clients_and_serves_the_business_platform:497"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_content_production.py",
+   "sha": "3382268df800c11d",
+   "lines": 209,
+   "symbols": [
+    "def provenance:28",
+    "def draft:46",
+    "def test_missing_customer_inputs_remain_explicit:91",
+    "def test_asset_rights_fail_closed:123",
+    "def test_rendering_uses_versioned_constraints_and_accessibility:150",
+    "def test_exact_approval_and_correction_never_inherit_authority:185",
+    "def test_calendar_binds_fold_zone_and_utc_without_publication_authority:202"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_content_service.py",
+   "sha": "21f2d357d0e29e5e",
+   "lines": 239,
+   "symbols": [
+    "class Usage:20",
+    "class Evidence:41",
+    "def request:50",
+    "def test_b1_is_default_off:93",
+    "def test_b1_fails_closed_without_authenticated_wbe_component_owner:100",
+    "def test_b1_uses_air_wbe_and_privacy_safe_evidence_without_publisher_dependency:114",
+    "def test_b1_reuses_only_wc115_commands:131",
+    "def test_b1_request_denials_are_closed:152",
+    "def test_b1_rejects_incomplete_air_proposal:167",
+    "def test_b1_requires_alt_text_for_assets:179",
+    "def test_b1_composes_authorized_asset_accessibility_and_disclosure:206"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_build_authority.py",
+   "sha": "ee6e599f1f2f6a6a",
+   "lines": 92,
+   "symbols": [
+    "def fixture:32",
+    "def test_invalid_authority_creates_no_artifact:44",
+    "def test_authority_is_single_use_and_replay_creates_no_second_artifact:64"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_employment_conformance.py",
+   "sha": "eb0d9ad572152725",
+   "lines": 494,
+   "symbols": [
+    "def performance:49",
+    "def semantics:72",
+    "def plan:95",
+    "def test_manifest_and_induction_are_exact_closed_package_a_contracts:110",
+    "def test_compatibility_tuple_requires_exact_source_and_evidence_identities:127",
+    "def test_manifest_contract_references_match_repository_content:145",
+    "def test_dma_semantics_use_the_existing_private_wc115_routes:168",
+    "def test_plan_validation_has_closed_outcomes_and_idempotent_replay:211",
+    "def test_plan_context_preserves_deferral_and_side_effect_boundaries:284",
+    "def test_plan_rejects_coordinates_outside_package_a:299",
+    "def test_material_change_classification_fails_closed:320",
+    "def test_calendar_change_outside_tolerance_is_material:341",
+    "def test_dependency_isolation_distrusts_caller_completeness:394",
+    "def test_maturity_uses_equal_weights_threshold_rounding_and_missing_as_unknown:415",
+    "def test_maturity_rejects_incomplete_and_mismatched_dimension_sets:452",
+    "def test_performance_keeps_customer_outcome_and_professional_state_independent:479",
+    "def test_dma_specific_source_is_confined_to_dedicated_subtree:488"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_release_1_skills.py",
+   "sha": "03a2721b6e88026a",
+   "lines": 120,
+   "symbols": [
+    "def validate_contract:27",
+    "def test_profile_never_promotes_inference_to_confirmed_fact:32",
+    "def test_research_requires_citations_and_discloses_partial_sources:51",
+    "def test_strategy_binds_upstream_revisions_and_has_no_publication_path:92"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_professional_evaluation_adapters.py",
+   "sha": "a87ca4c9cd884232",
+   "lines": 149,
+   "symbols": [
+    "def capabilities:26",
+    "def test_dma_adapter_covers_exact_release_one_catalog:31",
+    "def test_context_activates_conditional_dma_skill_without_changing_shared_runtime:61",
+    "def test_dma_adapter_plans_exact_14_days_and_proposes_configuration:76",
+    "def test_dma_adapter_rejects_unknown_skill_and_missing_recipe_capability:105",
+    "def test_shared_runtime_rejects_paid_external_or_unknown_capabilities:136"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_publication_measurement.py",
+   "sha": "7c37e6b331f42ebe",
+   "lines": 237,
+   "symbols": [
+    "class Publisher:30",
+    "def intent:44",
+    "def ready:65",
+    "def test_b2_default_off_and_same_key_conflict_has_zero_dispatch:69",
+    "def test_durable_intent_precedes_dispatch_and_exact_receipt_publishes:81",
+    "def test_timeout_reconciles_and_stop_rejects_late_authority:99",
+    "def test_provider_nonfinal_outcomes_never_become_published:116",
+    "def test_failed_precondition_is_durable_blocked_and_never_dispatched:126",
+    "def test_correction_limits_remain_truthful:137",
+    "def test_missing_measurement_is_not_zero_and_improvement_is_proposal_only:148",
+    "def test_unavailable_or_invalid_measurement_cannot_propose_improvement:197"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_social_mcp.py",
+   "sha": "abd9a216b6aee361",
+   "lines": 145,
+   "symbols": [
+    "class Ce:28",
+    "def context:37",
+    "def test_placeholder_references_are_not_configured:63",
+    "def test_exact_eight_operations_and_ce_before_purpose_bound_token_consumption:68",
+    "def test_wrong_scope_fails_before_token_consumption:99",
+    "def test_emulator_wire_request_is_validated_and_translated:118"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_tool_loop.py",
+   "sha": "e2886ff448f8718a",
+   "lines": 478,
+   "symbols": [
+    "def digest:39",
+    "def envelope:43",
+    "def enrichment_payload:73",
+    "def tool_results:77",
+    "def start:102",
+    "def adapter:112",
+    "def test_a_1_0_0_request_never_waits_for_tools:116",
+    "def test_a_1_1_0_request_waits_with_declared_tools_a_continuation_and_limits:127",
+    "def test_the_replayed_profiling_walkthrough_finishes_with_the_said_and_observed_facts_side_by_side:138",
+    "def test_tool_results_are_idempotent_and_run_nothing_twice:155",
+    "def test_a_wrong_token_or_wrong_ids_are_refused_and_the_invocation_keeps_waiting:165",
+    "class LoopingStepper:184",
+    "def looping_adapter:204",
+    "def results_for:209",
+    "def test_the_step_limit_ends_the_invocation_failed:219",
+    "def test_an_undeclared_tool_ends_the_invocation_and_runs_no_tool:231",
+    "def test_a_step_that_would_cross_the_deadline_ends_failed:241",
+    "def test_any_replica_resumes_from_the_continuation_alone:255",
+    "def test_two_routers_give_the_same_next_step:272",
+    "def test_cancel_and_stop_work_in_waiting_tools_and_a_late_result_is_evidence_only:283",
+    "def test_every_operation_is_covered_and_returns_structure_with_declared_proposals_under_1_1_0:331",
+    "def test_free_owner_prose_is_refused_at_the_adapter_boundary_and_the_owner_receives_nothing:348",
+    "def test_a_proposal_with_a_side_effect_or_an_undeclared_payload_type_ends_failed:363",
+    "def test_the_owner_message_schema_is_closed:377",
+    "def test_the_request_builder_refuses_an_undeclared_tool_at_build_time:393",
+    "def test_dma_makes_no_outbound_connection:401",
+    "def block:418",
+    "def test_the_default_manifests_load_and_every_block_has_the_required_fields:429",
+    "def test_aliases_never_resolve_a_skill_and_every_collision_is_refused:449",
+    "def test_a_proposal_kind_outside_the_closed_list_is_refused_by_the_loader:472"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc170_real_work.py",
+   "sha": "c5a05f02df09d2a4",
+   "lines": 110,
+   "symbols": [
+    "def _dimensions:23",
+    "def test_the_scorecard_scores_only_dimensions_with_evidence_and_says_not_enough_information_otherwise:39",
+    "def test_fewer_than_seven_dimensions_publish_no_score_at_all:55",
+    "def test_a_disputed_or_stale_dimension_is_explained_never_scored:63",
+    "def test_the_maturity_report_is_a_proposal_that_lists_every_gap_as_a_limitation:72",
+    "def test_a_profile_confirmation_needs_a_business_domain_selector_and_lists_what_is_missing:80",
+    "def test_a_correction_names_what_it_replaces_and_a_draft_stays_a_draft:96"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc174_operation.py",
+   "sha": "77f9a3647f15856b",
+   "lines": 399,
+   "symbols": [
+    "def candidate:30",
+    "def research:42",
+    "def test_calendar_events_come_with_source_reason_and_confidence_and_layers_off_are_withheld:46",
+    "def test_a_sensitive_layer_is_proposed_only_when_the_customer_switched_it_on_and_stays_approval_gated:66",
+    "def test_calendar_research_refuses_unsafe_or_malformed_candidates:89",
+    "def test_the_plan_is_built_one_level_at_a_time_and_only_under_an_approved_parent:94",
+    "def test_one_story_becomes_a_draft_per_platform_in_that_platforms_style_with_checks_passed:156",
+    "def test_a_draft_that_fails_a_review_check_is_withheld_and_never_reaches_the_customer:187",
+    "def test_a_likeness_with_consent_and_an_approved_claim_passes:204",
+    "def test_video_and_audio_say_not_enabled_yet_until_a_provider_and_rate_are_authorized:217",
+    "def test_induction_asks_exactly_one_new_question_and_explains_purpose_before_a_sensitive_item:226",
+    "def test_each_answered_turn_moves_induction_to_the_next_question_instead_of_repeating_the_first:256",
+    "def test_induction_is_ready_only_when_every_platform_has_an_answer_and_nothing_is_unknown:268",
+    "def test_public_enrichment_keeps_source_and_basis_and_withholds_registry_reads_until_the_founder_decides:295",
+    "def test_goals_carry_every_field_d06_requires_before_live_work:320",
+    "def test_the_digest_reads_results_against_goals_says_not_measured_and_makes_one_recommendation:339",
+    "def test_every_operation_is_a_skill_invocation_inside_a_declared_skill_and_adds_no_port:373",
+    "def test_first_trial_turn_comes_from_the_packaged_requirements_and_asks_one_plain_question:381",
+    "def test_the_induction_turn_is_reachable_from_each_trial_skill:396"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/cde/__init__.py",
+   "sha": "1b0c79eb9cf9f4d7",
+   "lines": 5
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/cde/test_cde_contracts.py",
+   "sha": "dbb3f8f4f17ee659",
+   "lines": 602,
+   "symbols": [
+    "def coordinates:59",
+    "def intent:77",
+    "def campaign:89",
+    "def test_manifest_has_unique_stable_skills_and_resolves_skill_14:110",
+    "def test_references_fail_closed:135",
+    "def test_execution_isolation_idempotency_stop_and_redaction:145",
+    "def test_campaign_requires_managed_account_reapproval_and_verified_activation:164",
+    "def test_spend_discrepancy_blocks_and_paid_media_operations_are_closed:179",
+    "def test_audience_is_separate_contains_no_raw_identifiers_and_requires_verification:187",
+    "def test_webhook_deduplicates_and_lead_takeover_and_contact_rules_fail_closed:229",
+    "def test_conversion_classes_remain_distinct_and_limited:274",
+    "def test_discoverability_is_evidence_bound_and_missing_owner_is_manual:293",
+    "def test_lifecycle_rejects_bad_sources_and_suppression_fences_dispatch:321",
+    "def test_location_reputation_and_strategy_preserve_scope_and_authority:349",
+    "def test_institutional_experiment_aggregate_and_crisis_boundaries:369",
+    "def test_package_rollback_and_provider_reconciliation_are_isolated:435",
+    "def test_shared_foundation_negative_branches_are_closed:452",
+    "def test_campaign_and_audience_reject_incomplete_or_illegal_state:464",
+    "def test_lead_and_conversion_reject_illegal_or_incomplete_outcomes:489",
+    "def test_discoverability_lifecycle_and_location_negative_branches:523",
+    "def test_advanced_capability_privacy_and_crisis_negative_branches:567"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/conftest.py",
+   "sha": "b5b733a3ac7c9897",
+   "lines": 18
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
+   "sha": "2e69d9298fc7d81b",
+   "lines": 166
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-missing.json",
+   "sha": "3e89e1e039b6821d",
+   "lines": 14
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/fixtures/dma-release-1/build-authority-valid.json",
+   "sha": "b79d4f653ea4e61a",
+   "lines": 15
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_adr059_adapter_startup.py",
+   "sha": "44efd5fa21e487bc",
+   "lines": 282,
+   "symbols": [
+    "class FakeVault:55",
+    "def _holder:74",
+    "def test_server_authentication_alone_is_enough_for_the_adapter_leaf_and_it_carries_the_probe_grant:84",
+    "def test_a_leaf_without_server_authentication_is_never_loaded:98",
+    "def _free_port:108",
+    "def _client_files:114",
+    "def test_private_listener_refuses_every_connection_until_a_credential_loads_and_picks_up_the_swap:123",
+    "def test_creating_the_plain_app_without_a_professional_runtime_identity_setting_is_a_clear_error:174",
+    "def test_professional_runtime_identity_is_explicit_or_derived_from_the_trust_domain_and_never_demo_by_default:186",
+    "def test_cloud_adapter_refuses_to_start_unless_the_credential_source_is_keyvault:206",
+    "def test_local_and_keyvault_sources_are_accepted:213",
+    "def test_entrypoint_runs_both_listeners_in_cloud_and_only_the_plain_one_without_local_credentials:219",
+    "def test_private_port_defaults_to_8444_and_rejects_invalid_values:230",
+    "class FakeChild:238",
+    "def test_the_process_exits_when_either_listener_stops:262",
+    "def test_a_clean_listener_exit_is_still_a_failure_of_the_container:276"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_adr059_employment_channel.py",
+   "sha": "ae32c9498f036dce",
+   "lines": 518,
+   "symbols": [
+    "class Pki:59",
+    "def pki:132",
+    "def _enforced_holder:137",
+    "def _with_peer:142",
+    "def _call:151",
+    "def employment_app:169",
+    "def test_business_platform_reads_the_embedded_manifest:174",
+    "def test_unknown_agent_type_or_version_is_distinguished_from_an_outage:192",
+    "def test_f1_adapter_refuses_every_untrusted_employment_call:224",
+    "def test_f1_wrong_relationship_is_refused_before_any_lookup:274",
+    "def test_f1_replayed_envelope_is_refused:285",
+    "def test_no_loaded_credential_refuses_every_call:298",
+    "def test_link_probe_requires_the_probe_grant_for_the_exact_peer:309",
+    "def test_context_routes_are_mounted_and_answer_context_unavailable:382",
+    "def test_f2_plain_port_serves_no_employment_route:416",
+    "def test_plain_port_keeps_serving_the_professional_runtime_leg:434",
+    "def _free_port:450",
+    "class _Listener:456",
+    "def _client_context:487",
+    "def test_f1_real_private_listener_refuses_plaintext_and_certificate_less_clients_and_serves_the_business_platform:497"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_content_production.py",
+   "sha": "3382268df800c11d",
+   "lines": 209,
+   "symbols": [
+    "def provenance:28",
+    "def draft:46",
+    "def test_missing_customer_inputs_remain_explicit:91",
+    "def test_asset_rights_fail_closed:123",
+    "def test_rendering_uses_versioned_constraints_and_accessibility:150",
+    "def test_exact_approval_and_correction_never_inherit_authority:185",
+    "def test_calendar_binds_fold_zone_and_utc_without_publication_authority:202"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_content_service.py",
+   "sha": "21f2d357d0e29e5e",
+   "lines": 239,
+   "symbols": [
+    "class Usage:20",
+    "class Evidence:41",
+    "def request:50",
+    "def test_b1_is_default_off:93",
+    "def test_b1_fails_closed_without_authenticated_wbe_component_owner:100",
+    "def test_b1_uses_air_wbe_and_privacy_safe_evidence_without_publisher_dependency:114",
+    "def test_b1_reuses_only_wc115_commands:131",
+    "def test_b1_request_denials_are_closed:152",
+    "def test_b1_rejects_incomplete_air_proposal:167",
+    "def test_b1_requires_alt_text_for_assets:179",
+    "def test_b1_composes_authorized_asset_accessibility_and_disclosure:206"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_build_authority.py",
+   "sha": "ee6e599f1f2f6a6a",
+   "lines": 92,
+   "symbols": [
+    "def fixture:32",
+    "def test_invalid_authority_creates_no_artifact:44",
+    "def test_authority_is_single_use_and_replay_creates_no_second_artifact:64"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_employment_conformance.py",
+   "sha": "eb0d9ad572152725",
+   "lines": 494,
+   "symbols": [
+    "def performance:49",
+    "def semantics:72",
+    "def plan:95",
+    "def test_manifest_and_induction_are_exact_closed_package_a_contracts:110",
+    "def test_compatibility_tuple_requires_exact_source_and_evidence_identities:127",
+    "def test_manifest_contract_references_match_repository_content:145",
+    "def test_dma_semantics_use_the_existing_private_wc115_routes:168",
+    "def test_plan_validation_has_closed_outcomes_and_idempotent_replay:211",
+    "def test_plan_context_preserves_deferral_and_side_effect_boundaries:284",
+    "def test_plan_rejects_coordinates_outside_package_a:299",
+    "def test_material_change_classification_fails_closed:320",
+    "def test_calendar_change_outside_tolerance_is_material:341",
+    "def test_dependency_isolation_distrusts_caller_completeness:394",
+    "def test_maturity_uses_equal_weights_threshold_rounding_and_missing_as_unknown:415",
+    "def test_maturity_rejects_incomplete_and_mismatched_dimension_sets:452",
+    "def test_performance_keeps_customer_outcome_and_professional_state_independent:479",
+    "def test_dma_specific_source_is_confined_to_dedicated_subtree:488"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_dma_release_1_skills.py",
+   "sha": "03a2721b6e88026a",
+   "lines": 120,
+   "symbols": [
+    "def validate_contract:27",
+    "def test_profile_never_promotes_inference_to_confirmed_fact:32",
+    "def test_research_requires_citations_and_discloses_partial_sources:51",
+    "def test_strategy_binds_upstream_revisions_and_has_no_publication_path:92"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_professional_evaluation_adapters.py",
+   "sha": "a87ca4c9cd884232",
+   "lines": 149,
+   "symbols": [
+    "def capabilities:26",
+    "def test_dma_adapter_covers_exact_release_one_catalog:31",
+    "def test_context_activates_conditional_dma_skill_without_changing_shared_runtime:61",
+    "def test_dma_adapter_plans_exact_14_days_and_proposes_configuration:76",
+    "def test_dma_adapter_rejects_unknown_skill_and_missing_recipe_capability:105",
+    "def test_shared_runtime_rejects_paid_external_or_unknown_capabilities:136"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_publication_measurement.py",
+   "sha": "7c37e6b331f42ebe",
+   "lines": 237,
+   "symbols": [
+    "class Publisher:30",
+    "def intent:44",
+    "def ready:65",
+    "def test_b2_default_off_and_same_key_conflict_has_zero_dispatch:69",
+    "def test_durable_intent_precedes_dispatch_and_exact_receipt_publishes:81",
+    "def test_timeout_reconciles_and_stop_rejects_late_authority:99",
+    "def test_provider_nonfinal_outcomes_never_become_published:116",
+    "def test_failed_precondition_is_durable_blocked_and_never_dispatched:126",
+    "def test_correction_limits_remain_truthful:137",
+    "def test_missing_measurement_is_not_zero_and_improvement_is_proposal_only:148",
+    "def test_unavailable_or_invalid_measurement_cannot_propose_improvement:197"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_social_mcp.py",
+   "sha": "abd9a216b6aee361",
+   "lines": 145,
+   "symbols": [
+    "class Ce:28",
+    "def context:37",
+    "def test_placeholder_references_are_not_configured:63",
+    "def test_exact_eight_operations_and_ce_before_purpose_bound_token_consumption:68",
+    "def test_wrong_scope_fails_before_token_consumption:99",
+    "def test_emulator_wire_request_is_validated_and_translated:118"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_tool_loop.py",
+   "sha": "e2886ff448f8718a",
+   "lines": 478,
+   "symbols": [
+    "def digest:39",
+    "def envelope:43",
+    "def enrichment_payload:73",
+    "def tool_results:77",
+    "def start:102",
+    "def adapter:112",
+    "def test_a_1_0_0_request_never_waits_for_tools:116",
+    "def test_a_1_1_0_request_waits_with_declared_tools_a_continuation_and_limits:127",
+    "def test_the_replayed_profiling_walkthrough_finishes_with_the_said_and_observed_facts_side_by_side:138",
+    "def test_tool_results_are_idempotent_and_run_nothing_twice:155",
+    "def test_a_wrong_token_or_wrong_ids_are_refused_and_the_invocation_keeps_waiting:165",
+    "class LoopingStepper:184",
+    "def looping_adapter:204",
+    "def results_for:209",
+    "def test_the_step_limit_ends_the_invocation_failed:219",
+    "def test_an_undeclared_tool_ends_the_invocation_and_runs_no_tool:231",
+    "def test_a_step_that_would_cross_the_deadline_ends_failed:241",
+    "def test_any_replica_resumes_from_the_continuation_alone:255",
+    "def test_two_routers_give_the_same_next_step:272",
+    "def test_cancel_and_stop_work_in_waiting_tools_and_a_late_result_is_evidence_only:283",
+    "def test_every_operation_is_covered_and_returns_structure_with_declared_proposals_under_1_1_0:331",
+    "def test_free_owner_prose_is_refused_at_the_adapter_boundary_and_the_owner_receives_nothing:348",
+    "def test_a_proposal_with_a_side_effect_or_an_undeclared_payload_type_ends_failed:363",
+    "def test_the_owner_message_schema_is_closed:377",
+    "def test_the_request_builder_refuses_an_undeclared_tool_at_build_time:393",
+    "def test_dma_makes_no_outbound_connection:401",
+    "def block:418",
+    "def test_the_default_manifests_load_and_every_block_has_the_required_fields:429",
+    "def test_aliases_never_resolve_a_skill_and_every_collision_is_refused:449",
+    "def test_a_proposal_kind_outside_the_closed_list_is_refused_by_the_loader:472"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc170_real_work.py",
+   "sha": "c5a05f02df09d2a4",
+   "lines": 110,
+   "symbols": [
+    "def _dimensions:23",
+    "def test_the_scorecard_scores_only_dimensions_with_evidence_and_says_not_enough_information_otherwise:39",
+    "def test_fewer_than_seven_dimensions_publish_no_score_at_all:55",
+    "def test_a_disputed_or_stale_dimension_is_explained_never_scored:63",
+    "def test_the_maturity_report_is_a_proposal_that_lists_every_gap_as_a_limitation:72",
+    "def test_a_profile_confirmation_needs_a_business_domain_selector_and_lists_what_is_missing:80",
+    "def test_a_correction_names_what_it_replaces_and_a_draft_stays_a_draft:96"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc174_operation.py",
+   "sha": "77f9a3647f15856b",
+   "lines": 399,
+   "symbols": [
+    "def candidate:30",
+    "def research:42",
+    "def test_calendar_events_come_with_source_reason_and_confidence_and_layers_off_are_withheld:46",
+    "def test_a_sensitive_layer_is_proposed_only_when_the_customer_switched_it_on_and_stays_approval_gated:66",
+    "def test_calendar_research_refuses_unsafe_or_malformed_candidates:89",
+    "def test_the_plan_is_built_one_level_at_a_time_and_only_under_an_approved_parent:94",
+    "def test_one_story_becomes_a_draft_per_platform_in_that_platforms_style_with_checks_passed:156",
+    "def test_a_draft_that_fails_a_review_check_is_withheld_and_never_reaches_the_customer:187",
+    "def test_a_likeness_with_consent_and_an_approved_claim_passes:204",
+    "def test_video_and_audio_say_not_enabled_yet_until_a_provider_and_rate_are_authorized:217",
+    "def test_induction_asks_exactly_one_new_question_and_explains_purpose_before_a_sensitive_item:226",
+    "def test_each_answered_turn_moves_induction_to_the_next_question_instead_of_repeating_the_first:256",
+    "def test_induction_is_ready_only_when_every_platform_has_an_answer_and_nothing_is_unknown:268",
+    "def test_public_enrichment_keeps_source_and_basis_and_withholds_registry_reads_until_the_founder_decides:295",
+    "def test_goals_carry_every_field_d06_requires_before_live_work:320",
+    "def test_the_digest_reads_results_against_goals_says_not_measured_and_makes_one_recommendation:339",
+    "def test_every_operation_is_a_skill_invocation_inside_a_declared_skill_and_adds_no_port:373",
+    "def test_first_trial_turn_comes_from_the_packaged_requirements_and_asks_one_plain_question:381",
+    "def test_the_induction_turn_is_reachable_from_each_trial_skill:396"
+   ]
+  }
+ ]
+}

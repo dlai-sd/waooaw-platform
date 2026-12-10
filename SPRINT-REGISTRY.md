@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-10 · **Version:** 1.45.0 · **Work Contracts:** 210 Work Contracts recorded · 143 with merged-PR evidence · 67 without
+**Last Updated:** 2026-12-10 · **Version:** 1.45.0 · **Work Contracts:** 210 Work Contracts recorded · 146 with merged-PR evidence · 64 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,14 +218,14 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
 | WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
-| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
 | WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
 | WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
 | WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
 | WC-213 | Owner Memory And Loop: Connections, Context, Improvement Ledger, Owner Messages And Proposal Approval | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
-| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
+| WC-212 | Skill Engine: Tool Loop, Governed Inference, Credit Guard And Observation | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
 | WC-211 | DMA Mesh Decision Record And Build Packs, Batch 2 | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-210 | DMA Mesh Build Packs, Batch 1: Groups A, F, D, H, K, N | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |
 | WC-209 | Solution Architecture Section On The DMA Working Papers Hub | **DOCUMENTATION ONLY.** No implementation is authorized by this contract | #717 |

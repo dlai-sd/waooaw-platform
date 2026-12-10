@@ -1,0 +1,3633 @@
+{
+ "slice": "billing-engine",
+ "code": [
+  "src/billing-engine"
+ ],
+ "tests": [
+  "tests/billing-engine"
+ ],
+ "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
+ "files": [
+  {
+   "path": "src/billing-engine/billing_workload_credentials.py",
+   "sha": "0ab24e5a3865d0d1",
+   "lines": 670,
+   "symbols": [
+    "class CredentialRejected:62",
+    "class Expectation:69",
+    "class CredentialSnapshot:76",
+    "def _instant:98",
+    "def _serial_digest:105",
+    "def _split_authorities:109",
+    "def _public_der:121",
+    "def _expand_route_grants:125",
+    "def _grants:148",
+    "def _json_object:164",
+    "def _canonical:176",
+    "def _version:181",
+    "def _verify_authorities:187",
+    "def _verify_leaf:215",
+    "def _delegation_keys:236",
+    "def verify_credentials:264",
+    "def load_directory_snapshot:321",
+    "class CredentialHolder:355",
+    "def parse_vault_url:458",
+    "def _identity_endpoint:475",
+    "class KeyVaultReader:482",
+    "class CredentialRefresher:534",
+    "class CredentialRuntime:591",
+    "def credential_source:601",
+    "def build_keyvault_runtime:605",
+    "def keyvault_runtime:629",
+    "def reset_keyvault_runtime:637",
+    "def probe_service_link:647"
+   ]
+  },
+  {
+   "path": "src/billing-engine/ce_validator.py",
+   "sha": "4058f41d90d25921",
+   "lines": 101,
+   "symbols": [
+    "def _resolvable_name:17",
+    "class ConstitutionalValidationError:26",
+    "class ConstitutionalEngineValidator:30"
+   ]
+  },
+  {
+   "path": "src/billing-engine/commercial_projection.py",
+   "sha": "d78fc7c875ecbd3d",
+   "lines": 294,
+   "symbols": [
+    "def _stmt:39",
+    "def _json_value:46",
+    "class StoredProjection:52",
+    "class StoredCommandRecord:60",
+    "class CommercialRepository:69",
+    "def binding_key:206",
+    "def request_digest:211",
+    "def _label:215",
+    "class ProjectionBuilder:219"
+   ]
+  },
+  {
+   "path": "src/billing-engine/config.py",
+   "sha": "53b3c5b3d16a0ff9",
+   "lines": 85,
+   "symbols": [
+    "class Settings:15"
+   ]
+  },
+  {
+   "path": "src/billing-engine/customer_billing_routes.py",
+   "sha": "c3d47262693f3b36",
+   "lines": 508,
+   "symbols": [
+    "class _Strict:73",
+    "class ConsequenceRequest:77",
+    "def _stmt:89",
+    "def _iso:96",
+    "def _plan:100",
+    "def policy_rules:111",
+    "class CustomerBilling:122",
+    "def get_customer_billing:457",
+    "def configure_customer_billing:461",
+    "def _bound:469",
+    "def _tenant:486",
+    "def get_customer_billing_summary:494",
+    "def preview_customer_lifecycle:500"
+   ]
+  },
+  {
+   "path": "src/billing-engine/database.py",
+   "sha": "467634163f74ae01",
+   "lines": 90,
+   "symbols": [
+    "def asyncpg_engine_target:31",
+    "def init_db:59",
+    "def get_session_factory:72",
+    "def close_db:78",
+    "def get_db:85"
+   ]
+  },
+  {
+   "path": "src/billing-engine/employment_eligibility.py",
+   "sha": "65574c0ed874a307",
+   "lines": 269,
+   "symbols": [
+    "def _camel:29",
+    "class EmploymentModel:34",
+    "class SkillEligibility:38",
+    "class EmploymentEligibility:63",
+    "class EmploymentEligibilityStore:95",
+    "class PostgresEmploymentEligibilityStore:127",
+    "def get_store:216",
+    "def get_employment_commercial_eligibility:229",
+    "def configure_employment_eligibility:267"
+   ]
+  },
+  {
+   "path": "src/billing-engine/entrypoint.py",
+   "sha": "826a320db1158270",
+   "lines": 89,
+   "symbols": [
+    "def private_listener_enabled:22",
+    "def child_commands:26",
+    "class Supervisor:33",
+    "def main:80"
+   ]
+  },
+  {
+   "path": "src/billing-engine/founder_sales_routes.py",
+   "sha": "98ad4567a3bf3f18",
+   "lines": 653,
+   "symbols": [
+    "def _clock:113",
+    "def _iso:117",
+    "def _aware:121",
+    "def _enter:125",
+    "def _run:154",
+    "def payment_state:175",
+    "def renewal_state:185",
+    "def agent_state:199",
+    "class _Plans:209",
+    "def _hire_row:230",
+    "def _hires:256",
+    "def _events:269",
+    "def wbe_founder_list_hires:295",
+    "def wbe_founder_get_hire:303",
+    "def _refund_requests:328",
+    "def _gate_history:355",
+    "def _count:373",
+    "def go_live_checklist:377",
+    "def wbe_founder_money_overview:444",
+    "def _recent_discrepancies:492",
+    "def _event:502",
+    "def waiting_pricing_events:513",
+    "def _alert_events:553",
+    "def wbe_founder_alert_feed:609",
+    "def wbe_founder_package_hire_impact:620"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/billing-engine/invoicing/hooks.py",
+   "sha": "7ec38987ebfe2448",
+   "lines": 177,
+   "symbols": [
+    "def _loggable:24",
+    "def supplier_from_settings:29",
+    "def service_for:44",
+    "def issue_invoice_safely:51",
+    "def issue_credit_note_safely:78",
+    "def latest_invoice_payment_of:101",
+    "def payer_of:118",
+    "def issue_pending_credit_notes:135"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/identity.py",
+   "sha": "8fabb1ac6bd135d4",
+   "lines": 72,
+   "symbols": [
+    "class TaxIdentityNotConfigured:24",
+    "def gstin_checksum:28",
+    "def is_valid_gstin:37",
+    "class SupplierIdentity:43",
+    "def supplier_from:61"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/private_routes.py",
+   "sha": "7159375a16399915",
+   "lines": 91,
+   "symbols": [
+    "def _settings:30",
+    "def list_tax_documents:37",
+    "def get_tax_document:64"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/profile.py",
+   "sha": "b46f7445de9bbd43",
+   "lines": 177,
+   "symbols": [
+    "class BillingProfileError:43",
+    "class BillingProfile:50",
+    "def validated:70",
+    "def _is_postgres:92",
+    "class BillingProfileStore:96"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/profile_routes.py",
+   "sha": "52ae8f0978bc436f",
+   "lines": 128,
+   "symbols": [
+    "class BillingProfileRequest:39",
+    "def _verify:48",
+    "def _unauthorized:68",
+    "def _bound:75",
+    "def get_billing_profile:92",
+    "def put_billing_profile:104"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/render.py",
+   "sha": "292f19853cc21237",
+   "lines": 47,
+   "symbols": [
+    "def rupees:12",
+    "def render_html:16"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/service.py",
+   "sha": "4501d4b96609493a",
+   "lines": 540,
+   "symbols": [
+    "class TaxDocumentError:48",
+    "class InvoiceLine:55",
+    "class TaxDocument:61",
+    "def _stmt:112",
+    "def _body:119",
+    "class TaxDocumentService:154",
+    "def _line_split:520",
+    "def recompute_digest:529"
+   ]
+  },
+  {
+   "path": "src/billing-engine/invoicing/tax.py",
+   "sha": "9d82e87b41298331",
+   "lines": 71,
+   "symbols": [
+    "class TaxSplit:20",
+    "def split_inclusive:31",
+    "def sum_splits:45",
+    "def fiscal_year_of:54",
+    "def document_number:61",
+    "def digest_of:67"
+   ]
+  },
+  {
+   "path": "src/billing-engine/main.py",
+   "sha": "b0f4e99b58e1f469",
+   "lines": 312,
+   "symbols": [
+    "class _WBEFounderActionAdapter:63",
+    "def lifespan:76",
+    "def create_app:184"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/__init__.py",
+   "sha": "f054b4b6e11d62f4",
+   "lines": 2
+  },
+  {
+   "path": "src/billing-engine/markup/bundle_engine.py",
+   "sha": "1468cfe9251ee6a1",
+   "lines": 254,
+   "symbols": [
+    "class BundleEngine:20"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/models.py",
+   "sha": "0f7934b8b63bc5a9",
+   "lines": 60,
+   "symbols": [
+    "class ThreadEntry:9",
+    "class BundleProfile:23",
+    "class PriceConfig:31",
+    "class PriceValidationRequest:38",
+    "class PriceDeriveRequest:46",
+    "class PriceValidation:54"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/package_engine.py",
+   "sha": "e5d0a4f6b6c0c9e9",
+   "lines": 520,
+   "symbols": [
+    "class ThreadRate:41",
+    "class DeclaredComponent:50",
+    "class AgentDeclaration:57",
+    "class PackageReferenceData:65",
+    "class AgentDeclarationSource:71",
+    "class StaticDeclarationSource:75",
+    "class SqlPackageReferenceData:85",
+    "def round_half_up_div:122",
+    "def base_price_paise:127",
+    "def marked_up_rate_paise:132",
+    "def margin_on_revenue_pct:144",
+    "def minimum_compliant_base_paise:151",
+    "def minimum_compliant_price_paise:159",
+    "def cadence_consistent:172",
+    "def parse_package_body:182",
+    "def suggested_price_paise:187",
+    "def _suggestion:194",
+    "def project_package:217",
+    "def sale_readiness_violations:302",
+    "def _structure_violations:320",
+    "def package_shape_violations:403",
+    "def _recipe_authorization_violations:408",
+    "def _declaration_violations:424",
+    "def evaluate_package:458",
+    "def thread_ids_of:517"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/package_models.py",
+   "sha": "2dbd1172fca6f3de",
+   "lines": 119,
+   "symbols": [
+    "class CamelModel:25",
+    "class Violation:29",
+    "class RecipeEntry:38",
+    "class PackageComponent:43",
+    "class PackageBody:54",
+    "class ComponentCost:68",
+    "class CostLine:75",
+    "class PackageProjection:90",
+    "class PackageEvaluation:112"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/router.py",
+   "sha": "12fc52e829592932",
+   "lines": 119,
+   "symbols": [
+    "def get_bundle_engine:27",
+    "def get_thread_catalog:33",
+    "def get_bundle_cost_floor:45",
+    "def validate_price:65",
+    "def derive_price:101"
+   ]
+  },
+  {
+   "path": "src/billing-engine/markup/thread_catalog.py",
+   "sha": "a502fc4d506d1139",
+   "lines": 167,
+   "symbols": [
+    "def _get_redis:29",
+    "def _get_session_factory:41",
+    "class ThreadCatalogEntry:52",
+    "def _load_from_db:67",
+    "def get_all_threads:100",
+    "def get_thread:117",
+    "def invalidate_cache:137",
+    "def list_threads:150",
+    "def get_thread_entry:156",
+    "def invalidate_thread_cache:164"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/alert_policy.py",
+   "sha": "603afa6f6f8a3a58",
+   "lines": 159,
+   "symbols": [
+    "class AlertAction:9",
+    "class AlertScope:18",
+    "class ThresholdRule:27",
+    "class RunwayThresholdRule:37",
+    "class ThresholdPolicy:47"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/allowance_service.py",
+   "sha": "7c63118f2862fb43",
+   "lines": 589,
+   "symbols": [
+    "def canonical_digest:36",
+    "def _setting:42",
+    "def reservation_expiry_enabled:50",
+    "def reservation_hold_minutes:55",
+    "class AllowanceIdentity:61",
+    "class AllowanceReceipt:78",
+    "class AllowanceConflict:90",
+    "class AllowanceDenied:94",
+    "class OfferingAllowanceService:98"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/component_units.py",
+   "sha": "91413760694b0fdb",
+   "lines": 631,
+   "symbols": [
+    "class ComponentUnitError:42",
+    "class ComponentPeriod:52",
+    "class ComponentBalance:66",
+    "class ComponentUnitReceipt:78",
+    "def released_units:89",
+    "def cost_tolerance_verdict:109",
+    "def initial_quantity:127",
+    "def _stmt:134",
+    "class ComponentUnitService:141"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/credit_guard.py",
+   "sha": "f6a54a2bd1ef99c2",
+   "lines": 284,
+   "symbols": [
+    "class FundingDenied:35",
+    "class TopUpInfeasible:39",
+    "class EstimateItem:44",
+    "class ComponentFacts:50",
+    "class Estimate:76",
+    "def decide:106",
+    "class CreditEstimateService:129",
+    "def allowance_reached_choices:220",
+    "class TopUpPack:226",
+    "def derive_topup:235",
+    "def assert_margin_floor:262",
+    "def check_funding:268",
+    "def require_dormant_funding_enabled:280"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/proactive_messages.py",
+   "sha": "196e50f4ab538d0b",
+   "lines": 142,
+   "symbols": [
+    "class FloorRecorder:41",
+    "class ProactiveDecision:59",
+    "def classify_message:69",
+    "class ProactiveMessageAccounting:84"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/reservation_sweeper.py",
+   "sha": "3e1e3144ab607fb0",
+   "lines": 81,
+   "symbols": [
+    "class ReservationSweeper:18"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/router.py",
+   "sha": "6c1804256bd361c3",
+   "lines": 190,
+   "symbols": [
+    "def get_meter_service:18",
+    "def get_usage_status:49",
+    "def trigger_daily_scan:131"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/service.py",
+   "sha": "0a9e5d16dffac073",
+   "lines": 834,
+   "symbols": [
+    "def _sid:34",
+    "def _now_ist:45",
+    "def _current_billing_period_start:50",
+    "def _is_quiet_hours:55",
+    "class UsageAttribution:67",
+    "class MeterService:94"
+   ]
+  },
+  {
+   "path": "src/billing-engine/meter/whatsapp_notifier.py",
+   "sha": "8347741910642a71",
+   "lines": 61,
+   "symbols": [
+    "class WhatsAppNotifier:12"
+   ]
+  },
+  {
+   "path": "src/billing-engine/migrate.py",
+   "sha": "f4120a1cbc4159e7",
+   "lines": 158,
+   "symbols": [
+    "def migration_sql:27",
+    "def migration_files:34",
+    "def apply_migrations:41"
+   ]
+  },
+  {
+   "path": "src/billing-engine/money_admin.py",
+   "sha": "eb31d44d22d9903e",
+   "lines": 191,
+   "symbols": [
+    "def _enter:65",
+    "def _run:96",
+    "def _clock:114",
+    "def wbe_founder_list_tax_documents:119",
+    "def wbe_founder_get_tax_document:128",
+    "def wbe_get_money_gate:139",
+    "def wbe_set_money_gate:149",
+    "def wbe_list_money_discrepancies:169",
+    "def wbe_resolve_money_discrepancy:179"
+   ]
+  },
+  {
+   "path": "src/billing-engine/mtls_protocol.py",
+   "sha": "998c94f34afdaf53",
+   "lines": 44,
+   "symbols": [
+    "class MutualTlsH11Protocol:21",
+    "def validated_protocol:42"
+   ]
+  },
+  {
+   "path": "src/billing-engine/package_catalog.py",
+   "sha": "ecd5eef944640d9a",
+   "lines": 147,
+   "symbols": [
+    "class CatalogCursorError:43",
+    "def _split_cursor:47",
+    "class CatalogComponent:61",
+    "class CatalogPackage:69",
+    "class CatalogPage:84",
+    "class PackageCatalog:89"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/billing-engine/payment/capture_reconciliation.py",
+   "sha": "f58fa963d0765b98",
+   "lines": 241,
+   "symbols": [
+    "class CaptureReconciliationReport:61",
+    "def _default_completer:69",
+    "def _uuid:76",
+    "def _has_invoice:83",
+    "def _hire_activated:96",
+    "def reconcile_captures:106",
+    "def run_capture_reconciliation:201",
+    "def _run_cli:214",
+    "def main:229"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/capture_records.py",
+   "sha": "d4be42cb31a951db",
+   "lines": 194,
+   "symbols": [
+    "def _stmt:35",
+    "def event_id_of:42",
+    "def notes_of:48",
+    "class CaptureLedger:54"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/commercial_outcomes.py",
+   "sha": "ccbeb24af57bc805",
+   "lines": 76,
+   "symbols": [
+    "class ZeroPriceCommercialOutcomeStore:11"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/lifecycle.py",
+   "sha": "a59d75e93766b87d",
+   "lines": 1348,
+   "symbols": [
+    "class LifecycleError:74",
+    "class RateSource:81",
+    "class RefundClient:85",
+    "class OrderClient:89",
+    "class PackageSource:93",
+    "def _stmt:106",
+    "class ResolvedPackage:114",
+    "class RelationshipPeriod:120",
+    "class LifecycleOutcome:136",
+    "class RenewalQuote:147",
+    "class PackageResolver:155",
+    "def effective_policy:194",
+    "def period_credit_paise:199",
+    "def _recipe_threads:205",
+    "class PeriodStore:209",
+    "class PeriodMarks:374",
+    "class BillingAdjustments:482",
+    "class PeriodCreditService:773",
+    "class LifecycleService:840",
+    "def credit_paid_period:1297"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/lifecycle_jobs.py",
+   "sha": "fb07a8908ea75792",
+   "lines": 53,
+   "symbols": [
+    "def run_lifecycle_sweep:23"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/lifecycle_policy.py",
+   "sha": "a890afde189bc07f",
+   "lines": 82,
+   "symbols": [
+    "def pause_window_end:36",
+    "def paused_fee_credit_paise:41",
+    "def service_ends_at:64",
+    "def export_available_until:69",
+    "def price_change_effective_from:74",
+    "def decisions_match:79"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/models.py",
+   "sha": "e74a88ef5dc05ca1",
+   "lines": 170,
+   "symbols": [
+    "class PaymentEnvironment:12",
+    "class CheckoutOutcomeKind:18",
+    "class RelationshipCheckoutRequest:28",
+    "class RelationshipCheckoutResult:47",
+    "class WebhookEvent:80",
+    "class OnboardingOrderRequest:88",
+    "class OnboardingOrderResult:105",
+    "class PaymentCapturedEvent:114",
+    "class PaymentCaptureResult:134",
+    "class PaidActivationRequest:141",
+    "class PaidActivationResult:154",
+    "class ZeroPriceActivationRequest:160"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/money_gate.py",
+   "sha": "316bc69b6f73c625",
+   "lines": 137,
+   "symbols": [
+    "class MoneyGateError:28",
+    "class ChargeRefused:34",
+    "class MoneyGateState:43",
+    "class MoneyGate:62"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/money_jobs.py",
+   "sha": "fce8e550eba7b318",
+   "lines": 56,
+   "symbols": [
+    "def make_charge_guard:24",
+    "def run_money_reconciliation:32"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/money_mode.py",
+   "sha": "13e79f73bb5ade97",
+   "lines": 65,
+   "symbols": [
+    "class MoneyModeError:21",
+    "class MoneyMode:30",
+    "def key_mode:40",
+    "def require_consistent_mode:51"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/money_reconciliation.py",
+   "sha": "8165813025bd2412",
+   "lines": 268,
+   "symbols": [
+    "class MoneyReconciliationError:36",
+    "class ProviderPayment:43",
+    "class ProviderRefund:50",
+    "class ProviderLedger:57",
+    "class ReconciliationReport:68",
+    "def _stmt:78",
+    "def _record:85",
+    "class MoneyReconciler:106",
+    "def list_discrepancies:202",
+    "def resolve_discrepancy:226",
+    "class RazorpayProviderLedger:247"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/onboarding.py",
+   "sha": "396d637743a79143",
+   "lines": 216,
+   "symbols": [
+    "class ZeroPriceOutcomeWriter:25",
+    "class OnboardingService:32"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/package_pin.py",
+   "sha": "cbf129164ea020b0",
+   "lines": 91,
+   "symbols": [
+    "def pin_hire_package:26"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/paid_activation.py",
+   "sha": "b02a8720d6adcce0",
+   "lines": 140,
+   "symbols": [
+    "class PaidActivationService:23"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/price_protection.py",
+   "sha": "cd64ebe2848e0643",
+   "lines": 168,
+   "symbols": [
+    "class PriceProtectionError:35",
+    "def _stmt:41",
+    "class PriceProtection:48"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/prorata.py",
+   "sha": "0fd4b06d16e6b9c6",
+   "lines": 107,
+   "symbols": [
+    "def remaining_seconds:21",
+    "def period_seconds:31",
+    "def allocate_by_weight:35",
+    "def component_fee_shares:50",
+    "def prorated_share:59",
+    "def refund_fee_paise:66",
+    "def upgrade_fee_difference_paise:86",
+    "def prorated_component_quantity:102"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/razorpay_client.py",
+   "sha": "d7f5008439f58098",
+   "lines": 178,
+   "symbols": [
+    "def _rate_limit_wait_seconds:30",
+    "def set_charge_guard:49",
+    "class RazorpayClient:55"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/renewals.py",
+   "sha": "568f85174a33a9a2",
+   "lines": 217,
+   "symbols": [
+    "class RenewalSweepReport:41",
+    "def _stmt:47",
+    "def _sql_lifecycle:57",
+    "def start_grace_once:61",
+    "def _due_periods:83",
+    "def _collection_status:116",
+    "def _record:130",
+    "def run_renewal_sweep:154"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/router.py",
+   "sha": "5e0b3c180c441087",
+   "lines": 1405,
+   "symbols": [
+    "class OnboardingOrderBody:52",
+    "class PaymentCaptureBody:85",
+    "class HireCommercialPreviewBody:95",
+    "class HireCommercialPreview:104",
+    "class RelationshipCheckoutBody:121",
+    "class RelationshipCheckoutReconcileBody:139",
+    "class RazorpayCheckoutConfirmationBody:149",
+    "class PreHireCheckoutBody:155",
+    "class PreHireCheckoutConfirmationBody:163",
+    "class PreHireCheckoutBindingBody:168",
+    "class PreHireCheckoutCancellationBody:174",
+    "class PreHireCheckoutOutcome:179",
+    "def create_hire_commercial_preview:200",
+    "def _pre_hire_outcome:269",
+    "def _validate_pre_hire_replay:314",
+    "def _uuid_bind:343",
+    "def _utc_datetime:347",
+    "def _reserve_checkout_coupon:354",
+    "def _consume_checkout_coupon:451",
+    "def create_pre_hire_checkout:480",
+    "def confirm_pre_hire_checkout:624",
+    "def bind_pre_hire_checkout:692",
+    "def cancel_pre_hire_checkout:734",
+    "def create_relationship_checkout:779",
+    "def confirm_razorpay_checkout:936",
+    "def reconcile_relationship_checkout:1018",
+    "def create_onboarding_order:1082",
+    "def razorpay_webhook:1111",
+    "def _record_payment_failed:1166",
+    "def _record_refund_processed:1181",
+    "def complete_captured_payment:1197",
+    "def _capture_upgrade_fee:1307",
+    "def _capture_renewal:1332",
+    "def _amount_of:1365",
+    "def _optional_uuid:1370",
+    "def activate_bypass:1380"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/webhook.py",
+   "sha": "94d4329355b4a572",
+   "lines": 196,
+   "symbols": [
+    "def _uuid_bind:30",
+    "class WebhookHandler:34"
+   ]
+  },
+  {
+   "path": "src/billing-engine/payment/zero_price_activation.py",
+   "sha": "d2ccdf6123860bcc",
+   "lines": 150,
+   "symbols": [
+    "class ZeroPriceActivationService:20"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/__init__.py",
+   "sha": "7a273bc9c633a771",
+   "lines": 4
+  },
+  {
+   "path": "src/billing-engine/pricing/body_adapter.py",
+   "sha": "fe581fe91d916179",
+   "lines": 67,
+   "symbols": [
+    "def _renamed:23",
+    "def to_internal:27",
+    "def to_public:45",
+    "def tax_treatment:64"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/dashboard.py",
+   "sha": "0a2b490f2b115382",
+   "lines": 449,
+   "symbols": [
+    "class Period:46",
+    "def resolve_period:53",
+    "class LedgerReader:64",
+    "class SqlLedgerReader:78",
+    "def pseudonymous_lead_ref:224",
+    "def _paise:228",
+    "def _ratio_paise:232",
+    "def _percent:236",
+    "class PackageView:241",
+    "def parse_packages:246",
+    "def margin_packages:256",
+    "def _tolerance_state:276",
+    "def component_costs:289",
+    "def _period_fields:329",
+    "def _iso:333",
+    "def build_funding:337",
+    "def _pricing_context:399",
+    "def funding_dashboard:410",
+    "def margin_dashboard:428"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/declarations.py",
+   "sha": "d5966e5883e7cf1f",
+   "lines": 83,
+   "symbols": [
+    "def _components:28",
+    "def load_declarations:40",
+    "class ManifestDeclarationSource:57",
+    "class RegistryAliasedReference:71"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/engine.py",
+   "sha": "26b2f6ceb00ff102",
+   "lines": 336,
+   "symbols": [
+    "def utc_now:46",
+    "class PricingRepository:50",
+    "class PricingEngine:152"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/export_import.py",
+   "sha": "5296c1783925196f",
+   "lines": 223,
+   "symbols": [
+    "def canonical_digest:49",
+    "def _bundle_digest:54",
+    "class BundleSigner:59",
+    "def _iso:92",
+    "def _entry:96",
+    "def export_bundle:111",
+    "def _refusal:135",
+    "def _verify_bundle:139",
+    "def _violation_rows:156",
+    "def _rejected:163",
+    "def import_bundle:170"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/margin_watch.py",
+   "sha": "4b336977e78904b2",
+   "lines": 141,
+   "symbols": [
+    "class MarginBreach:44",
+    "class BreachReporter:59",
+    "class LoggingBreachReporter:63",
+    "def recompute:77",
+    "def register_margin_watch_job:126"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/models.py",
+   "sha": "6fae2c5a0cbd77e6",
+   "lines": 296,
+   "symbols": [
+    "class PricingKind:56",
+    "class VersionState:65",
+    "class EffectiveRole:75",
+    "class ActorContext:81",
+    "class PricingVersion:90",
+    "class PricingEvent:111",
+    "def body_digest:122",
+    "class RateBody:128",
+    "class PolicyBody:138",
+    "class GrantBody:154",
+    "class BudgetBody:177",
+    "class CouponBody:185",
+    "class PricingError:205",
+    "class PricingForbidden:217",
+    "class PricingStepUpRequired:222",
+    "class PricingNeedsSecondConfirmation:227",
+    "class PricingIllegalTransition:232",
+    "class PricingVersionNotFound:237",
+    "class PricingUnavailable:242",
+    "class PricingDraftInvalid:247",
+    "class PricingBelowFloor:256",
+    "class PricingCeilingAboveMaximum:268",
+    "class PackageComponentNotAvailable:272",
+    "class RecipeThreadNotAuthorized:276",
+    "def error_for_violations:288"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/repository.py",
+   "sha": "e2f36966a1cd71c9",
+   "lines": 387,
+   "symbols": [
+    "def translate_database_error:75",
+    "def _json:92",
+    "def _to_version:96",
+    "def _to_event:118",
+    "class SqlPricingRepository:131"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/service.py",
+   "sha": "32aed11d11c11557",
+   "lines": 884,
+   "symbols": [
+    "class EvidenceRecorder:75",
+    "class CeEvidenceRecorder:81",
+    "class SafetyNotification:110",
+    "class FounderNotifier:121",
+    "class LoggingFounderNotifier:125",
+    "class DraftResult:142",
+    "class SimulationResult:149",
+    "def _number:154",
+    "def _moved_beyond_guard:163",
+    "def _rate_cost:171",
+    "def requires_second_confirmation:184",
+    "class _Prepared:213",
+    "class PricingService:220"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/simulator.py",
+   "sha": "586715b34904eb82",
+   "lines": 348,
+   "symbols": [
+    "class PersonaProfile:46",
+    "class FieldChange:60",
+    "class ProfileCost:66",
+    "class WorstCase:77",
+    "class AffectedPackage:92",
+    "class SimulationReport:102",
+    "class SimulationContext:120",
+    "def parse_persona_profiles:128",
+    "def load_persona_profiles:136",
+    "def _flatten:140",
+    "def diff_bodies:154",
+    "def _ceil_div:169",
+    "def day_one_release:173",
+    "def _profile_cost:182",
+    "def worst_case:204",
+    "def _projection_changes:236",
+    "def _package_projection_changes:253",
+    "def _affected_packages:269",
+    "def simulate_draft:301"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing/validators.py",
+   "sha": "ecddf731bb845bab",
+   "lines": 390,
+   "symbols": [
+    "class ValidationContext:65",
+    "class ValidationOutcome:79",
+    "def schema_violations:97",
+    "def parse_body:107",
+    "def canonical_body:115",
+    "def subject_key_for:120",
+    "def minimum_margin_of:137",
+    "def _validate_rate:147",
+    "def _validate_policy:167",
+    "def _validate_grant:187",
+    "def _validate_budget:203",
+    "def coupon_discount_paise:225",
+    "class CouponPackageProjection:236",
+    "def highest_workable_discount_paise:256",
+    "def highest_workable_percent:261",
+    "def project_coupon_packages:269",
+    "def packages_of_coupon:303",
+    "def project_coupon:311",
+    "def _validate_coupon:316",
+    "def validate_body:350"
+   ]
+  },
+  {
+   "path": "src/billing-engine/pricing_admin.py",
+   "sha": "9beeaaf15815f652",
+   "lines": 1124,
+   "symbols": [
+    "class OperationRoute:88",
+    "class ProblemError:122",
+    "def _violation_payload:130",
+    "def problem_for:137",
+    "def _problem_response:151",
+    "class IdempotencyStore:168",
+    "def _idempotency_conflict:197",
+    "class SqlIdempotencyStore:203",
+    "class Caller:274",
+    "def _role_of:282",
+    "def _verify:289",
+    "def _enter:309",
+    "def _json_body:344",
+    "def _field:356",
+    "def _uuid:367",
+    "def _deploy_maximum:374",
+    "def _instant:381",
+    "def etag_of:392",
+    "def _iso:396",
+    "def version_payload:400",
+    "def _percent:427",
+    "def simulation_payload:431",
+    "def coupon_projection_payload:517",
+    "def coupon_packages_payload:536",
+    "def _build_up:558",
+    "def _text:590",
+    "def _component:596",
+    "def live_margin_payload:601",
+    "class PricingRuntime:625",
+    "def configure_pricing_admin:650",
+    "def _runtime:663",
+    "def _run:670",
+    "def _etag_header:712",
+    "def _ok:719",
+    "def _check_expected:723",
+    "def _kind:731",
+    "def _state:738",
+    "def _page:747",
+    "def _listing:766",
+    "def _period:774",
+    "def wbe_list_pricing_drafts:791",
+    "def wbe_create_pricing_draft:815",
+    "def wbe_get_pricing_draft:841",
+    "def _load:848",
+    "def wbe_update_pricing_draft:856",
+    "def wbe_simulate_pricing_draft:871",
+    "def wbe_submit_pricing_draft:906",
+    "def wbe_authorize_pricing_draft:923",
+    "def wbe_discard_pricing_draft:941",
+    "def wbe_list_pricing_versions:961",
+    "def wbe_list_pricing_coupon_packages:977",
+    "def wbe_export_pricing_versions:986",
+    "def wbe_import_pricing_versions:994",
+    "def wbe_activate_package_for_sale:1007",
+    "def _safety_payload:1036",
+    "def wbe_lower_pricing_ceiling:1048",
+    "def wbe_close_package:1064",
+    "def wbe_disable_grant:1075",
+    "def wbe_get_pricing_live_margin:1090",
+    "def wbe_get_pricing_funding_dashboard:1101",
+    "def wbe_get_pricing_margin_dashboard:1115"
+   ]
+  },
+  {
+   "path": "src/billing-engine/private_server.py",
+   "sha": "6a57e133169a934a",
+   "lines": 147,
+   "symbols": [
+    "def private_listener_config:34",
+    "class WorkloadTlsContext:45",
+    "class ReloadingServer:84",
+    "def keyvault_listener_config:106",
+    "def await_first_snapshot:112",
+    "def run_keyvault_listener:121",
+    "def main:134"
+   ]
+  },
+  {
+   "path": "src/billing-engine/procurement/founder_action.py",
+   "sha": "ddf59ae0bb8214bf",
+   "lines": 178,
+   "symbols": [
+    "class FounderActionGenerator:12"
+   ]
+  },
+  {
+   "path": "src/billing-engine/procurement/models.py",
+   "sha": "17051240dc4026ef",
+   "lines": 150,
+   "symbols": [
+    "class Base:19",
+    "class ProviderAccount:27",
+    "class PlatformCostLedgerEntry:60",
+    "class ProviderRunwayStatus:115",
+    "class CostRecordRequest:135"
+   ]
+  },
+  {
+   "path": "src/billing-engine/procurement/router.py",
+   "sha": "3d4dd28861b5d42d",
+   "lines": 153,
+   "symbols": [
+    "class CostRecordRequest:23",
+    "def get_procurement_service:34",
+    "def get_procurement_status:43",
+    "def record_cost:76",
+    "def get_margin_report:133"
+   ]
+  },
+  {
+   "path": "src/billing-engine/procurement/service.py",
+   "sha": "d9e811e0f5052d21",
+   "lines": 318,
+   "symbols": [
+    "class ProcurementService:31"
+   ]
+  },
+  {
+   "path": "src/billing-engine/promotions/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/billing-engine/promotions/coupon_versions.py",
+   "sha": "9d0a30b696a6a4c7",
+   "lines": 259,
+   "symbols": [
+    "class CouponError:29",
+    "class CouponQuote:40",
+    "class CouponRedemption:53",
+    "def _coupon_body:62",
+    "def _effective_coupon:66",
+    "def _assert_floor:74",
+    "def _redemption_count:98",
+    "def _check_applicable:106",
+    "def quote_coupon:117",
+    "def redeem_coupon:148",
+    "def _replay:211",
+    "def _stored_quote:247"
+   ]
+  },
+  {
+   "path": "src/billing-engine/promotions/models.py",
+   "sha": "2d5219a340dd43e4",
+   "lines": 37,
+   "symbols": [
+    "class CouponValidation:11",
+    "class DiscountResult:20",
+    "class ReferralEntry:27",
+    "class ReferralStatus:34"
+   ]
+  },
+  {
+   "path": "src/billing-engine/promotions/router.py",
+   "sha": "38edc96f10b8e45f",
+   "lines": 129,
+   "symbols": [
+    "def _get_settings:21",
+    "def _get_redis:25",
+    "def _get_promotions_service:29",
+    "class ValidateCouponRequest:42",
+    "class ValidateCouponResponse:50",
+    "class ApplyDiscountRequest:58",
+    "class ApplyDiscountResponse:64",
+    "def validate_coupon:75",
+    "def apply_discount:96",
+    "def get_referral_status:113"
+   ]
+  },
+  {
+   "path": "src/billing-engine/promotions/service.py",
+   "sha": "b60effe681fdf0e4",
+   "lines": 365,
+   "symbols": [
+    "def _as_utc_datetime:23",
+    "class PromotionsService:30"
+   ]
+  },
+  {
+   "path": "src/billing-engine/reconciliation/authority.py",
+   "sha": "807686fc22f483ed",
+   "lines": 617,
+   "symbols": [
+    "class BillingAuthorityError:18",
+    "class BillingIntegrityHaltedError:22",
+    "class ReconciliationConflictError:26",
+    "class ReconciliationIdentity:31",
+    "class ExecutionClaim:55",
+    "def _utc:61",
+    "def _digest:67",
+    "class BillingAuthority:77"
+   ]
+  },
+  {
+   "path": "src/billing-engine/reconciliation/router.py",
+   "sha": "de53c64b3ec189c1",
+   "lines": 321,
+   "symbols": [
+    "def _get_settings:35",
+    "def _get_redis:40",
+    "def _get_service:45",
+    "class _RouterFounderActionGenerator:58",
+    "def _require_ops_auth:69",
+    "class AuditStatusResponse:85",
+    "class RunNowResponse:95",
+    "def get_reconciliation_status:107",
+    "def run_self_audit_now:204",
+    "def get_margin_report:266"
+   ]
+  },
+  {
+   "path": "src/billing-engine/reconciliation/scheduler.py",
+   "sha": "d88364f71a3793a7",
+   "lines": 128,
+   "symbols": [
+    "def _run_daily_reconciliation:21",
+    "def _trigger_meter_daily_scan:55",
+    "def create_scheduler:82"
+   ]
+  },
+  {
+   "path": "src/billing-engine/reconciliation/service.py",
+   "sha": "0dfb62a791eb3d8c",
+   "lines": 620,
+   "symbols": [
+    "class DailyAuditResult:31",
+    "class SelfAuditResult:40",
+    "class CustomerMarginRow:50",
+    "class FounderActionGenerator:63",
+    "class ReconciliationService:81"
+   ]
+  },
+  {
+   "path": "src/billing-engine/relationship_workspace.py",
+   "sha": "0c21c50389e9cee6",
+   "lines": 1004,
+   "symbols": [
+    "class StrictModel:69",
+    "def _camel_alias:73",
+    "class CamelStrictModel:78",
+    "class TrustedContext:82",
+    "class WorkloadAuth:88",
+    "class ProjectionWalletComponent:118",
+    "class ProjectionWallet:125",
+    "class CommercialProjection:131",
+    "class CommercialPayload:148",
+    "class CommercialCommandRequest:160",
+    "class CommercialReceipt:166",
+    "class CommercialOutcome:175",
+    "class PaidActivationBody:191",
+    "class OfferabilityValidationRequest:204",
+    "class OfferabilityValidationResult:212",
+    "class OfferingUsageCommand:225",
+    "class OfferingUsageReceipt:243",
+    "def _unavailable_projection:256",
+    "def _tenant:273",
+    "class CommercialStore:280",
+    "def get_store:415",
+    "def _digest:419",
+    "def _authorize:424",
+    "def _rebind_paid_activation:442",
+    "def _rebind_offerability_validation:467",
+    "def _offering_identity:490",
+    "def _usage_response:528",
+    "def _offering_command:534",
+    "def reserve_offering_usage:610",
+    "def settle_offering_usage:624",
+    "def release_offering_usage:638",
+    "def reconcile_offering_usage:652",
+    "class OfferingEstimateItem:661",
+    "class OfferingEstimateCommand:666",
+    "def _estimate_enabled:678",
+    "def _authorize_estimate:682",
+    "def estimate_offering_usage:690",
+    "def offering_usage_balance:711",
+    "def get_projection:725",
+    "def activate_paid_relationship:739",
+    "def validate_relationship_offerability:796",
+    "def submit_command:851",
+    "def get_command:865",
+    "class ComponentUnitCommand:879",
+    "class ComponentUnitResult:893",
+    "def _component_unit_call:913",
+    "def _rebind_component_unit:933",
+    "def apply_component_unit:949",
+    "def _swaps_per_period:987",
+    "def configure_relationship_workspace:995"
+   ]
+  },
+  {
+   "path": "src/billing-engine/skeleton/__init__.py",
+   "sha": "85db80676845f141",
+   "lines": 3
+  },
+  {
+   "path": "src/billing-engine/skeleton/wbe_interfaces.py",
+   "sha": "bdd9d62a1a6cdd64",
+   "lines": 279,
+   "symbols": [
+    "class PacingMode:13",
+    "class IWalletService:18",
+    "class IMarkupEngine:56",
+    "class IMeterService:80",
+    "class IOfferingAllowanceService:98",
+    "class BucketBalance:119",
+    "class BucketReservation:126",
+    "class SubscriptionActivationResult:131",
+    "class RenewalResult:135",
+    "class PriceValidation:139",
+    "class DepletionProjection:146",
+    "class DailyScanResult:150",
+    "class AlertFired:155",
+    "class UsageStatus:166",
+    "class FounderActionCreated:175",
+    "class ProviderRunwayStatus:185",
+    "class DailyAuditResult:195",
+    "class SelfAuditResult:204",
+    "class CustomerMarginRow:214",
+    "class TrialStartResult:224",
+    "class ConvertResult:235",
+    "class CouponValidation:244",
+    "class DiscountResult:252",
+    "class InsufficientBalanceError:261",
+    "class BucketNotFoundError:263",
+    "class DuplicateReservationError:264",
+    "class BillingProfileMissingError:265",
+    "class BelowConstitutionalFloorError:267",
+    "class GrandfatherPriceViolationError:269",
+    "class BillingIntegrityHaltError:271",
+    "class TrialAlreadyActiveError:273",
+    "class TrialConfigMissingError:275",
+    "class PhoneVerificationRequiredError:277"
+   ]
+  },
+  {
+   "path": "src/billing-engine/spend_chain/evidence.py",
+   "sha": "ee268b41e2230ea9",
+   "lines": 86,
+   "symbols": [
+    "class EvidenceOwner:22",
+    "class SqlEvidenceOwner:42"
+   ]
+  },
+  {
+   "path": "src/billing-engine/spend_chain/private_routes.py",
+   "sha": "ffe2e8bb81045bb4",
+   "lines": 207,
+   "symbols": [
+    "class _Strict:49",
+    "class AuthorizeRequest:53",
+    "class ReserveRequest:65",
+    "class ChargeRequest:73",
+    "class ReconcileRequest:82",
+    "def _tenant:86",
+    "def _refusal:110",
+    "def authorize_spend:116",
+    "def reserve_spend:147",
+    "def charge_spend:169",
+    "def reconcile_spend:190"
+   ]
+  },
+  {
+   "path": "src/billing-engine/spend_chain/service.py",
+   "sha": "20dd59d7b2d2d71e",
+   "lines": 582,
+   "symbols": [
+    "class SpendError:34",
+    "class SpendAuthorization:44",
+    "class SpendItem:61",
+    "class ReconciliationResult:73",
+    "def _stmt:84",
+    "class SpendChain:91",
+    "def _authorization:567"
+   ]
+  },
+  {
+   "path": "src/billing-engine/telemetry.py",
+   "sha": "ff37b68b5aeb0509",
+   "lines": 106,
+   "symbols": [
+    "def _status_class:41",
+    "def _typed_outcome:45",
+    "def _server_request_hook:60",
+    "def _server_response_hook:70",
+    "def configure_telemetry:81"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/billing-engine/trial/models.py",
+   "sha": "d58b8d98452d5ba3",
+   "lines": 36,
+   "symbols": [
+    "class TrialStartResult:11",
+    "class TrialStatus:20",
+    "class ConvertResult:32"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/router.py",
+   "sha": "15a5556f9034c6c1",
+   "lines": 161,
+   "symbols": [
+    "def _get_settings:23",
+    "def _get_trial_service:27",
+    "def _require_ops_auth:35",
+    "class TrialStartRequest:47",
+    "class TrialStartResponse:58",
+    "class TrialConvertRequest:66",
+    "class TrialConvertResponse:72",
+    "class TrialExpireRequest:77",
+    "class TrialExpireResponse:81",
+    "def start_trial:91",
+    "def get_trial_status:114",
+    "def convert_trial:139",
+    "def expire_trial:155"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/service.py",
+   "sha": "6527196504b3c186",
+   "lines": 507,
+   "symbols": [
+    "class TrialService:37"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/entity_models.py",
+   "sha": "20f3168c91c54cca",
+   "lines": 151,
+   "symbols": [
+    "class WalletError:47",
+    "def canonical_digest:56",
+    "def utc_iso:62",
+    "def as_utc:67",
+    "def as_json_object:73",
+    "class WalletAccount:81",
+    "class WalletCreditReceipt:100",
+    "class ReservationIdentity:112",
+    "class WalletReservationReceipt:121",
+    "class WalletBalance:137",
+    "class WalletExpiryReceipt:148"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/ledger.py",
+   "sha": "0d533703198118b5",
+   "lines": 922,
+   "symbols": [
+    "def _stmt:76",
+    "def _lot_view:83",
+    "def _account_from:100",
+    "class WalletLedger:123"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/log_safe.py",
+   "sha": "4d713609367127bc",
+   "lines": 10,
+   "symbols": [
+    "def log_value:8"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/metrics.py",
+   "sha": "af2c8bdcf75b9c0f",
+   "lines": 28,
+   "symbols": [
+    "def count:16"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/mirror.py",
+   "sha": "d44d89a7d828f96f",
+   "lines": 210,
+   "symbols": [
+    "def wallet_authority:67",
+    "def wallet_overrun_tolerance:77",
+    "class MirrorOutcome:87",
+    "class WalletMirror:95"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/models.py",
+   "sha": "97725ec30e803ef6",
+   "lines": 58,
+   "symbols": [
+    "class BucketBalance:13",
+    "class BucketReservation:21",
+    "class SubscriptionActivationResult:32",
+    "class RenewalResult:41",
+    "class BucketNotFoundError:48",
+    "class InsufficientBalanceError:52",
+    "class DuplicateReservationError:56"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/parity.py",
+   "sha": "2334d20cb07be33b",
+   "lines": 161,
+   "symbols": [
+    "class ParityRow:61",
+    "class ParityReport:83",
+    "def compute_parity:99",
+    "def report_parity:141"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/platform_accounts.py",
+   "sha": "f9bf35885539933a",
+   "lines": 578,
+   "symbols": [
+    "class PlatformGrant:92",
+    "class BudgetCap:105",
+    "class SetupGrantAccount:114",
+    "class SetupGrantReservation:122",
+    "class FloorUseReceipt:131",
+    "def is_simulated_traffic:137",
+    "def _reference:142",
+    "def _stmt:148",
+    "def grant_from_body:155",
+    "def effective_grant:174",
+    "def effective_budget:194",
+    "class PlatformAccounts:214"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/private_routes.py",
+   "sha": "08482423ace76656",
+   "lines": 653,
+   "symbols": [
+    "class _Strict:63",
+    "class SetupGrantRequest:67",
+    "class SetupGrantResponse:72",
+    "class AccountReserveRequest:81",
+    "class AccountReserveResponse:93",
+    "class ParityRowResponse:103",
+    "class ParityResponse:114",
+    "def _row_response:123",
+    "def _verify:136",
+    "def _unauthorized:164",
+    "def get_wallet_parity:174",
+    "def open_setup_grant:209",
+    "def _refusal:250",
+    "def reserve_platform_account:262",
+    "class SetupGrantReserveRequest:354",
+    "class SetupGrantReserveResponse:363",
+    "class ReservationSettleRequest:372",
+    "class ReservationReleaseRequest:378",
+    "class ReservationOutcomeResponse:383",
+    "class PackageComponentResponse:395",
+    "class PackageResponse:402",
+    "class PackageListResponse:416",
+    "def _reservation_refusal:422",
+    "def _outcome_response:428",
+    "def _reservation_tenant:441",
+    "def settle_wallet_reservation:479",
+    "def release_wallet_reservation:508",
+    "def reserve_setup_grant:537",
+    "def list_for_sale_packages:599"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/router.py",
+   "sha": "b50f87f9cd7d0aeb",
+   "lines": 157,
+   "symbols": [
+    "def _get_settings:33",
+    "def _get_wallet_service:37",
+    "class IReserveService:56",
+    "class _ProductionWalletServiceAdapter:67",
+    "class ReserveRequest:94",
+    "class ReserveResponse:100",
+    "def reserve_bucket:114"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/service.py",
+   "sha": "cab31602f95e62ce",
+   "lines": 681,
+   "symbols": [
+    "def _billing_profile_status:35",
+    "class WalletService:53"
+   ]
+  },
+  {
+   "path": "src/billing-engine/wallet/spend_events.py",
+   "sha": "2bbc442e440d91c7",
+   "lines": 138,
+   "symbols": [
+    "def _token:40",
+    "class SpendEvent:52",
+    "def build_spend_event:83",
+    "def emit_spend_event:112",
+    "def record_parity_difference:130",
+    "def record_live_margin_floor_breach:135"
+   ]
+  },
+  {
+   "path": "src/billing-engine/workload_identity.py",
+   "sha": "de69f1f9df45048a",
+   "lines": 283,
+   "symbols": [
+    "class ServiceAuthError:26",
+    "class RouteGrant:33",
+    "class DelegatedContext:43",
+    "def _decode:70",
+    "def _canonical_payload:77",
+    "def extract_peer_identity:81",
+    "def certificate_uris:104",
+    "def has_extended_key_usage:113",
+    "def _within:120",
+    "def _is_ca:124",
+    "def _issued_by:131",
+    "class TrustAnchors:140",
+    "class DelegationKey:171",
+    "def delegation_key_usable:180",
+    "class ReplayStore:192",
+    "class DelegatedContextVerifier:205"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "tests/billing-engine/conftest.py",
+   "sha": "85964fdbf151032a",
+   "lines": 117,
+   "symbols": [
+    "def wallet_db:103"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/pricing_support.py",
+   "sha": "fb8ab1abfc727057",
+   "lines": 480,
+   "symbols": [
+    "def dma_package_body:44",
+    "def dma_rates:92",
+    "def dma_declaration:101",
+    "def policy_body:112",
+    "def rate_body:129",
+    "def budget_body:141",
+    "def grant_body:145",
+    "class FakeReference:157",
+    "def dma_declarations:171",
+    "class FixedClock:175",
+    "class InMemoryPricingRepository:186",
+    "class FakeEvidence:417",
+    "class FakeNotifier:429",
+    "class Harness:441",
+    "def make_harness:451"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_ccts.py",
+   "sha": "6792a6140d58e0a6",
+   "lines": 327,
+   "symbols": [
+    "def _make_reservation:31",
+    "def _reserve_body:47",
+    "def _clear_overrides:55",
+    "class TestCCT_PREPAID_01:64",
+    "class TestCCT_SELFAUDIT_01:178"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_commercial_projection_postgres.py",
+   "sha": "861b0b957646c897",
+   "lines": 218,
+   "symbols": [
+    "def _url:24",
+    "def migrated_url:32",
+    "def cursor:45",
+    "def _refused:57",
+    "def _command:70",
+    "def test_migration_applies_twice_without_error:84",
+    "def test_projections_are_append_only_and_unique_per_version:95",
+    "def test_a_command_keeps_its_request_and_one_key_means_one_command:112",
+    "def test_billing_adjustment_is_positive_once_per_command_and_keeps_its_amount:137",
+    "def test_period_status_is_constrained_and_updatable:160",
+    "def test_one_payment_starts_one_period_and_an_upgrade_fee_is_collectable:179",
+    "def test_pricing_admin_idempotency_keeps_one_response_per_actor_operation_and_key:208"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_component_units.py",
+   "sha": "b95b43e962530cb1",
+   "lines": 245,
+   "symbols": [
+    "def _component:37",
+    "def _package:51",
+    "class _Clock:71",
+    "def env:80",
+    "def test_pacing_curve_for_four_units_in_thirty_days:89",
+    "def test_a_single_paced_unit_is_usable_during_its_period:96",
+    "def test_weekly_and_upfront_cadence:101",
+    "def test_cost_tolerance_verdicts:107",
+    "def test_selected_quantity_is_capped_by_selectable_maximum:113",
+    "def test_consume_before_release_is_refused:119",
+    "def test_consume_counts_once_per_evidence_and_replays:128",
+    "def test_consume_beyond_released_amount_then_exhaustion:140",
+    "def test_changed_replay_of_a_key_conflicts_and_non_completed_is_refused:158",
+    "def test_kind_mismatch_and_unknown_component:171",
+    "def test_selected_needs_proof_respects_maximum_and_swap_limit:181",
+    "def test_failed_connection_consumes_no_slot_and_deselect_frees_one:205",
+    "def test_selected_replay_does_not_take_a_second_slot:213",
+    "def test_time_access_consumes_nothing_per_use:221",
+    "def test_capacity_counts_at_close_once_per_session:228",
+    "def test_open_period_is_idempotent:240"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_employment_eligibility.py",
+   "sha": "153d852bdf7b734c",
+   "lines": 91,
+   "symbols": [
+    "def _eligibility:27",
+    "def test_cew_fit_07_eligibility_is_skill_scoped_and_immutable:54",
+    "def test_cew_fit_11_stale_truth_cannot_authorize_consequential_work:72"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_founder_action.py",
+   "sha": "6cce3cbb585ae7b8",
+   "lines": 445,
+   "symbols": [
+    "def tmp_fa_file:16",
+    "class TestFounderActionGeneratorGetNextFANumber:48",
+    "class TestFounderActionGeneratorFAEntryExists:84",
+    "class TestFounderActionGeneratorFormatFARow:140",
+    "class TestFounderActionGeneratorFindSectionInsertionPoint:178",
+    "class TestFounderActionGeneratorMaybeCreate:223"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_lifecycle_commands.py",
+   "sha": "0d72157d1771f6c3",
+   "lines": 591,
+   "symbols": [
+    "class _Clock:50",
+    "class _Provider:58",
+    "def env:71",
+    "def _service:81",
+    "def _activate_payment:88",
+    "def _balance:98",
+    "def _period:104",
+    "def _adjustments:108",
+    "def test_hire_credit_is_sized_from_the_recipes_and_replay_credits_nothing_twice:115",
+    "def test_renewal_lapses_the_unspent_credit_instead_of_rolling_it_over:125",
+    "def test_terminate_ends_service_at_the_paid_period_end_with_no_refund_and_a_90_day_export:138",
+    "def test_a_termination_becomes_final_only_when_its_date_is_reached_and_nothing_is_deleted:150",
+    "def test_a_terminating_relationship_cannot_renew:163",
+    "def test_a_documented_service_failure_ends_service_now_and_refunds_the_unused_fee_to_the_card:175",
+    "def test_terminate_and_renew_are_blocked_when_no_policy_version_exists:188",
+    "def test_renew_is_pending_until_the_end_of_the_period:197",
+    "def test_refund_goes_to_the_provider_against_the_activation_payment:203",
+    "def test_provider_failure_leaves_the_refund_retryable:218",
+    "def test_pausing_every_component_pauses_the_period_and_credits_the_unused_days_once:230",
+    "def test_a_pause_is_never_sent_to_the_provider_as_a_card_refund:243",
+    "def test_pausing_one_component_credits_its_share_and_keeps_the_period_active:253",
+    "def test_a_pause_ends_after_thirty_days_and_its_components_come_back:268",
+    "class _Orders:279",
+    "def _redeemer:291",
+    "def _renew:305",
+    "def test_paid_renewal_credits_a_new_lot_lapses_the_old_period_and_replays_once:313",
+    "def test_renewal_after_the_grace_starts_now_and_an_early_one_starts_at_the_period_end:330",
+    "def test_paid_renewal_uses_the_downgrade_scheduled_for_renewal:341",
+    "def test_paid_renewal_refuses_a_wrong_amount_a_missing_policy_and_a_terminated_relationship:351",
+    "def test_legacy_authority_renews_nothing:375",
+    "def test_renewal_redeems_a_goodwill_coupon_and_the_captured_amount_is_the_discounted_price:382",
+    "def test_renewal_surfaces_a_coupon_refusal_by_its_code:395",
+    "def test_hire_redeems_a_goodwill_coupon_and_a_refused_or_legacy_code_leaves_the_price:404",
+    "def test_immediate_upgrade_charges_the_unelapsed_difference_and_tops_up_the_wallet:423",
+    "def test_the_upgrade_fee_is_collected_through_a_provider_order_and_recorded_on_capture:436",
+    "def test_downgrade_is_scheduled_for_the_renewal_when_the_policy_says_so:461",
+    "def test_package_changes_refuse_a_wrong_direction_an_unchanged_or_unknown_target:473",
+    "def test_package_change_without_policy_is_blocked:487",
+    "def test_unpaid_renewal_suspends_only_after_the_policy_grace_and_lapses_the_credit:495",
+    "def test_payment_failure_without_policy_never_invents_a_grace:508",
+    "def test_relationship_without_a_period_is_unavailable:515",
+    "def test_legacy_authority_credits_no_period:521",
+    "def test_a_pause_credit_reduces_the_next_renewal_and_is_used_up:534",
+    "def test_a_credit_that_pays_the_whole_renewal_needs_no_provider_payment_and_renews_once:550",
+    "def test_a_hire_keeps_its_locked_price_until_the_notice_is_acknowledged_and_thirty_days_have_run:561",
+    "def test_an_acknowledged_notice_still_waits_for_its_thirty_days:579"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_log_safe.py",
+   "sha": "c8ab0dcfd82204c2",
+   "lines": 14,
+   "symbols": [
+    "def test_log_value_removes_line_breaks_from_caller_supplied_text:8",
+    "def test_log_value_accepts_non_text_values:12"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_markup.py",
+   "sha": "2104b0a4ac4e801a",
+   "lines": 701,
+   "symbols": [
+    "def _make_bundle_engine:29",
+    "def _fetchone:37",
+    "def _insert_result:44",
+    "def _tc_entry:53",
+    "def _tc_db_row:71",
+    "def _mock_redis:92",
+    "def _mock_session_factory:102",
+    "def _approved:119",
+    "def _rejected:128",
+    "def mock_ce:138",
+    "def mock_engine:145",
+    "def mock_thread_catalog:160",
+    "def test_get_pricing_thread_catalog:184",
+    "def test_get_thread_catalog:194",
+    "def test_get_bundle_cost_floor_agent_type_bundle_tier:202",
+    "def test_post_pricing_validate:211",
+    "def test_post_validate:226",
+    "def test_post_derive:241",
+    "def test_bundle_engine_cost_floor_returns_db_value:257",
+    "def test_bundle_engine_cost_floor_not_found_raises:266",
+    "def test_bundle_engine_derive_price_uses_minimum_margin:274",
+    "def test_bundle_engine_derive_price_uses_target_margin:283",
+    "def test_bundle_engine_derive_price_profile_not_found_raises:294",
+    "def test_bundle_engine_derive_price_margin_100_raises:301",
+    "def test_bundle_engine_derive_price_margin_above_100_raises:309",
+    "def test_bundle_engine_validate_price_approved:319",
+    "def test_bundle_engine_validate_price_finds_the_billing_profile_by_its_registry_id:340",
+    "def test_bundle_engine_validate_price_rejected:355",
+    "def test_bundle_engine_validate_price_approved_at_boundary:374",
+    "def test_bundle_engine_validate_price_rounds_fractional_floor_up:390",
+    "def test_bundle_engine_validate_price_missing_margin_fails_closed:402",
+    "def test_bundle_engine_validate_price_billing_not_authorized_raises:412",
+    "def test_bundle_engine_validate_price_billing_profile_missing_raises:420",
+    "def test_bundle_engine_validate_price_bundle_profile_missing_raises:428",
+    "def test_get_bundle_engine_dependency_returns_instance:444",
+    "def test_get_all_threads_cache_miss_loads_from_db:460",
+    "def test_get_all_threads_cache_hit_skips_db:480",
+    "def test_get_thread_cache_hit_returns_entry:501",
+    "def test_get_thread_cache_miss_found_in_catalog:521",
+    "def test_get_thread_not_found_returns_none:547",
+    "def test_invalidate_cache_deletes_redis_keys:568",
+    "def test_invalidate_cache_appends_full_key_and_deletes:582",
+    "def test_list_threads_router_returns_dicts:596",
+    "def test_get_thread_entry_router_found:615",
+    "def test_get_thread_entry_router_not_found_raises_404:633",
+    "def test_invalidate_thread_cache_router_returns_ok:655",
+    "def test_property_derived_price_gte_cost_floor:678",
+    "def test_validate_price_outcome_invariant:690"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_meter.py",
+   "sha": "9abb6cf1a21e57e4",
+   "lines": 1222,
+   "symbols": [
+    "def _mock_session:25",
+    "def _fetchone_result:35",
+    "def _fetchall_result:41",
+    "def _mock_row:47",
+    "def _make_service:54",
+    "def test_record_usage_writes_to_platform_cost_ledger:68",
+    "def test_dma_usage_without_attribution_fails_before_database_access:106",
+    "def test_usage_attribution_rejects_missing_identity:131",
+    "def test_record_usage_fails_explicitly_when_provider_not_found:146",
+    "def test_meter_requires_separately_reported_nonnegative_integer_costs:163",
+    "def catalog_meter:173",
+    "def test_real_catalog_columns_and_raw_cost_survive_exact_usage_replay:224",
+    "def test_inactive_or_unmapped_catalog_cannot_silently_lose_usage:246",
+    "def postgres_meter:267",
+    "def test_postgres_meter_migration_and_exact_append_only_usage:358",
+    "def test_postgres_meter_does_not_mutate_ledger_without_catalogue_authority:385",
+    "def test_project_depletion_returns_7d_rolling_avg:412",
+    "def test_project_depletion_no_burn_returns_999_days:427",
+    "def test_threshold_fires_at_correct_percentage:447",
+    "def test_threshold_fires_warn10_at_8_percent_remaining:470",
+    "def test_threshold_fires_at_50_percent_consumed:494",
+    "def test_no_double_fire_within_24h_deduplication_window:512",
+    "def test_quiet_hours_suppress_whatsapp_notifications:531",
+    "def test_agency_null_quota_produces_no_alert:558",
+    "def test_agency_missing_wallet_produces_no_alert:575",
+    "def test_procurement_runway_p0_escalation_at_7_days:597",
+    "def test_scope3_skips_provider_with_zero_burn_rate:626",
+    "def test_scope3_provider_with_null_burn_rate_is_skipped:647",
+    "def test_post_meter_daily_scan_calls_check_thresholds_for_all_customers:673",
+    "def test_run_daily_scan_returns_zero_when_no_customers:701",
+    "def test_cct_billingloop_01_ad_wallet_hits_zero:722",
+    "def test_get_usage_status_returns_200:760",
+    "def test_post_daily_scan_returns_200:783",
+    "def test_post_daily_scan_503_when_service_unavailable:810",
+    "def test_alert_policy_customer_bucket_thresholds:835",
+    "def test_alert_policy_procurement_uses_runway_thresholds:845",
+    "def test_alert_policy_quiet_hours_wraps_midnight:856",
+    "def test_whatsapp_notifier_send_raises_not_implemented:872",
+    "def test_threshold_percentage_invariant:891",
+    "def test_runway_threshold_invariant:906",
+    "def test_now_ist_returns_ist_time:921",
+    "def test_scope1_skips_bucket_with_none_result:933",
+    "def test_scope1_skips_bucket_with_zero_balance:951",
+    "def test_scope2_agency_alert_fires_at_80_percent:969",
+    "def test_scope2_agency_zero_quota_skipped:995",
+    "def test_scope3_quiet_hours_suppress_runway_p2:1013",
+    "def test_record_usage_raises_on_runtime_error:1038",
+    "def test_project_depletion_raises_on_runtime_error:1056",
+    "def test_check_thresholds_raises_on_runtime_error:1068",
+    "def test_run_daily_scan_fa_items_counted_for_fa_action_alerts:1080",
+    "def test_run_daily_scan_handles_check_thresholds_error_gracefully:1110",
+    "def test_post_daily_scan_returns_500_on_service_error:1128",
+    "def test_get_usage_status_503_when_service_unavailable:1147",
+    "def test_scope2_agency_quiet_hours_suppresses_non_bypass_rules:1170",
+    "def test_scope3_runway_emergency_bypasses_quiet_hours:1191"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_models.py",
+   "sha": "8d9cc11d92461c99",
+   "lines": 284,
+   "symbols": [
+    "def _db_one:25",
+    "def _db_sequence:34",
+    "def test_provider_account_table_schema:49",
+    "def test_provider_account_columns_exist:55",
+    "def test_provider_account_defaults:71",
+    "def test_platform_cost_ledger_entry_table_schema:90",
+    "def test_platform_cost_ledger_entry_columns_exist:96",
+    "def test_platform_cost_ledger_entry_fk_constraint:113",
+    "def test_platform_cost_ledger_entry_recorded_at_default:123",
+    "def test_provider_runway_status_basic_construction:138",
+    "def test_provider_runway_status_with_fa_level:154",
+    "def test_provider_runway_status_infinite_days:166",
+    "def test_provider_runway_status_json_serialization:178",
+    "def test_cost_record_request_basic_construction:197",
+    "def test_cost_record_request_json_parsing:216",
+    "def test_cost_record_request_property_roundtrip:240",
+    "def test_base_is_declarative_base:271",
+    "def test_provider_account_inherits_from_base:277",
+    "def test_platform_cost_ledger_entry_inherits_from_base:282"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_offering_usage_postgres.py",
+   "sha": "e5f7ea489e1491d8",
+   "lines": 295,
+   "symbols": [
+    "def test_offering_identity_digest_is_canonical:17",
+    "def test_offering_usage_migration_installs_owner_constraints:25",
+    "def test_environment_exposure_keeps_old_unresolved_and_replaces_settled:57",
+    "def test_shadow_mirror_and_parity_agree_over_the_real_schema:116"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_package_catalog.py",
+   "sha": "7d5a61bdea7e1536",
+   "lines": 163,
+   "symbols": [
+    "class FakeRepository:27",
+    "def catalog:57",
+    "def test_lists_only_effective_active_packages_with_the_gst_split:86",
+    "def test_unsold_unready_or_wrong_kind_versions_are_not_listed:114",
+    "def test_the_listing_is_scoped_to_the_agent_version:122",
+    "def test_the_result_carries_no_recipe_rate_or_cost_field:131",
+    "def test_pages_continue_after_the_cursor_without_gaps_or_repeats:143",
+    "def test_a_foreign_cursor_is_refused:158"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_package_engine.py",
+   "sha": "d3cb83bdc53cd0f3",
+   "lines": 395,
+   "symbols": [
+    "def _codes:51",
+    "def _evaluate:55",
+    "def test_dma_illustration_floor_excludes_pending_proactive_messages:66",
+    "def test_minimum_compliant_price_re_adds_gst_after_dividing_by_one_minus_margin:77",
+    "def test_thread_rations_are_derived_from_recipes_and_quantities:87",
+    "def test_rounding_is_half_up_and_deterministic:101",
+    "def test_minimum_margin_must_be_below_one_hundred_percent:115",
+    "def test_cadence_must_be_able_to_release_the_quantity:132",
+    "def test_a_complete_package_with_authorized_threads_is_valid:146",
+    "def test_price_below_the_floor_is_rejected_with_the_minimum_compliant_price:153",
+    "def test_missing_margin_policy_blocks_the_package:167",
+    "def test_allocations_must_add_up_exactly_to_the_price:172",
+    "def test_every_component_needs_a_recipe:180",
+    "def test_recipe_threads_need_an_active_founder_authorized_entry:188",
+    "def test_unknown_component_and_kind_mismatch_are_reported:200",
+    "def test_unknown_agent_version_declaration_blocks_the_package:208",
+    "def test_cadence_contradiction_is_reported:215",
+    "def test_selectable_maximum_belongs_to_selected_components_only:222",
+    "def test_proactive_message_with_quantity_thirty_is_mandatory:230",
+    "def test_duplicate_component_is_reported:239",
+    "def test_agent_without_authorized_billing_profile_is_refused:245",
+    "def test_sale_readiness_gate_names_every_component_that_is_not_available:250",
+    "def test_rate_overrides_drive_what_if_floors_without_touching_the_catalogue:260",
+    "def test_thread_ids_of_lists_distinct_sorted_recipe_threads:270",
+    "def test_sql_reference_data_authorizes_only_active_founder_authorized_threads:275",
+    "def test_sql_reference_data_reads_billing_profile_authority:294",
+    "def test_bundle_engine_narrows_the_lookup_by_agent_version_only_when_given:303",
+    "def test_the_suggested_price_is_exact_before_it_is_rounded_up_to_a_whole_rupee:319",
+    "def test_a_target_margin_of_zero_on_the_package_is_a_real_target_not_a_fallback:327",
+    "def test_without_a_package_margin_the_policy_minimum_margin_is_the_target:335",
+    "def test_an_unauthorized_thread_makes_the_suggestion_incomplete_and_shows_its_cost_line:342",
+    "def test_a_thread_with_no_rate_at_all_is_unknown_not_zero:350",
+    "def test_a_component_without_a_recipe_makes_the_suggestion_incomplete:359",
+    "def test_a_package_with_no_known_cost_has_no_usable_suggestion:367",
+    "def test_with_neither_a_package_margin_nor_a_policy_margin_there_is_no_suggestion:378",
+    "def test_the_description_and_target_margin_are_optional_and_bounded:384"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_paid_activation_postgres.py",
+   "sha": "d5f36d132bdd3b2c",
+   "lines": 242,
+   "symbols": [
+    "def postgres_activation:35",
+    "def postgres_zero_price_activation:121",
+    "def test_postgres_competing_paid_activation_has_one_canonical_outcome:175",
+    "def test_postgres_response_loss_replay_returns_stored_subscription:200",
+    "def test_postgres_zero_price_activation_replays_one_subscription:216"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_payment.py",
+   "sha": "8bd7a17cf2334f7f",
+   "lines": 1834,
+   "symbols": [
+    "def test_razorpay_fetch_payment_rejects_non_opaque_identifiers:55",
+    "def test_relationship_checkout_reconciliation_is_exact_bound:180",
+    "def test_signed_razorpay_checkout_confirmation_uses_persisted_order:246",
+    "def test_pre_hire_checkout_is_idempotent_and_signature_verified:328",
+    "def test_coupon_reservation_is_consumed_once_when_zero_price_hire_is_bound:449",
+    "def test_pre_hire_checkout_rejects_invalid_signature:586",
+    "def test_pre_hire_webhook_records_capture_without_activating_wallet:641",
+    "def test_bound_pre_hire_capture_funds_exact_contract_without_second_order:730",
+    "def payment_engine:833",
+    "def payment_session:847",
+    "def fake_redis:854",
+    "class TestCCT_ONBOARD_01:863",
+    "class TestWC095RelationshipCheckout:1052",
+    "def test_demo_hire_preview_does_not_apply_a_coupon_automatically:1174",
+    "def test_hire_preview_applies_an_explicit_registry_validated_coupon:1202",
+    "def test_hire_preview_prefers_the_versioned_goodwill_coupon:1252",
+    "def test_hire_preview_refuses_a_versioned_coupon_that_is_not_applicable:1289",
+    "def test_non_demo_hire_preview_preserves_contract_bound_payment:1323",
+    "def test_hire_preview_enables_official_checkout_when_razorpay_is_ready:1359",
+    "class TestCCT_WEBHOOK_01:1394",
+    "def _mock_session:1602",
+    "def _fetchone:1609",
+    "def _contract_row:1615",
+    "class TestCCT_GRANDFATHER_01:1625",
+    "class TestPaymentRouterHTTP:1708"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_payment_postgres.py",
+   "sha": "0c125943554dbe93",
+   "lines": 111,
+   "symbols": [
+    "def test_coupon_capacity_is_serialized_across_concurrent_reservations:18"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_platform_accounts.py",
+   "sha": "2fc8c0ca1c0a5f5c",
+   "lines": 299,
+   "symbols": [
+    "class _Clock:29",
+    "def env:35",
+    "def _version:40",
+    "def _budget:58",
+    "def _grant:67",
+    "def _reserve:77",
+    "def _count:90",
+    "def test_each_account_class_opens_idempotently_as_a_platform_account:96",
+    "def test_lead_and_campaign_references_must_be_pseudonymous_ids:120",
+    "def test_hierarchical_caps_name_the_exhausted_level:128",
+    "def test_acquisition_without_a_tenant_budget_fails_closed:149",
+    "def test_acquisition_replay_conflict_and_release_frees_the_cap:156",
+    "def test_simulation_draws_never_touch_acquisition:175",
+    "def test_platform_floor_succeeds_at_zero_balance_and_records_each_use_once:195",
+    "def test_setup_grant_is_credited_once_per_relationship:214",
+    "def test_setup_grant_exhaustion_is_a_typed_result_and_replays_return_the_reservation:226",
+    "def test_trial_grant_credits_the_versioned_grant_and_falls_back_to_settings:255",
+    "def test_simulated_traffic_is_identified_only_by_verified_role_or_channel:294"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_admin_router.py",
+   "sha": "67c95b4ec740dc90",
+   "lines": 581,
+   "symbols": [
+    "class _Session:36",
+    "class Env:44",
+    "def env:103",
+    "def _etag:107",
+    "def _ceiling_request:111",
+    "def _submitted:120",
+    "def test_the_signed_digest_is_the_sha256_of_the_exact_bytes_and_the_route_is_the_grant_template:140",
+    "def test_every_published_operation_has_a_route_with_a_grant_template:153",
+    "def test_the_router_implements_exactly_the_wbe_slice_and_its_workload_grants:165",
+    "def test_create_replays_with_the_same_key_and_conflicts_with_another_body:193",
+    "def test_a_subject_key_that_does_not_match_the_body_is_refused:209",
+    "def test_a_context_that_does_not_bind_is_refused_as_unauthorized:223",
+    "def test_a_denied_service_assertion_is_unauthorized:231",
+    "def test_the_reports_and_export_are_closed_to_a_customer_role_and_open_to_an_administrator:249",
+    "def test_a_write_needs_an_idempotency_key_that_equals_the_signed_one:261",
+    "def test_an_oversized_body_is_refused_before_verification:275",
+    "def test_an_administrator_cannot_authorize_or_activate:285",
+    "def test_an_administrator_drafts_and_a_founder_authorizes_with_step_up_only:300",
+    "def test_a_ceiling_above_the_deploy_maximum_is_refused_with_its_own_code:326",
+    "def test_discarding_a_draft_marks_it_discarded_and_an_unknown_draft_is_not_found:348",
+    "def test_lists_are_paged_by_an_opaque_cursor_and_filtered_by_state:366",
+    "def test_safety_operations_are_immediate_for_an_administrator_and_report_the_direction:387",
+    "def test_the_live_margin_report_lists_no_breach_for_an_empty_catalogue:408",
+    "def test_the_coupon_packages_list_each_effective_package_with_its_floor_and_highest_discount:415",
+    "def test_the_dashboards_pass_the_period_and_refuse_an_inverted_one:428",
+    "def test_an_unexpected_failure_is_reported_as_unavailable_without_its_detail:449",
+    "def test_problem_mapping_names_the_minimum_price_and_renames_the_not_found_code:461",
+    "class _IdempotencyDatabase:481",
+    "def test_the_sql_idempotency_store_replays_across_instances_expires_and_conflicts:516",
+    "def test_the_public_package_body_carries_the_gst_rate_and_the_component_top_up_flag:542",
+    "def test_the_package_description_and_target_margin_survive_both_body_conversions:553",
+    "def test_the_simulation_publishes_the_build_up_with_unknown_costs_left_out_and_a_status:567"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_baseline_postgres.py",
+   "sha": "80e07e068ecd5f41",
+   "lines": 145,
+   "symbols": [
+    "def _admin_url:32",
+    "def _apply:39",
+    "def migrated_url:50",
+    "def cursor:57",
+    "def test_the_baseline_replays_idempotently_and_every_seed_row_is_flagged:69",
+    "def test_the_sql_digest_equals_the_service_digest_of_the_stored_body:90",
+    "def _authority:101",
+    "def _apply_ceiling:110",
+    "def test_the_ceiling_function_refuses_above_the_hard_maximum_and_below_open_exposure:119",
+    "def test_the_ceiling_function_leaves_an_unprovisioned_environment_alone:143"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_baseline_seed.py",
+   "sha": "b95fd61b41a85b0c",
+   "lines": 132,
+   "symbols": [
+    "def _rows:39",
+    "def test_the_baseline_seeds_the_documented_rows:48",
+    "def test_every_seed_body_is_in_the_canonical_stored_form_of_its_validator:57",
+    "def test_the_demo_ceiling_policy_and_starter_package_match_the_contract:66",
+    "def test_the_baseline_is_idempotent_and_flagged_as_seed_in_sql:87",
+    "def test_the_illustrative_package_cannot_be_authorized_on_demo:96"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_dashboard.py",
+   "sha": "1c3515ca58f2c322",
+   "lines": 263,
+   "symbols": [
+    "class FakeReader:35",
+    "def _keys:99",
+    "def _harness:107",
+    "def _funding:113",
+    "def test_the_funding_dashboard_aggregates_fixed_ledger_data:125",
+    "def test_the_period_window_includes_the_last_day_and_defaults_to_thirty_days_ending_today:153",
+    "def test_a_lead_is_shown_only_through_its_pseudonymous_reference:167",
+    "def test_the_response_schema_carries_no_personal_field:176",
+    "def test_actual_against_recipe_cost_gives_the_implied_margin_and_the_tolerance_state:188",
+    "def test_without_a_policy_every_component_is_within_tolerance:203",
+    "def test_every_section_is_empty_but_present_when_there_is_no_ledger_data:212",
+    "def test_a_rate_rise_below_the_floor_is_counted_as_a_live_margin_breach:225",
+    "def test_the_margin_dashboard_projects_every_effective_package_at_current_rates:234",
+    "def test_an_empty_catalogue_gives_an_empty_margin_dashboard:256"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_declarations.py",
+   "sha": "bc691cca127c15ca",
+   "lines": 82,
+   "symbols": [
+    "def test_the_dma_manifest_declares_its_components_with_kind_and_availability:24",
+    "def test_an_unknown_agent_version_has_no_declaration:37",
+    "def test_unreadable_and_experience_less_manifests_are_skipped:44",
+    "def test_the_manifest_agent_type_is_authorized_through_its_billing_profile_registry_id:75"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_engine.py",
+   "sha": "79bd5900be654853",
+   "lines": 896,
+   "symbols": [
+    "def _codes:75",
+    "def _states:79",
+    "def _draft:83",
+    "def _simulated:90",
+    "def _submitted:96",
+    "def _effective_package:104",
+    "def test_only_the_appendix_a2_transitions_are_legal:124",
+    "def test_the_transition_table_matches_the_independent_expectation:136",
+    "def test_package_lifecycle_projects_the_profile_and_opens_for_sale_only_on_activation:140",
+    "def test_simulating_twice_adds_no_second_event_and_never_hides_rule_violations:189",
+    "def test_the_illustrative_example_package_cannot_be_submitted_but_a_renamed_copy_can:208",
+    "def test_editing_returns_the_version_to_draft_and_drops_the_simulation:228",
+    "def test_the_subject_of_a_draft_cannot_change:241",
+    "def test_withdrawing_a_submitted_version_returns_it_to_draft:250",
+    "def test_a_version_can_be_discarded_until_it_is_authorized:266",
+    "def test_effective_and_authorized_versions_cannot_be_discarded_or_edited:281",
+    "def test_out_of_order_calls_are_refused_and_roll_back:297",
+    "def test_a_body_that_does_not_fit_its_kind_stores_nothing:317",
+    "def test_only_a_founder_with_step_up_authorizes_and_no_evidence_is_recorded_otherwise:327",
+    "def test_ce_unavailability_fails_the_authorization_closed:345",
+    "def test_authorization_validates_again_at_current_rates:356",
+    "def test_a_failing_projection_rolls_the_whole_authorization_back:367",
+    "def test_a_package_is_not_opened_for_sale_while_a_component_is_not_available:381",
+    "def test_only_an_effective_package_can_be_opened_for_sale:396",
+    "def test_a_future_effective_from_waits_and_the_scheduler_activates_it_and_supersedes_the_old_version:408",
+    "def test_effective_from_must_be_a_utc_instant_that_is_not_in_the_past:437",
+    "def test_a_change_beyond_the_guard_needs_a_second_confirmation_that_is_recorded:449",
+    "def test_a_change_inside_the_guard_needs_no_second_confirmation:469",
+    "def test_a_guard_tightened_after_simulation_is_recomputed_at_submit:477",
+    "def test_without_a_policy_the_guard_fails_closed:499",
+    "def test_the_rate_guard_compares_marked_up_costs:505",
+    "def test_the_budget_guard_is_exclusive_at_the_boundary_and_flags_any_change_from_zero:515",
+    "def test_the_package_guard_flags_a_price_above_the_multiple_of_the_cost_floor:526",
+    "def test_only_rates_packages_and_budgets_are_guarded:537",
+    "def test_a_guarded_kind_without_a_readable_policy_needs_confirmation:542",
+    "def test_an_environment_ceiling_above_the_deploy_maximum_cannot_be_submitted_or_authorized:550",
+    "def test_an_environment_ceiling_is_authorized_only_against_a_supplied_deploy_maximum:564",
+    "def test_only_the_founder_changes_the_minimum_margin:575",
+    "def test_the_first_policy_can_only_be_created_by_the_founder:593",
+    "def test_an_effective_rate_calls_the_hook_and_reports_the_live_margin:603",
+    "def test_the_rate_hook_receives_the_effective_version_and_its_failure_is_swallowed:627",
+    "def test_lowering_a_ceiling_takes_effect_at_once_without_ce_and_notifies_the_founder:654",
+    "def test_a_safety_change_can_only_lower_the_ceiling:678",
+    "def test_lowering_a_ceiling_that_does_not_exist_is_not_found:688",
+    "def test_an_authorized_ceiling_that_is_due_becomes_effective_before_it_is_lowered:695",
+    "def test_disabling_a_grant_is_immediate_and_idempotent:710",
+    "def test_closing_a_package_stops_new_sales_without_changing_the_price_and_reports_a_blank_reason:724",
+    "def test_a_package_that_is_not_effective_cannot_be_closed:737",
+    "def test_a_failing_founder_notification_never_undoes_a_safety_change:745",
+    "def test_reads_filter_page_and_report_missing_versions:756",
+    "def test_events_are_listed_in_order_for_one_version:774",
+    "def test_the_live_margin_lists_packages_in_breach_and_clears_after_repricing:784",
+    "def test_ce_evidence_returns_a_fresh_id_when_the_validator_allows_the_action:797",
+    "def test_ce_evidence_fails_closed_when_the_validator_raises:806",
+    "def test_database_errors_map_to_the_appendix_b5_errors:825",
+    "def _row:830",
+    "def test_the_sql_repository_calls_only_the_owner_function_with_bound_parameters:852",
+    "def test_the_sql_repository_translates_owner_function_failures:881",
+    "def test_the_sql_repository_reads_nothing_when_the_row_is_absent:889"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_export_import.py",
+   "sha": "2bd12a381c782c91",
+   "lines": 186,
+   "symbols": [
+    "def _source:33",
+    "def _target:40",
+    "def _exported:47",
+    "def _resign:51",
+    "def test_the_export_lists_only_effective_versions_with_digests_and_a_verifiable_signature:57",
+    "def test_a_round_trip_creates_drafts_only_and_nothing_becomes_effective:75",
+    "def test_a_bundle_whose_content_was_changed_after_signing_is_refused_as_a_whole:97",
+    "def test_a_bundle_signed_with_another_key_or_of_another_shape_is_refused:110",
+    "def test_an_entry_whose_digest_does_not_match_its_body_is_rejected_even_when_the_bundle_is_signed:124",
+    "def test_an_imported_package_below_its_cost_floor_is_refused_by_the_validator_and_left_no_draft:139",
+    "def test_an_entry_of_an_unknown_kind_or_without_a_body_is_rejected_without_stopping_the_import:154",
+    "def test_without_a_configured_key_export_and_import_fail_closed:167",
+    "def test_a_seed_written_without_optional_defaults_has_the_same_digest_as_its_published_form:178"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_service_evidence_reason.py",
+   "sha": "9fdafea233f3dee7",
+   "lines": 34,
+   "symbols": [
+    "class ConstitutionalValidationError:13",
+    "def test_the_log_names_the_real_reason:25"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_simulator.py",
+   "sha": "ecd79330dfed68ed",
+   "lines": 476,
+   "symbols": [
+    "def _context:63",
+    "def _draft:73",
+    "def _canonical_package:78",
+    "def test_a_package_is_simulated_under_best_typical_and_persona_usage:84",
+    "def test_the_worst_case_is_a_day_one_burst_then_termination_on_day_two:108",
+    "def test_an_upfront_component_is_not_limited_by_pacing:123",
+    "def test_day_one_release_is_bounded_by_the_cadence:137",
+    "def test_a_package_edit_reports_field_and_projection_changes_against_the_effective_version:141",
+    "def test_the_second_confirmation_and_sale_readiness_are_warnings_not_violations:158",
+    "def test_a_package_below_the_floor_is_simulated_with_its_violation_and_the_compliant_price:167",
+    "def test_a_body_that_does_not_fit_its_kind_yields_a_report_with_only_violations:176",
+    "def test_simulation_never_changes_the_draft_or_writes_state:187",
+    "def test_the_service_adds_request_personas_to_the_built_in_profiles:199",
+    "def test_a_rate_draft_lists_the_effective_packages_whose_floor_it_would_change:209",
+    "def test_a_rate_that_keeps_the_current_cost_affects_no_package:229",
+    "def test_a_rate_that_would_price_a_package_below_its_cost_floor_is_flagged:242",
+    "def test_diff_bodies_flattens_nested_values_and_labels_list_items_by_identity:254",
+    "def test_persona_profiles_are_read_from_a_usage_profile_document:267",
+    "def test_persona_profiles_load_from_a_json_file:280",
+    "class _Collector:288",
+    "def _watched:296",
+    "def test_a_package_within_floor_and_margin_is_not_reported:303",
+    "def test_a_rate_rise_below_the_cost_floor_is_reported_and_clears_after_repricing:310",
+    "def test_a_package_above_its_floor_but_below_the_minimum_margin_is_reported_separately:331",
+    "def test_without_a_policy_only_the_cost_floor_is_watched:339",
+    "def test_an_unreadable_package_body_is_skipped_and_the_rest_are_still_watched:350",
+    "def test_the_default_reporter_logs_the_breach_metric_event:358",
+    "def test_the_daily_watch_is_registered_once_by_id_on_the_scheduler:367",
+    "def _coupon:389",
+    "def _coupon_validation:402",
+    "def _limits:412",
+    "def test_the_submit_check_and_the_simulator_agree_on_every_coupon_of_a_table:417",
+    "def test_a_coupon_projection_reports_margin_and_the_limits_it_was_checked_against:451",
+    "def test_a_coupon_with_no_effective_package_has_no_projection:469"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_validators.py",
+   "sha": "e1b37db349ddc9a6",
+   "lines": 220,
+   "symbols": [
+    "def coupon_body:50",
+    "def context:64",
+    "def codes:77",
+    "def test_a_body_that_does_not_fit_its_kind_has_no_subject_and_a_schema_violation:81",
+    "def test_rate_needs_a_catalogue_entry_and_reports_the_derived_markup:93",
+    "def test_package_validation_applies_the_package_rules_and_keeps_the_evaluation:103",
+    "def test_policy_fields_are_checked_and_only_text_annotations_are_tolerated:117",
+    "def test_grant_carries_units_or_paise_and_units_need_catalogue_entries:129",
+    "def test_environment_ceiling_must_not_exceed_the_deploy_time_maximum:145",
+    "def test_coupon_discount_applies_the_cap_and_never_exceeds_the_price:157",
+    "def test_coupon_discount_never_goes_below_the_package_cost_floor:168",
+    "def test_coupon_needs_a_future_expiry_and_an_effective_package_to_verify_the_floor:183",
+    "def test_minimum_margin_is_read_only_from_a_numeric_policy_field:198",
+    "def _violation:202",
+    "def test_dedicated_appendix_b5_errors_are_used_when_every_violation_shares_the_code:206",
+    "def test_mixed_or_other_violations_use_the_generic_draft_invalid_error:215"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_pricing_versions_postgres.py",
+   "sha": "01881064378fd475",
+   "lines": 307,
+   "symbols": [
+    "def _admin_url:38",
+    "def _apply_migrations:45",
+    "def migrated_url:56",
+    "def cursor:63",
+    "def _refused:75",
+    "def _draft:85",
+    "def _transition:95",
+    "def _make_effective:112",
+    "def _rate_body:119",
+    "def test_migrations_are_idempotent_and_close_the_privileges:131",
+    "def test_pending_catalogue_entries_are_present_and_not_active:163",
+    "def test_bundle_profile_key_includes_the_agent_version:177",
+    "def test_rate_lifecycle_supersedes_and_authorizes_the_catalogue_entry:195",
+    "def test_versions_and_events_cannot_be_rewritten_or_deleted:232",
+    "def test_a_draft_needing_second_confirmation_cannot_be_submitted_without_it:261",
+    "def test_the_application_role_changes_pricing_only_through_the_owner_functions:276"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_private_server_startup.py",
+   "sha": "b5e211f672ea6f7c",
+   "lines": 70,
+   "symbols": [
+    "def stand_in_app:24",
+    "def write_credentials:28",
+    "def test_billing_private_listener_starts_from_the_credential_directory:54"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_proactive_messages.py",
+   "sha": "223cf65512b65106",
+   "lines": 169,
+   "symbols": [
+    "def _package:42",
+    "class _Floor:66",
+    "def env:79",
+    "def test_classification_table:98",
+    "def test_only_counted_messages_increment_the_counter:106",
+    "def test_the_same_message_counts_once:115",
+    "def test_the_thirty_first_message_is_refused_with_the_typed_result:123",
+    "def test_capacity_notices_never_count_and_never_block:133",
+    "def test_a_trial_relationship_has_no_allowance:158",
+    "def test_an_unknown_class_is_refused:165"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_procurement.py",
+   "sha": "abc47a4848e1494e",
+   "lines": 756,
+   "symbols": [
+    "def tmp_fa_file:36",
+    "def _mock_session:46",
+    "def _scalar_result:55",
+    "def _fetchone_result:62",
+    "def _fetchall_result:69",
+    "def test_record_cost_single_entry:82",
+    "def test_record_cost_provider_not_found_skips_insert:108",
+    "def test_record_cost_append_only_no_dedup:128",
+    "def test_project_runway_formula:155",
+    "def test_project_runway_returns_infinity_when_no_burn:171",
+    "def test_project_runway_returns_infinity_when_account_not_found:182",
+    "def test_check_and_alert_creates_fa_when_runway_breaches_p0:201",
+    "def test_check_and_alert_returns_empty_when_runway_high:225",
+    "def test_get_all_runway_statuses_returns_list:247",
+    "def test_fa_maybe_create_appends_entry:274",
+    "def test_fa_maybe_create_idempotent_no_duplicate:289",
+    "def test_fa_maybe_create_different_priorities_both_written:299",
+    "def test_fa_maybe_create_increments_fa_number:311",
+    "def test_fa_get_next_number_with_existing_entries:319",
+    "def test_fa_entry_exists_detects_existing:332",
+    "def test_fa_maybe_create_file_not_found_raises:342",
+    "def test_get_procurement_status_endpoint_returns_200:356",
+    "def test_post_record_cost_endpoint_returns_200:394",
+    "def test_cost_record_request_rejects_negative_cost:428",
+    "def test_cost_record_request_rejects_zero_fx_rate:443",
+    "def test_provider_runway_status_model:458",
+    "def test_record_cost_db_exception_triggers_rollback:480",
+    "def test_record_cost_value_error_no_rollback:500",
+    "def test_project_runway_re_raises_on_db_error:525",
+    "def test_check_and_alert_maybe_create_returns_none_no_fa_event:541",
+    "def test_check_and_alert_re_raises_on_project_runway_error:560",
+    "def test_get_all_runway_statuses_zero_burn_returns_inf:576",
+    "def test_get_all_runway_statuses_last_fa_level_from_log:593",
+    "def test_get_all_runway_statuses_re_raises_on_accounts_error:612",
+    "def test_fa_section_not_found_appends_at_end:627",
+    "def test_fa_default_file_path_is_used_when_none:641",
+    "def test_get_margin_report_returns_501:664",
+    "def test_get_procurement_status_returns_500_on_service_error:682",
+    "def test_post_record_cost_returns_400_on_value_error:701",
+    "def test_post_record_cost_returns_500_on_general_exception:730"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_promotions.py",
+   "sha": "ce4d776c0fef68f1",
+   "lines": 981,
+   "symbols": [
+    "def in_memory_engine:89",
+    "def session_factory:103",
+    "def mock_redis:108",
+    "def mock_settings:115",
+    "def promotions_service:120",
+    "def _ins_coupon:133",
+    "def _ins_referral:175",
+    "def _ins_wallet_bucket:206",
+    "def test_validate_coupon_valid_returns_discount_pct:225",
+    "def test_validate_coupon_without_expiry_or_use_limit_remains_valid:237",
+    "def test_validate_commercial_preview_coupon_reads_global_coupon_registry:265",
+    "def test_validate_commercial_preview_coupon_rejects_tier_restricted_coupon:282",
+    "def test_validate_coupon_not_found:299",
+    "def test_validate_coupon_expired_by_valid_until:306",
+    "def test_validate_coupon_expired_by_valid_from_in_future:318",
+    "def test_validate_coupon_used_returns_coupon_used:330",
+    "def test_validate_coupon_agent_mismatch:341",
+    "def test_validate_coupon_agent_version_mismatch:352",
+    "def test_demo_coupon_matches_canonical_marketplace_professional:373",
+    "def test_validate_coupon_tier_mismatch:400",
+    "def test_cct_coupon_01_50pct_discount_applied:416",
+    "def test_cct_coupon_01_discount_exceeds_cap_returns_error:438",
+    "def test_apply_discount_coupon_not_found_raises_404:449",
+    "def test_apply_discount_coupon_used_raises_409:460",
+    "def test_cct_referral_01_credit_fires_on_apply_discount:478",
+    "def test_cct_referral_01_referrer_wallet_never_credited:504",
+    "def test_cct_referral_01_no_duplicate_credit_idempotent:528",
+    "def test_apply_discount_no_referral_returns_false:552",
+    "def test_credit_referrer_standalone_idempotent:571",
+    "def test_get_referral_status_returns_referrals:597",
+    "def test_get_referral_status_empty_for_unknown_customer:618",
+    "def test_validate_coupon_no_agent_restriction_matches_all:630",
+    "def test_validate_coupon_max_uses_none_is_unlimited:640",
+    "def _make_mock_promotions_service:654",
+    "def _clear_overrides:664",
+    "def test_router_validate_coupon_returns_200:669",
+    "def test_router_validate_coupon_invalid_returns_200_with_error:694",
+    "def test_router_apply_discount_returns_200:720",
+    "def test_router_referral_status_returns_200:742",
+    "class _Result:764",
+    "class _RedemptionSession:780",
+    "def _coupon_body:817",
+    "def coupon_world:832",
+    "def _quote_args:842",
+    "def _redeem_args:855",
+    "def test_coupon_quote_discounts_the_package_price_and_writes_nothing:872",
+    "def test_coupon_below_cost_floor_is_refused_at_redemption:882",
+    "def test_coupon_floor_is_rechecked_against_the_rates_in_force:893",
+    "def test_coupon_without_a_matching_package_cannot_prove_the_floor:904",
+    "def test_coupon_refusals_carry_stable_codes:923",
+    "def test_coupon_redemption_is_recorded_with_its_reason_and_capped:930",
+    "def test_coupon_redemption_replays_by_key_and_refuses_a_second_use_in_the_period:945",
+    "def test_the_only_wallet_credit_paths_are_ledger_credit_and_trial_grant:963"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_prorata.py",
+   "sha": "13999deb59e8f2c8",
+   "lines": 85,
+   "symbols": [
+    "def day:29",
+    "def test_allocation_always_sums_to_the_total:33",
+    "def test_allocation_refuses_empty_or_negative_input:40",
+    "def test_component_shares_sum_to_the_fee_paid:47",
+    "def test_terminate_on_day_twelve_of_thirty_refunds_the_unelapsed_share_to_the_paisa:53",
+    "def test_pause_of_one_component_refunds_only_its_allocation:57",
+    "def test_refund_rounds_half_up_and_never_below_the_owed_paisa:61",
+    "def test_nothing_is_refunded_after_the_period_and_everything_before_it_started:65",
+    "def test_unknown_component_is_refused:71",
+    "def test_upgrade_charges_only_the_unelapsed_difference:76",
+    "def test_upgraded_component_quantity_is_prorated_with_a_floor_of_one:82"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_reconciliation.py",
+   "sha": "22c79ac34e69f077",
+   "lines": 727,
+   "symbols": [
+    "def in_memory_engine:101",
+    "def session_factory:116",
+    "def mock_redis:121",
+    "def mock_founder_action_generator:127",
+    "def reconciliation_service:134",
+    "def mock_settings:143",
+    "def _ins_bucket:155",
+    "def _ins_topup:176",
+    "def _ins_reservation:190",
+    "def _ins_cost_ledger:205",
+    "def test_run_self_audit_clean_state:229",
+    "def test_run_self_audit_corrupted_balance_halts_billing:241",
+    "def test_clear_halt_removes_redis_key:263",
+    "def test_run_daily_audit_matched_reservations:272",
+    "def test_run_daily_audit_unlinked_reservations:289",
+    "def test_run_self_audit_emits_evidence_record:306",
+    "def test_run_daily_audit_emits_evidence_record:322",
+    "def test_run_self_audit_ignores_inactive_buckets:339",
+    "def test_generate_margin_report_computes_margin_correctly:350",
+    "def test_generate_margin_report_zero_cost_is_100_percent_margin:373",
+    "def test_scheduler_idempotency_blocks_concurrent_audit:392",
+    "def test_billing_halted_redis_key_set:409",
+    "def test_margin_report_arithmetic_property:426",
+    "def test_run_daily_reconciliation_executes_both_audits:473",
+    "def test_run_daily_reconciliation_raises_on_service_error:493",
+    "def test_trigger_meter_daily_scan_success:512",
+    "def test_trigger_meter_daily_scan_http_error_is_swallowed:533",
+    "def test_trigger_meter_daily_scan_request_error_is_swallowed:557",
+    "def test_run_self_audit_sets_founder_action_created_when_maybe_create_returns_true:578",
+    "def test_generate_margin_report_zero_revenue_is_100_percent_margin:609",
+    "def test_run_daily_audit_db_error_propagates:640",
+    "def test_run_self_audit_db_error_propagates:659",
+    "def test_generate_margin_report_db_error_propagates:678",
+    "def test_run_self_audit_two_buckets_covers_max_discrepancy_and_loop_branches:697"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_reconciliation_router.py",
+   "sha": "52a21d606d887b5b",
+   "lines": 596,
+   "symbols": [
+    "def _make_self_audit_result:33",
+    "def _make_daily_audit_result:49",
+    "def fake_redis:66",
+    "def mock_service:74",
+    "def ops_token_override:86",
+    "def _client:100",
+    "def _clear_overrides:115",
+    "def test_get_status_empty_state:124",
+    "def test_get_status_billing_halted:146",
+    "def test_get_status_with_cached_self_audit:164",
+    "def test_get_status_with_cached_daily_audit:187",
+    "def test_get_status_cached_run_at:212",
+    "def test_get_status_malformed_cache_returns_500:233",
+    "def test_run_now_returns_403_without_ops_token:256",
+    "def test_run_now_with_valid_ops_token_returns_200:276",
+    "def test_run_now_caches_result_in_redis:298",
+    "def test_run_now_billing_halted_result_caches_correctly:320",
+    "def test_run_now_service_error_returns_500:346",
+    "def test_margin_report_returns_403_without_ops_token:370",
+    "def test_margin_report_returns_empty_list:390",
+    "def test_margin_report_returns_customer_rows:408",
+    "def test_margin_report_accepts_date_query_param:441",
+    "def test_margin_report_service_error_returns_500:463",
+    "def test_cct_selfaudit_01_wallet_reserve_returns_503_when_halted:489",
+    "def test_cct_selfaudit_01_wallet_reserve_proceeds_when_not_halted:534",
+    "def test_get_redis_dependency_returns_redis_client:570",
+    "def test_require_ops_auth_passes_with_valid_token:579"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_relationship_workspace.py",
+   "sha": "0184b96c9e69ccd8",
+   "lines": 421,
+   "symbols": [
+    "class _Clock:57",
+    "def request:65",
+    "def _store:74",
+    "def db:82",
+    "def hired:90",
+    "def test_absent_commercial_truth_is_explicitly_unavailable:101",
+    "def test_projection_is_built_from_the_stored_period_and_saved:108",
+    "def test_stored_projection_answers_when_no_period_exists_and_goes_stale:122",
+    "def _projection:131",
+    "def test_current_owner_state_accepts_exact_replay_and_rejects_changed_intent:140",
+    "def test_unresolved_lifecycle_policy_blocks_and_cross_tenant_outcome_is_hidden:154",
+    "def test_stale_projection_version_conflicts_and_pause_credits_the_unelapsed_fee:164",
+    "def test_terminate_is_allowed_on_a_stale_projection_and_ends_service_at_the_period_end:181",
+    "def test_component_unit_rebind_requires_the_exact_delegated_context:191",
+    "def _activation_binding:205",
+    "def test_paid_activation_rebinds_exact_delegated_context:234",
+    "def _offerability_binding:239",
+    "def test_offerability_validation_rebinds_exact_delegated_context:265",
+    "def test_offerability_validation_denies_confused_deputy_context:281",
+    "def test_offerability_route_denies_missing_workload_identity_before_owner_call:288",
+    "def test_offerability_route_rejects_invalid_body_with_contract_status:304",
+    "def test_offerability_route_returns_owner_validation:319",
+    "def test_offerability_route_fails_closed_when_owner_truth_is_unavailable:358",
+    "def test_paid_activation_route_denies_missing_workload_identity_before_owner_call:390",
+    "def test_paid_activation_denies_confused_deputy_context:417"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_router.py",
+   "sha": "9ed32bc34b4a5027",
+   "lines": 474,
+   "symbols": [
+    "def mock_ce:26",
+    "def mock_thread_catalog:34",
+    "def mock_bundle_engine_dep:56",
+    "def async_client:75",
+    "def _patch_engine:88",
+    "def _clear_overrides:98",
+    "def test_get_thread_catalog_returns_list:108",
+    "def test_get_thread_catalog_delegate_called_once:123",
+    "def test_get_bundle_cost_floor_returns_paise:141",
+    "def test_post_validate_approved_no_violation_key:167",
+    "def test_post_derive_returns_paise:209",
+    "def test_post_validate_rejected_returns_422_with_minimum_compliant:249",
+    "def test_post_validate_missing_field_returns_422_pydantic:293",
+    "def test_get_bundle_cost_floor_unknown_type_not_200_not_500:325",
+    "def test_get_bundle_cost_floor_unknown_raises_not_200:349",
+    "def test_post_derive_malformed_body_returns_422:378",
+    "def test_get_thread_catalog_idempotent:404",
+    "def test_get_bundle_cost_floor_idempotent:425",
+    "def test_pricing_prefix_mounted_in_app:449",
+    "def test_app_url_path_for_thread_catalog:470"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_scheduler.py",
+   "sha": "8d0c2258e4a0339e",
+   "lines": 369,
+   "symbols": [
+    "def mock_settings:31",
+    "def mock_redis_client:40",
+    "def mock_reconciliation_service:46",
+    "def test_run_daily_reconciliation_ignores_redis_idempotency_projection:52",
+    "def test_run_daily_reconciliation_proceeds_if_not_in_progress:73",
+    "def test_run_daily_reconciliation_handles_cancelled_error:116",
+    "def test_run_daily_reconciliation_logs_on_error:138",
+    "def test_trigger_meter_daily_scan_success:160",
+    "def test_trigger_meter_daily_scan_http_error:190",
+    "def test_trigger_meter_daily_scan_request_error:229",
+    "def test_trigger_meter_daily_scan_handles_cancelled_error:257",
+    "def test_create_scheduler_returns_asyncio_scheduler:278",
+    "def test_create_scheduler_daily_reconciliation_job_trigger:302",
+    "def test_create_scheduler_meter_daily_scan_job_trigger:324",
+    "def test_create_scheduler_job_kwargs:346"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_service.py",
+   "sha": "4322a8d636551dd3",
+   "lines": 1014,
+   "symbols": [
+    "def in_memory_engine:109",
+    "def session_factory:124",
+    "def meter_service:130",
+    "def mock_redis:136",
+    "def mock_founder_action_generator:146",
+    "def reconciliation_service:154",
+    "def test_customer_id:164",
+    "def test_provider_account_id:170",
+    "def test_employment_contract_id:176",
+    "def _insert_bucket:186",
+    "def _insert_topup_order:223",
+    "def _insert_bucket_reservation:252",
+    "def _insert_cost_ledger_entry:281",
+    "def test_run_daily_audit_clean_pass:326",
+    "def test_run_daily_audit_detects_unlinked:382",
+    "def test_run_daily_audit_ignores_unconsumed:425",
+    "def test_run_self_audit_clean_pass:467",
+    "def test_run_self_audit_detects_discrepancy_halts_billing:518",
+    "def test_run_self_audit_ignores_inactive_buckets:575",
+    "def test_run_self_audit_handles_zero_topups:604",
+    "def test_generate_margin_report_computes_margin_correctly:638",
+    "def test_generate_margin_report_handles_zero_cost:694",
+    "def test_generate_margin_report_ignores_unconsumed_reservations:743",
+    "def test_generate_margin_report_groups_by_customer_and_thread_type:778",
+    "def test_clear_halt_deletes_redis_key:857",
+    "def test_clear_halt_idempotent:872",
+    "def test_run_daily_audit_emits_evidence_record:893",
+    "def test_run_self_audit_emits_evidence_record:945",
+    "def test_run_self_audit_no_pii_in_logs:984"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_thread_catalog.py",
+   "sha": "039a6f1951107031",
+   "lines": 409,
+   "symbols": [
+    "def fake_redis:64",
+    "def mock_db_rows:69",
+    "class TestThreadCatalogCacheLayer:78",
+    "class TestThreadCatalogHttpEndpoints:162",
+    "class TestC091ThreadCatalogInvariant:233",
+    "def _load_real_db:262",
+    "class TestDatabaseModule:272",
+    "class TestThreadCatalogSingletons:341"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_trial.py",
+   "sha": "506af86310a8c1ad",
+   "lines": 963,
+   "symbols": [
+    "def in_memory_engine:86",
+    "def session_factory:100",
+    "def mock_settings:105",
+    "def trial_service:113",
+    "def test_cct_trial_01_second_trial_same_agent_returns_409:125",
+    "def test_different_agent_type_allowed_for_same_customer:140",
+    "def test_different_agent_version_allowed_for_same_customer:156",
+    "def test_founder_authorized_agent_version_duration_override:167",
+    "def test_cct_trial_02_status_lives_only_in_postgres:194",
+    "def test_trial_duration_is_exactly_fourteen_days:207",
+    "def test_cct_trial_02_ledger_rows_created_with_correct_units:224",
+    "def test_start_trial_creates_wallet_buckets:241",
+    "def test_start_trial_returns_correct_free_unit_caps:262",
+    "def test_start_trial_phone_not_verified_raises_422:275",
+    "def test_start_trial_missing_config_raises_422:291",
+    "def test_check_expiry_marks_status_expired:311",
+    "def test_check_expiry_idempotent_for_already_expired:326",
+    "def test_check_expiry_does_not_rewrite_converted_trial:336",
+    "def test_check_expiry_not_found_raises_404:360",
+    "def test_convert_to_paid_sets_status_converted:375",
+    "def test_convert_to_paid_grandfather_applies_within_14_days:395",
+    "def test_convert_to_paid_calls_wallet_service:406",
+    "def test_convert_to_paid_not_active_raises_409:422",
+    "def test_convert_to_paid_not_found_raises_404:437",
+    "def test_get_status_returns_active_trial:452",
+    "def test_get_status_targets_exact_trial:466",
+    "def test_get_status_targets_exact_agent_version:478",
+    "def test_get_status_returns_none_for_unknown_customer:496",
+    "def test_get_status_projects_elapsed_active_trial_as_expired:502",
+    "def _settings:531",
+    "def _scalar:539",
+    "def test_default_mode_records_the_identity_claim_with_agent_and_version:545",
+    "def test_record_mode_keeps_the_first_claim_and_does_not_block_a_second_customer:561",
+    "def test_enforce_mode_refuses_the_same_identity_for_the_same_agent_version:572",
+    "def test_enforce_mode_allows_new_versions_other_agents_and_other_identities:591",
+    "def test_off_mode_records_no_claim_and_never_blocks:604",
+    "def test_start_without_a_verified_identity_makes_no_claim_even_when_enforced:614",
+    "def test_malformed_identity_hash_is_refused_before_any_write:625",
+    "def test_claim_survives_expiry_and_conversion:637",
+    "def wallet_trial_factory:656",
+    "def _trial_balance:663",
+    "def test_shadow_mode_credits_the_trial_account_from_the_settings_fallback:673",
+    "def test_wallet_mode_credits_the_wallet_and_writes_no_legacy_bucket:687",
+    "def test_legacy_mode_makes_no_wallet_writes:706",
+    "def test_shadow_credit_failure_never_fails_the_legacy_trial:718",
+    "def test_wallet_mode_credit_failure_fails_the_start_and_commits_nothing:732",
+    "def test_unavailable_pricing_falls_back_to_settings_in_wallet_mode:745",
+    "def _make_mock_trial_service:761",
+    "def _clear_overrides:778",
+    "def test_router_post_start_returns_200:783",
+    "def test_router_forwards_identity_hash_and_refuses_a_malformed_one:804",
+    "def test_router_post_start_service_error_propagates:836",
+    "def test_router_get_status_returns_200:856",
+    "def test_router_get_status_not_found_returns_404:885",
+    "def test_router_post_convert_with_ops_token_returns_200:898",
+    "def test_router_post_convert_without_ops_token_returns_403:916",
+    "def test_router_post_expire_with_ops_token_returns_expired:932",
+    "def test_router_post_expire_without_ops_token_returns_403:952"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_trial_postgres.py",
+   "sha": "38cf83bb423b371f",
+   "lines": 159,
+   "symbols": [
+    "def postgres_trial:26",
+    "def test_trial_ledger_is_durable_and_duplicate_safe_on_postgres:72",
+    "def test_trial_allows_same_agent_type_at_a_new_version:115",
+    "def test_concurrent_same_version_trial_has_one_authoritative_winner:140"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wallet.py",
+   "sha": "168e545b1746ed58",
+   "lines": 667,
+   "symbols": [
+    "def in_memory_engine:68",
+    "def session_factory:82",
+    "def session_factory_with_billing:87",
+    "def fake_redis:115",
+    "def db_session:122",
+    "def wallet_service:128",
+    "def _seed_bucket:132",
+    "def _seed_reservation:173",
+    "def _seed_billing_profile:194",
+    "def _seed_customer:203",
+    "def _seed_contract_with_prices:212",
+    "def test_redis_cannot_create_billing_halt:244",
+    "def test_reserve_fails_closed_when_authority_state_is_missing:264",
+    "def test_production_halt_check_retains_redis_authority:292",
+    "def test_get_bucket_balance_returns_balance:307",
+    "def test_get_bucket_balance_raises_not_found:323",
+    "def test_get_bucket_balance_ignores_inactive_bucket:333",
+    "def test_get_bucket_balance_multiple_buckets_same_customer:346",
+    "def test_reserve_success_returns_bucket_reservation:367",
+    "def test_reserve_idempotency_raises_duplicate:394",
+    "def test_reserve_redis_error_fails_safe_503:414",
+    "def test_reserve_insufficient_balance_raises:435",
+    "def test_release_consumed_true_marks_reservation:459",
+    "def test_release_consumed_false_refunds_balance:481",
+    "def test_release_not_found_raises_value_error:502",
+    "def test_activate_subscription_authorized_returns_result:515",
+    "def test_activate_subscription_not_authorized_raises_403:542",
+    "def test_activate_subscription_missing_profile_raises_403:566",
+    "def test_renew_success_updates_contract:590",
+    "def test_renew_price_increase_raises_422:617",
+    "def test_renew_contract_not_found_raises_value_error:656"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wallet_entity_postgres.py",
+   "sha": "7b61e1e0f575e705",
+   "lines": 295,
+   "symbols": [
+    "def _url:23",
+    "def cursor:31",
+    "def _refused:43",
+    "def _account:56",
+    "def _lot:71",
+    "def _reservation:87",
+    "def _entry:103",
+    "def _available:117",
+    "def test_wc136_files_replay_and_leave_wbe_ownership_and_closed_grants:122",
+    "def test_duplicate_account_key_is_refused:158",
+    "def test_account_class_coherence_is_enforced:170",
+    "def test_lot_and_entry_rows_are_immutable:192",
+    "def test_entry_idempotency_key_is_unique_per_kind:207",
+    "def test_reservation_state_coherence_and_identity_are_enforced:227",
+    "def test_wallet_available_excludes_expired_lots_and_counts_reservations:260",
+    "def test_foreign_tenant_reads_nothing:285"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wallet_ledger.py",
+   "sha": "04dfb7b2eed6fa0d",
+   "lines": 287,
+   "symbols": [
+    "class _Clock:25",
+    "def env:37",
+    "def _credit:47",
+    "def _reserve:60",
+    "def _available:71",
+    "def _count:75",
+    "def test_open_account_is_idempotent_by_account_key:79",
+    "def test_open_account_refuses_incoherent_shapes:92",
+    "def test_credit_reserve_settle_release_arithmetic:104",
+    "def test_reserve_uses_lot_with_oldest_expiry_first:120",
+    "def test_insufficient_balance_and_fragmented_lots_are_refused:129",
+    "def test_exact_replays_return_stored_receipts_and_changed_replays_conflict:139",
+    "def test_release_replay_returns_stored_receipt_and_never_double_returns:172",
+    "def test_unknown_outcome_retains_the_reservation:185",
+    "def test_expiry_writes_entries_and_never_moves_value_to_another_period:196",
+    "def test_overrun_beyond_tolerance_fences_admission_until_next_credit:223",
+    "def test_reservation_pins_account_class_and_versions_for_later_operations:256",
+    "def test_other_tenants_cannot_read_or_resolve_the_wallet:270",
+    "def test_settle_requires_a_positive_actual:281"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wallet_parity.py",
+   "sha": "2826766954c609be",
+   "lines": 497,
+   "symbols": [
+    "class _Clock:60",
+    "def _ts:68",
+    "def factory:73",
+    "def _authority:80",
+    "def _allocation:90",
+    "def _reservation:118",
+    "def _set_state:157",
+    "def _count:174",
+    "def _mirror:178",
+    "def test_parity_is_zero_after_a_reserve_settle_and_release_sequence:182",
+    "def test_a_dropped_mirror_write_is_detected_and_repaired_by_a_later_sync:217",
+    "def test_a_reservation_with_no_wallet_rows_at_all_is_a_difference:242",
+    "def test_report_parity_raises_a_metric_and_a_log_line_without_raising:254",
+    "def test_a_replayed_sync_writes_each_wallet_row_exactly_once:277",
+    "def test_the_allocation_lot_is_credited_once_even_when_the_rate_changes:301",
+    "def test_a_zero_priced_component_is_skipped_and_writes_nothing:316",
+    "def test_an_unknown_allowance_reservation_is_refused:330",
+    "def test_a_trial_relationship_mirrors_to_the_trial_account_with_its_own_lot:337",
+    "def test_a_trial_grant_credited_at_trial_start_is_not_doubled_by_the_mirror:354",
+    "def test_settings_are_read_defensively:375",
+    "def _wall_period:385",
+    "def _hook_reservation:390",
+    "def _wallet_rows:397",
+    "def test_legacy_makes_zero_wallet_writes:401",
+    "def test_default_settings_without_the_mode_behave_as_legacy:411",
+    "def test_shadow_mirrors_every_operation_including_replays_exactly_once:420",
+    "def test_shadow_never_fails_the_customer_path_and_counts_the_failure:441",
+    "def test_a_failed_shadow_mirror_leaves_no_partial_wallet_rows:464",
+    "def test_wallet_mode_denies_when_the_wallet_cannot_cover_the_hold:477",
+    "def test_wallet_mode_makes_the_wallet_hold_the_authoritative_reservation:488"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wallet_private_routes.py",
+   "sha": "a8fb27d3c9c363a0",
+   "lines": 391,
+   "symbols": [
+    "def _request:32",
+    "def harness:42",
+    "def _seed:67",
+    "def _count:85",
+    "def _reserve_body:90",
+    "def _reserve:102",
+    "def test_acquisition_reserve_replays_and_names_the_exhausted_level:108",
+    "def test_the_signed_digest_is_computed_over_the_body_without_absent_fields:135",
+    "def test_simulation_reserve_uses_its_own_cap_and_the_environment:150",
+    "def test_platform_floor_is_recorded_without_a_balance_and_once_per_key:166",
+    "def test_environment_and_purpose_are_required_where_the_class_needs_them:188",
+    "def test_a_wallet_validation_error_is_unprocessable_and_not_a_conflict:197",
+    "def test_a_malformed_idempotency_key_is_refused_before_authorization:213",
+    "def test_setup_grant_route_credits_once_and_reports_no_grant_honestly:224",
+    "def _seed_setup_grant:252",
+    "def _draw_body:267",
+    "def _draw:280",
+    "def test_setup_grant_draw_reports_exhaustion_as_a_result_and_replays:286",
+    "def _settle:305",
+    "def test_settle_records_the_actual_cost_once_and_replays_with_the_same_evidence:315",
+    "def test_release_returns_the_hold_and_an_unknown_reservation_is_not_found:333",
+    "def test_settle_refuses_a_subject_that_is_not_the_reservation:353",
+    "def test_every_route_denies_a_request_without_workload_identity:365"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc107_telemetry.py",
+   "sha": "75e3d759c439e08d",
+   "lines": 196,
+   "symbols": [
+    "class RecordingSpan:17",
+    "def test_hire_bind_span_contains_only_privacy_safe_journey_values:31",
+    "def test_unknown_path_adds_no_custom_journey_values:48",
+    "def test_spend_event_carries_only_the_contract_fields:65",
+    "def test_no_personal_data_reaches_a_log_line_in_any_outcome:93",
+    "def recorded:114",
+    "def test_metrics_count_once_per_operation_and_not_on_replay:121",
+    "def test_a_denied_reserve_counts_the_class_and_reason_and_a_release_counts_no_spend:142",
+    "def test_settle_and_release_events_carry_the_relationship_of_the_account:171",
+    "def test_parity_and_margin_metrics_are_named_by_the_contract:191"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc124_billing_authority.py",
+   "sha": "05f1defe50f72d26",
+   "lines": 160,
+   "symbols": [
+    "def test_atomic_halt_replay_conflict_release_and_redis_loss:21"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc124_billing_authority_schema.py",
+   "sha": "fd52e8a8f21cb13f",
+   "lines": 217,
+   "symbols": [
+    "def test_migration_is_expand_only_and_declares_every_authority_object:30",
+    "def test_complete_principal_inventory_is_non_owner_and_nobypassrls:52",
+    "def test_cutover_ledger_is_closed_world_demo_only_and_not_executed:92",
+    "def test_migration_reapplies_and_enforces_roles_rls_and_append_only_history:139"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc124_database_target.py",
+   "sha": "68bb4d68e0823718",
+   "lines": 93,
+   "symbols": [
+    "def _load_database_module:21",
+    "def test_provisioned_url_is_pinned_to_asyncpg_without_sslmode_keyword:33",
+    "def test_tls_sslmodes_map_to_asyncpg_ssl:49",
+    "def test_unknown_sslmode_fails_closed:54",
+    "def test_non_postgres_urls_are_untouched:59",
+    "def test_the_pool_tests_connections_so_a_closed_one_is_replaced_not_served:63"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc124_migration_runner.py",
+   "sha": "114b80678bf48cc9",
+   "lines": 35,
+   "symbols": [
+    "def test_migration_runner_removes_only_outer_transaction_markers:9",
+    "def test_billing_image_contains_the_immutable_migration_set:17"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc136_component_unit_outbox_sql.py",
+   "sha": "1795b7530a2928c1",
+   "lines": 55,
+   "symbols": [
+    "def _sql:16",
+    "def test_the_outbox_is_tenant_isolated_and_idempotent_on_the_evidence_id:20",
+    "def test_the_customer_role_can_only_read_and_insert_rows_never_change_them:30",
+    "def test_the_worker_surface_is_two_owner_defined_functions_with_a_pinned_search_path:38",
+    "def test_every_statement_is_replayable:50"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc136_no_pricing_constants.py",
+   "sha": "d13d5d2c6ba99ff5",
+   "lines": 124,
+   "symbols": [
+    "def _tokens:31",
+    "def _number:35",
+    "def _target_name:43",
+    "def monetary_literals:51",
+    "def test_pricing_source_has_no_hard_coded_monetary_literals:84",
+    "def test_the_scan_covers_the_pricing_package:88",
+    "def test_the_guard_flags_hard_coded_prices_margins_rates_and_ceilings:93",
+    "def test_the_guard_ignores_structural_constants:108",
+    "def test_pricing_sql_declares_no_numeric_column_defaults:122"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc136_pricing_schema.py",
+   "sha": "0e013631ac96e45f",
+   "lines": 128,
+   "symbols": [
+    "def test_file_meets_the_idempotent_init_chain_standard:32",
+    "def test_pricing_tables_have_no_rls_and_are_closed_to_public_and_business_app:36",
+    "def test_pricing_versions_declare_the_lifecycle_constraints:46",
+    "def test_component_unit_tables_are_keyed_by_tenant:59",
+    "def test_bundle_profiles_key_replacement_is_declared_and_guarded:66",
+    "def test_owner_functions_are_security_definer_with_a_pinned_search_path:77",
+    "def test_record_pricing_event_is_not_granted_to_the_application_role:91",
+    "def test_repository_calls_only_functions_the_sql_defines:97",
+    "def test_pending_catalogue_entries_carry_no_invented_cost_and_are_not_active:105",
+    "def test_compensating_script_restores_the_old_key_and_is_not_in_the_init_chain:121"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc136_wallet_schema.py",
+   "sha": "e79d7f6c781fc1ad",
+   "lines": 86,
+   "symbols": [
+    "def test_file_meets_the_idempotent_init_chain_standard:22",
+    "def test_wbe_tables_have_no_rls_and_are_closed_to_public_and_business_app:27",
+    "def test_wallet_declares_the_four_tables_with_the_contract_constraints:36",
+    "def test_wallet_lots_and_entries_are_immutable_and_reservations_change_three_columns_only:51",
+    "def test_wallet_available_is_stable_security_invoker_and_tenant_scoped:62",
+    "def test_trial_identity_claim_key_is_hash_agent_type_and_exact_version:73",
+    "def test_platform_floor_uses_are_append_only_and_carry_no_lead_reference:80"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc170_spend_chain.py",
+   "sha": "0df253639eedcd1a",
+   "lines": 435,
+   "symbols": [
+    "class _Clock:50",
+    "class ProviderEmulator:62",
+    "class OwnerFake:71",
+    "def env:89",
+    "def _authorize:115",
+    "def _reserved:131",
+    "def test_authorization_needs_the_exact_artifact_two_evidence_ids_and_never_real_money:142",
+    "def test_authorization_replays_on_its_key_and_refuses_a_changed_request:165",
+    "def test_the_ceiling_check_and_the_hold_are_one_operation_and_a_replay_returns_the_same_hold:180",
+    "def test_unfunded_or_wrongly_funded_work_does_not_run_and_says_why:196",
+    "def test_a_refused_hold_gives_the_ceiling_back_and_a_closed_window_refuses_work:214",
+    "def test_a_charge_is_written_only_on_verified_proof_and_the_providers_figure_is_an_observation:228",
+    "def test_reconciliation_matches_within_tolerance_or_breaks_and_a_break_blocks_new_spend_until_resolved:251",
+    "def test_a_provider_figure_beyond_tolerance_is_a_discrepancy_and_a_small_one_is_within_tolerance:286",
+    "def test_opposite_differences_do_not_cancel_and_a_later_match_never_clears_a_break:305",
+    "def test_another_tenant_cannot_read_or_charge_an_item_it_does_not_own:335",
+    "def test_every_spend_route_refuses_a_caller_without_workload_identity:348",
+    "def test_evidence_the_owner_cannot_confirm_is_refused_before_anything_is_written:390",
+    "def test_a_forged_charge_proof_is_refused_and_the_hold_stays_open:403",
+    "def test_without_an_evidence_owner_nothing_is_authorized_or_charged:422"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc171_g14.py",
+   "sha": "ff3eda3270e71b40",
+   "lines": 74,
+   "symbols": [
+    "def _request:23",
+    "def test_the_meter_service_composed_at_startup_is_the_one_the_daily_scan_uses:28",
+    "def test_an_uncomposed_meter_service_is_still_an_honest_503:35",
+    "def test_the_scheduler_never_posts_to_a_double_slash_path:44",
+    "def test_the_init_chain_creates_the_audit_log_the_reconciliation_inserts_into:57",
+    "def test_the_audit_log_is_append_only_for_the_runtime_roles:68"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc172_grouped_grants.py",
+   "sha": "b6fbd1c184ca29be",
+   "lines": 46,
+   "symbols": [
+    "def test_grouped_grants_give_the_same_grants_as_the_plain_list_and_an_unlisted_caller_has_none:32",
+    "def test_an_unknown_grant_form_is_rejected:43"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc172_lifecycle_policy.py",
+   "sha": "e7121b58da089cac",
+   "lines": 70,
+   "symbols": [
+    "def _quarterly:31",
+    "def test_the_recorded_decisions_are_the_founders:35",
+    "def test_a_stored_policy_carries_the_upgrade_now_downgrade_later_rule:40",
+    "def test_a_pause_ends_at_thirty_days_or_the_period_end_whichever_is_first:47",
+    "def test_the_credit_covers_only_the_thirty_pause_days_of_a_long_period:53",
+    "def test_a_termination_ends_at_the_period_end_and_the_export_stays_ninety_days:62",
+    "def test_a_catalogue_price_change_needs_thirty_days_notice:68"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc172_money_guard.py",
+   "sha": "1b799f6799b6c05c",
+   "lines": 294,
+   "symbols": [
+    "def test_a_consistent_environment_starts:50",
+    "def test_a_live_key_outside_production_or_a_test_key_in_it_stops_the_service:66",
+    "def test_the_service_checks_the_mode_before_it_opens_the_database:74",
+    "def env:80",
+    "def _sessions:86",
+    "def _gate:96",
+    "def test_real_money_is_off_by_default_and_a_live_charge_is_refused_until_the_founder_turns_it_on:101",
+    "def test_only_a_step_up_in_production_can_turn_real_money_on_and_off_needs_none:113",
+    "def test_a_test_mode_environment_charges_without_the_gate_but_never_in_production_test_mode:132",
+    "def test_the_provider_client_creates_no_order_while_the_guard_refuses:140",
+    "def test_the_installed_guard_reads_the_gate_from_the_database:156",
+    "class _Provider:165",
+    "def _invoice:176",
+    "def _window:182",
+    "def test_matching_books_are_clean_and_leave_charges_open:187",
+    "def test_each_kind_of_difference_opens_one_discrepancy_and_blocks_new_charges:195",
+    "def test_only_the_founder_with_evidence_clears_a_discrepancy_and_a_clean_run_never_does:239",
+    "def test_an_unreadable_provider_is_never_reported_as_a_clean_run:257",
+    "def test_the_money_router_implements_exactly_the_money_controls_contract_and_its_grants:270"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc172_repairs.py",
+   "sha": "0500da74665fbe46",
+   "lines": 82,
+   "symbols": [
+    "def _response:25",
+    "def _fake_get:29",
+    "def test_a_rate_limited_listing_waits_and_then_succeeds:44",
+    "def test_a_listing_that_stays_rate_limited_fails_after_the_attempt_limit:55",
+    "def test_other_provider_errors_are_not_retried:63",
+    "def test_retry_wait_is_capped:70",
+    "def test_wallet_queries_use_only_columns_that_exist:75"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc172_tax_documents.py",
+   "sha": "7bb2551e6bb6dbf6",
+   "lines": 327,
+   "symbols": [
+    "class _Clock:31",
+    "def env:40",
+    "def _profile:53",
+    "def test_the_gstin_check_character_is_verified_and_an_incomplete_identity_is_refused:64",
+    "def test_the_tax_split_always_adds_up_to_the_paise_paid:75",
+    "def test_numbers_follow_the_indian_financial_year_in_ist:84",
+    "def test_a_payment_gets_one_numbered_invoice_with_the_gst_identity_and_a_replay_returns_it:92",
+    "def test_numbers_are_gap_free_per_series_and_restart_with_the_financial_year:111",
+    "def test_a_failed_issue_gives_its_number_back_so_no_gap_appears:123",
+    "def test_issued_numbers_are_unique_and_consecutive:138",
+    "def test_the_place_of_supply_decides_cgst_sgst_or_igst:150",
+    "def test_a_charge_with_no_known_payer_is_refused:163",
+    "def test_a_funder_needs_a_billing_profile_and_their_own_acceptance:171",
+    "def test_lines_must_sum_to_the_payment_and_a_different_amount_for_the_same_payment_conflicts:200",
+    "def test_a_credit_note_is_tied_to_its_invoice_numbered_in_its_own_series_and_never_exceeds_it:218",
+    "def test_nothing_is_issued_without_the_gst_identity:242",
+    "def test_documents_are_retrievable_by_tenant_payer_and_relationship_and_a_tenant_cannot_read_anothers:249",
+    "def test_the_sweep_issues_one_credit_note_for_a_pause_credit_and_for_a_dispatched_refund:264",
+    "def test_an_invoice_issued_before_the_hire_exists_is_found_through_the_payment_bound_to_it:307"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc176_capture_and_renewal.py",
+   "sha": "70e3829d6ea518fd",
+   "lines": 300,
+   "symbols": [
+    "class _Clock:61",
+    "def db:70",
+    "def _fake_lifecycle:82",
+    "def _rows:88",
+    "def _captured_request:93",
+    "def webhook:126",
+    "def test_a_webhook_without_a_configured_secret_never_verifies:134",
+    "def test_a_captured_event_is_recorded_completed_once_and_its_replay_is_acknowledged:141",
+    "def test_a_capture_whose_completion_failed_stays_recorded_and_the_retry_completes_it:157",
+    "class _Provider:173",
+    "def _payment:181",
+    "def test_a_payment_the_webhook_missed_is_recorded_completed_and_invoiced_once:186",
+    "def test_a_capture_that_cannot_complete_or_has_no_hire_in_time_is_marked_refund_due:212",
+    "def test_a_failed_renewal_starts_grace_once_and_a_replay_never_extends_it:238",
+    "def test_the_renewal_sweep_opens_one_order_then_starts_grace_when_it_stays_unpaid:252",
+    "def test_the_invoice_is_readable_with_the_right_tax_heads_and_escapes_the_customer_name:280"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc179_trial_chain_postgres.py",
+   "sha": "69220f6b35c619f3",
+   "lines": 303,
+   "symbols": [
+    "def _admin:57",
+    "def admin_url:68",
+    "def billing_url:78",
+    "def _production_database_module:92",
+    "def session_factory:101",
+    "def customer:110",
+    "def _client:121",
+    "def _start_body:134",
+    "def test_the_connection_is_the_real_billing_role_under_forced_row_security:146",
+    "def test_trial_start_records_the_trial_and_credits_the_wallet:158",
+    "def test_a_retry_after_a_recorded_trial_is_refused_and_the_status_resumes_it:214",
+    "def _unpoliced_writes:233",
+    "def test_the_billing_role_can_write_through_every_forced_row_security_table_it_may_write:264",
+    "def test_no_application_role_holds_a_write_grant_on_a_table_whose_row_security_has_no_policy:270"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc183_hire_publish_chain_postgres.py",
+   "sha": "924f584d0da95024",
+   "lines": 212,
+   "symbols": [
+    "def _real_module:38",
+    "def _component:62",
+    "def starter_live_body:75",
+    "class _StrictCeStub:102",
+    "class _Protobuf:116",
+    "def contracts_root:128",
+    "def ce:135",
+    "def _service:152",
+    "def _publish:163",
+    "def test_the_founder_publishes_the_starter_package_and_a_hire_price_appears:172",
+    "def test_only_the_components_the_founder_named_are_switched_on:199"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc186_customer_billing_postgres.py",
+   "sha": "92b8c6dffa8f63e8",
+   "lines": 634,
+   "symbols": [
+    "class Clock:70",
+    "class FakeProvider:78",
+    "def _package_body:94",
+    "def packages:120",
+    "def _hire:146",
+    "def _store:187",
+    "def _billing:191",
+    "def _command:195",
+    "def _rows:209",
+    "def _consequence:215",
+    "def test_a_customer_sees_only_their_own_hire_and_invoices:219",
+    "def test_a_terminate_mid_period_keeps_service_to_the_period_end_with_no_refund:243",
+    "def test_a_double_click_on_terminate_is_idempotent:271",
+    "def test_export_is_open_after_the_hire_ends_and_refused_after_90_days:291",
+    "def test_pause_credits_the_unused_days_to_the_next_invoice_and_never_the_card:315",
+    "def test_an_upgrade_is_charged_pro_rata_at_once_and_a_downgrade_waits_for_the_next_period:344",
+    "def test_a_renewal_paid_in_full_from_credit_needs_no_step:381",
+    "def test_an_unpaid_renewal_shows_the_order_then_the_grace_end_then_the_suspension:402",
+    "def test_paying_the_open_renewal_order_renews_once_and_issues_its_invoice:437",
+    "def test_a_service_failure_refund_shows_as_a_credit_note_in_the_customers_billing:470",
+    "def test_a_package_taken_off_sale_keeps_the_locked_price_on_renewal:504",
+    "def test_an_unacknowledged_price_change_notice_leaves_the_renewal_price_alone:534",
+    "def test_consequence_computation_writes_nothing:552",
+    "def _route_request:569",
+    "def _verifier:573",
+    "def test_the_private_routes_refuse_a_context_for_another_relationship:583",
+    "def test_the_signed_body_of_a_preview_is_the_canonical_request_with_absent_fields_as_null:607",
+    "def test_the_projection_the_customer_commands_against_is_stored_for_the_tenant_only:624"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc186_founder_chain_postgres.py",
+   "sha": "9cf3b1078bde7b9e",
+   "lines": 426,
+   "symbols": [
+    "class Identity:61",
+    "def identity:85",
+    "def _request:108",
+    "def _get:118",
+    "def _customer:123",
+    "def hired:152",
+    "def _row:189",
+    "def test_two_customers_each_appear_once_with_their_own_name_plan_price_and_states:194",
+    "def test_opening_one_hire_shows_only_its_own_invoices_and_events:210",
+    "def test_only_the_founder_reads_the_sales_and_money_routes:226",
+    "def test_a_seeded_discrepancy_blocks_the_next_charge_and_shows_on_the_money_page:244",
+    "def test_the_switch_cannot_go_on_here_and_going_off_needs_no_step_up_and_is_recorded:282",
+    "def test_a_failed_payment_a_grace_renewal_and_a_refund_request_each_give_one_alert_event:303",
+    "def test_closing_a_package_leaves_a_hired_customers_locked_price:339",
+    "def _submit:371",
+    "def _waiting:378",
+    "def test_a_submitted_rate_and_package_wait_oldest_first_with_age_and_clear_when_authorized_or_discarded:383"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc186_founder_routes.py",
+   "sha": "b636abdf16273f84",
+   "lines": 84,
+   "symbols": [
+    "def test_the_founder_routes_are_exactly_the_contract_and_the_grants_and_only_the_founder_reads_them:20",
+    "def test_the_payment_state_is_said_plainly:43",
+    "def test_a_renewal_is_in_grace_awaiting_payment_or_due_soon_and_an_ended_hire_is_never_chased:47",
+    "def _checklist:58",
+    "def test_the_go_live_checklist_proves_facts_and_leaves_decisions_to_the_founder:67"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc186_hire_chain_postgres.py",
+   "sha": "d9c1728e14495526",
+   "lines": 873,
+   "symbols": [
+    "def sign:91",
+    "class RazorpayStandIn:96",
+    "class Customer:164",
+    "class Environment:180",
+    "class Hire:215",
+    "def settings:393",
+    "def razorpay:420",
+    "def starter_on_sale:433",
+    "def env:452",
+    "def test_a_paid_hire_goes_from_the_starter_quote_to_an_active_subscription_with_its_first_period:471",
+    "def test_a_hundred_percent_coupon_hire_charges_nothing_and_still_activates:518",
+    "def test_the_messages_billing_exchanges_with_the_business_platform_are_the_ones_both_sides_pin:555",
+    "def test_a_declined_card_then_a_retry_on_the_same_order_pays_once_and_invoices_once:570",
+    "def test_a_confirmed_payment_is_invoiced_even_when_razorpay_never_sends_the_webhook:593",
+    "def test_a_payment_for_less_than_the_price_is_never_accepted_as_the_hire:606",
+    "def test_a_double_click_on_pay_opens_one_order_and_charges_one_payment:618",
+    "def test_a_browser_closed_after_payment_is_completed_by_the_webhook_and_resumed_without_paying_again:641",
+    "def test_a_webhook_before_the_bind_and_again_after_activation_changes_nothing:664",
+    "def test_retrying_each_step_of_the_same_payment_never_doubles_it:688",
+    "def test_two_customers_paying_at_once_never_see_or_touch_each_other:732",
+    "def test_a_payment_captured_whose_activation_fails_is_never_lost_and_activates_once_on_retry:757",
+    "def test_a_customer_who_closed_the_browser_and_pays_again_has_the_unused_first_payment_flagged_for_refund:788",
+    "def test_a_captured_payment_that_never_activates_is_marked_for_refund_and_an_activated_one_is_not:826",
+    "def test_a_paid_hire_with_a_versioned_coupon_records_what_was_paid_and_the_redemption:845"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc188_billing_profile.py",
+   "sha": "5b2bbfd518351d1e",
+   "lines": 198,
+   "symbols": [
+    "def installed:49",
+    "def session:62",
+    "def _put:67",
+    "def test_a_profile_is_saved_read_back_and_replaced_by_the_next_save:72",
+    "def test_a_profile_without_a_name_and_state_or_with_a_wrong_gstin_is_refused_and_nothing_is_stored:97",
+    "def test_a_profile_is_invisible_to_and_cannot_be_overwritten_by_another_tenant:107",
+    "def test_the_invoice_names_the_buyer_and_takes_the_place_of_supply_from_the_profile:118",
+    "def test_the_route_writes_and_reads_for_the_signed_customer_with_the_exact_body_digest:133",
+    "def test_the_route_refuses_an_incomplete_or_malformed_profile_with_a_code:171",
+    "def test_a_legal_name_is_trimmed_once_and_stays_the_same_when_checked_again:188"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc188_billing_profile_postgres.py",
+   "sha": "68425ac34912be16",
+   "lines": 141,
+   "symbols": [
+    "def _save:40",
+    "def test_the_profile_table_has_forced_row_security_with_policies_only_for_the_billing_role:49",
+    "def test_the_billing_role_saves_reads_and_replaces_a_profile_with_an_optional_address:63",
+    "def test_another_tenant_can_neither_read_nor_overwrite_the_profile:78",
+    "def test_a_write_that_names_no_tenant_or_a_different_one_is_refused_by_the_database:98",
+    "def test_the_invoice_issuer_with_no_tenant_set_still_names_the_buyer_from_the_profile:113",
+    "def test_a_gstin_with_the_right_check_character_is_accepted_for_its_own_state:134"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc212_credit_guard.py",
+   "sha": "29414815a2d613ba",
+   "lines": 128,
+   "symbols": [
+    "def facts:34",
+    "def test_an_estimate_inside_the_allowance_proceeds_with_a_range_and_the_units_left:38",
+    "def test_the_same_request_always_gets_the_same_answer_because_an_estimate_holds_nothing:46",
+    "def test_more_than_the_allowance_needs_the_owner_and_a_fenced_allocation_does_too:51",
+    "def test_a_component_without_a_valued_catalogue_entry_is_price_unknown_and_nothing_runs:66",
+    "def test_allowance_reached_offers_the_two_choices_and_never_charges:72",
+    "def test_an_estimate_request_is_closed:77",
+    "def test_the_top_up_price_is_a_quarter_of_the_hire_price_and_the_contents_are_derived_to_hold_the_floor:87",
+    "def test_a_configuration_that_cannot_hold_the_floor_is_refused:104",
+    "def test_a_credit_top_up_never_funds_ad_spend_and_ad_spend_never_buys_credit_units:109",
+    "def test_customer_funded_top_up_invoice_2_and_the_fee_stay_dormant_until_the_founder_enables_them:121"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc212_credit_guard_postgres.py",
+   "sha": "4833349663eda5e3",
+   "lines": 275,
+   "symbols": [
+    "def _url:24",
+    "def cursor:32",
+    "def test_every_unit_is_pending_with_value_zero_and_cannot_resolve_for_a_reservation:44",
+    "def test_the_places_provider_row_has_no_credential_and_no_placeholder:62",
+    "def world:78",
+    "def seed:86",
+    "def identity:127",
+    "def test_an_estimate_holds_nothing_and_an_unvalued_unit_is_price_unknown:139",
+    "def test_two_concurrent_reserves_cannot_exceed_the_allowance:167",
+    "def test_an_unused_reservation_expires_frees_its_units_and_settle_after_expiry_is_refused:186",
+    "def test_balance_reads_only_the_relationships_own_rows_and_names_no_units:224",
+    "def test_the_trigger_allows_reserved_to_expired_and_nothing_after_it:244"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_whatsapp_notifier.py",
+   "sha": "49624bdec4c7108c",
+   "lines": 275,
+   "symbols": [
+    "class TestWhatsAppNotifier:15"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_workload_credentials.py",
+   "sha": "4c02c68b7c981d61",
+   "lines": 705,
+   "symbols": [
+    "def auth_from_holder:69",
+    "def cloud:74",
+    "def accept:78",
+    "def reason_of:83",
+    "def token:89",
+    "def verify_token:125",
+    "def kid_of:131",
+    "def test_valid_bundle_builds_a_snapshot:135",
+    "def test_bundle_that_bends_a_rule_is_rejected:160",
+    "def test_expected_trust_domain_and_environment_are_exact:164",
+    "def test_tampered_signature_lower_version_and_unissued_are_rejected:170",
+    "def test_leaf_and_delegation_from_another_root_are_rejected:183",
+    "def test_revoked_and_stale_delegation_certificates_are_excluded_not_fatal:192",
+    "def test_refresher_keeps_the_previous_snapshot_on_every_failure:202",
+    "def test_hot_reload_swaps_the_delegation_key_set_without_restart:228",
+    "def test_envelope_key_must_be_active_currently_valid_chained_and_carry_the_oid:248",
+    "def test_expired_snapshot_fails_closed:290",
+    "def test_peer_validation_checks_chain_revocation_usage_and_trust_domain:310",
+    "def test_vault_url_accepts_only_https_azure_vault_hosts:328",
+    "def test_vault_url_rejects_everything_else:346",
+    "def test_key_vault_reader_uses_the_managed_identity_token_and_rest_api_7_4:351",
+    "def test_keyvault_environment_never_crashes_and_reports_the_reason:386",
+    "def test_health_reports_credential_state_and_lifespan_starts_the_refresher:418",
+    "def _probe_request:459",
+    "def test_link_probe_answers_only_a_granted_authenticated_peer:464",
+    "def _serve:480",
+    "def _connect:503",
+    "def test_listener_reloads_its_chain_in_the_same_context_and_fails_closed:521",
+    "def test_listener_refuses_to_write_keys_outside_a_tmpfs_directory:553",
+    "def test_peer_is_revalidated_per_connection_and_per_request:559",
+    "def test_first_snapshot_is_awaited_with_retries:592",
+    "class FakeChild:607",
+    "def test_supervisor_exits_non_zero_and_stops_the_other_child_when_one_dies:628",
+    "def test_supervisor_forwards_sigterm_and_exits_cleanly:639",
+    "def test_private_listener_is_supervised_only_for_cloud_delivery:648",
+    "class TestDirectoryMode:656"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_workload_identity.py",
+   "sha": "db7152e5145be6b9",
+   "lines": 122,
+   "symbols": [
+    "def context:22",
+    "def token:30",
+    "def verifier:40",
+    "def verify:46",
+    "def test_exact_wbe_binding_succeeds_and_replay_fails:54",
+    "def test_wrong_audience_route_or_method_is_denied:68",
+    "def test_cross_relationship_rebinding_is_denied:74",
+    "def test_expired_envelope_is_denied:80",
+    "def test_paid_activation_requires_exact_route_body_and_single_use_envelope:86"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc059_private_activation_server.py",
+   "sha": "fe5ac83370d9c585",
+   "lines": 87,
+   "symbols": [
+    "def lifespan:32"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc136_commercial_ddl.py",
+   "sha": "1e3a28778d5d0041",
+   "lines": 124,
+   "symbols": [
+    "def install:120"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc136_commercial_fakes.py",
+   "sha": "d9ad122a7cfee298",
+   "lines": 95,
+   "symbols": [
+    "def make_package:20",
+    "def starter:46",
+    "def pro:50",
+    "class FakePackages:54",
+    "class FakeRates:69",
+    "def policy_body:74",
+    "def policy_source:90"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc176_capture_ddl.py",
+   "sha": "fc76988bf82b3a5c",
+   "lines": 27,
+   "symbols": [
+    "def capture_ddl:8"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wc186_customer_billing_server.py",
+   "sha": "1ff1a2edcbabf17e",
+   "lines": 149,
+   "symbols": [
+    "class StubProfileStore:49",
+    "class _Transaction:64",
+    "class StubCustomerBilling:79",
+    "class StubStore:93"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/wid_cloud_fixture.py",
+   "sha": "015f3f1433eb59cc",
+   "lines": 250,
+   "symbols": [
+    "def _name:48",
+    "def _pem:52",
+    "def _key_pem:56",
+    "def key_id:60",
+    "def _ca:65",
+    "class Cloud:81",
+    "def sign:198",
+    "def text:204",
+    "class Pair:209",
+    "def build_pair:224",
+    "def new_cloud:248"
+   ]
+  }
+ ]
+}

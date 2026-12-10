@@ -1,0 +1,182 @@
+{
+ "slice": "trust-layer",
+ "code": [
+  "src/trust-layer"
+ ],
+ "tests": [
+  "tests/trust-layer"
+ ],
+ "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/trust-layer",
+ "files": [
+  {
+   "path": "src/trust-layer/ctg/__init__.py",
+   "sha": "a6c14112057998ef",
+   "lines": 26
+  },
+  {
+   "path": "src/trust-layer/ctg/exception_translator.py",
+   "sha": "e50e8bb9ccc55ad6",
+   "lines": 70,
+   "symbols": [
+    "class ExceptionTranslator:14"
+   ]
+  },
+  {
+   "path": "src/trust-layer/ctg/gateway.py",
+   "sha": "1d525b0ab7ed48f9",
+   "lines": 313,
+   "symbols": [
+    "class CEClient:30",
+    "class AuditSinkWriter:48",
+    "class _GrpcCEClient:68",
+    "class _LoggingAuditSinkWriter:113",
+    "class ConstitutionalToolGateway:150"
+   ]
+  },
+  {
+   "path": "src/trust-layer/ctg/governed_inference.py",
+   "sha": "8239b20a7a1ff264",
+   "lines": 44,
+   "symbols": [
+    "class AdmittedInferenceSocket:15",
+    "class GovernedInferenceToolGateway:21"
+   ]
+  },
+  {
+   "path": "src/trust-layer/ctg/models.py",
+   "sha": "1492d9da8e13c4f9",
+   "lines": 63,
+   "symbols": [
+    "class SessionContext:11",
+    "class MCPToolError:22",
+    "class GatewayResult:37",
+    "class ProviderConfig:46",
+    "class ConstitutionalBlockError:56"
+   ]
+  },
+  {
+   "path": "src/trust-layer/ctg/registry_client.py",
+   "sha": "7c696ac2f85d0a82",
+   "lines": 61,
+   "symbols": [
+    "class ProviderRegistryClient:18"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/exception_handler.py",
+   "sha": "1d56a424ce9825ac",
+   "lines": 43,
+   "symbols": [
+    "class _SecureExceptionMiddleware:18",
+    "def install_exception_handler:41"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/main.py",
+   "sha": "0f70f038b2a9d256",
+   "lines": 57,
+   "symbols": [
+    "def _lifespan:27",
+    "def health:51"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/models.py",
+   "sha": "4390a9a93007ac55",
+   "lines": 48,
+   "symbols": [
+    "class StoreTokenRequest:11",
+    "class TokenData:20",
+    "class TokenHealthResponse:43"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/refresh_scheduler.py",
+   "sha": "d3b6d96ed6aa8f09",
+   "lines": 158,
+   "symbols": [
+    "class RefreshScheduler:21"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/routes/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/routes/tokens.py",
+   "sha": "d864f5bd3f2c2ae8",
+   "lines": 259,
+   "symbols": [
+    "def _vault:26",
+    "def _token_path:34",
+    "def store_token:41",
+    "def retrieve_token:76",
+    "def _try_refresh:115",
+    "def _provider_refresh_url:159",
+    "def revoke_token:172",
+    "def _record_revocation_in_ce:208",
+    "def token_health:235"
+   ]
+  },
+  {
+   "path": "src/trust-layer/oauth_vault/vault_client.py",
+   "sha": "8ea2e4ee030dfa1b",
+   "lines": 84,
+   "symbols": [
+    "def _make_secret_name:20",
+    "class VaultClient:25"
+   ]
+  },
+  {
+   "path": "tests/trust-layer/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "tests/trust-layer/test_ctg.py",
+   "sha": "aac09726052740c1",
+   "lines": 640,
+   "symbols": [
+    "def _make_session_ctx:33",
+    "def _make_provider_config:45",
+    "def _make_gateway:56",
+    "def _make_ce_allow:87",
+    "def _make_ce_deny:93",
+    "def _make_audit_sink:99",
+    "def _make_executor:105",
+    "class TestCCTCtg01CeCalledFirst:115",
+    "class TestCCTCtg02TokenAbsentFromError:176",
+    "class TestCCTCtg03EvidenceRecordWritten:240",
+    "class TestCCTCtg04DenyBlocksExecution:309",
+    "class TestExceptionTranslator:360",
+    "class TestRegistryClientCache:445",
+    "class TestLoggingAuditSinkWriter:510",
+    "class TestFetchToken:532",
+    "class TestGatewayNoExecutor:623"
+   ]
+  },
+  {
+   "path": "tests/trust-layer/test_oauth_vault.py",
+   "sha": "e581ef8baef13772",
+   "lines": 628,
+   "symbols": [
+    "def _make_token_data:30",
+    "def _inject:46",
+    "def _reset:56",
+    "class TestCCTVault01TokenNotInLogs:66",
+    "class TestCCTVault02RevokeCEFirst:129",
+    "class TestCCTVault03RefreshTriggered:182",
+    "class TestCCTTokenHealth01:284",
+    "class TestVaultClientUnit:367",
+    "class TestTokensRetrievePaths:429",
+    "class TestSchedulerEdgeCases:547"
+   ]
+  }
+ ]
+}

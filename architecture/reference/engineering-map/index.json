@@ -1,0 +1,105 @@
+{
+ "schema": "waooaw.engineering-map/v1",
+ "slices": {
+  "professional-runtime": {
+   "files": 100,
+   "digest": "4b6d846eacae6a60",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
+   "code": [
+    "src/professional-runtime"
+   ],
+   "tests": [
+    "tests/professional-runtime"
+   ]
+  },
+  "digital-marketing-agent": {
+   "files": 127,
+   "digest": "f1425094fd7c6e23",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
+   "code": [
+    "src/digital-marketing-agent",
+    "src/agent-adapters"
+   ],
+   "tests": [
+    "src/digital-marketing-agent/tests"
+   ]
+  },
+  "ai-runtime": {
+   "files": 57,
+   "digest": "bcefcfe1bc51efec",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/ai-runtime",
+   "code": [
+    "src/ai-runtime"
+   ],
+   "tests": [
+    "tests/ai-runtime"
+   ]
+  },
+  "billing-engine": {
+   "files": 198,
+   "digest": "a77700f90e94f195",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
+   "code": [
+    "src/billing-engine"
+   ],
+   "tests": [
+    "tests/billing-engine"
+   ]
+  },
+  "trust-layer": {
+   "files": 17,
+   "digest": "45c5d85af6dad747",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/trust-layer",
+   "code": [
+    "src/trust-layer"
+   ],
+   "tests": [
+    "tests/trust-layer"
+   ]
+  },
+  "safe-fetch-worker": {
+   "files": 5,
+   "digest": "711b2043b0bb3432",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
+   "code": [
+    "src/safe-fetch-worker"
+   ],
+   "tests": [
+    "tests/safe-fetch-worker"
+   ]
+  },
+  "business-platform": {
+   "files": 630,
+   "digest": "14f2fd58119525d7",
+   "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
+   "code": [
+    "src/business-platform"
+   ],
+   "tests": [
+    "tests/business-platform.Tests"
+   ]
+  },
+  "postgres-init": {
+   "files": 174,
+   "digest": "37b092d63621e597",
+   "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
+   "code": [
+    "infrastructure/postgres/init"
+   ],
+   "tests": [
+    "tests/pipeline/test_wc124_init_chain_lint.py"
+   ]
+  },
+  "terraform": {
+   "files": 32,
+   "digest": "d6471dfab0cdddd5",
+   "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
+   "code": [
+    "infrastructure/terraform/phase2"
+   ],
+   "tests": [
+    "tests/pipeline/test_goal006_terraform_foundations.py"
+   ]
+  }
+ }
+}

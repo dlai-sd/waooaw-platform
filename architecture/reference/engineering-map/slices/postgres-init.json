@@ -1,0 +1,2323 @@
+{
+ "slice": "postgres-init",
+ "code": [
+  "infrastructure/postgres/init"
+ ],
+ "tests": [
+  "tests/pipeline/test_wc124_init_chain_lint.py"
+ ],
+ "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
+ "files": [
+  {
+   "path": "infrastructure/postgres/init/00-wc124-principal-bootstrap.sql",
+   "sha": "be8735aef5ba5c76",
+   "lines": 60
+  },
+  {
+   "path": "infrastructure/postgres/init/01-schemas.sql",
+   "sha": "6e24a7ac7db3b812",
+   "lines": 30
+  },
+  {
+   "path": "infrastructure/postgres/init/03-enums-and-tables.sql",
+   "sha": "3bee28defa30c603",
+   "lines": 2454,
+   "symbols": [
+    "type evidence_state",
+    "type employment_state",
+    "type execution_model_type",
+    "type skill_approval_mode",
+    "type approval_evidence_type",
+    "type digital_marketing_need_status",
+    "type digital_marketing_need_state",
+    "type dm_phase_bundle",
+    "type dm_profile_status",
+    "type approval_state",
+    "type paas_session_state",
+    "table constitutional.evidence_records",
+    "index idx_evidence_tenant_contract",
+    "index idx_evidence_action_instance",
+    "table constitutional.authority_licenses",
+    "table business.organisations",
+    "table business.employment_contracts",
+    "table business.decision_spaces",
+    "table business.approval_requests",
+    "table business.paas_sessions",
+    "index idx_paas_sessions_contract",
+    "table business.professional_templates",
+    "type skill_state",
+    "type billing_event_type",
+    "table business.professional_skills",
+    "index idx_skills_contract",
+    "table business.skill_performance_records",
+    "table business.subscription_billing_events",
+    "index idx_billing_events_contract",
+    "table professional.identities",
+    "table professional.experience_records",
+    "table professional.creative_standard_embeddings",
+    "index idx_creative_embeddings_cosine",
+    "table institutional.domain_knowledge",
+    "index idx_domain_knowledge_embedding",
+    "index idx_domain_knowledge_type",
+    "table institutional.platform_intelligence",
+    "index idx_platform_intelligence_embedding",
+    "table business.farmer_profiles",
+    "index idx_farmer_profiles_org",
+    "index idx_farmer_profiles_location",
+    "table business.agent_progressive_state",
+    "index idx_progressive_state_contract",
+    "index idx_progressive_state_season",
+    "index idx_progressive_state_embedding",
+    "table business.weather_alert_log",
+    "index idx_weather_alert_contract",
+    "index idx_weather_alert_issued",
+    "index idx_weather_alert_pmfby",
+    "table business.digital_marketing_profiles",
+    "index idx_dm_profile_org",
+    "index idx_dm_profile_status",
+    "index idx_dm_profile_domain",
+    "table business.digital_marketing_maturity_scores",
+    "index idx_dm_maturity_org",
+    "index idx_dm_maturity_date",
+    "table business.digital_marketing_needs_heatmap",
+    "index idx_dm_heatmap_org",
+    "index idx_dm_heatmap_assessment",
+    "table business.competitor_snapshots",
+    "index idx_competitor_org",
+    "index idx_competitor_name",
+    "index idx_competitor_date",
+    "table business.dm_phase_bundle_subscriptions",
+    "index idx_dm_bundle_org",
+    "index idx_dm_bundle_active",
+    "table business.skill_runtime_configurations",
+    "index idx_skill_config_contract",
+    "index idx_skill_config_mode",
+    "table business.synthetic_approval_records",
+    "index idx_synthetic_org",
+    "index idx_synthetic_skill",
+    "index idx_synthetic_override_window",
+    "table business.skill_self_governance_log",
+    "index idx_governance_log_contract",
+    "index idx_governance_log_skill_month",
+    "index idx_governance_log_escalation",
+    "table business.business_domain_taxonomy",
+    "table business.payment_transactions",
+    "index idx_payment_org",
+    "index idx_payment_contract",
+    "index idx_payment_razorpay",
+    "index idx_payment_grace",
+    "table business.gst_invoices",
+    "index idx_gst_invoice_org",
+    "index idx_gst_invoice_number",
+    "index idx_gst_invoice_period",
+    "table business.data_retention_records",
+    "index idx_retention_org",
+    "index idx_retention_expire",
+    "table institutional.agent_prompt_versions",
+    "index idx_prompt_active",
+    "index idx_prompt_tier",
+    "table institutional.agent_reasoning_traces",
+    "index idx_reasoning_contract",
+    "index idx_reasoning_skill",
+    "index idx_reasoning_confidence",
+    "index idx_reasoning_prompt",
+    "index idx_reasoning_override",
+    "table institutional.agent_capability_registry",
+    "index idx_capability_contract",
+    "index idx_capability_type",
+    "index idx_capability_status",
+    "table institutional.agent_messages",
+    "index idx_messages_to",
+    "index idx_messages_priority",
+    "table institutional.platform_operations_events",
+    "index idx_ops_events_tier",
+    "index idx_ops_events_contract",
+    "table institutional.agent_health_scores",
+    "index idx_health_contract",
+    "table business.trading_profiles",
+    "index idx_trading_profile_org",
+    "table business.trading_session_records",
+    "index idx_trading_session_contract",
+    "index idx_trading_session_date",
+    "table business.agent_strategic_state",
+    "index idx_strategic_state_org",
+    "index idx_strategic_state_contract",
+    "table business.customer_creative_fingerprints",
+    "index idx_fingerprint_org",
+    "index idx_fingerprint_voice",
+    "index idx_fingerprint_competitor",
+    "table institutional.tier3_eligibility_log",
+    "index idx_tier3_eligible",
+    "index idx_tier3_trading",
+    "table business.customer_usage_units",
+    "index idx_usage_units_org",
+    "index idx_usage_units_period",
+    "table institutional.message_classification_log",
+    "index idx_classification_org",
+    "index idx_classification_path",
+    "index idx_classification_llm",
+    "table institutional.prompt_cache_metadata",
+    "index idx_cache_prompt",
+    "index idx_cache_hits",
+    "type billing_preference_type",
+    "index idx_gst_invoice_consolidation",
+    "table business.subscription_tiers",
+    "table institutional.signal_materiality_events",
+    "index idx_signal_events_type",
+    "index idx_signal_events_urgency",
+    "table institutional.skill_gap_signals",
+    "index idx_skill_gap_agent",
+    "index idx_skill_gap_frequency",
+    "table business.agent_skill_graph",
+    "index idx_skill_graph_contract",
+    "index idx_skill_graph_embedding",
+    "type campaign_approval_mode",
+    "type campaign_status",
+    "type scr_check_result",
+    "table business.content_campaigns",
+    "index idx_campaigns_contract",
+    "index idx_campaigns_window",
+    "table business.campaign_weekly_themes",
+    "index idx_weekly_themes_campaign",
+    "type content_scr_status",
+    "table business.campaign_content_items",
+    "index idx_content_items_campaign",
+    "index idx_content_items_schedule",
+    "index idx_content_items_status",
+    "table business.scr_review_records",
+    "index idx_scr_records_item",
+    "index idx_scr_records_org",
+    "type campaign_approval_mode",
+    "type campaign_status",
+    "type scr_check_result",
+    "table business.content_campaigns",
+    "index idx_campaigns_contract",
+    "index idx_campaigns_window",
+    "table business.campaign_weekly_themes",
+    "index idx_weekly_themes_campaign",
+    "type content_scr_status",
+    "table business.campaign_content_items",
+    "index idx_content_items_campaign",
+    "index idx_content_items_schedule",
+    "index idx_content_items_status",
+    "table business.scr_review_records",
+    "index idx_scr_records_item",
+    "index idx_scr_records_org",
+    "table business.trading_session_records",
+    "index idx_trading_session_contract",
+    "index idx_trading_session_date",
+    "index idx_weather_alert_imd",
+    "table institutional.signal_bundling_log",
+    "index idx_signal_bundle_org",
+    "type ads_connection_model",
+    "table business.customer_ad_accounts",
+    "index idx_ad_accounts_org",
+    "table business.ad_spend_wallets",
+    "index idx_ad_wallets_org",
+    "type ad_spend_transaction_type",
+    "table business.ad_spend_ledger",
+    "index idx_ad_ledger_wallet",
+    "index idx_ad_ledger_org",
+    "index idx_ad_ledger_type",
+    "index idx_ad_ledger_campaign",
+    "table institutional.dma_performance_portfolio",
+    "index idx_portfolio_domain",
+    "table business.review_requests",
+    "index idx_review_requests_org",
+    "index idx_review_requests_patient",
+    "type blog_post_status",
+    "table business.blog_posts",
+    "index idx_blog_posts_org",
+    "index idx_blog_posts_published",
+    "table business.patient_reactivation_log",
+    "index idx_reactivation_org",
+    "table institutional.style_anchor_library",
+    "index idx_style_anchor_domain",
+    "type video_track",
+    "type video_brief_status",
+    "table business.video_creation_briefs",
+    "index idx_video_briefs_contract",
+    "index idx_video_briefs_campaign",
+    "type digital_twin_status",
+    "table business.digital_twins",
+    "index idx_digital_twins_org",
+    "type asset_source",
+    "type asset_type",
+    "table business.content_assets",
+    "index idx_content_assets_org",
+    "index idx_content_assets_face"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/04-rls-policies.sql",
+   "sha": "c966f8968a220d82",
+   "lines": 474,
+   "symbols": [
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy tenant_isolation",
+    "policy agent_strategic_state_tenant_isolation",
+    "policy customer_usage_units_tenant_isolation",
+    "policy creative_fingerprint_tenant_isolation",
+    "policy skill_gap_signals_tenant_isolation",
+    "policy agent_skill_graph_tenant_isolation",
+    "policy content_campaigns_tenant_isolation",
+    "policy campaign_weekly_themes_tenant_isolation",
+    "policy campaign_content_items_tenant_isolation",
+    "policy scr_review_records_tenant_isolation",
+    "policy skill_gap_signals_tenant_isolation",
+    "policy agent_skill_graph_tenant_isolation",
+    "policy content_campaigns_tenant_isolation",
+    "policy campaign_weekly_themes_tenant_isolation",
+    "policy campaign_content_items_tenant_isolation",
+    "policy scr_review_records_tenant_isolation",
+    "policy trading_session_records_tenant_isolation",
+    "policy customer_ad_accounts_tenant_isolation",
+    "policy ad_spend_wallets_tenant_isolation",
+    "policy ad_spend_ledger_tenant_isolation",
+    "policy review_requests_tenant_isolation",
+    "policy blog_posts_tenant_isolation",
+    "policy patient_reactivation_tenant_isolation",
+    "policy video_briefs_tenant_isolation",
+    "policy digital_twins_tenant_isolation",
+    "policy content_assets_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/05-append-only-rules.sql",
+   "sha": "f39f424bd733dd0c",
+   "lines": 52
+  },
+  {
+   "path": "infrastructure/postgres/init/05b-migrations.sql",
+   "sha": "f190f8683a2bb4c8",
+   "lines": 52,
+   "symbols": [
+    "index idx_weather_alert_imd",
+    "index idx_evidence_parent_request"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/06-performance-indexes.sql",
+   "sha": "624afe202bfa31fa",
+   "lines": 101,
+   "symbols": [
+    "index idx_creative_embeddings_hnsw",
+    "index idx_domain_knowledge_hnsw",
+    "index idx_platform_intelligence_hnsw",
+    "index idx_fingerprint_voice_hnsw",
+    "index idx_fingerprint_competitor_hnsw",
+    "index idx_skill_graph_hnsw",
+    "index idx_evidence_org_time",
+    "index idx_paas_active",
+    "index idx_content_scr_pending"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/07-agent-prompts.sql",
+   "sha": "a306d8ecb102cc67",
+   "lines": 246,
+   "symbols": [
+    "type agent_type",
+    "type simulation_grade",
+    "type prompt_model_tier",
+    "table professional.agent_prompts",
+    "index idx_agent_prompts_active_lookup",
+    "index idx_agent_prompts_version_history",
+    "index idx_agent_prompts_sha",
+    "table professional.improvement_proposals",
+    "index idx_improvement_proposals_pending",
+    "index idx_improvement_proposals_by_agent",
+    "table professional.trust_ledger",
+    "index idx_trust_ledger_customer_current"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/08-provider-performance.sql",
+   "sha": "cb64e6b2220c8244",
+   "lines": 278,
+   "symbols": [
+    "type llm_provider",
+    "type llm_dispatch_outcome",
+    "table institutional.provider_dispatch_events",
+    "table institutional.provider_dispatch_events_2026_07",
+    "table institutional.provider_dispatch_events_2026_08",
+    "index idx_pde_provider_recent",
+    "index idx_pde_agent_skill_recent",
+    "index idx_pde_language_provider",
+    "table institutional.provider_circuit_breaker",
+    "table institutional.quality_metrics",
+    "index idx_quality_metrics_env_recent",
+    "index idx_quality_metrics_needs_improvement"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/09-mcp-registry.sql",
+   "sha": "90cd566d0d388a60",
+   "lines": 430,
+   "symbols": [
+    "type mcp_credential_type",
+    "type mcp_status",
+    "type mcp_isolation",
+    "table institutional.mcp_registry",
+    "table institutional.domain_capability_map",
+    "table institutional.customer_mcp_status",
+    "index idx_customer_mcp_pending",
+    "index idx_customer_mcp_idle",
+    "table institutional.mcp_health_check_log",
+    "table institutional.mcp_health_check_log_2026_07",
+    "table institutional.mcp_health_check_log_2026_08",
+    "index idx_health_log_recent_failures",
+    "index idx_health_log_customer_mcp",
+    "table institutional.mcp_reconciliation_log",
+    "view institutional.mcp_sla_breaches"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/10-goal-orchestrator-performance.sql",
+   "sha": "a95fbea092eeab09",
+   "lines": 90,
+   "symbols": [
+    "table institutional.goal_orchestrator_performance",
+    "index idx_go_perf_inst_type",
+    "index idx_go_perf_goal",
+    "index idx_go_perf_recorded",
+    "function institutional.refresh_go_routing_scores"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/10-reseller-agency.sql",
+   "sha": "dd7ad5493af91b07",
+   "lines": 264,
+   "symbols": [
+    "table business.reseller_profiles",
+    "table business.reseller_plans",
+    "table business.agency_staff",
+    "index idx_agency_staff_reseller",
+    "table business.agency_dashboard_snapshot",
+    "table business.client_delivery_score",
+    "index idx_client_delivery_score_reseller",
+    "table business.customer_locations",
+    "index idx_customer_locations_customer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/11-platform-registry.sql",
+   "sha": "07beeddba6bf4964",
+   "lines": 124,
+   "symbols": [
+    "table institutional.platform_signal_schemas",
+    "table institutional.platform_components",
+    "index idx_signal_schemas_component",
+    "index idx_platform_components_status"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/12-billing-engine.sql",
+   "sha": "d00063ee9ab7a313",
+   "lines": 462,
+   "symbols": [
+    "table institutional.thread_catalog",
+    "table institutional.bundle_profiles",
+    "index idx_bundle_profiles_active",
+    "table institutional.billing_profiles",
+    "table business.customer_wallets",
+    "index idx_wallet_org",
+    "index idx_wallet_parent",
+    "table business.wallet_buckets",
+    "index idx_bucket_wallet",
+    "index idx_bucket_period",
+    "policy wallet_buckets_tenant_isolation",
+    "table business.bucket_reservations",
+    "index idx_reservation_bucket",
+    "index idx_reservation_expires",
+    "table business.topup_orders",
+    "index idx_topup_org",
+    "table business.pacing_preferences",
+    "table business.price_change_notices",
+    "table institutional.pricing_floor_log",
+    "table institutional.provider_accounts",
+    "table institutional.platform_cost_ledger",
+    "index idx_cost_ledger_period",
+    "index idx_cost_ledger_customer",
+    "table institutional.meter_alert_log",
+    "index idx_alert_log_customer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/13-customer-acquisition.sql",
+   "sha": "79829fe29f7c3118",
+   "lines": 109,
+   "symbols": [
+    "table business.trial_allocations",
+    "index idx_trial_customer_status",
+    "table business.agent_trial_policies",
+    "table business.trial_free_unit_ledger",
+    "table business.coupon_codes",
+    "index idx_coupon_active_code",
+    "table business.referral_records",
+    "index idx_referral_referrer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/14-audit-sink.sql",
+   "sha": "5b5f75f560c14c28",
+   "lines": 56,
+   "symbols": [
+    "table audit_sink.evidence_records",
+    "index idx_audit_sink_tenant",
+    "index idx_audit_sink_recorded_at",
+    "policy evidence_insert_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/15-payload-store.sql",
+   "sha": "b0642692c80e8aa7",
+   "lines": 25,
+   "symbols": [
+    "table payload_store.operational_payloads",
+    "index idx_payloads_agent_instance",
+    "index idx_payloads_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/16-provider-registry.sql",
+   "sha": "7e252ae22652942b",
+   "lines": 85,
+   "symbols": [
+    "table business.provider_configs",
+    "index idx_provider_configs_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/17-skill-catalog.sql",
+   "sha": "a8c5ce7e6ed45e15",
+   "lines": 76,
+   "symbols": [
+    "table business.skills",
+    "index idx_skills_status",
+    "index idx_skills_id_version",
+    "policy skills_read_published"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/18-wbe-s7-payment.sql",
+   "sha": "723c887146366a46",
+   "lines": 30,
+   "symbols": [
+    "table business.payment_intents",
+    "index idx_payment_intents_customer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/19-ae01-employment-relationship.sql",
+   "sha": "2446a371c9dbf1f2",
+   "lines": 196,
+   "symbols": [
+    "table business.employment_relationships",
+    "table business.relationship_participants",
+    "table business.relationship_state_history",
+    "table business.relationship_idempotency",
+    "index idx_employment_relationships_tenant_relationship",
+    "index idx_employment_relationships_participant_professional",
+    "index idx_relationship_state_history_timeline",
+    "index idx_relationship_state_history_correlation",
+    "function business.reject_relationship_history_mutation",
+    "trigger relationship_state_history_no_update",
+    "trigger relationship_state_history_no_delete",
+    "policy employment_relationships_tenant_isolation",
+    "policy relationship_participants_tenant_isolation",
+    "policy relationship_state_history_tenant_isolation",
+    "policy relationship_idempotency_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/20-identity-boundary.sql",
+   "sha": "0c7b0140ced2382c",
+   "lines": 141,
+   "symbols": [
+    "table identity.registrations",
+    "index registrations_actor_subject_idx",
+    "index registrations_state_idx",
+    "table identity.registration_events",
+    "index registration_events_reg_idx",
+    "table identity.verification_challenges",
+    "index verification_challenges_reg_idx",
+    "index verification_challenges_actor_idx",
+    "table identity.account_links",
+    "index account_links_actor_tenant_idx",
+    "policy account_links_tenant_isolation",
+    "table identity.idempotency_ledger"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/20b-ae01-context-configuration.sql",
+   "sha": "6a4af07d253ee9ea",
+   "lines": 250,
+   "symbols": [
+    "table payload_store.relationship_context_payloads",
+    "table business.context_confirmation_events",
+    "table business.relationship_goals",
+    "table business.relationship_skill_configuration",
+    "table business.decision_space_snapshots",
+    "table business.relationship_trial_bindings",
+    "index idx_relationship_context_active",
+    "index idx_context_confirmation_timeline",
+    "index idx_relationship_goals",
+    "index idx_relationship_skill_configuration",
+    "index idx_relationship_trial_bindings_status",
+    "function business.reject_ae01_append_only_mutation",
+    "trigger context_confirmation_events_no_update",
+    "trigger context_confirmation_events_no_delete",
+    "trigger decision_space_snapshots_no_update",
+    "trigger decision_space_snapshots_no_delete",
+    "policy relationship_context_payloads_tenant_isolation",
+    "policy context_confirmation_events_tenant_isolation",
+    "policy relationship_goals_tenant_isolation",
+    "policy relationship_skill_configuration_tenant_isolation",
+    "policy decision_space_snapshots_tenant_isolation",
+    "policy relationship_trial_bindings_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/20c-ae01-whatsapp-journey.sql",
+   "sha": "e01fe3b0085e3196",
+   "lines": 63,
+   "symbols": [
+    "table business.whatsapp_journey_contacts",
+    "table business.whatsapp_message_receipts",
+    "index idx_whatsapp_contacts_phone_hmac",
+    "index idx_whatsapp_receipts_tenant_time",
+    "index idx_whatsapp_receipts_expiry",
+    "function business.reject_unexpired_whatsapp_receipt_delete",
+    "trigger whatsapp_message_receipts_no_update",
+    "trigger whatsapp_message_receipts_no_delete"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/21-conversation-core.sql",
+   "sha": "94d7ea119df76390",
+   "lines": 202,
+   "symbols": [
+    "table business.conversations",
+    "table business.conversation_messages",
+    "table business.conversation_executions",
+    "table business.conversation_idempotency_outcomes",
+    "table business.conversation_read_positions",
+    "table business.conversation_events",
+    "index idx_conversation_messages_timeline",
+    "index idx_conversation_events_replay",
+    "index idx_conversation_idempotency_lookup",
+    "policy conversations_tenant_isolation",
+    "policy conversation_messages_tenant_isolation",
+    "policy conversation_executions_tenant_isolation",
+    "policy conversation_idempotency_tenant_isolation",
+    "policy conversation_read_positions_tenant_isolation",
+    "policy conversation_events_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/21b-ae01-contract-activation.sql",
+   "sha": "e3c4fff953a4e833",
+   "lines": 238,
+   "symbols": [
+    "table business.employment_contract_versions",
+    "table business.contract_acceptances",
+    "table business.activation_intents",
+    "index idx_employment_contract_versions_relationship",
+    "index idx_contract_acceptances_relationship",
+    "index idx_activation_intents_status",
+    "index idx_activation_intents_request_hash",
+    "function business.reject_contract_record_mutation",
+    "trigger employment_contract_versions_no_update",
+    "trigger employment_contract_versions_no_delete",
+    "trigger contract_acceptances_no_update",
+    "trigger contract_acceptances_no_delete",
+    "function business.guard_activation_intent_update",
+    "trigger activation_intents_guard_update",
+    "trigger activation_intents_no_delete",
+    "policy employment_contract_versions_tenant_isolation",
+    "policy contract_acceptances_tenant_isolation",
+    "policy activation_intents_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/21c-ae01-paid-activation-ordering.sql",
+   "sha": "feb32e226856ba23",
+   "lines": 64,
+   "symbols": [
+    "table business.paid_subscriptions"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/22-ae01-continuity-evidence.sql",
+   "sha": "5175360cbf3619c0",
+   "lines": 471,
+   "symbols": [
+    "table business.relationship_evidence_exports",
+    "policy relationship_evidence_exports_tenant_isolation",
+    "table business.channel_bindings",
+    "index channel_bindings_relationship_status_idx",
+    "index channel_bindings_conversation_idx",
+    "policy channel_bindings_tenant_isolation",
+    "function business.channel_binding_transition_guard",
+    "trigger channel_binding_transition",
+    "table business.continuity_checkpoints",
+    "index continuity_checkpoints_sequence_idx",
+    "index continuity_checkpoints_status_idx",
+    "index continuity_checkpoints_target_binding_idx",
+    "policy continuity_checkpoints_tenant_isolation",
+    "function business.continuity_checkpoint_transition_guard",
+    "trigger continuity_checkpoint_transition",
+    "table business.delivery_acknowledgements",
+    "index delivery_acknowledgements_timeline_idx",
+    "index delivery_acknowledgements_checkpoint_idx",
+    "index delivery_acknowledgements_message_idx",
+    "policy delivery_acknowledgements_tenant_isolation",
+    "function business.delivery_acknowledgements_append_only",
+    "trigger delivery_acknowledgements_no_update",
+    "table business.channel_message_deduplication",
+    "index channel_message_dedup_timeline_idx",
+    "index channel_message_dedup_provider_idx",
+    "index channel_message_dedup_expiry_idx",
+    "policy channel_message_deduplication_tenant_isolation",
+    "function business.channel_message_dedup_transition_guard",
+    "trigger channel_message_dedup_transition"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/23-voice-contributions.sql",
+   "sha": "b716a9dc7387f521",
+   "lines": 157,
+   "symbols": [
+    "table business.voice_contribution_sessions",
+    "table business.voice_audio_payloads",
+    "table business.voice_transcript_versions",
+    "table business.voice_idempotency_outcomes",
+    "table business.voice_erasure_tombstones",
+    "policy voice_sessions_tenant_isolation",
+    "policy voice_audio_tenant_isolation",
+    "policy voice_transcripts_tenant_isolation",
+    "policy voice_idempotency_tenant_isolation",
+    "policy voice_erasure_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/24-offerability-decision.sql",
+   "sha": "f661325b51c464a6",
+   "lines": 50,
+   "symbols": [
+    "table business.offerability_decisions",
+    "index ix_offerability_current",
+    "policy offerability_tenant_isolation",
+    "function business.reject_offerability_mutation",
+    "trigger offerability_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/25-agent-admission.sql",
+   "sha": "5fbabcc7f0ee51af",
+   "lines": 272,
+   "symbols": [
+    "table business.agent_admissions",
+    "table business.agent_admission_revisions",
+    "table business.agent_admission_validations",
+    "table business.agent_admission_findings",
+    "table business.agent_admission_assertions",
+    "table business.agent_admission_transitions",
+    "table business.agent_admission_idempotency",
+    "table business.agent_admission_outbox",
+    "index ix_agent_admissions_offerable",
+    "index ix_agent_admission_assertions_current",
+    "index ix_agent_admission_outbox_pending",
+    "function business.get_offerable_professional_versions",
+    "function business.reject_agent_admission_lineage_mutation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/26-customer-portal-identity.sql",
+   "sha": "87dc4fabf2b82616",
+   "lines": 29,
+   "symbols": [
+    "table identity.customer_portal_preferences",
+    "policy customer_portal_preferences_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/27-customer-portal-relationship.sql",
+   "sha": "764c5a0f8962e95e",
+   "lines": 28,
+   "symbols": [
+    "table business.relationship_onboard_preferences",
+    "policy relationship_onboard_preferences_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/28-customer-portal-alerts.sql",
+   "sha": "3721c6193f2a56ac",
+   "lines": 44,
+   "symbols": [
+    "table business.customer_alerts",
+    "index customer_alerts_tenant_order_idx",
+    "table business.customer_alert_idempotency",
+    "policy customer_alerts_tenant_isolation",
+    "policy customer_alert_idempotency_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/29-customer-workspace-provisioning.sql",
+   "sha": "f356e82898fa5d24",
+   "lines": 488,
+   "symbols": [
+    "index registrations_actor_pair_idx",
+    "index registrations_origin_idx",
+    "table identity.accounts",
+    "table identity.login_methods",
+    "index login_methods_account_idx",
+    "table identity.actor_bindings",
+    "index actor_bindings_login_account_idx",
+    "index actor_bindings_account_idx",
+    "table identity.memberships",
+    "index memberships_tenant_idx",
+    "index registrations_binding_idx",
+    "index idempotency_registration_idx",
+    "index events_actor_idx",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy actor_scope",
+    "policy resolver_actor_scope",
+    "policy bp_select",
+    "policy bp_insert",
+    "policy bp_identity_boundary",
+    "policy service_tenant_boundary",
+    "function identity.resolve_customer_membership",
+    "function identity.guard_registration_identity",
+    "trigger guard_registration_identity",
+    "function identity.is_active_managed_organisation",
+    "function identity.assert_completed_cohort"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/30-relationship-goal-decisions.sql",
+   "sha": "2fb1f19baa8a51be",
+   "lines": 83,
+   "symbols": [
+    "table business.relationship_goal_decisions",
+    "index idx_relationship_goal_decisions_timeline",
+    "function business.reject_relationship_goal_decision_mutation",
+    "trigger relationship_goal_decisions_no_update",
+    "trigger relationship_goal_decisions_no_delete",
+    "policy relationship_goal_decisions_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/31-agent-instance-binding.sql",
+   "sha": "7d3f52f345392374",
+   "lines": 108,
+   "symbols": [
+    "function business.validate_agent_instance_binding",
+    "trigger employment_relationships_agent_instance_immutable",
+    "function business.is_active_professional_admission"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/32-relationship-skill-decisions.sql",
+   "sha": "ae679193f11ff497",
+   "lines": 86,
+   "symbols": [
+    "table business.relationship_skill_decisions",
+    "index idx_relationship_skill_decisions_timeline",
+    "function business.reject_relationship_skill_decision_mutation",
+    "trigger relationship_skill_decisions_no_update",
+    "trigger relationship_skill_decisions_no_delete",
+    "policy relationship_skill_decisions_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/32-wc091-identity-match-key-ring.sql",
+   "sha": "8135f63d1279f7ee",
+   "lines": 29
+  },
+  {
+   "path": "infrastructure/postgres/init/33-wc095-relationship-checkout.sql",
+   "sha": "be452e1ecea0e16b",
+   "lines": 100,
+   "symbols": [
+    "table business.relationship_checkout_intents",
+    "index idx_relationship_checkout_intents_relationship",
+    "function business.guard_relationship_checkout_intent_update",
+    "trigger relationship_checkout_intents_guard_update",
+    "trigger relationship_checkout_intents_no_delete",
+    "policy relationship_checkout_intents_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/34-wc095-zero-price-outcomes.sql",
+   "sha": "e1fdb4e205cb9c5a",
+   "lines": 123,
+   "symbols": [
+    "table business.zero_price_commercial_outcomes",
+    "function business.protect_zero_price_commercial_outcome",
+    "trigger protect_zero_price_commercial_outcome"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/35-wc096-portal-interactions.sql",
+   "sha": "9525f30d622c86b6",
+   "lines": 79,
+   "symbols": [
+    "table business.portal_interaction_contexts",
+    "table business.portal_interaction_messages",
+    "table business.portal_interaction_idempotency_outcomes",
+    "index idx_portal_interaction_timeline",
+    "policy portal_interaction_contexts_tenant_isolation",
+    "policy portal_interaction_messages_tenant_isolation",
+    "policy portal_interaction_idempotency_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/36-wc095-operational-mandates.sql",
+   "sha": "30ef9b29c3b03836",
+   "lines": 100,
+   "symbols": [
+    "table business.agent_skill_runtime_bindings",
+    "table business.operational_mandate_snapshots",
+    "function business.reject_wc095_immutable_mutation",
+    "trigger agent_skill_runtime_bindings_no_update",
+    "trigger agent_skill_runtime_bindings_no_delete",
+    "trigger operational_mandate_snapshots_no_update",
+    "trigger operational_mandate_snapshots_no_delete",
+    "policy agent_skill_runtime_bindings_tenant_isolation",
+    "policy operational_mandate_snapshots_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/36-wc120-conversation-whatsapp.sql",
+   "sha": "3e1723de2d4db8df",
+   "lines": 398,
+   "symbols": [
+    "table business.conversation_outbox",
+    "table business.provider_event_claims",
+    "table business.relationship_emergency_stop_latches",
+    "table business.conversation_context_observations",
+    "table business.conversation_context_summaries",
+    "table business.conversation_delivery_observations",
+    "table business.conversation_data_right_requests",
+    "table business.whatsapp_media",
+    "table business.conversation_migration_watermarks",
+    "table business.conversation_operational_signals",
+    "policy conversation_outbox_tenant_isolation",
+    "policy conversation_context_observations_tenant_isolation",
+    "policy conversation_context_summaries_tenant_isolation",
+    "policy conversation_delivery_observations_tenant_isolation",
+    "policy conversation_data_right_requests_tenant_isolation",
+    "policy whatsapp_media_tenant_isolation",
+    "policy relationship_emergency_stop_latches_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/37-wc095-performance-review-windows.sql",
+   "sha": "f5bdc35a5871bef8",
+   "lines": 146,
+   "symbols": [
+    "table business.performance_review_windows",
+    "index ix_performance_review_period",
+    "table business.performance_review_responses",
+    "index ix_performance_review_response_period",
+    "function business.reject_wc095_immutable_mutation",
+    "trigger performance_review_windows_no_update",
+    "trigger performance_review_responses_no_update",
+    "trigger performance_review_responses_no_delete",
+    "trigger performance_review_windows_no_delete",
+    "policy performance_review_windows_tenant_isolation",
+    "policy performance_review_responses_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/38-identity-security-events.sql",
+   "sha": "fbe990b97563725c",
+   "lines": 128,
+   "symbols": [
+    "table institutional.identity_security_events",
+    "index identity_security_events_correlation_idx",
+    "index identity_security_events_actor_idx",
+    "table institutional.identity_security_event_legal_holds",
+    "view institutional.identity_security_event_key_retirement",
+    "function institutional.reject_identity_security_event_mutation",
+    "trigger identity_security_events_no_update_delete",
+    "trigger identity_security_events_no_truncate",
+    "trigger identity_security_event_holds_no_update_delete",
+    "trigger identity_security_event_holds_no_truncate"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/39-identity-sessions.sql",
+   "sha": "e3784c638ac717e6",
+   "lines": 55,
+   "symbols": [
+    "table business.identity_session_generations",
+    "table business.identity_sessions",
+    "index identity_sessions_account_active_idx",
+    "policy identity_sessions_account_isolation",
+    "policy identity_session_generations_account_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/40-identity-account-link-evidence.sql",
+   "sha": "96443e987c98d373",
+   "lines": 15
+  },
+  {
+   "path": "infrastructure/postgres/init/41-relationship-acquisition-mode.sql",
+   "sha": "c77eddcd9393d64e",
+   "lines": 44
+  },
+  {
+   "path": "infrastructure/postgres/init/43-demo-coupon.sql",
+   "sha": "82a4eb3775f14e93",
+   "lines": 47,
+   "symbols": [
+    "function business.protect_zero_price_commercial_outcome"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/44-razorpay-checkout-orders.sql",
+   "sha": "efa14bf9445626d4",
+   "lines": 21,
+   "symbols": [
+    "table business.razorpay_checkout_orders"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/45-pre-hire-checkout-orders.sql",
+   "sha": "919ff4e4d5318141",
+   "lines": 41,
+   "symbols": [
+    "table business.pre_hire_checkout_orders",
+    "index idx_pre_hire_checkout_customer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/46-my-agents-selection-flash.sql",
+   "sha": "7bf68a19a530fcaf",
+   "lines": 27,
+   "symbols": [
+    "table business.my_agents_selection_flash",
+    "index idx_my_agents_selection_flash_active"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/47-identity-verification-permissions.sql",
+   "sha": "5df9e0ed68492b44",
+   "lines": 19
+  },
+  {
+   "path": "infrastructure/postgres/init/48-wc112-trial-agent-version.sql",
+   "sha": "cb29df96df6b36ef",
+   "lines": 81,
+   "symbols": [
+    "table business.agent_trial_policies"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/49-wc112-acquisition-intents.sql",
+   "sha": "69fa71fea022e684",
+   "lines": 55,
+   "symbols": [
+    "table business.acquisition_intents",
+    "index idx_acquisition_intents_tenant_participant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/50-wc112-coupon-reservations.sql",
+   "sha": "ec86b590bd5c2d5a",
+   "lines": 41,
+   "symbols": [
+    "table business.coupon_reservations",
+    "index idx_coupon_reservations_capacity"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/51-wc112-acquisition-contract-transfer.sql",
+   "sha": "a07e59aebabfc472",
+   "lines": 35
+  },
+  {
+   "path": "infrastructure/postgres/init/52-wc112-acquisition-correlation.sql",
+   "sha": "b1daa70341aca3d5",
+   "lines": 16,
+   "symbols": [
+    "index idx_pre_hire_checkout_correlation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/53-wc115-conversational-employment.sql",
+   "sha": "ce5c4844c85e44e8",
+   "lines": 536,
+   "symbols": [
+    "table business.employment_protocol_gates",
+    "table business.employment_workspace_versions",
+    "table business.employment_plan_versions",
+    "table business.employment_workspace_projection_content",
+    "table business.employment_projection_erasure_tombstones",
+    "table business.employment_owner_contexts",
+    "table business.employment_commands",
+    "table business.employment_command_events",
+    "table business.employment_compatibility_scans",
+    "table business.employment_outbox",
+    "table business.employment_inbox",
+    "table professional.employment_execution_records",
+    "table ai_runtime.employment_patch_proposals",
+    "table ai_runtime.employment_patch_proposal_events",
+    "table ai_runtime.employment_patch_transient_content",
+    "table billing.employment_eligibility_versions",
+    "table domain_adapter.employment_interface_manifests",
+    "table domain_adapter.employment_assessments",
+    "index idx_employment_outbox_delivery",
+    "index idx_professional_employment_reconciliation",
+    "index idx_air_employment_transient_expiry",
+    "function prevent_wc115_append_only_mutation",
+    "policy employment_workspace_tenant_isolation",
+    "policy employment_plan_tenant_isolation",
+    "policy employment_workspace_projection_content_tenant_isolation",
+    "policy employment_projection_erasure_tombstone_tenant_isolation",
+    "policy employment_owner_context_tenant_isolation",
+    "policy employment_command_tenant_isolation",
+    "policy employment_command_event_tenant_isolation",
+    "policy employment_scan_tenant_isolation",
+    "policy employment_outbox_tenant_isolation",
+    "policy employment_inbox_tenant_isolation",
+    "policy professional_employment_tenant_isolation",
+    "policy air_employment_tenant_isolation",
+    "policy air_employment_event_tenant_isolation",
+    "policy air_employment_transient_tenant_isolation",
+    "policy billing_employment_tenant_isolation",
+    "policy domain_adapter_manifest_tenant_isolation",
+    "policy domain_adapter_assessment_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/54-wc121-customer-engagement-workspace.sql",
+   "sha": "ef827851dfb3f47c",
+   "lines": 101,
+   "symbols": [
+    "table business.customer_engagement_admission_operations",
+    "policy tenant_isolation_customer_engagement_admission_operations"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/55-wc123-web-session.sql",
+   "sha": "b4ae8ed5bfa8dc89",
+   "lines": 1099,
+   "symbols": [
+    "table web_session.user_generations",
+    "table web_session.session_families",
+    "table web_session.session_handles",
+    "index session_handles_family_idx",
+    "table web_session.oidc_transactions",
+    "table web_session.logout_replays",
+    "policy user_generations_operations_only",
+    "policy session_families_operations_only",
+    "policy session_handles_operations_only",
+    "policy oidc_transactions_operations_only",
+    "policy logout_replays_operations_only",
+    "function web_session.lookup_session",
+    "function web_session.create_session",
+    "function web_session.create_oidc_transaction",
+    "function web_session.consume_oidc_transaction",
+    "function web_session.record_logout_replay",
+    "function web_session.rotate_handle",
+    "function web_session.acquire_refresh_lease",
+    "function web_session.complete_refresh",
+    "function web_session.revoke_family",
+    "function web_session.revoke_all",
+    "function web_session.expire_sessions",
+    "function web_session.list_sessions",
+    "function web_session.revoke_one",
+    "function web_session.schema_ready",
+    "function web_session.key_version_usage",
+    "function web_session.cleanup_retained",
+    "function web_session.sanitize_restored_sessions",
+    "function web_session.apply_backchannel_logout"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/56-wc123-current-membership.sql",
+   "sha": "412858c0c49d2412",
+   "lines": 143,
+   "symbols": [
+    "policy resolver_actor_scope",
+    "function identity.list_customer_memberships",
+    "function identity.resolve_customer_membership"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/57-wc123-identity-lifecycle.sql",
+   "sha": "9d5456d5d89bac17",
+   "lines": 213,
+   "symbols": [
+    "table identity.lifecycle_operations",
+    "table identity.provider_link_projections",
+    "index lifecycle_operations_actor_state_idx",
+    "index provider_link_projections_user_state_idx",
+    "policy actor_scope",
+    "policy actor_scope",
+    "function identity.lifecycle_history_is_immutable",
+    "trigger lifecycle_operations_immutable",
+    "function identity.provider_link_key_is_immutable",
+    "trigger provider_link_projections_immutable",
+    "function identity.lifecycle_history_delete_denied",
+    "trigger lifecycle_operations_delete_denied",
+    "trigger provider_link_projections_delete_denied"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/58-wc123-portal-preference-permissions.sql",
+   "sha": "532f9f1b3079b1c8",
+   "lines": 5
+  },
+  {
+   "path": "infrastructure/postgres/init/59-wc124-billing-authority.sql",
+   "sha": "7482e523741ed630",
+   "lines": 349,
+   "symbols": [
+    "function billing.reject_authority_history_mutation",
+    "table billing.integrity_states",
+    "table billing.integrity_events",
+    "table billing.reconciliation_executions",
+    "table billing.reconciliation_outcomes",
+    "table billing.discrepancy_evidence",
+    "table billing.audit_results",
+    "table billing.audit_projections"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/60-wc124-principal-handoff.sql",
+   "sha": "f284de93364a1061",
+   "lines": 269
+  },
+  {
+   "path": "infrastructure/postgres/init/61-wc120-whatsapp-traffic-reservations.sql",
+   "sha": "e06b750ee3fed043",
+   "lines": 61,
+   "symbols": [
+    "table business.whatsapp_traffic_reservations",
+    "index idx_whatsapp_traffic_reservations_window",
+    "policy whatsapp_traffic_reservations_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/67-wc133-phone-onboarding.sql",
+   "sha": "a29fb8e750d9af17",
+   "lines": 79,
+   "symbols": [
+    "table identity.phone_onboarding",
+    "policy phone_onboarding_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/68-wc134-whatsapp-participant-isolation.sql",
+   "sha": "cb7aed575bf30cc4",
+   "lines": 111,
+   "symbols": [
+    "trigger whatsapp_message_receipts_no_update",
+    "table business.whatsapp_guest_sessions",
+    "policy whatsapp_guest_sessions_tenant_isolation",
+    "index idx_whatsapp_journey_contacts_tenant_id"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/69-wc134-whatsapp-guest-traffic-budget.sql",
+   "sha": "1c68a120cb22f95d",
+   "lines": 40,
+   "symbols": [
+    "table business.whatsapp_guest_traffic_events",
+    "index idx_whatsapp_guest_traffic_binding_window",
+    "index idx_whatsapp_guest_traffic_session_day",
+    "policy whatsapp_guest_traffic_events_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/70-wc134-whatsapp-reply-cost-policy.sql",
+   "sha": "82b8f359bacb533d",
+   "lines": 34
+  },
+  {
+   "path": "infrastructure/postgres/init/71-wc134-whatsapp-session-limit-notice.sql",
+   "sha": "9723b97e91caf529",
+   "lines": 43
+  },
+  {
+   "path": "infrastructure/postgres/init/72-wc134-whatsapp-guest-service-consent.sql",
+   "sha": "3a7297522cd37aa6",
+   "lines": 49
+  },
+  {
+   "path": "infrastructure/postgres/init/73-wc134-required-verified-whatsapp-registration.sql",
+   "sha": "7b3b815d2d98f287",
+   "lines": 76
+  },
+  {
+   "path": "infrastructure/postgres/init/74-wc134-whatsapp-registration-recognition.sql",
+   "sha": "d48dcf0d4ff8baf3",
+   "lines": 128,
+   "symbols": [
+    "policy whatsapp_verified_registration_recognition",
+    "policy whatsapp_verified_proof_recognition",
+    "function identity.has_verified_whatsapp_registration"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/75-wc134-whatsapp-account-link-confirmation.sql",
+   "sha": "2da9374b22d6cccf",
+   "lines": 61
+  },
+  {
+   "path": "infrastructure/postgres/init/76-wc134-whatsapp-relationship-destinations.sql",
+   "sha": "d420ecb4736b234b",
+   "lines": 29
+  },
+  {
+   "path": "infrastructure/postgres/init/77-wc134-confirmed-whatsapp-subject.sql",
+   "sha": "6d2ff7ef9df00678",
+   "lines": 41
+  },
+  {
+   "path": "infrastructure/postgres/init/78-wc134-guest-traffic-replay.sql",
+   "sha": "f4d7485c63060a75",
+   "lines": 18
+  },
+  {
+   "path": "infrastructure/postgres/init/79-wc134-activation-traffic-notice.sql",
+   "sha": "53d6a76634a02a8f",
+   "lines": 15
+  },
+  {
+   "path": "infrastructure/postgres/init/80-wc134-guest-consent-history.sql",
+   "sha": "6145d9a86821afea",
+   "lines": 32,
+   "symbols": [
+    "table business.whatsapp_guest_consent_history",
+    "policy whatsapp_guest_consent_history_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/81-wc134-whatsapp-active-binding-index.sql",
+   "sha": "f9de3f318642b026",
+   "lines": 11,
+   "symbols": [
+    "index channel_bindings_active_whatsapp_sender_idx"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/82-wc134-tenant-conversation-runtime-grants.sql",
+   "sha": "9ddca52340898018",
+   "lines": 72
+  },
+  {
+   "path": "infrastructure/postgres/init/83-wc134-air-proposal-dispatch-claims.sql",
+   "sha": "c1689464fd433215",
+   "lines": 20,
+   "symbols": [
+    "table ai_runtime.employment_patch_dispatch_claims",
+    "policy air_employment_dispatch_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/84-wc134-air-claim-recovery-mode.sql",
+   "sha": "440fe5ccb3e0c622",
+   "lines": 18
+  },
+  {
+   "path": "infrastructure/postgres/init/85-wc134-employment-dispatch-stop-fence.sql",
+   "sha": "a9ee3f014f305a5d",
+   "lines": 116,
+   "symbols": [
+    "table constitutional.employment_dispatch_stops",
+    "policy employment_dispatch_stops_tenant",
+    "function ai_runtime.employment_dispatch_relationship_key",
+    "function ai_runtime.lock_employment_dispatch",
+    "function business.fence_employment_dispatch_on_stop",
+    "trigger employment_dispatch_stop_fence"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/86-wc134-constitutional-stop-evidence.sql",
+   "sha": "1022a0d226a45dac",
+   "lines": 40,
+   "symbols": [
+    "table constitutional.emergency_stop_events",
+    "policy emergency_stop_events_tenant",
+    "index emergency_stop_events_scope"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/87-wc134-runtime-event-projection.sql",
+   "sha": "99631f68affb012d",
+   "lines": 83,
+   "symbols": [
+    "table business.conversation_runtime_event_receipts",
+    "policy runtime_event_receipts_tenant",
+    "index conversation_runtime_recovery_due"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/88-wc134-runtime-identity-authority.sql",
+   "sha": "5f2c5a63ea4a17b3",
+   "lines": 96,
+   "symbols": [
+    "function identity.lock_conversation_runtime_membership"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/89-wc134-runtime-work-directory.sql",
+   "sha": "1b02ed9377f4f745",
+   "lines": 126,
+   "symbols": [
+    "table business.conversation_runtime_work",
+    "policy runtime_work_owner",
+    "index runtime_work_due",
+    "function business.sync_conversation_runtime_work",
+    "function business.claim_conversation_runtime_work"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/90-wc134-conversation-reconciliation-authority.sql",
+   "sha": "fe0cda374afef804",
+   "lines": 62,
+   "symbols": [
+    "table business.conversation_reconciliation_authorities",
+    "policy reconciliation_authority_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/91-wc134-whatsapp-relationship-route-directory.sql",
+   "sha": "d77e1e87d61e191c",
+   "lines": 59,
+   "symbols": [
+    "table business.whatsapp_relationship_routes",
+    "policy whatsapp_relationship_routes_customer",
+    "policy whatsapp_relationship_routes_service_lookup"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/92-wc134-whatsapp-outbox-work-directory.sql",
+   "sha": "74b2b42a174b754f",
+   "lines": 134,
+   "symbols": [
+    "table business.whatsapp_outbox_work",
+    "policy whatsapp_outbox_work_owner",
+    "index whatsapp_outbox_work_due",
+    "function business.sync_whatsapp_outbox_work",
+    "trigger whatsapp_outbox_work_sync",
+    "function business.claim_whatsapp_outbox_work"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/93-wc134-whatsapp-route-renewal.sql",
+   "sha": "a95a0ef4394d7023",
+   "lines": 169,
+   "symbols": [
+    "table business.whatsapp_relationship_route_history",
+    "policy route_history_scope",
+    "policy route_owner_service_read",
+    "function business.renew_whatsapp_relationship_route",
+    "function business.find_whatsapp_delivery_route",
+    "function business.matches_whatsapp_outbox_route"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/94-wc134-customer-phone-change.sql",
+   "sha": "97fa43fbb2c70a16",
+   "lines": 104,
+   "symbols": [
+    "table identity.phone_changes",
+    "policy phone_change_actor_scope",
+    "policy phone_change_conflict_links",
+    "function identity.phone_change_conflicts"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/95-wc134-governed-conversation-generation.sql",
+   "sha": "71aabd822f152c90",
+   "lines": 195,
+   "symbols": [
+    "table ai_runtime.conversation_generations",
+    "policy generation_tenant_scope",
+    "table business.conversation_inference_bindings",
+    "policy inference_binding_tenant",
+    "table business.conversation_model_reservations",
+    "index conversation_model_daily_budget",
+    "policy model_budget_tenant",
+    "table business.conversation_model_budget_receipts",
+    "policy model_receipt_customer_tenant",
+    "function ai_runtime.protect_conversation_generation",
+    "trigger protect_conversation_generation",
+    "function business.protect_conversation_model_settlement",
+    "trigger protect_conversation_model_settlement"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/96-wc134-runtime-identity-row-lock-policy.sql",
+   "sha": "05260a4a12e71ee2",
+   "lines": 158,
+   "symbols": [
+    "policy resolver_actor_row_lock",
+    "function identity.guard_registration_identity",
+    "function identity.phone_change_conflicts"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/97-wc134-whatsapp-contact-tenant-policy.sql",
+   "sha": "9382258ba96e248f",
+   "lines": 19,
+   "symbols": [
+    "policy whatsapp_contacts_tenant_scope"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/98-wc134-inference-binding-row-lock.sql",
+   "sha": "62d316dbb7b18427",
+   "lines": 50,
+   "symbols": [
+    "function business.lock_conversation_inference_bindings"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/98-wc135-visitor-conversation.sql",
+   "sha": "0ee2c865e6e77d81",
+   "lines": 134,
+   "symbols": [
+    "table business.visitor_sessions",
+    "index idx_visitor_sessions_tenant_updated",
+    "table business.visitor_turns",
+    "index idx_visitor_turns_tenant_created",
+    "table business.visitor_leads",
+    "index idx_visitor_leads_tenant_updated",
+    "table business.visitor_handoff_references",
+    "index idx_visitor_handoff_tenant_expiry",
+    "table business.visitor_render_hints",
+    "index idx_visitor_render_hints_created"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99-wc134-thread-provider-account-mapping.sql",
+   "sha": "50f9e40d5674728a",
+   "lines": 12
+  },
+  {
+   "path": "infrastructure/postgres/init/99z-wc134-conversation-pending-start.sql",
+   "sha": "47608573c20a63f4",
+   "lines": 194,
+   "symbols": [
+    "table business.conversation_pending_starts",
+    "policy conversation_pending_starts_tenant",
+    "index conversation_pending_starts_due",
+    "table business.conversation_batch_groups",
+    "policy conversation_batch_groups_tenant",
+    "table business.conversation_batch_members",
+    "policy conversation_batch_members_tenant",
+    "function business.guard_conversation_batch_member",
+    "trigger conversation_batch_member_guard",
+    "function business.guard_conversation_batch_freeze",
+    "trigger conversation_batch_freeze_guard",
+    "function business.require_conversation_batch_frozen"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zz-wc134-pending-runtime-fence.sql",
+   "sha": "1077348c0800511b",
+   "lines": 70,
+   "symbols": [
+    "function business.runtime_work_has_pending_start",
+    "function business.claim_conversation_runtime_work"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzz-wc134-request-clarification.sql",
+   "sha": "1726e2c6e1877f60",
+   "lines": 384,
+   "symbols": [
+    "table business.conversation_request_questions",
+    "policy conversation_request_questions_tenant",
+    "table business.conversation_request_question_members",
+    "policy conversation_request_question_members_tenant",
+    "function business.guard_request_question_member",
+    "trigger request_question_member_guard",
+    "function business.guard_request_question_freeze",
+    "trigger request_question_freeze_guard",
+    "function business.require_request_question_frozen",
+    "table business.conversation_request_answers",
+    "policy conversation_request_answers_tenant",
+    "function business.record_conversation_request_answer"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzz-wc134-conversation-batch-dispatch.sql",
+   "sha": "0d9c53ef49e5ba6c",
+   "lines": 436,
+   "symbols": [
+    "index conversation_batch_dispatch_due",
+    "table business.conversation_batch_claims",
+    "policy conversation_batch_claims_owner",
+    "index conversation_batch_claims_recovery",
+    "function business.claim_conversation_batch",
+    "function business.claim_conversation_batch_recovery",
+    "function business.finish_conversation_batch_claim",
+    "function business.complete_individual_pending_start",
+    "function business.transition_conversation_batch"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzz-wc134-offering-usage.sql",
+   "sha": "27942335f4283344",
+   "lines": 193,
+   "symbols": [
+    "table business.relationship_commercial_authorities",
+    "table business.offering_component_allocations",
+    "table business.offering_component_reservations",
+    "index offering_component_reservation_allocation",
+    "function business.guard_offering_usage_immutable",
+    "trigger offering_usage_immutable"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzz-wc134-environment-spend.sql",
+   "sha": "ec28147dca23e9b5",
+   "lines": 189,
+   "symbols": [
+    "table business.environment_spend_authorities",
+    "table business.environment_spend_attempts",
+    "table business.conversation_inference_spend_coordinators",
+    "function business.environment_spend_exposure",
+    "function business.guard_environment_spend_attempt",
+    "trigger environment_spend_attempt_guard",
+    "function business.require_environment_spend_writer",
+    "trigger conversation_model_environment_writer",
+    "trigger whatsapp_environment_writer",
+    "policy inference_spend_coordinator_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzz-wc134-runtime-table-grants.sql",
+   "sha": "0bde454e19008828",
+   "lines": 19
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-01-environment-spend-ceiling.sql",
+   "sha": "ac852e9cb0870577",
+   "lines": 40
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-02-trial-identity-claims.sql",
+   "sha": "6c16d1c5e3369da7",
+   "lines": 58,
+   "symbols": [
+    "table business.trial_identity_claims",
+    "index trial_identity_claims_trial"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-03-spend-account-pin.sql",
+   "sha": "92c0046710df797e",
+   "lines": 42,
+   "symbols": [
+    "function business.guard_spend_account_pin",
+    "trigger conversation_inference_spend_coordinator_pin_guard",
+    "trigger environment_spend_attempt_pin_guard"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-04-environment-spend-leases.sql",
+   "sha": "0c5f648924cefe3d",
+   "lines": 103,
+   "symbols": [
+    "table business.environment_spend_leases",
+    "index environment_spend_leases_active_idx",
+    "index environment_spend_attempts_lease_idx",
+    "function business.guard_environment_spend_lease",
+    "trigger environment_spend_lease_guard",
+    "function business.guard_environment_spend_attempt_lease",
+    "trigger environment_spend_attempt_lease_guard",
+    "function business.environment_spend_exposure"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-05-wallet-entity.sql",
+   "sha": "c032ca41bb5bd294",
+   "lines": 253,
+   "symbols": [
+    "table business.wallet_accounts",
+    "table business.wallet_lots",
+    "index wallet_lots_account",
+    "table business.wallet_reservations",
+    "index wallet_reservations_lot",
+    "index wallet_reservations_account",
+    "table business.wallet_entries",
+    "index wallet_entries_account",
+    "index wallet_entries_lot",
+    "function business.guard_wallet_append_only",
+    "function business.guard_wallet_reservation",
+    "trigger wallet_lots_immutable",
+    "trigger wallet_entries_immutable",
+    "trigger wallet_reservations_guard",
+    "function business.wallet_available"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-06-platform-accounts.sql",
+   "sha": "92ebd48300eb27ea",
+   "lines": 68,
+   "symbols": [
+    "table business.wallet_floor_uses",
+    "index wallet_floor_uses_time",
+    "trigger wallet_floor_uses_immutable"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-07-pricing-versions.sql",
+   "sha": "e490545b3bdbb850",
+   "lines": 517,
+   "symbols": [
+    "index idx_bundle_profiles_package_version",
+    "table institutional.pricing_versions",
+    "index idx_pricing_versions_subject",
+    "table institutional.pricing_version_events",
+    "index idx_pricing_version_events_version",
+    "table business.component_units",
+    "table business.component_unit_entries",
+    "function institutional.guard_pricing_version_change",
+    "trigger pricing_versions_guard",
+    "function institutional.guard_pricing_event_append_only",
+    "trigger pricing_version_events_append_only",
+    "function institutional.record_pricing_event",
+    "function institutional.create_pricing_draft",
+    "function institutional.edit_pricing_draft",
+    "function institutional.transition_pricing_version",
+    "function institutional.apply_pricing_safety_successor",
+    "function institutional.project_package_profile",
+    "function institutional.set_package_sale_state"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-08-thread-catalogue-pending.sql",
+   "sha": "3aab1047d9b6a315",
+   "lines": 50
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-09-commercial-projection.sql",
+   "sha": "db678e7910493139",
+   "lines": 169,
+   "symbols": [
+    "table business.commercial_projections",
+    "index commercial_projections_latest",
+    "table business.commercial_commands",
+    "table business.relationship_periods",
+    "index relationship_periods_current",
+    "table business.billing_adjustments",
+    "index billing_adjustments_open",
+    "function business.guard_commercial_command_change",
+    "function business.guard_billing_adjustment_change",
+    "trigger commercial_projections_immutable",
+    "trigger commercial_commands_guard",
+    "trigger billing_adjustments_guard"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-10-budget-authority-function.sql",
+   "sha": "18a0d316f8a03e79",
+   "lines": 93,
+   "symbols": [
+    "function business.apply_environment_spend_ceiling"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-11-demo-pricing-baseline.sql",
+   "sha": "1d0ed7bbe6a05041",
+   "lines": 146,
+   "symbols": [
+    "function institutional.pricing_canonical_json",
+    "function institutional.pricing_body_digest"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-12-coupon-redemptions.sql",
+   "sha": "66a69f77894e19c7",
+   "lines": 33,
+   "symbols": [
+    "table business.coupon_version_redemptions",
+    "index idx_coupon_version_redemptions_version"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-13-workbench-ledger-and-handoffs.sql",
+   "sha": "4395a1d5f38fb0ad",
+   "lines": 134,
+   "symbols": [
+    "table business.workbench_command_ledger",
+    "index workbench_command_ledger_retention_idx",
+    "table business.workbench_handoffs",
+    "index workbench_handoffs_retention_idx",
+    "function business.guard_workbench_command_ledger",
+    "trigger workbench_command_ledger_guard",
+    "function business.guard_workbench_handoffs",
+    "trigger workbench_handoffs_guard",
+    "policy workbench_command_ledger_tenant_isolation",
+    "policy workbench_handoffs_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-14-workbench-goal-versions.sql",
+   "sha": "05af81c8b847abbc",
+   "lines": 51,
+   "symbols": [
+    "table business.workbench_goal_versions",
+    "index workbench_goal_versions_relationship_idx",
+    "function business.guard_workbench_goal_versions",
+    "trigger workbench_goal_versions_guard",
+    "policy workbench_goal_versions_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-15-component-unit-outbox.sql",
+   "sha": "c4fb82e44fa41145",
+   "lines": 122,
+   "symbols": [
+    "table business.component_unit_outbox",
+    "index component_unit_outbox_due",
+    "index component_unit_outbox_leased",
+    "policy component_unit_outbox_tenant_isolation",
+    "policy component_unit_outbox_owner",
+    "function business.claim_component_unit_work",
+    "function business.mark_component_unit_work"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-16-renewal-collection-and-pricing-idempotency.sql",
+   "sha": "dc01ddfe66decb58",
+   "lines": 102,
+   "symbols": [
+    "index billing_adjustments_open_by_kind",
+    "table business.pricing_admin_idempotency",
+    "index pricing_admin_idempotency_stored"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc136-17-guest-stop-acknowledgement-purpose.sql",
+   "sha": "5471a23d49f8539b",
+   "lines": 65
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc137-01-platform-access.sql",
+   "sha": "12e2cea4904e878f",
+   "lines": 97,
+   "symbols": [
+    "table business.platform_role_grants",
+    "index idx_platform_role_grants_email",
+    "table business.platform_access_requests",
+    "index idx_platform_access_requests_status",
+    "index idx_platform_access_requests_subject",
+    "table business.platform_access_events",
+    "index idx_platform_access_events_time"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc137-02-visitor-professional-states.sql",
+   "sha": "f19cc1118ef1ec1a",
+   "lines": 31
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc148-01-provider-credentials.sql",
+   "sha": "0cf19a77e4cf6ffd",
+   "lines": 156,
+   "symbols": [
+    "table business.provider_credential_versions",
+    "function business.protect_provider_credential_version",
+    "trigger provider_credential_versions_protect"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc149-01-customer-provider-connections.sql",
+   "sha": "6f71699bc2579d15",
+   "lines": 155,
+   "symbols": [
+    "table business.customer_provider_connections",
+    "index idx_customer_provider_connections_tenant",
+    "table business.provider_connection_states",
+    "index idx_provider_connection_states_expiry",
+    "policy customer_provider_connections_tenant_isolation",
+    "policy customer_provider_connections_owner",
+    "policy provider_connection_states_tenant_isolation",
+    "policy provider_connection_states_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc159-01-synthetic-acceptance-registry.sql",
+   "sha": "dfb948437f8fe2a6",
+   "lines": 74,
+   "symbols": [
+    "table business.synthetic_subjects",
+    "index idx_synthetic_subjects_run",
+    "table business.synthetic_sandbox_recipients",
+    "table business.synthetic_tenants",
+    "index idx_synthetic_tenants_run",
+    "table business.synthetic_delivery_suppressions",
+    "index idx_synthetic_delivery_suppressions_tenant"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc167-01-founder-subject-release-event.sql",
+   "sha": "e79593f2178012f0",
+   "lines": 19
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc168-01-provider-registry-runtime-access.sql",
+   "sha": "9c77532529ffa627",
+   "lines": 37,
+   "symbols": [
+    "policy provider_configs_read",
+    "policy provider_configs_platform_insert",
+    "policy provider_configs_platform_update",
+    "policy provider_configs_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc169-01-conversation-context-media-runtime-access.sql",
+   "sha": "9119834b9914373d",
+   "lines": 57
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc169-02-acquisition-hire-quote.sql",
+   "sha": "6f048c47eb5faead",
+   "lines": 58,
+   "symbols": [
+    "function business.acquisition_intents_quote_immutable",
+    "trigger acquisition_intents_quote_immutable"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc170-01-real-work-records.sql",
+   "sha": "b5437af5b031e955",
+   "lines": 53,
+   "symbols": [
+    "table business.real_work_records",
+    "function business.guard_real_work_records",
+    "trigger real_work_records_guard",
+    "policy real_work_records_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc170-02-spend-chain.sql",
+   "sha": "52c5b0eaa72c9077",
+   "lines": 91,
+   "symbols": [
+    "table business.spend_authorizations",
+    "table business.spend_items",
+    "index spend_items_relationship_idx",
+    "table business.spend_observations",
+    "table business.spend_reconciliation_results",
+    "index spend_reconciliation_relationship_idx"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc171-01-audit-evidence-log.sql",
+   "sha": "7b2889436f6b9626",
+   "lines": 36,
+   "symbols": [
+    "table institutional.audit_evidence_log",
+    "index audit_evidence_log_type_date_idx"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc171-02-alerts-and-oversight.sql",
+   "sha": "8a86d15f46c0bdc8",
+   "lines": 91,
+   "symbols": [
+    "index customer_alerts_relationship_idx",
+    "table business.alert_category_mutes",
+    "policy alert_category_mutes_tenant_isolation",
+    "table business.alert_deliveries",
+    "index alert_deliveries_recorded_idx",
+    "table business.conversation_outbox_resolutions",
+    "index conversation_outbox_resolutions_outbox_idx",
+    "policy conversation_outbox_resolutions_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc172-01-lifecycle-tax-and-money.sql",
+   "sha": "9d0b7afedec76a22",
+   "lines": 249,
+   "symbols": [
+    "index billing_adjustments_credit_available",
+    "table business.relationship_period_marks",
+    "table business.relationship_price_notices",
+    "table business.billing_profiles",
+    "table business.funder_acceptances",
+    "table business.tax_document_counters",
+    "table business.tax_documents",
+    "index tax_documents_by_payer",
+    "index tax_documents_by_tenant",
+    "index tax_documents_by_relationship",
+    "function business.guard_tax_document_change",
+    "trigger tax_documents_immutable",
+    "table business.money_gate",
+    "table business.money_gate_audit",
+    "table business.money_discrepancies",
+    "function business.guard_money_audit_change",
+    "trigger money_gate_audit_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc172-02-evidence-owner.sql",
+   "sha": "0c88ea561d5294d4",
+   "lines": 96,
+   "symbols": [
+    "function business.real_work_field",
+    "function business.real_work_authorization_evidence_ok",
+    "function business.real_work_provider_proof_ok"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc172-03-operator-customer-directory.sql",
+   "sha": "6e256f8cadd576e9",
+   "lines": 153,
+   "symbols": [
+    "policy operator_directory_read",
+    "index registrations_directory_page_idx",
+    "index registrations_directory_name_idx",
+    "index registrations_directory_email_key_idx",
+    "index registrations_directory_mobile_key_idx",
+    "function identity.operator_customer_directory"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc172-04-acquisition-intent-row-security.sql",
+   "sha": "c0515b14e5f7c546",
+   "lines": 29,
+   "symbols": [
+    "policy acquisition_intents_owner_scope"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc174-01-agent-operation.sql",
+   "sha": "053ec29eebdb16d6",
+   "lines": 114,
+   "symbols": [
+    "table business.agent_operation_items",
+    "index agent_operation_items_relationship_idx",
+    "table business.agent_operation_item_versions",
+    "function business.guard_agent_operation_item_versions",
+    "trigger agent_operation_item_versions_guard",
+    "table business.agent_operation_state",
+    "table business.agent_operation_settings",
+    "table business.agent_operation_counters",
+    "policy agent_operation_items_tenant_isolation",
+    "policy agent_operation_item_versions_tenant_isolation",
+    "policy agent_operation_state_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc175-01-platform-professional-approvals.sql",
+   "sha": "68692dca147725a9",
+   "lines": 60,
+   "symbols": [
+    "table business.platform_professional_approvals",
+    "table business.platform_professional_approval_events",
+    "function business.guard_platform_professional_approval_events",
+    "trigger platform_professional_approval_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc176-01-customer-data-requests.sql",
+   "sha": "fa1ff2c46f451b8b",
+   "lines": 53,
+   "symbols": [
+    "table business.customer_data_requests",
+    "index customer_data_requests_open_idx",
+    "policy customer_data_requests_owner_scope",
+    "policy customer_data_requests_operator_scope"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc176-02-billing-capture-invoice.sql",
+   "sha": "2ba794347b003566",
+   "lines": 95,
+   "symbols": [
+    "table business.razorpay_webhook_events",
+    "table business.razorpay_captures",
+    "index razorpay_captures_open",
+    "table business.renewal_collections"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc176-03-trial-agent-type.sql",
+   "sha": "ebe934ceec8ad493",
+   "lines": 41
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc178-01-trial-allocations-billing-policy.sql",
+   "sha": "01b27cf64d6a42fe",
+   "lines": 23,
+   "symbols": [
+    "policy trial_allocations_billing_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc179-01-wallet-account-lock.sql",
+   "sha": "8342e5386e925ae4",
+   "lines": 17
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc179-02-agent-admission-definer-read.sql",
+   "sha": "d7ca886630e5efe3",
+   "lines": 23,
+   "symbols": [
+    "policy agent_admissions_definer_read"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc179-03-selection-flash-tenant-policy.sql",
+   "sha": "da2bdb8d74ef3807",
+   "lines": 22,
+   "symbols": [
+    "policy tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc179-04-hire-path-row-security-policies.sql",
+   "sha": "68e2f426911ad748",
+   "lines": 51,
+   "symbols": [
+    "policy tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc180-01-professional-runtime-execution-state.sql",
+   "sha": "adadcfde847f9cde",
+   "lines": 126,
+   "symbols": [
+    "table professional.relationship_execution_projections",
+    "table professional.relationship_execution_work_items",
+    "table professional.relationship_execution_controls",
+    "index relationship_execution_controls_relationship_idx",
+    "table professional.relationship_execution_idempotency",
+    "table professional.relationship_execution_trials"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc188-01-billing-profile-row-security.sql",
+   "sha": "0bd6320cf66920dd",
+   "lines": 45,
+   "symbols": [
+    "policy billing_profiles_read",
+    "policy billing_profiles_insert",
+    "policy billing_profiles_update"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc188-02-runtime-identity-by-account.sql",
+   "sha": "3aa19edae5144f55",
+   "lines": 200,
+   "symbols": [
+    "policy runtime_account_read",
+    "policy runtime_account_row_lock",
+    "policy resolver_account_scope",
+    "policy resolver_account_row_lock",
+    "function identity.lock_conversation_runtime_membership"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc188-03-inference-binding-approval.sql",
+   "sha": "49de9f0a20e4b7b9",
+   "lines": 213,
+   "symbols": [
+    "table business.conversation_inference_binding_approvals",
+    "index conversation_inference_binding_approvals_binding",
+    "policy inference_binding_approval_tenant",
+    "function business.protect_conversation_inference_binding_approval",
+    "trigger protect_conversation_inference_binding_approval",
+    "function business.approve_conversation_inference_binding"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc190-01-operator-sign-in-relink.sql",
+   "sha": "a9f1f6941e005125",
+   "lines": 142,
+   "symbols": [
+    "function identity.operator_relink_subject",
+    "function identity.operator_relink_sign_in"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc191-01-reply-evidence-work.sql",
+   "sha": "13c0460559aef33d",
+   "lines": 122,
+   "symbols": [
+    "table business.conversation_reply_evidence_work",
+    "policy reply_evidence_work_owner",
+    "index reply_evidence_work_due",
+    "function business.sync_conversation_reply_evidence_work",
+    "trigger conversation_reply_evidence_work_sync",
+    "function business.claim_conversation_reply_evidence_work"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc192-01-sign-in-restore.sql",
+   "sha": "d621652d07ed01dc",
+   "lines": 138,
+   "symbols": [
+    "function identity.operator_relink_sign_in"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc196-01-whatsapp-route-participant-by-account.sql",
+   "sha": "910e6abe3cd0caa9",
+   "lines": 157,
+   "symbols": [
+    "function business.sync_whatsapp_outbox_work",
+    "function business.renew_whatsapp_relationship_route"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc196-02-conversation-message-delivery-not-required.sql",
+   "sha": "e25690cdfd25691e",
+   "lines": 37
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc198-01-llm-models.sql",
+   "sha": "c988159cc8ec13f2",
+   "lines": 40,
+   "symbols": [
+    "table business.llm_models"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc199-01-grok-provider.sql",
+   "sha": "95a27ed33a77c150",
+   "lines": 53
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc199-02-youtube-connection.sql",
+   "sha": "f810eb6e011b8483",
+   "lines": 85
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc199-03-social-connections.sql",
+   "sha": "c7ca011a2401f6eb",
+   "lines": 202,
+   "symbols": [
+    "table business.social_performance_snapshots",
+    "index idx_social_snapshots_tenant",
+    "index idx_social_snapshots_expiry",
+    "table business.social_connection_calls",
+    "index idx_social_calls_budget",
+    "policy social_snapshots_tenant_isolation",
+    "policy social_snapshots_owner",
+    "policy social_calls_tenant_isolation",
+    "policy social_calls_owner",
+    "function business.social_connections_due",
+    "function business.social_purge_expired"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc203-01-person-appearance.sql",
+   "sha": "89eded5c29f721b8",
+   "lines": 39,
+   "symbols": [
+    "table business.person_appearance",
+    "policy person_appearance_actor_scope"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc205-01-expert-name.sql",
+   "sha": "d908b3d25dce4be0",
+   "lines": 35,
+   "symbols": [
+    "table business.relationship_expert_name",
+    "policy relationship_expert_name_tenant_isolation"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc212-01-dma-engine-catalogue-and-registry.sql",
+   "sha": "b1ad43719a0f61d0",
+   "lines": 98
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc212-02-reservation-expiry.sql",
+   "sha": "a4725293c3050319",
+   "lines": 105,
+   "symbols": [
+    "function business.guard_offering_usage_immutable",
+    "table business.offering_late_settlements"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc212-03-prompt-layers.sql",
+   "sha": "c35e509d7106ca1c",
+   "lines": 63,
+   "symbols": [
+    "table business.prompt_layers",
+    "table business.prompt_layer_replay_reports",
+    "function business.guard_prompt_layer_immutable",
+    "trigger prompt_layers_immutable"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc212-04-observations.sql",
+   "sha": "d35399e34ac64711",
+   "lines": 104,
+   "symbols": [
+    "table business.observations",
+    "index idx_observations_lookup",
+    "index idx_observations_expiry",
+    "table business.observation_facts",
+    "index idx_observation_facts_expiry",
+    "table business.observation_reads",
+    "index idx_observation_reads_budget",
+    "function business.observation_purge_expired"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc212-05-skill-kill-switch.sql",
+   "sha": "28d4de3d32ad2c3f",
+   "lines": 54,
+   "symbols": [
+    "table business.skill_kill_switch_events",
+    "index idx_skill_kill_switch_scope",
+    "function business.guard_skill_kill_switch_append_only",
+    "trigger skill_kill_switch_append_only",
+    "function business.skill_is_held"
+   ]
+  },
+  {
+   "path": "tests/pipeline/test_wc124_init_chain_lint.py",
+   "sha": "4c4033294364fce2",
+   "lines": 100,
+   "symbols": [
+    "def test_repository_init_chain_meets_the_idempotent_authoring_standard:38",
+    "def test_lint_rejects_each_non_idempotent_shape:75",
+    "def test_lint_accepts_each_idempotent_shape:98"
+   ]
+  }
+ ]
+}
