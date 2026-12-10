@@ -60,6 +60,8 @@ Postgres-backed Python tests need `WC134_METER_POSTGRES_ADMIN_URL` and a compose
 - Brainstorm page data are JS literals: never copy scenario text into tests; the pages hold 38 scenarios, not the 39 the contract says.
 - Workspace mounts are read-only in `docker compose run`: for coverage set `-e COVERAGE_FILE=/tmp/.cov`; for .NET use the writable `docker run` form in section 2.
 - Never run host `python`, `pip`, `pytest`, or `sed -i`. Use Docker runners and the edit tools.
+- Disk fills fast (runner images are 1 to 7 GB): when `df -h /` passes about 90%, run `docker container prune -f`, `docker image prune -f`
+  and `docker builder prune -af`, and remove old `fwd-*` Demo images; keep the `waooaw-platform-test-runner-*` images.
 
 ## 5. Update duty (every run, before the last commit)
 
