@@ -122,7 +122,7 @@ These gaps are mine, not yours. Until each is delivered, the contract that needs
 | 3 | A pack B and L addendum for the context kinds the skill packs need (findings, gap list, approved themes and scripts, locations and clients), a refresh trigger for weekly, monthly and quarterly runs, and a "skill finished" record so one skill can depend on another | before WC-214 is authorized |
 | 4 | Thread Catalog unit values (Founder, from the Pricing Console) | before any enable (FA-6) |
 
-The decisions the three skill packs raised are in each pack's "Gaps and open decisions" sections: for the Enterprise Architect (competitor reads, search and analytics sources, a Google connection, how an agency and a multi-location owner are modelled), the Business Architect (score definitions, profile checklist, test thresholds) and the Founder (the L3 prompt layer owner, whether SP and OFR candidates are accepted, fault admission wording with counsel).
+The decisions the three skill packs raised are in each pack's "Gaps and open decisions" sections: for the Enterprise Architect (competitor reads, search and analytics sources, a Google connection, how an agency and a multi-location owner are modelled), the Business Architect (score definitions, profile checklist, test thresholds) and the Founder (whether SP and OFR candidates are accepted, fault admission wording with counsel). The house voice is owned by the Business Architect, drafted and translated by DMA's own skills and checked by a second model and a pilot owner (pack O decision 2).
 
 ## 10. What blocks production (dated, with owners)
 
