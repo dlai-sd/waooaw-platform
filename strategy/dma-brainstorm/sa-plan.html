@@ -52,7 +52,7 @@ $('rl').href=docHref('req');
 $('del').innerHTML=SA.DELIVERABLES.map(d=>'<tr><td><b>'+d.id+'</b></td><td>'+d.t+'</td><td>'+d.doneWhen+'</td><td>'+d.wc+'</td><td>'+(d.pr?prLink(d.pr):'')+'</td><td>'+pill(d.st)+'</td><td>'+d.note+(d.docs.length?'<br>'+d.docs.map(docLink).join('<br>'):'')+'</td></tr>').join('');
 $('prs').innerHTML=SA.PRS.map(p=>'<tr><td>'+prLink(p.n)+'</td><td>'+p.title+'</td><td>'+p.office+'</td><td>'+pill(p.st)+(p.date?'<br><span style="color:#94a3b8">'+p.date+'</span>':'')+'</td><td>'+p.maps+'</td><td>'+(p.note||'')+'</td></tr>').join('');
 $('tasks').innerHTML=SA.TASKS.map(t=>'<tr><td><b>'+t.id+'</b></td><td>'+t.t+'</td><td>'+t.who+'</td><td>'+t.deliv+'</td><td>'+(t.by||'')+'</td><td>'+pill(t.st)+'</td></tr>').join('');
-$('reqs').innerHTML=SA.REQS.map(r=>'<tr><td><b>'+reqLink(r.id)+'</b></td><td>'+r.t+'</td><td>'+r.kind+'</td><td>'+r.owner+'</td><td>'+r.rec+'</td><td>'+r.blocks+'</td><td>'+(r.founder?'<span class="pill s-block">Yes</span>':'')+'</td></tr>').join('');
+$('reqs').innerHTML=SA.REQS.map(r=>'<tr><td><b>'+reqLink(r.id)+'</b></td><td>'+r.t+'</td><td>'+r.kind+'</td><td>'+r.owner+'</td><td>'+r.rec+'</td><td>'+r.blocks+'</td><td>'+(r.founder?'<span class="pill s-block">Yes</span>'+(r.accepted?'<br><span class="pill s-done">Accepted</span>':''):'')+'</td></tr>').join('');
 const gById=Object.fromEntries(SA.GROUPS.map(g=>[g.id,g]));
 $('slices').innerHTML=SA.SLICES.map(s=>{
  const gs=groupsForSkills(s.skills);
