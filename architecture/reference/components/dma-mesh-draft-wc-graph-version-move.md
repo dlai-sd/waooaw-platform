@@ -22,9 +22,9 @@ The Graph API version used by every Meta Graph call the platform makes is **data
 `feature_settings` keys (settings policy S1, S2, S4, S6). There is **no default in code**. A missing or malformed value is refused: at deployment input
 validation before Terraform, and at Business Platform start-up (pack G GG-R014). Nothing in code names a version, and no code branches on an environment name.
 
-Recommended value for Demo: `v27.0` (latest, released 2026-11-04; v26.0 and v27.0 changelogs show no change to the calls the repository makes). UAT and Production
+**Founder direction, 2026-12-10:** use the latest stable version as of today, and keep it a setting so a newer version is adopted by a settings change only. As of 2026-12-10 Meta's changelog lists **v27.0** (introduced 2026-11-04) as the latest, so the value is `v27.0` for Demo (re-checked on Meta's changelog today). UAT and Production
 values are Founder-authorized in the same change (S5, S8); the behaviour-preserving option is to set them explicitly to `v21.0` first and move them in a settings-only PR
-after the Demo proof and no later than 2027-01-14. Fallback if the Founder prefers a longer-settled line: `v25.0` (ends 2028-07-29).
+after the Demo proof and no later than 2027-01-14. Fallback if v27.0 fails the Demo proof: `v25.0` (ends 2028-07-29). Adopting a later version tomorrow is one settings value in a pull request, with no code or image change (GVM-R003, GVM-R005).
 
 ### Components and exclusions
 
