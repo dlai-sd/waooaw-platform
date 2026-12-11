@@ -1,0 +1,55 @@
+{
+  "scenario": "Skill P1 month 1: the first source table from the owner's counts by source; the one unsourced booking is linked to Instagram only because the owner said so; no cost figure; one prediction before the finding",
+  "skillId": "REVENUE_ATTRIBUTION",
+  "operation": "BUILD_SOURCE_TABLE",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "period": "2026-W48",
+    "asOf": "2026-11-30",
+    "relationshipRef": "rel_rupali"
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_e_ig", "key": "enquiries_count", "value": 6, "source": "instagram", "window": "2026-W48", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" },
+          { "id": "fact_e_goog", "key": "enquiries_count", "value": 3, "source": "google", "window": "2026-W48", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" },
+          { "id": "fact_e_none", "key": "enquiries_count", "value": 3, "window": "2026-W48", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" },
+          { "id": "fact_b_ig", "key": "bookings_count", "value": 2, "source": "instagram", "window": "2026-W48", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" },
+          { "id": "fact_b_none", "key": "bookings_count", "value": 1, "window": "2026-W48", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" },
+          { "id": "fact_said_ig", "key": "owner_note", "value": "the unsourced booking came through the Instagram story", "provenance": "OWNER_SAID", "observedAt": "2026-11-29" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "links": [
+            { "source": "instagram", "count": 1, "confidence": "low", "evidenceIds": ["fact_said_ig"] }
+          ],
+          "finding": {
+            "title": "Ask how people heard of you",
+            "body": "A quarter of enquiries have no source. Asking at booking will lift the sourced share.",
+            "ownerAction": "Ask the question when you confirm a booking.",
+            "evidenceIds": ["fact_e_none", "fact_e_ig"]
+          },
+          "prediction": {
+            "metric": "sourced_enquiry_share",
+            "low": 78,
+            "high": 90,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 7,
+            "basisIds": ["fact_e_ig", "fact_e_none"]
+          }
+        }
+      }
+    }
+  }
+}

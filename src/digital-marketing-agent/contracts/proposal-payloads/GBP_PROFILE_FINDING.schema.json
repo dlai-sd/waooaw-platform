@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GBP_PROFILE_FINDING: payload of a FINDING proposal of skill GOOGLE_BUSINESS_PROFILE; every Google-derived fact cited carries the google_derived tag and its retention",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "GBP_PROFILE_FINDING" },
+    "state": { "enum": ["GAP", "THIN_EVIDENCE", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT", "MOVEMENT"] },
+    "gap": { "type": "string", "pattern": "^[a-z][a-z_]{2,40}$" },
+    "rank": { "type": "integer", "minimum": 1 },
+    "cost": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "ownerAction": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 },
+          "tags": { "type": "array", "items": { "const": "google_derived" } },
+          "retention": {
+            "type": "object",
+            "required": ["days"],
+            "additionalProperties": false,
+            "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 30 } }
+          }
+        }
+      }
+    },
+    "movement": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["metric", "baseline", "now", "delta"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": { "enum": ["review_count", "rating_stars"] },
+          "baseline": { "type": "number" },
+          "now": { "type": "number" },
+          "delta": { "type": "number" }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "type": "string" }, "pack": { "type": "string" } }
+    },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

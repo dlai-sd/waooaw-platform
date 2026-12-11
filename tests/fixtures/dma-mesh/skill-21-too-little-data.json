@@ -1,0 +1,35 @@
+{
+  "scenario": "Skill 21 with only three weeks since the baseline (Level 2 case 7): the score route says not enough data; the operation returns NOT_READY with the plain reason, no review, no goals and no tool call",
+  "skillId": "QUARTERLY_STRATEGY_REVIEW",
+  "operation": "PREPARE_QUARTERLY_REVIEW",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "baselineDate": "2026-11-14",
+    "asOf": "2026-12-05"
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [
+          { "id": "goal_enq", "title": "More enquiries", "metric": "enquiries_per_month", "state": "ACTIVE", "startedAt": "2026-11-14" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "findings": [
+            { "kind": "MOVED", "title": "Enquiries moved", "body": "Enquiries moved this quarter.", "evidenceIds": ["goal_enq"] }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 from collections.abc import Mapping
 from datetime import date
@@ -18,10 +19,16 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
-from scheduler.ports import PublishDueResult, PublishDueTransportError, SlotProposalRefusedError
+from scheduler.ports import ItemFacts, PublishDueResult, PublishDueTransportError, SlotProposalRefusedError
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 ACTOR_SOURCE = "PR_RUNTIME"
+ITEM_FACTS_ROUTE = "/internal/v1/agent-operation/items/facts"
+ITEM_FACTS_OPERATION = "readItemFacts"
+ITEM_FACTS_PURPOSE = "ITEM_FACTS_READ"
+# The calendar states that mean the owner took the item out of the plan.
+WITHDRAWN_STATES = frozenset({"HIDDEN", "REJECTED"})
+_DIGEST = re.compile(r"^[0-9a-f]{64}$")
 PUBLISH_DUE_ROUTE = "/internal/v1/agent-operation/items/publish-due"
 PUBLISH_DUE_OPERATION = "publishDue"
 PUBLISH_DUE_PURPOSE = "PUBLISH_DUE"
@@ -153,6 +160,48 @@ class ScopedSignedPost:
         except ValueError:
             answer = {}
         return response.status_code, answer if isinstance(answer, dict) else {}
+
+
+class BusinessPlatformItemFactsGateway:
+    """The calendar's own answer about one item: the digest that has both records, readiness, state. Anything unclear is None, never a guess."""
+
+    def __init__(self, transport: ScopedSignedPost) -> None:
+        self._transport = transport
+
+    async def read(self, tenant_id: str, relationship_id: str, item_id: str, channel: str) -> ItemFacts | None:
+        # Business Platform answers for one exact version, so a read without one is not a read.
+        return None
+
+    async def read_version(
+        self, tenant_id: str, relationship_id: str, item_id: str, channel: str, item_version: int
+    ) -> ItemFacts | None:
+        request_id = str(uuid4())
+        body = {"itemId": item_id, "version": item_version, "requestId": request_id}
+        try:
+            status, answer = await self._transport.post(tenant_id, relationship_id, body, request_id)
+        except BusinessPlatformUnreachableError:
+            return None
+        if status != 200:
+            return None
+        version, digest = answer.get("itemVersion"), answer.get("lockedDigest")
+        ready, state = answer.get("channelReady"), answer.get("state")
+        if (
+            not isinstance(version, int)
+            or isinstance(version, bool)
+            or not isinstance(ready, bool)
+            or not isinstance(state, str)
+            or not (digest is None or isinstance(digest, str))
+        ):
+            return None
+        return ItemFacts(
+            item_version=version,
+            locked_digest=digest if isinstance(digest, str) and _DIGEST.match(digest) else None,
+            # A reply about another channel says nothing about this one.
+            channel_ready=ready and answer.get("channel") == channel,
+            approval_expires_at=None,
+            scheduled_for=None,
+            withdrawn=state in WITHDRAWN_STATES,
+        )
 
 
 class BusinessPlatformPublishDueGateway:

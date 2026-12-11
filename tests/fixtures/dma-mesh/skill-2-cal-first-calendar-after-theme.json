@@ -1,0 +1,96 @@
+{
+  "scenario": "Day 0 to 2: the owner has a confirmed profile, a score and an approved master theme; the first two weeks are drafted for approval (SK-2-R014)",
+  "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+  "operation": "PROPOSE_CONTENT_CALENDAR",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "month": "2026-12",
+    "asOf": "2026-12-01",
+    "channels": ["facebook", "instagram"],
+    "enabledLayers": ["FESTIVAL", "SEASON"],
+    "parent": { "level": "MASTER_THEME", "approved": true, "key": "theme_master_dec", "title": "December: wedding season glow" },
+    "calendar": {
+      "layerRef": "domain_beauty_artist@1",
+      "asOf": "2026-12-01",
+      "entries": [{ "id": "cal_wedding_season", "title": "Wedding season" }]
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "facts": [
+          { "id": "fact_maturity", "key": "maturity_score", "value": "low", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "goals": [{ "id": "goal_enquiries", "key": "goal", "value": "more bridal enquiries", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }],
+        "connections": [],
+        "approved_offers": [],
+        "brand": [{ "id": "brand_ban_cheap", "key": "banned_word", "value": "cheap", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "observe.read": { "status": "OK", "data": { "status": "needs_connection" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "pillars": [
+            { "title": "Bridal glow stories", "evidenceIds": ["fact_bridal", "cal_wedding_season"] },
+            { "title": "Behind the brush", "evidenceIds": ["fact_bridal"] },
+            { "title": "Wedding season notes", "evidenceIds": ["cal_wedding_season"] }
+          ],
+          "items": [
+            {
+              "date": "2026-12-02",
+              "channel": "facebook",
+              "format": "text",
+              "title": "Bridal glow, start to finish",
+              "body": "Bridal makeup that keeps the glow from the first photo to the last dance.",
+              "hashtags": ["#BridalGlow"],
+              "evidenceIds": ["fact_bridal"]
+            },
+            {
+              "date": "2026-12-04",
+              "channel": "instagram",
+              "format": "reel",
+              "title": "A bridal trial in one minute",
+              "body": "Watch a bridal trial come together in one minute.",
+              "imageBrief": "Close shot of a brush on a cheek in window light",
+              "hashtags": ["#BridalTrial", "#MakeupReel"],
+              "media": [{ "assetRef": "asset_trial_clip", "aiGenerated": false }],
+              "schedule": { "preferredAt": "2026-12-04T10:00:00+05:30", "latestAcceptableAt": "2026-12-04T12:00:00+05:30" },
+              "evidenceIds": ["fact_bridal"]
+            },
+            {
+              "date": "2026-12-09",
+              "channel": "facebook",
+              "format": "text",
+              "title": "Wedding season notes",
+              "body": "Wedding season is here, and trial slots fill early.",
+              "evidenceIds": ["cal_wedding_season"]
+            },
+            {
+              "date": "2026-12-11",
+              "channel": "instagram",
+              "format": "static",
+              "title": "The bridal kit on the table",
+              "body": "The kit behind every bridal morning.",
+              "imageBrief": "Flat lay of brushes and palettes",
+              "hashtags": ["#BridalKit"],
+              "media": [{ "assetRef": "asset_kit_photo", "aiGenerated": true }],
+              "evidenceIds": ["fact_bridal"]
+            }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "PASS" } }
+  }
+}

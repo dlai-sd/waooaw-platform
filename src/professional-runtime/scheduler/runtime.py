@@ -22,6 +22,9 @@ from scheduler.booking_store import (
     ScheduleBookingStore,
 )
 from scheduler.gateway import (
+    ITEM_FACTS_OPERATION,
+    ITEM_FACTS_PURPOSE,
+    ITEM_FACTS_ROUTE,
     POLICY_CHECK_OPERATION,
     POLICY_CHECK_PURPOSE,
     POLICY_CHECK_ROUTE,
@@ -34,6 +37,7 @@ from scheduler.gateway import (
     SLOT_PROPOSAL_OPERATION,
     SLOT_PROPOSAL_PURPOSE,
     SLOT_PROPOSAL_ROUTE,
+    BusinessPlatformItemFactsGateway,
     BusinessPlatformPolicyGateway,
     BusinessPlatformPublishDueGateway,
     BusinessPlatformSlotProposer,
@@ -95,6 +99,9 @@ def compose_scheduler(
         transport(POLICY_CHECK_ROUTE, POLICY_CHECK_OPERATION, POLICY_CHECK_PURPOSE),
         transport(POLICY_RECHECK_ROUTE, POLICY_RECHECK_OPERATION, POLICY_RECHECK_PURPOSE),
     )
+    # No facts port given: the calendar's own read, so a caller's digest or readiness flag is never what a slot is planned or run on.
+    if item_facts is None:
+        item_facts = BusinessPlatformItemFactsGateway(transport(ITEM_FACTS_ROUTE, ITEM_FACTS_OPERATION, ITEM_FACTS_PURPOSE))
     ports = SchedulerPorts(
         store=store,
         publisher=publisher,

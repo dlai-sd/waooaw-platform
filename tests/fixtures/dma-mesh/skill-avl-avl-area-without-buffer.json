@@ -1,0 +1,21 @@
+{
+  "scenario": "Guard: an area with no travel buffer gets no slot and one question; the other area is planned (SK-AVL-R010)",
+  "base": "skill-avl-avl-week-1-slots.json",
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_h_mon", "key": "weekly_hours", "day": "mon", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_h_tue", "key": "weekly_hours", "day": "tue", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_h_wed", "key": "weekly_hours", "day": "wed", "start": "10:00", "end": "14:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_break", "key": "break", "day": "daily", "start": "13:00", "end": "14:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_andheri", "key": "place", "area": "andheri", "days": ["mon", "tue"], "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_bandra", "key": "place", "area": "bandra", "days": ["wed"], "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_buf_andheri", "key": "travel_buffer", "area": "andheri", "minutes": 30, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_len", "key": "slot_length", "minutes": 60, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ]
+      }
+    }
+  }
+}

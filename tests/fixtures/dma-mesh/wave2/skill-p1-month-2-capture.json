@@ -1,0 +1,55 @@
+{
+  "scenario": "Skill P1 month 2: the sourced share is 50 percent and no tracking provider exists; the methods are ranked, the question at booking can be adopted now, a number is proposed with the honest limit that none can be issued yet",
+  "skillId": "REVENUE_ATTRIBUTION",
+  "operation": "PROPOSE_SOURCE_CAPTURE",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "period": "2026-W52",
+    "asOf": "2026-12-28",
+    "relationshipRef": "rel_rupali"
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_e_ig", "key": "enquiries_count", "value": 6, "source": "instagram", "window": "2026-W52", "provenance": "OWNER_SAID", "observedAt": "2026-12-27" },
+          { "id": "fact_e_none", "key": "enquiries_count", "value": 6, "window": "2026-W52", "provenance": "OWNER_SAID", "observedAt": "2026-12-27" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "methods": [
+            {
+              "method": "QUESTION",
+              "rationale": "Half of the enquiries have no source and the question costs nothing to ask at booking.",
+              "evidenceIds": ["fact_e_none"],
+              "wording": "How did you hear about us?"
+            },
+            {
+              "method": "NUMBER",
+              "rationale": "A separate number for each channel would show which one brings the calls.",
+              "evidenceIds": ["fact_e_ig", "fact_e_none"]
+            }
+          ],
+          "prediction": {
+            "metric": "sourced_enquiry_share",
+            "low": 60,
+            "high": 75,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 7,
+            "basisIds": ["fact_e_ig", "fact_e_none"]
+          }
+        }
+      }
+    }
+  }
+}

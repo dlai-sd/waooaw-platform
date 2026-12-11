@@ -1,0 +1,71 @@
+{
+  "scenario": "Day 1: reads the public listing, lists the gaps in order of what they cost, asks how customers meet her, states calls and competitors as not observable (SK-6-R014)",
+  "skillId": "GOOGLE_BUSINESS_PROFILE",
+  "operation": "READ_PROFILE_GAPS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "placeId": "ChIJ_rupali_demo",
+    "relationshipId": "rel_demo_1",
+    "contextRefs": ["obs_4c1e"]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [
+          { "id": "fact_hours", "key": "hours", "value": "Monday to Saturday", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_4c1e",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [
+          { "key": "rating", "value": 4.6, "evidence": "places:ChIJ_rupali_demo#rating", "retention": { "days": 30, "reason": "Google-derived data" } },
+          { "key": "review_count", "value": 14, "evidence": "places:ChIJ_rupali_demo#review_count", "retention": { "days": 30 } },
+          { "key": "photos_count", "value": 3, "evidence": "places:ChIJ_rupali_demo#photos_count", "retention": { "days": 30 } },
+          { "key": "hours_listed", "value": false, "evidence": "places:ChIJ_rupali_demo#hours_listed", "retention": { "days": 30 } }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "gaps": [
+            {
+              "gap": "few_photos",
+              "cost": 3,
+              "ownerAction": "Add more photos of your finished work to the listing by hand.",
+              "evidenceIds": ["places:ChIJ_rupali_demo#photos_count"]
+            },
+            {
+              "gap": "hours_missing",
+              "cost": 4,
+              "ownerAction": "Add your opening hours to the listing by hand.",
+              "evidenceIds": ["places:ChIJ_rupali_demo#hours_listed", "fact_hours"]
+            },
+            {
+              "gap": "no_services_listed",
+              "cost": 2,
+              "ownerAction": "List your services on the listing by hand.",
+              "evidenceIds": ["fact_bridal"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

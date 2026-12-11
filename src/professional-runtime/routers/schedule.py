@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from relationship_workspace import authorize_service_request
+from real_work_runtime import RunContext
 from scheduler.ports import SlotProposalRefusedError
 from scheduler.service import (
     ProposalRequest,
@@ -22,6 +23,7 @@ from scheduler.service import (
     ScheduleProposalService,
     SchedulerNotEnabledError,
 )
+from scheduler.stop_barrier import RunContextRegistry
 from workload_identity import ServiceAuthError
 
 logger = logging.getLogger(__name__)
@@ -33,7 +35,7 @@ router = APIRouter(tags=["Internal"])
 
 
 class ScheduleProposalBody(BaseModel):
-    """Pack K 5.1 with the item it is for. `lockedDigest` and `channelReady` are the caller's facts unless the runtime reads them itself."""
+    """Pack K 5.1 with the item it is for. `lockedDigest` and `channelReady` are accepted but never read: the runtime reads the facts itself."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -51,12 +53,22 @@ class ScheduleProposalBody(BaseModel):
     channel_ready: bool = Field(default=False, alias="channelReady")
     spends_money: bool = Field(default=False, alias="spendsMoney")
     policy: dict[str, str] | None = None
+    contract_id: UUID | None = Field(default=None, alias="contractId")
+    decision_space_version: int | None = Field(default=None, alias="decisionSpaceVersion", ge=1)
+    delegated_actor_id: str | None = Field(default=None, alias="delegatedActorId", min_length=1, max_length=128)
+
+    def run_context(self) -> RunContext | None:
+        """The contract the stop fence is asked about at dispatch; only a complete set is kept."""
+        if self.contract_id is None or self.decision_space_version is None or self.delegated_actor_id is None:
+            return None
+        return RunContext(str(self.contract_id), self.tenant_id, self.decision_space_version, self.delegated_actor_id)
 
     def to_request(self) -> ProposalRequest:
         if self.preferred_at.tzinfo is None or (
             self.latest_acceptable_at is not None and self.latest_acceptable_at.tzinfo is None
         ):
             raise ValueError("times carry a time zone")
+        # `lockedDigest` and `channelReady` are still accepted on the wire but never read: Business Platform's own facts decide.
         return ProposalRequest(
             tenant_id=str(self.tenant_id),
             relationship_id=str(self.relationship_id),
@@ -68,8 +80,6 @@ class ScheduleProposalBody(BaseModel):
             platform_id=self.platform_id,
             preferred_at=self.preferred_at,
             latest_acceptable_at=self.latest_acceptable_at,
-            locked_digest=self.locked_digest,
-            channel_ready=self.channel_ready,
             spends_money=self.spends_money,
             policy=self.policy,
         )
@@ -99,6 +109,10 @@ async def propose_schedule(request: Request) -> JSONResponse:
             "service_auth decision=deny target=professional-runtime operation=%s reason_class=%s", PROPOSAL_OPERATION, error.code
         )
         return _code(401, error.code)
+    run = body.run_context()
+    run_contexts: RunContextRegistry | None = getattr(request.app.state, "scheduler_run_contexts", None)
+    if run is not None and run_contexts is not None:
+        run_contexts.record(body.relationship_id, run)
     try:
         result = await service.propose(proposal)
     except SchedulerNotEnabledError:

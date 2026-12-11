@@ -40,6 +40,31 @@
           "kind": "PLAN_NODE",
           "payloadType": "PLAN_LEVEL_NODE",
           "schemaDigest": "sha256:d6e70f91fe89afb6dab34e728cbe18df16e4a54d86e09d9e56d1f36a6b59a731"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "CALENDAR_PLAN_NODE",
+          "schemaDigest": "sha256:bc1d935880b26397e49161be69c5e4f55910bee0992eba6a5189a34605108eea"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "CALENDAR_POST_DRAFT",
+          "schemaDigest": "sha256:6a5f9b253b7c486ca195827558dddf48943dfdd9f35c1b0ae450ec7e0a450b53"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "CALENDAR_FINDING",
+          "schemaDigest": "sha256:560e3ae40a92958c998a1721d5c108a70c8bc12690657b80dc5aa3a2ca22fe20"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
         }
       ]
     },
@@ -100,6 +125,26 @@
           "kind": "DIGEST",
           "payloadType": "MONTHLY_DIGEST",
           "schemaDigest": "sha256:c8a43d2b596ea2bb29e66ff1d4ac5ae3148aa04ba76b00adf8a1a672443d0573"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "PERFORMANCE_REPORT_DIGEST",
+          "schemaDigest": "sha256:88960b92e588dcff75d05a139457298aba469f0de3a8c541155db582f3a58e44"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "PERFORMANCE_FINDING",
+          "schemaDigest": "sha256:c4411705746e80f534434c818e2ae6c01eb1df3fc775cd9d1e4e737877d4a5c1"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
         }
       ]
     },
@@ -468,6 +513,339 @@
           "kind": "PREDICTION",
           "payloadType": "PREDICTION_RANGE",
           "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        }
+      ]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "catalogueCodes": [
+        "AVL"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "AVAILABILITY_FACT_LABEL",
+          "schemaDigest": "sha256:fc5080cecb06695650c0bec7b120df9a902e6bd71bfb2be28ed280b6f9f0e09c"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SLOT_PLAN",
+          "schemaDigest": "sha256:0dafe435ec171b04b70f58ed0b6d55bbcef91f9981f4d9df10d61c9777733146"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "AVAILABILITY_FINDING",
+          "schemaDigest": "sha256:fc456d62d9b9f9bc776f6be152404525cbadbb733ef9dfc0399a31adcbaa868a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "catalogueCodes": [
+        "P8"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "CATALOGUE_ENTRY_LABEL",
+          "schemaDigest": "sha256:6b6884b02d5916c99fced124ed3cbada92b87ede8733d9fcf9e12a9867e6cfbb"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "BOOKING_FLOW",
+          "schemaDigest": "sha256:ef025b556c280f38ec14ba301703d4a4f89ad526f63c16d1ac9446e346f34b3b"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "BOOKING_FINDING",
+          "schemaDigest": "sha256:9f1bc15281aac4f4ff1447b2911169272acd7c67aa67be92c3b305ca4153ae0a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "catalogueCodes": [
+        "20"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "HOLDING_STATEMENT",
+          "schemaDigest": "sha256:63eba7e7fb2522d97e48a5430f3ae05c9c0a9e84ee42230ec30e7f859795bdb2"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "CRISIS_PLAYBOOK_FINDING",
+          "schemaDigest": "sha256:3d16216bdece0cb8cc6f2f9d00cc58183fda5698a6f6585b9d1f38749674e163"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "REPUTATION_EVENT",
+          "schemaDigest": "sha256:bbabb3023aa600304daa8cf128b2bfb253fb3d40bd7313e42411e1aff363a008"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "RECOVERY_DIGEST",
+          "schemaDigest": "sha256:cbade17af8a110c3654e56dc490ca952cd78cbb431bda5c9befb0818664ee846"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "catalogueCodes": [
+        "6"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": [
+          [
+            "ACCOUNT_SETUP_AND_HEALTH",
+            "PRESENCE_BUILDER",
+            "PRESENCE_REPAIR"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "GBP_PROFILE_FINDING",
+          "schemaDigest": "sha256:0dc9f4178a08c87f3ad98c7485fd108c661877153867f7ebc7ed36353300444c"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "GBP_DRAFT",
+          "schemaDigest": "sha256:27f6443719172acee6f10405c61bd660412b8076bc7ab78e8d711bb8d3cc4106"
+        },
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "EVIDENCED_PROFILE_LABEL",
+          "schemaDigest": "sha256:5c3d1b0188d1c3ee5c2c92493e3e005c4a0575384c16a3095885f726b5f994bc"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "LISTINGS_AND_CITATIONS",
+      "catalogueCodes": [
+        "P4"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "LISTING_AUDIT",
+          "schemaDigest": "sha256:a4a5f734b21c60ea4bb690e3cbb00f013abbe8d4578f804f23cc411ec938d453"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LISTING_CHECKLIST",
+          "schemaDigest": "sha256:83739873b2e7e32a940f6f03757d417bcb1bc69e96560631b25dae2089ae7528"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "LISTING_CORRECTION",
+          "schemaDigest": "sha256:f8577cb8c41fb810234d075b4238b05599c20a94db4ec59fdf139224c500f3a4"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "catalogueCodes": [
+        "19"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "LOCATION_FACT_LABEL",
+          "schemaDigest": "sha256:eea062657b6af10b96e73034c287bcc50304d3af80036b83ef14b7dc0d50fd9a"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "LOCATION_CHANGE_REQUEST",
+          "schemaDigest": "sha256:2c056eb9bb0adf8221bbfabc7ded7f88ec9be826bdcfac04b352dc797ab57234"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "LOCATION_BRAND_DIGEST",
+          "schemaDigest": "sha256:b8a306633eca84c5384ae2fd14b635924d274c2e5df90c9853cedc4ddd89847a"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LOCATION_SCORECARD_ROW",
+          "schemaDigest": "sha256:8f923d3fb0c435dd046627e206dd5f37fce8c533a5c6563a1a83a6f7e36d7493"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LOCATION_REVIEW_FINDING",
+          "schemaDigest": "sha256:c29bfa61649346141499bafb4810c61de85fe2296e4967b3af8f299db3dc7ecf"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "catalogueCodes": [
+        "21"
+      ],
+      "prerequisites": {
+        "needs": [
+          "MARKETING_PERFORMANCE_AND_IMPROVEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "DIGEST",
+          "payloadType": "QUARTERLY_REVIEW_DIGEST",
+          "schemaDigest": "sha256:4c21aa46d3d548eab6b4aa7948d412338b347ba4c7b65876472d162ae8ff574a"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "QUARTERLY_FINDING",
+          "schemaDigest": "sha256:683f64eba2dbc90cfbaeb1e8918e5640158d341f306577fadb3ee3fbf15754c3"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "QUARTER_GOAL",
+          "schemaDigest": "sha256:0c5d13608e33120d52e2e110e0db0009bfa567a68a3af544ef1b5e0524a7285a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "QUARTER_LESSON",
+          "schemaDigest": "sha256:d8ad6ab55de32501c02ba9a5c610498c421d2b6bd96cae8fbbc814d1a0c4ec30"
+        }
+      ]
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "catalogueCodes": [
+        "P1"
+      ],
+      "prerequisites": {
+        "needs": [
+          "MARKETING_PERFORMANCE_AND_IMPROVEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "DIGEST",
+          "payloadType": "SOURCE_TABLE_DIGEST",
+          "schemaDigest": "sha256:fcfd61e638141993a4be3da5b94811edf3274006b9408f623e54ab82de575cb2"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SOURCE_TABLE_FINDING",
+          "schemaDigest": "sha256:b52c98fa3d2979b9e05648d51153a645d3d4646401acc0d413915c81c7b972b2"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SOURCE_CAPTURE",
+          "schemaDigest": "sha256:49538e4901e89ba619817028f0b7d53c32c2075c5765ad4b579c35a69c9c86ca"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
         }
       ]
     }

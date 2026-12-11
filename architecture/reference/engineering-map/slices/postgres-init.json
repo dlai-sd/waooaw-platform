@@ -2440,6 +2440,45 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc217-01-publication-intents.sql",
+   "sha": "cce66cff1b3e388e",
+   "lines": 114,
+   "symbols": [
+    "table business.publication_intents",
+    "index idx_publication_intents_family_state",
+    "index idx_publication_intents_relationship",
+    "table business.publication_events",
+    "index idx_publication_events_intent",
+    "function business.wc217_publication_events_append_only",
+    "trigger trg_publication_events_append_only",
+    "policy publication_intents_isolation",
+    "policy publication_intents_owner",
+    "policy publication_events_isolation",
+    "policy publication_events_owner",
+    "function business.publication_intents_reconciling"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc217-03-booking-holds.sql",
+   "sha": "1319b9c7bf0ffdb1",
+   "lines": 206,
+   "symbols": [
+    "table business.booking_holds",
+    "index idx_booking_holds_relationship",
+    "index idx_booking_holds_open_payment",
+    "index idx_booking_holds_expiry",
+    "function business.wc217_booking_holds_guard",
+    "trigger trg_booking_holds_guard",
+    "policy booking_holds_relationship_isolation",
+    "policy booking_holds_owner",
+    "function business.wc217_booking_find_by_payment_ref",
+    "function business.wc217_booking_open_payments",
+    "function business.wc217_booking_expired_holds",
+    "function business.wc217_erase_relationship",
+    "function business.wc217_purge_booking_holds_after_relationship"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

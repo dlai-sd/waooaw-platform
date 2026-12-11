@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GBP_DRAFT: payload of a CONTENT proposal of skill GOOGLE_BUSINESS_PROFILE (a profile field, a post, a review reply or one review request); plan only, the Google executor is not built",
+  "type": "object",
+  "required": [
+    "type", "target", "reviewChecks", "evidence", "limitations", "planOnly", "executorNeeded", "policyVerdict", "heldForOwner", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "GBP_DRAFT" },
+    "target": { "enum": ["description", "services", "hours_text", "post", "review_reply", "review_request"] },
+    "reviewChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkId", "passed", "detail"],
+        "properties": { "checkId": { "type": "string" }, "passed": { "type": "boolean" }, "detail": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 },
+          "tags": { "type": "array", "items": { "const": "google_derived" } },
+          "retention": {
+            "type": "object",
+            "required": ["days"],
+            "additionalProperties": false,
+            "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 30 } }
+          }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "planOnly": { "const": true },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "type": "string" }, "pack": { "type": "string" } }
+    },
+    "policyVerdict": { "enum": ["PASS", "HOLD_FOR_OWNER", null] },
+    "heldForOwner": { "type": "boolean" },
+    "approvalClass": { "const": "WINDOW_24H" },
+    "replyTo": {
+      "type": "object",
+      "required": ["reviewRef"],
+      "additionalProperties": false,
+      "properties": { "reviewRef": { "type": "string" } }
+    },
+    "ownerFirst": { "type": "boolean" },
+    "neverBatched": { "type": "boolean" },
+    "quotedReview": {
+      "type": "object",
+      "required": ["reviewRef", "stars", "text", "untrusted", "tags", "retention"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewRef": { "type": "string" },
+        "stars": { "type": "number", "minimum": 1, "maximum": 5 },
+        "text": { "type": "string" },
+        "untrusted": { "const": true },
+        "tags": { "type": "array", "items": { "const": "google_derived" } },
+        "retention": {
+          "type": "object",
+          "required": ["days"],
+          "additionalProperties": false,
+          "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 30 } }
+        }
+      }
+    },
+    "approvalMode": { "const": "EACH_REPLY" },
+    "autoReply": { "const": false },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "purpose": { "const": "REVIEW_REQUEST" },
+    "sameForEveryone": { "const": true },
+    "link": { "type": ["string", "null"] },
+    "complaintRoute": {
+      "type": ["object", "null"],
+      "required": ["text", "alongsidePublicLink"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" }, "alongsidePublicLink": { "const": true } }
+    },
+    "consent": {
+      "type": "object",
+      "required": ["state", "source"],
+      "additionalProperties": false,
+      "properties": { "state": { "const": "not checked" }, "source": { "const": "contact book not built" } }
+    },
+    "needsInput": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

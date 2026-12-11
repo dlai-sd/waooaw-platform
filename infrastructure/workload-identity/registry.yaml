@@ -72,6 +72,7 @@ route_grants:
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/alerts/declare", operation: declareAlert, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/publish-due", operation: publishDue, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/slot-proposals", operation: proposeSlot, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/facts", operation: readItemFacts, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/checks", operation: checkPolicy, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/rechecks", operation: recheckPolicy, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/verdicts/read", operation: readPolicyVerdict, contract_major: 1 }

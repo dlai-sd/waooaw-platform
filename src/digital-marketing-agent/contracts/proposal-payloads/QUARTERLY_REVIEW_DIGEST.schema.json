@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QUARTERLY_REVIEW_DIGEST: payload of a DIGEST proposal of skill QUARTERLY_STRATEGY_REVIEW (the one-page review, the plan-setting review or the plan summary; every line cites a goal, prediction or result id)",
+  "type": "object",
+  "required": ["type", "part", "asOf", "baselineDate", "lines", "alternatives", "notEnoughInfo", "closing", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "QUARTERLY_REVIEW_DIGEST" },
+    "part": { "enum": ["REVIEW", "PLAN_SETTING_REVIEW", "PLAN"] },
+    "asOf": { "type": "string", "minLength": 10, "maxLength": 10 },
+    "baselineDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+    "lines": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["goalId", "state", "citations"],
+        "additionalProperties": false,
+        "properties": {
+          "goalId": { "type": ["string", "null"] },
+          "state": {
+            "enum": [
+              "NOT_ENOUGH_DATA",
+              "UNPREDICTED",
+              "IN_RANGE",
+              "OUT_OF_RANGE",
+              "NOTE",
+              "RECONFIRM",
+              "NEW",
+              "CARRIED",
+              "CARRY_FORWARD",
+              "DROP_PROPOSED"
+            ]
+          },
+          "citations": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1 } },
+          "text": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "carryForward": { "type": "boolean" },
+          "learning": { "type": "boolean" },
+          "direction": { "enum": ["above", "below"] },
+          "resultId": { "type": "string" },
+          "predictionId": { "type": "string" },
+          "value": { "type": "number" },
+          "reconciliationId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["title", "ownerEffort", "predictionKey"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "ownerEffort": { "$ref": "#/$defs/effort" },
+          "predictionKey": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "notEnoughInfo": { "type": "array", "items": { "enum": ["market_change", "owner_effort", "open_actions"] } },
+    "closing": {
+      "type": ["object", "null"],
+      "required": ["trigger", "text", "evidenceIds", "price", "voiceCheck", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": { "enum": ["GOAL_CEILING_REACHED", "SKILL_KEPT_ASKED", "DATA_VOLUME_THRESHOLD", "STEP_DOWN_OPTION"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "evidenceIds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "price": {
+          "type": ["object", "null"],
+          "required": ["ref", "plan", "price", "unit"],
+          "additionalProperties": false,
+          "properties": {
+            "ref": { "type": "string" },
+            "plan": { "type": "string" },
+            "price": { "type": "number" },
+            "unit": { "type": "string" }
+          }
+        },
+        "voiceCheck": { "const": "ALLOW" },
+        "action": { "type": "null" }
+      }
+    },
+    "modelUsed": { "type": "string" }
+  },
+  "$defs": {
+    "effort": {
+      "type": "object",
+      "required": ["low", "high", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number", "minimum": 0 },
+        "high": { "type": "number" },
+        "unit": { "const": "hours_per_week" }
+      }
+    }
+  }
+}

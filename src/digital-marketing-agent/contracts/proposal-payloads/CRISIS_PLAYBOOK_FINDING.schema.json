@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CRISIS_PLAYBOOK_FINDING: payload of the FINDING of BUILD_CRISIS_PLAYBOOK. Which contacts and thresholds are in place; contact values are never copied, only the fact ids.",
+  "type": "object",
+  "required": ["type", "state", "escalationContactFactId", "legalContactFactId", "monitoringFactId", "thresholds", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CRISIS_PLAYBOOK_FINDING" },
+    "state": { "const": "PLAYBOOK" },
+    "escalationContactFactId": { "type": ["string", "null"] },
+    "legalContactFactId": { "type": ["string", "null"] },
+    "monitoringFactId": { "type": ["string", "null"] },
+    "thresholds": {
+      "type": "object",
+      "required": ["classFirst", "lowStarLimit", "lowStarCount", "windowDays", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "classFirst": { "const": true },
+        "lowStarLimit": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "lowStarCount": { "type": "integer", "minimum": 1 },
+        "windowDays": { "type": "integer", "minimum": 1 },
+        "basis": { "const": "LAUNCH_DEFAULT" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

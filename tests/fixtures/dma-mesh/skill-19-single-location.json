@@ -1,0 +1,18 @@
+{
+  "scenario": "Skill 19 gate: only one location is on the list; the result is NOT_READY with the plain reason and no scorecard",
+  "skillId": "MULTI_LOCATION_OPERATIONS",
+  "operation": "BUILD_LOCATION_SCORECARD",
+  "payload": {
+    "language": "en",
+    "domain": "beauty_artist",
+    "accountRef": "acct_rupali",
+    "locationBinding": {
+      "hierarchyVersion": "h1",
+      "approvedLocations": ["loc_a"],
+      "stoppedLocations": [],
+      "accountByLocation": { "loc_a": "acct_rupali" }
+    },
+    "locations": [{ "locationRef": "loc_a", "placeRef": "place_a" }]
+  },
+  "toolResults": {}
+}

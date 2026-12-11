@@ -1,0 +1,65 @@
+{
+  "scenario": "Month 1: reviews and stars against the baseline, calls not observable and not requested, one experiment, nothing posted (SK-6-R013)",
+  "skillId": "GOOGLE_BUSINESS_PROFILE",
+  "operation": "REVIEW_PROFILE_RESULTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "placeId": "ChIJ_rupali_demo",
+    "relationshipId": "rel_demo_1",
+    "contextRefs": ["obs_4c2f"]
+  },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "ledger_rc_1", "provenance": "OBSERVED", "observedAt": "2026-11-09", "metric": "review_count", "value": 14 },
+          { "id": "ledger_rs_1", "provenance": "OBSERVED", "observedAt": "2026-11-09", "metric": "rating_stars", "value": 4.5 }
+        ],
+        "lessons": [],
+        "reconciliations": [{ "id": "recon_1", "provenance": "OBSERVED", "observedAt": "2026-11-30" }]
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "goals": [{ "id": "goal_reviews", "key": "goal", "value": "ten more reviews", "provenance": "OWNER_SAID", "observedAt": "2026-11-09" }],
+        "facts": [{ "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }]
+      }
+    },
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_4c2f",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [
+          { "key": "rating", "value": 4.7, "evidence": "places:ChIJ_rupali_demo#rating", "retention": { "days": 30 } },
+          { "key": "review_count", "value": 19, "evidence": "places:ChIJ_rupali_demo#review_count", "retention": { "days": 30 } }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "finding": { "title": "Reviews up since the first read", "body": "More reviews and a higher star rating.", "evidenceIds": ["ledger_rc_1", "ledger_rs_1"] },
+          "lessons": [],
+          "experiment": {
+            "title": "Ask after every finished trial",
+            "body": "Use the same review request wording after each finished trial.",
+            "evidenceIds": ["ledger_rc_1"]
+          }
+        }
+      }
+    }
+  }
+}

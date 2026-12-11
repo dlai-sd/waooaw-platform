@@ -53,8 +53,10 @@ from activities.conversation_dispatch import ConversationDispatchActivity
 from workflows.conversation_execution_workflow import ConversationExecutionWorkflow
 from relationship_workspace import DATABASE_URL_ENVIRONMENT
 from routers.schedule import router as schedule_router
+from scheduler.owner_notice import build_owner_notification_declarer
 from scheduler.runtime import build_booking_store, build_scheduler_worker, compose_scheduler
 from scheduler.settings import scheduler_enabled
+from scheduler.stop_barrier import RunContextRegistry, ScheduledStopBarrier
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +149,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.scheduler_worker = None
     application.state.scheduler_worker_task = None
     application.state.schedule_proposals = None
+    application.state.scheduler_run_contexts = RunContextRegistry()
+    application.state.owner_notification_declarer = None
     application.state.bp_service_jwt_secret = os.getenv("BP_SERVICE_JWT_SECRET")
     application.state.conversation_constitutional_gateway = None
     application.state.emergency_stop_jwt_validator = None
@@ -202,13 +206,18 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     # WC216-R043: with Scheduler__Enabled on, a missing schedule setting raises here and the runtime does not start.
     scheduler_runtime = None
     if scheduler_enabled(os.environ):
+        credential_root = Path(workload_credentials) if workload_credentials else None
+        if credential_root is not None and bp_base_url:
+            application.state.owner_notification_declarer = build_owner_notification_declarer(bp_base_url, credential_root)
         scheduler_runtime = compose_scheduler(
             os.environ,
-            credentials=Path(workload_credentials) if workload_credentials else None,
+            credentials=credential_root,
             business_platform_url=bp_base_url,
             store=build_booking_store(os.getenv(DATABASE_URL_ENVIRONMENT)),
             temporal_client=lambda: application.state.temporal_client,
             timeline_sink=real_work_gateway,
+            # Without the engine there is no durable stop fence: the barrier is absent and every dispatch refuses to run.
+            barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts) if gateway is not None else None,
             notifier=getattr(application.state, "owner_notification_declarer", None),
         )
     application.state.scheduler_runtime = scheduler_runtime
@@ -259,6 +268,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.scheduler_worker = None
     application.state.scheduler_worker_task = None
     application.state.schedule_proposals = None
+    application.state.scheduler_run_contexts = None
+    application.state.owner_notification_declarer = None
     application.state.temporal_client = None
     application.state.temporal_worker = None
     application.state.temporal_worker_task = None

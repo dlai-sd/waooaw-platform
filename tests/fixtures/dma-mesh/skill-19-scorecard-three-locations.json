@@ -1,0 +1,74 @@
+{
+  "scenario": "Skill 19 month 1: three locations; two public listings read, one unavailable; a finding for each read location, the unread one listed as missing, Google results not observed, and no prediction without a baseline",
+  "skillId": "MULTI_LOCATION_OPERATIONS",
+  "operation": "BUILD_LOCATION_SCORECARD",
+  "payload": {
+    "language": "en",
+    "domain": "beauty_artist",
+    "accountRef": "acct_rupali",
+    "locationBinding": {
+      "hierarchyVersion": "h1",
+      "approvedLocations": ["loc_a", "loc_b", "loc_c"],
+      "stoppedLocations": [],
+      "accountByLocation": { "loc_a": "acct_rupali", "loc_b": "acct_rupali", "loc_c": "acct_rupali" }
+    },
+    "locations": [
+      { "locationRef": "loc_a", "placeRef": "place_a" },
+      { "locationRef": "loc_b", "placeRef": "place_b" },
+      { "locationRef": "loc_c", "placeRef": "place_c" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_brand_name", "key": "name", "value": "Rupali Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_brand_category", "key": "category", "value": "Beauty salon", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_a_phone", "key": "phone", "locationRef": "loc_a", "value": "+91 98765 43210", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_a_hours", "key": "hours", "locationRef": "loc_a", "value": "10am to 7pm", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_a_address", "key": "address", "locationRef": "loc_a", "value": "12 Park Road, Pune", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_b_phone", "key": "phone", "locationRef": "loc_b", "value": "+91 98111 22222", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_b_hours", "key": "hours", "locationRef": "loc_b", "value": "10am to 6pm", "provenance": "OWNER_SAID", "observedAt": "2026-12-02", "override": true },
+          { "id": "fact_b_address", "key": "address", "locationRef": "loc_b", "value": "4 Lake View, Mumbai", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "connections": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read": {
+      "google.place_public:place_a": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:00:00Z",
+          "facts": [
+            { "key": "name", "value": "Rupali Studio", "provenance": "OBSERVED", "evidence": "places:place_a#name" },
+            { "key": "phone", "value": "+91 98765 43210", "provenance": "OBSERVED", "evidence": "places:place_a#phone" },
+            { "key": "address", "value": "12 Park Road Pune", "provenance": "OBSERVED", "evidence": "places:place_a#address" },
+            { "key": "hours", "value": "10am to 7pm", "provenance": "OBSERVED", "evidence": "places:place_a#hours" }
+          ]
+        }
+      },
+      "google.place_public:place_b": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:01:00Z",
+          "facts": [
+            { "key": "name", "value": "Rupali Studio", "provenance": "OBSERVED", "evidence": "places:place_b#name" },
+            { "key": "phone", "value": "+91 90000 11111", "provenance": "OBSERVED", "evidence": "places:place_b#phone" },
+            { "key": "address", "value": "4 Lake View Mumbai", "provenance": "OBSERVED", "evidence": "places:place_b#address" },
+            { "key": "hours", "value": "10am to 6pm", "provenance": "OBSERVED", "evidence": "places:place_b#hours" }
+          ]
+        }
+      },
+      "google.place_public:place_c": { "status": "FAILED", "errorCode": "source_unavailable", "data": {} }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": { "modelUsed": "mid", "json": { "recommendedChange": "Update the phone number on the second location's public listing." } }
+    }
+  }
+}

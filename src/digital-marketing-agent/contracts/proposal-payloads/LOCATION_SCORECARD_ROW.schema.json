@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCATION_SCORECARD_ROW: payload of the FINDING of BUILD_LOCATION_SCORECARD for ONE location. The owner's fact beside the public value; a difference is stated, never corrected; Google results of the location read not observed.",
+  "type": "object",
+  "required": ["type", "state", "locationRef", "rows", "consistency", "googleResults", "recommendedChange", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LOCATION_SCORECARD_ROW" },
+    "state": { "const": "SCORECARD" },
+    "locationRef": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "ownerValue", "publicValue", "match", "ownerFactId", "observationId", "provenance", "observedAt", "override"],
+        "additionalProperties": false,
+        "properties": {
+          "field": { "enum": ["name", "address", "phone", "hours", "category", "services", "website"] },
+          "ownerValue": { "type": ["string", "null"] },
+          "publicValue": { "type": ["string", "null"] },
+          "match": { "type": ["boolean", "null"] },
+          "ownerFactId": { "type": ["string", "null"] },
+          "observationId": { "type": ["string", "null"] },
+          "provenance": {
+            "type": "object",
+            "required": ["owner", "public"],
+            "additionalProperties": false,
+            "properties": {
+              "owner": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER", null] },
+              "public": { "enum": ["OBSERVED", null] }
+            }
+          },
+          "observedAt": { "type": ["string", "null"] },
+          "override": { "type": "boolean" }
+        }
+      }
+    },
+    "consistency": {
+      "type": "object",
+      "required": ["matching", "checkable", "percent", "consistent"],
+      "additionalProperties": false,
+      "properties": {
+        "matching": { "type": "integer", "minimum": 0 },
+        "checkable": { "type": "integer", "minimum": 0 },
+        "percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "consistent": { "type": ["boolean", "null"] }
+      }
+    },
+    "googleResults": {
+      "type": "object",
+      "required": ["state", "measures", "baseline", "rankedAgainstOthers", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "const": "NOT_OBSERVED" },
+        "measures": { "type": "array", "items": { "enum": ["calls", "directions", "searches"] } },
+        "baseline": { "const": "OWN_LOCATION" },
+        "rankedAgainstOthers": { "const": false },
+        "reason": { "type": "string" }
+      }
+    },
+    "recommendedChange": { "type": ["string", "null"], "maxLength": 300 },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -596,6 +596,7 @@
    "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
    "src/business-platform/Services/RealWork/ApprovedArtifactLinks.cs",
    "src/business-platform/Services/RealWork/Wc215B1Registration.cs",
+   "tests/business-platform.Tests/Publication/ApprovedArtifactLinksTests.cs",
    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
   ],
   "WC215-R025": [
@@ -642,6 +643,7 @@
    "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
    "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
    "src/business-platform/Services/RealWork/ApprovedArtifactLinks.cs",
+   "tests/business-platform.Tests/Publication/ApprovedArtifactLinksTests.cs",
    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
   ],
   "WC215-R034": [
@@ -1007,6 +1009,7 @@
    "src/professional-runtime/scheduler/gateway.py",
    "src/professional-runtime/scheduler/service.py",
    "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
+   "tests/business-platform.Tests/Wc217SchedulerInternalControllerTests.cs",
    "tests/professional-runtime/test_wc216_schedule_proposals.py"
   ],
   "WC216-R047": [
@@ -1014,7 +1017,8 @@
    "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
    "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
    "src/professional-runtime/scheduler/gateway.py",
-   "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs"
+   "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
+   "tests/business-platform.Tests/Wc217SchedulerInternalControllerTests.cs"
   ],
   "WC216-R048": [
    "src/professional-runtime/workflows/scheduler_workflow.py",
@@ -1030,6 +1034,496 @@
    "tests/business-platform.Tests/Wc216RoleCheckTests.cs",
    "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
    "tests/professional-runtime/test_wc216_scheduler_exit.py"
+  ]
+ },
+ "WC217": {
+  "WC217-R001": [
+   "src/business-platform/Services/Publication/PreflightChain.cs",
+   "src/business-platform/Services/Publication/PublicationAdapters.cs",
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationKit.cs"
+  ],
+  "WC217-R002": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationReplayTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R003": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc217-01-publication-intents.sql",
+   "src/business-platform/Services/Publication/PublicationIntentStores.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/PublicationPostgresTests.cs"
+  ],
+  "WC217-R004": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc217-01-publication-intents.sql",
+   "src/business-platform/Services/Publication/PublicationIntentStores.cs",
+   "tests/business-platform.Tests/Publication/PublicationPostgresTests.cs"
+  ],
+  "WC217-R005": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "src/business-platform/Services/MetaSocialAdapter.cs",
+   "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "tests/business-platform.Tests/Publication/MetaGraphPublishTests.cs",
+   "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationReplayTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs"
+  ],
+  "WC217-R006": [
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs"
+  ],
+  "WC217-R007": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationReplayTests.cs"
+  ],
+  "WC217-R008": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc217-01-publication-intents.sql",
+   "src/business-platform/Services/Publication/ReconciliationWorker.cs",
+   "tests/business-platform.Tests/Publication/PublicationPostgresTests.cs",
+   "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs"
+  ],
+  "WC217-R009": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationReplayTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R010": [
+   "src/business-platform/Services/Publication/MediaDeliveryUrlService.cs",
+   "tests/business-platform.Tests/Publication/MediaDeliveryUrlServiceTests.cs"
+  ],
+  "WC217-R011": [
+   "src/business-platform/Services/Publication/MetaPublishFamilyPreflight.cs",
+   "src/business-platform/Services/Publication/SandboxGuard.cs",
+   "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/SandboxGuardTests.cs"
+  ],
+  "WC217-R012": [
+   "src/business-platform/Services/Publication/PreflightChain.cs",
+   "src/business-platform/Services/Publication/PublicationAdapters.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "src/business-platform/Services/Publication/ReconciliationWorker.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs",
+   "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs"
+  ],
+  "WC217-R013": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "tests/business-platform.Tests/Publication/MetaGraphPublishTests.cs",
+   "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC217-R014": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "src/business-platform/Services/Publication/ReconciliationWorker.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R015": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs"
+  ],
+  "WC217-R016": [
+   "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationReplayTests.cs"
+  ],
+  "WC217-R017": [
+   "src/business-platform/Services/Publication/PreflightChain.cs",
+   "src/business-platform/Services/Publication/PublicationAdapters.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "src/business-platform/Services/RelationshipConstitutionalGateway.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R018": [
+   "src/business-platform/Services/Publication/MetaPublishFamilyPreflight.cs",
+   "src/business-platform/Services/Publication/PreflightChain.cs",
+   "src/business-platform/Services/Publication/PublicationAdapters.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs"
+  ],
+  "WC217-R019": [
+   "src/business-platform/Services/Publication/SandboxGuard.cs",
+   "tests/business-platform.Tests/Publication/SandboxGuardTests.cs"
+  ],
+  "WC217-R020": [
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R021": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "src/business-platform/Services/MetaSocialAdapter.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/MetaGraphPublishTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs"
+  ],
+  "WC217-R022": [
+   "src/business-platform/Services/MetaGraphClient.cs",
+   "src/business-platform/Services/MetaSocialAdapter.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "tests/business-platform.Tests/Publication/MetaGraphPublishTests.cs",
+   "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationServiceTests.cs"
+  ],
+  "WC217-R023": [
+   "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC217-R024": [
+   "src/business-platform/Services/Publication/MetaPublishFamilyPreflight.cs",
+   "src/business-platform/Services/Publication/PreflightChain.cs",
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "src/business-platform/Services/Publication/SandboxGuard.cs",
+   "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs",
+   "tests/business-platform.Tests/Publication/SandboxGuardTests.cs"
+  ],
+  "WC217-R025": [
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC217-R026": [
+   "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationKit.cs"
+  ],
+  "WC217-R027": [
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "src/business-platform/Services/Google/GoogleConnectionStore.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "src/business-platform/Services/Google/GoogleOAuth.cs",
+   "src/business-platform/Services/Google/GoogleOptions.cs",
+   "src/business-platform/Services/Google/Wc217BRegistration.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs",
+   "tests/business-platform.Tests/Google/GoogleFakes.cs"
+  ],
+  "WC217-R028": [
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "src/business-platform/Services/Google/GoogleFactViews.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
+  ],
+  "WC217-R029": [
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "src/business-platform/Services/Google/GoogleConnectionStore.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "src/business-platform/Services/Google/GoogleFactViews.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
+  ],
+  "WC217-R030": [
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "src/business-platform/Services/Google/GoogleConnectionStore.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "src/business-platform/Services/Google/GoogleOAuth.cs",
+   "src/business-platform/Services/Google/GoogleOptions.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
+  ],
+  "WC217-R031": [
+   "src/business-platform/Services/Google/GbpContracts.cs",
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs"
+  ],
+  "WC217-R032": [
+   "src/business-platform/Services/Google/GbpContracts.cs",
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R033": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R034": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpReconciler.cs",
+   "src/business-platform/Services/Google/GbpSupport.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs"
+  ],
+  "WC217-R035": [
+   "src/business-platform/Services/Google/GbpContracts.cs",
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R036": [
+   "src/business-platform/Services/Google/GbpContracts.cs",
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R037": [
+   "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "src/business-platform/Services/Google/GbpSupport.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs"
+  ],
+  "WC217-R038": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpReconciler.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R039": [
+   "src/business-platform/Services/Google/GbpContracts.cs",
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs"
+  ],
+  "WC217-R040": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpReconciler.cs",
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R041": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpSupport.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R042": [
+   "src/business-platform/Services/Google/GbpExecutor.cs",
+   "src/business-platform/Services/Google/GbpSupport.cs",
+   "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs"
+  ],
+  "WC217-R043": [
+   "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
+  ],
+  "WC217-R044": [
+   "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
+  ],
+  "WC217-R045": [
+   "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "src/business-platform/Services/Google/GoogleContracts.cs",
+   "src/business-platform/Services/Google/Wc217BRegistration.cs",
+   "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs",
+   "tests/business-platform.Tests/Google/GoogleConnectionTests.cs",
+   "tests/business-platform.Tests/Google/GoogleFakes.cs"
+  ],
+  "WC217-R046": [
+   "src/business-platform/Services/Booking/BookingContracts.cs",
+   "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingPorts.cs",
+   "src/business-platform/Services/Booking/Wc217CRegistration.cs",
+   "tests/business-platform.Tests/Booking/BookingBranchTests.cs",
+   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs",
+   "tests/business-platform.Tests/Booking/BookingKit.cs"
+  ],
+  "WC217-R047": [
+   "src/business-platform/Services/Booking/BookingContracts.cs"
+  ],
+  "WC217-R048": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc217-03-booking-holds.sql",
+   "src/business-platform/Services/Booking/BookingHoldStores.cs",
+   "tests/business-platform.Tests/Booking/BookingPostgresTests.cs"
+  ],
+  "WC217-R049": [
+   "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingReconciler.cs",
+   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs"
+  ],
+  "WC217-R050": [
+   "src/business-platform/Controllers/PaymentWebhookController.cs",
+   "src/business-platform/Services/Booking/PaymentWebhookReceiver.cs",
+   "tests/business-platform.Tests/Booking/BookingWebhookTests.cs"
+  ],
+  "WC217-R051": [
+   "src/business-platform/Services/Booking/PaymentWebhookReceiver.cs"
+  ],
+  "WC217-R052": [
+   "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingSettlement.cs",
+   "tests/business-platform.Tests/Booking/BookingWebhookTests.cs"
+  ],
+  "WC217-R053": [
+   "src/business-platform/Services/Booking/BookingPorts.cs",
+   "src/business-platform/Services/Booking/PaymentWebhookReceiver.cs",
+   "tests/business-platform.Tests/Booking/BookingSafetyTests.cs"
+  ],
+  "WC217-R054": [
+   "src/business-platform/Services/Booking/BookingOptions.cs",
+   "src/business-platform/Services/Booking/PaymentFamilyPreflight.cs",
+   "tests/business-platform.Tests/Booking/BookingSafetyTests.cs"
+  ],
+  "WC217-R055": [
+   "src/business-platform/Services/Booking/BookingReconciler.cs",
+   "src/business-platform/Services/Booking/BookingSettlement.cs",
+   "tests/business-platform.Tests/Booking/BookingPostgresTests.cs",
+   "tests/business-platform.Tests/Booking/BookingWebhookTests.cs"
+  ],
+  "WC217-R056": [
+   "src/business-platform/Services/Booking/BookingReconciler.cs",
+   "src/business-platform/Services/Booking/BookingSettlement.cs",
+   "tests/business-platform.Tests/Booking/BookingPostgresTests.cs"
+  ],
+  "WC217-R057": [
+   "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingSettlement.cs",
+   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs",
+   "tests/business-platform.Tests/Booking/BookingWebhookTests.cs"
+  ],
+  "WC217-R058": [
+   "src/business-platform/Services/Booking/PaymentFamilyPreflight.cs"
+  ],
+  "WC217-R059": [
+   "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingPorts.cs",
+   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs"
+  ],
+  "WC217-R060": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc217-03-booking-holds.sql",
+   "src/business-platform/Services/Booking/BookingContracts.cs",
+   "src/business-platform/Services/Booking/BookingHoldStores.cs",
+   "src/business-platform/Services/Booking/BookingPorts.cs",
+   "src/business-platform/Services/Booking/Wc217CRegistration.cs",
+   "tests/business-platform.Tests/Booking/BookingBranchTests.cs",
+   "tests/business-platform.Tests/Booking/BookingKit.cs",
+   "tests/business-platform.Tests/Booking/BookingPostgresTests.cs"
+  ],
+  "WC217-R061": [
+   "src/digital-marketing-agent/digital_marketing/skill_quarterly_review.py",
+   "src/digital-marketing-agent/digital_marketing/skill_support_d.py",
+   "src/digital-marketing-agent/tests/skill_harness_d.py",
+   "src/digital-marketing-agent/tests/test_skill_21.py"
+  ],
+  "WC217-R073": [
+   "src/digital-marketing-agent/digital_marketing/skill_quarterly_review.py",
+   "src/digital-marketing-agent/tests/test_skill_21.py"
+  ],
+  "WC217-R074": [
+   "src/digital-marketing-agent/digital_marketing/skill_performance_report.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_9.py"
+  ],
+  "WC217-R087": [
+   "src/digital-marketing-agent/digital_marketing/skill_performance_report.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_9.py"
+  ],
+  "WC217-R088": [
+   "src/digital-marketing-agent/digital_marketing/skill_revenue_attribution.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_p1.py"
+  ],
+  "WC217-R101": [
+   "src/digital-marketing-agent/digital_marketing/skill_revenue_attribution.py",
+   "src/digital-marketing-agent/digital_marketing/skill_support_d.py",
+   "src/digital-marketing-agent/tests/skill_harness_d.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_p1.py"
+  ],
+  "WC217-R102": [
+   "src/digital-marketing-agent/digital_marketing/skill_crisis.py",
+   "src/digital-marketing-agent/digital_marketing/skill_shared_e.py",
+   "src/digital-marketing-agent/tests/skill_replay_e.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_20.py"
+  ],
+  "WC217-R116": [
+   "src/digital-marketing-agent/digital_marketing/skill_crisis.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_20.py"
+  ],
+  "WC217-R117": [
+   "src/digital-marketing-agent/digital_marketing/skill_listings.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_p4.py"
+  ],
+  "WC217-R129": [
+   "src/digital-marketing-agent/digital_marketing/skill_listings.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_p4.py"
+  ],
+  "WC217-R130": [
+   "src/digital-marketing-agent/digital_marketing/skill_multi_location.py",
+   "src/digital-marketing-agent/tests/test_skill_19.py"
+  ],
+  "WC217-R144": [
+   "src/digital-marketing-agent/digital_marketing/skill_multi_location.py",
+   "src/digital-marketing-agent/digital_marketing/skill_shared_e.py",
+   "src/digital-marketing-agent/tests/skill_replay_e.py",
+   "src/digital-marketing-agent/tests/test_skill_19.py"
+  ],
+  "WC217-R145": [
+   "src/digital-marketing-agent/digital_marketing/skill_calendar.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave4f_common.py",
+   "src/digital-marketing-agent/tests/test_skill_2.py"
+  ],
+  "WC217-R159": [
+   "src/digital-marketing-agent/digital_marketing/skill_calendar.py",
+   "src/digital-marketing-agent/tests/test_skill_2.py"
+  ],
+  "WC217-R160": [
+   "src/digital-marketing-agent/digital_marketing/skill_google_profile.py",
+   "src/digital-marketing-agent/tests/test_skill_6.py"
+  ],
+  "WC217-R173": [
+   "src/digital-marketing-agent/digital_marketing/skill_google_profile.py",
+   "src/digital-marketing-agent/tests/test_skill_6.py"
+  ],
+  "WC217-R174": [
+   "src/digital-marketing-agent/digital_marketing/skill_booking_payment.py",
+   "src/digital-marketing-agent/tests/test_skill_p8.py"
+  ],
+  "WC217-R186": [
+   "src/digital-marketing-agent/digital_marketing/skill_booking_payment.py",
+   "src/digital-marketing-agent/tests/test_skill_p8.py"
+  ],
+  "WC217-R187": [
+   "src/digital-marketing-agent/digital_marketing/skill_availability.py",
+   "src/digital-marketing-agent/tests/test_skill_avl.py"
+  ],
+  "WC217-R199": [
+   "src/digital-marketing-agent/digital_marketing/skill_availability.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave4f_common.py",
+   "src/digital-marketing-agent/tests/test_skill_avl.py"
+  ],
+  "WC217-R200": [
+   "src/business-platform/Controllers/SchedulerItemFactsController.cs",
+   "src/business-platform/Services/AgentOperation/SchedulerItemFacts.cs",
+   "src/business-platform/Services/AgentOperation/Wc217GRegistration.cs",
+   "src/professional-runtime/scheduler/owner_notice.py",
+   "src/professional-runtime/scheduler/ports.py",
+   "src/professional-runtime/scheduler/stop_barrier.py",
+   "tests/business-platform.Tests/Wc217SchedulerItemFactsTests.cs",
+   "tests/professional-runtime/test_wc217_scheduler_wiring.py"
   ]
  }
 }

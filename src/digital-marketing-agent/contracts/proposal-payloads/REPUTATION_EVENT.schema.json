@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPUTATION_EVENT: payload of the FINDING (alert) of ASSESS_REPUTATION_EVENT. Facts cite an observation id or OWNER_SAID; review text is quoted, untrusted evidence; a crisis class is only handed to the owner.",
+  "type": "object",
+  "required": ["type", "state", "trigger", "class", "classProvenance", "classEvidence", "severity", "facts", "options", "handover", "lastReadAt", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPUTATION_EVENT" },
+    "state": { "enum": ["NEEDS_INPUT", "READY_FOR_REVIEW", "ESCALATED"] },
+    "trigger": { "enum": ["CLASS", "COUNT", "NEGATIVE_REVIEW", "OWNER_REPORT"] },
+    "class": { "type": ["string", "null"] },
+    "classProvenance": { "const": "INFERRED" },
+    "classEvidence": { "type": "array", "items": { "type": "string" } },
+    "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "NOT_ASSESSED"] },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["RATING", "REVIEW_COUNT", "REVIEW", "OWNER_REPORT"] },
+          "value": { "type": "number" },
+          "quote": { "type": "string", "maxLength": 1000 },
+          "rating": { "type": ["integer", "null"] },
+          "untrusted": { "type": "boolean" },
+          "provenance": { "enum": ["OBSERVED", "OWNER_SAID"] },
+          "observedAt": { "type": "string" }
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 4,
+      "items": { "enum": ["reply_by_hand", "ask_reviewer_privately", "wait_and_watch", "contact_escalation_person"] }
+    },
+    "ratingChange": {
+      "type": ["object", "null"],
+      "required": ["from", "fromId", "to", "toId"],
+      "additionalProperties": false,
+      "properties": { "from": { "type": "number" }, "fromId": { "type": "string" }, "to": { "type": "number" }, "toId": { "type": "string" } }
+    },
+    "handover": {
+      "type": ["object", "null"],
+      "required": ["to", "escalationContactFactId", "legalContactFactId"],
+      "additionalProperties": false,
+      "properties": {
+        "to": { "const": "OWNER" },
+        "escalationContactFactId": { "type": ["string", "null"] },
+        "legalContactFactId": { "type": ["string", "null"] }
+      }
+    },
+    "lastReadAt": { "type": ["string", "null"] },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

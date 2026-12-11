@@ -1,0 +1,42 @@
+{
+  "scenario": "Skill 20 event with health content: a review describes a skin reaction; the matter is handed to the owner as ESCALATED with no statement and no model call",
+  "skillId": "CRISIS_COMMUNICATIONS",
+  "operation": "ASSESS_REPUTATION_EVENT",
+  "payload": { "language": "en", "domain": "beauty_artist", "asOf": "2026-12-10", "placeRef": "place_rupali" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_escalation", "key": "escalation_contact", "value": "owner mobile on file", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_legal", "key": "legal_contact", "value": "family lawyer on file", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_monitoring", "key": "monitoring", "value": "on", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read": {
+      "google.place_public:place_rupali": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:00:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.6, "provenance": "OBSERVED", "evidence": "places:place_rupali#rating" },
+            {
+              "key": "review_1",
+              "value": "My skin came out in a rash after the facial and I had to see a doctor.",
+              "provenance": "OBSERVED",
+              "evidence": "places:place_rupali#review_1",
+              "untrusted": true
+            },
+            { "key": "review_1_rating", "value": 1, "provenance": "OBSERVED", "evidence": "places:place_rupali#review_1_rating" }
+          ]
+        }
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid", "json": { "severity": "low" } } }
+  }
+}

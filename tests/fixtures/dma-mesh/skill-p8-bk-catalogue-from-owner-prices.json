@@ -1,0 +1,49 @@
+{
+  "scenario": "Week 1: builds the catalogue from the services and prices the owner confirmed; nothing is published (SK-P8-R003)",
+  "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+  "operation": "BUILD_SERVICE_CATALOGUE",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-09T10:00:00Z"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:00:00Z" }
+        ],
+        "facts": [
+          {
+            "id": "fact_svc_bridal",
+            "key": "service",
+            "value": "Bridal makeup",
+            "price": 12000,
+            "duration": 180,
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08T09:00:00Z"
+          },
+          {
+            "id": "fact_svc_party",
+            "key": "service",
+            "value": "Party makeup",
+            "price": 3500,
+            "duration": 90,
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08T09:05:00Z"
+          }
+        ],
+        "approved_offers": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": { "entries": [{ "serviceId": "fact_svc_bridal", "wording": "Bridal makeup, full morning" }] }
+      }
+    }
+  }
+}

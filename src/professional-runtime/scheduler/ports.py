@@ -60,6 +60,24 @@ class ItemFactsPort(Protocol):  # pragma: no cover
         """None means the facts could not be read; the caller does not publish on a guess."""
 
 
+class VersionedItemFactsPort(ItemFactsPort, Protocol):  # pragma: no cover
+    """A facts port that asks Business Platform about one exact version (WC217-R200); a port without it is read by `read`."""
+
+    async def read_version(
+        self, tenant_id: str, relationship_id: str, item_id: str, channel: str, item_version: int
+    ) -> ItemFacts | None: ...
+
+
+async def read_item_facts(
+    port: ItemFactsPort, tenant_id: str, relationship_id: str, item_id: str, channel: str, item_version: int
+) -> ItemFacts | None:
+    versioned = getattr(port, "read_version", None)
+    if versioned is not None:
+        result: ItemFacts | None = await versioned(tenant_id, relationship_id, item_id, channel, item_version)
+        return result
+    return await port.read(tenant_id, relationship_id, item_id, channel)
+
+
 @dataclass(frozen=True)
 class PublishDueResult:
     state: str  # PUBLISHED or REFUSED

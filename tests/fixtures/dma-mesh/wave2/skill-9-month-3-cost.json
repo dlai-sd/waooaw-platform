@@ -1,0 +1,49 @@
+{
+  "base": "wave2/skill-9-month-1-report.json",
+  "scenario": "Skill 9 month 3: enquiries per channel from the owner's counts; no spend_used event exists, so spend per enquiry reads Not measured and the model's budget move is refused",
+  "payload": {
+    "period": "2027-02",
+    "asOf": "2027-03-01",
+    "observations": []
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_enq_ig", "key": "enquiries_count", "value": 12, "source": "instagram", "window": "2027-02", "provenance": "OWNER_SAID", "observedAt": "2027-02-27" },
+          { "id": "fact_enq_goog", "key": "enquiries_count", "value": 6, "source": "google", "window": "2027-02", "provenance": "OWNER_SAID", "observedAt": "2027-02-27" },
+          { "id": "fact_enq_unk", "key": "enquiries_count", "value": 2, "window": "2027-02", "provenance": "OWNER_SAID", "observedAt": "2027-02-27" }
+        ],
+        "connections": [
+          { "id": "conn_ig", "channel": "instagram", "state": "connected" }
+        ]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": {
+            "title": "Boost the Instagram post with more spend",
+            "body": "Instagram brought the most enquiries, so a bigger boost budget may bring more.",
+            "ownerAction": "Raise the boost budget next month.",
+            "targetSkill": "PAID_DEMAND",
+            "budgetMove": true,
+            "evidenceIds": ["fact_enq_ig"]
+          },
+          "prediction": {
+            "metric": "sourced_enquiry_share",
+            "low": 85,
+            "high": 95,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["fact_enq_ig", "fact_enq_goog"]
+          }
+        }
+      }
+    }
+  }
+}

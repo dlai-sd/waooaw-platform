@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LISTING_CHECKLIST: payload of the FINDING of PREPARE_LISTING_CORRECTIONS. A guided manual-claim checklist for the listings the owner confirmed, with the directory sales-call warning; the owner owns every account.",
+  "type": "object",
+  "required": ["type", "state", "items", "salesCallWarning", "ownerOwnsEveryAccount", "submission", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LISTING_CHECKLIST" },
+    "state": { "const": "CHECKLIST" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["listing", "accountOwner", "interface", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "listing": { "type": "string", "minLength": 1 },
+          "accountOwner": { "const": "OWNER" },
+          "interface": { "const": "NONE" },
+          "steps": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z_]{2,63}$" } }
+        }
+      }
+    },
+    "salesCallWarning": {
+      "type": "object",
+      "required": ["code", "text"],
+      "additionalProperties": false,
+      "properties": { "code": { "const": "warning.directory_sales_calls" }, "text": { "type": ["string", "null"], "maxLength": 300 } }
+    },
+    "ownerOwnsEveryAccount": { "const": true },
+    "submission": { "const": "NONE" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

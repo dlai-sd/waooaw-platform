@@ -760,3 +760,54 @@ def test_the_schedule_time_zone_has_no_default_and_no_committed_value() -> None:
         settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
         assert "dma_schedule_time_zone" not in settings.get("feature_settings", {}), environment
     assert "Scheduler__Enabled" in text and "Policy__Enabled" in text and "Scheduler__TimeZone" in text
+
+
+# WC217-R200 (publishing hands): the publication switches, the Google custody decision and the family sandbox lists are closed, typed
+# and off or empty everywhere until the Founder authorizes a Demo value in a pull request.
+PUBLICATION_SWITCHES = (
+    "dma_publication_enabled",
+    "dma_gbp_executor_enabled",
+    "dma_booking_executor_enabled",
+    "dma_google_custody_decided",
+)
+SANDBOX_LISTS = ("sandbox_allow_google_profile", "sandbox_allow_payment")
+
+
+@pytest.mark.parametrize("key", PUBLICATION_SWITCHES)
+def test_publication_switches_accept_only_booleans(key: str) -> None:
+    assert feature_settings_inputs({"feature_settings": {key: True}})["feature_settings"] == {key: True}
+    for value in ("true", 1, None):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+@pytest.mark.parametrize("key", SANDBOX_LISTS)
+def test_sandbox_allow_lists_hold_opaque_distinct_ids_only(key: str) -> None:
+    assert feature_settings_inputs({"feature_settings": {key: ["acct-1", "loc.2:x"]}})["feature_settings"] == {
+        key: ["acct-1", "loc.2:x"]
+    }
+    for value in (["a b"], ["same", "same"], "acct-1", [1], [""], ["x" * 129], [f"id{n}" for n in range(51)]):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+def test_publication_settings_are_off_or_empty_in_the_module_and_absent_from_every_committed_environment() -> None:
+    text = (SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/feature-settings.tf").read_text(
+        encoding="utf-8"
+    )
+    for key in PUBLICATION_SWITCHES:
+        assert re.search(rf"^\s+{key}\s+= optional\(bool, false\)$", text, re.M), key
+    for key in SANDBOX_LISTS:
+        assert re.search(rf"^\s+{key}\s+= optional\(list\(string\), \[\]\)$", text, re.M), key
+    for variable in (
+        "Publication__Enabled",
+        "GbpExecutor__Enabled",
+        "BookingExecutor__Enabled",
+        "Google__CustodyDecided",
+        "Sandbox__GoogleProfileAllowList",
+        "Sandbox__PaymentAllowList",
+    ):
+        assert re.search(rf"^\s+{variable}\s+= ", text, re.M), variable
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert not set(PUBLICATION_SWITCHES + SANDBOX_LISTS) & set(settings.get("feature_settings", {})), environment

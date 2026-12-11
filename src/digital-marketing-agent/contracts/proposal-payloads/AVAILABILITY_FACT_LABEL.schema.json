@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AVAILABILITY_FACT_LABEL: payload of a PROFILE_LABEL proposal of skill AVAILABILITY_AND_TRAVEL_PLANNER; only the owner's own value, only the owner confirms",
+  "type": "object",
+  "required": ["type", "field", "value", "provenance", "observedAt", "evidenceRefs"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AVAILABILITY_FACT_LABEL" },
+    "field": { "enum": ["weeklyHours", "breaks", "travelBuffer", "places", "slotLength"] },
+    "value": { "type": "object", "maxProperties": 4 },
+    "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+    "observedAt": { "type": "string", "minLength": 1 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 256 } }
+  }
+}

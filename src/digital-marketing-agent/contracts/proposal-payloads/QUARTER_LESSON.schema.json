@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QUARTER_LESSON: payload of a LESSON proposal of skill QUARTERLY_STRATEGY_REVIEW (what the forecast got wrong, with the stated confidence lowered one step; routed to the ledger, never to the calendar)",
+  "type": "object",
+  "required": ["type", "text", "experiment", "reconciliationId", "gotWrong", "confidence", "predictionId", "resultId"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "QUARTER_LESSON" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "experiment": {
+      "type": "object",
+      "required": ["hypothesis", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis": { "type": "string", "minLength": 1 },
+        "outcome": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reconciliationId": { "type": "string", "minLength": 1 },
+    "gotWrong": { "enum": ["too_low", "too_high"] },
+    "confidence": {
+      "type": "object",
+      "required": ["before", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "before": { "enum": ["low", "medium", "high"] },
+        "after": { "enum": ["low", "medium", "high"] }
+      }
+    },
+    "predictionId": { "type": "string", "minLength": 1 },
+    "resultId": { "type": "string", "minLength": 1 }
+  }
+}

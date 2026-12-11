@@ -1080,6 +1080,24 @@ Waooaw.BusinessPlatform.Services.AgentOperation.Wc216P4Registration.AddWc216Slot
     builder.Services,
     builder.Configuration
 );
+
+// WC-217: publishing hands. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.Publication.Wc217ARegistration.AddWc217Publication(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Google.Wc217BRegistration.AddWc217B(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Booking.Wc217CRegistration.AddWc217Booking(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.AgentOperation.Wc217GRegistration.AddWc217SchedulerItemFacts(
+    builder.Services,
+    builder.Configuration
+);
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

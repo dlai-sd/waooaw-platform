@@ -1,0 +1,41 @@
+{
+  "scenario": "Skill 20 set-up: the escalation contact and monitoring are in place, no legal contact yet; two calm holding statements are drafted for the owner to approve, nothing is posted",
+  "skillId": "CRISIS_COMMUNICATIONS",
+  "operation": "BUILD_CRISIS_PLAYBOOK",
+  "payload": { "language": "en", "domain": "beauty_artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_name", "key": "business_name", "value": "Rupali Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_escalation", "key": "escalation_contact", "value": "owner mobile on file", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_monitoring", "key": "monitoring", "value": "on", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "statements": [
+            {
+              "scenario": "negative_review",
+              "text": "Thank you for telling us. We take every message seriously and will reply to you properly soon.",
+              "factIds": ["fact_name"]
+            },
+            {
+              "scenario": "general_delay",
+              "text": "We know you waited longer than you should. We are looking into it and will come back to you."
+            }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-3" } }
+  }
+}

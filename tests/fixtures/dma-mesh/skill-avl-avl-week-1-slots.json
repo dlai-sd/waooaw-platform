@@ -1,0 +1,57 @@
+{
+  "scenario": "Week 1: next week's slots from the confirmed facts and the bookings the owner told; no calendar source; inside hours and breaks, buffers added, holds with expiry (SK-AVL-R008)",
+  "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+  "operation": "PROPOSE_SLOTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "weekStart": "2026-12-14",
+    "asOf": "2026-12-09T10:00:00+05:30"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_h_mon", "key": "weekly_hours", "day": "mon", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_h_tue", "key": "weekly_hours", "day": "tue", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_h_wed", "key": "weekly_hours", "day": "wed", "start": "10:00", "end": "14:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_break", "key": "break", "day": "daily", "start": "13:00", "end": "14:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_andheri", "key": "place", "area": "andheri", "days": ["mon", "tue"], "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_bandra", "key": "place", "area": "bandra", "days": ["wed"], "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_buf_andheri", "key": "travel_buffer", "area": "andheri", "minutes": 30, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_buf_bandra", "key": "travel_buffer", "area": "bandra", "minutes": 45, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_len", "key": "slot_length", "minutes": 60, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          {
+            "id": "fact_book_mon", "key": "booking", "date": "2026-12-14", "start": "11:00", "end": "12:00", "area": "andheri",
+            "status": "booked", "provenance": "OWNER_SAID", "observedAt": "2026-12-08"
+          },
+          {
+            "id": "fact_hold_tue", "key": "booking", "date": "2026-12-15", "start": "15:00", "end": "16:00", "area": "andheri",
+            "status": "hold", "expiresAt": "2026-12-16T10:00:00+05:30", "provenance": "OWNER_SAID", "observedAt": "2026-12-08"
+          },
+          {
+            "id": "fact_hold_noexp", "key": "booking", "date": "2026-12-16", "start": "10:00", "end": "11:00", "area": "bandra",
+            "status": "hold", "provenance": "OWNER_SAID", "observedAt": "2026-12-08"
+          },
+          {
+            "id": "fact_hold_old", "key": "booking", "date": "2026-12-14", "start": "16:00", "end": "17:00", "area": "andheri",
+            "status": "hold", "expiresAt": "2026-12-08T10:00:00+05:30", "provenance": "OWNER_SAID", "observedAt": "2026-12-07"
+          }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "wording": "Slots for next week, shown on one screen.",
+          "slots": [{ "date": "2026-12-14", "start": "20:00", "end": "21:00", "area": "andheri" }]
+        }
+      }
+    }
+  }
+}

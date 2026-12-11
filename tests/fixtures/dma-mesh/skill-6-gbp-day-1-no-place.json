@@ -1,0 +1,7 @@
+{
+  "scenario": "Day 1 without a place reference from the owner: not ready, one question, no proposal, no read (SK-6-R014)",
+  "base": "skill-6-gbp-day-1-profile-gaps.json",
+  "payload": {
+    "placeId": null
+  }
+}

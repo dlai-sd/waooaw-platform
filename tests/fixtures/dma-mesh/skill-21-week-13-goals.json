@@ -1,0 +1,92 @@
+{
+  "scenario": "Skill 21 week 13: the owner accepted the review and said what she can spend; three goals each with a prediction range placed before it and an owner effort range; one goal that was not carried forward is proposed to drop, with a reason, and nothing changes without her approval",
+  "skillId": "QUARTERLY_STRATEGY_REVIEW",
+  "operation": "PROPOSE_QUARTER_GOALS",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "baselineDate": "2026-09-01",
+    "asOf": "2026-12-12",
+    "reviewAccepted": true,
+    "ownerSaid": [
+      { "id": "said_effort", "text": "I can give about two hours a week to this.", "observedAt": "2026-12-12" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "predictions": [
+          { "id": "pred_enq", "goalId": "goal_enq", "metric": "enquiries_per_month", "low": 18, "high": 26, "unit": "enquiries", "confidence": "medium", "recordedAt": "2026-09-02" },
+          { "id": "pred_rev", "goalId": "goal_reviews", "metric": "google_reviews", "low": 38, "high": 44, "unit": "reviews", "confidence": "high", "recordedAt": "2026-09-02" }
+        ],
+        "results": [
+          { "id": "res_enq_1", "goalId": "goal_enq", "metric": "enquiries_per_month", "value": 22, "unit": "enquiries", "derivation": "INDEPENDENT", "observedAt": "2026-09-20" },
+          { "id": "res_enq_2", "goalId": "goal_enq", "metric": "enquiries_per_month", "value": 31, "unit": "enquiries", "derivation": "INDEPENDENT", "observedAt": "2026-12-01" },
+          { "id": "res_rev_1", "goalId": "goal_reviews", "metric": "google_reviews", "value": 41, "unit": "reviews", "derivation": "INDEPENDENT", "observedAt": "2026-10-01" },
+          { "id": "res_fly_1", "goalId": "goal_flyers", "metric": "flyer_enquiries", "value": 1, "unit": "enquiries", "derivation": "INDEPENDENT", "observedAt": "2026-09-25" }
+        ],
+        "reconciliations": [
+          { "id": "rec_enq", "predictionId": "pred_enq", "resultId": "res_enq_2", "inRange": false, "observedAt": "2026-12-02" },
+          { "id": "rec_rev", "predictionId": "pred_rev", "resultId": "res_rev_1", "inRange": true, "observedAt": "2026-10-02" }
+        ],
+        "lessons": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [
+          { "id": "goal_enq", "title": "More enquiries", "metric": "enquiries_per_month", "state": "ACTIVE", "startedAt": "2026-09-01" },
+          { "id": "goal_reviews", "title": "More Google reviews", "metric": "google_reviews", "state": "ACTIVE", "startedAt": "2026-09-01" },
+          { "id": "goal_flyers", "title": "Hand out flyers", "metric": "flyer_enquiries", "state": "ACTIVE", "startedAt": "2026-09-01" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "goals": [
+            {
+              "title": "Reach 36 enquiries a month",
+              "metric": "enquiries_per_month",
+              "baseline": { "value": 31, "ref": "res_enq_2" },
+              "target": 36,
+              "carryOf": "goal_enq",
+              "ownerEffort": { "low": 1, "high": 2 },
+              "expectedRange": { "low": 30, "high": 38, "unit": "enquiries", "confidence": "medium", "horizonDays": 90, "basisIds": ["res_enq_2", "pred_enq"] },
+              "evidenceIds": ["res_enq_2"]
+            },
+            {
+              "title": "Reach 50 Google reviews",
+              "metric": "google_reviews",
+              "baseline": { "value": 41, "ref": "res_rev_1" },
+              "target": 50,
+              "carryOf": "goal_reviews",
+              "ownerEffort": { "low": 0.5, "high": 1 },
+              "expectedRange": { "low": 44, "high": 50, "unit": "reviews", "confidence": "medium", "horizonDays": 90, "basisIds": ["res_rev_1"] },
+              "evidenceIds": ["res_rev_1"]
+            },
+            {
+              "title": "Ask every client for a review after the visit",
+              "metric": "new_reviews",
+              "baseline": { "value": "about two hours a week", "ref": "said_effort" },
+              "target": 10,
+              "ownerEffort": { "low": 1, "high": 2 },
+              "expectedRange": { "low": 4, "high": 8, "unit": "reviews", "confidence": "low", "horizonDays": 90, "basisIds": ["said_effort"] },
+              "evidenceIds": ["said_effort"]
+            }
+          ],
+          "drop": [
+            { "goalId": "goal_flyers", "reason": "Flyers brought one enquiry in the quarter, so the time goes to reviews." }
+          ]
+        }
+      }
+    }
+  }
+}

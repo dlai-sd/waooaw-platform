@@ -41,8 +41,8 @@ AUTONOMOUS_HALT: false
 
 ```
 Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMPLEMENTATION
-Last update: 2026-12-11 — WC-215 Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts delivered
-Latest completed sprint: WC-215 — Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts (PR #722 merged as c93bea8252)
+Last update: 2026-12-11 — WC-216 Rules And Scheduler: Policy Checks And Slot Planning delivered
+Latest completed sprint: WC-216 — Rules And Scheduler: Policy Checks And Slot Planning (PR #723 merged as febc8ea077)
 Latest recorded Work Contract: WC-219 — Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release (merged PR #718)
 Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 71 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven

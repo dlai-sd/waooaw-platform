@@ -45,15 +45,15 @@
   },
   {
    "path": "src/professional-runtime/activities/scheduler_dispatch.py",
-   "sha": "d6f301f10321d7f7",
-   "lines": 377,
+   "sha": "9da3e89eb7e64991",
+   "lines": 380,
    "symbols": [
-    "def _normal:91",
-    "def _parse:95",
-    "def _utc_now:102",
-    "def publish_request_id:106",
-    "class SchedulerPorts:112",
-    "class SchedulerActivities:125"
+    "def _normal:92",
+    "def _parse:96",
+    "def _utc_now:103",
+    "def publish_request_id:107",
+    "class SchedulerPorts:113",
+    "class SchedulerActivities:126"
    ]
   },
   {
@@ -410,18 +410,18 @@
   },
   {
    "path": "src/professional-runtime/main.py",
-   "sha": "87ad6d5c162f6d15",
-   "lines": 862,
+   "sha": "e17120b507863148",
+   "lines": 873,
    "symbols": [
-    "def connect_temporal_client:62",
-    "def recover_temporal_worker:94",
-    "def lifespan:141",
-    "def require_conversation_execution_authorization:298",
-    "def _execution_problem_response:332",
-    "def canonical_openapi:336",
-    "def validation_error:754",
-    "def http_error:798",
-    "def health:822"
+    "def connect_temporal_client:64",
+    "def recover_temporal_worker:96",
+    "def lifespan:143",
+    "def require_conversation_execution_authorization:309",
+    "def _execution_problem_response:343",
+    "def canonical_openapi:347",
+    "def validation_error:765",
+    "def http_error:809",
+    "def health:833"
    ]
   },
   {
@@ -722,12 +722,12 @@
   },
   {
    "path": "src/professional-runtime/routers/schedule.py",
-   "sha": "fcb65580db133d35",
-   "lines": 113,
+   "sha": "f426d6993937de22",
+   "lines": 127,
    "symbols": [
-    "class ScheduleProposalBody:35",
-    "def _code:78",
-    "def propose_schedule:83"
+    "class ScheduleProposalBody:37",
+    "def _code:88",
+    "def propose_schedule:93"
    ]
   },
   {
@@ -861,52 +861,63 @@
   },
   {
    "path": "src/professional-runtime/scheduler/gateway.py",
-   "sha": "7bedd2edc759c8f2",
-   "lines": 238,
+   "sha": "8a426af21f850a36",
+   "lines": 287,
    "symbols": [
-    "class BusinessPlatformUnreachableError:39",
-    "class PolicyServiceUnavailableError:43",
-    "class ScopedSignedPost:47",
-    "class BusinessPlatformPublishDueGateway:158",
-    "class BusinessPlatformSlotProposer:181",
-    "class BusinessPlatformPolicyGateway:213"
+    "class BusinessPlatformUnreachableError:46",
+    "class PolicyServiceUnavailableError:50",
+    "class ScopedSignedPost:54",
+    "class BusinessPlatformItemFactsGateway:165",
+    "class BusinessPlatformPublishDueGateway:207",
+    "class BusinessPlatformSlotProposer:230",
+    "class BusinessPlatformPolicyGateway:262"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/scheduler/owner_notice.py",
+   "sha": "1a6df61b74c59e7b",
+   "lines": 41,
+   "symbols": [
+    "def build_owner_notification_declarer:17"
    ]
   },
   {
    "path": "src/professional-runtime/scheduler/ports.py",
-   "sha": "cc677d2fc03e8201",
-   "lines": 115,
+   "sha": "01dd20a26ad41daa",
+   "lines": 133,
    "symbols": [
     "class PublishDueTransportError:16",
     "class SlotProposalRefusedError:20",
     "class SlotProposer:28",
     "class ItemFacts:45",
     "class ItemFactsPort:58",
-    "class PublishDueResult:64",
-    "class PublishDueGateway:70",
-    "class ProviderState:78",
-    "class ProviderReconciler:83",
-    "class PolicyGateway:88",
-    "class ScheduleEvent:97",
-    "class ScheduleTimeline:113"
+    "class VersionedItemFactsPort:63",
+    "def read_item_facts:71",
+    "class PublishDueResult:82",
+    "class PublishDueGateway:88",
+    "class ProviderState:96",
+    "class ProviderReconciler:101",
+    "class PolicyGateway:106",
+    "class ScheduleEvent:115",
+    "class ScheduleTimeline:131"
    ]
   },
   {
    "path": "src/professional-runtime/scheduler/runtime.py",
-   "sha": "b0b4787291c8084c",
-   "lines": 140,
+   "sha": "2d8cec294dca8514",
+   "lines": 147,
    "symbols": [
-    "class SchedulerRuntime:57",
-    "def policy_checks_enabled:64",
-    "def compose_scheduler:68",
-    "def build_scheduler_worker:120",
-    "def build_booking_store:132"
+    "class SchedulerRuntime:61",
+    "def policy_checks_enabled:68",
+    "def compose_scheduler:72",
+    "def build_scheduler_worker:127",
+    "def build_booking_store:139"
    ]
   },
   {
    "path": "src/professional-runtime/scheduler/service.py",
-   "sha": "55ae95bc7136b880",
-   "lines": 233,
+   "sha": "7f530a44cad9f7e3",
+   "lines": 235,
    "symbols": [
     "class SchedulerNotEnabledError:23",
     "class ScheduleFactsUnavailableError:27",
@@ -916,9 +927,9 @@
     "class ProposalResult:61",
     "def _utc_now:76",
     "class ScheduleProposalService:80",
-    "def _slots:199",
-    "class TemporalWorkflowStarter:203",
-    "def schedule_workflow_id:231"
+    "def _slots:201",
+    "class TemporalWorkflowStarter:205",
+    "def schedule_workflow_id:233"
    ]
   },
   {
@@ -944,6 +955,16 @@
     "class SlotDecision:60",
     "def _utc_now:81",
     "class SlotPlanner:85"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/scheduler/stop_barrier.py",
+   "sha": "5e30f452008b53b8",
+   "lines": 47,
+   "symbols": [
+    "class RunContextSource:18",
+    "class RunContextRegistry:22",
+    "class ScheduledStopBarrier:35"
    ]
   },
   {
@@ -2286,6 +2307,34 @@
     "def test_a_cap_of_zero_refuses_instead_of_searching_forever:100",
     "def test_a_google_profile_post_follows_the_plans_own_cap_and_window_never_code:104",
     "def test_the_same_artifact_is_not_counted_against_itself:118"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc217_scheduler_wiring.py",
+   "sha": "4e24a64a8d65886a",
+   "lines": 330,
+   "symbols": [
+    "class FakeValidator:48",
+    "def run_context:69",
+    "def barrier_for:73",
+    "def dispatcher:80",
+    "def test_the_barrier_asks_the_engine_for_the_recorded_contract_every_time:99",
+    "def test_without_a_recorded_contract_or_for_another_tenant_the_barrier_never_clears:110",
+    "def test_a_stopped_contract_halts_the_dispatch_before_any_call:119",
+    "def test_an_engine_that_cannot_answer_or_an_unknown_contract_runs_nothing:126",
+    "def test_a_clear_barrier_lets_the_publish_through_once:136",
+    "class FakeTransport:142",
+    "def read:168",
+    "def test_the_facts_gateway_asks_for_the_exact_version_and_maps_the_calendars_answer:173",
+    "def test_an_answer_that_is_not_the_agreed_shape_is_no_facts:191",
+    "def test_no_answer_or_a_refusal_is_no_facts_and_a_stranger_digest_or_channel_locks_nothing:195",
+    "def test_a_port_that_reads_by_version_is_asked_by_version_and_any_other_by_the_plain_read:216",
+    "def valid_body:223",
+    "def test_the_proposal_never_carries_the_callers_digest_or_readiness_and_keeps_only_a_whole_run_context:238",
+    "def test_the_route_plans_on_the_calendars_facts_and_records_the_run_context:251",
+    "def fake_post_factory:288",
+    "def test_composing_the_scheduler_reads_the_calendars_facts_unless_a_port_is_given:298",
+    "def test_the_runtime_registry_grants_the_item_facts_route_to_the_workload:322"
    ]
   },
   {

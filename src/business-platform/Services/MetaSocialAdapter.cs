@@ -1,5 +1,8 @@
 // Implements: work-contracts/WC-199-generic-social-platform-connections.md WC199-R001, WC199-R005, WC199-R010, WC199-R014
+// Implements: work-contracts/WC-217-publishing-hands-and-skills.md WC217-R005, WC217-R021, WC217-R022 (Instagram container, status and publish)
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
+
+using Waooaw.BusinessPlatform.Services.Publication;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -127,6 +130,116 @@ public sealed class InstagramAdapter(IMetaGraphClient graph) : MetaSocialAdapter
             SocialCapability.ReadPosts,
             SocialCapability.ReadPerformance,
         };
+
+    // ───────────── WC-217: media publishing. The Publish capability above stays off, so the text path of the shared service never reaches it. ─────────────
+
+    /// <summary>Maps a Graph refusal to the closed refusal of the Meta family. The messages are fixed text; no provider body is copied.</summary>
+    public static MetaPublishException ToPublishFailure(MetaGraphException failure) =>
+        failure.Failure switch
+        {
+            MetaGraphFailure.AuthRejected => new(MetaPublishFailure.CredentialExpired),
+            MetaGraphFailure.RateLimited => new(MetaPublishFailure.RateLimited),
+            MetaGraphFailure.AccountUnsupported => new(
+                MetaPublishFailure.AccountUnsupported,
+                MetaPublishCodes.PagePublishingAuthorizationMessage
+            ),
+            MetaGraphFailure.NoInstagramAccount => new(
+                MetaPublishFailure.AccountUnsupported,
+                "Link an Instagram business account to your Facebook Page, then try again."
+            ),
+            MetaGraphFailure.Unavailable => new(MetaPublishFailure.Unavailable),
+            _ => new(
+                MetaPublishFailure.ContentRejected,
+                "Instagram did not accept this post. The wording or the picture needs a change before it can be posted."
+            ),
+        };
+
+    public async Task<string> ResolveAccountAsync(
+        string pageId,
+        string credential,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            return await Graph.ResolveInstagramAccountAsync(pageId, credential, ct);
+        }
+        catch (MetaGraphException failure)
+        {
+            throw ToPublishFailure(failure);
+        }
+    }
+
+    public async Task<string> CreateContainerAsync(
+        string instagramUserId,
+        string credential,
+        GraphContainerSpec spec,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            return await Graph.CreateInstagramContainerAsync(instagramUserId, credential, spec, ct);
+        }
+        catch (MetaGraphException failure)
+        {
+            throw ToPublishFailure(failure);
+        }
+    }
+
+    public async Task<GraphContainerState> GetContainerStatusAsync(
+        string containerId,
+        string credential,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            return await Graph.GetContainerStatusAsync(containerId, credential, ct);
+        }
+        catch (MetaGraphException failure)
+        {
+            throw ToPublishFailure(failure);
+        }
+    }
+
+    public async Task<string> PublishContainerAsync(
+        string instagramUserId,
+        string credential,
+        string containerId,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            return await Graph.PublishInstagramContainerAsync(
+                instagramUserId,
+                credential,
+                containerId,
+                ct
+            );
+        }
+        catch (MetaGraphException failure)
+        {
+            throw ToPublishFailure(failure);
+        }
+    }
+
+    public async Task<GraphMediaDetail> ReadMediaAsync(
+        string mediaId,
+        string credential,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            return await Graph.ReadInstagramMediaDetailAsync(mediaId, credential, ct);
+        }
+        catch (MetaGraphException failure)
+        {
+            throw ToPublishFailure(failure);
+        }
+    }
 
     public override async Task<SocialReadResult> ReadLatestAsync(
         SocialApp? app,

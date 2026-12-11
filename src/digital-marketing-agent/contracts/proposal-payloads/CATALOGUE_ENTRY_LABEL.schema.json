@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CATALOGUE_ENTRY_LABEL: payload of a PROFILE_LABEL proposal of skill BOOKING_PAYMENT_AND_CATALOGUE; the service and the price are the owner's own, the owner confirms, nothing is published",
+  "type": "object",
+  "required": [
+    "type", "serviceId", "service", "price", "provenance", "observedAt", "evidenceRefs", "needsReconfirmation", "approvalWindowHours", "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CATALOGUE_ENTRY_LABEL" },
+    "serviceId": { "type": "string", "minLength": 1 },
+    "service": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "price": { "type": "number", "minimum": 0 },
+    "duration": { "type": "number", "minimum": 0 },
+    "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+    "observedAt": { "type": "string", "minLength": 1 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "needsReconfirmation": { "type": "boolean" },
+    "approvalWindowHours": { "type": "integer", "minimum": 1, "maximum": 720 },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
