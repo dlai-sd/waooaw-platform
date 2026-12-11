@@ -82,7 +82,8 @@ public sealed class ArtifactBindingEvidenceVerificationTests
             Guid? contract = null,
             Guid? artifact = null,
             string? digest = null,
-            int decisionSpaceVersion = 1
+            int decisionSpaceVersion = 1,
+            string? rawContent = null
         )
         {
             using var db = _factory.CreateDbContext();
@@ -99,15 +100,17 @@ public sealed class ArtifactBindingEvidenceVerificationTests
                         ActionType = actionType,
                         State = state,
                         // The JSON the Business Platform sends for a decision (RealWorkDecisionService).
-                        ProposedContent = JsonSerializer.Serialize(
-                            new
-                            {
-                                relationshipId = contract ?? Contract,
-                                artifactId = artifact ?? Artifact,
-                                artifactDigest = digest ?? Digest,
-                                actorId = Guid.NewGuid(),
-                            }
-                        ),
+                        ProposedContent =
+                            rawContent
+                            ?? JsonSerializer.Serialize(
+                                new
+                                {
+                                    relationshipId = contract ?? Contract,
+                                    artifactId = artifact ?? Artifact,
+                                    artifactDigest = digest ?? Digest,
+                                    actorId = Guid.NewGuid(),
+                                }
+                            ),
                         DecisionSpaceVersion = decisionSpaceVersion,
                         ConstitutionalBasis = "C-023",
                         CreatedAt = Now - TimeSpan.FromHours(ageHours),
@@ -362,5 +365,68 @@ public sealed class ArtifactBindingEvidenceVerificationTests
             )
         );
         AssertDenied(result, "EVIDENCE_UNAVAILABLE");
+    }
+
+    [Theory]
+    [InlineData("24", false)]
+    [InlineData("0", true)]
+    [InlineData("a day", true)]
+    [InlineData("-3", true)]
+    public async Task AWindowGivenAsDigitsIsReadAndABadOneIsRefused(string window, bool refused)
+    {
+        var rig = new Rig();
+
+        var result = await rig.Execute(windowHours: window);
+
+        if (refused)
+            AssertDenied(result, "APPROVAL_WINDOW_INVALID");
+        else
+            Assert.Equal(EvaluationVerdict.Allow, result.Verdict);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[]")]
+    [InlineData("{ not json")]
+    [InlineData("{\"artifactId\":\"not-a-guid\",\"artifactDigest\":\"x\"}")]
+    public async Task EvidenceWhoseRecordedContentCannotBeReadDoesNotBindTheArtifact(string raw)
+    {
+        var rig = new Rig();
+        var unreadable = rig.Add(ApprovalType, EvidenceRecordState.Approved, rawContent: raw);
+
+        AssertDenied(await rig.Execute(approval: unreadable), "ARTIFACT_BINDING_MISMATCH");
+    }
+
+    [Theory]
+    [InlineData("not-a-guid", "11111111-1111-1111-1111-111111111111")]
+    [InlineData("11111111-1111-1111-1111-111111111111", "not-a-guid")]
+    public async Task ARequestWhoseTenantOrContractIsNotAGuidFindsNoEvidence(
+        string tenant,
+        string contract
+    )
+    {
+        var rig = new Rig();
+        var result = await rig.Evaluator()
+            .EvaluateAsync(
+                new EvaluationContext(
+                    contract,
+                    ArtifactBindingEvaluator.ExecuteStep,
+                    JsonSerializer.Serialize(
+                        new
+                        {
+                            artifactId = rig.Artifact,
+                            artifactDigest = Digest,
+                            artifactStatus = "LOCKED",
+                            approvalEvidenceId = rig.ApprovalId,
+                            scopeEvidenceId = rig.ScopeId,
+                            approvalWindowHours = 24,
+                        }
+                    ),
+                    1,
+                    tenant
+                )
+            );
+
+        AssertDenied(result, "EVIDENCE_NOT_FOUND");
     }
 }
