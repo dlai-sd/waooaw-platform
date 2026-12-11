@@ -25,8 +25,7 @@ public sealed class PaymentWebhookController(PaymentWebhookReceiver receiver) : 
     [HttpPost]
     public async Task<IActionResult> ReceiveAsync(CancellationToken cancellationToken)
     {
-        if (Request.ContentLength > MaxBodyBytes)
-            return StatusCode(StatusCodes.Status413PayloadTooLarge);
+        // The size limit is enforced while reading, never from the caller's declared length.
         using var body = new MemoryStream();
         var buffer = new byte[8192];
         while (true)

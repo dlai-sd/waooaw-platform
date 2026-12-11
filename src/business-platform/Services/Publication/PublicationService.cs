@@ -229,7 +229,7 @@ public sealed class PublicationService(
             rules.Current,
             clock.GetUtcNow()
         );
-        if (invalid is not null || rendering is null)
+        if (rendering is null || invalid is not null)
             return await BlockAsync(
                 intent,
                 request,

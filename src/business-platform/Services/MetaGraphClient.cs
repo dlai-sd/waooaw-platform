@@ -689,7 +689,8 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
             return (MetaGraphFailure.Unavailable, null);
         int? subcode = null;
         if (
-            document?.RootElement.ValueKind == JsonValueKind.Object
+            document is not null
+            && document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("error", out var error)
             && error.ValueKind == JsonValueKind.Object
         )

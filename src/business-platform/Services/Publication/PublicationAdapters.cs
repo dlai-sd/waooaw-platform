@@ -285,9 +285,9 @@ public sealed class RealWorkPublicationTimeline(
 
     public Task RecordAsync(PublicationTimelineEntry entry, CancellationToken ct)
     {
-        var (state, reason) = entry.State switch
+        (string? State, string? Reason) outcome = entry.State switch
         {
-            PublicationStates.Published => (TimelineStates.Completed, (string?)null),
+            PublicationStates.Published => (TimelineStates.Completed, null),
             PublicationStates.Failed => (
                 TimelineStates.Failed,
                 entry.Code == MetaPublishCodes.ContentRejected
@@ -299,8 +299,9 @@ public sealed class RealWorkPublicationTimeline(
                 TimelineStates.Executing,
                 TimelineReasons.UnknownOutcome
             ),
-            _ => ((string?)null, (string?)null),
+            _ => (null, null),
         };
+        var (state, reason) = outcome;
         if (state is null)
             return Task.CompletedTask;
         try
