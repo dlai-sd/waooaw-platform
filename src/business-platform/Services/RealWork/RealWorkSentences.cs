@@ -35,6 +35,14 @@ public static class RealWorkSentences
                 $"{what} की मंज़ूरी की अवधि खत्म हो गई, इसलिए कुछ नहीं चला। नई मंज़ूरी चाहिए।",
             (TimelineStates.Halted, TimelineReasons.ApprovalExpired, true) =>
                 $"{what} च्या मंजुरीची मुदत संपली, त्यामुळे काहीही चालले नाही. नवी मंजुरी हवी आहे.",
+            (TimelineStates.Approved, TimelineReasons.ScheduleMoved, false) =>
+                $"{what} अगले अनुमत समय पर खिसका दिया गया। वह मंज़ूर रहता है और तभी चलेगा।",
+            (TimelineStates.Approved, TimelineReasons.ScheduleMoved, true) =>
+                $"{what} पुढच्या परवानगी असलेल्या वेळेवर हलवले गेले. ते मंजूर राहते आणि तेव्हाच चालेल.",
+            (TimelineStates.Failed, TimelineReasons.ExecutionSlipped, false) =>
+                $"{what} अपने समय पर नहीं चला और खुद दोबारा नहीं आज़माया जाएगा। कुछ भी दोहराया नहीं गया।",
+            (TimelineStates.Failed, TimelineReasons.ExecutionSlipped, true) =>
+                $"{what} आपल्या वेळी चालले नाही आणि ते स्वतःहून पुन्हा करून पाहिले जाणार नाही. काहीही पुन्हा केले गेले नाही.",
             (TimelineStates.Completed, TimelineReasons.Reconciled, false) =>
                 $"बाद में जाँच हुई और {what} पूरा होने की पुष्टि हुई।",
             (TimelineStates.Completed, TimelineReasons.Reconciled, true) =>

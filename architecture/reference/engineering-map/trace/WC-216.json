@@ -1,0 +1,317 @@
+{
+ "work_contract": "WC-216",
+ "ledger": "work-contracts/WC-216-requirements.yaml",
+ "rows": {
+  "WC216-R001": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+    "tests/professional-runtime/test_wc216_policy_tool.py"
+   ]
+  },
+  "WC216-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/RuleSetTests.cs",
+    "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs"
+   ]
+  },
+  "WC216-R004": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R005": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+   ]
+  },
+  "WC216-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+   ]
+  },
+  "WC216-R007": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/LikenessConsentCheckTests.cs"
+   ]
+  },
+  "WC216-R008": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ActionOptInCheckTests.cs"
+   ]
+  },
+  "WC216-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ReviewFairAskCheckTests.cs"
+   ]
+  },
+  "WC216-R010": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs"
+   ]
+  },
+  "WC216-R011": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs"
+   ]
+  },
+  "WC216-R012": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+   ]
+  },
+  "WC216-R013": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/ChannelWindowCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/ClaimsDomainCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/OfferTermsCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/AiLabelCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/LikenessConsentCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/AiDisclosureCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/VoiceConductCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/ActionOptInCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/ReviewFairAskCheckTests.cs",
+    "tests/business-platform.Tests/Policy/Checks/Wc216P1RegistrationTests.cs"
+   ]
+  },
+  "WC216-R014": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+    "tests/business-platform.Tests/Policy/PolicyControllerTests.cs"
+   ]
+  },
+  "WC216-R015": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R016": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ChannelWindowCheckTests.cs"
+   ]
+  },
+  "WC216-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/ClaimsDomainCheckTests.cs"
+   ]
+  },
+  "WC216-R018": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/OfferTermsCheckTests.cs"
+   ]
+  },
+  "WC216-R019": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/Checks/VoiceConductCheckTests.cs"
+   ]
+  },
+  "WC216-R020": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R021": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R022": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R023": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R024": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/RuleSetTests.cs",
+    "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs"
+   ]
+  },
+  "WC216-R025": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+   ]
+  },
+  "WC216-R026": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs"
+   ]
+  },
+  "WC216-R027": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs"
+   ]
+  },
+  "WC216-R028": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+   ]
+  },
+  "WC216-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R030": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+   ]
+  },
+  "WC216-R031": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC216-R032": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_slot_planner.py"
+   ]
+  },
+  "WC216-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_slot_planner.py"
+   ]
+  },
+  "WC216-R034": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_slot_planner.py"
+   ]
+  },
+  "WC216-R035": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_slot_planner.py"
+   ]
+  },
+  "WC216-R036": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_slot_planner.py",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R037": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_booking_store.py"
+   ]
+  },
+  "WC216-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+   ]
+  },
+  "WC216-R039": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+   ]
+  },
+  "WC216-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R041": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R042": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+   ]
+  },
+  "WC216-R043": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_settings.py",
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC216-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_booking_store.py"
+   ]
+  },
+  "WC216-R045": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_exit.py",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  },
+  "WC216-R046": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs"
+   ]
+  },
+  "WC216-R047": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs"
+   ]
+  },
+  "WC216-R048": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc216_scheduler_workflow.py",
+    "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+   ]
+  }
+ }
+}

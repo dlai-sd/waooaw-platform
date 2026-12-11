@@ -48,6 +48,11 @@ variable "feature_settings" {
     dma_inbox_enabled                 = optional(bool, false)
     dma_conversation_layer_enabled    = optional(bool, false)
     dma_languages                     = optional(list(string), ["en-IN"])
+    # WC-216 (WC216-R043): caps, window, gap and retry delay are the launch settings above. The business's time zone has no default:
+    # with dma_scheduler_enabled on, a missing one stops the Professional Runtime at start-up and names it. dma_daily_cap_google is the
+    # Google profile post cap (BA batch 2 PC-24, launch default one a day).
+    dma_daily_cap_google   = optional(number, 1)
+    dma_schedule_time_zone = optional(string)
     # WC-213 (GVM-R003): the Meta Graph API version every Graph call uses. Required per environment by the deployment inputs;
     # there is no default value anywhere, so a missing value emits no variable and the Business Platform refuses to start.
     graph_api_version = optional(string)
@@ -135,6 +140,20 @@ variable "feature_settings" {
   }
 
   validation {
+    condition = (
+      var.feature_settings.dma_daily_cap_google >= 0 &&
+      var.feature_settings.dma_daily_cap_google <= 10 &&
+      var.feature_settings.dma_daily_cap_google == floor(var.feature_settings.dma_daily_cap_google)
+    )
+    error_message = "dma_daily_cap_google must be a whole number from 0 to 10."
+  }
+
+  validation {
+    condition     = var.feature_settings.dma_schedule_time_zone == null ? true : can(regex("^(UTC|[A-Za-z]+(/[A-Za-z0-9_+-]+)+)$", var.feature_settings.dma_schedule_time_zone))
+    error_message = "dma_schedule_time_zone must be an IANA time zone name such as Asia/Kolkata."
+  }
+
+  validation {
     condition     = var.feature_settings.graph_api_version == null || can(regex("^v[0-9]{1,2}\\.[0-9]{1,2}$", var.feature_settings.graph_api_version))
     error_message = "graph_api_version must be a Graph version such as v27.0."
   }
@@ -201,6 +220,10 @@ locals {
         SkillEngine__ConversationLayerEnabled                 = tostring(var.feature_settings.dma_conversation_layer_enabled)
         SkillEngine__Languages                                = jsonencode(var.feature_settings.dma_languages)
         PublishGuard__Enabled                                 = tostring(var.feature_settings.real_work_publish_guard_enabled)
+        # WC-216 (pack I): the policy service reads Policy:Enabled; absent or false means off and nothing reaches execution on its verdict.
+        Policy__Enabled = tostring(var.feature_settings.dma_policy_checks_enabled)
+        # WC-216 (pack K): the publish-due route and slot proposals read Scheduler:Enabled; off they answer as if they did not exist.
+        Scheduler__Enabled = tostring(var.feature_settings.dma_scheduler_enabled)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(
@@ -229,7 +252,7 @@ locals {
     }
     # WC-212 (pack A, C, D, F, K, E, O): the DMA mesh switches Professional Runtime reads. Lists and the quiet window are
     # passed as JSON or plain text; a value that is absent means off.
-    "professional-runtime" = {
+    "professional-runtime" = merge({
       DMA_TOOL_LOOP_SKILLS           = jsonencode(var.feature_settings.dma_tool_loop_skills)
       DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)
       DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
@@ -239,15 +262,21 @@ locals {
       DMA_APPROVAL_EXPIRY_ENABLED    = tostring(var.feature_settings.dma_approval_expiry_enabled)
       DMA_POLICY_CHECKS_ENABLED      = tostring(var.feature_settings.dma_policy_checks_enabled)
       DMA_SCHEDULER_ENABLED          = tostring(var.feature_settings.dma_scheduler_enabled)
+      Scheduler__Enabled             = tostring(var.feature_settings.dma_scheduler_enabled)
       DMA_DAILY_CAP_INSTAGRAM        = tostring(var.feature_settings.dma_daily_cap_instagram)
       DMA_DAILY_CAP_FACEBOOK         = tostring(var.feature_settings.dma_daily_cap_facebook)
+      DMA_DAILY_CAP_GOOGLE           = tostring(var.feature_settings.dma_daily_cap_google)
       DMA_PUBLISH_QUIET_WINDOW       = var.feature_settings.dma_publish_quiet_window
       DMA_POST_GAP_MINUTES           = tostring(var.feature_settings.dma_post_gap_minutes)
       DMA_RETRY_DELAY_MINUTES        = tostring(var.feature_settings.dma_retry_delay_minutes)
       DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
       DMA_LANGUAGES                  = jsonencode(var.feature_settings.dma_languages)
-    }
+      },
+      # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
+      # refuses to start and names it.
+      var.feature_settings.dma_schedule_time_zone == null ? {} : { Scheduler__TimeZone = var.feature_settings.dma_schedule_time_zone },
+    )
     "ai-runtime" = {
       DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)

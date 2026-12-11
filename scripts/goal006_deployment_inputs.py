@@ -147,6 +147,10 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_inbox_enabled": bool,
     "dma_conversation_layer_enabled": bool,
     "dma_languages": WordList(DMA_LANGUAGES),
+    # WC216-R043: the business's time zone for the publishing quiet window and the day's cap (pack K 15.2). The caps, the window, the gap and the
+    # retry delay are the launch settings above; this is the one schedule value with no default, so a Demo value needs the Founder's authorization.
+    "dma_daily_cap_google": BoundedInt(0, 10),
+    "dma_schedule_time_zone": PatternString(r"UTC|[A-Za-z]+(?:/[A-Za-z0-9_+-]+)+"),
 }
 FEATURE_SETTING_TYPES: dict[str, Any] = {
     "workbench_enabled": bool,

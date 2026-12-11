@@ -450,6 +450,26 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/PolicyAdminController.cs",
+   "sha": "5d937b4a603be6b5",
+   "lines": 139,
+   "symbols": [
+    "record DraftRuleSetRequest:16",
+    "class PolicyAdminController:31"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/PolicyController.cs",
+   "sha": "ae1597cee3bc0eec",
+   "lines": 304,
+   "symbols": [
+    "record PolicyContextBody:15",
+    "record PolicyCheckBody:24",
+    "record PolicyVerdictReadBody:39",
+    "class PolicyController:51"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/PortalAppearanceController.cs",
    "sha": "cd443bf2fa069bfc",
    "lines": 59,
@@ -585,6 +605,16 @@
     "record AttachWhatsAppChannelResponse:25",
     "record RelationshipOnboardRequest:33",
     "class RelationshipWorkspaceController:47"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/SchedulerInternalController.cs",
+   "sha": "ae9bf7e792a0b48a",
+   "lines": 242,
+   "symbols": [
+    "record PublishDueRequest:20",
+    "record SlotProposalRequest:23",
+    "class SchedulerInternalController:42"
    ]
   },
   {
@@ -945,10 +975,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "e9e970195c9cccf2",
-   "lines": 1534,
+   "sha": "57d1fde73adae2b2",
+   "lines": 1547,
    "symbols": [
-    "class Program:1533"
+    "class Program:1546"
    ]
   },
   {
@@ -1131,30 +1161,30 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
-   "sha": "14f33487326c5fa9",
-   "lines": 3590,
+   "sha": "2f5479b1ddf1e539",
+   "lines": 3952,
    "symbols": [
-    "record ItemView:17",
-    "record NextStep:45",
-    "record ModeReadiness:54",
-    "record ModeView:63",
-    "record LayerView:65",
-    "record PlatformView:74",
-    "record ChatAllowanceView:86",
-    "record LimitView:88",
-    "record GoalSkillView:96",
-    "record ProfileFieldView:100",
-    "record OperationFrame:110",
-    "record CalendarView:132",
-    "record PlanTreeView:143",
-    "record OperationContext:149",
-    "record CreateItemRequest:161",
-    "record EditItemRequest:176",
-    "record GoalRequest:184",
-    "record ShareDay:192",
-    "record ShareView:200",
-    "record AttentionRow:207",
-    "class AgentOperationService:214"
+    "record ItemView:18",
+    "record NextStep:46",
+    "record ModeReadiness:55",
+    "record ModeView:64",
+    "record LayerView:66",
+    "record PlatformView:75",
+    "record ChatAllowanceView:87",
+    "record LimitView:89",
+    "record GoalSkillView:97",
+    "record ProfileFieldView:101",
+    "record OperationFrame:111",
+    "record CalendarView:133",
+    "record PlanTreeView:144",
+    "record OperationContext:150",
+    "record CreateItemRequest:162",
+    "record EditItemRequest:177",
+    "record GoalRequest:185",
+    "record ShareDay:193",
+    "record ShareView:201",
+    "record AttentionRow:208",
+    "class AgentOperationService:215"
    ]
   },
   {
@@ -1223,6 +1253,21 @@
    "symbols": [
     "record FieldGuidance:7",
     "class ProfileFieldGuidance:8"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
+   "sha": "0119e513065a74c9",
+   "lines": 115,
+   "symbols": [
+    "record SchedulerOptions:12",
+    "class SchedulerActor:21",
+    "class SlotPlannerReasons:32",
+    "record SlotProposal:49",
+    "record PublishDueResult:58",
+    "class PublishDueCodes:65",
+    "class SlotProposalCodes:97",
+    "class Wc216P4Registration:104"
    ]
   },
   {
@@ -2039,16 +2084,16 @@
   },
   {
    "path": "src/business-platform/Services/EmploymentCommandCoordinator.cs",
-   "sha": "937f7c6ff42a7241",
-   "lines": 676,
+   "sha": "a5eb71894d5b29d4",
+   "lines": 694,
    "symbols": [
-    "record EmploymentOwnerValidation:17",
-    "record EmploymentCommandCoordinationContext:24",
-    "interface IEmploymentCommandOwnerGateway:34",
-    "class UnconfiguredEmploymentCommandOwnerGateway:43",
-    "class GeneratedEmploymentCommandOwnerGateway:60",
-    "interface IEmploymentCommandCoordinator:547",
-    "class EmploymentCommandCoordinator:555"
+    "record EmploymentOwnerValidation:19",
+    "record EmploymentCommandCoordinationContext:26",
+    "interface IEmploymentCommandOwnerGateway:36",
+    "class UnconfiguredEmploymentCommandOwnerGateway:45",
+    "class GeneratedEmploymentCommandOwnerGateway:62",
+    "interface IEmploymentCommandCoordinator:549",
+    "class EmploymentCommandCoordinator:557"
    ]
   },
   {
@@ -2120,17 +2165,17 @@
   },
   {
    "path": "src/business-platform/Services/EmploymentRelationshipService.cs",
-   "sha": "081d391e4f0d9a47",
-   "lines": 1130,
+   "sha": "bdd5667f7c6687a3",
+   "lines": 1145,
    "symbols": [
-    "record AdmitRelationshipResult:13",
-    "record RelationshipAcquisitionEvidence:15",
-    "record EmploymentRelationshipListItem:24",
-    "record EmploymentRelationshipListPage:32",
-    "record EmergencyStopReleaseAuthorization:37",
-    "class IllegalRelationshipTransitionException:47",
-    "class ProfessionalAdmissionBindingException:52",
-    "class EmploymentRelationshipService:57"
+    "record AdmitRelationshipResult:14",
+    "record RelationshipAcquisitionEvidence:16",
+    "record EmploymentRelationshipListItem:25",
+    "record EmploymentRelationshipListPage:33",
+    "record EmergencyStopReleaseAuthorization:38",
+    "class IllegalRelationshipTransitionException:48",
+    "class ProfessionalAdmissionBindingException:53",
+    "class EmploymentRelationshipService:58"
    ]
   },
   {
@@ -2769,6 +2814,247 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Policy/ArtifactPolicyVerdicts.cs",
+   "sha": "d2abf7a2c19ada41",
+   "lines": 51,
+   "symbols": [
+    "class ArtifactPolicyVerdicts:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/ActionOptInCheck.cs",
+   "sha": "771af03f6259a62d",
+   "lines": 45,
+   "symbols": [
+    "class ActionOptInCheck:11"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/AiDisclosureCheck.cs",
+   "sha": "0e5a4aaf277e1ed3",
+   "lines": 58,
+   "symbols": [
+    "class AiDisclosureCheck:11"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/AiLabelCheck.cs",
+   "sha": "5d839e5952e6ef29",
+   "lines": 92,
+   "symbols": [
+    "class AiLabelCheck:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/ChannelWindowCheck.cs",
+   "sha": "e6d9c82d5fa3fc55",
+   "lines": 78,
+   "symbols": [
+    "class ChannelWindowCheck:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/ClaimsDomainCheck.cs",
+   "sha": "bd7a3a1985488ca3",
+   "lines": 92,
+   "symbols": [
+    "class ClaimsDomainCheck:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/ConsentOptInCheck.cs",
+   "sha": "d6fe9d4dc3f5de69",
+   "lines": 165,
+   "symbols": [
+    "class ConsentOptInCheck:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/LikenessConsentCheck.cs",
+   "sha": "04841b456f80ab5e",
+   "lines": 59,
+   "symbols": [
+    "class LikenessConsentCheck:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/OfferTermsCheck.cs",
+   "sha": "7820b1a3573c4a0d",
+   "lines": 132,
+   "symbols": [
+    "class OfferTermsCheck:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/PolicyCheckSupport.cs",
+   "sha": "60fc958824efa6bb",
+   "lines": 123,
+   "symbols": [
+    "class PolicyJson:9",
+    "class PolicyRequests:66"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/QuietHoursCheck.cs",
+   "sha": "12379217fa88a15f",
+   "lines": 235,
+   "symbols": [
+    "class QuietHoursCheck:17"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/ReviewFairAskCheck.cs",
+   "sha": "08b42b2172cfc73f",
+   "lines": 130,
+   "symbols": [
+    "class ReviewFairAskCheck:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/UnavailableReaders.cs",
+   "sha": "c3b9a3d013f9d2ea",
+   "lines": 49,
+   "symbols": [
+    "class UnavailableConsentReader:10",
+    "class UnavailableContactThreadReader:19",
+    "class UnavailableActionPermissionReader:29",
+    "class UnavailableLikenessConsentReader:39"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/VoiceConductCheck.cs",
+   "sha": "e78deb20e0d50b1c",
+   "lines": 85,
+   "symbols": [
+    "class VoiceConductCheck:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Checks/Wc216P1Registration.cs",
+   "sha": "051f91e1c62116d6",
+   "lines": 45,
+   "symbols": [
+    "class Wc216P1Registration:15"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/ClaimsClassifierClient.cs",
+   "sha": "4da219bd668f6286",
+   "lines": 157,
+   "symbols": [
+    "record ClassifierFinding:13",
+    "record ClassifierOutput:16",
+    "interface IClaimsClassifier:19",
+    "class ClaimsClassifierUnavailableException:27",
+    "record ClaimsModelRequest:30",
+    "interface IClaimsModelPort:42",
+    "class UnconfiguredClaimsModelPort:47",
+    "class ClaimsClassifierClient:58"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyCheckService.cs",
+   "sha": "4938885843bc4a71",
+   "lines": 44,
+   "symbols": [
+    "record PolicyCheckResult:10",
+    "interface IPolicyCheckService:32"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyContracts.cs",
+   "sha": "5cdc6aadd7a2475e",
+   "lines": 227,
+   "symbols": [
+    "enum PolicyVerdict:9",
+    "class PolicyVerdicts:16",
+    "record PolicyFinding:34",
+    "record RequiredChange:41",
+    "record PolicyAlternative:43",
+    "record PolicyHandover:47",
+    "record CheckOutcome:50",
+    "record PolicyCheckRequest:106",
+    "record PolicyRuleSet:132",
+    "interface IPolicyCheck:143",
+    "class ConsentSources:155",
+    "record ConsentEntry:162",
+    "interface IConsentReader:174",
+    "record ContactThread:183",
+    "interface IContactThreadReader:194",
+    "interface IActionPermissionReader:205",
+    "interface ILikenessConsentReader:217"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "sha": "a3bf58bb1353765f",
+   "lines": 578,
+   "symbols": [
+    "class PolicyCodes:10",
+    "record PolicyOptions:48",
+    "class PolicyArtifactNotFoundException:73",
+    "class PolicyDigestMismatchException:76",
+    "record PolicyReplayReport:79",
+    "class PolicyCheckService:96"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyExecutionGate.cs",
+   "sha": "c51939969203e10b",
+   "lines": 99,
+   "symbols": [
+    "record ExecutionGateVerdict:11",
+    "class PolicyExecutionGate:25"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyVerdictStore.cs",
+   "sha": "b28f8e1dfc2585d7",
+   "lines": 364,
+   "symbols": [
+    "class PolicyVerdictWire:11",
+    "record StoredCheckOutcome:25",
+    "record PolicyVerdictBody:31",
+    "record StoredPolicyVerdict:49",
+    "interface IPolicyVerdictStore:62",
+    "class InMemoryPolicyVerdictStore:89",
+    "class PostgresPolicyVerdictStore:173"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/PolicyWorkloadAuthority.cs",
+   "sha": "750e5f6e3a031004",
+   "lines": 83,
+   "symbols": [
+    "class PolicyAuthorityDeniedException:11",
+    "class PolicyWorkloadAuthority:19"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/RuleSetRepository.cs",
+   "sha": "aaeaac6315a855c6",
+   "lines": 507,
+   "symbols": [
+    "class RuleSetStatuses:12",
+    "class CounselStatuses:19",
+    "class RuleSetRefusedException:27",
+    "record StoredRuleSet:36",
+    "interface IRuleSetStore:48",
+    "class InMemoryRuleSetStore:80",
+    "class PostgresRuleSetStore:183",
+    "class RuleSetCredentialScan:336",
+    "class RuleSetRepository:365"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Policy/Wc216P2Registration.cs",
+   "sha": "5df8c26b5df88e77",
+   "lines": 64,
+   "symbols": [
+    "class Wc216P2Registration:17"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/PortalAppearance.cs",
    "sha": "a7138806112a8fb2",
    "lines": 140,
@@ -2999,8 +3285,8 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
-   "sha": "7d2120118bfc8f37",
-   "lines": 417,
+   "sha": "3be52b4e83909d73",
+   "lines": 424,
    "symbols": [
     "class ApprovalActCodes:12",
     "record ApprovalArtifactOptions:25",
@@ -3010,9 +3296,9 @@
     "record ScopeTargetVerdict:67",
     "record PolicyVerdict:71",
     "class PolicyOutcomes:72",
-    "interface IArtifactPolicyVerdicts:81",
-    "class ApprovalArtifactService:91",
-    "record ApprovalSteps:416"
+    "interface IArtifactPolicyVerdicts:84",
+    "class ApprovalArtifactService:94",
+    "record ApprovalSteps:423"
    ]
   },
   {
@@ -3151,24 +3437,24 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkSentences.cs",
-   "sha": "ef041c4697dc0864",
-   "lines": 62,
+   "sha": "ff194852d63c6bc9",
+   "lines": 70,
    "symbols": [
     "class RealWorkSentences:10"
    ]
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkTimelineService.cs",
-   "sha": "5ac886e9562b2bb2",
-   "lines": 394,
+   "sha": "f37a570d71a9c47d",
+   "lines": 402,
    "symbols": [
     "class TimelineStates:12",
     "class TimelineReasons:41",
-    "record TimelineEventInput:68",
-    "record TimelineEventView:82",
-    "record TimelineWorkItemView:97",
-    "record TimelineView:106",
-    "class RealWorkTimelineService:113"
+    "record TimelineEventInput:72",
+    "record TimelineEventView:86",
+    "record TimelineWorkItemView:101",
+    "record TimelineView:110",
+    "class RealWorkTimelineService:117"
    ]
   },
   {
@@ -5954,6 +6240,168 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Policy/Checks/ActionOptInCheckTests.cs",
+   "sha": "0c93ff3d7b706e20",
+   "lines": 104,
+   "symbols": [
+    "class ActionOptInCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/AiDisclosureCheckTests.cs",
+   "sha": "47fa247e124cc574",
+   "lines": 79,
+   "symbols": [
+    "class AiDisclosureCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/AiLabelCheckTests.cs",
+   "sha": "16218744cd6bac17",
+   "lines": 91,
+   "symbols": [
+    "class AiLabelCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/ChannelWindowCheckTests.cs",
+   "sha": "7e0bcdde80630e94",
+   "lines": 134,
+   "symbols": [
+    "class ChannelWindowCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/ClaimsDomainCheckTests.cs",
+   "sha": "b46e7907e97c6876",
+   "lines": 108,
+   "symbols": [
+    "class ClaimsDomainCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs",
+   "sha": "3468f994ec37bdab",
+   "lines": 285,
+   "symbols": [
+    "class ConsentOptInCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/LikenessConsentCheckTests.cs",
+   "sha": "4d11639336aca37e",
+   "lines": 106,
+   "symbols": [
+    "class LikenessConsentCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/OfferTermsCheckTests.cs",
+   "sha": "9750e7bb5c8f3dbd",
+   "lines": 134,
+   "symbols": [
+    "class OfferTermsCheckTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/PolicyCheckFakes.cs",
+   "sha": "6763a540f5258174",
+   "lines": 213,
+   "symbols": [
+    "class FakeConsentReader:10",
+    "class FakeContactThreadReader:23",
+    "class FakeActionPermissionReader:41",
+    "class FakeLikenessConsentReader:62",
+    "class PolicyFixtures:80"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs",
+   "sha": "63378456572b35d5",
+   "lines": 254,
+   "symbols": [
+    "class QuietHoursCheckTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/ReviewFairAskCheckTests.cs",
+   "sha": "11fe41afcd0a754a",
+   "lines": 171,
+   "symbols": [
+    "class ReviewFairAskCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/VoiceConductCheckTests.cs",
+   "sha": "86b89a49c181feb7",
+   "lines": 116,
+   "symbols": [
+    "class VoiceConductCheckTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Checks/Wc216P1RegistrationTests.cs",
+   "sha": "972bfa6bc025591f",
+   "lines": 128,
+   "symbols": [
+    "class Wc216P1RegistrationTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+   "sha": "cca1c7cbe54218e1",
+   "lines": 714,
+   "symbols": [
+    "class PolicyCheckServiceTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "sha": "d906ffda05df5b2f",
+   "lines": 665,
+   "symbols": [
+    "class PolicyControllerTests:22"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs",
+   "sha": "7517554bdf17f2a4",
+   "lines": 210,
+   "symbols": [
+    "class PolicyExecutionGateTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs",
+   "sha": "6ab2bb08613d881a",
+   "lines": 352,
+   "symbols": [
+    "class Wc216PolicyDatabase:13",
+    "class PolicyPostgresTests:78"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/RuleSetTests.cs",
+   "sha": "bdc1cba69ce5e375",
+   "lines": 436,
+   "symbols": [
+    "class RuleSetTests:17"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Policy/Wc216P2Kit.cs",
+   "sha": "0e91dceccc94f84a",
+   "lines": 202,
+   "symbols": [
+    "class Wc216P2Kit:8",
+    "class FixedTime:70",
+    "class FakeCheck:77",
+    "class ThrowingCheck:113",
+    "class FaultyVerdictStore:126",
+    "class Rig:170"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/PooledPostgres.cs",
    "sha": "96471ca6167d8fe5",
    "lines": 241,
@@ -6738,11 +7186,11 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs",
-   "sha": "720958323c6a57a0",
-   "lines": 464,
+   "sha": "bbb9e4d0ed346326",
+   "lines": 460,
    "symbols": [
     "class Wc214AgencyIsolationTests:25",
-    "class Wc214AgencyIsolationPostgresTests:365"
+    "class Wc214AgencyIsolationPostgresTests:361"
    ]
   },
   {
@@ -6752,6 +7200,31 @@
    "symbols": [
     "class Wc215ApprovalArtifactTests:15",
     "record Call:24"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc216RoleCheckTests.cs",
+   "sha": "c60732b1317ea5bc",
+   "lines": 436,
+   "symbols": [
+    "class Wc216RoleCheckTests:20"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
+   "sha": "4c63d8a5d72aabec",
+   "lines": 668,
+   "symbols": [
+    "class Wc216SlotsAndPublishDueTests:23",
+    "record Call:31"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc216TimelineReasonsTests.cs",
+   "sha": "1a9671e9a8ed7ab2",
+   "lines": 29,
+   "symbols": [
+    "class Wc216TimelineReasonsTests:11"
    ]
   },
   {

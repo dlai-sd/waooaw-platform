@@ -727,3 +727,36 @@ def test_the_database_principals_the_inputs_script_names_match_the_terraform_val
     block = re.search(r'var\.environment == "demo" \? \[(.*?)\] : \[', variables, re.S)
     assert block is not None
     assert set(re.findall(r'"([a-z-]+)"', block.group(1))) == set(DATABASE_SECRET_NAMES)
+
+
+# WC216-R043: the business's time zone for the publishing schedule is closed, typed and never defaulted; the caps, window, gap and
+# retry delay are the WC-212 launch settings and are covered by test_wc212_dma_settings.py.
+@pytest.mark.parametrize(
+    ("key", "value"), [("dma_schedule_time_zone", "Asia/Kolkata"), ("dma_schedule_time_zone", "UTC"), ("dma_daily_cap_google", 1)]
+)
+def test_schedule_settings_accept_their_closed_kinds(key: str, value: Any) -> None:
+    assert feature_settings_inputs({"feature_settings": {key: value}})["feature_settings"] == {key: value}
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("dma_schedule_time_zone", "not a zone"),
+        ("dma_schedule_time_zone", 5),
+        ("dma_daily_cap_google", 11),
+        ("dma_daily_cap_google", True),
+    ],
+)
+def test_schedule_settings_refuse_everything_else(key: str, value: Any) -> None:
+    with pytest.raises(ValueError, match=key):
+        feature_settings_inputs({"feature_settings": {key: value}})
+
+
+def test_the_schedule_time_zone_has_no_default_and_no_committed_value() -> None:
+    module = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/feature-settings.tf"
+    text = module.read_text(encoding="utf-8")
+    assert re.search(r"^\s+dma_schedule_time_zone\s+= optional\(string\)$", text, re.M)
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert "dma_schedule_time_zone" not in settings.get("feature_settings", {}), environment
+    assert "Scheduler__Enabled" in text and "Policy__Enabled" in text and "Scheduler__TimeZone" in text

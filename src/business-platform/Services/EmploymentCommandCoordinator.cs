@@ -1,10 +1,12 @@
 // Implements: architecture/reference/components/conversational-employment-solution-contract.md §5.5.1
 // Constitutional basis: C-001, C-023, C-026, C-059, C-063, C-079, ADR-051
 // IB: N/A - Founder-assigned WC-115
+// Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R049 (R127 gap: the decider role is checked on the decision commands)
 
 using System.Text.Json;
 using Newtonsoft.Json;
 using Waooaw.BusinessPlatform.Services.RealWork;
+using Waooaw.BusinessPlatform.Services.Workbench;
 using Waooaw.Generated.DomainEmployment.Api;
 using Waooaw.Generated.DomainEmployment.Model;
 using Waooaw.Generated.WbeEmployment.Api;
@@ -556,7 +558,8 @@ public interface IEmploymentCommandCoordinator
 public sealed class EmploymentCommandCoordinator(
     ConversationalEmploymentService employment,
     IEmploymentCommandOwnerGateway owners,
-    RealWorkDecisionService? decisions = null
+    RealWorkDecisionService? decisions = null,
+    EmploymentRelationshipService? relationships = null
 ) : IEmploymentCommandCoordinator
 {
     public async Task CoordinateAsync(
@@ -605,6 +608,21 @@ public sealed class EmploymentCommandCoordinator(
         {
             if (decisions is null)
                 throw new InvalidOperationException("Decision owner is not configured.");
+            // Membership is not enough: only the client's owner or its one named delegate decides (FD-5, WC214-R127).
+            if (relationships is not null)
+            {
+                var role = await relationships.GetActiveRoleAsync(
+                    context.TenantId,
+                    context.RelationshipId,
+                    context.ActorId,
+                    cancellationToken
+                );
+                if (
+                    role is null
+                    || !WorkbenchAudiences.MayDecide(WorkbenchAudiences.FromRole(role.Value))
+                )
+                    throw new RealWorkConflictException(ApprovalActCodes.ActorNotPermitted);
+            }
             var artifactId = Guid.Parse(
                 context.Command.GetProperty("expectedArtifactId").GetString()!
             );

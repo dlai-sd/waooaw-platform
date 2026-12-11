@@ -4,6 +4,7 @@
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R028, WC213-R030, WC213-R031, WC213-R046, WC213-R067
 // Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R029, WC215-R030, WC215-R042, WC215-R044, WC215-R045
 // Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R024, WC215-R025, WC215-R026, WC215-R027, WC215-R028, WC215-R031, WC215-R032, WC215-R034, WC215-R036, WC215-R038
+// Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R046, WC216-R047, WC216-R049 (the slot proposal, publish-due and the decider role check)
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
@@ -223,7 +224,8 @@ public sealed class AgentOperationService(
     IOperationConversationNotice? notices = null,
     IProposalGovernance? governance = null,
     IPublishEvidenceGuard? guard = null,
-    ApprovalArtifactService? approvals = null
+    ApprovalArtifactService? approvals = null,
+    SchedulerOptions? scheduler = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -1775,6 +1777,7 @@ public sealed class AgentOperationService(
         CancellationToken ct
     )
     {
+        RequireHumanDecider(caller);
         var (relationship, _) = await LoadAsync(caller, ct);
         if (relationship.Stopped)
             throw new AgentOperationException(
@@ -1826,6 +1829,20 @@ public sealed class AgentOperationService(
     }
 
     // ───────────────────────── approval artifact and the scope act (WC-215) ─────────────────────────
+
+    /// <summary>
+    /// WC214-R127: membership is not authority. Only the client's owner or its one named delegate approves or confirms, a person and never
+    /// the system, whatever the guard switch says.
+    /// </summary>
+    private static void RequireHumanDecider(OperationCaller caller)
+    {
+        if (!WorkbenchAudiences.MayDecide(caller.Audience) || caller.ParticipantId == Guid.Empty)
+            throw new AgentOperationException(
+                403,
+                AgentOperationCodes.ActNotPermitted,
+                "Only the owner or the named delegate can do this."
+            );
+    }
 
     private static ApprovalActor ActorOf(
         OperationCaller caller,
@@ -1944,6 +1961,7 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.ScopeNotEnabled,
                 "Confirming where and when this publishes is not available yet."
             );
+        RequireHumanDecider(caller);
         var (relationship, declaration) = await LoadAsync(caller, ct);
         if (relationship.Stopped)
             throw new AgentOperationException(
@@ -2867,9 +2885,18 @@ public sealed class AgentOperationService(
         return View(slot);
     }
 
-    public async Task<ItemView> PublishAsync(
+    public Task<ItemView> PublishAsync(OperationCaller caller, Guid slotId, CancellationToken ct) =>
+        PublishCoreAsync(caller, slotId, false, ct);
+
+    /// <summary>
+    /// The one publish path, for the owner's click and for the scheduler's publish-due alike. <paramref name="requireConfirmed"/> makes
+    /// the confirmed scope (the APPROVAL and the SCOPE_CONFIRMATION of this exact version, for this account and day) a condition before
+    /// the provider call; a slot a system actor proposed always needs it (WC216-R046, R047).
+    /// </summary>
+    private async Task<ItemView> PublishCoreAsync(
         OperationCaller caller,
         Guid slotId,
+        bool requireConfirmed,
         CancellationToken ct
     )
     {
@@ -2935,6 +2962,8 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.SandboxOnly,
                 "Publishing is limited to test accounts in this environment."
             );
+        if (requireConfirmed || IsSlotProposal(slot))
+            await RequireConfirmedScopeAsync(caller, slot, content, connection.AccountId, ct);
         if (guard is { Enabled: true })
         {
             var verdict = await guard.VerifyAsync(
@@ -3046,6 +3075,339 @@ public sealed class AgentOperationService(
                 502,
                 AgentOperationCodes.Conflict,
                 "The post could not be published. Nothing was posted; you can try again."
+            );
+        }
+    }
+
+    // ───────────────────────── the scheduler: slot proposals and publish-due (WC-216) ─────────────────────────
+
+    private static bool IsSlotProposal(OperationItem slot) =>
+        slot.Payload.ValueKind == JsonValueKind.Object
+        && slot.Payload.TryGetProperty("slotProposal", out var flag)
+        && flag.ValueKind == JsonValueKind.True;
+
+    private void RequireScheduler()
+    {
+        if (scheduler is not { Enabled: true })
+            throw new AgentOperationException(
+                404,
+                AgentOperationCodes.NotEnabled,
+                "The scheduler is not available yet."
+            );
+    }
+
+    private static void RequireSystemActor(OperationCaller caller)
+    {
+        if (!SchedulerActor.Is(caller))
+            throw new AgentOperationException(
+                403,
+                AgentOperationCodes.ActNotPermitted,
+                "Only the scheduler can do this."
+            );
+    }
+
+    /// <summary>
+    /// Both records of the exact approved version must stand for this account and day before the provider is called: the APPROVAL and
+    /// the SCOPE_CONFIRMATION. Nothing here writes either; an expired or missing one is a refusal, never a repair.
+    /// </summary>
+    private async Task RequireConfirmedScopeAsync(
+        OperationCaller caller,
+        OperationItem slot,
+        OperationItem content,
+        string accountId,
+        CancellationToken ct
+    )
+    {
+        if (approvals is not { Enabled: true })
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeNotEnabled,
+                "Confirming where and when this publishes is not available yet."
+            );
+        var verdict = await approvals.CheckScopeTargetAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            content.ItemId,
+            content.ApprovedVersionNo,
+            slot.PlatformId ?? "",
+            accountId,
+            slot.StartDate ?? Today,
+            ct
+        );
+        if (verdict.Unchanged)
+            return;
+        throw verdict.Reason switch
+        {
+            PublishGuardReasons.LinkMissing or "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED" =>
+                new AgentOperationException(
+                    409,
+                    AgentOperationCodes.NotApproved,
+                    "This post needs the owner's approval again. Nothing was published."
+                ),
+            ApprovalActCodes.ScopeTargetChanged => new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeTargetChanged,
+                "The account or the day changed since this was confirmed. Confirm it again. Nothing was published."
+            ),
+            _ => new AgentOperationException(
+                409,
+                SlotProposalCodes.NotConfirmed,
+                "This post is not confirmed to publish yet. Nothing was published."
+            ),
+        };
+    }
+
+    /// <summary>
+    /// The planner's slot (pack K K2) written by the scheduler as a proposal on the owner's calendar. It is not publishable until the owner
+    /// or the named delegate confirms it with the scope act (singly or in a batch), and the owner can move it first. The scheduler can
+    /// only write this slot: it never creates the APPROVAL or the SCOPE_CONFIRMATION. The same approved version and platform give the
+    /// same slot, so a repeat of the proposal never moves what the owner has already moved.
+    /// </summary>
+    public async Task<ItemView> ProposeSlotAsync(
+        OperationCaller caller,
+        SlotProposal proposal,
+        CancellationToken ct
+    )
+    {
+        RequireScheduler();
+        RequireSystemActor(caller);
+        if (
+            proposal.PlannerReason is not null
+            && !SlotPlannerReasons.All.Contains(proposal.PlannerReason)
+        )
+            throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                "That is not a reason the planner gives."
+            );
+        // A slot nobody can confirm is not written.
+        if (approvals is not { Enabled: true })
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeNotEnabled,
+                "Confirming where and when this publishes is not available yet."
+            );
+        var (relationship, declaration) = await LoadAsync(caller, ct);
+        if (relationship.Stopped)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.Stopped,
+                "This relationship is stopped, so nothing can be scheduled."
+            );
+        var content = await RequireAsync(caller, proposal.ContentId, ct);
+        if (
+            content.Kind != OperationVocabulary.Kinds.Content
+            || !content.IsApproved
+            || content.ApprovedVersionNo != proposal.ContentVersion
+        )
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "Only the exact version the owner approved is planned."
+            );
+        // A cross-post is two items: an item approved for one platform is never planned for another.
+        if (content.PlatformId is not null && content.PlatformId != proposal.PlatformId)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeTargetChanged,
+                "This was approved for another platform."
+            );
+        if (
+            await approvals.FindLinkAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                content.ItemId,
+                content.ApprovedVersionNo,
+                ct
+            )
+            is null
+        )
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "The approval for this exact version is not recorded yet."
+            );
+        var steps = await approvals.StepsAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            content.ItemId,
+            content.ApprovedVersionNo,
+            ct
+        );
+        if (steps.Blocked is "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED")
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "This approval has expired."
+            );
+        if (proposal.Date < Today)
+            throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                "Choose today or a later day."
+            );
+        var items = await store.ListAsync(caller.TenantId, caller.RelationshipId, ct);
+        var settings = await store.GetSettingsAsync(ct);
+        var platforms = BuildPlatforms(
+            declaration,
+            items,
+            await ConnectionsAsync(caller.TenantId, ct),
+            settings
+        );
+        RequireGate(declaration, OperationVocabulary.Gates.Schedule, items, platforms);
+        var platform =
+            platforms.FirstOrDefault(value => value.PlatformId == proposal.PlatformId)
+            ?? throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                "That platform is not available."
+            );
+        if (platform.Presence != OperationVocabulary.Presence.ConnectedTested)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotConnected,
+                $"Connect {platform.Label} first. It is tested before anything is scheduled.",
+                "INDUCT"
+            );
+        var slotId = Derive(
+            caller.RelationshipId,
+            "slot-proposal",
+            $"{content.ItemId:N}:{content.ApprovedVersionNo}:{proposal.PlatformId}"
+        );
+        var existing = await store.GetAsync(caller.TenantId, caller.RelationshipId, slotId, ct);
+        if (existing is not null)
+            return View(existing);
+        if (content.ComponentId is not null)
+        {
+            var remaining = await limits.RemainingAsync(caller, ct);
+            var committed = items.Count(item =>
+                item.Kind == OperationVocabulary.Kinds.Slot
+                && item.ComponentId == content.ComponentId
+                && item.State == OperationVocabulary.States.Scheduled
+            );
+            if (
+                remaining is null
+                || !remaining.TryGetValue(content.ComponentId, out var left)
+                || left - committed < 1
+            )
+                throw new AgentOperationException(
+                    409,
+                    AgentOperationCodes.LimitReached,
+                    "The package has no posts left to schedule."
+                );
+        }
+        var now = Now;
+        var slot = new OperationItem(
+            caller.TenantId,
+            caller.RelationshipId,
+            slotId,
+            OperationVocabulary.Kinds.Slot,
+            content.Layer,
+            null,
+            content.ItemId,
+            content.Title,
+            null,
+            proposal.Date,
+            null,
+            OperationVocabulary.States.Scheduled,
+            OperationVocabulary.AuthorStates.AgentSuggested,
+            1,
+            0,
+            OperationVocabulary.Origins.Agent,
+            null,
+            (proposal.PlannerReason is null or SlotPlannerReasons.None)
+                ? null
+                : $"Moved by the planner: {proposal.PlannerReason}",
+            null,
+            proposal.PlatformId,
+            content.ComponentId,
+            JsonSerializer.SerializeToElement(
+                new
+                {
+                    contentVersion = content.ApprovedVersionNo,
+                    slotProposal = true,
+                    proposedBy = caller.Actor,
+                    plannerReason = proposal.PlannerReason ?? SlotPlannerReasons.None,
+                }
+            ),
+            now,
+            now,
+            caller.Actor
+        );
+        if (!await store.InsertAsync(slot, ct))
+            return View(
+                await store.GetAsync(caller.TenantId, caller.RelationshipId, slotId, ct) ?? slot
+            );
+        return View(slot);
+    }
+
+    /// <summary>
+    /// The scheduler's trigger at the slot (pack K section 2a): the same publish as the owner's click, run as the system actor. Every refusal
+    /// of that path applies, and the slot must already carry the APPROVAL and the SCOPE_CONFIRMATION of exactly <paramref name="version"/>.
+    /// <paramref name="itemId"/> names the slot, or the approved item that has exactly one scheduled slot for that version. A refusal is
+    /// a typed result, not an error, and nothing was posted.
+    /// </summary>
+    public async Task<PublishDueResult> PublishDueAsync(
+        OperationCaller caller,
+        Guid itemId,
+        int version,
+        CancellationToken ct
+    )
+    {
+        RequireScheduler();
+        RequireSystemActor(caller);
+        try
+        {
+            var item = await RequireAsync(caller, itemId, ct);
+            var slot = item;
+            if (item.Kind == OperationVocabulary.Kinds.Content)
+            {
+                var slots = (await store.ListAsync(caller.TenantId, caller.RelationshipId, ct))
+                    .Where(value =>
+                        value.Kind == OperationVocabulary.Kinds.Slot
+                        && value.ParentId == item.ItemId
+                        && value.State == OperationVocabulary.States.Scheduled
+                        && ScheduledVersionOf(value) == version
+                    )
+                    .ToArray();
+                slot =
+                    slots.Length == 1
+                        ? slots[0]
+                        : throw new AgentOperationException(
+                            409,
+                            AgentOperationCodes.NotFound,
+                            "There is not exactly one scheduled post for that version."
+                        );
+            }
+            if (slot.Kind != OperationVocabulary.Kinds.Slot)
+                throw new AgentOperationException(
+                    400,
+                    AgentOperationCodes.Invalid,
+                    "That is not a scheduled post."
+                );
+            if (ScheduledVersionOf(slot) != version)
+                throw new AgentOperationException(
+                    409,
+                    AgentOperationCodes.NotApproved,
+                    "This post changed after it was approved."
+                );
+            var published = await PublishCoreAsync(caller, slot.ItemId, true, ct);
+            return new PublishDueResult(
+                PublishDueResult.Published,
+                null,
+                published.Payload.ValueKind == JsonValueKind.Object
+                && published.Payload.TryGetProperty("providerPostId", out var receipt)
+                && receipt.ValueKind == JsonValueKind.String
+                    ? receipt.GetString()
+                    : null
+            );
+        }
+        catch (AgentOperationException failure)
+        {
+            return new PublishDueResult(
+                PublishDueResult.Refused,
+                PublishDueCodes.Of(failure),
+                null
             );
         }
     }

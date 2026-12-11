@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-11 (repository state through PR #721 merged as b5adc1c920; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-11 (repository state through PR #722 merged as c93bea8252; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -57,16 +57,28 @@ offer and pricing, agency operations). Nothing is switched on.
 
 | Area | Result |
 |---|---|
-| Ledger | 134 rows: 128 PASS, 4 BLOCKED, 2 PLANNED at merge. After WC-215 (2026-12-11): 130 PASS, 1 BLOCKED (R134), 3 PLANNED (R012, R013, R127) |
-| BLOCKED rows | R126 to R128 (.NET row-security tests, which depended on the undecided agency model): the Founder decided on 2026-12-11 and WC-215 built them; R126 and R128 are PASS and R127 is PLANNED (approval paths check membership, not role, while the publish guard switch is off). R134 (the Demo run needs WC-212, WC-213 and WC-214 deployed on Demo) stays BLOCKED until the Founder authorizes a Demo deployment |
+| Ledger | 134 rows: 128 PASS, 4 BLOCKED, 2 PLANNED at merge. After WC-215 (2026-12-11): 130 PASS, 1 BLOCKED (R134), 3 PLANNED (R012, R013, R127). After WC-216 (this PR): 131 PASS, 1 BLOCKED (R134), 2 PLANNED (R012, R013) |
+| BLOCKED rows | R126 to R128 (.NET row-security tests, which depended on the undecided agency model): the Founder decided on 2026-12-11; WC-215 built them (R126 and R128 PASS) and WC-216 closed R127 with the role check. R134 (the Demo run needs WC-212 to WC-216 deployed on Demo) stays BLOCKED until the Founder authorizes a Demo deployment |
 | PLANNED rows | R012 and R013, only partly covered, with notes |
 | Founder approvals | Recorded in the PR: Graph version values, new policy row S10, R010, R008, R065 |
 | Gates still open | Two pilot owners not named; skill 1b needs owner access grants. The skill 18 agency-owner model is decided (2026-12-11): each client keeps its own owner, and the agency is that client's one named delegate |
 
-IN PROGRESS (2026-12-11): WC-215 Trusted approval for publishing (Founder-authorized for this session only) on branch
-`ib/215/trusted-approval-for-publishing`: Constitutional Engine hardening (CE-1, CE-2, CE-3), the artifact, evidence and scope acts of
-the approval, and the publish evidence guard. All three flags default off and `PublishSandboxOnly` is not lifted. The Founder gate to
-name the Constitutional Engine reviewer is open. The same pull request builds the WC-214 row-security tests R126 to R128.
+DELIVERED (2026-12-11): WC-215 Trusted approval for publishing merged (PR #722, c93bea82): Constitutional Engine hardening (CE-1, CE-2,
+CE-3), the artifact, evidence and scope acts of the approval, and the publish evidence guard, plus the WC-214 row-security tests R126
+to R128. All three switches default off and `PublishSandboxOnly` is not lifted. Ledger: 46 rows, 44 PASS, 2 PLANNED (R023 needs the
+Demo acceptance replay; R039 executor half belongs to WC-217).
+
+| Founder decision (2026-12-11) | Recorded |
+|---|---|
+| Constitutional Engine reviewer | Yogesh Khandge (Founder), named by the Founder in the session of 2026-12-11; the merge of PR #722 is his review |
+| `CSAM_DETECTED` evidence list (assumption A2) | Confirmed as built: only a verdict id, the scanner rule-set version, and digests of the prompt and the asset (never the content); stricter than the spec |
+| R127 gap (item approval paths check membership, not role; the one-delegate rule is not enforced) | Fixed inside WC-216 (Founder: "Fix it inside WC-216"): owner or delegate role is checked on the approval and scope paths whatever the guard switch, and two active delegates give neither standing |
+
+IN REVIEW (2026-12-11): WC-216 Rules and scheduler (Founder-authorized for this session only), pull request from branch
+`ib/216/rules-and-scheduler`: the eleven policy checks and the policy service (pack I), the scheduler runtime, slot planning and
+publish-due (pack K), and the R127 role-check and one-delegate fix. Every switch defaults off. Ledger: 49 rows, 47 PASS, 1 BLOCKED
+(R031, the 72-hour sleep, Demo only) and 1 PLANNED (R049, the Demo qualification run). The stop barrier, the item-facts read and the
+owner-notice declarer of the scheduler are not yet composed in the runtime, so a dispatch fails closed until they are.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp

@@ -53,3 +53,9 @@ docker compose run --rm --no-deps \
     -e WC180_EXECUTION_STATE_DATABASE_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
     -e WC180_EXECUTION_STATE_REQUIRED=1 \
     test-runner pytest tests/professional-runtime/test_wc180_execution_state_postgres.py -q
+
+# WC216-R037, R044: the scheduler's booking record, as the same real pr_runtime login, in its own pytest process.
+docker compose run --rm --no-deps \
+    -e WC216_SCHEDULE_DATABASE_URL="postgresql://waooaw:${password}@${container}:5432/waooaw" \
+    -e WC216_SCHEDULE_REQUIRED=1 \
+    test-runner pytest tests/professional-runtime/test_wc216_booking_store_postgres.py -q

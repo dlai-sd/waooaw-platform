@@ -1067,6 +1067,19 @@ Waooaw.BusinessPlatform.Services.RealWork.Wc215B2Registration.AddWc215PublishGua
     builder.Services,
     builder.Configuration
 );
+
+// WC-216: rules and scheduler. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.Policy.Checks.Wc216P1Registration.AddWc216PolicyChecks(
+    builder.Services
+);
+Waooaw.BusinessPlatform.Services.Policy.Wc216P2Registration.AddWc216Policy(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.AgentOperation.Wc216P4Registration.AddWc216SlotsAndPublishDue(
+    builder.Services,
+    builder.Configuration
+);
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

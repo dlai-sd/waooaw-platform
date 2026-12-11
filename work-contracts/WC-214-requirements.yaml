@@ -1682,8 +1682,11 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
-  note: 'Founder decision 2026-12-11: each client keeps its own owner and the agency is that client''s one named delegate. Owner and delegate roles are tested; a skipped test holds the gap: the item approval paths check membership, not role, while the WC-215 publish guard switch is off. With it on, the human-decider check applies (WC215-R026). The single-delegate rule is not enforced by the database.'
+  result: PASS
+  note: 'Founder decision 2026-12-11: each client keeps its own owner and the agency is that client''s one named delegate. WC-216 added the role check on the item approval and scope paths (owner or delegate only, whatever the guard switch) and the one-delegate rule at role resolution; the earlier skipped test now runs. The rule is a service check: no database index was added, because existing data could hold two delegates.'
+  evidence_refs:
+  - tests/business-platform.Tests/Wc214AgencyIsolationTests.cs
+  - tests/business-platform.Tests/Wc216RoleCheckTests.cs
 - requirement_id: WC214-R128
   source: WC-214 Canonical Requirement Index, R128 (SK-18-R010 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "agency cannot see another agency''s data": a relationship of agency A returns nothing of agency B to a read'

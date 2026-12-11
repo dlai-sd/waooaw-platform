@@ -1,6 +1,7 @@
 // Implements: architecture/reference/product/ae01-solution-contract.md § Canonical API and Compatibility
 // Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-04
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R011
+// Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R049 (R127 gap: one named delegate per relationship)
 // constitutional_basis: C-005, C-023, C-026, C-059
 
 using System.Security.Cryptography;
@@ -702,7 +703,7 @@ public sealed class EmploymentRelationshipService
     )
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db
+        var role = await db
             .RelationshipParticipants.AsNoTracking()
             .Where(value =>
                 value.TenantId == tenantId
@@ -713,6 +714,20 @@ public sealed class EmploymentRelationshipService
             .OrderBy(value => value.Role == RelationshipParticipantRole.Employer ? 0 : 1)
             .Select(value => (RelationshipParticipantRole?)value.Role)
             .FirstOrDefaultAsync(cancellationToken);
+        if (role != RelationshipParticipantRole.RelationshipManager)
+            return role;
+        // One named delegate per client (FD-5): with two active delegates none is named, so neither has standing (fails closed).
+        var delegates = await db
+            .RelationshipParticipants.AsNoTracking()
+            .CountAsync(
+                value =>
+                    value.TenantId == tenantId
+                    && value.RelationshipId == relationshipId
+                    && value.Role == RelationshipParticipantRole.RelationshipManager
+                    && value.Status == "ACTIVE",
+                cancellationToken
+            );
+        return delegates > 1 ? null : role;
     }
 
     public async Task<bool> EnsureHireEmployerRoleAsync(

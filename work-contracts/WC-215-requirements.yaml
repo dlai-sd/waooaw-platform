@@ -187,6 +187,7 @@ requirements:
   result: PASS
   evidence_refs:
   - tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs
+  note: 'The Founder confirmed the evidence-content list as built on 2026-12-11: a verdict id, the scanner rule-set version and digests of the prompt and the asset, never the content.'
 - requirement_id: WC215-R015
   source: WC-215 Canonical Requirement Index, R015 (CEH-R015 (specification))
   observable_outcome: A `CSAM_DETECTED` with an extra key, a missing `C-061` basis, a wrong state or content over 2 KB is `INVALID_ARGUMENT` and stores nothing and halts nothing
@@ -442,6 +443,7 @@ requirements:
   - tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs
   - tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs
   - tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs
+  note: 'The named Constitutional Engine reviewer is Yogesh Khandge (Founder), named on 2026-12-11; the Founder merged PR #722 as that review.'
 - requirement_id: WC215-R034
   source: WC-215 Canonical Requirement Index, R034 (GF-R016 (Pack F))
   observable_outcome: Editing an approved item creates a new version, a new digest and no inherited approval or scope evidence; publish of the old version is refused (`NOT_APPROVED`, existing code)

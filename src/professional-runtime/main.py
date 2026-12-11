@@ -51,6 +51,10 @@ from trial_induction import AdapterTrialInductionClient, workload_uri_from_crede
 from spend_client import WbeSpendClient
 from activities.conversation_dispatch import ConversationDispatchActivity
 from workflows.conversation_execution_workflow import ConversationExecutionWorkflow
+from relationship_workspace import DATABASE_URL_ENVIRONMENT
+from routers.schedule import router as schedule_router
+from scheduler.runtime import build_booking_store, build_scheduler_worker, compose_scheduler
+from scheduler.settings import scheduler_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +113,12 @@ async def recover_temporal_worker(application: FastAPI, stop: asyncio.Event) -> 
             application.state.temporal_client = temporal
             application.state.temporal_worker = worker
             application.state.temporal_worker_task = worker_task
+            scheduler_runtime = getattr(application.state, "scheduler_runtime", None)
+            if scheduler_runtime is not None:
+                # The scheduler's own Worker on its own queue; it exists only while Scheduler__Enabled is on (WC216-R028).
+                scheduler_worker = build_scheduler_worker(temporal, scheduler_runtime)
+                application.state.scheduler_worker = scheduler_worker
+                application.state.scheduler_worker_task = asyncio.create_task(scheduler_worker.run(), name="scheduler-worker")
             return
         except (OSError, RPCError, RuntimeError, ValueError):
             if attempt == startup_attempts:
@@ -133,6 +143,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.temporal_client = None
     application.state.temporal_worker = None
     application.state.temporal_worker_task = None
+    application.state.scheduler_runtime = None
+    application.state.scheduler_worker = None
+    application.state.scheduler_worker_task = None
+    application.state.schedule_proposals = None
     application.state.bp_service_jwt_secret = os.getenv("BP_SERVICE_JWT_SECRET")
     application.state.conversation_constitutional_gateway = None
     application.state.emergency_stop_jwt_validator = None
@@ -185,6 +199,20 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     if wbe_spend_base_url and workload_credentials:
         spend_client = WbeSpendClient.from_credentials(wbe_spend_base_url, Path(workload_credentials))
         application.state.real_work_spend_client = spend_client
+    # WC216-R043: with Scheduler__Enabled on, a missing schedule setting raises here and the runtime does not start.
+    scheduler_runtime = None
+    if scheduler_enabled(os.environ):
+        scheduler_runtime = compose_scheduler(
+            os.environ,
+            credentials=Path(workload_credentials) if workload_credentials else None,
+            business_platform_url=bp_base_url,
+            store=build_booking_store(os.getenv(DATABASE_URL_ENVIRONMENT)),
+            temporal_client=lambda: application.state.temporal_client,
+            timeline_sink=real_work_gateway,
+            notifier=getattr(application.state, "owner_notification_declarer", None),
+        )
+    application.state.scheduler_runtime = scheduler_runtime
+    application.state.schedule_proposals = scheduler_runtime.proposals if scheduler_runtime is not None else None
     jwks_url = os.getenv("KEYCLOAK_JWKS_URL")
     if jwks_url:
         issuer = os.getenv("KEYCLOAK_ISSUER") or jwks_url.removesuffix("/protocol/openid-connect/certs")
@@ -220,6 +248,17 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     if worker_task is not None:
         with suppress(asyncio.CancelledError):
             await worker_task
+    scheduler_worker = getattr(application.state, "scheduler_worker", None)
+    scheduler_worker_task = getattr(application.state, "scheduler_worker_task", None)
+    if scheduler_worker is not None:
+        await scheduler_worker.shutdown()
+    if scheduler_worker_task is not None:
+        with suppress(asyncio.CancelledError):
+            await scheduler_worker_task
+    application.state.scheduler_runtime = None
+    application.state.scheduler_worker = None
+    application.state.scheduler_worker_task = None
+    application.state.schedule_proposals = None
     application.state.temporal_client = None
     application.state.temporal_worker = None
     application.state.temporal_worker_task = None
@@ -282,6 +321,7 @@ app.include_router(conversation_execution_router)
 app.include_router(relationship_workspace_router)
 app.include_router(service_link_router)
 app.include_router(voice_orchestration_router)
+app.include_router(schedule_router)
 configure_relationship_workspace(app)
 configure_employment_protocol(app)
 app.state.voice_stop_authority = UnavailableStopAuthority()

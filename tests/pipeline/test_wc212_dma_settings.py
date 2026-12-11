@@ -30,11 +30,14 @@ LAUNCH_DEFAULTS = {
     "dma_approval_long_window_hours": 72,
     "dma_daily_cap_instagram": 2,
     "dma_daily_cap_facebook": 1,
+    "dma_daily_cap_google": 1,
     "dma_publish_quiet_window": "22:00-08:00",
     "dma_post_gap_minutes": 30,
     "dma_retry_delay_minutes": 5,
     "dma_languages": ["en-IN"],
 }
+# WC-216 (WC216-R043): the business's time zone has no default anywhere; its module declaration carries no default value.
+SCHEDULE_WITHOUT_DEFAULT = {"dma_schedule_time_zone": "string"}
 
 
 def _variable_object() -> str:
@@ -98,7 +101,9 @@ def test_every_dma_key_is_in_the_module_variable_with_its_default() -> None:
     declared = dict(re.findall(r"^\s+(dma_[a-z_]+)\s+= optional\((.+)\)$", variable, re.MULTILINE))
     assert set(declared) == set(DMA_FEATURE_SETTING_TYPES)
     for key, declaration in declared.items():
-        if key in LAUNCH_DEFAULTS:
+        if key in SCHEDULE_WITHOUT_DEFAULT:
+            assert declaration == SCHEDULE_WITHOUT_DEFAULT[key], key
+        elif key in LAUNCH_DEFAULTS:
             expected = json.dumps(LAUNCH_DEFAULTS[key])
             assert declaration.endswith(expected), key
         elif declaration.startswith("list("):

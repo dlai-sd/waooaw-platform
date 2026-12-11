@@ -2408,6 +2408,38 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "sha": "0b87d961eced5b73",
+   "lines": 130,
+   "symbols": [
+    "function business.wc216_append_only",
+    "function business.wc216_rule_set_guard",
+    "table business.policy_rule_sets",
+    "index idx_policy_rule_sets_published",
+    "table business.policy_verdicts",
+    "index idx_policy_verdicts_digest",
+    "index idx_policy_verdicts_artifact",
+    "trigger trg_policy_rule_sets_guard",
+    "trigger trg_policy_verdicts_append_only",
+    "policy policy_verdicts_relationship_isolation",
+    "policy policy_verdicts_owner",
+    "policy policy_rule_sets_read",
+    "policy policy_rule_sets_admin_insert",
+    "policy policy_rule_sets_admin_update",
+    "policy policy_rule_sets_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc216-03-schedule-bookings.sql",
+   "sha": "4ae190c441fbe67b",
+   "lines": 80,
+   "symbols": [
+    "table professional.schedule_bookings",
+    "index schedule_bookings_channel_day_idx",
+    "policy tenant_relationship_isolation"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,
