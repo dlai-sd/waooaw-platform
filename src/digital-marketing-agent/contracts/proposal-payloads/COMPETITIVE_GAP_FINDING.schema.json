@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "COMPETITIVE_GAP_FINDING: payload of a FINDING proposal that sets the business beside one competitor on one measure, or proposes one response",
+  "type": "object",
+  "required": ["type", "skillId", "operation", "side", "measure", "evidenceRefs", "provenance", "observedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "COMPETITIVE_GAP_FINDING" },
+    "skillId": { "const": "COMPETITIVE_INTELLIGENCE" },
+    "operation": { "enum": ["BASELINE_COMPETITORS", "COMPETITIVE_GAP_REPORT"] },
+    "side": { "enum": ["TRAIL", "LEAD", "RESPONSE"] },
+    "measure": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "ownValue": { "type": "number" },
+    "competitorRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "competitorValue": { "type": "number" },
+    "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ownValue": { "const": "OBSERVED" },
+        "competitorValue": { "const": "OBSERVED" },
+        "response": { "const": "INFERRED" }
+      }
+    },
+    "observedAt": { "type": "string" },
+    "retention": {
+      "type": "object",
+      "required": ["tag", "maxDays", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": { "const": "google_derived" },
+        "maxDays": { "const": 30 },
+        "scope": { "const": "REQUESTING_RELATIONSHIP" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["text", "expectedRange"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "expectedRange": {
+          "oneOf": [
+            { "const": "impact_unknown" },
+            {
+              "type": "object",
+              "required": ["metric", "low", "high", "unit", "confidence", "horizonDays"],
+              "properties": {
+                "metric": { "type": "string" },
+                "low": { "type": "number" },
+                "high": { "type": "number" },
+                "unit": { "type": "string" },
+                "confidence": { "enum": ["low", "medium", "high"] },
+                "horizonDays": { "type": "integer", "minimum": 1 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["verdict", "ruleSetVersion"],
+      "properties": { "verdict": { "const": "ALLOW" }, "ruleSetVersion": { "type": "string" } }
+    }
+  }
+}

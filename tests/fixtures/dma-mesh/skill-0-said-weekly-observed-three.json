@@ -1,0 +1,60 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "CUSTOMER_PROFILING",
+  "operation": "FIRST_PICTURE",
+  "scenario": "Hand-authored, synthetic. The owner says she posts every week; the connected read shows three posts in 90 days. Both facts are kept side by side; nothing is confirmed.",
+  "payload": {
+    "operation": "FIRST_PICTURE",
+    "stage": "OPEN",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [
+      { "source": "instagram.connected_media", "target": { "platform": "instagram" }, "question": "posting_rhythm", "window": { "days": 90 } }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "key": "posting_rhythm", "value": "every week", "provenance": "OWNER_SAID", "turnId": "turn_01", "observedAt": "2026-12-09" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:instagram.connected_media": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_4c1e",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "facts": [
+          { "key": "posts_last_90d", "value": 3 },
+          { "key": "days_since_last_post", "value": 19 }
+        ]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "text": "{\"summary\": \"Posting is lighter than described, so a steady posting rhythm is the first opportunity.\", \"prediction\": {\"metric\": \"monthly_enquiries\", \"low\": 2, \"high\": 6, \"unit\": \"enquiries\", \"confidence\": \"low\", \"horizonDays\": 90, \"basis\": [\"observation:obs_4c1e\"]}}"
+      }
+    },
+    "policy.check": [{ "status": "OK", "data": { "verdict": "ALLOW" } }, { "status": "OK", "data": { "verdict": "ALLOW" } }]
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "requestedSources": ["instagram.connected_media"],
+    "status": "PARTIAL",
+    "proposalKinds": ["FINDING", "FINDING", "FINDING", "FINDING", "PREDICTION"],
+    "observedCodes": ["fact.said", "claim.gap"],
+    "unknownCodes": ["source.not_observable_yet"],
+    "askCode": "induction.ask",
+    "outputEquals": { "pictureReady": false, "score": null }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "scenario": "Week 1: the platform's source policy enables no competitor place target; only the business's own side is read and no gap is named",
+  "skillId": "COMPETITIVE_INTELLIGENCE",
+  "operation": "BASELINE_COMPETITORS",
+  "payload": {
+    "asOf": "2026-12-10",
+    "language": "en",
+    "comparisonSet": [
+      { "labelRef": "cmp_glow", "name": "Glow Studio Baner", "placeRef": "place:glow-studio-baner", "confirmed": true },
+      { "labelRef": "cmp_rani", "name": "Rani Bridal Looks", "placeRef": "place:rani-bridal-looks", "confirmed": true },
+      { "labelRef": "cmp_meera", "name": "Meera Makeup Artist", "placeRef": "place:meera-makeup", "confirmed": true }
+    ],
+    "own": { "placeRef": "place:rupali-studio" },
+    "sourcePolicy": { "targetClasses": ["own_place"] },
+    "wantedSources": ["competitor.public", "meta.ad_library"]
+  },
+  "results": [
+    { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+    { "match": { "tool": "context.read" }, "result": { "data": { "facts": [] } } },
+    { "match": { "tool": "credit.estimate" }, "result": { "data": { "status": "estimated" } } },
+    {
+      "match": { "tool": "observe.read", "source": "google.place_public", "target": { "place": "place:rupali-studio" } },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-09T10:00:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.2, "evidence": "obs:own-place#rating" },
+            { "key": "review_count", "value": 31, "evidence": "obs:own-place#review_count" }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "status": "PARTIAL",
+    "kinds": ["GOAL"],
+    "firstTools": ["ledger.read", "context.read"],
+    "forbiddenRequests": [
+      { "tool": "observe.read", "source": "competitor.public" },
+      { "tool": "observe.read", "source": "meta.ad_library" },
+      { "tool": "observe.read", "target": { "place": "place:glow-studio-baner" } },
+      { "tool": "observe.read", "target": { "place": "place:rani-bridal-looks" } },
+      { "tool": "observe.read", "target": { "place": "place:meera-makeup" } }
+    ],
+    "ownerMessage": { "unknown": ["competitor.reads_not_enabled", "source.not_observable_yet"] }
+  }
+}

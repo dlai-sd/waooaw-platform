@@ -4,60 +4,471 @@
   "description": "Identity and planning fields of the skill blocks of the deployable DMA skill units (ADR-064 section 2, ADR-071 B). The manifest is the only authoring source of a skill unit; the Business Platform row is the copy admitted from it. Catalogue codes are labels, never aliases. Prerequisites hold stable ids only. A payload type is declared by name and the digest of its schema file under proposal-payloads/.",
   "skills": [
     {
-      "skillId": "CUSTOMER_PROFILING",
-      "catalogueCodes": ["0"],
-      "prerequisites": { "needs": [], "anyOf": [] },
-      "proposalTypes": [
-        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
-        { "kind": "GOAL", "payloadType": "SKILL_GOAL", "schemaDigest": "sha256:b96ed5e795ea4b29994bda0ec4c89d6da26387a60052d314841e490729900cbf" }
-      ]
-    },
-    {
-      "skillId": "MARKET_RESEARCH_AND_MATURITY",
-      "catalogueCodes": ["1"],
-      "prerequisites": { "needs": ["CUSTOMER_PROFILING"], "anyOf": [] },
-      "proposalTypes": [
-        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
-        { "kind": "FINDING", "payloadType": "PUBLIC_FOOTPRINT_FINDING", "schemaDigest": "sha256:49b3502d738d29f93b46deb7d2d360ad7e86c83aeb710693e81326f128208691" },
-        { "kind": "FINDING", "payloadType": "SAID_VS_OBSERVED", "schemaDigest": "sha256:377d490552d772c1c8fce5688e6d05a7cb7b716069fcd1c8abd76f3003ff6086" }
-      ]
-    },
-    {
       "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
-      "catalogueCodes": ["2"],
-      "legacyAliases": ["content-v1/Skill 2"],
+      "catalogueCodes": [
+        "2"
+      ],
+      "legacyAliases": [
+        "content-v1/Skill 2"
+      ],
       "prerequisites": {
-        "needs": ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CAMPAIGN_THEME_ENGINE"],
-        "anyOf": [["ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_BUILDER", "PRESENCE_REPAIR"]]
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "MARKET_RESEARCH_AND_MATURITY",
+          "CAMPAIGN_THEME_ENGINE"
+        ],
+        "anyOf": [
+          [
+            "ACCOUNT_SETUP_AND_HEALTH",
+            "PRESENCE_BUILDER",
+            "PRESENCE_REPAIR"
+          ]
+        ]
       },
       "proposalTypes": [
-        { "kind": "PROFILE_LABEL", "payloadType": "INDUCTION_PROFILE_LABEL", "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797" },
-        { "kind": "EVENT", "payloadType": "CALENDAR_EVENT", "schemaDigest": "sha256:ffcdd945f223d81bc1e82c396b4c839c15881e08182dc25b319debf67d044ee2" },
-        { "kind": "PLAN_NODE", "payloadType": "PLAN_LEVEL_NODE", "schemaDigest": "sha256:d6e70f91fe89afb6dab34e728cbe18df16e4a54d86e09d9e56d1f36a6b59a731" }
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "INDUCTION_PROFILE_LABEL",
+          "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797"
+        },
+        {
+          "kind": "EVENT",
+          "payloadType": "CALENDAR_EVENT",
+          "schemaDigest": "sha256:ffcdd945f223d81bc1e82c396b4c839c15881e08182dc25b319debf67d044ee2"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "PLAN_LEVEL_NODE",
+          "schemaDigest": "sha256:d6e70f91fe89afb6dab34e728cbe18df16e4a54d86e09d9e56d1f36a6b59a731"
+        }
       ]
     },
     {
       "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
-      "catalogueCodes": ["4", "5"],
-      "legacyAliases": ["content-v1/Skill 4", "content-v1/Skill 5"],
+      "catalogueCodes": [
+        "4",
+        "5"
+      ],
+      "legacyAliases": [
+        "content-v1/Skill 4",
+        "content-v1/Skill 5"
+      ],
       "prerequisites": {
-        "needs": ["CONTENT_STRATEGY_AND_CALENDAR"],
-        "anyOf": [["ACCOUNT_SETUP_AND_HEALTH", "PRESENCE_BUILDER", "PRESENCE_REPAIR"]]
+        "needs": [
+          "CONTENT_STRATEGY_AND_CALENDAR"
+        ],
+        "anyOf": [
+          [
+            "ACCOUNT_SETUP_AND_HEALTH",
+            "PRESENCE_BUILDER",
+            "PRESENCE_REPAIR"
+          ]
+        ]
       },
       "proposalTypes": [
-        { "kind": "CONTENT", "payloadType": "PLATFORM_DRAFT", "schemaDigest": "sha256:2ecea55f3bb166e5764e7d4d09a0585d69b7c0af530110e49d20093ed8c41dd5" }
+        {
+          "kind": "CONTENT",
+          "payloadType": "PLATFORM_DRAFT",
+          "schemaDigest": "sha256:2ecea55f3bb166e5764e7d4d09a0585d69b7c0af530110e49d20093ed8c41dd5"
+        }
       ]
     },
     {
       "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
-      "catalogueCodes": ["9"],
-      "legacyAliases": ["content-v1/Skill 9", "cde-v1/Skill 9", "cde-v1/MARKETING_PERFORMANCE"],
+      "catalogueCodes": [
+        "9"
+      ],
+      "legacyAliases": [
+        "content-v1/Skill 9",
+        "cde-v1/Skill 9",
+        "cde-v1/MARKETING_PERFORMANCE"
+      ],
       "prerequisites": {
-        "needs": ["CUSTOMER_PROFILING"],
-        "anyOf": [["SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "GOOGLE_BUSINESS_PROFILE", "WHATSAPP_BUSINESS_ENGAGEMENT"]]
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": [
+          [
+            "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+            "GOOGLE_BUSINESS_PROFILE",
+            "WHATSAPP_BUSINESS_ENGAGEMENT"
+          ]
+        ]
       },
       "proposalTypes": [
-        { "kind": "DIGEST", "payloadType": "MONTHLY_DIGEST", "schemaDigest": "sha256:c8a43d2b596ea2bb29e66ff1d4ac5ae3148aa04ba76b00adf8a1a672443d0573" }
+        {
+          "kind": "DIGEST",
+          "payloadType": "MONTHLY_DIGEST",
+          "schemaDigest": "sha256:c8a43d2b596ea2bb29e66ff1d4ac5ae3148aa04ba76b00adf8a1a672443d0573"
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_PROFILING",
+      "catalogueCodes": [
+        "0"
+      ],
+      "prerequisites": {
+        "needs": [],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "INDUCTION_PROFILE_LABEL",
+          "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "SKILL_GOAL",
+          "schemaDigest": "sha256:b96ed5e795ea4b29994bda0ec4c89d6da26387a60052d314841e490729900cbf"
+        },
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "EVIDENCED_PROFILE_LABEL",
+          "schemaDigest": "sha256:5c3d1b0188d1c3ee5c2c92493e3e005c4a0575384c16a3095885f726b5f994bc"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "EVIDENCED_FINDING",
+          "schemaDigest": "sha256:3299973820392c1649d80b0019246a73d66ec1a401d5d3fd7502bd9091e4d8f6"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "MONTHLY_DIGEST",
+          "schemaDigest": "sha256:c8a43d2b596ea2bb29e66ff1d4ac5ae3148aa04ba76b00adf8a1a672443d0573"
+        }
+      ]
+    },
+    {
+      "skillId": "MARKET_RESEARCH_AND_MATURITY",
+      "catalogueCodes": [
+        "1"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "INDUCTION_PROFILE_LABEL",
+          "schemaDigest": "sha256:187a62cb742db012c04947354fb86bae2e084a2c587f71dc3be4f3c84de14797"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "PUBLIC_FOOTPRINT_FINDING",
+          "schemaDigest": "sha256:49b3502d738d29f93b46deb7d2d360ad7e86c83aeb710693e81326f128208691"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SAID_VS_OBSERVED",
+          "schemaDigest": "sha256:377d490552d772c1c8fce5688e6d05a7cb7b716069fcd1c8abd76f3003ff6086"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "EVIDENCED_FINDING",
+          "schemaDigest": "sha256:3299973820392c1649d80b0019246a73d66ec1a401d5d3fd7502bd9091e4d8f6"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "MATURITY_DIMENSION_FINDING",
+          "schemaDigest": "sha256:29d5322ab3b68349d8c35a51013f476af3497c9474d91212f35d9678d71c4d42"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        }
+      ]
+    },
+    {
+      "skillId": "ACCOUNT_SETUP_AND_HEALTH",
+      "catalogueCodes": [
+        "1b"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "ACCOUNT_GAP_FINDING",
+          "schemaDigest": "sha256:ae8a624333b61497684e8d01dcdd610169a1e800b5b5672d1ed6ff4fea7458ba"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "SETUP_DRAFT_TEXT",
+          "schemaDigest": "sha256:d0211cdc4bb0bb35bb497c18c3b4d710bb3bc7f360d630d14e1a6e7fabd2ffdd"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        }
+      ]
+    },
+    {
+      "skillId": "COMPETITIVE_INTELLIGENCE",
+      "catalogueCodes": [
+        "13"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "MARKET_RESEARCH_AND_MATURITY"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "COMPARISON_LABEL",
+          "schemaDigest": "sha256:d1f2ce52fb5377f031c2d2394b6f2e43cbf51d5d1398fe14fded7c7607a06379"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "COMPETITIVE_GAP_FINDING",
+          "schemaDigest": "sha256:df069327e10d48a75054a2f206db7612e35e981179fbd76fbd69a145e4a49b51"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "COMPETITIVE_GAP_DIGEST",
+          "schemaDigest": "sha256:8eed5877b5d6f0bb91ffe9f95e99c231cac38fec7073c5da3c2e9e862f92a514"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "RELATIONSHIP_LESSON",
+          "schemaDigest": "sha256:f1bd6f7416ada48546d955c5bcc1206a350bc2d25955663372e1e91112dba5a7"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_BUILDER",
+      "catalogueCodes": [
+        "P9"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "PRESENCE_STEP_FINDING",
+          "schemaDigest": "sha256:633a6979c8f2dc0e88c2bb907598b215ffcf6e5f749a9eaf5738b73f42c2a869"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "PRESENCE_KIT_TEXT",
+          "schemaDigest": "sha256:55013a433b99dee4a879590447256346fd71662f78fcd6545ac1c43c2bd1fcdb"
+        },
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "PRESENCE_NAME_LABEL",
+          "schemaDigest": "sha256:ce56bfba80d5712ac23c3644c094489485213181604b31578155161b960c2575"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "RELATIONSHIP_LESSON",
+          "schemaDigest": "sha256:f1bd6f7416ada48546d955c5bcc1206a350bc2d25955663372e1e91112dba5a7"
+        }
+      ]
+    },
+    {
+      "skillId": "PRESENCE_REPAIR",
+      "catalogueCodes": [
+        "P10"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "ACCOUNT_SETUP_AND_HEALTH"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "REPAIR_ITEM_FINDING",
+          "schemaDigest": "sha256:2bfc5c562e3fc2c33d17e69d036e98e4f6d891f8c49b135454a36210152ba944"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "REPAIR_DRAFT_TEXT",
+          "schemaDigest": "sha256:0341500a174c31ec515ddcb82445585a334c695f558119922f85dbceeed50d1b"
+        },
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "REPAIR_SERVICE_LABEL",
+          "schemaDigest": "sha256:5d50f6623d4f3b06bff2cc5b296827e140add4317de692426267caa046a08906"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "REPAIR_PROGRESS_DIGEST",
+          "schemaDigest": "sha256:4bfeb28c19bf830f2500e0146dcb41048ff76645cadfebf816ee587c58773998"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "RELATIONSHIP_LESSON",
+          "schemaDigest": "sha256:f1bd6f7416ada48546d955c5bcc1206a350bc2d25955663372e1e91112dba5a7"
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_THEME_ENGINE",
+      "catalogueCodes": [
+        "TH"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "MARKET_RESEARCH_AND_MATURITY"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "MASTER_THEME",
+          "schemaDigest": "sha256:1ae2494b58325bb611853210bf5c863ff94ce04845b38e6a00a10d4e2bba9c02"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "THEME_LEVEL",
+          "schemaDigest": "sha256:67bbc1a7f3917701cd94dbb22cd6114714f00e064930ec9f01142f4109d70e34"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "THEME_FINDING",
+          "schemaDigest": "sha256:05d7d1194a3ac3cc5fa22e57676448a49ff5ebd0055fe3a8be03eaa24a005655"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "OFFER_AND_PRICING_ADVISOR",
+      "catalogueCodes": [
+        "OFR"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "MARKET_RESEARCH_AND_MATURITY"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "OFFER",
+          "payloadType": "OFFER_STRUCTURE",
+          "schemaDigest": "sha256:9f1a68bdc7ecb22c5b4dd487dd4e410ee9614bd6d757b4bc91e5d0b4ba459440"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "OFFER_FINDING",
+          "schemaDigest": "sha256:cb9dbcf87c565663edbd885ef6f663b5cd40cda69937ecf86b381486f1fa2e8a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "AGENCY_OPERATIONS",
+      "catalogueCodes": [
+        "18"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "CLIENT_STATUS_FINDING",
+          "schemaDigest": "sha256:5a12dc23210258f7894d4ccd50c598c98dca8f072180dd1ed6a48c61b3cd11f9"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        }
       ]
     }
   ]

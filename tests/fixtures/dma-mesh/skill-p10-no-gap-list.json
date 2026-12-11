@@ -1,0 +1,47 @@
+{
+  "scenario": "No gap list yet, or a gap list whose channels are not connected: the operation is NOT_READY with the plain reason and observes nothing",
+  "skillId": "PRESENCE_REPAIR",
+  "operation": "RANK_REPAIR_LIST",
+  "payload": { "named": { "placeRef": "place:rupali-studio" } },
+  "results": [{ "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } }],
+  "turns": [
+    {
+      "name": "no-gap-list",
+      "results": [
+        { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+        { "match": { "tool": "context.read" }, "result": { "data": { "facts": [], "connections": [], "gapList": [] } } }
+      ],
+      "payload": { "named": { "placeRef": "place:rupali-studio" } },
+      "expect": {
+        "status": "NOT_READY",
+        "kinds": [],
+        "firstTools": ["ledger.read", "context.read"],
+        "forbiddenRequests": [{ "tool": "observe.read" }],
+        "ownerMessage": { "unknown": ["gap_list.missing", "not_ready.reason"] }
+      }
+    },
+    {
+      "name": "no-connection",
+      "results": [
+        { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+        {
+          "match": { "tool": "context.read" },
+          "result": {
+            "data": {
+              "facts": [],
+              "connections": [],
+              "gapList": [{ "gapId": "gap_g1", "kind": "reviews", "channel": "google_business", "profilerRank": 1, "evidenceRefs": ["gap:g1"] }]
+            }
+          }
+        }
+      ],
+      "payload": { "named": { "placeRef": "place:rupali-studio" } },
+      "expect": {
+        "status": "NOT_READY",
+        "kinds": [],
+        "forbiddenRequests": [{ "tool": "observe.read" }],
+        "ownerMessage": { "unknown": ["channel.not_connected", "not_ready.reason"] }
+      }
+    }
+  ]
+}

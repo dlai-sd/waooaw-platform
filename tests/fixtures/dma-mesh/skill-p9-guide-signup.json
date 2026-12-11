@@ -1,0 +1,45 @@
+{
+  "scenario": "Day 2 to 5: the first handle is taken and goes back to the owner with three options; a verification code is asked for on the screen and stays with the owner",
+  "skillId": "PRESENCE_BUILDER",
+  "operation": "GUIDE_SETUP_STEP",
+  "results": [
+    { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+    { "match": { "tool": "context.read" }, "result": { "data": { "connections": [] } } }
+  ],
+  "turns": [
+    {
+      "name": "handle-taken",
+      "payload": {
+        "ownerTurn": {
+          "id": "turn_t1",
+          "event": "HANDLE_TAKEN",
+          "channel": "instagram",
+          "handle": "rupali.bridal",
+          "candidates": ["rupali.bridal", "rupalibridalpune", "rupali.makeup.pune", "rupali.brides"]
+        }
+      },
+      "expect": {
+        "status": "COMPLETE",
+        "kinds": ["FINDING", "LESSON"],
+        "firstTools": ["ledger.read", "context.read"],
+        "ownerMessage": {
+          "ask": "handle.pick_one",
+          "nextStep": "handle.try_on_screen",
+          "unknown": ["handle.not_checkable"],
+          "options": ["handle.option"]
+        },
+        "forbiddenRequests": [{ "tool": "observe.read" }]
+      }
+    },
+    {
+      "name": "verification-code",
+      "payload": { "ownerTurn": { "id": "turn_t2", "event": "VERIFICATION_CODE_REQUESTED", "channel": "instagram", "code": "482913" } },
+      "expect": {
+        "status": "COMPLETE",
+        "kinds": ["FINDING"],
+        "ownerMessage": { "observed": ["setup.owner_does_identity_step"], "ask": null, "nextStep": "setup.you_do_this_step" },
+        "absent": ["482913"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "scenario": "Day 1: the owner gave four names and removed one; three labels are proposed and nothing about a competitor is read",
+  "skillId": "COMPETITIVE_INTELLIGENCE",
+  "operation": "PROPOSE_COMPARISON_SET",
+  "payload": { "removedNames": ["Priya Makeup Corner"], "language": "en" },
+  "results": [
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "facts": [
+            { "key": "competitor_name", "value": "Glow Studio Baner", "provenance": "OWNER_SAID" },
+            { "key": "competitor_name", "value": "Rani Bridal Looks", "provenance": "OWNER_SAID" },
+            { "key": "competitor_name", "value": "Priya Makeup Corner", "provenance": "OWNER_SAID" },
+            { "key": "competitor_name", "value": "Meera Makeup Artist", "provenance": "OWNER_SAID" }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "status": "AWAITING_OWNER",
+    "kinds": ["PROFILE_LABEL", "PROFILE_LABEL", "PROFILE_LABEL"],
+    "firstTools": ["context.read"],
+    "forbiddenRequests": [{ "tool": "observe.read" }],
+    "ownerMessage": { "ask": "comparison.confirm_three", "observed": ["comparison.proposed"] },
+    "absent": ["Priya Makeup Corner"]
+  }
+}

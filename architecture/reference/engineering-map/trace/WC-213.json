@@ -21,7 +21,7 @@
    ]
   },
   "WC213-R004": {
-   "result": "FOUNDER_RESERVED",
+   "result": "PASS",
    "evidence": [
     "infrastructure/platform-settings/demo.json",
     "infrastructure/platform-settings/uat.json",
@@ -47,10 +47,22 @@
     "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
    ]
   },
+  "WC213-R008": {
+   "result": "PASS",
+   "evidence": [
+    "web/lib/marketing-server.test.ts"
+   ]
+  },
   "WC213-R009": {
    "result": "PASS",
    "evidence": [
     "tests/pipeline/test_graph_version_pins.py"
+   ]
+  },
+  "WC213-R010": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ProviderConnectionHttpTests.cs"
    ]
   },
   "WC213-R011": {
@@ -369,6 +381,13 @@
    "result": "PASS",
    "evidence": [
     "tests/business-platform.Tests/WC213ApprovalCoreTests.cs"
+   ]
+  },
+  "WC213-R065": {
+   "result": "FOUNDER_RESERVED",
+   "evidence": [
+    "tests/business-platform.Tests/WC213ApprovalCoreTests.cs",
+    "tests/business-platform.Tests/RealWorkControllerTests.cs"
    ]
   },
   "WC213-R066": {

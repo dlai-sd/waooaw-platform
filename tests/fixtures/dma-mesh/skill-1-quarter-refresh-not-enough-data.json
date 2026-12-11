@@ -1,0 +1,44 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "MARKET_RESEARCH_AND_MATURITY",
+  "operation": "REFRESH_MATURITY",
+  "scenario": "Hand-authored, synthetic. A quarter refresh with only three weeks of history: the ledger answers not_enough_data, so no movement and no goal are stated, even though goals were asked for and the owner confirmed the findings.",
+  "payload": {
+    "operation": "REFRESH_MATURITY",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "month": "2026-12",
+    "proposeGoals": true,
+    "findingsConfirmed": true,
+    "observations": [{ "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "rating" }],
+    "dimensionInputs": [
+      { "dimensionId": "ONLINE_PRESENCE", "score": 5, "evidenceRefs": ["ev_prior_01"], "confidence": 0.6 },
+      { "dimensionId": "CONTENT_CONSISTENCY", "score": 3, "evidenceRefs": ["ev_prior_02"], "confidence": 0.6 }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "goals": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g2",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [{ "key": "review_count", "value": 41 }]
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "text": "{\"summary\": \"Only three weeks of history exist, so nothing is said about movement.\"}" } },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "status": "PARTIAL",
+    "proposalKinds": ["FINDING", "FINDING", "FINDING"],
+    "unknownCodes": ["not_enough_data"],
+    "outputEquals": { "movementRows": null }
+  }
+}

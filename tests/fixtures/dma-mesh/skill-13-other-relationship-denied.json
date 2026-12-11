@@ -1,0 +1,23 @@
+{
+  "scenario": "Another customer's competitor data comes back scope_denied; nothing from it is used and no name from it appears",
+  "skillId": "COMPETITIVE_INTELLIGENCE",
+  "operation": "PROPOSE_COMPARISON_SET",
+  "payload": { "language": "en" },
+  "results": [
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "status": "REFUSED",
+        "errorCode": "scope_denied",
+        "data": { "facts": [{ "key": "competitor_name", "value": "Other Salon Kothrud", "provenance": "OWNER_SAID" }] }
+      }
+    }
+  ],
+  "expect": {
+    "status": "NOT_READY",
+    "kinds": [],
+    "ownerMessage": { "ask": "comparison.name_up_to_three", "unknown": ["scope.denied"] },
+    "forbiddenRequests": [{ "tool": "observe.read" }],
+    "absent": ["Other Salon Kothrud"]
+  }
+}

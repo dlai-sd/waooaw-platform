@@ -1,0 +1,70 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "ACCOUNT_SETUP_AND_HEALTH",
+  "operation": "CHECK_ACCOUNT_HEALTH",
+  "scenario": "Hand-authored, synthetic. Day 1: no connection yet. The Google profile and the website are read; a field the read did not return is not observed, never missing. Facebook and Instagram are not observed. The score covers observed items only and states its coverage.",
+  "payload": {
+    "operation": "CHECK_ACCOUNT_HEALTH",
+    "cadence": "FIRST",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [
+      { "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "profile_fields" },
+      { "source": "site.audit", "target": { "url": "https://rupali.example/" }, "question": "site_basics" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "connections": [], "profile": [], "brand": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "partial",
+        "observationId": "obs_g1",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [
+          { "key": "name", "value": "Rupali Bridal Studio" },
+          { "key": "category", "value": "Makeup artist" },
+          { "key": "phone", "value": "+91 98765 43210" },
+          { "key": "address", "value": "12 Lake Road, Pune" },
+          { "key": "services", "value": "Bridal makeup" },
+          { "key": "description", "value": "" },
+          { "key": "photo_count", "value": 0 },
+          { "key": "website", "value": "https://rupali.example/" }
+        ]
+      }
+    },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_s1",
+        "observedAt": "2026-12-09T09:31:00Z",
+        "facts": [
+          { "key": "contact_path", "value": true },
+          { "key": "address", "value": "12 Lake Road, Pune" },
+          { "key": "tracking_tag", "value": false }
+        ]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "text": "{\"ranking\": [{\"channel\": \"google\", \"item\": \"photo\"}, {\"channel\": \"google\", \"item\": \"bio\"}], \"prediction\": {\"metric\": \"profile_effect\", \"low\": 3, \"high\": 10, \"unit\": \"calls\", \"confidence\": \"low\", \"horizonDays\": 30, \"basis\": [\"obs_g1\"]}}"
+      }
+    }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read", "observe.read"],
+    "requestedSources": ["google.place_public", "site.audit"],
+    "neverRequestedSources": ["facebook.page_public", "instagram.public_profile", "meta.page_insights", "google.business_profile"],
+    "status": "PARTIAL",
+    "proposalKinds": ["PREDICTION", "FINDING", "FINDING", "FINDING", "GOAL"],
+    "unknownCodes": ["source.not_observable_yet", "not_enough_data"],
+    "limitationSources": ["facebook.page_public", "instagram.public_profile"],
+    "outputEquals": { "effectObserved": null, "orderEvidence": null }
+  }
+}

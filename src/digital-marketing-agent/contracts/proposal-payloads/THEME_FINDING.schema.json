@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "THEME_FINDING: payload of a FINDING proposal of skill CAMPAIGN_THEME_ENGINE (thin evidence, not enough data, results)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "THEME_FINDING" },
+    "state": { "enum": ["THIN_EVIDENCE", "NOT_ENOUGH_DATA", "RESULTS"] },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

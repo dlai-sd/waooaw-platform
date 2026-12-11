@@ -1,0 +1,8 @@
+{
+  "description": "Draft owner-facing wording for the codes of skill P9 that the pack decided word for word. The skill returns codes only; the conversation layer composes the words. For the Business Architect to publish; not read by the skill.",
+  "skillId": "PRESENCE_BUILDER",
+  "decision": "2026-12-10, Business Architect, record section 1.7, G9-6",
+  "wording": {
+    "setup.you_create_you_allow": "I prepare everything and guide you; you create the account and press Allow"
+  }
+}

@@ -15,3 +15,6 @@ os.environ.setdefault("DMA_ARTIFACT_DIGEST", "sha256:" + "ab" * 32)
 os.environ.setdefault("DMA_ADMISSION_CONTENT_DIGEST", "sha256:" + "cd" * 32)
 os.environ.setdefault("PR_SERVICE_JWT_SECRET", "test-service-assertion")
 os.environ.setdefault("PR_WORKLOAD_URI", "spiffe://demo.waooaw.internal/workload/professional-runtime")
+
+# The shared replay fixture of the wave 3 skills (themes, offers, agency operations).
+from wave3_replay import wave3  # noqa: E402,F401

@@ -1,0 +1,51 @@
+{
+  "scenario": "OFR week 1: the terms carry a discount beyond the owner's approved list; the checker answers HOLD_FOR_OWNER and the terms are not shown as ready",
+  "skillId": "OFFER_AND_PRICING_ADVISOR",
+  "operation": "DRAFT_OFFER_TERMS",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "offer": {
+      "key": "offer_party_pair",
+      "title": "Party makeup for two",
+      "audience": "Friends going to the same event",
+      "give": "Two party looks booked together",
+      "discountValue": 25
+    },
+    "ownerTurn": { "limit": 20, "marginFloor": 30 }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_svc_party", "key": "service", "value": "party makeup", "price": 2500, "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "approved_offers": [
+          { "id": "off_trial", "key": "offer", "value": "trial session", "price": 1500, "discount": 10, "provenance": "OWNER", "observedAt": "2026-12-04", "state": "CONFIRMED" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "policy.check": { "status": "OK", "data": { "verdict": "HOLD_FOR_OWNER", "failedChecks": ["offer.terms"] } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "terms": {
+            "who": "For two friends booking party makeup together.",
+            "what": "Each looks gets 25% off the usual price.",
+            "until": "Until the end of January.",
+            "limit": "Up to 20 bookings get it.",
+            "discountValue": 25
+          },
+          "evidenceIds": ["fact_svc_party", "off_trial"]
+        }
+      }
+    }
+  }
+}

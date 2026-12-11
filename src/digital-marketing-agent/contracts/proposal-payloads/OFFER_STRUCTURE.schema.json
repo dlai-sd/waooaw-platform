@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OFFER_STRUCTURE: payload of an OFFER proposal (an offer option, or the terms of the chosen offer). Every figure is the owner's: absent means needsInput.",
+  "type": "object",
+  "required": ["type", "evidence", "limitations", "heldForOwner", "approvalClass", "approvalWindowHours", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "OFFER_STRUCTURE" },
+    "audience": { "type": "string" },
+    "give": { "type": "string" },
+    "termsDraft": { "type": ["string", "null"] },
+    "priceRef": {
+      "type": "object",
+      "required": ["ref", "value"],
+      "additionalProperties": false,
+      "properties": { "ref": { "type": "string" }, "value": { "type": "number" } }
+    },
+    "discountValue": { "type": "number" },
+    "limit": { "type": "number" },
+    "marginFloorRef": { "type": "string" },
+    "offerKey": { "type": "string" },
+    "terms": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["part", "text"],
+        "additionalProperties": false,
+        "properties": { "part": { "enum": ["who", "what", "until", "limit"] }, "text": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "expectedRange": {
+      "type": ["object", "null"],
+      "required": ["low", "high", "unit", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "basis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "needsInput": { "type": "array", "items": { "enum": ["priceRef", "limit", "marginFloorRef"] } },
+    "alternativesKey": { "type": "string" },
+    "claims": { "type": "array", "items": { "enum": ["DISCOUNT", "WAS_NOW", "LIMITED_OFFER"] } },
+    "heldForOwner": { "type": "boolean" },
+    "holdReason": { "enum": ["beyond_list", "policy", "claim", null] },
+    "ready": { "type": "boolean" },
+    "policyVerdict": { "enum": ["PASS", "FAIL", "HOLD_FOR_OWNER", null] },
+    "counselStatus": { "enum": ["NOT_REVIEWED", null] },
+    "counselDefault": { "enum": ["STRICT", null] },
+    "approvalClass": { "const": "WINDOW_24H" },
+    "approvalWindowHours": { "const": 24 },
+    "successorOf": { "type": ["string", "null"] },
+    "needsNewApproval": { "type": "boolean" },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

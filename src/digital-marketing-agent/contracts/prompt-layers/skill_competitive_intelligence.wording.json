@@ -1,0 +1,8 @@
+{
+  "description": "Draft owner-facing wording for the codes of skill 13 that the pack decided word for word. The skill returns codes only; the conversation layer composes the words. For the Business Architect to publish; not read by the skill.",
+  "skillId": "COMPETITIVE_INTELLIGENCE",
+  "decision": "2026-12-10, Business Architect, record section 1.7, G13-5",
+  "wording": {
+    "comparison.confirm_three": "Here are the three businesses I would compare you with. Tell me if any is a friend, a relative or not really a competitor, and I will swap it"
+  }
+}

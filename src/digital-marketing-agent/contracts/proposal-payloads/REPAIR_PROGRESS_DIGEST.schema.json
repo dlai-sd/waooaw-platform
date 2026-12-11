@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPAIR_PROGRESS_DIGEST: payload of a DIGEST proposal, the repair list with an owner and a date for every open item; hand-over only when none is open",
+  "type": "object",
+  "required": ["type", "period", "total", "closed", "open", "rows", "handOver"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPAIR_PROGRESS_DIGEST" },
+    "period": { "type": "string" },
+    "total": { "type": "integer", "minimum": 0 },
+    "closed": { "type": "integer", "minimum": 0 },
+    "open": { "type": "integer", "minimum": 0 },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gapRef", "state", "owner", "dueDate", "findingKey"],
+        "additionalProperties": false,
+        "properties": {
+          "gapRef": { "type": "string" },
+          "state": { "enum": ["OPEN", "CLOSED"] },
+          "owner": { "type": "string" },
+          "dueDate": { "type": ["string", "null"] },
+          "findingKey": { "type": "string" }
+        }
+      }
+    },
+    "handOver": { "type": "boolean" }
+  }
+}

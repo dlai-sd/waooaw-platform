@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-10 (repository state through PR #719 merged as 24fc1f81ab; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-10 (repository state through PR #720 merged as b25ae85219; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -45,11 +45,18 @@ kill switch and the engineering map. Every new setting and both inference kinds 
 Founder's spend and the authentication decision), the BP owner hook for the two new kinds, the Places key and unit values
 (Founder), and the live wiring of the signed PR to BP and AIR calls. No Demo run has happened.
 
-IN PROGRESS (2026-12-10): WC-213 Owner memory and loop (Founder-authorized for this session only) on branch
-`ib/213/owner-memory-and-loop`: Graph version move, connection facts and scope step, context read, improvement ledger, owner
-digest, conversation routing in Business Platform and the approval core. Switches default off; Graph version values are the ones
-recorded in the Graph version spec (demo v27.0, UAT and Production explicit v21.0) for the Founder to confirm. The pull request
-body lists what is built and what is not.
+DELIVERED (2026-12-10): WC-213 Owner memory and loop merged (PR #720, b25ae852): required Graph version setting (demo v27.0, UAT and
+Production explicit v21.0, recorded as policy row S10), connection facts and events, context read with provenance, the improvement
+ledger, the owner digest and alerts, routing for several pinned skills and the approval core. Every switch defaults off. Still open
+(ledger `note` fields): the live wiring between Professional Runtime and Business Platform, the owner language source, the model
+router, and the link from item approval to the WC-170 artifact.
+
+IN REVIEW (2026-12-10): WC-214 First-release skills (Founder-authorized for this session only), pull request from branch
+`ib/214/first-release-skills`: the nine skills of the first release in the digital marketing image (profiling, market research,
+account health, competitive intelligence, presence builder and repair, campaign theme, offer and pricing, agency operations),
+with 128 of 134 ledger rows PASS. Not built: R126 to R128 (.NET row-security tests for the agency model) and the Demo run of R134;
+R012 and R013 are partly covered. Open Founder gates: the two pilot owners are not named, the agency-owner model for skill 18 is
+undecided and skill 1b needs owner access grants. Nothing is switched on; the pull request body lists what is built and what is not.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp

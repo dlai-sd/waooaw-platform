@@ -1,0 +1,58 @@
+{
+  "scenario": "OFR week 0 to 1: the owner picked one offer and set the limit and margin floor; a prediction comes first, then the terms in four plain sentences",
+  "skillId": "OFFER_AND_PRICING_ADVISOR",
+  "operation": "DRAFT_OFFER_TERMS",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "offer": {
+      "key": "offer_consultation",
+      "title": "Bridal consultation add-on",
+      "audience": "Brides who have not booked yet",
+      "give": "A short consultation added to any booking"
+    },
+    "ownerTurn": { "limit": 20, "marginFloor": 30 }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_svc_bridal", "key": "service", "value": "bridal makeup", "price": 4000, "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "approved_offers": [
+          { "id": "off_trial", "key": "offer", "value": "trial session", "price": 1500, "discount": 10, "provenance": "OWNER", "observedAt": "2026-12-04", "state": "CONFIRMED" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "policy.check": { "status": "REFUSED", "data": {}, "errorCode": "not_enabled" },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "terms": {
+            "who": "For brides who book bridal makeup with us.",
+            "what": "A short consultation is added to the booking.",
+            "until": "Until the end of January.",
+            "limit": "Up to 20 bookings get it."
+          },
+          "evidenceIds": ["fact_svc_bridal", "off_trial"],
+          "prediction": {
+            "metric": "enquiries_per_offer",
+            "low": 3,
+            "high": 6,
+            "unit": "enquiries",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["fact_svc_bridal"]
+          }
+        }
+      }
+    }
+  }
+}

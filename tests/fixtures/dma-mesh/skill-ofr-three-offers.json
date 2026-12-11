@@ -1,0 +1,59 @@
+{
+  "scenario": "OFR week 0: three offers from the owner's service list and prices; every figure field is an owner reference; competitor prices and demand are not readable",
+  "skillId": "OFFER_AND_PRICING_ADVISOR",
+  "operation": "PROPOSE_OFFERS",
+  "payload": { "domain": "beauty_artist", "language": "en", "month": "2027-01" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_svc_bridal", "key": "service", "value": "bridal makeup", "price": 4000, "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_svc_party", "key": "service", "value": "party makeup", "price": 2500, "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_floor", "key": "margin_floor", "value": 30, "provenance": "OWNER_SAID", "observedAt": "2026-12-03" }
+        ],
+        "approved_offers": [
+          { "id": "off_trial", "key": "offer", "value": "trial session", "price": 1500, "discount": 10, "provenance": "OWNER", "observedAt": "2026-12-04", "state": "CONFIRMED" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "offers": [
+            {
+              "title": "Bridal makeup with a trial session",
+              "audience": "Brides booking this season",
+              "give": "A trial session before the wedding day",
+              "whyNow": "Wedding bookings are open and the owner already prices the trial.",
+              "evidenceIds": ["fact_svc_bridal", "off_trial"],
+              "priceRef": "fact_svc_bridal"
+            },
+            {
+              "title": "Party makeup for two",
+              "audience": "Friends going to the same event",
+              "give": "Two party looks booked together",
+              "whyNow": "The owner lists party makeup and friends book together.",
+              "evidenceIds": ["fact_svc_party"],
+              "priceRef": "fact_svc_party",
+              "discountValue": 10
+            },
+            {
+              "title": "Bridal consultation add-on",
+              "audience": "Brides who have not booked yet",
+              "give": "A short consultation added to any booking",
+              "whyNow": "It gives hesitant brides a reason to answer.",
+              "evidenceIds": ["fact_svc_bridal"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

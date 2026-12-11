@@ -470,5 +470,49 @@
   "WC213-R068": [
    "tests/business-platform.Tests/WC213MemoryAndLoopExitTests.cs"
   ]
+ },
+ "WC214": {
+  "WC214-R013": [
+   "src/digital-marketing-agent/tests/test_wc174_operation.py"
+  ],
+  "WC214-R046": [
+   "src/digital-marketing-agent/tests/test_skill_13.py"
+  ],
+  "WC214-R061": [
+   "src/digital-marketing-agent/tests/test_skill_p9.py"
+  ],
+  "WC214-R077": [
+   "src/digital-marketing-agent/tests/test_skill_p10.py"
+  ],
+  "WC214-R090": [
+   "src/digital-marketing-agent/digital_marketing/skill_campaign_theme.py",
+   "src/digital-marketing-agent/tests/test_skill_th.py"
+  ],
+  "WC214-R103": [
+   "src/digital-marketing-agent/digital_marketing/skill_campaign_theme.py",
+   "src/digital-marketing-agent/tests/test_skill_th.py"
+  ],
+  "WC214-R104": [
+   "src/digital-marketing-agent/digital_marketing/skill_offer_pricing.py",
+   "src/digital-marketing-agent/tests/test_skill_ofr.py"
+  ],
+  "WC214-R118": [
+   "src/digital-marketing-agent/digital_marketing/skill_offer_pricing.py",
+   "src/digital-marketing-agent/tests/test_skill_ofr.py"
+  ],
+  "WC214-R119": [
+   "src/digital-marketing-agent/digital_marketing/skill_agency_operations.py",
+   "src/digital-marketing-agent/tests/test_skill_18.py"
+  ],
+  "WC214-R125": [
+   "src/digital-marketing-agent/digital_marketing/skill_agency_operations.py",
+   "src/digital-marketing-agent/tests/test_skill_18.py"
+  ],
+  "WC214-R133": [
+   "tests/professional-runtime/test_wc214_first_release_wave.py"
+  ],
+  "WC214-R134": [
+   "tests/professional-runtime/test_wc214_first_release_wave.py"
+  ]
  }
 }

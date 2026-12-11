@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CLIENT_STATUS_FINDING: payload of the FINDING of skill AGENCY_OPERATIONS for ONE client relationship. Counts and shares only; never another relationship's data.",
+  "type": "object",
+  "required": ["type", "state", "relationshipRef", "rows", "deliveryShares", "ledger", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CLIENT_STATUS_FINDING" },
+    "state": { "const": "STATUS" },
+    "relationshipRef": { "type": "string", "minLength": 1 },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "value", "provenance", "observedAt", "sourceId"],
+        "additionalProperties": false,
+        "properties": {
+          "item": { "type": "string" },
+          "value": { "type": "string" },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER", null] },
+          "observedAt": { "type": ["string", "null"] },
+          "sourceId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "deliveryShares": {
+      "type": "object",
+      "required": ["delivered", "due", "deliveredShare", "firstAnswered", "enquiries", "firstAnsweredShare", "replyTargetMinutes"],
+      "additionalProperties": false,
+      "properties": {
+        "delivered": { "type": "integer", "minimum": 0 },
+        "due": { "type": "integer", "minimum": 0 },
+        "deliveredShare": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "const": "not measured" }] },
+        "firstAnswered": { "type": "integer", "minimum": 0 },
+        "enquiries": { "type": "integer", "minimum": 0 },
+        "firstAnsweredShare": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "const": "not measured" }] },
+        "replyTargetMinutes": { "type": ["integer", "null"] }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": { "state": { "enum": ["RESULTS", "NOT_ENOUGH_DATA"] } }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

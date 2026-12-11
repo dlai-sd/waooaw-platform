@@ -1,0 +1,75 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "CUSTOMER_PROFILING",
+  "operation": "FIRST_PICTURE",
+  "scenario": "Hand-authored, synthetic. The owner corrects the picture and agrees a 90-day goal. All mandatory fields are confirmed, so the goal is proposed, and the prediction range comes first in the same output.",
+  "payload": {
+    "operation": "FIRST_PICTURE",
+    "stage": "FINISH",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "goal": { "measure": "enquiries_per_month", "target": 22, "cadence": "MONTHLY" },
+    "observations": [{ "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "rating" }]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "key": "enquiries_per_month", "value": 15, "provenance": "OWNER_SAID", "turnId": "turn_14", "observedAt": "2026-12-09" },
+          { "key": "bookings_per_month", "value": 5, "provenance": "OWNER_SAID", "turnId": "turn_15", "observedAt": "2026-12-09" },
+          {
+            "key": "priority",
+            "value": "bridal trials",
+            "provenance": "OWNER_SAID",
+            "turnId": "turn_12",
+            "observedAt": "2026-12-09",
+            "requirementRef": "DMA-IND-007",
+            "group": "Customers"
+          }
+        ],
+        "profile": [
+          { "requirementRef": "DMA-IND-001", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-002", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-003", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-004", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-005", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-006", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-007", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-008", "state": "CONFIRMED" },
+          { "requirementRef": "DMA-IND-010", "state": "CONFIRMED" }
+        ],
+        "goals": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g1",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [
+          { "key": "rating", "value": 4.6 },
+          { "key": "review_count", "value": 38 }
+        ]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "text": "{\"summary\": \"Bridal trials are the priority and the Google profile is strong; enquiries are the lever to grow.\", \"prediction\": {\"metric\": \"monthly_enquiries\", \"low\": 18, \"high\": 26, \"unit\": \"enquiries\", \"confidence\": \"low\", \"horizonDays\": 90, \"basis\": [\"observation:obs_g1\", \"turn_14\"]}}"
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "status": "PARTIAL",
+    "proposalKinds": ["PROFILE_LABEL", "FINDING", "FINDING", "FINDING", "PREDICTION", "GOAL"],
+    "outputEquals": { "pictureReady": true }
+  }
+}

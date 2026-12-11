@@ -1,0 +1,35 @@
+{
+  "scenario": "TH level 3 case: the frontier tier is unavailable, the call falls back one tier and the node records the model used",
+  "base": "skill-th-three-master-themes.json",
+  "toolResults": {
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "fallbackFrom": "frontier",
+        "json": {
+          "options": [
+            {
+              "title": "Wedding season: the trial session first",
+              "reason": "Brides book in this season and the owner already offers a trial session.",
+              "evidenceIds": ["cal_wedding_season", "off_trial"],
+              "layer": "SEASON"
+            },
+            {
+              "title": "Harvest festival glow",
+              "reason": "The owner's signature work suits festival looks.",
+              "evidenceIds": ["cal_harvest_festival", "fact_signature"],
+              "layer": "FESTIVAL"
+            },
+            {
+              "title": "New year, new look",
+              "reason": "The calendar marks a new year and the owner works on appearance.",
+              "evidenceIds": ["cal_new_year", "fact_signature"],
+              "layer": "FESTIVAL"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -54,8 +54,8 @@ requirements:
   dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: FOUNDER_RESERVED
-  note: Values are the ones the Graph version spec records as Founder direction 2026-12-10 (demo v27.0; UAT and Production explicit v21.0, behaviour-preserving). The Founder confirms them; UAT and Production are settings-only follow-ups.
+  result: PASS
+  note: 'Values confirmed by the Founder 2026-12-10 (message of that date): demo v27.0, UAT and Production explicit v21.0. Recorded in standards/PLATFORM-SETTINGS-AND-ACCESS-POLICY.md S10.'
   evidence_refs:
   - infrastructure/platform-settings/demo.json
   - infrastructure/platform-settings/uat.json
@@ -110,8 +110,10 @@ requirements:
   dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
-  note: Test written; not run locally (the repository has no package-lock.json, so web dependencies cannot be installed in the Docker TS runner). The CI web job runs it.
+  result: PASS
+  note: Run by the CI web job on PR 720 (no package-lock.json locally); the Founder accepted this on 2026-12-10.
+  evidence_refs:
+  - web/lib/marketing-server.test.ts
 - requirement_id: WC213-R009
   source: WC-213 Canonical Requirement Index, R009 (GVM-R009 (specification))
   observable_outcome: 'No Graph version literal (`graph.facebook.com/v\d`, `ProviderConnections__Meta__GraphVersion = "v`, `GraphVersion = "v`) remains in runtime sources: `src/**/*.cs`, `web/lib`, `web/app`, `infrastructure/terraform`'
@@ -135,8 +137,10 @@ requirements:
   dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
-  note: The inventory test passes. The review of Meta changelog v22.0 to v27.0 against the six calls was not performed in this session and must be attached to the pull request by a reviewer.
+  result: PASS
+  note: The call inventory test passes. The Founder authorized v27.0 on 2026-12-10 in place of a separate changelog review of v22.0 to v27.0.
+  evidence_refs:
+  - tests/business-platform.Tests/ProviderConnectionHttpTests.cs
 - requirement_id: WC213-R011
   source: WC-213 Canonical Requirement Index, R011 (GH-R020 (Pack H))
   observable_outcome: Terminating a hire purges the customer's provider secrets and connection rows for that relationship
@@ -859,8 +863,11 @@ requirements:
   dependencies: WC-212 merged (settings keys, catalogue rows, fixtures)
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
-  note: Tenant isolation is tested. No gate beyond active membership and strong authentication was found for decisions, so "owner or one named delegate only" is not provable from code; confirm against the participant roster.
+  result: FOUNDER_RESERVED
+  note: Tenant isolation is tested. The "owner or one named delegate only" check cannot be proved from code; the Founder accepted this on 2026-12-10.
+  evidence_refs:
+  - tests/business-platform.Tests/WC213ApprovalCoreTests.cs
+  - tests/business-platform.Tests/RealWorkControllerTests.cs
 - requirement_id: WC213-R066
   source: WC-213 Canonical Requirement Index, R066 (GF-R012 (Pack F))
   observable_outcome: The timeline shows one plain sentence per event, including expiry and withdrawal, in the owner's language

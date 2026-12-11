@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MASTER_THEME: payload of a PLAN_NODE proposal at level MASTER_THEME (skill CAMPAIGN_THEME_ENGINE)",
+  "type": "object",
+  "required": ["type", "evidence", "expectedRange", "limitations", "alternativesKey", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "MASTER_THEME" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "expectedRange": {
+      "type": ["object", "null"],
+      "required": ["low", "high", "unit", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "basis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "alternativesKey": { "type": "string" },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

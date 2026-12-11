@@ -1,0 +1,62 @@
+{
+  "scenario": "Day 1: six gaps from the set-up check; the connected channels are read again, the Instagram gaps wait for a connection and reply speed stays not enough information",
+  "skillId": "PRESENCE_REPAIR",
+  "operation": "RANK_REPAIR_LIST",
+  "payload": { "asOf": "2026-12-10", "named": { "placeRef": "place:rupali-studio", "siteRef": "site:rupali-studio" } },
+  "results": [
+    { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "facts": [],
+          "connections": [{ "channel": "google_business", "state": "CONNECTED", "evidence": "conn:google-1" }],
+          "gapList": [
+            { "gapId": "gap_g1", "kind": "profile_fields", "channel": "google_business", "profilerRank": 1, "evidenceRefs": ["gap:g1", "obs:setup-check#hours"] },
+            { "gapId": "gap_g2", "kind": "reviews", "channel": "google_business", "profilerRank": 2, "evidenceRefs": ["gap:g2"] },
+            { "gapId": "gap_g3", "kind": "services", "channel": "website", "profilerRank": 3, "evidenceRefs": ["gap:g3"] },
+            { "gapId": "gap_g4", "kind": "posting_rhythm", "channel": "instagram", "profilerRank": 4, "evidenceRefs": ["gap:g4"] },
+            { "gapId": "gap_g5", "kind": "reply_speed", "channel": "google_business", "profilerRank": 5, "evidenceRefs": ["gap:g5"] },
+            { "gapId": "gap_g6", "kind": "catalogue", "channel": "instagram", "profilerRank": 6, "evidenceRefs": ["gap:g6"] }
+          ]
+        }
+      }
+    },
+    { "match": { "tool": "credit.estimate" }, "result": { "data": { "status": "estimated" } } },
+    {
+      "match": { "tool": "observe.read", "source": "google.place_public" },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:00:00Z",
+          "facts": [{ "key": "missing_fields", "value": 2, "evidence": "obs:place#missing_fields" }]
+        }
+      }
+    },
+    {
+      "match": { "tool": "observe.read", "source": "site.audit" },
+      "result": {
+        "data": { "status": "ok", "observedAt": "2026-12-10T08:01:00Z", "facts": [{ "key": "pages", "value": 4, "evidence": "obs:site#pages" }] }
+      }
+    }
+  ],
+  "expect": {
+    "status": "PARTIAL",
+    "kinds": ["FINDING", "FINDING", "FINDING", "FINDING", "GOAL"],
+    "firstTools": ["ledger.read", "context.read"],
+    "forbiddenRequests": [
+      { "tool": "observe.read", "source": "instagram.connected_media" },
+      { "tool": "observe.read", "source": "inbox.messages" },
+      { "tool": "observe.read", "source": "facebook.catalogue" }
+    ],
+    "ownerMessage": {
+      "unknown": [
+        "reply_speed.not_enough_information",
+        "unanswered_messages.not_enough_information",
+        "data.not_enough",
+        "channel.not_connected"
+      ],
+      "ask": "repair.agree_order"
+    }
+  }
+}

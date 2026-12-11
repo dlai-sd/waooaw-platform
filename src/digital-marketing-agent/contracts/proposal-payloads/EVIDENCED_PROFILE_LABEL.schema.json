@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EVIDENCED_PROFILE_LABEL: payload of a PROFILE_LABEL proposal; never CONFIRMED by the skill, only the owner confirms",
+  "type": "object",
+  "required": ["type", "requirementRef", "group", "provenance", "observedAt", "evidenceRefs"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "EVIDENCED_PROFILE_LABEL" },
+    "requirementRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "group": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "provenance": { "enum": ["OWNER_SAID", "OBSERVED", "INFERRED"] },
+    "observedAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 256 } }
+  }
+}

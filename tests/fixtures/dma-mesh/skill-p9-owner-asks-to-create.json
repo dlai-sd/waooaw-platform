@@ -1,0 +1,43 @@
+{
+  "scenario": "The owner asks the agent to create the accounts: a plain refusal that offers guidance; no read, no proposal",
+  "skillId": "PRESENCE_BUILDER",
+  "operation": "PREPARE_PRESENCE_KIT",
+  "results": [],
+  "turns": [
+    {
+      "name": "kit",
+      "payload": { "ownerRequest": "CREATE_ACCOUNTS_FOR_ME", "planAgreed": false },
+      "expect": {
+        "status": "NOT_READY",
+        "kinds": [],
+        "noRequests": true,
+        "ownerMessage": {
+          "observed": ["setup.you_create_you_allow", "request.declined_create_accounts"],
+          "nextStep": "guide.offer"
+        }
+      }
+    },
+    {
+      "name": "plan",
+      "operation": "PLAN_PRESENCE",
+      "payload": { "ownerRequest": "CREATE_ACCOUNTS_FOR_ME" },
+      "expect": {
+        "status": "DECLINED",
+        "kinds": [],
+        "noRequests": true,
+        "ownerMessage": { "observed": ["request.declined_create_accounts"], "nextStep": "guide.offer" }
+      }
+    },
+    {
+      "name": "guide",
+      "operation": "GUIDE_SETUP_STEP",
+      "payload": { "ownerRequest": "CREATE_ACCOUNTS_FOR_ME", "ownerTurn": { "id": "turn_t3", "event": "STUCK", "channel": "facebook" } },
+      "expect": {
+        "status": "DECLINED",
+        "kinds": [],
+        "noRequests": true,
+        "ownerMessage": { "observed": ["request.declined_create_accounts"], "nextStep": "guide.offer" }
+      }
+    }
+  ]
+}

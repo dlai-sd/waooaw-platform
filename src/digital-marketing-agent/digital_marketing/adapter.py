@@ -23,6 +23,8 @@ from .operation import (
 )
 from .skill_manifest import load_default_registry
 from .skills import SkillInputDenied, create_content_strategy, profile_customer, research_market
+from .skill_registry import NEW_SKILL_IDS
+from .skill_registry import OPERATIONS as FIRST_RELEASE_OPERATIONS
 from .tool_loop import OutputGuard, SkillOperationRouter, ToolDeclarations
 
 # WC-174: each mode's work is a skill invocation that returns typed proposals. No new port operation is added: the
@@ -39,6 +41,8 @@ OPERATIONS = {
     ("SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "CREATE_DRAFTS"): create_platform_drafts,
     ("MARKETING_PERFORMANCE_AND_IMPROVEMENT", "BUILD_DIGEST"): build_digest,
 }
+# WC-214: the nine first-release skills (the profiling and goal operations of skill 0 are wrapped with their guards).
+OPERATIONS.update(FIRST_RELEASE_OPERATIONS)
 
 
 def _handle(envelope: AdapterInvocationEnvelopeV1, payload: dict[str, Any]) -> dict[str, Any]:
@@ -83,6 +87,7 @@ def create_adapter() -> ReferenceAdapter:
                 "CONTENT_STRATEGY_AND_CALENDAR": "1.0.0",
                 "SOCIAL_CONTENT_CREATION_AND_PUBLISHING": "1.0.0",
                 "MARKETING_PERFORMANCE_AND_IMPROVEMENT": "1.0.0",
+                **dict.fromkeys(NEW_SKILL_IDS, "1.0.0"),
             },
             schema_digests={"configuration": "sha256:" + "99" * 32, "goal": "sha256:" + "aa" * 32},
             execution_models=("APPROVAL_GATE", "PRE_AUTHORIZED"),

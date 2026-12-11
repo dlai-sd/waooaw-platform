@@ -1,0 +1,31 @@
+{
+  "scenario": "TH week 4 and month 2: the ledger holds too little; one finding says not enough data, no lesson, no claim of a better theme",
+  "skillId": "CAMPAIGN_THEME_ENGINE",
+  "operation": "REVIEW_THEME_RESULTS",
+  "payload": { "domain": "beauty_artist", "language": "en" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [],
+        "facts": [
+          { "id": "fact_enquiries", "key": "enquiries_per_week", "value": "6", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": { "title": "The trial theme worked", "body": "More enquiries came in.", "evidenceIds": ["fact_enquiries"] },
+          "lessons": [
+            { "text": "Keep the trial theme.", "hypothesis": "Trials bring enquiries", "outcome": "Enquiries rose", "reconciliationId": "rec_unknown" }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "MARKET_RESEARCH_AND_MATURITY",
+  "operation": "ASSESS_MATURITY",
+  "scenario": "Hand-authored, synthetic. The owner names three competitors. No competitor target is requested, a competitor entry in the observations list is only a limitation, and no comparison or gap to the nearest competitor is drawn.",
+  "payload": {
+    "operation": "ASSESS_MATURITY",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-09",
+    "observations": [
+      { "source": "google.place_public", "target": { "place": "rupali-bridal" }, "question": "rating" },
+      { "source": "google.place_public", "target": { "place": "rival-studio-one" }, "question": "rating", "competitor": true },
+      { "source": "site.audit", "target": { "url": "https://rival-two.example/" }, "question": "site_contact_path", "competitor": true },
+      { "source": "competitor.public", "target": { "name": "rival three" }, "question": "recent_posts" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "key": "named_competitors", "value": "three studios she loses clients to", "provenance": "OWNER_SAID", "turnId": "turn_09", "observedAt": "2026-12-09" }
+        ],
+        "profile": [],
+        "goals": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_g1",
+        "observedAt": "2026-12-09T09:30:00Z",
+        "facts": [
+          { "key": "rating", "value": 4.6 },
+          { "key": "review_count", "value": 38 }
+        ]
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "text": "{\"summary\": \"Only the owner's own presence could be read, so no comparison is drawn.\", \"dimensions\": {}, \"fixes\": []}" } },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["ledger.read", "context.read", "credit.estimate", "observe.read"],
+    "requestedSources": ["google.place_public"],
+    "neverRequestedSources": ["competitor.public"],
+    "status": "PARTIAL",
+    "proposalKinds": ["FINDING"],
+    "unknownCodes": ["source.not_observable_yet", "maturity.in_progress"],
+    "limitationSources": ["competitor.public", "search.local_results"],
+    "outputEquals": { "competitorComparison": null }
+  }
+}

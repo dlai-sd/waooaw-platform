@@ -1,0 +1,31 @@
+{
+  "scenario": "OFR week 4: the ledger holds too little; one finding says not enough data, no lesson, no claim that an offer worked",
+  "skillId": "OFFER_AND_PRICING_ADVISOR",
+  "operation": "REVIEW_OFFER_RESULTS",
+  "payload": { "domain": "beauty_artist", "language": "en" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [],
+        "facts": [
+          { "id": "fact_bookings", "key": "bookings_per_week", "value": "2", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": { "title": "The offer worked", "body": "More bookings came in.", "evidenceIds": ["fact_bookings"] },
+          "lessons": [
+            { "text": "Keep the offer.", "hypothesis": "Offers bring bookings", "outcome": "Bookings rose", "reconciliationId": "rec_unknown" }
+          ]
+        }
+      }
+    }
+  }
+}

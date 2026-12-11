@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEDGER_LESSON: payload of a LESSON proposal, routed to the ledger and never to the owner's calendar",
+  "type": "object",
+  "required": ["type", "text", "experiment", "reconciliationId"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEDGER_LESSON" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "experiment": {
+      "type": "object",
+      "required": ["hypothesis", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis": { "type": "string", "minLength": 1 },
+        "outcome": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reconciliationId": { "type": "string", "minLength": 1 }
+  }
+}

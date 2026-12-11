@@ -1,0 +1,40 @@
+{
+  "scenario": "Day 30: two gaps closed, two still open; every open item has an owner and a date and no hand-over is claimed while the list is open",
+  "skillId": "PRESENCE_REPAIR",
+  "operation": "REVIEW_REPAIR_PROGRESS",
+  "payload": { "asOf": "2026-12-30", "closeByDate": "2027-01-15", "named": { "placeRef": "place:rupali-studio" } },
+  "results": [
+    { "match": { "tool": "ledger.read" }, "result": { "data": { "results": [] } } },
+    {
+      "match": { "tool": "context.read" },
+      "result": {
+        "data": {
+          "facts": [],
+          "connections": [{ "channel": "google_business", "state": "CONNECTED", "evidence": "conn:google-1" }],
+          "gapList": [
+            { "gapId": "gap_g1", "kind": "profile_fields", "channel": "google_business", "profilerRank": 1, "evidenceRefs": ["gap:g1"], "state": "CLOSED", "closedBy": "REOBSERVED" },
+            { "gapId": "gap_g2", "kind": "reviews", "channel": "google_business", "profilerRank": 2, "evidenceRefs": ["gap:g2"], "state": "CLOSED", "closedBy": "OWNER_CONFIRMED" },
+            { "gapId": "gap_g3", "kind": "services", "channel": "google_business", "profilerRank": 3, "evidenceRefs": ["gap:g3"], "state": "OPEN" },
+            { "gapId": "gap_g5", "kind": "reply_speed", "channel": "google_business", "profilerRank": 5, "evidenceRefs": ["gap:g5"], "state": "OPEN", "dueDate": "2027-01-10" }
+          ]
+        }
+      }
+    },
+    {
+      "match": { "tool": "observe.read", "source": "google.place_public" },
+      "result": {
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-30T08:00:00Z",
+          "facts": [{ "key": "missing_fields", "value": 0, "evidence": "obs:place#missing_fields" }]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "status": "COMPLETE",
+    "kinds": ["FINDING", "FINDING", "FINDING", "FINDING", "DIGEST"],
+    "firstTools": ["ledger.read", "context.read", "observe.read"],
+    "ownerMessage": { "observed": ["list.status", "open_item"], "unknown": ["data.not_enough"], "nextStep": "list.open", "ask": null }
+  }
+}

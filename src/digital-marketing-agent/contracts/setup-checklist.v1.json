@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "checklistVersion": "1.0.0-provisional",
+  "description": "SH-10: one checklist per channel for Skill 1b (ACCOUNT_SETUP_AND_HEALTH), built from the baseline items of the skill data (name, photo, bio, hours, services, buttons, links, linked accounts, tracking, policy pages). Weights, the coverage rule and the complete rule are launch defaults tuned from pilot data (record section 1.2). The item list per channel and what each source can report is owed by the Enterprise Architect (WG-5, G1b-2): this list is provisional. `fact` names the key an observation source returns for the item; a null fact means no buildable source can read the item, so it counts only as owner said and lowers coverage.",
+  "weights": { "CORE": 3, "STANDARD": 2, "POLISH": 1 },
+  "coverageMinimumPercent": 70,
+  "completeMinimumPercent": 80,
+  "channels": {
+    "google": {
+      "source": "google.place_public",
+      "items": [
+        { "item": "name", "weight": "CORE", "fact": "name", "draftable": false, "protected": true, "task": "confirm_name" },
+        { "item": "category", "weight": "CORE", "fact": "category", "draftable": false, "protected": false, "task": "choose_category" },
+        { "item": "contact", "weight": "CORE", "fact": "phone", "draftable": false, "protected": false, "task": "add_contact" },
+        { "item": "address", "weight": "CORE", "fact": "address", "draftable": false, "protected": true, "task": "confirm_address", "notApplicableWhen": "hides_address" },
+        { "item": "hours", "weight": "CORE", "fact": "hours", "draftable": false, "protected": false, "task": "add_hours" },
+        { "item": "services", "weight": "STANDARD", "fact": "services", "draftable": true, "protected": false, "task": "add_services" },
+        { "item": "bio", "weight": "STANDARD", "fact": "description", "draftable": true, "protected": false, "task": "add_description" },
+        { "item": "photo", "weight": "STANDARD", "fact": "photo_count", "draftable": false, "protected": false, "task": "add_photo" },
+        { "item": "links", "weight": "STANDARD", "fact": "website", "draftable": false, "protected": false, "task": "add_website_link" },
+        { "item": "banner", "weight": "POLISH", "fact": "cover_photo", "draftable": false, "protected": false, "task": "add_cover_photo" }
+      ]
+    },
+    "website": {
+      "source": "site.audit",
+      "items": [
+        { "item": "contact", "weight": "CORE", "fact": "contact_path", "draftable": false, "protected": false, "task": "add_contact" },
+        { "item": "address", "weight": "CORE", "fact": "address", "draftable": false, "protected": true, "task": "confirm_address", "notApplicableWhen": "hides_address" },
+        { "item": "services", "weight": "STANDARD", "fact": "services_page", "draftable": true, "protected": false, "task": "add_services" },
+        { "item": "links", "weight": "STANDARD", "fact": "social_links", "draftable": false, "protected": false, "task": "add_social_links" },
+        { "item": "tracking", "weight": "POLISH", "fact": "tracking_tag", "draftable": false, "protected": false, "task": "install_tracking" },
+        { "item": "policy_pages", "weight": "POLISH", "fact": "policy_pages", "draftable": false, "protected": false, "task": "add_policy_pages" }
+      ]
+    },
+    "facebook": {
+      "source": null,
+      "items": [
+        { "item": "name", "weight": "CORE", "fact": null, "draftable": false, "protected": true, "task": "confirm_name" },
+        { "item": "category", "weight": "CORE", "fact": null, "draftable": false, "protected": false, "task": "choose_category" },
+        { "item": "contact", "weight": "CORE", "fact": null, "draftable": false, "protected": false, "task": "add_contact" },
+        { "item": "address", "weight": "CORE", "fact": null, "draftable": false, "protected": true, "task": "confirm_address", "notApplicableWhen": "hides_address" },
+        { "item": "hours", "weight": "CORE", "fact": null, "draftable": false, "protected": false, "task": "add_hours" },
+        { "item": "services", "weight": "STANDARD", "fact": null, "draftable": true, "protected": false, "task": "add_services" },
+        { "item": "bio", "weight": "STANDARD", "fact": null, "draftable": true, "protected": false, "task": "add_description" },
+        { "item": "photo", "weight": "STANDARD", "fact": null, "draftable": false, "protected": false, "task": "add_photo" },
+        { "item": "links", "weight": "STANDARD", "fact": null, "draftable": false, "protected": false, "task": "add_website_link" },
+        { "item": "banner", "weight": "POLISH", "fact": null, "draftable": false, "protected": false, "task": "add_cover_photo" },
+        { "item": "linked_accounts", "weight": "POLISH", "fact": null, "draftable": false, "protected": false, "task": "link_accounts" }
+      ]
+    },
+    "instagram": {
+      "source": null,
+      "items": [
+        { "item": "name", "weight": "CORE", "fact": null, "draftable": false, "protected": true, "task": "confirm_name" },
+        { "item": "contact", "weight": "CORE", "fact": null, "draftable": false, "protected": false, "task": "add_contact" },
+        { "item": "bio", "weight": "STANDARD", "fact": null, "draftable": true, "protected": false, "task": "add_description" },
+        { "item": "photo", "weight": "STANDARD", "fact": null, "draftable": false, "protected": false, "task": "add_photo" },
+        { "item": "links", "weight": "STANDARD", "fact": null, "draftable": false, "protected": false, "task": "add_website_link" },
+        { "item": "linked_accounts", "weight": "POLISH", "fact": null, "draftable": false, "protected": false, "task": "link_accounts" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "waooaw.dma-skill-replay/v1",
+  "skill": "ACCOUNT_SETUP_AND_HEALTH",
+  "operation": "PROPOSE_SETUP_FIXES",
+  "scenario": "Hand-authored, synthetic. Day 2: confirmed profile facts become one drafted bio the owner approves and pastes; the owner-only items (a photo, a tracking tag, profile verification, a domain) come back as owner tasks. Nothing asks the owner to sign in.",
+  "payload": {
+    "operation": "PROPOSE_SETUP_FIXES",
+    "domain": "beauty_artist",
+    "language": "en-IN",
+    "ownerChannel": "whatsapp",
+    "asOf": "2026-12-10",
+    "gaps": [
+      { "channel": "google", "checklistItem": "bio", "state": "DOING", "evidenceRefs": ["observation:obs_g1"], "observedAt": "2026-12-09T09:30:00Z" },
+      { "channel": "google", "checklistItem": "photo", "state": "OWNER_NEEDED", "evidenceRefs": ["observation:obs_g1"], "observedAt": "2026-12-09T09:30:00Z" },
+      { "channel": "website", "checklistItem": "tracking", "state": "OWNER_NEEDED", "evidenceRefs": ["observation:obs_s1"], "observedAt": "2026-12-09T09:31:00Z" }
+    ],
+    "ownerTasks": [
+      { "channel": "google", "code": "verify_profile" },
+      { "channel": "website", "code": "connect_domain" }
+    ]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "connections": [
+          { "channel": "google", "state": "CONNECTED" },
+          { "channel": "website", "state": "CONNECTED" }
+        ],
+        "profile": [
+          { "key": "services", "value": "Bridal makeup, party makeup and hair styling", "provenance": "OWNER_SAID", "turnId": "turn_07", "observedAt": "2026-12-09" },
+          { "key": "about_me", "value": "Bridal makeup artist in Pune with ten years of experience", "state": "CONFIRMED", "turnId": "turn_08", "observedAt": "2026-12-09" }
+        ],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "ALLOW" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "text": "{\"drafts\": [{\"channel\": \"google\", \"field\": \"bio\", \"text\": \"Bridal makeup artist in Pune with ten years of experience. Bridal, party and hair styling, with a trial before your big day.\"}]}"
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW" } }
+  },
+  "expect": {
+    "stepOneTools": ["context.read", "credit.estimate"],
+    "status": "COMPLETE",
+    "proposalKinds": ["CONTENT", "FINDING", "FINDING", "FINDING", "FINDING"]
+  }
+}

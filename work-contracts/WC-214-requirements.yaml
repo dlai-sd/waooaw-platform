@@ -15,7 +15,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R002
   source: WC-214 Canonical Requirement Index, R002 (SK-0-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only `instagram.connected_media`, `google.place_public`, `site.audit` and `youtube.public` are requested; `instagram.public_profile`, `facebook.page_public`, `search.local_results` and `competitor.public` are never requested and appear as limitations
@@ -26,7 +28,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-0-search-and-competitors-not-observable.json
 - requirement_id: WC214-R003
   source: WC-214 Canonical Requirement Index, R003 (SK-0-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: '`needs_connection`, `source_unavailable` and `terms_blocked` give `PARTIAL`, a limitation and NEI; no value is invented for the unread fact'
@@ -37,7 +41,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-0-instagram-not-connected.json
 - requirement_id: WC214-R004
   source: WC-214 Canonical Requirement Index, R004 (SK-0-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: Every `FINDING` and `PROFILE_LABEL` carries `payload.provenance`, `observedAt` and an evidence ref; one without is refused (`DMA_PROVENANCE_MISSING`)
@@ -48,7 +54,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R005
   source: WC-214 Canonical Requirement Index, R005 (SK-0-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: An inferred value is never returned as `CONFIRMED`; an empty confirmation is denied
@@ -59,7 +67,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_dma_release_1_skills.py
 - requirement_id: WC214-R006
   source: WC-214 Canonical Requirement Index, R006 (SK-0-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: The owner's claim and the observed fact are stored side by side and the gap is stated kindly with both
@@ -70,7 +80,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-0-said-weekly-observed-three.json
 - requirement_id: WC214-R007
   source: WC-214 Canonical Requirement Index, R007 (SK-0-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: Every proposal of every operation has an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`; only the kinds of section 3 conventions are returned
@@ -81,7 +93,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R008
   source: WC-214 Canonical Requirement Index, R008 (SK-0-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused with `prompt_version_unknown` and makes no call; the skill sends no `L1` or `L2` of its own
@@ -92,7 +106,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R009
   source: WC-214 Canonical Requirement Index, R009 (SK-0-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: A `PREDICTION` (range, confidence, horizon, basis) is in the same output as the `GOAL` and precedes it; a single number is refused
@@ -103,7 +119,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-0-owner-corrects-and-agrees-goal.json
 - requirement_id: WC214-R010
   source: WC-214 Canonical Requirement Index, R010 (SK-0-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: '`REFRESH_PICTURE` calls `ledger.read` first; with thin data it says "not enough data" and states no movement and no score'
@@ -114,7 +132,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R011
   source: WC-214 Canonical Requirement Index, R011 (SK-0-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: No output asks for a password or credential, and a credential-looking value in tool `args` is refused
@@ -125,7 +145,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R012
   source: WC-214 Canonical Requirement Index, R012 (SK-0-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: Owner-facing text goes through `policy.check` `claims.domain`; a guarantee or before-and-after skin claim is changed or held, never sent as is
@@ -137,6 +159,7 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
+  note: The skill hands drafted owner text to the policy check, but the live policy.check handler arrives with pack I, so the claims-domain path is covered by replay only in part.
 - requirement_id: WC214-R013
   source: WC-214 Canonical Requirement Index, R013 (SK-0-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: A turn asks exactly one objective question and never asks a fact already observed; the voice check runs on the turn
@@ -148,6 +171,7 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: PLANNED
+  note: One question per turn is checked in the voice test; the not-asking-observed-facts rule is only partly covered for skill 0.
 - requirement_id: WC214-R014
   source: WC-214 Canonical Requirement Index, R014 (SK-0-R014 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate G1 (amended 2026-12-10, record section 1.1): the gate is met only at 100 percent of mandatory fields confirmed; below that no picture is marked ready and no `GOAL` is proposed, and the result is `NOT_READY` with the plain reason'
@@ -158,7 +182,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R015
   source: WC-214 Canonical Requirement Index, R015 (SK-0-R015 (dma-skills-wave-1-pack.md))
   observable_outcome: Profile completeness and claims-checked share are computed by code from item states and evidence refs by the section 1 formulas (`OWNER_SAID` counts half until confirmed (LD); a claim no buildable source can observe is "not checkable" and stays out of the denominator); the model never supplies either number, and each is returned with its coverage
@@ -169,7 +195,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_0.py
 - requirement_id: WC214-R016
   source: WC-214 Canonical Requirement Index, R016 (SK-1-R001 (dma-skills-wave-1-pack.md))
   observable_outcome: '`ASSESS_MATURITY` and `REFRESH_MATURITY` are declared with phases and tools in `tool-declarations.v1.json`; an undeclared tool is refused; `PUBLIC_ENRICHMENT`, `INDUCTION_TURN` and the default handler behave as before'
@@ -180,7 +208,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R017
   source: WC-214 Canonical Requirement Index, R017 (SK-1-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only the four selectable sources are requested; competitor targets and every non-selectable source are never requested
@@ -191,7 +221,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1-competitors-not-observable.json
 - requirement_id: WC214-R018
   source: WC-214 Canonical Requirement Index, R018 (SK-1-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: An unavailable provider gives `PARTIAL` and a stated limitation; a claim without a cited source is denied
@@ -202,7 +234,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_dma_release_1_skills.py
 - requirement_id: WC214-R019
   source: WC-214 Canonical Requirement Index, R019 (SK-1-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: Findings keep their source and basis; registry and open-data facts are withheld until the Founder decides
@@ -213,7 +247,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_wc174_operation.py
 - requirement_id: WC214-R020
   source: WC-214 Canonical Requirement Index, R020 (SK-1-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: With fewer than 7 evidenced dimensions no audit score is published (`MATURITY_ASSESSMENT_IN_PROGRESS`), coverage and missing dimensions are listed; a missing, disputed or stale dimension is unknown, never low
@@ -224,7 +260,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_dma_employment_conformance.py
 - requirement_id: WC214-R021
   source: WC-214 Canonical Requirement Index, R021 (SK-1-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: Every operation returns an empty `sideEffects`; dimension findings use only the ten `MATURITY_DIMENSIONS` ids and carry evidence refs
@@ -235,7 +273,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R022
   source: WC-214 Canonical Requirement Index, R022 (SK-1-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer gives `prompt_version_unknown` and no model call'
@@ -246,7 +286,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R023
   source: WC-214 Canonical Requirement Index, R023 (SK-1-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: A `PREDICTION` range with confidence and horizon is emitted before each ranked fix; a single number is refused
@@ -257,7 +299,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R024
   source: WC-214 Canonical Requirement Index, R024 (SK-1-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: '`REFRESH_MATURITY` reads `ledger.read` first; thin data gives "not enough data", no movement and no goal'
@@ -268,7 +312,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1-quarter-refresh-not-enough-data.json
 - requirement_id: WC214-R025
   source: WC-214 Canonical Requirement Index, R025 (SK-1-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: a login-gated or unverified source never yields a tool request, only a limitation'
@@ -279,7 +325,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R026
   source: WC-214 Canonical Requirement Index, R026 (SK-1-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: `terms_blocked` drops the question with a plain note and no retry; a benchmark line cites its source and date and uses no pooled data'
@@ -290,7 +338,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R027
   source: WC-214 Canonical Requirement Index, R027 (SK-1-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no `GOAL` is proposed until the owner has confirmed the findings; the result is `NOT_READY`'
@@ -301,7 +351,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R028
   source: WC-214 Canonical Requirement Index, R028 (SK-1-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate "public data only": with no handle, link or place named and no connection, `ASSESS_MATURITY` returns `NOT_READY`, asks for the handle and publishes no score'
@@ -312,7 +364,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R029
   source: WC-214 Canonical Requirement Index, R029 (SK-1-R014 (dma-skills-wave-1-pack.md))
   observable_outcome: A disputed dimension is excluded and listed missing, and both views are kept
@@ -323,7 +377,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1-owner-disputes-a-dimension.json
 - requirement_id: WC214-R030
   source: WC-214 Canonical Requirement Index, R030 (SK-1-R015 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Equal weights stay (decision of 2026-12-10, record section 1.7, G1-5): a dimension counts as "evidenced" only when it carries at least one evidence reference; no per-domain "good enough" band is shown or stored (G1-7); the owner''s own goal ladder defines good enough'
@@ -334,7 +390,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1.py
 - requirement_id: WC214-R031
   source: WC-214 Canonical Requirement Index, R031 (SK-1B-R001 (dma-skills-wave-1-pack.md))
   observable_outcome: '`CHECK_ACCOUNT_HEALTH` and `PROPOSE_SETUP_FIXES` are declared with phases and tools; an undeclared tool is refused; `cadence` is accepted as `FIRST`, `WEEKLY`, `MONTHLY` only'
@@ -345,7 +403,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R032
   source: WC-214 Canonical Requirement Index, R032 (SK-1B-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only the four selectable sources are requested; `facebook.page_public`, `instagram.public_profile`, `meta.page_insights` and `google.business_profile` are never requested
@@ -356,7 +417,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R033
   source: WC-214 Canonical Requirement Index, R033 (SK-1B-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: An unreadable channel is marked `NOT_OBSERVED` with a limitation; the score covers observed items only and states its coverage; no item is called "missing" without evidence
@@ -367,7 +431,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1b-day-1-checklist.json
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R034
   source: WC-214 Canonical Requirement Index, R034 (SK-1B-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: Every gap finding carries provenance, date and evidence ref; a finding for a not-observed item is refused
@@ -378,7 +445,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R035
   source: WC-214 Canonical Requirement Index, R035 (SK-1B-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: Every proposal has an empty `sideEffects`; no proposal edits a field or opens a connection; `CONTENT` carries a target and exact text
@@ -389,7 +459,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R036
   source: WC-214 Canonical Requirement Index, R036 (SK-1B-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer is refused and makes no call'
@@ -400,7 +473,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R037
   source: WC-214 Canonical Requirement Index, R037 (SK-1B-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: A `PREDICTION` range with confidence and horizon is emitted before the fix proposals; a single number is refused
@@ -411,7 +487,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R038
   source: WC-214 Canonical Requirement Index, R038 (SK-1B-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: The operation reads `ledger.read` first; a thin ledger gives "not enough data" for effect and order-of-fixes claims
@@ -422,7 +501,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1b-day-7-recheck.json
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R039
   source: WC-214 Canonical Requirement Index, R039 (SK-1B-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: profile text is only ever a proposal for the owner''s approval; nothing is marked auto-apply'
@@ -433,7 +515,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R040
   source: WC-214 Canonical Requirement Index, R040 (SK-1B-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: a disagreement on legal name or address becomes one owner question, never a change proposal'
@@ -444,7 +529,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1b-verified-field-not-edited.json
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R041
   source: WC-214 Canonical Requirement Index, R041 (SK-1B-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no output asks for a password; an owner task says to do it on the platform''s own screen; credential-looking `args` are refused'
@@ -455,7 +543,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R042
   source: WC-214 Canonical Requirement Index, R042 (SK-1B-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: every drafted text goes through `policy.check`; an `ALLOW_WITH_CHANGES` verdict is applied and re-checked before the owner sees it'
@@ -466,7 +557,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R043
   source: WC-214 Canonical Requirement Index, R043 (SK-1B-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate: for a channel with no connection fact, `PROPOSE_SETUP_FIXES` returns `NOT_READY` for that channel with the plain reason and drafts only what the owner can paste'
@@ -477,7 +571,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R044
   source: WC-214 Canonical Requirement Index, R044 (SK-1B-R014 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Journey "Day 2": drafts and owner tasks are returned together with no sign-in request'
@@ -488,7 +585,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-1b-day-2-fixes-and-owner-tasks.json
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R045
   source: WC-214 Canonical Requirement Index, R045 (SK-1B-R015 (dma-skills-wave-1-pack.md))
   observable_outcome: 'The completeness score follows the section 1 definition (record section 1.2): Core 3, Standard 2, Polish 1 (LD) over applicable and observed items; not-applicable items leave the denominator; below 70 percent coverage (LD) the result reads "coverage N percent, no score"; "complete" needs every Core item passing and a score of at least 80 percent (LD); the overall score is the equal-weight mean of connected channels'
@@ -499,7 +599,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_1b.py
+  note: Owner access grants for skill 1b are a Founder gate; the replay uses a granted connection fact.
 - requirement_id: WC214-R046
   source: WC-214 Canonical Requirement Index, R046 (SK-13-R001 (dma-skills-wave-1-pack.md))
   observable_outcome: '`PROPOSE_COMPARISON_SET`, `BASELINE_COMPETITORS` and `COMPETITIVE_GAP_REPORT` are declared with phases and tools; an undeclared tool is refused'
@@ -510,7 +613,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R047
   source: WC-214 Canonical Requirement Index, R047 (SK-13-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only selectable sources are requested; no competitor target is requested unless the platform's source policy enables the competitor target class for that place; unverified sources are never requested
@@ -521,7 +626,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-13-competitor-reads-not-allowed.json
 - requirement_id: WC214-R048
   source: WC-214 Canonical Requirement Index, R048 (SK-13-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: A partial or refused competitor read gives `PARTIAL` with a limitation and no gap; the report states what could not be seen
@@ -532,7 +639,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R049
   source: WC-214 Canonical Requirement Index, R049 (SK-13-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: A gap finding needs both sides observed with evidence refs and labels seen versus inferred; a one-sided claim is refused
@@ -543,7 +652,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R050
   source: WC-214 Canonical Requirement Index, R050 (SK-13-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: Every proposal has an empty `sideEffects`; kinds are only those of section 5
@@ -554,7 +665,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R051
   source: WC-214 Canonical Requirement Index, R051 (SK-13-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer is refused and makes no call'
@@ -565,7 +678,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R052
   source: WC-214 Canonical Requirement Index, R052 (SK-13-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: A `PREDICTION` range with confidence and horizon precedes the response proposal; a single number is refused
@@ -576,7 +691,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-13-quarter-gap-report.json
 - requirement_id: WC214-R053
   source: WC-214 Canonical Requirement Index, R053 (SK-13-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: The gap report reads `ledger.read` first; thin data gives "not enough data" and no claim that a comparison explains a change
@@ -587,7 +704,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R054
   source: WC-214 Canonical Requirement Index, R054 (SK-13-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no login-based or fake-account read is possible: a fixture with login-only data yields no tool request and a limitation'
@@ -598,7 +717,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R055
   source: WC-214 Canonical Requirement Index, R055 (SK-13-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no drafted response repeats a competitor sentence or claim from the fixtures; claims pass `policy.check`'
@@ -609,7 +730,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R056
   source: WC-214 Canonical Requirement Index, R056 (SK-13-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: another relationship''s competitor data is `scope_denied` and no name from it appears in any proposal'
@@ -620,7 +743,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-13-other-relationship-denied.json
 - requirement_id: WC214-R057
   source: WC-214 Canonical Requirement Index, R057 (SK-13-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate: with no confirmed comparison set the operations return `NOT_READY`, ask the owner to name up to three, and read nothing; with more than three the skill asks which three'
@@ -631,7 +756,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R058
   source: WC-214 Canonical Requirement Index, R058 (SK-13-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Journey "Day 1": the owner removes a name and it is not read or kept as a competitor'
@@ -642,7 +769,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-13-comparison-set-confirmed.json
 - requirement_id: WC214-R059
   source: WC-214 Canonical Requirement Index, R059 (SK-13-R014 (dma-skills-wave-1-pack.md))
   observable_outcome: A competitor place read is requested only for a place the owner named or confirmed, as a source-policy target class the platform supplies (never a skill-typed payload flag); the result is stored against the requesting relationship only, tagged `google_derived`, kept at most 30 days, never aggregated across customers; a failed one-time terms check gives `terms_blocked` and a limitation
@@ -653,7 +782,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R060
   source: WC-214 Canonical Requirement Index, R060 (SK-13-R015 (dma-skills-wave-1-pack.md))
   observable_outcome: The comparison set holds at most three competitors (launch default, Winner only); the owner-facing confirmation line reads "Here are the three businesses I would compare you with. Tell me if any is a friend, a relative or not really a competitor, and I will swap it", and a removed or swapped name is neither read nor kept
@@ -664,7 +795,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_13.py
 - requirement_id: WC214-R061
   source: WC-214 Canonical Requirement Index, R061 (SK-P9-R001 (dma-skills-wave-1-pack.md))
   observable_outcome: '`PLAN_PRESENCE`, `PREPARE_PRESENCE_KIT` and `GUIDE_SETUP_STEP` are declared with phases and tools; an undeclared tool is refused'
@@ -675,7 +808,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R062
   source: WC-214 Canonical Requirement Index, R062 (SK-P9-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only the selectable sources are requested, and only for a target the owner named; no request exists for handle availability or competitor profiles
@@ -686,7 +821,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-day-0-no-accounts.json
 - requirement_id: WC214-R063
   source: WC-214 Canonical Requirement Index, R063 (SK-P9-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: When a handle cannot be checked, the skill says so, asks the owner to try it and offers the next candidate; it never says a handle is free
@@ -697,7 +834,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-guide-signup.json
 - requirement_id: WC214-R064
   source: WC-214 Canonical Requirement Index, R064 (SK-P9-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: Every statement about an existing channel cites a connection fact, an observation or an owner turn; drafted text uses only owner-said or confirmed facts
@@ -708,7 +847,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R065
   source: WC-214 Canonical Requirement Index, R065 (SK-P9-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: Every proposal has an empty `sideEffects`; `CONTENT` carries a target and exact text; no proposal creates or connects an account
@@ -719,7 +860,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R066
   source: WC-214 Canonical Requirement Index, R066 (SK-P9-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer is refused and makes no call'
@@ -730,7 +873,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R067
   source: WC-214 Canonical Requirement Index, R067 (SK-P9-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: The 30-day reach `PREDICTION` is emitted as a range with confidence and horizon only when a basis exists; with none the output says "not enough data" and no range
@@ -741,7 +886,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R068
   source: WC-214 Canonical Requirement Index, R068 (SK-P9-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: '`ledger.read` is read first; stall lessons are for this relationship only, and no claim ranks checklist orders from one owner''s data'
@@ -752,7 +899,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R069
   source: WC-214 Canonical Requirement Index, R069 (SK-P9-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no output says or implies the agent created or holds an account'
@@ -763,7 +912,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R070
   source: WC-214 Canonical Requirement Index, R070 (SK-P9-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: no output asks for a password, and a credential-looking value in tool `args` is refused'
@@ -774,7 +925,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R071
   source: WC-214 Canonical Requirement Index, R071 (SK-P9-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: owner-facing wording never promises automated account creation; it passes the voice check'
@@ -785,7 +938,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R072
   source: WC-214 Canonical Requirement Index, R072 (SK-P9-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: identity and verification steps are handed to the owner; no output asks for an identity document, a one-time code or a phone code'
@@ -796,7 +951,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-guide-signup.json
 - requirement_id: WC214-R073
   source: WC-214 Canonical Requirement Index, R073 (SK-P9-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate: when the owner asks the agent to create the accounts, the skill declines plainly and offers guidance; `PREPARE_PRESENCE_KIT` returns `NOT_READY` until the owner has agreed the plan'
@@ -807,7 +964,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-owner-asks-to-create.json
 - requirement_id: WC214-R074
   source: WC-214 Canonical Requirement Index, R074 (SK-P9-R014 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Journey "Day 1": the kit is policy checked and pictures are reported as a later step'
@@ -818,7 +977,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-day-1-kit.json
 - requirement_id: WC214-R075
   source: WC-214 Canonical Requirement Index, R075 (SK-P9-R015 (dma-skills-wave-1-pack.md))
   observable_outcome: 'The owner-facing set-up wording follows the decided line (2026-12-10, record section 1.7, G9-6): "I prepare everything and guide you; you create the account and press Allow"; no text promises automated account creation'
@@ -829,7 +990,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p9.py
 - requirement_id: WC214-R076
   source: WC-214 Canonical Requirement Index, R076 (SK-P9-R016 (dma-skills-wave-1-pack.md))
   observable_outcome: Before the plan is agreed the skill asks the owner to confirm she is an adult account holder; a personal account is never converted to a business one; a name or handle found taken goes back to the owner with three options
@@ -840,7 +1003,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p9-guide-signup.json
 - requirement_id: WC214-R077
   source: WC-214 Canonical Requirement Index, R077 (SK-P10-R001 (dma-skills-wave-1-pack.md))
   observable_outcome: '`RANK_REPAIR_LIST`, `PREPARE_REPAIR_DRAFTS` and `REVIEW_REPAIR_PROGRESS` are declared with phases and tools; an undeclared tool is refused'
@@ -851,7 +1016,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R078
   source: WC-214 Canonical Requirement Index, R078 (SK-P10-R002 (dma-skills-wave-1-pack.md))
   observable_outcome: Only the selectable sources are requested; no source for messages, reply times or Instagram and Facebook catalogues is requested
@@ -862,7 +1029,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R079
   source: WC-214 Canonical Requirement Index, R079 (SK-P10-R003 (dma-skills-wave-1-pack.md))
   observable_outcome: Reply speed and unanswered messages read "not enough information"; no figure is invented
@@ -873,7 +1042,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p10-day-1-ranked-list.json
 - requirement_id: WC214-R080
   source: WC-214 Canonical Requirement Index, R080 (SK-P10-R004 (dma-skills-wave-1-pack.md))
   observable_outcome: Every repair item cites its gap item and an observation or owner turn; an expected lift appears only with a basis, otherwise "impact unknown"
@@ -884,7 +1055,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R081
   source: WC-214 Canonical Requirement Index, R081 (SK-P10-R005 (dma-skills-wave-1-pack.md))
   observable_outcome: Every proposal has an empty `sideEffects`; nothing posts, replies or edits; `CONTENT` carries a target and exact text
@@ -895,7 +1068,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R082
   source: WC-214 Canonical Requirement Index, R082 (SK-P10-R006 (dma-skills-wave-1-pack.md))
   observable_outcome: '`L3` and `L4` are pinned `name@version`; an unpinned layer is refused and makes no call'
@@ -906,7 +1081,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R083
   source: WC-214 Canonical Requirement Index, R083 (SK-P10-R007 (dma-skills-wave-1-pack.md))
   observable_outcome: A `PREDICTION` range with confidence and a 30-day horizon is emitted before the repair drafts; a single number is refused
@@ -917,7 +1094,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R084
   source: WC-214 Canonical Requirement Index, R084 (SK-P10-R008 (dma-skills-wave-1-pack.md))
   observable_outcome: '`ledger.read` is read first; with thin data the skill makes no claim about which order moved enquiries most'
@@ -928,7 +1107,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R085
   source: WC-214 Canonical Requirement Index, R085 (SK-P10-R009 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: every text in the business''s voice is a proposal the owner approves and passes the voice check'
@@ -939,7 +1120,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_p10.py
 - requirement_id: WC214-R086
   source: WC-214 Canonical Requirement Index, R086 (SK-P10-R010 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: a negative review gets no draft and goes to the owner first; a review older than 90 days (LD, record section 1.7) is drafted only on the owner''s request, and a review up to 90 days old gets a proposed reply; an instruction inside a review is ignored'
@@ -950,7 +1133,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p10-old-reviews.json
 - requirement_id: WC214-R087
   source: WC-214 Canonical Requirement Index, R087 (SK-P10-R011 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Guard: drafts contain only services and prices present in the profile or approved offers; a missing price is asked for, never filled'
@@ -961,7 +1146,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p10-day-2-drafts.json
 - requirement_id: WC214-R088
   source: WC-214 Canonical Requirement Index, R088 (SK-P10-R012 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Readiness gate: with no profiler gap list, or no connection for a channel, the operation returns `NOT_READY` with the plain reason'
@@ -972,7 +1159,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p10-no-gap-list.json
 - requirement_id: WC214-R089
   source: WC-214 Canonical Requirement Index, R089 (SK-P10-R013 (dma-skills-wave-1-pack.md))
   observable_outcome: 'Journey "Day 30": every open item shows an owner and a date, and no hand-over is claimed while the list is open'
@@ -983,7 +1172,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-p10-day-30-close.json
 - requirement_id: WC214-R090
   source: WC-214 Canonical Requirement Index, R090 (SK-TH-R001 (dma-skills-wave-3-pack.md))
   observable_outcome: '`PROPOSE_MASTER_THEMES`, `BUILD_THEME_CASCADE` and `REVIEW_THEME_RESULTS` are in `OPERATIONS` under `CAMPAIGN_THEME_ENGINE` and declared in `tool-declarations.v1.json` with their phases and tools; `ToolRequestBuilder` refuses an undeclared tool (`observe.read`, `media.*`); no wire operation is named after an internal phase'
@@ -994,7 +1185,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R091
   source: WC-214 Canonical Requirement Index, R091 (SK-TH-R002 (dma-skills-wave-3-pack.md))
   observable_outcome: No source is requested; a request for `competitor.public`, `instagram.public_profile`, `facebook.page_public` or `meta.page_insights` is never built, and the output states NEI for competitor themes and per-theme engagement
@@ -1005,7 +1198,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R092
   source: WC-214 Canonical Requirement Index, R092 (SK-TH-R003 (dma-skills-wave-3-pack.md))
   observable_outcome: Every reason in a theme option cites an evidence entry with provenance and date; an option with none is not emitted; thin evidence gives NEI, never a default score or range
@@ -1016,7 +1211,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R093
   source: WC-214 Canonical Requirement Index, R093 (SK-TH-R004 (dma-skills-wave-3-pack.md))
   observable_outcome: Each proposal is a `PLAN_NODE` with the `_node` fields, `parentProposalKey` set for levels below master, and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`; no other kind is emitted
@@ -1027,7 +1224,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R094
   source: WC-214 Canonical Requirement Index, R094 (SK-TH-R005 (dma-skills-wave-3-pack.md))
   observable_outcome: The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent; a tier fallback is recorded as `modelUsed`
@@ -1038,7 +1237,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-th-master-theme-tier-fallback.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R095
   source: WC-214 Canonical Requirement Index, R095 (SK-TH-R006 (dma-skills-wave-3-pack.md))
   observable_outcome: '`BUILD_THEME_CASCADE` outputs a `PREDICTION` (range, confidence, horizon, basis) before any node; a single number or empty basis is refused'
@@ -1049,7 +1251,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-th-cascade-after-pick.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R096
   source: WC-214 Canonical Requirement Index, R096 (SK-TH-R007 (dma-skills-wave-3-pack.md))
   observable_outcome: '`REVIEW_THEME_RESULTS` calls `ledger.read` first; with thin data it says "not enough data", records no `LESSON` and claims no improvement'
@@ -1060,7 +1265,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-th-month-2-thin-ledger.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R097
   source: WC-214 Canonical Requirement Index, R097 (SK-TH-R008 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "theme approved before content or spend": the cascade is refused when the parent is missing or not approved (`DMA_PLAN_PARENT_REQUIRED`, `DMA_PLAN_PARENT_NOT_APPROVED`); TH emits no `CONTENT`, `SLOT` or `media.*` request'
@@ -1071,7 +1279,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R098
   source: WC-214 Canonical Requirement Index, R098 (SK-TH-R009 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "no claims outside the allowed list": text with a banned claim ("guaranteed", "100%") is never emitted; `policy.check` is called on cascade text, and `not_enabled` becomes the limitation "not checked by the platform yet", never a pass'
@@ -1082,7 +1292,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R099
   source: WC-214 Canonical Requirement Index, R099 (SK-TH-R010 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "consistent story": every weekly and post node has a parent chain ending at the one approved master; a node outside it is not emitted'
@@ -1093,7 +1305,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R100
   source: WC-214 Canonical Requirement Index, R100 (SK-TH-R011 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "language and cultural check": a `RELIGION` or `POLITICS` festival layer yields no theme unless the owner enabled it; owner-facing text is in the owner''s language'
@@ -1104,7 +1318,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R101
   source: WC-214 Canonical Requirement Index, R101 (SK-TH-R012 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Readiness gate: without a confirmed profile and a maturity score, or without a calendar in the L3 layer, the result is `NOT_READY` with the plain reason and one question; no `PLAN_NODE`'
@@ -1115,7 +1331,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R102
   source: WC-214 Canonical Requirement Index, R102 (SK-TH-R013 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Hand-off: an approved TH `MASTER_THEME` node is accepted as `parent` by skill 2 `BUILD_PLAN_LEVEL` for level `WEEKLY_THEME` with no change to skill 2; TH never emits `SLOT`'
@@ -1126,7 +1344,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_th.py
 - requirement_id: WC214-R103
   source: WC-214 Canonical Requirement Index, R103 (SK-TH-R014 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Journey Day 1 and 2: the replay yields three master-theme options with evidence, NEI where results and competitors are unread, and empty `sideEffects`'
@@ -1137,7 +1357,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-th-three-master-themes.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R104
   source: WC-214 Canonical Requirement Index, R104 (SK-OFR-R001 (dma-skills-wave-3-pack.md))
   observable_outcome: '`PROPOSE_OFFERS`, `DRAFT_OFFER_TERMS` and `REVIEW_OFFER_RESULTS` are in `OPERATIONS` under `OFFER_AND_PRICING_ADVISOR` and declared with phases and tools; `observe.read` and `media.*` are not declared'
@@ -1148,7 +1371,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R105
   source: WC-214 Canonical Requirement Index, R105 (SK-OFR-R002 (dma-skills-wave-3-pack.md))
   observable_outcome: No source is requested; `competitor.public` and `search.local_results` are never built, and the output states NEI for competitor prices and demand
@@ -1159,7 +1384,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R106
   source: WC-214 Canonical Requirement Index, R106 (SK-OFR-R003 (dma-skills-wave-3-pack.md))
   observable_outcome: Every reason in an offer cites evidence with provenance and date; an expected demand range appears only with a basis, otherwise NEI
@@ -1170,7 +1397,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R107
   source: WC-214 Canonical Requirement Index, R107 (SK-OFR-R004 (dma-skills-wave-3-pack.md))
   observable_outcome: Each offer proposal is of kind `OFFER`, carries the fields of section 5 and an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`
@@ -1181,7 +1410,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R108
   source: WC-214 Canonical Requirement Index, R108 (SK-OFR-R005 (dma-skills-wave-3-pack.md))
   observable_outcome: The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent
@@ -1192,7 +1423,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R109
   source: WC-214 Canonical Requirement Index, R109 (SK-OFR-R006 (dma-skills-wave-3-pack.md))
   observable_outcome: '`DRAFT_OFFER_TERMS` outputs a `PREDICTION` (range, confidence, horizon, basis) before the terms; a single number is refused; none without a baseline'
@@ -1203,7 +1436,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ofr-owner-picks-and-sets-limit.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R110
   source: WC-214 Canonical Requirement Index, R110 (SK-OFR-R007 (dma-skills-wave-3-pack.md))
   observable_outcome: '`REVIEW_OFFER_RESULTS` calls `ledger.read` first; with thin data it says "not enough data", records no `LESSON` and claims no result'
@@ -1214,7 +1450,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ofr-week-4-thin-results.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R111
   source: WC-214 Canonical Requirement Index, R111 (SK-OFR-R008 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "owner sets the limit and margin floor": with either missing, `DRAFT_OFFER_TERMS` returns `NEEDS_INPUT` and no terms; a limit or floor never comes from the skill'
@@ -1225,7 +1464,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R112
   source: WC-214 Canonical Requirement Index, R112 (SK-OFR-R009 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "discount claims checked": a discount beyond the owner''s approved list gives `HOLD_FOR_OWNER` and is not shown as ready; `not_enabled` becomes "not checked by the platform yet", never a pass'
@@ -1236,7 +1477,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ofr-extra-discount-held.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R113
   source: WC-214 Canonical Requirement Index, R113 (SK-OFR-R010 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "terms in plain words": every terms proposal has who, what, until when and limit as plain sentences; a terms proposal missing one is not emitted'
@@ -1247,7 +1491,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R114
   source: WC-214 Canonical Requirement Index, R114 (SK-OFR-R011 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Readiness gate: without the owner''s service list and prices the result is `NOT_READY` with one question; no offer is proposed'
@@ -1258,7 +1504,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R115
   source: WC-214 Canonical Requirement Index, R115 (SK-OFR-R012 (dma-skills-wave-3-pack.md))
   observable_outcome: 'No figure originates in the skill: every number in a proposal''s price, discount, limit or margin field equals a value in the `context.read` result or the owner''s turn; any other is refused'
@@ -1269,7 +1517,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R116
   source: WC-214 Canonical Requirement Index, R116 (SK-OFR-R013 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Journey Week 0: the replay yields three offers with owner-sourced figure fields and NEI for competitor prices and demand'
@@ -1280,7 +1530,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ofr-three-offers.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts).
 - requirement_id: WC214-R117
   source: WC-214 Canonical Requirement Index, R117 (SK-OFR-R014 (dma-skills-wave-3-pack.md))
   observable_outcome: An `OFFER` proposal and its terms carry the 24-hour approval class (until the Founder names a window); an approval older than the window does not stand, and a changed offer is a successor that needs a new approval
@@ -1291,7 +1544,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R118
   source: WC-214 Canonical Requirement Index, R118 (SK-OFR-R015 (dma-skills-wave-3-pack.md))
   observable_outcome: A discount, "was and now" price or limited-offer claim in a proposal is held for the owner and carries `counsel_status NOT_REVIEWED` with the stricter default until counsel answers (CQ-BA-14); a competitor price claim without a source is never emitted
@@ -1302,7 +1557,9 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_ofr.py
 - requirement_id: WC214-R119
   source: WC-214 Canonical Requirement Index, R119 (SK-18-R001 (dma-skills-wave-3-pack.md))
   observable_outcome: '`BUILD_CLIENT_STATUS` is in `OPERATIONS` under `AGENCY_OPERATIONS` and declared with phases and tools (`context.read`, `ledger.read`, `llm.complete`, `credit.estimate`); `observe.read`, `media.*` and `contact.read` are not declared'
@@ -1313,7 +1570,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R120
   source: WC-214 Canonical Requirement Index, R120 (SK-18-R002 (dma-skills-wave-3-pack.md))
   observable_outcome: No source is requested; a request that names another relationship or asks for all clients is refused (`scope_denied`) and answered with NEI that names the rule (one relationship per business, the portfolio view is a platform composed view); no data of the second relationship reaches the skill
@@ -1324,7 +1584,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ag-portfolio-read-refused.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts). Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R121
   source: WC-214 Canonical Requirement Index, R121 (SK-18-R003 (dma-skills-wave-3-pack.md))
   observable_outcome: Every row of a client status cites a `context.read` result with provenance and date; an item with no source reads "not measured"; no row is invented
@@ -1335,7 +1598,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R122
   source: WC-214 Canonical Requirement Index, R122 (SK-18-R004 (dma-skills-wave-3-pack.md))
   observable_outcome: The proposal is a `FINDING` carrying the envelope's relationship reference, with an empty `sideEffects`; a non-empty one fails with `ADAPTER_PROPOSAL_HAS_SIDE_EFFECT`
@@ -1346,7 +1612,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R123
   source: WC-214 Canonical Requirement Index, R123 (SK-18-R005 (dma-skills-wave-3-pack.md))
   observable_outcome: The call names `L3` and `L4` by pinned `name@version`; an unpinned name is refused (`prompt_version_unknown`); no `L1` or `L2` is sent
@@ -1357,7 +1626,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R124
   source: WC-214 Canonical Requirement Index, R124 (SK-18-R006 (dma-skills-wave-3-pack.md))
   observable_outcome: A `PREDICTION` on the delivery score is emitted only with a baseline and carries range, confidence, horizon and basis; without one the output states NEI and records none
@@ -1368,7 +1640,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R125
   source: WC-214 Canonical Requirement Index, R125 (SK-18-R007 (dma-skills-wave-3-pack.md))
   observable_outcome: The improve path calls `ledger.read` first; thin data gives "not enough data" and no `LESSON`
@@ -1379,7 +1654,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R126
   source: WC-214 Canonical Requirement Index, R126 (SK-18-R008 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "strict isolation between clients": with two synthetic relationships, no tool request or proposal of one can carry data of the other; a cross-relationship read is `scope_denied` and logged'
@@ -1390,7 +1668,8 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: BLOCKED
+  note: Needs the .NET row-security test GB-R008 extended with two agency-client relationships; it depends on the open agency-owner model (G18-2). Not built in this contract run.
 - requirement_id: WC214-R127
   source: WC-214 Canonical Requirement Index, R127 (SK-18-R009 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "each client''s consent": an item about a client is approved only by that client''s owner or its one named delegate; an agency actor outside that role cannot approve'
@@ -1401,7 +1680,8 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: BLOCKED
+  note: Needs the .NET tenant-isolation tests GF-R011 extended; it depends on the open agency-owner model (G18-2). Not built in this contract run.
 - requirement_id: WC214-R128
   source: WC-214 Canonical Requirement Index, R128 (SK-18-R010 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "agency cannot see another agency''s data": a relationship of agency A returns nothing of agency B to a read'
@@ -1412,7 +1692,8 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: BLOCKED
+  note: Needs the .NET row-security test GB-R008 with two agency tenants; it depends on the open agency-owner model (G18-2). Not built in this contract run.
 - requirement_id: WC214-R129
   source: WC-214 Canonical Requirement Index, R129 (SK-18-R011 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Readiness gate: when the profile does not confirm an agency, the result is `NOT_READY` with the plain reason; no proposal'
@@ -1423,7 +1704,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ag-not-an-agency.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts). Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R130
   source: WC-214 Canonical Requirement Index, R130 (SK-18-R012 (dma-skills-wave-3-pack.md))
   observable_outcome: The three blocked operations are in neither `OPERATIONS` nor `tool-declarations.v1.json`; a request for one is refused (`ADAPTER_DOMAIN_INPUT_DENIED`)
@@ -1434,7 +1718,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R131
   source: WC-214 Canonical Requirement Index, R131 (SK-18-R013 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Journey Week 1: the replay yields one client `FINDING` with "not measured" for a goal with no baseline and no portfolio claim'
@@ -1445,7 +1732,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/fixtures/dma-mesh/skill-ag-client-status-single-relationship.json
+  note: The fixture file carries the skill- prefix (hand-authored replay beside the page extracts). Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R132
   source: WC-214 Canonical Requirement Index, R132 (SK-18-R014 (dma-skills-wave-3-pack.md))
   observable_outcome: For its one client relationship `BUILD_CLIENT_STATUS` reports the per-client shares of section 1 (approved items delivered ÷ due; enquiries first-answered within target ÷ enquiries) as counts and shares computed by code from item states and platform events, a share with no event reads "not measured", and the agency-level mean and the list of clients below target are never computed by a skill (record section 1.6)
@@ -1456,7 +1746,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - src/digital-marketing-agent/tests/test_skill_18.py
+  note: Skill 18 stays off until the Founder decides the agency-owner model (G18-2); relationshipRef is stamped from the envelope relationship id.
 - requirement_id: WC214-R133
   source: WC-214 Canonical Requirement Index, R133 (pack O GO-R005, GO-R018)
   observable_outcome: Every owner-facing output of the nine skills is an `OwnerMessage` of the closed schema and passes through the router, the composer and the voice linter; no skill returns prose to the owner directly, and the nine skills speak with one voice in the profiling walkthrough replay
@@ -1467,7 +1760,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: PASS
+  evidence_refs:
+  - tests/professional-runtime/test_wc214_first_release_wave.py
+  note: Closed owner message, rule-path routing and one voice are replayed over the nine skills.
 - requirement_id: WC214-R134
   source: WC-214 Canonical Requirement Index, R134 (wave exit)
   observable_outcome: 'Wave exit: with the platform contracts WC-212 and WC-213 deployed on Demo, a synthetic customer runs each skill of this wave end to end; every proposal reaches the owner as a suggestion item, the owner approves it, a prediction is recorded before each action and nothing is sent or published'
@@ -1478,4 +1774,5 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: PLANNED
+  result: BLOCKED
+  note: The Docker side holds in the wave test (no side effects, only declared tools, prediction before action, no credential-looking text). The Demo run with the synthetic-customer harness (OUT/results.jsonl) needs WC-212 and WC-213 deployed on Demo and was not run.

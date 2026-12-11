@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "COMPETITIVE_GAP_DIGEST: payload of a DIGEST proposal, the gap report; every line cites a finding",
+  "type": "object",
+  "required": ["type", "period", "lines", "limitations", "responseKey"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "COMPETITIVE_GAP_DIGEST" },
+    "period": { "type": "string" },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["findingKey", "measure", "side"],
+        "additionalProperties": false,
+        "properties": {
+          "findingKey": { "type": "string", "minLength": 1 },
+          "measure": { "type": "string" },
+          "side": { "enum": ["TRAIL", "LEAD"] }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]{3,64}$" } },
+    "responseKey": { "type": ["string", "null"] }
+  }
+}

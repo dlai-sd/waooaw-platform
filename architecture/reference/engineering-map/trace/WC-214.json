@@ -1,0 +1,790 @@
+{
+ "work_contract": "WC-214",
+ "ledger": "work-contracts/WC-214-requirements.yaml",
+ "rows": {
+  "WC214-R001": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-0-search-and-competitors-not-observable.json"
+   ]
+  },
+  "WC214-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-0-instagram-not-connected.json"
+   ]
+  },
+  "WC214-R004": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R005": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_dma_release_1_skills.py"
+   ]
+  },
+  "WC214-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-0-said-weekly-observed-three.json"
+   ]
+  },
+  "WC214-R007": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R008": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-0-owner-corrects-and-agrees-goal.json"
+   ]
+  },
+  "WC214-R010": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R011": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R014": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R015": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_0.py"
+   ]
+  },
+  "WC214-R016": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1-competitors-not-observable.json"
+   ]
+  },
+  "WC214-R018": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_dma_release_1_skills.py"
+   ]
+  },
+  "WC214-R019": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wc174_operation.py"
+   ]
+  },
+  "WC214-R020": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_dma_employment_conformance.py"
+   ]
+  },
+  "WC214-R021": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R022": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R023": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R024": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1-quarter-refresh-not-enough-data.json"
+   ]
+  },
+  "WC214-R025": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R026": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R027": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R028": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1-owner-disputes-a-dimension.json"
+   ]
+  },
+  "WC214-R030": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1.py"
+   ]
+  },
+  "WC214-R031": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R032": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1b-day-1-checklist.json"
+   ]
+  },
+  "WC214-R034": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R035": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R036": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R037": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1b-day-7-recheck.json"
+   ]
+  },
+  "WC214-R039": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1b-verified-field-not-edited.json"
+   ]
+  },
+  "WC214-R041": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R042": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R043": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-1b-day-2-fixes-and-owner-tasks.json"
+   ]
+  },
+  "WC214-R045": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_1b.py"
+   ]
+  },
+  "WC214-R046": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R047": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-13-competitor-reads-not-allowed.json"
+   ]
+  },
+  "WC214-R048": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R049": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R050": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R051": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R052": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-13-quarter-gap-report.json"
+   ]
+  },
+  "WC214-R053": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R054": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R055": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R056": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-13-other-relationship-denied.json"
+   ]
+  },
+  "WC214-R057": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R058": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-13-comparison-set-confirmed.json"
+   ]
+  },
+  "WC214-R059": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R060": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_13.py"
+   ]
+  },
+  "WC214-R061": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R062": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-day-0-no-accounts.json"
+   ]
+  },
+  "WC214-R063": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-guide-signup.json"
+   ]
+  },
+  "WC214-R064": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R065": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R066": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R067": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R068": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R069": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R070": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R071": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R072": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-guide-signup.json"
+   ]
+  },
+  "WC214-R073": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-owner-asks-to-create.json"
+   ]
+  },
+  "WC214-R074": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-day-1-kit.json"
+   ]
+  },
+  "WC214-R075": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p9.py"
+   ]
+  },
+  "WC214-R076": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p9-guide-signup.json"
+   ]
+  },
+  "WC214-R077": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R078": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R079": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p10-day-1-ranked-list.json"
+   ]
+  },
+  "WC214-R080": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R081": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R082": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R083": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R084": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R085": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p10.py"
+   ]
+  },
+  "WC214-R086": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p10-old-reviews.json"
+   ]
+  },
+  "WC214-R087": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p10-day-2-drafts.json"
+   ]
+  },
+  "WC214-R088": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p10-no-gap-list.json"
+   ]
+  },
+  "WC214-R089": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-p10-day-30-close.json"
+   ]
+  },
+  "WC214-R090": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R091": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R092": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R093": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R094": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-th-master-theme-tier-fallback.json"
+   ]
+  },
+  "WC214-R095": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-th-cascade-after-pick.json"
+   ]
+  },
+  "WC214-R096": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-th-month-2-thin-ledger.json"
+   ]
+  },
+  "WC214-R097": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R098": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R099": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R100": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R101": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R102": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_th.py"
+   ]
+  },
+  "WC214-R103": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-th-three-master-themes.json"
+   ]
+  },
+  "WC214-R104": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R105": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R106": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R107": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R108": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R109": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ofr-owner-picks-and-sets-limit.json"
+   ]
+  },
+  "WC214-R110": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ofr-week-4-thin-results.json"
+   ]
+  },
+  "WC214-R111": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R112": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ofr-extra-discount-held.json"
+   ]
+  },
+  "WC214-R113": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R114": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R115": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R116": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ofr-three-offers.json"
+   ]
+  },
+  "WC214-R117": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R118": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_ofr.py"
+   ]
+  },
+  "WC214-R119": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R120": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ag-portfolio-read-refused.json"
+   ]
+  },
+  "WC214-R121": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R122": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R123": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R124": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R125": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R126": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC214-R127": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC214-R128": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC214-R129": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ag-not-an-agency.json"
+   ]
+  },
+  "WC214-R130": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R131": {
+   "result": "PASS",
+   "evidence": [
+    "tests/fixtures/dma-mesh/skill-ag-client-status-single-relationship.json"
+   ]
+  },
+  "WC214-R132": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_18.py"
+   ]
+  },
+  "WC214-R133": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc214_first_release_wave.py"
+   ]
+  },
+  "WC214-R134": {
+   "result": "BLOCKED",
+   "evidence": []
+  }
+ }
+}
