@@ -32,6 +32,7 @@ using Waooaw.BusinessPlatform.Workflows;
 using Waooaw.ConstitutionalEngine.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
+
 // WC-219: Founder runtime switch values overlay the settings; it does nothing without a database connection.
 Waooaw.BusinessPlatform.Services.FounderSwitches.Wc219FRegistration.AddRuntimeSwitchOverlay(
     builder.Configuration

@@ -628,10 +628,7 @@ public sealed class FounderSwitchApiTests
         )!;
         Assert.Single(read.GetCustomAttributes<HttpMethodAttribute>());
         Assert.IsType<HttpPostAttribute>(read.GetCustomAttributes<HttpMethodAttribute>().Single());
-        Assert.Equal(
-            "/internal/v1/switches",
-            PlatformSwitchesInternalController.ReadRoute
-        );
+        Assert.Equal("/internal/v1/switches", PlatformSwitchesInternalController.ReadRoute);
         Assert.Equal("PLATFORM_SWITCHES_READ", PlatformSwitchesInternalController.ReadPurpose);
         var founder = typeof(FounderSwitchesController);
         Assert.NotNull(
