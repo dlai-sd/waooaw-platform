@@ -15,7 +15,7 @@ from scheduler import SCHEDULE_RUN_TIMEOUT_DAYS, SCHEDULER_TASK_QUEUE
 from scheduler import slot_planner as planner
 from scheduler.booking_store import SCHEDULED, Booking, ScheduleBookingStore
 from scheduler.contracts import ScheduleInput
-from scheduler.ports import ItemFactsPort, SlotProposer
+from scheduler.ports import ItemFactsPort, SlotProposer, read_item_facts
 from scheduler.settings import ScheduleSettings
 from scheduler.slot_planner import BookedSlot, SlotDecision, SlotPlanner, SlotRequest
 
@@ -168,7 +168,9 @@ class ScheduleProposalService:
     async def _facts_for(self, request: ProposalRequest) -> tuple[str | None, bool]:
         if self._facts is None:
             return request.locked_digest, request.channel_ready
-        facts = await self._facts.read(request.tenant_id, request.relationship_id, request.item_id, request.channel)
+        facts = await read_item_facts(
+            self._facts, request.tenant_id, request.relationship_id, request.item_id, request.channel, request.item_version
+        )
         if facts is None:
             raise ScheduleFactsUnavailableError
         if facts.withdrawn or facts.item_version != request.item_version:

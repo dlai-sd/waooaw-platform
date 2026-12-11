@@ -1,0 +1,30 @@
+{
+  "scenario": "Month 1: the weekly read-back with a thin ledger says not enough data, records no lesson and claims no improvement (SK-2-R007)",
+  "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+  "operation": "REVIEW_CALENDAR_RESULTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "month": "2026-12",
+    "channels": ["facebook", "instagram"]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [{ "id": "goal_enquiries", "key": "goal", "value": "more bridal enquiries", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }],
+        "facts": [{ "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }]
+      }
+    },
+    "observe.read": { "status": "OK", "data": { "status": "needs_connection" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": { "finding": { "title": "Rhythm kept", "body": "Posts went out on time.", "evidenceIds": ["fact_bridal"] }, "lessons": [] }
+      }
+    }
+  }
+}

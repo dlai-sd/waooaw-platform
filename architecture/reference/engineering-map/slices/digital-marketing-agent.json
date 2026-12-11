@@ -400,9 +400,49 @@
    "lines": 26
   },
   {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/AVAILABILITY_FACT_LABEL.schema.json",
+   "sha": "fc5080cecb066956",
+   "lines": 16
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/AVAILABILITY_FINDING.schema.json",
+   "sha": "fc456d62d9b9f9bc",
+   "lines": 28
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/BOOKING_FINDING.schema.json",
+   "sha": "9f1bc15281aac4f4",
+   "lines": 37
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/BOOKING_FLOW.schema.json",
+   "sha": "ef025b556c280f38",
+   "lines": 74
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_EVENT.schema.json",
    "sha": "ffcdd945f223d81b",
    "lines": 13
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_FINDING.schema.json",
+   "sha": "560e3ae40a92958c",
+   "lines": 41
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_PLAN_NODE.schema.json",
+   "sha": "bc1d935880b26397",
+   "lines": 43
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CALENDAR_POST_DRAFT.schema.json",
+   "sha": "6a5f9b253b7c486c",
+   "lines": 67
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CATALOGUE_ENTRY_LABEL.schema.json",
+   "sha": "6b6884b02d5916c9",
+   "lines": 23
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/CLIENT_STATUS_FINDING.schema.json",
@@ -425,6 +465,11 @@
    "lines": 69
   },
   {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/CRISIS_PLAYBOOK_FINDING.schema.json",
+   "sha": "3d16216bdece0cb8",
+   "lines": 28
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/EVIDENCED_FINDING.schema.json",
    "sha": "3299973820392c16",
    "lines": 19
@@ -433,6 +478,21 @@
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/EVIDENCED_PROFILE_LABEL.schema.json",
    "sha": "5c3d1b0188d1c3ee",
    "lines": 16
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/GBP_DRAFT.schema.json",
+   "sha": "27f6443719172ace",
+   "lines": 102
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/GBP_PROFILE_FINDING.schema.json",
+   "sha": "0dc9f4178a08c87f",
+   "lines": 59
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/HOLDING_STATEMENT.schema.json",
+   "sha": "63eba7e7fb2522d9",
+   "lines": 30
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/INDUCTION_PROFILE_LABEL.schema.json",
@@ -448,6 +508,46 @@
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/LEDGER_LESSON.schema.json",
    "sha": "581536bd640e24ad",
    "lines": 22
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LISTING_AUDIT.schema.json",
+   "sha": "a4a5f734b21c60ea",
+   "lines": 77
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LISTING_CHECKLIST.schema.json",
+   "sha": "83739873b2e7e32a",
+   "lines": 35
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LISTING_CORRECTION.schema.json",
+   "sha": "f8577cb8c41fb810",
+   "lines": 28
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCATION_BRAND_DIGEST.schema.json",
+   "sha": "b8a306633eca84c5",
+   "lines": 38
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCATION_CHANGE_REQUEST.schema.json",
+   "sha": "2c056eb9bb0adf82",
+   "lines": 24
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCATION_FACT_LABEL.schema.json",
+   "sha": "eea062657b6af10b",
+   "lines": 16
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCATION_REVIEW_FINDING.schema.json",
+   "sha": "c29bfa6164934614",
+   "lines": 31
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/LOCATION_SCORECARD_ROW.schema.json",
+   "sha": "8f923d3fb0c435dd",
+   "lines": 65
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/MASTER_THEME.schema.json",
@@ -473,6 +573,16 @@
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/OFFER_STRUCTURE.schema.json",
    "sha": "9f1a68bdc7ecb22c",
    "lines": 76
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/PERFORMANCE_FINDING.schema.json",
+   "sha": "c4411705746e80f5",
+   "lines": 44
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/PERFORMANCE_REPORT_DIGEST.schema.json",
+   "sha": "88960b92e588dcff",
+   "lines": 49
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/PLAN_LEVEL_NODE.schema.json",
@@ -510,6 +620,31 @@
    "lines": 13
   },
   {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/QUARTERLY_FINDING.schema.json",
+   "sha": "683f64eba2dbc90c",
+   "lines": 29
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/QUARTERLY_REVIEW_DIGEST.schema.json",
+   "sha": "4c21aa46d3d548ea",
+   "lines": 100
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/QUARTER_GOAL.schema.json",
+   "sha": "0c5d13608e33120d",
+   "lines": 73
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/QUARTER_LESSON.schema.json",
+   "sha": "d8ad6ab55de32501",
+   "lines": 34
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/RECOVERY_DIGEST.schema.json",
+   "sha": "cbade17af8a110c3",
+   "lines": 34
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/RELATIONSHIP_LESSON.schema.json",
    "sha": "f1bd6f7416ada485",
    "lines": 16
@@ -535,6 +670,11 @@
    "lines": 15
   },
   {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/REPUTATION_EVENT.schema.json",
+   "sha": "bbabb3023aa60030",
+   "lines": 58
+  },
+  {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/SAID_VS_OBSERVED.schema.json",
    "sha": "377d490552d772c1",
    "lines": 14
@@ -548,6 +688,26 @@
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/SKILL_GOAL.schema.json",
    "sha": "b96ed5e795ea4b29",
    "lines": 17
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SLOT_PLAN.schema.json",
+   "sha": "0dafe435ec171b04",
+   "lines": 70
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SOURCE_CAPTURE.schema.json",
+   "sha": "49538e4901e89ba6",
+   "lines": 35
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SOURCE_TABLE_DIGEST.schema.json",
+   "sha": "fcfd61e638141993",
+   "lines": 71
+  },
+  {
+   "path": "src/digital-marketing-agent/contracts/proposal-payloads/SOURCE_TABLE_FINDING.schema.json",
+   "sha": "b52c98fa3d2979b9",
+   "lines": 43
   },
   {
    "path": "src/digital-marketing-agent/contracts/proposal-payloads/THEME_FINDING.schema.json",
@@ -581,13 +741,13 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/skill-blocks.v1.json",
-   "sha": "d1a4c4175fa0caa2",
-   "lines": 476
+   "sha": "543903fcce27c2b6",
+   "lines": 854
   },
   {
    "path": "src/digital-marketing-agent/contracts/tool-declarations.v1.json",
-   "sha": "753a596068435129",
-   "lines": 657
+   "sha": "4ce5aba88fb18eb1",
+   "lines": 1473
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/__init__.py",
@@ -895,6 +1055,91 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_availability.py",
+   "sha": "60714ec5aa90e94c",
+   "lines": 510,
+   "symbols": [
+    "def _minutes:68",
+    "def _clock:73",
+    "def _instant:77",
+    "def _whole:87",
+    "def _validate:91",
+    "def _model_fields:115",
+    "def _no_texts:119",
+    "def _no_finalize:123",
+    "def owner_availability:128",
+    "def _booking:184",
+    "def classify_holds:204",
+    "def _clash:227",
+    "def build_slots:231",
+    "def _slot_evidence:279",
+    "def _plan_capture:285",
+    "def _standing_unknown:290",
+    "def _first_missing:294",
+    "def _label:310",
+    "def _assemble_capture:327",
+    "def _plan_slots:365",
+    "def _assemble_slots:375",
+    "def _plan_review:462",
+    "def _assemble_review:472"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_booking_payment.py",
+   "sha": "59138849c6286b0e",
+   "lines": 503,
+   "symbols": [
+    "def refuse_payment_detail:87",
+    "def _no_payment_args:101",
+    "def _instant:109",
+    "def price_stands:119",
+    "def _validate:125",
+    "def _model_fields:150",
+    "def _no_texts:154",
+    "def _no_finalize:158",
+    "def _services:162",
+    "def _number:167",
+    "def _stated:173",
+    "def _plan_catalogue:184",
+    "def _standing_unknown:196",
+    "def _assemble_catalogue:200",
+    "def _plan_flow:290",
+    "def _deposits:301",
+    "def _assemble_flow:320",
+    "def _flow_without:397",
+    "def _texts_flow:407",
+    "def _finalize_flow:412",
+    "def _plan_funnel:454",
+    "def _assemble_funnel:465"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_calendar.py",
+   "sha": "317be192c56c4349",
+   "lines": 604,
+   "symbols": [
+    "def _parent:103",
+    "def _validate:113",
+    "def _parent_gate:149",
+    "def _plan_calendar:155",
+    "def _brand:176",
+    "def _instant:185",
+    "def _schedule:192",
+    "def _media:202",
+    "def _item:222",
+    "def _assemble_calendar:305",
+    "def _texts_calendar:380",
+    "def _node:387",
+    "def _model_fields:404",
+    "def _content:408",
+    "def _finalize_calendar:454",
+    "def _plan_review:538",
+    "def _assemble_review:549",
+    "def _no_texts:567",
+    "def _no_finalize:571"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/digital_marketing/skill_campaign_theme.py",
    "sha": "97f610b0d2470a8d",
    "lines": 387,
@@ -944,6 +1189,118 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_crisis.py",
+   "sha": "2910dc2498d6f777",
+   "lines": 756,
+   "symbols": [
+    "def prohibited_in:138",
+    "def classify:147",
+    "def _validate:157",
+    "def _validate_build:191",
+    "def _validate_assess:195",
+    "def _validate_track:199",
+    "def _reads:204",
+    "def _reads_build:220",
+    "def _reads_assess:224",
+    "def _reads_track:228",
+    "def _day:233",
+    "def _reviews:240",
+    "def _event:262",
+    "def _trigger:293",
+    "def _alert_facts:304",
+    "def _contact_fact:344",
+    "def _unmet:350",
+    "def _gate_ready:362",
+    "def _cost_gate:369",
+    "def _spread_unknown:374",
+    "def _gate_build:383",
+    "def _text_build:388",
+    "def _statement:392",
+    "def _statement_proposal:412",
+    "def _checks:431",
+    "def _build_build:435",
+    "def _escalated:488",
+    "def _gate_assess:527",
+    "def _text_assess:551",
+    "def _rating_change:559",
+    "def _build_assess:570",
+    "def _baseline:644",
+    "def _digest:654",
+    "def _gate_track:666",
+    "def _text_track:683",
+    "def _build_track:689",
+    "def _flow:728"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_google_profile.py",
+   "sha": "d8aa951675520118",
+   "lines": 756,
+   "symbols": [
+    "def _validate:118",
+    "def _gate:143",
+    "def _prepare:152",
+    "def _tagged:168",
+    "def _standing_unknown:187",
+    "def _model_fields:197",
+    "def _no_texts:201",
+    "def _no_finalize:205",
+    "def _model_step:209",
+    "def _plan_gaps:214",
+    "def _assemble_gaps:226",
+    "def _fact_value:311",
+    "def _plan_updates:316",
+    "def _plan_replies:324",
+    "def _plan_request:335",
+    "def _draft:343",
+    "def _texts_drafts:379",
+    "def _finalize_drafts:384",
+    "def _pending:419",
+    "def _assemble_updates:428",
+    "def _labels:471",
+    "def _review_facts:500",
+    "def _assemble_replies:505",
+    "def _request_code:573",
+    "def _assemble_request:593",
+    "def _plan_review:649",
+    "def _baseline_of:661",
+    "def _movement:669",
+    "def _assemble_review:693"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_listings.py",
+   "sha": "b52fafe49cdb44e3",
+   "lines": 545,
+   "symbols": [
+    "def _ref:95",
+    "def _validate:104",
+    "def _validate_audit:135",
+    "def _validate_prepare:139",
+    "def _reads_audit:144",
+    "def _reads_prepare:164",
+    "def _norm:174",
+    "def _master:182",
+    "def _gate_master:194",
+    "def _owner_directories:201",
+    "def _directories:211",
+    "def _directory:222",
+    "def _audit:234",
+    "def _ranked:287",
+    "def _audit_finding:297",
+    "def _audit_message:322",
+    "def _gate_audit:348",
+    "def _text_audit:362",
+    "def _build_audit:371",
+    "def _confirmed_listings:401",
+    "def _gate_prepare:408",
+    "def _text_prepare:417",
+    "def _instruction:422",
+    "def _build_prepare:438",
+    "def _flow:523"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/digital_marketing/skill_manifest.py",
    "sha": "555347a979f6e3a1",
    "lines": 229,
@@ -987,6 +1344,56 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_multi_location.py",
+   "sha": "8b0e85b65d639369",
+   "lines": 799,
+   "symbols": [
+    "def _norm:100",
+    "def location_consistency:109",
+    "def overall_consistency:130",
+    "def _refs:141",
+    "def _validate_binding:150",
+    "def _validate_locations:167",
+    "def _validate_owner_facts:180",
+    "def _validate:193",
+    "def _validate_check:217",
+    "def _validate_scorecard:221",
+    "def _validate_review:225",
+    "def _binding:230",
+    "def _refuse:240",
+    "def _scope:245",
+    "def _acting:270",
+    "def _place_of:274",
+    "def _context_ledger:279",
+    "def _reads_plain:287",
+    "def _reads_check:296",
+    "def _reads_review:300",
+    "def _readable:304",
+    "def _reads_scorecard:310",
+    "def _owner_values:323",
+    "def _location_rows:339",
+    "def _scorecard:379",
+    "def _aggregate:411",
+    "def _with_scope:428",
+    "def _digest:437",
+    "def _unknown_common:450",
+    "def _gate_check:458",
+    "def _text_check:470",
+    "def _build_check:474",
+    "def _gate_scorecard:534",
+    "def _text_scorecard:565",
+    "def _weakest:575",
+    "def _build_scorecard:587",
+    "def _scorecard_results:663",
+    "def _earlier_picture:667",
+    "def _gate_review:672",
+    "def _movement:699",
+    "def _text_review:724",
+    "def _build_review:728",
+    "def _flow:772"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/digital_marketing/skill_offer_pricing.py",
    "sha": "8e3e7baf89132c7a",
    "lines": 561,
@@ -1010,6 +1417,25 @@
     "def _needs_input:424",
     "def _finish_terms:429",
     "def _finish_review:538"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_performance_report.py",
+   "sha": "8a8b265d81f2d15e",
+   "lines": 429,
+   "symbols": [
+    "def _observations:86",
+    "def _validate:107",
+    "def _plan:132",
+    "def _missing_row:147",
+    "def _count_rows:154",
+    "def _share_row:173",
+    "def _observation_rows:181",
+    "def _spend_rows:223",
+    "def _benchmark_rows:243",
+    "def _sourced_channel:274",
+    "def _recommendation:278",
+    "def _finish:337"
    ]
   },
   {
@@ -1106,11 +1532,69 @@
    ]
   },
   {
-   "path": "src/digital-marketing-agent/digital_marketing/skill_registry.py",
-   "sha": "25bed4852c184390",
-   "lines": 61,
+   "path": "src/digital-marketing-agent/digital_marketing/skill_quarterly_review.py",
+   "sha": "574274a795de194c",
+   "lines": 819,
    "symbols": [
-    "def _merged:51"
+    "def _pricing:93",
+    "def _owner_said:113",
+    "def _validate:129",
+    "def _days_since_baseline:155",
+    "def _gate:159",
+    "def _plan:169",
+    "def _ledger_state:189",
+    "def _active_goals:198",
+    "def _own:203",
+    "def _analyse:207",
+    "def _lesson:266",
+    "def _claim:295",
+    "def _movement_unproven:302",
+    "def _effort:307",
+    "def _model_lines:316",
+    "def _model_findings:333",
+    "def _upgrade_candidate:369",
+    "def _closing:395",
+    "def _digest:407",
+    "def _nei_items:426",
+    "def _plan_setting:430",
+    "def _prepare_draft:445",
+    "def _attach_upgrade:537",
+    "def _goal_title:553",
+    "def _new_goal:557",
+    "def _left_goal:621",
+    "def _finish_propose:647",
+    "def _finish_direct:728",
+    "def _stepped:741"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_registry.py",
+   "sha": "bf3493e1fd5d25a5",
+   "lines": 89,
+   "symbols": [
+    "def _merged:79"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_revenue_attribution.py",
+   "sha": "30f763050380e21b",
+   "lines": 477,
+   "symbols": [
+    "def _validate:92",
+    "def tier_for:121",
+    "def _plan:127",
+    "def _tracking:145",
+    "def _cost:150",
+    "def _source_rows:162",
+    "def _links:190",
+    "def _next_request:227",
+    "class _Reads:236",
+    "def _gate:245",
+    "def _model:260",
+    "def _prediction_and_finding:271",
+    "def _finish_table:306",
+    "def _method_findings:370",
+    "def _finish_capture:419"
    ]
   },
   {
@@ -1158,6 +1642,25 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_shared_e.py",
+   "sha": "aa5657cf6e76be0e",
+   "lines": 263,
+   "symbols": [
+    "def deletes_or_hides:54",
+    "def observe_request:59",
+    "def credit_units_request:64",
+    "def observed_entries:69",
+    "def with_message_unknown:78",
+    "def lesson_proposals:83",
+    "def cited_ids:125",
+    "def scope_denied:130",
+    "def checked_prediction:139",
+    "class Flow:160",
+    "def apply_policy:174",
+    "def make_flow:203"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/digital_marketing/skill_support_b.py",
    "sha": "6f1dda2ff60d63b4",
    "lines": 370,
@@ -1197,6 +1700,38 @@
     "def policy_stamp:348",
     "def policy_batch:356",
     "def held_code:367"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_support_d.py",
+   "sha": "f12b9d9a0d30f3fb",
+   "lines": 408,
+   "symbols": [
+    "class ReportRowInvalidError:43",
+    "def has_money:47",
+    "def has_contact_data:52",
+    "def iso_date:57",
+    "def required_date:67",
+    "def choose_tier:75",
+    "def build_row:87",
+    "def validate_row:122",
+    "def model_row:142",
+    "def count_value:171",
+    "def source_name:181",
+    "def owner_counts:188",
+    "def total_of:209",
+    "def sourced_share:214",
+    "def spend_by_source:224",
+    "def dated:249",
+    "def ledger_index:256",
+    "def agent_stated:278",
+    "def own_entries:282",
+    "def make_proposal:289",
+    "def prediction_proposal:304",
+    "def lowered:350",
+    "def contact_strings:360",
+    "def claim_text:371",
+    "def ledger_lessons:380"
    ]
   },
   {
@@ -1240,6 +1775,38 @@
     "def cost_not_cleared:370",
     "def model_unavailable:376",
     "def finish_review:382"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/digital_marketing/skill_wave4f_common.py",
+   "sha": "de23b24101a87172",
+   "lines": 458,
+   "symbols": [
+    "def guarded:73",
+    "def guard_payload:83",
+    "def tool_ids:88",
+    "def observe_request:92",
+    "def policy_args:97",
+    "def stepped_checked:112",
+    "def read_observation:178",
+    "def standing_gaps:235",
+    "def requested_sources:247",
+    "def fact_keys:257",
+    "def confirmed_profile:261",
+    "def first_fact:268",
+    "def owner_numbers:272",
+    "def text_figures:286",
+    "def claim_hit:293",
+    "def evidence_for:304",
+    "def brand_rules:308",
+    "def screen_text:319",
+    "def build_index:336",
+    "def ask_unless_known:352",
+    "def checked_message:357",
+    "def gate_result:370",
+    "def executor_needed:378",
+    "def prediction_for:386",
+    "def review_result:410"
    ]
   },
   {
@@ -1429,8 +1996,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/conftest.py",
-   "sha": "d4e0044350a179c4",
-   "lines": 21
+   "sha": "9e1de56f6540fd7d",
+   "lines": 24
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
@@ -1469,6 +2036,20 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/skill_harness_d.py",
+   "sha": "1513f0feb6b5a235",
+   "lines": 154,
+   "symbols": [
+    "def load_fragment:35",
+    "def schema_path:45",
+    "def schema_digest:49",
+    "def load:53",
+    "def tool_result:66",
+    "class Harness:84",
+    "def harness_d:135"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/skill_replay_a.py",
    "sha": "eb90157f9d27f86d",
    "lines": 199,
@@ -1488,6 +2069,17 @@
     "def limitation_sources:155",
     "def run_fixture:159",
     "def assert_expectations:174"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/skill_replay_e.py",
+   "sha": "5cca2642b84787d9",
+   "lines": 122,
+   "symbols": [
+    "def load_fragment:30",
+    "def answer_for:40",
+    "class WaveE:60",
+    "def build_wave:103"
    ]
   },
   {
@@ -1742,6 +2334,39 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_skill_19.py",
+   "sha": "4efe1c318f1ca2df",
+   "lines": 445,
+   "symbols": [
+    "def wave:37",
+    "def codes:41",
+    "def kinds:45",
+    "def findings:49",
+    "def digest:58",
+    "def denied:62",
+    "def facts_of:69",
+    "def model_json:74",
+    "def ledger_ready:79",
+    "def result:90",
+    "def review_fixture:101",
+    "def test_operations_declared:136",
+    "def test_unavailable_sources_say_nei:161",
+    "def test_scorecard_rows_need_evidence:176",
+    "def test_proposal_shape_and_empty_side_effects:204",
+    "def test_prompt_layers_pinned:224",
+    "def test_prediction_only_with_baseline:234",
+    "def test_review_not_enough_data:261",
+    "def test_aggregate_lists_missing_not_zero:285",
+    "def test_consistency_definition_override_and_coverage:300",
+    "def test_location_results_own_baseline_not_observed:330",
+    "def test_replay_week_1_confirm_facts:344",
+    "def test_replay_cross_location_edit_refused:376",
+    "def test_replay_single_location:398",
+    "def test_replay_scorecard_three_locations:414",
+    "def test_scope_one_relationship_no_argument_names_another:427"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_skill_1b.py",
    "sha": "0f1861dad54cfddd",
    "lines": 517,
@@ -1765,6 +2390,126 @@
     "def test_replay_day_2_fixes_and_owner_tasks:461",
     "def test_replay_verified_field_not_edited:473",
     "def test_replay_day_7_recheck:506"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_2.py",
+   "sha": "c5373b3a2589cdc1",
+   "lines": 381,
+   "symbols": [
+    "def wave4f:57",
+    "def model_json:61",
+    "def with_item:66",
+    "def with_prediction:72",
+    "def denied:80",
+    "def contents:87",
+    "def test_operations_declared_and_existing_unchanged:91",
+    "def test_unavailable_sources_say_nei:114",
+    "def test_evidence_and_proposal_shape:129",
+    "def test_prompt_layers_pinned:149",
+    "def test_prediction_before_items:166",
+    "def test_owner_message_closed_structure:185",
+    "def test_review_thin_ledger_replay:209",
+    "def test_no_slot_no_approval_in_output:221",
+    "def test_generated_media_declared:237",
+    "def test_claims_withheld_and_policy_never_assumed:249",
+    "def test_brand_voice_language_and_sensitive_layer:276",
+    "def test_channel_without_executor_replay:287",
+    "def test_not_ready_without_profile_score_theme:302",
+    "def test_first_calendar_after_theme_replay:326",
+    "def test_each_post_is_its_own_item_no_exception_only:352",
+    "def test_payloads_validate_against_schemas:372"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_21.py",
+   "sha": "c20c89ecb7c9936d",
+   "lines": 337,
+   "symbols": [
+    "def codes:35",
+    "def denied:39",
+    "def model_json:46",
+    "def digest_of:51",
+    "def with_upgrade:55",
+    "def test_operations_declared_no_observe:62",
+    "def test_unobservable_items_are_nei:78",
+    "def test_review_lines_cite_ledger_ids:91",
+    "def test_proposals_only_no_side_effects:121",
+    "def test_prompt_layers_pinned:129",
+    "def test_goal_has_prediction_range:144",
+    "def test_no_baseline_no_goal:169",
+    "def test_unpredicted_result_no_learning_claim:177",
+    "def test_upgrade_offered_never_pushed:195",
+    "def test_plan_setting_review_when_under_half_scorable:234",
+    "def test_week_12_replay_reads_no_result_as_not_enough_data_and_learns_from_the_miss:248",
+    "def test_week_12_model_cannot_say_no_movement_about_a_goal_without_a_result:261",
+    "def test_week_13_replay_lists_the_dropped_goal_with_its_reason:269",
+    "def test_week_13_goal_with_too_little_data_is_carried_forward:292",
+    "def test_too_little_data_replay_is_not_ready:302",
+    "def test_review_not_accepted_is_not_ready:319",
+    "def test_ninety_day_quarter_and_sixty_day_result_gates:325"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_6.py",
+   "sha": "691e5b1fe3051f93",
+   "lines": 475,
+   "symbols": [
+    "def wave4f:63",
+    "def fact:67",
+    "def updates_fixture:71",
+    "def request_fixture:111",
+    "def everything:132",
+    "def model_json:136",
+    "def contents:141",
+    "def denied:145",
+    "def with_request:152",
+    "def test_operations_declared:158",
+    "def test_unavailable_sources_say_nei:176",
+    "def test_evidence_and_proposal_shape:192",
+    "def test_prompt_layers_pinned_and_text_untrusted:213",
+    "def test_prediction_only_with_baseline:229",
+    "def test_owner_message_closed_structure:251",
+    "def test_review_not_enough_data:274",
+    "def test_replies_are_proposals_only:284",
+    "def test_review_request_same_for_all:308",
+    "def test_negative_reviews_owner_first_replay:345",
+    "def test_replies_never_admit_fault_or_sell:379",
+    "def test_google_facts_tagged_and_scoped:388",
+    "def test_month_1_calls_not_observable_replay:427",
+    "def test_not_ready_without_place_or_profile_replay:442",
+    "def denied_or_gated:457",
+    "def test_payloads_validate_against_schemas:464"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_avl.py",
+   "sha": "e3e13040a4637df9",
+   "lines": 434,
+   "symbols": [
+    "def wave4f:72",
+    "def review_fixture:76",
+    "def everything:121",
+    "def facts_of:125",
+    "def model_json:130",
+    "def plan:135",
+    "def slot_tuples:142",
+    "def denied:146",
+    "def minutes:153",
+    "def check_hard_limits:158",
+    "def test_operations_declared:177",
+    "def test_unobservable_calendar_and_travel_say_nei:195",
+    "def test_evidence_and_proposal_shape:206",
+    "def test_prompt_layers_pinned_and_slots_deterministic:229",
+    "def test_prediction_only_with_baseline:253",
+    "def test_owner_message_closed_structure:279",
+    "def test_review_not_enough_data:311",
+    "def test_week_1_slots_replay:321",
+    "def test_holds_carry_expiry:334",
+    "def test_area_without_buffer_replay:361",
+    "def test_not_a_publish_slot:377",
+    "def test_day_1_capture_replay:392",
+    "def test_payloads_validate_against_schemas:424"
    ]
   },
   {
@@ -1816,6 +2561,33 @@
     "def test_replay_old_reviews:337",
     "def test_replay_no_gap_list:364",
     "def test_replay_day_30_close:379"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_p8.py",
+   "sha": "dfd8936d809a3538",
+   "lines": 409,
+   "symbols": [
+    "def wave4f:59",
+    "def funnel_fixture:63",
+    "def everything:108",
+    "def model_json:112",
+    "def facts_of:117",
+    "def denied:122",
+    "def flow_payload:129",
+    "def test_operations_declared:136",
+    "def test_unobservable_booking_facts_say_nei:151",
+    "def test_catalogue_from_owner_prices_replay:160",
+    "def test_prompt_layers_pinned_no_payment_data:192",
+    "def test_prediction_only_with_baseline:206",
+    "def test_owner_message_closed_structure:228",
+    "def test_review_not_enough_data:265",
+    "def test_no_money_and_no_account_detail:276",
+    "def test_refund_terms_from_owner_only:313",
+    "def test_deposit_owner_figures_replay:335",
+    "def test_stale_price_needs_reconfirmation:361",
+    "def test_payment_not_ready_replay:379",
+    "def test_payloads_validate_against_schemas:396"
    ]
   },
   {
@@ -1919,6 +2691,125 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_20.py",
+   "sha": "acecc15e869ede21",
+   "lines": 401,
+   "symbols": [
+    "def wave:39",
+    "def codes:43",
+    "def kinds:47",
+    "def alert:51",
+    "def denied:55",
+    "def read_facts:62",
+    "def model_json:67",
+    "def set_reviews:72",
+    "def drop_fact:88",
+    "def test_operations_declared:93",
+    "def test_only_buildable_sources_requested:117",
+    "def test_unobservable_spread_is_not_enough_information:129",
+    "def test_review_text_is_untrusted_evidence:147",
+    "def test_proposals_have_empty_side_effects_and_no_publication:164",
+    "def test_prompt_layers_pinned:182",
+    "def test_prediction_precedes_statement:195",
+    "def test_thin_ledger_says_not_enough_data:208",
+    "def test_public_statement_is_owners_decision:227",
+    "def test_no_deleting_or_hiding_reviews:241",
+    "def test_legal_and_health_escalate_without_draft:252",
+    "def test_statement_contract_prohibitions:293",
+    "def test_gate_refusal_no_escalation_contact:308",
+    "def test_crisis_alert_triggers_class_first_then_count:327",
+    "def test_setup_playbook_replay:349",
+    "def test_policy_verdict_gates_every_statement:361",
+    "def test_replay_bad_review_event:377",
+    "def test_recovery_digest_within_and_below_baseline:392"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_9.py",
+   "sha": "08bfb1b21a5ed82e",
+   "lines": 429,
+   "symbols": [
+    "def codes:28",
+    "def denied:32",
+    "def model_json:39",
+    "def facts_of:44",
+    "def digest_of:49",
+    "def kinds:53",
+    "def test_operations_declared:57",
+    "def test_only_buildable_sources_requested:105",
+    "def test_unavailable_source_is_not_enough_information:124",
+    "def test_evidence_rule_and_missing_is_not_zero:140",
+    "def test_proposals_have_empty_side_effects:168",
+    "def test_prompt_layers_pinned:176",
+    "def test_prediction_precedes_recommendation:190",
+    "def test_thin_ledger_says_not_enough_data:207",
+    "def test_no_invented_attribution:234",
+    "def test_no_pooling_and_benchmark_needs_source:261",
+    "def test_confidence_on_every_row:314",
+    "def test_gate_refusal_channels_not_connected:336",
+    "def test_month_1_replay_gives_the_expected_digest_finding_and_prediction:368",
+    "def test_month_3_replay_reports_per_channel_and_measures_spend_only_with_events:390"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_p1.py",
+   "sha": "20bea055bdb9f88c",
+   "lines": 424,
+   "symbols": [
+    "def denied:29",
+    "def model_json:36",
+    "def facts_of:41",
+    "def digest_of:46",
+    "def kinds:50",
+    "def row_of:54",
+    "def strings:58",
+    "def test_operations_declared:74",
+    "def test_unavailable_sources_are_not_enough_information:90",
+    "def test_evidence_rule_no_unsourced_attribution:109",
+    "def test_proposals_have_empty_side_effects:131",
+    "def test_prompt_layers_pinned:147",
+    "def test_prediction_precedes_recommendation:162",
+    "def test_thin_ledger_says_not_enough_data:182",
+    "def test_missing_counts_not_enough_data:212",
+    "def test_no_pooling:248",
+    "def test_contact_data_minimised:273",
+    "def test_cost_not_measured_without_spend_events:302",
+    "def test_gate_refusal_no_owner_input:336",
+    "def test_month_1_replay_gives_the_expected_table_and_prediction:357",
+    "def test_month_2_replay_ranks_the_capture_methods:381",
+    "def test_frontier_only_for_recommendation_steps:393"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_p4.py",
+   "sha": "1c6ab0e82412e9d6",
+   "lines": 348,
+   "symbols": [
+    "def wave:37",
+    "def codes:41",
+    "def kinds:45",
+    "def payload_of:49",
+    "def denied:53",
+    "def model_json:60",
+    "def master_fact:65",
+    "def with_rows:70",
+    "def test_operations_declared:75",
+    "def test_only_buildable_sources_requested:97",
+    "def test_unreadable_directories_not_enough_information:108",
+    "def test_evidence_rule:134",
+    "def test_proposals_have_empty_side_effects:154",
+    "def test_prompt_layers_pinned:172",
+    "def test_prediction_before_acting_no_local_pack:185",
+    "def test_thin_ledger_says_not_enough_data:219",
+    "def test_one_master_record_no_legal_edits:232",
+    "def test_no_fake_listings:259",
+    "def test_owner_owns_every_account:278",
+    "def test_gate_refusal_master_record_unconfirmed:300",
+    "def test_replay_week_1_audit:314",
+    "def test_replay_week_2_corrections:332"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_wc170_real_work.py",
    "sha": "c5a05f02df09d2a4",
    "lines": 110,
@@ -1968,6 +2859,24 @@
     "def tool_result:55",
     "class Wave3:73",
     "def wave3:114"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/wave4f_replay.py",
+   "sha": "87051459db28ecbe",
+   "lines": 184,
+   "symbols": [
+    "def load_fragment:34",
+    "def schema_path:48",
+    "def schema_digest:52",
+    "def block_with_digests:57",
+    "def load:65",
+    "def tool_result:78",
+    "class Wave4F:96",
+    "def build_wave4f:147",
+    "def codes:164",
+    "def kinds:169",
+    "def walk:173"
    ]
   },
   {
@@ -2005,8 +2914,8 @@
   },
   {
    "path": "src/digital-marketing-agent/tests/conftest.py",
-   "sha": "d4e0044350a179c4",
-   "lines": 21
+   "sha": "9e1de56f6540fd7d",
+   "lines": 24
   },
   {
    "path": "src/digital-marketing-agent/tests/fixtures/agent-admission/digital-marketing-local-service-v1.0.0.json",
@@ -2045,6 +2954,20 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/skill_harness_d.py",
+   "sha": "1513f0feb6b5a235",
+   "lines": 154,
+   "symbols": [
+    "def load_fragment:35",
+    "def schema_path:45",
+    "def schema_digest:49",
+    "def load:53",
+    "def tool_result:66",
+    "class Harness:84",
+    "def harness_d:135"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/skill_replay_a.py",
    "sha": "eb90157f9d27f86d",
    "lines": 199,
@@ -2064,6 +2987,17 @@
     "def limitation_sources:155",
     "def run_fixture:159",
     "def assert_expectations:174"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/skill_replay_e.py",
+   "sha": "5cca2642b84787d9",
+   "lines": 122,
+   "symbols": [
+    "def load_fragment:30",
+    "def answer_for:40",
+    "class WaveE:60",
+    "def build_wave:103"
    ]
   },
   {
@@ -2318,6 +3252,39 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_skill_19.py",
+   "sha": "4efe1c318f1ca2df",
+   "lines": 445,
+   "symbols": [
+    "def wave:37",
+    "def codes:41",
+    "def kinds:45",
+    "def findings:49",
+    "def digest:58",
+    "def denied:62",
+    "def facts_of:69",
+    "def model_json:74",
+    "def ledger_ready:79",
+    "def result:90",
+    "def review_fixture:101",
+    "def test_operations_declared:136",
+    "def test_unavailable_sources_say_nei:161",
+    "def test_scorecard_rows_need_evidence:176",
+    "def test_proposal_shape_and_empty_side_effects:204",
+    "def test_prompt_layers_pinned:224",
+    "def test_prediction_only_with_baseline:234",
+    "def test_review_not_enough_data:261",
+    "def test_aggregate_lists_missing_not_zero:285",
+    "def test_consistency_definition_override_and_coverage:300",
+    "def test_location_results_own_baseline_not_observed:330",
+    "def test_replay_week_1_confirm_facts:344",
+    "def test_replay_cross_location_edit_refused:376",
+    "def test_replay_single_location:398",
+    "def test_replay_scorecard_three_locations:414",
+    "def test_scope_one_relationship_no_argument_names_another:427"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_skill_1b.py",
    "sha": "0f1861dad54cfddd",
    "lines": 517,
@@ -2341,6 +3308,126 @@
     "def test_replay_day_2_fixes_and_owner_tasks:461",
     "def test_replay_verified_field_not_edited:473",
     "def test_replay_day_7_recheck:506"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_2.py",
+   "sha": "c5373b3a2589cdc1",
+   "lines": 381,
+   "symbols": [
+    "def wave4f:57",
+    "def model_json:61",
+    "def with_item:66",
+    "def with_prediction:72",
+    "def denied:80",
+    "def contents:87",
+    "def test_operations_declared_and_existing_unchanged:91",
+    "def test_unavailable_sources_say_nei:114",
+    "def test_evidence_and_proposal_shape:129",
+    "def test_prompt_layers_pinned:149",
+    "def test_prediction_before_items:166",
+    "def test_owner_message_closed_structure:185",
+    "def test_review_thin_ledger_replay:209",
+    "def test_no_slot_no_approval_in_output:221",
+    "def test_generated_media_declared:237",
+    "def test_claims_withheld_and_policy_never_assumed:249",
+    "def test_brand_voice_language_and_sensitive_layer:276",
+    "def test_channel_without_executor_replay:287",
+    "def test_not_ready_without_profile_score_theme:302",
+    "def test_first_calendar_after_theme_replay:326",
+    "def test_each_post_is_its_own_item_no_exception_only:352",
+    "def test_payloads_validate_against_schemas:372"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_21.py",
+   "sha": "c20c89ecb7c9936d",
+   "lines": 337,
+   "symbols": [
+    "def codes:35",
+    "def denied:39",
+    "def model_json:46",
+    "def digest_of:51",
+    "def with_upgrade:55",
+    "def test_operations_declared_no_observe:62",
+    "def test_unobservable_items_are_nei:78",
+    "def test_review_lines_cite_ledger_ids:91",
+    "def test_proposals_only_no_side_effects:121",
+    "def test_prompt_layers_pinned:129",
+    "def test_goal_has_prediction_range:144",
+    "def test_no_baseline_no_goal:169",
+    "def test_unpredicted_result_no_learning_claim:177",
+    "def test_upgrade_offered_never_pushed:195",
+    "def test_plan_setting_review_when_under_half_scorable:234",
+    "def test_week_12_replay_reads_no_result_as_not_enough_data_and_learns_from_the_miss:248",
+    "def test_week_12_model_cannot_say_no_movement_about_a_goal_without_a_result:261",
+    "def test_week_13_replay_lists_the_dropped_goal_with_its_reason:269",
+    "def test_week_13_goal_with_too_little_data_is_carried_forward:292",
+    "def test_too_little_data_replay_is_not_ready:302",
+    "def test_review_not_accepted_is_not_ready:319",
+    "def test_ninety_day_quarter_and_sixty_day_result_gates:325"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_6.py",
+   "sha": "691e5b1fe3051f93",
+   "lines": 475,
+   "symbols": [
+    "def wave4f:63",
+    "def fact:67",
+    "def updates_fixture:71",
+    "def request_fixture:111",
+    "def everything:132",
+    "def model_json:136",
+    "def contents:141",
+    "def denied:145",
+    "def with_request:152",
+    "def test_operations_declared:158",
+    "def test_unavailable_sources_say_nei:176",
+    "def test_evidence_and_proposal_shape:192",
+    "def test_prompt_layers_pinned_and_text_untrusted:213",
+    "def test_prediction_only_with_baseline:229",
+    "def test_owner_message_closed_structure:251",
+    "def test_review_not_enough_data:274",
+    "def test_replies_are_proposals_only:284",
+    "def test_review_request_same_for_all:308",
+    "def test_negative_reviews_owner_first_replay:345",
+    "def test_replies_never_admit_fault_or_sell:379",
+    "def test_google_facts_tagged_and_scoped:388",
+    "def test_month_1_calls_not_observable_replay:427",
+    "def test_not_ready_without_place_or_profile_replay:442",
+    "def denied_or_gated:457",
+    "def test_payloads_validate_against_schemas:464"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_avl.py",
+   "sha": "e3e13040a4637df9",
+   "lines": 434,
+   "symbols": [
+    "def wave4f:72",
+    "def review_fixture:76",
+    "def everything:121",
+    "def facts_of:125",
+    "def model_json:130",
+    "def plan:135",
+    "def slot_tuples:142",
+    "def denied:146",
+    "def minutes:153",
+    "def check_hard_limits:158",
+    "def test_operations_declared:177",
+    "def test_unobservable_calendar_and_travel_say_nei:195",
+    "def test_evidence_and_proposal_shape:206",
+    "def test_prompt_layers_pinned_and_slots_deterministic:229",
+    "def test_prediction_only_with_baseline:253",
+    "def test_owner_message_closed_structure:279",
+    "def test_review_not_enough_data:311",
+    "def test_week_1_slots_replay:321",
+    "def test_holds_carry_expiry:334",
+    "def test_area_without_buffer_replay:361",
+    "def test_not_a_publish_slot:377",
+    "def test_day_1_capture_replay:392",
+    "def test_payloads_validate_against_schemas:424"
    ]
   },
   {
@@ -2392,6 +3479,33 @@
     "def test_replay_old_reviews:337",
     "def test_replay_no_gap_list:364",
     "def test_replay_day_30_close:379"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_skill_p8.py",
+   "sha": "dfd8936d809a3538",
+   "lines": 409,
+   "symbols": [
+    "def wave4f:59",
+    "def funnel_fixture:63",
+    "def everything:108",
+    "def model_json:112",
+    "def facts_of:117",
+    "def denied:122",
+    "def flow_payload:129",
+    "def test_operations_declared:136",
+    "def test_unobservable_booking_facts_say_nei:151",
+    "def test_catalogue_from_owner_prices_replay:160",
+    "def test_prompt_layers_pinned_no_payment_data:192",
+    "def test_prediction_only_with_baseline:206",
+    "def test_owner_message_closed_structure:228",
+    "def test_review_not_enough_data:265",
+    "def test_no_money_and_no_account_detail:276",
+    "def test_refund_terms_from_owner_only:313",
+    "def test_deposit_owner_figures_replay:335",
+    "def test_stale_price_needs_reconfirmation:361",
+    "def test_payment_not_ready_replay:379",
+    "def test_payloads_validate_against_schemas:396"
    ]
   },
   {
@@ -2495,6 +3609,125 @@
    ]
   },
   {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_20.py",
+   "sha": "acecc15e869ede21",
+   "lines": 401,
+   "symbols": [
+    "def wave:39",
+    "def codes:43",
+    "def kinds:47",
+    "def alert:51",
+    "def denied:55",
+    "def read_facts:62",
+    "def model_json:67",
+    "def set_reviews:72",
+    "def drop_fact:88",
+    "def test_operations_declared:93",
+    "def test_only_buildable_sources_requested:117",
+    "def test_unobservable_spread_is_not_enough_information:129",
+    "def test_review_text_is_untrusted_evidence:147",
+    "def test_proposals_have_empty_side_effects_and_no_publication:164",
+    "def test_prompt_layers_pinned:182",
+    "def test_prediction_precedes_statement:195",
+    "def test_thin_ledger_says_not_enough_data:208",
+    "def test_public_statement_is_owners_decision:227",
+    "def test_no_deleting_or_hiding_reviews:241",
+    "def test_legal_and_health_escalate_without_draft:252",
+    "def test_statement_contract_prohibitions:293",
+    "def test_gate_refusal_no_escalation_contact:308",
+    "def test_crisis_alert_triggers_class_first_then_count:327",
+    "def test_setup_playbook_replay:349",
+    "def test_policy_verdict_gates_every_statement:361",
+    "def test_replay_bad_review_event:377",
+    "def test_recovery_digest_within_and_below_baseline:392"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_9.py",
+   "sha": "08bfb1b21a5ed82e",
+   "lines": 429,
+   "symbols": [
+    "def codes:28",
+    "def denied:32",
+    "def model_json:39",
+    "def facts_of:44",
+    "def digest_of:49",
+    "def kinds:53",
+    "def test_operations_declared:57",
+    "def test_only_buildable_sources_requested:105",
+    "def test_unavailable_source_is_not_enough_information:124",
+    "def test_evidence_rule_and_missing_is_not_zero:140",
+    "def test_proposals_have_empty_side_effects:168",
+    "def test_prompt_layers_pinned:176",
+    "def test_prediction_precedes_recommendation:190",
+    "def test_thin_ledger_says_not_enough_data:207",
+    "def test_no_invented_attribution:234",
+    "def test_no_pooling_and_benchmark_needs_source:261",
+    "def test_confidence_on_every_row:314",
+    "def test_gate_refusal_channels_not_connected:336",
+    "def test_month_1_replay_gives_the_expected_digest_finding_and_prediction:368",
+    "def test_month_3_replay_reports_per_channel_and_measures_spend_only_with_events:390"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_p1.py",
+   "sha": "20bea055bdb9f88c",
+   "lines": 424,
+   "symbols": [
+    "def denied:29",
+    "def model_json:36",
+    "def facts_of:41",
+    "def digest_of:46",
+    "def kinds:50",
+    "def row_of:54",
+    "def strings:58",
+    "def test_operations_declared:74",
+    "def test_unavailable_sources_are_not_enough_information:90",
+    "def test_evidence_rule_no_unsourced_attribution:109",
+    "def test_proposals_have_empty_side_effects:131",
+    "def test_prompt_layers_pinned:147",
+    "def test_prediction_precedes_recommendation:162",
+    "def test_thin_ledger_says_not_enough_data:182",
+    "def test_missing_counts_not_enough_data:212",
+    "def test_no_pooling:248",
+    "def test_contact_data_minimised:273",
+    "def test_cost_not_measured_without_spend_events:302",
+    "def test_gate_refusal_no_owner_input:336",
+    "def test_month_1_replay_gives_the_expected_table_and_prediction:357",
+    "def test_month_2_replay_ranks_the_capture_methods:381",
+    "def test_frontier_only_for_recommendation_steps:393"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wave2_skill_p4.py",
+   "sha": "1c6ab0e82412e9d6",
+   "lines": 348,
+   "symbols": [
+    "def wave:37",
+    "def codes:41",
+    "def kinds:45",
+    "def payload_of:49",
+    "def denied:53",
+    "def model_json:60",
+    "def master_fact:65",
+    "def with_rows:70",
+    "def test_operations_declared:75",
+    "def test_only_buildable_sources_requested:97",
+    "def test_unreadable_directories_not_enough_information:108",
+    "def test_evidence_rule:134",
+    "def test_proposals_have_empty_side_effects:154",
+    "def test_prompt_layers_pinned:172",
+    "def test_prediction_before_acting_no_local_pack:185",
+    "def test_thin_ledger_says_not_enough_data:219",
+    "def test_one_master_record_no_legal_edits:232",
+    "def test_no_fake_listings:259",
+    "def test_owner_owns_every_account:278",
+    "def test_gate_refusal_master_record_unconfirmed:300",
+    "def test_replay_week_1_audit:314",
+    "def test_replay_week_2_corrections:332"
+   ]
+  },
+  {
    "path": "src/digital-marketing-agent/tests/test_wc170_real_work.py",
    "sha": "c5a05f02df09d2a4",
    "lines": 110,
@@ -2544,6 +3777,24 @@
     "def tool_result:55",
     "class Wave3:73",
     "def wave3:114"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/wave4f_replay.py",
+   "sha": "87051459db28ecbe",
+   "lines": 184,
+   "symbols": [
+    "def load_fragment:34",
+    "def schema_path:48",
+    "def schema_digest:52",
+    "def block_with_digests:57",
+    "def load:65",
+    "def tool_result:78",
+    "class Wave4F:96",
+    "def build_wave4f:147",
+    "def codes:164",
+    "def kinds:169",
+    "def walk:173"
    ]
   }
  ]

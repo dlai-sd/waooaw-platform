@@ -1,0 +1,39 @@
+{
+  "scenario": "Skill P4 week 2: the wrong Google phone is corrected from the confirmed master record only; a guided manual checklist for the listings the owner named, with the sales-call warning; nothing is submitted",
+  "skillId": "LISTINGS_AND_CITATIONS",
+  "operation": "PREPARE_LISTING_CORRECTIONS",
+  "payload": {
+    "language": "en",
+    "domain": "beauty_artist",
+    "auditRows": [
+      { "rowId": "row_google_phone", "listing": "google", "field": "phone", "found": "+91 90000 11111", "observationId": "places:place_rupali#phone" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_name", "key": "business_name", "value": "Rupali Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_address", "key": "business_address", "value": "12 Park Road, Pune", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_phone", "key": "business_phone", "value": "+91 98765 43210", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_dir_justdial", "key": "directory", "value": "Justdial", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "corrections": [{ "rowId": "row_google_phone", "text": "Open your Google listing, choose edit, and replace the phone number with the value below." }],
+          "warning": "Directories often phone you to sell paid listings; you can ignore those calls."
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-3" } }
+  }
+}

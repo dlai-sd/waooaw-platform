@@ -421,6 +421,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/PaymentWebhookController.cs",
+   "sha": "03ba95b16d072df3",
+   "lines": 58,
+   "symbols": [
+    "class PaymentWebhookController:20"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/PhoneIdentityProofController.cs",
    "sha": "a94010c206c32503",
    "lines": 131,
@@ -615,6 +623,15 @@
     "record PublishDueRequest:20",
     "record SlotProposalRequest:23",
     "class SchedulerInternalController:42"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/SchedulerItemFactsController.cs",
+   "sha": "2dcf1327cfcd044b",
+   "lines": 127,
+   "symbols": [
+    "record SchedulerItemFactsRequest:19",
+    "class SchedulerItemFactsController:29"
    ]
   },
   {
@@ -975,10 +992,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "57d1fde73adae2b2",
-   "lines": 1547,
+   "sha": "02d7422a3648c3af",
+   "lines": 1565,
    "symbols": [
-    "class Program:1546"
+    "class Program:1564"
    ]
   },
   {
@@ -1161,30 +1178,30 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
-   "sha": "2f5479b1ddf1e539",
-   "lines": 3952,
+   "sha": "d5a2feb73cb60239",
+   "lines": 4156,
    "symbols": [
-    "record ItemView:18",
-    "record NextStep:46",
-    "record ModeReadiness:55",
-    "record ModeView:64",
-    "record LayerView:66",
-    "record PlatformView:75",
-    "record ChatAllowanceView:87",
-    "record LimitView:89",
-    "record GoalSkillView:97",
-    "record ProfileFieldView:101",
-    "record OperationFrame:111",
-    "record CalendarView:133",
-    "record PlanTreeView:144",
-    "record OperationContext:150",
-    "record CreateItemRequest:162",
-    "record EditItemRequest:177",
-    "record GoalRequest:185",
-    "record ShareDay:193",
-    "record ShareView:201",
-    "record AttentionRow:208",
-    "class AgentOperationService:215"
+    "record ItemView:20",
+    "record NextStep:48",
+    "record ModeReadiness:57",
+    "record ModeView:66",
+    "record LayerView:68",
+    "record PlatformView:77",
+    "record ChatAllowanceView:89",
+    "record LimitView:91",
+    "record GoalSkillView:99",
+    "record ProfileFieldView:103",
+    "record OperationFrame:113",
+    "record CalendarView:135",
+    "record PlanTreeView:146",
+    "record OperationContext:152",
+    "record CreateItemRequest:164",
+    "record EditItemRequest:179",
+    "record GoalRequest:187",
+    "record ShareDay:195",
+    "record ShareView:203",
+    "record AttentionRow:210",
+    "class AgentOperationService:217"
    ]
   },
   {
@@ -1256,6 +1273,16 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/AgentOperation/SchedulerItemFacts.cs",
+   "sha": "69f83fba3cad804b",
+   "lines": 158,
+   "symbols": [
+    "record SchedulerItemFactsView:14",
+    "interface ISchedulerItemFacts:24",
+    "class SchedulerItemFacts:36"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
    "sha": "0119e513065a74c9",
    "lines": 115,
@@ -1268,6 +1295,14 @@
     "class PublishDueCodes:65",
     "class SlotProposalCodes:97",
     "class Wc216P4Registration:104"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/AgentOperation/Wc217GRegistration.cs",
+   "sha": "31173ddb5f8f1cfe",
+   "lines": 23,
+   "symbols": [
+    "class Wc217GRegistration:11"
    ]
   },
   {
@@ -1432,6 +1467,132 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Booking/BookingContracts.cs",
+   "sha": "be4cf1a39089b440",
+   "lines": 235,
+   "symbols": [
+    "class BookingStates:11",
+    "class PaymentStatuses:27",
+    "class ProviderPaymentStatuses:52",
+    "class BookingCodes:63",
+    "class BookingOperations:78",
+    "record BookingHold:96",
+    "record BookingHoldRef:117",
+    "record ApprovedPrice:120",
+    "record ApprovedBookingTerms:123",
+    "record BookingRendering:140",
+    "record BookingExecutorResult:208"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "sha": "9e6abb3496e7e418",
+   "lines": 766,
+   "symbols": [
+    "class BookingExecutor:19"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingHoldStores.cs",
+   "sha": "ceac1e458606cca2",
+   "lines": 390,
+   "symbols": [
+    "class InMemoryBookingHoldStore:10",
+    "class PostgresBookingHoldStore:139"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingOptions.cs",
+   "sha": "c2328cdbfa1da398",
+   "lines": 92,
+   "symbols": [
+    "record BookingOptions:15",
+    "class PaymentGatewayModeException:40",
+    "class PaymentGatewayModeCheck:50",
+    "class BookingStartupCheck:80"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingPorts.cs",
+   "sha": "4628cebb1d3a206e",
+   "lines": 296,
+   "symbols": [
+    "record PaymentLinkRequest:12",
+    "record PaymentLinkResult:24",
+    "record PaymentStatusResult:33",
+    "class PaymentProviderRejectedException:41",
+    "class PaymentProviderTimeoutException:45",
+    "class PaymentProviderNotConfiguredException:47",
+    "interface IPaymentProviderClient:56",
+    "class UnconfiguredPaymentProviderClient:82",
+    "interface IBookingPaymentConnection:110",
+    "interface IApprovedBookingTermsReader:133",
+    "class UnconfiguredApprovedBookingTermsReader:143",
+    "class PaymentAccountStates:154",
+    "interface IPaymentAccountReadiness:164",
+    "class UnconfiguredPaymentAccountReadiness:174",
+    "class BookingNoticeKinds:185",
+    "record BookingNotice:193",
+    "interface IBookingOutboundQueue:207",
+    "class UnconfiguredBookingOutboundQueue:211",
+    "class BookingAlertCodes:217",
+    "record BookingAlert:226",
+    "interface IBookingOwnerAlerts:230",
+    "class UnconfiguredBookingOwnerAlerts:234",
+    "interface IPaymentWebhookVerifier:241",
+    "record PaymentEvent:247",
+    "interface IPaymentEventParser:255",
+    "interface IBookingHoldStore:263",
+    "record HoldInsertResult:294"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingReconciler.cs",
+   "sha": "4e89c440c55ab9e8",
+   "lines": 265,
+   "symbols": [
+    "class BookingReconciler:16",
+    "class BookingSweepWorker:234"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/BookingSettlement.cs",
+   "sha": "a572f6bbb75ecb05",
+   "lines": 141,
+   "symbols": [
+    "record PaymentObservation:7",
+    "class BookingSettlement:21"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/PaymentFamilyPreflight.cs",
+   "sha": "498770950cd84f38",
+   "lines": 112,
+   "symbols": [
+    "class PaymentFamilyPreflight:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/PaymentWebhookReceiver.cs",
+   "sha": "900009b357c5f0f2",
+   "lines": 213,
+   "symbols": [
+    "class WebhookStatuses:13",
+    "record WebhookOutcome:24",
+    "class ConfiguredPaymentWebhookVerifier:33",
+    "class NeutralPaymentEventParser:58",
+    "class PaymentWebhookReceiver:112"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Booking/Wc217CRegistration.cs",
+   "sha": "bf71a1dd7df66208",
+   "lines": 99,
+   "symbols": [
+    "class Wc217CRegistration:19"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/ChannelContinuityService.cs",
    "sha": "d73b597776d15c41",
    "lines": 782,
@@ -1492,16 +1653,16 @@
   },
   {
    "path": "src/business-platform/Services/Connections/RelationshipConnections.cs",
-   "sha": "828de960b22f7b20",
-   "lines": 122,
+   "sha": "dad344db0e449116",
+   "lines": 135,
    "symbols": [
-    "record ConnectionFactView:12",
-    "record RelationshipConnectionsResponse:23",
-    "interface IRelationshipTenantCheck:31",
-    "interface IRelationshipConnectionsGate:37",
-    "class WorkloadRelationshipConnectionsGate:46",
-    "class RelationshipConnectionsService:78",
-    "class EmploymentRelationshipTenantCheck:115"
+    "record ConnectionFactView:17",
+    "record RelationshipConnectionsResponse:36",
+    "interface IRelationshipTenantCheck:44",
+    "interface IRelationshipConnectionsGate:50",
+    "class WorkloadRelationshipConnectionsGate:59",
+    "class RelationshipConnectionsService:91",
+    "class EmploymentRelationshipTenantCheck:128"
    ]
   },
   {
@@ -2241,6 +2402,152 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Google/GbpContracts.cs",
+   "sha": "d22997cd05cc0ed9",
+   "lines": 376,
+   "symbols": [
+    "enum GoogleClientFailure:11",
+    "class GoogleClientException:31",
+    "record GoogleCallContext:41",
+    "record GbpMedia:42",
+    "record GbpPostContent:44",
+    "record GbpWriteReceipt:48",
+    "record GbpPostReadback:51",
+    "record GbpFieldReadback:57",
+    "record GbpReviewReadback:58",
+    "interface IGoogleBusinessReader:62",
+    "interface IGoogleBusinessClient:95",
+    "class UnconfiguredGoogleBusinessClient:123",
+    "class GbpProfileFields:177",
+    "class GbpOperations:184",
+    "class GbpDigests:198",
+    "record GbpParsedRequest:221",
+    "class GbpRenderingParser:239"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GbpExecutor.cs",
+   "sha": "18209ad79efd5f0f",
+   "lines": 527,
+   "symbols": [
+    "record GbpExecuteCommand:12",
+    "class GbpExecutor:18"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "sha": "2874c2c950f7d58f",
+   "lines": 95,
+   "symbols": [
+    "class GbpFamilyPreflight:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GbpReconciler.cs",
+   "sha": "85c7a92797dc220a",
+   "lines": 106,
+   "symbols": [
+    "class GbpReconciler:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GbpSupport.cs",
+   "sha": "4457550a577ef83f",
+   "lines": 219,
+   "symbols": [
+    "record GbpOwnerActs:13",
+    "interface IGbpOwnerActs:21",
+    "class DenyAllGbpOwnerActs:28",
+    "record GbpBeforeValueNotice:38",
+    "interface IGbpOwnerNotifier:47",
+    "class LoggingGbpOwnerNotifier:59",
+    "interface IGbpDelay:85",
+    "class TimeProviderGbpDelay:90",
+    "class GbpWritePacer:100",
+    "record GoogleDerivedRecord:126",
+    "interface IGoogleDerivedStore:135",
+    "class InMemoryGoogleDerivedStore:151",
+    "record GbpStepHint:197"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleConnectionService.cs",
+   "sha": "3bcef8714efe454c",
+   "lines": 480,
+   "symbols": [
+    "enum GoogleCheckOutcome:13",
+    "interface IGoogleConnectionService:23",
+    "class GoogleConnectionService:58"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleConnectionStore.cs",
+   "sha": "53929322bc03b685",
+   "lines": 145,
+   "symbols": [
+    "record GoogleConnectionRecord:12",
+    "record GoogleOAuthState:30",
+    "interface IGoogleConnectionStore:38",
+    "class InMemoryGoogleConnectionStore:69"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleContracts.cs",
+   "sha": "e51e4902b8eff5f7",
+   "lines": 165,
+   "symbols": [
+    "class GoogleScopeGroups:13",
+    "class GoogleReviewStatuses:45",
+    "class GoogleApiAccess:64",
+    "class GoogleReadinessStates:73",
+    "class GoogleCodes:82",
+    "class GoogleDerived:98",
+    "record GoogleLocationRef:105",
+    "record GoogleLocationInput:108",
+    "record GoogleConnectionFacts:114",
+    "interface IGoogleProfileConnection:136",
+    "record GoogleReadiness:146",
+    "class GoogleReadinessEvaluator:149"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleFactViews.cs",
+   "sha": "46ac3daa2820489a",
+   "lines": 31,
+   "symbols": [
+    "record GoogleLocationView:9",
+    "class GoogleFactViews:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleOAuth.cs",
+   "sha": "527fb18bd6a70b7e",
+   "lines": 84,
+   "symbols": [
+    "enum GoogleOAuthFailure:5",
+    "class GoogleOAuthException:22",
+    "record GoogleGrant:29",
+    "interface IGoogleOAuthClient:43",
+    "class UnconfiguredGoogleOAuthClient:64"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/GoogleOptions.cs",
+   "sha": "b3ae9d0ea65dc122",
+   "lines": 119,
+   "symbols": [
+    "record GoogleOptions:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Google/Wc217BRegistration.cs",
+   "sha": "bd76e004fdf0cfb0",
+   "lines": 50,
+   "symbols": [
+    "class Wc217BRegistration:8"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/HireQuoteService.cs",
    "sha": "85173aeb0dce1afa",
    "lines": 146,
@@ -2521,26 +2828,29 @@
   },
   {
    "path": "src/business-platform/Services/MetaGraphClient.cs",
-   "sha": "21c73be5dccf4e8c",
-   "lines": 504,
+   "sha": "f114756d69ba3468",
+   "lines": 744,
    "symbols": [
-    "class MetaConnectionOptions:11",
-    "record MetaPage:93",
-    "enum MetaGraphFailure:98",
-    "class MetaGraphException:115",
-    "record MetaPost:122",
-    "interface IMetaGraphClient:130",
-    "class MetaGraphClient:176"
+    "class MetaConnectionOptions:12",
+    "record MetaPage:94",
+    "enum MetaGraphFailure:99",
+    "class MetaGraphException:128",
+    "record MetaPost:137",
+    "interface IMetaGraphClient:145",
+    "record GraphContainerSpec:225",
+    "record GraphContainerState:233",
+    "record GraphMediaDetail:234",
+    "class MetaGraphClient:246"
    ]
   },
   {
    "path": "src/business-platform/Services/MetaSocialAdapter.cs",
-   "sha": "fa8b387eecf52db1",
-   "lines": 149,
+   "sha": "73e626e5d5f8635c",
+   "lines": 262,
    "symbols": [
-    "class MetaSocialAdapter:10",
-    "class FacebookAdapter:58",
-    "class InstagramAdapter:118"
+    "class MetaSocialAdapter:13",
+    "class FacebookAdapter:61",
+    "class InstagramAdapter:121"
    ]
   },
   {
@@ -3275,6 +3585,202 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Publication/MediaDeliveryUrlService.cs",
+   "sha": "dfd6d3e2ce5929d0",
+   "lines": 210,
+   "symbols": [
+    "record ApprovedAssetFacts:11",
+    "interface IApprovedAssetSource:14",
+    "class UnconfiguredApprovedAssetSource:25",
+    "record MediaDeliveryOptions:36",
+    "class MediaDeliveryRefusedException:52",
+    "record IssuedMediaUrl:57",
+    "record ResolvedMediaAsset:65",
+    "interface IMediaDeliveryUrlService:71",
+    "class MediaDeliveryUrlService:92"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/MetaPublishCustody.cs",
+   "sha": "38718aee416913f6",
+   "lines": 355,
+   "symbols": [
+    "class ProviderCustodyMetaPublishConnection:17"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/MetaPublishFamilyPreflight.cs",
+   "sha": "d19c294e5066bb38",
+   "lines": 52,
+   "symbols": [
+    "class MetaPublishFamilyPreflight:11"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/MetaPublishPorts.cs",
+   "sha": "eedff63ad0b1b4d9",
+   "lines": 308,
+   "symbols": [
+    "class MetaReadinessStates:8",
+    "record MetaPublishReadiness:18",
+    "record MetaContainerSpec:19",
+    "class MetaContainerStatusCodes:26",
+    "record MetaContainerStatus:35",
+    "record MetaPublishedMedia:37",
+    "enum MetaPublishFailure:44",
+    "class MetaPublishException:58",
+    "interface IMetaPublishConnection:71",
+    "record RenderingAsset:113",
+    "record InstagramRendering:124",
+    "record CapabilityRuleSet:197",
+    "interface ICapabilityRuleSource:239",
+    "class SeedCapabilityRuleSource:244",
+    "class InstagramRenderingValidator:251"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PreflightChain.cs",
+   "sha": "ee8af0e784f00643",
+   "lines": 290,
+   "symbols": [
+    "class PreflightScratch:10",
+    "interface IPreflightCheck:16",
+    "class PreflightChain:31",
+    "class ApprovalEvidenceCheck:92",
+    "class PolicyVerdictCheck:150",
+    "class CostReservationCheck:164",
+    "class FamilyPreflights:178",
+    "class ConnectionReadinessCheck:189",
+    "class TargetAndAuthorityCheck:209",
+    "class StopCheck:236",
+    "class IdempotencyCheck:266"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PublicationAdapters.cs",
+   "sha": "154ab70a719dd859",
+   "lines": 338,
+   "symbols": [
+    "class OperationApprovalReader:16",
+    "class PolicyRecheckPort:43",
+    "class NoCostReservation:90",
+    "class OperationPublishAuthorityReader:102",
+    "class ApprovalScopeTargetReader:116",
+    "class KillSwitchStopReader:164",
+    "class UnreadableStopReader:206",
+    "class OperationItemSettler:218",
+    "class RealWorkPublicationTimeline:279"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PublicationContracts.cs",
+   "sha": "3aadebbb742054ec",
+   "lines": 246,
+   "symbols": [
+    "class EffectClasses:10",
+    "class ExecutorOperations:25",
+    "class SandboxFamilies:58",
+    "class SandboxTargetKinds:67",
+    "record SandboxVerdict:74",
+    "interface ISandboxGuard:81",
+    "class PublicationStates:92",
+    "class PublicationCodes:110",
+    "record ExecutorRequest:141",
+    "record ExecutorReceipt:159",
+    "record PreflightResult:167",
+    "interface IExecutorPreflight:181",
+    "interface IFamilyPreflight:187",
+    "record PublicationIntent:197",
+    "class IdempotencyConflictException:215",
+    "interface IPublicationIntentStore:225"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PublicationIntentStores.cs",
+   "sha": "1c3c004a5ffcbbe9",
+   "lines": 344,
+   "symbols": [
+    "record PublicationEvent:9",
+    "class InMemoryPublicationIntentStore:16",
+    "class PostgresPublicationIntentStore:132"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PublicationPorts.cs",
+   "sha": "f0a714413da065ec",
+   "lines": 236,
+   "symbols": [
+    "record ExecutorClearance:13",
+    "record PreflightOutcome:16",
+    "interface IClearingPreflight:19",
+    "record PublicationApprovalFacts:25",
+    "interface IPublicationApprovalReader:31",
+    "interface IPublicationPolicyPort:44",
+    "interface ICostReservationPort:50",
+    "interface IPublishAuthorityReader:56",
+    "interface IScopeTargetReader:62",
+    "record PublicationStopState:68",
+    "interface IPublicationStopReader:78",
+    "record PublicationSettlement:91",
+    "interface IPublicationItemSettler:100",
+    "record PublicationTimelineEntry:107",
+    "interface IPublicationTimeline:119",
+    "class NoPublicationTimeline:126",
+    "class PublicationItemStates:133",
+    "class MetaPublishCodes:162",
+    "record PublicationOptions:177",
+    "record PublicationTiming:186",
+    "record PublicationCommand:202",
+    "record PublicationOutcome:217",
+    "interface IPublicationService:226"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/PublicationService.cs",
+   "sha": "f1c0aff8d48cddb3",
+   "lines": 856,
+   "symbols": [
+    "record PublicationContext:11",
+    "record MetaPublishStep:18",
+    "class PublicationOwnerMessages:53",
+    "class PublicationService:84"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/ReconciliationWorker.cs",
+   "sha": "a63917dca640e021",
+   "lines": 314,
+   "symbols": [
+    "class PublicationReconciler:14",
+    "class ReconciliationWorker:278"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/SandboxGuard.cs",
+   "sha": "c1cb3125a1f3ed45",
+   "lines": 156,
+   "symbols": [
+    "record MetaSandboxSettings:11",
+    "interface IMetaSandboxSettings:12",
+    "class AgentOperationMetaSandboxSettings:19",
+    "interface ISandboxAllowLists:30",
+    "class ConfigurationSandboxAllowLists:39",
+    "interface ISandboxLiftPrerequisites:80",
+    "class ClosedSandboxLift:84",
+    "class SandboxGuard:95"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/Wc217ARegistration.cs",
+   "sha": "5961beff6e96ca99",
+   "lines": 204,
+   "symbols": [
+    "class UnreadableMetaSandboxSettings:17",
+    "class UnconfiguredPolicyPort:26",
+    "class Wc217ARegistration:37"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/ReadinessPlainWords.cs",
    "sha": "cf1d4c47eae7279c",
    "lines": 175,
@@ -3362,19 +3868,19 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
-   "sha": "b4b785e58cda2ec4",
-   "lines": 256,
+   "sha": "575ab4410046beab",
+   "lines": 324,
    "symbols": [
     "record ApprovedArtifactLink:9",
     "interface IApprovedArtifactLinks:16",
     "interface IApprovalWindows:28",
-    "record PublishGuardVerdict:32",
-    "interface IPublishEvidenceGuard:34",
-    "class PublishGuardReasons:72",
-    "class PublishGuardActions:84",
-    "class PublishGuardCodes:92",
-    "record PublishGuardOptions:100",
-    "class PublishEvidenceGuard:111"
+    "record PublishGuardVerdict:34",
+    "interface IPublishEvidenceGuard:35",
+    "class PublishGuardReasons:87",
+    "class PublishGuardActions:100",
+    "class PublishGuardCodes:108",
+    "record PublishGuardOptions:116",
+    "class PublishEvidenceGuard:127"
    ]
   },
   {
@@ -3502,13 +4008,13 @@
   },
   {
    "path": "src/business-platform/Services/RelationshipConstitutionalGateway.cs",
-   "sha": "583fbbc0010f763e",
-   "lines": 339,
+   "sha": "1728a05195875c2c",
+   "lines": 427,
    "symbols": [
     "interface IRelationshipConstitutionalGateway:12",
-    "class ConstitutionalActionDeniedException:65",
-    "interface IReplyEvidenceGateway:69",
-    "class RelationshipConstitutionalGateway:81"
+    "class ConstitutionalActionDeniedException:86",
+    "interface IReplyEvidenceGateway:90",
+    "class RelationshipConstitutionalGateway:102"
    ]
   },
   {
@@ -4797,6 +5303,75 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Booking/BookingBranchTests.cs",
+   "sha": "23641cc528f50323",
+   "lines": 1153,
+   "symbols": [
+    "class PassPreflight:11",
+    "class ClearanceStub:17",
+    "class ThrowingTerms:29",
+    "class ThrowingOutbound:40",
+    "class ThrowingReadiness:46",
+    "class ThrowingVerifier:57",
+    "class FlakyHoldStore:65",
+    "class ThrowingIntents:95",
+    "class BookingBranchTests:122"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Booking/BookingExecutorTests.cs",
+   "sha": "99cc87acae40501c",
+   "lines": 595,
+   "symbols": [
+    "class BookingExecutorTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Booking/BookingKit.cs",
+   "sha": "ab396a0f77793b8e",
+   "lines": 624,
+   "symbols": [
+    "class BookingClock:12",
+    "class FakeIntents:21",
+    "class FakeGuard:111",
+    "class FakeReadiness:139",
+    "class FakePayments:155",
+    "class FakeTerms:239",
+    "class FakeOutbound:254",
+    "class FakeAlerts:270",
+    "class FakeChain:283",
+    "class CollectingLogger:336",
+    "class BookingRig:356",
+    "class AcceptingVerifier:606",
+    "class SpyParser:611"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Booking/BookingPostgresTests.cs",
+   "sha": "dbfcc842306f07eb",
+   "lines": 563,
+   "symbols": [
+    "class Wc217BookingDatabase:14",
+    "class BookingPostgresTests:95"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Booking/BookingSafetyTests.cs",
+   "sha": "3ec237a6e3e7b3ba",
+   "lines": 296,
+   "symbols": [
+    "class BookingSafetyTests:18"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Booking/BookingWebhookTests.cs",
+   "sha": "d974b74c1a1a5453",
+   "lines": 439,
+   "symbols": [
+    "class BookingWebhookTests:17"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/ChannelContinuityServiceTests.cs",
    "sha": "83de1673b30ce333",
    "lines": 369,
@@ -5699,6 +6274,54 @@
    "lines": 656,
    "symbols": [
     "class GeneratedEmploymentCommandOwnerGatewayTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Google/GbpExecutorContractTests.cs",
+   "sha": "26a841bb11d21f5b",
+   "lines": 486,
+   "symbols": [
+    "class GbpExecutorContractTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs",
+   "sha": "14f7038a6b7af928",
+   "lines": 290,
+   "symbols": [
+    "class GbpFamilyPreflightTests:12",
+    "class GbpReconcilerTests:194"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Google/GoogleConnectionTests.cs",
+   "sha": "229b3d70cbef9cd6",
+   "lines": 427,
+   "symbols": [
+    "class GoogleConnectionServiceTests:18"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Google/GoogleFakes.cs",
+   "sha": "c948a89b0046b24e",
+   "lines": 669,
+   "symbols": [
+    "class GoogleTestClock:12",
+    "class GoogleTestVault:21",
+    "class GoogleTestResolver:45",
+    "class GoogleTestOAuth:56",
+    "class CapturingLogger:97",
+    "class GoogleConnectionHarness:115",
+    "class FakeIntentStore:179",
+    "class FakeGuard:251",
+    "class FakeProfileConnection:276",
+    "class FakeActs:291",
+    "class FakeNotifier:309",
+    "class FakeDelay:341",
+    "class FakeChain:354",
+    "class FakeGoogleClient:369",
+    "class GbpTestData:508",
+    "class GbpHarness:609"
    ]
   },
   {
@@ -6619,6 +7242,144 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Publication/ApprovedArtifactLinksTests.cs",
+   "sha": "c283fe68f49f3603",
+   "lines": 195,
+   "symbols": [
+    "class ApprovalLinksDatabase:10",
+    "class ApprovedArtifactLinksTests:50"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/MediaDeliveryUrlServiceTests.cs",
+   "sha": "a598a525be1917bc",
+   "lines": 199,
+   "symbols": [
+    "class MediaDeliveryUrlServiceTests:10"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/MetaGraphPublishTests.cs",
+   "sha": "a8dd8138ffad0935",
+   "lines": 364,
+   "symbols": [
+    "class MetaGraphPublishTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/MetaPublishCustodyTests.cs",
+   "sha": "9b4785270469e27d",
+   "lines": 430,
+   "symbols": [
+    "class MetaPublishCustodyTests:17"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "sha": "a8117ab361cf9116",
+   "lines": 366,
+   "symbols": [
+    "class PreflightChainTests:9"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationAdaptersTests.cs",
+   "sha": "b2b713f838228581",
+   "lines": 626,
+   "symbols": [
+    "class PublicationAdaptersTests:25"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationAgentOperationTests.cs",
+   "sha": "b3926753cb2d45e8",
+   "lines": 391,
+   "symbols": [
+    "class PublicationAgentOperationTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationContractTests.cs",
+   "sha": "2a57775ea4915cb4",
+   "lines": 350,
+   "symbols": [
+    "class PublicationContractTests:17"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationKit.cs",
+   "sha": "fd8e8be28322218d",
+   "lines": 491,
+   "symbols": [
+    "class PublicationKit:10",
+    "class FakeApprovals:78",
+    "class FakeGuard:94",
+    "class FakeMeta:124",
+    "class FakeMedia:247",
+    "class FakeStop:273",
+    "class FakeAuthority:293",
+    "class FakeScope:306",
+    "class FakePolicy:317",
+    "class FakeCost:330",
+    "class FakeSettler:339",
+    "class RecordingTimeline:350",
+    "class FakeMetaSandbox:361",
+    "class LoggingSandbox:373",
+    "class PublicationRig:389",
+    "class NoAllowLists:478",
+    "class FixedClock:485"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationPostgresTests.cs",
+   "sha": "c7258ab4e3c1d828",
+   "lines": 215,
+   "symbols": [
+    "class Wc217PublicationDatabase:13",
+    "class PublicationPostgresTests:63"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationReplayTests.cs",
+   "sha": "520922b00b512ec6",
+   "lines": 138,
+   "symbols": [
+    "class PublicationReplayTests:17"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationServiceResumeTests.cs",
+   "sha": "a822c0e489a0d903",
+   "lines": 411,
+   "symbols": [
+    "class PublicationServiceResumeTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/PublicationServiceTests.cs",
+   "sha": "8d9571f39ca5fa89",
+   "lines": 483,
+   "symbols": [
+    "class PublicationServiceTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/ReconciliationWorkerTests.cs",
+   "sha": "3bda15399935fcc8",
+   "lines": 280,
+   "symbols": [
+    "class ReconciliationWorkerTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Publication/SandboxGuardTests.cs",
+   "sha": "a6d79e4af88a2ca0",
+   "lines": 327,
+   "symbols": [
+    "class SandboxGuardTests:12"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/ReadinessPlainWordsTests.cs",
    "sha": "c6b353b2e360193c",
    "lines": 52,
@@ -7225,6 +7986,22 @@
    "lines": 29,
    "symbols": [
     "class Wc216TimelineReasonsTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc217SchedulerInternalControllerTests.cs",
+   "sha": "6c485dd207c0b85b",
+   "lines": 733,
+   "symbols": [
+    "class Wc217SchedulerInternalControllerTests:26"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc217SchedulerItemFactsTests.cs",
+   "sha": "e5c6a3001a9056ad",
+   "lines": 246,
+   "symbols": [
+    "class Wc217SchedulerItemFactsTests:14"
    ]
   },
   {

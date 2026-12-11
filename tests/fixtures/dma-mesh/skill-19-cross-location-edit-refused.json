@@ -1,0 +1,23 @@
+{
+  "scenario": "Skill 19 guard: a request names a location outside the approved set; it is refused through LocationBinding.require_action and nothing is proposed or read",
+  "skillId": "MULTI_LOCATION_OPERATIONS",
+  "operation": "BUILD_LOCATION_SCORECARD",
+  "payload": {
+    "language": "en",
+    "domain": "beauty_artist",
+    "accountRef": "acct_rupali",
+    "requestedLocations": ["loc_a", "loc_x"],
+    "locationBinding": {
+      "hierarchyVersion": "h1",
+      "approvedLocations": ["loc_a", "loc_b", "loc_c"],
+      "stoppedLocations": [],
+      "accountByLocation": { "loc_a": "acct_rupali", "loc_b": "acct_rupali", "loc_c": "acct_rupali" }
+    },
+    "locations": [
+      { "locationRef": "loc_a", "placeRef": "place_a" },
+      { "locationRef": "loc_b", "placeRef": "place_b" },
+      { "locationRef": "loc_c", "placeRef": "place_c" }
+    ]
+  },
+  "toolResults": {}
+}

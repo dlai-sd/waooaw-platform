@@ -1,5 +1,6 @@
 // Implements: work-contracts/WC-149-paid-provider-consumption-and-customer-account-connection.md WC149-R008, WC149-R009
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R005, WC213-R007, WC213-R026
+// Implements: work-contracts/WC-217-publishing-hands-and-skills.md WC217-R005, WC217-R013, WC217-R021, WC217-R022 (Instagram container, status and publish; Graph version still from settings)
 // Constitutional basis: C-023, C-059, C-063, C-083, C-084
 
 using System.Net.Http.Headers;
@@ -109,13 +110,27 @@ public enum MetaGraphFailure
 
     /// <summary>The Page has no linked Instagram business account.</summary>
     NoInstagramAccount,
+
+    /// <summary>Graph refused the content or the media itself (WC-217): the reason goes back for a rewrite, nothing was posted.</summary>
+    ContentRejected,
+
+    /// <summary>Graph refused the account as unable to publish, for example a missing Page Publishing Authorization (WC-217).</summary>
+    AccountUnsupported,
+
+    /// <summary>Graph refused for a rate or publishing limit (WC-217).</summary>
+    RateLimited,
 }
 
-/// <summary>A Graph failure. The message is fixed text: Graph error bodies are never copied into it.</summary>
-public sealed class MetaGraphException(MetaGraphFailure failure)
+/// <summary>
+/// A Graph failure. The message is fixed text: Graph error bodies are never copied into it. <see cref="Subcode"/> is Graph's numeric
+/// error subcode when it gave one, kept so a caller can tell one refusal from another without the body.
+/// </summary>
+public sealed class MetaGraphException(MetaGraphFailure failure, int? subcode = null)
     : Exception($"Graph API call failed: {failure}")
 {
     public MetaGraphFailure Failure { get; } = failure;
+
+    public int? Subcode { get; } = subcode;
 }
 
 /// <summary>A Page post or Instagram media item with the counts Graph gives. A count Graph does not return is null.</summary>
@@ -167,7 +182,62 @@ public interface IMetaGraphClient
         string message,
         CancellationToken ct
     );
+
+    // WC-217 (Instagram publishing). Defaults refuse, so an implementer that does not publish media stays valid and fails closed.
+
+    /// <summary>The Instagram business account id linked to the Page.</summary>
+    Task<string> ResolveInstagramAccountAsync(
+        string pageId,
+        string pageToken,
+        CancellationToken ct
+    ) => Task.FromException<string>(new MetaGraphException(MetaGraphFailure.Rejected));
+
+    /// <summary>Creates one media container; returns its id. Nothing is public until the container is published.</summary>
+    Task<string> CreateInstagramContainerAsync(
+        string instagramUserId,
+        string pageToken,
+        GraphContainerSpec spec,
+        CancellationToken ct
+    ) => Task.FromException<string>(new MetaGraphException(MetaGraphFailure.Rejected));
+
+    Task<GraphContainerState> GetContainerStatusAsync(
+        string containerId,
+        string pageToken,
+        CancellationToken ct
+    ) => Task.FromException<GraphContainerState>(new MetaGraphException(MetaGraphFailure.Rejected));
+
+    /// <summary>Publishes a finished container; returns the media id only (the permalink needs a follow-up read).</summary>
+    Task<string> PublishInstagramContainerAsync(
+        string instagramUserId,
+        string pageToken,
+        string containerId,
+        CancellationToken ct
+    ) => Task.FromException<string>(new MetaGraphException(MetaGraphFailure.Rejected));
+
+    Task<GraphMediaDetail> ReadInstagramMediaDetailAsync(
+        string mediaId,
+        string pageToken,
+        CancellationToken ct
+    ) => Task.FromException<GraphMediaDetail>(new MetaGraphException(MetaGraphFailure.Rejected));
 }
+
+/// <summary><c>MediaKind</c> is <c>IMAGE</c> or <c>REEL</c>; <c>MediaUrl</c> is the platform's HTTPS delivery URL for the one approved asset.</summary>
+public sealed record GraphContainerSpec(
+    string MediaKind,
+    string MediaUrl,
+    string Caption,
+    bool IsAiGenerated
+);
+
+/// <summary><c>Code</c> is <c>IN_PROGRESS</c>, <c>FINISHED</c>, <c>ERROR</c>, <c>EXPIRED</c> or <c>PUBLISHED</c>; <c>Subcode</c> is Graph's error subcode for <c>ERROR</c>.</summary>
+public sealed record GraphContainerState(string Code, int? Subcode);
+
+public sealed record GraphMediaDetail(
+    string Id,
+    string? Permalink,
+    DateTimeOffset? Timestamp,
+    string? ConfigIssue
+);
 
 /// <summary>
 /// Calls the Graph API over HTTPS on graph.facebook.com only. Secrets and tokens travel in POST bodies or the
@@ -177,9 +247,13 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
     : IMetaGraphClient
 {
     private const int MaximumResponseBytes = 262_144;
+    private const int MaximumCaptionCharacters = 2200;
 
     [GeneratedRegex("^[0-9]{1,40}$")]
     private static partial Regex IdPattern();
+
+    [GeneratedRegex("[0-9]{7}")]
+    private static partial Regex SubcodePattern();
 
     public async Task<string> ExchangeCodeAsync(
         string appId,
@@ -405,12 +479,158 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
             : throw new MetaGraphException(MetaGraphFailure.Rejected);
     }
 
+    public async Task<string> ResolveInstagramAccountAsync(
+        string pageId,
+        string pageToken,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(pageId))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        using var page = await SendAsync(
+            HttpMethod.Get,
+            $"{pageId}?fields=instagram_business_account",
+            pageToken,
+            null,
+            ct,
+            true
+        );
+        var instagramId = page.RootElement.TryGetProperty(
+            "instagram_business_account",
+            out var account
+        )
+            ? Text(account, "id")
+            : null;
+        return instagramId is not null && IdPattern().IsMatch(instagramId)
+            ? instagramId
+            : throw new MetaGraphException(MetaGraphFailure.NoInstagramAccount);
+    }
+
+    public async Task<string> CreateInstagramContainerAsync(
+        string instagramUserId,
+        string pageToken,
+        GraphContainerSpec spec,
+        CancellationToken ct
+    )
+    {
+        if (
+            !IdPattern().IsMatch(instagramUserId)
+            || spec.MediaKind is not ("IMAGE" or "REEL")
+            || !Uri.TryCreate(spec.MediaUrl, UriKind.Absolute, out var media)
+            || media.Scheme != Uri.UriSchemeHttps
+            || !string.IsNullOrEmpty(media.UserInfo)
+            || spec.Caption.Length > MaximumCaptionCharacters
+        )
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        var form = new Dictionary<string, string>
+        {
+            [spec.MediaKind == "REEL" ? "video_url" : "image_url"] = media.ToString(),
+            ["caption"] = spec.Caption,
+        };
+        if (spec.MediaKind == "REEL")
+            form["media_type"] = "REELS";
+        if (spec.IsAiGenerated)
+            form["is_ai_generated"] = "true";
+        using var document = await SendAsync(
+            HttpMethod.Post,
+            $"{instagramUserId}/media",
+            pageToken,
+            form,
+            ct,
+            true
+        );
+        return Text(document.RootElement, "id") is { } id && IdPattern().IsMatch(id)
+            ? id
+            : throw new MetaGraphException(MetaGraphFailure.Rejected);
+    }
+
+    public async Task<GraphContainerState> GetContainerStatusAsync(
+        string containerId,
+        string pageToken,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(containerId))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        using var document = await SendAsync(
+            HttpMethod.Get,
+            $"{containerId}?fields=status_code,status",
+            pageToken,
+            null,
+            ct,
+            true
+        );
+        var code = Text(document.RootElement, "status_code");
+        if (code is not ("IN_PROGRESS" or "FINISHED" or "ERROR" or "EXPIRED" or "PUBLISHED"))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        int? subcode = null;
+        if (
+            code == "ERROR"
+            && Text(document.RootElement, "status") is { } detail
+            && SubcodePattern().Match(detail) is { Success: true } found
+        )
+            subcode = int.Parse(found.Value, System.Globalization.CultureInfo.InvariantCulture);
+        return new GraphContainerState(code, subcode);
+    }
+
+    public async Task<string> PublishInstagramContainerAsync(
+        string instagramUserId,
+        string pageToken,
+        string containerId,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(instagramUserId) || !IdPattern().IsMatch(containerId))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        using var document = await SendAsync(
+            HttpMethod.Post,
+            $"{instagramUserId}/media_publish",
+            pageToken,
+            new Dictionary<string, string> { ["creation_id"] = containerId },
+            ct,
+            true
+        );
+        return Text(document.RootElement, "id") is { } id && IdPattern().IsMatch(id)
+            ? id
+            : throw new MetaGraphException(MetaGraphFailure.Rejected);
+    }
+
+    public async Task<GraphMediaDetail> ReadInstagramMediaDetailAsync(
+        string mediaId,
+        string pageToken,
+        CancellationToken ct
+    )
+    {
+        if (!IdPattern().IsMatch(mediaId))
+            throw new MetaGraphException(MetaGraphFailure.Rejected);
+        using var document = await SendAsync(
+            HttpMethod.Get,
+            $"{mediaId}?fields=id,permalink,timestamp",
+            pageToken,
+            null,
+            ct,
+            true
+        );
+        var issue = Text(document.RootElement, "config_issue");
+        return new GraphMediaDetail(
+            mediaId,
+            Text(document.RootElement, "permalink") is { Length: > 0 and <= 512 } link
+            && Uri.TryCreate(link, UriKind.Absolute, out var permalink)
+            && permalink.Scheme == Uri.UriSchemeHttps
+                ? link
+                : null,
+            Time(Text(document.RootElement, "timestamp")),
+            (issue is "CAPTION_NOT_ATTACHED" or "USER_TAGGING_FAILURE") ? issue : null
+        );
+    }
+
     private async Task<JsonDocument> SendAsync(
         HttpMethod method,
         string path,
         string? bearer,
         Dictionary<string, string>? form,
-        CancellationToken ct
+        CancellationToken ct,
+        bool mediaErrors = false
     )
     {
         if (!MetaConnectionOptions.IsWellFormedVersion(options.GraphVersion))
@@ -444,7 +664,10 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
                     ? document
                     : throw new MetaGraphException(MetaGraphFailure.Rejected);
             using (document)
-                throw new MetaGraphException(Classify((int)response.StatusCode, document));
+            {
+                var (failure, subcode) = Classify((int)response.StatusCode, document, mediaErrors);
+                throw new MetaGraphException(failure, subcode);
+            }
         }
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException or IOException)
@@ -453,25 +676,43 @@ public sealed partial class MetaGraphClient(HttpClient http, MetaConnectionOptio
         }
     }
 
-    private static MetaGraphFailure Classify(int status, JsonDocument? document)
+    // The text path keeps its original classification exactly. Only the Instagram media calls (mediaErrors) read Graph's own codes first,
+    // because Instagram media errors arrive as OAuthException. The code sets are seed data read from Meta's error reference and are
+    // confirmed on the Demo tester app (WC217-R022).
+    private static (MetaGraphFailure Failure, int? Subcode) Classify(
+        int status,
+        JsonDocument? document,
+        bool mediaErrors
+    )
     {
         if (status >= 500)
-            return MetaGraphFailure.Unavailable;
+            return (MetaGraphFailure.Unavailable, null);
+        int? subcode = null;
         if (
-            document?.RootElement.ValueKind == JsonValueKind.Object
+            document is not null
+            && document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("error", out var error)
             && error.ValueKind == JsonValueKind.Object
         )
         {
-            var isCode190 =
-                error.TryGetProperty("code", out var code)
-                && code.ValueKind == JsonValueKind.Number
-                && code.TryGetInt32(out var number)
-                && number == 190;
-            if (isCode190 || Text(error, "type") == "OAuthException")
-                return MetaGraphFailure.AuthRejected;
+            var code = Count(error, "code");
+            var detail = Count(error, "error_subcode");
+            subcode = (int?)detail;
+            if (code == 190)
+                return (MetaGraphFailure.AuthRejected, subcode);
+            if (mediaErrors)
+            {
+                if (code is 4 or 17 or 32 or 613 || detail == 2207042)
+                    return (MetaGraphFailure.RateLimited, subcode);
+                if (code is 9004 or 36000 or 36003 || detail is >= 2207001 and <= 2207099)
+                    return (MetaGraphFailure.ContentRejected, subcode);
+                if (code is 10 or 200)
+                    return (MetaGraphFailure.AccountUnsupported, subcode);
+            }
+            if (Text(error, "type") == "OAuthException")
+                return (MetaGraphFailure.AuthRejected, subcode);
         }
-        return status is 401 ? MetaGraphFailure.AuthRejected : MetaGraphFailure.Rejected;
+        return (status is 401 ? MetaGraphFailure.AuthRejected : MetaGraphFailure.Rejected, subcode);
     }
 
     private static async Task<byte[]> ReadAsync(HttpResponseMessage response, CancellationToken ct)

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCATION_FACT_LABEL: payload of the PROFILE_LABEL of CHECK_LOCATION_FACTS. One fact of one location, exactly as the owner said it; never inferred and never taken from a public value.",
+  "type": "object",
+  "required": ["type", "locationRef", "field", "value", "provenance", "observedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LOCATION_FACT_LABEL" },
+    "locationRef": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "field": { "enum": ["name", "address", "phone", "hours", "category", "services", "website"] },
+    "value": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "provenance": { "const": "OWNER_SAID" },
+    "observedAt": { "type": "string", "minLength": 1 }
+  }
+}

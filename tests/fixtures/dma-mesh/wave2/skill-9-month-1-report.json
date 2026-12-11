@@ -1,0 +1,69 @@
+{
+  "scenario": "Skill 9 month 1: the first report from the owner's counts and one public Google read; sourced share, a rating row, confidence on every row, one finding with its prediction before it; reach is not observable yet",
+  "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+  "operation": "BUILD_PERFORMANCE_REPORT",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "cadence": "MONTHLY",
+    "period": "2026-11",
+    "asOf": "2026-12-01",
+    "relationshipRef": "rel_rupali",
+    "observations": [
+      { "source": "google.place_public", "target": { "place": "place:rupali-studio" }, "question": "rating_and_reviews" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_enq_ig", "key": "enquiries_count", "value": "8", "source": "instagram", "window": "2026-11", "provenance": "OWNER_SAID", "observedAt": "2026-11-28" },
+          { "id": "fact_enq_walk", "key": "enquiries_count", "value": 5, "source": "walk_in", "window": "2026-11", "provenance": "OWNER_SAID", "observedAt": "2026-11-28" },
+          { "id": "fact_enq_unk", "key": "enquiries_count", "value": 3, "window": "2026-11", "provenance": "OWNER_SAID", "observedAt": "2026-11-28" },
+          { "id": "fact_book_ig", "key": "bookings_count", "value": 4, "source": "instagram", "window": "2026-11", "provenance": "OWNER_SAID", "observedAt": "2026-11-28" }
+        ],
+        "connections": [
+          { "id": "conn_ig", "channel": "instagram", "state": "connected" }
+        ]
+      }
+    },
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-01T10:00:00Z",
+        "facts": [
+          { "key": "rating", "value": 4.4, "evidence": "obs:place-rupali#rating" },
+          { "key": "review_count", "value": 52, "evidence": "obs:place-rupali#review_count" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": {
+            "title": "Ask every booking where they heard of you",
+            "body": "Three of sixteen enquiries have no source, so the next report can say more if each booking is asked.",
+            "ownerAction": "Ask one question when you confirm a booking.",
+            "targetSkill": "REVENUE_ATTRIBUTION",
+            "evidenceIds": ["fact_enq_unk", "fact_enq_ig"]
+          },
+          "prediction": {
+            "metric": "sourced_enquiry_share",
+            "low": 80,
+            "high": 92,
+            "unit": "percent",
+            "confidence": "medium",
+            "horizonDays": 28,
+            "basisIds": ["fact_enq_ig", "fact_enq_unk"]
+          }
+        }
+      }
+    }
+  }
+}

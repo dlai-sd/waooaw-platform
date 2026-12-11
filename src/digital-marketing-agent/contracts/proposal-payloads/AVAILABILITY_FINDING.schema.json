@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AVAILABILITY_FINDING: payload of a FINDING proposal of skill AVAILABILITY_AND_TRAVEL_PLANNER (no slot fits, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AVAILABILITY_FINDING" },
+    "state": { "enum": ["NO_SLOTS", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

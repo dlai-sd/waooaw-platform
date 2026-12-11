@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCATION_BRAND_DIGEST: payload of the DIGEST of BUILD_LOCATION_SCORECARD over the explicit approved set. Coverage and missingLocations from LocationBinding.aggregate; a location with no read is listed, never counted as zero.",
+  "type": "object",
+  "required": ["type", "state", "locationRefs", "covered", "missingLocations", "overall", "googleResults", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LOCATION_BRAND_DIGEST" },
+    "state": { "enum": ["SCORECARD", "NOT_ENOUGH_INFORMATION"] },
+    "locationRefs": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+    "covered": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 } },
+    "missingLocations": { "type": "array", "items": { "type": "string" } },
+    "overall": {
+      "type": "object",
+      "required": ["percent", "locationsChecked", "locations"],
+      "additionalProperties": false,
+      "properties": {
+        "percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "locationsChecked": { "type": "integer", "minimum": 0 },
+        "locations": { "type": "integer", "minimum": 2 }
+      }
+    },
+    "googleResults": {
+      "type": "object",
+      "required": ["state", "measures", "baseline", "rankedAgainstOthers", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "const": "NOT_OBSERVED" },
+        "measures": { "type": "array", "items": { "enum": ["calls", "directions", "searches"] } },
+        "baseline": { "const": "OWN_LOCATION" },
+        "rankedAgainstOthers": { "const": false },
+        "reason": { "type": "string" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

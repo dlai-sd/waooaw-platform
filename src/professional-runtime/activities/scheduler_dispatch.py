@@ -47,6 +47,7 @@ from scheduler.ports import (
     PublishDueTransportError,
     ScheduleEvent,
     ScheduleTimeline,
+    read_item_facts,
 )
 from scheduler.settings import ScheduleSettings, ScheduleSettingsError
 from scheduler.slot_planner import (
@@ -190,7 +191,9 @@ class SchedulerActivities:
         if facts_port is None:
             return None  # publish-due applies the same refusals (NOT_APPROVED, NOT_CONNECTED, expiry) before any provider call
         try:
-            facts = await facts_port.read(request.tenant_id, request.relationship_id, request.item_id, request.channel)
+            facts = await read_item_facts(
+                facts_port, request.tenant_id, request.relationship_id, request.item_id, request.channel, request.item_version
+            )
         except Exception:
             logger.warning("item facts unavailable at dispatch", exc_info=True)
             facts = None

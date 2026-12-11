@@ -1,0 +1,76 @@
+{
+  "scenario": "Skill 20 event: the rating moves from 4.8 to 4.7 and one new one-star review arrives; the owner gets the alert with the quoted review, one calm holding statement and a recovery range; nothing is posted",
+  "skillId": "CRISIS_COMMUNICATIONS",
+  "operation": "ASSESS_REPUTATION_EVENT",
+  "payload": { "language": "en", "domain": "beauty_artist", "asOf": "2026-12-10", "placeRef": "place_rupali" },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "led_r1", "metric": "google_rating", "value": 4.8, "provenance": "OBSERVED", "observedAt": "2026-11-10" },
+          { "id": "led_r2", "metric": "google_rating", "value": 4.8, "provenance": "OBSERVED", "observedAt": "2026-11-24" }
+        ],
+        "reconciliations": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_escalation", "key": "escalation_contact", "value": "owner mobile on file", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_monitoring", "key": "monitoring", "value": "on", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read": {
+      "google.place_public:place_rupali": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:00:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.7, "provenance": "OBSERVED", "evidence": "places:place_rupali#rating" },
+            { "key": "review_count", "value": 212, "provenance": "OBSERVED", "evidence": "places:place_rupali#review_count" },
+            {
+              "key": "review_1",
+              "value": "Waited forty minutes and nobody said sorry. One star.",
+              "provenance": "OBSERVED",
+              "evidence": "places:place_rupali#review_1",
+              "untrusted": true
+            },
+            { "key": "review_1_rating", "value": 1, "provenance": "OBSERVED", "evidence": "places:place_rupali#review_1_rating" },
+            { "key": "review_1_date", "value": "2026-12-09", "provenance": "OBSERVED", "evidence": "places:place_rupali#review_1_date" }
+          ]
+        }
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "severity": "medium",
+          "options": ["reply_by_hand", "wait_and_watch"],
+          "statement": {
+            "text": "Thank you for telling us. We are looking into what happened and will reply to you properly soon.",
+            "factIds": ["places:place_rupali#review_1"]
+          },
+          "prediction": {
+            "metric": "google_rating",
+            "low": 4.6,
+            "high": 4.8,
+            "unit": "points",
+            "confidence": "low",
+            "horizonDays": 30,
+            "basisIds": ["led_r1", "led_r2"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-3" } }
+  }
+}

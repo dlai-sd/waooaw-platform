@@ -1,0 +1,33 @@
+{
+  "scenario": "Skill 19 week 1: three locations and some of their hours and phone as the owner said them; one proposed fact per location and field, and one question at a time",
+  "skillId": "MULTI_LOCATION_OPERATIONS",
+  "operation": "CHECK_LOCATION_FACTS",
+  "payload": {
+    "language": "en",
+    "domain": "beauty_artist",
+    "asOf": "2026-12-10",
+    "accountRef": "acct_rupali",
+    "locationBinding": {
+      "hierarchyVersion": "h1",
+      "approvedLocations": ["loc_a", "loc_b", "loc_c"],
+      "stoppedLocations": [],
+      "accountByLocation": { "loc_a": "acct_rupali", "loc_b": "acct_rupali", "loc_c": "acct_rupali" }
+    },
+    "locations": [
+      { "locationRef": "loc_a", "placeRef": "place_a" },
+      { "locationRef": "loc_b", "placeRef": "place_b" },
+      { "locationRef": "loc_c", "placeRef": "place_c" }
+    ],
+    "ownerFacts": [
+      { "locationRef": "loc_a", "field": "hours", "value": "10am to 7pm" },
+      { "locationRef": "loc_a", "field": "phone", "value": "+91 98765 43210" },
+      { "locationRef": "loc_b", "field": "hours", "value": "10am to 6pm" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "connections": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid", "json": { "note": "Tell me if anything has changed at any location." } } }
+  }
+}

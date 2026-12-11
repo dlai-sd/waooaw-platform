@@ -30,7 +30,8 @@ public interface IApprovalWindows
     int? HoursFor(string artifactType);
 }
 
-public sealed record PublishGuardVerdict(bool Allowed, string? Reason);
+/// <summary><c>DecisionRef</c> is the Constitutional Engine reference of an allowed execute step; the publication executors cite it (WC217-R023).</summary>
+public sealed record PublishGuardVerdict(bool Allowed, string? Reason, Guid? DecisionRef = null);
 
 public interface IPublishEvidenceGuard
 {
@@ -48,6 +49,20 @@ public interface IPublishEvidenceGuard
         long? decisionSpaceVersion,
         CancellationToken ct
     );
+
+    /// <summary>
+    /// The same check, with the closed <c>operation</c> the execute step must carry (U11, WC217-R017). A guard that does not implement it
+    /// refuses.
+    /// </summary>
+    Task<PublishGuardVerdict> VerifyAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        int approvedVersionNo,
+        long? decisionSpaceVersion,
+        string operation,
+        CancellationToken ct
+    ) => Task.FromResult(new PublishGuardVerdict(false, PublishGuardReasons.OperationNotSupported));
 
     /// <summary>Records a grant or revoke of publish authority as Constitutional Engine evidence; a denial or an outage throws.</summary>
     Task RecordPublishAuthorityAsync(
@@ -80,6 +95,7 @@ public static class PublishGuardReasons
     public const string NotExecutable = "ARTIFACT_NOT_EXECUTABLE";
     public const string AuthorityEvidenceUnsupported = "PUBLISH_AUTHORITY_EVIDENCE_UNSUPPORTED";
     public const string EvidenceNotFound = "EVIDENCE_NOT_FOUND";
+    public const string OperationNotSupported = "EXECUTE_OPERATION_NOT_SUPPORTED";
 }
 
 public static class PublishGuardActions
@@ -123,12 +139,50 @@ public sealed class PublishEvidenceGuard(
 
     public bool Enabled => options.Enabled;
 
-    public async Task<PublishGuardVerdict> VerifyAsync(
+    public Task<PublishGuardVerdict> VerifyAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid itemId,
         int approvedVersionNo,
         long? decisionSpaceVersion,
+        CancellationToken ct
+    ) =>
+        VerifyCoreAsync(
+            tenantId,
+            relationshipId,
+            itemId,
+            approvedVersionNo,
+            decisionSpaceVersion,
+            null,
+            ct
+        );
+
+    public Task<PublishGuardVerdict> VerifyAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        int approvedVersionNo,
+        long? decisionSpaceVersion,
+        string operation,
+        CancellationToken ct
+    ) =>
+        VerifyCoreAsync(
+            tenantId,
+            relationshipId,
+            itemId,
+            approvedVersionNo,
+            decisionSpaceVersion,
+            operation,
+            ct
+        );
+
+    private async Task<PublishGuardVerdict> VerifyCoreAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        int approvedVersionNo,
+        long? decisionSpaceVersion,
+        string? operation,
         CancellationToken ct
     )
     {
@@ -159,19 +213,33 @@ public sealed class PublishEvidenceGuard(
 
         try
         {
-            await constitutional.ValidateExecuteStepAsync(
-                tenantId,
-                relationshipId,
-                link.ArtifactId,
-                state.ArtifactDigest,
-                state.ArtifactStatus,
-                state.Approval.EvidenceId,
-                state.ScopeConfirmation.EvidenceId,
-                hours.Value,
-                current.Value,
-                ct
-            );
-            return new PublishGuardVerdict(true, null);
+            var decision = operation is null
+                ? await constitutional.ValidateExecuteStepAsync(
+                    tenantId,
+                    relationshipId,
+                    link.ArtifactId,
+                    state.ArtifactDigest,
+                    state.ArtifactStatus,
+                    state.Approval.EvidenceId,
+                    state.ScopeConfirmation.EvidenceId,
+                    hours.Value,
+                    current.Value,
+                    ct
+                )
+                : await constitutional.ValidateExecuteStepAsync(
+                    tenantId,
+                    relationshipId,
+                    link.ArtifactId,
+                    state.ArtifactDigest,
+                    state.ArtifactStatus,
+                    state.Approval.EvidenceId,
+                    state.ScopeConfirmation.EvidenceId,
+                    hours.Value,
+                    current.Value,
+                    operation,
+                    ct
+                );
+            return new PublishGuardVerdict(true, null, decision);
         }
         catch (ConstitutionalActionDeniedException denied)
         {

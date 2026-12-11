@@ -1,0 +1,41 @@
+{
+  "scenario": "Week 3: no payment account and KYC stated, so the booking flow is not ready: the plain reason and one question, no money wording (SK-P8-R013)",
+  "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+  "operation": "PLAN_BOOKING_FLOW",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-09T10:00:00Z"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:00:00Z" }
+        ],
+        "facts": [
+          {
+            "id": "fact_svc_bridal",
+            "key": "service",
+            "value": "Bridal makeup",
+            "price": 12000,
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08T09:00:00Z"
+          }
+        ],
+        "approved_offers": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": { "steps": [{ "step": "choose_service" }, { "step": "pick_day" }], "evidenceIds": ["fact_svc_bridal"] }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "PASS" } }
+  }
+}

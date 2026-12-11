@@ -5,12 +5,14 @@
 // Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R029, WC215-R030, WC215-R042, WC215-R044, WC215-R045
 // Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R024, WC215-R025, WC215-R026, WC215-R027, WC215-R028, WC215-R031, WC215-R032, WC215-R034, WC215-R036, WC215-R038
 // Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R046, WC216-R047, WC216-R049 (the slot proposal, publish-due and the decider role check)
+// Implements: work-contracts/WC-217-publishing-hands-and-skills.md WC217-R002, WC217-R007, WC217-R009, WC217-R014, WC217-R015 (the Instagram post goes through the publish pipeline; the Facebook text path is unchanged)
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Waooaw.BusinessPlatform.Services.Context;
+using Waooaw.BusinessPlatform.Services.Publication;
 using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Services.Workbench;
 
@@ -225,7 +227,8 @@ public sealed class AgentOperationService(
     IProposalGovernance? governance = null,
     IPublishEvidenceGuard? guard = null,
     ApprovalArtifactService? approvals = null,
-    SchedulerOptions? scheduler = null
+    SchedulerOptions? scheduler = null,
+    IPublicationService? publication = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -2953,6 +2956,18 @@ public sealed class AgentOperationService(
                 "INDUCT"
             );
         var connection = facts.First(fact => fact.ConnectionId == platform.ConnectionId);
+        // WC-217: an Instagram post runs the whole publish pipeline (idempotency, the seven checks, the sandbox guard, the container steps).
+        // Every other platform keeps the path below exactly as it was.
+        if (publication is { Enabled: true } && platform.Connector == "META_INSTAGRAM")
+            return await PublishInstagramAsync(
+                caller,
+                slot,
+                content,
+                scheduledVersion,
+                platform,
+                connection,
+                ct
+            );
         if (
             settings.PublishSandboxOnly
             && !settings.SandboxAccountIds.Contains(connection.AccountId, StringComparer.Ordinal)
@@ -3077,6 +3092,195 @@ public sealed class AgentOperationService(
                 "The post could not be published. Nothing was posted; you can try again."
             );
         }
+    }
+
+    /// <summary>
+    /// The Instagram post through the publish pipeline. The pipeline owns idempotency, the checks and the provider steps; this method only
+    /// turns its receipt into the owner's item: a post becomes <c>PUBLISHED</c>, a provider refusal <c>PUBLISH_FAILED</c>, and everything
+    /// else (blocked, stopped, waiting, an expired connection) leaves the item approved and scheduled with the reason in plain words.
+    /// </summary>
+    private async Task<ItemView> PublishInstagramAsync(
+        OperationCaller caller,
+        OperationItem slot,
+        OperationItem content,
+        int scheduledVersion,
+        PlatformView platform,
+        ConnectionFacts connection,
+        CancellationToken ct
+    )
+    {
+        PublicationOutcome outcome;
+        try
+        {
+            outcome = await publication!.PublishInstagramAsync(
+                new PublicationCommand(
+                    caller.TenantId,
+                    caller.RelationshipId,
+                    caller.ParticipantId,
+                    content.ItemId,
+                    slot.ItemId,
+                    scheduledVersion,
+                    platform.PlatformId,
+                    slot.StartDate ?? Today,
+                    connection.AccountId,
+                    content.Body ?? content.Title,
+                    content.Payload
+                ),
+                ct
+            );
+        }
+        catch (Exception exception)
+            when (exception is not (AgentOperationException or OperationCanceledException))
+        {
+            await alerts.RaiseAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                "PUBLISH_FAILED",
+                "HIGH",
+                $"publish-{slot.ItemId:N}",
+                "A scheduled post could not be published.",
+                ct
+            );
+            throw new AgentOperationException(
+                502,
+                AgentOperationCodes.Conflict,
+                "The post could not be published. Nothing was posted; you can try again."
+            );
+        }
+        if (outcome.Receipt.State == PublicationStates.Published)
+        {
+            var saved = await SaveNextAsync(
+                slot,
+                value =>
+                    value with
+                    {
+                        State = OperationVocabulary.States.Published,
+                        Payload = JsonSerializer.SerializeToElement(
+                            new
+                            {
+                                contentVersion = scheduledVersion,
+                                providerPostId = outcome.Receipt.PublicationRef,
+                                publishedAt = outcome.Receipt.VerifiedAt ?? Now,
+                                receiptDigest = outcome.Receipt.ReceiptDigest,
+                            }
+                        ),
+                    },
+                caller.Actor,
+                ct
+            );
+            await store.CountAsync(
+                Today,
+                OperationMetrics.RefOf(caller.RelationshipId),
+                OperationMetrics.Published,
+                1,
+                ct
+            );
+            return View(saved);
+        }
+        throw await InstagramRefusalAsync(caller, slot, content, platform, outcome, ct);
+    }
+
+    private async Task<AgentOperationException> InstagramRefusalAsync(
+        OperationCaller caller,
+        OperationItem slot,
+        OperationItem content,
+        PlatformView platform,
+        PublicationOutcome outcome,
+        CancellationToken ct
+    )
+    {
+        var code = outcome.Receipt.Code;
+        if (code is PublicationCodes.CredentialExpired)
+        {
+            // Not retried; the item stays approved and waiting while the owner reconnects on the provider's own screen.
+            await RaiseRepairAsync(caller.TenantId, caller.RelationshipId, platform.PlatformId, ct);
+            return new AgentOperationException(
+                409,
+                AgentOperationCodes.NotConnected,
+                $"{platform.Label} needs to be reconnected. Nothing was published.",
+                "INDUCT"
+            );
+        }
+        if (outcome.ItemState == PublicationItemStates.PublishFailed)
+        {
+            await SaveNextAsync(
+                slot,
+                value => value with { State = OperationVocabulary.States.PublishFailed },
+                caller.Actor,
+                ct
+            );
+            await store.CountAsync(
+                Today,
+                OperationMetrics.RefOf(caller.RelationshipId),
+                OperationMetrics.PublishFailed,
+                1,
+                ct
+            );
+            await alerts.RaiseAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                "PUBLISH_FAILED",
+                "HIGH",
+                $"publish-{slot.ItemId:N}",
+                "A scheduled post could not be published.",
+                ct
+            );
+            // A provider refusal of the content goes back for a rewrite and a new check; nothing was spent.
+            return new AgentOperationException(
+                409,
+                code == MetaPublishCodes.ContentRejected
+                    ? "OPERATION_PUBLISH_CONTENT_REJECTED"
+                    : AgentOperationCodes.Conflict,
+                outcome.RewriteReason
+                    ?? outcome.OwnerMessage
+                    ?? "The post could not be published. Nothing was posted."
+            );
+        }
+        if (code is "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED")
+            await ReturnExpiredApprovalAsync(caller, content.ItemId, ct);
+        (string Refusal, string? NextMode) mapped = code switch
+        {
+            PublicationCodes.NotApproved or PublicationCodes.DigestMismatch => (
+                AgentOperationCodes.NotApproved,
+                null
+            ),
+            PublicationCodes.SandboxOnly => (AgentOperationCodes.SandboxOnly, null),
+            PublicationCodes.PublishAuthorityMissing => (
+                AgentOperationCodes.PublishAuthorityMissing,
+                null
+            ),
+            PublicationCodes.ScopeTargetChanged => (AgentOperationCodes.ScopeTargetChanged, null),
+            PublicationCodes.Stopped
+            or PublicationCodes.KillSwitch
+            or PublicationCodes.KillSwitchUnknown => (AgentOperationCodes.Stopped, null),
+            PublicationCodes.NeedsConnection
+            or PublicationCodes.NeedsRepair
+            or PublicationCodes.AccountUnsupported
+            or PublicationCodes.ScopeMissing => (AgentOperationCodes.NotConnected, "INDUCT"),
+            PublicationCodes.PolicyBlocked => (AgentOperationCodes.GateBlocked, null),
+            PublicationCodes.IdempotencyConflict or PublicationCodes.NotConfigured => (
+                AgentOperationCodes.Conflict,
+                null
+            ),
+            _ when outcome.Receipt.State
+                    is PublicationStates.Reconciling
+                        or PublicationStates.OutcomeUnknown => (
+                "OPERATION_PUBLISH_RECONCILING",
+                null
+            ),
+            _ => (PublishGuardCodes.EvidenceRefused, null),
+        };
+        return new AgentOperationException(
+            409,
+            mapped.Refusal,
+            outcome.OwnerMessage
+                ?? (
+                    mapped.Refusal == PublishGuardCodes.EvidenceRefused
+                        ? "This post cannot be published yet: the approval record for this exact version could not be verified. Nothing was published."
+                        : "This post is not published yet. Nothing was posted twice."
+                ),
+            mapped.NextMode
+        );
     }
 
     // ───────────────────────── the scheduler: slot proposals and publish-due (WC-216) ─────────────────────────

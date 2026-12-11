@@ -16,13 +16,23 @@ from typing import Any
 from . import (
     skill_account_health,
     skill_agency_operations,
+    skill_availability,
+    skill_booking_payment,
+    skill_calendar,
     skill_campaign_theme,
     skill_competitive,
+    skill_crisis,
+    skill_google_profile,
+    skill_listings,
     skill_market_research,
+    skill_multi_location,
     skill_offer_pricing,
+    skill_performance_report,
     skill_presence_builder,
     skill_presence_repair,
     skill_profiling,
+    skill_quarterly_review,
+    skill_revenue_attribution,
 )
 
 MODULES: tuple[ModuleType, ...] = (
@@ -35,8 +45,18 @@ MODULES: tuple[ModuleType, ...] = (
     skill_campaign_theme,
     skill_offer_pricing,
     skill_agency_operations,
+    skill_quarterly_review,
+    skill_performance_report,
+    skill_revenue_attribution,
+    skill_crisis,
+    skill_listings,
+    skill_multi_location,
+    skill_calendar,
+    skill_google_profile,
+    skill_booking_payment,
+    skill_availability,
 )
-# The skills this wave adds to the descriptor (the first two already exist there).
+# The skills the waves add to the descriptor (profiling and market research, the calendar and the performance report already exist there).
 NEW_SKILL_IDS = (
     "ACCOUNT_SETUP_AND_HEALTH",
     "COMPETITIVE_INTELLIGENCE",
@@ -45,6 +65,14 @@ NEW_SKILL_IDS = (
     "CAMPAIGN_THEME_ENGINE",
     "OFFER_AND_PRICING_ADVISOR",
     "AGENCY_OPERATIONS",
+    "QUARTERLY_STRATEGY_REVIEW",
+    "REVENUE_ATTRIBUTION",
+    "CRISIS_COMMUNICATIONS",
+    "LISTINGS_AND_CITATIONS",
+    "MULTI_LOCATION_OPERATIONS",
+    "GOOGLE_BUSINESS_PROFILE",
+    "BOOKING_PAYMENT_AND_CATALOGUE",
+    "AVAILABILITY_AND_TRAVEL_PLANNER",
 )
 
 

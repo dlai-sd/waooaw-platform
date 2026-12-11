@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LISTING_AUDIT: payload of the FINDING of AUDIT_LISTINGS. The master record against the listings that could be read; the score states its coverage and is never a whole-web figure; directories are never scored.",
+  "type": "object",
+  "required": ["type", "state", "rows", "directories", "coverage", "consistency", "rankedBy", "notChecked", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LISTING_AUDIT" },
+    "state": { "enum": ["AUDIT", "NOT_ENOUGH_INFORMATION"] },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rowId", "listing", "field", "master", "found", "status", "whoFixes", "observationId", "observedAt", "masterFactId"],
+        "additionalProperties": false,
+        "properties": {
+          "rowId": { "type": "string", "minLength": 1 },
+          "listing": { "enum": ["google", "site"] },
+          "field": { "enum": ["name", "address", "phone", "category"] },
+          "master": { "type": "string" },
+          "found": { "type": "string" },
+          "status": { "enum": ["MATCH", "MISMATCH"] },
+          "whoFixes": { "const": "OWNER_BY_HAND" },
+          "observationId": { "type": "string", "minLength": 1 },
+          "observedAt": { "type": "string" },
+          "masterFactId": { "type": "string" }
+        }
+      }
+    },
+    "directories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "verified", "scored", "provenance", "factId"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "enum": ["OWNER_SAID", "NOT_OBSERVABLE_YET"] },
+          "verified": { "const": false },
+          "scored": { "const": false },
+          "provenance": { "enum": ["OWNER_SAID", null] },
+          "factId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["sourcesRead", "sourcesKnown"],
+      "additionalProperties": false,
+      "properties": { "sourcesRead": { "type": "integer", "minimum": 0 }, "sourcesKnown": { "type": "integer", "minimum": 1 } }
+    },
+    "consistency": {
+      "type": "object",
+      "required": ["matching", "checkable", "share", "scope", "wholeWeb"],
+      "additionalProperties": false,
+      "properties": {
+        "matching": { "type": "integer", "minimum": 0 },
+        "checkable": { "type": "integer", "minimum": 0 },
+        "share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "scope": { "const": "SOURCES_READ" },
+        "wholeWeb": { "const": false }
+      }
+    },
+    "rankedBy": { "enum": ["MODEL", "RULE"] },
+    "notChecked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["listing", "field"],
+        "additionalProperties": false,
+        "properties": { "listing": { "type": "string" }, "field": { "type": "string" } }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

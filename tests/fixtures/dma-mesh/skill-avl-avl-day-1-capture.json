@@ -1,0 +1,26 @@
+{
+  "scenario": "Day 1: asks for the weekly availability, one thing at a time; the owner has given hours, one break and buffers for two areas (SK-AVL-R013)",
+  "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+  "operation": "CAPTURE_AVAILABILITY",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [],
+        "facts": [
+          { "id": "fact_h_mon", "key": "weekly_hours", "day": "mon", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_h_tue", "key": "weekly_hours", "day": "tue", "start": "10:00", "end": "18:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_break", "key": "break", "day": "daily", "start": "13:00", "end": "14:00", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_andheri", "key": "place", "area": "andheri", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_pl_bandra", "key": "place", "area": "bandra", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_buf_andheri", "key": "travel_buffer", "area": "andheri", "minutes": 30, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_buf_bandra", "key": "travel_buffer", "area": "bandra", "minutes": 45, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ]
+      }
+    }
+  }
+}

@@ -61,6 +61,27 @@ public interface IRelationshipConstitutionalGateway
         Task.FromException<Guid>(
             new ConstitutionalActionDeniedException("EXECUTE_STEP_NOT_SUPPORTED")
         );
+
+    /// <summary>
+    /// The same step with the required closed <c>operation</c> of the admitted set (WC217-R017, U11). A gateway that does not implement
+    /// it refuses.
+    /// </summary>
+    Task<Guid> ValidateExecuteStepAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        string artifactDigest,
+        string artifactStatus,
+        Guid approvalEvidenceId,
+        Guid scopeEvidenceId,
+        int approvalWindowHours,
+        long decisionSpaceVersion,
+        string operation,
+        CancellationToken cancellationToken
+    ) =>
+        Task.FromException<Guid>(
+            new ConstitutionalActionDeniedException("EXECUTE_STEP_NOT_SUPPORTED")
+        );
 }
 
 public sealed class ConstitutionalActionDeniedException(string reason) : Exception(reason);
@@ -211,7 +232,7 @@ public sealed class RelationshipConstitutionalGateway
         }
     }
 
-    public async Task<Guid> ValidateExecuteStepAsync(
+    public Task<Guid> ValidateExecuteStepAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid artifactId,
@@ -221,6 +242,60 @@ public sealed class RelationshipConstitutionalGateway
         Guid scopeEvidenceId,
         int approvalWindowHours,
         long decisionSpaceVersion,
+        CancellationToken cancellationToken
+    ) =>
+        ValidateExecuteStepCoreAsync(
+            tenantId,
+            relationshipId,
+            artifactId,
+            artifactDigest,
+            artifactStatus,
+            approvalEvidenceId,
+            scopeEvidenceId,
+            approvalWindowHours,
+            decisionSpaceVersion,
+            null,
+            cancellationToken
+        );
+
+    public Task<Guid> ValidateExecuteStepAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        string artifactDigest,
+        string artifactStatus,
+        Guid approvalEvidenceId,
+        Guid scopeEvidenceId,
+        int approvalWindowHours,
+        long decisionSpaceVersion,
+        string operation,
+        CancellationToken cancellationToken
+    ) =>
+        ValidateExecuteStepCoreAsync(
+            tenantId,
+            relationshipId,
+            artifactId,
+            artifactDigest,
+            artifactStatus,
+            approvalEvidenceId,
+            scopeEvidenceId,
+            approvalWindowHours,
+            decisionSpaceVersion,
+            operation,
+            cancellationToken
+        );
+
+    private async Task<Guid> ValidateExecuteStepCoreAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        string artifactDigest,
+        string artifactStatus,
+        Guid approvalEvidenceId,
+        Guid scopeEvidenceId,
+        int approvalWindowHours,
+        long decisionSpaceVersion,
+        string? operation,
         CancellationToken cancellationToken
     )
     {
@@ -235,17 +310,30 @@ public sealed class RelationshipConstitutionalGateway
         using var channel = GrpcChannel.ForAddress(endpoint);
         var client = new ConstitutionalService.ConstitutionalServiceClient(channel);
         var headers = new Metadata { { "x-tenant-id", tenantId.ToString("D") } };
-        var parametersJson = JsonSerializer.Serialize(
-            new
-            {
-                artifactId,
-                artifactDigest,
-                artifactStatus,
-                approvalEvidenceId,
-                scopeEvidenceId,
-                approvalWindowHours,
-            }
-        );
+        var parametersJson = operation is null
+            ? JsonSerializer.Serialize(
+                new
+                {
+                    artifactId,
+                    artifactDigest,
+                    artifactStatus,
+                    approvalEvidenceId,
+                    scopeEvidenceId,
+                    approvalWindowHours,
+                }
+            )
+            : JsonSerializer.Serialize(
+                new
+                {
+                    artifactId,
+                    artifactDigest,
+                    artifactStatus,
+                    approvalEvidenceId,
+                    scopeEvidenceId,
+                    approvalWindowHours,
+                    operation,
+                }
+            );
 
         try
         {

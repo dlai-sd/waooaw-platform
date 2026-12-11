@@ -18,3 +18,6 @@ os.environ.setdefault("PR_WORKLOAD_URI", "spiffe://demo.waooaw.internal/workload
 
 # The shared replay fixture of the wave 3 skills (themes, offers, agency operations).
 from wave3_replay import wave3  # noqa: E402,F401
+
+# The shared replay fixture of skills 21, 9 and P1.
+from skill_harness_d import harness_d  # noqa: E402,F401

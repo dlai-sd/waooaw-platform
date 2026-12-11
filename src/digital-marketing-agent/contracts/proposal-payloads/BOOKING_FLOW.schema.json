@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BOOKING_FLOW: payload of a FINDING proposal of skill BOOKING_PAYMENT_AND_CATALOGUE (the booking flow as a plan; money stays in the owner's own account and nothing is live)",
+  "type": "object",
+  "required": [
+    "type", "state", "steps", "depositOptions", "refundTerms", "summary", "evidence", "limitations", "moneyStays", "live", "executorNeeded",
+    "policyVerdict", "heldForOwner", "counselStatus", "counselDefault", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "BOOKING_FLOW" },
+    "state": { "const": "FLOW" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["choose_service", "pick_day", "owner_confirms", "request_deposit", "send_reminder", "confirm_booking"] }
+    },
+    "depositOptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "value", "unit"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": { "type": ["string", "null"] },
+          "value": { "type": ["number", "null"] },
+          "unit": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "refundTerms": {
+      "oneOf": [
+        { "const": "asked" },
+        {
+          "type": "object",
+          "required": ["ref", "text"],
+          "additionalProperties": false,
+          "properties": { "ref": { "type": "string" }, "text": { "type": "string" } }
+        }
+      ]
+    },
+    "summary": { "type": ["string", "null"] },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "moneyStays": { "const": "OWNER_ACCOUNT" },
+    "live": { "const": false },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "type": "string" }, "pack": { "type": "string" } }
+    },
+    "policyVerdict": { "enum": ["PASS", "HOLD_FOR_OWNER", null] },
+    "heldForOwner": { "type": "boolean" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

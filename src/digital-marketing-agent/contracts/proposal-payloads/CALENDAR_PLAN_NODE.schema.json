@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CALENDAR_PLAN_NODE: payload of a PLAN_NODE proposal of skill CONTENT_STRATEGY_AND_CALENDAR (a weekly theme or a dated individual theme; the schedule is a hint, never a slot)",
+  "type": "object",
+  "required": ["type", "approvalClass", "evidence", "limitations", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CALENDAR_PLAN_NODE" },
+    "approvalClass": { "enum": ["WINDOW_72H", "WINDOW_24H"] },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" },
+    "schedule": {
+      "type": "object",
+      "required": ["channel", "preferredAt", "latestAcceptableAt", "hint"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": { "type": "string" },
+        "preferredAt": { "type": "string" },
+        "latestAcceptableAt": { "type": "string" },
+        "hint": { "const": true }
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

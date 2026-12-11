@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RECOVERY_DIGEST: payload of the DIGEST of TRACK_CRISIS_RECOVERY. The rating against the usual range from dated results; no recovery claim without a baseline and a measured result.",
+  "type": "object",
+  "required": ["type", "state", "recovery", "daysSinceEvent", "rows", "note", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "RECOVERY_DIGEST" },
+    "state": { "enum": ["RECOVERY", "NOT_ENOUGH_DATA"] },
+    "recovery": { "enum": ["WITHIN_BASELINE", "BELOW_BASELINE", "NOT_ENOUGH_DATA"] },
+    "daysSinceEvent": { "type": ["integer", "null"] },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["metric", "baselineLow", "baselineHigh", "baselineIds", "current", "currentId", "reviewCount", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": { "const": "google_rating" },
+          "baselineLow": { "type": "number" },
+          "baselineHigh": { "type": "number" },
+          "baselineIds": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "current": { "type": "number" },
+          "currentId": { "type": "string" },
+          "reviewCount": { "type": ["number", "null"] },
+          "observedAt": { "type": "string" }
+        }
+      }
+    },
+    "note": { "type": ["string", "null"], "maxLength": 300 },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

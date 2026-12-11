@@ -651,6 +651,822 @@
           "required": false
         }
       ]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "skillVersion": "1.0.0",
+      "operation": "CAPTURE_AVAILABILITY",
+      "phases": [
+        "O",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_SLOTS",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "AVAILABILITY_AND_TRAVEL_PLANNER",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_SLOT_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_SERVICE_CATALOGUE",
+      "phases": [
+        "O",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_BOOKING_FLOW",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_BOOKING_FUNNEL",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_CONTENT_CALENDAR",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CONTENT_STRATEGY_AND_CALENDAR",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_CALENDAR_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_CRISIS_PLAYBOOK",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "ASSESS_REPUTATION_EVENT",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CRISIS_COMMUNICATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "TRACK_CRISIS_RECOVERY",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillVersion": "1.0.0",
+      "operation": "READ_PROFILE_GAPS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_PROFILE_UPDATES",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_REVIEW_REPLIES",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_REVIEW_REQUEST",
+      "phases": [
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "GOOGLE_BUSINESS_PROFILE",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_PROFILE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "LISTINGS_AND_CITATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "AUDIT_LISTINGS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "LISTINGS_AND_CITATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_LISTING_CORRECTIONS",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_PERFORMANCE_REPORT",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_LOCATION_FACTS",
+      "phases": [
+        "O",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_LOCATION_SCORECARD",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "MULTI_LOCATION_OPERATIONS",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_LOCATION_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_QUARTERLY_REVIEW",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "QUARTERLY_STRATEGY_REVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_QUARTER_GOALS",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_SOURCE_TABLE",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "REVENUE_ATTRIBUTION",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_SOURCE_CAPTURE",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HOLDING_STATEMENT: payload of the CONTENT proposal of skill CRISIS_COMMUNICATIONS. A calm draft the owner approves word for word and posts by hand; never published by the skill.",
+  "type": "object",
+  "required": ["type", "text", "language", "factIds", "purpose", "publicationAllowed", "postedBy", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "HOLDING_STATEMENT" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "factIds": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 256 } },
+    "purpose": { "const": "HOLDING_REPLY" },
+    "scenario": { "enum": ["negative_review", "service_complaint", "general_delay"] },
+    "publicationAllowed": { "const": false },
+    "postedBy": { "const": "OWNER_BY_HAND" },
+    "modelUsed": {
+      "type": "object",
+      "required": ["modelUsed"],
+      "additionalProperties": false,
+      "properties": { "modelUsed": { "type": "string" }, "fallbackFrom": { "type": "string" } }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["kind", "verdict", "ruleSetVersion"],
+      "additionalProperties": false,
+      "properties": { "kind": { "type": "string" }, "verdict": { "const": "ALLOW" }, "ruleSetVersion": { "type": "string" } }
+    }
+  }
+}

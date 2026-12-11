@@ -1,0 +1,68 @@
+{
+  "scenario": "Skill 21 week 12: three goals, one prediction of 18 to 26 enquiries with a result of 31 (Level 2 case 6), one goal with no independent result; the review says what the forecast got wrong, lowers the stated confidence and reads the goal with no result as not enough data",
+  "skillId": "QUARTERLY_STRATEGY_REVIEW",
+  "operation": "PREPARE_QUARTERLY_REVIEW",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "baselineDate": "2026-09-01",
+    "asOf": "2026-12-05"
+  },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "predictions": [
+          { "id": "pred_enq", "goalId": "goal_enq", "metric": "enquiries_per_month", "low": 18, "high": 26, "unit": "enquiries", "confidence": "medium", "recordedAt": "2026-09-02" },
+          { "id": "pred_rev", "goalId": "goal_reviews", "metric": "google_reviews", "low": 38, "high": 44, "unit": "reviews", "confidence": "high", "recordedAt": "2026-09-02" }
+        ],
+        "results": [
+          { "id": "res_enq_1", "goalId": "goal_enq", "metric": "enquiries_per_month", "value": 22, "unit": "enquiries", "derivation": "INDEPENDENT", "observedAt": "2026-09-20" },
+          { "id": "res_enq_2", "goalId": "goal_enq", "metric": "enquiries_per_month", "value": 31, "unit": "enquiries", "derivation": "INDEPENDENT", "observedAt": "2026-12-01" },
+          { "id": "res_rev_1", "goalId": "goal_reviews", "metric": "google_reviews", "value": 41, "unit": "reviews", "derivation": "INDEPENDENT", "observedAt": "2026-10-01" },
+          { "id": "res_posts_stated", "goalId": "goal_posts", "metric": "posts_per_week", "value": 3, "unit": "posts", "derivation": "AGENT_STATED", "observedAt": "2026-11-20" }
+        ],
+        "reconciliations": [
+          { "id": "rec_enq", "predictionId": "pred_enq", "resultId": "res_enq_2", "inRange": false, "observedAt": "2026-12-02" },
+          { "id": "rec_rev", "predictionId": "pred_rev", "resultId": "res_rev_1", "inRange": true, "observedAt": "2026-10-02" }
+        ],
+        "lessons": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [
+          { "id": "goal_enq", "title": "More enquiries", "metric": "enquiries_per_month", "baseline": "14 a month", "state": "ACTIVE", "startedAt": "2026-09-01" },
+          { "id": "goal_reviews", "title": "More Google reviews", "metric": "google_reviews", "baseline": "30 reviews", "state": "ACTIVE", "startedAt": "2026-09-01" },
+          { "id": "goal_posts", "title": "Post every week", "metric": "posts_per_week", "baseline": "1 a week", "state": "ACTIVE", "startedAt": "2026-09-01" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "lines": [
+            { "text": "Enquiries rose through the quarter and finished above the range we gave.", "evidenceIds": ["goal_enq", "res_enq_2"] }
+          ],
+          "findings": [
+            { "kind": "MOVED", "title": "Enquiries grew faster than forecast", "body": "The latest enquiries result landed above the range we predicted.", "evidenceIds": ["res_enq_2", "pred_enq"] },
+            { "kind": "LUCK", "title": "Some of the rise may be the wedding season", "body": "The result rose in a season when bookings usually open.", "evidenceIds": ["res_enq_2"] }
+          ],
+          "alternatives": [
+            {
+              "title": "Keep the plan and add a referral ask",
+              "ownerEffort": { "low": 1, "high": 2 },
+              "expectedRange": { "metric": "alt_referral_enquiries", "low": 24, "high": 34, "unit": "enquiries", "confidence": "low", "horizonDays": 90, "basisIds": ["res_enq_2"] }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

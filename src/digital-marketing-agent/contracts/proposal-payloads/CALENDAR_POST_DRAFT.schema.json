@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CALENDAR_POST_DRAFT: payload of a CONTENT proposal of skill CONTENT_STRATEGY_AND_CALENDAR; each post is its own item needing both owner acts, and a channel without an executor is plan only",
+  "type": "object",
+  "required": [
+    "type", "reviewChecks", "tone", "hashtags", "channel", "format", "imageBrief", "media", "aiGenerated", "evidence", "limitations",
+    "planOnly", "publishable", "approvalClass", "itemScope", "ownerActs", "policyVerdict", "heldForOwner", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CALENDAR_POST_DRAFT" },
+    "reviewChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkId", "passed", "detail"],
+        "properties": { "checkId": { "type": "string" }, "passed": { "type": "boolean" }, "detail": { "type": "string" } }
+      }
+    },
+    "tone": { "type": "string" },
+    "hashtags": { "type": "array", "items": { "type": "string" } },
+    "channel": { "enum": ["facebook", "instagram", "google", "email", "whatsapp"] },
+    "format": { "enum": ["static", "reel", "carousel", "story", "text"] },
+    "imageBrief": { "type": ["string", "null"] },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assetRef", "aiGenerated"],
+        "additionalProperties": false,
+        "properties": { "assetRef": { "type": "string" }, "aiGenerated": { "type": "boolean" } }
+      }
+    },
+    "aiGenerated": { "type": "boolean" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "planOnly": { "type": "boolean" },
+    "publishable": { "enum": ["EXISTING_PATH", null] },
+    "approvalClass": { "const": "WINDOW_24H" },
+    "itemScope": { "const": "THIS_ITEM" },
+    "ownerActs": { "const": ["APPROVAL", "SCOPE_CONFIRMATION"] },
+    "policyVerdict": { "enum": ["PASS", "HOLD_FOR_OWNER", null] },
+    "heldForOwner": { "type": "boolean" },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "type": "string" }, "pack": { "type": "string" } }
+    },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

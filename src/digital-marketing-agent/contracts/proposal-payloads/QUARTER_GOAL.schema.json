@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QUARTER_GOAL: payload of a GOAL proposal of skill QUARTERLY_STRATEGY_REVIEW (a new or carried goal with its owner effort and the key of the PREDICTION before it; a goal not carried is proposed to drop, with its reason; nothing changes without the owner's approval)",
+  "type": "object",
+  "required": [
+    "type",
+    "carry",
+    "goalId",
+    "title",
+    "metric",
+    "unit",
+    "baseline",
+    "target",
+    "ownerEffort",
+    "predictionKey",
+    "evidence",
+    "reason",
+    "authorityState",
+    "needsOwnerApproval",
+    "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "QUARTER_GOAL" },
+    "carry": { "enum": ["NEW", "CARRIED", "CARRY_FORWARD", "DROP_PROPOSED"] },
+    "goalId": { "type": ["string", "null"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "metric": { "type": ["string", "null"] },
+    "unit": { "type": ["string", "null"] },
+    "baseline": {
+      "type": ["object", "null"],
+      "required": ["value", "ref", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "string"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] }
+      }
+    },
+    "target": { "type": ["number", "null"] },
+    "ownerEffort": {
+      "type": ["object", "null"],
+      "required": ["low", "high", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number", "minimum": 0 },
+        "high": { "type": "number" },
+        "unit": { "const": "hours_per_week" }
+      }
+    },
+    "predictionKey": { "type": ["string", "null"] },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string" }
+        }
+      }
+    },
+    "reason": { "type": ["string", "null"] },
+    "authorityState": { "const": "PROPOSED" },
+    "needsOwnerApproval": { "const": true },
+    "modelUsed": { "type": "string" }
+  }
+}

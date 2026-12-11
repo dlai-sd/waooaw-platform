@@ -1,0 +1,60 @@
+{
+  "scenario": "Skill 20 after the event: the rating is back inside the usual range; a recovery note and one lesson the platform reconciled",
+  "skillId": "CRISIS_COMMUNICATIONS",
+  "operation": "TRACK_CRISIS_RECOVERY",
+  "payload": { "language": "en", "domain": "beauty_artist", "asOf": "2026-12-31", "eventDate": "2026-12-10", "placeRef": "place_rupali" },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "led_b1", "metric": "google_rating", "role": "BASELINE", "value": 4.8, "provenance": "OBSERVED", "observedAt": "2026-11-10" },
+          { "id": "led_b2", "metric": "google_rating", "role": "BASELINE", "value": 4.9, "provenance": "OBSERVED", "observedAt": "2026-11-24" }
+        ],
+        "reconciliations": [{ "id": "ledger_rec1", "provenance": "OBSERVED", "observedAt": "2026-12-31" }]
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_escalation", "key": "escalation_contact", "value": "owner mobile on file", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_monitoring", "key": "monitoring", "value": "on", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read": {
+      "google.place_public:place_rupali": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-31T08:00:00Z",
+          "facts": [
+            { "key": "rating", "value": 4.8, "provenance": "OBSERVED", "evidence": "places:place_rupali#rating" },
+            { "key": "review_count", "value": 215, "provenance": "OBSERVED", "evidence": "places:place_rupali#review_count" }
+          ]
+        }
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "note": "The rating is back inside its usual range 21 days after the event.",
+          "lessons": [
+            {
+              "text": "A quick calm reply kept the rating steady.",
+              "hypothesis": "A reply within two hours protects the rating",
+              "outcome": "The rating returned to its usual range",
+              "reconciliationId": "ledger_rec1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

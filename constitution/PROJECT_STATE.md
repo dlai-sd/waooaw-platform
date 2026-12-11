@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-11 (repository state through PR #722 merged as c93bea8252; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-11 (repository state through PR #723 merged as febc8ea077; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -74,11 +74,27 @@ Demo acceptance replay; R039 executor half belongs to WC-217).
 | `CSAM_DETECTED` evidence list (assumption A2) | Confirmed as built: only a verdict id, the scanner rule-set version, and digests of the prompt and the asset (never the content); stricter than the spec |
 | R127 gap (item approval paths check membership, not role; the one-delegate rule is not enforced) | Fixed inside WC-216 (Founder: "Fix it inside WC-216"): owner or delegate role is checked on the approval and scope paths whatever the guard switch, and two active delegates give neither standing |
 
-IN REVIEW (2026-12-11): WC-216 Rules and scheduler (Founder-authorized for this session only), pull request from branch
-`ib/216/rules-and-scheduler`: the eleven policy checks and the policy service (pack I), the scheduler runtime, slot planning and
-publish-due (pack K), and the R127 role-check and one-delegate fix. Every switch defaults off. Ledger: 49 rows, 47 PASS, 1 BLOCKED
-(R031, the 72-hour sleep, Demo only) and 1 PLANNED (R049, the Demo qualification run). The stop barrier, the item-facts read and the
-owner-notice declarer of the scheduler are not yet composed in the runtime, so a dispatch fails closed until they are.
+DELIVERED (2026-12-11): WC-216 Rules and scheduler merged (PR #723, febc8ea0): the eleven policy checks and the policy service (pack I),
+the scheduler runtime, slot planning and publish-due (pack K), and the R127 role-check and one-delegate fix (WC-214 R127 is PASS). Every
+switch defaults off. Ledger: 49 rows, 47 PASS, 2 open:
+
+| Open row | State | Why |
+|---|---|---|
+| R031, the 72-hour sleeping workflow | BLOCKED | Provable only on Demo after a Founder-started deployment; the workflow shape is tested in Docker |
+| R049, the rules-and-scheduler exit | PLANNED | Both Docker exit replays pass; the Demo qualification run with synthetic customers was not done |
+
+Both rows are also shown on the public working paper `strategy/dma-brainstorm/delivery-path.html` (section 7). The three scheduler pieces
+WC-216 left unwired (stop barrier, item-facts read, owner-notice declarer) are wired in WC-217, story 1, because the publish pipeline needs
+them; until then a dispatch fails closed and reports a slip rather than publishing.
+
+IN REVIEW (2026-12-11): WC-217 Publishing hands (Founder-authorized for this session only), pull request from branch
+`ib/217/publishing-hands-and-skills`: the publish pipeline (pack G), the Google profile and the booking and payment executors (against
+fakes), the scheduler wiring, and ten skills (21, 9, P1, 20, P4, 19, 2, 6, P8, AVL). Every switch defaults off; no live Google token,
+payment or publish. Ledger: 200 rows, 192 PASS, 3 PLANNED (R025 the Constitutional Engine half, R042 the digest-only trace table and
+purge, R140 the multi-location row-security test) and 5 BLOCKED (R156, R171, R184, R197 on Founder gates and later contracts, R200
+the Demo wave exit). Founder gates still open for this contract: Google custody keep-or-exit, the booking merchant account and
+Razorpay live keys, Meta App Review, Google verification, and a named pilot owner. The scheduler's stop barrier, item-facts read and
+owner-notice declarer are wired; the run context of a scheduled run is kept in memory only.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp

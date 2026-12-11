@@ -1,0 +1,54 @@
+{
+  "scenario": "A planned item on Instagram, Google or email: each is plan only with the executor it waits for, and a Facebook text post is publishable by the existing path (SK-2-R012)",
+  "base": "skill-2-cal-first-calendar-after-theme.json",
+  "payload": {
+    "channels": ["facebook", "instagram", "google", "email"]
+  },
+  "toolResults": {
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "pillars": [{ "title": "Bridal glow stories", "evidenceIds": ["fact_bridal"] }],
+          "items": [
+            {
+              "date": "2026-12-02",
+              "channel": "facebook",
+              "format": "text",
+              "title": "Bridal glow, start to finish",
+              "body": "Bridal makeup that keeps the glow from the first photo to the last dance.",
+              "evidenceIds": ["fact_bridal"]
+            },
+            {
+              "date": "2026-12-03",
+              "channel": "google",
+              "format": "text",
+              "title": "Bridal trials open",
+              "body": "Bridal trial slots are open this month.",
+              "evidenceIds": ["fact_bridal"]
+            },
+            {
+              "date": "2026-12-04",
+              "channel": "instagram",
+              "format": "static",
+              "title": "The bridal kit on the table",
+              "body": "The kit behind every bridal morning.",
+              "imageBrief": "Flat lay of brushes and palettes",
+              "media": [{ "assetRef": "asset_kit_photo", "aiGenerated": false }],
+              "evidenceIds": ["fact_bridal"]
+            },
+            {
+              "date": "2026-12-07",
+              "channel": "email",
+              "format": "text",
+              "title": "December bridal diary",
+              "body": "Our bridal diary for December.",
+              "evidenceIds": ["fact_bridal"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

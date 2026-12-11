@@ -151,6 +151,12 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     # retry delay are the launch settings above; this is the one schedule value with no default, so a Demo value needs the Founder's authorization.
     "dma_daily_cap_google": BoundedInt(0, 10),
     "dma_schedule_time_zone": PatternString(r"UTC|[A-Za-z]+(?:/[A-Za-z0-9_+-]+)+"),
+    # WC-217: the publish pipeline, the two executors and the Google custody decision. Off by default; no live Google token while
+    # dma_google_custody_decided is off, and a Demo value needs the Founder's authorization in a pull request (UAT and Production stay {}).
+    "dma_publication_enabled": bool,
+    "dma_gbp_executor_enabled": bool,
+    "dma_booking_executor_enabled": bool,
+    "dma_google_custody_decided": bool,
 }
 FEATURE_SETTING_TYPES: dict[str, Any] = {
     "workbench_enabled": bool,
@@ -170,6 +176,9 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "ce_artifact_binding_strict_decisions": bool,
     "ce_artifact_binding_verify_evidence": bool,
     "real_work_publish_guard_enabled": bool,
+    # WC-217: the opaque account ids each sandbox family may act on (the Meta list is the existing Publish sandbox list); empty by default.
+    "sandbox_allow_google_profile": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
+    "sandbox_allow_payment": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).

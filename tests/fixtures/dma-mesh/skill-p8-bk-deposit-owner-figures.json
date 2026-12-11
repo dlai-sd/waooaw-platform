@@ -1,0 +1,63 @@
+{
+  "scenario": "Month 2: deposits on; the owner gave a deposit rule in her own words and no refund terms; the plan carries her figure only and asks for the terms (SK-P8-R010)",
+  "skillId": "BOOKING_PAYMENT_AND_CATALOGUE",
+  "operation": "PLAN_BOOKING_FLOW",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-09T10:00:00Z"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:00:00Z" }
+        ],
+        "facts": [
+          {
+            "id": "fact_svc_bridal",
+            "key": "service",
+            "value": "Bridal makeup",
+            "price": 12000,
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08T09:00:00Z"
+          },
+          { "id": "fact_pay", "key": "payment_account", "value": "ready", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:10:00Z" },
+          { "id": "fact_kyc", "key": "kyc_status", "value": "done", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:10:00Z" },
+          { "id": "fact_takes", "key": "takes_deposits", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-08T09:12:00Z" },
+          {
+            "id": "fact_deposit",
+            "key": "deposit_rule",
+            "value": 2000,
+            "unit": "amount",
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08T09:12:00Z"
+          }
+        ],
+        "approved_offers": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "steps": [
+            { "step": "choose_service" },
+            { "step": "pick_day" },
+            { "step": "owner_confirms" },
+            { "step": "request_deposit" },
+            { "step": "confirm_booking" }
+          ],
+          "depositOptions": [{ "kind": "FIXED", "valueRef": "fact_deposit" }],
+          "summary": "Booking steps for the owner to read and change.",
+          "evidenceIds": ["fact_deposit", "fact_svc_bridal"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "PASS" } }
+  }
+}

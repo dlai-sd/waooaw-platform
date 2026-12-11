@@ -1,0 +1,49 @@
+{
+  "scenario": "Skill P4 week 1: the master record is confirmed; Google shows a different phone, the site matches; directories cannot be read yet and one is named by the owner; coverage is stated, never a whole-web score",
+  "skillId": "LISTINGS_AND_CITATIONS",
+  "operation": "AUDIT_LISTINGS",
+  "payload": { "language": "en", "domain": "beauty_artist", "placeRef": "place_rupali", "siteRef": "https://rupali.example" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_name", "key": "business_name", "value": "Rupali Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_address", "key": "business_address", "value": "12 Park Road, Pune", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_phone", "key": "business_phone", "value": "+91 98765 43210", "provenance": "OWNER_SAID", "observedAt": "2026-12-01", "state": "CONFIRMED" },
+          { "id": "fact_dir_justdial", "key": "directory", "value": "Justdial", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read": {
+      "google.place_public:place_rupali": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:00:00Z",
+          "facts": [
+            { "key": "name", "value": "Rupali Studio", "provenance": "OBSERVED", "evidence": "places:place_rupali#name" },
+            { "key": "address", "value": "12 Park Road Pune", "provenance": "OBSERVED", "evidence": "places:place_rupali#address" },
+            { "key": "phone", "value": "+91 90000 11111", "provenance": "OBSERVED", "evidence": "places:place_rupali#phone" }
+          ]
+        }
+      },
+      "site.audit:https://rupali.example": {
+        "status": "OK",
+        "data": {
+          "status": "ok",
+          "observedAt": "2026-12-10T08:01:00Z",
+          "facts": [
+            { "key": "name", "value": "Rupali Studio", "provenance": "OBSERVED", "evidence": "site:rupali.example#name" },
+            { "key": "address", "value": "12 Park Road, Pune", "provenance": "OBSERVED", "evidence": "site:rupali.example#address" },
+            { "key": "phone", "value": "+91 98765 43210", "provenance": "OBSERVED", "evidence": "site:rupali.example#phone" }
+          ]
+        }
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid", "json": { "summary": "Your phone number on Google differs from the one you confirmed." } } }
+  }
+}

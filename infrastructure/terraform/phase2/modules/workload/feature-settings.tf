@@ -61,6 +61,16 @@ variable "feature_settings" {
     ce_artifact_binding_strict_decisions = optional(bool, false)
     ce_artifact_binding_verify_evidence  = optional(bool, false)
     real_work_publish_guard_enabled      = optional(bool, false)
+    # WC-217 (publishing hands and skills; settings policy S1 to S9). Every switch is off and every list empty by default; Demo values
+    # enter only in a pull request that quotes the Founder's authorization, and UAT and Production stay {}. dma_google_custody_decided
+    # stays off until the Founder records the keep-or-exit decision on custody: while it is off no live Google token is stored or used.
+    # The two allow-lists hold opaque account ids a family may act on (the Meta list is the existing Publish sandbox account list).
+    dma_publication_enabled      = optional(bool, false)
+    dma_gbp_executor_enabled     = optional(bool, false)
+    dma_booking_executor_enabled = optional(bool, false)
+    dma_google_custody_decided   = optional(bool, false)
+    sandbox_allow_google_profile = optional(list(string), [])
+    sandbox_allow_payment        = optional(list(string), [])
   })
   default = {}
 
@@ -162,6 +172,14 @@ variable "feature_settings" {
     condition     = var.environment != "prod" || !var.feature_settings.dma_media_uploads_enabled
     error_message = "dma_media_uploads_enabled stays off in Production until hash matching is qualified or counsel advises."
   }
+
+  validation {
+    condition = alltrue([
+      for list in [var.feature_settings.sandbox_allow_google_profile, var.feature_settings.sandbox_allow_payment] :
+      length(list) <= 50 && length(distinct(list)) == length(list) && alltrue([for id in list : can(regex("^[A-Za-z0-9_.:-]{1,128}$", id))])
+    ])
+    error_message = "sandbox_allow_google_profile and sandbox_allow_payment hold at most 50 distinct opaque ids of letters, digits and _ . : -."
+  }
 }
 
 variable "platform_access" {
@@ -224,6 +242,14 @@ locals {
         Policy__Enabled = tostring(var.feature_settings.dma_policy_checks_enabled)
         # WC-216 (pack K): the publish-due route and slot proposals read Scheduler:Enabled; off they answer as if they did not exist.
         Scheduler__Enabled = tostring(var.feature_settings.dma_scheduler_enabled)
+        # WC-217: the publish pipeline, the two executors, the Google custody decision and the per-family sandbox allow-lists. Off or empty
+        # means off; no live Google token while Google__CustodyDecided is false.
+        Publication__Enabled        = tostring(var.feature_settings.dma_publication_enabled)
+        GbpExecutor__Enabled        = tostring(var.feature_settings.dma_gbp_executor_enabled)
+        BookingExecutor__Enabled    = tostring(var.feature_settings.dma_booking_executor_enabled)
+        Google__CustodyDecided      = tostring(var.feature_settings.dma_google_custody_decided)
+        Sandbox__AllowGoogleProfile = join(",", var.feature_settings.sandbox_allow_google_profile)
+        Sandbox__AllowPayment       = join(",", var.feature_settings.sandbox_allow_payment)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(

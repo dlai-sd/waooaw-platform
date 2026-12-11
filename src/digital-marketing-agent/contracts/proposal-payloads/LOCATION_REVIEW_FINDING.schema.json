@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCATION_REVIEW_FINDING: payload of the FINDING of REVIEW_LOCATION_RESULTS over the explicit approved set. Movement is computed from two or more earlier scorecards; with one scorecard only it says there is no earlier picture.",
+  "type": "object",
+  "required": ["type", "state", "locationRefs", "movement", "evidence", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LOCATION_REVIEW_FINDING" },
+    "state": { "enum": ["RESULTS", "NOT_ENOUGH_DATA"] },
+    "locationRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "movement": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["locationRef", "from", "to", "delta", "fromId", "toId"],
+        "additionalProperties": false,
+        "properties": {
+          "locationRef": { "type": "string" },
+          "from": { "type": "number" },
+          "to": { "type": "number" },
+          "delta": { "type": "number" },
+          "fromId": { "type": "string" },
+          "toId": { "type": "string" }
+        }
+      }
+    },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
