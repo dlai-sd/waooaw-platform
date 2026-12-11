@@ -70,6 +70,11 @@ route_grants:
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/real-work/events", operation: ingestRealWorkEvent, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/real-work/artifacts/withdraw", operation: withdrawRealWorkArtifact, contract_major: 1 }
   - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/alerts/declare", operation: declareAlert, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/publish-due", operation: publishDue, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/agent-operation/items/slot-proposals", operation: proposeSlot, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/checks", operation: checkPolicy, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/rechecks", operation: recheckPolicy, contract_major: 1 }
+  - { caller: professional-runtime, target: business-platform, method: POST, route: "/internal/v1/policy/verdicts/read", operation: readPolicyVerdict, contract_major: 1 }
   - { caller: ai-runtime, target: business-platform, method: POST, route: "/internal/v1/conversation-inference/resolve", operation: resolveConversationInference, contract_major: 1 }
   - { caller: ai-runtime, target: business-platform, method: POST, route: "/internal/v1/conversation-inference/reserve", operation: reserveConversationInference, contract_major: 1 }
   - { caller: ai-runtime, target: business-platform, method: POST, route: "/internal/v1/conversation-inference/reconcile", operation: reconcileConversationInference, contract_major: 1 }
@@ -186,4 +191,5 @@ route_grants:
   - { caller: business-platform, target: domain-adapter-dma, method: GET, route: "/internal/v1/relationships/{relationshipId}/employment/performance-assessments/{reviewPeriodRef}", operation: getPerformanceAssessment, contract_major: 1 }
   - { caller: business-platform, target: billing-engine, method: GET, route: "/internal/v1/service-link", operation: probeServiceLink, contract_major: 1 }
   - { caller: business-platform, target: professional-runtime, method: GET, route: "/internal/v1/service-link", operation: probeServiceLink, contract_major: 1 }
+  - { caller: business-platform, target: professional-runtime, method: POST, route: "/internal/v1/schedule/proposals", operation: proposeSchedule, contract_major: 1 }
   - { caller: business-platform, target: domain-adapter-dma, method: GET, route: "/internal/v1/service-link", operation: probeServiceLink, contract_major: 1 }

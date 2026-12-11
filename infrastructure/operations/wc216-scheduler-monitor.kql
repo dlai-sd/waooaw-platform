@@ -1,0 +1,22 @@
+// Implements: dma-mesh-platform-architect-2026-12-10.md request 1, item 1.8 (WC216-R028)
+// The scheduler's alerts. The Professional Runtime logs one WC216_SCHEDULER_OBSERVATION=<json> line per recorded step of a booking;
+// the Temporal SDK logs a failed workflow activation (a non-determinism signature) for a workflow type by name.
+let LatenessSeconds = ${lateness_seconds};
+let Lines = materialize(
+    union isfuzzy=true ContainerAppConsoleLogs, ContainerAppConsoleLogs_CL
+    | where TimeGenerated >= ago(15m)
+    | extend AppName = tostring(column_ifexists("ContainerAppName", column_ifexists("ContainerAppName_s", ""))),
+        Line = tostring(column_ifexists("Log", column_ifexists("Log_s", "")))
+    | where AppName == "${app_name}"
+);
+let Observations = Lines
+    | extend Marker = indexof(Line, "WC216_SCHEDULER_OBSERVATION=")
+    | where Marker >= 0
+    | extend Observation = parse_json(substring(Line, Marker + strlen("WC216_SCHEDULER_OBSERVATION=")));
+union
+    (Observations | where tostring(Observation.state) == "SLIPPED" | extend Reason = "SCHEDULE_SLIPPED" | project Reason),
+    (Observations | where tostring(Observation.state) == "COMPLETED" and todouble(Observation.latenessSeconds) > LatenessSeconds
+        | extend Reason = "SCHEDULE_LATE" | project Reason),
+    (Lines | where Line has "Failed activation on workflow" and Line has "SchedulerWorkflow"
+        | extend Reason = "WORKFLOW_TASK_FAILED" | project Reason)
+| distinct Reason

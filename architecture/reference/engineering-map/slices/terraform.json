@@ -490,8 +490,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "0e6d8d273466883b",
-   "lines": 259,
+   "sha": "1e72e2d6435a3776",
+   "lines": 288,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -575,6 +575,15 @@
    "symbols": [
     "resource azurerm_role_assignment provider_credential_writer",
     "resource azurerm_role_assignment provider_credential_reader"
+   ]
+  },
+  {
+   "path": "infrastructure/terraform/phase2/modules/workload/scheduler-monitoring.tf",
+   "sha": "ecf5ecd4dfc7f76d",
+   "lines": 82,
+   "symbols": [
+    "variable scheduler_monitoring",
+    "resource azurerm_monitor_scheduled_query_rules_alert_v2 scheduler_operations"
    ]
   },
   {

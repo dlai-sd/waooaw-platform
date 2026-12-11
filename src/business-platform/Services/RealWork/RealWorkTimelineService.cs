@@ -50,6 +50,8 @@ public static class TimelineReasons
     public const string TimedOut = "TIMED_OUT";
     public const string Withdrawn = "WITHDRAWN";
     public const string ApprovalExpired = "APPROVAL_EXPIRED";
+    public const string ScheduleMoved = "SCHEDULE_MOVED";
+    public const string ExecutionSlipped = "EXECUTION_SLIPPED";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>([
         EmergencyStop,
@@ -61,6 +63,8 @@ public static class TimelineReasons
         TimedOut,
         Withdrawn,
         ApprovalExpired,
+        ScheduleMoved,
+        ExecutionSlipped,
     ]);
 }
 
@@ -369,6 +373,10 @@ public sealed partial class RealWorkTimelineService(
                 $"The {what} was withdrawn and will not run.",
             (TimelineStates.Halted, TimelineReasons.ApprovalExpired) =>
                 $"The approval for the {what} expired, so nothing ran. A fresh decision is needed.",
+            (TimelineStates.Approved, TimelineReasons.ScheduleMoved) =>
+                $"The {what} was moved to the next allowed time. It stays approved and runs then.",
+            (TimelineStates.Failed, TimelineReasons.ExecutionSlipped) =>
+                $"The {what} did not run at its time and will not be tried again on its own. Nothing was repeated.",
             (_, TimelineReasons.UnknownOutcome) =>
                 $"We do not know yet how the {what} turned out. We are checking and will not repeat it blindly.",
             (_, TimelineReasons.AwaitingProviderProof) =>

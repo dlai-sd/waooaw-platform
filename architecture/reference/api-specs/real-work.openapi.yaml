@@ -144,7 +144,7 @@ components:
         workItemId: { type: string, format: uuid }
         workItemType: { type: string }
         state: { type: string, enum: [PROPOSED, APPROVED, EXECUTING, COMPLETED, FAILED, HALTED] }
-        reasonCode: { type: [string, "null"], enum: [EMERGENCY_STOP, PROVIDER_REJECTED, UNKNOWN_OUTCOME, RECONCILED, AWAITING_PROVIDER_PROOF, POLICY_BLOCKED, TIMED_OUT, WITHDRAWN, APPROVAL_EXPIRED, null] }
+        reasonCode: { type: [string, "null"], enum: [EMERGENCY_STOP, PROVIDER_REJECTED, UNKNOWN_OUTCOME, RECONCILED, AWAITING_PROVIDER_PROOF, POLICY_BLOCKED, TIMED_OUT, WITHDRAWN, APPROVAL_EXPIRED, SCHEDULE_MOVED, EXECUTION_SLIPPED, null] }
         artifactId: { type: [string, "null"], format: uuid }
         artifactDigest: { type: [string, "null"], pattern: "^[0-9a-f]{64}$" }
         providerReference: { type: [string, "null"] }

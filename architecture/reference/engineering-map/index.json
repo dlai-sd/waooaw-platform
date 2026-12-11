@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 114,
-   "digest": "08ebc07f70014d06",
+   "files": 138,
+   "digest": "e8d78dd67d631b09",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 680,
-   "digest": "559464e664f3c276",
+   "files": 730,
+   "digest": "88e5d0bba9413eb1",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -81,7 +81,7 @@
   },
   "constitutional-engine": {
    "files": 45,
-   "digest": "03e2ac2d07814cad",
+   "digest": "5ce2f33ce518e786",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
    "code": [
     "src/constitutional-engine"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 180,
-   "digest": "b907d173692fa8d5",
+   "files": 182,
+   "digest": "667bdc8a7bf00b3d",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"
@@ -102,8 +102,8 @@
    ]
   },
   "terraform": {
-   "files": 32,
-   "digest": "197270405246c032",
+   "files": 33,
+   "digest": "18825f3ba593e4bf",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

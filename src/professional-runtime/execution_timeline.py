@@ -37,6 +37,10 @@ class ReasonCode(StrEnum):
     AWAITING_PROVIDER_PROOF = "AWAITING_PROVIDER_PROOF"
     POLICY_BLOCKED = "POLICY_BLOCKED"
     TIMED_OUT = "TIMED_OUT"
+    # WC-216 (pack K K6): `schedule.moved` and `execution.slipped`. Business Platform's closed reason list must carry both
+    # (TimelineReasons in RealWorkTimelineService) before a scheduler event is delivered with them.
+    SCHEDULE_MOVED = "SCHEDULE_MOVED"
+    EXECUTION_SLIPPED = "EXECUTION_SLIPPED"
 
 
 class ProviderStatus(StrEnum):

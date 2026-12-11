@@ -235,12 +235,8 @@ public sealed class Wc214AgencyIsolationTests
         Assert.Equal(404, await SubmitAsync(relationships, tenantTwo, relationshipOne, ownerOne));
     }
 
-    // Real gap found while writing R127 (reported to the lead, not fixed here): the Agent Operation approval and the
-    // employment ACCEPT_ARTIFACT_VERSION intake check that the caller is an active participant of the relationship, not that the
-    // role is owner or delegate. Remove the Skip when that check exists.
-    [Fact(
-        Skip = "Gap: ApproveAsync checks membership only; an active participant who is neither owner nor delegate can still approve."
-    )]
+    // The R127 gap is closed in WC-216: the approval and the employment decision intake check the owner or delegate role, not membership.
+    [Fact]
     public async Task AParticipantWhoIsNeitherOwnerNorDelegateCannotApproveAnItemOfTheClient()
     {
         var harness = new Harness();

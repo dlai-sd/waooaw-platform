@@ -75,6 +75,9 @@ public static class PolicyOutcomes
     public const string Allow = "ALLOW";
     public const string AllowWithChanges = "ALLOW_WITH_CHANGES";
     public const string Block = "BLOCK";
+
+    /// <summary>A hold the owner cannot approve away: the policy service could not answer (ADR-067).</summary>
+    public const string HoldSystem = "HOLD_SYSTEM";
 }
 
 /// <summary>The verdict stored against an artifact digest. A text change is a new digest, so a stale verdict never covers an edited text.</summary>
@@ -115,7 +118,11 @@ public class ApprovalArtifactService(
         string digest
     ) =>
         policy?.For(tenantId, relationshipId, artifactId, digest)?.Outcome
-            is not (PolicyOutcomes.AllowWithChanges or PolicyOutcomes.Block);
+            is not (
+                PolicyOutcomes.AllowWithChanges
+                or PolicyOutcomes.Block
+                or PolicyOutcomes.HoldSystem
+            );
 
     /// <summary>
     /// Act 1. Idempotent and replay-safe: the artifact is found by its digest, the evidence by a deterministic command id and the link

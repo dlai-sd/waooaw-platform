@@ -512,6 +512,8 @@
    "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
   ],
   "WC214-R127": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/EmploymentCommandCoordinator.cs",
    "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
   ],
   "WC214-R128": [
@@ -705,6 +707,329 @@
   ],
   "WC215-R046": [
    "tests/constitutional-engine.Tests/Services/EvidenceOnlyActionTypesTests.cs"
+  ]
+ },
+ "WC216": {
+  "WC216-R001": [
+   "src/business-platform/Controllers/PolicyController.cs",
+   "src/business-platform/Services/Policy/ArtifactPolicyVerdicts.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "src/business-platform/Services/Policy/Wc216P2Registration.cs",
+   "src/professional-runtime/tool_handlers/policy.py",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "tests/business-platform.Tests/Policy/Wc216P2Kit.cs",
+   "tests/professional-runtime/test_wc216_policy_tool.py"
+  ],
+  "WC216-R002": [
+   "src/business-platform/Services/Policy/PolicyExecutionGate.cs",
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+  ],
+  "WC216-R003": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "src/business-platform/Controllers/PolicyAdminController.cs",
+   "src/business-platform/Services/Policy/RuleSetRepository.cs",
+   "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs",
+   "tests/business-platform.Tests/Policy/RuleSetTests.cs"
+  ],
+  "WC216-R004": [
+   "src/business-platform/Services/Policy/ClaimsClassifierClient.cs",
+   "src/business-platform/Services/Policy/PolicyContracts.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+  ],
+  "WC216-R005": [
+   "src/business-platform/Services/Policy/Checks/ConsentOptInCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+  ],
+  "WC216-R006": [
+   "src/business-platform/Services/Policy/Checks/ConsentOptInCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+  ],
+  "WC216-R007": [
+   "src/business-platform/Services/Policy/Checks/LikenessConsentCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/LikenessConsentCheckTests.cs"
+  ],
+  "WC216-R008": [
+   "src/business-platform/Services/Policy/Checks/ActionOptInCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ActionOptInCheckTests.cs"
+  ],
+  "WC216-R009": [
+   "src/business-platform/Services/Policy/Checks/ReviewFairAskCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ReviewFairAskCheckTests.cs"
+  ],
+  "WC216-R010": [
+   "src/business-platform/Services/Policy/Checks/QuietHoursCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs"
+  ],
+  "WC216-R011": [
+   "src/business-platform/Services/Policy/Checks/QuietHoursCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs"
+  ],
+  "WC216-R012": [
+   "src/business-platform/Services/Policy/Checks/ConsentOptInCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs"
+  ],
+  "WC216-R013": [
+   "src/business-platform/Services/Policy/Checks/ActionOptInCheck.cs",
+   "src/business-platform/Services/Policy/Checks/AiDisclosureCheck.cs",
+   "src/business-platform/Services/Policy/Checks/AiLabelCheck.cs",
+   "src/business-platform/Services/Policy/Checks/ChannelWindowCheck.cs",
+   "src/business-platform/Services/Policy/Checks/ClaimsDomainCheck.cs",
+   "src/business-platform/Services/Policy/Checks/ConsentOptInCheck.cs",
+   "src/business-platform/Services/Policy/Checks/LikenessConsentCheck.cs",
+   "src/business-platform/Services/Policy/Checks/OfferTermsCheck.cs",
+   "src/business-platform/Services/Policy/Checks/PolicyCheckSupport.cs",
+   "src/business-platform/Services/Policy/Checks/QuietHoursCheck.cs",
+   "src/business-platform/Services/Policy/Checks/ReviewFairAskCheck.cs",
+   "src/business-platform/Services/Policy/Checks/UnavailableReaders.cs",
+   "src/business-platform/Services/Policy/Checks/VoiceConductCheck.cs",
+   "src/business-platform/Services/Policy/Checks/Wc216P1Registration.cs",
+   "src/business-platform/Services/Policy/PolicyContracts.cs",
+   "tests/business-platform.Tests/Policy/Checks/ActionOptInCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/AiDisclosureCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/AiLabelCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/ChannelWindowCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/ClaimsDomainCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/ConsentOptInCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/LikenessConsentCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/OfferTermsCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/PolicyCheckFakes.cs",
+   "tests/business-platform.Tests/Policy/Checks/QuietHoursCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/ReviewFairAskCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/VoiceConductCheckTests.cs",
+   "tests/business-platform.Tests/Policy/Checks/Wc216P1RegistrationTests.cs"
+  ],
+  "WC216-R014": [
+   "src/business-platform/Services/Policy/PolicyCheckService.cs",
+   "src/business-platform/Services/Policy/PolicyContracts.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+  ],
+  "WC216-R015": [
+   "src/business-platform/Controllers/PolicyController.cs",
+   "src/business-platform/Services/Policy/Checks/UnavailableReaders.cs",
+   "src/business-platform/Services/Policy/Checks/Wc216P1Registration.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "src/professional-runtime/tool_handlers/policy.py",
+   "tests/business-platform.Tests/Policy/Checks/Wc216P1RegistrationTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "tests/professional-runtime/test_wc216_policy_tool.py"
+  ],
+  "WC216-R016": [
+   "src/business-platform/Services/Policy/Checks/ChannelWindowCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ChannelWindowCheckTests.cs"
+  ],
+  "WC216-R017": [
+   "src/business-platform/Services/Policy/Checks/ClaimsDomainCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/ClaimsDomainCheckTests.cs"
+  ],
+  "WC216-R018": [
+   "src/business-platform/Services/Policy/Checks/OfferTermsCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/OfferTermsCheckTests.cs"
+  ],
+  "WC216-R019": [
+   "src/business-platform/Services/Policy/Checks/VoiceConductCheck.cs",
+   "tests/business-platform.Tests/Policy/Checks/VoiceConductCheckTests.cs"
+  ],
+  "WC216-R020": [
+   "src/business-platform/Services/Policy/ClaimsClassifierClient.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+  ],
+  "WC216-R021": [
+   "src/business-platform/Services/Policy/ClaimsClassifierClient.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+  ],
+  "WC216-R022": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "src/business-platform/Services/Policy/ArtifactPolicyVerdicts.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "src/business-platform/Services/Policy/PolicyVerdictStore.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs"
+  ],
+  "WC216-R023": [
+   "src/business-platform/Controllers/PolicyController.cs",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "src/business-platform/Services/Policy/PolicyExecutionGate.cs",
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/scheduler/gateway.py",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py"
+  ],
+  "WC216-R024": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "src/business-platform/Controllers/PolicyAdminController.cs",
+   "src/business-platform/Services/Policy/RuleSetRepository.cs",
+   "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs",
+   "tests/business-platform.Tests/Policy/RuleSetTests.cs"
+  ],
+  "WC216-R025": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "src/business-platform/Services/Policy/PolicyEngine.cs",
+   "src/business-platform/Services/Policy/PolicyVerdictStore.cs",
+   "tests/business-platform.Tests/Policy/PolicyCheckServiceTests.cs"
+  ],
+  "WC216-R026": [
+   "src/business-platform/Services/Policy/PolicyExecutionGate.cs",
+   "tests/business-platform.Tests/Policy/PolicyExecutionGateTests.cs"
+  ],
+  "WC216-R027": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-01-policy-verdicts-and-rule-sets.sql",
+   "src/business-platform/Controllers/PolicyController.cs",
+   "src/business-platform/Services/Policy/PolicyVerdictStore.cs",
+   "src/business-platform/Services/Policy/Wc216P2Registration.cs",
+   "tests/business-platform.Tests/Policy/PolicyControllerTests.cs",
+   "tests/business-platform.Tests/Policy/PolicyPostgresTests.cs",
+   "tests/business-platform.Tests/Policy/Wc216P2Kit.cs"
+  ],
+  "WC216-R028": [
+   "infrastructure/terraform/phase2/modules/workload/scheduler-monitoring.tf",
+   "src/professional-runtime/main.py",
+   "src/professional-runtime/scheduler/__init__.py",
+   "src/professional-runtime/scheduler/contracts.py",
+   "src/professional-runtime/scheduler/runtime.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R029": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/scheduler/gateway.py",
+   "src/professional-runtime/scheduler/ports.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/wc216_support.py"
+  ],
+  "WC216-R030": [
+   "src/professional-runtime/scheduler/runtime.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R031": [
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R032": [
+   "src/professional-runtime/scheduler/settings.py",
+   "src/professional-runtime/scheduler/slot_planner.py",
+   "tests/professional-runtime/test_wc216_slot_planner.py"
+  ],
+  "WC216-R033": [
+   "src/professional-runtime/routers/schedule.py",
+   "src/professional-runtime/scheduler/slot_planner.py",
+   "tests/professional-runtime/test_wc216_slot_planner.py"
+  ],
+  "WC216-R034": [
+   "src/professional-runtime/scheduler/slot_planner.py",
+   "tests/professional-runtime/test_wc216_slot_planner.py"
+  ],
+  "WC216-R035": [
+   "src/professional-runtime/scheduler/slot_planner.py",
+   "tests/professional-runtime/test_wc216_slot_planner.py"
+  ],
+  "WC216-R036": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/scheduler/service.py",
+   "src/professional-runtime/scheduler/slot_planner.py",
+   "tests/professional-runtime/test_wc216_schedule_proposals.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_slot_planner.py"
+  ],
+  "WC216-R037": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-03-schedule-bookings.sql",
+   "src/professional-runtime/routers/schedule.py",
+   "src/professional-runtime/scheduler/booking_store.py",
+   "src/professional-runtime/scheduler/service.py",
+   "tests/professional-runtime/test_wc216_booking_store.py",
+   "tests/professional-runtime/test_wc216_booking_store_postgres.py",
+   "tests/professional-runtime/test_wc216_schedule_proposals.py"
+  ],
+  "WC216-R038": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/scheduler/ports.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_exit.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R039": [
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R040": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/scheduler/ports.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R041": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/business-platform.Tests/Wc216TimelineReasonsTests.cs",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R042": [
+   "src/professional-runtime/activities/scheduler_dispatch.py",
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py"
+  ],
+  "WC216-R043": [
+   "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
+   "src/professional-runtime/main.py",
+   "src/professional-runtime/scheduler/runtime.py",
+   "src/professional-runtime/scheduler/settings.py",
+   "tests/professional-runtime/test_wc216_scheduler_settings.py"
+  ],
+  "WC216-R044": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc216-03-schedule-bookings.sql",
+   "src/professional-runtime/scheduler/booking_store.py",
+   "tests/professional-runtime/test_wc216_booking_store.py",
+   "tests/professional-runtime/test_wc216_booking_store_postgres.py"
+  ],
+  "WC216-R045": [
+   "src/professional-runtime/scheduler/timeline.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_exit.py"
+  ],
+  "WC216-R046": [
+   "src/business-platform/Controllers/SchedulerInternalController.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
+   "src/professional-runtime/routers/schedule.py",
+   "src/professional-runtime/scheduler/gateway.py",
+   "src/professional-runtime/scheduler/service.py",
+   "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
+   "tests/professional-runtime/test_wc216_schedule_proposals.py"
+  ],
+  "WC216-R047": [
+   "src/business-platform/Controllers/SchedulerInternalController.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
+   "src/professional-runtime/scheduler/gateway.py",
+   "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs"
+  ],
+  "WC216-R048": [
+   "src/professional-runtime/workflows/scheduler_workflow.py",
+   "tests/professional-runtime/test_wc216_scheduler_dispatch.py",
+   "tests/professional-runtime/test_wc216_scheduler_workflow.py",
+   "tests/professional-runtime/wc216_support.py"
+  ],
+  "WC216-R049": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/AgentOperation/Wc216P4Registration.cs",
+   "src/business-platform/Services/EmploymentCommandCoordinator.cs",
+   "src/business-platform/Services/EmploymentRelationshipService.cs",
+   "tests/business-platform.Tests/Wc216RoleCheckTests.cs",
+   "tests/business-platform.Tests/Wc216SlotsAndPublishDueTests.cs",
+   "tests/professional-runtime/test_wc216_scheduler_exit.py"
   ]
  }
 }

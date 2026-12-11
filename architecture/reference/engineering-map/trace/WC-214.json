@@ -746,6 +746,13 @@
     "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
    ]
   },
+  "WC214-R127": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs",
+    "tests/business-platform.Tests/Wc216RoleCheckTests.cs"
+   ]
+  },
   "WC214-R128": {
    "result": "PASS",
    "evidence": [

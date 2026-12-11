@@ -1,0 +1,237 @@
+# Implements: architecture/reference/components/dma-group-k-scheduler-build-pack.md §2a, §9 (signed calls to BP: publish-due, slot proposals); dma-group-i-consent-policy-build-pack.md §5 (policy checks and rechecks)
+# Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R023, WC216-R029, WC216-R046, WC216-R047
+# Constitutional basis: C-001, C-023, C-059, C-063, ADR-046
+"""Signed Professional Runtime to Business Platform calls of the scheduler and the policy tool. Each carries the one relationship it is for."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from collections.abc import Mapping
+from datetime import date
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+import httpx
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+from scheduler.ports import PublishDueResult, PublishDueTransportError, SlotProposalRefusedError
+from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
+
+ACTOR_SOURCE = "PR_RUNTIME"
+PUBLISH_DUE_ROUTE = "/internal/v1/agent-operation/items/publish-due"
+PUBLISH_DUE_OPERATION = "publishDue"
+PUBLISH_DUE_PURPOSE = "PUBLISH_DUE"
+SLOT_PROPOSAL_ROUTE = "/internal/v1/agent-operation/items/slot-proposals"
+SLOT_PROPOSAL_OPERATION = "proposeSlot"
+SLOT_PROPOSAL_PURPOSE = "SLOT_PROPOSE"
+POLICY_CHECK_ROUTE = "/internal/v1/policy/checks"
+POLICY_CHECK_OPERATION = "checkPolicy"
+POLICY_CHECK_PURPOSE = "POLICY_CHECK"
+POLICY_RECHECK_ROUTE = "/internal/v1/policy/rechecks"
+POLICY_RECHECK_OPERATION = "recheckPolicy"
+POLICY_RECHECK_PURPOSE = "POLICY_RECHECK"
+
+
+class BusinessPlatformUnreachableError(Exception):
+    """No answer came back from Business Platform (connection, TLS or timeout)."""
+
+
+class PolicyServiceUnavailableError(Exception):
+    """The policy service did not give a verdict. The caller treats it as a system hold, never as an allow."""
+
+
+class ScopedSignedPost:
+    """One signed route. The signed envelope names the tenant and relationship; the body is exactly what the route reads."""
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        client: httpx.AsyncClient,
+        issuer_uri: str,
+        key_id: str,
+        audience: str,
+        private_key: DelegationPrivateKey,
+        route: str,
+        operation: str,
+        purpose: str,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._client = client
+        self._issuer_uri = issuer_uri
+        self._key_id = key_id
+        self._audience = audience
+        self._private_key = private_key
+        self._route = route
+        self._operation = operation
+        self._purpose = purpose
+
+    @classmethod
+    def from_credentials(
+        cls,
+        base_url: str,
+        credentials: Path,
+        *,
+        route: str,
+        operation: str,
+        purpose: str,
+        client: httpx.AsyncClient | None = None,
+    ) -> ScopedSignedPost:
+        manifest = json.loads((credentials / "manifest.json").read_text(encoding="utf-8"))
+        caller = manifest["workloads"]["professional-runtime"]
+        target = manifest["workloads"]["business-platform"]
+        workload = credentials / "workloads" / "professional-runtime"
+        private_key = load_pem_private_key((workload / "delegation-key.pem").read_bytes(), password=None)
+        if not isinstance(private_key, (ec.EllipticCurvePrivateKey, ed25519.Ed25519PrivateKey)):
+            raise ValueError("PR delegation key must be ECDSA or Ed25519")
+        http = client or httpx.AsyncClient(
+            verify=str(credentials / "trust" / "ca-bundle.pem"),
+            cert=(str(workload / "tls-cert.pem"), str(workload / "tls-key.pem")),
+            timeout=15.0,
+        )
+        return cls(
+            base_url=base_url,
+            client=http,
+            issuer_uri=caller["identity_uri"],
+            key_id=caller["delegation_key_id"],
+            audience=target["audience"],
+            private_key=private_key,
+            route=route,
+            operation=operation,
+            purpose=purpose,
+        )
+
+    async def post(self, tenant_id: str, relationship_id: str, body: Mapping[str, Any], key: str) -> tuple[int, dict[str, Any]]:
+        # Same canonical form BP hashes: sorted keys, compact, and text that is not escaped to ASCII.
+        canonical = json.dumps(body, separators=(",", ":"), sort_keys=True, allow_nan=False, ensure_ascii=False).encode("utf-8")
+        now = int(time.time())
+        context = DelegatedContext(
+            schema_version="1.0",
+            key_id=self._key_id,
+            issuer_uri=self._issuer_uri,
+            target_audience=self._audience,
+            method="POST",
+            route=self._route,
+            operation=self._operation,
+            contract_major=1,
+            actor_subject="professional-runtime",
+            actor_source=ACTOR_SOURCE,
+            effective_role="PROFESSIONAL_RUNTIME",
+            tenant_id=tenant_id,
+            relationship_id=relationship_id,
+            purpose=self._purpose,
+            subject_reference=key,
+            request_digest=hashlib.sha256(canonical).hexdigest(),
+            command_id=key,
+            idempotency_key=key,
+            expected_versions={},
+            issued_at=now,
+            not_before=now,
+            expires_at=now + 60,
+            envelope_id=str(uuid4()),
+            correlation_id=key,
+        )
+        try:
+            response = await self._client.post(
+                f"{self._base_url}{self._route}",
+                content=canonical,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
+                    "Idempotency-Key": key,
+                    "X-Correlation-Id": key,
+                },
+            )
+        except httpx.HTTPError as error:
+            raise BusinessPlatformUnreachableError("business platform unreachable") from error
+        try:
+            answer = response.json()
+        except ValueError:
+            answer = {}
+        return response.status_code, answer if isinstance(answer, dict) else {}
+
+
+class BusinessPlatformPublishDueGateway:
+    """The workflow's trigger: the same publish as the owner's click, with a system actor, so every refusal still applies."""
+
+    def __init__(self, transport: ScopedSignedPost) -> None:
+        self._transport = transport
+
+    async def publish_due(
+        self, tenant_id: str, relationship_id: str, item_id: str, version: int, request_id: str
+    ) -> PublishDueResult:
+        body = {"itemId": item_id, "version": version, "requestId": request_id}
+        try:
+            status, answer = await self._transport.post(tenant_id, relationship_id, body, request_id)
+        except BusinessPlatformUnreachableError as error:
+            raise PublishDueTransportError("publish-due unreachable") from error
+        state, code, receipt = answer.get("state"), answer.get("code"), answer.get("receiptRef")
+        if status == 200 and state in {"PUBLISHED", "REFUSED"}:
+            return PublishDueResult(state, code if isinstance(code, str) else None, receipt if isinstance(receipt, str) else None)
+        # A refusal BP names with its own code is a refusal: it says nothing was posted. Anything else is an unknown outcome.
+        if isinstance(code, str) and status in {400, 403, 404, 409, 502}:
+            return PublishDueResult("REFUSED", code)
+        raise PublishDueTransportError(f"publish-due answered {status} without a result")
+
+
+class BusinessPlatformSlotProposer:
+    def __init__(self, transport: ScopedSignedPost) -> None:
+        self._transport = transport
+
+    async def propose_slot(
+        self,
+        tenant_id: str,
+        relationship_id: str,
+        content_id: str,
+        version: int,
+        platform_id: str,
+        slot_date: date,
+        reason: str | None,
+        request_id: str,
+    ) -> None:
+        body: dict[str, Any] = {
+            "contentId": content_id,
+            "version": version,
+            "platformId": platform_id,
+            "date": slot_date.isoformat(),
+            "plannerReason": reason,
+            "requestId": request_id,
+        }
+        try:
+            status, answer = await self._transport.post(tenant_id, relationship_id, body, request_id)
+        except BusinessPlatformUnreachableError as error:
+            raise SlotProposalRefusedError("business_platform_unreachable") from error
+        if status != 200:
+            code = answer.get("code")
+            raise SlotProposalRefusedError(code if isinstance(code, str) else f"business_platform_refused_{status}")
+
+
+class BusinessPlatformPolicyGateway:
+    """Policy checks and rechecks. The tenant travels in the signed envelope, never in the body (pack I 5.1)."""
+
+    def __init__(self, check: ScopedSignedPost, recheck: ScopedSignedPost) -> None:
+        self._check = check
+        self._recheck = recheck
+
+    async def check(self, body: Mapping[str, object]) -> Mapping[str, object]:
+        return await self._call(self._check, body)
+
+    async def recheck(self, body: Mapping[str, object]) -> Mapping[str, object]:
+        return await self._call(self._recheck, body)
+
+    @staticmethod
+    async def _call(transport: ScopedSignedPost, body: Mapping[str, object]) -> Mapping[str, object]:
+        tenant_id, relationship_id = str(body["tenantId"]), str(body["relationshipId"])
+        payload = {key: value for key, value in body.items() if key != "tenantId"}
+        key = str(body.get("requestId") or uuid4())
+        try:
+            status, answer = await transport.post(tenant_id, relationship_id, payload, key)
+        except BusinessPlatformUnreachableError as error:
+            raise PolicyServiceUnavailableError("policy service unreachable") from error
+        if status != 200 or "verdict" not in answer:
+            raise PolicyServiceUnavailableError(f"policy service answered {status} without a verdict")
+        return answer

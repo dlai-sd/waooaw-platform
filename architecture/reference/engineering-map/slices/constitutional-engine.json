@@ -243,8 +243,8 @@
   },
   {
    "path": "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs",
-   "sha": "bc4a3a2a976a0c49",
-   "lines": 367,
+   "sha": "57f7efad1ae4376c",
+   "lines": 433,
    "symbols": [
     "class ManualTimeProvider:15",
     "class ArtifactBindingEvidenceVerificationTests:21"
