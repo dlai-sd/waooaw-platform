@@ -1,0 +1,12 @@
+PASS  C# format (csharpier) on 35 files
+PASS  Python lint and format (ruff) on 18 files
+PASS  requirement ledger work-contracts/WC-214-requirements.yaml (digest and ids)
+PASS  requirement ledger work-contracts/WC-215-requirements.yaml (digest and ids)
+PASS  requirement ledger work-contracts/WC-216-requirements.yaml (digest and ids)
+PASS  commit subjects (commitlint, as CI runs it)
+PASS  commit message 3b9d3c28
+Preflight passed: PR preparation cannot fail on these static checks.
+ Container waooaw-platform-test-runner-run-fc07084f5511 Creating 
+ Container waooaw-platform-test-runner-run-fc07084f5511 Created 
+PR body preparation failed: prechecks failed; first causal gate: gitleaks; artifacts: shared Git precheck cache
+
