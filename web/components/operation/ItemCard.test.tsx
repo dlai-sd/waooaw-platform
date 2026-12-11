@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R007, R017, R030, R036
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R032
 // Constitutional basis: C-001, C-023, C-059, C-063
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -101,6 +102,55 @@ describe('ItemCard', () => {
     expect(screen.queryByRole('button', { name: copy.approve })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: copy.reject })).not.toBeInTheDocument();
     expect(screen.getByText('Approved version')).toBeInTheDocument();
+  });
+
+  it('shows approval and confirmation to publish as two separate labelled steps', () => {
+    const { unmount } = render(
+      <ItemCard
+        copy={copy}
+        item={item({
+          kind: 'CONTENT',
+          isSuggestion: false,
+          isApproved: true,
+          authorState: 'APPROVED_VERSION',
+          state: 'APPROVED',
+          startDate: null,
+          steps: { approved: true, confirmedTo: null },
+        })}
+        onChanged={jest.fn()}
+        relationshipId={relationshipId}
+      />
+    );
+    expect(screen.getByText(copy.stepApproved)).toBeInTheDocument();
+    expect(screen.getByText(copy.stepConfirmedNo)).toBeInTheDocument();
+    unmount();
+    render(
+      <ItemCard
+        copy={copy}
+        item={item({
+          kind: 'CONTENT',
+          isSuggestion: false,
+          isApproved: true,
+          authorState: 'APPROVED_VERSION',
+          state: 'APPROVED',
+          startDate: null,
+          steps: {
+            approved: true,
+            confirmedTo: {
+              platform: 'FACEBOOK',
+              accountId: 'page-1',
+              windowStart: '2026-12-05',
+              windowEnd: '2026-12-05',
+            },
+          },
+        })}
+        onChanged={jest.fn()}
+        relationshipId={relationshipId}
+      />
+    );
+    expect(
+      screen.getByText(`${copy.stepConfirmed} ${copy.confirmedOn} page-1 ${copy.confirmedAt} 2026-12-05`)
+    ).toBeInTheDocument();
   });
 
   it('edits through the same command and keeps the version it was looking at', async () => {

@@ -145,6 +145,13 @@ export type ItemView = {
   payload: Record<string, unknown>;
   updatedAt: string;
   updatedChannel?: 'WEB' | 'WHATSAPP';
+  /** WC215-R032: the two labelled steps of an approved item, present only when approval is recorded as evidence. */
+  steps?: ApprovalSteps | null;
+};
+export type ApprovalSteps = {
+  approved: boolean;
+  confirmedTo?: { platform: string; accountId: string; windowStart: string; windowEnd: string } | null;
+  blocked?: string | null;
 };
 export type LimitView = {
   componentId: string;

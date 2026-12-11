@@ -1,0 +1,376 @@
+{
+ "slice": "constitutional-engine",
+ "code": [
+  "src/constitutional-engine"
+ ],
+ "tests": [
+  "tests/constitutional-engine.Tests"
+ ],
+ "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
+ "files": [
+  {
+   "path": "src/constitutional-engine/Data/AuditSinkDbContext.cs",
+   "sha": "3e15e1cb943b23ee",
+   "lines": 46,
+   "symbols": [
+    "class AuditSinkDbContext:10"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Data/ConstitutionalDbContext.cs",
+   "sha": "ec70421af2a9e632",
+   "lines": 62,
+   "symbols": [
+    "class ConstitutionalDbContext:10"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Data/EfEvidenceLookup.cs",
+   "sha": "a178bbbcd04fd104",
+   "lines": 56,
+   "symbols": [
+    "class EfEvidenceLookup:14"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Data/Entities/AuditSinkEvidenceRecord.cs",
+   "sha": "8e3039fd4e53d249",
+   "lines": 27,
+   "symbols": [
+    "class AuditSinkEvidenceRecord:7"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Data/Entities/EvidenceRecord.cs",
+   "sha": "1fa321b5a4756887",
+   "lines": 48,
+   "symbols": [
+    "class EvidenceRecord:9",
+    "enum EvidenceRecordState:27"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/EmergencyStop/EmergencyStopDbContext.cs",
+   "sha": "fc321a9df8766660",
+   "lines": 37,
+   "symbols": [
+    "class EmergencyStopDbContext:9"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/EmergencyStop/EmergencyStopEvent.cs",
+   "sha": "60a0bceea29e5e16",
+   "lines": 18,
+   "symbols": [
+    "class EmergencyStopEvent:7"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/AgentAdmissionTransitionEvaluator.cs",
+   "sha": "300e2b8b8c03add0",
+   "lines": 95,
+   "symbols": [
+    "class AgentAdmissionTransitionEvaluator:8"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/ArtifactBindingEvaluator.cs",
+   "sha": "45ca9eaaf1f66f9b",
+   "lines": 282,
+   "symbols": [
+    "class ArtifactBindingEvaluator:25"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/ArtifactBindingOptions.cs",
+   "sha": "b930285439836735",
+   "lines": 21,
+   "symbols": [
+    "class ArtifactBindingOptions:11"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/C041ToolAuthorizationEvaluator.cs",
+   "sha": "47eeec1e9bcd353e",
+   "lines": 278,
+   "symbols": [
+    "class C041ToolAuthorizationEvaluator:26"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/C043BudgetCeilingEvaluator.cs",
+   "sha": "0c8fc214ea16d6a3",
+   "lines": 166,
+   "symbols": [
+    "class C043BudgetCeilingEvaluator:22"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/C048NonExploitationEvaluator.cs",
+   "sha": "538fb52d7229d2a5",
+   "lines": 260,
+   "symbols": [
+    "class C048NonExploitationEvaluator:21"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/C049HonestLimitationEvaluator.cs",
+   "sha": "205a765ba6f2583d",
+   "lines": 192,
+   "symbols": [
+    "class C049HonestLimitationEvaluator:23"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/C062AiSecurityEvaluator.cs",
+   "sha": "5e82813b20dd9378",
+   "lines": 219,
+   "symbols": [
+    "class C062AiSecurityEvaluator:28"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/EvaluationContext.cs",
+   "sha": "d426746ab55c7c85",
+   "lines": 61,
+   "symbols": [
+    "record EvaluationContext:15"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/EvaluationResult.cs",
+   "sha": "cc6f043958952fa4",
+   "lines": 17,
+   "symbols": [
+    "enum EvaluationVerdict:8",
+    "record EvaluationResult:16"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/EvaluatorRegistry.cs",
+   "sha": "222000705ee99055",
+   "lines": 40,
+   "symbols": [
+    "class EvaluatorRegistry:8"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/IClaimEvaluator.cs",
+   "sha": "4b07f16b0a2e2d20",
+   "lines": 15,
+   "symbols": [
+    "interface IClaimEvaluator:6"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/IEvidenceLookup.cs",
+   "sha": "e9fe1c0f64eb37ab",
+   "lines": 20,
+   "symbols": [
+    "interface IEvidenceLookup:12"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Evaluators/RelationshipAdmissionEvaluator.cs",
+   "sha": "cb967edc87ccb3f7",
+   "lines": 103,
+   "symbols": [
+    "class RelationshipAdmissionEvaluator:8"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Program.cs",
+   "sha": "471f9d5cd8db7928",
+   "lines": 77
+  },
+  {
+   "path": "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
+   "sha": "8701c9db0b46ae7e",
+   "lines": 1537,
+   "symbols": [
+    "class ConstitutionalEngineService:30"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/Services/ConversationInferenceWorkloadMiddleware.cs",
+   "sha": "8a0913b7bab49445",
+   "lines": 160,
+   "symbols": [
+    "class ConversationInferenceWorkloadMiddleware:10"
+   ]
+  },
+  {
+   "path": "src/constitutional-engine/skeleton/IConstitutionalEngineService.cs",
+   "sha": "dc302f60b534a60a",
+   "lines": 69,
+   "symbols": [
+    "interface IConstitutionalEngineService:14",
+    "enum ConstitutionalDecision:60",
+    "class CeUnavailableException:68"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/AuditSink/CCT_AUDIT_01_EvidenceRecordWriteTests.cs",
+   "sha": "562d54b4ebfd41c1",
+   "lines": 290,
+   "symbols": [
+    "class CCT_AUDIT_01_EvidenceRecordWriteTests:22"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/EmergencyStop/CCT_HO01_EmergencyStopLatencyTests.cs",
+   "sha": "d7c2616fe24a3841",
+   "lines": 484,
+   "symbols": [
+    "class CCT_HO01_EmergencyStopLatencyTests:26"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/AgentAdmissionTransitionEvaluatorTests.cs",
+   "sha": "5147463abca2d6d6",
+   "lines": 115,
+   "symbols": [
+    "class AgentAdmissionTransitionEvaluatorTests:9"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs",
+   "sha": "bbc30e2879daf165",
+   "lines": 260,
+   "symbols": [
+    "class ArtifactBindingEvaluatorTests:11"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs",
+   "sha": "bc4a3a2a976a0c49",
+   "lines": 367,
+   "symbols": [
+    "class ManualTimeProvider:15",
+    "class ArtifactBindingEvidenceVerificationTests:21"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/CCT_EF01_C041ToolAuthorizationEvaluatorTests.cs",
+   "sha": "43ad2fc5833de5b6",
+   "lines": 852,
+   "symbols": [
+    "class CCT_EF01_C041ToolAuthorizationEvaluatorTests:17"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/CCT_EF01_C043BudgetCeilingEvaluatorTests.cs",
+   "sha": "982bd17772bdbbb6",
+   "lines": 498,
+   "symbols": [
+    "class CCT_EF01_C043BudgetCeilingEvaluatorTests:17"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/ConstitutionalSafetyEvaluatorTests.cs",
+   "sha": "ed09bb62e940c8a5",
+   "lines": 1184,
+   "symbols": [
+    "class ConstitutionalSafetyEvaluatorTests:11"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/FakeServerCallContext.cs",
+   "sha": "9f8180ad77e5b413",
+   "lines": 74,
+   "symbols": [
+    "class FakeServerCallContext:22"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/RecordingLogger.cs",
+   "sha": "49927c4f9c994635",
+   "lines": 34,
+   "symbols": [
+    "class RecordingLogger:6"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Evaluators/RelationshipAdmissionEvaluatorTests.cs",
+   "sha": "565dc52b5e3dafd6",
+   "lines": 136,
+   "symbols": [
+    "class RelationshipAdmissionEvaluatorTests:8"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs",
+   "sha": "853063412fd6484b",
+   "lines": 206,
+   "symbols": [
+    "class ArtifactBindingServiceTests:22"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/AuthorityAndPolicyTests.cs",
+   "sha": "57efd9060f062a90",
+   "lines": 249,
+   "symbols": [
+    "class AuthorityAndPolicyTests:17"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/CCT_EF01_EvidenceFirstTests.cs",
+   "sha": "5698d65a3d60c04f",
+   "lines": 379,
+   "symbols": [
+    "class CCT_EF01_EvidenceFirstTests:22"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/ConstitutionalEngineServiceActivationTests.cs",
+   "sha": "1d047936b7006628",
+   "lines": 67,
+   "symbols": [
+    "class ConstitutionalEngineServiceActivationTests:12"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/ConversationInferenceWorkloadMiddlewareTests.cs",
+   "sha": "262d426564b827f6",
+   "lines": 248,
+   "symbols": [
+    "class ConversationInferenceWorkloadMiddlewareTests:13"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs",
+   "sha": "4811d12f5114a873",
+   "lines": 234,
+   "symbols": [
+    "class InMemoryEngine:20",
+    "class CsamDetectedEventTests:91"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/EvidenceOnlyActionTypesTests.cs",
+   "sha": "f98af0192406c816",
+   "lines": 55,
+   "symbols": [
+    "class EvidenceOnlyActionTypesTests:13"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/InferenceWorkloadValidatorTests.cs",
+   "sha": "3966360ecea2e163",
+   "lines": 479,
+   "symbols": [
+    "class InferenceWorkloadCredentialsFixture:16",
+    "class InferenceWorkloadValidatorTests:150"
+   ]
+  },
+  {
+   "path": "tests/constitutional-engine.Tests/Services/ServiceBoundaryTests.cs",
+   "sha": "32ab500958e4fe2c",
+   "lines": 689,
+   "symbols": [
+    "class ServiceBoundaryTests:17"
+   ]
+  }
+ ]
+}

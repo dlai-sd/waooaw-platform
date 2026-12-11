@@ -1,4 +1,5 @@
 // Implements: architecture/reference/components/constitutional-engine.md
+// Implements: architecture/reference/components/dma-mesh-spec-ce-hardening.md Files to change item 3 (WC215-R004)
 // constitutional_basis: C-023 (Evidence First), ADR-001 (gRPC), ADR-009 (OpenTelemetry), ADR-044 (AuditSink)
 using Microsoft.EntityFrameworkCore;
 using Waooaw.ConstitutionalEngine.Data;
@@ -22,6 +23,9 @@ if (!string.IsNullOrWhiteSpace(postgresPassword))
 }
 builder.Services.AddGrpc();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<ArtifactBindingOptions>(
+    builder.Configuration.GetSection(ArtifactBindingOptions.SectionName)
+);
 builder.Services.AddSingleton<Waooaw.WorkloadIdentity.InferenceWorkloadValidator>();
 Waooaw.WorkloadIdentity.InferenceWorkloadValidator.ConfigureTransport(
     builder,
@@ -56,6 +60,9 @@ builder.Services.AddDbContextFactory<ConstitutionalDbContext>(opts =>
 builder.Services.AddDbContextFactory<EmergencyStopDbContext>(opts =>
     opts.UseNpgsql(defaultConnection)
 );
+
+// WC-215 CE-2: evidence is read by id inside a tenant-scoped transaction.
+builder.Services.AddSingleton<IEvidenceLookup, EfEvidenceLookup>();
 
 // ── Audit Sink DbContext — WORM evidence records (ADR-044) ───────────────────
 // Required for WriteAuditSinkRecordAsync on every ValidateAction call (C-059).

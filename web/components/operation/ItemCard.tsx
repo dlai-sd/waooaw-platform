@@ -54,6 +54,18 @@ export function ItemCard({ relationshipId, item, copy, onChanged }: Props) {
         </p>
       </header>
       {item.body ? <p>{item.body}</p> : null}
+      {item.steps ? (
+        <ol className="op-item-steps">
+          <li data-step="approved" data-done={item.steps.approved}>
+            {item.steps.approved ? copy.stepApproved : copy.stepApprovedNo}
+          </li>
+          <li data-step="confirmed" data-done={Boolean(item.steps.confirmedTo)}>
+            {item.steps.confirmedTo
+              ? `${copy.stepConfirmed} ${copy.confirmedOn} ${item.steps.confirmedTo.accountId} ${copy.confirmedAt} ${item.steps.confirmedTo.windowStart}`
+              : copy.stepConfirmedNo}
+          </li>
+        </ol>
+      ) : null}
       {item.isSuggestion && item.reason ? (
         <p className="op-item-reason">
           {copy.because}: {item.reason}

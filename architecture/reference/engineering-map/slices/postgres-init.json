@@ -2390,6 +2390,24 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc215-01-approval-links-and-offers.sql",
+   "sha": "a63f491a8d303037",
+   "lines": 88,
+   "symbols": [
+    "function business.wc215_append_only",
+    "table business.approved_artifact_links",
+    "index idx_approved_artifact_links_artifact",
+    "table business.approved_offers",
+    "index idx_approved_offers_item",
+    "trigger trg_approved_artifact_links_append_only",
+    "trigger trg_approved_offers_append_only",
+    "policy approved_artifact_links_relationship_isolation",
+    "policy approved_artifact_links_owner",
+    "policy approved_offers_relationship_isolation",
+    "policy approved_offers_owner"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

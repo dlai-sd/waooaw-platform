@@ -1,4 +1,5 @@
 // Implements: architecture/reference/product/ae01-solution-contract.md § Failure Contract
+// Implements: architecture/reference/components/dma-mesh-spec-ce-hardening.md Files to change 5 (WC215-R041)
 // constitutional_basis: C-023, C-059, C-070
 
 using System.Text.Json;
@@ -39,6 +40,27 @@ public interface IRelationshipConstitutionalGateway
             actionParameters,
             cancellationToken
         );
+
+    /// <summary>
+    /// Asks the engine whether an execute step may run under one locked, approved and scope-confirmed artifact. Records
+    /// no evidence. Returns the artifact id on allow and throws <see cref="ConstitutionalActionDeniedException"/> on any
+    /// other decision. A gateway that does not implement it refuses.
+    /// </summary>
+    Task<Guid> ValidateExecuteStepAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        string artifactDigest,
+        string artifactStatus,
+        Guid approvalEvidenceId,
+        Guid scopeEvidenceId,
+        int approvalWindowHours,
+        long decisionSpaceVersion,
+        CancellationToken cancellationToken
+    ) =>
+        Task.FromException<Guid>(
+            new ConstitutionalActionDeniedException("EXECUTE_STEP_NOT_SUPPORTED")
+        );
 }
 
 public sealed class ConstitutionalActionDeniedException(string reason) : Exception(reason);
@@ -61,6 +83,7 @@ public sealed class RelationshipConstitutionalGateway
     : IRelationshipConstitutionalGateway,
         IReplyEvidenceGateway
 {
+    private const string RealWorkExecuteStep = "REAL_WORK_EXECUTE_STEP";
     private static readonly TimeSpan ConstitutionalTimeout = TimeSpan.FromSeconds(5);
 
     private readonly IConfiguration _configuration;
@@ -183,6 +206,86 @@ public sealed class RelationshipConstitutionalGateway
                 relationshipId,
                 actionType,
                 correlationId
+            );
+            throw;
+        }
+    }
+
+    public async Task<Guid> ValidateExecuteStepAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid artifactId,
+        string artifactDigest,
+        string artifactStatus,
+        Guid approvalEvidenceId,
+        Guid scopeEvidenceId,
+        int approvalWindowHours,
+        long decisionSpaceVersion,
+        CancellationToken cancellationToken
+    )
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(ConstitutionalTimeout);
+
+        var endpoint =
+            _configuration["ConstitutionalEngine:GrpcUrl"]
+            ?? throw new InvalidOperationException(
+                "ConstitutionalEngine:GrpcUrl is not configured."
+            );
+        using var channel = GrpcChannel.ForAddress(endpoint);
+        var client = new ConstitutionalService.ConstitutionalServiceClient(channel);
+        var headers = new Metadata { { "x-tenant-id", tenantId.ToString("D") } };
+        var parametersJson = JsonSerializer.Serialize(
+            new
+            {
+                artifactId,
+                artifactDigest,
+                artifactStatus,
+                approvalEvidenceId,
+                scopeEvidenceId,
+                approvalWindowHours,
+            }
+        );
+
+        try
+        {
+            var validation = await client.ValidateActionAsync(
+                new ValidateActionRequest
+                {
+                    ContractId = relationshipId.ToString("D"),
+                    ActionType = RealWorkExecuteStep,
+                    ActionParameters = parametersJson,
+                    DecisionSpaceVersion = checked((int)decisionSpaceVersion),
+                    // CustomerExplicit is reserved for the human acts; an execute step runs inside what they approved.
+                    ApprovalType = ApprovalType.CalendarAuthorized,
+                    DcmCategory = DcmCategory.DeterministicRequired,
+                },
+                headers,
+                cancellationToken: timeout.Token
+            );
+
+            if (validation.Decision != ValidationDecision.Allow)
+            {
+                throw new ConstitutionalActionDeniedException(
+                    string.IsNullOrWhiteSpace(validation.Reason)
+                        ? $"Constitutional Engine returned {validation.Decision}."
+                        : validation.Reason
+                );
+            }
+
+            return artifactId;
+        }
+        catch (ConstitutionalActionDeniedException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Constitutional execute-step check failed for relationship {RelationshipId}, artifact {ArtifactId}",
+                relationshipId,
+                artifactId
             );
             throw;
         }

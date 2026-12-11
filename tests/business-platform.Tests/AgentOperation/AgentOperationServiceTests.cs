@@ -1,10 +1,13 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R006, R007, R013, R015, R017, R018, R021, R028, R030, R032, R036
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R029, WC215-R030, WC215-R042, WC215-R043, WC215-R044, WC215-R045
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Waooaw.BusinessPlatform.Services;
 using Waooaw.BusinessPlatform.Services.AgentOperation;
+using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Services.Workbench;
 using Xunit;
 
@@ -122,7 +125,11 @@ internal sealed class Harness
     public ExperienceDeclaration Declaration { get; }
 
     /// <param name="profileGate">Turns on the WC195-R015 rule that holds back agent plans until the business profile is complete; the older cases exercise other rules and leave it off.</param>
-    public Harness(bool legacy = false, bool profileGate = false)
+    public Harness(
+        bool legacy = false,
+        bool profileGate = false,
+        IPublishEvidenceGuard? guard = null
+    )
     {
         var manifest = JsonNode.Parse(
             File.ReadAllText(
@@ -147,7 +154,8 @@ internal sealed class Harness
             Connections,
             Alerts,
             Clock,
-            profileGate
+            profileGate,
+            guard: guard
         );
     }
 
@@ -2093,5 +2101,511 @@ public sealed class AgentOperationServiceTests
         await harness.ProposeAsync(Harness.Event("e1", "FESTIVAL"));
 
         Assert.DoesNotContain("PROFILE_INCOMPLETE", harness.Alerts.Signals);
+    }
+
+    private sealed record ExecuteCall(
+        Guid TenantId,
+        Guid RelationshipId,
+        Guid ArtifactId,
+        string Digest,
+        string Status,
+        Guid ApprovalEvidenceId,
+        Guid ScopeEvidenceId,
+        int WindowHours,
+        long DecisionSpaceVersion
+    );
+
+    private sealed record RecordedAction(string ActionType, string Json, int DecisionSpaceVersion);
+
+    private sealed class EngineProbe(List<string> log) : IRelationshipConstitutionalGateway
+    {
+        public Exception? ExecuteFailure { get; set; }
+        public Exception? RecordFailure { get; set; }
+        public List<ExecuteCall> Executed { get; } = [];
+        public List<RecordedAction> Recorded { get; } = [];
+
+        public Task<Guid> AuthorizeAndRecordAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            string professionalType,
+            string actionType,
+            Guid correlationId,
+            object actionParameters,
+            CancellationToken cancellationToken
+        ) =>
+            AuthorizeAndRecordAsync(
+                tenantId,
+                relationshipId,
+                professionalType,
+                actionType,
+                correlationId,
+                actionParameters,
+                1,
+                cancellationToken
+            );
+
+        public Task<Guid> AuthorizeAndRecordAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            string professionalType,
+            string actionType,
+            Guid correlationId,
+            object actionParameters,
+            int decisionSpaceVersion,
+            CancellationToken cancellationToken
+        )
+        {
+            if (
+                actionType
+                is not (
+                    PublishGuardActions.GrantPublishAuthority
+                    or PublishGuardActions.RevokePublishAuthority
+                )
+            )
+                return Task.FromResult(Guid.NewGuid());
+            if (RecordFailure is not null)
+                return Task.FromException<Guid>(RecordFailure);
+            Recorded.Add(
+                new RecordedAction(
+                    actionType,
+                    JsonSerializer.Serialize(actionParameters),
+                    decisionSpaceVersion
+                )
+            );
+            return Task.FromResult(Guid.NewGuid());
+        }
+
+        public Task<Guid> ValidateExecuteStepAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            Guid artifactId,
+            string artifactDigest,
+            string artifactStatus,
+            Guid approvalEvidenceId,
+            Guid scopeEvidenceId,
+            int approvalWindowHours,
+            long decisionSpaceVersion,
+            CancellationToken cancellationToken
+        )
+        {
+            log.Add("ce");
+            Executed.Add(
+                new ExecuteCall(
+                    tenantId,
+                    relationshipId,
+                    artifactId,
+                    artifactDigest,
+                    artifactStatus,
+                    approvalEvidenceId,
+                    scopeEvidenceId,
+                    approvalWindowHours,
+                    decisionSpaceVersion
+                )
+            );
+            return ExecuteFailure is null
+                ? Task.FromResult(artifactId)
+                : Task.FromException<Guid>(ExecuteFailure);
+        }
+    }
+
+    private sealed class FakeVersions(List<string> log) : IDecisionSpaceVersions
+    {
+        public long? Value { get; set; } = 7;
+
+        public long? Current(Guid tenantId, Guid relationshipId)
+        {
+            log.Add("version");
+            return Value;
+        }
+    }
+
+    private sealed class FakeLinks(List<string> log) : IApprovedArtifactLinks
+    {
+        public ApprovedArtifactLink? Link { get; set; }
+        public bool Fails { get; set; }
+        public List<(Guid ItemId, int ApprovedVersionNo)> Asked { get; } = [];
+
+        public Task<ApprovedArtifactLink?> FindAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            Guid itemId,
+            int approvedVersionNo,
+            CancellationToken ct
+        )
+        {
+            log.Add("link");
+            Asked.Add((itemId, approvedVersionNo));
+            return Fails
+                ? throw new InvalidOperationException("the link store is down")
+                : Task.FromResult(Link);
+        }
+    }
+
+    private sealed class FakeWindows : IApprovalWindows
+    {
+        public int? Hours { get; set; } = 24;
+
+        public int? HoursFor(string artifactType) => Hours;
+    }
+
+    /// <summary>The real guard over a real in-memory approval ledger; only the engine, the link port and the window port are faked.</summary>
+    private sealed class GuardRig
+    {
+        public List<string> Log { get; } = [];
+        public EngineProbe Engine { get; }
+        public FakeVersions Versions { get; }
+        public FakeLinks Links { get; }
+        public FakeWindows Windows { get; } = new();
+        public RealWorkArtifactService Artifacts { get; }
+        public RealWorkDecisionService Decisions { get; }
+        public PublishEvidenceGuard Guard { get; }
+        public ArtifactView Artifact { get; private set; } = null!;
+        public DecisionView? Approval { get; private set; }
+        public DecisionView? Scope { get; private set; }
+
+        public GuardRig(bool enabled = true)
+        {
+            var ledger = new InMemoryRealWorkLedger();
+            Engine = new EngineProbe(Log);
+            Versions = new FakeVersions(Log);
+            Links = new FakeLinks(Log);
+            Artifacts = new RealWorkArtifactService(ledger, TimeProvider.System);
+            Decisions = new RealWorkDecisionService(
+                ledger,
+                Artifacts,
+                Engine,
+                TimeProvider.System,
+                Versions
+            );
+            Guard = new PublishEvidenceGuard(
+                Links,
+                Windows,
+                Decisions,
+                Engine,
+                Versions,
+                new PublishGuardOptions(enabled)
+            );
+        }
+
+        /// <param name="approve">Records the owner's approval decision; false locks the artifact without one.</param>
+        /// <param name="confirm">Records the scope confirmation.</param>
+        public async Task PrepareAsync(bool approve = true, bool confirm = true)
+        {
+            Artifact = Artifacts.Propose(
+                Harness.Tenant,
+                Harness.Relationship,
+                new ArtifactProposal(
+                    "CONTENT",
+                    JsonSerializer.SerializeToElement(new { text = "Spring offer" }),
+                    "A post for the spring offer."
+                )
+            );
+            if (approve)
+                Approval = await Decisions.ApproveAsync(
+                    Harness.Tenant,
+                    Harness.Relationship,
+                    Guid.NewGuid(),
+                    "agent",
+                    Artifact.ArtifactId,
+                    Artifact.Digest,
+                    Guid.NewGuid(),
+                    7,
+                    CancellationToken.None
+                );
+            else
+                Artifacts.Lock(
+                    Harness.Tenant,
+                    Harness.Relationship,
+                    Artifact.ArtifactId,
+                    Artifact.Digest,
+                    Guid.NewGuid()
+                );
+            if (confirm)
+                Scope = await Decisions.ConfirmScopeAsync(
+                    Harness.Tenant,
+                    Harness.Relationship,
+                    Guid.NewGuid(),
+                    "agent",
+                    Artifact.ArtifactId,
+                    Artifact.Digest,
+                    Guid.NewGuid(),
+                    7,
+                    CancellationToken.None
+                );
+            Links.Link = new ApprovedArtifactLink(
+                Artifact.ArtifactId,
+                Artifact.Digest,
+                Artifact.ArtifactType
+            );
+        }
+    }
+
+    private static async Task<(Harness Harness, ItemView Content, ItemView Slot)> ScheduledAsync(
+        IPublishEvidenceGuard? guard,
+        bool authority = true
+    )
+    {
+        var harness = new Harness(guard: guard);
+        await harness.ReadyAsync();
+        if (authority)
+            await harness.Service.SetPublishAuthorityAsync(
+                harness.Caller,
+                true,
+                CancellationToken.None
+            );
+        var content = await harness.ApprovedContentAsync();
+        var slot = await harness.Service.ScheduleAsync(
+            harness.Caller,
+            Guid.NewGuid(),
+            content.ItemId,
+            "FACEBOOK",
+            new DateOnly(2026, 12, 5),
+            null,
+            CancellationToken.None
+        );
+        return (harness, content, slot);
+    }
+
+    [Theory]
+    [InlineData("ok", true)]
+    [InlineData("no-link", false)]
+    [InlineData("link-store-down", false)]
+    [InlineData("approval-missing", false)]
+    [InlineData("scope-missing", false)]
+    [InlineData("scope-stale", false)]
+    [InlineData("digest-mismatch", false)]
+    [InlineData("ce-deny", false)]
+    [InlineData("ce-unavailable", false)]
+    [InlineData("no-window", false)]
+    public async Task PublishIsRefusedBeforeTheProviderCallUnlessBothEvidenceRecordsVerify(
+        string scenario,
+        bool published
+    )
+    {
+        var rig = new GuardRig();
+        await rig.PrepareAsync(
+            approve: scenario != "approval-missing",
+            confirm: scenario is not ("approval-missing" or "scope-missing")
+        );
+        switch (scenario)
+        {
+            case "no-link":
+                rig.Links.Link = null;
+                break;
+            case "link-store-down":
+                rig.Links.Fails = true;
+                break;
+            case "scope-stale":
+                rig.Versions.Value = 8;
+                break;
+            case "digest-mismatch":
+                rig.Links.Link = rig.Links.Link! with { ArtifactDigest = new string('0', 64) };
+                break;
+            case "ce-deny":
+                rig.Engine.ExecuteFailure = new ConstitutionalActionDeniedException(
+                    "ARTIFACT_BINDING_MISMATCH"
+                );
+                break;
+            case "ce-unavailable":
+                rig.Engine.ExecuteFailure = new HttpRequestException("the engine is down");
+                break;
+            case "no-window":
+                rig.Windows.Hours = null;
+                break;
+        }
+        var (harness, content, slot) = await ScheduledAsync(rig.Guard);
+        rig.Log.Clear();
+
+        if (published)
+        {
+            var result = await harness.Service.PublishAsync(
+                harness.Caller,
+                slot.ItemId,
+                CancellationToken.None
+            );
+
+            Assert.Equal("PUBLISHED", result.State);
+            Assert.Single(harness.Connections.Messages);
+            Assert.Equal(new[] { "link", "version", "ce" }, rig.Log.Distinct());
+            var asked = rig.Links.Asked.Single();
+            Assert.Equal(content.ItemId, asked.ItemId);
+            Assert.Equal(content.ApprovedVersionNo, asked.ApprovedVersionNo);
+            var call = Assert.Single(rig.Engine.Executed);
+            Assert.Equal(rig.Artifact.ArtifactId, call.ArtifactId);
+            Assert.Equal(rig.Artifact.Digest, call.Digest);
+            Assert.Equal("LOCKED", call.Status);
+            Assert.Equal(rig.Approval!.EvidenceId, call.ApprovalEvidenceId);
+            Assert.Equal(rig.Scope!.EvidenceId, call.ScopeEvidenceId);
+            Assert.Equal(24, call.WindowHours);
+            Assert.Equal(7, call.DecisionSpaceVersion);
+            return;
+        }
+
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
+
+        Assert.Equal(PublishGuardCodes.EvidenceRefused, refused.Code);
+        Assert.Empty(harness.Connections.Messages);
+        var stored = (
+            await harness.Service.ListAsync(harness.Caller, "SLOT", CancellationToken.None)
+        ).Single();
+        Assert.Equal("SCHEDULED", stored.State);
+        Assert.Equal(scenario is "ce-deny" or "ce-unavailable", rig.Engine.Executed.Count == 1);
+    }
+
+    [Fact]
+    public async Task TheGuardOnlyRunsAfterTheExistingPublishGuards()
+    {
+        var rig = new GuardRig();
+        await rig.PrepareAsync();
+        var (harness, _, slot) = await ScheduledAsync(rig.Guard, authority: false);
+        rig.Log.Clear();
+
+        var refused = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
+
+        Assert.Equal(AgentOperationCodes.PublishAuthorityMissing, refused.Code);
+        Assert.Empty(rig.Log);
+        Assert.Empty(harness.Connections.Messages);
+    }
+
+    [Fact]
+    public async Task PublishAuthorityChangesAreRecordedAsEvidenceAndFailClosed()
+    {
+        var rig = new GuardRig();
+        var (harness, _, slot) = await ScheduledAsync(rig.Guard, authority: false);
+        async Task<bool> GrantedAsync() =>
+            (
+                await harness.Store.GetStateAsync(
+                    Harness.Tenant,
+                    Harness.Relationship,
+                    Harness.Now,
+                    CancellationToken.None
+                )
+            ).PublishAuthority;
+
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            true,
+            CancellationToken.None
+        );
+
+        var grant = Assert.Single(rig.Engine.Recorded);
+        Assert.Equal(PublishGuardActions.GrantPublishAuthority, grant.ActionType);
+        Assert.Equal(7, grant.DecisionSpaceVersion);
+        var parameters = JsonNode.Parse(grant.Json)!;
+        Assert.Equal(harness.Caller.ParticipantId, parameters["actorId"]!.GetValue<Guid>());
+        Assert.True(parameters["granted"]!.GetValue<bool>());
+        Assert.True(await GrantedAsync());
+
+        foreach (
+            var failure in new Exception[]
+            {
+                new ConstitutionalActionDeniedException("denied"),
+                new HttpRequestException("the engine is down"),
+            }
+        )
+        {
+            rig.Engine.RecordFailure = failure;
+            var refused = await harness.RefusedAsync(() =>
+                harness.Service.SetPublishAuthorityAsync(
+                    harness.Caller,
+                    false,
+                    CancellationToken.None
+                )
+            );
+            Assert.Equal(PublishGuardCodes.AuthorityEvidenceRefused, refused.Code);
+            Assert.True(await GrantedAsync());
+        }
+
+        rig.Engine.RecordFailure = null;
+        await harness.Service.SetPublishAuthorityAsync(
+            harness.Caller,
+            false,
+            CancellationToken.None
+        );
+
+        Assert.Equal(
+            PublishGuardActions.RevokePublishAuthority,
+            rig.Engine.Recorded[^1].ActionType
+        );
+        Assert.False(await GrantedAsync());
+        var pending = await harness.RefusedAsync(() =>
+            harness.Service.PublishAsync(harness.Caller, slot.ItemId, CancellationToken.None)
+        );
+        Assert.Equal(AgentOperationCodes.PublishAuthorityMissing, pending.Code);
+        Assert.Empty(harness.Connections.Messages);
+    }
+
+    [Theory]
+    [InlineData("engine-denies-the-fabricated-evidence", true)]
+    [InlineData("engine-allows-it", false)]
+    [InlineData("engine-denies-for-another-reason", false)]
+    [InlineData("engine-unreachable", false)]
+    [InlineData("guard-off", false)]
+    [InlineData("no-guard", false)]
+    public async Task TheSandboxLimitCannotBeLiftedUntilTheEngineVerifiesEvidence(
+        string scenario,
+        bool lifted
+    )
+    {
+        var rig = new GuardRig(enabled: scenario != "guard-off");
+        switch (scenario)
+        {
+            case "engine-denies-the-fabricated-evidence":
+                rig.Engine.ExecuteFailure = new ConstitutionalActionDeniedException(
+                    "EVIDENCE_NOT_FOUND"
+                );
+                break;
+            case "engine-denies-for-another-reason":
+                rig.Engine.ExecuteFailure = new ConstitutionalActionDeniedException(
+                    "ARTIFACT_BINDING_MISMATCH"
+                );
+                break;
+            case "engine-unreachable":
+                rig.Engine.ExecuteFailure = new HttpRequestException("the engine is down");
+                break;
+        }
+        var harness = new Harness(guard: scenario == "no-guard" ? null : rig.Guard);
+        var lift = AgentOperationSettings.Default with { PublishSandboxOnly = false };
+
+        if (lifted)
+        {
+            Assert.False(
+                (
+                    await harness.Service.SaveSettingsAsync("founder", lift, default)
+                ).PublishSandboxOnly
+            );
+            Assert.False((await harness.Service.GetSettingsAsync(default)).PublishSandboxOnly);
+        }
+        else
+        {
+            var refused = await harness.RefusedAsync(() =>
+                harness.Service.SaveSettingsAsync("founder", lift, CancellationToken.None)
+            );
+            Assert.Equal(PublishGuardCodes.EvidenceVerificationRequired, refused.Code);
+            Assert.Equal("CE_EVIDENCE_VERIFICATION_REQUIRED", refused.Code);
+            Assert.True((await harness.Service.GetSettingsAsync(default)).PublishSandboxOnly);
+        }
+
+        if (scenario is "guard-off" or "no-guard")
+            Assert.Empty(rig.Engine.Executed);
+        else
+        {
+            var canary = Assert.Single(rig.Engine.Executed);
+            Assert.NotEqual(canary.ApprovalEvidenceId, canary.ScopeEvidenceId);
+            Assert.NotEqual(Guid.Empty, canary.ApprovalEvidenceId);
+            Assert.Matches("^[0-9a-f]{64}$", canary.Digest);
+        }
+        Assert.Empty(rig.Engine.Recorded);
+
+        var kept = await harness.Service.SaveSettingsAsync(
+            "founder",
+            AgentOperationSettings.Default,
+            CancellationToken.None
+        );
+        Assert.True(kept.PublishSandboxOnly);
     }
 }

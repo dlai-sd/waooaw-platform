@@ -2,12 +2,15 @@
 // Implements: work-contracts/WC-195-customer-workbench-calendar-text-pages-and-guided-conversation.md WC195-R015
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R028, WC213-R030, WC213-R031, WC213-R046, WC213-R067
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R029, WC215-R030, WC215-R042, WC215-R044, WC215-R045
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R024, WC215-R025, WC215-R026, WC215-R027, WC215-R028, WC215-R031, WC215-R032, WC215-R034, WC215-R036, WC215-R038
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Waooaw.BusinessPlatform.Services.Context;
+using Waooaw.BusinessPlatform.Services.RealWork;
 using Waooaw.BusinessPlatform.Services.Workbench;
 
 namespace Waooaw.BusinessPlatform.Services.AgentOperation;
@@ -36,7 +39,8 @@ public sealed record ItemView(
     string? ComponentId,
     JsonElement Payload,
     DateTimeOffset UpdatedAt,
-    string UpdatedChannel = OperationPlanRules.WebChannel
+    string UpdatedChannel = OperationPlanRules.WebChannel,
+    ApprovalSteps? Steps = null
 );
 
 public sealed record NextStep(
@@ -217,7 +221,9 @@ public sealed class AgentOperationService(
     TimeProvider clock,
     bool requireProfileFirst = true,
     IOperationConversationNotice? notices = null,
-    IProposalGovernance? governance = null
+    IProposalGovernance? governance = null,
+    IPublishEvidenceGuard? guard = null,
+    ApprovalArtifactService? approvals = null
 )
 {
     public const string SchemaVersion = "1.0";
@@ -952,7 +958,27 @@ public sealed class AgentOperationService(
     {
         await LoadAsync(caller, ct);
         var items = await store.ListAsync(caller.TenantId, caller.RelationshipId, ct);
-        return items.Where(item => kind is null || item.Kind == kind).Select(View).ToArray();
+        var selected = items.Where(item => kind is null || item.Kind == kind).ToArray();
+        if (approvals is not { Enabled: true })
+            return selected.Select(View).ToArray();
+        // C12: the card shows two labelled steps, so an approved item carries the state of both.
+        var views = new List<ItemView>(selected.Length);
+        foreach (var item in selected)
+            views.Add(
+                item.IsApproved && OperationVocabulary.Kinds.Approvable.Contains(item.Kind)
+                    ? View(item) with
+                    {
+                        Steps = await approvals.StepsAsync(
+                            caller.TenantId,
+                            caller.RelationshipId,
+                            item.ItemId,
+                            item.ApprovedVersionNo,
+                            ct
+                        ),
+                    }
+                    : View(item)
+            );
+        return views;
     }
 
     public async Task<IReadOnlyList<ItemView>> VersionsAsync(
@@ -1244,7 +1270,31 @@ public sealed class AgentOperationService(
         CancellationToken ct
     )
     {
-        await LoadAsync(caller, ct);
+        var (relationship, _) = await LoadAsync(caller, ct);
+        // The evidence is recorded first, so a denial or an outage leaves the stored authority as it was.
+        if (guard is { Enabled: true })
+        {
+            try
+            {
+                await guard.RecordPublishAuthorityAsync(
+                    caller.TenantId,
+                    caller.RelationshipId,
+                    relationship.ProfessionalType,
+                    caller.ParticipantId,
+                    granted,
+                    null,
+                    ct
+                );
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                throw new AgentOperationException(
+                    409,
+                    PublishGuardCodes.AuthorityEvidenceRefused,
+                    "The change to publishing permission could not be recorded, so nothing changed. Try again."
+                );
+            }
+        }
         var state = await store.GetStateAsync(caller.TenantId, caller.RelationshipId, Now, ct);
         await store.SaveStateAsync(state with { PublishAuthority = granted, UpdatedAt = Now }, ct);
     }
@@ -1733,10 +1783,7 @@ public sealed class AgentOperationService(
                 "This relationship is stopped."
             );
         var item = await RequireAsync(caller, itemId, ct);
-        if (
-            item.Kind
-            is not (OperationVocabulary.Kinds.PlanNode or OperationVocabulary.Kinds.Content)
-        )
+        if (!OperationVocabulary.Kinds.Approvable.Contains(item.Kind))
             throw new AgentOperationException(
                 400,
                 AgentOperationCodes.Invalid,
@@ -1760,6 +1807,8 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.NotApproved,
                 "The checks on this draft have not all passed."
             );
+        if (approvals is { Enabled: true })
+            await RecordApprovalArtifactAsync(caller, relationship, item, ct);
         var saved = await SaveNextAsync(
             item,
             value =>
@@ -1774,6 +1823,335 @@ public sealed class AgentOperationService(
         );
         await CountRouteAsync(caller, NormalizeRoute(route, OperationVocabulary.Routes.Tool), ct);
         return View(saved);
+    }
+
+    // ───────────────────────── approval artifact and the scope act (WC-215) ─────────────────────────
+
+    private static ApprovalActor ActorOf(
+        OperationCaller caller,
+        OperationRelationship relationship
+    ) =>
+        new(
+            caller.TenantId,
+            caller.RelationshipId,
+            caller.ParticipantId,
+            caller.Audience,
+            relationship.ProfessionalType
+        );
+
+    /// <summary>
+    /// Act 1 of the owner's approval (C1 to C4, C11): the artifact of the exact approved row, its link and the APPROVAL evidence are
+    /// recorded before the item is saved as approved. If the engine fails, the item stays unapproved and trying again reuses the same
+    /// artifact and command ids, so the approval is never half shown.
+    /// </summary>
+    private async Task RecordApprovalArtifactAsync(
+        OperationCaller caller,
+        OperationRelationship relationship,
+        OperationItem item,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            await approvals!.RecordApprovalAsync(
+                ActorOf(caller, relationship),
+                new ApprovedItemFacts(
+                    item.ItemId,
+                    item.Kind,
+                    item.Title,
+                    item.Body,
+                    item.PlatformId,
+                    item.Payload,
+                    item.VersionNo + 1
+                ),
+                ct
+            );
+        }
+        catch (RealWorkConflictException failure)
+        {
+            throw Refused(failure);
+        }
+        catch (ConstitutionalActionDeniedException)
+        {
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "The platform's checks did not accept this approval. Nothing was approved."
+            );
+        }
+        catch (Exception exception)
+            when (exception is not (AgentOperationException or OperationCanceledException))
+        {
+            throw new AgentOperationException(
+                503,
+                AgentOperationCodes.ApprovalBeingRecorded,
+                "Your approval is being recorded and is not final yet. Nothing was approved; try again."
+            );
+        }
+    }
+
+    private static AgentOperationException Refused(RealWorkConflictException failure) =>
+        failure.Code switch
+        {
+            ApprovalActCodes.ActorNotPermitted => new(
+                403,
+                AgentOperationCodes.ActNotPermitted,
+                "Only the owner or the named delegate can do this."
+            ),
+            ApprovalActCodes.ScopeTargetChanged => new(
+                409,
+                AgentOperationCodes.ScopeTargetChanged,
+                "The account or the day changed since this was confirmed. Confirm it again."
+            ),
+            ApprovalActCodes.KindNotEnabled => new(
+                409,
+                AgentOperationCodes.NotEnabled,
+                "That kind of item is not enabled yet."
+            ),
+            "REAL_WORK_APPROVAL_REQUIRED_FIRST" => new(
+                409,
+                AgentOperationCodes.NotApproved,
+                "Approve this exact version first."
+            ),
+            _ => new(
+                409,
+                failure.Code,
+                "The approval record for this exact version could not be completed."
+            ),
+        };
+
+    private static int ScheduledVersionOf(OperationItem slot) =>
+        slot.Payload.ValueKind == JsonValueKind.Object
+        && slot.Payload.TryGetProperty("contentVersion", out var version)
+        && version.TryGetInt32(out var number)
+            ? number
+            : -1;
+
+    /// <summary>
+    /// Act 2 (C1, C4, C5): the owner or the named delegate confirms this approved version for this platform, account and day. It is its
+    /// own record and never comes from the standing publishing permission or from a system actor.
+    /// </summary>
+    public async Task<ItemView> ConfirmScopeAsync(
+        OperationCaller caller,
+        Guid slotId,
+        string? route,
+        CancellationToken ct
+    )
+    {
+        if (approvals is not { Enabled: true })
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeNotEnabled,
+                "Confirming where and when this publishes is not available yet."
+            );
+        var (relationship, declaration) = await LoadAsync(caller, ct);
+        if (relationship.Stopped)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.Stopped,
+                "This relationship is stopped, so nothing can be confirmed."
+            );
+        var slot = await RequireAsync(caller, slotId, ct);
+        if (
+            slot.Kind != OperationVocabulary.Kinds.Slot
+            || slot.State != OperationVocabulary.States.Scheduled
+            || slot.StartDate is not { } day
+        )
+            throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                "That is not a scheduled post."
+            );
+        var content = await RequireAsync(caller, slot.ParentId ?? Guid.Empty, ct);
+        var scheduledVersion = ScheduledVersionOf(slot);
+        if (!content.IsApproved || content.ApprovedVersionNo != scheduledVersion)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "Approve this exact version before confirming it."
+            );
+        // A cross-post is two items: an item written for one platform is never confirmed for another.
+        if (content.PlatformId is not null && content.PlatformId != slot.PlatformId)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeTargetChanged,
+                "This was approved for another platform. Approve it for this one."
+            );
+        var items = await store.ListAsync(caller.TenantId, caller.RelationshipId, ct);
+        var settings = await store.GetSettingsAsync(ct);
+        var facts = await ConnectionsAsync(caller.TenantId, ct);
+        var platform = BuildPlatforms(declaration, items, facts, settings)
+            .FirstOrDefault(value => value.PlatformId == slot.PlatformId);
+        if (
+            platform is null
+            || platform.Presence != OperationVocabulary.Presence.ConnectedTested
+            || platform.ConnectionId is null
+        )
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotConnected,
+                $"Connect {platform?.Label ?? "the platform"} first.",
+                "INDUCT"
+            );
+        var account = facts.First(fact => fact.ConnectionId == platform.ConnectionId).AccountId;
+        DecisionView decision;
+        try
+        {
+            decision = await approvals.ConfirmScopeAsync(
+                ActorOf(caller, relationship),
+                new ScopeTarget(
+                    content.ItemId,
+                    scheduledVersion,
+                    slot.ItemId,
+                    platform.PlatformId,
+                    account,
+                    day,
+                    slot.EndDate ?? day
+                ),
+                ct
+            );
+        }
+        catch (RealWorkConflictException failure)
+        {
+            throw Refused(failure);
+        }
+        catch (ConstitutionalActionDeniedException)
+        {
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "The platform's checks did not accept this confirmation. Nothing was confirmed."
+            );
+        }
+        catch (Exception exception)
+            when (exception is not (AgentOperationException or OperationCanceledException))
+        {
+            throw new AgentOperationException(
+                503,
+                AgentOperationCodes.ApprovalBeingRecorded,
+                "Your confirmation is being recorded and is not final yet. Nothing was confirmed; try again."
+            );
+        }
+        await CountRouteAsync(caller, NormalizeRoute(route, OperationVocabulary.Routes.Tool), ct);
+        return View(slot) with { Steps = new ApprovalSteps(true, decision.Scope, null) };
+    }
+
+    /// <summary>
+    /// C6: a batch from the digest is one confirmation per slot, each with its own record and its own refusal; one refused slot never
+    /// stops or covers another.
+    /// </summary>
+    public async Task<ScopeBatchOutcome> ConfirmScopeBatchAsync(
+        OperationCaller caller,
+        IReadOnlyList<Guid> slotIds,
+        string? route,
+        CancellationToken ct
+    )
+    {
+        if (slotIds.Count is 0 or > OperationVocabulary.MaximumProposalsPerCall)
+            throw new AgentOperationException(
+                400,
+                AgentOperationCodes.Invalid,
+                $"Confirm from 1 to {OperationVocabulary.MaximumProposalsPerCall} posts at a time."
+            );
+        var confirmed = new List<ItemView>();
+        var refused = new List<ProposalRefusal>();
+        foreach (var slotId in slotIds.Distinct())
+            try
+            {
+                confirmed.Add(await ConfirmScopeAsync(caller, slotId, route, ct));
+            }
+            catch (AgentOperationException failure)
+            {
+                refused.Add(new ProposalRefusal(slotId.ToString("N"), failure.Code));
+            }
+        return new ScopeBatchOutcome(confirmed, refused);
+    }
+
+    /// <summary>
+    /// C9: an approval, or a scope confirmation, older than its window no longer stands. The item goes back to "needs approval" (the same
+    /// state a later edit gives) and its old evidence is kept. Returns true when it moved.
+    /// </summary>
+    public async Task<bool> ReturnExpiredApprovalAsync(
+        OperationCaller caller,
+        Guid contentId,
+        CancellationToken ct
+    )
+    {
+        if (approvals is not { Enabled: true })
+            return false;
+        var content = await RequireAsync(caller, contentId, ct);
+        if (!content.IsApproved)
+            return false;
+        var steps = await approvals.StepsAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            content.ItemId,
+            content.ApprovedVersionNo,
+            ct
+        );
+        if (steps.Blocked is not ("APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED"))
+            return false;
+        await SaveNextAsync(
+            content,
+            value =>
+                value with
+                {
+                    State = OperationVocabulary.States.Proposed,
+                    AuthorState = OperationVocabulary.AuthorStates.CustomerEdited,
+                },
+            caller.Actor,
+            ct
+        );
+        return true;
+    }
+
+    /// <summary>
+    /// C5 at dispatch: a reconnect to another account or a slot moved out of the confirmed window gives <c>SCOPE_TARGET_CHANGED</c> and
+    /// needs a fresh owner act; an expired approval returns the item to "needs approval". Call it right after the evidence guard's verdict
+    /// and before the provider call; with the switch off it does nothing.
+    /// </summary>
+    public async Task RequireScopeTargetAsync(
+        OperationCaller caller,
+        OperationItem slot,
+        OperationItem content,
+        string accountId,
+        CancellationToken ct
+    )
+    {
+        if (approvals is not { Enabled: true } || slot.StartDate is not { } day)
+            return;
+        var verdict = await approvals.CheckScopeTargetAsync(
+            caller.TenantId,
+            caller.RelationshipId,
+            content.ItemId,
+            content.ApprovedVersionNo,
+            slot.PlatformId ?? "",
+            accountId,
+            day,
+            ct
+        );
+        if (verdict.Unchanged)
+            return;
+        if (verdict.Reason is "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED")
+        {
+            await ReturnExpiredApprovalAsync(caller, content.ItemId, ct);
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.NotApproved,
+                "This post needs your approval again. Nothing was published."
+            );
+        }
+        if (verdict.Reason == ApprovalActCodes.ScopeTargetChanged)
+            throw new AgentOperationException(
+                409,
+                AgentOperationCodes.ScopeTargetChanged,
+                "The account or the day changed since you confirmed this. Confirm it again. Nothing was published."
+            );
+        throw new AgentOperationException(
+            409,
+            verdict.Reason ?? AgentOperationCodes.NotApproved,
+            "This post is not confirmed to publish yet. Nothing was published."
+        );
     }
 
     public async Task<ItemView> RejectAsync(
@@ -2375,6 +2753,31 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.NotApproved,
                 "Approve this exact version before scheduling it."
             );
+        if (approvals is { Enabled: true })
+        {
+            // C11: not schedulable until the artifact link and the APPROVAL evidence exist; C9: an expired approval is back to "needs approval".
+            if (await ReturnExpiredApprovalAsync(caller, content.ItemId, ct))
+                throw new AgentOperationException(
+                    409,
+                    AgentOperationCodes.NotApproved,
+                    "This approval has expired. Approve this exact version again."
+                );
+            if (
+                await approvals.FindLinkAsync(
+                    caller.TenantId,
+                    caller.RelationshipId,
+                    content.ItemId,
+                    content.ApprovedVersionNo,
+                    ct
+                )
+                is null
+            )
+                throw new AgentOperationException(
+                    409,
+                    AgentOperationCodes.NotApproved,
+                    "The approval for this exact version is not recorded yet. Approve it again."
+                );
+        }
         if (date < Today)
             throw new AgentOperationException(
                 400,
@@ -2532,6 +2935,28 @@ public sealed class AgentOperationService(
                 AgentOperationCodes.SandboxOnly,
                 "Publishing is limited to test accounts in this environment."
             );
+        if (guard is { Enabled: true })
+        {
+            var verdict = await guard.VerifyAsync(
+                caller.TenantId,
+                caller.RelationshipId,
+                content.ItemId,
+                scheduledVersion,
+                null,
+                ct
+            );
+            if (!verdict.Allowed)
+            {
+                if (verdict.Reason is "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED")
+                    await ReturnExpiredApprovalAsync(caller, content.ItemId, ct);
+                throw new AgentOperationException(
+                    409,
+                    PublishGuardCodes.EvidenceRefused,
+                    "This post cannot be published yet: the approval record for this exact version could not be verified. Nothing was published."
+                );
+            }
+            await RequireScopeTargetAsync(caller, slot, content, connection.AccountId, ct);
+        }
         try
         {
             var post = await connections.PublishAsync(
@@ -3081,6 +3506,16 @@ public sealed class AgentOperationService(
                 400,
                 AgentOperationCodes.Invalid,
                 "The conversation allowance must be a whole number from 1 to 1,000,000."
+            );
+        // The sandbox limit is lifted only after the engine is seen refusing evidence that does not exist (CE-2 canary).
+        if (
+            !settings.PublishSandboxOnly
+            && !(guard is { Enabled: true } && await guard.CanaryDeniesFabricatedEvidenceAsync(ct))
+        )
+            throw new AgentOperationException(
+                409,
+                PublishGuardCodes.EvidenceVerificationRequired,
+                "Publishing stays limited to test accounts until the Constitutional Engine is proven to verify approval evidence."
             );
         await store.SaveSettingsAsync(settings, actor, ct);
         return settings;

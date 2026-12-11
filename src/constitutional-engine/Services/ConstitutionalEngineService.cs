@@ -1,6 +1,7 @@
 // Implements: architecture/reference/components/constitutional-engine.md §1 Evidence First Enforcer
 // Implements: architecture/reference/components/constitutional-engine.md §4 Emergency Stop Handler
 // Implements: adr/ADR-044-constitutional-audit-trail-sink.md §5 — audit sink write on ValidateAction
+// Implements: architecture/reference/components/dma-mesh-spec-ce-hardening.md Behaviour authorized, CE-3 (WC215-R014, WC215-R015)
 // constitutional_basis: C-001, C-007, C-023, C-024, C-027, C-059, C-076, C-078, C-085
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -38,6 +39,19 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
 
     // RecordEvidence latency budget: target < 80 ms (AD-005)
     private static readonly TimeSpan RecordEvidenceTimeout = TimeSpan.FromSeconds(10);
+
+    // CE-3 (ADR-061, C-061): the one reportable-class event this service records and acts on.
+    private const string CsamDetectedAction = "CSAM_DETECTED";
+    private const int CsamDetectedMaxContentBytes = 2048;
+
+    private static readonly string[] CsamDetectedKeys =
+    [
+        "verdictId",
+        "scannerRuleSetVersion",
+        "promptDigest",
+        "assetDigest",
+        "verdictClass",
+    ];
 
     // ─── Dependencies ───────────────────────────────────────────────────────
     private readonly EvaluatorRegistry _registry;
@@ -175,6 +189,27 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
             );
         }
 
+        // CE-3 (WC215-R015): a reportable-class event is validated before anything is stored or halted.
+        var isCsamDetected = string.Equals(
+            req.ActionType,
+            CsamDetectedAction,
+            StringComparison.Ordinal
+        );
+        if (isCsamDetected && !IsValidCsamDetected(req))
+        {
+            // The content is never logged: it names a verdict about prohibited material.
+            _logger.LogWarning(
+                "RecordEvidence rejected: malformed CSAM_DETECTED event. ActionInstanceId={ActionInstanceId}",
+                req.ActionInstanceId
+            );
+            throw new RpcException(
+                new Status(
+                    StatusCode.InvalidArgument,
+                    "CSAM_DETECTED needs state EXECUTED, a C-061 constitutional basis and only the whitelisted content of at most 2 KB."
+                )
+            );
+        }
+
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ctx.CancellationToken);
         cts.CancelAfter(RecordEvidenceTimeout);
 
@@ -237,8 +272,24 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
 
             await db.Set<EvidenceRecord>().AddAsync(record, cts.Token);
             await db.SaveChangesAsync(cts.Token);
+            // CE-3: the halt joins the evidence row's transaction, so a reportable event never exists without its stop.
+            if (isCsamDetected)
+                await HaltRelationshipAsync(db, tenantGuid, contractId, cts.Token);
             if (transaction is not null)
                 await transaction.CommitAsync(cts.Token);
+            if (isCsamDetected)
+                await WriteAuditSinkRecordAsync(
+                    new ValidateActionRequest
+                    {
+                        ContractId = req.ContractId,
+                        ActionType = CsamDetectedAction,
+                        ActionParameters = req.ExecutedContent,
+                    },
+                    rawTenantId,
+                    "EXECUTED",
+                    "C-061; C-023",
+                    cts.Token
+                );
 
             _logger.LogInformation(
                 "RecordEvidence persisted. RecordId={RecordId} TenantId={TenantId} ActionType={ActionType}",
@@ -1254,6 +1305,125 @@ public sealed class ConstitutionalEngineService : ConstitutionalService.Constitu
     }
 
     // ─── Private helpers ─────────────────────────────────────────────────────
+
+    // CE-3: whitelisted content only. Anything else is refused before it is stored (the content is never echoed).
+    private static bool IsValidCsamDetected(RecordEvidenceRequest req)
+    {
+        if (
+            req.State != EvidenceState.Executed
+            || !req.HasExecutedContent
+            || req.IsScopeBoundary
+            || req.HasScopeBoundaryName
+            || req.HasScopeBoundaryAcknowledgment
+            || !req
+                .ConstitutionalBasis.Split(
+                    new[] { ';', ',', ' ' },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+                )
+                .Contains("C-061", StringComparer.Ordinal)
+            || System.Text.Encoding.UTF8.GetByteCount(req.ExecutedContent)
+                > CsamDetectedMaxContentBytes
+            || (
+                req.HasProposedContent
+                && !string.Equals(
+                    req.ProposedContent,
+                    req.ExecutedContent,
+                    StringComparison.Ordinal
+                )
+            )
+        )
+            return false;
+
+        try
+        {
+            using var document = JsonDocument.Parse(req.ExecutedContent);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                return false;
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var property in document.RootElement.EnumerateObject())
+            {
+                if (
+                    !CsamDetectedKeys.Contains(property.Name, StringComparer.Ordinal)
+                    || property.Value.ValueKind != JsonValueKind.String
+                    || !values.TryAdd(property.Name, property.Value.GetString() ?? string.Empty)
+                )
+                    return false;
+            }
+
+            return values.TryGetValue("verdictId", out var verdictId)
+                && Guid.TryParse(verdictId, out var verdict)
+                && verdict != Guid.Empty
+                && values.TryGetValue("scannerRuleSetVersion", out var ruleSet)
+                && ruleSet.Length is >= 1 and <= 64
+                && values.TryGetValue("promptDigest", out var prompt)
+                && IsLowerHexDigest(prompt)
+                && (!values.TryGetValue("assetDigest", out var asset) || IsLowerHexDigest(asset))
+                && values.TryGetValue("verdictClass", out var verdictClass)
+                && string.Equals(verdictClass, "REPORTABLE", StringComparison.Ordinal);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsLowerHexDigest(string value) =>
+        value.Length == 64
+        && value.All(character => character is (>= '0' and <= '9') or (>= 'a' and <= 'f'));
+
+    // CE-3: the per-relationship dispatch stop, by the statements TriggerEmergencyStop uses. On a relational store they
+    // run in the evidence row's own transaction; the in-memory test provider has no such table, so it records the stop
+    // event the way TriggerEmergencyStop does there.
+    private async Task HaltRelationshipAsync(
+        ConstitutionalDbContext db,
+        Guid tenantId,
+        Guid contractId,
+        CancellationToken ct
+    )
+    {
+        const string stoppedBy = "constitutional-engine:CSAM_DETECTED";
+        var triggeredAt = DateTimeOffset.UtcNow;
+        var stopEventId = Guid.NewGuid();
+        var noSessions = Array.Empty<string>();
+        if (db.Database.IsRelational())
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT ai_runtime.lock_employment_dispatch({tenantId}, {contractId.ToString("D")})",
+                ct
+            );
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO constitutional.employment_dispatch_stops (tenant_id, relationship_ref) VALUES ({tenantId}, {contractId.ToString("D")}) ON CONFLICT DO NOTHING",
+                ct
+            );
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO constitutional.emergency_stop_events (id, tenant_id, contract_id, initiated_by_user_id, affected_session_ids, triggered_at, temporal_signalled_at, stop_source) VALUES ({stopEventId}, {tenantId}, {contractId}, {stoppedBy}, {noSessions}, {triggeredAt}, NULL, {CsamDetectedAction})",
+                ct
+            );
+            return;
+        }
+
+        if (_emergencyStopDbContextFactory is null)
+            throw new InvalidOperationException(
+                "Emergency Stop DB context factory is not configured (DI misconfiguration)."
+            );
+        await using var stopDb = await _emergencyStopDbContextFactory.CreateDbContextAsync(ct);
+        await stopDb
+            .Set<EmergencyStopEvent>()
+            .AddAsync(
+                new EmergencyStopEvent
+                {
+                    Id = stopEventId,
+                    TenantId = tenantId,
+                    ContractId = contractId,
+                    InitiatedByUserId = stoppedBy,
+                    AffectedSessionIds = noSessions,
+                    TriggeredAt = triggeredAt,
+                    StopSource = CsamDetectedAction,
+                },
+                ct
+            );
+        await stopDb.SaveChangesAsync(ct);
+    }
 
     // ADR-044 §5: write one audit_sink evidence record for every ValidateAction decision.
     private async Task WriteAuditSinkRecordAsync(

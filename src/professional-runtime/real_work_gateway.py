@@ -97,8 +97,17 @@ class BusinessPlatformRealWorkGateway:
             str(event.event_id),
         )
 
-    async def propose_artifact(self, tenant_id: UUID, relationship_id: UUID, proposal: dict[str, Any]) -> httpx.Response:
-        """Hand BP a proposal for the customer to decide on. BP versions it; nothing here is authority."""
+    async def propose_artifact(
+        self,
+        tenant_id: UUID,
+        relationship_id: UUID,
+        proposal: dict[str, Any],
+        idempotency_key: str | None = None,
+    ) -> httpx.Response:
+        """Hand BP a proposal for the customer to decide on. BP versions it; nothing here is authority.
+
+        A caller that retries (the proposal applier) passes a stable key so the same proposal is one request (WC215-R017).
+        """
         return await self.post(
             {
                 "type": "ARTIFACT_PROPOSAL",
@@ -106,7 +115,7 @@ class BusinessPlatformRealWorkGateway:
                 "relationshipId": str(relationship_id),
                 "artifact": _artifact_payload(proposal),
             },
-            str(uuid4()),
+            idempotency_key or str(uuid4()),
         )
 
     async def propose_operation_items(

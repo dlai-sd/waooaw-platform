@@ -533,9 +533,23 @@
    "lines": 2
   },
   {
+   "path": "src/professional-runtime/proposal_applier.py",
+   "sha": "7c9de5e66c22434e",
+   "lines": 139,
+   "symbols": [
+    "class ProposalRefusedError:39",
+    "def envelope_digest:47",
+    "def idempotency_key:54",
+    "def to_artifact_proposal:59",
+    "class ArtifactGateway:93",
+    "class AppliedProposal:104",
+    "class ProposalApplier:113"
+   ]
+  },
+  {
    "path": "src/professional-runtime/real_work_gateway.py",
-   "sha": "c5b1411a03fc5025",
-   "lines": 193,
+   "sha": "2f35750f0356be8b",
+   "lines": 202,
    "symbols": [
     "class RealWorkDeliveryError:29",
     "def _refusal_code:33",
@@ -1919,6 +1933,22 @@
     "def test_every_proposal_kind_is_in_the_closed_list:464",
     "def test_a_prediction_is_recorded_before_the_first_action_proposal:471",
     "def test_nothing_in_any_output_looks_like_a_credential:485"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc215_proposal_applier.py",
+   "sha": "3a965e0e0607cda4",
+   "lines": 135,
+   "symbols": [
+    "def _proposal:29",
+    "class _Gateway:43",
+    "def test_a_proposal_maps_field_by_field_and_carries_the_payload_type_inside_the_content:58",
+    "def test_a_digest_is_converted_to_the_envelope_form_only_from_bare_lowercase_hex:73",
+    "def test_a_proposal_that_claims_a_digest_or_an_approval_is_refused:80",
+    "def test_every_closed_kind_maps_to_an_artifact_type_of_the_same_name:88",
+    "def test_an_unknown_or_dormant_kind_is_refused_with_its_code_and_creates_no_artifact:104",
+    "def test_registering_the_same_proposal_twice_sends_one_stable_key_and_reads_the_artifact_bp_returns:114",
+    "def test_one_refused_proposal_never_stops_or_changes_the_next:128"
    ]
   },
   {

@@ -56,23 +56,24 @@
   },
   {
    "path": "src/business-platform/Controllers/AgentOperationController.cs",
-   "sha": "d8faf3dbd5d2fab0",
-   "lines": 694,
+   "sha": "a899a7a41ef673f0",
+   "lines": 725,
    "symbols": [
-    "record SetModeRequest:14",
-    "record LayerSwitchRequest:16",
-    "record CustomLayerRequest:18",
-    "record RouteRequest:20",
-    "record ApproveRequest:22",
-    "record MoveRequest:24",
-    "record ConfirmLabelRequest:26",
-    "record AnswerPlatformRequest:28",
-    "record GoalBody:30",
-    "record DecideRequest:39",
-    "record ScheduleRequest:41",
-    "record PublishAuthorityRequest:48",
-    "record EditBody:50",
-    "class AgentOperationController:70"
+    "record SetModeRequest:15",
+    "record LayerSwitchRequest:17",
+    "record CustomLayerRequest:19",
+    "record RouteRequest:21",
+    "record ApproveRequest:23",
+    "record MoveRequest:25",
+    "record ConfirmLabelRequest:27",
+    "record AnswerPlatformRequest:29",
+    "record GoalBody:31",
+    "record DecideRequest:40",
+    "record ScheduleRequest:42",
+    "record PublishAuthorityRequest:49",
+    "record ConfirmScopeBatchRequest:51",
+    "record EditBody:53",
+    "class AgentOperationController:73"
    ]
   },
   {
@@ -944,10 +945,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "c43ca8f31d0ab92d",
-   "lines": 1524,
+   "sha": "e9e970195c9cccf2",
+   "lines": 1534,
    "symbols": [
-    "class Program:1523"
+    "class Program:1533"
    ]
   },
   {
@@ -1081,29 +1082,30 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
-   "sha": "d19130cb59cccc1f",
-   "lines": 361,
+   "sha": "6e34a7dd3cad9669",
+   "lines": 392,
    "symbols": [
-    "class OperationVocabulary:12",
-    "class Kinds:15",
-    "class AuthorStates:82",
-    "class States:89",
-    "class Presence:109",
-    "class Routes:130",
-    "class Gates:145",
-    "class Origins:152",
-    "record OperationItem:177",
-    "record RelationshipOperationState:211",
-    "record CustomLayer:243",
-    "record SavedMaturityRow:247",
-    "record SavedMaturity:258",
-    "record AgentOperationSettings:268",
-    "class AgentOperationException:294",
-    "class AgentOperationCodes:305",
-    "record ProposalOutcome:330",
-    "record ProposalRefusal:331",
-    "record OperationProposal:335",
-    "record OperationCaller:352"
+    "class OperationVocabulary:13",
+    "class Kinds:16",
+    "class AuthorStates:103",
+    "class States:110",
+    "class Presence:130",
+    "class Routes:151",
+    "class Gates:166",
+    "class Origins:173",
+    "record OperationItem:198",
+    "record RelationshipOperationState:232",
+    "record CustomLayer:264",
+    "record SavedMaturityRow:268",
+    "record SavedMaturity:279",
+    "record AgentOperationSettings:289",
+    "class AgentOperationException:315",
+    "class AgentOperationCodes:326",
+    "record ProposalOutcome:355",
+    "record ProposalRefusal:356",
+    "record ScopeBatchOutcome:360",
+    "record OperationProposal:366",
+    "record OperationCaller:383"
    ]
   },
   {
@@ -1129,30 +1131,30 @@
   },
   {
    "path": "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
-   "sha": "d6ab7aad5706c1d9",
-   "lines": 3155,
+   "sha": "14f33487326c5fa9",
+   "lines": 3590,
    "symbols": [
-    "record ItemView:14",
-    "record NextStep:41",
-    "record ModeReadiness:50",
-    "record ModeView:59",
-    "record LayerView:61",
-    "record PlatformView:70",
-    "record ChatAllowanceView:82",
-    "record LimitView:84",
-    "record GoalSkillView:92",
-    "record ProfileFieldView:96",
-    "record OperationFrame:106",
-    "record CalendarView:128",
-    "record PlanTreeView:139",
-    "record OperationContext:145",
-    "record CreateItemRequest:157",
-    "record EditItemRequest:172",
-    "record GoalRequest:180",
-    "record ShareDay:188",
-    "record ShareView:196",
-    "record AttentionRow:203",
-    "class AgentOperationService:210"
+    "record ItemView:17",
+    "record NextStep:45",
+    "record ModeReadiness:54",
+    "record ModeView:63",
+    "record LayerView:65",
+    "record PlatformView:74",
+    "record ChatAllowanceView:86",
+    "record LimitView:88",
+    "record GoalSkillView:96",
+    "record ProfileFieldView:100",
+    "record OperationFrame:110",
+    "record CalendarView:132",
+    "record PlanTreeView:143",
+    "record OperationContext:149",
+    "record CreateItemRequest:161",
+    "record EditItemRequest:176",
+    "record GoalRequest:184",
+    "record ShareDay:192",
+    "record ShareView:200",
+    "record AttentionRow:207",
+    "class AgentOperationService:214"
    ]
   },
   {
@@ -2996,6 +2998,38 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "sha": "7d2120118bfc8f37",
+   "lines": 417,
+   "symbols": [
+    "class ApprovalActCodes:12",
+    "record ApprovalArtifactOptions:25",
+    "record ApprovalActor:38",
+    "record ApprovedItemFacts:47",
+    "record ScopeTarget:58",
+    "record ScopeTargetVerdict:67",
+    "record PolicyVerdict:71",
+    "class PolicyOutcomes:72",
+    "interface IArtifactPolicyVerdicts:81",
+    "class ApprovalArtifactService:91",
+    "record ApprovalSteps:416"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/ApprovalClasses.cs",
+   "sha": "76faf3f35cf8d3fb",
+   "lines": 157,
+   "symbols": [
+    "enum ApprovalRoute:7",
+    "enum ApprovalWindowClass:16",
+    "record ProposalKindClass:22",
+    "class ApprovalClasses:43",
+    "enum PauseCause:122",
+    "enum PauseOutcome:132",
+    "class PauseRules:141"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/RealWork/ApprovalWindowAndNotifier.cs",
    "sha": "1b811db4cfba4b48",
    "lines": 147,
@@ -3007,6 +3041,54 @@
     "interface IApprovalDecidedPublisher:93",
     "class UnconfiguredApprovalDecidedPublisher:99",
     "class ApprovalDecidedNotifier:111"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/ApprovalWindows.cs",
+   "sha": "99a10d5b8f1566ce",
+   "lines": 53,
+   "symbols": [
+    "class ApprovalWindows:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/ApprovedArtifactLinks.cs",
+   "sha": "3c1d869668f438c8",
+   "lines": 234,
+   "symbols": [
+    "record ApprovedArtifactLinkRow:10",
+    "interface IApprovedArtifactLinkStore:24",
+    "class InMemoryApprovedArtifactLinkStore:37",
+    "class PostgresApprovedArtifactLinkStore:89",
+    "class ApprovedArtifactLinks:218"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/ApprovedOffers.cs",
+   "sha": "e69039c8e8316663",
+   "lines": 163,
+   "symbols": [
+    "record ApprovedOffer:14",
+    "interface IApprovedOfferStore:28",
+    "class InMemoryApprovedOfferStore:39",
+    "class PostgresApprovedOfferStore:79"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "sha": "b4b785e58cda2ec4",
+   "lines": 256,
+   "symbols": [
+    "record ApprovedArtifactLink:9",
+    "interface IApprovedArtifactLinks:16",
+    "interface IApprovalWindows:28",
+    "record PublishGuardVerdict:32",
+    "interface IPublishEvidenceGuard:34",
+    "class PublishGuardReasons:72",
+    "class PublishGuardActions:84",
+    "class PublishGuardCodes:92",
+    "record PublishGuardOptions:100",
+    "class PublishEvidenceGuard:111"
    ]
   },
   {
@@ -3025,15 +3107,17 @@
   },
   {
    "path": "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
-   "sha": "8dc895dda6c92dbc",
-   "lines": 293,
+   "sha": "382a54e03496a948",
+   "lines": 419,
    "symbols": [
-    "class DecisionKinds:9",
-    "record DecisionView:20",
-    "record ArtifactDecisionState:35",
-    "interface IDecisionSpaceVersions:46",
-    "class WorkspaceDecisionSpaceVersions:50",
-    "class RealWorkDecisionService:57"
+    "class DecisionKinds:10",
+    "record ScopeBinding:23",
+    "record DecisionView:29",
+    "record ApprovalExpiryPolicy:45",
+    "record ArtifactDecisionState:51",
+    "interface IDecisionSpaceVersions:62",
+    "class WorkspaceDecisionSpaceVersions:66",
+    "class RealWorkDecisionService:73"
    ]
   },
   {
@@ -3096,6 +3180,24 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/RealWork/Wc215B1Registration.cs",
+   "sha": "7207e6d321f5eada",
+   "lines": 57,
+   "symbols": [
+    "class Wc215B1Registration:14"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/RealWork/Wc215B2Registration.cs",
+   "sha": "2eb21de013b65a2a",
+   "lines": 43,
+   "symbols": [
+    "class UnlinkedApprovedArtifactLinks:11",
+    "class UnconfiguredApprovalWindows:23",
+    "class Wc215B2Registration:29"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/RelationshipConfigurationService.cs",
    "sha": "288d275b333a16b2",
    "lines": 1056,
@@ -3114,13 +3216,13 @@
   },
   {
    "path": "src/business-platform/Services/RelationshipConstitutionalGateway.cs",
-   "sha": "cfe519fe9e372f6e",
-   "lines": 236,
+   "sha": "583fbbc0010f763e",
+   "lines": 339,
    "symbols": [
-    "interface IRelationshipConstitutionalGateway:11",
-    "class ConstitutionalActionDeniedException:43",
-    "interface IReplyEvidenceGateway:47",
-    "class RelationshipConstitutionalGateway:59"
+    "interface IRelationshipConstitutionalGateway:12",
+    "class ConstitutionalActionDeniedException:65",
+    "interface IReplyEvidenceGateway:69",
+    "class RelationshipConstitutionalGateway:81"
    ]
   },
   {
@@ -4313,17 +4415,17 @@
   },
   {
    "path": "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs",
-   "sha": "2c28760e87f52c88",
-   "lines": 2098,
+   "sha": "ef8e93f36fd74e93",
+   "lines": 2612,
    "symbols": [
-    "class FixedClock:12",
-    "class FakeRelationships:19",
-    "class FakeLimits:27",
-    "record RaisedAlert:37",
-    "class FakeAlerts:47",
-    "class FakeConnections:76",
-    "class Harness:106",
-    "class AgentOperationServiceTests:401"
+    "class FixedClock:15",
+    "class FakeRelationships:22",
+    "class FakeLimits:30",
+    "record RaisedAlert:40",
+    "class FakeAlerts:50",
+    "class FakeConnections:79",
+    "class Harness:109",
+    "class AgentOperationServiceTests:409"
    ]
   },
   {
@@ -4434,11 +4536,11 @@
   },
   {
    "path": "tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs",
-   "sha": "7892bc48c21a188e",
-   "lines": 765,
+   "sha": "042c4959046ce08c",
+   "lines": 865,
    "symbols": [
     "class ConstitutionalGrpcCoverageTests:25",
-    "class RawConstitutionalServer:630"
+    "class RawConstitutionalServer:730"
    ]
   },
   {
@@ -6632,6 +6734,24 @@
    "lines": 99,
    "symbols": [
     "class WalletAccountLockPostgresTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs",
+   "sha": "720958323c6a57a0",
+   "lines": 464,
+   "symbols": [
+    "class Wc214AgencyIsolationTests:25",
+    "class Wc214AgencyIsolationPostgresTests:365"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+   "sha": "43db8f074ceebc0f",
+   "lines": 1590,
+   "symbols": [
+    "class Wc215ApprovalArtifactTests:15",
+    "record Call:24"
    ]
   },
   {

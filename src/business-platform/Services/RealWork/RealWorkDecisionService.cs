@@ -1,5 +1,6 @@
 // Implements: architecture/reference/product/ae02-real-work-solution-contract.md DC-3 Decision steps (WC170-R006)
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R063
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R019, WC215-R021, WC215-R025, WC215-R026, WC215-R027, WC215-R031
 // Constitutional basis: C-001, C-005, C-023, C-059, C-063
 // IB: IB-170
 
@@ -18,6 +19,14 @@ public static class DecisionKinds
         commandKind is AcceptArtifactVersion or ConfirmScopeBoundary;
 }
 
+/// <summary>Where and when the owner confirmed an artifact may publish: platform, the connected account and the scheduled window (C5).</summary>
+public sealed record ScopeBinding(
+    string Platform,
+    string AccountId,
+    DateOnly WindowStart,
+    DateOnly WindowEnd
+);
+
 public sealed record DecisionView(
     string Kind,
     Guid ArtifactId,
@@ -25,8 +34,15 @@ public sealed record DecisionView(
     Guid EvidenceId,
     Guid ActorId,
     long? DecisionSpaceVersion,
-    DateTimeOffset DecidedAt
+    DateTimeOffset DecidedAt,
+    ScopeBinding? Scope = null
 );
+
+/// <summary>
+/// Approval expiry (pack F, F2). Off by default: <c>Enabled</c> is <c>SkillEngine:ApprovalExpiryEnabled</c>. When on, an approval
+/// or a scope confirmation older than the window of its artifact type does not authorise anything, and a missing window refuses.
+/// </summary>
+public sealed record ApprovalExpiryPolicy(bool Enabled, IApprovalWindows Windows);
 
 /// <summary>
 /// The two customer decisions as two steps, two labels and two evidence records. A consequential step is executable
@@ -61,10 +77,13 @@ public sealed class RealWorkDecisionService(
     IRelationshipConstitutionalGateway constitutional,
     TimeProvider clock,
     IDecisionSpaceVersions? versions = null,
-    ApprovalDecidedNotifier? notifier = null
+    ApprovalDecidedNotifier? notifier = null,
+    ApprovalExpiryPolicy? expiry = null
 )
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private sealed record Entry(long Sequence, DecisionView View);
 
     /// <summary>"Do you approve this exact version?" The caller's participant check has already run; CE re-checks.</summary>
     public async Task<DecisionView> ApproveAsync(
@@ -82,8 +101,10 @@ public sealed class RealWorkDecisionService(
         var artifact = BindExactVersion(tenantId, relationshipId, artifactId, artifactDigest);
         if (artifact.Status is not (ArtifactStatus.Proposed or ArtifactStatus.Locked))
             throw new RealWorkConflictException("REAL_WORK_ARTIFACT_STATE_CONFLICT");
-        var existing = Find(tenantId, relationshipId, DecisionKinds.Approval, artifactId);
-        if (existing is not null)
+        var priorApprovals = All(tenantId, relationshipId, DecisionKinds.Approval, artifactId);
+        var existing = priorApprovals.LastOrDefault()?.View;
+        // An approval past its window is not an approval: a fresh owner act records a new one (F2).
+        if (existing is not null && !Elapsed(existing, artifact.ArtifactType))
         {
             artifacts.Lock(
                 tenantId,
@@ -112,6 +133,8 @@ public sealed class RealWorkDecisionService(
             checked((int)decisionSpaceVersion),
             cancellationToken
         );
+        if (evidenceId == Guid.Empty)
+            throw new RealWorkConflictException("REAL_WORK_APPROVAL_EVIDENCE_REQUIRED");
         var decision = Record(
             tenantId,
             relationshipId,
@@ -120,7 +143,8 @@ public sealed class RealWorkDecisionService(
             artifactDigest,
             evidenceId,
             actorId,
-            null
+            null,
+            priorApprovals.Count
         );
         artifacts.Lock(tenantId, relationshipId, artifactId, artifactDigest, evidenceId);
         Announce(tenantId, relationshipId, decision);
@@ -128,7 +152,7 @@ public sealed class RealWorkDecisionService(
     }
 
     /// <summary>"Is it within what this agent may do for you, and who may do it?" Needs the approved exact version first.</summary>
-    public async Task<DecisionView> ConfirmScopeAsync(
+    public Task<DecisionView> ConfirmScopeAsync(
         Guid tenantId,
         Guid relationshipId,
         Guid actorId,
@@ -138,35 +162,93 @@ public sealed class RealWorkDecisionService(
         Guid commandId,
         long decisionSpaceVersion,
         CancellationToken cancellationToken
+    ) =>
+        ConfirmScopeAsync(
+            tenantId,
+            relationshipId,
+            actorId,
+            professionalType,
+            artifactId,
+            artifactDigest,
+            commandId,
+            decisionSpaceVersion,
+            null,
+            cancellationToken
+        );
+
+    /// <summary>
+    /// The scope act with its target (C5). A confirmation for another target, another Decision Space version or older than the
+    /// current approval is a new record; the same target and version again returns the record that stands.
+    /// </summary>
+    public async Task<DecisionView> ConfirmScopeAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid actorId,
+        string professionalType,
+        Guid artifactId,
+        string artifactDigest,
+        Guid commandId,
+        long decisionSpaceVersion,
+        ScopeBinding? binding,
+        CancellationToken cancellationToken
     )
     {
         var artifact = BindExactVersion(tenantId, relationshipId, artifactId, artifactDigest);
+        var approval = All(tenantId, relationshipId, DecisionKinds.Approval, artifactId)
+            .LastOrDefault();
         if (
             artifact.Status != ArtifactStatus.Locked
-            || Find(tenantId, relationshipId, DecisionKinds.Approval, artifactId) is null
+            || approval is null
+            || Elapsed(approval.View, artifact.ArtifactType)
         )
             throw new RealWorkConflictException("REAL_WORK_APPROVAL_REQUIRED_FIRST");
-        var existing = Find(tenantId, relationshipId, DecisionKinds.ScopeConfirmation, artifactId);
-        if (existing is not null)
+        var priorScopes = All(
+            tenantId,
+            relationshipId,
+            DecisionKinds.ScopeConfirmation,
+            artifactId
+        );
+        var existing = priorScopes.LastOrDefault(entry => entry.Sequence > approval.Sequence)?.View;
+        if (
+            existing is not null
+            && (
+                binding is null
+                || (
+                    existing.Scope == binding
+                    && existing.DecisionSpaceVersion == decisionSpaceVersion
+                    && !Elapsed(existing, artifact.ArtifactType)
+                )
+            )
+        )
             return existing;
+        var parameters = new Dictionary<string, object?>
+        {
+            ["relationshipId"] = relationshipId,
+            ["artifactId"] = artifactId,
+            ["artifactDigest"] = artifactDigest,
+            ["artifactType"] = artifact.ArtifactType,
+            ["decisionSpaceVersion"] = decisionSpaceVersion,
+            ["actorId"] = actorId,
+        };
+        if (binding is not null)
+        {
+            parameters["platform"] = binding.Platform;
+            parameters["accountId"] = binding.AccountId;
+            parameters["windowStart"] = binding.WindowStart.ToString("O");
+            parameters["windowEnd"] = binding.WindowEnd.ToString("O");
+        }
         var evidenceId = await constitutional.AuthorizeAndRecordAsync(
             tenantId,
             relationshipId,
             professionalType,
             $"EMPLOYMENT_{DecisionKinds.ConfirmScopeBoundary}",
             commandId,
-            new
-            {
-                relationshipId,
-                artifactId,
-                artifactDigest,
-                artifactType = artifact.ArtifactType,
-                decisionSpaceVersion,
-                actorId,
-            },
+            parameters,
             checked((int)decisionSpaceVersion),
             cancellationToken
         );
+        if (evidenceId == Guid.Empty)
+            throw new RealWorkConflictException("REAL_WORK_SCOPE_EVIDENCE_REQUIRED");
         var confirmed = Record(
             tenantId,
             relationshipId,
@@ -175,7 +257,9 @@ public sealed class RealWorkDecisionService(
             artifactDigest,
             evidenceId,
             actorId,
-            decisionSpaceVersion
+            decisionSpaceVersion,
+            priorScopes.Count,
+            binding
         );
         Announce(tenantId, relationshipId, confirmed);
         return confirmed;
@@ -199,29 +283,57 @@ public sealed class RealWorkDecisionService(
                 false,
                 "ARTIFACT_NOT_FOUND"
             );
-        var approval = Find(tenantId, relationshipId, DecisionKinds.Approval, artifactId);
-        var scope = Find(tenantId, relationshipId, DecisionKinds.ScopeConfirmation, artifactId);
+        var approvalEntry = All(tenantId, relationshipId, DecisionKinds.Approval, artifactId)
+            .LastOrDefault();
+        var approval = approvalEntry?.View;
+        // A scope confirmation older than the approval stood behind an approval that is gone.
+        var scope = All(tenantId, relationshipId, DecisionKinds.ScopeConfirmation, artifactId)
+            .LastOrDefault(entry =>
+                approvalEntry is not null && entry.Sequence > approvalEntry.Sequence
+            )
+            ?.View;
         var current = versions?.Current(tenantId, relationshipId);
         var reason =
             artifact.Status != ArtifactStatus.Locked ? $"ARTIFACT_{artifact.Status}"
             : !string.Equals(artifact.Digest, artifactDigest, StringComparison.Ordinal)
                 ? "DIGEST_MISMATCH"
             : approval is null || approval.ArtifactDigest != artifact.Digest ? "APPROVAL_MISSING"
+            : ExpiryReason(artifact.ArtifactType, approval, null) is { } approvalExpiry
+                ? approvalExpiry
             : scope is null || scope.ArtifactDigest != artifact.Digest
                 ? "SCOPE_CONFIRMATION_MISSING"
-            : current is not null && scope.DecisionSpaceVersion != current
-                ? "SCOPE_CONFIRMATION_STALE"
-            : null;
-        return new(
-            artifactId,
-            artifact.Digest,
-            artifact.Status,
-            approval,
-            scope,
-            reason is null,
-            reason
-        );
+            : ExpiryReason(artifact.ArtifactType, approval, scope)
+                ?? (
+                    current is not null && scope.DecisionSpaceVersion != current
+                        ? "SCOPE_CONFIRMATION_STALE"
+                        : null
+                );
+        // An expired approval is evaluated, not stored: the artifact is shown as back to PROPOSED for a fresh decision (F2).
+        var status = reason is "APPROVAL_EXPIRED" or "SCOPE_CONFIRMATION_EXPIRED"
+            ? ArtifactStatus.Proposed
+            : artifact.Status;
+        return new(artifactId, artifact.Digest, status, approval, scope, reason is null, reason);
     }
+
+    private string? ExpiryReason(string artifactType, DecisionView approval, DecisionView? scope)
+    {
+        if (expiry is not { Enabled: true })
+            return null;
+        if (expiry.Windows.HoursFor(artifactType) is not { } hours)
+            return "APPROVAL_WINDOW_NOT_CONFIGURED";
+        if (Past(approval, hours))
+            return "APPROVAL_EXPIRED";
+        return scope is not null && Past(scope, hours) ? "SCOPE_CONFIRMATION_EXPIRED" : null;
+    }
+
+    private bool Past(DecisionView decision, int hours) =>
+        clock.GetUtcNow() - decision.DecidedAt > TimeSpan.FromHours(hours);
+
+    /// <summary>True only when expiry is on, a window exists for the type and the decision is older than it.</summary>
+    private bool Elapsed(DecisionView decision, string artifactType) =>
+        expiry is { Enabled: true }
+        && expiry.Windows.HoursFor(artifactType) is { } hours
+        && Past(decision, hours);
 
     // WC213-R063: tell the dispatcher once per recorded decision; the push never blocks or fails the owner's act.
     private void Announce(Guid tenantId, Guid relationshipId, DecisionView decision) =>
@@ -260,10 +372,13 @@ public sealed class RealWorkDecisionService(
         string digest,
         Guid evidenceId,
         Guid actorId,
-        long? decisionSpaceVersion
+        long? decisionSpaceVersion,
+        int earlierOfKind = 0,
+        ScopeBinding? scope = null
     )
     {
         var now = clock.GetUtcNow();
+        var key = $"{kind}:{artifactId:N}";
         var view = new DecisionView(
             kind,
             artifactId,
@@ -271,22 +386,33 @@ public sealed class RealWorkDecisionService(
             evidenceId,
             actorId,
             decisionSpaceVersion,
-            now
+            now,
+            scope
         );
         var record = ledger.Append(
             tenantId,
             relationshipId,
             RealWorkKinds.Decision,
-            $"{kind}:{artifactId:N}",
+            earlierOfKind == 0 ? key : $"{key}:{earlierOfKind}",
             JsonSerializer.SerializeToElement(view, Json),
             now
         );
         return record.Payload.Deserialize<DecisionView>(Json)!;
     }
 
-    private DecisionView? Find(Guid tenantId, Guid relationshipId, string kind, Guid artifactId) =>
+    /// <summary>Every decision of one kind on one artifact, oldest first, with its place in the ledger.</summary>
+    private IReadOnlyList<Entry> All(
+        Guid tenantId,
+        Guid relationshipId,
+        string kind,
+        Guid artifactId
+    ) =>
         ledger
             .List(tenantId, relationshipId, RealWorkKinds.Decision)
-            .Select(record => record.Payload.Deserialize<DecisionView>(Json)!)
-            .FirstOrDefault(item => item.Kind == kind && item.ArtifactId == artifactId);
+            .Select(record => new Entry(
+                record.Sequence,
+                record.Payload.Deserialize<DecisionView>(Json)!
+            ))
+            .Where(entry => entry.View.Kind == kind && entry.View.ArtifactId == artifactId)
+            .ToArray();
 }

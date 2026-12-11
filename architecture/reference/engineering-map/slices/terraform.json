@@ -490,8 +490,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "7cba9e2462744c50",
-   "lines": 248,
+   "sha": "0e6d8d273466883b",
+   "lines": 259,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -515,7 +515,7 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/main.tf",
-   "sha": "89ed19012b73c6e9",
+   "sha": "7c187ed814dc6592",
    "lines": 3182,
    "symbols": [
     "resource azurerm_user_assigned_identity member",

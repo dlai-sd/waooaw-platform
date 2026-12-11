@@ -161,6 +161,11 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     **DMA_FEATURE_SETTING_TYPES,
     # WC-213 (GVM-R001): the Meta Graph API version, a well-formed version only; required per environment, no default.
     "graph_api_version": PatternString(r"v[0-9]{1,2}\.[0-9]{1,2}"),
+    # WC-215 (CEH-R013): the Constitutional Engine hardening flags and the publish evidence guard. Booleans only, off when absent;
+    # a Demo value needs the Founder's authorization in a pull request, UAT and Production stay {} (settings policy S5).
+    "ce_artifact_binding_strict_decisions": bool,
+    "ce_artifact_binding_verify_evidence": bool,
+    "real_work_publish_guard_enabled": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
