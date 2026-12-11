@@ -136,14 +136,21 @@ describe('ItemCard', () => {
           startDate: null,
           steps: {
             approved: true,
-            confirmedTo: { platform: 'FACEBOOK', accountId: 'page-1', windowStart: '2026-12-05', windowEnd: '2026-12-05' },
+            confirmedTo: {
+              platform: 'FACEBOOK',
+              accountId: 'page-1',
+              windowStart: '2026-12-05',
+              windowEnd: '2026-12-05',
+            },
           },
         })}
         onChanged={jest.fn()}
         relationshipId={relationshipId}
       />
     );
-    expect(screen.getByText(`${copy.stepConfirmed} ${copy.confirmedOn} page-1 ${copy.confirmedAt} 2026-12-05`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${copy.stepConfirmed} ${copy.confirmedOn} page-1 ${copy.confirmedAt} 2026-12-05`)
+    ).toBeInTheDocument();
   });
 
   it('edits through the same command and keeps the version it was looking at', async () => {
