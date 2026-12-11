@@ -1,0 +1,50 @@
+{
+  "scenario": "Day 3: two approved designs are put into a hand-over for the owner with a printer brief and a list of what is not known (SK-PR-R007)",
+  "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+  "operation": "PREPARE_PRINT_HANDOVER",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-12",
+    "approvedDesigns": [
+      {
+        "pieceRef": "visiting_card_glow",
+        "type": "visiting_card",
+        "copy": "Free eyebrow shaping with a bridal trial",
+        "codeWord": "GLOW",
+        "quantityRef": "fact_qty1",
+        "assetId": "asset_card_1",
+        "digest": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "width": 1080,
+        "height": 640,
+        "labelState": "applied"
+      },
+      {
+        "pieceRef": "banner_bride",
+        "type": "banner",
+        "copy": "Free eyebrow shaping with a bridal trial",
+        "codeWord": "BRIDE",
+        "assetId": "asset_banner_1",
+        "digest": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+        "width": 1440,
+        "height": 1080,
+        "labelState": "applied"
+      }
+    ]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "facts": [
+          { "id": "fact_qty1", "key": "print_quantity", "value": 200, "provenance": "OWNER_SAID", "observedAt": "2026-12-04" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "note": "Ask your printer to confirm the size first." } } }
+  }
+}

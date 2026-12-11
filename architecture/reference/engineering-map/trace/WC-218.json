@@ -1,0 +1,1761 @@
+{
+ "work_contract": "WC-218",
+ "ledger": "work-contracts/WC-218-requirements.yaml",
+ "rows": {
+  "WC218-R001": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py",
+    "tests/pipeline/test_wc218_media_infrastructure.py"
+   ]
+  },
+  "WC218-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py",
+    "tests/pipeline/test_wc218_media_infrastructure.py"
+   ]
+  },
+  "WC218-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R004": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R005": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R007": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R008": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R010": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/professional-runtime/test_wc218_media_handler.py"
+   ]
+  },
+  "WC218-R011": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R012": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py",
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R013": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R014": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R015": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R016": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R018": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R019": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R020": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/ai-runtime/test_wc218_media_parts.py",
+    "tests/professional-runtime/test_wc218_media_handler.py"
+   ]
+  },
+  "WC218-R021": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R022": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/professional-runtime/test_wc218_media_handler.py"
+   ]
+  },
+  "WC218-R023": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R024": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R025": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R026": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_parts.py"
+   ]
+  },
+  "WC218-R027": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R028": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py",
+    "tests/ai-runtime/test_wc218_media_parts.py",
+    "tests/pipeline/test_wc218_media_infrastructure.py"
+   ]
+  },
+  "WC218-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/ai-runtime/test_wc218_media_job.py"
+   ]
+  },
+  "WC218-R030": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+   ]
+  },
+  "WC218-R031": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+   ]
+  },
+  "WC218-R032": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BAssetDeliveryTests.cs"
+   ]
+  },
+  "WC218-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BReplayTests.cs"
+   ]
+  },
+  "WC218-R034": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+   ]
+  },
+  "WC218-R035": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+   ]
+  },
+  "WC218-R036": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+   ]
+  },
+  "WC218-R037": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsPostgresTests.cs"
+   ]
+  },
+  "WC218-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+   ]
+  },
+  "WC218-R039": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs",
+    "tests/business-platform.Tests/Ads/AdsPostgresTests.cs"
+   ]
+  },
+  "WC218-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs"
+   ]
+  },
+  "WC218-R041": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+    "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs",
+    "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+   ]
+  },
+  "WC218-R042": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+    "tests/business-platform.Tests/Ads/AdsExecutorDefenceTests.cs"
+   ]
+  },
+  "WC218-R043": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+   ]
+  },
+  "WC218-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+   ]
+  },
+  "WC218-R045": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+   ]
+  },
+  "WC218-R046": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+   ]
+  },
+  "WC218-R047": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+    "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+   ]
+  },
+  "WC218-R048": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+   ]
+  },
+  "WC218-R049": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsPreflightTests.cs",
+    "tests/business-platform.Tests/Ads/AdsMonitorTests.cs",
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+   ]
+  },
+  "WC218-R050": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsPreflightTests.cs"
+   ]
+  },
+  "WC218-R051": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+   ]
+  },
+  "WC218-R052": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+   ]
+  },
+  "WC218-R053": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+   ]
+  },
+  "WC218-R054": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsPreflightTests.cs",
+    "tests/business-platform.Tests/Ads/AdsRegistrationTests.cs",
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC218-R055": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs",
+    "tests/business-platform.Tests/Ads/AdsPostgresTests.cs",
+    "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+   ]
+  },
+  "WC218-R056": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R057": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R058": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R059": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R060": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R061": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R062": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R063": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R064": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R065": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R066": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R067": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R068": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R069": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R070": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+   ]
+  },
+  "WC218-R071": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R072": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R073": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R074": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R075": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R076": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R077": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R078": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R079": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R080": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R081": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R082": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R083": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+   ]
+  },
+  "WC218-R084": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R085": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R086": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R087": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R088": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R089": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R090": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R091": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R092": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R093": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R094": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R095": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R096": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R097": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R098": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+   ]
+  },
+  "WC218-R099": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R100": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R101": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R102": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R103": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R104": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R105": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R106": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R107": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R108": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R109": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R110": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R111": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R112": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sp.py"
+   ]
+  },
+  "WC218-R113": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R114": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R115": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R116": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R117": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R118": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R119": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R120": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R121": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R122": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R123": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R124": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R125": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R126": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_br.py"
+   ]
+  },
+  "WC218-R127": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R128": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R129": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R130": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R131": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R132": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R133": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R134": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R135": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R136": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R137": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R138": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R139": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R140": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R141": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_sb.py"
+   ]
+  },
+  "WC218-R142": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R143": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R144": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R145": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R146": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R147": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R148": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R149": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R150": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R151": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R152": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R153": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R154": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R155": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R156": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R157": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_8.py"
+   ]
+  },
+  "WC218-R158": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R159": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R160": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R161": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R162": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R163": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R164": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R165": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R166": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R167": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R168": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R169": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R170": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R171": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_p6.py"
+   ]
+  },
+  "WC218-R172": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R173": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R174": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R175": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R176": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R177": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R178": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R179": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R180": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R181": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R182": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R183": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R184": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R185": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R186": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R187": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_pr.py"
+   ]
+  },
+  "WC218-R188": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R189": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R190": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R191": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R192": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R193": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R194": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R195": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R196": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R197": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R198": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R199": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R200": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R201": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R202": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+   ]
+  },
+  "WC218-R203": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R204": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R205": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R206": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R207": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R208": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R209": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R210": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R211": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R212": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R213": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R214": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R215": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R216": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R217": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+   ]
+  },
+  "WC218-R218": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R219": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R220": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R221": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R222": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R223": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R224": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R225": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R226": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R227": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R228": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R229": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R231": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R232": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+   ]
+  },
+  "WC218-R233": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R234": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R235": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R236": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R237": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R238": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R239": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R240": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R241": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R242": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R243": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R244": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R245": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R246": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R247": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+   ]
+  },
+  "WC218-R248": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R249": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R250": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R251": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC218-R252": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R253": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R254": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R255": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R256": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R257": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R258": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R259": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R260": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R261": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+   ]
+  },
+  "WC218-R262": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R263": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R264": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R265": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC218-R266": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R267": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R268": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R269": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R270": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R271": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R272": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R273": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R274": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R275": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+   ]
+  },
+  "WC218-R276": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R277": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R278": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R279": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R280": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R281": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R282": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R283": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R284": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R285": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R286": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R287": {
+   "result": "BLOCKED",
+   "evidence": []
+  },
+  "WC218-R288": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R289": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R290": {
+   "result": "PASS",
+   "evidence": [
+    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+   ]
+  },
+  "WC218-R291": {
+   "result": "BLOCKED",
+   "evidence": []
+  }
+ }
+}

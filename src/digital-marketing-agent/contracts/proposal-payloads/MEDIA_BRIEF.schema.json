@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDIA_BRIEF: payload of a CONTENT proposal of skill VISUAL_AND_VIDEO_CONTENT (the text brief of one picture or set, to approve before any spend; no free-form image prompt, no person's likeness)",
+  "type": "object",
+  "required": ["type", "kind", "count", "rung", "theme", "approved", "rights", "evidence", "limitations"],
+  "additionalProperties": false,
+  "$defs": {
+    "ref": {
+      "type": ["object", "null"],
+      "required": ["artifactId", "digest"],
+      "additionalProperties": false,
+      "properties": { "artifactId": { "type": "string", "minLength": 1 }, "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    }
+  },
+  "properties": {
+    "type": { "const": "MEDIA_BRIEF" },
+    "kind": { "const": "image" },
+    "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "rung": { "const": "final" },
+    "theme": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "style": { "type": ["string", "null"], "pattern": "^[a-z0-9_]+$" },
+    "aspect": { "enum": ["1:1", "4:5", "9:16", "16:9", null] },
+    "approved": {
+      "type": "object",
+      "required": ["itemRef", "sketch", "preview"],
+      "additionalProperties": false,
+      "properties": {
+        "itemRef": { "type": ["string", "null"] },
+        "sketch": { "$ref": "#/$defs/ref" },
+        "preview": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["usesPersonLikeness", "likenessConsentId"],
+      "additionalProperties": false,
+      "properties": { "usesPersonLikeness": { "const": false }, "likenessConsentId": { "type": "null" } }
+    },
+    "estimateRef": { "type": ["string", "null"] },
+    "previewVariants": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "policyVerdict": { "const": "ALLOW" },
+    "ruleSetVersion": { "type": "string" }
+  }
+}

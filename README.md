@@ -18,14 +18,14 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-11: WC-216 delivered (PR #723 merged as febc8ea077)
+Version:              v1.45.0 — state as of 2026-12-11: WC-217 delivered (PR #724 merged as 5ced48771a)
 Epoch:                1 — Foundation
 Constitutional Claims: 97 ratified (gaps at C-087/C-092/C-093) | ADRs: 71
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
 Internal Agents:      5 — Platform IT Expert (16 active + 1 proposed skill, §2.4 Pipeline-First Rule) · Steward Assistant · Self-Improvement Analyst ·
                           Platform Operations · RepoNav (AVD-001 v1.0 RATIFIED — INST-014)
 Gates:                G5 CLEAR
-Phase:                IMPLEMENTATION — latest delivered WC-216
+Phase:                IMPLEMENTATION — latest delivered WC-217
 Infrastructure:       Azure live — waooaw-dev-kv (Key Vault) · OIDC auth · Sprint Dashboard: Issue #7
 Monitoring:           Sprint Dashboard: github.com/dlai-sd/waooaw-platform/issues/7
 Web:                  Next.js App Router — WC-078 public acquisition + WC-077 identity foundations merged
@@ -42,8 +42,8 @@ The platform has entered full autonomous implementation. The Autonomous Sprint A
 generates production-grade code, reviews its own PR, merges, and advances to the next sprint — without human intervention.
 
 ```
-Last sprint:     WC-216 — Rules And Scheduler: Policy Checks And Slot Planning
-Sprint status:   DONE — 2026-12-11 · PR #723 merged as febc8ea077
+Last sprint:     WC-217 — Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release
+Sprint status:   DONE — 2026-12-11 · PR #724 merged as 5ced48771a
 Next work:       constitution/PROJECT_STATE.md → Next Authorized Action · Production apply/activation prohibited
 Sprint registry: SPRINT-REGISTRY.md
 ```

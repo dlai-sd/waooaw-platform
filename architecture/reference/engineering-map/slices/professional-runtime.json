@@ -410,18 +410,18 @@
   },
   {
    "path": "src/professional-runtime/main.py",
-   "sha": "e17120b507863148",
-   "lines": 873,
+   "sha": "255b2857983962fd",
+   "lines": 874,
    "symbols": [
     "def connect_temporal_client:64",
     "def recover_temporal_worker:96",
     "def lifespan:143",
-    "def require_conversation_execution_authorization:309",
-    "def _execution_problem_response:343",
-    "def canonical_openapi:347",
-    "def validation_error:765",
-    "def http_error:809",
-    "def health:833"
+    "def require_conversation_execution_authorization:310",
+    "def _execution_problem_response:344",
+    "def canonical_openapi:348",
+    "def validation_error:766",
+    "def http_error:810",
+    "def health:834"
    ]
   },
   {
@@ -861,16 +861,17 @@
   },
   {
    "path": "src/professional-runtime/scheduler/gateway.py",
-   "sha": "8a426af21f850a36",
-   "lines": 287,
+   "sha": "9e9473fdd0aae386",
+   "lines": 323,
    "symbols": [
-    "class BusinessPlatformUnreachableError:46",
-    "class PolicyServiceUnavailableError:50",
-    "class ScopedSignedPost:54",
-    "class BusinessPlatformItemFactsGateway:165",
-    "class BusinessPlatformPublishDueGateway:207",
-    "class BusinessPlatformSlotProposer:230",
-    "class BusinessPlatformPolicyGateway:262"
+    "class BusinessPlatformUnreachableError:51",
+    "class PolicyServiceUnavailableError:55",
+    "class ScopedSignedPost:59",
+    "class BusinessPlatformItemFactsGateway:170",
+    "class BusinessPlatformRunContextGateway:212",
+    "class BusinessPlatformPublishDueGateway:243",
+    "class BusinessPlatformSlotProposer:266",
+    "class BusinessPlatformPolicyGateway:298"
    ]
   },
   {
@@ -904,14 +905,14 @@
   },
   {
    "path": "src/professional-runtime/scheduler/runtime.py",
-   "sha": "2d8cec294dca8514",
-   "lines": 147,
+   "sha": "03c1473bdd250661",
+   "lines": 159,
    "symbols": [
-    "class SchedulerRuntime:61",
-    "def policy_checks_enabled:68",
-    "def compose_scheduler:72",
-    "def build_scheduler_worker:127",
-    "def build_booking_store:139"
+    "class SchedulerRuntime:67",
+    "def policy_checks_enabled:74",
+    "def compose_scheduler:78",
+    "def build_scheduler_worker:139",
+    "def build_booking_store:151"
    ]
   },
   {
@@ -959,12 +960,13 @@
   },
   {
    "path": "src/professional-runtime/scheduler/stop_barrier.py",
-   "sha": "5e30f452008b53b8",
-   "lines": 47,
+   "sha": "c8c456266b931bbb",
+   "lines": 75,
    "symbols": [
-    "class RunContextSource:18",
-    "class RunContextRegistry:22",
-    "class ScheduledStopBarrier:35"
+    "class RunContextSource:23",
+    "class RemoteRunContext:27",
+    "class RunContextRegistry:33",
+    "class ScheduledStopBarrier:63"
    ]
   },
   {
@@ -1092,6 +1094,16 @@
     "def idempotency_key:50",
     "def quote_evidence:55",
     "class InferenceToolHandler:61"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/media.py",
+   "sha": "89781593eedc095a",
+   "lines": 71,
+   "symbols": [
+    "class MediaGatewayPort:16",
+    "def _outcome:28",
+    "class MediaToolHandler:38"
    ]
   },
   {
@@ -2335,6 +2347,38 @@
     "def fake_post_factory:288",
     "def test_composing_the_scheduler_reads_the_calendars_facts_unless_a_port_is_given:298",
     "def test_the_runtime_registry_grants_the_item_facts_route_to_the_workload:322"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc218_media_handler.py",
+   "sha": "2aea614474b0de9d",
+   "lines": 105,
+   "symbols": [
+    "class Port:22",
+    "def handle:51",
+    "def test_wc218_r010_the_estimate_reserves_and_renders_nothing:55",
+    "def test_wc218_r010_a_render_runs_only_after_a_reserved_receipt_and_reports_its_cost:64",
+    "def test_wc218_r022_an_unavailable_scanner_is_refused_before_the_reservation:85",
+    "def test_wc218_r020_clip_avatar_and_voice_are_refused_here_too_and_a_switched_off_handler_does_nothing:91",
+    "def test_wc218_r010_an_unreachable_service_spends_nothing_and_says_so:99"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc218_run_context.py",
+   "sha": "f660893aa592d37b",
+   "lines": 178,
+   "symbols": [
+    "class FakeTransport:44",
+    "class FakeValidator:57",
+    "class RaisingRemote:68",
+    "def gateway:73",
+    "def test_a_restarted_runtime_asks_the_engine_with_the_context_business_platform_holds:77",
+    "def test_a_context_in_memory_is_used_without_asking_and_a_remote_answer_is_never_kept:88",
+    "def test_with_no_remote_and_nothing_recorded_the_barrier_stays_closed:102",
+    "def test_a_remote_that_fails_or_names_another_tenant_leaves_the_barrier_closed:109",
+    "def test_an_answer_that_is_not_the_agreed_shape_or_no_answer_is_no_context:126",
+    "def test_composing_the_scheduler_attaches_the_run_context_read_to_the_registry:148",
+    "def test_the_workload_registry_grants_the_run_context_route:170"
    ]
   },
   {

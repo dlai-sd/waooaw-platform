@@ -1,0 +1,5 @@
+{
+  "scenario": "A list row with a phone number reaches the invocation payload: the call is refused by its code alone, the value is not echoed and no plan is made (SK-11B-R013)",
+  "base": "wave5/skill-11b-month-2-plan.json",
+  "payload": { "customers": [{ "phone": "+91 98765 43210" }] }
+}

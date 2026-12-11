@@ -1,0 +1,12 @@
+{
+  "scenario": "Month 3: nothing has been matched and the ledger holds too little; the skill says not enough data, records no lesson and claims no improvement (SK-11B-R007)",
+  "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+  "operation": "REVIEW_AUDIENCE_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "connections": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

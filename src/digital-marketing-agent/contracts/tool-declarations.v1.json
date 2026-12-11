@@ -1467,6 +1467,1653 @@
           "required": true
         }
       ]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "skillVersion": "1.0.0",
+      "operation": "ASSESS_CREATIVE_TEST_READINESS",
+      "phases": [
+        "O",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_CREATIVE_ROTATION",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "media.render",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_CREATIVE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_BRAND_KIT_OPTIONS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_BRAND_TEMPLATES",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "media.render",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_BRAND_CONSISTENCY",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_CAMPAIGN_BRIEF",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_CAMPAIGN_READINESS",
+      "phases": [
+        "O",
+        "I",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_CAMPAIGN_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "skillVersion": "1.0.0",
+      "operation": "CLOSE_CAMPAIGN",
+      "phases": [
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "skillVersion": "1.0.0",
+      "operation": "ASSESS_CONVERSION_PATH",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_CONVERSION_TEST",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_CONSENT_WORDING",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_REFERRAL_PROGRAMME",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "IDENTIFY_ADVOCATES",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_CONSENTED_STORY",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_REFERRAL_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "skillVersion": "1.0.0",
+      "operation": "ASSESS_AUDIENCE_ELIGIBILITY",
+      "phases": [
+        "O",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_AUDIENCE_TEST",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_AUDIENCE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_AI_ANSWER_FACTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "skillVersion": "1.0.0",
+      "operation": "REPORT_AI_ANSWER_SAMPLE",
+      "phases": [
+        "O",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "PAID_MEDIA_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_BOOST",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "PAID_MEDIA_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_BOOST_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_PRINT_PLAN",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "skillVersion": "1.0.0",
+      "operation": "DESIGN_PRINT_PIECE",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "media.render",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_PRINT_HANDOVER",
+      "phases": [
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_PRINT_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "skillVersion": "1.0.0",
+      "operation": "WRITE_REEL_SCRIPT",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "skillVersion": "1.0.0",
+      "operation": "REVISE_SCRIPT",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_SCRIPT_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_LOCAL_SEO_PLAN",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_LOCAL_CONTENT",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_INSTAGRAM_ACCOUNT",
+      "phases": [
+        "O",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_INSTAGRAM_POSTS",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "media.render",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_INSTAGRAM_REEL",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_INSTAGRAM_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_FACEBOOK_PAGE",
+      "phases": [
+        "O",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_FACEBOOK_POSTS",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_FACEBOOK_EVENT",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_PAGE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "DRAW_STORYBOARD_SKETCH",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "MAKE_KEYFRAME_PREVIEW",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": true
+        },
+        {
+          "tool": "media.render",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_FINAL_ESTIMATE",
+      "phases": [
+        "S",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "media.estimate",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_LADDER_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_MEDIA_BRIEF",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "skillVersion": "1.0.0",
+      "operation": "RENDER_APPROVED_ITEM",
+      "phases": [
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "media.render",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_ASSET_FOR_USE",
+      "phases": [
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_VISUAL_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "skillVersion": "1.0.0",
+      "operation": "AUDIT_WEBSITE",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_SITE_CHANGES",
+      "phases": [
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_LANDING_PAGE",
+      "phases": [
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "media.estimate",
+          "required": false
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "media.render",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_SITE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        }
+      ]
     }
   ]
 }

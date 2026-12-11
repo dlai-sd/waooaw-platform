@@ -167,6 +167,234 @@
    ]
   },
   {
+   "path": "src/ai-runtime/media/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/ai-runtime/media/fakes.py",
+   "sha": "b693d200ae53f92a",
+   "lines": 78,
+   "symbols": [
+    "class FakeApprovals:12",
+    "class FakeMeter:22",
+    "class FakeHalt:47",
+    "class FakeEvents:58",
+    "class FakeVisibleLabelRenderer:66"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/job_service.py",
+   "sha": "07ebe37cf90e34b4",
+   "lines": 479,
+   "symbols": [
+    "class _Stop:40",
+    "class _Staged:49",
+    "def _plain:62",
+    "class MediaJobService:66"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/jpeg.py",
+   "sha": "be01d158088b5136",
+   "lines": 236,
+   "symbols": [
+    "class JpegError:27",
+    "class Segment:32",
+    "class JpegInfo:43",
+    "def _segments:54",
+    "def _exif_colour_space:80",
+    "def inspect:112",
+    "def is_srgb:135",
+    "def make_segment:144",
+    "def _is_provenance:153",
+    "def build_provenance_segment:158",
+    "def read_provenance:170",
+    "def has_c2pa:190",
+    "def stamp:196",
+    "def carry_provenance:214",
+    "def minimal_jpeg:223"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/label.py",
+   "sha": "2de7f821af5e18da",
+   "lines": 90,
+   "symbols": [
+    "class LabelFailed:14",
+    "class VisibleLabelRenderer:18",
+    "class LabelOutcome:24",
+    "class LabelStamper:32"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/models.py",
+   "sha": "5635449a0f2e11db",
+   "lines": 207,
+   "symbols": [
+    "class MediaRequest:53",
+    "class Receipt:102",
+    "class MediaAsset:110",
+    "class MediaJob:139",
+    "class QuarantineRecord:182",
+    "class DeletionRecord:197"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/output.py",
+   "sha": "d645af3867928dfb",
+   "lines": 42,
+   "symbols": [
+    "class OutputCheck:14",
+    "def check_output:24"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/ports.py",
+   "sha": "d5941eaa215d71a2",
+   "lines": 43,
+   "symbols": [
+    "class ApprovalPort:10",
+    "class MeterPort:16",
+    "class HaltPort:29",
+    "class EventPort:33",
+    "class ImageTranscoder:39"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/print_plan.py",
+   "sha": "2fe4efd13d320741",
+   "lines": 64,
+   "symbols": [
+    "class PrintRefused:16",
+    "class PrintPlan:23",
+    "def plan_print:38"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/proof.py",
+   "sha": "1008d6350ae48d2c",
+   "lines": 71,
+   "symbols": [
+    "class ProofRejected:32",
+    "class ProofRecord:37",
+    "class ProofStore:41",
+    "def _scalar:45",
+    "def validate:49",
+    "class InMemoryProofStore:60"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/repository.py",
+   "sha": "627b4fed245021b2",
+   "lines": 77,
+   "symbols": [
+    "class MediaRepository:13",
+    "class InMemoryMediaRepository:37"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/retention.py",
+   "sha": "bdb443d79626e2e3",
+   "lines": 63,
+   "symbols": [
+    "class MediaRetentionService:17"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/rules.py",
+   "sha": "09a80602e7289635",
+   "lines": 328,
+   "symbols": [
+    "class RuleSetError:18",
+    "def load_rule_set:22",
+    "def _positive:33",
+    "def _ratio:40",
+    "class OutputRules:48",
+    "class LabelPlan:82",
+    "class VendorRow:124",
+    "class VendorRegistry:136",
+    "class PromptLayer:180",
+    "class RetentionRules:212",
+    "class ScannerRules:231",
+    "class PrintSize:275",
+    "class PrintProduct:282",
+    "class PrintPresets:296"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/safety.py",
+   "sha": "09ac7a88249ac7c0",
+   "lines": 210,
+   "symbols": [
+    "class ScanDirection:33",
+    "class ScanContext:39",
+    "class ScanVerdict:46",
+    "class ScannerUnavailable:54",
+    "class IContentSafetyScanner:58",
+    "class FakeScanner:64",
+    "class ScannerClient:83",
+    "class AzureContentSafetyScanner:144"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/settings.py",
+   "sha": "2a09d35d798394a2",
+   "lines": 27,
+   "symbols": [
+    "def _flag:15",
+    "class MediaSettings:20"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/store.py",
+   "sha": "a0dcf4ebc85ac1ce",
+   "lines": 178,
+   "symbols": [
+    "class AccessDenied:25",
+    "class AssetNotFound:29",
+    "class StoreCaller:34",
+    "class BlobPort:40",
+    "class InMemoryBlobPort:50",
+    "class AzureBlobPort:69",
+    "def valid_id:121",
+    "def _valid:125",
+    "def asset_key:132",
+    "class MediaAssetStore:138"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/vendors/__init__.py",
+   "sha": "e3b0c44298fc1c14",
+   "lines": 1
+  },
+  {
+   "path": "src/ai-runtime/media/vendors/base.py",
+   "sha": "7a6970fc8c37f4df",
+   "lines": 25,
+   "symbols": [
+    "class VendorOutput:12",
+    "class VendorError:17",
+    "class MediaVendorAdapter:21"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/vendors/fake.py",
+   "sha": "ce97f8ad4771566d",
+   "lines": 31,
+   "symbols": [
+    "class FakeVendor:13"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/vendors/gemini_image.py",
+   "sha": "53ddb1f6ebcddd04",
+   "lines": 70,
+   "symbols": [
+    "class GeminiImageAdapter:19"
+   ]
+  },
+  {
    "path": "src/ai-runtime/mtls_protocol.py",
    "sha": "d63b6e112eea1152",
    "lines": 37,
@@ -846,6 +1074,96 @@
     "def test_the_scrub_leaves_ordinary_numbers_alone_and_a_non_text_input_fails_closed:233",
     "def test_a_failed_scrub_refuses_the_call_with_no_unscrubbed_fallback:240",
     "def test_the_conversation_reply_path_keeps_its_wire_shape_and_its_scrub_free_input:253"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc218_media_job.py",
+   "sha": "4c544e4b6b169a55",
+   "lines": 546,
+   "symbols": [
+    "def test_wc218_r003_a_retired_or_unknown_model_is_vendor_not_enabled_before_any_spend:41",
+    "def test_wc218_r004_output_is_jpeg_srgb_within_limits_or_refused_in_the_preflight:59",
+    "def test_wc218_r004_a_transcoder_can_bring_a_vendor_output_into_range_and_the_label_is_last:85",
+    "def test_wc218_r005_both_processing_regions_are_recorded_with_every_job:97",
+    "def test_wc218_r007_a_render_with_no_approved_brief_is_refused_before_any_vendor_call:106",
+    "def test_wc218_r008_a_final_render_with_no_approved_preview_is_ladder_not_satisfied:115",
+    "def test_wc218_r008_a_second_retry_needs_the_owners_yes:127",
+    "def test_wc218_r009_a_likeness_without_a_consent_id_is_not_released:136",
+    "def test_wc218_r010_estimate_creates_no_vendor_call_no_hold_and_no_job:150",
+    "def test_wc218_r010_render_runs_only_with_a_reserved_receipt:162",
+    "def test_wc218_r010_a_price_the_catalogue_does_not_know_is_price_unknown:170",
+    "def test_wc218_r011_every_output_passes_the_scanner_and_a_non_clear_verdict_quarantines:178",
+    "def test_wc218_r011_a_blocked_prompt_is_scan_blocked_and_an_unavailable_one_is_safety_unavailable:197",
+    "def test_wc218_r022_with_the_scanner_unavailable_the_preflight_refuses_before_any_vendor_spend:207",
+    "def test_wc218_r012_label_failed_never_releases_an_asset:215",
+    "def test_wc218_r013_a_vendor_failure_retries_once_and_a_second_retry_needs_the_owners_yes:232",
+    "def test_wc218_r014_the_same_invocation_and_tool_request_return_the_same_job_and_charge_once:243",
+    "def test_wc218_r015_the_job_result_has_no_url_or_path_only_ids_and_digests:256",
+    "def test_wc218_r019_the_prompt_layer_refuses_photoreal_people_medical_and_before_and_after:269",
+    "def test_wc218_r019_brief_text_is_cleaned_and_bounded_before_it_reaches_the_vendor:293",
+    "def test_wc218_r020_clip_avatar_and_voice_are_vendor_not_enabled:301",
+    "def test_wc218_r021_content_walkthrough_three_previews_one_chosen_a_final_and_a_skipped_rung_refused:314",
+    "def test_wc218_r025_the_proof_record_is_written_before_the_store_and_a_failed_proof_quarantines:336",
+    "def test_wc218_r027_the_proof_holds_no_image_prompt_text_or_category_payload:362",
+    "def test_wc218_r029_the_scanned_digest_equals_the_stored_digest:376",
+    "def test_wc218_r029_bytes_changed_after_the_scan_are_not_stored:390",
+    "def test_wc218_r024_no_bytes_exist_in_logs_blobs_or_quarantine_on_a_non_clear_verdict:401",
+    "def test_wc218_r018_no_vendor_token_reaches_the_asset_the_logs_or_the_result:422",
+    "def test_wc218_r028_the_upload_kind_is_refused_while_media_uploads_is_off:459",
+    "def test_wc218_r003_malformed_requests_are_refused_and_never_crash:467",
+    "def test_wc218_r003_an_unexpected_error_is_a_failed_job_that_gives_the_reservation_back:487",
+    "def test_wc218_r014_a_settlement_failure_leaves_the_asset_ready_and_flags_the_charge:500",
+    "def test_wc218_r010_a_tool_call_becomes_a_request_from_its_args_and_the_platform_identity:511",
+    "def test_wc218_r025_a_store_failure_removes_what_was_stored_and_fails_the_job:531"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc218_media_parts.py",
+   "sha": "9f0256d2b5a43e68",
+   "lines": 796,
+   "symbols": [
+    "class Raising:72",
+    "def client_for:90",
+    "def test_wc218_r023_scanner_retries_are_bounded_then_fail_closed_and_the_breaker_opens:99",
+    "def test_wc218_r023_a_scan_that_exceeds_the_timeout_counts_as_a_failed_attempt:125",
+    "def test_wc218_r023_a_clear_or_blocked_verdict_resets_the_failure_count_and_is_returned_as_is:131",
+    "def test_wc218_r023_health_is_cached_for_a_minute_and_a_failing_probe_is_unhealthy:139",
+    "def test_wc218_r011_the_fake_scanner_records_digests_only_and_follows_its_script:155",
+    "def azure_scanner:166",
+    "def test_wc218_r002_the_azure_adapter_maps_severities_to_a_verdict_with_a_token_and_no_key:178",
+    "def test_wc218_r002_the_azure_adapter_cannot_give_a_verdict_it_raises_so_the_client_fails_closed:203",
+    "def test_wc218_r002_the_azure_adapter_refuses_an_endpoint_that_could_carry_a_key:236",
+    "def test_wc218_r003_the_gemini_adapter_returns_the_image_or_a_vendor_error_without_the_prompt:243",
+    "def stamp:289",
+    "def test_wc218_r012_the_label_plan_decides_visible_labels_and_metadata_is_always_embedded:294",
+    "def test_wc218_r012_a_label_plan_weaker_than_the_founders_floor_is_refused:323",
+    "def test_wc218_r004_a_reencode_keeps_wazooaws_provenance_and_drops_the_vendors_signature:341",
+    "def test_wc218_r004_the_jpeg_reader_rejects_what_it_cannot_trust:358",
+    "def test_wc218_r004_the_exif_colour_space_flag_decides_srgb_when_there_is_no_profile:400",
+    "def test_wc218_r016_the_store_is_private_tenant_scoped_and_has_no_listing_or_url:451",
+    "class BlobEmulator:485",
+    "def test_wc218_r001_the_azure_blob_adapter_uses_a_bearer_token_only_never_a_key_or_sas:512",
+    "def test_wc218_r001_erasure_fails_loudly_if_the_prefix_is_not_empty_afterwards:559",
+    "def test_wc218_r017_retention_and_erasure_remove_assets_and_write_a_deletion_record:573",
+    "def test_wc218_r016_one_tenants_rows_are_invisible_to_another_in_the_repository:612",
+    "def test_wc218_r026_the_reportable_class_halts_raises_the_event_and_records_the_time_with_no_submission:628",
+    "def test_wc218_r026_a_failing_halt_route_still_quarantines_and_still_raises_the_event:662",
+    "def test_wc218_r006_print_presets_are_versioned_rule_set_data_and_no_file_is_planned_without_a_confirmed_size:685",
+    "def test_wc218_r006_no_print_size_is_a_constant_in_code:720",
+    "def test_wc218_r003_rule_sets_that_are_missing_or_malformed_are_refused:728",
+    "def test_wc218_r028_media_settings_default_off_and_read_only_exact_true_from_the_environment:771",
+    "def test_wc218_r017_retention_periods_are_rule_set_data:779",
+    "def test_wc218_r020_clip_avatar_and_voice_stay_disabled_in_the_shipped_registry:788"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/wc218_media_support.py",
+   "sha": "2066f69f96feaaf6",
+   "lines": 154,
+   "symbols": [
+    "class Rig:66",
+    "def build:82",
+    "def request:136"
    ]
   },
   {

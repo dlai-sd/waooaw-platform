@@ -231,17 +231,19 @@ public sealed class PublicationAdaptersTests
     }
 
     [Fact]
-    public async Task NoOperationAdmittedTodayNeedsACostReservation()
+    public async Task OnlyTheSpendingOperationsNeedACostReservationAndTheDefaultRefusesThemUntilTheAdvertisingPortIsRegistered()
     {
         foreach (var operation in ExecutorOperations.EffectClassOf.Keys)
-            Assert.True(
-                (
-                    await new NoCostReservation().CheckAsync(
-                        PublicationKit.Request(operation: operation),
-                        default
-                    )
-                ).Passed
+        {
+            var spends = ExecutorOperations.EffectClassOf[operation] == EffectClasses.Spend;
+
+            var result = await new NoCostReservation().CheckAsync(
+                PublicationKit.Request(operation: operation),
+                default
             );
+
+            Assert.Equal(!spends, result.Passed);
+        }
     }
 
     [Fact]

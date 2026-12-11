@@ -1,0 +1,34 @@
+{
+  "scenario": "Month 2: the platform recorded consent entries for the purpose and an ad account is ready; one segment is described by reference only, there is no cold baseline so the prediction is NEI (SK-11B-R014)",
+  "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+  "operation": "PLAN_AUDIENCE_TEST",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_consent_1", "key": "consent_entry", "purpose": "customer_match", "provenance": "OBSERVED", "observedAt": "2026-12-05" },
+          { "id": "fact_consent_2", "key": "consent_entry", "purpose": "customer_match", "provenance": "OBSERVED", "observedAt": "2026-12-06" },
+          { "id": "fact_ad_1", "key": "ad_account", "status": "READY", "provenance": "OBSERVED", "observedAt": "2026-12-01" },
+          {
+            "id": "fact_seg_1", "key": "segment", "segmentRef": "seg_repeat_clients", "audienceRef": "aud_repeat",
+            "consentEntryIds": ["fact_consent_1", "fact_consent_2"], "provenance": "OBSERVED", "observedAt": "2026-12-06"
+          },
+          { "id": "fact_share_1", "key": "approved_cap_share", "value": 0.2, "provenance": "OWNER_SAID", "observedAt": "2026-12-07" }
+        ],
+        "profile": [],
+        "connections": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": { "segmentRef": "seg_repeat_clients", "evidenceIds": ["fact_seg_1", "fact_consent_1"] }
+      }
+    }
+  }
+}

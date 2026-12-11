@@ -1098,6 +1098,28 @@ Waooaw.BusinessPlatform.Services.AgentOperation.Wc217GRegistration.AddWc217Sched
     builder.Services,
     builder.Configuration
 );
+
+// WC-218: pictures, Instagram, ads. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.Publication.Wc218BRegistration.AddWc218B(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Ads.Wc218CRegistration.AddWc218Ads(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.AgentOperation.Wc218IRunContextRegistration.AddWc218RunContext(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Booking.Wc218IBookingRegistration.AddWc218Booking(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Google.Wc218IGoogleRegistration.AddWc218Google(
+    builder.Services,
+    builder.Configuration
+);
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

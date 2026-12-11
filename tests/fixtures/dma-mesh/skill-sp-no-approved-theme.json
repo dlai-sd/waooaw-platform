@@ -1,0 +1,7 @@
+{
+  "scenario": "SP gate: no approved theme in the invocation; one question, no node, and no tool is asked for",
+  "skillId": "SCREENPLAY_AND_NARRATION",
+  "operation": "WRITE_REEL_SCRIPT",
+  "payload": { "domain": "beauty_artist", "language": "mr" },
+  "toolResults": {}
+}

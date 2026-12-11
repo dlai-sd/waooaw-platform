@@ -1,0 +1,67 @@
+{
+  "ruleSet": "media.vendor_registry",
+  "version": "1.0.0",
+  "note": "Registry rows, not code (BA vendor session). Every row is disabled until the Founder starts; a model id absent from the table, or at or past its retirement date, is vendor_not_enabled before any spend.",
+  "rows": [
+    {
+      "kind": "image",
+      "provider": "google-vertex",
+      "model": "gemini-3.1-flash-lite-image",
+      "adapter": "gemini_image",
+      "enabled": false,
+      "retiresOn": "2027-06-28",
+      "processingRegion": "global",
+      "component": "media.image"
+    },
+    {
+      "kind": "image",
+      "provider": "google-vertex",
+      "model": "gemini-2.5-flash-image",
+      "adapter": "gemini_image",
+      "enabled": false,
+      "retiresOn": "2027-03-15",
+      "processingRegion": "global",
+      "component": "media.image"
+    },
+    {
+      "kind": "image",
+      "provider": "google-vertex",
+      "model": "imagen-4.0-fast-generate-001",
+      "adapter": "imagen",
+      "enabled": false,
+      "retiresOn": "2026-08-17",
+      "processingRegion": "global",
+      "component": "media.image"
+    },
+    {
+      "kind": "clip",
+      "provider": "google-vertex",
+      "model": "veo-3.1-lite",
+      "adapter": "none",
+      "enabled": false,
+      "retiresOn": null,
+      "processingRegion": "us",
+      "component": "media.clip_5s"
+    },
+    {
+      "kind": "avatar",
+      "provider": "heygen",
+      "model": "avatar",
+      "adapter": "none",
+      "enabled": false,
+      "retiresOn": null,
+      "processingRegion": "unverified",
+      "component": "media.avatar_minute"
+    },
+    {
+      "kind": "voice",
+      "provider": "sarvam",
+      "model": "bulbul-v4-flash",
+      "adapter": "none",
+      "enabled": false,
+      "retiresOn": null,
+      "processingRegion": "india",
+      "component": "media.voice_1k_chars"
+    }
+  ]
+}

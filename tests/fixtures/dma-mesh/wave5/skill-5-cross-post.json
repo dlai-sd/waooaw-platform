@@ -1,0 +1,37 @@
+{
+  "scenario": "Cross-post: an approved Instagram item becomes a separate Facebook proposal with its own rendering and no reference to the Instagram approval (SK-5-R012)",
+  "base": "skill-5-day-3-first-post.json",
+  "payload": {
+    "calendarItems": [
+      {
+        "key": "item_ig_1",
+        "title": "Bridal trial week",
+        "approved": true,
+        "approvedAt": "2026-12-09",
+        "source": "INSTAGRAM_POST",
+        "approvalId": "appr_ig_77",
+        "approvedDigest": "5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d5b1d",
+        "preferredAt": "2026-12-12T11:00:00+05:30",
+        "latestAcceptableAt": "2026-12-12T20:00:00+05:30"
+      }
+    ]
+  },
+  "toolResults": {
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "posts": [
+            {
+              "itemKey": "item_ig_1",
+              "text": "Our bridal trial slots are open this month. Send us a message to hold yours.",
+              "callToAction": "Message us",
+              "evidenceIds": ["fact_bridal", "calendar_item:item_ig_1"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

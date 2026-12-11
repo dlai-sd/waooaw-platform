@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WEBSITE_PAGE_TEXT: payload of the CONTENT proposal of skill WEBSITE_DEVELOPMENT. Page text whose every sentence cites a fact and that the claims check allowed; policy-page text is structure only and carries counsel_status NOT_REVIEWED. The owner applies it by hand.",
+  "type": "object",
+  "required": ["type", "page", "language", "sentences", "evidence", "planOnly", "applyBy", "policy", "policyVerdictId"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "WEBSITE_PAGE_TEXT" },
+    "page": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "sentences": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["text", "factIds"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "factIds": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 256 } }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "planOnly": { "const": true },
+    "applyBy": { "const": "OWNER_BY_HAND" },
+    "structureOnly": { "const": true },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "policy": {
+      "type": "object",
+      "required": ["kind", "verdict", "ruleSetVersion", "verdictId"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string" },
+        "verdict": { "const": "ALLOW" },
+        "ruleSetVersion": { "type": "string" },
+        "verdictId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "policyVerdictId": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["structureOnly"] },
+      "then": { "required": ["counsel_status", "counselDefault"] },
+      "else": {
+        "properties": {
+          "evidence": { "minItems": 1 },
+          "sentences": { "items": { "properties": { "factIds": { "minItems": 1 } } } }
+        }
+      }
+    }
+  ]
+}

@@ -20,7 +20,10 @@ public static class EffectClasses
 
 /// <summary>
 /// The closed <c>operation</c> values of the admitted set, each mapped to exactly one effect class. Anything outside the set is refused
-/// before any provider call (WC217-R025). <c>instagram.delete_content</c> stays specified and is not admitted (ADR-069).
+/// before any provider call (WC217-R025). <c>instagram.delete_content</c> stays specified and is not admitted (ADR-069). WC-218 adds the
+/// four paid advertising operations of the executors pack section 2.2, all <c>SPEND</c>; <c>meta.ads.boost.pause</c> is the one operation
+/// with a name of a pause, admitted under the ordinary decision rule: the safe-direction exception of ADR-069 decision 6 is a separate,
+/// default-off path in the advertising executor, not a property of the operation.
 /// </summary>
 public static class ExecutorOperations
 {
@@ -33,6 +36,10 @@ public static class ExecutorOperations
     public const string BookingConfirm = "booking.confirm";
     public const string BookingCancel = "booking.cancel";
     public const string PaymentLinkCreate = "payment.link.create";
+    public const string AdsBoostCreate = "meta.ads.boost.create";
+    public const string AdsBoostActivate = "meta.ads.boost.activate";
+    public const string AdsBoostPause = "meta.ads.boost.pause";
+    public const string AdsBudgetUpdate = "meta.ads.budget.update";
 
     public static readonly IReadOnlyDictionary<string, string> EffectClassOf = new Dictionary<
         string,
@@ -48,6 +55,10 @@ public static class ExecutorOperations
         [BookingConfirm] = EffectClasses.Reservation,
         [BookingCancel] = EffectClasses.Reservation,
         [PaymentLinkCreate] = EffectClasses.MoneyRequest,
+        [AdsBoostCreate] = EffectClasses.Spend,
+        [AdsBoostActivate] = EffectClasses.Spend,
+        [AdsBoostPause] = EffectClasses.Spend,
+        [AdsBudgetUpdate] = EffectClasses.Spend,
     };
 
     public static bool IsAdmitted(string? operation) =>
@@ -70,6 +81,7 @@ public static class SandboxTargetKinds
     public const string Account = "ACCOUNT";
     public const string GbpLocation = "GBP_LOCATION";
     public const string PayeeAccount = "PAYEE_ACCOUNT";
+    public const string AdAccount = "AD_ACCOUNT";
 }
 
 public sealed record SandboxVerdict(bool Allowed, string? Code);

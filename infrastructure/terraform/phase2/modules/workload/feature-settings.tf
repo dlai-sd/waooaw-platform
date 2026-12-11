@@ -71,6 +71,8 @@ variable "feature_settings" {
     dma_google_custody_decided   = optional(bool, false)
     sandbox_allow_google_profile = optional(list(string), [])
     sandbox_allow_payment        = optional(list(string), [])
+    # WC-218 (paid advertising executor): off by default in every environment; a Demo value needs the Founder's authorization.
+    dma_ads_executor_enabled = optional(bool, false)
   })
   default = {}
 
@@ -248,6 +250,7 @@ locals {
         GbpExecutor__Enabled        = tostring(var.feature_settings.dma_gbp_executor_enabled)
         BookingExecutor__Enabled    = tostring(var.feature_settings.dma_booking_executor_enabled)
         Google__CustodyDecided      = tostring(var.feature_settings.dma_google_custody_decided)
+        AdsExecutor__Enabled        = tostring(var.feature_settings.dma_ads_executor_enabled)
         Sandbox__AllowGoogleProfile = join(",", var.feature_settings.sandbox_allow_google_profile)
         Sandbox__AllowPayment       = join(",", var.feature_settings.sandbox_allow_payment)
       },
@@ -303,11 +306,11 @@ locals {
       # refuses to start and names it.
       var.feature_settings.dma_schedule_time_zone == null ? {} : { Scheduler__TimeZone = var.feature_settings.dma_schedule_time_zone },
     )
-    "ai-runtime" = {
+    "ai-runtime" = merge({
       DMA_SKILL_COMPLETION_ENABLED   = tostring(var.feature_settings.dma_skill_completion_enabled)
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
       DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
       DMA_MEDIA_UPLOADS_ENABLED      = tostring(var.feature_settings.dma_media_uploads_enabled)
-    }
+    }, local.media_ai_runtime_environment)
   }
 }

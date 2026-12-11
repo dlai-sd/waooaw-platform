@@ -1,0 +1,18 @@
+{
+  "scenario": "Skill P7 week 1: the owner says she has no website; no audit request is made, the decision is NEW and inferred from her words, no range is recorded and the score reads not enough information",
+  "skillId": "WEBSITE_DEVELOPMENT",
+  "operation": "AUDIT_WEBSITE",
+  "payload": { "language": "en", "domain": "beauty artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [{ "id": "fact_no_site", "key": "no_website", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } }
+  }
+}

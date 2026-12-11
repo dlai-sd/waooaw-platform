@@ -1,0 +1,43 @@
+{
+  "scenario": "Week 2 to 3: the platform recorded fewer enquiries than her own stop rule allows; the skill recommends a stop for her to decide, pauses nothing, and names no cost per enquiry because spend is not visible (SK-CMP-R008)",
+  "skillId": "CAMPAIGN_MANAGER",
+  "operation": "REVIEW_CAMPAIGN_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "facebook" },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "ledger_enq_w1", "metric": "enquiries_per_week", "value": 4, "provenance": "OBSERVED", "observedAt": "2026-12-14" },
+          { "id": "ledger_enq_w2", "metric": "enquiries_per_week", "value": 1, "provenance": "OBSERVED", "observedAt": "2026-12-21" }
+        ],
+        "lessons": [],
+        "reconciliations": [{ "id": "recon_w2", "provenance": "OBSERVED", "observedAt": "2026-12-22" }]
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [],
+        "facts": [
+          {
+            "id": "fact_stop", "key": "stop_rule", "metric": "enquiries_per_week", "comparator": "below", "threshold": 3,
+            "provenance": "OWNER_SAID", "observedAt": "2026-12-08"
+          }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "finding": { "title": "Second week", "body": "Fewer enquiries than in the first week.", "evidenceIds": ["ledger_enq_w2", "ledger_enq_w1"] },
+          "lessons": []
+        }
+      }
+    }
+  }
+}

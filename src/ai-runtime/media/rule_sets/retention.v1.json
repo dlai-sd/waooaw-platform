@@ -1,0 +1,10 @@
+{
+  "ruleSet": "media.retention",
+  "version": "1.0.0",
+  "draftDiscardedDays": 30,
+  "draftDiscardedStatus": "PLACEHOLDER (pack E section 7)",
+  "relationshipTailDays": 90,
+  "relationshipTailBasis": "FD-21",
+  "backstopCeilingDays": 120,
+  "note": "The application deletes by these numbers; the storage lifecycle rule (backstopCeilingDays) is only a leak catcher and is never earlier than policy."
+}

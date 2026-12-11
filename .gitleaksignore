@@ -11,3 +11,7 @@ e0a578f32364f5069215ab544555e1eb7728595e:tests/professional-runtime/test_wc212_t
 3b9d3c28cc49845b2736b50b2a6631770e187257:tests/business-platform.Tests/Policy/RuleSetTests.cs:generic-api-key:175
 3b9d3c28cc49845b2736b50b2a6631770e187257:tests/business-platform.Tests/Policy/RuleSetTests.cs:generic-api-key:177
 3b9d3c28cc49845b2736b50b2a6631770e187257:tests/business-platform.Tests/Policy/RuleSetTests.cs:generic-api-key:344
+baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_11.py:generic-api-key:451
+baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_5.py:generic-api-key:398
+baf219b4413e21a143e92b99cf3199afc97d0107:src/digital-marketing-agent/tests/test_wave5_skill_4.py:generic-api-key:408
+baf219b4413e21a143e92b99cf3199afc97d0107:tests/fixtures/dma-mesh/wave2/skill-12-month-2-test.json:generic-api-key:15

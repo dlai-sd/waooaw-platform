@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TEMPLATE_DRAFT: payload of a CONTENT proposal, a template spec derived from the approved brand kit only, with optional preview handles (skill BRAND_IDENTITY_KIT)",
+  "type": "object",
+  "required": ["type", "templateType", "layoutText", "safeAreas", "kitRef", "limitations", "policyVerdict", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "TEMPLATE_DRAFT" },
+    "templateType": { "enum": ["post", "story", "reel_cover", "card", "flyer"] },
+    "layoutText": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "safeAreas": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "maxLength": 60 } },
+    "kitRef": { "type": "string", "minLength": 1 },
+    "previewHandles": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["assetId", "digest"],
+        "additionalProperties": false,
+        "properties": {
+          "assetId": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "digest": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "policyVerdict": { "enum": ["PASS", null] },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

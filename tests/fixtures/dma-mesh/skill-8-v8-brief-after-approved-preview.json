@@ -1,0 +1,66 @@
+{
+  "scenario": "Day 2: the brief for one picture is written from the approved idea, the approved preview and the kit; a prediction comes first and nothing is made yet (SK-8-R003, SK-8-R005)",
+  "skillId": "VISUAL_AND_VIDEO_CONTENT",
+  "operation": "PROPOSE_MEDIA_BRIEF",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "itemRef": "item_week2_post1",
+    "request": { "kind": "image", "count": 1, "aspect": "4:5" },
+    "approved": {
+      "sketch": { "artifactId": "22222222-2222-4222-8222-222222222222", "digest": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2" },
+      "preview": { "artifactId": "33333333-3333-4333-8333-333333333333", "digest": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" }
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "brand_tone", "key": "tone_rule", "value": "gentle and plain", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "brand_style", "key": "style", "value": "style_anchor_v2", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": [],
+        "facts": [
+          { "id": "fact_shop", "key": "what_she_sells", "value": "bridal makeup and skin care products", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ]
+      }
+    },
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "ledger_pic_1", "provenance": "OBSERVED", "observedAt": "2026-12-05", "metric": "first_time_acceptance", "value": 55 }
+        ],
+        "lessons": [],
+        "reconciliations": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "media.estimate": { "status": "OK", "data": { "estimateId": "est_brief_1" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "theme": "A studio shelf with product bottles in warm gold light",
+          "framings": ["flat_lay", "close_up"],
+          "evidenceIds": ["fact_shop"],
+          "prediction": {
+            "metric": "first_time_acceptance",
+            "low": 40,
+            "high": 70,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 14,
+            "basisIds": ["ledger_pic_1"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "claims_domain@1" } }
+  }
+}

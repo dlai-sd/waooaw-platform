@@ -1,0 +1,28 @@
+{
+  "scenario": "Skill 12 month 2: the owner gave no visits figure, so no test can run (no test, not enough traffic) and no variant text is proposed",
+  "skillId": "CONVERSION_OPTIMISATION",
+  "operation": "PROPOSE_CONVERSION_TEST",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [{ "id": "fact_edit_access", "key": "website_edit_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [{ "key": "headline", "value": "Welcome", "evidence": "site:rupali.example#headline" }]
+      }
+    },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid", "json": { "changes": [] } } },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

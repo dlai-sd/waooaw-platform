@@ -1,0 +1,7 @@
+{
+  "scenario": "Guard row: the platform refuses a render because a face would need the owner's written consent; no asset is proposed (SK-8-R010)",
+  "base": "skill-8-v8-final-image-after-approved-preview.json",
+  "toolResults": {
+    "media.render": { "status": "ERROR", "errorCode": "likeness_consent_missing", "data": {} }
+  }
+}

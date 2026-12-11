@@ -1,0 +1,38 @@
+{
+  "scenario": "SB day 1: keyframe preview after the sketch is approved; the credit and media estimates come first; rung preview, kind image; handles only",
+  "base": "skill-sb-sketch-three-frames.json",
+  "operation": "MAKE_KEYFRAME_PREVIEW",
+  "payload": {
+    "roundNumber": 1,
+    "sketch": {
+      "key": "sketch_key_1",
+      "approved": true,
+      "scriptRef": "story_key_1",
+      "artifactId": "11111111-2222-4333-8444-555555555555",
+      "digest": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "frames": [
+        { "scene": 1, "layoutText": "Wide frame, the bride centred, text area in the top third" },
+        { "scene": 2, "layoutText": "Close frame on the brush, subject low left" },
+        { "scene": 3, "layoutText": "Mid frame on the finished look, booking line along the base" }
+      ]
+    }
+  },
+  "toolResults": {
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED", "estimateId": "est_credit_1" } },
+    "media.estimate": { "status": "OK", "data": { "estimateId": "est_media_1", "decision": "PROCEED" } },
+    "media.render": {
+      "status": "OK",
+      "data": {
+        "jobId": "mj_90",
+        "state": "READY",
+        "vendor": "fake-vendor",
+        "costRupees": 3.2,
+        "assets": [
+          { "assetId": "ast_k1", "digest": "sha256:e1", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_k2", "digest": "sha256:e2", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_k3", "digest": "sha256:e3", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } }
+        ]
+      }
+    }
+  }
+}

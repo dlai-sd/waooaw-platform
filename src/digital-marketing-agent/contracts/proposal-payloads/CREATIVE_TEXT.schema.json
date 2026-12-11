@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CREATIVE_TEXT: payload of a CONTENT proposal of skill ADVANCED_CREATIVE_OPTIMIZATION (new creative wording, only after a policy verdict of ALLOW; the picture, if any, is made on the ladder sketch, preview, final)",
+  "type": "object",
+  "required": ["type", "policyVerdictId", "ruleSetVersion", "ladderRung", "disclosure", "pictureState", "evidence", "limitations", "modelUsed", "counselStatus", "counselDefault"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CREATIVE_TEXT" },
+    "policyVerdictId": { "type": "string", "minLength": 1 },
+    "ruleSetVersion": { "type": "string" },
+    "ladderRung": { "enum": ["sketch", "preview", "final"] },
+    "disclosure": { "const": "ai_label_required" },
+    "pictureState": { "enum": ["NOT_REQUESTED", "COST_HELD", "RENDER_NOT_READY", "RENDERED", "RENDER_FAILED"] },
+    "artifactId": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

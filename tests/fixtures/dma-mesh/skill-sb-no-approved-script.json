@@ -1,0 +1,6 @@
+{
+  "scenario": "SB gate: no approved script; one question, no sketch, no tool request",
+  "base": "skill-sb-sketch-three-frames.json",
+  "payload": { "script": null },
+  "toolResults": {}
+}

@@ -516,9 +516,12 @@ public sealed class BookingPostgresTests(Wc217BookingDatabase database)
     public void R060_TheExecutorReadsAndWritesNoOtherBookingStoreAndIntegratesNoCalendar()
     {
         var folder = Path.Combine(RepositoryPaths.Root(), "src/business-platform/Services/Booking");
+        // WC-218 package I: the queue of booking notices is a queue for the message executors, not a second booking store; the executor
+        // itself still takes only the one hold store (asserted below).
         var allowed = new HashSet<string>
         {
             "booking_holds",
+            "booking_outbound_notices",
             "wc217_booking_find_by_payment_ref",
             "wc217_booking_open_payments",
             "wc217_booking_expired_holds",

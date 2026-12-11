@@ -200,7 +200,8 @@ public sealed class GbpExecutor(
                     d.Request.ItemId,
                     d.Parsed.BeforeDigest!,
                     live.ValueDigest,
-                    live.LiveValueForDisplay
+                    live.LiveValueForDisplay,
+                    d.Request.RelationshipId
                 ),
                 ct
             );
@@ -251,6 +252,7 @@ public sealed class GbpExecutor(
         {
             await notifier.NotifyReviewAlreadyRepliedAsync(
                 d.Request.TenantId,
+                d.Request.RelationshipId,
                 d.Request.ItemId,
                 ct
             );
@@ -441,7 +443,12 @@ public sealed class GbpExecutor(
         };
         await intents.SaveAsync(next, ct);
         if (!d.PreviouslySlipped)
-            await notifier.NotifyRateSlippedAsync(d.Request.TenantId, d.Request.ItemId, ct);
+            await notifier.NotifyRateSlippedAsync(
+                d.Request.TenantId,
+                d.Request.RelationshipId,
+                d.Request.ItemId,
+                ct
+            );
         return ReceiptOf(next);
     }
 
@@ -452,7 +459,12 @@ public sealed class GbpExecutor(
     )
     {
         await connection.MarkNeedsRepairAsync(d.Request.TenantId, d.Call.ConnectionId, ct);
-        await notifier.NotifyNeedsRepairAsync(d.Request.TenantId, d.Request.ItemId, ct);
+        await notifier.NotifyNeedsRepairAsync(
+            d.Request.TenantId,
+            d.Request.RelationshipId,
+            d.Request.ItemId,
+            ct
+        );
         return await BlockAsync(intent, PublicationCodes.CredentialExpired, ct);
     }
 

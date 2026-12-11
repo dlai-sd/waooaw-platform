@@ -1,0 +1,97 @@
+{
+  "scenario": "Month 1: the gate facts are met, one proven organic post becomes a boost plan as a share of the cap with no amount, one prediction, ad text only after a verdict, and needs the ad executor (SK-11-R014)",
+  "skillId": "PAID_MEDIA_MANAGEMENT",
+  "operation": "PLAN_BOOST",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "relationshipId": "rel_demo_1",
+    "contextRefs": ["obs_4c2f"]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [
+          { "id": "fact_ad", "key": "ad_account", "value": "READY", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_tracking", "key": "tracking", "value": "READY", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_destination", "key": "destination", "value": "VERIFIED", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_boost", "key": "boost_enabled", "value": "ENABLED", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_zones", "key": "service_zone", "value": "Kothrud, Baner", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_weekly", "key": "weekly_enquiry_count", "value": 3, "provenance": "OWNER_SAID", "observedAt": "2026-12-09" },
+          { "id": "fact_best", "key": "best_post", "value": "the bridal reel", "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }
+        ],
+        "goals": [{ "id": "goal_enquiries", "key": "goal", "value": "more enquiries", "provenance": "OWNER_SAID", "observedAt": "2026-11-09" }],
+        "brand": [{ "id": "brand_ban_cheap", "key": "banned_word", "value": "cheap", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }],
+        "approved_offers": [
+          { "id": "offer_trial", "key": "offer", "value": "Free bridal trial", "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }
+        ],
+        "connections": [
+          {
+            "id": "conn_instagram",
+            "connector": "instagram",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["instagram_basic", "instagram_content_publish"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observationId": "obs_4c2f",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [{ "key": "post_17", "value": "bridal reel", "evidence": "instagram:media#post_17" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete:frontier": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "frontier-1",
+        "json": {
+          "plan": {
+            "candidatePost": { "ref": "instagram:media#post_17", "provenIds": ["fact_best"] },
+            "audienceBasis": { "zones": ["Kothrud", "Baner"], "evidenceIds": ["fact_zones"] },
+            "callToAction": "MESSAGE_US",
+            "capShare": 0.5,
+            "stopRule": { "kind": "COST_PER_ENQUIRY_CEILING" },
+            "expectedRange": { "low": 2, "high": 6, "unit": "enquiries", "basisIds": ["fact_weekly"] },
+            "evidenceIds": ["fact_zones", "fact_destination"]
+          },
+          "prediction": {
+            "metric": "enquiries_for_boost",
+            "low": 2,
+            "high": 6,
+            "unit": "enquiries",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["fact_weekly"]
+          }
+        }
+      }
+    },
+    "llm.complete:mid": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "variants": [
+            { "text": "Bridal trial slots are open. Send us a message to book.", "evidenceIds": ["fact_zones"] },
+            { "text": "See the bridal looks on our page.", "evidenceIds": ["fact_best"] }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "2026-12-09.1", "verdictId": "pv_300" } }
+  }
+}

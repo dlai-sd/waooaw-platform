@@ -1,0 +1,10 @@
+{
+  "scenario": "SB guard row: the check holds the on-screen text for the owner before the costly step; no preview is priced as ready and no render is asked for",
+  "base": "skill-sb-keyframe-preview.json",
+  "toolResults": {
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "HOLD_FOR_OWNER", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:ee55" }
+    }
+  }
+}

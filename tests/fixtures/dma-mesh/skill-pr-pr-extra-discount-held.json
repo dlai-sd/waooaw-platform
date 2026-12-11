@@ -1,0 +1,33 @@
+{
+  "scenario": "Guard row: the platform holds the copy for the owner; the design is not shown as ready and the owner gets one short summary (SK-PR-R010)",
+  "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+  "operation": "DESIGN_PRINT_PIECE",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-11",
+    "rung": "sketch",
+    "piece": {
+      "pieceRef": "flyer_bride",
+      "type": "flyer",
+      "copy": "Free eyebrow shaping with a bridal trial",
+      "codeWord": "BRIDE"
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "approved_offers": [
+          { "id": "offer_1", "key": "offer", "text": "Free eyebrow shaping with a bridal trial", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "layout": ["logo_top", "offer_centre", "code_word_bottom"] } } },
+    "policy.check": { "status": "OK", "data": { "verdict": "HOLD_FOR_OWNER", "ruleSetVersion": "offer_terms@1", "check": "offer.terms" } }
+  }
+}

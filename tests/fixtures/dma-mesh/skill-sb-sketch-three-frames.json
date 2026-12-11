@@ -1,0 +1,68 @@
+{
+  "scenario": "SB day 1: three frames, one per scene of the approved script, in the kit colours; the ledger is thin; no media request",
+  "skillId": "STORYBOARD_AND_PREVIEW",
+  "operation": "DRAW_STORYBOARD_SKETCH",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "kit": { "ref": "kit_maroon_gold", "approved": true },
+    "script": {
+      "key": "story_key_1",
+      "approved": true,
+      "title": "Bridal trial",
+      "approvedAt": "2026-12-12",
+      "scenes": [
+        { "scene": 1, "seconds": 5, "description": "The bride sits down and the look starts" },
+        { "scene": 2, "seconds": 5, "description": "A quick cut of the trial in progress" },
+        { "scene": 3, "seconds": 5, "description": "The finished look and the booking line" }
+      ],
+      "onScreenText": [
+        { "scene": 1, "text": "Bridal trial" },
+        { "scene": 3, "text": "Book your trial today" }
+      ]
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "kit_c1", "key": "kit_colour", "value": "Deep maroon", "provenance": "OWNER", "observedAt": "2026-12-10" },
+          { "id": "kit_c2", "key": "kit_colour", "value": "Gold", "provenance": "OWNER", "observedAt": "2026-12-10" }
+        ],
+        "facts": [
+          { "id": "fact_accept", "key": "acceptance", "value": "approves most previews first time", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "frames": [
+            { "scene": 1, "layoutText": "Wide frame, the bride centred, text area in the top third", "colourNames": ["Deep maroon"], "textArea": "top third" },
+            { "scene": 2, "layoutText": "Close frame on the brush, subject low left", "colourNames": ["Gold", "Deep maroon"], "textArea": "none" },
+            { "scene": 3, "layoutText": "Mid frame on the finished look, booking line along the base", "colourNames": ["Gold"], "textArea": "bottom third" }
+          ],
+          "notes": "Colours follow the kit",
+          "prediction": {
+            "metric": "final_first_time_acceptance",
+            "low": 55,
+            "high": 75,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 14,
+            "basisIds": ["fact_accept"]
+          }
+        }
+      }
+    },
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "ALLOW", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:dd44" }
+    }
+  }
+}

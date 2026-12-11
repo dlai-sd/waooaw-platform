@@ -40,10 +40,14 @@ public sealed record GbpBeforeValueNotice(
     Guid ItemId,
     string ApprovedBeforeDigest,
     string LiveDigest,
-    string LiveValueForDisplay
+    string LiveValueForDisplay,
+    Guid? RelationshipId = null
 );
 
-/// <summary>The plain notices of the Google executor. Each is sent once per cause; none carries a key.</summary>
+/// <summary>
+/// The plain notices of the Google executor. Each is sent once per cause; none carries a key. The overloads that take the relationship are
+/// the ones the executor calls: a notifier that needs it (the owner alert) overrides them, and one that does not keeps the original members.
+/// </summary>
 public interface IGbpOwnerNotifier
 {
     Task NotifyRateSlippedAsync(Guid tenantId, Guid itemId, CancellationToken ct);
@@ -53,6 +57,27 @@ public interface IGbpOwnerNotifier
     Task NotifyReviewAlreadyRepliedAsync(Guid tenantId, Guid itemId, CancellationToken ct);
 
     Task NotifyNeedsRepairAsync(Guid tenantId, Guid itemId, CancellationToken ct);
+
+    Task NotifyRateSlippedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        CancellationToken ct
+    ) => NotifyRateSlippedAsync(tenantId, itemId, ct);
+
+    Task NotifyReviewAlreadyRepliedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        CancellationToken ct
+    ) => NotifyReviewAlreadyRepliedAsync(tenantId, itemId, ct);
+
+    Task NotifyNeedsRepairAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid itemId,
+        CancellationToken ct
+    ) => NotifyNeedsRepairAsync(tenantId, itemId, ct);
 }
 
 /// <summary>Default notifier: it records the cause with ids only until the owner-notice route is wired.</summary>

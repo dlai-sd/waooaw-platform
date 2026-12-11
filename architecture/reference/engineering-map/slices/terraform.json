@@ -417,6 +417,34 @@
    ]
   },
   {
+   "path": "infrastructure/terraform/phase2/modules/foundation/media.tf",
+   "sha": "caecbc9626766535",
+   "lines": 280,
+   "symbols": [
+    "variable dma_media_store_enabled",
+    "variable dma_content_safety_enabled",
+    "variable content_safety_location",
+    "variable content_safety_private_endpoint_enabled",
+    "resource azurerm_storage_account media",
+    "resource azapi_update_resource media_deletion_is_final",
+    "resource azapi_resource media_container",
+    "resource azurerm_private_dns_zone media_blob",
+    "resource azurerm_private_dns_zone_virtual_network_link media_blob",
+    "resource azurerm_private_endpoint media_blob",
+    "resource azurerm_storage_management_policy media_backstop",
+    "resource azurerm_monitor_diagnostic_setting media_blob",
+    "resource azurerm_cognitive_account content_safety",
+    "resource azurerm_private_dns_zone content_safety",
+    "resource azurerm_private_dns_zone_virtual_network_link content_safety",
+    "resource azurerm_private_endpoint content_safety",
+    "output media_account_name",
+    "output media_account_url",
+    "output media_container_resource_id",
+    "output content_safety_account_id",
+    "output content_safety_endpoint"
+   ]
+  },
+  {
    "path": "infrastructure/terraform/phase2/modules/foundation/variables.tf",
    "sha": "c2e9930370da67f2",
    "lines": 160,
@@ -490,8 +518,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "29e13be0f1f96b0b",
-   "lines": 314,
+   "sha": "e27239749e38b565",
+   "lines": 317,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -566,6 +594,20 @@
     "resource azurerm_container_app_job verification",
     "resource azurerm_role_assignment verification_job_operator",
     "output web_url"
+   ]
+  },
+  {
+   "path": "infrastructure/terraform/phase2/modules/workload/media.tf",
+   "sha": "4f37f4ff744e4d72",
+   "lines": 68,
+   "symbols": [
+    "variable media_container_resource_id",
+    "variable content_safety_account_id",
+    "variable media_store_account_url",
+    "variable content_safety_endpoint",
+    "resource azurerm_role_assignment media_air_writer",
+    "resource azurerm_role_assignment media_bp_reader",
+    "resource azurerm_role_assignment content_safety_air"
    ]
   },
   {

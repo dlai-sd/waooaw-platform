@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SOCIAL_POST_CONTENT: payload of a CONTENT proposal of skill SOCIAL_CONTENT_CREATION_AND_PUBLISHING (an Instagram post or reel, a Facebook post or event text): the complete exact version, assets by id and digest, never a URL",
+  "type": "object",
+  "required": [
+    "type", "contentType", "itemKey", "state", "executable", "needs", "rendering", "renderingDigest", "policyVerdict",
+    "evidence", "limitations", "itemScope", "ownerActs", "counselStatus", "counselDefault"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SOCIAL_POST_CONTENT" },
+    "contentType": { "enum": ["POST", "REEL", "FACEBOOK_EVENT"] },
+    "itemKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "state": { "enum": ["READY_FOR_REVIEW", "NEEDS_INPUT"] },
+    "executable": { "type": "boolean" },
+    "needs": { "type": ["string", "null"], "maxLength": 80 },
+    "hook": { "type": ["string", "null"], "maxLength": 400 },
+    "rendering": {
+      "type": "object",
+      "required": ["text", "mediaKind", "assetRefs", "altText", "tags", "disclosure", "callToAction", "capabilityProfileVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "mediaKind": { "enum": ["IMAGE", "CAROUSEL", "REEL", "NONE"] },
+        "assetRefs": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["assetId", "digest"],
+            "additionalProperties": false,
+            "properties": {
+              "assetId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,80}$" },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "altText": { "type": ["string", "null"], "maxLength": 1000 },
+        "tags": {
+          "type": "object",
+          "required": ["hashtags", "location", "collaborators", "productTags"],
+          "additionalProperties": false,
+          "properties": {
+            "hashtags": { "type": "array", "maxItems": 30, "items": { "type": "string", "pattern": "^#[A-Za-z0-9_]{2,30}$" } },
+            "location": { "type": ["string", "null"], "maxLength": 80 },
+            "collaborators": { "type": "array", "maxItems": 3, "items": { "type": "string", "pattern": "^@[A-Za-z0-9._]{1,30}$" } },
+            "productTags": { "type": "array", "maxItems": 0 }
+          }
+        },
+        "disclosure": {
+          "type": "object",
+          "required": ["aiGenerated", "labelPlan"],
+          "additionalProperties": false,
+          "properties": {
+            "aiGenerated": { "type": "boolean" },
+            "labelPlan": {
+              "type": ["object", "null"],
+              "required": ["visible", "metadata"],
+              "additionalProperties": false,
+              "properties": { "visible": { "type": "boolean" }, "metadata": { "const": "EMBEDDED" } }
+            }
+          }
+        },
+        "callToAction": { "type": ["string", "null"], "maxLength": 120 },
+        "capabilityProfileVersion": { "type": ["string", "null"], "maxLength": 40 }
+      }
+    },
+    "renderingDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "schedule": {
+      "type": ["object", "null"],
+      "required": ["preferredAt", "latestAcceptableAt", "hint"],
+      "additionalProperties": false,
+      "properties": {
+        "preferredAt": { "type": "string" },
+        "latestAcceptableAt": { "type": "string" },
+        "hint": { "const": true }
+      }
+    },
+    "reviewChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkId", "passed", "detail"],
+        "additionalProperties": false,
+        "properties": { "checkId": { "type": "string" }, "passed": { "type": "boolean" }, "detail": { "type": "string" } }
+      }
+    },
+    "policyVerdictId": { "type": ["string", "null"], "maxLength": 80 },
+    "policyVerdict": {
+      "type": "object",
+      "required": ["verdict", "ruleSetVersion"],
+      "additionalProperties": false,
+      "properties": { "verdict": { "const": "ALLOW" }, "ruleSetVersion": { "type": "string" } }
+    },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "hashtagProvenance": { "const": "INFERRED" },
+    "itemScope": { "const": "THIS_ITEM" },
+    "ownerActs": { "const": ["APPROVAL", "SCOPE_CONFIRMATION"] },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "details": {
+      "type": "object",
+      "required": ["date", "place", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "maxLength": 80 },
+        "place": { "type": "string", "maxLength": 80 },
+        "provenance": { "const": "OWNER_SAID" }
+      }
+    },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

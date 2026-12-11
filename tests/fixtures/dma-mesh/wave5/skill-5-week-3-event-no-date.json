@@ -1,0 +1,33 @@
+{
+  "scenario": "Week 3: an event is asked for, the owner gave a place and no date, so the skill asks for the date, makes no model call and invents no detail (SK-5-R010)",
+  "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+  "operation": "PROPOSE_FACEBOOK_EVENT",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "FACEBOOK", "relationshipId": "rel_demo_1" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [
+          { "id": "fact_place", "key": "event_place", "value": "Studio on MG Road", "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }
+        ],
+        "brand": [],
+        "approved_offers": [],
+        "connections": [
+          {
+            "id": "conn_facebook",
+            "connector": "facebook",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["pages_manage_posts"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "scenario": "SP day 1: a 15-second reel script in Marathi from an approved theme and the brand voice; the ledger is thin; the platform check is not enabled; no media request",
+  "skillId": "SCREENPLAY_AND_NARRATION",
+  "operation": "WRITE_REEL_SCRIPT",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "mr",
+    "channel": "instagram",
+    "platform": "instagram",
+    "theme": { "key": "theme_bridal_trial", "title": "Bridal trial look", "approved": true, "startDate": "2027-01-10" }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_voice", "key": "voice", "value": "warm and plain", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": [],
+        "facts": [
+          { "id": "fact_phrase_trial", "key": "phrase", "value": "pahila look majha", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" },
+          { "id": "fact_approval_habit", "key": "approval", "value": "approves most scripts first time", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_inferred_hook", "key": "hook_note", "value": "questions open well", "provenance": "INFERRED", "observedAt": "2026-12-05" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "script": {
+            "title": "A bridal trial in fifteen seconds",
+            "language": "mr",
+            "hook": { "text": "Pahilya trial chi gammat", "evidenceIds": ["fact_phrase_trial"] },
+            "hookComparison": {
+              "options": ["Pahilya trial chi gammat", "Lagnachya aadhi ek trial"],
+              "chosen": 0,
+              "watchThrough": { "low": 40, "high": 60, "unit": "percent", "basisIds": ["fact_approval_habit"] }
+            },
+            "scenes": [
+              { "scene": 1, "seconds": 5, "description": "The bride sits down and the look starts" },
+              { "scene": 2, "seconds": 5, "description": "A quick cut of the trial in progress" },
+              { "scene": 3, "seconds": 5, "description": "The finished look and the booking line" }
+            ],
+            "onScreenText": [
+              { "scene": 1, "text": "Bridal trial" },
+              { "scene": 3, "text": "Book your trial today" }
+            ],
+            "narration": {
+              "lines": [
+                { "scene": 1, "text": "Pahila look majha", "phraseId": "fact_phrase_trial" },
+                { "scene": 2, "text": "Tumchya aavadi pramane" },
+                { "scene": 3, "text": "Trial book kara" }
+              ]
+            },
+            "shotList": [
+              { "scene": 1, "shot": "Wide shot of the chair and the bride sitting", "ownerFilms": true },
+              { "scene": 2, "shot": "Close shot of the brush work", "ownerFilms": true },
+              { "scene": 3, "shot": "Mid shot of the finished look", "ownerFilms": true }
+            ],
+            "durationSeconds": 15,
+            "narrationVoice": "synthetic",
+            "evidenceIds": ["fact_approval_habit"]
+          },
+          "prediction": {
+            "metric": "first_time_approval",
+            "low": 50,
+            "high": 70,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 14,
+            "basisIds": ["fact_approval_habit"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "REFUSED", "data": {}, "errorCode": "not_enabled" }
+  }
+}

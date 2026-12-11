@@ -30,6 +30,7 @@ public sealed class PublicationContractTests
         "Waooaw.BusinessPlatform.Services.Publication",
         "Waooaw.BusinessPlatform.Services.Google",
         "Waooaw.BusinessPlatform.Services.Booking",
+        "Waooaw.BusinessPlatform.Services.Ads",
     ];
 
     // The Google custody component's own ports (its record store and its OAuth exchange) are the one place a secret is read; they are
@@ -182,21 +183,30 @@ public sealed class PublicationContractTests
     }
 
     [Fact]
-    public void NoOperationAndNoMemberUsesTheNamedPausePathBecauseTheStricterRuleStands()
+    public void OnlyTheAdsPauseOperationAndTheTwoAdsPauseMembersNameAPauseAndTheExceptionPathIsNotAnOperation()
     {
+        // WC-218 (WC218-R041, WC218-R055): meta.ads.boost.pause is admitted under the ordinary rule (a decision of the engine). The named
+        // exception of ADR-069 decision 6 is not an operation and no clearance can be made without a decision: it is a separate path of the
+        // advertising executor, absent while AdsExecutor:SafeDirectionPause is off, and its own tests prove no other operation uses it.
         var operations = typeof(ExecutorOperations)
             .GetFields()
             .Where(field => field.IsLiteral)
             .Select(field => (string)field.GetRawConstantValue()!);
         var members = ConnectionAndFamilyInterfaces()
-            .SelectMany(contract => contract.GetMethods())
-            .Select(method => method.Name);
+            .SelectMany(contract =>
+                contract.GetMethods().Select(method => $"{contract.Name}.{method.Name}")
+            );
 
-        Assert.DoesNotContain(
-            operations,
-            operation => operation.Contains("pause", StringComparison.OrdinalIgnoreCase)
+        Assert.Equal(
+            [ExecutorOperations.AdsBoostPause],
+            operations.Where(operation =>
+                operation.Contains("pause", StringComparison.OrdinalIgnoreCase)
+            )
         );
-        Assert.DoesNotContain(members, name => name.Contains("Pause", StringComparison.Ordinal));
+        Assert.Equal(
+            ["IAdsConnection.PauseBoostAsync", "IMetaAdsClient.PauseBoostAsync"],
+            members.Where(name => name.Contains("Pause", StringComparison.Ordinal)).Order()
+        );
         Assert.Empty(
             typeof(ExecutorClearance).GetFields(BindingFlags.Public | BindingFlags.Static)
         );
@@ -228,7 +238,17 @@ public sealed class PublicationContractTests
             ExecutorOperations.EffectClassOf.Values,
             effect => Assert.Contains(effect, classes)
         );
-        Assert.Equal(9, operations.Count);
+        Assert.Equal(13, operations.Count);
+        foreach (
+            var spending in new[]
+            {
+                ExecutorOperations.AdsBoostCreate,
+                ExecutorOperations.AdsBoostActivate,
+                ExecutorOperations.AdsBoostPause,
+                ExecutorOperations.AdsBudgetUpdate,
+            }
+        )
+            Assert.Equal(EffectClasses.Spend, ExecutorOperations.EffectClassOf[spending]);
         Assert.Equal(
             EffectClasses.PublicPost,
             ExecutorOperations.EffectClassOf[ExecutorOperations.InstagramPostContent]
@@ -272,7 +292,7 @@ public sealed class PublicationContractTests
     [InlineData("")]
     [InlineData("instagram.delete_content")]
     [InlineData("email.send")]
-    [InlineData("meta.ads.boost.create")]
+    [InlineData("meta.ads.boost.delete")]
     [InlineData("Instagram.Post_Content")]
     [InlineData("instagram.post_content ")]
     public void AMissingOrUnlistedOperationIsNotAdmitted(string? operation)

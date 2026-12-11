@@ -1,0 +1,75 @@
+{
+  "scenario": "BR days 1 to 3: three kit options from the owner's own words; her pages, competitors, engagement by look and her logo file are never read; the prediction is NEI",
+  "skillId": "BRAND_IDENTITY_KIT",
+  "operation": "PROPOSE_BRAND_KIT_OPTIONS",
+  "payload": { "domain": "beauty_artist", "language": "en", "mode": "NEW" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_name", "key": "business_name", "value": "Meera Bridal Studio", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_colours", "key": "colour", "value": "deep maroon and gold #7B1E3A", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_tone", "key": "tone", "value": "warm and plain", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" },
+          { "id": "fact_font", "key": "font", "value": "Lora", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" },
+          { "id": "fact_logo", "key": "logo_description", "value": "a rose inside a circle", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" }
+        ],
+        "profile": [],
+        "brand": [],
+        "approved_offers": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "options": [
+            {
+              "title": "Maroon and gold",
+              "paletteNames": [
+                { "name": "Deep maroon", "hex": "#7B1E3A", "evidenceIds": ["fact_colours"] },
+                { "name": "Gold", "evidenceIds": ["fact_colours"] },
+                { "name": "Cream" }
+              ],
+              "typeRoles": [
+                { "role": "heading", "fontFactId": "fact_font" },
+                { "role": "body", "fontFactId": "fact_font_invented" }
+              ],
+              "toneRules": [{ "text": "Warm and plain words", "evidenceIds": ["fact_tone"] }],
+              "logoRule": { "source": "OWNER_DESCRIBED", "evidenceIds": ["fact_logo"] },
+              "exampleLines": [{ "text": "Your bridal look, planned with care", "evidenceIds": ["fact_tone"] }],
+              "whatChanged": ["Adds cream as a quiet background"]
+            },
+            {
+              "title": "Soft rose",
+              "paletteNames": [
+                { "name": "Rose pink", "evidenceIds": [] },
+                { "name": "Deep maroon", "evidenceIds": ["fact_colours"] }
+              ],
+              "toneRules": [{ "text": "Short and kind", "evidenceIds": ["fact_tone"] }],
+              "logoRule": { "source": "OWNER_DESCRIBED", "evidenceIds": ["fact_logo"] },
+              "exampleLines": [{ "text": "Bridal looks that feel like you" }]
+            },
+            {
+              "title": "Plain cream",
+              "paletteNames": [
+                { "name": "Cream", "evidenceIds": [] },
+                { "name": "Gold", "evidenceIds": ["fact_colours"] }
+              ],
+              "toneRules": [{ "text": "Quiet and clear", "evidenceIds": ["fact_tone"] }],
+              "logoRule": { "source": "WORDMARK_TEXT", "evidenceIds": ["fact_name"], "text": "Meera Bridal Studio" },
+              "exampleLines": [{ "text": "Plain words for a big day", "evidenceIds": ["fact_tone"] }]
+            }
+          ]
+        }
+      }
+    },
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "ALLOW", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:bb22" }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "No ad account fact: the gate is not met, the missing item is named and no plan is made (SK-11-R013)",
+  "base": "skill-11-month-1-plan.json",
+  "payload": {},
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [
+          { "id": "fact_tracking", "key": "tracking", "value": "READY", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_destination", "key": "destination", "value": "VERIFIED", "provenance": "OBSERVED", "observedAt": "2026-12-09" },
+          { "id": "fact_boost", "key": "boost_enabled", "value": "unknown", "provenance": "OBSERVED", "observedAt": "2026-12-09" }
+        ],
+        "brand": [],
+        "approved_offers": [],
+        "goals": [],
+        "connections": []
+      }
+    }
+  }
+}

@@ -95,6 +95,26 @@
           "kind": "CONTENT",
           "payloadType": "PLATFORM_DRAFT",
           "schemaDigest": "sha256:2ecea55f3bb166e5764e7d4d09a0585d69b7c0af530110e49d20093ed8c41dd5"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "SOCIAL_POST_CONTENT",
+          "schemaDigest": "sha256:b8876e63f3a51b9c3d2e04f6d295c5a19ece78a1f3a812fe83bab5992441e964"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SOCIAL_FINDING",
+          "schemaDigest": "sha256:99d3416ac150fda7002237ca62bbc01f458bafceaced37a116aafc830bb2cab7"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
         }
       ]
     },
@@ -836,6 +856,609 @@
           "kind": "FINDING",
           "payloadType": "SOURCE_CAPTURE",
           "schemaDigest": "sha256:49538e4901e89ba619817028f0b7d53c32c2075c5765ad4b579c35a69c9c86ca"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+      "catalogueCodes": [
+        "11c"
+      ],
+      "prerequisites": {
+        "needs": [
+          "PAID_MEDIA_MANAGEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "CREATIVE_ROTATION",
+          "schemaDigest": "sha256:58d0172eba20734f38c59926d42ccbbb8160b77c5a03d2320fca57e487104a0e"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "CREATIVE_FINDING",
+          "schemaDigest": "sha256:99c1fdb9bf86adc543a8398e8499a17bf777078f56a4c1ae1f43af3d6460c926"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "CREATIVE_TEXT",
+          "schemaDigest": "sha256:9e710a313af628d628176eeadd09c1d566ebb9c0e0eea514793770713f6a501b"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "BRAND_IDENTITY_KIT",
+      "catalogueCodes": [
+        "BR"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "BRAND_KIT_OPTION",
+          "schemaDigest": "sha256:36d8ad005fcae12a9bf8f61676be986d4c03dc17229bb2eef4bb48fc96368a16"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "TEMPLATE_DRAFT",
+          "schemaDigest": "sha256:503d8f2f32b38627ca2a0676dbefc47225f31057cfe7967a8e075d52ce73313d"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "BRAND_DRIFT",
+          "schemaDigest": "sha256:9f79ce64006eeb06564046248b44d98022d15ba7cbcf3e1a2d5c3b154da13a32"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "CAMPAIGN_MANAGER",
+      "catalogueCodes": [
+        "CMP"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CAMPAIGN_THEME_ENGINE"
+        ],
+        "anyOf": [
+          [
+            "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+            "PAID_MEDIA_MANAGEMENT"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "CAMPAIGN_BRIEF",
+          "payloadType": "CAMPAIGN_BRIEF_PLAN",
+          "schemaDigest": "sha256:71b28e64d7accda1a7dcd17b12963738af0aa7b571965e8d36985b6ab6821b7a"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "CAMPAIGN_FINDING",
+          "schemaDigest": "sha256:22e817c5cace1622b1a66b002dac8b9953981ded9c1aa55cf74084ec5ec7380f"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "STOP_RECOMMENDATION",
+          "schemaDigest": "sha256:53dec9f20854ee5c0eafa3ab38bef5469fad0d3294dd1ca2bd2f11d20ea01b7b"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SCALE_RECOMMENDATION",
+          "schemaDigest": "sha256:f15cf36971a4efbda7f6b3c16d1fc04f370211448efad9a994be46efef8080ff"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "CAMPAIGN_CLOSING_DIGEST",
+          "schemaDigest": "sha256:9efefd1afd85b65b8f7492758317c117475062a5a519968bb64a4f1ceabb0c1a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "CONVERSION_OPTIMISATION",
+      "catalogueCodes": [
+        "12"
+      ],
+      "prerequisites": {
+        "needs": [
+          "WEBSITE_DEVELOPMENT",
+          "MARKETING_PERFORMANCE_AND_IMPROVEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "CONVERSION_FINDING",
+          "schemaDigest": "sha256:354671b42a2cf3b0fc3653e244e2e48b7021e83b3e27bcf22d95a225168ecaf6"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "CONVERSION_CONTENT",
+          "schemaDigest": "sha256:0e47529c232d342547326e5200ef3b2a78c013e3639f48a9d5c85a2c7aabaad3"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "CREATOR_UGC_AND_REFERRAL",
+      "catalogueCodes": [
+        "P6"
+      ],
+      "prerequisites": {
+        "needs": [],
+        "anyOf": [
+          [
+            "SOCIAL_CONTENT_CREATION_AND_PUBLISHING"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "CONSENT_WORDING_DRAFT",
+          "schemaDigest": "sha256:59a7f4ab4b1c7cb0fb163ed6716bded5b2faa2c9c206681b8e462eca6fce7467"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "REFERRAL_PLAN",
+          "schemaDigest": "sha256:cb76743038a06bc8bb0610f8e4e85cd355fd92e40b3eaf6c000bc7052231abd6"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "ADVOCATE_ASK",
+          "schemaDigest": "sha256:961cfe7e6555532b35bbd0025d410a6fd537e6c3c72bfdb9a22f63154c647897"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "CONSENTED_STORY",
+          "schemaDigest": "sha256:c84dfb54df694d5fb1cf2c7e722189c8c228eef1dce1150127919ce2668819b9"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "REFERRAL_FINDING",
+          "schemaDigest": "sha256:4d1d8f2b368c30ab4dce2f688e0ad19f9a41a3887625b3b2e1b5eb24c769c4f0"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+      "catalogueCodes": [
+        "11b"
+      ],
+      "prerequisites": {
+        "needs": [
+          "PAID_MEDIA_MANAGEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "AUDIENCE_ELIGIBILITY",
+          "schemaDigest": "sha256:17e614e9809b0ea69f4eb625cc306fd0baca95914eb4512d89fd484615a26baf"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "AUDIENCE_PLAN",
+          "schemaDigest": "sha256:ce6c55582132aa8f43a9da74d4efe9ad229d915513a5a337662231be2aeff4d1"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "AUDIENCE_DELETE",
+          "schemaDigest": "sha256:ad727c9c7416219d8cc090ec8846b5d7bf3b47ed2dff65db5e933ff3a43d6b2d"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "AUDIENCE_FINDING",
+          "schemaDigest": "sha256:5bd6a50f06e48667916ba15d15b8c98aff785b813ded52fe8d031580c1b2ce59"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+      "catalogueCodes": [
+        "10b"
+      ],
+      "prerequisites": {
+        "needs": [
+          "SEARCH_DISCOVERABILITY"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "AI_ANSWER_CONTENT",
+          "schemaDigest": "sha256:da42d5571c7d0e2d2bfdea69ee77d9ee1d9bcb3135784bfe39253f48d36cf33d"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "AI_ANSWER_FINDING",
+          "schemaDigest": "sha256:960c7f134a8c38dfc590449415354e66c56293863eafb318a90f51536218ff9a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "PAID_MEDIA_MANAGEMENT",
+      "catalogueCodes": [
+        "11"
+      ],
+      "legacyAliases": [
+        "cde-v1/Skill 11"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": [
+          [
+            "SOCIAL_CONTENT_CREATION_AND_PUBLISHING"
+          ],
+          [
+            "MARKETING_PERFORMANCE_AND_IMPROVEMENT",
+            "REVENUE_ATTRIBUTION"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "BOOST_PLAN",
+          "schemaDigest": "sha256:1b7fcffb07108920a752755cad76e26fca0cb921651ab7af37ce35f4a6580cf8"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "BOOST_FINDING",
+          "schemaDigest": "sha256:a229cf52bee398694eb0ecf652283fc13c625f32d0db8317e168fdbec26ba216"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "AD_TEXT_DRAFT",
+          "schemaDigest": "sha256:4eca6ead4846767033a97764c3b4f9ce5df97c13fdf0c373cf22de8105b68b4b"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+      "catalogueCodes": [
+        "PR"
+      ],
+      "prerequisites": {
+        "needs": [
+          "BRAND_IDENTITY_KIT",
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "PRINT_PLAN",
+          "schemaDigest": "sha256:7006caa50d462af6f850c85d3e0586014914d1e196b518fc5cc7baf1e73e17af"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "PRINT_DESIGN",
+          "schemaDigest": "sha256:ac8c655befeaabf49fa538e72f2e57b6603d42e1c24784558b22ee7189cc4628"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "PRINT_HANDOVER",
+          "schemaDigest": "sha256:eec90257de64fdc16c1c09bec9a89b12db3b4f65659f266a4a5681eb88e6937b"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "PRINT_FINDING",
+          "schemaDigest": "sha256:eda3c3a06c7da52756be9e9dcdb87ed90ae260e1cf9ffd335e8728ecdf895774"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "SCREENPLAY_AND_NARRATION",
+      "catalogueCodes": [
+        "SP"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CAMPAIGN_THEME_ENGINE",
+          "BRAND_IDENTITY_KIT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "STORY",
+          "schemaDigest": "sha256:3ac99fe4d053358380ccd19f7a48c3d60d618029dbe30232293714cc6e7cc2ba"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SCRIPT_FINDING",
+          "schemaDigest": "sha256:722db17c374f65a7a82e7a49606655a6241bc8110fc944772b65b83a70662a4d"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "SEARCH_DISCOVERABILITY",
+      "catalogueCodes": [
+        "10"
+      ],
+      "prerequisites": {
+        "needs": [
+          "MARKET_RESEARCH_AND_MATURITY",
+          "WEBSITE_DEVELOPMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "LOCAL_SEO_FINDING",
+          "schemaDigest": "sha256:c683fe153b825034015d8a98c5934201819740104642466df07a597bbcfb01f9"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "LOCAL_SEO_CONTENT",
+          "schemaDigest": "sha256:41eb00a87ca697c051a15b0878ccbbdebf1f9ea390aa40b5c4244dd6af04a698"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "STORYBOARD_AND_PREVIEW",
+      "catalogueCodes": [
+        "SB"
+      ],
+      "prerequisites": {
+        "needs": [
+          "SCREENPLAY_AND_NARRATION"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "SKETCH",
+          "schemaDigest": "sha256:bdef5923a444648fe7c282165d2a47d70db419a9fd75e41a002aedb015f04c4d"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "PREVIEW",
+          "schemaDigest": "sha256:6135a4b978822d695fc25053f219b020694cb9016f5a84634db558823238e565"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "FINAL_RELEASE_REQUEST",
+          "schemaDigest": "sha256:61b735a87bbb189e46b0fd4e03cd91ce09098e1610bac612622dfbc41fc8de2f"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LADDER_FINDING",
+          "schemaDigest": "sha256:de54ca9165e47f3fccf4983bc58ad5a93d51f2202fe2da831c03584cc10b890e"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "VISUAL_AND_VIDEO_CONTENT",
+      "catalogueCodes": [
+        "8"
+      ],
+      "legacyAliases": [
+        "content-v1/Skill 8"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CONTENT_STRATEGY_AND_CALENDAR",
+          "STORYBOARD_AND_PREVIEW",
+          "BRAND_IDENTITY_KIT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "MEDIA_BRIEF",
+          "schemaDigest": "sha256:24920ac65fa33be63ffd236415b2b3d07b8ff9b5d7d5ea8c39056f8ccef0068e"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "FINAL_ASSET",
+          "schemaDigest": "sha256:efb2a0fd85d84ed5ef18316e4e624be7832e978c870800cf38a8eb76d7b249c8"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "MEDIA_ASSET_FOR_USE",
+          "schemaDigest": "sha256:7acd73d18e3b13e998c8e9b09d276bc0b8e01a563dc8f70b3680f19ecbe9e3db"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "MEDIA_NOT_AVAILABLE",
+          "schemaDigest": "sha256:772dde93317ab15af00334d96420b335602560c22bc9b2cfa6a4ceac4dc1a9f4"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "VISUAL_RESULTS_FINDING",
+          "schemaDigest": "sha256:cd08edae8f7019b7ca0a15c3d3233e8b3c359e19c4405f57d4d622c80da8194a"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "WEBSITE_DEVELOPMENT",
+      "catalogueCodes": [
+        "P7"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "SITE_PLAN",
+          "schemaDigest": "sha256:62bc2254fff7a6326823fb7cb7cf32bd8faaaa17aba9820592134d80f9e11bda"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "CHANGE_PACKAGE",
+          "schemaDigest": "sha256:b5614d3f7cef09cdc3e24bda9adf996511c220e9ffe386798fe12789759c4a5a"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "SITE_RESULTS_FINDING",
+          "schemaDigest": "sha256:5c80f55b8fa7c12314f7327147a75e87c232e1bc6d9ea1d70572d0dfc78d9512"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "WEBSITE_PAGE_TEXT",
+          "schemaDigest": "sha256:f54766ea1a72b3a991b0916541b110b27a514f9dbc5edf478e86fbb5bccebf26"
         },
         {
           "kind": "PREDICTION",

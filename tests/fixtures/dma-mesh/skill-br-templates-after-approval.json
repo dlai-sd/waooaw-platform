@@ -1,0 +1,64 @@
+{
+  "scenario": "BR day 5: five template specs from the approved kit; the estimate comes first; sample renders at the preview rung give handles only",
+  "skillId": "BRAND_IDENTITY_KIT",
+  "operation": "BUILD_BRAND_TEMPLATES",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "samples": 5,
+    "kit": {
+      "ref": "kit_maroon_gold",
+      "approved": true,
+      "title": "Maroon and gold",
+      "paletteNames": ["Deep maroon", "Gold", "Cream"],
+      "artifactId": "6f1c2a9e-3b4d-4c8a-9e21-5a7d0c1b2f34",
+      "digest": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    }
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [{ "id": "fact_name", "key": "business_name", "value": "Meera Bridal Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED", "estimateId": "est_credit_br" } },
+    "media.estimate": { "status": "OK", "data": { "estimateId": "est_media_br", "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "templates": [
+            { "templateType": "post", "layoutText": "Deep maroon band at the base with the gold logo at the top left", "safeAreas": ["top margin", "left margin"] },
+            { "templateType": "story", "layoutText": "Cream background with a gold frame and the offer line in the middle", "safeAreas": ["top third", "bottom third"] },
+            { "templateType": "reel_cover", "layoutText": "Deep maroon block with the title in cream", "safeAreas": ["centre"] },
+            { "templateType": "card", "layoutText": "Cream card with a gold border and the name at the base", "safeAreas": ["edges"] },
+            { "templateType": "flyer", "layoutText": "Deep maroon header, cream body and a gold line for the booking details", "safeAreas": ["header", "footer"] }
+          ]
+        }
+      }
+    },
+    "media.render": {
+      "status": "OK",
+      "data": {
+        "jobId": "mj_81",
+        "state": "READY",
+        "vendor": "fake-vendor",
+        "costRupees": 5.1,
+        "assets": [
+          { "assetId": "ast_1", "digest": "sha256:d1", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_2", "digest": "sha256:d2", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_3", "digest": "sha256:d3", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_4", "digest": "sha256:d4", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } },
+          { "assetId": "ast_5", "digest": "sha256:d5", "kind": "image", "width": 1080, "height": 1350, "label": { "visible": false, "metadata": "EMBEDDED" } }
+        ]
+      }
+    },
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "ALLOW", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:cc33" }
+    }
+  }
+}

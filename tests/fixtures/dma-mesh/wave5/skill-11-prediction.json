@@ -1,0 +1,45 @@
+{
+  "scenario": "The prediction is recorded before the plan from the organic pre-test and the last campaign, as a range with low confidence and a 28 day horizon (SK-11-R006)",
+  "base": "skill-11-month-1-plan.json",
+  "payload": {},
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "ledger_organic", "provenance": "OBSERVED", "observedAt": "2026-11-09", "metric": "organic_pre_test", "value": 3 },
+          { "id": "ledger_campaign", "provenance": "OBSERVED", "observedAt": "2026-11-30", "metric": "last_campaign", "value": 5 }
+        ],
+        "lessons": [],
+        "reconciliations": []
+      }
+    },
+    "llm.complete:frontier": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "frontier-1",
+        "json": {
+          "plan": {
+            "candidatePost": { "ref": "instagram:media#post_17", "provenIds": ["fact_best"] },
+            "audienceBasis": { "zones": ["Kothrud", "Baner"], "evidenceIds": ["fact_zones"] },
+            "callToAction": "MESSAGE_US",
+            "capShare": 0.5,
+            "stopRule": { "kind": "COST_PER_ENQUIRY_CEILING" },
+            "expectedRange": { "low": 2, "high": 6, "unit": "enquiries", "basisIds": ["ledger_organic", "ledger_campaign"] },
+            "evidenceIds": ["fact_zones", "fact_destination"]
+          },
+          "prediction": {
+            "metric": "enquiries_for_boost",
+            "low": 2,
+            "high": 6,
+            "unit": "enquiries",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["ledger_organic", "ledger_campaign"]
+          }
+        }
+      }
+    }
+  }
+}

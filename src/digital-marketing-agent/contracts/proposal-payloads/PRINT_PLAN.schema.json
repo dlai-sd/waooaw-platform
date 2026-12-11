@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PRINT_PLAN: payload of a CONTENT proposal of skill PRINT_AND_OFFLINE_COLLATERAL (the pieces, a code word each and the place for each; quantities are the owner's or absent; no order, no QR image)",
+  "type": "object",
+  "required": ["type", "pieces", "offerRef", "kitRef", "evidence", "limitations", "heldForOwner"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PRINT_PLAN" },
+    "pieces": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["pieceRef", "type", "placement", "codeWord", "sizeOptions"],
+        "additionalProperties": false,
+        "properties": {
+          "pieceRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "type": { "enum": ["visiting_card", "flyer", "banner"] },
+          "placement": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+          "codeWord": { "type": "string", "pattern": "^[A-Z0-9]{3,12}$" },
+          "sizeOptions": { "type": "array", "items": { "type": "string" } },
+          "quantityRef": { "type": "string", "minLength": 1 },
+          "quantityProvenance": { "const": "OWNER_SAID" }
+        }
+      }
+    },
+    "offerRef": { "type": ["string", "null"] },
+    "kitRef": { "type": "string", "minLength": 1 },
+    "presetsVersion": { "type": ["string", "null"] },
+    "provenance": { "const": "INFERRED" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "policyVerdict": { "enum": ["ALLOW", null] },
+    "ruleSetVersion": { "type": "string" },
+    "heldForOwner": { "type": "boolean" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

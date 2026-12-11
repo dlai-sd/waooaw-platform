@@ -1,0 +1,30 @@
+{
+  "scenario": "Month 1: the ledger holds too little and the connected-media read is refused for scope, so the review says not enough data, records no lesson and claims no improvement (SK-4-R007)",
+  "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+  "operation": "REVIEW_INSTAGRAM_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "INSTAGRAM", "relationshipId": "rel_demo_1" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [{ "id": "goal_enquiries", "key": "goal", "value": "more enquiries", "provenance": "OWNER_SAID", "observedAt": "2026-11-09" }],
+        "facts": [],
+        "connections": [
+          {
+            "id": "conn_instagram",
+            "connector": "instagram",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["instagram_basic", "instagram_content_publish"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    },
+    "observe.read": { "status": "OK", "data": { "status": "scope_missing" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": {} } }
+  }
+}

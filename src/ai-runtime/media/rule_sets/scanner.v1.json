@@ -1,0 +1,19 @@
+{
+  "ruleSet": "media.scanner",
+  "version": "1.0.0",
+  "product": "azure-ai-content-safety",
+  "region": "southindia",
+  "apiVersion": "2024-09-01",
+  "imageMaxBytes": 4194304,
+  "imageMinPixels": 50,
+  "imageMaxPixels": 7200,
+  "blockSeverity": 2,
+  "categories": ["Hate", "SelfHarm", "Sexual", "Violence"],
+  "attemptsPerCall": 3,
+  "attemptTimeoutSeconds": 10.0,
+  "backoffSeconds": [0.2, 0.5],
+  "breakerFailureThreshold": 3,
+  "breakerCooldownSeconds": 60.0,
+  "healthTtlSeconds": 60.0,
+  "note": "Fail closed. The service states it cannot detect illegal child-exploitation images (ADR-061), so the reportable class comes from a hash-matching adapter that does not exist yet, never from this product."
+}

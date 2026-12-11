@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BOOST_PLAN: payload of a FINDING proposal of skill PAID_MEDIA_MANAGEMENT (SH5-5): a plan as a share of the cap, never an amount, an account or a credential; never executable until the ad executor exists",
+  "type": "object",
+  "required": [
+    "type", "state", "candidatePost", "audienceBasis", "destination", "callToAction", "capShare", "capRef", "stopRule", "expectedRange",
+    "evidence", "limitations", "needsExecutor", "needs", "executable", "standingRuleEligible", "ownerActs", "counselStatus", "counselDefault"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "BOOST_PLAN" },
+    "state": { "const": "PLAN" },
+    "candidatePost": {
+      "type": "object",
+      "required": ["ref", "proven", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "proven": { "type": "boolean" },
+        "provenance": { "enum": ["OWNER_SAID", "INFERRED"] }
+      }
+    },
+    "audienceBasis": {
+      "type": "object",
+      "required": ["zones", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "zones": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "maxLength": 60 } },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "required": ["ref"],
+      "additionalProperties": false,
+      "properties": { "ref": { "type": "string" } }
+    },
+    "callToAction": { "enum": ["MESSAGE_US", "CALL_NOW", "LEARN_MORE", "BOOK_NOW", "GET_OFFER"] },
+    "capShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "capRef": { "const": "customer_cap" },
+    "stopRule": {
+      "type": "object",
+      "required": ["kind", "ceilingRef"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["COST_PER_ENQUIRY_CEILING", "END_DATE", "SHARE_USED"] },
+        "ceilingRef": { "const": "setting" }
+      }
+    },
+    "expectedRange": {
+      "type": ["object", "null"],
+      "required": ["low", "high", "unit", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "basis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "needsExecutor": { "const": "ads" },
+    "needs": { "const": "ads executor" },
+    "executable": { "const": false },
+    "standingRuleEligible": { "const": false },
+    "ownerActs": { "const": ["APPROVAL", "SCOPE_CONFIRMATION"] },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

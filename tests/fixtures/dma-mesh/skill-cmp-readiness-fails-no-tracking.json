@@ -1,0 +1,20 @@
+{
+  "scenario": "Week 0: the readiness check fails because she has not said how tracking is set up; a fix list names it, one question is asked and no brief is marked ready (SK-CMP-R009)",
+  "base": "skill-cmp-brief-and-readiness.json",
+  "operation": "CHECK_CAMPAIGN_READINESS",
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "connections": [
+          { "id": "conn_fb", "connector": "FACEBOOK", "status": "CONNECTED", "provenance": "OBSERVED", "observedAt": "2026-12-07" }
+        ],
+        "facts": [
+          { "id": "fact_dest", "key": "destination", "value": "whatsapp_click", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_cap", "key": "owner_approved_cap", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_reply", "key": "reply_path", "value": "owner_by_hand", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ]
+      }
+    }
+  }
+}

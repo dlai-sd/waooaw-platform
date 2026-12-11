@@ -1,0 +1,70 @@
+{
+  "scenario": "Skill 10b month 2: structured facts from the owner's verified facts and the site audit; every sentence cites an owner-said or observed fact, one gap is found, the claims check allows the text, and the only prediction is about a fact on the site",
+  "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+  "operation": "BUILD_AI_ANSWER_FACTS",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example", "placeRef": "place_rupali" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_seo_base", "key": "local_seo_base", "value": "yes", "provenance": "OBSERVED", "observedAt": "2026-12-05" },
+          { "id": "fact_services", "key": "services", "value": "bridal makeup and party makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_city", "key": "city", "value": "Pune", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_guess", "key": "style_guess", "value": "modern", "provenance": "INFERRED", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [
+          { "key": "structured_facts", "value": 3, "evidence": "site:rupali.example#structured_facts" },
+          { "key": "opening_hours", "value": "inconsistent", "evidence": "site:rupali.example#opening_hours" }
+        ]
+      }
+    },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:00:00Z",
+        "facts": [{ "key": "category", "value": "Makeup artist", "evidence": "places:place_rupali#category" }]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "blocks": [
+            {
+              "kind": "fact_block",
+              "sentences": [
+                { "text": "Rupali Studio is a makeup artist in Pune.", "factIds": ["fact_city", "places:place_rupali#category"] },
+                { "text": "Services: bridal makeup and party makeup.", "factIds": ["fact_services"] }
+              ]
+            }
+          ],
+          "gaps": [{ "fact": "opening_hours", "status": "inconsistent", "evidenceIds": ["site:rupali.example#opening_hours"] }],
+          "prediction": {
+            "metric": "site_fact_coverage",
+            "low": 50,
+            "high": 70,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["site:rupali.example#structured_facts"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

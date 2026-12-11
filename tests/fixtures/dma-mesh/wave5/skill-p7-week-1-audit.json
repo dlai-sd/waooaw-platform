@@ -1,0 +1,46 @@
+{
+  "scenario": "Skill P7 week 1: the owner's own site is audited; the call button is low on the page and the site is slow on mobile; two plan items cite audit facts, a range is placed before them, the score is worked out by code from four core items, and policy pages, tracking and visitor paths are stated as unknown",
+  "skillId": "WEBSITE_DEVELOPMENT",
+  "operation": "AUDIT_WEBSITE",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "brand": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [
+          { "key": "speed", "value": "slow on mobile", "band": "fail", "evidence": "site:rupali.example#speed" },
+          { "key": "pages", "value": "five pages", "band": "pass", "evidence": "site:rupali.example#pages" },
+          { "key": "mobile", "value": "text is small", "band": "partial", "evidence": "site:rupali.example#mobile" },
+          { "key": "contact_path", "value": "call button below the fold", "band": "partial", "evidence": "site:rupali.example#contact_path" }
+        ]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "decision": "FIX",
+          "items": [
+            { "target": "call_button", "change": "Move the call button to the top of the home page", "effort": "low", "evidenceIds": ["site:rupali.example#contact_path"] },
+            { "target": "mobile_speed", "change": "Shrink the home page pictures so it loads faster on a phone", "effort": "medium", "evidenceIds": ["site:rupali.example#speed"] }
+          ],
+          "prediction": {
+            "metric": "basics_open",
+            "low": 1,
+            "high": 3,
+            "unit": "count",
+            "confidence": "low",
+            "horizonDays": 30,
+            "basisIds": ["site:rupali.example#contact_path", "site:rupali.example#speed"]
+          }
+        }
+      }
+    }
+  }
+}

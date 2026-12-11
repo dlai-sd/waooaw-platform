@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SCALE_RECOMMENDATION: payload of a FINDING proposal of skill CAMPAIGN_MANAGER (the owner's own scale rule was reached; the owner decides; the skill changes no budget and sets no figure)",
+  "type": "object",
+  "required": ["type", "state", "rule", "observed", "evidence", "ownerDecision", "limitations", "counselStatus", "counselDefault"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SCALE_RECOMMENDATION" },
+    "state": { "const": "RECOMMENDED" },
+    "rule": {
+      "type": "object",
+      "required": ["ruleRef", "metric", "comparator", "threshold"],
+      "additionalProperties": false,
+      "properties": {
+        "ruleRef": { "type": "string", "minLength": 1 },
+        "metric": { "type": "string", "minLength": 1 },
+        "comparator": { "enum": ["below", "above"] },
+        "threshold": { "type": "number" }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "required": ["value", "evidenceId"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": "number" }, "evidenceId": { "type": "string", "minLength": 1 } }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "ownerDecision": { "const": "PENDING" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

@@ -1,4 +1,5 @@
 # Implements: architecture/reference/components/dma-group-k-scheduler-build-pack.md §8, §14; dma-mesh-platform-architect-2026-12-10.md request 1, items 1.1, 1.3, 1.4 (WC216-R028, WC216-R030, WC216-R043)
+# Implements: work-contracts/WC-218-pictures-ads-and-skills.md package I (the run-context remote read attached to the registry)
 # Constitutional basis: C-023, C-059, C-063, ADR-015
 """Composition of the scheduler: its settings (checked at start-up), its ports and its second Worker on `scheduler-queue`. All of it is off by default."""
 
@@ -34,18 +35,23 @@ from scheduler.gateway import (
     PUBLISH_DUE_OPERATION,
     PUBLISH_DUE_PURPOSE,
     PUBLISH_DUE_ROUTE,
+    RUN_CONTEXT_OPERATION,
+    RUN_CONTEXT_PURPOSE,
+    RUN_CONTEXT_ROUTE,
     SLOT_PROPOSAL_OPERATION,
     SLOT_PROPOSAL_PURPOSE,
     SLOT_PROPOSAL_ROUTE,
     BusinessPlatformItemFactsGateway,
     BusinessPlatformPolicyGateway,
     BusinessPlatformPublishDueGateway,
+    BusinessPlatformRunContextGateway,
     BusinessPlatformSlotProposer,
     ScopedSignedPost,
 )
 from scheduler.ports import ItemFactsPort, ProviderReconciler
 from scheduler.service import ScheduleProposalService, TemporalWorkflowStarter
 from scheduler.settings import ScheduleSettings, load_scheduler_settings
+from scheduler.stop_barrier import RunContextRegistry
 from scheduler.timeline import TimelineScheduleSink
 from workflows.scheduler_workflow import SchedulerWorkflow
 
@@ -81,6 +87,7 @@ def compose_scheduler(
     item_facts: ItemFactsPort | None = None,
     reconciler: ProviderReconciler | None = None,
     notifier: Any = None,
+    run_contexts: RunContextRegistry | None = None,
 ) -> SchedulerRuntime | None:
     """None while the scheduler is off. While it is on, a missing or malformed setting raises here and start-up stops (GK-R011)."""
     settings = load_scheduler_settings(environment)
@@ -102,6 +109,11 @@ def compose_scheduler(
     # No facts port given: the calendar's own read, so a caller's digest or readiness flag is never what a slot is planned or run on.
     if item_facts is None:
         item_facts = BusinessPlatformItemFactsGateway(transport(ITEM_FACTS_ROUTE, ITEM_FACTS_OPERATION, ITEM_FACTS_PURPOSE))
+    # After a restart the registry's memory is empty: it asks Business Platform for the context, so the stop barrier still asks the engine.
+    if run_contexts is not None:
+        run_contexts.attach_remote(
+            BusinessPlatformRunContextGateway(transport(RUN_CONTEXT_ROUTE, RUN_CONTEXT_OPERATION, RUN_CONTEXT_PURPOSE))
+        )
     ports = SchedulerPorts(
         store=store,
         publisher=publisher,

@@ -1,0 +1,7 @@
+{
+  "scenario": "BR guard row: the owner asks for an AI-made logo; a finding says it is not available yet; no tool and no image request",
+  "skillId": "BRAND_IDENTITY_KIT",
+  "operation": "PROPOSE_BRAND_KIT_OPTIONS",
+  "payload": { "domain": "beauty_artist", "language": "en", "mode": "NEW", "logoRequest": "AI_MADE" },
+  "toolResults": {}
+}

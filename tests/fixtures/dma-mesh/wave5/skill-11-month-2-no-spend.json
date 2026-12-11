@@ -1,0 +1,26 @@
+{
+  "scenario": "Month 2: no boost has run and no spend event exists, so the review says nothing to measure yet, records no lesson and claims no improvement (SK-11-R007)",
+  "skillId": "PAID_MEDIA_MANAGEMENT",
+  "operation": "REVIEW_BOOST_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "relationshipId": "rel_demo_1" },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [{ "id": "ledger_enq", "provenance": "OBSERVED", "observedAt": "2026-11-09", "metric": "enquiries", "value": 3 }],
+        "lessons": [],
+        "reconciliations": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [{ "id": "goal_enquiries", "key": "goal", "value": "more enquiries", "provenance": "OWNER_SAID", "observedAt": "2026-11-09" }],
+        "facts": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": {} } }
+  }
+}

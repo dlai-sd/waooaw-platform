@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FINAL_ASSET: payload of a CONTENT proposal of skill VISUAL_AND_VIDEO_CONTENT (the rendered file as handles only: never a URL, a path or a money field)",
+  "type": "object",
+  "required": ["type", "assetId", "digest", "kind", "width", "height", "labelState", "retriesUsed", "briefRef", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "FINAL_ASSET" },
+    "jobId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" },
+    "assetId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "kind": { "const": "image" },
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "labelState": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "retriesUsed": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "briefRef": { "type": "string", "minLength": 1 },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OBSERVED"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

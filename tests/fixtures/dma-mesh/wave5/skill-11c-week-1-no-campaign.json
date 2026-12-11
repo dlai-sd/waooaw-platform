@@ -1,0 +1,17 @@
+{
+  "scenario": "Week 1: no campaign is running and her creatives are approved; the gate is not met, organic posts are offered as the test and no rotation is named (SK-11C-R012)",
+  "base": "wave5/skill-11c-week-3-rotation.json",
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_asset_a", "key": "approved_creative", "assetRef": "asset_a", "provenance": "OWNER_SAID", "observedAt": "2026-12-10" },
+          { "id": "fact_asset_b", "key": "approved_creative", "assetRef": "asset_b", "provenance": "OWNER_SAID", "observedAt": "2026-12-10" }
+        ],
+        "goals": [],
+        "connections": []
+      }
+    }
+  }
+}

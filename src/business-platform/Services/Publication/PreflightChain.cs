@@ -232,7 +232,10 @@ public sealed class TargetAndAuthorityCheck(
     }
 }
 
-/// <summary>Check 6: no kill switch for this skill or relationship (an unreadable switch counts as set) and no emergency stop.</summary>
+/// <summary>
+/// Check 6: no kill switch for this skill or relationship (an unreadable switch counts as set) and no emergency stop. A pause of a boost
+/// is the safe direction: the switch and the stop are the reasons to pause, so they never block it (executors pack 5.6, check 6).
+/// </summary>
 public sealed class StopCheck(IPublicationStopReader stop) : IPreflightCheck
 {
     public const int CheckPosition = 6;
@@ -245,6 +248,8 @@ public sealed class StopCheck(IPublicationStopReader stop) : IPreflightCheck
         CancellationToken ct
     )
     {
+        if (request.Operation == ExecutorOperations.AdsBoostPause)
+            return PreflightResult.Pass;
         var state = await stop.ReadAsync(
             request.TenantId,
             request.RelationshipId,

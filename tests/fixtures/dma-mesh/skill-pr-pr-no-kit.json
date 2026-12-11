@@ -1,0 +1,7 @@
+{
+  "scenario": "Gate: the plan is asked for before any kit exists; the result is not ready and one question asks for the kit (SK-PR-R013)",
+  "base": "skill-pr-pr-plan-card-and-flyer.json",
+  "toolResults": {
+    "context.read": { "status": "OK", "data": { "brand": [], "approved_offers": [], "facts": [] } }
+  }
+}

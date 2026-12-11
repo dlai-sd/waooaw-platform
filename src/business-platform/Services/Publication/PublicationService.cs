@@ -1,4 +1,4 @@
-// Implements: architecture/reference/components/dma-group-g-executors-build-pack.md §3, §4.3, §6, §7 (WC217-R002 to WC217-R009, WC217-R012, WC217-R014, WC217-R017, WC217-R018, WC217-R021, WC217-R022)
+// Implements: architecture/reference/components/dma-group-g-executors-build-pack.md §3, §4.3, §6, §7 (WC217-R002 to WC217-R009, WC217-R012, WC217-R014, WC217-R017, WC217-R018, WC217-R021, WC217-R022, WC218-R032)
 // Constitutional basis: C-001, C-005, C-023, C-059, C-062, C-063
 
 using System.Security.Cryptography;
@@ -352,6 +352,8 @@ public sealed class PublicationService(
                         poll = -1;
                         continue;
                     case MetaContainerStatusCodes.Finished:
+                        // The provider has fetched the picture: the delivery URL ends here (WC218-R032).
+                        media.Settle(request.TenantId, request.IdempotencyKey);
                         finished = true;
                         continue;
                     default:

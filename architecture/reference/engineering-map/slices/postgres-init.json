@@ -2479,6 +2479,49 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc218-31-ads-executor.sql",
+   "sha": "87442bbf419aa9e5",
+   "lines": 367,
+   "symbols": [
+    "index idx_ad_ledger_grant_ref",
+    "function business.wc218_ad_ledger_dormant_guard",
+    "trigger trg_ad_ledger_dormant_guard",
+    "function business.wc218_ad_grant_book",
+    "function business.wc218_ad_grant_remaining",
+    "function business.wc218_ad_grant_draw",
+    "table business.ads_boost_campaigns",
+    "index idx_ads_boost_campaigns_relationship",
+    "index idx_ads_boost_campaigns_live",
+    "function business.wc218_ads_boost_campaigns_guard",
+    "trigger trg_ads_boost_campaigns_guard",
+    "policy ads_boost_campaigns_relationship_isolation",
+    "policy ads_boost_campaigns_owner",
+    "function business.wc218_ads_live_campaigns",
+    "table business.safe_direction_journal",
+    "index idx_safe_direction_journal_open",
+    "function business.wc218_safe_direction_journal_guard",
+    "trigger trg_safe_direction_journal_guard",
+    "policy safe_direction_journal_relationship_isolation",
+    "policy safe_direction_journal_owner",
+    "function business.wc218_safe_direction_unsubmitted"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc218-i1-booking-outbound-notices.sql",
+   "sha": "41c5a91d5ebe440a",
+   "lines": 163,
+   "symbols": [
+    "table business.booking_outbound_notices",
+    "index idx_booking_outbound_notices_pending",
+    "function business.wc218_booking_notices_guard",
+    "trigger trg_booking_outbound_notices_guard",
+    "policy booking_outbound_notices_relationship_isolation",
+    "policy booking_outbound_notices_owner",
+    "function business.wc217_erase_relationship",
+    "function business.wc217_purge_booking_holds_after_relationship"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

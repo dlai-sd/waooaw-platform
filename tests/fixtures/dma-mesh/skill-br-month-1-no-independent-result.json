@@ -1,0 +1,43 @@
+{
+  "scenario": "BR month 1: the ledger holds only a stated score and no independent result; text drift on one proposal; not enough data for the score; no lesson",
+  "skillId": "BRAND_IDENTITY_KIT",
+  "operation": "CHECK_BRAND_CONSISTENCY",
+  "payload": {
+    "domain": "beauty_artist",
+    "language": "en",
+    "kit": { "ref": "kit_maroon_gold", "approved": true, "paletteNames": ["Deep maroon", "Gold"], "avoidWords": ["cheap"] },
+    "items": [
+      { "id": "prop_1", "text": "A teal banner for the bridal offer", "observedAt": "2026-12-20" },
+      { "id": "prop_2", "text": "A deep maroon and gold card for brides", "observedAt": "2026-12-20" }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [{ "id": "res_stated", "provenance": "OBSERVED", "observedAt": "2026-12-20", "derivation": "AGENT_STATED" }],
+        "lessons": [],
+        "reconciliations": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [{ "id": "fact_name", "key": "business_name", "value": "Meera Bridal Studio", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": { "title": "Brand held", "body": "The brand score rose.", "evidenceIds": ["res_stated"] },
+          "lessons": [{ "text": "Keep the kit.", "hypothesis": "The kit lifts the score", "outcome": "Score rose", "reconciliationId": "rec_unknown" }]
+        }
+      }
+    }
+  }
+}

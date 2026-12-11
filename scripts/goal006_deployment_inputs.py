@@ -157,6 +157,9 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_gbp_executor_enabled": bool,
     "dma_booking_executor_enabled": bool,
     "dma_google_custody_decided": bool,
+    # WC-218 (package C, WC218-R054): the paid advertising executor. Off by default; the ads mode, the live start and the safe-direction
+    # pause are not settings here (they wait for the Founder's gates), and no spend runs while this is off.
+    "dma_ads_executor_enabled": bool,
 }
 FEATURE_SETTING_TYPES: dict[str, Any] = {
     "workbench_enabled": bool,

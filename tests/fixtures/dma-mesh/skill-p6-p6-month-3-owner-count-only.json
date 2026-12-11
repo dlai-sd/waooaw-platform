@@ -1,0 +1,18 @@
+{
+  "scenario": "Month 3: the owner tells her referral count; the ledger holds too little, so the count is shown as hers and no lesson is recorded (SK-P6-R006)",
+  "skillId": "CREATOR_UGC_AND_REFERRAL",
+  "operation": "REVIEW_REFERRAL_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2027-02-10" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [],
+        "facts": [{ "id": "fact_refs", "key": "referral_count", "value": 4, "provenance": "OWNER_SAID", "observedAt": "2027-02-08" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

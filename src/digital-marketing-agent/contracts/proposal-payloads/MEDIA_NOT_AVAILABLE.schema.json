@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDIA_NOT_AVAILABLE: payload of a FINDING proposal of skill VISUAL_AND_VIDEO_CONTENT (a clip, avatar or voice request the platform cannot serve yet, with the image as the alternative)",
+  "type": "object",
+  "required": ["type", "state", "kind", "reason", "alternative", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "MEDIA_NOT_AVAILABLE" },
+    "state": { "const": "NOT_AVAILABLE" },
+    "kind": { "enum": ["clip", "avatar", "voice"] },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "alternative": { "const": "image" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "const": "OBSERVED" },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

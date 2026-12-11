@@ -1,0 +1,80 @@
+{
+  "scenario": "Day 3: one approved calendar item becomes one exact Facebook Page text post, one prediction on the owner's count and nothing posted (SK-5-R014)",
+  "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+  "operation": "PROPOSE_FACEBOOK_POSTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "channel": "FACEBOOK",
+    "relationshipId": "rel_demo_1",
+    "asOf": "2026-12-10T08:00:00+00:00",
+    "contextRefs": ["obs_4c2f"],
+    "calendarItems": [
+      {
+        "key": "item_1",
+        "title": "Bridal trial week",
+        "approved": true,
+        "approvedAt": "2026-12-09",
+        "preferredAt": "2026-12-12T09:00:00+05:30",
+        "latestAcceptableAt": "2026-12-12T20:00:00+05:30"
+      }
+    ]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [
+          { "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_weekly", "key": "weekly_enquiry_count", "value": 3, "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }
+        ],
+        "brand": [{ "id": "brand_ban_cheap", "key": "banned_word", "value": "cheap", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }],
+        "approved_offers": [
+          { "id": "offer_trial", "key": "offer", "value": "Free bridal trial", "provenance": "OWNER_SAID", "observedAt": "2026-12-09" }
+        ],
+        "connections": [
+          {
+            "id": "conn_facebook",
+            "connector": "facebook",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["pages_manage_posts", "pages_read_engagement"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "posts": [
+            {
+              "itemKey": "item_1",
+              "text": "Bridal trial slots are open this month. Message us to book yours.",
+              "callToAction": "Message us",
+              "evidenceIds": ["fact_bridal", "calendar_item:item_1"]
+            }
+          ],
+          "prediction": {
+            "metric": "enquiries_from_page_per_month",
+            "low": 2,
+            "high": 5,
+            "unit": "enquiries",
+            "confidence": "low",
+            "horizonDays": 28,
+            "basisIds": ["fact_weekly"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "2026-12-09.1", "verdictId": "pv_200" } }
+  }
+}
