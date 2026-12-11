@@ -773,6 +773,23 @@ PUBLICATION_SWITCHES = (
 SANDBOX_LISTS = ("sandbox_allow_google_profile", "sandbox_allow_payment")
 
 
+# WC218-R054: the paid advertising executor switch is a closed boolean, off by default and with no committed value, and it reaches the
+# Business Platform as AdsExecutor__Enabled.
+def test_the_ads_executor_switch_is_a_closed_boolean_with_no_committed_value() -> None:
+    key = "dma_ads_executor_enabled"
+    assert feature_settings_inputs({"feature_settings": {key: True}})["feature_settings"] == {key: True}
+    for value in ("true", 1, None):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+    module = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/feature-settings.tf"
+    text = module.read_text(encoding="utf-8")
+    assert re.search(rf"^\s+{key}\s+= optional\(bool, false\)$", text, re.M)
+    assert f"AdsExecutor__Enabled        = tostring(var.feature_settings.{key})" in text
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert key not in settings.get("feature_settings", {}), environment
+
+
 @pytest.mark.parametrize("key", PUBLICATION_SWITCHES)
 def test_publication_switches_accept_only_booleans(key: str) -> None:
     assert feature_settings_inputs({"feature_settings": {key: True}})["feature_settings"] == {key: True}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REFERRAL_PLAN: payload of a CONTENT proposal of skill CREATOR_UGC_AND_REFERRAL (ask timing and the kind of thanks; any reward value is the owner's and only referred to, never written)",
+  "type": "object",
+  "required": ["type", "askTiming", "rewardKind", "trackingMethod", "counsel_status", "usableNow", "evidence", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REFERRAL_PLAN" },
+    "askTiming": { "enum": ["after_service", "after_good_feedback", "at_booking", "monthly"] },
+    "rewardKind": { "enum": ["none", "thank_you", "discount", "gift"] },
+    "rewardValueRef": { "type": "string", "minLength": 1 },
+    "disclosureText": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "trackingMethod": { "const": "ownerCount" },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "usableNow": { "const": false },
+    "provenance": { "const": "INFERRED" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "policyVerdict": { "const": "ALLOW" },
+    "ruleSetVersion": { "type": "string" }
+  }
+}

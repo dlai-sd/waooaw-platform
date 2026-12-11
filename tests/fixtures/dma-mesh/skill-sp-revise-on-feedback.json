@@ -1,0 +1,39 @@
+{
+  "scenario": "SP day 2: the owner's note on the first script; the successor supersedes it and keeps her note as evidence; the check allows the text",
+  "base": "skill-sp-script-with-shot-list.json",
+  "skillId": "SCREENPLAY_AND_NARRATION",
+  "operation": "REVISE_SCRIPT",
+  "payload": {
+    "earlier": { "key": "story_first_version" },
+    "ownerNote": { "id": "note_shorter_hook", "text": "make the hook shorter and end on the booking line", "observedAt": "2026-12-12" }
+  },
+  "toolResults": {
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "script": {
+            "title": "A shorter bridal trial script",
+            "language": "mr",
+            "hook": { "text": "Trial pahila", "evidenceIds": ["fact_phrase_trial"] },
+            "scenes": [
+              { "scene": 1, "seconds": 4, "description": "The bride sits and the look starts" },
+              { "scene": 2, "seconds": 6, "description": "The trial in progress" },
+              { "scene": 3, "seconds": 5, "description": "The finished look and the booking line" }
+            ],
+            "onScreenText": [{ "scene": 3, "text": "Book your trial today" }],
+            "narration": { "lines": [{ "scene": 1, "text": "Trial pahila" }, { "scene": 3, "text": "Aajach book kara" }] },
+            "shotList": [{ "scene": 1, "shot": "Wide shot of the chair", "ownerFilms": true }],
+            "durationSeconds": 15,
+            "narrationVoice": "owner"
+          }
+        }
+      }
+    },
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "ALLOW", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:aa11" }
+    }
+  }
+}

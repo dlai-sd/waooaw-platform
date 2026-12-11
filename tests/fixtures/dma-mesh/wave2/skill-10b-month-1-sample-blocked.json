@@ -1,0 +1,10 @@
+{
+  "scenario": "Skill 10b month 1: the owner asks what assistants say about her business; sampling is blocked (no source exists), so the report is not ready, says not observable yet and gives no count",
+  "skillId": "GENERATIVE_ENGINE_OPTIMISATION",
+  "operation": "REPORT_AI_ANSWER_SAMPLE",
+  "payload": { "language": "en", "domain": "beauty artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [] } }
+  }
+}

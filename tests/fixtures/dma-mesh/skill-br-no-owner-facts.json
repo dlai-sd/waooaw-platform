@@ -1,0 +1,8 @@
+{
+  "scenario": "BR gate: no owner facts; one question, no option",
+  "base": "skill-br-three-options-from-owner-words.json",
+  "payload": {},
+  "toolResults": {
+    "context.read": { "status": "OK", "data": { "facts": [], "profile": [], "brand": [], "approved_offers": [] } }
+  }
+}

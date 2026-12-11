@@ -1,0 +1,22 @@
+{
+  "scenario": "SB day 2: the estimate for the final after the preview is approved; the check allows; a release request for skill 8 and no final render request",
+  "base": "skill-sb-keyframe-preview.json",
+  "operation": "PREPARE_FINAL_ESTIMATE",
+  "payload": {
+    "preview": {
+      "key": "preview_key_1",
+      "approved": true,
+      "sketchRef": "sketch_key_1",
+      "artifactId": "66666666-7777-4888-9999-000000000000",
+      "digest": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+    }
+  },
+  "toolResults": {
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED", "estimateId": "est_credit_final" } },
+    "media.estimate": { "status": "OK", "data": { "estimateId": "est_media_final", "decision": "PROCEED" } },
+    "policy.check": {
+      "status": "OK",
+      "data": { "verdict": "ALLOW", "ruleSetVersion": "rules_v1", "artifactDigest": "sha256:ff66" }
+    }
+  }
+}

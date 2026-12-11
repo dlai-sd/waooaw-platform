@@ -220,7 +220,7 @@ whole Work Contract is complete).
 |---|---|---|---|
 | WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
 | WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | none recorded |
-| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
+| WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #724, #718 |
 | WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723 |
 | WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #722 |
 | WC-214 | First-Release Skills: Know Where I Stand, Plan And Offer (Nine Skills) | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723, #722, #721 |

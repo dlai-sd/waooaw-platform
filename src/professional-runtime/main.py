@@ -219,6 +219,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             # Without the engine there is no durable stop fence: the barrier is absent and every dispatch refuses to run.
             barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts) if gateway is not None else None,
             notifier=getattr(application.state, "owner_notification_declarer", None),
+            run_contexts=application.state.scheduler_run_contexts,
         )
     application.state.scheduler_runtime = scheduler_runtime
     application.state.schedule_proposals = scheduler_runtime.proposals if scheduler_runtime is not None else None

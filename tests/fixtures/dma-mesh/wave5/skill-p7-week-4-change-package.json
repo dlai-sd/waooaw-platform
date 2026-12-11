@@ -1,0 +1,53 @@
+{
+  "scenario": "Skill P7 week 4: one approved plan item becomes a change package with before, after, digest and rollback for manual delivery, plus the structure of a privacy page marked not reviewed; the claims check allows both; there is no website executor and no build or publish proposal",
+  "skillId": "WEBSITE_DEVELOPMENT",
+  "operation": "PREPARE_SITE_CHANGES",
+  "payload": {
+    "language": "en",
+    "domain": "beauty artist",
+    "approvedItems": [
+      {
+        "itemId": "item_call_button",
+        "target": "call_button",
+        "before": {
+          "text": "The call button sits below the fold on mobile",
+          "factId": "site:rupali.example#contact_path",
+          "observedAt": "2026-12-10T08:01:00Z"
+        }
+      }
+    ]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_domain", "key": "domain_hosting_control", "value": "owner holds both", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_services", "key": "services", "value": "bridal makeup and party makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "brand": [{ "id": "brand_tone", "key": "tone", "value": "warm", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "changes": [
+            {
+              "itemId": "item_call_button",
+              "after": "Place the call button at the top of every page on mobile",
+              "rollback": "Place the call button back below the fold",
+              "evidenceIds": ["fact_domain"]
+            }
+          ],
+          "pages": [{ "page": "privacy", "kind": "policy_structure", "headings": ["What we collect", "How we use it", "How to reach us"] }]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

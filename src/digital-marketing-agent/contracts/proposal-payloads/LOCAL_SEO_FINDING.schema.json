@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOCAL_SEO_FINDING: payload of a FINDING proposal of skill SEARCH_DISCOVERABILITY. A plan item carries `before` (a site audit fact) and waits for the owner's approval and her own hand; the keyword set is INFERRED; a Search Console figure the owner gave is OWNER_SAID and never independent.",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["id", "provenance", "observedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+        "observedAt": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "properties": {
+    "type": { "const": "LOCAL_SEO_FINDING" },
+    "state": { "enum": ["PLAN_ITEM", "KEYWORD_SET", "LEADING_SIGNS", "OWNER_FIGURE", "NOT_ENOUGH_DATA", "POLICY_UNAVAILABLE"] },
+    "target": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "action": { "enum": ["write_page", "fix_page", "fix_title", "fix_description", "add_local_words"] },
+    "before": {
+      "type": "object",
+      "required": ["text", "evidenceId"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 300 }, "evidenceId": { "type": "string", "minLength": 1 } }
+    },
+    "after": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "expectedRange": {
+      "type": "object",
+      "required": ["metric", "low", "high", "unit", "horizonDays", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "type": "string" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "horizonDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "confidence": { "enum": ["low", "medium", "high"] }
+      }
+    },
+    "provenance": { "enum": ["INFERRED", "OWNER_SAID"] },
+    "basis": { "type": "string" },
+    "words": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+    "neighbourhoods": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+    "signs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["metric", "value", "evidenceId"],
+        "additionalProperties": false,
+        "properties": { "metric": { "type": "string" }, "value": { "type": "number" }, "evidenceId": { "type": "string" } }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "value", "evidenceId"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string" },
+          "value": { "type": ["string", "null"] },
+          "evidenceId": { "type": "string" }
+        }
+      }
+    },
+    "independent": { "const": false },
+    "usedToReconcile": { "const": false },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "approval": { "const": "OWNER_APPROVAL_REQUIRED" },
+    "applyBy": { "const": "OWNER_BY_HAND" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "PLAN_ITEM" } }, "required": ["state"] },
+      "then": {
+        "required": ["target", "action", "before", "after", "expectedRange", "provenance", "evidence", "approval", "applyBy"],
+        "properties": { "provenance": { "const": "INFERRED" }, "evidence": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "KEYWORD_SET" } }, "required": ["state"] },
+      "then": { "required": ["words", "provenance", "evidence"], "properties": { "provenance": { "const": "INFERRED" }, "evidence": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "state": { "const": "OWNER_FIGURE" } }, "required": ["state"] },
+      "then": {
+        "required": ["figures", "provenance", "independent", "usedToReconcile", "evidence"],
+        "properties": {
+          "provenance": { "const": "OWNER_SAID" },
+          "evidence": { "minItems": 1, "items": { "properties": { "provenance": { "const": "OWNER_SAID" } } } }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "ruleSet": "media.image_prompt_layer",
+  "version": "1.0.0",
+  "status": "DRAFT",
+  "layer": "Make one original illustration or product-style image for a small business post. Do not show photorealistic people or faces; use objects, places, patterns or stylised artwork. Do not show before-and-after comparisons and make no medical, health or treatment claim. Do not include text, logos or brand marks that are not in the brief.",
+  "maxThemeLength": 200,
+  "refuse": [
+    {
+      "code": "photoreal_person",
+      "patterns": [
+        "\\bphoto[- ]?real(istic)?\\b",
+        "\\b(real|realistic|lifelike)\\s+(person|people|human|woman|man|face|faces|child|children|kid|kids)\\b",
+        "\\b(portrait|headshot|selfie)\\s+of\\s+(a|an|the|my)\\s+(real\\s+)?(person|woman|man|customer|client|owner)\\b",
+        "\\blikeness\\s+of\\b"
+      ]
+    },
+    {
+      "code": "before_and_after",
+      "patterns": [
+        "\\bbefore\\s*(and|&|/|-|to)\\s*after\\b",
+        "\\bbefore[- ]after\\b",
+        "\\btransformation\\s+(photo|picture|image)\\b"
+      ]
+    },
+    {
+      "code": "medical_claim",
+      "patterns": [
+        "\\b(cure|cures|cured|heal|heals|healed|treatment\\s+for|diagnos\\w+)\\b",
+        "\\b(clinically|medically)\\s+(proven|tested|approved)\\b",
+        "\\b(weight\\s+loss|lose\\s+weight|miracle\\s+(cure|result))\\b"
+      ]
+    }
+  ]
+}

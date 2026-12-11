@@ -1,0 +1,16 @@
+{
+  "scenario": "Week 2: the customer list is not enabled yet; no advocate is named and no ask is made (SK-P6-R002)",
+  "skillId": "CREATOR_UGC_AND_REFERRAL",
+  "operation": "IDENTIFY_ADVOCATES",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10", "channel": "whatsapp" },
+  "toolResults": {
+    "contact.read": { "status": "ERROR", "errorCode": "not_enabled", "data": {} },
+    "context.read": { "status": "OK", "data": { "facts": [] } },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": { "modelUsed": "mid-1", "json": { "wording": "Would you like to tell a friend about us? We would love to meet them.", "rewardKind": "none" } }
+    }
+  }
+}

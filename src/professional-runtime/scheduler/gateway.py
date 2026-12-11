@@ -1,5 +1,6 @@
 # Implements: architecture/reference/components/dma-group-k-scheduler-build-pack.md §2a, §9 (signed calls to BP: publish-due, slot proposals); dma-group-i-consent-policy-build-pack.md §5 (policy checks and rechecks)
 # Implements: work-contracts/WC-216-rules-and-scheduler.md WC216-R023, WC216-R029, WC216-R046, WC216-R047
+# Implements: work-contracts/WC-218-pictures-ads-and-skills.md package I (the run-context read)
 # Constitutional basis: C-001, C-023, C-059, C-063, ADR-046
 """Signed Professional Runtime to Business Platform calls of the scheduler and the policy tool. Each carries the one relationship it is for."""
 
@@ -13,12 +14,13 @@ from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from real_work_runtime import RunContext
 from scheduler.ports import ItemFacts, PublishDueResult, PublishDueTransportError, SlotProposalRefusedError
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
@@ -26,6 +28,9 @@ ACTOR_SOURCE = "PR_RUNTIME"
 ITEM_FACTS_ROUTE = "/internal/v1/agent-operation/items/facts"
 ITEM_FACTS_OPERATION = "readItemFacts"
 ITEM_FACTS_PURPOSE = "ITEM_FACTS_READ"
+RUN_CONTEXT_ROUTE = "/internal/v1/agent-operation/run-context"
+RUN_CONTEXT_OPERATION = "readRunContext"
+RUN_CONTEXT_PURPOSE = "RUN_CONTEXT_READ"
 # The calendar states that mean the owner took the item out of the plan.
 WITHDRAWN_STATES = frozenset({"HIDDEN", "REJECTED"})
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
@@ -202,6 +207,37 @@ class BusinessPlatformItemFactsGateway:
             scheduled_for=None,
             withdrawn=state in WITHDRAWN_STATES,
         )
+
+
+class BusinessPlatformRunContextGateway:
+    """The run context Business Platform holds for one relationship, so a restarted runtime can still ask the engine's stop fence."""
+
+    def __init__(self, transport: ScopedSignedPost) -> None:
+        self._transport = transport
+
+    async def read(self, tenant_id: str, relationship_id: str) -> RunContext | None:
+        request_id = str(uuid4())
+        try:
+            status, answer = await self._transport.post(tenant_id, relationship_id, {"requestId": request_id}, request_id)
+        except BusinessPlatformUnreachableError:
+            return None
+        contract, version, actor = answer.get("contractId"), answer.get("decisionSpaceVersion"), answer.get("delegatedActorId")
+        if (
+            status != 200
+            or not isinstance(contract, str)
+            or not contract
+            or not isinstance(version, int)
+            or isinstance(version, bool)
+            or version < 1
+            or not isinstance(actor, str)
+            or not 1 <= len(actor) <= 128
+        ):
+            return None
+        try:
+            tenant = UUID(tenant_id)
+        except ValueError:
+            return None
+        return RunContext(contract, tenant, version, actor)
 
 
 class BusinessPlatformPublishDueGateway:

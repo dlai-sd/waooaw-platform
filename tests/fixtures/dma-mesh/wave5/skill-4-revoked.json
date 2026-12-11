@@ -1,0 +1,27 @@
+{
+  "scenario": "Level 3 case 9: the owner revokes Instagram, so the post step is not ready, proposes nothing and says plainly what the skill can no longer do (SK-4-R013)",
+  "base": "skill-4-day-3-first-post.json",
+  "payload": {},
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [],
+        "connections": [
+          {
+            "id": "conn_instagram",
+            "connector": "instagram",
+            "status": "CONNECTED",
+            "health": "REVOKED",
+            "scopes": ["instagram_basic", "instagram_content_publish"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-10"
+          }
+        ]
+      }
+    }
+  }
+}

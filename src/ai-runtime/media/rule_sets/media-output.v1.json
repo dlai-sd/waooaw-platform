@@ -1,0 +1,13 @@
+{
+  "ruleSet": "media.output",
+  "version": "1.0.0",
+  "format": "JPEG",
+  "colourSpace": "sRGB",
+  "maxBytes": 8388608,
+  "storedMaxBytes": 4194304,
+  "minWidth": 320,
+  "maxWidth": 1440,
+  "aspectMin": [4, 5],
+  "aspectMax": [191, 100],
+  "note": "Meta takes JPEG only (pack E section 1a U3). storedMaxBytes is the scanner's 4 MB image limit (Platform Architect request 4, F1): the stored bytes are the scanned bytes, so the stricter limit governs."
+}

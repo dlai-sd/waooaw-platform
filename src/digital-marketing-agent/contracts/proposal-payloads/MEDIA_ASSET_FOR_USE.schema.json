@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDIA_ASSET_FOR_USE: payload of a CONTENT proposal of skill VISUAL_AND_VIDEO_CONTENT (an approved file with its alt text, tag suggestions and the label state the platform returned)",
+  "type": "object",
+  "required": ["type", "assetId", "assetDigest", "altText", "tagSuggestions", "captionOptions", "aiLabelPlanned", "labelState", "targetSkill", "evidence", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "MEDIA_ASSET_FOR_USE" },
+    "assetId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" },
+    "assetDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "altText": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "tagSuggestions": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^[A-Za-z0-9_]{2,30}$" } },
+    "captionOptions": { "type": "array", "maxItems": 2, "items": { "type": "string", "minLength": 1, "maxLength": 400 } },
+    "aiLabelPlanned": { "type": "boolean" },
+    "labelState": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "targetSkill": { "enum": ["4", "5"] },
+    "provenance": { "const": "INFERRED" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "policyVerdict": { "const": "ALLOW" },
+    "ruleSetVersion": { "type": "string" }
+  }
+}

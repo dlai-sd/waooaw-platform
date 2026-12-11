@@ -1,0 +1,54 @@
+{
+  "scenario": "Week 0: an approved theme and offer, two connected channels and her own figures; the brief carries only her figures, readiness passes, competitor offers and spend are not visible, nothing is spent (SK-CMP-R014)",
+  "skillId": "CAMPAIGN_MANAGER",
+  "operation": "BUILD_CAMPAIGN_BRIEF",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "channel": "facebook",
+    "theme": { "nodeRef": "theme_spring", "approved": true, "approvedAt": "2026-12-08" },
+    "offerRef": "offer_spring"
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [],
+        "goals": [
+          { "id": "goal_1", "key": "goal", "value": "more enquiries for the spring offer", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "connections": [
+          { "id": "conn_fb", "connector": "FACEBOOK", "status": "CONNECTED", "provenance": "OBSERVED", "observedAt": "2026-12-07" },
+          { "id": "conn_ig", "connector": "INSTAGRAM", "status": "CONNECTED", "provenance": "OBSERVED", "observedAt": "2026-12-07" }
+        ],
+        "approved_offers": [
+          { "id": "offer_spring", "title": "spring offer", "provenance": "OWNER_SAID", "observedAt": "2026-12-06" }
+        ],
+        "brand": [],
+        "facts": [
+          { "id": "fact_dest", "key": "destination", "value": "whatsapp_click", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_track", "key": "tracking", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_cap", "key": "owner_approved_cap", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_reply", "key": "reply_path", "value": "owner_by_hand", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_budget", "key": "campaign_budget", "value": 4000, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_days", "key": "campaign_timeline", "days": 28, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          {
+            "id": "fact_stop", "key": "stop_rule", "metric": "enquiries_per_week", "comparator": "below", "threshold": 3,
+            "provenance": "OWNER_SAID", "observedAt": "2026-12-08"
+          },
+          { "id": "fact_zone", "key": "audience_zone", "area": "andheri", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_vol", "key": "forecast_volume", "value": 9000, "windowDays": 28, "provenance": "OBSERVED", "observedAt": "2026-12-08" },
+          { "id": "fact_rate", "key": "baseline_rate", "value": 0.05, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_lift", "key": "smallest_lift", "value": 0.5, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": { "modelUsed": "mid-1", "json": { "wording": "One page for the spring offer on two channels." } }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

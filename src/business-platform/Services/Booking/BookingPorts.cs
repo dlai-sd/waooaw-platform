@@ -189,7 +189,10 @@ public static class BookingNoticeKinds
     public const string PaymentLink = "PAYMENT_LINK";
 }
 
-/// <summary>What the customer should be told. The executor only queues it; E5 or E2 decide whether and when it goes out.</summary>
+/// <summary>
+/// What the customer should be told. The executor only queues it; E5 or E2 decide whether and when it goes out. <c>ArtifactDigest</c> is
+/// the approved artifact the booking stands on, so the policy recheck at release can find the verdict it was checked against.
+/// </summary>
 public sealed record BookingNotice(
     Guid TenantId,
     Guid RelationshipId,
@@ -197,7 +200,8 @@ public sealed record BookingNotice(
     string ContactRef,
     Guid BookingRef,
     string? LinkRef,
-    DateTimeOffset? ExpiresAt
+    DateTimeOffset? ExpiresAt,
+    string? ArtifactDigest = null
 );
 
 /// <summary>

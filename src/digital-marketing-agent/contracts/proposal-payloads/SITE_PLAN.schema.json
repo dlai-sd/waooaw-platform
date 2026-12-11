@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SITE_PLAN: payload of a FINDING proposal of skill WEBSITE_DEVELOPMENT. A plan item (fix, rebuild or new, always INFERRED and naming its evidence), the site health score worked out by code with its coverage, the no-site plan, or a finding without text when the claims check could not run.",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SITE_PLAN" },
+    "state": { "enum": ["PLAN_ITEM", "HEALTH", "NO_SITE", "POLICY_UNAVAILABLE"] },
+    "decision": { "enum": ["FIX", "REBUILD", "NEW"] },
+    "decisionProvenance": { "const": "INFERRED" },
+    "decisionEvidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "target": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "change": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "effort": { "enum": ["low", "medium", "high"] },
+    "expectedRange": {
+      "type": "object",
+      "required": ["metric", "low", "high", "unit", "horizonDays", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "type": "string" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "horizonDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "confidence": { "enum": ["low", "medium", "high"] }
+      }
+    },
+    "health": {
+      "type": "object",
+      "required": ["value", "band", "capped", "coverage", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "band": { "enum": ["needs_work", "acceptable", "healthy", null] },
+        "capped": { "type": "boolean" },
+        "coverage": {
+          "type": "object",
+          "required": ["observed", "possible", "core", "coreRequired"],
+          "additionalProperties": false,
+          "properties": {
+            "observed": { "type": "integer", "minimum": 0 },
+            "possible": { "type": "integer", "minimum": 1 },
+            "core": { "type": "integer", "minimum": 0 },
+            "coreRequired": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "band", "points", "source", "evidenceId"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "enum": ["speed", "pages", "mobile", "contact_path", "policy_pages", "tracking"] },
+              "band": { "enum": ["pass", "partial", "fail"] },
+              "points": { "enum": [0, 50, 100] },
+              "source": { "enum": ["site.audit", "owner_said"] },
+              "evidenceId": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "PLAN_ITEM" } }, "required": ["state"] },
+      "then": {
+        "required": ["decision", "decisionProvenance", "decisionEvidence", "target", "change", "effort", "evidence"],
+        "properties": { "evidence": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "HEALTH" } }, "required": ["state"] },
+      "then": { "required": ["health"] }
+    },
+    {
+      "if": { "properties": { "state": { "const": "NO_SITE" } }, "required": ["state"] },
+      "then": { "required": ["decision", "decisionProvenance", "decisionEvidence", "target", "evidence"], "properties": { "decision": { "const": "NEW" } } }
+    }
+  ]
+}

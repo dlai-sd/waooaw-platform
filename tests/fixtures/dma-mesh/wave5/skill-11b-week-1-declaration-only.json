@@ -1,0 +1,20 @@
+{
+  "scenario": "Week 1: she says her customers agreed to be contacted, but the platform holds no consent entry; the owner's declaration is stored as her words and is not proof (SK-11B-R012, SK-11B-R009)",
+  "skillId": "FIRST_PARTY_AUDIENCE_ACTIVATION",
+  "operation": "ASSESS_AUDIENCE_ELIGIBILITY",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_decl_1", "key": "consent_declaration", "value": "customers agreed", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_ad_1", "key": "ad_account", "status": "READY", "provenance": "OBSERVED", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "connections": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } }
+  }
+}

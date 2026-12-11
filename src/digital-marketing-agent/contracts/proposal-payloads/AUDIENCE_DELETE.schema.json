@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AUDIENCE_DELETE: payload of a FINDING proposal of skill FIRST_PARTY_AUDIENCE_ACTIVATION (the owner asked for an audience to be deleted; nothing is deleted by the skill)",
+  "type": "object",
+  "required": ["type", "state", "audienceRef", "evidence", "limitations", "needsExecutor", "counselStatus", "counselDefault"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AUDIENCE_DELETE" },
+    "state": { "const": "DELETE_REQUESTED" },
+    "audienceRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "needsExecutor": { "const": "audience upload" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "scenario": "Day 1 and 2: the Page-only connection holds no Instagram scope, so the account check is not ready, names the missing item, asks nothing it already knows and proposes no post (SK-4-R013)",
+  "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+  "operation": "CHECK_INSTAGRAM_ACCOUNT",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "INSTAGRAM", "relationshipId": "rel_demo_1" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [],
+        "connections": [
+          {
+            "id": "conn_facebook",
+            "connector": "facebook",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["pages_manage_posts", "pages_read_engagement", "pages_show_list"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    }
+  }
+}

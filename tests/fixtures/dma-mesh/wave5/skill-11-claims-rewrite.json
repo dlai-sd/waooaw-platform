@@ -1,0 +1,27 @@
+{
+  "scenario": "The first check asks for changes to a claim in the ad: the text is rewritten as the check asked and sent for a new check, and no text with the claim is proposed (SK-11-R010)",
+  "base": "skill-11-month-1-plan.json",
+  "payload": {},
+  "toolResults": {
+    "llm.complete:mid": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "variants": [{ "text": "Get the glow you deserve with our bridal trial.", "evidenceIds": ["fact_zones"] }]
+        }
+      }
+    },
+    "policy.check": [
+      {
+        "status": "OK",
+        "data": {
+          "verdict": "ALLOW_WITH_CHANGES",
+          "ruleSetVersion": "2026-12-09.1",
+          "requiredChanges": [{ "from": "the glow you deserve", "to": "a look made for your day" }]
+        }
+      },
+      { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "2026-12-09.1", "verdictId": "pv_301" } }
+    ]
+  }
+}

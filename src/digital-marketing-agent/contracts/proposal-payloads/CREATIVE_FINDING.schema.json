@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CREATIVE_FINDING: payload of a FINDING proposal of skill ADVANCED_CREATIVE_OPTIMIZATION (test readiness, creative text held back, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CREATIVE_FINDING" },
+    "state": { "enum": ["READINESS", "POLICY_HELD", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "ready": { "type": "boolean" },
+    "reason": { "type": ["string", "null"] },
+    "requiredSamplePerVariant": { "type": ["integer", "null"], "minimum": 1 },
+    "forecastVolume": { "type": ["number", "null"], "minimum": 0 },
+    "variants": { "type": "integer", "minimum": 1 },
+    "organicTestOffered": { "type": "boolean" },
+    "reportedAs": { "enum": ["directional_not_tested", null] },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

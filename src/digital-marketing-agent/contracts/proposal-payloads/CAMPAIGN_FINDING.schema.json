@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAMPAIGN_FINDING: payload of a FINDING proposal of skill CAMPAIGN_MANAGER (the readiness check before any spend, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CAMPAIGN_FINDING" },
+    "state": { "enum": ["READINESS", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "result": { "enum": ["PASS", "FIX"] },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "met", "evidenceId"],
+        "additionalProperties": false,
+        "properties": {
+          "item": { "enum": ["destination", "tracking", "page", "cap", "reply_path"] },
+          "met": { "type": "boolean" },
+          "evidenceId": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "fixList": { "type": "array", "items": { "type": "string" } },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

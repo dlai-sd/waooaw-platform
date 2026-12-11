@@ -1,0 +1,7 @@
+{
+  "scenario": "A new creative fails the claims check: the verdict is BLOCK, so no creative text is proposed, no picture is asked for and a finding says why (SK-11C-R011)",
+  "base": "wave5/skill-11c-week-3-rotation.json",
+  "toolResults": {
+    "policy.check": { "status": "OK", "data": { "verdict": "BLOCK", "ruleSetVersion": "rules-1" } }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CONSENTED_STORY: payload of a CONTENT proposal of skill CREATOR_UGC_AND_REFERRAL (a post with credit to the creator, for one piece with a platform-supplied consent reference; declared for the later wave and not emitted while counsel_status is NOT_REVIEWED)",
+  "type": "object",
+  "required": ["type", "pieceRef", "consentRef", "creditLine", "disclosureText", "counsel_status", "usableNow"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CONSENTED_STORY" },
+    "pieceRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "consentRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "creditLine": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "disclosureText": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "usableNow": { "const": false }
+  }
+}

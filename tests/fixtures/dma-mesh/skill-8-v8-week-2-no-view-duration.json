@@ -1,0 +1,39 @@
+{
+  "scenario": "Week 2: the owner's account is connected and the skill reads results; only posting rhythm is seen, no view duration, so no lesson and no claim that a style works (SK-8-R006)",
+  "skillId": "VISUAL_AND_VIDEO_CONTENT",
+  "operation": "REVIEW_VISUAL_RESULTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-17",
+    "instagramConnected": true,
+    "approved": {
+      "sketch": { "artifactId": "22222222-2222-4222-8222-222222222222", "digest": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2" },
+      "preview": { "artifactId": "33333333-3333-4333-8333-333333333333", "digest": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" }
+    }
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "goals": [],
+        "facts": []
+      }
+    },
+    "observe.read:instagram.connected_media": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-17",
+        "observationId": "obs_ig_1",
+        "facts": [{ "key": "posts_in_window", "value": 6, "evidence": "observation:obs_ig_1#posts_in_window" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

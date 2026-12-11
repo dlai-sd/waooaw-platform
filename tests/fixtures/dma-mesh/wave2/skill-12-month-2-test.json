@@ -1,0 +1,58 @@
+{
+  "scenario": "Skill 12 month 2: the owner's baseline rate, smallest worthwhile lift and visits forecast reach the required sample per variant, so one test of one element is proposed with its variant text (claims check ALLOW), its reversible change and its range",
+  "skillId": "CONVERSION_OPTIMISATION",
+  "operation": "PROPOSE_CONVERSION_TEST",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_edit_access", "key": "website_edit_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_rate", "key": "baseline_conversion_rate", "value": 4, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_lift", "key": "smallest_worthwhile_lift", "value": 25, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_visits", "key": "visits_forecast_28d", "value": 20000, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" },
+          { "id": "fact_services", "key": "services", "value": "bridal makeup and party makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [{ "key": "headline", "value": "Welcome", "evidence": "site:rupali.example#headline" }]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "test": {
+            "element": "headline",
+            "hypothesis": "A headline that names the service gets more enquiries than a welcome line",
+            "before": { "text": "Welcome", "evidenceId": "site:rupali.example#headline" },
+            "rollback": "Put the welcome headline back",
+            "variantSentences": [{ "text": "Bridal makeup and party makeup", "factIds": ["fact_services"] }],
+            "evidenceIds": ["fact_services"],
+            "prediction": {
+              "metric": "enquiries_reported",
+              "low": 2,
+              "high": 5,
+              "unit": "enquiries",
+              "confidence": "low",
+              "horizonDays": 28,
+              "basisIds": ["fact_rate"]
+            }
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

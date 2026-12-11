@@ -367,6 +367,7 @@
   "WC213-R049": [
    "src/business-platform/Controllers/AlertDeclareController.cs",
    "src/business-platform/Services/Alerts/AgentDeclaredAlertService.cs",
+   "src/business-platform/Services/Alerts/OwnerAlertDeclarer.cs",
    "tests/business-platform.Tests/WC213OwnerAlertTests.cs"
   ],
   "WC213-R050": [
@@ -1295,6 +1296,7 @@
   ],
   "WC217-R037": [
    "src/business-platform/Services/Google/GbpFamilyPreflight.cs",
+   "src/business-platform/Services/Google/GbpOwnerActsReader.cs",
    "src/business-platform/Services/Google/GbpSupport.cs",
    "tests/business-platform.Tests/Google/GbpFamilyPreflightTests.cs"
   ],
@@ -1411,9 +1413,13 @@
    "src/business-platform/Services/Booking/PaymentFamilyPreflight.cs"
   ],
   "WC217-R059": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc218-i1-booking-outbound-notices.sql",
    "src/business-platform/Services/Booking/BookingExecutor.cs",
+   "src/business-platform/Services/Booking/BookingOutboundNotices.cs",
    "src/business-platform/Services/Booking/BookingPorts.cs",
-   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs"
+   "src/business-platform/Services/Booking/PostgresBookingNoticeStore.cs",
+   "tests/business-platform.Tests/Booking/BookingExecutorTests.cs",
+   "tests/business-platform.Tests/Wc218IBookingPostgresTests.cs"
   ],
   "WC217-R060": [
    "infrastructure/postgres/init/99zzzzzzzz-wc217-03-booking-holds.sql",
@@ -1524,6 +1530,350 @@
    "src/professional-runtime/scheduler/stop_barrier.py",
    "tests/business-platform.Tests/Wc217SchedulerItemFactsTests.cs",
    "tests/professional-runtime/test_wc217_scheduler_wiring.py"
+  ]
+ },
+ "WC218": {
+  "WC218-R001": [
+   "infrastructure/terraform/phase2/modules/foundation/media.tf",
+   "infrastructure/terraform/phase2/modules/workload/media.tf",
+   "src/ai-runtime/media/store.py",
+   "tests/ai-runtime/test_wc218_media_parts.py"
+  ],
+  "WC218-R002": [
+   "infrastructure/terraform/phase2/modules/foundation/media.tf",
+   "infrastructure/terraform/phase2/modules/workload/media.tf",
+   "src/ai-runtime/media/safety.py"
+  ],
+  "WC218-R003": [
+   "src/ai-runtime/media/job_service.py",
+   "src/ai-runtime/media/models.py",
+   "src/ai-runtime/media/rules.py",
+   "src/ai-runtime/media/vendors/gemini_image.py",
+   "tests/ai-runtime/test_wc218_media_job.py"
+  ],
+  "WC218-R004": [
+   "src/ai-runtime/media/jpeg.py",
+   "src/ai-runtime/media/label.py",
+   "src/ai-runtime/media/output.py"
+  ],
+  "WC218-R006": [
+   "src/ai-runtime/media/print_plan.py"
+  ],
+  "WC218-R010": [
+   "src/ai-runtime/media/fakes.py",
+   "src/professional-runtime/tool_handlers/media.py",
+   "tests/professional-runtime/test_wc218_media_handler.py"
+  ],
+  "WC218-R014": [
+   "src/ai-runtime/media/repository.py"
+  ],
+  "WC218-R017": [
+   "src/ai-runtime/media/retention.py"
+  ],
+  "WC218-R020": [
+   "src/ai-runtime/media/settings.py"
+  ],
+  "WC218-R021": [
+   "src/ai-runtime/media/vendors/fake.py"
+  ],
+  "WC218-R025": [
+   "src/ai-runtime/media/proof.py"
+  ],
+  "WC218-R029": [
+   "src/ai-runtime/media/output.py"
+  ],
+  "WC218-R030": [
+   "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+  ],
+  "WC218-R031": [
+   "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+  ],
+  "WC218-R032": [
+   "src/business-platform/Controllers/PublicationMediaController.cs",
+   "src/business-platform/Services/Publication/ApprovedAssetDelivery.cs",
+   "src/business-platform/Services/Publication/HttpApprovedAssetBlobStore.cs",
+   "src/business-platform/Services/Publication/PublicationService.cs",
+   "src/business-platform/Services/Publication/Wc218BRegistration.cs",
+   "tests/business-platform.Tests/Publication/Wc218BAssetDeliveryTests.cs",
+   "tests/business-platform.Tests/Publication/Wc218BReplayTests.cs"
+  ],
+  "WC218-R033": [
+   "tests/business-platform.Tests/Publication/Wc218BReplayTests.cs"
+  ],
+  "WC218-R034": [
+   "src/business-platform/Services/Publication/CapabilityRuleSetJson.cs",
+   "src/business-platform/Services/Publication/Wc218BRegistration.cs",
+   "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+  ],
+  "WC218-R035": [
+   "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+  ],
+  "WC218-R036": [
+   "tests/business-platform.Tests/Publication/Wc218BContainerResumeTests.cs"
+  ],
+  "WC218-R037": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc218-31-ads-executor.sql",
+   "src/business-platform/Services/Ads/AdsSpendChain.cs",
+   "src/business-platform/Services/Ads/Wc218CRegistration.cs",
+   "tests/business-platform.Tests/Ads/AdsKit.cs",
+   "tests/business-platform.Tests/Ads/AdsPostgresTests.cs"
+  ],
+  "WC218-R038": [
+   "src/business-platform/Services/Ads/AdsSpendChain.cs",
+   "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+  ],
+  "WC218-R039": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc218-31-ads-executor.sql",
+   "src/business-platform/Services/Ads/AdsStores.cs",
+   "src/business-platform/Services/Ads/SafeDirectionPause.cs",
+   "tests/business-platform.Tests/Ads/AdsPostgresTests.cs",
+   "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs"
+  ],
+  "WC218-R040": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc218-31-ads-executor.sql",
+   "src/business-platform/Services/Ads/AdsStores.cs",
+   "src/business-platform/Services/Ads/SafeDirectionPause.cs",
+   "tests/business-platform.Tests/Ads/AdsPostgresTests.cs",
+   "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs"
+  ],
+  "WC218-R041": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "src/business-platform/Services/Ads/BoostExecutor.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorDefenceTests.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+   "tests/business-platform.Tests/Ads/AdsRegistrationTests.cs",
+   "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC218-R042": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/BoostExecutor.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorDefenceTests.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+  ],
+  "WC218-R043": [
+   "src/business-platform/Services/Ads/AdsSpendChain.cs",
+   "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+  ],
+  "WC218-R044": [
+   "src/business-platform/Services/Ads/AdsSpendChain.cs",
+   "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+  ],
+  "WC218-R045": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
+   "src/business-platform/Services/Ads/BoostExecutor.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorDefenceTests.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+   "tests/business-platform.Tests/Ads/AdsSpendChainTests.cs"
+  ],
+  "WC218-R046": [
+   "src/business-platform/Services/Ads/SpendMonitor.cs",
+   "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+  ],
+  "WC218-R047": [
+   "src/business-platform/Services/Ads/AdsStores.cs",
+   "src/business-platform/Services/Ads/BoostExecutor.cs",
+   "src/business-platform/Services/Ads/SpendMonitor.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+   "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+  ],
+  "WC218-R048": [
+   "src/business-platform/Services/Ads/AdsStores.cs",
+   "src/business-platform/Services/Ads/SpendMonitor.cs",
+   "tests/business-platform.Tests/Ads/AdsMonitorTests.cs"
+  ],
+  "WC218-R049": [
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "src/business-platform/Services/Ads/SpendMonitor.cs",
+   "tests/business-platform.Tests/Ads/AdsMonitorTests.cs",
+   "tests/business-platform.Tests/Ads/AdsPreflightTests.cs",
+   "tests/business-platform.Tests/Ads/AdsRegistrationTests.cs"
+  ],
+  "WC218-R050": [
+   "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "tests/business-platform.Tests/Ads/AdsPreflightTests.cs"
+  ],
+  "WC218-R051": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+  ],
+  "WC218-R052": [
+   "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs",
+   "tests/business-platform.Tests/Ads/AdsPreflightTests.cs"
+  ],
+  "WC218-R053": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/BoostExecutor.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorDefenceTests.cs",
+   "tests/business-platform.Tests/Ads/AdsExecutorTests.cs"
+  ],
+  "WC218-R054": [
+   "src/business-platform/Services/Ads/AdsContracts.cs",
+   "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
+   "src/business-platform/Services/Ads/AdsPorts.cs",
+   "tests/business-platform.Tests/Ads/AdsPreflightTests.cs",
+   "tests/business-platform.Tests/Ads/AdsRegistrationTests.cs"
+  ],
+  "WC218-R055": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc218-31-ads-executor.sql",
+   "src/business-platform/Services/Ads/AdsStores.cs",
+   "src/business-platform/Services/Ads/SafeDirectionPause.cs",
+   "src/business-platform/Services/Ads/Wc218CRegistration.cs",
+   "tests/business-platform.Tests/Ads/AdsKit.cs",
+   "tests/business-platform.Tests/Ads/AdsPostgresTests.cs",
+   "tests/business-platform.Tests/Ads/AdsSafeDirectionTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC218-R056": [
+   "src/digital-marketing-agent/digital_marketing/skill_local_seo.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5d_common.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+  ],
+  "WC218-R070": [
+   "src/digital-marketing-agent/digital_marketing/skill_local_seo.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_10.py"
+  ],
+  "WC218-R071": [
+   "src/digital-marketing-agent/digital_marketing/skill_ai_answers.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+  ],
+  "WC218-R083": [
+   "src/digital-marketing-agent/digital_marketing/skill_ai_answers.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_10b.py"
+  ],
+  "WC218-R084": [
+   "src/digital-marketing-agent/digital_marketing/skill_conversion.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+  ],
+  "WC218-R098": [
+   "src/digital-marketing-agent/digital_marketing/skill_conversion.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5d_common.py",
+   "src/digital-marketing-agent/tests/test_wave2_skill_12.py"
+  ],
+  "WC218-R099": [
+   "src/digital-marketing-agent/digital_marketing/skill_screenplay.py",
+   "src/digital-marketing-agent/digital_marketing/skill_studio_e.py",
+   "src/digital-marketing-agent/tests/test_skill_sp.py"
+  ],
+  "WC218-R112": [
+   "src/digital-marketing-agent/digital_marketing/skill_screenplay.py",
+   "src/digital-marketing-agent/tests/test_skill_sp.py"
+  ],
+  "WC218-R113": [
+   "src/digital-marketing-agent/digital_marketing/skill_brand_kit.py",
+   "src/digital-marketing-agent/tests/test_skill_br.py"
+  ],
+  "WC218-R126": [
+   "src/digital-marketing-agent/digital_marketing/skill_brand_kit.py",
+   "src/digital-marketing-agent/tests/test_skill_br.py"
+  ],
+  "WC218-R127": [
+   "src/digital-marketing-agent/digital_marketing/skill_storyboard.py",
+   "src/digital-marketing-agent/tests/test_skill_sb.py"
+  ],
+  "WC218-R141": [
+   "src/digital-marketing-agent/digital_marketing/skill_storyboard.py",
+   "src/digital-marketing-agent/digital_marketing/skill_studio_e.py",
+   "src/digital-marketing-agent/tests/test_skill_sb.py"
+  ],
+  "WC218-R142": [
+   "src/digital-marketing-agent/digital_marketing/skill_visual_content.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave6f_common.py",
+   "src/digital-marketing-agent/tests/test_skill_8.py",
+   "src/digital-marketing-agent/tests/wave6f_replay.py"
+  ],
+  "WC218-R157": [
+   "src/digital-marketing-agent/digital_marketing/skill_visual_content.py",
+   "src/digital-marketing-agent/tests/test_skill_8.py"
+  ],
+  "WC218-R158": [
+   "src/digital-marketing-agent/digital_marketing/skill_creator_referral.py",
+   "src/digital-marketing-agent/tests/test_skill_p6.py"
+  ],
+  "WC218-R171": [
+   "src/digital-marketing-agent/digital_marketing/skill_creator_referral.py",
+   "src/digital-marketing-agent/tests/test_skill_p6.py"
+  ],
+  "WC218-R172": [
+   "src/digital-marketing-agent/digital_marketing/skill_print_collateral.py",
+   "src/digital-marketing-agent/tests/test_skill_pr.py"
+  ],
+  "WC218-R187": [
+   "src/digital-marketing-agent/digital_marketing/skill_print_collateral.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave6f_common.py",
+   "src/digital-marketing-agent/tests/test_skill_pr.py",
+   "src/digital-marketing-agent/tests/wave6f_replay.py"
+  ],
+  "WC218-R188": [
+   "src/digital-marketing-agent/digital_marketing/skill_instagram.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5g_common.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+  ],
+  "WC218-R202": [
+   "src/digital-marketing-agent/digital_marketing/skill_instagram.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_4.py"
+  ],
+  "WC218-R203": [
+   "src/digital-marketing-agent/digital_marketing/skill_facebook.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+  ],
+  "WC218-R217": [
+   "src/digital-marketing-agent/digital_marketing/skill_facebook.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5g_common.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_5.py"
+  ],
+  "WC218-R218": [
+   "src/digital-marketing-agent/digital_marketing/skill_wave5d_common.py",
+   "src/digital-marketing-agent/digital_marketing/skill_website.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+  ],
+  "WC218-R232": [
+   "src/digital-marketing-agent/digital_marketing/skill_wave5d_common.py",
+   "src/digital-marketing-agent/digital_marketing/skill_website.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_p7.py"
+  ],
+  "WC218-R233": [
+   "src/digital-marketing-agent/digital_marketing/skill_paid_media.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5g_common.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+  ],
+  "WC218-R247": [
+   "src/digital-marketing-agent/digital_marketing/skill_paid_media.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5g_common.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11.py"
+  ],
+  "WC218-R248": [
+   "src/digital-marketing-agent/digital_marketing/skill_audience_match.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5h_common.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+  ],
+  "WC218-R261": [
+   "src/digital-marketing-agent/digital_marketing/skill_audience_match.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11b.py"
+  ],
+  "WC218-R262": [
+   "src/digital-marketing-agent/digital_marketing/skill_creative_optimisation.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+  ],
+  "WC218-R275": [
+   "src/digital-marketing-agent/digital_marketing/skill_creative_optimisation.py",
+   "src/digital-marketing-agent/tests/test_wave5_skill_11c.py"
+  ],
+  "WC218-R276": [
+   "src/digital-marketing-agent/digital_marketing/skill_campaign_manager.py",
+   "src/digital-marketing-agent/tests/test_skill_cmp.py"
+  ],
+  "WC218-R290": [
+   "src/digital-marketing-agent/digital_marketing/skill_campaign_manager.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave5h_common.py",
+   "src/digital-marketing-agent/tests/test_skill_cmp.py"
   ]
  }
 }

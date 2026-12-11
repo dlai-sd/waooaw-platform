@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CHANGE_PACKAGE: payload of a FINDING proposal of skill WEBSITE_DEVELOPMENT. The exact before and after of one approved change, reversible, for the owner or her editor to apply by hand; no website executor exists, so dispatch is manual.",
+  "type": "object",
+  "required": [
+    "type", "state", "itemId", "target", "before", "after", "afterProvenance", "proposedValueDigest", "reversible", "rollback",
+    "evidence", "needsExecutor", "needs", "dispatchState", "policy", "policyVerdictId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CHANGE_PACKAGE" },
+    "state": { "const": "PACKAGE" },
+    "itemId": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "target": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "before": {
+      "type": "object",
+      "required": ["text", "evidenceId"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 500 }, "evidenceId": { "type": "string", "minLength": 1 } }
+    },
+    "after": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "afterProvenance": { "const": "INFERRED" },
+    "proposedValueDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "reversible": { "const": true },
+    "rollback": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "needsExecutor": { "const": "website" },
+    "needs": { "const": "website executor" },
+    "dispatchState": { "const": "MANUAL_DELIVERY_REQUIRED" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "policy": {
+      "type": "object",
+      "required": ["kind", "verdict", "ruleSetVersion", "verdictId"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string" },
+        "verdict": { "const": "ALLOW" },
+        "ruleSetVersion": { "type": "string" },
+        "verdictId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "policyVerdictId": { "type": "string", "minLength": 1 }
+  }
+}

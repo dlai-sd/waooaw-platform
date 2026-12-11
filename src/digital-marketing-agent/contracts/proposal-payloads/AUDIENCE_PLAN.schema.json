@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AUDIENCE_PLAN: payload of a FINDING proposal of skill FIRST_PARTY_AUDIENCE_ACTIVATION (one audience test by segment reference; never executable, no identifier, no list data, no money figure)",
+  "type": "object",
+  "required": ["type", "state", "segmentRef", "audienceBasis", "capShare", "expectedRange", "evidence", "limitations", "needsExecutor", "modelUsed", "counselStatus", "counselDefault"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AUDIENCE_PLAN" },
+    "state": { "const": "PLAN" },
+    "segmentRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "audienceBasis": {
+      "type": "object",
+      "required": ["provenance", "evidenceIds"],
+      "additionalProperties": false,
+      "properties": {
+        "provenance": { "const": "INFERRED" },
+        "evidenceIds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "capShare": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1 },
+    "expectedRange": {
+      "type": ["object", "null"],
+      "required": ["low", "high", "unit", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "basis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "needsExecutor": { "const": "audience upload" },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "scenario": "Skill 10 week 1: the site audit and the public listing are read, no search source exists; the plan is audit-based, the keyword set is inferred from the owner's services, and searches, rankings and the local pack are stated as not observable",
+  "skillId": "SEARCH_DISCOVERABILITY",
+  "operation": "BUILD_LOCAL_SEO_PLAN",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example", "placeRef": "place_rupali" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_website_access", "key": "website_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_google_access", "key": "google_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_services", "key": "services", "value": "bridal makeup and party makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [
+          { "key": "title_tag", "value": "Home", "evidence": "site:rupali.example#title_tag" },
+          { "key": "coverage_score", "value": 40, "evidence": "site:rupali.example#coverage_score" }
+        ]
+      }
+    },
+    "observe.read:google.place_public": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:00:00Z",
+        "facts": [{ "key": "review_count", "value": 18, "evidence": "places:place_rupali#review_count" }]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "keywordSet": {
+            "words": ["bridal makeup artist", "party makeup"],
+            "neighbourhoods": ["Koregaon Park", "Baner"],
+            "evidenceIds": ["fact_services"]
+          },
+          "items": [
+            {
+              "target": "home_title",
+              "action": "fix_title",
+              "before": { "text": "Home", "evidenceId": "site:rupali.example#title_tag" },
+              "after": "Rupali Studio: bridal and party makeup in Pune",
+              "evidenceIds": ["fact_services"],
+              "prediction": {
+                "metric": "site_coverage_score",
+                "low": 45,
+                "high": 55,
+                "unit": "score",
+                "confidence": "low",
+                "horizonDays": 28,
+                "basisIds": ["site:rupali.example#coverage_score"]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

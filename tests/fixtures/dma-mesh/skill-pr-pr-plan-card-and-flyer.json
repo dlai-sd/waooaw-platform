@@ -1,0 +1,40 @@
+{
+  "scenario": "Day 1: the kit and the approved offer are read; a visiting card and a flyer are proposed with a code word each and quantities only where the owner gave them (SK-PR-R014)",
+  "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+  "operation": "PROPOSE_PRINT_PLAN",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "brand_style", "key": "style", "value": "style_anchor_v2", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "approved_offers": [
+          { "id": "offer_1", "key": "offer", "text": "Free eyebrow shaping with a bridal trial", "provenance": "OWNER_SAID", "observedAt": "2026-12-03" }
+        ],
+        "facts": [
+          { "id": "fact_qty1", "key": "print_quantity", "value": 200, "provenance": "OWNER_SAID", "observedAt": "2026-12-04" }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "pieces": [
+            { "type": "visiting_card", "placement": "counter", "codeWord": "GLOW", "quantityRef": "fact_qty1" },
+            { "type": "flyer", "placement": "society_notice_board", "codeWord": "BRIDE" }
+          ],
+          "offerRef": "offer_1",
+          "evidenceIds": ["offer_1", "fact_qty1"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "offer_terms@1" } }
+  }
+}

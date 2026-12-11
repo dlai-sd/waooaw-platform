@@ -1,0 +1,58 @@
+{
+  "ruleSet": "media.print_presets",
+  "version": "1.0.0",
+  "basis": "BA batch 2 section 8.1; the sources disagree on the card size, so the owner's printer decides and the owner confirms the size before any file is made. No Indian standards-body page was read.",
+  "printExportRouteBuilt": false,
+  "products": {
+    "visiting_card": {
+      "unit": "mm",
+      "default": "88.9x50.8",
+      "bleedMm": 3,
+      "safeZoneMm": [3, 4],
+      "dpi": 300,
+      "colour": "CMYK",
+      "format": "PDF",
+      "fonts": "outlined",
+      "sizes": {
+        "88.9x50.8": [88.9, 50.8],
+        "90x54": [90, 54],
+        "88x55": [88, 55]
+      }
+    },
+    "flyer": {
+      "unit": "mm",
+      "default": "A5",
+      "bleedMm": 3,
+      "safeZoneMm": [4, 4],
+      "dpi": 300,
+      "colour": "CMYK",
+      "format": "PDF",
+      "fonts": "outlined",
+      "sizes": {
+        "A5": [148, 210],
+        "A4": [210, 297],
+        "A6": [105, 148],
+        "DL": [99, 210]
+      }
+    },
+    "banner": {
+      "unit": "ft",
+      "default": null,
+      "bleedMm": null,
+      "printerMargin": "printer_specific",
+      "ppi": [72, 100],
+      "colour": "RGB",
+      "format": "PDF",
+      "sizes": {
+        "3x2": [3, 2],
+        "4x3": [4, 3],
+        "6x3": [6, 3],
+        "8x4": [8, 4],
+        "10x5": [10, 5],
+        "2x3": [2, 3],
+        "3x6": [3, 6],
+        "4x6": [4, 6]
+      }
+    }
+  }
+}

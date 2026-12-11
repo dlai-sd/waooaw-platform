@@ -1,0 +1,27 @@
+{
+  "scenario": "SP week 2: the ledger holds no result events; one finding says the reel's result cannot be seen yet, no lesson, no claim of improvement",
+  "skillId": "SCREENPLAY_AND_NARRATION",
+  "operation": "REVIEW_SCRIPT_RESULTS",
+  "payload": { "domain": "beauty_artist", "language": "mr" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "goals": [],
+        "facts": [{ "id": "fact_reel", "key": "reel", "value": "posted one reel", "provenance": "OWNER_SAID", "observedAt": "2026-12-14" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": { "title": "The hook held attention", "body": "People watched to the end.", "evidenceIds": ["fact_reel"] },
+          "lessons": [{ "text": "Keep the hook.", "hypothesis": "A short hook holds", "outcome": "Watch-through rose", "reconciliationId": "rec_unknown" }]
+        }
+      }
+    }
+  }
+}

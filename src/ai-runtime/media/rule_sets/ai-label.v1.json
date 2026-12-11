@@ -1,0 +1,15 @@
+{
+  "ruleSet": "ai.label",
+  "version": "1.0.0",
+  "basis": "FD-19 stricter reading until counsel advises",
+  "metadataAlways": true,
+  "producer": "WAOOAW",
+  "visible": {
+    "kinds": ["clip", "avatar", "voice"],
+    "whenPersonLike": true,
+    "ownerCanRemove": false
+  },
+  "wording": "AI-generated",
+  "placement": "bottom_right",
+  "wordingStatus": "PLACEHOLDER_FOUNDER_DECISION_14_4"
+}

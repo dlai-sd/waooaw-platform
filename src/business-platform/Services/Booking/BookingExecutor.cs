@@ -200,7 +200,8 @@ public sealed class BookingExecutor(
                 hold.ContactRef,
                 hold.HoldId,
                 null,
-                null
+                null,
+                request.ArtifactDigest
             ),
             ct
         );
@@ -435,7 +436,8 @@ public sealed class BookingExecutor(
                 attached.ContactRef,
                 attached.HoldId,
                 link.LinkRef,
-                link.ExpiresAt
+                link.ExpiresAt,
+                request.ArtifactDigest
             ),
             ct
         );

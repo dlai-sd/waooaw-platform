@@ -1,0 +1,42 @@
+{
+  "scenario": "Skill 10 week 2: the first page text is drafted from the owner's confirmed facts; every sentence cites fact ids and the claims check allows the text",
+  "skillId": "SEARCH_DISCOVERABILITY",
+  "operation": "DRAFT_LOCAL_CONTENT",
+  "payload": { "language": "en", "domain": "beauty artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_website_access", "key": "website_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_google_access", "key": "google_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_services", "key": "services", "value": "bridal makeup and party makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_area", "key": "target_areas", "value": "Koregaon Park and Baner", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "drafts": [
+            {
+              "page": "home",
+              "element": "description",
+              "sentences": [
+                { "text": "Rupali Studio offers bridal makeup and party makeup.", "factIds": ["fact_services"] },
+                { "text": "We work with clients in Koregaon Park and Baner.", "factIds": ["fact_area"] }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "rules-1" } }
+  }
+}

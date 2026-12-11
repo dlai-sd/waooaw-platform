@@ -1,0 +1,57 @@
+{
+  "scenario": "Skill 12 month 1: the site audit shows the call button below the fold; one reversible best-practice change is offered, labelled directional and not tested, with its range placed before it; no visitor path or rate is stated",
+  "skillId": "CONVERSION_OPTIMISATION",
+  "operation": "ASSESS_CONVERSION_PATH",
+  "payload": { "language": "en", "domain": "beauty artist", "siteRef": "https://rupali.example" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_edit_access", "key": "website_edit_access", "value": "yes", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_weekly", "key": "weekly_enquiries", "value": 4, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "observe.read:site.audit": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "observedAt": "2026-12-10T08:01:00Z",
+        "facts": [{ "key": "call_button", "value": "below the fold on mobile", "evidence": "site:rupali.example#call_button" }]
+      }
+    },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "changes": [
+            {
+              "element": "call_button",
+              "target": "home_call_button",
+              "before": { "text": "The call button sits below the fold on mobile", "evidenceId": "site:rupali.example#call_button" },
+              "after": "Put the call button at the top of the home page on mobile",
+              "rollback": "Move the call button back below the fold",
+              "rank": 1,
+              "evidenceIds": ["site:rupali.example#call_button"],
+              "prediction": {
+                "metric": "click_to_call_reported",
+                "low": 1,
+                "high": 3,
+                "unit": "calls",
+                "confidence": "low",
+                "horizonDays": 28,
+                "basisIds": ["fact_weekly"]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

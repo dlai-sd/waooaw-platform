@@ -1,0 +1,7 @@
+{
+  "scenario": "Month 2: a customer's story is asked for with no consent reference in the payload; the result is not ready and one question asks for the consent (SK-P6-R007)",
+  "skillId": "CREATOR_UGC_AND_REFERRAL",
+  "operation": "PROPOSE_CONSENTED_STORY",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10", "piece": { "pieceRef": "piece_story_1" } },
+  "toolResults": {}
+}

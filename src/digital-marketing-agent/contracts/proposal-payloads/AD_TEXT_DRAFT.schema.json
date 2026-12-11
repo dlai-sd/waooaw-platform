@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AD_TEXT_DRAFT: payload of a CONTENT proposal of skill PAID_MEDIA_MANAGEMENT (the exact ad words after a policy verdict, with the who-pays disclosure and the counsel marker; never executable until the ad executor exists)",
+  "type": "object",
+  "required": [
+    "type", "state", "executable", "needs", "needsExecutor", "renderingDigest", "disclosure", "policyVerdict", "evidence", "limitations",
+    "standingRuleEligible", "ownerActs", "counselStatus", "counselDefault"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AD_TEXT_DRAFT" },
+    "state": { "const": "READY_FOR_REVIEW" },
+    "executable": { "const": false },
+    "needs": { "const": "ads executor" },
+    "needsExecutor": { "const": "ads" },
+    "renderingDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "disclosure": {
+      "type": "object",
+      "required": ["line", "language"],
+      "additionalProperties": false,
+      "properties": { "line": { "const": "disclosure.paid_by_business" }, "language": { "type": "string" } }
+    },
+    "policyVerdictId": { "type": ["string", "null"], "maxLength": 80 },
+    "policyVerdict": {
+      "type": "object",
+      "required": ["verdict", "ruleSetVersion"],
+      "additionalProperties": false,
+      "properties": { "verdict": { "const": "ALLOW" }, "ruleSetVersion": { "type": "string" } }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "standingRuleEligible": { "const": false },
+    "ownerActs": { "const": ["APPROVAL", "SCOPE_CONFIRMATION"] },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

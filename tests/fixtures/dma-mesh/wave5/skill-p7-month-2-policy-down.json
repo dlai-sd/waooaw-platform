@@ -1,0 +1,44 @@
+{
+  "scenario": "Skill P7 month 2: the words of a landing page are drafted but the policy service is down; no page text is proposed and a finding without text takes its place",
+  "skillId": "WEBSITE_DEVELOPMENT",
+  "operation": "PROPOSE_LANDING_PAGE",
+  "payload": { "language": "en", "domain": "beauty artist", "campaignRef": "bridal-season" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_domain", "key": "domain_hosting_control", "value": "owner holds both", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_enquiries", "key": "site_enquiries_weekly", "value": 3, "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "profile": [],
+        "brand": [{ "id": "brand_tone", "key": "tone", "value": "warm", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }],
+        "approved_offers": [{ "id": "offer_trial", "key": "offer", "value": "trial session with a bridal booking", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "page": {
+            "page": "landing",
+            "sentences": [{ "text": "Book your bridal makeup and get a trial session with it.", "factIds": ["offer_trial"] }]
+          },
+          "prediction": {
+            "metric": "site_enquiries_reported",
+            "low": 3,
+            "high": 6,
+            "unit": "enquiries",
+            "confidence": "low",
+            "horizonDays": 30,
+            "basisIds": ["fact_enquiries"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "HOLD_SYSTEM", "code": "policy_service_unavailable", "systemHold": true } }
+  }
+}

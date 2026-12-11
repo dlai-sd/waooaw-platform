@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CONVERSION_FINDING: payload of a FINDING proposal of skill CONVERSION_OPTIMISATION. A reversible best-practice change (before from a site audit fact, a rollback), labelled directional and not tested; or the refusal to test (NO_TEST_NOT_ENOUGH_TRAFFIC) with the sample the owner's own figures require.",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CONVERSION_FINDING" },
+    "state": { "enum": ["CHANGE", "NO_TEST", "NOT_ENOUGH_DATA", "POLICY_UNAVAILABLE"] },
+    "element": { "enum": ["contact_path", "call_button", "headline", "button_text", "form_length", "layout", "page_speed", "mobile_layout"] },
+    "target": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "before": {
+      "type": "object",
+      "required": ["text", "evidenceId"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 300 }, "evidenceId": { "type": "string", "minLength": 1 } }
+    },
+    "after": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "reversible": { "const": true },
+    "rollback": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "evidenceLevel": { "enum": ["DIRECTIONAL_NOT_TESTED", "TEST_CANDIDATE"] },
+    "rank": { "type": "integer", "minimum": 1 },
+    "changeCount": { "const": 1 },
+    "hypothesis": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "requiredPerVariant": { "type": ["integer", "null"], "minimum": 1 },
+    "forecastVisits": { "type": ["integer", "null"], "minimum": 0 },
+    "code": { "const": "NO_TEST_NOT_ENOUGH_TRAFFIC" },
+    "reason": { "enum": ["", "baseline_unknown", "lift_unknown", "figures_invalid", "forecast_short"] },
+    "expectedRange": {
+      "type": "object",
+      "required": ["metric", "low", "high", "unit", "horizonDays", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "metric": { "type": "string" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "unit": { "type": "string" },
+        "horizonDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "confidence": { "enum": ["low", "medium", "high"] }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "approval": { "const": "OWNER_APPROVAL_REQUIRED" },
+    "applyBy": { "const": "OWNER_BY_HAND" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "CHANGE" } }, "required": ["state"] },
+      "then": {
+        "required": ["element", "target", "before", "after", "reversible", "rollback", "evidenceLevel", "evidence", "approval", "applyBy"],
+        "properties": { "evidence": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "NO_TEST" } }, "required": ["state"] },
+      "then": { "required": ["code", "requiredPerVariant", "forecastVisits"] }
+    }
+  ]
+}

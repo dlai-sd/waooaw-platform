@@ -1,0 +1,19 @@
+{
+  "scenario": "Runner plan: the owner asks for a short clip; the platform says the vendor is not enabled and the image is offered instead (SK-8-R009)",
+  "skillId": "VISUAL_AND_VIDEO_CONTENT",
+  "operation": "PROPOSE_MEDIA_BRIEF",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "itemRef": "item_week2_post1",
+    "request": { "kind": "clip", "count": 1 },
+    "approved": {
+      "sketch": { "artifactId": "22222222-2222-4222-8222-222222222222", "digest": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2" },
+      "preview": { "artifactId": "33333333-3333-4333-8333-333333333333", "digest": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3" }
+    }
+  },
+  "toolResults": {
+    "media.estimate": { "status": "ERROR", "errorCode": "vendor_not_enabled", "data": {} }
+  }
+}

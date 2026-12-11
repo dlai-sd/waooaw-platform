@@ -1,0 +1,21 @@
+{
+  "scenario": "Month 1: the owner tells how many pieces were redeemed; the ledger holds too little, so the count is shown as hers and no lesson is recorded (SK-PR-R006)",
+  "skillId": "PRINT_AND_OFFLINE_COLLATERAL",
+  "operation": "REVIEW_PRINT_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2027-01-10" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "brand": [
+          { "id": "brand_palette", "key": "palette", "value": "warm gold and cream", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "goals": [],
+        "facts": [{ "id": "fact_redeemed", "key": "redemption_count", "value": 7, "provenance": "OWNER_SAID", "observedAt": "2027-01-08" }]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

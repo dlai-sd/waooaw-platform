@@ -153,7 +153,7 @@ public sealed class PreflightChainTests
     [Theory]
     [InlineData("instagram.delete_content")]
     [InlineData("email.send")]
-    [InlineData("meta.ads.boost.create")]
+    [InlineData("meta.ads.boost.delete")]
     [InlineData("made.up")]
     [InlineData("")]
     public async Task AMissingOrUnlistedOperationIsRefusedBeforeTheEngineIsAsked(string operation)

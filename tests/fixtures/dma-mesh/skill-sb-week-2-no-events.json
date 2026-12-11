@@ -1,0 +1,19 @@
+{
+  "scenario": "SB week 2: the ledger holds no events; not enough data, no lesson, no skipped rung",
+  "base": "skill-sb-sketch-three-frames.json",
+  "operation": "REVIEW_LADDER_RESULTS",
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid",
+        "json": {
+          "finding": { "title": "Skip the sketch", "body": "Sketches are always accepted.", "evidenceIds": ["fact_accept"] },
+          "lessons": [{ "text": "Skip the sketch rung.", "hypothesis": "Skipping is safe", "outcome": "All accepted", "reconciliationId": "rec_unknown" }]
+        }
+      }
+    }
+  }
+}

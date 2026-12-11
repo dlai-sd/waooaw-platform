@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI_ANSWER_FINDING: payload of a FINDING proposal of skill GENERATIVE_ENGINE_OPTIMISATION. A fact the site or listing lacks or states two ways, backed by an OWNER_SAID or OBSERVED fact; never a count of mentions.",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "AI_ANSWER_FINDING" },
+    "state": { "enum": ["FACT_GAP", "POLICY_UNAVAILABLE"] },
+    "fact": { "type": "string", "pattern": "^[a-z][a-z_]{2,40}$" },
+    "status": { "enum": ["missing", "inconsistent"] },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "FACT_GAP" } }, "required": ["state"] },
+      "then": { "required": ["fact", "status", "evidence"], "properties": { "evidence": { "minItems": 1 } } }
+    }
+  ]
+}

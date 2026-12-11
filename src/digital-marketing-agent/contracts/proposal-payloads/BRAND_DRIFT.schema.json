@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BRAND_DRIFT: payload of a FINDING proposal of skill BRAND_IDENTITY_KIT (text drift, not enough data, not available, the owner's own on-brand answer); never an independent result",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "BRAND_DRIFT" },
+    "state": { "enum": ["DRIFT", "NOT_ENOUGH_DATA", "NOT_AVAILABLE", "OWNER_ANSWER", "THIN_EVIDENCE", "RESULTS", "EXPERIMENT"] },
+    "proposalId": { "type": "string", "minLength": 1 },
+    "rules": { "type": "array", "items": { "enum": ["colour_off_kit", "word_avoided"] } },
+    "basis": { "const": "TEXT_ONLY" },
+    "kitRef": { "type": "string", "minLength": 1 },
+    "answer": { "enum": ["yes", "partly", "no"] },
+    "provenance": { "const": "OWNER_SAID" },
+    "independent": { "const": false },
+    "reconcilesPrediction": { "const": false },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

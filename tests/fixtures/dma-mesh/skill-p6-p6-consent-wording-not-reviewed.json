@@ -1,0 +1,29 @@
+{
+  "scenario": "Month 1: plain words that ask a customer for written consent are drafted for the owner's adviser; they are marked not reviewed and not usable (SK-P6-R003)",
+  "skillId": "CREATOR_UGC_AND_REFERRAL",
+  "operation": "DRAFT_CONSENT_WORDING",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10", "channel": "whatsapp" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_ask1", "key": "asks_regulars", "value": "I ask regulars to tag the salon", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "text": "May we share your words about your visit in our posts? Please say yes in writing for this one post; you can take it back any time.",
+          "evidenceIds": ["fact_ask1"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "claims_domain@1" } }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PRINT_FINDING: payload of a FINDING proposal of skill PRINT_AND_OFFLINE_COLLATERAL (a design held for the owner, not enough data, results, one experiment, the owner's own count)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PRINT_FINDING" },
+    "state": { "enum": ["HELD_FOR_OWNER", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT", "OWNER_COUNT"] },
+    "pieceRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "count": { "type": "number", "minimum": 0 },
+    "source": { "const": "OWNER_SAID" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

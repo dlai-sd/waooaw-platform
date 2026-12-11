@@ -1,0 +1,28 @@
+{
+  "scenario": "Day 1 and 2: the Page is connected and nothing on it is readable, so every field is marked not read, one question is asked and no model is called (SK-5-R013)",
+  "skillId": "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+  "operation": "CHECK_FACEBOOK_PAGE",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "FACEBOOK", "relationshipId": "rel_demo_1" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [
+          { "id": "profile_business", "key": "business", "state": "CONFIRMED", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }
+        ],
+        "facts": [],
+        "connections": [
+          {
+            "id": "conn_facebook",
+            "connector": "facebook",
+            "status": "CONNECTED",
+            "health": "OK",
+            "scopes": ["pages_manage_posts"],
+            "provenance": "OBSERVED",
+            "observedAt": "2026-12-09"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FINAL_RELEASE_REQUEST: payload of a CONTENT proposal naming the approved script, sketch and preview and the tool answers for skill 8 to render the final; this skill never renders it",
+  "type": "object",
+  "required": [
+    "type", "previewRef", "sketchRef", "scriptRef", "estimateRef", "checkVerdictRef", "approvedArtifactIds", "needsOwnerYes", "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "FINAL_RELEASE_REQUEST" },
+    "previewRef": { "type": "string", "minLength": 1 },
+    "sketchRef": { "type": ["string", "null"] },
+    "scriptRef": { "type": "string", "minLength": 1 },
+    "estimateRef": { "type": "string", "minLength": 1 },
+    "checkVerdictRef": { "type": "string", "minLength": 1 },
+    "approvedArtifactIds": {
+      "type": "object",
+      "required": ["preview", "sketch"],
+      "additionalProperties": false,
+      "properties": { "preview": { "type": "string", "minLength": 1 }, "sketch": { "type": ["string", "null"] } }
+    },
+    "needsOwnerYes": { "type": "boolean" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

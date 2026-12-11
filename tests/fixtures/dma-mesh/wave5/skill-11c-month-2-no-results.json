@@ -1,0 +1,12 @@
+{
+  "scenario": "Month 2: no creative-level result exists; the ledger is thin so the skill says not enough data, names no winner and records no lesson (SK-11C-R007)",
+  "skillId": "ADVANCED_CREATIVE_OPTIMIZATION",
+  "operation": "REVIEW_CREATIVE_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "channel": "facebook" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "goals": [], "connections": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

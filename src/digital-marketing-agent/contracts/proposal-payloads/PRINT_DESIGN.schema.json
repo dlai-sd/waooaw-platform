@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PRINT_DESIGN: payload of a CONTENT proposal of skill PRINT_AND_OFFLINE_COLLATERAL (one piece at one rung with a digest of its own; handles only; the size is copied from the print presets and was confirmed by the owner)",
+  "type": "object",
+  "required": ["type", "pieceRef", "rung", "copy", "codeWord", "size", "contentDigest", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PRINT_DESIGN" },
+    "pieceRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "rung": { "enum": ["sketch", "preview", "final"] },
+    "copy": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "codeWord": { "type": "string", "pattern": "^[A-Z0-9]{3,12}$" },
+    "size": {
+      "type": "object",
+      "required": ["sizeId", "unit", "dimensions", "ruleSetVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "sizeId": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string" },
+        "dimensions": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+        "ruleSetVersion": { "type": "string" },
+        "bleedMm": { "type": "number" }
+      }
+    },
+    "contentDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "layout": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" } },
+    "assetId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "labelState": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "aiGenerated": { "const": true },
+    "format": {
+      "type": "object",
+      "required": ["kind", "width", "height"],
+      "additionalProperties": false,
+      "properties": { "kind": { "const": "image" }, "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } }
+    },
+    "provenance": { "const": "INFERRED" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "const": "OBSERVED" },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

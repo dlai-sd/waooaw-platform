@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SOCIAL_FINDING: payload of a FINDING proposal of skill SOCIAL_CONTENT_CREATION_AND_PUBLISHING (readiness, Page gaps, what was withheld, thin evidence, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "SOCIAL_FINDING" },
+    "state": {
+      "enum": ["READINESS", "PAGE_GAPS", "WITHHELD", "THIN_EVIDENCE", "POLICY_UNAVAILABLE", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"]
+    },
+    "channel": { "enum": ["INSTAGRAM", "FACEBOOK"] },
+    "missing": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["field", "evidence"],
+            "additionalProperties": false,
+            "properties": { "field": { "type": "string" }, "evidence": { "$ref": "#/$defs/evidence" } }
+          }
+        ]
+      }
+    },
+    "notRead": { "type": "array", "items": { "type": "string" } },
+    "withheld": { "type": "array", "items": { "type": "string" } },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

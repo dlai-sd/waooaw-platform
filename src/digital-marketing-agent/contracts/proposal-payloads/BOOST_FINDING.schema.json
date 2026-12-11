@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BOOST_FINDING: payload of a FINDING proposal of skill PAID_MEDIA_MANAGEMENT (what was withheld, not enough data, results, one experiment, a discretionary recommendation that is its own successor approval)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "BOOST_FINDING" },
+    "state": {
+      "enum": [
+        "WITHHELD", "THIN_EVIDENCE", "POLICY_UNAVAILABLE", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT", "PAUSE_RECOMMENDATION",
+        "ADJUST_RECOMMENDATION"
+      ]
+    },
+    "withheld": { "type": "array", "items": { "type": "string" } },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "successorVersion": { "const": true },
+    "standingRuleEligible": { "const": false },
+    "ownerActs": { "const": ["APPROVAL", "SCOPE_CONFIRMATION"] },
+    "needsExecutor": { "const": "ads" },
+    "needs": { "const": "ads executor" },
+    "change": {
+      "type": "object",
+      "required": ["capShare"],
+      "additionalProperties": false,
+      "properties": { "capShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } }
+    },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

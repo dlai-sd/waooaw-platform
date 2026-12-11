@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PREVIEW: payload of a CONTENT proposal, one small keyframe image per scene at the preview rung, handles only; narration is not available while the voice kind is not enabled (skill STORYBOARD_AND_PREVIEW)",
+  "type": "object",
+  "required": ["type", "sketchRef", "scriptRef", "keyframes", "roundNumber", "estimateRef", "narration", "checkState", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "PREVIEW" },
+    "sketchRef": { "type": ["string", "null"] },
+    "scriptRef": { "type": "string", "minLength": 1 },
+    "keyframes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["scene", "assetId", "digest"],
+        "additionalProperties": false,
+        "properties": {
+          "scene": { "type": "integer", "minimum": 1 },
+          "assetId": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "digest": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "roundNumber": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "estimateRef": { "type": "string", "minLength": 1 },
+    "narration": { "const": "not available" },
+    "checkState": { "enum": ["PASS", "NOT_CHECKED"] },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "jobRef": { "type": "string", "minLength": 1 }
+  }
+}

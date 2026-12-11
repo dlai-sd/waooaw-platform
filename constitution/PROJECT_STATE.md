@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-11 (repository state through PR #723 merged as febc8ea077; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-11 (repository state through PR #724 merged as 5ced48771a; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -87,14 +87,29 @@ Both rows are also shown on the public working paper `strategy/dma-brainstorm/de
 WC-216 left unwired (stop barrier, item-facts read, owner-notice declarer) are wired in WC-217, story 1, because the publish pipeline needs
 them; until then a dispatch fails closed and reports a slip rather than publishing.
 
-IN REVIEW (2026-12-11): WC-217 Publishing hands (Founder-authorized for this session only), pull request from branch
-`ib/217/publishing-hands-and-skills`: the publish pipeline (pack G), the Google profile and the booking and payment executors (against
-fakes), the scheduler wiring, and ten skills (21, 9, P1, 20, P4, 19, 2, 6, P8, AVL). Every switch defaults off; no live Google token,
-payment or publish. Ledger: 200 rows, 192 PASS, 3 PLANNED (R025 the Constitutional Engine half, R042 the digest-only trace table and
-purge, R140 the multi-location row-security test) and 5 BLOCKED (R156, R171, R184, R197 on Founder gates and later contracts, R200
-the Demo wave exit). Founder gates still open for this contract: Google custody keep-or-exit, the booking merchant account and
-Razorpay live keys, Meta App Review, Google verification, and a named pilot owner. The scheduler's stop barrier, item-facts read and
-owner-notice declarer are wired; the run context of a scheduled run is kept in memory only.
+DELIVERED (2026-12-11): WC-217 Publishing hands merged (PR #724, 5ced4877): the publish pipeline (pack G), the Google profile and the
+booking and payment executors (against fakes), the scheduler wiring, and ten skills (21, 9, P1, 20, P4, 19, 2, 6, P8, AVL). Every
+switch defaults off; no live Google token, payment or publish. Ledger: 200 rows, 192 PASS, 3 PLANNED (R025 the Constitutional Engine
+half, R042 the digest-only trace table and purge, R140 the multi-location row-security test) and 5 BLOCKED (R156, R171, R184, R197 on
+Founder gates and later contracts, R200 the Demo wave exit). Founder gates still open: Google custody keep-or-exit, the booking
+merchant account and Razorpay live keys, Meta App Review, Google verification, and a named pilot owner.
+
+| Open after WC-217 | Plain words | What happens | Founder needed? |
+|---|---|---|---|
+| Run context kept in memory | After a scheduler restart a waiting post forgets its details and the stop barrier refuses to publish until told again | Fixed in WC-218: the platform hands the details back on request | No |
+| Fail-closed default helpers | Several helpers (Google owner approvals, booking prices, owner notices, the booking message queue) are safe placeholders that say "no" | Real helpers written in WC-218 on top of what exists | No to build; yes to switch anything on |
+| A payment never auto-confirms a booking | A paid booking waits for the owner's two approvals | Request raised to the Enterprise Architect (`dma-mesh-it-expert-ea-request-auto-confirm-2026-12-11.md`: keep the rule, one-tap from the digest, or a pre-granted automatic confirmation); until answered the owner confirms every booking. Recorded on the public working paper (`delivery-path.html`, section 7) | Yes (decision, with the Enterprise Architect) |
+
+IN REVIEW (2026-12-11): WC-218 Pictures, Instagram, ads and the seventeen skills (Founder-authorized for this session only), pull request
+from branch `ib/218/pictures-ads-and-skills`: the picture gateway with safety scan and labels, the asset store and Content Safety resource
+(Terraform code only, nothing applied), Instagram specifics with a real asset serving route, the paid advertising and boost executor
+(against fakes), sixteen skills, and the two WC-217 fixes: a scheduled run's context is now fetched from the platform on demand (no longer
+lost on restart), and the fail-closed helpers (Google owner approvals, approved booking terms, payment readiness, booking notice queue,
+owner notices) have real implementations that still refuse when their source or switch is absent. A payment still never confirms a
+booking. Every switch defaults off; no image vendor, scanner, ad account or spend exists. Ledger: 291 rows, 286 PASS, 1 PLANNED (R230,
+the website executor) and 4 BLOCKED (R251 audience executor, R265 rotation of a running ad, R287 campaign run, R291 Demo exit). Founder
+gates open for this contract: the image vendor and asset spend, counsel before any campaign or boost step, the boost wallet model, the
+website hosting model, and Meta App Review. Open decision: the auto-confirm request to the Enterprise Architect (see above).
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp
