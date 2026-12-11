@@ -804,8 +804,8 @@ def test_publication_settings_are_off_or_empty_in_the_module_and_absent_from_eve
         "GbpExecutor__Enabled",
         "BookingExecutor__Enabled",
         "Google__CustodyDecided",
-        "Sandbox__GoogleProfileAllowList",
-        "Sandbox__PaymentAllowList",
+        "Sandbox__AllowGoogleProfile",
+        "Sandbox__AllowPayment",
     ):
         assert re.search(rf"^\s+{variable}\s+= ", text, re.M), variable
     for environment in ("demo", "uat", "prod"):

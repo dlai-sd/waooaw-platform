@@ -244,12 +244,12 @@ locals {
         Scheduler__Enabled = tostring(var.feature_settings.dma_scheduler_enabled)
         # WC-217: the publish pipeline, the two executors, the Google custody decision and the per-family sandbox allow-lists. Off or empty
         # means off; no live Google token while Google__CustodyDecided is false.
-        Publication__Enabled            = tostring(var.feature_settings.dma_publication_enabled)
-        GbpExecutor__Enabled            = tostring(var.feature_settings.dma_gbp_executor_enabled)
-        BookingExecutor__Enabled        = tostring(var.feature_settings.dma_booking_executor_enabled)
-        Google__CustodyDecided          = tostring(var.feature_settings.dma_google_custody_decided)
-        Sandbox__GoogleProfileAllowList = jsonencode(var.feature_settings.sandbox_allow_google_profile)
-        Sandbox__PaymentAllowList       = jsonencode(var.feature_settings.sandbox_allow_payment)
+        Publication__Enabled        = tostring(var.feature_settings.dma_publication_enabled)
+        GbpExecutor__Enabled        = tostring(var.feature_settings.dma_gbp_executor_enabled)
+        BookingExecutor__Enabled    = tostring(var.feature_settings.dma_booking_executor_enabled)
+        Google__CustodyDecided      = tostring(var.feature_settings.dma_google_custody_decided)
+        Sandbox__AllowGoogleProfile = join(",", var.feature_settings.sandbox_allow_google_profile)
+        Sandbox__AllowPayment       = join(",", var.feature_settings.sandbox_allow_payment)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(
