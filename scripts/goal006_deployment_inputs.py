@@ -120,6 +120,10 @@ class PatternString:
 # authorizes a value for an environment in a pull request (settings policy S5 and S8).
 DMA_OBSERVATION_SOURCES = ("youtube.public", "instagram.connected_media", "google.place_public", "site.audit")
 DMA_LANGUAGES = ("en-IN", "hi-IN", "mr-IN")
+DMA_BOOST_WALLET_MODELS = ("UNDECIDED", "PREPAID_BOOST_WALLET", "OWNER_DIRECT_TO_META")
+DMA_WEBSITE_HOSTING_MODELS = ("UNDECIDED", "WAOOAW_HOSTED_STATIC", "OWNER_DOMAIN_STATIC", "OWNER_BUILDER_HANDOFF")
+DMA_MEDIA_IMAGE_VENDORS = ("NONE", "GEMINI_IMAGE")
+DMA_ADS_MODES = ("TEST", "LIVE")
 DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_tool_loop_skills": PatternList(r"[A-Z][A-Z0-9_]{2,63}", 50),
     "dma_skill_completion_enabled": bool,
@@ -157,9 +161,21 @@ DMA_FEATURE_SETTING_TYPES: dict[str, Any] = {
     "dma_gbp_executor_enabled": bool,
     "dma_booking_executor_enabled": bool,
     "dma_google_custody_decided": bool,
-    # WC-218 (package C, WC218-R054): the paid advertising executor. Off by default; the ads mode, the live start and the safe-direction
-    # pause are not settings here (they wait for the Founder's gates), and no spend runs while this is off.
+    # WC-218 (package C, WC218-R054): the paid advertising executor. Off by default; no spend runs while this is off. The mode, the live start
+    # and the safe-direction pause arrive below (WC-219), each absent or off until the Founder's gates are met.
     "dma_ads_executor_enabled": bool,
+    # WC-219 (package W2): the settings WC-218 read in code but never plumbed, the two executors of WC-219, the three closed models and
+    # the image vendor. Absent means off or refuse; UNDECIDED and NONE refuse before any spend or call. Recommended choices
+    # (PREPAID_BOOST_WALLET, WAOOAW_HOSTED_STATIC, GEMINI_IMAGE) are shown to the Founder and never applied automatically.
+    "dma_email_executor_enabled": bool,
+    "dma_messaging_executor_enabled": bool,
+    "dma_boost_wallet_model": DMA_BOOST_WALLET_MODELS,
+    "dma_website_hosting_model": DMA_WEBSITE_HOSTING_MODELS,
+    "dma_media_image_vendor": DMA_MEDIA_IMAGE_VENDORS,
+    "dma_ads_executor_mode": DMA_ADS_MODES,
+    "dma_ads_live_started": bool,
+    "dma_ads_safe_direction_pause": bool,
+    "dma_ads_spend_tolerance_minor": BoundedInt(0, 1_000_000_000),
 }
 FEATURE_SETTING_TYPES: dict[str, Any] = {
     "workbench_enabled": bool,
@@ -182,6 +198,15 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     # WC-217: the opaque account ids each sandbox family may act on (the Meta list is the existing Publish sandbox list); empty by default.
     "sandbox_allow_google_profile": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
     "sandbox_allow_payment": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
+    # WC-219: the same opaque-id allow-lists for the ads, email and messaging families; empty by default, a lift is a separate Founder act.
+    "sandbox_allow_ads": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
+    "sandbox_allow_email": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
+    "sandbox_allow_messaging": PatternList(r"[A-Za-z0-9_.:-]{1,128}", 50),
+    # WC-218 keys the code read and nothing set: the private asset container (https, no query or key), the capability rules file and the
+    # payment link scope. Absent means no asset is known, the seed rule set, and a payment link that reads SCOPE_MISSING.
+    "publication_asset_store_url": PatternString(r"https://[A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}"),
+    "publication_capability_rules_file": PatternString(r"[A-Za-z0-9._/-]{1,200}"),
+    "booking_payment_link_scope": PatternString(r"[A-Za-z0-9_.:/-]{1,128}"),
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
@@ -267,6 +292,35 @@ def feature_settings_inputs(configuration: Mapping[str, Any]) -> dict[str, Any]:
             seen.add(founder["email"])
         inputs["platform_access"] = {"founders": [dict(founder) for founder in founders]}
     return inputs
+
+
+def temporal_cloud_inputs(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the non-secret Temporal Cloud connection for UAT (WC219-R051); the certificate and key live only in the Key Vault."""
+    block = configuration.get("temporal_cloud")
+    if block is None:
+        return {}
+    fields = {"enabled", "namespace", "address", "retention_days", "cost_premise_accepted", "credentials_in_vault"}
+    if not isinstance(block, Mapping) or set(block) - fields:
+        raise ValueError("temporal_cloud fields are closed: " + ", ".join(sorted(fields)))
+    for name in ("enabled", "cost_premise_accepted", "credentials_in_vault"):
+        if name in block and not isinstance(block[name], bool):
+            raise ValueError(f"temporal_cloud.{name} must be a boolean")
+    retention = block.get("retention_days", 7)
+    if not BoundedInt(1, 90).valid(retention):
+        raise ValueError("temporal_cloud.retention_days must be a whole number from 1 to 90")
+    if block.get("enabled") is True:
+        if environment != "uat":
+            raise ValueError("temporal_cloud is wired for UAT only")
+        namespace, address = block.get("namespace"), block.get("address")
+        if not isinstance(namespace, str) or re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}[.][a-z0-9]{5,}", namespace) is None:
+            raise ValueError("temporal_cloud.namespace must look like name.accountid")
+        if not isinstance(address, str) or re.fullmatch(r"[a-z0-9.-]+[.]tmprl[.]cloud:7233", address) is None:
+            raise ValueError("temporal_cloud.address must end .tmprl.cloud:7233")
+        if block.get("cost_premise_accepted") is not True or block.get("credentials_in_vault") is not True:
+            raise ValueError(
+                "temporal_cloud stays off until the cost premise is accepted and the credentials are in the Key Vault"
+            )
+    return {"temporal_cloud": dict(block)}
 
 
 def whatsapp_provider_configuration(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -475,6 +529,14 @@ def create_inputs(
         and configured_settings.get("dma_media_uploads_enabled") is True
     ):
         raise ValueError("feature_settings.dma_media_uploads_enabled stays off in Production until hash matching is qualified")
+    if (
+        environment != "prod"
+        and isinstance(configured_settings, Mapping)
+        and (
+            configured_settings.get("dma_ads_executor_mode") == "LIVE" or configured_settings.get("dma_ads_live_started") is True
+        )
+    ):
+        raise ValueError("feature_settings.dma_ads_executor_mode LIVE and dma_ads_live_started exist only for Production")
     if not ghcr_packages_public_verified:
         raise ValueError("anonymous digest pulls must be verified for all exact-seven GHCR packages")
     secret_uris = configuration.get("key_vault_secret_uris")
@@ -551,6 +613,7 @@ def create_inputs(
     inputs.update(whatsapp_provider_inputs(environment, configuration, manifest))
     inputs.update(whatsapp_monitoring_inputs(environment, configuration, manifest))
     inputs.update(feature_settings_inputs(configuration))
+    inputs.update(temporal_cloud_inputs(environment, configuration))
     if "graph_api_version" not in inputs.get("feature_settings", {}):
         raise ValueError("feature_settings.graph_api_version is required for every environment")
     if image_registry_server:

@@ -1,0 +1,38 @@
+{
+  "scenario": "Month 1: leads and bookings arrive as inbox events but she never told a fee; the table shows leads and bookings per directory, cost per lead is not known and no directory is called weak (SK-LDS-R007)",
+  "skillId": "LOCAL_LEAD_SOURCES",
+  "operation": "BUILD_SOURCE_REPORT",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-31",
+    "readySkills": ["CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS"]
+  },
+  "toolResults": {
+    "ledger.read": {
+      "status": "OK",
+      "data": {
+        "status": "ok",
+        "results": [
+          { "id": "ledger_l1", "provenance": "OBSERVED", "observedAt": "2026-12-30", "metric": "leads_received", "source": "directory_a", "origin": "inbox", "value": 5 },
+          { "id": "ledger_l2", "provenance": "OBSERVED", "observedAt": "2026-12-30", "metric": "leads_answered_in_hour", "source": "directory_a", "origin": "inbox", "value": 3 },
+          { "id": "ledger_l3", "provenance": "OBSERVED", "observedAt": "2026-12-30", "metric": "bookings", "source": "directory_a", "origin": "inbox", "value": 1 },
+          { "id": "ledger_l4", "provenance": "OBSERVED", "observedAt": "2026-12-30", "metric": "leads_received", "source": "directory_b", "origin": "inbox", "value": 2 }
+        ],
+        "lessons": [],
+        "reconciliations": [{ "id": "recon_l1", "provenance": "OBSERVED", "observedAt": "2026-12-30" }]
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_dir_a", "key": "directory_used", "value": "directory_a", "provenance": "OWNER_SAID", "observedAt": "2026-12-06" },
+          { "id": "fact_dir_b", "key": "directory_used", "value": "directory_b", "provenance": "OWNER_SAID", "observedAt": "2026-12-06" }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

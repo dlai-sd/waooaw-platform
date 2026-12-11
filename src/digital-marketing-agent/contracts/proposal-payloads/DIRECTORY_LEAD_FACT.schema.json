@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DIRECTORY_LEAD_FACT: payload of a CONTACT_FACT proposal of skill LOCAL_LEAD_SOURCES (the directory a lead wrote through, with provenance; the platform writes the contact field and the owner may correct or hide it)",
+  "type": "object",
+  "required": ["type", "contactRef", "field", "value", "provenance", "observedAt", "evidenceRefs"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "DIRECTORY_LEAD_FACT" },
+    "contactRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "field": { "const": "source" },
+    "value": {
+      "type": "object",
+      "required": ["type", "directory"],
+      "additionalProperties": false,
+      "properties": { "type": { "const": "directory" }, "directory": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" } }
+    },
+    "provenance": { "const": "SAID" },
+    "observedAt": { "type": "string", "minLength": 1 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

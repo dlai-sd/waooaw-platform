@@ -1471,6 +1471,387 @@
           "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
         }
       ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "catalogueCodes": [
+        "16"
+      ],
+      "legacyAliases": [
+        "cde-v1/Skill 13"
+      ],
+      "prerequisites": {
+        "needs": [
+          "WHATSAPP_BUSINESS_ENGAGEMENT"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "LIFECYCLE_SEQUENCE",
+          "schemaDigest": "sha256:8396a4d27461e01d7eb0aac828e5df0fe540cb894df397608a2d172c1f96fd9e"
+        },
+        {
+          "kind": "MESSAGE_OUTBOUND",
+          "payloadType": "LIFECYCLE_MESSAGE_DRAFT",
+          "schemaDigest": "sha256:8cfa6d02559ccad0d75f4d8e19df03696a0ef77d7e9a1a58a050c40a57c9b2ea"
+        },
+        {
+          "kind": "MESSAGE_OUTBOUND",
+          "payloadType": "REVIEW_REQUEST_DRAFT",
+          "schemaDigest": "sha256:0847549701713aa3dc07592645914a5a199d81f4e94ff501aeadcd95db26ea6d"
+        },
+        {
+          "kind": "HANDOVER",
+          "payloadType": "LIFECYCLE_HANDOVER",
+          "schemaDigest": "sha256:520158abf92b1eda3f2ead619cc37fa12474f13526c9450676a2c290faf512e2"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LIFECYCLE_FINDING",
+          "schemaDigest": "sha256:93d3c6a13498988b4ab2810a82afa86eae1bb765ac98e13465a269e7b522d134"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "SKILL_GOAL",
+          "schemaDigest": "sha256:b96ed5e795ea4b29994bda0ec4c89d6da26387a60052d314841e490729900cbf"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "catalogueCodes": [
+        "15"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "EMAIL_FINDING",
+          "schemaDigest": "sha256:dab8eb88c461d679152e1f4a286cd432d7ce062e243878855bc985ba5a0794c2"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "EMAIL_DRAFT",
+          "schemaDigest": "sha256:912a84faaba9f170e7e4506e2cd444a53ba9d851a76f7e881c9f51eec51da5c9"
+        },
+        {
+          "kind": "PLAN_NODE",
+          "payloadType": "EMAIL_SEQUENCE_NODE",
+          "schemaDigest": "sha256:df92b6d536c53e5391a2dc4fba230e1c185eac135cea072aa0fc4439a8817fbc"
+        },
+        {
+          "kind": "PROFILE_LABEL",
+          "payloadType": "EMAIL_FACT_LABEL",
+          "schemaDigest": "sha256:f78895ea889c43a3d867e27b39a4170d4c72efc27ccb484160ca4290783c3020"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "catalogueCodes": [
+        "B"
+      ],
+      "prerequisites": {
+        "needs": [
+          "EMAIL_MARKETING"
+        ],
+        "anyOf": [
+          [
+            "WHATSAPP_BUSINESS_ENGAGEMENT",
+            "EMAIL_MARKETING"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "FEEDBACK_ASK_DRAFT",
+          "schemaDigest": "sha256:bb11119e1e32132d34993f07fc8f5275d5b13af20af1bd91dbd98e8e8f46559b"
+        },
+        {
+          "kind": "CONTENT",
+          "payloadType": "REFERRAL_ASK_DRAFT",
+          "schemaDigest": "sha256:c926776047a4a6ff17b0d2d083db78b56929c4686f6e807e96d38ff6b7cd7b84"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "FEEDBACK_FINDING",
+          "schemaDigest": "sha256:5c1794d6134d9e7567559df30af6a31b817d582bd4b1ada99597891e8c7a0f05"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "catalogueCodes": [
+        "7b"
+      ],
+      "legacyAliases": [
+        "cde-v1/Skill 12"
+      ],
+      "prerequisites": {
+        "needs": [
+          "WHATSAPP_BUSINESS_ENGAGEMENT"
+        ],
+        "anyOf": [
+          [
+            "SOCIAL_CONTENT_CREATION_AND_PUBLISHING",
+            "WHATSAPP_BUSINESS_ENGAGEMENT"
+          ],
+          [
+            "AVAILABILITY_AND_TRAVEL_PLANNER",
+            "BOOKING_PAYMENT_AND_CATALOGUE"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "MESSAGE_REPLY",
+          "payloadType": "CUSTOMER_MESSAGE_DRAFT",
+          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+        },
+        {
+          "kind": "MESSAGE_OUTBOUND",
+          "payloadType": "CUSTOMER_MESSAGE_DRAFT",
+          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+        },
+        {
+          "kind": "HANDOVER",
+          "payloadType": "LEAD_HANDOVER",
+          "schemaDigest": "sha256:7cab6c995f232326a0028feca0a057411941689c1522e6078b67e285260821c7"
+        },
+        {
+          "kind": "LEAD_TRANSITION",
+          "payloadType": "LEAD_STATE_MOVE",
+          "schemaDigest": "sha256:c237b9073da21fa861bffcb2e5d20ab402994e3bc825fcf8e9f856b0936b62b0"
+        },
+        {
+          "kind": "CONTACT_FACT",
+          "payloadType": "LEAD_CONTACT_FACT",
+          "schemaDigest": "sha256:98c65ccef7f9283673a811ced2c736d4487b3bbd4d478c0cbccd5629be432295"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "LEAD_FINDING",
+          "schemaDigest": "sha256:ff66d03385c83a47c63651e96e33d76cd54daae46d5420a080631c8091ace71b"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "LEAD_RESULTS_DIGEST",
+          "schemaDigest": "sha256:f32cddb6f92c56ba71e3dd8846a8c44baef402874de78df464c4ec2794586aea"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "catalogueCodes": [
+        "LDS"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "LISTINGS_AND_CITATIONS"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "FINDING",
+          "payloadType": "LEAD_SOURCE_FINDING",
+          "schemaDigest": "sha256:8044b841c150850131e34ac5c679be9641bb4cb569a74e104a1366f76cb4007b"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "LADDER_GOAL",
+          "schemaDigest": "sha256:fec3ae52fd9b3a37715d9002fabd331edbced3014865bdd35aa3ec1b39ed6412"
+        },
+        {
+          "kind": "MESSAGE_REPLY",
+          "payloadType": "LEAD_REPLY_DRAFT",
+          "schemaDigest": "sha256:dda6b1fcfe751a6c48fe8dc1c7d9ec9a678500b8db27b06fab96b2f030740f56"
+        },
+        {
+          "kind": "HANDOVER",
+          "payloadType": "DIRECTORY_LEAD_HANDOVER",
+          "schemaDigest": "sha256:1c4c83c9fac3121f320ef4c04a46efb73d41e747e2bbabdc780ae415fac952fa"
+        },
+        {
+          "kind": "LEAD_TRANSITION",
+          "payloadType": "LEAD_TRANSITION_PROPOSAL",
+          "schemaDigest": "sha256:1e415180325548409edff519da6654c51ebc2b557de841cf8a12ce8b65f0f405"
+        },
+        {
+          "kind": "CONTACT_FACT",
+          "payloadType": "DIRECTORY_LEAD_FACT",
+          "schemaDigest": "sha256:6b7c2ad1a897391fcdaa34c58d4e828400935c6dcb0cf0e971174575f079d09a"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "LEAD_SOURCE_DIGEST",
+          "schemaDigest": "sha256:17485f55665ee1910f811def81a3e40c74ba4b55749ea0a523d3d7e4ce4af0a5"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "catalogueCodes": [
+        "P5"
+      ],
+      "legacyAliases": [
+        "cde-v1/Legacy Skill 14 Reputation"
+      ],
+      "prerequisites": {
+        "needs": [],
+        "anyOf": [
+          [
+            "GOOGLE_BUSINESS_PROFILE",
+            "WHATSAPP_BUSINESS_ENGAGEMENT"
+          ]
+        ]
+      },
+      "proposalTypes": [
+        {
+          "kind": "MESSAGE_REPLY",
+          "payloadType": "REVIEW_REPLY_DRAFT",
+          "schemaDigest": "sha256:17b6abe2b5cf8cfcf3f430fa88b5e9655060d376796f617e975f4f4fc9383b13"
+        },
+        {
+          "kind": "MESSAGE_OUTBOUND",
+          "payloadType": "REVIEW_REQUEST_DRAFT",
+          "schemaDigest": "sha256:0847549701713aa3dc07592645914a5a199d81f4e94ff501aeadcd95db26ea6d"
+        },
+        {
+          "kind": "HANDOVER",
+          "payloadType": "REPUTATION_HANDOVER",
+          "schemaDigest": "sha256:906f19315a8365b08469c9a6e74fb47347cfbe0fbdec0ab706d825cab6dff90b"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "REPUTATION_FINDING",
+          "schemaDigest": "sha256:6775bf0c4efb70eeeb9d5b7b8a497fdbbdd3fe4e1f06734d434a1f56ee17289f"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "catalogueCodes": [
+        "7"
+      ],
+      "prerequisites": {
+        "needs": [
+          "CUSTOMER_PROFILING",
+          "ACCOUNT_SETUP_AND_HEALTH"
+        ],
+        "anyOf": []
+      },
+      "proposalTypes": [
+        {
+          "kind": "CONTENT",
+          "payloadType": "WHATSAPP_TEMPLATE_DRAFT",
+          "schemaDigest": "sha256:769c5be7811ee5ea89af375f510a61183aaffc02f838d09d05ec70833196f2d1"
+        },
+        {
+          "kind": "GOAL",
+          "payloadType": "SKILL_GOAL",
+          "schemaDigest": "sha256:b96ed5e795ea4b29994bda0ec4c89d6da26387a60052d314841e490729900cbf"
+        },
+        {
+          "kind": "FINDING",
+          "payloadType": "WHATSAPP_ENGAGEMENT_FINDING",
+          "schemaDigest": "sha256:622e03c4aec07ed886509e272dfd28d5bee2e986138538c28f4136f8c6f3c065"
+        },
+        {
+          "kind": "MESSAGE_OUTBOUND",
+          "payloadType": "CUSTOMER_MESSAGE_DRAFT",
+          "schemaDigest": "sha256:44390fd070ff86785fb8f263e50041410d186ebb189f90fcca2c50afe5660ba6"
+        },
+        {
+          "kind": "HANDOVER",
+          "payloadType": "LEAD_HANDOVER",
+          "schemaDigest": "sha256:7cab6c995f232326a0028feca0a057411941689c1522e6078b67e285260821c7"
+        },
+        {
+          "kind": "DIGEST",
+          "payloadType": "WHATSAPP_MONTHLY_NOTE",
+          "schemaDigest": "sha256:2f1d87c5e811e5e874c1bdeb061ad90b0286b959e1067a9e44a893e18990787d"
+        },
+        {
+          "kind": "PREDICTION",
+          "payloadType": "PREDICTION_RANGE",
+          "schemaDigest": "sha256:b820b5e6235069c3099586df91953ba375ea6d36396579a373f9abc4bb03e491"
+        },
+        {
+          "kind": "LESSON",
+          "payloadType": "LEDGER_LESSON",
+          "schemaDigest": "sha256:581536bd640e24ad1fee3780404f2d7d3e5a7a770ba649af6cd22112dd041c2a"
+        }
+      ]
     }
   ]
 }

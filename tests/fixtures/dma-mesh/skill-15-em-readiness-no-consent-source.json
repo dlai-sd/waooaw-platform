@@ -1,0 +1,13 @@
+{
+  "scenario": "Week 1: she has not said which domain or address emails would go out from and no consent source is known; the plan is not ready, one question is asked and nothing can go out (SK-15-R013)",
+  "skillId": "EMAIL_MARKETING",
+  "operation": "PROPOSE_EMAIL_PLAN",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": { "status": "OK", "data": { "facts": [], "brand": [], "approved_offers": [], "goals": [] } },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "emails": [] } } },
+    "policy.check": { "status": "OK", "data": { "verdict": "HOLD_FOR_OWNER", "reason": "consent_source_unavailable" } }
+  }
+}

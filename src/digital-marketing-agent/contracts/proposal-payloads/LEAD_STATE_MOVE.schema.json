@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_STATE_MOVE: payload of a LEAD_TRANSITION proposal; a state name of contract 7.5 only, validated and applied by the platform's lead case service, never written by the skill",
+  "type": "object",
+  "required": ["type", "leadId", "fromState", "toState", "reason", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_STATE_MOVE" },
+    "leadId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "fromState": { "type": "string", "pattern": "^[A-Z][A-Z_]{2,40}$" },
+    "toState": { "type": "string", "pattern": "^[A-Z][A-Z_]{2,40}$" },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

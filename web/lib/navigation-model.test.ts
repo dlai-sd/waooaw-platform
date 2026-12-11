@@ -79,7 +79,11 @@ describe('the global menu', () => {
   });
 
   it('keeps the Founder shell to its own links', () => {
-    expect(founderMenu('Founder home').map((link) => link.href)).toEqual(['/founder', '/founder/access']);
+    expect(founderMenu('Founder home').map((link) => link.href)).toEqual([
+      '/founder',
+      '/founder/access',
+      '/founder/switches',
+    ]);
   });
 });
 

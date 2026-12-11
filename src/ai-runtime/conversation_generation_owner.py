@@ -194,6 +194,42 @@ class BusinessPlatformGenerationOwner:
             raise ValueError("Provider credential reference does not match the request")
         return {key: result.get(key) for key in ("secretName", "secretVersion", "authStyle")}
 
+    async def read_platform_switches(self) -> dict[str, str]:
+        """The effective Founder runtime switch values (strings only, no secret); a failed read raises and the caller keeps what it has."""
+        body = canonical({})
+        now = int(time.time())
+        command = str(uuid4())
+        delegated = DelegatedContext(
+            schema_version="1.0",
+            key_id=self.key_id,
+            issuer_uri=self.issuer,
+            target_audience=self.audience,
+            method="POST",
+            route="/internal/v1/switches",
+            operation="readSwitches",
+            contract_major=1,
+            actor_subject=self.issuer,
+            actor_source="WORKLOAD",
+            effective_role="WORKLOAD",
+            tenant_id="platform",
+            relationship_id="platform-switches",
+            purpose="PLATFORM_SWITCHES_READ",
+            subject_reference="platform-switches",
+            request_digest=hashlib.sha256(body).hexdigest(),
+            command_id=command,
+            idempotency_key=None,
+            expected_versions={},
+            issued_at=now,
+            not_before=now,
+            expires_at=now + 60,
+            envelope_id=str(uuid4()),
+            correlation_id=command,
+        )
+        values = (await self._send(delegated, body, command)).json().get("values")
+        if not isinstance(values, dict):
+            raise ValueError("Platform switches reply has no values")
+        return {str(key): value for key, value in values.items() if isinstance(value, str)}
+
     async def resolve(self, request: GenerationRequest, context: DelegatedContext, key: UUID) -> InferenceBinding:
         return InferenceBinding.model_validate((await self._post(request, context, key, "resolve")).json())
 

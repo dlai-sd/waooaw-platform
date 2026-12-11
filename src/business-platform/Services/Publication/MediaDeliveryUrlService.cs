@@ -1,7 +1,6 @@
 // Implements: architecture/reference/components/dma-group-g-executors-build-pack.md §5, U3 (WC217-R010)
 // Constitutional basis: C-023, C-059, C-062, C-063
 
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -81,33 +80,36 @@ public interface IMediaDeliveryUrlService
 
     /// <summary>Revokes every URL of one intent: the container is <c>FINISHED</c>, <c>PUBLISHED</c> or failed.</summary>
     void Settle(Guid tenantId, string idempotencyKey);
+
+    /// <summary>The same as <see cref="Resolve"/> for a store that is read asynchronously; callers on the request path use this one.</summary>
+    Task<ResolvedMediaAsset?> ResolveAsync(string token, CancellationToken ct) =>
+        Task.FromResult(Resolve(token));
+
+    /// <summary>The same as <see cref="Settle"/> for a store that is written asynchronously.</summary>
+    Task SettleAsync(Guid tenantId, string idempotencyKey, CancellationToken ct)
+    {
+        Settle(tenantId, idempotencyKey);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>
 /// The small service beside the asset store that turns one approved asset into a time-limited public HTTPS URL for the provider to fetch
 /// (pack G section 5). It issues only for a digest of the approved rendering whose stored type and size match, from container creation
 /// until it is settled and never past the container's own 24-hour life; the URL is multi-fetch (Meta states no fetch count) and revoked
-/// on settle; the path is random and names no customer; it is logged by digest only and holds no provider credential.
+/// on settle; the path is random and names no customer; it is logged by digest only and holds no provider credential. The URLs live in a
+/// <see cref="IMediaUrlGrantStore"/> (a database in production), so any instance can serve a URL another one issued and a restart loses none.
 /// </summary>
 public sealed class MediaDeliveryUrlService(
     IApprovedAssetSource assets,
     MediaDeliveryOptions options,
     TimeProvider clock,
     PublicationTiming? timing = null,
-    ILogger<MediaDeliveryUrlService>? logger = null
+    ILogger<MediaDeliveryUrlService>? logger = null,
+    IMediaUrlGrantStore? grants = null
 ) : IMediaDeliveryUrlService
 {
-    private sealed record Entry(
-        Guid TenantId,
-        Guid RelationshipId,
-        string IdempotencyKey,
-        string AssetRef,
-        string Digest,
-        DateTimeOffset ExpiresAt,
-        bool Revoked
-    );
-
-    private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+    private readonly IMediaUrlGrantStore _grants = grants ?? new InMemoryMediaUrlGrantStore();
 
     public async Task<IssuedMediaUrl> IssueAsync(
         ExecutorRequest request,
@@ -148,15 +150,19 @@ public sealed class MediaDeliveryUrlService(
             .TrimEnd('=')
             .Replace('+', '-')
             .Replace('/', '_');
-        _entries[Hash(token)] = new Entry(
-            request.TenantId,
-            request.RelationshipId,
-            request.IdempotencyKey,
-            asset.Ref,
-            asset.Digest,
-            expires,
-            false
+        await _grants.AddAsync(
+            new MediaUrlGrant(
+                Hash(token),
+                request.TenantId,
+                request.RelationshipId,
+                request.IdempotencyKey,
+                asset.Ref,
+                asset.Digest,
+                expires
+            ),
+            ct
         );
+        await PurgeAsync(now, ct);
         logger?.LogInformation(
             "media_url_issued digest={AssetDigest} expiresAt={ExpiresAt:O}",
             asset.Digest,
@@ -169,39 +175,68 @@ public sealed class MediaDeliveryUrlService(
         );
     }
 
-    public ResolvedMediaAsset? Resolve(string token)
+    // The synchronous members serve callers that cannot await; the request path uses the asynchronous ones below.
+    public ResolvedMediaAsset? Resolve(string token) =>
+        ResolveAsync(token, CancellationToken.None).GetAwaiter().GetResult();
+
+    public void Settle(Guid tenantId, string idempotencyKey) =>
+        SettleAsync(tenantId, idempotencyKey, CancellationToken.None).GetAwaiter().GetResult();
+
+    /// <summary>A URL the store cannot read is not served: any failure reads as "no such URL".</summary>
+    public async Task<ResolvedMediaAsset?> ResolveAsync(string token, CancellationToken ct)
     {
-        if (
-            string.IsNullOrEmpty(token)
-            || !_entries.TryGetValue(Hash(token), out var entry)
-            || entry.Revoked
-            || clock.GetUtcNow() >= entry.ExpiresAt
-        )
+        if (string.IsNullOrEmpty(token))
+            return null;
+        MediaUrlGrant? grant;
+        try
+        {
+            grant = await _grants.FindAsync(Hash(token), ct);
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            logger?.LogWarning("media_url_unreadable reason={Reason}", exception.GetType().Name);
+            return null;
+        }
+        if (grant is null || grant.Revoked || clock.GetUtcNow() >= grant.ExpiresAt)
             return null;
         return new ResolvedMediaAsset(
-            entry.TenantId,
-            entry.RelationshipId,
-            entry.AssetRef,
-            entry.Digest
+            grant.TenantId,
+            grant.RelationshipId,
+            grant.AssetRef,
+            grant.Digest
         );
     }
 
-    public void Settle(Guid tenantId, string idempotencyKey)
+    /// <summary>A revoke that cannot be written is logged and not thrown: the URL still dies at its expiry and serves only bytes that match the approved digest.</summary>
+    public async Task SettleAsync(Guid tenantId, string idempotencyKey, CancellationToken ct)
     {
-        foreach (var pair in _entries)
-            if (
-                pair.Value.TenantId == tenantId
-                && string.Equals(
-                    pair.Value.IdempotencyKey,
-                    idempotencyKey,
-                    StringComparison.Ordinal
-                )
-                && !pair.Value.Revoked
-            )
-            {
-                _entries[pair.Key] = pair.Value with { Revoked = true };
-                logger?.LogInformation("media_url_revoked digest={AssetDigest}", pair.Value.Digest);
-            }
+        try
+        {
+            var revoked = await _grants.RevokeAsync(
+                tenantId,
+                idempotencyKey,
+                clock.GetUtcNow(),
+                ct
+            );
+            foreach (var digest in revoked)
+                logger?.LogInformation("media_url_revoked digest={AssetDigest}", digest);
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            logger?.LogWarning("media_url_revoke_failed reason={Reason}", exception.GetType().Name);
+        }
+    }
+
+    private async Task PurgeAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        try
+        {
+            await _grants.PurgeAsync(now, ct);
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            logger?.LogWarning("media_url_purge_failed reason={Reason}", exception.GetType().Name);
+        }
     }
 
     private static string Hash(string token) =>

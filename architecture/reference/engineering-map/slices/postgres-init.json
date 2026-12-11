@@ -2522,6 +2522,105 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql",
+   "sha": "8db71efe96d4ff8d",
+   "lines": 545,
+   "symbols": [
+    "table business.contacts",
+    "index idx_contacts_relationship",
+    "table business.contact_identities",
+    "index idx_contact_identities_contact",
+    "table business.contact_fields",
+    "index idx_contact_fields_contact",
+    "table business.threads",
+    "index idx_threads_contact",
+    "table business.consent_entries",
+    "index idx_consent_entries_contact",
+    "table business.contact_suppressions",
+    "table business.merge_proposals",
+    "index idx_merge_proposals_relationship",
+    "table business.lead_case_versions",
+    "index idx_lead_case_versions_contact",
+    "table business.inbox_webhook_events",
+    "table business.contact_sends",
+    "index idx_contact_sends_contact",
+    "table business.inbox_outbox",
+    "index idx_inbox_outbox_pending",
+    "function business.wc219_append_only",
+    "trigger trg_lead_case_versions_append_only",
+    "trigger trg_contact_fields_append_only",
+    "trigger trg_inbox_webhook_events_append_only",
+    "function business.wc219_suppression_kept",
+    "trigger trg_contact_suppressions_kept",
+    "policy contacts_relationship_isolation",
+    "policy contacts_owner",
+    "policy contact_identities_relationship_isolation",
+    "policy contact_identities_owner",
+    "policy contact_fields_relationship_isolation",
+    "policy contact_fields_owner",
+    "policy threads_relationship_isolation",
+    "policy threads_owner",
+    "policy consent_entries_relationship_isolation",
+    "policy consent_entries_owner",
+    "policy contact_suppressions_relationship_isolation",
+    "policy contact_suppressions_owner",
+    "policy merge_proposals_relationship_isolation",
+    "policy merge_proposals_owner",
+    "policy lead_case_versions_relationship_isolation",
+    "policy lead_case_versions_owner",
+    "policy inbox_webhook_events_relationship_isolation",
+    "policy inbox_webhook_events_owner",
+    "policy contact_sends_relationship_isolation",
+    "policy contact_sends_owner",
+    "policy inbox_outbox_relationship_isolation",
+    "policy inbox_outbox_owner",
+    "function business.wc219_erase_contact",
+    "function business.wc219_erase_contact_book",
+    "function business.wc219_clear_contact_book",
+    "function business.wc219_purge_contact_book_after_relationship"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc219-a2-booking-holds-contact.sql",
+   "sha": "36765934c5932b79",
+   "lines": 15,
+   "symbols": [
+    "index idx_booking_holds_contact"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc219-f1-platform-switches.sql",
+   "sha": "8d3446c45d858006",
+   "lines": 54,
+   "symbols": [
+    "table business.platform_switch_overrides",
+    "table business.platform_switch_events",
+    "index idx_platform_switch_events_key",
+    "function business.guard_platform_switch_events_append_only",
+    "trigger platform_switch_events_append_only"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc219-w1-01-media-delivery-urls.sql",
+   "sha": "2a89a82a50efe47f",
+   "lines": 98,
+   "symbols": [
+    "table business.media_delivery_urls",
+    "index idx_media_delivery_urls_intent",
+    "index idx_media_delivery_urls_expiry",
+    "policy media_delivery_urls_relationship_isolation",
+    "policy media_delivery_urls_owner",
+    "function business.wc219_media_url_resolve",
+    "function business.wc219_media_url_revoke",
+    "function business.wc219_media_url_purge"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc219-w1-02-gemini-image-provider.sql",
+   "sha": "adcec03323ff2c65",
+   "lines": 35
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

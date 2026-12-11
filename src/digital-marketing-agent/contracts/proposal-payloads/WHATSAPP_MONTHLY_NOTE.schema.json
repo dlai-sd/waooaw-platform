@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WHATSAPP_MONTHLY_NOTE: payload of a DIGEST proposal of skill WHATSAPP_BUSINESS_ENGAGEMENT; only what the platform recorded, never a count the skill made up",
+  "type": "object",
+  "required": ["type", "state", "rows", "notMeasured"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "WHATSAPP_MONTHLY_NOTE" },
+    "state": { "enum": ["NOT_ENOUGH_DATA", "RECORDED"] },
+    "rows": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["metric", "value", "evidenceId"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+          "value": { "type": "number" },
+          "evidenceId": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
+    "notMeasured": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.]{2,63}$" } }
+  }
+}

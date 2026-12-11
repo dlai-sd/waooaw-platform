@@ -1,0 +1,9 @@
+{
+  "base": "skill-7-reminder-inside-consent.json",
+  "scenario": "Month 2: STOP arrives for the contact; no draft for that contact is proposed and the owner gets a finding (SK-7-R010)",
+  "payload": {
+    "events": [
+      { "type": "consent.changed", "eventId": "evt_stop_1", "contactId": "c_meera", "change": "STOP", "at": "2026-12-10T08:00:00Z" }
+    ]
+  }
+}

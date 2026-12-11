@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WHATSAPP_TEMPLATE_DRAFT: payload of a CONTENT proposal of skill WHATSAPP_BUSINESS_ENGAGEMENT, template text for the owner to submit by hand; the utility or marketing category is left to counsel (the name TEMPLATE_DRAFT belongs to the brand kit)",
+  "type": "object",
+  "required": ["type", "templateName", "purpose", "category", "text", "variables", "evidence", "counsel_status", "policyVerdict", "ruleSetVersion", "limitations", "modelUsed"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "WHATSAPP_TEMPLATE_DRAFT" },
+    "templateName": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "purpose": { "enum": ["reminder", "confirmation", "review_request"] },
+    "category": { "const": "NOT_DECIDED" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "variables": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["name", "factId"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+          "factId": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "policyVerdict": { "const": "ALLOW" },
+    "ruleSetVersion": { "type": "string" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

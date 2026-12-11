@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LIFECYCLE_HANDOVER: payload of a HANDOVER proposal of skill CUSTOMER_LIFECYCLE (a customer who needs the owner before anything is said: a health mention, a complaint, an apparent minor or any class of SH7-3; the platform calls the hand-over route)",
+  "type": "object",
+  "required": ["type", "class", "reason", "contactRef", "threadRef", "options", "evidence", "calledBy", "counsel_status"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LIFECYCLE_HANDOVER" },
+    "class": { "enum": ["SENSITIVE", "DISPUTED", "HIGH_VALUE", "COMPLAINT", "APPARENT_MINOR", "UNSUPPORTED_DOMAIN", "OUTSIDE_AUTHORITY"] },
+    "reason": { "enum": ["health_mention", "contact_needs_owner"] },
+    "contactRef": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.:-]+$" },
+    "threadRef": { "type": ["string", "null"], "maxLength": 64 },
+    "options": { "type": "array", "items": { "enum": ["approve_as_asked", "answer_myself", "call", "decline"] } },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "quoted": {
+      "type": "object",
+      "required": ["text", "untrusted"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string", "maxLength": 300 }, "untrusted": { "const": true } }
+    },
+    "calledBy": { "const": "platform" },
+    "counsel_status": { "const": "NOT_REVIEWED" }
+  }
+}

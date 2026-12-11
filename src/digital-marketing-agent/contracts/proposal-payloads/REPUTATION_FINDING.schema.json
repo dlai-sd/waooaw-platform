@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REPUTATION_FINDING: payload of a FINDING proposal of skill REPUTATION_AND_RESPONSE (themes of the latest reviews, reviews not read, the review-ask list, not enough data, results, one experiment); Google-derived evidence keeps its tag and its 30-day retention",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REPUTATION_FINDING" },
+    "state": { "enum": ["THEMES", "NOT_READ", "ASK_LIST", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT", "MOVEMENT"] },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["theme", "sentiment", "pattern", "reviewRefs"],
+        "additionalProperties": false,
+        "properties": {
+          "theme": { "type": "string", "maxLength": 80 },
+          "sentiment": { "enum": ["positive", "mixed", "negative"] },
+          "pattern": { "type": "boolean" },
+          "reviewRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "readId": { "type": "string" },
+    "reviewsRead": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["contactRef", "state"],
+        "additionalProperties": false,
+        "properties": { "contactRef": { "type": "string", "maxLength": 64 }, "state": { "type": "string", "maxLength": 40 } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 },
+          "tags": { "type": "array", "items": { "const": "google_derived" } },
+          "retention": {
+            "type": "object",
+            "required": ["days"],
+            "additionalProperties": false,
+            "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 30 } }
+          }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

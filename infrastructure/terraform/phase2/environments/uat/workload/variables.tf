@@ -110,3 +110,9 @@ variable "platform_access" {
   type        = any
   default     = {}
 }
+
+variable "temporal_cloud" {
+  description = "WC219-R051: Temporal Cloud for UAT from the private workload configuration; off by default and refused unless the Founder accepted the cost premise and the credentials are in the Key Vault. Non-secret values only."
+  type        = any
+  default     = {}
+}

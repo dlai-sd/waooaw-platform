@@ -1,0 +1,12 @@
+{
+  "scenario": "Month 3: the ledger holds too little to read; the note says not enough data, records no lesson and claims no improvement (SK-7-R007)",
+  "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+  "operation": "REVIEW_WHATSAPP_PERFORMANCE",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "facts": [], "goals": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

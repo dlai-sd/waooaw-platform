@@ -55,7 +55,9 @@ from relationship_workspace import DATABASE_URL_ENVIRONMENT
 from routers.schedule import router as schedule_router
 from scheduler.owner_notice import build_owner_notification_declarer
 from scheduler.runtime import build_booking_store, build_scheduler_worker, compose_scheduler
-from scheduler.settings import scheduler_enabled
+from scheduler.settings import ScheduleSettingsError, scheduler_enabled
+from media_wiring import build_media_tool_handlers
+from runtime_switches import PlatformSwitchesClient, RuntimeSwitches
 from scheduler.stop_barrier import RunContextRegistry, ScheduledStopBarrier
 
 logger = logging.getLogger(__name__)
@@ -203,24 +205,42 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     if wbe_spend_base_url and workload_credentials:
         spend_client = WbeSpendClient.from_credentials(wbe_spend_base_url, Path(workload_credentials))
         application.state.real_work_spend_client = spend_client
+    # WC-219 (W2): the Founder's runtime switches overlay the environment for the five live keys. A failed poll keeps the environment value.
+    switches_client: PlatformSwitchesClient | None = None
+    if bp_base_url and workload_credentials:
+        switches_client = PlatformSwitchesClient.from_credentials(bp_base_url, Path(workload_credentials))
+    switches = RuntimeSwitches(switches_client)
+    application.state.runtime_switches = switches
+    with suppress(TimeoutError):
+        await asyncio.wait_for(switches.refresh(), timeout=5.0)
+    live_environment = switches.overlay(os.environ)
+    application.state.media_tool_handlers = build_media_tool_handlers(
+        os.environ, switches, air_base_url=air_base_url, service_secret=air_secret
+    )
     # WC216-R043: with Scheduler__Enabled on, a missing schedule setting raises here and the runtime does not start.
     scheduler_runtime = None
-    if scheduler_enabled(os.environ):
+    if scheduler_enabled(live_environment):
         credential_root = Path(workload_credentials) if workload_credentials else None
         if credential_root is not None and bp_base_url:
             application.state.owner_notification_declarer = build_owner_notification_declarer(bp_base_url, credential_root)
-        scheduler_runtime = compose_scheduler(
-            os.environ,
-            credentials=credential_root,
-            business_platform_url=bp_base_url,
-            store=build_booking_store(os.getenv(DATABASE_URL_ENVIRONMENT)),
-            temporal_client=lambda: application.state.temporal_client,
-            timeline_sink=real_work_gateway,
-            # Without the engine there is no durable stop fence: the barrier is absent and every dispatch refuses to run.
-            barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts) if gateway is not None else None,
-            notifier=getattr(application.state, "owner_notification_declarer", None),
-            run_contexts=application.state.scheduler_run_contexts,
-        )
+        try:
+            scheduler_runtime = compose_scheduler(
+                live_environment,
+                credentials=credential_root,
+                business_platform_url=bp_base_url,
+                store=build_booking_store(os.getenv(DATABASE_URL_ENVIRONMENT)),
+                temporal_client=lambda: application.state.temporal_client,
+                timeline_sink=real_work_gateway,
+                # Without the engine there is no durable stop fence: the barrier is absent and every dispatch refuses to run.
+                barrier=ScheduledStopBarrier(gateway, application.state.scheduler_run_contexts) if gateway is not None else None,
+                notifier=getattr(application.state, "owner_notification_declarer", None),
+                run_contexts=application.state.scheduler_run_contexts,
+            )
+        except (ScheduleSettingsError, RuntimeError):
+            # An environment that is on keeps today's rule (start-up stops). A switch turned on at runtime never stops the service.
+            if scheduler_enabled(os.environ):
+                raise
+            logger.error("scheduler switched on at runtime but its settings are incomplete; it stays off", exc_info=True)
     application.state.scheduler_runtime = scheduler_runtime
     application.state.schedule_proposals = scheduler_runtime.proposals if scheduler_runtime is not None else None
     jwks_url = os.getenv("KEYCLOAK_JWKS_URL")
@@ -235,6 +255,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             keycloak_client,
         )
     temporal_stop = asyncio.Event()
+    switches_task = asyncio.create_task(switches.run(temporal_stop), name="runtime-switches-poll")
     credential_holder = getattr(application.state, "workload_credentials", None)
     credential_task: asyncio.Task[None] | None = None
     if credential_holder is not None and credential_holder.refreshable:
@@ -249,6 +270,11 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
     temporal_stop.set()
     await temporal_recovery_task
+    await switches_task
+    application.state.runtime_switches = None
+    application.state.media_tool_handlers = {}
+    if switches_client is not None:
+        await switches_client.close()
     if credential_task is not None:
         await credential_task
     worker = getattr(application.state, "temporal_worker", None)

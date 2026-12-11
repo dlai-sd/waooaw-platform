@@ -103,6 +103,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/BookingConfirmController.cs",
+   "sha": "1c22da88e474a325",
+   "lines": 143,
+   "symbols": [
+    "record ConfirmPaidBookingRequest:15",
+    "class BookingConfirmController:27"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
    "sha": "37f91f5a2fb1399c",
    "lines": 1262,
@@ -213,6 +222,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/EmailWebhookController.cs",
+   "sha": "3d2afd9ee216357d",
+   "lines": 89,
+   "symbols": [
+    "class EmailUnsubscribeController:19",
+    "class EmailWebhookController:49"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/EmploymentCompatibilityController.cs",
    "sha": "85a3e0dc02f89e51",
    "lines": 77,
@@ -280,6 +298,16 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/FounderSwitchesController.cs",
+   "sha": "cf6eb134bd9116ec",
+   "lines": 179,
+   "symbols": [
+    "record FounderSwitchChangeRequest:15",
+    "record FounderSwitchClearRequest:23",
+    "class FounderSwitchesController:35"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/IdentityController.cs",
    "sha": "cf33a7e5654b1294",
    "lines": 2604,
@@ -337,6 +365,40 @@
     "class IdentitySecurityEventIngestOptions:14",
     "record WebIdentitySecurityEventRequest:21",
     "class IdentitySecurityEventsController:36"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/InboxInternalController.cs",
+   "sha": "52d0edaa3ec8df2d",
+   "lines": 253,
+   "symbols": [
+    "record InboxContactRequest:13",
+    "record InboxEvidenceDto:16",
+    "record InboxMergeRequest:24",
+    "record InboxHandoverRequest:31",
+    "record InboxEraseRequest:38",
+    "record InboxProposalRequest:41",
+    "class InboxStatus:44",
+    "class InboxInternalController:70"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/InboxOwnerController.cs",
+   "sha": "cb80a1bc198041f8",
+   "lines": 209,
+   "symbols": [
+    "record InboxMergeDecisionRequest:11",
+    "record InboxCorrectionRequest:13",
+    "record InboxHideRequest:15",
+    "class InboxOwnerController:27"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/InboxWebhookController.cs",
+   "sha": "d12aaca1cbf5fa07",
+   "lines": 55,
+   "symbols": [
+    "class InboxWebhookController:18"
    ]
   },
   {
@@ -455,6 +517,14 @@
    "symbols": [
     "record PlatformProfessionalDecisionBody:12",
     "class PlatformProfessionalApprovalsController:23"
+   ]
+  },
+  {
+   "path": "src/business-platform/Controllers/PlatformSwitchesInternalController.cs",
+   "sha": "266a19488c9b607e",
+   "lines": 105,
+   "symbols": [
+    "class PlatformSwitchesInternalController:23"
    ]
   },
   {
@@ -1009,10 +1079,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "1c58724608f4af0b",
-   "lines": 1587,
+   "sha": "f6065c82b28aa76a",
+   "lines": 1613,
    "symbols": [
-    "class Program:1586"
+    "class Program:1612"
    ]
   },
   {
@@ -1118,27 +1188,27 @@
   },
   {
    "path": "src/business-platform/Services/Ads/AdsContracts.cs",
-   "sha": "497e25563d4f91f0",
-   "lines": 392,
+   "sha": "e71619e49f0f6cbb",
+   "lines": 395,
    "symbols": [
     "class AdsCodes:12",
     "class AdsFunding:37",
-    "class AdsCampaignStates:47",
-    "class AdsAccountModels:61",
-    "class AdsPauseReasons:68",
-    "record BoostTerms:109",
-    "record AdsRendering:147",
-    "record AdsExecutorResult:272",
-    "record AdsOptions:294",
-    "class AdsModeException:333",
-    "class AdsModeCheck:344",
-    "class AdsStartupCheck:381"
+    "class AdsCampaignStates:50",
+    "class AdsAccountModels:64",
+    "class AdsPauseReasons:71",
+    "record BoostTerms:112",
+    "record AdsRendering:150",
+    "record AdsExecutorResult:275",
+    "record AdsOptions:297",
+    "class AdsModeException:336",
+    "class AdsModeCheck:347",
+    "class AdsStartupCheck:384"
    ]
   },
   {
    "path": "src/business-platform/Services/Ads/AdsFamilyPreflight.cs",
-   "sha": "828d848f12822b85",
-   "lines": 192,
+   "sha": "465d64454f55939f",
+   "lines": 199,
    "symbols": [
     "class AdsFamilyPreflight:16"
    ]
@@ -1197,8 +1267,8 @@
   },
   {
    "path": "src/business-platform/Services/Ads/AdsSpendChain.cs",
-   "sha": "aff7f2677320171a",
-   "lines": 519,
+   "sha": "0dc599a4b87611d6",
+   "lines": 537,
    "symbols": [
     "class AdSpendFunding:14",
     "record SpendReservationRequest:37",
@@ -1207,10 +1277,10 @@
     "class UnconfiguredAdSpendReservations:79",
     "class AdsIds:103",
     "class AdSpendReservations:122",
-    "class AdsCostReservationPort:314",
-    "interface IAdWalletDirectory:379",
-    "class UnconfiguredAdWalletDirectory:383",
-    "class PostgresAdGrantLedger:395"
+    "class AdsCostReservationPort:332",
+    "interface IAdWalletDirectory:397",
+    "class UnconfiguredAdWalletDirectory:401",
+    "class PostgresAdGrantLedger:413"
    ]
   },
   {
@@ -1233,6 +1303,17 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Ads/AdsWalletModel.cs",
+   "sha": "d6e0fdb255eb18b7",
+   "lines": 64,
+   "symbols": [
+    "class AdsWalletModels:13",
+    "class AdsWalletCodes:48",
+    "interface IAdsWalletModel:55",
+    "class ConfigurationAdsWalletModel:59"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Ads/BoostExecutor.cs",
    "sha": "ac45d9914257f7ba",
    "lines": 883,
@@ -1252,19 +1333,19 @@
   },
   {
    "path": "src/business-platform/Services/Ads/SpendMonitor.cs",
-   "sha": "8d4e6de4e20e014d",
-   "lines": 644,
+   "sha": "3fa7f5dc965e9faa",
+   "lines": 657,
    "symbols": [
     "record SpendMonitorSummary:12",
     "class SpendMonitor:23",
-    "class AdsReconciler:395",
-    "class AdsSweepWorker:599"
+    "class AdsReconciler:408",
+    "class AdsSweepWorker:612"
    ]
   },
   {
    "path": "src/business-platform/Services/Ads/Wc218CRegistration.cs",
-   "sha": "0f81a63ca02afae8",
-   "lines": 160,
+   "sha": "7996eaedbb2d7487",
+   "lines": 164,
    "symbols": [
     "class Wc218CRegistration:21"
    ]
@@ -1664,6 +1745,15 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Booking/ApprovalBookingSecondAct.cs",
+   "sha": "f8bd4b0c3a38fc0e",
+   "lines": 122,
+   "symbols": [
+    "class ApprovalBookingSecondAct:16",
+    "class PostgresPaidBookingHolds:76"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Booking/ApprovedOfferBookingTermsReader.cs",
    "sha": "d61efba434f490f7",
    "lines": 110,
@@ -1707,6 +1797,21 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Booking/BookingOneTapConfirm.cs",
+   "sha": "d55acdfa7a9996ed",
+   "lines": 347,
+   "symbols": [
+    "class BookingTapCodes:15",
+    "record BookingTapRequest:29",
+    "record BookingOwnerActEvidence:37",
+    "record BookingTapResult:38",
+    "record PaidHoldSummary:56",
+    "interface IPaidBookingHolds:69",
+    "interface IBookingSecondAct:82",
+    "class BookingOneTapConfirm:103"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/Booking/BookingOptions.cs",
    "sha": "c2328cdbfa1da398",
    "lines": 92,
@@ -1734,8 +1839,8 @@
   },
   {
    "path": "src/business-platform/Services/Booking/BookingPorts.cs",
-   "sha": "7715e13df326b781",
-   "lines": 300,
+   "sha": "3d8133853fd6b41e",
+   "lines": 303,
    "symbols": [
     "record PaymentLinkRequest:12",
     "record PaymentLinkResult:24",
@@ -1756,14 +1861,14 @@
     "interface IBookingOutboundQueue:211",
     "class UnconfiguredBookingOutboundQueue:215",
     "class BookingAlertCodes:221",
-    "record BookingAlert:230",
-    "interface IBookingOwnerAlerts:234",
-    "class UnconfiguredBookingOwnerAlerts:238",
-    "interface IPaymentWebhookVerifier:245",
-    "record PaymentEvent:251",
-    "interface IPaymentEventParser:259",
-    "interface IBookingHoldStore:267",
-    "record HoldInsertResult:298"
+    "record BookingAlert:233",
+    "interface IBookingOwnerAlerts:237",
+    "class UnconfiguredBookingOwnerAlerts:241",
+    "interface IPaymentWebhookVerifier:248",
+    "record PaymentEvent:254",
+    "interface IPaymentEventParser:262",
+    "interface IBookingHoldStore:270",
+    "record HoldInsertResult:301"
    ]
   },
   {
@@ -1777,8 +1882,8 @@
   },
   {
    "path": "src/business-platform/Services/Booking/BookingSettlement.cs",
-   "sha": "a572f6bbb75ecb05",
-   "lines": 141,
+   "sha": "a518a588b835f1fd",
+   "lines": 147,
    "symbols": [
     "record PaymentObservation:7",
     "class BookingSettlement:21"
@@ -2496,6 +2601,130 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Email/EmailContracts.cs",
+   "sha": "062f4f26fccb5b7d",
+   "lines": 327,
+   "symbols": [
+    "class EmailCodes:15",
+    "class EmailUnits:59",
+    "class EmailPurposes:63",
+    "class EmailBookkeeping:74",
+    "record EmailOptions:84",
+    "class EmailDigests:104",
+    "record EmailMedia:121",
+    "record EmailSendWindow:123",
+    "record EmailRecipientRef:127",
+    "record EmailRendering:133"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailExecutor.cs",
+   "sha": "5cca507bc7257530",
+   "lines": 746,
+   "symbols": [
+    "record EmailExecuteCommand:14",
+    "class EmailRecipientStatuses:19",
+    "record EmailRecipientOutcome:34",
+    "record EmailSendResult:43",
+    "class EmailExecutor:62"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "sha": "b1b7ed4a113e6822",
+   "lines": 297,
+   "symbols": [
+    "class EmailFamilyPreflight:18",
+    "class EmailCostReservationPort:138",
+    "class EmailRecheckNotes:150",
+    "class EmailPolicyPort:167"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailLinks.cs",
+   "sha": "e09f3f63901ff763",
+   "lines": 143,
+   "symbols": [
+    "interface IEmailLinkSigner:14",
+    "interface IEmailEventVerifier:23",
+    "class EmailHmac:27",
+    "class ConfiguredEmailLinkSigner:45",
+    "class ConfiguredEmailEventVerifier:60",
+    "record EmailUnsubscribeClaim:69",
+    "class EmailUnsubscribeTokens:75",
+    "class EmailUnsubscribeLinks:129"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailPorts.cs",
+   "sha": "aeeaa59154ec1e6d",
+   "lines": 402,
+   "symbols": [
+    "enum EmailClientFailure:9",
+    "class EmailClientException:27",
+    "record EmailSendCall:38",
+    "record EmailSendReceipt:66",
+    "enum EmailLookupState:67",
+    "record EmailStatusQuery:76",
+    "record EmailStatusReadback:83",
+    "class EmailSenderStates:85",
+    "record EmailSenderVerification:94",
+    "interface IEmailProviderReader:97",
+    "interface IEmailProviderClient:115",
+    "class UnconfiguredEmailProviderClient:121",
+    "class EmailRecipient:144",
+    "interface IEmailRecipientDirectory:166",
+    "class UnconfiguredEmailRecipientDirectory:175",
+    "interface IEmailSenderVerifier:187",
+    "class ProviderEmailSenderVerifier:197",
+    "record EmailApproval:207",
+    "interface IEmailApprovalReader:214",
+    "class UnconfiguredEmailApprovalReader:220",
+    "class RealWorkEmailApprovalReader:228",
+    "interface IEmailThreadCatalogUnits:264",
+    "class UnregisteredEmailThreadCatalogUnits:268",
+    "record EmailReservation:274",
+    "interface IEmailSpendReservations:281",
+    "class UnconfiguredEmailSpendReservations:295",
+    "interface IEmailConsentLedgerWriter:314",
+    "class EmailStopSources:332",
+    "class UnconfiguredEmailConsentLedgerWriter:341",
+    "interface IEmailOfferTerms:361",
+    "class UnavailableEmailOfferTerms:371",
+    "class ApprovedOfferEmailTerms:383"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailReceivers.cs",
+   "sha": "d7ef53d3526da717",
+   "lines": 310,
+   "symbols": [
+    "class EmailReceiverStatuses:10",
+    "record EmailReceiverOutcome:21",
+    "class EmailUnsubscribeReceiver:29",
+    "record EmailProviderEvent:90",
+    "class EmailEventParser:106",
+    "class EmailEventReceiver:177"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/EmailReconciler.cs",
+   "sha": "86901837886e2d9c",
+   "lines": 154,
+   "symbols": [
+    "class EmailReconciler:16",
+    "class EmailSweepWorker:115"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Email/Wc219BRegistration.cs",
+   "sha": "cd44c40051382318",
+   "lines": 177,
+   "symbols": [
+    "class Wc219BRegistration:22"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/EmploymentCommandCoordinator.cs",
    "sha": "a5eb71894d5b29d4",
    "lines": 694,
@@ -2651,6 +2880,64 @@
     "record FounderOperation:10",
     "record FounderCommand:19",
     "class FounderService:36"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
+   "sha": "a5bdf3aaba4d4817",
+   "lines": 649,
+   "symbols": [
+    "enum SwitchNeedKind:5",
+    "record SwitchNeedDefinition:22",
+    "record SwitchDefinition:30",
+    "class FounderSwitchCatalogue:71"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderSwitches/FounderSwitchService.cs",
+   "sha": "fc35d467d35d911c",
+   "lines": 355,
+   "symbols": [
+    "interface ISwitchNeedsProbe:10",
+    "class UnreadableSwitchNeedsProbe:16",
+    "class ProviderRegistrySwitchNeedsProbe:21",
+    "record SwitchNeedView:39",
+    "record SwitchView:41",
+    "record SwitchListView:60",
+    "enum SwitchSetStatus:62",
+    "record SwitchSetResult:76",
+    "class FounderSwitchService:89"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderSwitches/PlatformSwitchStore.cs",
+   "sha": "fe5c3a25a2d97a34",
+   "lines": 291,
+   "symbols": [
+    "record SwitchOverride:8",
+    "record SwitchChange:17",
+    "enum SwitchApplyOutcome:32",
+    "record SwitchApplyResult:43",
+    "interface IPlatformSwitchStore:45",
+    "class InMemoryPlatformSwitchStore:62",
+    "class PostgresPlatformSwitchStore:129"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderSwitches/RuntimeSwitchConfiguration.cs",
+   "sha": "2f63511e275d1558",
+   "lines": 150,
+   "symbols": [
+    "class RuntimeSwitchConfigurationSource:15",
+    "class RuntimeSwitchConfigurationProvider:27"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/FounderSwitches/Wc219FRegistration.cs",
+   "sha": "68dd723362d3a8e7",
+   "lines": 77,
+   "symbols": [
+    "class Wc219FRegistration:16"
    ]
   },
   {
@@ -2975,6 +3262,218 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/Inbox/ConsentLedger.cs",
+   "sha": "b75cb2ce440dd139",
+   "lines": 166,
+   "symbols": [
+    "record StopOutcome:8",
+    "class ConsentLedger:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/ContactAggregate.cs",
+   "sha": "b33779ed6bfca68b",
+   "lines": 256,
+   "symbols": [
+    "record CardIdentity:5",
+    "record CardSource:7",
+    "record CardConsent:9",
+    "record CardLead:17",
+    "record CardThread:19",
+    "record CardField:26",
+    "record ContactCard:30",
+    "class ContactAggregate:48"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/EmploymentInboxOwnerAccess.cs",
+   "sha": "517699aa483dbb50",
+   "lines": 34,
+   "symbols": [
+    "class EmploymentInboxOwnerAccess:10"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/FakeChannel.cs",
+   "sha": "60490a7c6bb190ee",
+   "lines": 76,
+   "symbols": [
+    "class FakeChannel:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "sha": "80e7d6c3ee95c182",
+   "lines": 241,
+   "symbols": [
+    "interface IInboxStore:11"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/IdentityHasher.cs",
+   "sha": "851405f5e65a3eb5",
+   "lines": 98,
+   "symbols": [
+    "class IdentityHasher:15"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "sha": "fccb5d4ee7453644",
+   "lines": 662,
+   "symbols": [
+    "class InMemoryInboxStore:7"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxContracts.cs",
+   "sha": "1050c33e8e1e3554",
+   "lines": 243,
+   "symbols": [
+    "class InboxException:10",
+    "class InboxCodes:14",
+    "class ThreadStates:39",
+    "class Provenances:56",
+    "class InboxChannels:73",
+    "class ConsentPurposes:92",
+    "class InboxEventTypes:110",
+    "record ContactIdentity:118",
+    "record ContactRecord:125",
+    "record ContactField:140",
+    "record ThreadRecord:149",
+    "record ConsentRecord:161",
+    "class MergeStates:177",
+    "class MergeConfidences:185",
+    "record MergeProposalRecord:192",
+    "record LeadCaseRecord:206",
+    "record InboxEvent:216",
+    "enum WebhookEventOutcome:225",
+    "class InboxSettings:234"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxEventPublisher.cs",
+   "sha": "22b90b47a664f6b4",
+   "lines": 63,
+   "symbols": [
+    "class InboxEventPublisher:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxPorts.cs",
+   "sha": "adf1947b24df2a50",
+   "lines": 86,
+   "symbols": [
+    "interface IInboxChannelSender:9",
+    "interface IMarketingQueueCanceller:23",
+    "class NoQueuedMarketing:27",
+    "interface IInboxOwnerNotifier:35",
+    "class DeclaredInboxOwnerNotifier:46",
+    "interface IInboxOwnerAccess:67",
+    "class UnavailableInboxOwnerAccess:76"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxProposalService.cs",
+   "sha": "b2079ce0671f20cc",
+   "lines": 158,
+   "symbols": [
+    "record ProposalResult:7",
+    "class InboxProposalService:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxReaders.cs",
+   "sha": "3291f2180e06affc",
+   "lines": 102,
+   "symbols": [
+    "class ConsentReader:13",
+    "class ContactThreadReader:55"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxService.cs",
+   "sha": "91846a9ddbcb66ef",
+   "lines": 413,
+   "symbols": [
+    "record InboundMessage:9",
+    "record InboundResult:21",
+    "class InboxService:37",
+    "class ChannelWebhookReceiver:298"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxText.cs",
+   "sha": "504ae2c9dcda0620",
+   "lines": 43,
+   "symbols": [
+    "class InboxText:7"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/InboxWorkloadAuthority.cs",
+   "sha": "5c47e15b23c2db80",
+   "lines": 100,
+   "symbols": [
+    "class InboxAuthorityDeniedException:10",
+    "interface IInboxWorkloadAuthority:14",
+    "class InboxWorkloadAuthority:29"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/LeadCaseService.cs",
+   "sha": "336af1e1ef80abc0",
+   "lines": 222,
+   "symbols": [
+    "class LeadCaseService:11"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/LeadStates.cs",
+   "sha": "221bff8042211d1a",
+   "lines": 200,
+   "symbols": [
+    "class LeadStates:7",
+    "class LeadRules:104",
+    "class LeadThreadMap:142"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/MergeProposalService.cs",
+   "sha": "a9b03b86817cfa82",
+   "lines": 231,
+   "symbols": [
+    "record MergeEvidence:11",
+    "record MergeOutcome:17",
+    "class MergeProposalService:24"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "sha": "f0e17c1f47f76e79",
+   "lines": 1218,
+   "symbols": [
+    "class PostgresInboxStore:15"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/ThreadService.cs",
+   "sha": "2c851298ff610ce0",
+   "lines": 242,
+   "symbols": [
+    "record ReplyAcceptance:5",
+    "class ThreadService:13"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Inbox/Wc219ARegistration.cs",
+   "sha": "c43c7ef0e7addbdb",
+   "lines": 55,
+   "symbols": [
+    "class Wc219ARegistration:10"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/InferenceWorkloadAuthority.cs",
    "sha": "9ae82fb8372eed90",
    "lines": 55,
@@ -3100,6 +3599,134 @@
     "record CustomerModelSummary:37",
     "interface ILlmModelAdminService:45",
     "class LlmModelAdminService:63"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "sha": "10d9d0f0518f7ec4",
+   "lines": 365,
+   "symbols": [
+    "class MessagingCodes:13",
+    "class MessagingChannels:36",
+    "class MessagingPurposes:45",
+    "class TemplateCategories:51",
+    "class MessagingUnits:59",
+    "class MessageStatuses:67",
+    "class MessagingOperations:77",
+    "record MessagingTemplateRef:124",
+    "record MessagingRendering:148",
+    "class MessagingRenderings:274",
+    "class MessagingIdempotency:315",
+    "record MessagingExecutorResult:342"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "sha": "104cdeb7ae1a54a0",
+   "lines": 277,
+   "symbols": [
+    "class MessagingDispatchGate:18",
+    "class MessagingPolicyPort:224"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingExecutor.cs",
+   "sha": "4f2b45bb5f8bec97",
+   "lines": 726,
+   "symbols": [
+    "class MessagingProviderCodes:12",
+    "class MessagingExecutor:38"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "sha": "ac91aa6ce1e705e0",
+   "lines": 213,
+   "symbols": [
+    "class MessagingFamilyPreflight:16"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingOptions.cs",
+   "sha": "bad32fd8c8cef2cd",
+   "lines": 40,
+   "symbols": [
+    "record MessagingOptions:12"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "sha": "fd143942a58cb3d5",
+   "lines": 469,
+   "symbols": [
+    "record MessagingSendCall:10",
+    "record WhatsAppTemplateCall:20",
+    "record MessagingFindCall:33",
+    "class ProviderMessageStates:40",
+    "record MessagingProviderMessage:49",
+    "class MessagingProviderRejectedException:57",
+    "class MessagingProviderTimeoutException:61",
+    "class MessagingNotConfiguredException:63",
+    "interface IMetaMessagingClient:71",
+    "interface IWhatsAppBusinessClient:102",
+    "class UnconfiguredMetaMessagingClient:126",
+    "class UnconfiguredWhatsAppBusinessClient:154",
+    "interface IMessagingConnection:182",
+    "record MessagingApproval:223",
+    "interface IMessagingApprovalReader:235",
+    "class UnconfiguredMessagingApprovalReader:246",
+    "record MessagingTargetFacts:263",
+    "interface IMessagingTargetReader:272",
+    "class UnavailableMessagingTargetReader:285",
+    "record ApprovedMessagingTemplate:299",
+    "interface IMessagingTemplateRegistry:315",
+    "class UnconfiguredMessagingTemplateRegistry:326",
+    "class MessagingConnectionStates:337",
+    "record MessagingConnectionFacts:347",
+    "interface IMessagingConnectionReadiness:352",
+    "class UnconfiguredMessagingConnectionReadiness:364",
+    "interface IEnvironmentNumberDirectory:381",
+    "class UnconfiguredEnvironmentNumberDirectory:385",
+    "class SenderBindingEnvironmentNumbers:396",
+    "interface IMessagingRuleSetSource:415",
+    "class UnavailableMessagingRuleSetSource:419",
+    "class PolicyMessagingRuleSetSource:428",
+    "interface IQueuedMessageCanceller:450",
+    "class NoQueuedMessages:459"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingReconciler.cs",
+   "sha": "7a4aa4333bac142f",
+   "lines": 217,
+   "symbols": [
+    "class MessagingReconciler:17",
+    "record SendStep:156",
+    "class MessagingSweepWorker:183"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/MessagingUnits.cs",
+   "sha": "037755c9a7bfa3db",
+   "lines": 186,
+   "symbols": [
+    "record MessagingReservationRequest:7",
+    "record MessagingReservationDecision:14",
+    "interface IMessagingUnitReservations:24",
+    "class UnconfiguredMessagingUnitReservations:45",
+    "interface IMessagingThreadCatalogUnits:69",
+    "class UnregisteredMessagingThreadCatalogUnits:73",
+    "class MessagingUnitSelector:81",
+    "class MessagingTemplateRules:105",
+    "class MessagingCostReservationPort:132"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Messaging/Wc219CRegistration.cs",
+   "sha": "abcd38d07367e187",
+   "lines": 163,
+   "symbols": [
+    "class Wc219CRegistration:22"
    ]
   },
   {
@@ -3862,7 +4489,7 @@
   },
   {
    "path": "src/business-platform/Services/Publication/ApprovedAssetDelivery.cs",
-   "sha": "51e2549c6c89c402",
+   "sha": "a94e603e18ee924c",
    "lines": 151,
    "symbols": [
     "record StoredAsset:10",
@@ -3897,18 +4524,30 @@
   },
   {
    "path": "src/business-platform/Services/Publication/MediaDeliveryUrlService.cs",
-   "sha": "dfd6d3e2ce5929d0",
-   "lines": 210,
+   "sha": "a0d6c3bd296c861d",
+   "lines": 245,
    "symbols": [
-    "record ApprovedAssetFacts:11",
-    "interface IApprovedAssetSource:14",
-    "class UnconfiguredApprovedAssetSource:25",
-    "record MediaDeliveryOptions:36",
-    "class MediaDeliveryRefusedException:52",
-    "record IssuedMediaUrl:57",
-    "record ResolvedMediaAsset:65",
-    "interface IMediaDeliveryUrlService:71",
-    "class MediaDeliveryUrlService:92"
+    "record ApprovedAssetFacts:10",
+    "interface IApprovedAssetSource:13",
+    "class UnconfiguredApprovedAssetSource:24",
+    "record MediaDeliveryOptions:35",
+    "class MediaDeliveryRefusedException:51",
+    "record IssuedMediaUrl:56",
+    "record ResolvedMediaAsset:64",
+    "interface IMediaDeliveryUrlService:70",
+    "class MediaDeliveryUrlService:103"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Publication/MediaUrlGrantStore.cs",
+   "sha": "5de64cc27efc5879",
+   "lines": 191,
+   "symbols": [
+    "record MediaUrlGrant:11",
+    "interface IMediaUrlGrantStore:23",
+    "class MediaUrlRetention:40",
+    "class InMemoryMediaUrlGrantStore:47",
+    "class PostgresMediaUrlGrantStore:101"
    ]
   },
   {
@@ -3985,25 +4624,25 @@
   },
   {
    "path": "src/business-platform/Services/Publication/PublicationContracts.cs",
-   "sha": "27a3949ebffb87b1",
-   "lines": 258,
+   "sha": "59b8dc0f725efcfe",
+   "lines": 277,
    "symbols": [
     "class EffectClasses:10",
     "class ExecutorOperations:28",
-    "class SandboxFamilies:69",
-    "class SandboxTargetKinds:78",
-    "record SandboxVerdict:86",
-    "interface ISandboxGuard:93",
-    "class PublicationStates:104",
-    "class PublicationCodes:122",
-    "record ExecutorRequest:153",
-    "record ExecutorReceipt:171",
-    "record PreflightResult:179",
-    "interface IExecutorPreflight:193",
-    "interface IFamilyPreflight:199",
-    "record PublicationIntent:209",
-    "class IdempotencyConflictException:227",
-    "interface IPublicationIntentStore:237"
+    "class SandboxFamilies:85",
+    "class SandboxTargetKinds:94",
+    "record SandboxVerdict:105",
+    "interface ISandboxGuard:112",
+    "class PublicationStates:123",
+    "class PublicationCodes:141",
+    "record ExecutorRequest:172",
+    "record ExecutorReceipt:190",
+    "record PreflightResult:198",
+    "interface IExecutorPreflight:212",
+    "interface IFamilyPreflight:218",
+    "record PublicationIntent:228",
+    "class IdempotencyConflictException:246",
+    "interface IPublicationIntentStore:256"
    ]
   },
   {
@@ -4048,7 +4687,7 @@
   },
   {
    "path": "src/business-platform/Services/Publication/PublicationService.cs",
-   "sha": "8a620fc8cc7a0e89",
+   "sha": "dbaa01ac308c639d",
    "lines": 858,
    "symbols": [
     "record PublicationContext:11",
@@ -4059,7 +4698,7 @@
   },
   {
    "path": "src/business-platform/Services/Publication/ReconciliationWorker.cs",
-   "sha": "a63917dca640e021",
+   "sha": "2850a3f94a24bcb5",
    "lines": 314,
    "symbols": [
     "class PublicationReconciler:14",
@@ -4796,6 +5435,29 @@
     "class VoiceLimitExceededException:241",
     "class VoiceUnavailableException:243",
     "class VoiceContributionService:245"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Wc219WRegistration.cs",
+   "sha": "18938b365b2b4f55",
+   "lines": 103,
+   "symbols": [
+    "class Wc219WRegistration:23"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/Website/WebsiteHostingModel.cs",
+   "sha": "8cf92c0d538e2f79",
+   "lines": 123,
+   "symbols": [
+    "class WebsiteHostingModels:13",
+    "class WebsiteHostingCodes:39",
+    "class WebsiteOwnerSteps:46",
+    "record WebsiteHostingContract:61",
+    "record WebsiteHostingDecision:69",
+    "interface IWebsiteHostingModel:78",
+    "class ConfigurationWebsiteHostingModel:83",
+    "class WebsiteHostingGate:92"
    ]
   },
   {
@@ -6565,6 +7227,85 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Email/EmailConsentTests.cs",
+   "sha": "542e0debef796756",
+   "lines": 254,
+   "symbols": [
+    "class EmailConsentTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "sha": "6420beb36949af5b",
+   "lines": 484,
+   "symbols": [
+    "class EmailDeliveryTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailExecutorContractTests.cs",
+   "sha": "c731ac659a26a1b0",
+   "lines": 372,
+   "symbols": [
+    "class EmailExecutorContractTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailKit.cs",
+   "sha": "0e5e79c67d181d4d",
+   "lines": 567,
+   "symbols": [
+    "class EmailClock:15",
+    "class EmailKit:22",
+    "class FakeEmailClient:100",
+    "class FakeDirectory:155",
+    "class FakeEmailApprovals:178",
+    "class FakeUnits:196",
+    "class FakeReservations:207",
+    "class FakeOffers:239",
+    "class FakeLedger:251",
+    "class FakeConsent:288",
+    "class FakeThreads:321",
+    "class FakePolicyService:339",
+    "class TestAllowLists:371",
+    "class TestSigner:381",
+    "class CapturingLog:393",
+    "class EmailRig:416"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailPostgresTests.cs",
+   "sha": "ba9fc13561a61adf",
+   "lines": 71,
+   "symbols": [
+    "class EmailPostgresTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailPreflightTests.cs",
+   "sha": "dae3cbd502c13acf",
+   "lines": 599,
+   "symbols": [
+    "class EmailPreflightTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailReceiverTests.cs",
+   "sha": "56787b3cb2fbab13",
+   "lines": 584,
+   "symbols": [
+    "class EmailReceiverTests:17"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Email/EmailWiringTests.cs",
+   "sha": "0c85ee1c153365e7",
+   "lines": 605,
+   "symbols": [
+    "class EmailWiringTests:20"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/EmploymentCommandCoordinatorTests.cs",
    "sha": "218cc5905f27478b",
    "lines": 367,
@@ -6684,6 +7425,49 @@
    "lines": 416,
    "symbols": [
     "class FounderScreensTests:18"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs",
+   "sha": "22ec534f894f6fef",
+   "lines": 656,
+   "symbols": [
+    "class FounderSwitchApiTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchInternalTests.cs",
+   "sha": "6aeb420e2d60c91b",
+   "lines": 243,
+   "symbols": [
+    "class FounderSwitchInternalTests:20"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchPostgresTests.cs",
+   "sha": "c13bf357e254657a",
+   "lines": 258,
+   "symbols": [
+    "class Wc219SwitchDatabase:13",
+    "class FounderSwitchPostgresTests:55"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderSwitches/RuntimeSwitchOverlayTests.cs",
+   "sha": "2c7d2e53d8674b3b",
+   "lines": 291,
+   "symbols": [
+    "class RuntimeSwitchOverlayTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/FounderSwitches/SwitchRig.cs",
+   "sha": "9cda7be309a47dd5",
+   "lines": 125,
+   "symbols": [
+    "class FakeSwitchNeedsProbe:17",
+    "class SwitchClock:25",
+    "class SwitchRig:32"
    ]
   },
   {
@@ -6967,6 +7751,67 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AContactReaderTests.cs",
+   "sha": "174b5fcb22028747",
+   "lines": 504,
+   "symbols": [
+    "class Wc219AContactReaderTests:13"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "sha": "bcb51828cab94aaf",
+   "lines": 1065,
+   "symbols": [
+    "class Wc219AIdentityFixture:23",
+    "class Wc219AInboxControllerTests:60"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AInboxKit.cs",
+   "sha": "b4cfde2c2162d32f",
+   "lines": 160,
+   "symbols": [
+    "class InboxClock:8",
+    "class RecordingNotifier:17",
+    "class RecordingQueue:36",
+    "class InboxRig:51"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "sha": "0471998b1ea0bc71",
+   "lines": 915,
+   "symbols": [
+    "class Wc219AInboxDatabase:12",
+    "class Wc219AInboxPostgresTests:101"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AInboxReplayTests.cs",
+   "sha": "3dec8e1f6af51bd4",
+   "lines": 325,
+   "symbols": [
+    "class Wc219AInboxReplayTests:14"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs",
+   "sha": "ad522a42e479311c",
+   "lines": 1177,
+   "symbols": [
+    "class Wc219AInboxServiceTests:11"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs",
+   "sha": "de5d30592f28731b",
+   "lines": 1132,
+   "symbols": [
+    "class Wc219ALeadCaseTests:10"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/Infrastructure/CCT_MT01_TenantIsolationTests.cs",
    "sha": "c722a0da2a85dcbe",
    "lines": 334,
@@ -7030,6 +7875,79 @@
    "lines": 250,
    "symbols": [
     "class LlmModelAdminServiceTests:9"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/Fixtures/injected-inbound.json",
+   "sha": "fef4ee6382c05b56",
+   "lines": 6
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "sha": "3ba13278d0f43fdc",
+   "lines": 527,
+   "symbols": [
+    "class MessagingBranchTests:16"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs",
+   "sha": "dd74f48175e26df2",
+   "lines": 627,
+   "symbols": [
+    "class MessagingDispatchTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs",
+   "sha": "ef550ed0332736b7",
+   "lines": 642,
+   "symbols": [
+    "class MessagingExecutorTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingKit.cs",
+   "sha": "85928a47480cbcc5",
+   "lines": 900,
+   "symbols": [
+    "class MsgClock:13",
+    "class MsgKit:22",
+    "record Case:68",
+    "class PassAllPreflight:294",
+    "class FakeMetaMessaging:302",
+    "class FakeWhatsAppBusiness:407",
+    "class FakeThreads:488",
+    "class FakeConsent:511",
+    "class FakeTargets:536",
+    "class FakeRules:560",
+    "class FakeMsgApprovals:577",
+    "class FakeMsgReadiness:595",
+    "class FakeNumbers:620",
+    "class FakeCatalog:630",
+    "class FakeTemplates:639",
+    "class FakeReservations:655",
+    "class FakeCanceller:710",
+    "class ClearingPreflight:732",
+    "class ThrowingNumbers:755",
+    "class MsgAllowLists:761",
+    "class MsgRig:769"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingPostgresTests.cs",
+   "sha": "0105976b0e6421c9",
+   "lines": 117,
+   "symbols": [
+    "class MessagingPostgresTests:12"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs",
+   "sha": "553c2659d372f392",
+   "lines": 1134,
+   "symbols": [
+    "class MessagingSafetyTests:19"
    ]
   },
   {
@@ -7694,7 +8612,7 @@
   },
   {
    "path": "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
-   "sha": "811c05c76f876680",
+   "sha": "9bd11099a5308590",
    "lines": 366,
    "symbols": [
     "class PreflightChainTests:9"
@@ -7718,8 +8636,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Publication/PublicationContractTests.cs",
-   "sha": "f1a6c9145f1d06ce",
-   "lines": 370,
+   "sha": "4c6e52e17265a25e",
+   "lines": 391,
    "symbols": [
     "class PublicationContractTests:17"
    ]
@@ -8478,6 +9396,61 @@
    "lines": 283,
    "symbols": [
     "class Wc218IRunContextTests:26"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WMediaUrlTests.cs",
+   "sha": "fc264fc02e38b4f2",
+   "lines": 256,
+   "symbols": [
+    "class Wc219WMediaUrlTests:15"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WModelsTests.cs",
+   "sha": "8f7943c8effc30e7",
+   "lines": 450,
+   "symbols": [
+    "class SettableWalletModel:13",
+    "class WalletRig:20",
+    "class Wc219WModelsTests:171"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WOneTapTests.cs",
+   "sha": "5bbd37993909ca4d",
+   "lines": 588,
+   "symbols": [
+    "class FakeSecondAct:12",
+    "class FakePaidHolds:42",
+    "class Wc219WOneTapConfirmTests:53"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WOneTapWiringTests.cs",
+   "sha": "bbc0161d566349c8",
+   "lines": 544,
+   "symbols": [
+    "class Wc219WOneTapWiringTests:21"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WPlumbingTests.cs",
+   "sha": "57dd23a128024ff1",
+   "lines": 376,
+   "symbols": [
+    "class Wc219WPlumbingTests:19",
+    "class Wc219WRegistrationTests:201"
+   ]
+  },
+  {
+   "path": "tests/business-platform.Tests/Wc219W/Wc219WPostgresTests.cs",
+   "sha": "14927611381c8fb8",
+   "lines": 302,
+   "symbols": [
+    "class Wc219WDatabase:14",
+    "class Wc219WPostgresTests:87",
+    "class Wc219WProviderSeedTests:278"
    ]
   },
   {

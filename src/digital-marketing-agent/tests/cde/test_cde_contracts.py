@@ -261,7 +261,8 @@ def test_webhook_deduplicates_and_lead_takeover_and_contact_rules_fail_closed() 
         "suppression:1",
         "rules:1",
         "APPARENT_MINOR",
-    ).transition(LeadState.ACKNOWLEDGED)
+    )
+    lead = lead.transition(LeadState.ACKNOWLEDGEMENT_PENDING).transition(LeadState.ACKNOWLEDGED)
     with pytest.raises(CdeDenied, match="AUTHORITY_DENIED"):
         lead.transition(LeadState.QUALIFICATION_PENDING)
     assert lead.transition(LeadState.HUMAN_TAKEOVER).state is LeadState.HUMAN_TAKEOVER

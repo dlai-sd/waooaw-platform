@@ -21,7 +21,8 @@ public sealed record PaymentObservation(
 public sealed class BookingSettlement(
     IBookingHoldStore holds,
     IBookingOwnerAlerts alerts,
-    TimeProvider clock
+    TimeProvider clock,
+    bool announcePaid = false
 )
 {
     private const int Attempts = 5;
@@ -51,6 +52,11 @@ public sealed class BookingSettlement(
             var updated = hold with { PaymentStatus = status, UpdatedAt = clock.GetUtcNow() };
             if (await holds.TrySaveAsync(updated, hold.Version, ct))
             {
+                // With the one-tap confirm on, the owner is told that a matching capture waits for her tap. This tells her; it confirms nothing.
+                alert ??=
+                    announcePaid && status == PaymentStatuses.Paid
+                        ? BookingAlertCodes.PaidAwaitingConfirm
+                        : null;
                 if (alert is not null)
                     await alerts.AlertAsync(
                         new BookingAlert(hold.TenantId, hold.RelationshipId, alert, hold.HoldId),

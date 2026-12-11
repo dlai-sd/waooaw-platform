@@ -1,0 +1,50 @@
+{
+  "scenario": "Week 1: no visit record yet, so nobody can be called due; the owner is asked how she records visits and nothing is drafted (SK-16-R012)",
+  "skillId": "CUSTOMER_LIFECYCLE",
+  "operation": "PROPOSE_DUE_MESSAGES",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "channel": "whatsapp",
+    "asOf": "2026-12-10",
+    "readySkills": ["WHATSAPP_BUSINESS_ENGAGEMENT"],
+    "contactIds": ["c1", "c2"]
+  },
+  "toolResults": {
+    "contact.read:c1": {
+      "status": "OK",
+      "data": {
+        "contactId": "c1",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c1", "channel": "whatsapp", "purpose": "reminder", "recordedAt": "2026-11-01", "revoked": false }],
+        "thread": { "id": "th_c1", "state": "CLOSED", "summary": "asked about timing" }
+      }
+    },
+    "contact.read:c2": {
+      "status": "OK",
+      "data": {
+        "contactId": "c2",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c2", "channel": "whatsapp", "purpose": "reminder", "recordedAt": "2026-11-02", "revoked": false }],
+        "thread": { "id": "th_c2", "state": "CLOSED", "summary": "asked about timing" }
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [],
+        "connections": [{ "id": "conn_1", "channel": "whatsapp", "state": "FAKE" }],
+        "approved_offers": [],
+        "brand": [],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": { "modelUsed": "mid-1", "json": { "due": [{ "contactId": "c1", "kind": "reminder", "text": "Hello, a gentle note that your next visit is coming up.", "evidenceIds": ["fact_visit_c1"] }] } }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "customer_message@1" } }
+  }
+}

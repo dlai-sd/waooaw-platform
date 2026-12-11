@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FEEDBACK_FINDING: payload of a FINDING proposal of skill FEEDBACK_AND_REFERRAL (where an unhappy answer goes: to the owner, never instead of the public review ask and never a gate on it; not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "FEEDBACK_FINDING" },
+    "state": { "enum": ["UNHAPPY_ROUTE", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "route": { "enum": ["owner_private_followup", "owner_call", "owner_message"] },
+    "routeTo": { "const": "owner" },
+    "replacesReviewLink": { "const": false },
+    "gatesReviewAsk": { "const": false },
+    "removesFromReviewList": { "const": false },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

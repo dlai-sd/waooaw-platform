@@ -83,6 +83,7 @@ export function founderMenu(founderHome: string): MenuLink[] {
   return [
     { id: 'founder', href: '/founder', label: founderHome, icon: 'founder' },
     { id: 'access', href: '/founder/access', label: 'Staff access', icon: 'access' },
+    { id: 'switches', href: '/founder/switches', label: 'Feature switches', icon: 'settings' },
   ];
 }
 

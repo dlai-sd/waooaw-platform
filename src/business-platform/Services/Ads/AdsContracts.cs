@@ -39,6 +39,9 @@ public static class AdsFunding
     public const string AdSpend = "ad_spend";
     public const string CreditTopUp = "credit_topup";
 
+    /// <summary>The owner pays Meta directly (wallet model <c>OWNER_DIRECT_TO_META</c>): the spend is recorded as owner-paid and no WAOOAW wallet is drawn.</summary>
+    public const string OwnerDirect = "owner_direct";
+
     public static bool IsAdSpend(string? source) =>
         string.Equals(source, AdSpend, StringComparison.Ordinal);
 }

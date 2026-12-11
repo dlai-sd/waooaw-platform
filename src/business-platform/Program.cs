@@ -32,6 +32,11 @@ using Waooaw.BusinessPlatform.Workflows;
 using Waooaw.ConstitutionalEngine.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// WC-219: Founder runtime switch values overlay the settings; it does nothing without a database connection.
+Waooaw.BusinessPlatform.Services.FounderSwitches.Wc219FRegistration.AddRuntimeSwitchOverlay(
+    builder.Configuration
+);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestLineSize = 65536);
 
 var dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
@@ -1117,6 +1122,28 @@ Waooaw.BusinessPlatform.Services.Booking.Wc218IBookingRegistration.AddWc218Booki
     builder.Configuration
 );
 Waooaw.BusinessPlatform.Services.Google.Wc218IGoogleRegistration.AddWc218Google(
+    builder.Services,
+    builder.Configuration
+);
+
+// WC-219: inbox, email and message executors, wiring and models, Founder switches. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.Inbox.Wc219ARegistration.AddWc219Inbox(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Email.Wc219BRegistration.AddWc219Email(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Messaging.Wc219CRegistration.AddWc219Messaging(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.Wc219WRegistration.AddWc219Wiring(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.FounderSwitches.Wc219FRegistration.AddWc219FounderSwitches(
     builder.Services,
     builder.Configuration
 );

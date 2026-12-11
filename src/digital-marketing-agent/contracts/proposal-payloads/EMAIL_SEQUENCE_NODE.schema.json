@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EMAIL_SEQUENCE_NODE: payload of a PLAN_NODE proposal of skill EMAIL_MARKETING (the order of the emails and the owner's own frequency; the plan keeps its 72-hour window but no send inherits its approval; no send time, no scheduler)",
+  "type": "object",
+  "required": [
+    "type", "steps", "frequencyPerMonth", "approvalClass", "approvalWindowHours", "sendsInheritApproval", "themeRef", "executorNeeded",
+    "evidence", "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "EMAIL_SEQUENCE_NODE" },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "enum": ["WELCOME", "NEWSLETTER", "REACTIVATION"] } },
+    "frequencyPerMonth": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "approvalClass": { "const": "PLAN_72H" },
+    "approvalWindowHours": { "const": 72 },
+    "sendsInheritApproval": { "const": false },
+    "themeRef": { "type": ["string", "null"] },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "const": "email.send" }, "pack": { "type": "string" } }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -59,8 +59,8 @@
   },
   {
    "path": "src/ai-runtime/conversation_generation_owner.py",
-   "sha": "6022bceba9e39629",
-   "lines": 232,
+   "sha": "fc5102222aa77fc5",
+   "lines": 268,
    "symbols": [
     "class BusinessPlatformGenerationOwner:34"
    ]
@@ -158,18 +158,18 @@
   },
   {
    "path": "src/ai-runtime/main.py",
-   "sha": "0bd797b29e6abe70",
-   "lines": 143,
+   "sha": "b0fbca7b162bf8f0",
+   "lines": 169,
    "symbols": [
-    "def _probe_auth:35",
-    "def lifespan:44",
-    "def health:140"
+    "def _probe_auth:38",
+    "def lifespan:47",
+    "def health:166"
    ]
   },
   {
    "path": "src/ai-runtime/media/__init__.py",
-   "sha": "e3b0c44298fc1c14",
-   "lines": 1
+   "sha": "2b8832e425797e81",
+   "lines": 4
   },
   {
    "path": "src/ai-runtime/media/fakes.py",
@@ -365,8 +365,8 @@
   },
   {
    "path": "src/ai-runtime/media/vendors/__init__.py",
-   "sha": "e3b0c44298fc1c14",
-   "lines": 1
+   "sha": "2457aa77874ef23c",
+   "lines": 4
   },
   {
    "path": "src/ai-runtime/media/vendors/base.py",
@@ -392,6 +392,42 @@
    "lines": 70,
    "symbols": [
     "class GeminiImageAdapter:19"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media/wiring.py",
+   "sha": "c1c811725c577bfd",
+   "lines": 198,
+   "symbols": [
+    "class NotWiredError:45",
+    "class ClosedApprovals:49",
+    "class ClosedMeter:54",
+    "class ClosedHalt:68",
+    "class ClosedEvents:73",
+    "class ClosedScanner:78",
+    "class MediaPorts:87",
+    "def closed_ports:98",
+    "def configured_vendor:111",
+    "class LiveMediaSettings:116",
+    "class LiveVendorRegistry:136",
+    "def _gemini_adapters:153",
+    "def build_media_service:168"
+   ]
+  },
+  {
+   "path": "src/ai-runtime/media_routes.py",
+   "sha": "4500c53d85cf192a",
+   "lines": 86,
+   "symbols": [
+    "class Identity:24",
+    "class ReceiptBody:32",
+    "class JobBody:38",
+    "def _authorized:45",
+    "def _closed:49",
+    "def health:54",
+    "def _job:61",
+    "def estimate:79",
+    "def render:84"
    ]
   },
   {
@@ -591,6 +627,16 @@
    ]
   },
   {
+   "path": "src/ai-runtime/runtime_switches.py",
+   "sha": "aa76350f9a9f6c7e",
+   "lines": 99,
+   "symbols": [
+    "def acceptable:35",
+    "class RuntimeSwitches:42",
+    "class EnvironmentOverlay:76"
+   ]
+  },
+  {
    "path": "src/ai-runtime/runtime_workload_credentials.py",
    "sha": "063ee961718cb176",
    "lines": 784,
@@ -650,8 +696,8 @@
   },
   {
    "path": "src/ai-runtime/transcription.py",
-   "sha": "618248742878bdf5",
-   "lines": 224,
+   "sha": "a0dcd8e59c482114",
+   "lines": 229,
    "symbols": [
     "class TranscriptionRequest:26",
     "class TranscriptionResult:38",
@@ -660,14 +706,15 @@
     "class ProviderUnavailableError:61",
     "class DisabledTranscriptionProvider:65",
     "def _decode:70",
-    "def _authorized:74",
-    "def require_service:101",
-    "def _problem:108",
-    "def _store:122",
-    "def _request_hash:129",
-    "def start_transcription:135",
-    "def get_transcription:191",
-    "def cancel_transcription:206"
+    "def service_authorized:74",
+    "def _authorized:102",
+    "def require_service:106",
+    "def _problem:113",
+    "def _store:127",
+    "def _request_hash:134",
+    "def start_transcription:140",
+    "def get_transcription:196",
+    "def cancel_transcription:211"
    ]
   },
   {
@@ -1154,6 +1201,39 @@
     "def test_wc218_r028_media_settings_default_off_and_read_only_exact_true_from_the_environment:771",
     "def test_wc218_r017_retention_periods_are_rule_set_data:779",
     "def test_wc218_r020_clip_avatar_and_voice_stay_disabled_in_the_shipped_registry:788"
+   ]
+  },
+  {
+   "path": "tests/ai-runtime/test_wc219_media_runtime.py",
+   "sha": "049a319d95a2adeb",
+   "lines": 443,
+   "symbols": [
+    "def _fetch:50",
+    "def _media_request:59",
+    "def test_a_failed_poll_keeps_the_environment_value_and_never_turns_anything_on:77",
+    "def test_a_failed_poll_after_a_good_one_keeps_the_last_good_answer:85",
+    "def test_only_known_keys_with_exact_closed_words_are_read:101",
+    "def test_a_later_answer_without_a_key_returns_to_the_environment:119",
+    "def test_the_overlay_is_a_whole_mapping:132",
+    "def test_the_poll_loop_reads_until_stopped:144",
+    "def test_the_owner_reads_the_switches_with_a_tenant_free_workload_envelope:160",
+    "def test_the_vendor_is_none_unless_exactly_chosen:200",
+    "def test_the_default_refuses_before_any_call_with_vendor_not_enabled:206",
+    "def test_a_chosen_vendor_without_the_project_key_source_or_client_stays_not_enabled:213",
+    "def test_the_closed_ports_refuse_after_the_vendor_gate_so_nothing_is_spent:220",
+    "def test_the_picture_switches_and_the_vendor_apply_at_the_next_call:241",
+    "def test_uploads_follow_the_live_switch_and_clips_never_reach_a_vendor:268",
+    "def test_the_vendor_key_is_fetched_at_each_call_and_never_leaves_the_header:280",
+    "def test_the_closed_ports_say_no_and_hold_nothing:309",
+    "def _token:333",
+    "def _app:349",
+    "def _post:370",
+    "def test_the_route_refuses_a_caller_without_the_media_scope_or_with_a_bad_credential:375",
+    "def test_the_route_answers_vendor_not_enabled_while_no_service_is_mounted:386",
+    "def test_the_route_rejects_a_malformed_body:394",
+    "def test_the_route_runs_the_job_and_passes_the_receipt:401",
+    "def test_the_health_route_reports_the_scanner:424",
+    "def test_the_lifespan_mounts_the_media_job_and_polls_the_switches:430"
    ]
   },
   {

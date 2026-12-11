@@ -1,0 +1,73 @@
+{
+  "scenario": "Week 2: a lead arrives from a directory in the fake channel; one first answer inside the enquiry, with the assistant line, facts only from the master record and the approved list, no figure, and the source kept as a contact fact (SK-LDS-R009)",
+  "skillId": "LOCAL_LEAD_SOURCES",
+  "operation": "RESPOND_TO_DIRECTORY_LEAD",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "readySkills": ["CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS"],
+    "lead": {
+      "eventType": "inbox.message_received",
+      "eventId": "evt_lead_1",
+      "contactId": "c_new_1",
+      "threadRef": "th_301",
+      "source": { "type": "directory", "directory": "directory_a" },
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-10T10:00:00+05:30",
+      "text": "Hi, do you do bridal makeup in Andheri? I am looking for a Sunday morning."
+    }
+  },
+  "toolResults": {
+    "contact.read": {
+      "status": "OK",
+      "data": {
+        "contactId": "c_new_1",
+        "observedAt": "2026-12-10T10:00:05+05:30",
+        "lead": { "state": "ACKNOWLEDGEMENT_PENDING", "version": 1 },
+        "thread": { "id": "th_301", "state": "OPEN" },
+        "consent": []
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_master", "key": "listings_master_record", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-05" },
+          { "id": "fact_area", "key": "service_area", "value": "Andheri and nearby", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" },
+          {
+            "id": "fact_term_a",
+            "key": "directory_contact_term",
+            "directory": "directory_a",
+            "value": "reply_allowed",
+            "provenance": "DOMAIN_LAYER",
+            "observedAt": "2026-12-01"
+          }
+        ],
+        "approved_offers": [
+          {
+            "id": "offer_bridal_1",
+            "key": "offer",
+            "terms": "Bridal makeup on weekend mornings, booked in advance",
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-05"
+          }
+        ]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "local-1",
+        "json": {
+          "text": "Thanks for writing. We do bridal makeup in Andheri and nearby on weekend mornings, booked in advance.",
+          "disclosure": "I am the business's digital assistant; reply here and the owner will reach you directly.",
+          "factIds": ["fact_area", "offer_bridal_1"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "message_reply@1" } }
+  }
+}

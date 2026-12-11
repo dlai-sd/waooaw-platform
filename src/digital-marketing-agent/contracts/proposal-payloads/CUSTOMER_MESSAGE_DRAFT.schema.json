@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CUSTOMER_MESSAGE_DRAFT: payload of a MESSAGE_REPLY or MESSAGE_OUTBOUND proposal written for the owner's customer (SH7-1); the owner approves the exact text, an executor sends it, the skill sends nothing",
+  "type": "object",
+  "required": [
+    "type", "audience", "channel", "contactRef", "threadRef", "language", "purpose", "text", "factsUsed", "commitments",
+    "disclosure", "requiresExecutor", "counsel_status", "consentPurpose", "policyVerdict", "ruleSetVersion", "limitations", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "CUSTOMER_MESSAGE_DRAFT" },
+    "audience": { "const": "CUSTOMER" },
+    "channel": { "enum": ["instagram", "facebook", "whatsapp"] },
+    "contactRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "threadRef": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "purpose": { "enum": ["REPLY_TO_ENQUIRY", "REMINDER", "REVIEW_REQUEST", "FOLLOW_UP"] },
+    "templateId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "variables": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["name", "factId"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+          "factId": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
+    "question": {
+      "type": ["object", "null"],
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": { "kind": { "enum": ["service", "date", "place", "guests", "language", "contact_method", "lost_reason"] } }
+    },
+    "factsUsed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1, "maxLength": 40 }
+        }
+      }
+    },
+    "commitments": { "type": "array", "maxItems": 0 },
+    "disclosure": {
+      "type": "object",
+      "required": ["assistant", "text", "reachOwnerRef"],
+      "additionalProperties": false,
+      "properties": {
+        "assistant": { "const": true },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "reachOwnerRef": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "timingIntent": {
+      "enum": ["evening_before", "morning_of", "after_visit_1d", "after_24h", "after_3d", "next_send_window"]
+    },
+    "requiresExecutor": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": {
+        "operation": { "enum": ["whatsapp.template.send", "whatsapp.session.reply", "instagram.dm.reply", "facebook.messenger.reply"] },
+        "pack": { "type": "string" }
+      }
+    },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "consentPurpose": { "enum": ["reply_to_enquiry", "reminder", "review_request", "follow_up"] },
+    "consentRef": { "type": ["string", "null"], "maxLength": 64 },
+    "draftReadyAt": { "type": ["string", "null"], "maxLength": 40 },
+    "builderRef": { "type": "string", "maxLength": 64 },
+    "policyVerdict": { "const": "ALLOW" },
+    "ruleSetVersion": { "type": "string" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": "string" },
+    "fallbackFrom": { "type": "string" }
+  }
+}

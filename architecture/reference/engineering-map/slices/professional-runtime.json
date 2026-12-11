@@ -45,8 +45,8 @@
   },
   {
    "path": "src/professional-runtime/activities/scheduler_dispatch.py",
-   "sha": "9da3e89eb7e64991",
-   "lines": 380,
+   "sha": "ee7bdc120497e5b9",
+   "lines": 381,
    "symbols": [
     "def _normal:92",
     "def _parse:96",
@@ -410,18 +410,29 @@
   },
   {
    "path": "src/professional-runtime/main.py",
-   "sha": "255b2857983962fd",
-   "lines": 874,
+   "sha": "8a9b7ce20e08c9d3",
+   "lines": 900,
    "symbols": [
-    "def connect_temporal_client:64",
-    "def recover_temporal_worker:96",
-    "def lifespan:143",
-    "def require_conversation_execution_authorization:310",
-    "def _execution_problem_response:344",
-    "def canonical_openapi:348",
-    "def validation_error:766",
-    "def http_error:810",
-    "def health:834"
+    "def connect_temporal_client:66",
+    "def recover_temporal_worker:98",
+    "def lifespan:145",
+    "def require_conversation_execution_authorization:336",
+    "def _execution_problem_response:370",
+    "def canonical_openapi:374",
+    "def validation_error:792",
+    "def http_error:836",
+    "def health:860"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/media_wiring.py",
+   "sha": "c46627d4cbc4b186",
+   "lines": 135,
+   "symbols": [
+    "def _not_reserved:36",
+    "class AirMediaGateway:40",
+    "class SwitchedMediaToolHandler:97",
+    "def build_media_tool_handlers:120"
    ]
   },
   {
@@ -783,6 +794,17 @@
    ]
   },
   {
+   "path": "src/professional-runtime/runtime_switches.py",
+   "sha": "96adc95cbca2fd7e",
+   "lines": 196,
+   "symbols": [
+    "def acceptable:50",
+    "class RuntimeSwitches:57",
+    "class EnvironmentOverlay:91",
+    "class PlatformSwitchesClient:116"
+   ]
+  },
+  {
    "path": "src/professional-runtime/runtime_workload_credentials.py",
    "sha": "2151ec4a0f811f8b",
    "lines": 830,
@@ -905,7 +927,7 @@
   },
   {
    "path": "src/professional-runtime/scheduler/runtime.py",
-   "sha": "03c1473bdd250661",
+   "sha": "57efda4f869ffa23",
    "lines": 159,
    "symbols": [
     "class SchedulerRuntime:67",
@@ -1059,6 +1081,17 @@
     "class ToolContext:13",
     "class ToolOutcome:32",
     "class ToolHandler:47"
+   ]
+  },
+  {
+   "path": "src/professional-runtime/tool_handlers/contact.py",
+   "sha": "1a801805df2747af",
+   "lines": 57,
+   "symbols": [
+    "class ContactNotFoundError:18",
+    "class ContactPort:22",
+    "def _scrub:28",
+    "class ContactToolHandler:38"
    ]
   },
   {
@@ -2379,6 +2412,59 @@
     "def test_an_answer_that_is_not_the_agreed_shape_or_no_answer_is_no_context:126",
     "def test_composing_the_scheduler_attaches_the_run_context_read_to_the_registry:148",
     "def test_the_workload_registry_grants_the_run_context_route:170"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc219_contact_tool.py",
+   "sha": "21d37cd456447d82",
+   "lines": 78,
+   "symbols": [
+    "class Port:29",
+    "def request:41",
+    "def test_contact_read_returns_the_card_of_the_relationship_of_the_call:45",
+    "def test_any_other_id_is_contact_not_found_and_nothing_is_guessed_when_the_platform_is_down:56",
+    "def test_a_full_number_never_reaches_the_skill_and_a_credential_looking_card_is_withheld:66"
+   ]
+  },
+  {
+   "path": "tests/professional-runtime/test_wc219_runtime_switches.py",
+   "sha": "eafbcd45071389ac",
+   "lines": 518,
+   "symbols": [
+    "def _fetch:44",
+    "def test_a_failed_poll_keeps_the_environment_value_and_never_turns_anything_on:56",
+    "def test_a_failed_poll_after_a_good_one_keeps_the_last_good_answer:64",
+    "def test_only_known_keys_with_exact_closed_words_are_read:79",
+    "def test_the_overlay_is_a_whole_mapping:96",
+    "def test_the_poll_loop_reads_until_stopped:108",
+    "def test_the_scheduler_switch_applies_at_the_next_read_in_both_directions:124",
+    "def _activities:141",
+    "def test_the_policy_check_switch_is_read_at_every_dispatch:146",
+    "def _client:158",
+    "def test_the_client_posts_an_empty_body_with_a_tenant_free_workload_envelope:170",
+    "def test_the_client_raises_on_a_refusal_or_an_unreadable_answer_so_the_poll_keeps_what_it_has:201",
+    "def _credentials:212",
+    "def test_the_client_is_built_from_the_workload_credentials:249",
+    "def test_the_client_refuses_a_delegation_key_that_is_neither_ecdsa_nor_ed25519:256",
+    "class Air:292",
+    "def _handlers:314",
+    "def test_both_tools_are_registered_only_with_an_address_and_a_service_credential:326",
+    "def test_pictures_off_answers_not_enabled_and_no_vendor_answers_vendor_not_enabled_without_calling_air:334",
+    "def test_the_vendor_choice_and_the_picture_switch_apply_at_the_next_call:348",
+    "def test_an_estimate_goes_to_air_with_the_platform_identity_and_a_media_scope_credential:368",
+    "def test_a_render_without_a_reservation_is_refused_after_the_estimate_and_never_reaches_the_render_route:392",
+    "def test_a_reserved_render_reaches_the_render_route_with_the_receipt_and_a_plain_request_id:399",
+    "def test_an_unhealthy_scanner_costs_nothing_and_an_unreachable_air_is_media_service_unavailable:416",
+    "def test_the_gateway_refuses_an_answer_that_is_not_an_object:429",
+    "class _FakeSwitchesClient:439",
+    "class _FakeRealWorkGateway:450",
+    "def _quiet_startup:455",
+    "def test_the_lifespan_registers_the_media_tools_and_polls_the_switches:462",
+    "def test_the_lifespan_registers_no_media_tool_without_the_ai_runtime_address:472",
+    "def _with_credentials:478",
+    "def test_a_scheduler_switched_on_at_runtime_with_incomplete_settings_never_stops_the_service:491",
+    "def test_a_scheduler_on_in_the_environment_with_incomplete_settings_still_stops_start_up:501",
+    "def test_a_scheduler_off_at_runtime_is_not_composed_even_when_the_environment_is_on:511"
    ]
   },
   {

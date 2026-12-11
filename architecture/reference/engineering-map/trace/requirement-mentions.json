@@ -1545,9 +1545,11 @@
    "src/ai-runtime/media/safety.py"
   ],
   "WC218-R003": [
+   "src/ai-runtime/media/__init__.py",
    "src/ai-runtime/media/job_service.py",
    "src/ai-runtime/media/models.py",
    "src/ai-runtime/media/rules.py",
+   "src/ai-runtime/media/vendors/__init__.py",
    "src/ai-runtime/media/vendors/gemini_image.py",
    "tests/ai-runtime/test_wc218_media_job.py"
   ],
@@ -1874,6 +1876,419 @@
    "src/digital-marketing-agent/digital_marketing/skill_campaign_manager.py",
    "src/digital-marketing-agent/digital_marketing/skill_wave5h_common.py",
    "src/digital-marketing-agent/tests/test_skill_cmp.py"
+  ]
+ },
+ "WC219": {
+  "WC219-R001": [
+   "src/business-platform/Services/Inbox/InboxContracts.cs",
+   "src/business-platform/Services/Inbox/LeadStates.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxKit.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R002": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/IdentityHasher.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs"
+  ],
+  "WC219-R003": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql"
+  ],
+  "WC219-R004": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql",
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a2-booking-holds-contact.sql",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs"
+  ],
+  "WC219-R005": [
+   "src/business-platform/Controllers/InboxInternalController.cs",
+   "src/business-platform/Services/Inbox/InboxPorts.cs",
+   "src/business-platform/Services/Inbox/InboxProposalService.cs",
+   "src/business-platform/Services/Inbox/ThreadService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R006": [
+   "src/business-platform/Controllers/InboxInternalController.cs",
+   "src/business-platform/Services/Inbox/InboxProposalService.cs",
+   "src/business-platform/Services/Inbox/LeadCaseService.cs",
+   "src/business-platform/Services/Inbox/LeadStates.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R007": [
+   "src/business-platform/Controllers/InboxInternalController.cs",
+   "src/business-platform/Controllers/InboxOwnerController.cs",
+   "src/business-platform/Services/Inbox/ContactAggregate.cs",
+   "src/business-platform/Services/Inbox/InboxProposalService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R008": [
+   "src/digital-marketing-agent/digital_marketing/lead_management.py",
+   "src/digital-marketing-agent/tests/test_lead_management_wc219.py"
+  ],
+  "WC219-R010": [
+   "src/digital-marketing-agent/digital_marketing/lead_management.py",
+   "src/digital-marketing-agent/tests/test_lead_management_wc219.py"
+  ],
+  "WC219-R011": [
+   "src/business-platform/Services/Inbox/ConsentLedger.cs",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/InboxContracts.cs",
+   "src/business-platform/Services/Inbox/InboxEventPublisher.cs",
+   "src/business-platform/Services/Inbox/InboxService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R012": [
+   "src/business-platform/Controllers/InboxOwnerController.cs",
+   "src/business-platform/Services/Inbox/InboxService.cs",
+   "src/business-platform/Services/Inbox/MergeProposalService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R013": [
+   "src/business-platform/Controllers/InboxOwnerController.cs",
+   "src/business-platform/Services/Inbox/EmploymentInboxOwnerAccess.cs",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/InboxEventPublisher.cs",
+   "src/business-platform/Services/Inbox/ThreadService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R014": [
+   "src/business-platform/Services/Inbox/ConsentLedger.cs",
+   "src/business-platform/Services/Inbox/InboxEventPublisher.cs",
+   "src/business-platform/Services/Inbox/InboxPorts.cs",
+   "src/business-platform/Services/Inbox/InboxService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R015": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql",
+   "src/business-platform/Controllers/InboxInternalController.cs",
+   "src/business-platform/Services/Inbox/ContactAggregate.cs",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R016": [
+   "src/business-platform/Services/Inbox/LeadCaseService.cs",
+   "src/business-platform/Services/Inbox/LeadStates.cs",
+   "src/business-platform/Services/Inbox/ThreadService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R017": [
+   "src/business-platform/Controllers/InboxWebhookController.cs",
+   "src/business-platform/Services/Inbox/FakeChannel.cs",
+   "src/business-platform/Services/Inbox/IInboxStore.cs",
+   "src/business-platform/Services/Inbox/InMemoryInboxStore.cs",
+   "src/business-platform/Services/Inbox/InboxPorts.cs",
+   "src/business-platform/Services/Inbox/InboxService.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs"
+  ],
+  "WC219-R018": [
+   "src/business-platform/Controllers/InboxInternalController.cs",
+   "src/business-platform/Services/Inbox/ContactAggregate.cs",
+   "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "src/professional-runtime/tool_handlers/contact.py",
+   "tests/business-platform.Tests/Inbox/Wc219AContactReaderTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "tests/professional-runtime/test_wc219_contact_tool.py"
+  ],
+  "WC219-R019": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc219-a1-inbox-contact-book.sql",
+   "src/business-platform/Services/Inbox/ContactAggregate.cs",
+   "src/business-platform/Services/Inbox/IdentityHasher.cs",
+   "src/business-platform/Services/Inbox/InboxText.cs",
+   "src/business-platform/Services/Inbox/PostgresInboxStore.cs",
+   "src/professional-runtime/tool_handlers/contact.py",
+   "tests/business-platform.Tests/Inbox/Wc219AContactReaderTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxPostgresTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxServiceTests.cs",
+   "tests/professional-runtime/test_wc219_contact_tool.py"
+  ],
+  "WC219-R020": [
+   "src/business-platform/Services/Inbox/InboxContracts.cs",
+   "src/business-platform/Services/Inbox/LeadCaseService.cs",
+   "src/business-platform/Services/Inbox/LeadStates.cs",
+   "tests/business-platform.Tests/Inbox/Wc219ALeadCaseTests.cs"
+  ],
+  "WC219-R021": [
+   "src/business-platform/Services/Inbox/InboxReaders.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AContactReaderTests.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxReplayTests.cs"
+  ],
+  "WC219-R022": [
+   "src/business-platform/Services/Inbox/FakeChannel.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxKit.cs",
+   "tests/business-platform.Tests/Inbox/Wc219AInboxReplayTests.cs"
+  ],
+  "WC219-R023": [
+   "src/business-platform/Services/Email/EmailContracts.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "src/business-platform/Services/Email/Wc219BRegistration.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "tests/business-platform.Tests/Email/EmailExecutorContractTests.cs",
+   "tests/business-platform.Tests/Email/EmailKit.cs",
+   "tests/business-platform.Tests/Email/EmailWiringTests.cs",
+   "tests/business-platform.Tests/Publication/PreflightChainTests.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC219-R024": [
+   "src/business-platform/Services/Email/EmailContracts.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "tests/business-platform.Tests/Email/EmailExecutorContractTests.cs"
+  ],
+  "WC219-R025": [
+   "src/business-platform/Services/Email/EmailContracts.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "tests/business-platform.Tests/Email/EmailPostgresTests.cs"
+  ],
+  "WC219-R026": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "src/business-platform/Services/Email/EmailReconciler.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "tests/business-platform.Tests/Email/EmailPostgresTests.cs",
+   "tests/business-platform.Tests/Email/EmailWiringTests.cs"
+  ],
+  "WC219-R027": [
+   "src/business-platform/Services/Email/EmailContracts.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "tests/business-platform.Tests/Email/EmailConsentTests.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "tests/business-platform.Tests/Email/EmailWiringTests.cs"
+  ],
+  "WC219-R028": [
+   "src/business-platform/Controllers/EmailWebhookController.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailLinks.cs",
+   "src/business-platform/Services/Email/EmailReceivers.cs",
+   "tests/business-platform.Tests/Email/EmailConsentTests.cs",
+   "tests/business-platform.Tests/Email/EmailPreflightTests.cs",
+   "tests/business-platform.Tests/Email/EmailReceiverTests.cs"
+  ],
+  "WC219-R029": [
+   "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "tests/business-platform.Tests/Email/EmailPreflightTests.cs"
+  ],
+  "WC219-R030": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "tests/business-platform.Tests/Email/EmailConsentTests.cs"
+  ],
+  "WC219-R031": [
+   "src/business-platform/Controllers/EmailWebhookController.cs",
+   "src/business-platform/Services/Email/EmailLinks.cs",
+   "src/business-platform/Services/Email/EmailReceivers.cs",
+   "tests/business-platform.Tests/Email/EmailReceiverTests.cs"
+  ],
+  "WC219-R032": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs"
+  ],
+  "WC219-R033": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "tests/business-platform.Tests/Email/EmailPreflightTests.cs",
+   "tests/business-platform.Tests/Email/EmailWiringTests.cs"
+  ],
+  "WC219-R034": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailLinks.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "tests/business-platform.Tests/Email/EmailExecutorContractTests.cs",
+   "tests/business-platform.Tests/Email/EmailReceiverTests.cs"
+  ],
+  "WC219-R035": [
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailFamilyPreflight.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "tests/business-platform.Tests/Email/EmailDeliveryTests.cs",
+   "tests/business-platform.Tests/Email/EmailPreflightTests.cs"
+  ],
+  "WC219-R036": [
+   "src/business-platform/Services/Email/EmailContracts.cs",
+   "src/business-platform/Services/Email/EmailExecutor.cs",
+   "src/business-platform/Services/Email/EmailPorts.cs",
+   "src/business-platform/Services/Email/Wc219BRegistration.cs",
+   "tests/business-platform.Tests/Email/EmailKit.cs",
+   "tests/business-platform.Tests/Email/EmailPreflightTests.cs",
+   "tests/business-platform.Tests/Email/EmailWiringTests.cs"
+  ],
+  "WC219-R037": [
+   "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "src/business-platform/Services/Messaging/MessagingExecutor.cs",
+   "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "src/business-platform/Services/Messaging/Wc219CRegistration.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingKit.cs",
+   "tests/business-platform.Tests/Publication/PublicationContractTests.cs"
+  ],
+  "WC219-R038": [
+   "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs"
+  ],
+  "WC219-R039": [
+   "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs"
+  ],
+  "WC219-R040": [
+   "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingPostgresTests.cs"
+  ],
+  "WC219-R041": [
+   "src/business-platform/Services/Messaging/MessagingOptions.cs",
+   "src/business-platform/Services/Messaging/MessagingReconciler.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingExecutorTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs"
+  ],
+  "WC219-R042": [
+   "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R043": [
+   "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R044": [
+   "src/business-platform/Services/Messaging/MessagingContracts.cs",
+   "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R045": [
+   "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R046": [
+   "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs"
+  ],
+  "WC219-R047": [
+   "src/business-platform/Services/Messaging/MessagingDispatchGate.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R048": [
+   "src/business-platform/Services/Messaging/MessagingOptions.cs",
+   "src/business-platform/Services/Messaging/MessagingUnits.cs",
+   "tests/business-platform.Tests/Messaging/MessagingBranchTests.cs",
+   "tests/business-platform.Tests/Messaging/MessagingDispatchTests.cs"
+  ],
+  "WC219-R049": [
+   "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs"
+  ],
+  "WC219-R050": [
+   "src/business-platform/Services/Messaging/MessagingExecutor.cs",
+   "src/business-platform/Services/Messaging/MessagingFamilyPreflight.cs",
+   "src/business-platform/Services/Messaging/MessagingOptions.cs",
+   "src/business-platform/Services/Messaging/MessagingPorts.cs",
+   "src/business-platform/Services/Messaging/Wc219CRegistration.cs",
+   "tests/business-platform.Tests/Messaging/MessagingKit.cs",
+   "tests/business-platform.Tests/Messaging/MessagingSafetyTests.cs"
+  ],
+  "WC219-R051": [
+   "infrastructure/terraform/phase2/environments/uat/workload/variables.tf",
+   "infrastructure/terraform/phase2/modules/workload/temporal-cloud.tf"
+  ],
+  "WC219-R052": [
+   "infrastructure/terraform/phase2/environments/prod/foundation/main.tf",
+   "infrastructure/terraform/phase2/environments/prod/foundation/variables.tf",
+   "infrastructure/terraform/phase2/modules/foundation/production-hardening.tf",
+   "infrastructure/terraform/phase2/modules/workload/variables.tf"
+  ],
+  "WC219-R053": [
+   "src/digital-marketing-agent/digital_marketing/skill_wave7s1_common.py",
+   "src/digital-marketing-agent/digital_marketing/skill_whatsapp_engagement.py",
+   "src/digital-marketing-agent/tests/test_skill_7.py",
+   "src/digital-marketing-agent/tests/wave7s1_replay.py"
+  ],
+  "WC219-R067": [
+   "src/digital-marketing-agent/digital_marketing/skill_whatsapp_engagement.py",
+   "src/digital-marketing-agent/tests/test_skill_7.py"
+  ],
+  "WC219-R068": [
+   "src/digital-marketing-agent/digital_marketing/skill_lead_management.py",
+   "src/digital-marketing-agent/tests/test_skill_7b.py"
+  ],
+  "WC219-R083": [
+   "src/digital-marketing-agent/digital_marketing/skill_lead_management.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave7s1_common.py",
+   "src/digital-marketing-agent/tests/test_skill_7b.py",
+   "src/digital-marketing-agent/tests/wave7s1_replay.py"
+  ],
+  "WC219-R084": [
+   "src/digital-marketing-agent/digital_marketing/skill_lifecycle.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave7s2_common.py",
+   "src/digital-marketing-agent/tests/test_skill_16.py",
+   "src/digital-marketing-agent/tests/wave7s2_replay.py"
+  ],
+  "WC219-R097": [
+   "src/digital-marketing-agent/digital_marketing/skill_lifecycle.py",
+   "src/digital-marketing-agent/tests/test_skill_16.py"
+  ],
+  "WC219-R098": [
+   "src/digital-marketing-agent/digital_marketing/skill_reputation.py",
+   "src/digital-marketing-agent/tests/test_skill_p5.py"
+  ],
+  "WC219-R113": [
+   "src/digital-marketing-agent/digital_marketing/skill_reputation.py",
+   "src/digital-marketing-agent/digital_marketing/skill_wave7s2_common.py",
+   "src/digital-marketing-agent/tests/test_skill_p5.py",
+   "src/digital-marketing-agent/tests/wave7s2_replay.py"
+  ],
+  "WC219-R114": [
+   "src/digital-marketing-agent/digital_marketing/skill_lead_sources.py",
+   "src/digital-marketing-agent/digital_marketing/skill_s3_common.py",
+   "src/digital-marketing-agent/tests/test_skill_lds.py"
+  ],
+  "WC219-R125": [
+   "src/digital-marketing-agent/digital_marketing/skill_lead_sources.py",
+   "src/digital-marketing-agent/tests/test_skill_lds.py"
+  ],
+  "WC219-R126": [
+   "src/digital-marketing-agent/digital_marketing/skill_email_marketing.py",
+   "src/digital-marketing-agent/tests/test_skill_15.py"
+  ],
+  "WC219-R140": [
+   "src/digital-marketing-agent/digital_marketing/skill_email_marketing.py",
+   "src/digital-marketing-agent/tests/test_skill_15.py"
+  ],
+  "WC219-R141": [
+   "src/digital-marketing-agent/digital_marketing/skill_b_feedback.py",
+   "src/digital-marketing-agent/tests/test_skill_b.py"
+  ],
+  "WC219-R154": [
+   "src/digital-marketing-agent/digital_marketing/skill_b_feedback.py",
+   "src/digital-marketing-agent/digital_marketing/skill_s3_common.py",
+   "src/digital-marketing-agent/tests/test_skill_b.py"
   ]
  }
 }

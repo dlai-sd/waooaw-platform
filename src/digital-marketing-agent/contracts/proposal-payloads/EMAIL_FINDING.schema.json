@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EMAIL_FINDING: payload of a FINDING proposal of skill EMAIL_MARKETING (what is missing before any email and the owner's one step, not enough data, results, one experiment); nothing is observed about email, so nothing is OBSERVED",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "EMAIL_FINDING" },
+    "state": { "enum": ["READINESS_GAPS", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "missing": { "type": "array", "items": { "enum": ["sending_domain", "consent_source", "sender_records"] } },
+    "ownerStep": { "enum": ["tell_sending_domain", "tell_consent_source", "add_records", "none"] },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

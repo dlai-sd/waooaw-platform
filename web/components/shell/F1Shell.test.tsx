@@ -169,6 +169,7 @@ describe('F1 shell primitives', () => {
     expect(founder.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/founder',
       '/founder/access',
+      '/founder/switches',
     ]);
     const tools = within(screen.getByRole('navigation', { name: 'Operations' }));
     expect(tools.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([

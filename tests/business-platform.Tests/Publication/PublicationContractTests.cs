@@ -238,7 +238,28 @@ public sealed class PublicationContractTests
             ExecutorOperations.EffectClassOf.Values,
             effect => Assert.Contains(effect, classes)
         );
-        Assert.Equal(13, operations.Count);
+        // WC-219 (WC219-R037): the seven messaging operations join the thirteen of WC-217 and WC-218. The count leaves out email.send,
+        // which the email executor of the same contract adds in its own edit.
+        Assert.Equal(20, operations.Count(operation => operation != "email.send"));
+        foreach (
+            var reply in new[]
+            {
+                ExecutorOperations.InstagramCommentReply,
+                ExecutorOperations.FacebookCommentReply,
+            }
+        )
+            Assert.Equal(EffectClasses.PublicReply, ExecutorOperations.EffectClassOf[reply]);
+        foreach (
+            var message in new[]
+            {
+                ExecutorOperations.MetaPrivateReplySend,
+                ExecutorOperations.InstagramDmReply,
+                ExecutorOperations.FacebookMessengerReply,
+                ExecutorOperations.WhatsAppSessionReply,
+                ExecutorOperations.WhatsAppTemplateSend,
+            }
+        )
+            Assert.Equal(EffectClasses.DirectMessage, ExecutorOperations.EffectClassOf[message]);
         foreach (
             var spending in new[]
             {
@@ -291,7 +312,7 @@ public sealed class PublicationContractTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("instagram.delete_content")]
-    [InlineData("email.send")]
+    [InlineData("email.broadcast")] // WC-219 (WC219-R023) admits email.send; a name beside it stays unlisted
     [InlineData("meta.ads.boost.delete")]
     [InlineData("Instagram.Post_Content")]
     [InlineData("instagram.post_content ")]

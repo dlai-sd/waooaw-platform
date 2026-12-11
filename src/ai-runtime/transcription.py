@@ -71,7 +71,8 @@ def _decode(value: str) -> bytes:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
 
-def _authorized(request: Request, authorization: str | None) -> bool:
+def service_authorized(request: Request, authorization: str | None, scope: str) -> bool:
+    """The shared Professional Runtime service assertion, valid for one named scope (voice:transcribe, media:render)."""
     secret = getattr(request.app.state, "pr_service_jwt_secret", None) or os.getenv("PR_SERVICE_JWT_SECRET")
     if not secret or not authorization or not authorization.startswith("Bearer "):
         return False
@@ -90,12 +91,16 @@ def _authorized(request: Request, authorization: str | None) -> bool:
             and claims.get("iss") == "professional-runtime"
             and claims.get("sub") == "professional-runtime"
             and (audience == "ai-runtime" or (isinstance(audience, list) and "ai-runtime" in audience))
-            and "voice:transcribe" in scopes
+            and scope in scopes
             and int(claims["exp"]) > int(time.time())
             and int(claims.get("nbf", 0)) <= int(time.time())
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError):
         return False
+
+
+def _authorized(request: Request, authorization: str | None) -> bool:
+    return service_authorized(request, authorization, "voice:transcribe")
 
 
 async def require_service(

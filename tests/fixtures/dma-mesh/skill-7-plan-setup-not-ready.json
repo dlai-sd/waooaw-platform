@@ -1,0 +1,19 @@
+{
+  "scenario": "Week 1: the owner wants WhatsApp set up but has no connected number, no approved template and no place where consent is captured; the result is not ready, says what is missing, asks one question and proposes nothing (SK-7-R013)",
+  "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+  "operation": "PLAN_WHATSAPP_SETUP",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [{ "id": "prof_1", "key": "business_kind", "value": "bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }],
+        "facts": [],
+        "connections": [],
+        "approved_offers": [],
+        "brand": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_TRANSITION_PROPOSAL: payload of a LEAD_TRANSITION proposal of skill LOCAL_LEAD_SOURCES (a target state of contract 7.5; the platform's LeadCaseService owns the machine and refuses an illegal step)",
+  "type": "object",
+  "required": ["type", "contactRef", "fromState", "toState", "expectedVersion", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_TRANSITION_PROPOSAL" },
+    "contactRef": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "fromState": { "type": "string", "pattern": "^[A-Z_]{3,40}$" },
+    "toState": { "type": "string", "pattern": "^[A-Z_]{3,40}$" },
+    "expectedVersion": { "type": ["integer", "null"], "minimum": 0 },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OBSERVED", "SAID"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -110,8 +110,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/prod/foundation/main.tf",
-   "sha": "35ef7f7e446d8b61",
-   "lines": 135,
+   "sha": "460d79e9f9df5bfb",
+   "lines": 141,
    "symbols": [
     "module foundation",
     "output resource_group_name",
@@ -140,14 +140,19 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/prod/foundation/variables.tf",
-   "sha": "273e212d569516f8",
-   "lines": 23,
+   "sha": "2f380b1cf1d7022c",
+   "lines": 53,
    "symbols": [
     "variable tfstate_storage_account_id",
     "variable runner_resource_group_name",
     "variable runner_private_endpoints_subnet_id",
     "variable deployment_client_id",
-    "variable auth_redis_ha_enabled"
+    "variable auth_redis_ha_enabled",
+    "variable media_store_zrs_enabled",
+    "variable nat_gateway_enabled",
+    "variable network_flow_logs_enabled",
+    "variable network_flow_logs_storage_account_id",
+    "variable network_flow_logs_retention_days"
    ]
   },
   {
@@ -236,8 +241,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/uat/workload/main.tf",
-   "sha": "0d1531b3b59f8828",
-   "lines": 106,
+   "sha": "e4a42d367827b0c5",
+   "lines": 107,
    "symbols": [
     "module lease",
     "module workload",
@@ -247,8 +252,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/uat/workload/variables.tf",
-   "sha": "82858512f37ab27a",
-   "lines": 113,
+   "sha": "1d28583bc245862c",
+   "lines": 119,
    "symbols": [
     "variable image_digests",
     "variable dma_admission_content_digest",
@@ -274,7 +279,8 @@
     "variable image_registry_server",
     "variable image_pull_identity_id",
     "variable feature_settings",
-    "variable platform_access"
+    "variable platform_access",
+    "variable temporal_cloud"
    ]
   },
   {
@@ -418,7 +424,7 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/foundation/media.tf",
-   "sha": "caecbc9626766535",
+   "sha": "6d7d41f50abd9292",
    "lines": 280,
    "symbols": [
     "variable dma_media_store_enabled",
@@ -442,6 +448,23 @@
     "output media_container_resource_id",
     "output content_safety_account_id",
     "output content_safety_endpoint"
+   ]
+  },
+  {
+   "path": "infrastructure/terraform/phase2/modules/foundation/production-hardening.tf",
+   "sha": "c5c3d5c5f32cdd04",
+   "lines": 117,
+   "symbols": [
+    "variable media_store_zrs_enabled",
+    "variable nat_gateway_enabled",
+    "variable network_flow_logs_enabled",
+    "variable network_flow_logs_storage_account_id",
+    "variable network_flow_logs_retention_days",
+    "resource azurerm_public_ip nat",
+    "resource azurerm_nat_gateway environment",
+    "resource azurerm_nat_gateway_public_ip_association environment",
+    "resource azurerm_subnet_nat_gateway_association container_apps",
+    "resource azapi_resource network_flow_log"
    ]
   },
   {
@@ -518,8 +541,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "e27239749e38b565",
-   "lines": 317,
+   "sha": "ccc24f4d8fab33e6",
+   "lines": 397,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -543,8 +566,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/main.tf",
-   "sha": "7c187ed814dc6592",
-   "lines": 3182,
+   "sha": "2165253a5f171702",
+   "lines": 3207,
    "symbols": [
     "resource azurerm_user_assigned_identity member",
     "resource azurerm_user_assigned_identity auth_redis",
@@ -629,9 +652,19 @@
    ]
   },
   {
+   "path": "infrastructure/terraform/phase2/modules/workload/temporal-cloud.tf",
+   "sha": "9e050ed43f67d7cf",
+   "lines": 94,
+   "symbols": [
+    "variable temporal_cloud",
+    "resource azurerm_role_assignment temporal_cloud_secret",
+    "output temporal_cloud_contract"
+   ]
+  },
+  {
    "path": "infrastructure/terraform/phase2/modules/workload/variables.tf",
-   "sha": "a05bfdfc7a64741a",
-   "lines": 468,
+   "sha": "f821704a8cd25df4",
+   "lines": 473,
    "symbols": [
     "variable environment",
     "variable auth_preview_origin",

@@ -129,7 +129,7 @@ def compose_scheduler(
         # Read again at every dispatch: the rollback switch is the setting itself (platform architect request 1).
         return load_scheduler_settings(environment)
 
-    activities = SchedulerActivities(ports, settings_for, policy_enabled=policy_checks_enabled(environment))
+    activities = SchedulerActivities(ports, settings_for, policy_enabled=lambda: policy_checks_enabled(environment))
     proposals = ScheduleProposalService(
         store, settings_for, proposer, TemporalWorkflowStarter(temporal_client), item_facts=item_facts
     )

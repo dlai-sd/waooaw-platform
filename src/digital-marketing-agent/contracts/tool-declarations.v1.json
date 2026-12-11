@@ -3114,6 +3114,855 @@
           "required": true
         }
       ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_LIFECYCLE",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_DUE_MESSAGES",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_REACTIVATION",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "CUSTOMER_LIFECYCLE",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_LIFECYCLE_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "skillVersion": "1.0.0",
+      "operation": "CHECK_EMAIL_READINESS",
+      "phases": [
+        "O",
+        "I",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_EMAIL_PLAN",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "EMAIL_MARKETING",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_EMAIL_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_FEEDBACK_ASK",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_REFERRAL_ASK",
+      "phases": [
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "FEEDBACK_AND_REFERRAL",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_FEEDBACK_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "REPLY_TO_ENQUIRY",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PREPARE_HANDOVER",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_FOLLOW_UP",
+      "phases": [
+        "O",
+        "I",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_LEAD_OUTCOME",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LEAD_MANAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_LEAD_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_LEAD_SOURCE_SETUP",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": false
+        },
+        {
+          "tool": "llm.complete",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "skillVersion": "1.0.0",
+      "operation": "RESPOND_TO_DIRECTORY_LEAD",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "LOCAL_LEAD_SOURCES",
+      "skillVersion": "1.0.0",
+      "operation": "BUILD_SOURCE_REPORT",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "skillVersion": "1.0.0",
+      "operation": "READ_REVIEWS",
+      "phases": [
+        "O",
+        "I",
+        "E"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "skillVersion": "1.0.0",
+      "operation": "DRAFT_REVIEW_REPLIES",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_REVIEW_REQUEST",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "REPUTATION_AND_RESPONSE",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_REPUTATION_RESULTS",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "observe.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PLAN_WHATSAPP_SETUP",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_REMINDER",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "PROPOSE_REVIEW_REQUEST",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "A"
+      ],
+      "tools": [
+        {
+          "tool": "contact.read",
+          "required": false
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "ledger.read",
+          "required": false
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "policy.check",
+          "required": false
+        }
+      ]
+    },
+    {
+      "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+      "skillVersion": "1.0.0",
+      "operation": "REVIEW_WHATSAPP_PERFORMANCE",
+      "phases": [
+        "O",
+        "I",
+        "E",
+        "S",
+        "M"
+      ],
+      "tools": [
+        {
+          "tool": "ledger.read",
+          "required": true
+        },
+        {
+          "tool": "context.read",
+          "required": true
+        },
+        {
+          "tool": "credit.estimate",
+          "required": true
+        },
+        {
+          "tool": "llm.complete",
+          "required": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "base": "skill-7b-discount-handover.json",
+  "scenario": "Week 1: a complaint with a skin reaction after a trial; the result is a hand-over of class COMPLAINT with no selling text and no health advice (SK-7B-R010)",
+  "payload": {
+    "events": [
+      {
+        "type": "inbox.message_received",
+        "eventId": "evt_msg_3",
+        "contactId": "c_meera",
+        "threadId": "th_201",
+        "channel": "whatsapp",
+        "transport": "fake",
+        "source": "ad_trial_look",
+        "windowState": "open",
+        "at": "2026-12-11T09:00:00Z",
+        "text": "I had a skin reaction after my trial and I am very unhappy"
+      }
+    ]
+  }
+}

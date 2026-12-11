@@ -1,0 +1,59 @@
+{
+  "scenario": "Week 3 to Month 2: a welcome email and a newsletter, each with its unsubscribe line, no recipient, no send time, consent not checked, an offer cited by id and no prediction without a baseline (SK-15-R014)",
+  "skillId": "EMAIL_MARKETING",
+  "operation": "PROPOSE_EMAIL_PLAN",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_dom", "key": "sending_domain", "value": "owner-studio.in", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_consent", "key": "consent_source", "value": "sign_up", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_freq", "key": "email_frequency_per_month", "value": 1, "provenance": "OWNER_SAID", "observedAt": "2026-12-04" }
+        ],
+        "brand": [],
+        "approved_offers": [
+          {
+            "id": "offer_welcome_1",
+            "key": "offer",
+            "terms": "A relaxed first consultation for new clients",
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-04"
+          }
+        ],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "emails": [
+            {
+              "purpose": "WELCOME",
+              "subjectVariants": ["Welcome to the studio", "We are glad you are here"],
+              "body": "Thank you for joining us. Here is a relaxed first consultation for new clients.",
+              "unsubscribeLine": "You can unsubscribe at any time with the link below.",
+              "offerId": "offer_welcome_1",
+              "evidenceIds": ["fact_dom"]
+            },
+            {
+              "purpose": "NEWSLETTER",
+              "subjectVariants": ["News from the studio"],
+              "body": "This month we share a few notes about our work and a relaxed first consultation for new clients.",
+              "unsubscribeLine": "Click to unsubscribe whenever you like.",
+              "offerId": "offer_welcome_1",
+              "evidenceIds": ["fact_dom"]
+            }
+          ],
+          "sequence": { "steps": ["WELCOME", "NEWSLETTER"], "frequencyPerMonth": 1 }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "claims_domain@1" } }
+  }
+}

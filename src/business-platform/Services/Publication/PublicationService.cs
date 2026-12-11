@@ -309,7 +309,7 @@ public sealed class PublicationService(
                             ct
                         );
                     case MetaContainerStatusCodes.Error:
-                        media.Settle(request.TenantId, request.IdempotencyKey);
+                        await media.SettleAsync(request.TenantId, request.IdempotencyKey, ct);
                         return await FailAsync(
                             current,
                             request,
@@ -320,7 +320,7 @@ public sealed class PublicationService(
                             ct
                         );
                     case MetaContainerStatusCodes.Expired:
-                        media.Settle(request.TenantId, request.IdempotencyKey);
+                        await media.SettleAsync(request.TenantId, request.IdempotencyKey, ct);
                         if (renewed)
                             return await WaitAsync(
                                 current,
@@ -353,7 +353,7 @@ public sealed class PublicationService(
                         continue;
                     case MetaContainerStatusCodes.Finished:
                         // The provider has fetched the picture: the delivery URL ends here (WC218-R032).
-                        media.Settle(request.TenantId, request.IdempotencyKey);
+                        await media.SettleAsync(request.TenantId, request.IdempotencyKey, ct);
                         finished = true;
                         continue;
                     default:

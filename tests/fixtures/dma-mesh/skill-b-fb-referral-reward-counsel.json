@@ -1,0 +1,40 @@
+{
+  "scenario": "Month 3: a referral ask; the default variant has no reward and the second carries only the reward the owner gave in her own words, by reference, with counsel not reviewed (SK-B-R010)",
+  "skillId": "FEEDBACK_AND_REFERRAL",
+  "operation": "PROPOSE_REFERRAL_ASK",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_base", "key": "contactable_customer_base", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_consent", "key": "consent_source", "value": "bookings", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          {
+            "id": "fact_reward",
+            "key": "referral_reward",
+            "value": "a thank-you card on your next visit",
+            "provenance": "OWNER_SAID",
+            "observedAt": "2026-12-08"
+          }
+        ],
+        "brand": [],
+        "approved_offers": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "wording": "Know someone who would love our work? Tell them about us.",
+          "rewardWording": "Bring a friend and you both get the thank-you the owner has promised.",
+          "rewardRef": "fact_reward",
+          "evidenceIds": ["fact_base"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "claims_domain@1" } }
+  }
+}
