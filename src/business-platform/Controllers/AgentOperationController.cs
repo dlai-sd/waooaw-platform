@@ -1,4 +1,5 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R007, R013, R015, R017, R018, R030, R036
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R025, WC215-R028, WC215-R036
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Security.Claims;
@@ -47,6 +48,8 @@ public sealed record ScheduleRequest(
 );
 
 public sealed record PublishAuthorityRequest(bool Granted);
+
+public sealed record ConfirmScopeBatchRequest(IReadOnlyList<Guid>? SlotIds, string? Route);
 
 public sealed record EditBody(
     string? Title,
@@ -548,6 +551,34 @@ public sealed class AgentOperationController(
             relationshipId,
             true,
             (caller, token) => operation.PublishAsync(caller, slotId, token),
+            ct
+        );
+
+    [HttpPost("slots/{slotId:guid}/confirm-scope")]
+    public Task<IActionResult> ConfirmScopeAsync(
+        Guid relationshipId,
+        Guid slotId,
+        [FromBody] RouteRequest? body,
+        CancellationToken ct
+    ) =>
+        RunAsync(
+            relationshipId,
+            false,
+            (caller, token) => operation.ConfirmScopeAsync(caller, slotId, body?.Route, token),
+            ct
+        );
+
+    [HttpPost("slots/confirm-scope")]
+    public Task<IActionResult> ConfirmScopeBatchAsync(
+        Guid relationshipId,
+        [FromBody] ConfirmScopeBatchRequest body,
+        CancellationToken ct
+    ) =>
+        RunAsync(
+            relationshipId,
+            false,
+            (caller, token) =>
+                operation.ConfirmScopeBatchAsync(caller, body.SlotIds ?? [], body.Route, token),
             ct
         );
 

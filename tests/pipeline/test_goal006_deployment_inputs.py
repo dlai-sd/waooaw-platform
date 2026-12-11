@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
+import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -386,6 +388,34 @@ def test_platform_settings_files_carry_a_valid_graph_api_version(environment: st
     assert feature_settings_inputs(merged)["feature_settings"]["graph_api_version"] == expected
     override = merge_environment_settings({"feature_settings": {"graph_api_version": "v99.0"}}, settings)
     assert feature_settings_inputs(override)["feature_settings"]["graph_api_version"] == "v99.0"
+
+
+CE_HARDENING_FLAGS = (
+    "ce_artifact_binding_strict_decisions",
+    "ce_artifact_binding_verify_evidence",
+    "real_work_publish_guard_enabled",
+)
+
+
+def test_ce_hardening_flags_are_closed_boolean_and_default_off() -> None:
+    # Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R005
+    module = SETTINGS_DIR.parents[1] / "infrastructure" / "terraform" / "phase2" / "modules" / "workload"
+    feature_settings = (module / "feature-settings.tf").read_text(encoding="utf-8")
+    for flag in CE_HARDENING_FLAGS:
+        assert feature_settings_inputs({"feature_settings": {flag: True}})["feature_settings"] == {flag: True}
+        assert feature_settings_inputs({"feature_settings": {flag: False}})["feature_settings"] == {flag: False}
+        for value in ("true", "false", "yes", 1, 0, None, [], {}, "", "on"):
+            with pytest.raises(ValueError, match=flag):
+                feature_settings_inputs({"feature_settings": {flag: value}})
+        assert re.search(rf"^\s+{flag}\s+= optional\(bool, false\)$", feature_settings, re.MULTILINE)
+        assert f"var.feature_settings.{flag}" in feature_settings
+    with pytest.raises(ValueError, match="closed"):
+        feature_settings_inputs({"feature_settings": {"ce_artifact_binding_unknown": True}})
+    assert feature_settings_inputs({"feature_settings": {}})["feature_settings"] == {}
+    assert "feature_settings" not in feature_settings_inputs({})
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert not set(CE_HARDENING_FLAGS) & set(settings.get("feature_settings", {})), environment
 
 
 def test_environment_settings_file_is_the_base_and_the_private_blob_wins_key_by_key() -> None:

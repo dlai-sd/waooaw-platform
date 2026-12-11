@@ -1,0 +1,277 @@
+{
+ "work_contract": "WC-215",
+ "ledger": "work-contracts/WC-215-requirements.yaml",
+ "rows": {
+  "WC215-R001": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+   ]
+  },
+  "WC215-R002": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+   ]
+  },
+  "WC215-R003": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+   ]
+  },
+  "WC215-R004": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+   ]
+  },
+  "WC215-R005": {
+   "result": "PASS",
+   "evidence": [
+    "tests/pipeline/test_goal006_deployment_inputs.py"
+   ]
+  },
+  "WC215-R006": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R007": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R008": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R009": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R010": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R011": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R012": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+   ]
+  },
+  "WC215-R013": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs"
+   ]
+  },
+  "WC215-R014": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs"
+   ]
+  },
+  "WC215-R015": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs"
+   ]
+  },
+  "WC215-R016": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc215_proposal_applier.py",
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R017": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc215_proposal_applier.py",
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R018": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R019": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R020": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R021": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R022": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R024": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R025": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R026": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+    "tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs"
+   ]
+  },
+  "WC215-R027": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R028": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R029": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R030": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R031": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R032": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+    "web/components/operation/ItemCard.test.tsx"
+   ]
+  },
+  "WC215-R033": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs",
+    "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs",
+    "tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs"
+   ]
+  },
+  "WC215-R034": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R035": {
+   "result": "PASS",
+   "evidence": [
+    "tests/professional-runtime/test_wc215_proposal_applier.py",
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R036": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R037": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R038": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R040": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+   ]
+  },
+  "WC215-R041": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/ConstitutionalGrpcCoverageTests.cs"
+   ]
+  },
+  "WC215-R042": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R043": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R044": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R045": {
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+   ]
+  },
+  "WC215-R046": {
+   "result": "PASS",
+   "evidence": [
+    "tests/constitutional-engine.Tests/Services/EvidenceOnlyActionTypesTests.cs"
+   ]
+  }
+ }
+}

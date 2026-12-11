@@ -1,6 +1,7 @@
 // Implements: work-contracts/WC-174-agent-operation-modes-calendar-and-dma-journey.md WC174-R002, R005, R007, R013, R015, R030, R036
 // Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R015
 // Implements: work-contracts/WC-213-owner-memory-and-loop.md WC213-R028, WC213-R030, WC213-R031, WC213-R046
+// Implements: work-contracts/WC-215-trusted-approval-for-publishing.md WC215-R035, WC215-R037, WC215-R038
 // Constitutional basis: C-001, C-005, C-023, C-059, C-061, C-063
 
 using System.Text.Json;
@@ -28,6 +29,26 @@ public static class OperationVocabulary
         public const string Digest = "DIGEST";
         public const string Prediction = "PREDICTION";
         public const string Lesson = "LESSON";
+
+        // WC215-R035, R037, R038: the owner-approved kinds of ADR-071 beyond a post and a plan node. They are approved the same way;
+        // nothing creates them yet, so every existing path behaves as before.
+        public const string MessageReply = "MESSAGE_REPLY";
+        public const string MessageOutbound = "MESSAGE_OUTBOUND";
+        public const string Offer = "OFFER";
+        public const string CampaignBrief = "CAMPAIGN_BRIEF";
+
+        /// <summary>What <c>ApproveAsync</c> approves as one exact version.</summary>
+        public static readonly IReadOnlySet<string> Approvable = new HashSet<string>(
+            StringComparer.Ordinal
+        )
+        {
+            PlanNode,
+            Content,
+            MessageReply,
+            MessageOutbound,
+            Offer,
+            CampaignBrief,
+        };
 
         // WC213-R046: ledger kinds are routed to the improvement ledger. They are never calendar items and never reach the owner's plan.
         public static readonly IReadOnlySet<string> LedgerRouted = new HashSet<string>(
@@ -324,12 +345,22 @@ public static class AgentOperationCodes
     public const string ProvenanceMissing = "DMA_PROVENANCE_MISSING";
     public const string ProvenanceReserved = "OPERATION_PROVENANCE_RESERVED";
     public const string GoalBaselineMissing = "OPERATION_GOAL_BASELINE_MISSING";
+    public const string ApprovalBeingRecorded = "OPERATION_APPROVAL_BEING_RECORDED";
+    public const string ActNotPermitted = "OPERATION_ACT_NOT_PERMITTED";
+    public const string ScopeTargetChanged = "SCOPE_TARGET_CHANGED";
+    public const string ScopeNotEnabled = "OPERATION_SCOPE_CONFIRMATION_NOT_ENABLED";
 }
 
 /// <summary>The result of one agent proposal batch: what was stored and what was refused, each with its reason.</summary>
 public sealed record ProposalOutcome(int Stored, IReadOnlyList<ProposalRefusal> Refused);
 
 public sealed record ProposalRefusal(string ProposalKey, string Code);
+
+/// <summary>One scope confirmation per slot: the slots confirmed, and the slots refused each with its reason (WC215-R028, R036).</summary>
+public sealed record ScopeBatchOutcome(
+    IReadOnlyList<ItemView> Confirmed,
+    IReadOnlyList<ProposalRefusal> Refused
+);
 
 /// <summary>One agent proposal in platform terms. The platform stores it as a suggestion and never applies it.</summary>
 public sealed record OperationProposal(

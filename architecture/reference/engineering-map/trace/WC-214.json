@@ -741,16 +741,16 @@
    ]
   },
   "WC214-R126": {
-   "result": "BLOCKED",
-   "evidence": []
-  },
-  "WC214-R127": {
-   "result": "BLOCKED",
-   "evidence": []
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
+   ]
   },
   "WC214-R128": {
-   "result": "BLOCKED",
-   "evidence": []
+   "result": "PASS",
+   "evidence": [
+    "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
+   ]
   },
   "WC214-R129": {
    "result": "PASS",

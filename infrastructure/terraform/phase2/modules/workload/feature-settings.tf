@@ -51,6 +51,11 @@ variable "feature_settings" {
     # WC-213 (GVM-R003): the Meta Graph API version every Graph call uses. Required per environment by the deployment inputs;
     # there is no default value anywhere, so a missing value emits no variable and the Business Platform refuses to start.
     graph_api_version = optional(string)
+    # WC-215 (CEH-R013): Constitutional Engine hardening and the publish evidence guard. Off by default in every environment;
+    # Demo values enter only in a pull request that quotes the Founder's authorization, and UAT and Production stay {}.
+    ce_artifact_binding_strict_decisions = optional(bool, false)
+    ce_artifact_binding_verify_evidence  = optional(bool, false)
+    real_work_publish_guard_enabled      = optional(bool, false)
   })
   default = {}
 
@@ -195,6 +200,7 @@ locals {
         SkillEngine__InboxEnabled                             = tostring(var.feature_settings.dma_inbox_enabled)
         SkillEngine__ConversationLayerEnabled                 = tostring(var.feature_settings.dma_conversation_layer_enabled)
         SkillEngine__Languages                                = jsonencode(var.feature_settings.dma_languages)
+        PublishGuard__Enabled                                 = tostring(var.feature_settings.real_work_publish_guard_enabled)
       },
       merge([
         for index, founder in var.platform_access.founders : merge(
@@ -204,6 +210,11 @@ locals {
         )
       ]...)
     )
+    # WC-215 (CEH-R005 to R012): the Constitutional Engine reads these as ArtifactBinding options (settings policy S6).
+    "constitutional-engine" = {
+      ArtifactBinding__StrictDecisions = tostring(var.feature_settings.ce_artifact_binding_strict_decisions)
+      ArtifactBinding__VerifyEvidence  = tostring(var.feature_settings.ce_artifact_binding_verify_evidence)
+    }
     "web" = merge(
       {
         WC120_CONVERSATION_ENABLED = tostring(var.feature_settings.web_conversation_enabled)

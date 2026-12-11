@@ -1057,6 +1057,16 @@ Waooaw.BusinessPlatform.Services.Alerts.Wc213CRegistration.AddWc213C(
     builder.Services,
     builder.Configuration
 );
+
+// WC-215: trusted approval for publishing. Every switch inside defaults to off.
+Waooaw.BusinessPlatform.Services.RealWork.Wc215B1Registration.AddWc215Approval(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.RealWork.Wc215B2Registration.AddWc215PublishGuard(
+    builder.Services,
+    builder.Configuration
+);
 builder.Services.AddScoped<ConversationInferenceBindingApprovalService>();
 builder.Services.AddScoped<ConversationRuntimeIdentityAuthority>();
 builder.Services.AddScoped<ConversationReconciliationService>();

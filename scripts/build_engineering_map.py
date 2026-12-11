@@ -62,6 +62,12 @@ SLICES: dict[str, dict[str, Any]] = {
         "suffixes": [".cs"],
         "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
     },
+    "constitutional-engine": {
+        "code": ["src/constitutional-engine"],
+        "tests": ["tests/constitutional-engine.Tests"],
+        "suffixes": [".cs"],
+        "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/constitutional-engine.Tests --filter <name>",
+    },
     "postgres-init": {
         "code": ["infrastructure/postgres/init"],
         "tests": ["tests/pipeline/test_wc124_init_chain_lint.py"],
@@ -76,7 +82,7 @@ SLICES: dict[str, dict[str, Any]] = {
     },
 }
 # Contracts whose requirement ids are traced to files by text. Add a contract here when a run implements it.
-TRACED = {"WC212", "WC213", "WC214"}
+TRACED = {"WC212", "WC213", "WC214", "WC215"}
 REQUIREMENT = re.compile(r"\b(WC\d{2,4}-R\d{3})\b")
 CSHARP = re.compile(
     r"^\s*(?:public|internal)\s+(?:sealed\s+|static\s+|abstract\s+|partial\s+)*(class|record|interface|enum|struct)\s+(\w+)",

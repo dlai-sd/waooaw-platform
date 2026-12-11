@@ -1668,8 +1668,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: BLOCKED
-  note: Needs the .NET row-security test GB-R008 extended with two agency-client relationships; it depends on the open agency-owner model (G18-2). Not built in this contract run.
+  result: PASS
+  note: 'Founder decision 2026-12-11: each client keeps its own owner and the agency is that client''s one named delegate. Proved by the new isolation tests (in-memory and PostgreSQL row security).'
+  evidence_refs:
+  - tests/business-platform.Tests/Wc214AgencyIsolationTests.cs
 - requirement_id: WC214-R127
   source: WC-214 Canonical Requirement Index, R127 (SK-18-R009 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "each client''s consent": an item about a client is approved only by that client''s owner or its one named delegate; an agency actor outside that role cannot approve'
@@ -1680,8 +1682,8 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: BLOCKED
-  note: Needs the .NET tenant-isolation tests GF-R011 extended; it depends on the open agency-owner model (G18-2). Not built in this contract run.
+  result: PLANNED
+  note: 'Founder decision 2026-12-11: each client keeps its own owner and the agency is that client''s one named delegate. Owner and delegate roles are tested; a skipped test holds the gap: the item approval paths check membership, not role, while the WC-215 publish guard switch is off. With it on, the human-decider check applies (WC215-R026). The single-delegate rule is not enforced by the database.'
 - requirement_id: WC214-R128
   source: WC-214 Canonical Requirement Index, R128 (SK-18-R010 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Guard rail "agency cannot see another agency''s data": a relationship of agency A returns nothing of agency B to a read'
@@ -1692,8 +1694,10 @@ requirements:
   dependencies: WC-212 and WC-213 merged and deployed on Demo
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
-  result: BLOCKED
-  note: Needs the .NET row-security test GB-R008 with two agency tenants; it depends on the open agency-owner model (G18-2). Not built in this contract run.
+  result: PASS
+  note: 'Founder decision 2026-12-11: each client keeps its own owner and the agency is that client''s one named delegate. Proved by the new isolation tests (in-memory and PostgreSQL row security).'
+  evidence_refs:
+  - tests/business-platform.Tests/Wc214AgencyIsolationTests.cs
 - requirement_id: WC214-R129
   source: WC-214 Canonical Requirement Index, R129 (SK-18-R011 (dma-skills-wave-3-pack.md))
   observable_outcome: 'Readiness gate: when the profile does not confirm an agency, the result is `NOT_READY` with the plain reason; no proposal'
@@ -1775,4 +1779,4 @@ requirements:
   completion_rule: The named test passes at the head recorded in the pull request body; Demo proof where stated
   residual_risk: Provider limits and review (Meta, Google), counsel answers and Founder values sit outside the platform and set release dates
   result: BLOCKED
-  note: The Docker side holds in the wave test (no side effects, only declared tools, prediction before action, no credential-looking text). The Demo run with the synthetic-customer harness (OUT/results.jsonl) needs WC-212 and WC-213 deployed on Demo and was not run.
+  note: The Docker side holds in the wave test. The Demo run stays BLOCKED until the Founder authorizes a Demo deployment of WC-212 to WC-215 (Founder, 2026-12-11).

@@ -130,6 +130,106 @@ public sealed class ConstitutionalGrpcCoverageTests
     }
 
     [Fact]
+    public async Task TheExecuteStepIsSentWithTheExactEnvelope()
+    {
+        var tenantId = Guid.NewGuid();
+        var relationshipId = Guid.NewGuid();
+        var artifactId = Guid.NewGuid();
+        var approvalId = Guid.NewGuid();
+        var scopeId = Guid.NewGuid();
+        var digest = new string('a', 64);
+        ValidateActionRequest? sent = null;
+        string? tenantHeader = null;
+        await using var server = await RawConstitutionalServer.StartAsync(
+            request =>
+            {
+                sent = request;
+                return new ValidateActionResponse { Decision = ValidationDecision.Allow };
+            },
+            _ => new RecordEvidenceResponse { EvidenceRecordId = Guid.NewGuid().ToString("D") },
+            inspect: (context, _) => tenantHeader = context.Request.Headers["x-tenant-id"]
+        );
+        var gateway = new RelationshipConstitutionalGateway(
+            Configuration(server.Address),
+            NullLogger<RelationshipConstitutionalGateway>.Instance
+        );
+
+        var allowed = await gateway.ValidateExecuteStepAsync(
+            tenantId,
+            relationshipId,
+            artifactId,
+            digest,
+            "LOCKED",
+            approvalId,
+            scopeId,
+            24,
+            9,
+            CancellationToken.None
+        );
+
+        Assert.Equal(artifactId, allowed);
+        Assert.Equal(tenantId.ToString("D"), tenantHeader);
+        Assert.NotNull(sent);
+        Assert.Equal("REAL_WORK_EXECUTE_STEP", sent.ActionType);
+        Assert.Equal(relationshipId.ToString("D"), sent.ContractId);
+        Assert.Equal(9, sent.DecisionSpaceVersion);
+        Assert.Equal(ApprovalType.CalendarAuthorized, sent.ApprovalType);
+        Assert.Equal(DcmCategory.DeterministicRequired, sent.DcmCategory);
+        var envelope = JsonDocument.Parse(sent.ActionParameters).RootElement;
+        Assert.Equal(
+            new[]
+            {
+                "approvalEvidenceId",
+                "approvalWindowHours",
+                "artifactDigest",
+                "artifactId",
+                "artifactStatus",
+                "scopeEvidenceId",
+            },
+            envelope.EnumerateObject().Select(property => property.Name).Order().ToArray()
+        );
+        Assert.Equal(artifactId.ToString("D"), envelope.GetProperty("artifactId").GetString());
+        Assert.Equal(digest, envelope.GetProperty("artifactDigest").GetString());
+        Assert.Equal("LOCKED", envelope.GetProperty("artifactStatus").GetString());
+        Assert.Equal(
+            approvalId.ToString("D"),
+            envelope.GetProperty("approvalEvidenceId").GetString()
+        );
+        Assert.Equal(scopeId.ToString("D"), envelope.GetProperty("scopeEvidenceId").GetString());
+        Assert.Equal(24, envelope.GetProperty("approvalWindowHours").GetInt32());
+        Assert.Equal(1, server.ValidateCalls);
+        Assert.Equal(0, server.RecordCalls);
+
+        await using var denying = await RawConstitutionalServer.StartAsync(
+            _ => new ValidateActionResponse
+            {
+                Decision = ValidationDecision.Deny,
+                Reason = "EVIDENCE_NOT_FOUND",
+            },
+            _ => new RecordEvidenceResponse()
+        );
+        var denied = await Assert.ThrowsAsync<ConstitutionalActionDeniedException>(() =>
+            new RelationshipConstitutionalGateway(
+                Configuration(denying.Address),
+                NullLogger<RelationshipConstitutionalGateway>.Instance
+            ).ValidateExecuteStepAsync(
+                tenantId,
+                relationshipId,
+                artifactId,
+                digest,
+                "LOCKED",
+                approvalId,
+                scopeId,
+                24,
+                9,
+                CancellationToken.None
+            )
+        );
+        Assert.Equal("EVIDENCE_NOT_FOUND", denied.Message);
+        Assert.Equal(0, denying.RecordCalls);
+    }
+
+    [Fact]
     public async Task IdentityGateway_AllowsAndRecordsCanonicalEvidence()
     {
         var tenantId = Guid.NewGuid();

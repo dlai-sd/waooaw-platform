@@ -508,11 +508,203 @@
    "src/digital-marketing-agent/digital_marketing/skill_agency_operations.py",
    "src/digital-marketing-agent/tests/test_skill_18.py"
   ],
+  "WC214-R126": [
+   "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
+  ],
+  "WC214-R127": [
+   "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
+  ],
+  "WC214-R128": [
+   "tests/business-platform.Tests/Wc214AgencyIsolationTests.cs"
+  ],
   "WC214-R133": [
    "tests/professional-runtime/test_wc214_first_release_wave.py"
   ],
   "WC214-R134": [
    "tests/professional-runtime/test_wc214_first_release_wave.py"
+  ]
+ },
+ "WC215": {
+  "WC215-R001": [
+   "src/constitutional-engine/Evaluators/ArtifactBindingEvaluator.cs",
+   "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+  ],
+  "WC215-R003": [
+   "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvaluatorTests.cs"
+  ],
+  "WC215-R004": [
+   "src/constitutional-engine/Evaluators/ArtifactBindingOptions.cs",
+   "src/constitutional-engine/Program.cs"
+  ],
+  "WC215-R006": [
+   "src/constitutional-engine/Data/EfEvidenceLookup.cs",
+   "src/constitutional-engine/Evaluators/IEvidenceLookup.cs",
+   "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+  ],
+  "WC215-R012": [
+   "src/constitutional-engine/Evaluators/ArtifactBindingEvaluator.cs",
+   "tests/constitutional-engine.Tests/Evaluators/ArtifactBindingEvidenceVerificationTests.cs"
+  ],
+  "WC215-R013": [
+   "tests/constitutional-engine.Tests/Services/ArtifactBindingServiceTests.cs"
+  ],
+  "WC215-R014": [
+   "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
+   "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs"
+  ],
+  "WC215-R015": [
+   "src/constitutional-engine/Services/ConstitutionalEngineService.cs",
+   "tests/constitutional-engine.Tests/Services/CsamDetectedEventTests.cs"
+  ],
+  "WC215-R016": [
+   "src/professional-runtime/proposal_applier.py",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+   "tests/professional-runtime/test_wc215_proposal_applier.py"
+  ],
+  "WC215-R017": [
+   "src/professional-runtime/proposal_applier.py",
+   "src/professional-runtime/real_work_gateway.py",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+   "tests/professional-runtime/test_wc215_proposal_applier.py"
+  ],
+  "WC215-R018": [
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R019": [
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R020": [
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R021": [
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "src/business-platform/Services/RealWork/Wc215B1Registration.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R022": [
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R023": [
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R024": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc215-01-approval-links-and-offers.sql",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "src/business-platform/Services/RealWork/ApprovedArtifactLinks.cs",
+   "src/business-platform/Services/RealWork/Wc215B1Registration.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R025": [
+   "src/business-platform/Controllers/AgentOperationController.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R026": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R027": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R028": [
+   "src/business-platform/Controllers/AgentOperationController.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R029": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "src/business-platform/Services/RealWork/Wc215B2Registration.cs",
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R030": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R031": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/RealWorkDecisionService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R032": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc215-01-approval-links-and-offers.sql",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "src/business-platform/Services/RealWork/ApprovedArtifactLinks.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R034": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R035": [
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/professional-runtime/proposal_applier.py",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs",
+   "tests/professional-runtime/test_wc215_proposal_applier.py"
+  ],
+  "WC215-R036": [
+   "src/business-platform/Controllers/AgentOperationController.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R037": [
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/RealWork/ApprovalClasses.cs",
+   "src/business-platform/Services/RealWork/ApprovalWindows.cs",
+   "src/business-platform/Services/RealWork/Wc215B1Registration.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R038": [
+   "infrastructure/postgres/init/99zzzzzzzz-wc215-01-approval-links-and-offers.sql",
+   "src/business-platform/Services/AgentOperation/AgentOperationModels.cs",
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/ApprovalArtifactService.cs",
+   "src/business-platform/Services/RealWork/ApprovedOffers.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R039": [
+   "src/business-platform/Services/RealWork/ApprovalClasses.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R040": [
+   "src/business-platform/Services/RealWork/ApprovalClasses.cs",
+   "tests/business-platform.Tests/Wc215ApprovalArtifactTests.cs"
+  ],
+  "WC215-R041": [
+   "src/business-platform/Services/RelationshipConstitutionalGateway.cs"
+  ],
+  "WC215-R042": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "src/business-platform/Services/RealWork/Wc215B2Registration.cs",
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R043": [
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R044": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R045": [
+   "src/business-platform/Services/AgentOperation/AgentOperationService.cs",
+   "src/business-platform/Services/RealWork/PublishEvidenceGuard.cs",
+   "tests/business-platform.Tests/AgentOperation/AgentOperationServiceTests.cs"
+  ],
+  "WC215-R046": [
+   "tests/constitutional-engine.Tests/Services/EvidenceOnlyActionTypesTests.cs"
   ]
  }
 }

@@ -547,9 +547,9 @@ locals {
   })
   identity_edge_config_base64 = base64encode(local.identity_edge_config)
   runtime_environment = {
-    "constitutional-engine" = {
+    "constitutional-engine" = merge({
       ASPNETCORE_URLS = "http://+:5002"
-    }
+    }, local.feature_settings_runtime["constitutional-engine"])
     "business-platform" = merge({
       ASPNETCORE_ENVIRONMENT                          = "Production"
       ASPNETCORE_URLS                                 = "http://+:5001"

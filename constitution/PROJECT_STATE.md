@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-10 (repository state through PR #720 merged as b25ae85219; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-11 (repository state through PR #721 merged as b5adc1c920; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -51,12 +51,22 @@ ledger, the owner digest and alerts, routing for several pinned skills and the a
 (ledger `note` fields): the live wiring between Professional Runtime and Business Platform, the owner language source, the model
 router, and the link from item approval to the WC-170 artifact.
 
-IN REVIEW (2026-12-10): WC-214 First-release skills (Founder-authorized for this session only), pull request from branch
-`ib/214/first-release-skills`: the nine skills of the first release in the digital marketing image (profiling, market research,
-account health, competitive intelligence, presence builder and repair, campaign theme, offer and pricing, agency operations),
-with 128 of 134 ledger rows PASS. Not built: R126 to R128 (.NET row-security tests for the agency model) and the Demo run of R134;
-R012 and R013 are partly covered. Open Founder gates: the two pilot owners are not named, the agency-owner model for skill 18 is
-undecided and skill 1b needs owner access grants. Nothing is switched on; the pull request body lists what is built and what is not.
+DELIVERED (2026-12-10): WC-214 First-release skills merged (PR #721, b5adc1c9): the nine skills of the first release in the digital
+marketing image (profiling, market research, account health, competitive intelligence, presence builder and repair, campaign theme,
+offer and pricing, agency operations). Nothing is switched on.
+
+| Area | Result |
+|---|---|
+| Ledger | 134 rows: 128 PASS, 4 BLOCKED, 2 PLANNED at merge. After WC-215 (2026-12-11): 130 PASS, 1 BLOCKED (R134), 3 PLANNED (R012, R013, R127) |
+| BLOCKED rows | R126 to R128 (.NET row-security tests, which depended on the undecided agency model): the Founder decided on 2026-12-11 and WC-215 built them; R126 and R128 are PASS and R127 is PLANNED (approval paths check membership, not role, while the publish guard switch is off). R134 (the Demo run needs WC-212, WC-213 and WC-214 deployed on Demo) stays BLOCKED until the Founder authorizes a Demo deployment |
+| PLANNED rows | R012 and R013, only partly covered, with notes |
+| Founder approvals | Recorded in the PR: Graph version values, new policy row S10, R010, R008, R065 |
+| Gates still open | Two pilot owners not named; skill 1b needs owner access grants. The skill 18 agency-owner model is decided (2026-12-11): each client keeps its own owner, and the agency is that client's one named delegate |
+
+IN PROGRESS (2026-12-11): WC-215 Trusted approval for publishing (Founder-authorized for this session only) on branch
+`ib/215/trusted-approval-for-publishing`: Constitutional Engine hardening (CE-1, CE-2, CE-3), the artifact, evidence and scope acts of
+the approval, and the publish evidence guard. All three flags default off and `PublishSandboxOnly` is not lifted. The Founder gate to
+name the Constitutional Engine reviewer is open. The same pull request builds the WC-214 row-security tests R126 to R128.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp
