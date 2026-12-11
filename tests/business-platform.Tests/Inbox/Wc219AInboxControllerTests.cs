@@ -27,6 +27,29 @@ public sealed class Wc219AIdentityFixture : IDisposable
 
     public Wc219AIdentityFixture()
     {
+        // The five inbox grants are not in the shared registry until the Professional Runtime has a gateway that calls them
+        // (the grouped grant secret has almost no headroom), so the fixture adds them to its own copy.
+        var registryLines = File.ReadAllLines(
+                RepositoryPaths.Resolve("infrastructure/workload-identity/registry.yaml")
+            )
+            .ToList();
+        var anchor = registryLines.FindIndex(line => line.Contains("operation: readPolicyVerdict"));
+        (string Route, string Operation)[] grants =
+        [
+            ("/internal/v1/contacts/read", "readContact"),
+            ("/internal/v1/contacts/merge-proposals", "proposeContactMerge"),
+            ("/internal/v1/threads/handover", "handoverThread"),
+            ("/internal/v1/contacts/erase", "eraseContact"),
+            ("/internal/v1/inbox/proposals", "applyInboxProposal"),
+        ];
+        registryLines.InsertRange(
+            anchor + 1,
+            grants.Select(grant =>
+                $"  - {{ caller: professional-runtime, target: business-platform, method: POST, route: \"{grant.Route}\", operation: {grant.Operation}, contract_major: 1 }}"
+            )
+        );
+        var registryCopy = CredentialsPath + ".registry.yaml";
+        File.WriteAllLines(registryCopy, registryLines);
         var process =
             Process.Start(
                 new ProcessStartInfo
@@ -36,7 +59,7 @@ public sealed class Wc219AIdentityFixture : IDisposable
                     {
                         RepositoryPaths.Resolve("scripts/bootstrap_workload_identity.py"),
                         "--registry",
-                        RepositoryPaths.Resolve("infrastructure/workload-identity/registry.yaml"),
+                        registryCopy,
                         "--environment",
                         "ci",
                         "--output",
@@ -53,6 +76,8 @@ public sealed class Wc219AIdentityFixture : IDisposable
 
     public void Dispose()
     {
+        if (File.Exists(CredentialsPath + ".registry.yaml"))
+            File.Delete(CredentialsPath + ".registry.yaml");
         if (Directory.Exists(CredentialsPath))
             Directory.Delete(CredentialsPath, recursive: true);
     }
