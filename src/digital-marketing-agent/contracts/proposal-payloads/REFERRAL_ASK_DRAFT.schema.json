@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REFERRAL_ASK_DRAFT: payload of a CONTENT proposal of skill FEEDBACK_AND_REFERRAL (a referral ask; the default variant has no reward, the other variant carries only the owner's own reward words by reference; no recipient; consent not checked; nothing is sent until a send route exists)",
+  "type": "object",
+  "required": [
+    "type", "purpose", "variant", "channel", "wording", "reward", "consent", "counselStatus", "counselDefault", "executorNeeded",
+    "evidence", "limitations", "policyVerdict", "heldForOwner", "provenance", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REFERRAL_ASK_DRAFT" },
+    "purpose": { "const": "REFERRAL_ASK" },
+    "variant": { "enum": ["DEFAULT", "OWNER_REWARD"] },
+    "channel": { "enum": ["email", "whatsapp"] },
+    "wording": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "reward": {
+      "type": ["object", "null"],
+      "required": ["ref", "text"],
+      "additionalProperties": false,
+      "properties": { "ref": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1, "maxLength": 200 } }
+    },
+    "consent": {
+      "type": "object",
+      "required": ["state", "source"],
+      "additionalProperties": false,
+      "properties": { "state": { "const": "not checked" }, "source": { "type": "string" } }
+    },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "enum": ["email.send", "none"] }, "pack": { "type": "string" } }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "policyVerdict": { "enum": ["ALLOW", "HOLD_FOR_OWNER", null] },
+    "heldForOwner": { "type": "boolean" },
+    "ruleSetVersion": { "type": "string" },
+    "provenance": { "const": "INFERRED" },
+    "modelUsed": { "type": ["string", "object"] }
+  }
+}

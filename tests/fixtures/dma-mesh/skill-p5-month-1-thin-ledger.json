@@ -1,0 +1,41 @@
+{
+  "scenario": "Month 1: the ledger holds too little, so the skill says not enough data, records no lesson and claims no rating (SK-P5-R007)",
+  "skillId": "REPUTATION_AND_RESPONSE",
+  "operation": "REVIEW_REPUTATION_RESULTS",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "placeId": "ChIJ_rupali_demo",
+    "relationshipId": "rel_demo_1",
+    "asOf": "2026-12-10",
+    "readySkills": ["GOOGLE_BUSINESS_PROFILE"]
+  },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "goals": [], "facts": [], "connections": [] } },
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "partial",
+        "observationId": "obs_m1",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [
+          { "key": "rating", "value": 4.4, "evidence": "places:ChIJ_rupali_demo#rating", "retention": { "days": 30 } },
+          { "key": "review_count", "value": 31, "evidence": "places:ChIJ_rupali_demo#review_count", "retention": { "days": 30 } }
+        ]
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "finding": { "title": "The rating is going up", "body": "The rating rose this month.", "evidenceIds": ["places:ChIJ_rupali_demo#rating"] },
+          "lessons": [{ "text": "Ask after every visit", "hypothesis": "asking helps", "outcome": "more reviews", "reconciliationId": "recon_1" }]
+        }
+      }
+    }
+  }
+}

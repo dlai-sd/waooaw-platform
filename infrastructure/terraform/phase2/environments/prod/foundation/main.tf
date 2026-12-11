@@ -42,6 +42,12 @@ module "foundation" {
   tfstate_storage_account_id         = var.tfstate_storage_account_id
   external_environment               = true
   auth_redis_ha_enabled              = var.auth_redis_ha_enabled
+  # WC219-R052: Production decisions, each default off until the Founder records it.
+  media_store_zrs_enabled              = var.media_store_zrs_enabled
+  nat_gateway_enabled                  = var.nat_gateway_enabled
+  network_flow_logs_enabled            = var.network_flow_logs_enabled
+  network_flow_logs_storage_account_id = var.network_flow_logs_storage_account_id
+  network_flow_logs_retention_days     = var.network_flow_logs_retention_days
 }
 
 output "resource_group_name" {

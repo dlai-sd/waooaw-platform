@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LIFECYCLE_MESSAGE_DRAFT: payload of a MESSAGE_OUTBOUND proposal of skill CUSTOMER_LIFECYCLE (SH7-1: one gentle message to one customer with a live consent entry for the purpose; sent by an executor after the owner approves the batch)",
+  "type": "object",
+  "required": ["type", "audience", "channel", "contactRef", "threadRef", "language", "purpose", "text", "factsUsed", "commitments", "disclosure", "timingIntent", "requiresExecutor", "automatic", "counsel_status", "modelUsed", "consent", "offerRef", "approvalMode", "exceptionOnly", "batchSize", "messageClass", "limitations", "policyVerdict"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LIFECYCLE_MESSAGE_DRAFT" },
+    "audience": { "const": "CUSTOMER" },
+    "channel": { "enum": ["whatsapp", "email"] },
+    "contactRef": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.:-]+$" },
+    "threadRef": { "type": ["string", "null"], "maxLength": 64 },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "purpose": { "enum": ["REMINDER", "FOLLOW_UP", "REACTIVATION"] },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "factsUsed": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+    "commitments": { "type": "array", "maxItems": 0 },
+    "disclosure": {
+      "type": "object",
+      "required": ["assistant", "ownerRoute"],
+      "additionalProperties": false,
+      "properties": { "assistant": { "const": "added_by_platform" }, "ownerRoute": { "const": "inbox" } }
+    },
+    "timingIntent": { "enum": ["soon", "evening_before", "after_service", "next_week", "no_preference"] },
+    "requiresExecutor": { "$ref": "#/$defs/executor" },
+    "automatic": { "const": false },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "modelUsed": { "type": ["string", "object"] },
+    "consent": { "$ref": "#/$defs/consent" },
+    "offerRef": { "type": ["string", "null"], "maxLength": 64 },
+    "approvalMode": { "const": "OWNER_APPROVES_BATCH" },
+    "exceptionOnly": { "const": false },
+    "batchSize": { "type": "integer", "minimum": 0 },
+    "messageClass": { "enum": ["MARKETING", "UTILITY"] },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "policyVerdict": { "enum": [null, "ALLOW"] },
+    "ruleSetVersion": { "type": "string" }
+  },
+  "$defs": {
+    "executor": {
+      "type": "object",
+      "required": ["operation", "pack", "state", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "operation": { "type": "string" },
+        "pack": { "type": "string" },
+        "state": { "const": "NO_PACK" },
+        "purpose": { "type": "string" }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": ["ref", "purpose", "channel", "recordedAt", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "channel": { "enum": ["whatsapp", "email"] },
+        "recordedAt": { "type": "string", "minLength": 1 },
+        "provenance": { "const": "OBSERVED" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "provenance", "observedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+        "observedAt": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

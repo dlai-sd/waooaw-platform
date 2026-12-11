@@ -40,6 +40,14 @@ public static class ExecutorOperations
     public const string AdsBoostActivate = "meta.ads.boost.activate";
     public const string AdsBoostPause = "meta.ads.boost.pause";
     public const string AdsBudgetUpdate = "meta.ads.budget.update";
+    public const string EmailSend = "email.send";
+    public const string InstagramCommentReply = "instagram.comment.reply";
+    public const string FacebookCommentReply = "facebook.comment.reply";
+    public const string MetaPrivateReplySend = "meta.private_reply.send";
+    public const string InstagramDmReply = "instagram.dm.reply";
+    public const string FacebookMessengerReply = "facebook.messenger.reply";
+    public const string WhatsAppSessionReply = "whatsapp.session.reply";
+    public const string WhatsAppTemplateSend = "whatsapp.template.send";
 
     public static readonly IReadOnlyDictionary<string, string> EffectClassOf = new Dictionary<
         string,
@@ -59,6 +67,14 @@ public static class ExecutorOperations
         [AdsBoostActivate] = EffectClasses.Spend,
         [AdsBoostPause] = EffectClasses.Spend,
         [AdsBudgetUpdate] = EffectClasses.Spend,
+        [EmailSend] = EffectClasses.DirectMessage,
+        [InstagramCommentReply] = EffectClasses.PublicReply,
+        [FacebookCommentReply] = EffectClasses.PublicReply,
+        [MetaPrivateReplySend] = EffectClasses.DirectMessage,
+        [InstagramDmReply] = EffectClasses.DirectMessage,
+        [FacebookMessengerReply] = EffectClasses.DirectMessage,
+        [WhatsAppSessionReply] = EffectClasses.DirectMessage,
+        [WhatsAppTemplateSend] = EffectClasses.DirectMessage,
     };
 
     public static bool IsAdmitted(string? operation) =>
@@ -82,6 +98,9 @@ public static class SandboxTargetKinds
     public const string GbpLocation = "GBP_LOCATION";
     public const string PayeeAccount = "PAYEE_ACCOUNT";
     public const string AdAccount = "AD_ACCOUNT";
+    public const string RecipientDomain = "RECIPIENT_DOMAIN";
+    public const string AddressHash = "ADDRESS_HASH";
+    public const string Number = "NUMBER";
 }
 
 public sealed record SandboxVerdict(bool Allowed, string? Code);

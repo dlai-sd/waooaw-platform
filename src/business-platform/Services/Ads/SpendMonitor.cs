@@ -132,6 +132,13 @@ public sealed class SpendMonitor(
     {
         if (provider.SpentMinor <= campaign.SpentMinor)
             return campaign;
+        // An owner-direct boost was paid by the owner to Meta: the spend is recorded as the owner's and no WAOOAW wallet is drawn.
+        if (IsOwnerPaid(campaign))
+            return await Latch(
+                campaign,
+                current => current with { SpentMinor = provider.SpentMinor },
+                ct
+            );
         var drawn = campaign.DrawnMinor;
         var delta = provider.SpentMinor - campaign.DrawnMinor;
         try
@@ -162,12 +169,18 @@ public sealed class SpendMonitor(
         );
     }
 
+    private static bool IsOwnerPaid(BoostCampaign campaign) =>
+        campaign.Terms.FundingSource == AdsFunding.OwnerDirect;
+
     private async Task<bool> DiscrepancyAsync(
         BoostCampaign campaign,
         AdsProviderCampaign provider,
         CancellationToken ct
     )
     {
+        // The platform ledger holds nothing for an owner-paid boost, so there is nothing to compare; the cap stop rule still applies.
+        if (IsOwnerPaid(campaign))
+            return false;
         long recorded;
         try
         {

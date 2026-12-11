@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_RESULTS_DIGEST: payload of a DIGEST proposal of skill LEAD_MANAGEMENT; only what the platform recorded, never a count or a time the skill made up",
+  "type": "object",
+  "required": ["type", "state", "rows", "notMeasured"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_RESULTS_DIGEST" },
+    "state": { "enum": ["NOT_ENOUGH_DATA", "RECORDED"] },
+    "rows": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["metric", "value", "evidenceId"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+          "value": { "type": "number" },
+          "evidenceId": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
+    "notMeasured": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.]{2,63}$" } }
+  }
+}

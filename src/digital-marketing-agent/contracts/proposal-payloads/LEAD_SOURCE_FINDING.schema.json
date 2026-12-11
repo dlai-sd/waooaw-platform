@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_SOURCE_FINDING: payload of a FINDING proposal of skill LOCAL_LEAD_SOURCES (which directories can be tracked, not enough data, results, one experiment); no lead is counted from a directory with no verified intake",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_SOURCE_FINDING" },
+    "state": {
+      "enum": ["NO_SOURCE_TRACKABLE", "SOURCES_PARTLY_TRACKABLE", "SOURCES_TRACKABLE", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["directory", "trackable", "reason", "evidenceIds"],
+        "additionalProperties": false,
+        "properties": {
+          "directory": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+          "trackable": { "type": "boolean" },
+          "reason": { "enum": ["verified_intake", "no_verified_intake"] },
+          "evidenceIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

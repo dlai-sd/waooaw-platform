@@ -131,12 +131,13 @@ class SchedulerActivities:
         ports: SchedulerPorts,
         settings_for: Callable[[str, str], ScheduleSettings | None],
         *,
-        policy_enabled: bool,
+        policy_enabled: bool | Callable[[], bool],
         clock: Callable[[], datetime] = _utc_now,
     ) -> None:
         self._ports = ports
         self._settings_for = settings_for
-        self._policy_enabled = policy_enabled
+        # A callable is read at every dispatch, so the Founder's runtime switch applies at once; a plain value is fixed.
+        self._policy_enabled: Callable[[], bool] = policy_enabled if callable(policy_enabled) else (lambda: policy_enabled)
         self._clock = clock
         # One dispatch at a time per relationship and channel, so a burst after an outage cannot break the gap (pack K U2).
         self._locks: dict[tuple[str, str], asyncio.Lock] = {}
@@ -240,7 +241,7 @@ class SchedulerActivities:
         return None
 
     async def _policy_recheck(self, request: DispatchRequest, now: datetime) -> DispatchOutcome | None:
-        if not self._policy_enabled:
+        if not self._policy_enabled():
             return None
         gateway = self._ports.policy
         if gateway is None:

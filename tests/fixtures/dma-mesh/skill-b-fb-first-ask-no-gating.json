@@ -1,0 +1,34 @@
+{
+  "scenario": "Week 2: the first after-visit question, one identical wording for every eligible customer, an unhappy-answer route to the owner, no review wording, no recipient and consent not checked (SK-B-R009)",
+  "skillId": "FEEDBACK_AND_REFERRAL",
+  "operation": "PLAN_FEEDBACK_ASK",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_base", "key": "contactable_customer_base", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_consent", "key": "consent_source", "value": "bookings", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" }
+        ],
+        "brand": [],
+        "goals": [],
+        "approved_offers": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "wording": "How was your visit with us? Tell us in a line or two.",
+          "unhappyRoute": "owner_private_followup",
+          "evidenceIds": ["fact_base"]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "claims_domain@1" } }
+  }
+}

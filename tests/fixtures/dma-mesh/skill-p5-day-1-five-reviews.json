@@ -1,0 +1,58 @@
+{
+  "scenario": "Day 1: reads the latest five reviews and drafts one reply for each; the three-star review goes to the owner first and every reply waits for her approval (SK-P5-R009)",
+  "skillId": "REPUTATION_AND_RESPONSE",
+  "operation": "DRAFT_REVIEW_REPLIES",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "placeId": "ChIJ_rupali_demo",
+    "relationshipId": "rel_demo_1",
+    "asOf": "2026-12-10",
+    "readySkills": ["GOOGLE_BUSINESS_PROFILE"]
+  },
+  "toolResults": {
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "partial",
+        "observationId": "obs_4c1e",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [
+          { "key": "rating", "value": 4.4, "evidence": "places:ChIJ_rupali_demo#rating", "retention": { "days": 30 } },
+          { "key": "review_1", "value": "Lovely bridal look, thank you", "stars": 5, "evidence": "places:ChIJ_rupali_demo#review_1", "retention": { "days": 30 } },
+          { "key": "review_2", "value": "Very patient with my mother", "stars": 4, "evidence": "places:ChIJ_rupali_demo#review_2", "retention": { "days": 30 } },
+          { "key": "review_3", "value": "Arrived an hour late and the makeup smudged by noon", "stars": 3, "evidence": "places:ChIJ_rupali_demo#review_3", "retention": { "days": 30 } },
+          { "key": "review_4", "value": "Great trial session", "stars": 5, "evidence": "places:ChIJ_rupali_demo#review_4", "retention": { "days": 30 } },
+          { "key": "review_5", "value": "Good value and a calm morning", "stars": 5, "evidence": "places:ChIJ_rupali_demo#review_5", "retention": { "days": 30 } }
+        ]
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "profile": [],
+        "facts": [{ "id": "fact_bridal", "key": "service", "value": "Bridal makeup", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }],
+        "brand": [{ "id": "brand_ban_cheap", "key": "banned_word", "value": "cheap", "provenance": "OWNER_SAID", "observedAt": "2026-12-08" }],
+        "connections": []
+      }
+    },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "replies": [
+            { "reviewRef": "places:ChIJ_rupali_demo#review_1", "text": "Thank you so much. It was a joy to be part of your day.", "factIds": ["fact_bridal"] },
+            { "reviewRef": "places:ChIJ_rupali_demo#review_2", "text": "Thank you. Looking after your mother was a pleasure." },
+            { "reviewRef": "places:ChIJ_rupali_demo#review_3", "text": "Thank you for telling us. Please call us so we can talk it through properly." },
+            { "reviewRef": "places:ChIJ_rupali_demo#review_4", "text": "Thank you. The trial is where the look comes together." },
+            { "reviewRef": "places:ChIJ_rupali_demo#review_5", "text": "Thank you. A calm morning is what we aim for." }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "review_reply@1" } }
+  }
+}

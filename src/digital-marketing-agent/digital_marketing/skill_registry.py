@@ -19,6 +19,7 @@ from . import (
     skill_ai_answers,
     skill_audience_match,
     skill_availability,
+    skill_b_feedback,
     skill_booking_payment,
     skill_brand_kit,
     skill_calendar,
@@ -29,9 +30,13 @@ from . import (
     skill_creative_optimisation,
     skill_creator_referral,
     skill_crisis,
+    skill_email_marketing,
     skill_facebook,
     skill_google_profile,
     skill_instagram,
+    skill_lead_management,
+    skill_lead_sources,
+    skill_lifecycle,
     skill_listings,
     skill_local_seo,
     skill_market_research,
@@ -44,11 +49,13 @@ from . import (
     skill_print_collateral,
     skill_profiling,
     skill_quarterly_review,
+    skill_reputation,
     skill_revenue_attribution,
     skill_screenplay,
     skill_storyboard,
     skill_visual_content,
     skill_website,
+    skill_whatsapp_engagement,
 )
 
 MODULES: tuple[ModuleType, ...] = (
@@ -87,6 +94,13 @@ MODULES: tuple[ModuleType, ...] = (
     skill_audience_match,
     skill_creative_optimisation,
     skill_campaign_manager,
+    skill_whatsapp_engagement,
+    skill_lead_management,
+    skill_lifecycle,
+    skill_reputation,
+    skill_lead_sources,
+    skill_email_marketing,
+    skill_b_feedback,
 )
 # The skills the waves add to the descriptor (profiling and market research, the calendar, the performance report and the social skill already exist there).
 NEW_SKILL_IDS = (
@@ -119,6 +133,13 @@ NEW_SKILL_IDS = (
     "FIRST_PARTY_AUDIENCE_ACTIVATION",
     "ADVANCED_CREATIVE_OPTIMIZATION",
     "CAMPAIGN_MANAGER",
+    "WHATSAPP_BUSINESS_ENGAGEMENT",
+    "LEAD_MANAGEMENT",
+    "CUSTOMER_LIFECYCLE",
+    "REPUTATION_AND_RESPONSE",
+    "LOCAL_LEAD_SOURCES",
+    "EMAIL_MARKETING",
+    "FEEDBACK_AND_REFERRAL",
 )
 
 

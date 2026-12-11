@@ -20,7 +20,8 @@ public sealed class AdsFamilyPreflight(
     IBoostApprovalReader approvals,
     IMetaAdsClient client,
     IBoostCampaignStore campaigns,
-    AdsOptions options
+    AdsOptions options,
+    IAdsWalletModel? walletModel = null
 ) : IFamilyPreflight
 {
     public string Family => SandboxFamilies.Ads;
@@ -32,6 +33,12 @@ public sealed class AdsFamilyPreflight(
     {
         if (!options.Enabled)
             return PreflightResult.Refuse(PublicationCodes.NotConfigured);
+        // Spend needs a decided wallet model; a pause only ever reduces spend, so it never waits for one.
+        if (
+            request.Operation != ExecutorOperations.AdsBoostPause
+            && walletModel?.Current == AdsWalletModels.Undecided
+        )
+            return PreflightResult.Refuse(AdsWalletCodes.ModelUndecided);
         if (
             AdsModeCheck.Evaluate(
                 options.Environment,

@@ -226,6 +226,9 @@ public static class BookingAlertCodes
     public const string CancelledWithCapturedPayment = "cancelled_with_captured_payment";
     public const string LinkOutcomeUnknown = "payment_link_outcome_unknown";
     public const string LinkAmountMismatch = "payment_link_amount_mismatch";
+
+    /// <summary>A captured payment matched the approved terms and the hold waits for the owner's one tap (the payment alone never confirms).</summary>
+    public const string PaidAwaitingConfirm = "paid_hold_awaiting_confirm";
 }
 
 public sealed record BookingAlert(Guid TenantId, Guid RelationshipId, string Code, Guid BookingRef);

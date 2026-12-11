@@ -107,7 +107,7 @@ public sealed class ApprovedAssetDelivery(
 
     public async Task<ServedAsset?> ServeAsync(string? token, CancellationToken ct)
     {
-        if (!IsPlausible(token) || urls.Resolve(token!) is not { } resolved)
+        if (!IsPlausible(token) || await urls.ResolveAsync(token!, ct) is not { } resolved)
             return null;
         StoredAsset? stored;
         try

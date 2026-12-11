@@ -28,6 +28,9 @@ from provider_generation_probe import router as provider_generation_probe_router
 from providers.credential_resolver import ProviderCredentialResolver
 from providers.hosted.base import new_hosted_client
 from runtime_workload_credentials import credential_holder_from_environment, register_holder
+from media.wiring import build_media_service, closed_ports
+from media_routes import router as media_router
+from runtime_switches import RuntimeSwitches
 from transcription import DisabledTranscriptionProvider
 from transcription import router as transcription_router
 
@@ -51,6 +54,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     owner = None
     provider_client = None
     hosted_client = None
+    media_keys: ProviderCredentialResolver | None = None
+    switches_task: asyncio.Task[None] | None = None
     holder = getattr(application.state, "workload_credentials", None)
     credential_stop = asyncio.Event()
     credential_task = (
@@ -79,6 +84,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             # Hosted provider traffic never carries the workload client certificate.
             hosted_client = new_hosted_client()
             keys = ProviderCredentialResolver(ref_fetcher=lambda provider: owner.resolve_provider_credential(provider))
+            media_keys = keys
             if keys.vault_configured():
                 application.state.provider_probe_auth = probe_auth
                 application.state.provider_generation_probe_service = ProviderGenerationProbeService(keys, hosted_client)
@@ -97,13 +103,32 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                         )
                     ),
                 )
+        # WC-219 (W2): the Founder's runtime switches overlay the environment, and the media job is mounted. With no owner the poll has
+        # nothing to read and the environment stands; the image vendor is NONE unless chosen, and its key is read at call time.
+        switches = RuntimeSwitches(getattr(owner, "read_platform_switches", None))
+        switches_task = asyncio.create_task(switches.run(credential_stop), name="runtime-switches-poll")
+        media_ports = closed_ports()
+        application.state.runtime_switches = switches
+        application.state.media_scanner = media_ports.scanner
+        application.state.media_service = build_media_service(
+            os.environ,
+            switches,
+            media_ports,
+            key_source=media_keys.get_api_key if media_keys is not None else None,
+            client=hosted_client,
+        )
         yield
     finally:
+        application.state.media_service = None
+        application.state.media_scanner = None
+        application.state.runtime_switches = None
         application.state.conversation_generation_service = None
         application.state.provider_generation_probe_service = None
         application.state.provider_probe_auth = None
         application.state.employment_patch_repository = None
         credential_stop.set()
+        if switches_task is not None:
+            await switches_task
         if credential_task is not None:
             await credential_task
         if provider_client is not None:
@@ -134,6 +159,7 @@ app.include_router(transcription_router)
 app.include_router(employment_patch_router)
 app.include_router(conversation_generation_router)
 app.include_router(provider_generation_probe_router)
+app.include_router(media_router)
 
 
 @app.get("/health")

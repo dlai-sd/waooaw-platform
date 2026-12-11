@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_FINDING: payload of a FINDING proposal of skill LEAD_MANAGEMENT (a thread that is the owner's, a contact held back, a booking request for the owner, a stopped follow-up, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_FINDING" },
+    "state": {
+      "enum": [
+        "THREAD_IS_OWNERS", "CONTACT_HELD", "POLICY_HELD", "BOOKING_TO_OWNER", "FOLLOW_UP_STOPPED", "LOST_REASON_UNKNOWN",
+        "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"
+      ]
+    },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "contactRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "threadRef": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "heldDrafts": { "type": "boolean" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

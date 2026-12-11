@@ -1,0 +1,70 @@
+{
+  "scenario": "Month 2: a reminder is drafted for one customer who has a live reminder-purpose consent entry and a booking fact, from an approved template with a timing intent and no clock time (SK-7-R009)",
+  "skillId": "WHATSAPP_BUSINESS_ENGAGEMENT",
+  "operation": "PROPOSE_REMINDER",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "platformNow": "2026-12-10T10:02:00Z",
+    "contactIds": ["c_meera"],
+    "events": []
+  },
+  "toolResults": {
+    "contact.read:c_meera": {
+      "status": "OK",
+      "data": {
+        "contactId": "c_meera",
+        "observedAt": "2026-12-09",
+        "language": "en-IN",
+        "consent": [
+          { "channel": "whatsapp", "purpose": "reminder", "basis": "booking_form", "recordedAt": "2026-12-05T09:00:00Z", "revoked": false, "ref": "consent_7" }
+        ],
+        "booking": { "id": "booking_1", "observedAt": "2026-12-08" },
+        "thread": { "id": "th_201", "state": "OPEN", "lastInboundAt": "2026-12-09T10:00:00Z" }
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_reach", "key": "owner_reach", "value": "ask for Rupali on this chat", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_capture", "key": "consent_capture_point", "value": "booking_form", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_tmpl", "key": "approved_template", "value": "tmpl_reminder_a", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "connections": [
+          { "id": "conn_fake", "connector": "FAKE_CHANNEL", "state": "CONNECTED", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "approved_offers": [],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "local-1",
+        "json": {
+          "templateId": "tmpl_reminder_a",
+          "text": "Hello! A reminder of your [var:service] visit. Reply STOP to stop messages.",
+          "variables": [{ "name": "service" }],
+          "disclosure": { "assistant": true, "text": "I am the studio's assistant; you can also ask for Rupali on this chat.", "reachOwnerFactId": "fact_reach" },
+          "timingIntent": "evening_before",
+          "evidenceIds": ["fact_tmpl", "booking_1"],
+          "prediction": {
+            "metric": "whatsapp_bookings",
+            "low": 2,
+            "high": 6,
+            "unit": "bookings",
+            "confidence": "low",
+            "horizonDays": 30,
+            "basisIds": ["fact_capture"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "consent_optin@1" } }
+  }
+}

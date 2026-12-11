@@ -1,7 +1,7 @@
 # PROJECT_STATE.md
 **State Schema:** 2.0.0
 **State Revision:** 384
-**Last Updated:** 2026-12-11 (repository state through PR #724 merged as 5ced48771a; checkpoint text below is hand-maintained)
+**Last Updated:** 2026-12-11 (repository state through PR #725 merged as 3f14777328; checkpoint text below is hand-maintained)
 **Purpose:** Current operational snapshot for bootstrap, recovery, and automated sprint controls; keep it below 200 lines, update checkpoints in place, and retain durable detail in the owning Work Contract, Goal, review, evidence artifact, Git history, or archive index.
 ---
 ## Institutional Snapshot
@@ -49,7 +49,8 @@ default off and nothing deployed. Detail lives in each contract's requirement le
 | WC-215 Trusted approval for publishing | Merged (#722) | 44 of 46 PASS; R023 (Demo replay), R039 (executor half, WC-217); `PublishSandboxOnly` not lifted |
 | WC-216 Rules and scheduler | Merged (#723) | 47 of 49 PASS; R031 (72-hour sleep, Demo only) BLOCKED; R049 (Demo qualification) PLANNED; both shown on the public working paper `strategy/dma-brainstorm/delivery-path.html` section 7 |
 | WC-217 Publishing hands | Merged (#724) | 192 of 200 PASS; R025 (engine half), R042, R140 PLANNED; R156, R171, R184, R197, R200 BLOCKED on Founder gates and Demo |
-| WC-218 Pictures, Instagram, ads, sixteen skills | In review (branch `ib/218/pictures-ads-and-skills`) | 286 of 291 PASS; R230 PLANNED (website executor); R251, R265, R287, R291 BLOCKED (no audience executor, live boost, counsel, Demo) |
+| WC-218 Pictures, Instagram, ads, sixteen skills | Merged (#725) | 286 of 291 PASS; R230 PLANNED (website executor); R251, R265, R287, R291 BLOCKED (no audience executor, live boost, counsel, Demo) |
+| WC-219 Inbox, channels, environments, seven skills | In review (branch `ib/219/inbox-channels-environments-and-skills`) | 149 of 155 PASS; R051, R052 PLANNED (UAT Temporal and Production hardening are Terraform code only; Founder decisions open); R067 PLANNED (skill 7 does not yet call the P5 review-ask builder); R137, R152 BLOCKED (no email provider, unit or feedback route); R155 BLOCKED (Demo run). Founder additions (outside the contract index, tests listed in the PR): Founder runtime switches (policy row S11), one-tap confirm of a paid booking hold, closed wallet, website-hosting and image-vendor models, and the WC-218 wiring |
 
 | Founder decision (2026-12-11) | Recorded |
 |---|---|
@@ -58,11 +59,20 @@ default off and nothing deployed. Detail lives in each contract's requirement le
 | R127 gap | Fixed in WC-216: owner or delegate role checked on the approval paths; two active delegates give neither standing |
 | Skill 18 agency model | Each client keeps its own owner; the agency is that client's one named delegate |
 | Open after WC-217 (fixed in WC-218, no Founder input) | A scheduled run's context is fetched from the platform on demand; the fail-closed helpers (Google owner approvals, booking terms, payment readiness, booking notice queue, owner notices) have real implementations that still refuse when their source or switch is absent |
-| A payment never auto-confirms a booking | Request raised to the Enterprise Architect (`dma-mesh-it-expert-ea-request-auto-confirm-2026-12-11.md`: keep the rule, one tap from the digest, or a pre-granted auto-confirm; recommendation keep); recorded on the public working paper; the owner confirms every booking until answered |
+| A payment never auto-confirms a booking | Founder chose option B on 2026-12-11: a paid hold gets a one-tap confirm in the owner digest (built in WC-219: the owner's existing second act, amount, currency, payee, slot and expiry re-checked at the tap); a payment alone never confirms. The auto-confirm question to the Enterprise Architect (`dma-mesh-it-expert-ea-request-auto-confirm-2026-12-11.md`) stays open |
+| Founder switches screen | Founder chose "turn each on or off at runtime" (2026-12-11): `/founder/switches`, step-up needed, policy row S11; sandbox lifts, wallet authority, kill switches and Production spend switches stay locked; vendor secrets go only through Admin > Providers |
+| Models (wallet, website hosting, image vendor) | Built as closed lists that start at UNDECIDED or NONE and refuse before any spend; recommended choices shown on the screen (PREPAID_BOOST_WALLET, WAOOAW_HOSTED_STATIC, GEMINI_IMAGE); the Founder picks and enters the vendor key |
 
 Founder gates still open across the mesh work: Google custody keep-or-exit, the booking merchant account and Razorpay live keys, Meta App
-Review, Google verification, a named pilot owner, the image vendor and asset spend, counsel before any campaign or boost step, the boost
-wallet model, the website hosting model, and a Founder-authorized Demo deployment for the Demo-only rows.
+Review, Google verification, a named pilot owner, the image vendor choice and asset spend, counsel before any campaign, boost or customer
+message, the email provider, and a Founder-authorized Demo deployment for the Demo-only rows. Open engineering item: the workload-identity
+grant secret is within a few bytes of its 4 KiB headroom rule (`tests/constitutional/test_wid_issuer.py`), so the next internal route grant
+needs a more compact grant format first; the five inbox routes and the Professional Runtime contact gateway wait for it.
+
+Working pattern from WC-220 onward (Founder suggestion, 2026-12-11): start a new session per contract. A fresh session reads
+`architecture/reference/ENGINEERING-MAP.md`, this file, and `architecture/reference/implementation-working-patterns.md` (the pull request
+rules, Docker commands, gate scripts, slips to avoid and the package brief template), then the one contract; sub-agents are used only when
+the Founder agrees to the cost.
 
 OPEN, NOT CLOSED BY MERGES: WC-134 full completion still needs separately authorized protected Meta readback,
 exact-candidate activation and spend, working alert receipt and own-number/public-sender live cohorts; WhatsApp

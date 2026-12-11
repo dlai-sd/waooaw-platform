@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_CONTACT_FACT: payload of a CONTACT_FACT proposal; what the customer said, with provenance SAID and the message it came from; the platform writes the contact field",
+  "type": "object",
+  "required": ["type", "contactRef", "key", "value", "provenance", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_CONTACT_FACT" },
+    "contactRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "key": { "enum": ["service", "event_date", "place", "guests", "language", "source"] },
+    "value": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "provenance": { "enum": ["SAID", "OBSERVED"] },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

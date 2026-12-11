@@ -1,0 +1,26 @@
+{
+  "scenario": "Month 3: a reactivation draft tied to the campaign theme; the platform cannot answer who agreed to be emailed, so the draft is held for the owner and no recipient is named (SK-15-R008)",
+  "base": "skill-15-em-first-newsletter-plan.json",
+  "payload": { "themeRef": "theme_spring_1" },
+  "toolResults": {
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "emails": [
+            {
+              "purpose": "REACTIVATION",
+              "subjectVariants": ["We have missed you"],
+              "body": "It has been a while. Come back for a relaxed first consultation for new clients.",
+              "unsubscribeLine": "Unsubscribe here if you would rather not hear from us.",
+              "offerId": "offer_welcome_1",
+              "evidenceIds": ["fact_dom"]
+            }
+          ]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "HOLD_FOR_OWNER", "reason": "consent_source_unavailable" } }
+  }
+}

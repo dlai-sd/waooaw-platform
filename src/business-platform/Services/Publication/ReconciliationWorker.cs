@@ -123,7 +123,7 @@ public sealed class PublicationReconciler(
                     ct
                 );
             case MetaContainerStatusCodes.Published:
-                media.Settle(intent.TenantId, intent.IdempotencyKey);
+                await media.SettleAsync(intent.TenantId, intent.IdempotencyKey, ct);
                 var digest = PublicationService.Sha256(
                     $"{intent.IntentId:N}|{publicationRef}|{step.ContainerId}|{now.ToUniversalTime():O}"
                 );
@@ -158,7 +158,7 @@ public sealed class PublicationReconciler(
                 await RecordTimelineAsync(published, step, ct);
                 return published;
             case MetaContainerStatusCodes.Error:
-                media.Settle(intent.TenantId, intent.IdempotencyKey);
+                await media.SettleAsync(intent.TenantId, intent.IdempotencyKey, ct);
                 await settler.SettleAsync(
                     new PublicationSettlement(
                         intent.TenantId,
@@ -181,7 +181,7 @@ public sealed class PublicationReconciler(
                 await RecordTimelineAsync(failed, step, ct);
                 return failed;
             case MetaContainerStatusCodes.Expired when step.PublishAttempted:
-                media.Settle(intent.TenantId, intent.IdempotencyKey);
+                await media.SettleAsync(intent.TenantId, intent.IdempotencyKey, ct);
                 return await SaveAsync(
                     intent,
                     PublicationStates.OutcomeUnknown,

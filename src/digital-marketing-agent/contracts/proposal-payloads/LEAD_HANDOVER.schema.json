@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LEAD_HANDOVER: payload of a HANDOVER proposal (SH7-3): the skill must not answer; what was understood, what was not, the customer's words quoted as untrusted evidence and the owner's options",
+  "type": "object",
+  "required": ["type", "takeoverClass", "commitment", "understood", "undecided", "quotedWords", "options", "contactRef", "threadRef", "channel", "evidence", "counsel_status", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LEAD_HANDOVER" },
+    "takeoverClass": { "enum": ["SENSITIVE", "DISPUTED", "HIGH_VALUE", "COMPLAINT", "APPARENT_MINOR", "UNSUPPORTED_DOMAIN", "OUTSIDE_AUTHORITY"] },
+    "commitment": { "enum": [null, "PRICE", "LEGAL", "CLINICAL", "INVENTORY", "ELIGIBILITY", "CREDIT", "SERVICE_GUARANTEE"] },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+    "understood": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" } },
+    "undecided": { "type": "array", "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" } },
+    "quotedWords": {
+      "type": ["object", "null"],
+      "required": ["text", "untrusted", "evidenceId"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "maxLength": 300 },
+        "untrusted": { "const": true },
+        "evidenceId": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "enum": ["approve_as_asked", "answer", "call", "decline"] }
+    },
+    "contactRef": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "threadRef": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_.:-]{1,64}$" },
+    "channel": { "enum": ["instagram", "facebook", "whatsapp"] },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "ownerException": { "type": "null" },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scenario": "Month 3: the ledger holds too little, so the skill says not enough data, records no lesson and names no best reminder week (SK-16-R007)",
+  "skillId": "CUSTOMER_LIFECYCLE",
+  "operation": "REVIEW_LIFECYCLE_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist", "asOf": "2026-12-10" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "goals": [], "facts": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "finding": { "title": "The best reminder week", "body": "The best week to remind is week eight.", "evidenceIds": ["ledger_ref_1"] },
+          "lessons": [{ "text": "Remind at eight weeks", "hypothesis": "earlier is better", "outcome": "more repeat visits", "reconciliationId": "recon_1" }]
+        }
+      }
+    }
+  }
+}

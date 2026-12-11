@@ -55,7 +55,7 @@ resource "azurerm_storage_account" "media" {
   resource_group_name             = azurerm_resource_group.environment.name
   account_kind                    = "StorageV2"
   account_tier                    = "Standard"
-  account_replication_type        = "LRS"
+  account_replication_type        = var.media_store_zrs_enabled ? "ZRS" : "LRS"
   min_tls_version                 = "TLS1_2"
   https_traffic_only_enabled      = true
   shared_access_key_enabled       = false

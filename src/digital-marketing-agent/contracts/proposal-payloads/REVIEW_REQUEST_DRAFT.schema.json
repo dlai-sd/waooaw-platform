@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REVIEW_REQUEST_DRAFT: payload of a MESSAGE_OUTBOUND proposal built by the review-request builder SH7-8 owned by skill REPUTATION_AND_RESPONSE (the same wording, link and private route for every eligible customer; no reward, no rating or content asked, no filter)",
+  "type": "object",
+  "required": ["type", "audience", "channel", "contactRef", "threadRef", "language", "purpose", "text", "factsUsed", "commitments", "disclosure", "timingIntent", "requiresExecutor", "automatic", "counsel_status", "modelUsed", "state", "heldReason", "sameForEveryone", "link", "privateFeedbackText", "needsInput", "askShape", "messageClass", "consent", "policyVerdict"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "REVIEW_REQUEST_DRAFT" },
+    "audience": { "const": "CUSTOMER" },
+    "channel": { "enum": ["whatsapp", "email"] },
+    "contactRef": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.:-]+$" },
+    "threadRef": { "type": ["string", "null"], "maxLength": 64 },
+    "language": { "type": "string", "minLength": 2, "maxLength": 35 },
+    "purpose": { "const": "REVIEW_REQUEST" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "factsUsed": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+    "commitments": { "type": "array", "maxItems": 0 },
+    "disclosure": {
+      "type": "object",
+      "required": ["assistant", "ownerRoute"],
+      "additionalProperties": false,
+      "properties": { "assistant": { "const": "added_by_platform" }, "ownerRoute": { "const": "inbox" } }
+    },
+    "timingIntent": { "const": "after_service" },
+    "requiresExecutor": {
+      "type": "object",
+      "required": ["operation", "pack", "state", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "operation": { "type": "string" },
+        "pack": { "type": "string" },
+        "state": { "const": "NO_PACK" },
+        "purpose": { "type": "string" }
+      }
+    },
+    "automatic": { "const": false },
+    "counsel_status": { "const": "NOT_REVIEWED" },
+    "modelUsed": { "type": ["string", "object"] },
+    "state": { "enum": ["READY", "HELD"] },
+    "heldReason": { "enum": [null, "owner_handover"] },
+    "sameForEveryone": { "const": true },
+    "link": { "type": ["string", "null"], "maxLength": 300 },
+    "privateFeedbackText": { "type": ["string", "null"], "maxLength": 300 },
+    "needsInput": { "type": "array", "items": { "const": "review_link" } },
+    "askShape": {
+      "type": "object",
+      "required": ["incentive", "ratingRequested", "contentRequested", "sentimentFilter"],
+      "additionalProperties": false,
+      "properties": {
+        "incentive": { "const": false },
+        "ratingRequested": { "const": false },
+        "contentRequested": { "const": false },
+        "sentimentFilter": { "const": false }
+      }
+    },
+    "messageClass": { "const": "MARKETING" },
+    "consent": {
+      "type": "object",
+      "required": ["ref", "purpose", "channel", "recordedAt", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "purpose": { "const": "review_request" },
+        "channel": { "enum": ["whatsapp", "email"] },
+        "recordedAt": { "type": "string", "minLength": 1 },
+        "provenance": { "const": "OBSERVED" }
+      }
+    },
+    "policyVerdict": { "enum": [null, "ALLOW"] },
+    "ruleSetVersion": { "type": "string" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["id", "provenance", "observedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+        "observedAt": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

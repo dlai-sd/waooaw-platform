@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LIFECYCLE_FINDING: payload of a FINDING proposal of skill CUSTOMER_LIFECYCLE (consent coverage not known at plan time, customers who cannot be contacted, not enough data, results, one experiment)",
+  "type": "object",
+  "required": ["type", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "LIFECYCLE_FINDING" },
+    "state": { "enum": ["CONSENT_COVERAGE_UNKNOWN", "CANNOT_CONTACT", "NOT_ENOUGH_DATA", "RESULTS", "EXPERIMENT"] },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["contactRef", "reason"],
+        "additionalProperties": false,
+        "properties": { "contactRef": { "type": "string", "maxLength": 64 }, "reason": { "type": "string", "maxLength": 40 } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "modelUsed": { "type": ["string", "object"] },
+    "fallbackFrom": { "type": "string" }
+  }
+}

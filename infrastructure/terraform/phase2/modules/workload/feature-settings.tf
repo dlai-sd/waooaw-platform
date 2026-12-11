@@ -73,6 +73,26 @@ variable "feature_settings" {
     sandbox_allow_payment        = optional(list(string), [])
     # WC-218 (paid advertising executor): off by default in every environment; a Demo value needs the Founder's authorization.
     dma_ads_executor_enabled = optional(bool, false)
+    # WC-219 (W2): the email and messaging executors, the ads mode and live start, the three closed models and the image vendor. Off, empty,
+    # UNDECIDED or NONE by default, and each of those refuses before any spend or call. The mode is TEST or LIVE and has no default: absent,
+    # the ads path refuses. Demo values enter only in a pull request that quotes the Founder's authorization; UAT and Production stay {}.
+    dma_email_executor_enabled     = optional(bool, false)
+    dma_messaging_executor_enabled = optional(bool, false)
+    dma_boost_wallet_model         = optional(string, "UNDECIDED")
+    dma_website_hosting_model      = optional(string, "UNDECIDED")
+    dma_media_image_vendor         = optional(string, "NONE")
+    dma_ads_executor_mode          = optional(string)
+    dma_ads_live_started           = optional(bool, false)
+    dma_ads_safe_direction_pause   = optional(bool, false)
+    dma_ads_spend_tolerance_minor  = optional(number, 0)
+    sandbox_allow_ads              = optional(list(string), [])
+    sandbox_allow_email            = optional(list(string), [])
+    sandbox_allow_messaging        = optional(list(string), [])
+    # WC-218 keys the code read but nothing plumbed: the private asset container address, the capability rules file and the payment
+    # link scope. Absent means no asset is known, the seed rule set, and a payment link reading SCOPE_MISSING.
+    publication_asset_store_url       = optional(string)
+    publication_capability_rules_file = optional(string)
+    booking_payment_link_scope        = optional(string)
   })
   default = {}
 
@@ -182,6 +202,47 @@ variable "feature_settings" {
     ])
     error_message = "sandbox_allow_google_profile and sandbox_allow_payment hold at most 50 distinct opaque ids of letters, digits and _ . : -."
   }
+
+  validation {
+    condition = alltrue([
+      for list in [var.feature_settings.sandbox_allow_ads, var.feature_settings.sandbox_allow_email, var.feature_settings.sandbox_allow_messaging] :
+      length(list) <= 50 && length(distinct(list)) == length(list) && alltrue([for id in list : can(regex("^[A-Za-z0-9_.:-]{1,128}$", id))])
+    ])
+    error_message = "sandbox_allow_ads, sandbox_allow_email and sandbox_allow_messaging hold at most 50 distinct opaque ids of letters, digits and _ . : -."
+  }
+
+  validation {
+    condition = (
+      contains(["UNDECIDED", "PREPAID_BOOST_WALLET", "OWNER_DIRECT_TO_META"], var.feature_settings.dma_boost_wallet_model) &&
+      contains(["UNDECIDED", "WAOOAW_HOSTED_STATIC", "OWNER_DOMAIN_STATIC", "OWNER_BUILDER_HANDOFF"], var.feature_settings.dma_website_hosting_model) &&
+      contains(["NONE", "GEMINI_IMAGE"], var.feature_settings.dma_media_image_vendor)
+    )
+    error_message = "dma_boost_wallet_model must be UNDECIDED, PREPAID_BOOST_WALLET or OWNER_DIRECT_TO_META; dma_website_hosting_model must be UNDECIDED, WAOOAW_HOSTED_STATIC, OWNER_DOMAIN_STATIC or OWNER_BUILDER_HANDOFF; dma_media_image_vendor must be NONE or GEMINI_IMAGE."
+  }
+
+  validation {
+    condition = (
+      (var.feature_settings.dma_ads_executor_mode == null ? true : contains(["TEST", "LIVE"], var.feature_settings.dma_ads_executor_mode)) &&
+      var.feature_settings.dma_ads_spend_tolerance_minor >= 0 &&
+      var.feature_settings.dma_ads_spend_tolerance_minor <= 1000000000 &&
+      var.feature_settings.dma_ads_spend_tolerance_minor == floor(var.feature_settings.dma_ads_spend_tolerance_minor)
+    )
+    error_message = "dma_ads_executor_mode must be TEST or LIVE when set and dma_ads_spend_tolerance_minor a whole number from 0 to 1000000000."
+  }
+
+  validation {
+    condition     = var.environment == "prod" || (var.feature_settings.dma_ads_executor_mode != "LIVE" && !var.feature_settings.dma_ads_live_started)
+    error_message = "dma_ads_executor_mode LIVE and dma_ads_live_started exist only for Production, after the Founder starts live spend."
+  }
+
+  validation {
+    condition = (
+      (var.feature_settings.publication_asset_store_url == null ? true : can(regex("^https://[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}$", var.feature_settings.publication_asset_store_url))) &&
+      (var.feature_settings.publication_capability_rules_file == null ? true : can(regex("^[A-Za-z0-9._/-]{1,200}$", var.feature_settings.publication_capability_rules_file))) &&
+      (var.feature_settings.booking_payment_link_scope == null ? true : can(regex("^[A-Za-z0-9_.:/-]{1,128}$", var.feature_settings.booking_payment_link_scope)))
+    )
+    error_message = "publication_asset_store_url must be an https container address, publication_capability_rules_file a plain file path and booking_payment_link_scope a plain scope name."
+  }
 }
 
 variable "platform_access" {
@@ -253,7 +314,24 @@ locals {
         AdsExecutor__Enabled        = tostring(var.feature_settings.dma_ads_executor_enabled)
         Sandbox__AllowGoogleProfile = join(",", var.feature_settings.sandbox_allow_google_profile)
         Sandbox__AllowPayment       = join(",", var.feature_settings.sandbox_allow_payment)
+
+        # WC-219 (W2): the two new executors, the closed models and the ads settings WC-218 read but nothing set. Every value off, empty,
+        # UNDECIDED or absent means the path refuses; the mode, the asset address, the rules file and the payment scope are emitted only when set.
+        EmailExecutor__Enabled           = tostring(var.feature_settings.dma_email_executor_enabled)
+        MessagingExecutor__Enabled       = tostring(var.feature_settings.dma_messaging_executor_enabled)
+        Sandbox__AllowAds                = join(",", var.feature_settings.sandbox_allow_ads)
+        Sandbox__AllowEmail              = join(",", var.feature_settings.sandbox_allow_email)
+        Sandbox__AllowMessaging          = join(",", var.feature_settings.sandbox_allow_messaging)
+        AdsExecutor__WalletModel         = var.feature_settings.dma_boost_wallet_model
+        Website__HostingModel            = var.feature_settings.dma_website_hosting_model
+        AdsExecutor__LiveStarted         = tostring(var.feature_settings.dma_ads_live_started)
+        AdsExecutor__SafeDirectionPause  = tostring(var.feature_settings.dma_ads_safe_direction_pause)
+        AdsExecutor__SpendToleranceMinor = tostring(var.feature_settings.dma_ads_spend_tolerance_minor)
       },
+      var.feature_settings.dma_ads_executor_mode == null ? {} : { AdsExecutor__Mode = var.feature_settings.dma_ads_executor_mode },
+      var.feature_settings.publication_asset_store_url == null ? {} : { Publication__AssetStoreUrl = var.feature_settings.publication_asset_store_url },
+      var.feature_settings.publication_capability_rules_file == null ? {} : { Publication__CapabilityRulesFile = var.feature_settings.publication_capability_rules_file },
+      var.feature_settings.booking_payment_link_scope == null ? {} : { BookingExecutor__PaymentLinkScope = var.feature_settings.booking_payment_link_scope },
       merge([
         for index, founder in var.platform_access.founders : merge(
           { "PlatformAccess__Founders__${index}__Email" = founder.email },
@@ -311,6 +389,8 @@ locals {
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
       DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
       DMA_MEDIA_UPLOADS_ENABLED      = tostring(var.feature_settings.dma_media_uploads_enabled)
+      # WC-219 (W2): the image vendor the media route uses; NONE (the default) answers vendor_not_enabled before any call.
+      MEDIA_IMAGE_VENDOR = var.feature_settings.dma_media_image_vendor
     }, local.media_ai_runtime_environment)
   }
 }

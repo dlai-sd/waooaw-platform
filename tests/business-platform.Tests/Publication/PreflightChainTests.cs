@@ -152,7 +152,7 @@ public sealed class PreflightChainTests
 
     [Theory]
     [InlineData("instagram.delete_content")]
-    [InlineData("email.send")]
+    [InlineData("email.broadcast")] // WC-219 (WC219-R023) admits email.send; a name beside it stays unlisted
     [InlineData("meta.ads.boost.delete")]
     [InlineData("made.up")]
     [InlineData("")]

@@ -58,12 +58,16 @@ public static class Wc218CRegistration
         services.TryAddSingleton<ISpendHaltEvidence, UnavailableSpendHaltEvidence>();
         services.TryAddSingleton<ICeAvailability, UnavailableCe>();
         services.TryAddSingleton<IQueuedSendCanceller, NoQueuedSends>();
+        services.TryAddSingleton<IAdsWalletModel>(_ => new ConfigurationAdsWalletModel(
+            configuration
+        ));
         services.TryAddSingleton<IAdSpendReservations>(provider => new AdSpendReservations(
             provider.GetRequiredService<IBoostCampaignStore>(),
             provider.GetRequiredService<IAdGrantBalance>(),
             provider.GetRequiredService<IAdMonthlyCeilingReader>(),
             provider.GetRequiredService<IAdThreadCatalogUnits>(),
-            provider.GetRequiredService<TimeProvider>()
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IAdsWalletModel>()
         ));
 
         // Check 3 of the shared pre-flight is family-blind: the advertising family goes to the spend reservation, every other family to

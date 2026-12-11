@@ -614,7 +614,7 @@ locals {
       }, var.environment == "demo" ? {
       TEMPORAL_ADDRESS   = "ca-${var.environment}-temporal:80"
       TEMPORAL_NAMESPACE = "default"
-    } : {}, local.feature_settings_runtime["professional-runtime"])
+    } : {}, local.feature_settings_runtime["professional-runtime"], local.temporal_cloud_runtime)
     "ai-runtime" = merge({
       BP_BASE_URL                   = local.service_urls.business_platform
       CONSTITUTIONAL_ENGINE_ADDRESS = "ca-${var.environment}-constitutional-engine:80"
@@ -1385,6 +1385,15 @@ resource "azurerm_container_app" "member" {
   }
 
   dynamic "secret" {
+    for_each = each.key == "professional-runtime" ? local.temporal_cloud_secret_uris : {}
+    content {
+      name                = secret.key
+      identity            = azurerm_user_assigned_identity.member[each.key].id
+      key_vault_secret_id = secret.value
+    }
+  }
+
+  dynamic "secret" {
     for_each = each.key == "professional-runtime" ? [1] : []
     content {
       name                = "bp-service-credential"
@@ -1633,8 +1642,23 @@ resource "azurerm_container_app" "member" {
           success_count_threshold = 1
         }
       }
+
+      dynamic "volume_mounts" {
+        for_each = each.key == "professional-runtime" && local.temporal_cloud_enabled ? [1] : []
+        content {
+          name = "temporal-cloud"
+          path = local.temporal_cloud_mount_path
+        }
+      }
     }
 
+    dynamic "volume" {
+      for_each = each.key == "professional-runtime" && local.temporal_cloud_enabled ? [1] : []
+      content {
+        name         = "temporal-cloud"
+        storage_type = "Secret"
+      }
+    }
   }
 
   ingress {
@@ -1684,6 +1708,7 @@ resource "azurerm_container_app" "member" {
     azurerm_role_assignment.auth_abuse_web_secret,
     azurerm_role_assignment.web_session_secret,
     azurerm_role_assignment.razorpay_secret,
+    azurerm_role_assignment.temporal_cloud_secret,
     azurerm_role_assignment.member_database_secret,
     azurerm_container_app.pgbouncer,
     azurerm_container_app.auth_redis,

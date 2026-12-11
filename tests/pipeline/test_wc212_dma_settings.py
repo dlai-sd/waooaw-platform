@@ -35,9 +35,15 @@ LAUNCH_DEFAULTS = {
     "dma_post_gap_minutes": 30,
     "dma_retry_delay_minutes": 5,
     "dma_languages": ["en-IN"],
+    # WC-219 (W2): the closed models and the vendor refuse by default; the tolerance is zero.
+    "dma_boost_wallet_model": "UNDECIDED",
+    "dma_website_hosting_model": "UNDECIDED",
+    "dma_media_image_vendor": "NONE",
+    "dma_ads_spend_tolerance_minor": 0,
 }
 # WC-216 (WC216-R043): the business's time zone has no default anywhere; its module declaration carries no default value.
-SCHEDULE_WITHOUT_DEFAULT = {"dma_schedule_time_zone": "string"}
+# WC-219: the ads mode has none either; absent, the ads path refuses.
+SCHEDULE_WITHOUT_DEFAULT = {"dma_schedule_time_zone": "string", "dma_ads_executor_mode": "string"}
 
 
 def _variable_object() -> str:

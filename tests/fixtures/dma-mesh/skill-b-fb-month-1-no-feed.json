@@ -1,0 +1,12 @@
+{
+  "scenario": "Month 1: nothing has come back, the ledger is thin and she gave no count; the note says there is not enough information, gives no score and records no lesson (SK-B-R007)",
+  "skillId": "FEEDBACK_AND_REFERRAL",
+  "operation": "REVIEW_FEEDBACK_RESULTS",
+  "payload": { "language": "en-IN", "domain": "beauty artist" },
+  "toolResults": {
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "context.read": { "status": "OK", "data": { "goals": [], "facts": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": { "status": "OK", "data": { "modelUsed": "mid-1", "json": { "lessons": [] } } }
+  }
+}

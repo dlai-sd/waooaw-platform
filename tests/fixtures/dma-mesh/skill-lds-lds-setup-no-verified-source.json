@@ -1,0 +1,25 @@
+{
+  "scenario": "Week 1: she names two directories and no lead intake is verified, so no source can be tracked and no lead is counted; one question is asked (SK-LDS-R011)",
+  "skillId": "LOCAL_LEAD_SOURCES",
+  "operation": "PLAN_LEAD_SOURCE_SETUP",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "readySkills": ["CUSTOMER_PROFILING", "LISTINGS_AND_CITATIONS"]
+  },
+  "toolResults": {
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_master", "key": "listings_master_record", "value": true, "provenance": "OWNER_SAID", "observedAt": "2026-12-05" },
+          { "id": "fact_dir_a", "key": "directory_used", "value": "directory_a", "provenance": "OWNER_SAID", "observedAt": "2026-12-06" },
+          { "id": "fact_dir_b", "key": "directory_used", "value": "directory_b", "provenance": "OWNER_SAID", "observedAt": "2026-12-06" }
+        ],
+        "connections": [],
+        "profile": []
+      }
+    }
+  }
+}

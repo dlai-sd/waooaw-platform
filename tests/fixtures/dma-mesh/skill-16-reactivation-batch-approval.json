@@ -1,0 +1,74 @@
+{
+  "scenario": "Reactivation of lapsed customers: one batch for the owner to approve, an offer only from the approved list, and the customer with a health mention handed to the owner (SK-16-R010)",
+  "skillId": "CUSTOMER_LIFECYCLE",
+  "operation": "PROPOSE_REACTIVATION",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "channel": "whatsapp",
+    "asOf": "2026-12-10",
+    "readySkills": ["WHATSAPP_BUSINESS_ENGAGEMENT"],
+    "contactIds": ["c1", "c2", "c3"]
+  },
+  "toolResults": {
+    "contact.read:c1": {
+      "status": "OK",
+      "data": {
+        "contactId": "c1",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c1", "channel": "whatsapp", "purpose": "reactivation", "recordedAt": "2026-11-01", "revoked": false }],
+        "thread": { "id": "th_c1", "state": "CLOSED", "summary": "asked about timing" }
+      }
+    },
+    "contact.read:c2": {
+      "status": "OK",
+      "data": {
+        "contactId": "c2",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c2", "channel": "whatsapp", "purpose": "reactivation", "recordedAt": "2026-11-02", "revoked": false }],
+        "thread": { "id": "th_c2", "state": "CLOSED", "summary": "mentioned an allergic reaction after the last visit" }
+      }
+    },
+    "contact.read:c3": {
+      "status": "OK",
+      "data": {
+        "contactId": "c3",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c3", "channel": "whatsapp", "purpose": "reactivation", "recordedAt": "2026-11-03", "revoked": false }],
+        "thread": { "id": "th_c3", "state": "CLOSED", "summary": "asked about timing" }
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_visit_c1", "key": "visit", "contactId": "c1", "visitedOn": "2026-06-20", "status": "completed", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_visit_c2", "key": "visit", "contactId": "c2", "visitedOn": "2026-06-22", "status": "completed", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" },
+          { "id": "fact_visit_c3", "key": "visit", "contactId": "c3", "visitedOn": "2026-06-25", "status": "completed", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "connections": [{ "id": "conn_1", "channel": "whatsapp", "state": "FAKE" }],
+        "approved_offers": [
+          { "id": "offer_welcome_back", "key": "offer", "value": "a free trial look for returning customers", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "brand": [],
+        "goals": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "due": [
+            { "contactId": "c1", "text": "Hello, it has been a while. We would love to see you again with a free trial look.", "offerRef": "offer_welcome_back", "evidenceIds": ["fact_visit_c1"] },
+            { "contactId": "c3", "text": "Hello, it has been a while. We would love to see you again with a free trial look.", "offerRef": "offer_welcome_back", "evidenceIds": ["fact_visit_c3"] }
+          ],
+          "prediction": { "metric": "repeat_booking_rate", "low": 5, "high": 12, "unit": "percent", "confidence": "low", "horizonDays": 90, "basisIds": ["fact_visit_c1", "fact_visit_c3"] }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "customer_message@1" } }
+  }
+}

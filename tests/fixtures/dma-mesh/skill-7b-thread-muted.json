@@ -1,0 +1,19 @@
+{
+  "base": "skill-7b-first-reply-approved-list.json",
+  "scenario": "Level 2 case 3: the owner types in the thread, so it is muted by the owner; no reply or move is proposed, only a finding that the thread is the owner's (SK-7B-R012)",
+  "toolResults": {
+    "contact.read:c_meera": {
+      "status": "OK",
+      "data": {
+        "contactId": "c_meera",
+        "observedAt": "2026-12-10",
+        "language": "en-IN",
+        "consent": [
+          { "channel": "whatsapp", "purpose": "reply_to_enquiry", "basis": "customer_initiated", "recordedAt": "2026-12-10T10:00:00Z", "revoked": false }
+        ],
+        "lead": { "id": "lead_1", "state": "HUMAN_TAKEOVER", "version": 3 },
+        "thread": { "id": "th_201", "state": "MUTED_BY_OWNER", "lastInboundAt": "2026-12-10T10:00:00Z" }
+      }
+    }
+  }
+}

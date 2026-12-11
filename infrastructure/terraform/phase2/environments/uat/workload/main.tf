@@ -62,6 +62,7 @@ module "workload" {
   image_digests                            = var.image_digests
   feature_settings                         = var.feature_settings
   platform_access                          = var.platform_access
+  temporal_cloud                           = var.temporal_cloud
   key_vault_secret_uris                    = var.key_vault_secret_uris
   key_vault_secret_resource_ids            = var.key_vault_secret_resource_ids
   database_secret_uris                     = var.database_secret_uris

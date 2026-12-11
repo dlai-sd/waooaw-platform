@@ -1,0 +1,58 @@
+{
+  "scenario": "Week 2: two eligible customers, one whose thread the owner holds in a hand-over; the ask for her is held with the same wording and proposed once the thread closes, never dropped (SK-P5-R015)",
+  "skillId": "REPUTATION_AND_RESPONSE",
+  "operation": "PROPOSE_REVIEW_REQUEST",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "channel": "whatsapp",
+    "asOf": "2026-12-10",
+    "readySkills": ["WHATSAPP_BUSINESS_ENGAGEMENT"],
+    "contactIds": ["c1", "c2"]
+  },
+  "toolResults": {
+    "contact.read:c1": {
+      "status": "OK",
+      "data": {
+        "contactId": "c1",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c1", "channel": "whatsapp", "purpose": "review_request", "recordedAt": "2026-11-01", "revoked": false }],
+        "thread": { "id": "th_c1", "state": "CLOSED", "summary": "asked about timing" }
+      }
+    },
+    "contact.read:c2": {
+      "status": "OK",
+      "data": {
+        "contactId": "c2",
+        "observedAt": "2026-12-09",
+        "consent": [{ "ref": "consent_c2", "channel": "whatsapp", "purpose": "review_request", "recordedAt": "2026-11-02", "revoked": false }],
+        "thread": { "id": "th_c2", "state": "MUTED_BY_OWNER", "summary": "the owner is answering a question herself" }
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_visit_c1", "key": "visit", "contactId": "c1", "visitedOn": "2026-12-03", "status": "completed", "provenance": "OWNER_SAID", "observedAt": "2026-12-04" },
+          { "id": "fact_visit_c2", "key": "visit", "contactId": "c2", "visitedOn": "2026-12-04", "status": "completed", "provenance": "OWNER_SAID", "observedAt": "2026-12-05" },
+          { "id": "fact_link", "key": "review_link", "value": "https://g.page/r/rupali-demo/review", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" }
+        ],
+        "brand": [],
+        "goals": [],
+        "connections": [{ "id": "conn_1", "channel": "whatsapp", "state": "FAKE" }]
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "request": { "text": "Thank you for visiting. Whenever you have a minute, we would value your honest review: https://g.page/r/rupali-demo/review" }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "customer_message@1" } }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EMAIL_FACT_LABEL: payload of a PROFILE_LABEL proposal of skill EMAIL_MARKETING (a fact the owner said about email: the sending domain without any local part, or where consent is captured)",
+  "type": "object",
+  "required": ["type", "field", "value", "provenance", "observedAt", "evidenceRefs"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "EMAIL_FACT_LABEL" },
+    "field": { "enum": ["sendingDomain", "consentSource"] },
+    "value": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "provenance": { "const": "OWNER_SAID" },
+    "observedAt": { "type": "string", "minLength": 1 },
+    "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

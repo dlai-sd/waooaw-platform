@@ -1,0 +1,86 @@
+{
+  "scenario": "Minute 0 and 5: a first message asks the price of bridal makeup on the fake channel; the reply names the approved price, says it is an assistant, asks one objective question and offers no slot (SK-7B-R009)",
+  "skillId": "LEAD_MANAGEMENT",
+  "operation": "REPLY_TO_ENQUIRY",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "asOf": "2026-12-10",
+    "platformNow": "2026-12-10T10:02:00Z",
+    "contactId": "c_meera",
+    "lead": { "leadId": "lead_1", "state": "ACKNOWLEDGEMENT_PENDING" },
+    "events": [
+      {
+        "type": "inbox.message_received",
+        "eventId": "evt_msg_1",
+        "contactId": "c_meera",
+        "threadId": "th_201",
+        "channel": "whatsapp",
+        "transport": "fake",
+        "source": "ad_trial_look",
+        "windowState": "open",
+        "at": "2026-12-10T10:00:00Z",
+        "text": "Hi, bridal makeup price?"
+      }
+    ]
+  },
+  "toolResults": {
+    "contact.read:c_meera": {
+      "status": "OK",
+      "data": {
+        "contactId": "c_meera",
+        "observedAt": "2026-12-10",
+        "language": "en-IN",
+        "consent": [
+          { "channel": "whatsapp", "purpose": "reply_to_enquiry", "basis": "customer_initiated", "recordedAt": "2026-12-10T10:00:00Z", "revoked": false }
+        ],
+        "lead": { "id": "lead_1", "state": "ACKNOWLEDGEMENT_PENDING", "version": 1 },
+        "thread": { "id": "th_201", "state": "OPEN", "lastInboundAt": "2026-12-10T10:00:00Z" }
+      }
+    },
+    "context.read": {
+      "status": "OK",
+      "data": {
+        "facts": [
+          { "id": "fact_reach", "key": "owner_reach", "value": "ask for Rupali on this chat", "provenance": "OWNER_SAID", "observedAt": "2026-12-01" },
+          { "id": "fact_capture", "key": "consent_capture_point", "value": "booking_form", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "connections": [
+          { "id": "conn_fake", "connector": "FAKE_CHANNEL", "state": "CONNECTED", "provenance": "OBSERVED", "observedAt": "2026-12-03" }
+        ],
+        "approved_offers": [
+          { "id": "offer_bridal", "service": "bridal_makeup", "price": 8000, "priceText": "Rs 8000", "provenance": "OWNER_SAID", "observedAt": "2026-12-02" }
+        ],
+        "profile": [],
+        "brand": []
+      }
+    },
+    "ledger.read": { "status": "OK", "data": { "status": "not_enough_data" } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "text": "Hello! Bridal makeup is [price:offer_bridal]. Which date is the wedding?",
+          "needsPrice": true,
+          "question": { "kind": "date" },
+          "disclosure": { "assistant": true, "text": "I am the studio's assistant; you can also ask for Rupali on this chat.", "reachOwnerFactId": "fact_reach" },
+          "evidenceIds": ["evt_msg_1", "offer_bridal"],
+          "facts": [{ "key": "service", "value": "bridal makeup", "evidenceId": "evt_msg_1" }],
+          "targetState": "ACKNOWLEDGED",
+          "prediction": {
+            "metric": "enquiry_to_booking_rate",
+            "low": 10,
+            "high": 25,
+            "unit": "percent",
+            "confidence": "low",
+            "horizonDays": 30,
+            "basisIds": ["fact_reach"]
+          }
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "offer_terms@1" } }
+  }
+}

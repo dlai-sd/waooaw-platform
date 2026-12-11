@@ -828,3 +828,268 @@ def test_publication_settings_are_off_or_empty_in_the_module_and_absent_from_eve
     for environment in ("demo", "uat", "prod"):
         settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
         assert not set(PUBLICATION_SWITCHES + SANDBOX_LISTS) & set(settings.get("feature_settings", {})), environment
+
+
+# WC-219 (package W2): the email and messaging switches, the three closed models, the image vendor, the ads settings WC-218 read in code
+# and the three keys for the asset store, the capability rules and the payment link scope. All closed, all off, empty, UNDECIDED or
+# absent, and none of them has a value in a committed environment.
+WC219_SWITCHES = (
+    "dma_email_executor_enabled",
+    "dma_messaging_executor_enabled",
+    "dma_ads_live_started",
+    "dma_ads_safe_direction_pause",
+)
+WC219_ENUMS = {
+    "dma_boost_wallet_model": ("UNDECIDED", "PREPAID_BOOST_WALLET", "OWNER_DIRECT_TO_META"),
+    "dma_website_hosting_model": ("UNDECIDED", "WAOOAW_HOSTED_STATIC", "OWNER_DOMAIN_STATIC", "OWNER_BUILDER_HANDOFF"),
+    "dma_media_image_vendor": ("NONE", "GEMINI_IMAGE"),
+    "dma_ads_executor_mode": ("TEST", "LIVE"),
+}
+WC219_SANDBOX_LISTS = ("sandbox_allow_ads", "sandbox_allow_email", "sandbox_allow_messaging")
+WC219_TEXT_KEYS = {
+    "publication_asset_store_url": (
+        "https://stwaooawdemomedia.blob.core.windows.net/media-assets",
+        ["http://x.test/c", "https://a b/c", "https://x.test/c?sig=1", 5],
+    ),
+    "publication_capability_rules_file": ("rules/capability-rules.json", ["a b", "x?y", "", 5]),
+    "booking_payment_link_scope": ("payment_link.create", ["a b", "", "x" * 129, 5]),
+}
+FEATURE_SETTINGS_TF = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2/modules/workload/feature-settings.tf"
+WC219_ENVIRONMENT_NAMES = {
+    "dma_email_executor_enabled": "EmailExecutor__Enabled",
+    "dma_messaging_executor_enabled": "MessagingExecutor__Enabled",
+    "dma_boost_wallet_model": "AdsExecutor__WalletModel",
+    "dma_website_hosting_model": "Website__HostingModel",
+    "dma_media_image_vendor": "MEDIA_IMAGE_VENDOR",
+    "dma_ads_executor_mode": "AdsExecutor__Mode",
+    "dma_ads_live_started": "AdsExecutor__LiveStarted",
+    "dma_ads_safe_direction_pause": "AdsExecutor__SafeDirectionPause",
+    "dma_ads_spend_tolerance_minor": "AdsExecutor__SpendToleranceMinor",
+    "sandbox_allow_ads": "Sandbox__AllowAds",
+    "sandbox_allow_email": "Sandbox__AllowEmail",
+    "sandbox_allow_messaging": "Sandbox__AllowMessaging",
+    "publication_asset_store_url": "Publication__AssetStoreUrl",
+    "publication_capability_rules_file": "Publication__CapabilityRulesFile",
+    "booking_payment_link_scope": "BookingExecutor__PaymentLinkScope",
+}
+
+
+@pytest.mark.parametrize("key", WC219_SWITCHES)
+def test_wc219_switches_accept_only_booleans(key: str) -> None:
+    assert feature_settings_inputs({"feature_settings": {key: True}})["feature_settings"] == {key: True}
+    for value in ("true", 1, None):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+@pytest.mark.parametrize(("key", "words"), list(WC219_ENUMS.items()))
+def test_wc219_models_and_vendor_accept_only_their_closed_words(key: str, words: tuple[str, ...]) -> None:
+    for word in words:
+        assert feature_settings_inputs({"feature_settings": {key: word}})["feature_settings"] == {key: word}
+    for value in ("", "undecided", words[0].lower(), "OTHER", True, None, 1):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+@pytest.mark.parametrize("key", WC219_SANDBOX_LISTS)
+def test_wc219_sandbox_allow_lists_hold_opaque_distinct_ids_only(key: str) -> None:
+    assert feature_settings_inputs({"feature_settings": {key: ["acct-1", "loc.2:x"]}})["feature_settings"] == {
+        key: ["acct-1", "loc.2:x"]
+    }
+    for value in (["a b"], ["same", "same"], "acct-1", [1], [""], ["x" * 129], [f"id{n}" for n in range(51)]):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+@pytest.mark.parametrize(("key", "case"), list(WC219_TEXT_KEYS.items()))
+def test_wc219_text_settings_accept_one_plain_shape(key: str, case: tuple[str, list[Any]]) -> None:
+    good, bad = case
+    assert feature_settings_inputs({"feature_settings": {key: good}})["feature_settings"] == {key: good}
+    for value in bad:
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+def test_wc219_spend_tolerance_is_a_bounded_whole_number() -> None:
+    key = "dma_ads_spend_tolerance_minor"
+    for value in (0, 500):
+        assert feature_settings_inputs({"feature_settings": {key: value}})["feature_settings"] == {key: value}
+    for value in (-1, 1_000_000_001, True, "5", 1.5):
+        with pytest.raises(ValueError, match=key):
+            feature_settings_inputs({"feature_settings": {key: value}})
+
+
+@pytest.mark.parametrize("field", ["dma_ads_executor_mode", "dma_ads_live_started"])
+def test_wc219_live_ads_exist_only_for_production(field: str) -> None:
+    value: Any = "LIVE" if field == "dma_ads_executor_mode" else True
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    for environment in ("demo", "uat"):
+        with pytest.raises(ValueError, match="only for Production"):
+            create_inputs(
+                environment, manifest(), configured(environment, feature_settings={field: value}), True, current_time=now
+            )
+    inputs = create_inputs(
+        "prod",
+        manifest(),
+        configured("prod", feature_settings={field: value}, ce_min_replicas=1, pr_min_replicas=2),
+        True,
+        current_time=now,
+    )
+    assert inputs["feature_settings"][field] == value
+    test_mode = create_inputs(
+        "demo", manifest(), configured("demo", feature_settings={"dma_ads_executor_mode": "TEST"}), True, current_time=now
+    )
+    assert test_mode["feature_settings"]["dma_ads_executor_mode"] == "TEST"
+
+
+def test_wc219_module_defaults_are_off_and_every_key_reaches_the_business_platform_or_the_ai_runtime() -> None:
+    text = FEATURE_SETTINGS_TF.read_text(encoding="utf-8")
+    for key in WC219_SWITCHES:
+        assert re.search(rf"^\s+{key}\s+= optional\(bool, false\)$", text, re.M), key
+    for key in WC219_SANDBOX_LISTS:
+        assert re.search(rf"^\s+{key}\s+= optional\(list\(string\), \[\]\)$", text, re.M), key
+    for key in ("dma_boost_wallet_model", "dma_website_hosting_model"):
+        assert re.search(rf'^\s+{key}\s+= optional\(string, "UNDECIDED"\)$', text, re.M), key
+    assert re.search(r'^\s+dma_media_image_vendor\s+= optional\(string, "NONE"\)$', text, re.M)
+    assert re.search(r"^\s+dma_ads_spend_tolerance_minor\s+= optional\(number, 0\)$", text, re.M)
+    for key in ("dma_ads_executor_mode", *WC219_TEXT_KEYS):
+        assert re.search(rf"^\s+{key}\s+= optional\(string\)$", text, re.M), key
+    runtime = text[text.index("feature_settings_runtime = {") :]
+    for key, name in WC219_ENVIRONMENT_NAMES.items():
+        assert re.search(rf"\b{name}\s+= .*var\.feature_settings\.{key}\b", runtime), key
+    air = runtime[runtime.index('"ai-runtime" = merge(') :]
+    assert "MEDIA_IMAGE_VENDOR = var.feature_settings.dma_media_image_vendor" in air
+
+
+def test_wc219_terraform_refuses_unknown_models_and_live_ads_outside_production() -> None:
+    text = FEATURE_SETTINGS_TF.read_text(encoding="utf-8")
+    assert (
+        'contains(["UNDECIDED", "PREPAID_BOOST_WALLET", "OWNER_DIRECT_TO_META"], var.feature_settings.dma_boost_wallet_model)'
+        in text
+    )
+    assert 'contains(["UNDECIDED", "WAOOAW_HOSTED_STATIC", "OWNER_DOMAIN_STATIC", "OWNER_BUILDER_HANDOFF"]' in text
+    assert 'contains(["NONE", "GEMINI_IMAGE"], var.feature_settings.dma_media_image_vendor)' in text
+    assert (
+        'var.environment == "prod" || (var.feature_settings.dma_ads_executor_mode != "LIVE" && !var.feature_settings.dma_ads_live_started)'
+        in text
+    )
+
+
+def test_wc219_no_committed_environment_carries_a_value() -> None:
+    keys = (
+        set(WC219_SWITCHES)
+        | set(WC219_ENUMS)
+        | set(WC219_SANDBOX_LISTS)
+        | set(WC219_TEXT_KEYS)
+        | {"dma_ads_spend_tolerance_minor"}
+    )
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert not keys & set(settings.get("feature_settings", {})), environment
+
+
+# WC219-R051: Temporal Cloud for UAT is a closed, non-secret block that stays off until the Founder accepts the ADR-015 cost premise and
+# the certificate and key are in the Key Vault. Terraform code only; the certificate and key are never in the block.
+TEMPORAL_ON: dict[str, Any] = {
+    "enabled": True,
+    "namespace": "waooaw-uat.a1b2c",
+    "address": "waooaw-uat.a1b2c.tmprl.cloud:7233",
+    "retention_days": 7,
+    "cost_premise_accepted": True,
+    "credentials_in_vault": True,
+}
+
+
+def test_wc219_r051_temporal_cloud_is_wired_for_uat_only_and_passes_through() -> None:
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    inputs = create_inputs("uat", manifest(), configured("uat", temporal_cloud=TEMPORAL_ON), True, current_time=now)
+    assert inputs["temporal_cloud"] == TEMPORAL_ON
+    assert "temporal_cloud" not in create_inputs("uat", manifest(), configured("uat"), True, current_time=now)
+    off = {"enabled": False, "retention_days": 30}
+    assert (
+        create_inputs("demo", manifest(), configured("demo", temporal_cloud=off), True, current_time=now)["temporal_cloud"] == off
+    )
+    for environment in ("demo", "prod"):
+        with pytest.raises(ValueError, match="UAT only"):
+            create_inputs(
+                environment,
+                manifest(),
+                configured(environment, temporal_cloud=TEMPORAL_ON, ce_min_replicas=1, pr_min_replicas=2),
+                True,
+                current_time=now,
+            )
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"namespace": "Bad Namespace"}, "namespace"),
+        ({"namespace": None}, "namespace"),
+        ({"address": "host.example.com:7233"}, "address"),
+        ({"address": None}, "address"),
+        ({"retention_days": 0}, "retention"),
+        ({"retention_days": 91}, "retention"),
+        ({"retention_days": True}, "retention"),
+        ({"enabled": "yes"}, "boolean"),
+        ({"cost_premise_accepted": False}, "cost premise"),
+        ({"credentials_in_vault": False}, "cost premise"),
+        ({"client_certificate": "-----BEGIN"}, "closed"),
+    ],
+)
+def test_wc219_r051_temporal_cloud_refuses_everything_else(change: dict[str, Any], message: str) -> None:
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    block = {**TEMPORAL_ON, **change}
+    with pytest.raises(ValueError, match=message):
+        create_inputs("uat", manifest(), configured("uat", temporal_cloud=block), True, current_time=now)
+    with pytest.raises(ValueError, match="closed"):
+        create_inputs("uat", manifest(), configured("uat", temporal_cloud=["enabled"]), True, current_time=now)
+
+
+def test_wc219_r051_the_terraform_wiring_holds_no_secret_and_is_off_by_default() -> None:
+    root = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2"
+    text = (root / "modules/workload/temporal-cloud.tf").read_text(encoding="utf-8")
+    assert re.search(r"enabled\s+= optional\(bool, false\)", text)
+    assert re.search(r"cost_premise_accepted\s+= optional\(bool, false\)", text)
+    assert 'var.environment == "uat"' in text
+    assert "temporal-cloud-client-cert" in text and "temporal-cloud-client-key" in text
+    assert "azurerm_key_vault_secret" not in text
+    main = (root / "modules/workload/main.tf").read_text(encoding="utf-8")
+    assert "local.temporal_cloud_runtime" in main and "azurerm_role_assignment.temporal_cloud_secret" in main
+    assert 'storage_type = "Secret"' in main and "local.temporal_cloud_secret_uris" in main
+    assert "temporal_cloud" in (root / "environments/uat/workload/main.tf").read_text(encoding="utf-8")
+    for environment in ("demo", "prod"):
+        assert "temporal_cloud" not in (root / f"environments/{environment}/workload/main.tf").read_text(encoding="utf-8")
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert "temporal_cloud" not in settings
+
+
+# WC219-R052: Production hardening in code only. The Professional Runtime floor of two replicas is a validation of the module; the ZRS,
+# NAT Gateway and flow log choices are default-off variables that wait for the Founder's recorded decision.
+def test_wc219_r052_production_needs_two_professional_runtime_replicas_in_the_module() -> None:
+    root = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2"
+    variables = (root / "modules/workload/variables.tf").read_text(encoding="utf-8")
+    block = variables.split('variable "pr_min_replicas"', 1)[1].split("\nvariable ", 1)[0]
+    assert 'var.environment != "prod" || var.pr_min_replicas >= 2' in block
+    assert "default = 0" in block
+    prod = (root / "environments/prod/workload/main.tf").read_text(encoding="utf-8")
+    assert re.search(r"pr_min_replicas\s*=\s*var\.pr_min_replicas", prod)
+
+
+def test_wc219_r052_zrs_nat_and_flow_logs_are_off_by_default_and_for_production_only() -> None:
+    root = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2"
+    text = (root / "modules/foundation/production-hardening.tf").read_text(encoding="utf-8")
+    for name in ("media_store_zrs_enabled", "nat_gateway_enabled", "network_flow_logs_enabled"):
+        block = text.split(f'variable "{name}"', 1)[1].split("\nvariable ", 1)[0].split("\nresource ", 1)[0]
+        assert re.search(r"default\s+= false", block), name
+    for name in ("nat_gateway_enabled", "network_flow_logs_enabled"):
+        block = text.split(f'variable "{name}"', 1)[1].split("\nvariable ", 1)[0]
+        assert 'var.environment == "prod"' in block, name
+    assert "count = var.nat_gateway_enabled ? 1 : 0" in text and "count = var.network_flow_logs_enabled ? 1 : 0" in text
+    media = (root / "modules/foundation/media.tf").read_text(encoding="utf-8")
+    assert 'account_replication_type        = var.media_store_zrs_enabled ? "ZRS" : "LRS"' in media
+    prod = (root / "environments/prod/foundation/main.tf").read_text(encoding="utf-8")
+    for name in ("media_store_zrs_enabled", "nat_gateway_enabled", "network_flow_logs_enabled"):
+        assert f"{name}" in prod
+    for environment in ("demo", "uat"):
+        assert "nat_gateway_enabled" not in (root / f"environments/{environment}/foundation/main.tf").read_text(encoding="utf-8")

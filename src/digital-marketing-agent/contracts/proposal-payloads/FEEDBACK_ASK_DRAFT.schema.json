@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FEEDBACK_ASK_DRAFT: payload of a CONTENT proposal of skill FEEDBACK_AND_REFERRAL (one after-visit question, identical for every eligible customer, no filter on satisfaction, no review-link wording; no recipient; consent not checked; nothing is sent until a send route exists)",
+  "type": "object",
+  "required": [
+    "type", "purpose", "channel", "wording", "sameForEveryone", "eligibility", "unhappyRoute", "consent", "counselStatus",
+    "counselDefault", "executorNeeded", "evidence", "limitations", "policyVerdict", "heldForOwner", "provenance", "modelUsed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "FEEDBACK_ASK_DRAFT" },
+    "purpose": { "const": "FEEDBACK_ASK" },
+    "channel": { "enum": ["email", "whatsapp"] },
+    "wording": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "sameForEveryone": { "const": true },
+    "eligibility": { "const": "EVERY_ELIGIBLE_CUSTOMER" },
+    "unhappyRoute": {
+      "type": "object",
+      "required": ["routeTo", "route", "replacesReviewLink", "gatesReviewAsk", "removesFromReviewList"],
+      "additionalProperties": false,
+      "properties": {
+        "routeTo": { "const": "owner" },
+        "route": { "enum": ["owner_private_followup", "owner_call", "owner_message"] },
+        "replacesReviewLink": { "const": false },
+        "gatesReviewAsk": { "const": false },
+        "removesFromReviewList": { "const": false }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": ["state", "source"],
+      "additionalProperties": false,
+      "properties": { "state": { "const": "not checked" }, "source": { "type": "string" } }
+    },
+    "counselStatus": { "const": "NOT_REVIEWED" },
+    "counselDefault": { "const": "STRICT" },
+    "executorNeeded": {
+      "type": "object",
+      "required": ["operation", "pack"],
+      "additionalProperties": false,
+      "properties": { "operation": { "enum": ["email.send", "none"] }, "pack": { "type": "string" } }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "provenance", "observedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "provenance": { "enum": ["OWNER_SAID", "SAID", "OBSERVED", "INFERRED", "OWNER", "DOMAIN_LAYER"] },
+          "observedAt": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "policyVerdict": { "enum": ["ALLOW", "HOLD_FOR_OWNER", null] },
+    "heldForOwner": { "type": "boolean" },
+    "ruleSetVersion": { "type": "string" },
+    "provenance": { "const": "INFERRED" },
+    "modelUsed": { "type": ["string", "object"] }
+  }
+}

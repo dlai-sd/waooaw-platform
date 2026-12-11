@@ -198,6 +198,11 @@ variable "ce_min_replicas" {
 variable "pr_min_replicas" {
   type    = number
   default = 0
+  # WC219-R052: Production never starts with a single Professional Runtime replica (PA I-9); the floor is a Terraform fact, not a convention.
+  validation {
+    condition     = var.environment != "prod" || var.pr_min_replicas >= 2
+    error_message = "Production needs pr_min_replicas of at least 2 before any Production start (WC219-R052)."
+  }
 }
 
 variable "billing_min_replicas" {

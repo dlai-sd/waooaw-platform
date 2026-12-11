@@ -124,18 +124,27 @@ public sealed class AdSpendReservations(
     IAdGrantBalance grants,
     IAdMonthlyCeilingReader ceilings,
     IAdThreadCatalogUnits units,
-    TimeProvider clock
+    TimeProvider clock,
+    IAdsWalletModel? walletModel = null
 ) : IAdSpendReservations
 {
+    /// <summary>No model source means the model of WC-218: the prepaid wallet.</summary>
+    private string Model => walletModel?.Current ?? AdsWalletModels.PrepaidBoostWallet;
+
     public async Task<SpendReservationDecision> ReserveAsync(
         SpendReservationRequest request,
         CancellationToken ct
     )
     {
         var terms = request.Terms;
-        if (!AdsFunding.IsAdSpend(terms.FundingSource))
+        var model = Model;
+        if (model == AdsWalletModels.Undecided)
+            return SpendReservationDecision.Refuse(AdsWalletCodes.ModelUndecided);
+        if (terms.FundingSource != AdsWalletModels.FundingSourceOf(model))
             return SpendReservationDecision.Refuse(AdsCodes.FundingSourceNotAllowed);
-        if (!await units.IsRegisteredAsync(AdsUnits.IncludedSpend, ct))
+        // An owner-direct boost sells no included spend and draws no WAOOAW wallet, so neither the unit nor the grant is consulted.
+        var ownerDirect = model == AdsWalletModels.OwnerDirectToMeta;
+        if (!ownerDirect && !await units.IsRegisteredAsync(AdsUnits.IncludedSpend, ct))
             return SpendReservationDecision.Refuse(AdsCodes.PriceUnknown);
 
         var now = clock.GetUtcNow();
@@ -155,14 +164,17 @@ public sealed class AdSpendReservations(
         var spent = own?.SpentMinor ?? 0;
         var needed = Math.Max(0, terms.TotalCapMinor - spent);
         var heldElsewhere = others.Sum(row => row.HeldMinor(now));
-        var remainingGrant = await grants.RemainingMinorAsync(
-            request.TenantId,
-            request.RelationshipId,
-            now,
-            ct
-        );
-        if (needed > remainingGrant - heldElsewhere)
-            return SpendReservationDecision.Refuse(AdsCodes.CapExceeded);
+        if (!ownerDirect)
+        {
+            var remainingGrant = await grants.RemainingMinorAsync(
+                request.TenantId,
+                request.RelationshipId,
+                now,
+                ct
+            );
+            if (needed > remainingGrant - heldElsewhere)
+                return SpendReservationDecision.Refuse(AdsCodes.CapExceeded);
+        }
 
         var ceiling = await ceilings.CeilingMinorAsync(
             request.TenantId,
@@ -207,6 +219,12 @@ public sealed class AdSpendReservations(
         var campaign = await campaigns.GetAsync(tenantId, relationshipId, campaignId, ct);
         if (campaign is null)
             return SpendReservationDecision.Refuse(AdsCodes.CampaignNotFound);
+        var model = Model;
+        if (model == AdsWalletModels.Undecided)
+            return SpendReservationDecision.Refuse(AdsWalletCodes.ModelUndecided);
+        // A boost reserved under one model is not activated under another.
+        if (campaign.Terms.FundingSource != AdsWalletModels.FundingSourceOf(model))
+            return SpendReservationDecision.Refuse(AdsCodes.FundingSourceNotAllowed);
         if (campaign.SpendBlocked)
             return SpendReservationDecision.Refuse(AdsCodes.SpendDiscrepancy);
         if (

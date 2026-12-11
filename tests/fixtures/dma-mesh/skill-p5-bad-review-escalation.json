@@ -1,0 +1,40 @@
+{
+  "scenario": "Walkthrough rung 'Bad one': a one-star review that mentions lateness and a safety word goes to the owner first, then a calm draft that admits no fault and promises nothing (SK-P5-R010)",
+  "skillId": "REPUTATION_AND_RESPONSE",
+  "operation": "DRAFT_REVIEW_REPLIES",
+  "payload": {
+    "language": "en-IN",
+    "domain": "beauty artist",
+    "placeId": "ChIJ_rupali_demo",
+    "relationshipId": "rel_demo_1",
+    "asOf": "2026-12-10",
+    "readySkills": ["GOOGLE_BUSINESS_PROFILE"]
+  },
+  "toolResults": {
+    "observe.read": {
+      "status": "OK",
+      "data": {
+        "status": "partial",
+        "observationId": "obs_bad1",
+        "observedAt": "2026-12-09T09:10:00Z",
+        "relationshipId": "rel_demo_1",
+        "facts": [
+          { "key": "review_1", "value": "Arrived an hour late and the tools looked unsafe near the socket", "stars": 1, "evidence": "places:ChIJ_rupali_demo#review_1", "retention": { "days": 30 } }
+        ]
+      }
+    },
+    "context.read": { "status": "OK", "data": { "profile": [], "facts": [], "brand": [], "connections": [] } },
+    "credit.estimate": { "status": "OK", "data": { "decision": "PROCEED" } },
+    "llm.complete": {
+      "status": "OK",
+      "data": {
+        "modelUsed": "mid-1",
+        "json": {
+          "replies": [{ "reviewRef": "places:ChIJ_rupali_demo#review_1", "text": "Thank you for telling us. Please call us so we can look into this properly." }],
+          "crisis": [{ "reviewRef": "places:ChIJ_rupali_demo#review_1", "class": "complaint" }]
+        }
+      }
+    },
+    "policy.check": { "status": "OK", "data": { "verdict": "ALLOW", "ruleSetVersion": "review_reply@1" } }
+  }
+}
