@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 8fb68f3f52e6afdc14d636287ad5e1521b63015abb09fcbc5b6d2ceae8d83dd7
+contract_digest: dc3a73cae6caee84ac8ecad956d27d01018dbd15c60a7d568852fdaebc2d953a
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -30,7 +30,7 @@ requirements:
   observable_outcome: One decision record chooses the calculator method and lists every benchmark source with source, date, cost, licence and consent need; no pooled-data use without written consent
   component_owner: Chief Enterprise Architect (Office 04)
   evidence_class: Document approved by the Founder
-  test_path_or_plan: Founder review; a document check that every source row has the five attributes
+  test_path_or_plan: Founder review of architecture/reference/components/ai-native-trial-benchmark-sources-decision.md (proposed 2026-12-17); a document check that every source row has the five attributes
   initial_state: Founder-reserved
   dependencies: FR-5 and FR-6 decisions
   completion_rule: The Founder approves the record and the source list
@@ -571,7 +571,17 @@ requirements:
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker Business Platform and web tests
   test_path_or_plan: Tests that the goal is saved proposed in hire setup for a trial-linked hire, that only the post-payment confirmation turn naming the plan digest makes it confirmed, and that a hire not linked to a trial behaves as delivered, Docker
-  initial_state: Founder-reserved
-  dependencies: R033; FR-15 decision
-  completion_rule: The named tests pass at the recorded head after the Founder decides FR-15 and the Enterprise Architect answers ER-5
+  initial_state: new
+  dependencies: R033; FR-15 (accepted by the Founder, 2026-12-17) and ER-5 (decided in ADR-072)
+  completion_rule: The named tests pass at the recorded head
   residual_risk: The mandate resolver may require a verified goal before operations, in which case operations open only after the confirmation turn
+- requirement_id: WC220-R058
+  source: WC-220 Canonical Requirement Index, R058 (Benchmark sources record; ADR-072 decision 3)
+  observable_outcome: Observed third-party content is stored only as its terms allow; for Google Places only the place identifier and a retrieved-at time are persisted as evidence references, and every stored observation names its source rule with an unknown source live only
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime and Business Platform tests
+  test_path_or_plan: Tests that a Places response is not persisted as content in the observation cache or the ledger, that the evidence reference holds the place identifier and retrieved-at time, that an unknown source is live only, and that reviews shown carry attribution, Docker
+  initial_state: new
+  dependencies: R019; the delivered observation cache and ledger
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Source terms change; the source rules live in data and are reviewed when a vendor changes its policy
