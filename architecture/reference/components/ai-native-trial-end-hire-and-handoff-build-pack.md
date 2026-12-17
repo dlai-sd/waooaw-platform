@@ -190,7 +190,7 @@ claim C-090 supports** (price protection during a contract period). The disclosu
 }
 ```
 
-**Open (FR-4):** whether the rule is offered at all and its wording. The finding for the Founder is the boundary: as coded it is
+**FR-4 (accepted by the Founder, 2026-12-17):** the rule is offered, worded exactly as billing computes it, and the boundary is "payment confirmed on or before the trial end". The finding behind it is the boundary: as coded it is
 "under 15 days", and the owner reads "14". Recommendation: define it as "payment confirmed on or before the trial end", the same
 boundary as R051, and change the code to that (a one-line change), then disclose exactly that.
 
