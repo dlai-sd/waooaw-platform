@@ -3,7 +3,7 @@
 **Produced by:** Constitutional Analyst (Sprint 001)
 **Date:** 2026-07-07
 **Work Contract:** WC-001
-**Total Claims:** 97 ratified · **ADRs:** 72 · **CCT inventory:** 82 declared / 82 centrally catalogued / no unified 72/72 run · **Last Updated:** 2026-12-11
+**Total Claims:** 98 ratified · **ADRs:** 72 · **CCT inventory:** 82 declared / 82 centrally catalogued / no unified 72/72 run · **Last Updated:** 2026-12-11
 
 ---
 
@@ -88,7 +88,7 @@ Derived from CONFIRMED or LAW claims. These authorize specific architectural dec
 
 | Status | Count | IDs |
 |---|---|---|
-| RATIFIED | 97 | C-001 through C-100 (gaps: C-087, C-092, C-093) |
+| RATIFIED | 98 | C-001 through C-101 (gaps: C-087, C-092, C-093) |
 | DRAFT | 0 | — |
 
 ---
@@ -156,6 +156,7 @@ Derived from CONFIRMED or LAW claims. These authorize specific architectural dec
 | C-098 | OBLIGATION | The platform software architecture must enforce the EA Skeleton Standard at the compile gate; skeletons missing from src/ block the sprint before code generation | 2026-07-31 |
 | C-099 | OBLIGATION + ARCHITECTURAL_CONSTRAINT | Every WAOOAW agent must declare a Decision Consequence Map classifying all consequential decisions as DETERMINISTIC_REQUIRED or CONSISTENT_SUFFICIENT; DETERMINISTIC_REQUIRED decisions require independent verification before commit | 2026-08-04 |
 | C-100 | SECURITY_OBLIGATION | Every WAOOAW HTTP service MUST NOT combine allow_origins=["*"] with allow_credentials=True; wildcard origin requires allow_credentials=False; credentials require explicit origin allowlist (OWASP A05) | 2026-08-04 |
+| C-101 | LAW | Every digital professional and every customer touchpoint must be AI-native: the agent decides what to observe, ask and do next from evidence within its Decision Space; asks only what it cannot observe; states ranges with basis, never single-number promises; speaks the customer's language; learns from outcomes and corrections; keeps the customer in command with explicit confirmation of irreversible, costly or customer-facing acts; treats untrusted content as data; goes beyond the obvious with evidence. Measured by the six tests and ten rules of the AI-Native Standard | 2026-12-17 |
 
 ---
 

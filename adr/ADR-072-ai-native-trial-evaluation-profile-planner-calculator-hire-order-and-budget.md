@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED - Founder, 2026-12-17: budget and limit approved ("i approve it from budget perspective and limit. rest is with you"); the remaining design is delegated to the Chief Enterprise Architect, as recorded here  
 **Date:** 2026-12-17  
-**Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-001 (human override); C-048 (non-exploitation); C-049 (honest limitation)  
+**Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-001 (human override); C-048 (non-exploitation); C-049 (honest limitation); C-101 (AI-Native Operation)  
 **Deciders:** Yogesh Khandge (Founder, accepted 2026-12-17 on budget and limit, remaining design delegated), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-220 (R002, R050 and the Enterprise Architect requests ER-1, ER-2, ER-4, ER-5, ER-6 of the Chief Solution Architect's specification index); Founder decisions D1 to D8, FR-4, FR-14, FR-15 (accepted by the Founder on 2026-12-17)  
 **Amends:** ADR-059 section C (C.1 wording of "external effect", C.2, C.5; adds C.7 the trial evaluation profile; C.4 and C.6 are unchanged); ADR-062 section 4 (the closed catalogue of nine tools becomes a closed catalogue of ten); ADR-066 (additive: a platform-level trial budget window, and use of the relationship's `TRIAL` account for trial model and observation spend)  

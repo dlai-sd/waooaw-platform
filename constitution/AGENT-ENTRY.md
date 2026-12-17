@@ -44,7 +44,7 @@ Version:    1.45.0  |  Gate: G5 CLEAR  |  Epoch: 1 — Foundation  |  Phase: IMP
 Last update: 2026-12-11 — WC-219 Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release delivered
 Latest completed sprint: WC-219 — Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release (PR #726 merged as 2704dfaa57)
 Latest recorded Work Contract: WC-220 — AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value (no merged PR recorded)
-Constitutional Claims: 97 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 72 recorded
+Constitutional Claims: 98 RATIFIED (gaps C-087/C-092/C-093) | ADRs: 72 recorded
 Agents (customer): DMA v3.1 gate-pass (Founder-approved through v3.0); Trading v1.8, Agri v2.8, Tutor v1.1 gate-pass records without current-version Founder approval; none customer-proven
 Agents (internal): Platform IT Expert · Steward Assistant · Self-Improvement Analyst · Platform Operations · RepoNav (INST-014)
 CCTs: 82 institutionally declared and 82 centrally catalogued; no unified 72/72 run
