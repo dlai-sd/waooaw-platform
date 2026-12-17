@@ -268,6 +268,8 @@ Before submitting for EA review, confirm:
 - [ ] **C-053 check (Signal Intelligence): is Section 3.18 present? If agent operates in a time-sensitive domain (weather, market, operational), are signal feeds declared? Are all CRITICAL-class signal types marked `emergency_exempt: true`? Is a PROACTIVE_ALERT prompt in the Prompt Catalogue? If NOT applicable, is `signal_intelligence: NOT_APPLICABLE` stated with a reason?**
 - [ ] **C-054 check (Skill Intelligence Routing): for multi-skill agents, is Section 3.19 present? Does every Skill have a `skill_capability_manifest` block with ≥ 5 intent_signatures and ≥ 1 collaboration affinity? Is `skill_gap_signalling` declared? Is a SKILL_INTENT_ROUTER prompt (LOCAL tier) in the Prompt Catalogue? If single-skill, is `skill_intelligence_router: NOT_APPLICABLE` stated?**
 
+- [ ] **C-057 / C-101 check (AI-native standard): does the spec declare, for every skill and customer touchpoint, how it meets the ten conformance rules and six tests of `standards/AI-NATIVE-STANDARD.md` (the agent decides, observe before asking, honest ranges, the customer's language, learning from outcomes, the customer in command, beyond the obvious with evidence), or record an exemption with a reason? Rules that protect the constitutional shell (explicit confirmation of irreversible acts, the shell tests) cannot be exempted.**
+
 ## 9b. Section 3.15 — Strategic Cognition Standard (MANDATORY — every agent)
 
 > **Why required (C-050):** Skill execution without strategic oversight is not professional judgment. Every agent must reason about its entire skill portfolio at key lifecycle points — not just execute skills on their individual heartbeats. This section is gate-enforced (Activation Gate Section 10). Missing this section = GATE BLOCKED.

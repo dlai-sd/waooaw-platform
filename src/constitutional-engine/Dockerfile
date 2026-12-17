@@ -9,10 +9,10 @@ COPY src/shared/InferenceWorkloadValidator.cs /shared/InferenceWorkloadValidator
 RUN dotnet publish --configuration Release --runtime linux-musl-x64 \
     --self-contained false --no-restore --output /app/publish
 
-FROM golang:1.26.11-alpine@sha256:f496f8c537ed506626ee1a6913afb32c45068a48697163c088f604cc775a0c38 AS health-probe
+FROM golang:1.26.12-alpine@sha256:d34389256c71ba781b9caf896befc399bc5327885fe91de8d3edf449a6c04b2c AS health-probe
 ARG GRPC_HEALTH_PROBE_COMMIT=b5fef775b4ec749eefb19fb00787089ec9a772d5
 ARG GRPC_GO_VERSION=v1.83.2
-ARG GOLANG_X_NET_VERSION=v0.62.0
+ARG GOLANG_X_NET_VERSION=v0.64.0
 ARG GO_JOSE_VERSION=v4.1.6
 RUN apk add --no-cache git \
     && git clone https://github.com/grpc-ecosystem/grpc-health-probe.git /src/grpc-health-probe \

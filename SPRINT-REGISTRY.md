@@ -1,6 +1,6 @@
 # WAOOAW Platform — Sprint Registry
 
-**Last Updated:** 2026-12-11 · **Version:** 1.45.0 · **Work Contracts:** 210 Work Contracts recorded · 151 with merged-PR evidence · 59 without
+**Last Updated:** 2026-12-11 · **Version:** 1.45.0 · **Work Contracts:** 211 Work Contracts recorded · 151 with merged-PR evidence · 60 without
 
 **Reference hierarchy:** This file is the canonical compact Work Contract and delivery index. `README.md`
 is the operator entry and routing summary; `constitution/PROJECT_STATE.md` records only the current
@@ -218,8 +218,9 @@ whole Work Contract is complete).
 <!-- BEGIN GENERATED: work-contract-index -->
 | WC | Title | Status recorded in the Work Contract | Merged PRs referencing it |
 |---|---|---|---|
-| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #718 |
-| WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #725 |
+| WC-220 | AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** (groomed: documents and requirement ledger only; no `src/` | none recorded |
+| WC-219 | Inbox And Contact Book, Channel Executors, Environment Readiness And The Seven Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #718 |
+| WC-218 | Pictures, Instagram, Ads And The Seventeen Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #726, #725 |
 | WC-217 | Publishing Hands: The Publish Pipeline, The Google Profile And Booking Executors, And The Ten Skills They Release | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #725, #724, #718 |
 | WC-216 | Rules And Scheduler: Policy Checks And Slot Planning | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #723 |
 | WC-215 | Trusted Approval For Publishing: Engine Hardening And The Artifact, Evidence And Scope Acts | **DRAFT FOR FOUNDER REVIEW - IMPLEMENTATION NOT AUTHORIZED** | #722 |

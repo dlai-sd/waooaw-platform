@@ -1,0 +1,587 @@
+schema: waooaw.requirement-evidence-ledger/v1
+work_contract: WC-220
+contract_path: work-contracts/WC-220-ai-native-trial.md
+contract_digest: dc3a73cae6caee84ac8ecad956d27d01018dbd15c60a7d568852fdaebc2d953a
+implementation_scope: true
+result: PLANNED
+requirements:
+- requirement_id: WC220-R001
+  source: WC-220 Canonical Requirement Index, R001 (Story 0; D6)
+  observable_outcome: One short AI-native standard exists with the definition, six tests, quality gate, constitutional shell and a pass or fail check per skill and per customer touchpoint, marked proposed until the Founder approves
+  component_owner: Chief Enterprise Architect (Office 04)
+  evidence_class: Document approved by the Founder
+  test_path_or_plan: Founder review of standards/AI-NATIVE-STANDARD.md (proposed 2026-12-17); a document check that every skill and touchpoint row has a check
+  initial_state: new
+  dependencies: Founder review
+  completion_rule: The Founder's approval is recorded in the document; until then it is a proposal
+  residual_risk: The standard may change on Founder review
+- requirement_id: WC220-R002
+  source: WC-220 Canonical Requirement Index, R002 (Story 0; D7)
+  observable_outcome: One decision record proposes the bounded planner with skills as governed capabilities, lists the alternatives, the OWASP agentic controls, limits, build-versus-adopt evidence and the reversal path
+  component_owner: Chief Enterprise Architect (Office 04)
+  evidence_class: Document approved by the Founder
+  test_path_or_plan: Founder review of adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md (proposed 2026-12-17), decision 2; a document check for each required section
+  initial_state: new
+  dependencies: Primary-source check of the industry references
+  completion_rule: The record is approved by the Founder before any planner code is written
+  residual_risk: Industry references come from web results and must be verified against primary sources
+- requirement_id: WC220-R003
+  source: WC-220 Canonical Requirement Index, R003 (Story 0; FR-5, FR-6)
+  observable_outcome: One decision record chooses the calculator method and lists every benchmark source with source, date, cost, licence and consent need; no pooled-data use without written consent
+  component_owner: Chief Enterprise Architect (Office 04)
+  evidence_class: Document approved by the Founder
+  test_path_or_plan: Founder review of architecture/reference/components/ai-native-trial-benchmark-sources-decision.md (proposed 2026-12-17); a document check that every source row has the five attributes
+  initial_state: Founder-reserved
+  dependencies: FR-5 and FR-6 decisions
+  completion_rule: The Founder approves the record and the source list
+  residual_risk: Source costs and licences are unknown until checked
+- requirement_id: WC220-R004
+  source: WC-220 Canonical Requirement Index, R004 (Story 0)
+  observable_outcome: The trial journey, output window and component catalogue, domain pack format and trial economics exist as specification sections under architecture/reference, with the component specifications, wire contracts and build packs, and are approved before any src file for this contract
+  component_owner: Chief Solution Architect (Office 05), with the Chief Enterprise Architect (Office 04) for the journey and economics sections
+  evidence_class: Document approved by the Founder
+  test_path_or_plan: Founder review; a check that each src file of the contract cites an approved specification section in its header (CCT-TR-01)
+  initial_state: new
+  dependencies: R001 to R003
+  completion_rule: Founder approval recorded for each specification section
+  residual_risk: Specifications may need revision after the first pilots
+- requirement_id: WC220-R005
+  source: WC-220 Canonical Requirement Index, R005 (Journey J0)
+  observable_outcome: The public DMA card shows the three phases, four stage names, plain promise and honest limits, with no result, percentage or guarantee (the trial length and plain limits may be stated)
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests
+  test_path_or_plan: Web component test over the card copy with the vocabulary linter and a banned-claims check, Docker
+  initial_state: new
+  dependencies: Story 0 approved; R014
+  completion_rule: The named test passes at the head recorded in the pull request body
+  residual_risk: Copy needs Founder wording review
+- requirement_id: WC220-R006
+  source: WC-220 Canonical Requirement Index, R006 (Journey J0; FR-11)
+  observable_outcome: The card has the agreed look, passes keyboard, screen-reader, reduced-motion, phone, WCAG 2.1 AA contrast and focus and 44 px target checks, and has English, Hindi and Marathi copy
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests and accessibility checks
+  test_path_or_plan: Web accessibility and responsive tests, language fixtures, Docker
+  initial_state: new
+  dependencies: Story 0 approved; FR-11
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Translations need native review
+- requirement_id: WC220-R007
+  source: WC-220 Canonical Requirement Index, R007 (Journey J1; D5)
+  observable_outcome: A signed-out visitor pressing Start your free trial is routed through registration and returned to the card with the start offered; no trial exists before registration completes
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and Business Platform tests
+  test_path_or_plan: Web flow test and Business Platform test that a trial start without a completed registration is refused, Docker
+  initial_state: new
+  dependencies: Story 0 approved; the delivered acquisition and continuation routes (verified by the Chief Solution Architect review)
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: No Founder approval gate exists on the trial start path (verified); the billing profile gate guards paid hire only, so an open trial needs only registration
+- requirement_id: WC220-R008
+  source: WC-220 Canonical Requirement Index, R008 (Journey J1)
+  observable_outcome: Registration asks only for identity, business name, city and an optional website, explains each field, never blocks on an optional field, never asks for a password to another service, and records the public-observation notice before DMA reads anything
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests
+  test_path_or_plan: Registration form tests over required and optional fields, the why-line and the recorded notice, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named test passes at the recorded head
+  residual_risk: Fewer fields may reduce early evidence for the first picture
+- requirement_id: WC220-R009
+  source: WC-220 Canonical Requirement Index, R009 (Journey J2; D2)
+  observable_outcome: A trial starts through the delivered acquisition and billing trial start with the agent trial policy duration, once per verified customer identity (identity binding in ENFORCE mode), and the agent trial disclosure carries a model budget in paise, with the plain limits shown in words
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and Billing Engine tests
+  test_path_or_plan: Catalogue disclosure test, billing trial start test and one-trial-per-identity test, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Identity binding may not stop determined repeat trials (a new verified mobile is a new identity); abuse limits are FR-10
+- requirement_id: WC220-R010
+  source: WC-220 Canonical Requirement Index, R010 (Journey J2)
+  observable_outcome: At trial start the card transforms into the business workspace with the orb, domain look and words, and a general look that says so for an unknown domain
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests
+  test_path_or_plan: Web tests over the transformation for each launch domain and the unknown-domain fallback, Docker
+  initial_state: new
+  dependencies: R005; the domain look is applied when the domain packs of story 3 are approved, and a general look is used until then
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Visual quality needs Founder review on Demo
+- requirement_id: WC220-R011
+  source: WC-220 Canonical Requirement Index, R011 (Journey J2; FR-3)
+  observable_outcome: DMA speaks first about something it observed in the language the owner uses or chooses, a live strip shows what it is doing, and turns DMA starts do not use the chat allowance
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and Business Platform tests
+  test_path_or_plan: Conversation test that the first turn is an observation in the chosen language, and an allowance test that DMA-started turns are not counted, Docker
+  initial_state: Founder-reserved
+  dependencies: FR-3 decision; FR-11
+  completion_rule: The named tests pass at the recorded head after the Founder approves the allowance change
+  residual_risk: Cost of uncounted turns is bounded only by the credit guard
+- requirement_id: WC220-R012
+  source: WC-220 Canonical Requirement Index, R012 (Journey J3; D7)
+  observable_outcome: The output window draws only catalogue components (13 kinds) declared as data on the delivered closed block mechanism, each with source, date, why-fit line and a why pointer, in three languages, with a plain-card fallback
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests
+  test_path_or_plan: Renderer tests that an undeclared component or script is refused and that every component shows source and why-fit, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The catalogue may miss an output type; the fallback card covers it
+- requirement_id: WC220-R013
+  source: WC-220 Canonical Requirement Index, R013 (Journey J3; D7)
+  observable_outcome: The output window has no action buttons; pointing attaches context; direct moves are echoed as conversation turns; quick answers are chips, with batch chips
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests
+  test_path_or_plan: Web tests that no output component renders a command button and that slider and drag actions produce turns, Docker
+  initial_state: new
+  dependencies: R012
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Weekly approval speed must be measured on pilots
+- requirement_id: WC220-R014
+  source: WC-220 Canonical Requirement Index, R014 (Journey voice)
+  observable_outcome: A vocabulary linter, with rules held as agent data, blocks the banned terms from owner-facing outputs and DMA turns (a term the owner used may be echoed), adapts to domain and language, and has a failing fixture per term
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests
+  test_path_or_plan: Linter unit tests and fixtures over outputs and turns, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Translated terms need a per-language list
+- requirement_id: WC220-R015
+  source: WC-220 Canonical Requirement Index, R015 (Journey J2; D4)
+  observable_outcome: Trial runs in TRIAL_ADVISORY with no publishing, sending, spending or external action; connecting is optional, read-only and consented; unavailable things say so
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime and Business Platform tests
+  test_path_or_plan: Tests that every executor and external tool is denied in trial and that connection consent is read-only, Docker
+  initial_state: new
+  dependencies: R017
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: A new executor added later must be denied in trial by default
+- requirement_id: WC220-R016
+  source: WC-220 Canonical Requirement Index, R016 (Journey J3; D7)
+  observable_outcome: One bounded planner picks observe, ask, propose, wait or celebrate each turn, uses only declared tools, stops at 6 steps by default and 12 at most, and records a replayable trajectory per turn
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime and DMA tests with replays
+  test_path_or_plan: Planner tests over step limits, declared-tool refusal and trajectory records, replays over tests/fixtures/dma-mesh, Docker
+  initial_state: new
+  dependencies: R002 approved; R017; R050 approved
+  completion_rule: The named tests and replays pass at the recorded head
+  residual_risk: Planner behaviour varies between runs; consistency is measured by R038
+- requirement_id: WC220-R017
+  source: WC-220 Canonical Requirement Index, R017 (Journey J2; trial rules)
+  observable_outcome: The DMA declares the trial-safe tool set as data, including the goal calculator once it exists; the delivered DMA tool path allows only declared trial-safe tools in the trial mode, fails closed when mode or expiry is unknown, and every other tool is denied in trial
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime tests
+  test_path_or_plan: Runtime tests over the tool loop orchestrator for every catalogue tool and every declared operation in trial mode, the unknown-mode fail-closed case, and the zero-external-action denial, Docker
+  initial_state: new
+  dependencies: Story 0 approved; R050 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The set may need adjustment after measuring cost; the legacy session executor denial is not on the delivered path, so the check is new code
+- requirement_id: WC220-R018
+  source: WC-220 Canonical Requirement Index, R018 (Journey J2; D2)
+  observable_outcome: Per-trial spend is capped at 200 rupees by reservations against a bounded trial grant lot with the credit guard estimate as pre-flight, released in engagement tranches, shown as still learning at the cap, and recorded as acquisition cost
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Billing Engine, Professional Runtime and DMA tests
+  test_path_or_plan: Wallet and billing tests that spend never exceeds the lot, tranche release by engagement, the at-cap message, reservation routing to the trial account and the acquisition cost view, Docker
+  initial_state: new
+  dependencies: R009, R016
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Real unit costs may differ from the working-paper placeholders (R039)
+- requirement_id: WC220-R019
+  source: WC-220 Canonical Requirement Index, R019 (Journey J3; OWASP agentic controls)
+  observable_outcome: Page text is treated as data, pages are read only after the public-observation notice is recorded, hostile-page fixtures are refused, competitors are proposed with a reason and confirmed by the owner, and no pooled customer data is used
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests with hostile fixtures
+  test_path_or_plan: Replay fixtures with injected instructions in observed pages, a confirmation test for the competitor set, and a pooled-data denial test, Docker
+  initial_state: new
+  dependencies: R016
+  completion_rule: Every hostile fixture is refused at the recorded head
+  residual_risk: New injection techniques appear; fixtures must be extended over time
+- requirement_id: WC220-R020
+  source: WC-220 Canonical Requirement Index, R020 (Journey J3)
+  observable_outcome: The picture is confirmed by exception, asks carry reason, unlock, effort and skip, declined asks are never repeated, and the not-ready and no-goal-before-confirmation rules hold
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Replays over observed-and-undisputed items, ask content, decline memory and the WC214-R014 and R027 gates, Docker
+  initial_state: new
+  dependencies: R016
+  completion_rule: The named tests and replays pass at the recorded head
+  residual_risk: Owners may confirm without reading; cross-checks against evidence are included in the tests
+- requirement_id: WC220-R021
+  source: WC-220 Canonical Requirement Index, R021 (Journey J3)
+  observable_outcome: The philosophy line is inferred, confirmed, provisional until confirmed, used as a fit check on outputs, and never creates a claim
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Tests for the provisional label, the fit check on a mismatched output and the claims check on a philosophy-derived claim, Docker
+  initial_state: new
+  dependencies: R020, R022
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: A model judging fit may be wrong; owner edits are the correction signal
+- requirement_id: WC220-R022
+  source: WC-220 Canonical Requirement Index, R022 (Journey J2; FR-1)
+  observable_outcome: Each launch domain has a Founder-approved domain pack (domain layer plus season calendar, service-area rule, priors and channel order) with source and date
+  component_owner: Chief Enterprise Architect (Office 04)
+  evidence_class: Founder-approved documents and Docker contract tests
+  test_path_or_plan: Contract tests that each launch domain has every pack section with source and date and an approved version, Docker
+  initial_state: Founder-reserved
+  dependencies: FR-1, FR-7
+  completion_rule: The Founder approves each pack and the tests pass at the recorded head
+  residual_risk: Counsel review of health-adjacent claims may delay the dental pack
+- requirement_id: WC220-R023
+  source: WC-220 Canonical Requirement Index, R023 (Journey J3, J5; D3)
+  observable_outcome: Chasing follows the alert policy with portal first, one digest ask a day for 48 hours then weekly, quiet hours, mute and snooze, and WhatsApp only when the owner turns it on
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform tests
+  test_path_or_plan: AlertPolicy tests for the ask class, cadence, quiet hours, mute and the WhatsApp opt-in, Docker
+  initial_state: new
+  dependencies: R016
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The monthly counted allowance may limit chasing for very responsive owners
+- requirement_id: WC220-R024
+  source: WC-220 Canonical Requirement Index, R024 (Journey J3)
+  observable_outcome: Two meters show how well DMA knows the business and how likely the goal is in words, with the number kept internally
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and DMA tests
+  test_path_or_plan: Tests that the owner view shows words only and that the numeric value is stored and never rendered, Docker
+  initial_state: new
+  dependencies: R026
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Word bands need calibration against outcomes
+- requirement_id: WC220-R025
+  source: WC-220 Canonical Requirement Index, R025 (Journey J3; D6)
+  observable_outcome: Delight moments appear only with evidence, scaled, capped at one large a day, in the domain flavour, never during a complaint, and can be dialled down
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and DMA tests
+  test_path_or_plan: Tests that a moment without an evidence reference is refused, the daily cap, the complaint suppression and the dial-down setting, Docker
+  initial_state: new
+  dependencies: R016
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Tone is subjective; owner mute rate is watched on pilots
+- requirement_id: WC220-R026
+  source: WC-220 Canonical Requirement Index, R026 (Journey J4)
+  observable_outcome: The goal model returns a range with basis and horizon, never a single number, computed by a deterministic goal calculator declared in the tool declarations and registry (a tenth tool if R050 allows, otherwise a deterministic skill operation) and reachable only through the tool loop, tags each number with its evidence class, runs a second-model over-claim check and says not enough information on thin evidence
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Calculator unit tests over ranges and evidence classes, single-number refusal, over-claim fixtures and thin-evidence cases, Docker
+  initial_state: new
+  dependencies: R003 approved; R020; R050 approved (tool or operation host)
+  completion_rule: The named tests and replays pass at the recorded head
+  residual_risk: Ranges are uncalibrated until pilots (R039)
+- requirement_id: WC220-R027
+  source: WC-220 Canonical Requirement Index, R027 (Journey J4; FR-8)
+  observable_outcome: Each published package shows the same method within its counted units, higher packages are never inflated, and the view says ranges are still being calibrated
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and DMA tests
+  test_path_or_plan: Tests that the same inputs give a range that is monotonic in package capacity without added uplift, and that the calibration notice is present, Docker
+  initial_state: new
+  dependencies: R026; FR-8
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Showing package ranges before calibration could be read as a promise; the notice mitigates it
+- requirement_id: WC220-R028
+  source: WC-220 Canonical Requirement Index, R028 (Journey J4)
+  observable_outcome: A goal ladder picks the offered goal, the composer produces three or four hidden-skill tracks, each Acting, Watching or Off by counted units, and out-of-plan items are said once
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Composer tests over ladder selection, track gating from counted units, the once-only rule and that no skill name reaches an owner-facing output, Docker
+  initial_state: new
+  dependencies: R026; the entitlement units
+  completion_rule: The named tests and replays pass at the recorded head
+  residual_risk: Minimum viable sets per track need Founder confirmation
+- requirement_id: WC220-R029
+  source: WC-220 Canonical Requirement Index, R029 (Journey J4; D4)
+  observable_outcome: The Our 90 days output shows the goal line, tracks, range in words, needs and a monthly season curve, is labelled a proposal and locks nothing in trial
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and Business Platform tests
+  test_path_or_plan: Web tests over the output and a Business Platform test that no goal can be locked while the relationship is a trial, Docker
+  initial_state: new
+  dependencies: R028, R022
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Season factors depend on the approved domain packs
+- requirement_id: WC220-R030
+  source: WC-220 Canonical Requirement Index, R030 (Journey J4)
+  observable_outcome: First-week previews appear as previews only, are never published, do not consume a package unit, stay inside the trial budget and pass the claims and fit checks
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA and Business Platform tests
+  test_path_or_plan: Tests that a preview carries a preview state, cannot reach a publish executor, is counted in the trial budget and passes the claim and fit checks, Docker
+  initial_state: new
+  dependencies: R015, R018, R021
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Preview quality may not match paid output; it is labelled a preview
+- requirement_id: WC220-R031
+  source: WC-220 Canonical Requirement Index, R031 (Journey J5, J6)
+  observable_outcome: Days left and end date come from the billing owner status, DMA stops new work at expiry, an alert says so and a one-step way to hire is shown
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and Billing Engine tests
+  test_path_or_plan: Trial end tests over the billing status, the stop of new work, the alert and the hire link, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Clock and time-zone edge cases at expiry are covered by fixtures
+- requirement_id: WC220-R032
+  source: WC-220 Canonical Requirement Index, R032 (Journey J6)
+  observable_outcome: A what-we-did-together story appears around day 10 and at the end, evidence-backed, with no countdown pressure, hidden limit or dark pattern
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web tests and Founder review
+  test_path_or_plan: Tests that every story line carries an evidence reference and that banned pressure patterns are absent, plus Founder review of the copy, Docker
+  initial_state: new
+  dependencies: R020, R030
+  completion_rule: The named tests pass at the recorded head and the Founder accepts the copy
+  residual_risk: What counts as pressure is partly a judgement; the Founder reviews the copy
+- requirement_id: WC220-R033
+  source: WC-220 Canonical Requirement Index, R033 (Journey J6; D4; FR-4)
+  observable_outcome: Hire uses the delivered hire acquisition linked to the trial and the paid activation with the conversion wired in, the subscription and hire start on the payment provider's confirmation time recorded as the hire start date, and any conversion price offer is disclosed exactly as the billing rule computes it
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Billing Engine and Business Platform tests
+  test_path_or_plan: Billing tests that the hire start date equals the provider confirmation time even when the conversion call is late, that conversion activates the subscription idempotently, and that the disclosed offer matches the computed rule at the boundary, Docker
+  initial_state: Founder-reserved
+  dependencies: FR-4 decision
+  completion_rule: The named tests pass at the recorded head after the Founder settles the offer
+  residual_risk: The billing rule cites C-090 whose text is price protection; wording must not misstate it
+- requirement_id: WC220-R034
+  source: WC-220 Canonical Requirement Index, R034 (Journey J7; D4)
+  observable_outcome: After payment the owner confirms the plan as the first locked goals, Operations opens, and DMA continues from the trial picture and previews carried over by reference into the hire relationship, without re-asking
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and DMA tests
+  test_path_or_plan: Tests that a goal locks only after payment and a confirmation turn, that the trial picture carries over and that no already-answered item is asked again, Docker
+  initial_state: new
+  dependencies: R029, R033, R057
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Carry-over assumes the owner's facts have not gone stale; a refresh rule applies
+- requirement_id: WC220-R035
+  source: WC-220 Canonical Requirement Index, R035 (Journey J8; FR-2)
+  observable_outcome: With no hire, the picture and previews are kept for the retention period, the owner can return and hire later as a normal hire linked to the retained trial, and nothing is charged or committed in trial
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform tests
+  test_path_or_plan: Tests over retention, return-and-hire and the absence of any charge or commitment in trial, Docker
+  initial_state: Founder-reserved
+  dependencies: FR-2 decision
+  completion_rule: The named tests pass at the recorded head after the Founder sets the period
+  residual_risk: Data-protection rules for retained business data need counsel confirmation
+- requirement_id: WC220-R036
+  source: WC-220 Canonical Requirement Index, R036 (D2)
+  observable_outcome: A Founder board shows cost per trial, spend by tranche, the daily ceiling and its use, conversion, cost per hire and payback by domain and path, and shows no agency money, credentials or per-customer ad spend
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and Business Platform tests
+  test_path_or_plan: Board tests over the measures and a redaction test for agency money and credentials, Docker
+  initial_state: new
+  dependencies: R018, R033
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Conversion figures are meaningless before enough trials exist
+- requirement_id: WC220-R037
+  source: WC-220 Canonical Requirement Index, R037 (D6)
+  observable_outcome: An AI-native scorecard reports each skill against the six tests as a monthly trend, using the declared-tool proxy for observe, infer and improve and naming explain, simulate and act as not measured until replay evidence exists
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests
+  test_path_or_plan: A scorecard test that reproduces the proxy measure over the tool declarations and stores the monthly value, Docker
+  initial_state: new
+  dependencies: R001 approved; the standard defines the six tests (request ER-3)
+  completion_rule: The named test passes at the recorded head
+  residual_risk: A declared-tool proxy does not prove behaviour; replay tests replace it over time
+- requirement_id: WC220-R038
+  source: WC-220 Canonical Requirement Index, R038 (Journey paths)
+  observable_outcome: Golden journeys replay the ten paths for each launch domain with hostile-page and contradictory-owner fixtures, and 90 percent pass on five of five runs
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker replays
+  test_path_or_plan: Replay set under tests/fixtures/dma-mesh with ten paths for each launch domain run five times each, Docker
+  initial_state: new
+  dependencies: R016 to R030
+  completion_rule: The replay set passes at the recorded head at the starting target
+  residual_risk: The starting target is provisional and is set on pilots
+- requirement_id: WC220-R039
+  source: WC-220 Canonical Requirement Index, R039 (Known gaps; FR-9)
+  observable_outcome: Every stated range and the later outcome are logged, a calibration report exists with no calibration claim before pilots, and measured unit costs replace the placeholders
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests and a measured-cost report
+  test_path_or_plan: Tests for the range and outcome log and the report, and a cost measurement run recorded in the report, Docker
+  initial_state: new
+  dependencies: R026, R018; FR-9
+  completion_rule: The tests pass at the recorded head and the report records measured costs
+  residual_risk: Calibration needs real pilot outcomes that do not yet exist
+- requirement_id: WC220-R040
+  source: WC-220 Canonical Requirement Index, R040 (Journey J0 to J7)
+  observable_outcome: A synthetic customer completes registration, trial start, conversation and output, the proposed plan, hire and the first locked goals in Docker and then on Demo, with real verdicts in the results file
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker acceptance run and Demo acceptance with synthetic customers
+  test_path_or_plan: tests/journey-acceptance scenario for the full journey, run in Docker and then on Demo, with the verdicts read from OUT/results.jsonl
+  initial_state: new
+  dependencies: R005 to R039
+  completion_rule: Every step verdict is PASS in OUT/results.jsonl at the recorded head, first in Docker and then on Demo
+  residual_risk: Demo deployment and provider limits outside the platform can delay the Demo run
+- requirement_id: WC220-R041
+  source: WC-220 Canonical Requirement Index, R041 (Baseline; D8; FR-12)
+  observable_outcome: A Work Contract that touches a customer touchpoint or an agent skill and lacks the AI-Native Conformance section naming each of the ten rules or an exemption with a reason fails ledger validation
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Validator tests over a contract with the section, a contract without it and a contract with an exemption lacking a reason, Docker
+  initial_state: new
+  dependencies: Story 0 approved; the process-control pull request (FR-12)
+  completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
+  residual_risk: Deciding which contracts touch a touchpoint needs a clear marker; an unmarked contract could slip through
+- requirement_id: WC220-R042
+  source: WC-220 Canonical Requirement Index, R042 (Baseline; D8)
+  observable_outcome: A CI gate fails a pull request for an undeclared tool, a fall in the AI-native coverage proxy below its baseline, a customer-facing string failing the vocabulary linter, an output component outside the catalogue or with an action button, or a new skill without needed declarations or a recorded exemption
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Gate tests with one failing fixture for each of the five conditions and one passing fixture, Docker, then the gate run in CI
+  initial_state: new
+  dependencies: Story 0 approved; R014, R037
+  completion_rule: The named tests pass at the recorded head and the gate is a required CI check
+  residual_risk: A proxy gate can be satisfied without real AI-native behaviour; replay tests are added as they exist
+- requirement_id: WC220-R043
+  source: WC-220 Canonical Requirement Index, R043 (Baseline; D8; FR-12)
+  observable_outcome: The pull request template and preparation script carry an AI-Native Conformance line bound to the exact head commit and set to PASS only when the ratchet and the conformance section pass
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Preparation script tests that the line is bound to the 40-character head, that a failing ratchet blocks PASS and that a later commit invalidates it, Docker
+  initial_state: new
+  dependencies: R041, R042; the process-control pull request (FR-12)
+  completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
+  residual_risk: The preparation script is a process-control source; its digest and the manifest revision change together
+- requirement_id: WC220-R044
+  source: WC-220 Canonical Requirement Index, R044 (Baseline rule 10; Enterprise Architect card)
+  observable_outcome: The architecture fitness checks are listed in one manifest, each mapped to the test that enforces it, the manifest ships in story 0B and every later story adds the entries for what it builds
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests
+  test_path_or_plan: A fitness manifest plus a test that every listed check resolves to an existing passing test, and a check that each later story adds its entries, Docker
+  initial_state: new
+  dependencies: Story 0 approved; each later story adds its own check entries
+  completion_rule: The manifest test passes at the recorded head
+  residual_risk: The list must grow as the architecture grows
+- requirement_id: WC220-R045
+  source: WC-220 Canonical Requirement Index, R045 (Baseline rule 1)
+  observable_outcome: A machine-readable register of delivered capabilities exists, new capabilities cite the entry they extend or state why none fits, and the engineering map is regenerated
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: A register schema test, a test that a new capability without a citation or reason is refused, and the engineering map regeneration check, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The register can go stale unless the gate checks it on every pull request
+- requirement_id: WC220-R046
+  source: WC-220 Canonical Requirement Index, R046 (Baseline; D8; FR-12)
+  observable_outcome: The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: A test that each named office card and the operating instructions reference the standard section and that the referenced file exists, Docker
+  initial_state: new
+  dependencies: R001 approved; the process-control pull request (FR-12)
+  completion_rule: The named test passes at the recorded head in the process-control pull request, which the Founder reviews and merges
+  residual_risk: Instruction files are process-control sources; their digests and the manifest revision change together
+- requirement_id: WC220-R047
+  source: WC-220 Canonical Requirement Index, R047 (Baseline architecture; ROADMAP section 10)
+  observable_outcome: No agent name, DMA-only endpoint, table or screen exists in the shared platform for this work; a declaration-only fixture agent renders the same two-window workspace from its manifest with no change to shared code
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web, Business Platform and pipeline tests
+  test_path_or_plan: A boundary test scanning shared code for agent names and DMA-only routes, tables and screens, and a fixture-agent render test of the workspace, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Track names and goal rungs are marketing-specific; they must stay in the DMA manifest and never leak into shared code
+- requirement_id: WC220-R048
+  source: WC-220 Canonical Requirement Index, R048 (Journey J1, J2; D2; FR-10)
+  observable_outcome: A Founder-set daily platform-wide trial spend ceiling (India-time day) and a Founder pause switch hold for new starts only; a started trial is never cut; at the ceiling or pause new trials are queued in order with an honest message and never refused silently, and the ceiling and its use appear on the Founder board
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform tests
+  test_path_or_plan: Tests over the daily ceiling, the queue and message, the pause switch and its appearance on the board, Docker
+  initial_state: new
+  dependencies: R009; the spend record of the 200-rupee cap in story 3 is added to the ceiling when it lands
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The ceiling value is the Founder's; a queue can delay a motivated visitor
+- requirement_id: WC220-R049
+  source: WC-220 Canonical Requirement Index, R049 (Baseline rule 7; D6)
+  observable_outcome: Turn outcomes and owner edits to previews are recorded in the improvement ledger and read by the next planner turn, the owner sees What I learned in plain words, and an owner edit changes the next draft
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Replay in which an owner edit to a preview changes the next draft and appears in the What I learned output, Docker
+  initial_state: new
+  dependencies: R016, R030
+  completion_rule: The named replay passes at the recorded head
+  residual_risk: Learning from one edit may overfit; edits are weighted and shown for the owner to confirm
+- requirement_id: WC220-R050
+  source: WC-220 Canonical Requirement Index, R050 (Chief Solution Architect review; D2, D7)
+  observable_outcome: One decision record amends ADR-059 C.2, C.5 and C.6 and the trial demonstration rule so a trial advisory relationship may run the evaluation planner with trial-safe read tools and bounded model spend, and decides whether the goal calculator is a tenth tool of the closed catalogue
+  component_owner: Chief Enterprise Architect (Office 04)
+  evidence_class: Document approved by the Founder
+  test_path_or_plan: Founder review of adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md (proposed 2026-12-17); a document check that the record names each amended clause, the safeguards (no external action, fail closed, bounded lot) and the reversal path
+  initial_state: Founder-reserved
+  dependencies: R002; Founder review
+  completion_rule: The Founder approves the record before any planner, trial tool or trial spend code is written
+  residual_risk: Without it ADR-059 forbids a tool, a model call and a paid capability in a trial
+- requirement_id: WC220-R051
+  source: WC-220 Canonical Requirement Index, R051 (Chief Solution Architect review; I2; C-049)
+  observable_outcome: A payment confirmed on or before the trial end converts the trial whenever the call arrives, a payment confirmed after the end is a normal hire with no trial offer, the payment reference makes both idempotent, and the hire step is not offered while the billing profile cannot activate a subscription
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Billing Engine and Business Platform tests
+  test_path_or_plan: Billing tests for payment before expiry with a late call, payment after expiry, replay by payment reference, and the unauthorised billing profile case, Docker
+  initial_state: new
+  dependencies: R033
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The exact provider confirmation field must be verified against the provider's documentation before building
+- requirement_id: WC220-R052
+  source: WC-220 Canonical Requirement Index, R052 (Chief Solution Architect review; D7)
+  observable_outcome: A planner turn replayed after a crash writes one record and reserves spend once, and a model or tool timeout records a wait turn and never a guess
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime tests
+  test_path_or_plan: Crash-and-replay and timeout tests over the turn record key and the spend reservation key, Docker
+  initial_state: new
+  dependencies: R016, R018
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Two overlapping wake-ups depend on the per-relationship run lock being correct
+- requirement_id: WC220-R053
+  source: WC-220 Canonical Requirement Index, R053 (Chief Solution Architect review; WC214-R026; FR-6)
+  observable_outcome: Observed third-party public content is stored only as derived facts with source and date, raw page text expires with the observation cache and the trial retention, and no pooled customer data is read
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime tests
+  test_path_or_plan: Observation tests that raw text is not persisted beyond its retention, that stored competitor items carry only public business facts, and that a cross-relationship read is refused, Docker
+  initial_state: new
+  dependencies: R016, R019
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Data-protection rules for third-party public data need counsel confirmation (FR-7)
+- requirement_id: WC220-R054
+  source: WC-220 Canonical Requirement Index, R054 (Baseline rule 10; C-001)
+  observable_outcome: An Emergency Stop, a skill kill switch or the Founder trial planner switch on a trial relationship stops the planner and cancels queued chases within one turn, and the owner sees one plain line
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime and Business Platform tests
+  test_path_or_plan: Tests that each of the three stops ends the run before the next step, cancels chases and shows the line, extending the delivered tool loop stop tests, Docker
+  initial_state: new
+  dependencies: R016
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: An in-flight read finishes before the stop is seen; trial has no external effect so this is bounded
+- requirement_id: WC220-R055
+  source: WC-220 Canonical Requirement Index, R055 (Chief Solution Architect review; D2)
+  observable_outcome: Each journey step J0 to J8 emits a bounded funnel event with no personal data and no business text, the first three in story 1 and each later step in its own story
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web and Business Platform tests
+  test_path_or_plan: Event vocabulary tests over the acquisition event schema for each step and a no-personal-data scan, Docker
+  initial_state: new
+  dependencies: R007, R009
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Events are consent-gated, so counts understate visitors who decline analytics
+- requirement_id: WC220-R056
+  source: WC-220 Canonical Requirement Index, R056 (Chief Solution Architect review; D8)
+  observable_outcome: Every story ships behind a Founder switch that is off by default and restores the previous behaviour when off
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and web tests
+  test_path_or_plan: A test for each story that the off state leaves the delivered trial and hire behaviour unchanged, and that the switch is in the Founder switch catalogue, Docker
+  initial_state: new
+  dependencies: Story 0B
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: A story that changes shared behaviour may not be perfectly switchable; the exception is named in its pull request
+- requirement_id: WC220-R057
+  source: WC-220 Canonical Requirement Index, R057 (Chief Solution Architect review; D4; I1; FR-15)
+  observable_outcome: The hire setup of a trial-originated hire keeps the proposed goal as proposed until the post-payment confirmation turn, while skills, Decision Space and contract proceed as delivered
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform and web tests
+  test_path_or_plan: Tests that the goal is saved proposed in hire setup for a trial-linked hire, that only the post-payment confirmation turn naming the plan digest makes it confirmed, and that a hire not linked to a trial behaves as delivered, Docker
+  initial_state: new
+  dependencies: R033; FR-15 (accepted by the Founder, 2026-12-17) and ER-5 (decided in ADR-072)
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The mandate resolver may require a verified goal before operations, in which case operations open only after the confirmation turn
+- requirement_id: WC220-R058
+  source: WC-220 Canonical Requirement Index, R058 (Benchmark sources record; ADR-072 decision 3)
+  observable_outcome: Observed third-party content is stored only as its terms allow; for Google Places only the place identifier and a retrieved-at time are persisted as evidence references, and every stored observation names its source rule with an unknown source live only
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Professional Runtime and Business Platform tests
+  test_path_or_plan: Tests that a Places response is not persisted as content in the observation cache or the ledger, that the evidence reference holds the place identifier and retrieved-at time, that an unknown source is live only, and that reviews shown carry attribution, Docker
+  initial_state: new
+  dependencies: R019; the delivered observation cache and ledger
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Source terms change; the source rules live in data and are reviewed when a vendor changes its policy

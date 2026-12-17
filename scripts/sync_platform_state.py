@@ -152,7 +152,7 @@ def _render_updates(registry: dict, facts: dict) -> dict[Path, list[tuple[str, s
             ),
             (
                 r"^\| RATIFIED \| \d+ \| .*$",
-                f"| RATIFIED | {ratified} | C-001 through C-100 (gaps: {', '.join(counts['claims']['gaps'])}) |",
+                f"| RATIFIED | {ratified} | C-001 through C-{ratified + len(counts['claims']['gaps']):03d} (gaps: {', '.join(counts['claims']['gaps'])}) |",
             ),
         ],
         Path("adr/ADR-INDEX.md"): [
