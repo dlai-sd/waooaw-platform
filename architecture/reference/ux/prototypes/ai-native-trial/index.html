@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WC-220 wireframe: DMA card on the Marketplace</title>
+  <link rel="stylesheet" href="styles.css?v=18">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="proto-bar" role="region" aria-label="Wireframe controls">
+  <strong>WIREFRAME v1 · FROZEN</strong>
+  <span>WC-220 · Marketplace DMA card · draft copy, not approved</span>
+  <label>Business name
+    <input id="biz" type="text" value="" placeholder="Type a name to preview" maxlength="40" autocomplete="off">
+  </label>
+  <label>Language
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="mr">मराठी</option>
+    </select>
+  </label>
+  <label>Theme
+    <select id="theme">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </select>
+  </label>
+  <label class="check"><input id="motion" type="checkbox" checked> Motion</label>
+</div>
+
+<div class="app-shell" data-skin="pulse">
+  <header class="app-topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">W</span><span>WAOOAW</span></div>
+    <div class="top-actions">
+      <button class="icon-btn" type="button" aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 0 0 4 0"/></svg></button>
+      <span class="avatar" aria-label="Signed in as the customer">M</span>
+    </div>
+  </header>
+
+  <nav class="side-nav" aria-label="Main">
+    <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"/></svg><span>Marketplace</span></a>
+    <a href="my-agents.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.3 2.4 3.5 5.2"/></svg><span>My agents</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></a>
+  </nav>
+
+  <main class="main-content" id="main-content" tabindex="-1">
+    <section class="portal-page" aria-labelledby="marketplace-title">
+      <header class="portal-heading">
+        <p class="eyebrow" data-i="eyebrow">Find a professional</p>
+        <h1 id="marketplace-title" data-i="title">Marketplace</h1>
+      </header>
+
+      <ul class="marketplace-grid">
+        <li class="dma-card" aria-labelledby="dma-title">
+          <header class="dma-head">
+            <h2 id="dma-title" class="dma-title" data-i="cardEyebrow">Digital marketing professional</h2>
+          </header>
+
+          <div class="stage" role="group" aria-labelledby="stage-label">
+            <p id="stage-label" class="visually-hidden" data-i="stageLabel">Your business and the four stages we work through</p>
+
+            <svg class="links" aria-hidden="true"></svg>
+
+            <div class="orb-wrap">
+              <div class="orb-stack">
+                <div class="orb" aria-hidden="true">
+                  <div class="beam"></div>
+                  <div class="glow"></div>
+                  <div class="platform"><i></i><i></i><i></i></div>
+                  <div class="sphere" id="sphere"><span class="mono logo"><svg viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="30" rx="5"/><circle cx="18" cy="20" r="3.5"/><path d="M9 35l10-10 8 8 6-6 8 8"/></svg><span data-i="logo">Business Logo</span></span></div>
+                </div>
+                <p class="orb-name" id="orb-name">Your business name</p>
+              </div>
+              <p class="live-strip" role="status"><span class="dot" aria-hidden="true"></span><span data-i="strip">Get updates on WhatsApp and Web</span></p>
+            </div>
+
+            <div class="rail" aria-hidden="true"></div>
+
+            <ul class="tiles">
+              <li class="tile t1">
+                <span class="badge" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 19l3.5-10h29L42 19c0 3-2.4 5-5.3 5s-5.3-2-5.3-5c0 3-2.4 5-5.4 5s-5.4-2-5.4-5c0 3-2.4 5-5.3 5S6 22 6 19z"/><path d="M9 26v14h30V26M20 40V31h8v9"/></svg></span>
+                <p class="tile-name" data-i="s1">Digital Footprint</p>
+                <p class="tile-status" data-i="st1">Online Presence Management</p>
+              </li>
+              <li class="tile t2">
+                <span class="badge" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5l15 5v12c0 10-6 17-15 21C15 39 9 32 9 22V10z"/><path d="M24 15l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg></span>
+                <p class="tile-name" data-i="s2">Online Reputation</p>
+                <p class="tile-status" data-i="st2">Brand Authority</p>
+              </li>
+              <li class="tile t3">
+                <span class="badge" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 10h12l5 14-7 4a30 30 0 0 0 12 12l4-7 14 5v12a6 6 0 0 1-6 6C27 56 8 37 8 16a6 6 0 0 1 6-6z"/><path d="M40 8a16 16 0 0 1 16 16M40 16a8 8 0 0 1 8 8"/></svg></span>
+                <p class="tile-name" data-i="s3">Lead Generation</p>
+                <p class="tile-status" data-i="st3">Inbound Call Generation</p>
+              </li>
+              <li class="tile t4">
+                <span class="badge" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 9h36L28 26v13l-8 4V26z"/><path d="M34 40l4-5 3 3 5-6"/></svg></span>
+                <p class="tile-name" data-i="s4">Customer Acquisition</p>
+                <p class="tile-status" data-i="st4">Conversion Rate Optimization</p>
+              </li>
+            </ul>
+          </div>
+
+          <section class="packages" aria-labelledby="pkg-title">
+            <div class="trial-row">
+              <button class="cta" id="start" type="button" data-i="cta">Start your free trial</button>
+              <h3 id="pkg-title" class="pkg-title" data-i="pkgTitle">Avail 15 days free trial to assess digital marketing maturity of your business.</h3>
+            </div>
+            <p id="proto-note" class="proto-note" role="status" aria-live="polite"></p>
+            <ul class="pkg-list">
+              <li class="pkg p1"><details name="pkg">
+                <summary><span class="pkg-top"><span class="pkg-head"><b>Starter</b><span class="steps" aria-hidden="true"><i></i></span></span><span class="price"><strong>₹1,999</strong><span data-i="mo">/month</span></span></span>
+                  <span class="pkg-for" data-i="f1">Essential for a business with limited online presence and few posts.</span><span class="chev" aria-hidden="true"></span></summary>
+                <ul class="inc"><li data-i="a1">Set up 4 social media accounts</li><li data-i="a2">Set up your Google page</li><li data-i="a3">1 post each week</li><li data-i="a4">1 ad boost a month</li><li data-i="a5">WhatsApp chat to get your status</li></ul>
+              </details></li>
+              <li class="pkg p2"><details name="pkg">
+                <summary><span class="pkg-top"><span class="pkg-head"><b>Runner</b><span class="steps" aria-hidden="true"><i></i><i></i></span></span><span class="price"><strong>₹3,999</strong><span data-i="mo">/month</span></span></span>
+                  <span class="pkg-for" data-i="f2">A must for a business that lacks consistent posts and follow-up with leads.</span><span class="chev" aria-hidden="true"></span></summary>
+                <ul class="inc"><li data-i="b1">Fix your social media accounts</li><li data-i="b2">2 posts each week</li><li data-i="b3">1 ad boost each week</li><li data-i="b4">WhatsApp chat to get your status</li></ul>
+              </details></li>
+              <li class="pkg p3"><details name="pkg">
+                <summary><span class="pkg-top"><span class="pkg-head"><b>Winner</b><span class="steps" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="price"><strong>₹5,999</strong><span data-i="mo">/month</span></span></span>
+                  <span class="pkg-for" data-i="f3">Autopilot mode with lead generation and closing. Measurable revenue improvement.</span><span class="chev" aria-hidden="true"></span></summary>
+                <ul class="inc"><li data-i="c1">20 posts a month</li><li data-i="c2">8 ad boosts a month</li><li data-i="c3">WhatsApp chat for your status and alerts</li><li data-i="c4">2 campaigns a month</li></ul>
+              </details></li>
+            </ul>
+          </section>
+
+          <ol class="phases" aria-label="How the trial goes">
+            <li><span class="num" aria-hidden="true">1</span><span><b data-i="p1">Get to know us</b><small data-i="p1s">the first few days</small></span></li>
+            <li><span class="num" aria-hidden="true">2</span><span><b data-i="p2">A plan, proposed</b><small data-i="p2s">nothing locks in</small></span></li>
+            <li><span class="num" aria-hidden="true">3</span><span><b data-i="p3">Work, after you hire</b><small data-i="p3s">only when you choose</small></span></li>
+          </ol>
+
+        </li>
+
+        <li class="marketplace-offer muted-offer">
+          <p class="eyebrow">Markets professional</p>
+          <p class="offer-promise">Other professionals stay as they are today.</p>
+          <span class="offer-available offer-unavailable">Not open yet</span>
+        </li>
+        <li class="marketplace-offer muted-offer">
+          <p class="eyebrow">Farming professional</p>
+          <p class="offer-promise">Existing card, unchanged.</p>
+          <span class="offer-available offer-unavailable">Not open yet</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+<script src="copy.js?v=18"></script>
+<script src="app.js?v=18"></script>
+</body>
+</html>
