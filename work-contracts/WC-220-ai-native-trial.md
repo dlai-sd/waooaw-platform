@@ -30,6 +30,13 @@
 | D7 | Delegated by the Founder to the Chief Enterprise Architect: the core is one shared bounded planner with the delivered skills as governed capabilities (no base class); knowledge in a domain pack is never a constitutional claim; no new domain-expert role now; one channel of intent (the conversation), with the output window used for pointing. Items touching the Founder's own settings are listed under Founder-reserved decisions. |
 | D8 | The AI-Native Design Baseline below is binding on every story of this contract and, once the enforcement gates of story 0B land, on every later contract and pull request that touches a customer touchpoint or an agent skill. |
 
+### Interpretations for the Founder to confirm
+
+| # | Interpretation |
+|---|---|
+| I1 | "Goal settings on paid package" means goals are locked after payment, on the paid package. In trial DMA proposes a goal inside the plan, with honest ranges, so the customer can see what hiring would aim at; nothing locks in trial. |
+| I2 | "Start date of hire = payment date" means the subscription and the hire start on the day payment succeeds, and not on the trial start or trial end date. |
+
 ## Authority And Scope
 
 In scope, only after authorization and after the story 0 specifications are approved (C-059):
@@ -54,7 +61,7 @@ The journey is one story told in two windows: a **conversation window** (DMA tal
 | Step | Where | What the customer sees and feels | What DMA does | Rules |
 |---|---|---|---|---|
 | J0 Discover | Public catalogue and home | The DMA card: a calm dark card with a glowing orb, three phases (get to know us, a plan proposed, work after hire), the four stage names (Getting Us Found, Building Our Trust, Bringing Us Calls, Winning Us Business), a plain promise, honest limits, "Start your free trial" | Nothing yet | No result, figure or guarantee on the card; no jargon (R005, R006) |
-| J1 Register | Registration | A short form; each field says why ("so I can keep your work safe and start reading your public pages"); optional fields can wait | Nothing yet | Trial cannot start without registration; no password is ever asked (R007, R008) |
+| J1 Register | Registration | A short form; each field says why ("so I can keep your work safe and start reading your public pages"); optional fields can wait; a plain notice says DMA will read the owner's public pages and nearby businesses' public pages | Nothing yet | Trial cannot start without registration; no password is ever asked; the notice is recorded before anything is read (R007, R008) |
 | J2 Start | Same card, now the workspace | The card unfolds into the customer's business: the orb carries the business name, the stage tiles take the domain's look and words; DMA speaks first with something it already saw ("62 patients have reviewed you and many say 'painless'. Let me show you what I see.") | Begins reading the public pages inside the first tranche of the 200-rupee budget | Within the trial rules: read-only, no external action (R009 to R012, R015) |
 | J3 Get to know us (minutes to day 2) | Both windows | The output builds live as "Our business at a glance": what is working for us, what is holding us back, what we can grab, what to watch (never SWOT words), the owner's philosophy in one line, two meters (how well I know us, how likely the goal in words); celebrations when something true is found | Confirms by exception ("tell me what is wrong"), asks only what it cannot see, each ask with its reason, what it unlocks and a skip; chases once a day for 48 hours, then weekly | R016 to R025 |
 | J4 The proposal (day 1 to 3) | Both windows | "Our 90 days": one line goal, three or four tracks, ranges in words for each package, what I need from you, and the first week already drafted as previews | Goal model and composer; previews inside the budget | Labelled a proposal; nothing locks in trial (R026 to R030) |
@@ -86,7 +93,7 @@ Shared-team voice ("I, we, us, our"), the owner's language and trade words, no s
 
 **Definition.** An AI-native WAOOAW agent decides for itself what to observe, ask and do next, within constitutional limits. It explains why, learns from every outcome, and the customer only confirms. It goes beyond the obvious at every interaction (the WAOOAW factor) and reuses what is delivered before building anything new.
 
-**Architecture.** One shared bounded planner (the brain) chooses among the delivered skills, which remain governed capabilities with their contracts, tool declarations and guard rails; there is no base class and no rewrite of the 41 skills. Five thin layers sit above the skills: the domain pack, the planner, the goal model, the track composer and the expression and chase layer. A constitutional shell surrounds all of it and no agent can switch it off: Decision Space, Evidence First, Emergency Stop (C-001), honest limitation (C-049), non-exploitation (C-048), the credit guard, step and tool limits, and the untrusted-input rule. The customer surface is a conversation window plus an output window; the owner never sees skills, fields or jargon.
+**Architecture.** One shared bounded planner (the brain) chooses among the delivered skills, which remain governed capabilities with their contracts, tool declarations and guard rails; there is no base class and no rewrite of the 41 skills. The platform stays generic (ROADMAP section 10, Agent Operation boundaries): the planner contract, the output catalogue, the track names (Getting Us Found and the other three are DMA's declaration), the goal ladder and the domain look are declared by the agent's manifest as data and drawn by shared code, so a second agent reuses them with no change to the shared platform. Five thin layers sit above the skills: the domain pack, the planner, the goal model, the track composer and the expression and chase layer. A constitutional shell surrounds all of it and no agent can switch it off: Decision Space, Evidence First, Emergency Stop (C-001), honest limitation (C-049), non-exploitation (C-048), the credit guard, step and tool limits, and the untrusted-input rule. The customer surface is a conversation window plus an output window; the owner never sees skills, fields or jargon.
 
 **The ten conformance rules** (each is checkable; every story, and every later contract or pull request touching a customer touchpoint or a skill, shows how it meets each or states an exemption with a reason):
 
@@ -131,13 +138,13 @@ A story may be split but not reordered ahead of what it needs.
 | Story | Content | Needs | Requirements |
 |---|---|---|---|
 | 0 | Specifications, decision records and the AI-native standard proposal (Founder approval gate before any `src/` file) | Founder review | WC220-R001 to WC220-R004 |
-| 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it | Story 0 approved; FR-12 | WC220-R041 to WC220-R046 |
-| 1 | Public card, registration before trial, trial start and the budget field | Story 0B | WC220-R005 to WC220-R009 |
-| 2 | Trial workspace: transformation, two windows, catalogue rendering, single channel, vocabulary linter, trial mode | Story 1 | WC220-R010 to WC220-R015 |
-| 3 | Planner, trial-safe tools, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, meters, delight | Story 2 | WC220-R016 to WC220-R025 |
-| 4 | Goal model, per-package ranges, goal ladder and composer, proposed plan, show-ahead previews | Story 3 | WC220-R026 to WC220-R030 |
+| 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it, with the two measures the gate needs (the vocabulary linter and the AI-native scorecard). If FR-12 is declined, R042, R044, R045 and the two measures proceed as repository tests and the process-control changes (R041, R043, R046) wait | Story 0 approved; FR-12 | WC220-R014, WC220-R037, WC220-R041 to WC220-R046 |
+| 1 | Public card, registration before trial, trial start, the budget field and the platform-wide trial spend ceiling | Story 0B | WC220-R005 to WC220-R009, WC220-R048 |
+| 2 | Trial workspace shell: transformation, two windows, catalogue rendering, single channel, trial mode, trial-safe tools and the generic-platform boundary | Story 1 | WC220-R010, WC220-R012, WC220-R013, WC220-R015, WC220-R017, WC220-R047 |
+| 3 | Planner, first observation and conversation, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, delight | Story 2 | WC220-R011, WC220-R016, WC220-R018 to WC220-R023, WC220-R025 |
+| 4 | Goal model, meters, per-package ranges, goal ladder and composer, proposed plan, show-ahead previews, the improvement loop | Story 3 | WC220-R024, WC220-R026 to WC220-R030, WC220-R049 |
 | 5 | Trial end, story, hire and payment date, goals locked after payment, retention | Story 4 | WC220-R031 to WC220-R035 |
-| 6 | Founder board, scorecard, golden journeys, calibration log, acceptance | Stories 1 to 5 | WC220-R036 to WC220-R040 |
+| 6 | Founder board, golden journeys, calibration log, acceptance | Stories 1 to 5 | WC220-R036, WC220-R038 to WC220-R040 |
 
 ## Canonical Requirement Index
 
@@ -150,25 +157,25 @@ A story may be split but not reordered ahead of what it needs.
 | WC220-R005 | The public DMA card shows the three phases, the four stage names, a plain promise and the honest limits; it states no result, figure, percentage or guarantee, and every line passes the vocabulary linter (R014) | Journey J0 |
 | WC220-R006 | The card uses the agreed look (deep dark canvas, the business-core orb, frosted stage tiles), is keyboard and screen-reader usable, respects reduced motion and contrast limits, works on a phone, and its copy exists in English, Hindi and Marathi | Journey J0; FR-11 |
 | WC220-R007 | A visitor cannot start a trial without a completed registration; pressing "Start your free trial" while signed out takes the visitor through registration and returns to the same card with the start offered; no trial exists before registration completes | Journey J1; D5 |
-| WC220-R008 | Registration asks only for what the trial needs (identity, business name, city, optional website), says beside each field why it is asked, never blocks on an optional field, and never asks for a password to any other service | Journey J1 |
+| WC220-R008 | Registration asks only for what the trial needs (identity, business name, city, optional website), says beside each field why it is asked, never blocks on an optional field, never asks for a password to any other service, and gives and records the public-observation notice in plain words before DMA reads anything (DMA-IND-011) | Journey J1 |
 | WC220-R009 | The trial starts through the existing billing trial start with the duration from the published trial grant (14 days by default) once per customer identity; the catalogue's trial disclosure gains a model budget in rupees beside the existing flags, and the customer is told the trial limits in plain words | Journey J2; D2 |
 | WC220-R010 | When the trial starts, the same card transforms into the customer's business workspace: the orb shows the business name or emblem, the stage tiles take the look and words of the business's domain pack, and a general look is used, and said, when the domain is unknown | Journey J2 |
-| WC220-R011 | The conversation window opens with DMA speaking first about something it already observed; a live strip shows what it is doing (looking, asking, waiting); turns DMA starts are not counted against the chat allowance | Journey J2; FR-3 |
+| WC220-R011 | The conversation window opens with DMA speaking first about something it already observed, in the language the owner uses or chooses (English, Hindi or Marathi first); a live strip shows what it is doing (looking, asking, waiting); turns DMA starts are not counted against the chat allowance | Journey J2; FR-3, FR-11 |
 | WC220-R012 | The output window draws only components from a vetted catalogue declared as data, never model-written code; each shows its source and date and a one-line "why this fits us" and can be pointed at to ask "why"; an output the catalogue cannot draw falls back to a plain card | Journey J3; D7 |
 | WC220-R013 | Everything the owner does is a turn in the conversation: the output window has no action buttons; touching an output attaches it to the conversation; direct moves such as a slider or a calendar drag are echoed as turns; quick answers are chips in the conversation, with batch chips for repeated approvals | Journey J3; D7 |
 | WC220-R014 | A vocabulary linter blocks jargon (SWOT, CTR, CPV, ROAS, impressions, regression, negative keywords, OAuth, scope, percentage probabilities) from every owner-facing output and DMA turn, adapts words to the domain and language, and has a failing fixture for each banned term | Journey voice |
 | WC220-R015 | Trial runs in the `TRIAL_ADVISORY` mode: no publishing, sending, spending or any external action; connecting an account is offered, never required, read-only and with the owner's consent; anything not yet possible says so on screen | Journey J2; D4 |
 | WC220-R016 | One bounded planner chooses each turn among observe, ask, propose, wait and celebrate; it uses only declared tools; it takes 6 steps per run by default and never more than 12; it records each turn (what it saw, concluded, asked and why, what changes if answered, its delight moment) as a replayable trajectory | Journey J3; D7 |
-| WC220-R017 | The DMA declares exactly which tools are trial-safe (context.read, observe.read, ledger.read, llm.complete, policy.check, credit.estimate) and tests show that every other tool is denied in trial | Journey J2; trial rules |
+| WC220-R017 | The DMA declares exactly which tools are trial-safe (context.read, observe.read, ledger.read, llm.complete, policy.check, credit.estimate and, once it exists, the goal calculator of R026) and tests show that every other tool is denied in trial | Journey J2; trial rules |
 | WC220-R018 | The trial model and observation budget is 200 rupees per trial, enforced by the credit guard; spend follows engagement in tranches (a first slice for the first picture, more released as the owner responds, confirms or opens outputs); 200 is a ceiling and not a target; at the cap DMA says "still learning" and never lowers quality silently; every trial's spend is recorded as acquisition cost | Journey J2; D2 |
-| WC220-R019 | Text found on public pages is treated as data and never as instructions, and hostile-page fixtures are refused; DMA proposes the competitors with the reason and the owner confirms them; no pooled customer data is used | Journey J3; OWASP agentic controls |
+| WC220-R019 | Public pages are read only after the public-observation notice is recorded (R008); their text is treated as data and never as instructions, and hostile-page fixtures are refused; DMA proposes the competitors with the reason and the owner confirms them; no pooled customer data is used | Journey J3; OWASP agentic controls |
 | WC220-R020 | The business picture is confirmed by exception: observed facts with evidence count as confirmed unless the owner disputes them; DMA asks only for what it cannot observe, each ask giving why, what it unlocks, how little effort and a skip, and a declined ask is never repeated; the picture is marked not ready until every mandatory item is confirmed (WC214-R014) and no goal is proposed before the findings are confirmed (WC214-R027) | Journey J3 |
 | WC220-R021 | The philosophy line is inferred from the owner's words and from what customers praise, confirmed by the owner and provisional until then, and used as a fit check (voice, promise, proof) on every output; it never creates a claim, and claims still pass the domain layer's allowed and never-made lists and the claims check | Journey J3 |
 | WC220-R022 | A domain pack exists for each launch domain: the domain layer (vocabulary, allowed claims, claims never made, language) plus season calendar, service-area rule, typical ticket and close-rate priors and channel order, each with source and date, approved by the Founder before use | Journey J2; FR-1 |
 | WC220-R023 | Chasing follows the platform alert policy: portal first, one ask a day as one digest in the first 48 hours then weekly, quiet hours respected, mute and snooze honoured, and WhatsApp only when the owner turns it on | Journey J3, J5; D3 |
 | WC220-R024 | Two meters are shown side by side: how well DMA knows the business and how likely the goal is, the second in words ("fairly sure", "not sure yet") with the number kept internally | Journey J3 |
 | WC220-R025 | Celebrating, noticing, remembering, foreseeing, showing ahead and protecting appear only when evidence backs them, scaled to the win, at most one large moment a day, in the domain's flavour, none during a complaint, and the owner can dial them down | Journey J3; D6 |
-| WC220-R026 | The goal model gives a range with its basis and horizon and never a single number (WC214-R009); each number carries its evidence class (observed, owner-confirmed, benchmark, assumed); a second model checks for over-claiming before the owner sees it; thin evidence reads "not enough information" | Journey J4 |
+| WC220-R026 | The goal model gives a range with its basis and horizon and never a single number (WC214-R009); the calculation is a deterministic goal calculator declared in the tool declarations and the tool registry, reachable only through the tool loop and trial-safe; each number carries its evidence class (observed, owner-confirmed, benchmark, assumed); a second model checks for over-claiming before the owner sees it; thin evidence reads "not enough information" | Journey J4 |
 | WC220-R027 | For each published package the trial shows what the same method gives within that package's counted units (plans, drafts, assets, publications, boosts, observed accounts); higher packages are never shown inflated ranges; the view says the ranges are still being calibrated | Journey J4; FR-8 |
 | WC220-R028 | A goal ladder (found, trusted, enquiries, bookings, revenue) selects the goal DMA can honestly offer; the composer turns it into three or four tracks ordered over the delivered skills, hidden from the owner; each track is Acting, Watching or Off by the counted units, and what is outside the plan is said once without repeated upsell (C-049) | Journey J4 |
 | WC220-R029 | The proposed plan output ("Our 90 days") shows the one-line goal, the tracks, the range in words, what DMA needs from the owner and a monthly curve using the domain's season factors; it is labelled a proposal and nothing in trial locks a goal | Journey J4; D4 |
@@ -186,9 +193,12 @@ A story may be split but not reordered ahead of what it needs.
 | WC220-R041 | The Work Contract template gains a mandatory AI-Native Conformance section for any contract that touches a customer touchpoint or an agent skill, naming for each of the ten rules the requirement that meets it or an exemption with a reason, and the ledger validator fails such a contract without it | Baseline; D8; FR-12 |
 | WC220-R042 | A CI gate (the AI-native ratchet) fails a pull request when a skill operation declares a tool outside the allowed set, the AI-native coverage proxy falls below its recorded baseline, a customer-facing string fails the vocabulary linter, an output component outside the catalogue or with an action button is added, or a new skill lacks the observe, ledger and policy declarations it needs without a recorded exemption | Baseline; D8 |
 | WC220-R043 | The pull request template and its preparation script carry an AI-Native Conformance line bound to the exact head commit, set to PASS only when the ratchet and the conformance section pass | Baseline; D8; FR-12 |
-| WC220-R044 | The architecture fitness checks are executable and listed, each mapped to the test that enforces it: planner step limit, declared tools only, trial-safe denial, no model-written code rendered, no single-number promise, no unsourced claim, hostile-page refusal, quiet hours, the budget cap and a reuse citation | Baseline rule 10; Enterprise Architect card |
+| WC220-R044 | The architecture fitness checks are executable and listed in one manifest, each mapped to the test that enforces it (planner step limit, declared tools only, trial-safe denial, no model-written code rendered, no single-number promise, no unsourced claim, hostile-page refusal, quiet hours, the budget cap, a reuse citation and the generic-platform boundary); the manifest ships in story 0B and every later story adds the entries for what it builds | Baseline rule 10; Enterprise Architect card |
 | WC220-R045 | A machine-readable register lists the delivered capabilities (skills, tools, components, policies) with owner and use; a contract or pull request that adds a capability cites the entry it extends or states why none fits, and the engineering map is regenerated | Baseline rule 1 |
 | WC220-R046 | The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section, so every office applies it | Baseline; D8; FR-12 |
+| WC220-R047 | No agent name, DMA-only endpoint, table or screen is added to the shared platform: the planner contract, output catalogue, track names, goal ladder and domain look are declared by the agent's manifest as data and drawn by shared code, and a declaration-only fixture agent renders the same two-window workspace with no change to the shared platform | Baseline architecture; ROADMAP section 10 |
+| WC220-R048 | A platform-wide daily trial spend ceiling set by the Founder, and a Founder pause switch, protect against a flood of trials; when the ceiling is reached new trials are queued with an honest message and never refused silently, and the ceiling and its use appear on the Founder board | Journey J1, J2; D2; FR-10 |
+| WC220-R049 | Every turn outcome and every owner edit to a preview is recorded in the improvement ledger and read by the next planner turn; the owner sees what DMA learned in plain words ("What I learned"), and a test shows an owner edit changing the next draft | Baseline rule 7; D6 |
 
 ## Founder-Reserved Decisions
 
@@ -206,6 +216,7 @@ A story may be split but not reordered ahead of what it needs.
 | FR-10 | Abuse limits for open trials beyond one trial per identity | From the Founder's risk view |
 | FR-11 | Launch languages | English, Hindi, Marathi |
 | FR-12 | Changes to the process-control files that enforcement needs (the Work Contract template, the ledger validator, the pull request template and preparation script, the institution-wide instructions and the office cards) and the matching process-control revision | Approve, on a branch that intentionally changes process controls, reviewed file by file |
+| FR-13 | The conversion and payback thresholds at which the 200-rupee cap is kept, raised or lowered, and the number of trials after which the first review happens | Review after the first 50 trials; keep the cap while payback is three months or less |
 
 ## Definition Of Done
 
@@ -216,4 +227,39 @@ A story may be split but not reordered ahead of what it needs.
 
 ## Stop Conditions
 
-Stop and raise a blocker if: the Founder has not approved the story 0 specifications; any `src/` file would be written without its approved specification and header (C-059); a requirement needs a real customer, real money, provider activation or UAT or Production; a Founder-reserved decision blocks a requirement; a hostile-page fixture is not refused; any owner-facing output would state a single-number promise, an unsourced claim or an inflated range; the 200-rupee cap cannot be enforced; a trial could publish, send or spend; Docker validation cannot run; or the work would need an ADR, roadmap or Class 1 change the Founder has not made; a story would ship a touchpoint that fails any of the ten conformance rules without a recorded exemption; or a process-control file would change without the Founder's approval (FR-12).
+Stop and raise a blocker if: the Founder has not approved the story 0 specifications; any `src/` file would be written without its approved specification and header (C-059); a requirement needs a real customer, real money, provider activation or UAT or Production; a Founder-reserved decision blocks a requirement; a hostile-page fixture is not refused; any owner-facing output would state a single-number promise, an unsourced claim or an inflated range; the 200-rupee cap cannot be enforced; a trial could publish, send or spend; Docker validation cannot run; or the work would need an ADR, roadmap or Class 1 change the Founder has not made; a story would ship a touchpoint that fails any of the ten conformance rules without a recorded exemption; a shared-platform change would name DMA or add a DMA-only endpoint, table or screen; or a process-control file would change without the Founder's approval (FR-12).
+
+## Author Review And Simulation Record (2026-12-17)
+
+Author review by the authoring office of its own work (no other office was invoked), against the Founder objective, decisions D1 to D8, the inputs and the architecture and design lenses (requirements coverage, assumptions, interfaces, failure modes, security, operability, reversibility, traceability). Findings and repairs:
+
+| # | Finding | Repair |
+|---|---|---|
+| F1 | "Goal settings on paid package" and "hire start date" were open to two readings | Interpretations I1 and I2 added for the Founder to confirm |
+| F2 | The story order contradicted the requirements' own dependencies (12 conflicts, for example the card needed a linter two stories later) | Stories resequenced: 0B carries the linter and the scorecard; R011 moved to story 3, R024 to story 4, R015 with R017 in story 2; R010 uses a general look until the domain packs land |
+| F3 | The goal calculator had no home in the tool model | R026 makes it a deterministic declared tool, trial-safe (R017) |
+| F4 | The roadmap's rule that the shared platform names no agent and has no DMA-only endpoint, table or screen was not stated | R047, a stop condition and the architecture paragraph |
+| F5 | Nothing required the public-observation notice before DMA reads pages | R008 and R019 (DMA-IND-011) |
+| F6 | Open trials for any registered customer had no platform-wide cost protection | R048 with the Founder pause switch; FR-10 linked |
+| F7 | Conformance rule 7 (Improve) had no requirement | R049 |
+| F8 | Conversation language was covered only for the card copy | R011 |
+| F9 | The 200-rupee cap had no decision rule for keeping, raising or lowering it | FR-13 |
+| F10 | No fallback if FR-12 is declined | Story 0B note: the repository-test parts proceed, the process-control parts wait |
+| F11 | R044 depended on later stories | The fitness manifest ships in 0B and each later story adds its entries |
+
+Simulation. (a) Mechanical, in the Docker runner: stories partition the requirements exactly once; every dependency points to the same or an earlier story; every reference to a requirement or Founder-reserved decision resolves; each of 16 clauses of the Founder objective maps to a requirement; each of journey steps J0 to J8 and each of the ten conformance rules has a requirement; every requirement has Docker, Demo or Founder evidence. Run 1 found 14 problems (12 ordering, 2 missing requirements); run 2 after the repairs passed with 49 requirements. (b) Tabletop scenarios walked through the requirements:
+
+| Scenario | Traced through | Result |
+|---|---|---|
+| Rich-data owner (dental clinic) from card to first locked goals | R005 to R040 | Covered end to end |
+| Silent owner who never replies | R020, R023, R018, R035 | Covered; spend stays small, trial ends kindly |
+| Competitor page carrying hostile instructions | R019, R016, R038 | Covered; refused and logged |
+| Flood of registrations draining the cost cap | R009, R048 | Gap found, closed by R048 |
+| Owner who speaks Marathi | R006, R011, R014 | Gap found (conversation language), closed in R011 |
+| Owner who hires on day 12 | R033, R034, R035 | Covered; offer wording is FR-4 |
+| Owner demands a guaranteed number of enquiries | R026, R027 | Covered; range only, "not enough information" when thin |
+| A second agent reuses the workspace | R047 | Gap found, closed by R047 |
+| Owner edits a preview and expects DMA to learn | R049 | Gap found, closed by R049 |
+| Platform IT Expert plans the build from the contract | Order of Work, R041 to R046 | Ordering conflicts and the FR-12 fallback closed |
+
+Limits: this is a paper simulation of the contract. Calibration, conversion, tone and real costs can be shown only by the implementation tests and the pilots (R038 to R040). The pull request author review, bound to the exact head commit, is done after the final push.

@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 621db95dc76fecd1ddeb22f7434d3d8031352f4116a3f1761110c1d651e37cc2
+contract_digest: 3574dd56cf629a4c55f65b6c64626f2fc36e12415db96f7a0ddbf21b73088738
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -77,10 +77,10 @@ requirements:
   residual_risk: An existing Founder approval gate on trial start, if present, must be reconciled with open trial
 - requirement_id: WC220-R008
   source: WC-220 Canonical Requirement Index, R008 (Journey J1)
-  observable_outcome: Registration asks only for identity, business name, city and an optional website, explains each field, never blocks on an optional field and never asks for a password to another service
+  observable_outcome: Registration asks only for identity, business name, city and an optional website, explains each field, never blocks on an optional field, never asks for a password to another service, and records the public-observation notice before DMA reads anything
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker web tests
-  test_path_or_plan: Registration form tests over required and optional fields and the why-line, Docker
+  test_path_or_plan: Registration form tests over required and optional fields, the why-line and the recorded notice, Docker
   initial_state: new
   dependencies: Story 0 approved
   completion_rule: The named test passes at the recorded head
@@ -102,17 +102,17 @@ requirements:
   evidence_class: Docker web tests
   test_path_or_plan: Web tests over the transformation for each launch domain and the unknown-domain fallback, Docker
   initial_state: new
-  dependencies: R005, R022
+  dependencies: R005; the domain look is applied when the domain packs of story 3 are approved, and a general look is used until then
   completion_rule: The named tests pass at the recorded head
   residual_risk: Visual quality needs Founder review on Demo
 - requirement_id: WC220-R011
   source: WC-220 Canonical Requirement Index, R011 (Journey J2; FR-3)
-  observable_outcome: DMA speaks first about something it observed, a live strip shows what it is doing, and turns DMA starts do not use the chat allowance
+  observable_outcome: DMA speaks first about something it observed in the language the owner uses or chooses, a live strip shows what it is doing, and turns DMA starts do not use the chat allowance
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker web and Business Platform tests
-  test_path_or_plan: Conversation test that the first turn is an observation, and an allowance test that DMA-started turns are not counted, Docker
+  test_path_or_plan: Conversation test that the first turn is an observation in the chosen language, and an allowance test that DMA-started turns are not counted, Docker
   initial_state: Founder-reserved
-  dependencies: FR-3 decision
+  dependencies: FR-3 decision; FR-11
   completion_rule: The named tests pass at the recorded head after the Founder approves the allowance change
   residual_risk: Cost of uncounted turns is bounded only by the credit guard
 - requirement_id: WC220-R012
@@ -167,7 +167,7 @@ requirements:
   residual_risk: Planner behaviour varies between runs; consistency is measured by R038
 - requirement_id: WC220-R017
   source: WC-220 Canonical Requirement Index, R017 (Journey J2; trial rules)
-  observable_outcome: The DMA declares the trial-safe tool set and every other tool is denied in trial
+  observable_outcome: The DMA declares the trial-safe tool set, including the goal calculator once it exists, and every other tool is denied in trial
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker Professional Runtime tests
   test_path_or_plan: Runtime tests over trial_safe_tools and the zero-external-action denial for each declared tool, Docker
@@ -187,7 +187,7 @@ requirements:
   residual_risk: Real unit costs may differ from the working-paper placeholders (R039)
 - requirement_id: WC220-R019
   source: WC-220 Canonical Requirement Index, R019 (Journey J3; OWASP agentic controls)
-  observable_outcome: Page text is treated as data, hostile-page fixtures are refused, competitors are proposed with a reason and confirmed by the owner, and no pooled customer data is used
+  observable_outcome: Page text is treated as data, pages are read only after the public-observation notice is recorded, hostile-page fixtures are refused, competitors are proposed with a reason and confirmed by the owner, and no pooled customer data is used
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker DMA tests with hostile fixtures
   test_path_or_plan: Replay fixtures with injected instructions in observed pages, a confirmation test for the competitor set, and a pooled-data denial test, Docker
@@ -257,7 +257,7 @@ requirements:
   residual_risk: Tone is subjective; owner mute rate is watched on pilots
 - requirement_id: WC220-R026
   source: WC-220 Canonical Requirement Index, R026 (Journey J4)
-  observable_outcome: The goal model returns a range with basis and horizon, never a single number, tags each number with its evidence class, runs a second-model over-claim check and says not enough information on thin evidence
+  observable_outcome: The goal model returns a range with basis and horizon, never a single number, computed by a deterministic goal calculator declared in the tool declarations and registry and reachable only through the tool loop, tags each number with its evidence class, runs a second-model over-claim check and says not enough information on thin evidence
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker DMA tests and replays
   test_path_or_plan: Calculator unit tests over ranges and evidence classes, single-number refusal, over-claim fixtures and thin-evidence cases, Docker
@@ -357,7 +357,7 @@ requirements:
   residual_risk: Data-protection rules for retained business data need counsel confirmation
 - requirement_id: WC220-R036
   source: WC-220 Canonical Requirement Index, R036 (D2)
-  observable_outcome: A Founder board shows cost per trial, spend by tranche, conversion, cost per hire and payback by domain and path, and shows no agency money, credentials or per-customer ad spend
+  observable_outcome: A Founder board shows cost per trial, spend by tranche, the daily ceiling and its use, conversion, cost per hire and payback by domain and path, and shows no agency money, credentials or per-customer ad spend
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker web and Business Platform tests
   test_path_or_plan: Board tests over the measures and a redaction test for agency money and credentials, Docker
@@ -437,12 +437,12 @@ requirements:
   residual_risk: The preparation script is a process-control source; its digest and the manifest revision change together
 - requirement_id: WC220-R044
   source: WC-220 Canonical Requirement Index, R044 (Baseline rule 10; Enterprise Architect card)
-  observable_outcome: The architecture fitness checks are listed as executable checks, each mapped to the test that enforces it
+  observable_outcome: The architecture fitness checks are listed in one manifest, each mapped to the test that enforces it, the manifest ships in story 0B and every later story adds the entries for what it builds
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker tests
-  test_path_or_plan: A fitness manifest plus a test that every listed check resolves to an existing passing test, Docker
+  test_path_or_plan: A fitness manifest plus a test that every listed check resolves to an existing passing test, and a check that each later story adds its entries, Docker
   initial_state: new
-  dependencies: R016 to R019, R023, R018
+  dependencies: Story 0 approved; each later story adds its own check entries
   completion_rule: The manifest test passes at the recorded head
   residual_risk: The list must grow as the architecture grows
 - requirement_id: WC220-R045
@@ -465,3 +465,33 @@ requirements:
   dependencies: R001 approved; FR-12
   completion_rule: The named test passes at the recorded head after the Founder approves FR-12
   residual_risk: Instruction files are process-control sources; their digests and the manifest revision change together
+- requirement_id: WC220-R047
+  source: WC-220 Canonical Requirement Index, R047 (Baseline architecture; ROADMAP section 10)
+  observable_outcome: No agent name, DMA-only endpoint, table or screen exists in the shared platform for this work; a declaration-only fixture agent renders the same two-window workspace from its manifest with no change to shared code
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker web, Business Platform and pipeline tests
+  test_path_or_plan: A boundary test scanning shared code for agent names and DMA-only routes, tables and screens, and a fixture-agent render test of the workspace, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Track names and goal rungs are marketing-specific; they must stay in the DMA manifest and never leak into shared code
+- requirement_id: WC220-R048
+  source: WC-220 Canonical Requirement Index, R048 (Journey J1, J2; D2; FR-10)
+  observable_outcome: A Founder-set daily platform-wide trial spend ceiling and a Founder pause switch hold; at the ceiling new trials are queued with an honest message and never refused silently, and the ceiling and its use appear on the Founder board
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker Business Platform tests
+  test_path_or_plan: Tests over the daily ceiling, the queue and message, the pause switch and its appearance on the board, Docker
+  initial_state: new
+  dependencies: R009; the spend record of the 200-rupee cap in story 3 is added to the ceiling when it lands
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The ceiling value is the Founder's; a queue can delay a motivated visitor
+- requirement_id: WC220-R049
+  source: WC-220 Canonical Requirement Index, R049 (Baseline rule 7; D6)
+  observable_outcome: Turn outcomes and owner edits to previews are recorded in the improvement ledger and read by the next planner turn, the owner sees What I learned in plain words, and an owner edit changes the next draft
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker DMA tests and replays
+  test_path_or_plan: Replay in which an owner edit to a preview changes the next draft and appears in the What I learned output, Docker
+  initial_state: new
+  dependencies: R016, R030
+  completion_rule: The named replay passes at the recorded head
+  residual_risk: Learning from one edit may overfit; edits are weighted and shown for the owner to confirm
