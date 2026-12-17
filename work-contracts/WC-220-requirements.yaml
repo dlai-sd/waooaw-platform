@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 9d09bfdbfd31a204b6bcc785319d0d93fe9cbd7da2ded320abc6f893c24c7e15
+contract_digest: ec1ed17e0b9f955850d3c30d6c9dc4edbd2ed426f4bf5cb9c4a193c9c22fb9da
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -37,8 +37,8 @@ requirements:
   residual_risk: Source costs and licences are unknown until checked
 - requirement_id: WC220-R004
   source: WC-220 Canonical Requirement Index, R004 (Story 0)
-  observable_outcome: The trial journey, output window and component catalogue, domain pack format and trial economics exist as specification sections under architecture/reference and are approved before any src file for this contract
-  component_owner: Chief Enterprise Architect (Office 04)
+  observable_outcome: The trial journey, output window and component catalogue, domain pack format and trial economics exist as specification sections under architecture/reference, with the component specifications, wire contracts and build packs, and are approved before any src file for this contract
+  component_owner: Chief Solution Architect (Office 05), with the Chief Enterprise Architect (Office 04) for the journey and economics sections
   evidence_class: Document approved by the Founder
   test_path_or_plan: Founder review; a check that each src file of the contract cites an approved specification section in its header (CCT-TR-01)
   initial_state: new

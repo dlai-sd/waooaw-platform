@@ -149,6 +149,25 @@ A story may be split but not reordered ahead of what it needs.
 
 If the Founder declines the process-control pull request of story 0B, R042, R044, R045 and the two measures proceed as repository tests and the process-control changes (R041, R043, R046) wait.
 
+## Handoff To The Chief Solution Architect (Office 05)
+
+The Chief Solution Architect may decompose the items below into components, contracts and build packs without inventing a boundary, quality attribute, failure mode or owner. Story 0 splits by office: the Chief Enterprise Architect owns the standard and the decision records (R001 to R003); the Chief Solution Architect owns the component specifications, wire contracts and build packs (R004) and checks that this package is decomposable and that the Inputs table is accurate. The institutional review is done only if the Founder requests it.
+
+| Design item | Requirements | Measurable quality attributes | Failure modes to design for | Owner after handoff |
+|---|---|---|---|---|
+| Trial entry and registration gate | R005 to R009, R048 | A signed-out start is refused every time; no trial exists before registration; the daily ceiling holds | Registration abandoned; repeat identity; ceiling reached | Platform IT Expert |
+| Workspace shell and declarative output renderer | R010, R012, R013, R047 | An undeclared component is refused every time; a fixture agent renders with no shared-code change | Script or unknown component sent; invalid manifest | Platform IT Expert |
+| Planner contract and trajectory records | R016, R019, R020 | 6 steps by default and 12 at most; declared tools only; every turn recorded | Step cap reached; hostile page; tool denied | Platform IT Expert |
+| Trial tool set and spend cap | R017, R018 | At most 200 rupees per trial; no external action in trial | Cap reached mid-run; credit guard unavailable | Platform IT Expert |
+| Goal calculator tool and per-package ranges | R026 to R029 | A range with basis, never a single number; monotonic in package capacity; evidence class on every number | Thin evidence; over-claim; missing package units | Platform IT Expert |
+| Composer and gating | R028 | Each track is Acting, Watching or Off from counted units | Unit exhausted; entitlement unavailable | Platform IT Expert |
+| Chase, delight and the improvement loop | R023 to R025, R049 | The alert policy limits hold; one large moment a day; an owner edit changes the next draft | Allowance exhausted; quiet hours; over-learning from one edit | Platform IT Expert |
+| Trial end and hire | R031 to R035 | The end date comes from billing; the hire start is the payment provider's confirmation time | Late conversion call; payment fails; no hire | Platform IT Expert |
+| Founder board, scorecard and gates | R036, R037, R041 to R046 | The ratchet blocks a regression; the board hides agency money | Proxy gamed; stale register | Platform IT Expert |
+| Evaluation and acceptance | R038 to R040 | 90 percent of golden journeys pass five runs of five | Flaky replays; Demo provider limits | Platform IT Expert |
+
+Not decided here, because each is owner-decided or deferred: launch domains, retention, conversion offer, benchmark sources, chat allowance, languages, counsel review and the cap review thresholds (FR-1 to FR-13). Prohibited until story 0 is approved: any `src/` file. Out of scope: real customers, real money, the Founder's one-button domain upgrade (a later contract), and any tool outside the tool declarations.
+
 ## Canonical Requirement Index
 
 | ID | Requirement | Source |
