@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 1ad2d4b79c0474c6335a70325bd6d6fe9c42f608a38d0768a43c7682cfa3b31f
+contract_digest: 2fd23ba5b0e3b1c4e479d492fe6b49620a43742087157862f857ff4a0c9bee8b
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -10,7 +10,7 @@ requirements:
   observable_outcome: One short AI-native standard exists with the definition, six tests, quality gate, constitutional shell and a pass or fail check per skill and per customer touchpoint, marked proposed until the Founder approves
   component_owner: Chief Enterprise Architect (Office 04)
   evidence_class: Document approved by the Founder
-  test_path_or_plan: Founder review of the proposal; a document check that every skill and touchpoint row has a check
+  test_path_or_plan: Founder review of standards/AI-NATIVE-STANDARD.md (proposed 2026-12-17); a document check that every skill and touchpoint row has a check
   initial_state: new
   dependencies: Founder review
   completion_rule: The Founder's approval is recorded in the document; until then it is a proposal
@@ -20,7 +20,7 @@ requirements:
   observable_outcome: One decision record proposes the bounded planner with skills as governed capabilities, lists the alternatives, the OWASP agentic controls, limits, build-versus-adopt evidence and the reversal path
   component_owner: Chief Enterprise Architect (Office 04)
   evidence_class: Document approved by the Founder
-  test_path_or_plan: Founder review; a document check for each required section
+  test_path_or_plan: Founder review of adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md (proposed 2026-12-17), decision 2; a document check for each required section
   initial_state: new
   dependencies: Primary-source check of the industry references
   completion_rule: The record is approved by the Founder before any planner code is written
@@ -500,7 +500,7 @@ requirements:
   observable_outcome: One decision record amends ADR-059 C.2, C.5 and C.6 and the trial demonstration rule so a trial advisory relationship may run the evaluation planner with trial-safe read tools and bounded model spend, and decides whether the goal calculator is a tenth tool of the closed catalogue
   component_owner: Chief Enterprise Architect (Office 04)
   evidence_class: Document approved by the Founder
-  test_path_or_plan: Founder review; a document check that the record names each amended clause, the safeguards (no external action, fail closed, bounded lot) and the reversal path
+  test_path_or_plan: Founder review of adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md (proposed 2026-12-17); a document check that the record names each amended clause, the safeguards (no external action, fail closed, bounded lot) and the reversal path
   initial_state: Founder-reserved
   dependencies: R002; Founder review
   completion_rule: The Founder approves the record before any planner, trial tool or trial spend code is written

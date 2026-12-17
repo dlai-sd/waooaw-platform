@@ -30,6 +30,7 @@
 | D6 | Every agent and every customer touchpoint is AI-native and goes beyond the obvious ("the WAOOAW factor"), and reuses what is delivered to the highest degree. |
 | D7 | Delegated by the Founder to the Chief Enterprise Architect: the core is one shared bounded planner with the delivered skills as governed capabilities (no base class); knowledge in a domain pack is never a constitutional claim; no new domain-expert role now; one channel of intent (the conversation), with the output window used for pointing. Items touching the Founder's own settings are listed under Founder-reserved decisions. |
 | D8 | The AI-Native Design Baseline below is binding on every story of this contract and, once the enforcement gates of story 0B land, on every later contract and pull request that touches a customer touchpoint or an agent skill. |
+| D9 | On 2026-12-17 the Founder accepted the Enterprise Architect's recommendations on the items raised by the Chief Solution Architect's review: FR-4 (align the conversion boundary to the trial end), FR-14 (the customer sees plain limits only), FR-15 (the goal stays proposed until the post-payment confirmation turn), and the decisions proposed in ADR-072 for ER-1, ER-2, ER-4, ER-5 and ER-6. The decision documents stay PROPOSED until the Founder accepts each document formally. |
 
 ### Interpretations settled by evidence (the Founder may overrule)
 
@@ -196,6 +197,8 @@ The Chief Solution Architect may decompose the items below into components, cont
 
 The index `architecture/reference/components/ai-native-trial-implementation-start-here.md` holds the build order across stories 0B to 6, the corrections found, and the requests to the Enterprise Architect (ER-1 to ER-6).
 
+**Enterprise Architect outputs for story 0 (2026-12-17, all PROPOSED until the Founder accepts each):** `standards/AI-NATIVE-STANDARD.md` (R001; defines the six tests, answering ER-3); `adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md` (R002 and R050; decides ER-1, ER-2, ER-4, ER-5 and ER-6, amending ADR-059 section C, ADR-062 section 4 and ADR-066 additively). R003 (the benchmark source list) is not yet written: the method is decided in ADR-072 decision 3; the sources need verification of source, date, cost, licence and consent (FR-5, FR-6) before the record can be completed.
+
 Result of the handoff review by the Chief Solution Architect (2026-12-17): every row above was decomposed into components, contracts and build packs; boundaries and owners are named per service in the specifications. Where the contract could not be decomposed without inventing something, the gap is recorded in the review below and closed by a reworded or new requirement (R017, R018, R026, R033, R034, R048 reworded; R050 to R057 new) or by a request to the Enterprise Architect (ER-1 to ER-6); nothing was invented in the specifications (unknown values are marked unknown).
 
 Not decided here, because each is owner-decided or deferred: launch domains, retention, conversion offer, benchmark sources, chat allowance, languages, counsel review and the cap review thresholds (FR-1 to FR-15). Prohibited until story 0 is approved: any `src/` file. Out of scope: real customers, real money, the Founder's one-button domain upgrade (a later contract), and any tool outside the tool declarations (the goal calculator tool needs the decision of R050 first).
@@ -269,7 +272,7 @@ Not decided here, because each is owner-decided or deferred: launch domains, ret
 | FR-1 | Launch domains | Dental clinic, beauty artist, restaurant |
 | FR-2 | Retention period for a picture and previews after a trial ends without a hire (today's default is 90 days in `TrialEndOptions.RetentionDays`, which the code says the Founder has not decided) | Keep 90 days |
 | FR-3 | Change to the 1,000-chat default so that turns DMA starts are not counted | Approve |
-| FR-4 | Whether the 14-day conversion rule is offered to customers and its wording (C-090 itself is price protection during a contract period); as coded the rule applies to a payment under 15 days from the trial start, which differs from the "14" an owner reads | Offer it, worded exactly as the billing computes it, and align the boundary to "payment confirmed on or before the trial end" |
+| FR-4 | Whether the 14-day conversion rule is offered to customers and its wording (C-090 itself is price protection during a contract period); as coded the rule applies to a payment under 15 days from the trial start, which differs from the "14" an owner reads | Offer it, worded exactly as the billing computes it, and align the boundary to "payment confirmed on or before the trial end" (accepted by the Founder, 2026-12-17) |
 | FR-5 | Benchmark sources, their cost and licence | From the decision record (R003) |
 | FR-6 | Any consent to learn across customers | Not now |
 | FR-7 | Counsel review of claims for health-adjacent domains | Before the dental pack is used |
@@ -278,8 +281,8 @@ Not decided here, because each is owner-decided or deferred: launch domains, ret
 | FR-10 | Abuse limits for open trials beyond one trial per identity | From the Founder's risk view |
 | FR-11 | Launch languages | English, Hindi, Marathi |
 | FR-12 | Procedure, settled (I3): the process-control changes enforcement needs are made in their own pull request in story 0B and reviewed and merged by the Founder. The digest-bound files touched are the Work Contract template, the ledger validator, the pull request preparation script and the institution-wide instructions, plus one new required control for the standard in `validation/process-control.yaml`; the Platform IT Expert's office card (`.github/agent-context/office-platform-it-expert.md`) is also digest-bound and changes if it loads the standard, and `.githooks/pre-push` with its test change only if the hook must verify the conformance line (corrected by the Chief Solution Architect review); the pull request template and the other office cards are not digest-bound. The revision is bumped by `scripts/verify_process_control.py --refresh` | No separate decision needed; the Founder may name a different route |
-| FR-14 | Whether the rupee trial budget is shown to the customer or only the plain limits (the disclosure carries the field either way) | Plain limits only |
-| FR-15 | The order of goal confirmation at hire: the delivered hire setup accepts the goal before payment, while D4 says goals are set after payment | Keep the goal proposed until the post-payment confirmation turn (R057) |
+| FR-14 | Whether the rupee trial budget is shown to the customer or only the plain limits (the disclosure carries the field either way) | Plain limits only (accepted by the Founder, 2026-12-17) |
+| FR-15 | The order of goal confirmation at hire: the delivered hire setup accepts the goal before payment, while D4 says goals are set after payment | Keep the goal proposed until the post-payment confirmation turn (R057) (accepted by the Founder, 2026-12-17) |
 | FR-13 | The conversion and payback thresholds at which the 200-rupee cap is kept, raised or lowered, and the number of trials after which the first review happens | Review after the first 50 trials; keep the cap while payback is three months or less |
 
 ## Definition Of Done
