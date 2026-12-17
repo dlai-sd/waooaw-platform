@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 7d6416169f32fb400e7fc1aaecfbc5a0aa0c7a8c4ae39e0b84de873083315ec4
+contract_digest: 621db95dc76fecd1ddeb22f7434d3d8031352f4116a3f1761110c1d651e37cc2
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -405,3 +405,63 @@ requirements:
   dependencies: R005 to R039
   completion_rule: Every step verdict is PASS in OUT/results.jsonl at the recorded head, first in Docker and then on Demo
   residual_risk: Demo deployment and provider limits outside the platform can delay the Demo run
+- requirement_id: WC220-R041
+  source: WC-220 Canonical Requirement Index, R041 (Baseline; D8; FR-12)
+  observable_outcome: A Work Contract that touches a customer touchpoint or an agent skill and lacks the AI-Native Conformance section naming each of the ten rules or an exemption with a reason fails ledger validation
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Validator tests over a contract with the section, a contract without it and a contract with an exemption lacking a reason, Docker
+  initial_state: Founder-reserved
+  dependencies: Story 0 approved; FR-12
+  completion_rule: The named tests pass at the recorded head on a branch that intentionally changes process controls, after the Founder approves FR-12
+  residual_risk: Deciding which contracts touch a touchpoint needs a clear marker; an unmarked contract could slip through
+- requirement_id: WC220-R042
+  source: WC-220 Canonical Requirement Index, R042 (Baseline; D8)
+  observable_outcome: A CI gate fails a pull request for an undeclared tool, a fall in the AI-native coverage proxy below its baseline, a customer-facing string failing the vocabulary linter, an output component outside the catalogue or with an action button, or a new skill without needed declarations or a recorded exemption
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Gate tests with one failing fixture for each of the five conditions and one passing fixture, Docker, then the gate run in CI
+  initial_state: new
+  dependencies: Story 0 approved; R014, R037
+  completion_rule: The named tests pass at the recorded head and the gate is a required CI check
+  residual_risk: A proxy gate can be satisfied without real AI-native behaviour; replay tests are added as they exist
+- requirement_id: WC220-R043
+  source: WC-220 Canonical Requirement Index, R043 (Baseline; D8; FR-12)
+  observable_outcome: The pull request template and preparation script carry an AI-Native Conformance line bound to the exact head commit and set to PASS only when the ratchet and the conformance section pass
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: Preparation script tests that the line is bound to the 40-character head, that a failing ratchet blocks PASS and that a later commit invalidates it, Docker
+  initial_state: Founder-reserved
+  dependencies: R041, R042; FR-12
+  completion_rule: The named tests pass at the recorded head after the Founder approves FR-12
+  residual_risk: The preparation script is a process-control source; its digest and the manifest revision change together
+- requirement_id: WC220-R044
+  source: WC-220 Canonical Requirement Index, R044 (Baseline rule 10; Enterprise Architect card)
+  observable_outcome: The architecture fitness checks are listed as executable checks, each mapped to the test that enforces it
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker tests
+  test_path_or_plan: A fitness manifest plus a test that every listed check resolves to an existing passing test, Docker
+  initial_state: new
+  dependencies: R016 to R019, R023, R018
+  completion_rule: The manifest test passes at the recorded head
+  residual_risk: The list must grow as the architecture grows
+- requirement_id: WC220-R045
+  source: WC-220 Canonical Requirement Index, R045 (Baseline rule 1)
+  observable_outcome: A machine-readable register of delivered capabilities exists, new capabilities cite the entry they extend or state why none fits, and the engineering map is regenerated
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: A register schema test, a test that a new capability without a citation or reason is refused, and the engineering map regeneration check, Docker
+  initial_state: new
+  dependencies: Story 0 approved
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The register can go stale unless the gate checks it on every pull request
+- requirement_id: WC220-R046
+  source: WC-220 Canonical Requirement Index, R046 (Baseline; D8; FR-12)
+  observable_outcome: The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section
+  component_owner: Platform IT Expert (INST-010)
+  evidence_class: Docker pipeline tests
+  test_path_or_plan: A test that each named office card and the operating instructions reference the standard section and that the referenced file exists, Docker
+  initial_state: Founder-reserved
+  dependencies: R001 approved; FR-12
+  completion_rule: The named test passes at the recorded head after the Founder approves FR-12
+  residual_risk: Instruction files are process-control sources; their digests and the manifest revision change together

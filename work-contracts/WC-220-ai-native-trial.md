@@ -28,11 +28,12 @@
 | D5 | A visitor must complete registration to start a trial. |
 | D6 | Every agent and every customer touchpoint is AI-native and goes beyond the obvious ("the WAOOAW factor"), and reuses what is delivered to the highest degree. |
 | D7 | Delegated by the Founder to the Chief Enterprise Architect: the core is one shared bounded planner with the delivered skills as governed capabilities (no base class); knowledge in a domain pack is never a constitutional claim; no new domain-expert role now; one channel of intent (the conversation), with the output window used for pointing. Items touching the Founder's own settings are listed under Founder-reserved decisions. |
+| D8 | The AI-Native Design Baseline below is binding on every story of this contract and, once the enforcement gates of story 0B land, on every later contract and pull request that touches a customer touchpoint or an agent skill. |
 
 ## Authority And Scope
 
 In scope, only after authorization and after the story 0 specifications are approved (C-059):
-- The public DMA card, registration before trial, trial start, the trial workspace (card transformation, conversation window, output window), the bounded planner for the evaluation, trial-safe tools, the 200-rupee acquisition-cost cap, the business picture, the philosophy line, domain packs for the launch domains, the goal model and per-package ranges, the track composer, the proposed plan and show-ahead previews, trial end and hire, locking the first goals after payment, the Founder acquisition-cost board, the AI-native scorecard, and the evaluation set.
+- The public DMA card, registration before trial, trial start, the trial workspace (card transformation, conversation window, output window), the bounded planner for the evaluation, trial-safe tools, the 200-rupee acquisition-cost cap, the business picture, the philosophy line, domain packs for the launch domains, the goal model and per-package ranges, the track composer, the proposed plan and show-ahead previews, trial end and hire, locking the first goals after payment, the Founder acquisition-cost board, the AI-native scorecard, the evaluation set, and the AI-native enforcement gates of story 0B.
 
 Out of scope, each needing its own authority: any real customer, real money, deployment to UAT or Production, provider activation, or customer traffic; publishing, sending or spending on a customer's behalf during trial; the one-button domain upgrade for the Founder (a later contract); any ADR approval, `ROADMAP.md` change, Class 1 change, price or package definition; legal opinions; WhatsApp proactive messages (optional and off by default).
 
@@ -81,6 +82,29 @@ The journey is one story told in two windows: a **conversation window** (DMA tal
 
 Shared-team voice ("I, we, us, our"), the owner's language and trade words, no statistics or marketing jargon, one big word or number and one plain word per tile, calm colours, reduced motion respected. Celebrations only with evidence.
 
+## AI-Native Design Baseline (binding)
+
+**Definition.** An AI-native WAOOAW agent decides for itself what to observe, ask and do next, within constitutional limits. It explains why, learns from every outcome, and the customer only confirms. It goes beyond the obvious at every interaction (the WAOOAW factor) and reuses what is delivered before building anything new.
+
+**Architecture.** One shared bounded planner (the brain) chooses among the delivered skills, which remain governed capabilities with their contracts, tool declarations and guard rails; there is no base class and no rewrite of the 41 skills. Five thin layers sit above the skills: the domain pack, the planner, the goal model, the track composer and the expression and chase layer. A constitutional shell surrounds all of it and no agent can switch it off: Decision Space, Evidence First, Emergency Stop (C-001), honest limitation (C-049), non-exploitation (C-048), the credit guard, step and tool limits, and the untrusted-input rule. The customer surface is a conversation window plus an output window; the owner never sees skills, fields or jargon.
+
+**The ten conformance rules** (each is checkable; every story, and every later contract or pull request touching a customer touchpoint or a skill, shows how it meets each or states an exemption with a reason):
+
+| # | Rule |
+|---|---|
+| 1 | **Reuse first.** Cite the delivered capability, tool, component or policy reused; a new capability states why nothing delivered fits. |
+| 2 | **The agent decides.** No fixed form or step list where evidence could settle the next action; the planner or a declared capability chooses within limits. |
+| 3 | **Observe before asking.** Ask only what cannot be observed, with the reason, what it unlocks, how little effort, and a skip. |
+| 4 | **Speak the owner's language.** The vocabulary linter passes; domain words and the owner's language are used. |
+| 5 | **Simulate.** A goal or plan shows what changes if something changes; ranges with basis, never a single-number promise. |
+| 6 | **Act inside the Decision Space.** Approvals as designed; an explicit confirmation turn naming the exact item for anything irreversible, costly or customer-facing; trial has no external action. |
+| 7 | **Improve.** Every skill records its outcome to the ledger and treats owner edits as learning signals. |
+| 8 | **Two windows, one channel.** Outputs come from the vetted catalogue; no model-written code is rendered; no action buttons in the output window; everything the owner does is a conversation turn. |
+| 9 | **The WAOOAW factor.** Each touchpoint names its delight moment (noticing, remembering, foreseeing, showing ahead, protecting or celebrating), evidence-backed. |
+| 10 | **The constitutional shell holds.** Evidence First, claims check, injection control, step and credit limits, quiet hours, and the Emergency Stop are exercised by a test. |
+
+**How it is enforced for every later build** (requirements R041 to R046, delivered by story 0B before any feature story): a mandatory conformance section in the Work Contract template with a failing validator; a pull request gate (the AI-native ratchet) in CI; a conformance line in the pull request template bound to the exact head; executable fitness checks; a register of delivered capabilities that new work must cite; and the standard loaded by the institution-wide instructions and the relevant office cards. Changes to the process-control files this needs are Founder-reserved (FR-12) and are made on a branch that intentionally changes process controls.
+
 ## Inputs
 
 | Input | Status | Source |
@@ -107,7 +131,8 @@ A story may be split but not reordered ahead of what it needs.
 | Story | Content | Needs | Requirements |
 |---|---|---|---|
 | 0 | Specifications, decision records and the AI-native standard proposal (Founder approval gate before any `src/` file) | Founder review | WC220-R001 to WC220-R004 |
-| 1 | Public card, registration before trial, trial start and the budget field | Story 0 approved | WC220-R005 to WC220-R009 |
+| 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it | Story 0 approved; FR-12 | WC220-R041 to WC220-R046 |
+| 1 | Public card, registration before trial, trial start and the budget field | Story 0B | WC220-R005 to WC220-R009 |
 | 2 | Trial workspace: transformation, two windows, catalogue rendering, single channel, vocabulary linter, trial mode | Story 1 | WC220-R010 to WC220-R015 |
 | 3 | Planner, trial-safe tools, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, meters, delight | Story 2 | WC220-R016 to WC220-R025 |
 | 4 | Goal model, per-package ranges, goal ladder and composer, proposed plan, show-ahead previews | Story 3 | WC220-R026 to WC220-R030 |
@@ -158,6 +183,12 @@ A story may be split but not reordered ahead of what it needs.
 | WC220-R038 | Golden journeys replay the ten paths for each launch domain with hostile-page and contradictory-owner fixtures; the starting target is that 90 percent of golden journeys pass on five runs out of five, to be set on pilots | Journey paths |
 | WC220-R039 | Every stated range and the later real outcome are logged and a calibration report is produced, with no claim of calibration before pilots; measured unit costs replace the placeholder costs in the working papers | Known gaps; FR-9 |
 | WC220-R040 | A synthetic customer completes registration, trial start, conversation and output, the proposed plan, hire and the first locked goals in Docker and then on Demo, with the real verdicts read from the results file; no real customer and no real money | Journey J0 to J7 |
+| WC220-R041 | The Work Contract template gains a mandatory AI-Native Conformance section for any contract that touches a customer touchpoint or an agent skill, naming for each of the ten rules the requirement that meets it or an exemption with a reason, and the ledger validator fails such a contract without it | Baseline; D8; FR-12 |
+| WC220-R042 | A CI gate (the AI-native ratchet) fails a pull request when a skill operation declares a tool outside the allowed set, the AI-native coverage proxy falls below its recorded baseline, a customer-facing string fails the vocabulary linter, an output component outside the catalogue or with an action button is added, or a new skill lacks the observe, ledger and policy declarations it needs without a recorded exemption | Baseline; D8 |
+| WC220-R043 | The pull request template and its preparation script carry an AI-Native Conformance line bound to the exact head commit, set to PASS only when the ratchet and the conformance section pass | Baseline; D8; FR-12 |
+| WC220-R044 | The architecture fitness checks are executable and listed, each mapped to the test that enforces it: planner step limit, declared tools only, trial-safe denial, no model-written code rendered, no single-number promise, no unsourced claim, hostile-page refusal, quiet hours, the budget cap and a reuse citation | Baseline rule 10; Enterprise Architect card |
+| WC220-R045 | A machine-readable register lists the delivered capabilities (skills, tools, components, policies) with owner and use; a contract or pull request that adds a capability cites the entry it extends or states why none fits, and the engineering map is regenerated | Baseline rule 1 |
+| WC220-R046 | The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section, so every office applies it | Baseline; D8; FR-12 |
 
 ## Founder-Reserved Decisions
 
@@ -174,13 +205,15 @@ A story may be split but not reordered ahead of what it needs.
 | FR-9 | Pilot owners for calibration | Two or three per launch domain |
 | FR-10 | Abuse limits for open trials beyond one trial per identity | From the Founder's risk view |
 | FR-11 | Launch languages | English, Hindi, Marathi |
+| FR-12 | Changes to the process-control files that enforcement needs (the Work Contract template, the ledger validator, the pull request template and preparation script, the institution-wide instructions and the office cards) and the matching process-control revision | Approve, on a branch that intentionally changes process controls, reviewed file by file |
 
 ## Definition Of Done
 
 - Story 0 specifications and decision records approved by the Founder, then each story's requirements passed by their named tests in Docker at the head recorded in the pull request, with the ledger result set only from evidence.
+- Every story's pull request shows the AI-Native Conformance section with each of the ten rules met or exempted with a reason; from story 0B on, the ratchet passes.
 - Golden journeys and fixtures pass (R038); the synthetic customer completes the whole journey in Docker and then on Demo (R040); measured costs and the first calibration report exist (R039).
 - Author review bound to the exact head commit; the Founder reviews and merges; nothing is deployed, charged or sent to a real customer.
 
 ## Stop Conditions
 
-Stop and raise a blocker if: the Founder has not approved the story 0 specifications; any `src/` file would be written without its approved specification and header (C-059); a requirement needs a real customer, real money, provider activation or UAT or Production; a Founder-reserved decision blocks a requirement; a hostile-page fixture is not refused; any owner-facing output would state a single-number promise, an unsourced claim or an inflated range; the 200-rupee cap cannot be enforced; a trial could publish, send or spend; Docker validation cannot run; or the work would need an ADR, roadmap or Class 1 change the Founder has not made.
+Stop and raise a blocker if: the Founder has not approved the story 0 specifications; any `src/` file would be written without its approved specification and header (C-059); a requirement needs a real customer, real money, provider activation or UAT or Production; a Founder-reserved decision blocks a requirement; a hostile-page fixture is not refused; any owner-facing output would state a single-number promise, an unsourced claim or an inflated range; the 200-rupee cap cannot be enforced; a trial could publish, send or spend; Docker validation cannot run; or the work would need an ADR, roadmap or Class 1 change the Founder has not made; a story would ship a touchpoint that fails any of the ten conformance rules without a recorded exemption; or a process-control file would change without the Founder's approval (FR-12).
