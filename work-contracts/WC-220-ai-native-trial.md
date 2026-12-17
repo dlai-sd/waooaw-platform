@@ -30,12 +30,13 @@
 | D7 | Delegated by the Founder to the Chief Enterprise Architect: the core is one shared bounded planner with the delivered skills as governed capabilities (no base class); knowledge in a domain pack is never a constitutional claim; no new domain-expert role now; one channel of intent (the conversation), with the output window used for pointing. Items touching the Founder's own settings are listed under Founder-reserved decisions. |
 | D8 | The AI-Native Design Baseline below is binding on every story of this contract and, once the enforcement gates of story 0B land, on every later contract and pull request that touches a customer touchpoint or an agent skill. |
 
-### Interpretations for the Founder to confirm
+### Interpretations settled by evidence (the Founder may overrule)
 
-| # | Interpretation |
+| # | Interpretation and the evidence |
 |---|---|
-| I1 | "Goal settings on paid package" means goals are locked after payment, on the paid package. In trial DMA proposes a goal inside the plan, with honest ranges, so the customer can see what hiring would aim at; nothing locks in trial. |
-| I2 | "Start date of hire = payment date" means the subscription and the hire start on the day payment succeeds, and not on the trial start or trial end date. |
+| I1 | "Goal settings on paid package": goals are locked after payment; in trial DMA proposes a goal inside the plan with honest ranges. Evidence: ADR-059 C.4 defines the trial as advisory with no accepted contract, Decision Space or verified goal (`OperationalMandateResolver.cs`), and the workspace already has goal states NOT_SET, PROPOSED, PENDING_CONFIRMATION, CONFIRMED and REJECTED (`web/lib/agent-operation.ts`). Trial uses PROPOSED; payment enables CONFIRMED. |
+| I2 | "Start date of hire = payment date": the subscription and the hire start when payment is confirmed. Evidence: `convert_to_paid` takes the payment reference and activates the subscription only then. R033 records the payment provider's confirmation time as the hire start date, so a late conversion call does not move it. |
+| I3 | Process-control changes (FR-12) need no separate approval step: they follow the existing procedure (their own pull request, `verify_process_control.py --refresh` bumps the revision, the Founder reviews and merges), as WC-139, WC-154 and WC-212 did. |
 
 ## Authority And Scope
 
@@ -110,7 +111,7 @@ Shared-team voice ("I, we, us, our"), the owner's language and trade words, no s
 | 9 | **The WAOOAW factor.** Each touchpoint names its delight moment (noticing, remembering, foreseeing, showing ahead, protecting or celebrating), evidence-backed. |
 | 10 | **The constitutional shell holds.** Evidence First, claims check, injection control, step and credit limits, quiet hours, and the Emergency Stop are exercised by a test. |
 
-**How it is enforced for every later build** (requirements R041 to R046, delivered by story 0B before any feature story): a mandatory conformance section in the Work Contract template with a failing validator; a pull request gate (the AI-native ratchet) in CI; a conformance line in the pull request template bound to the exact head; executable fitness checks; a register of delivered capabilities that new work must cite; and the standard loaded by the institution-wide instructions and the relevant office cards. Changes to the process-control files this needs are Founder-reserved (FR-12) and are made on a branch that intentionally changes process controls.
+**How it is enforced for every later build** (requirements R041 to R046, delivered by story 0B before any feature story): a mandatory conformance section in the Work Contract template with a failing validator; a pull request gate (the AI-native ratchet) in CI; a conformance line in the pull request template bound to the exact head; executable fitness checks; a register of delivered capabilities that new work must cite; and the standard loaded by the institution-wide instructions and the relevant office cards. Changes to the process-control files this needs follow the existing procedure (FR-12): their own pull request, a revision bump by the refresh script, and the Founder's review and merge.
 
 ## Inputs
 
@@ -138,13 +139,15 @@ A story may be split but not reordered ahead of what it needs.
 | Story | Content | Needs | Requirements |
 |---|---|---|---|
 | 0 | Specifications, decision records and the AI-native standard proposal (Founder approval gate before any `src/` file) | Founder review | WC220-R001 to WC220-R004 |
-| 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it, with the two measures the gate needs (the vocabulary linter and the AI-native scorecard). If FR-12 is declined, R042, R044, R045 and the two measures proceed as repository tests and the process-control changes (R041, R043, R046) wait | Story 0 approved; FR-12 | WC220-R014, WC220-R037, WC220-R041 to WC220-R046 |
+| 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it, with the two measures the gate needs (the vocabulary linter and the AI-native scorecard). | Story 0 approved; the process-control pull request (FR-12) | WC220-R014, WC220-R037, WC220-R041 to WC220-R046 |
 | 1 | Public card, registration before trial, trial start, the budget field and the platform-wide trial spend ceiling | Story 0B | WC220-R005 to WC220-R009, WC220-R048 |
 | 2 | Trial workspace shell: transformation, two windows, catalogue rendering, single channel, trial mode, trial-safe tools and the generic-platform boundary | Story 1 | WC220-R010, WC220-R012, WC220-R013, WC220-R015, WC220-R017, WC220-R047 |
 | 3 | Planner, first observation and conversation, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, delight | Story 2 | WC220-R011, WC220-R016, WC220-R018 to WC220-R023, WC220-R025 |
 | 4 | Goal model, meters, per-package ranges, goal ladder and composer, proposed plan, show-ahead previews, the improvement loop | Story 3 | WC220-R024, WC220-R026 to WC220-R030, WC220-R049 |
 | 5 | Trial end, story, hire and payment date, goals locked after payment, retention | Story 4 | WC220-R031 to WC220-R035 |
 | 6 | Founder board, golden journeys, calibration log, acceptance | Stories 1 to 5 | WC220-R036, WC220-R038 to WC220-R040 |
+
+If the Founder declines the process-control pull request of story 0B, R042, R044, R045 and the two measures proceed as repository tests and the process-control changes (R041, R043, R046) wait.
 
 ## Canonical Requirement Index
 
@@ -182,7 +185,7 @@ A story may be split but not reordered ahead of what it needs.
 | WC220-R030 | Show-ahead previews of the first week (a calendar and two or three drafts) appear in the output window as previews only, are never published, are produced inside the trial budget and pass the claims and fit checks | Journey J4 |
 | WC220-R031 | Days left and the end date come from the billing owner's trial status; at expiry DMA stops new work, an alert says so, and a one-step way to hire is shown | Journey J5, J6 |
 | WC220-R032 | A "what we did together" story appears around day 10 and at the end of the trial: what DMA saw, prepared and would do next, all evidence-backed; there is no countdown pressure, hidden limit or dark pattern (C-048, C-049) | Journey J6 |
-| WC220-R033 | Hire uses the existing conversion to a paid subscription; the subscription starts on the payment date, recorded as the hire start date; any conversion price offer is disclosed exactly as the billing rule applies it | Journey J6; D4; FR-4 |
+| WC220-R033 | Hire uses the existing conversion to a paid subscription; the subscription starts on the payment date, and the payment provider's confirmation time is recorded as the hire start date so a late conversion call does not move it; any conversion price offer is disclosed exactly as the billing rule applies it | Journey J6; D4; I2; FR-4 |
 | WC220-R034 | After payment the owner confirms the proposed plan as the first locked goals in a confirmation turn, Operations opens, and DMA continues from the trial picture and previews without redoing the work or asking again what it was told | Journey J7; D4 |
 | WC220-R035 | When a trial ends without a hire, the picture and previews are kept for the retention period the Founder sets, the owner can return and hire later, and nothing is charged or committed in trial | Journey J8; FR-2 |
 | WC220-R036 | A Founder board shows acquisition cost per trial, spend by tranche, trial-to-hire conversion, cost per hire and payback, by domain and journey path; it shows no agency money, credentials or per-customer ad spend | D2 |
@@ -195,7 +198,7 @@ A story may be split but not reordered ahead of what it needs.
 | WC220-R043 | The pull request template and its preparation script carry an AI-Native Conformance line bound to the exact head commit, set to PASS only when the ratchet and the conformance section pass | Baseline; D8; FR-12 |
 | WC220-R044 | The architecture fitness checks are executable and listed in one manifest, each mapped to the test that enforces it (planner step limit, declared tools only, trial-safe denial, no model-written code rendered, no single-number promise, no unsourced claim, hostile-page refusal, quiet hours, the budget cap, a reuse citation and the generic-platform boundary); the manifest ships in story 0B and every later story adds the entries for what it builds | Baseline rule 10; Enterprise Architect card |
 | WC220-R045 | A machine-readable register lists the delivered capabilities (skills, tools, components, policies) with owner and use; a contract or pull request that adds a capability cites the entry it extends or states why none fits, and the engineering map is regenerated | Baseline rule 1 |
-| WC220-R046 | The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section, so every office applies it | Baseline; D8; FR-12 |
+| WC220-R046 | The institution-wide operating instructions and the office cards of the offices that author or implement customer-facing work load the compact AI-native standard section, so every office applies it, and the process-control manifest gains one required control naming the standard, the template and the validator | Baseline; D8; FR-12 |
 | WC220-R047 | No agent name, DMA-only endpoint, table or screen is added to the shared platform: the planner contract, output catalogue, track names, goal ladder and domain look are declared by the agent's manifest as data and drawn by shared code, and a declaration-only fixture agent renders the same two-window workspace with no change to the shared platform | Baseline architecture; ROADMAP section 10 |
 | WC220-R048 | A platform-wide daily trial spend ceiling set by the Founder, and a Founder pause switch, protect against a flood of trials; when the ceiling is reached new trials are queued with an honest message and never refused silently, and the ceiling and its use appear on the Founder board | Journey J1, J2; D2; FR-10 |
 | WC220-R049 | Every turn outcome and every owner edit to a preview is recorded in the improvement ledger and read by the next planner turn; the owner sees what DMA learned in plain words ("What I learned"), and a test shows an owner edit changing the next draft | Baseline rule 7; D6 |
@@ -215,7 +218,7 @@ A story may be split but not reordered ahead of what it needs.
 | FR-9 | Pilot owners for calibration | Two or three per launch domain |
 | FR-10 | Abuse limits for open trials beyond one trial per identity | From the Founder's risk view |
 | FR-11 | Launch languages | English, Hindi, Marathi |
-| FR-12 | Changes to the process-control files that enforcement needs (the Work Contract template, the ledger validator, the pull request template and preparation script, the institution-wide instructions and the office cards) and the matching process-control revision | Approve, on a branch that intentionally changes process controls, reviewed file by file |
+| FR-12 | Procedure, settled (I3): the process-control changes enforcement needs are made in their own pull request in story 0B and reviewed and merged by the Founder. The digest-bound files touched are the Work Contract template, the ledger validator, the pull request preparation script and the institution-wide instructions, plus one new required control for the standard in `validation/process-control.yaml`; the pull request template and the other office cards are not digest-bound. The revision is bumped by `scripts/verify_process_control.py --refresh` | No separate decision needed; the Founder may name a different route |
 | FR-13 | The conversion and payback thresholds at which the 200-rupee cap is kept, raised or lowered, and the number of trials after which the first review happens | Review after the first 50 trials; keep the cap while payback is three months or less |
 
 ## Definition Of Done
@@ -235,7 +238,7 @@ Author review by the authoring office of its own work (no other office was invok
 
 | # | Finding | Repair |
 |---|---|---|
-| F1 | "Goal settings on paid package" and "hire start date" were open to two readings | Interpretations I1 and I2 added for the Founder to confirm |
+| F1 | "Goal settings on paid package" and "hire start date" were open to two readings | Interpretations I1 and I2 settled by evidence from ADR-059 C.4, the goal states and `convert_to_paid`; I3 settles the process-control route |
 | F2 | The story order contradicted the requirements' own dependencies (12 conflicts, for example the card needed a linter two stories later) | Stories resequenced: 0B carries the linter and the scorecard; R011 moved to story 3, R024 to story 4, R015 with R017 in story 2; R010 uses a general look until the domain packs land |
 | F3 | The goal calculator had no home in the tool model | R026 makes it a deterministic declared tool, trial-safe (R017) |
 | F4 | The roadmap's rule that the shared platform names no agent and has no DMA-only endpoint, table or screen was not stated | R047, a stop condition and the architecture paragraph |
@@ -244,7 +247,7 @@ Author review by the authoring office of its own work (no other office was invok
 | F7 | Conformance rule 7 (Improve) had no requirement | R049 |
 | F8 | Conversation language was covered only for the card copy | R011 |
 | F9 | The 200-rupee cap had no decision rule for keeping, raising or lowering it | FR-13 |
-| F10 | No fallback if FR-12 is declined | Story 0B note: the repository-test parts proceed, the process-control parts wait |
+| F10 | No fallback if the process-control pull request is declined | Note under the story table: the repository-test parts proceed, the process-control parts wait |
 | F11 | R044 depended on later stories | The fitness manifest ships in 0B and each later story adds its entries |
 
 Simulation. (a) Mechanical, in the Docker runner: stories partition the requirements exactly once; every dependency points to the same or an earlier story; every reference to a requirement or Founder-reserved decision resolves; each of 16 clauses of the Founder objective maps to a requirement; each of journey steps J0 to J8 and each of the ten conformance rules has a requirement; every requirement has Docker, Demo or Founder evidence. Run 1 found 14 problems (12 ordering, 2 missing requirements); run 2 after the repairs passed with 49 requirements. (b) Tabletop scenarios walked through the requirements:

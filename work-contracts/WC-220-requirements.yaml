@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 3574dd56cf629a4c55f65b6c64626f2fc36e12415db96f7a0ddbf21b73088738
+contract_digest: 9d09bfdbfd31a204b6bcc785319d0d93fe9cbd7da2ded320abc6f893c24c7e15
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -327,7 +327,7 @@ requirements:
   residual_risk: What counts as pressure is partly a judgement; the Founder reviews the copy
 - requirement_id: WC220-R033
   source: WC-220 Canonical Requirement Index, R033 (Journey J6; D4; FR-4)
-  observable_outcome: Hire uses the existing conversion, the subscription starts on the payment date recorded as the hire start date, and any conversion price offer is disclosed exactly as the billing rule applies it
+  observable_outcome: Hire uses the existing conversion, the subscription starts on the payment date, the payment provider's confirmation time is recorded as the hire start date, and any conversion price offer is disclosed exactly as the billing rule applies it
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker Billing Engine and Business Platform tests
   test_path_or_plan: Billing tests that the subscription and hire start date equal the payment date and that the disclosed offer matches the computed rule, Docker
@@ -411,9 +411,9 @@ requirements:
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker pipeline tests
   test_path_or_plan: Validator tests over a contract with the section, a contract without it and a contract with an exemption lacking a reason, Docker
-  initial_state: Founder-reserved
-  dependencies: Story 0 approved; FR-12
-  completion_rule: The named tests pass at the recorded head on a branch that intentionally changes process controls, after the Founder approves FR-12
+  initial_state: new
+  dependencies: Story 0 approved; the process-control pull request (FR-12)
+  completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: Deciding which contracts touch a touchpoint needs a clear marker; an unmarked contract could slip through
 - requirement_id: WC220-R042
   source: WC-220 Canonical Requirement Index, R042 (Baseline; D8)
@@ -431,9 +431,9 @@ requirements:
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker pipeline tests
   test_path_or_plan: Preparation script tests that the line is bound to the 40-character head, that a failing ratchet blocks PASS and that a later commit invalidates it, Docker
-  initial_state: Founder-reserved
-  dependencies: R041, R042; FR-12
-  completion_rule: The named tests pass at the recorded head after the Founder approves FR-12
+  initial_state: new
+  dependencies: R041, R042; the process-control pull request (FR-12)
+  completion_rule: The named tests pass at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: The preparation script is a process-control source; its digest and the manifest revision change together
 - requirement_id: WC220-R044
   source: WC-220 Canonical Requirement Index, R044 (Baseline rule 10; Enterprise Architect card)
@@ -461,9 +461,9 @@ requirements:
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker pipeline tests
   test_path_or_plan: A test that each named office card and the operating instructions reference the standard section and that the referenced file exists, Docker
-  initial_state: Founder-reserved
-  dependencies: R001 approved; FR-12
-  completion_rule: The named test passes at the recorded head after the Founder approves FR-12
+  initial_state: new
+  dependencies: R001 approved; the process-control pull request (FR-12)
+  completion_rule: The named test passes at the recorded head in the process-control pull request, which the Founder reviews and merges
   residual_risk: Instruction files are process-control sources; their digests and the manifest revision change together
 - requirement_id: WC220-R047
   source: WC-220 Canonical Requirement Index, R047 (Baseline architecture; ROADMAP section 10)
