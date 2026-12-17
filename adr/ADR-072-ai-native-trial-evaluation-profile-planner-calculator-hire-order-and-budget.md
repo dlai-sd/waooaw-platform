@@ -1,9 +1,9 @@
 # ADR-072 — AI-Native Trial: Evaluation Profile, Shared Bounded Planner, Goal Calculator Tool, Output Schema, Hire Ordering And Trial Budget (WC-220; Amends ADR-059, ADR-062, ADR-066)
 
-**Status:** PROPOSED - Founder acceptance required  
+**Status:** ACCEPTED - Founder, 2026-12-17: budget and limit approved ("i approve it from budget perspective and limit. rest is with you"); the remaining design is delegated to the Chief Enterprise Architect, as recorded here  
 **Date:** 2026-12-17  
 **Authority:** C-031 (No significant architectural decision without an ADR — LAW); C-001 (human override); C-048 (non-exploitation); C-049 (honest limitation)  
-**Deciders:** Yogesh Khandge (Founder, acceptance pending), Chief Enterprise Architect (INST-004)  
+**Deciders:** Yogesh Khandge (Founder, accepted 2026-12-17 on budget and limit, remaining design delegated), Chief Enterprise Architect (INST-004)  
 **Work Contract:** WC-220 (R002, R050 and the Enterprise Architect requests ER-1, ER-2, ER-4, ER-5, ER-6 of the Chief Solution Architect's specification index); Founder decisions D1 to D8, FR-4, FR-14, FR-15 (accepted by the Founder on 2026-12-17)  
 **Amends:** ADR-059 section C (C.1 wording of "external effect", C.2, C.5; adds C.7 the trial evaluation profile; C.4 and C.6 are unchanged); ADR-062 section 4 (the closed catalogue of nine tools becomes a closed catalogue of ten); ADR-066 (additive: a platform-level trial budget window, and use of the relationship's `TRIAL` account for trial model and observation spend)  
 **Relates to:** ADR-034, ADR-043, ADR-052, ADR-065, ADR-070, ADR-071; C-090  
@@ -76,7 +76,23 @@ For a hire that carries `fromTrialId`: the goal stays `PROPOSED` until the **pos
 - **Hire start:** the payment provider's confirmation time is recorded as the hire start date (I2).
 - **FR-14:** the customer sees plain limits only; the disclosure carries the rupee field either way.
 
+### 7. Open items of the specification packs decided here (Chief Enterprise Architect, delegated)
+
+| Item | Decision |
+|---|---|
+| OI-2.1 output schema | Sibling schema `experience-output.v1` (decision 4) |
+| OI-3.1 order of approvals | This ADR is accepted first; it legalises trial reads and bounded model spend, so stories 2 and 3 may be authorized once the specifications are approved |
+| OI-3.3 injection screen | Rules first (a closed rule list over observed text); a model check is added only if the hostile-page fixtures show misses |
+| OI-4.4 trial profile | Decision 1 |
+| OI-5.3 calculator host | Tenth tool (decision 3) |
+| OI-6.2 and OI-6.6 hire | Decision 5: the goal stays `PROPOSED` for a trial-originated hire; a new relationship linked by `fromTrialId` with carry-over by reference |
+| OI-8.3 conformance cut-over | The conformance check applies to the first Work Contract created after the control lands, and to any earlier contract that declares the marker |
+| OI-8.6 the standard | `standards/AI-NATIVE-STANDARD.md`, with measurement v1 as the declared-tool proxy of its section 3 |
+
+Items that remain with the Founder: FR-1, FR-2, FR-3, FR-5 to FR-11 and FR-13 of WC-220.
+
 ## Alternatives Considered
+
 
 | Alternative | Decision |
 |---|---|
@@ -100,4 +116,4 @@ For a hire that carries `fromTrialId`: the goal stays `PROPOSED` until the **pos
 
 ## Tests And Gates
 
-Specified in the build packs: tool denial for every tool outside the set (pack 4 T4-01 to T4-05); reservation routing and cap (T4-06 to T4-11); planner step limit, declared tools, hostile-page refusal and replay (pack 3); calculator range, monotonic, evidence classes (pack 5 T5-01 to T5-06); renderer refusal of undeclared components and the fixture agent (pack 2); hire ordering and payment time (pack 6 T6-04 to T6-09). Founder acceptance of this ADR is a gate before any `src/` file of WC-220 stories 2 to 5.
+Specified in the build packs: tool denial for every tool outside the set (pack 4 T4-01 to T4-05); reservation routing and cap (T4-06 to T4-11); planner step limit, declared tools, hostile-page refusal and replay (pack 3); calculator range, monotonic, evidence classes (pack 5 T5-01 to T5-06); renderer refusal of undeclared components and the fixture agent (pack 2); hire ordering and payment time (pack 6 T6-04 to T6-09). The acceptance of this ADR (2026-12-17) and the Founder's approval of the specifications (WC220-R004) are gates before any `src/` file of WC-220 stories 2 to 5; implementation also needs the Founder's current-session authorization.

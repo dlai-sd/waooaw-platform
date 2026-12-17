@@ -3,7 +3,7 @@
 **Owner:** Enterprise Architect  
 **Authority:** Founder decisions D6 and D8 of WC-220, 2026-12-17; ADR-072 (proposed)  
 **Basis:** C-001, C-031, C-048, C-049, C-059, C-063; AI Resource Governance (standards/AI-RESOURCE-GOVERNANCE.md)  
-**Status:** PROPOSED - takes effect only when the Founder approves it (WC220-R001). Enforcement changes to process-control files follow their own pull request (WC220-R041, R043, R046)  
+**Status:** ACCEPTED under the Founder's delegation (2026-12-17: "rest is with you", given with the approval of ADR-072). The standard takes effect for the institution only through the process-control pull request of WC-220 story 0B (R041, R043, R046), which the Founder reviews and merges  
 **Applies to:** Every agent, every skill, and every customer touchpoint; every Work Contract and pull request that touches one
 
 ## 1. Definition

@@ -137,6 +137,8 @@ R046: pack 8. R039: packs 5 and 7. A mechanical check (review notes, section 8) 
 
 ### 7.2 Requests to the Enterprise Architect (no ADR is created here)
 
+**Status (2026-12-17):** all six requests are decided. ER-1, ER-2, ER-4, ER-5 and ER-6 by `adr/ADR-072-ai-native-trial-evaluation-profile-planner-calculator-hire-order-and-budget.md` (accepted by the Founder on budget and limit, the remaining design delegated to the Enterprise Architect); ER-3 by `standards/AI-NATIVE-STANDARD.md`. The Enterprise Architect's own open items (OI-2.1, 3.1, 3.3, 4.4, 5.3, 6.2, 6.6, 8.3, 8.6) are decided in section 7 of the ADR. Enterprise Architect alignment review of these specifications (2026-12-17): all 34 example blocks parse; the 6 cited paths that do not exist yet are files the build creates; the decisions of ADR-072 are the ones the specifications recommended. The specifications stay "draft for Founder approval" (R004) until the Founder approves them.
+
 | # | Request | Why it blocks | Recommendation |
 |---|---|---|---|
 | ER-1 | A decision record for the **trial evaluation profile** (R050): amend ADR-059 C.2, C.5 and C.6 and the `TrialDemonstrationService` rule so a `TRIAL_ADVISORY` relationship may run the evaluation planner with trial-safe read tools and bounded model spend, with the public-observation notice replacing per-skill acceptance for the evaluation set | Stories 2 and 3 cannot start; today's ADR forbids a tool and a paid call in trial | Approve with the safeguards in packs 3 and 4 (no external action, fail closed, bounded lot) |
