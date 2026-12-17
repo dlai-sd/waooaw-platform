@@ -20,7 +20,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ```
 Version:              v1.45.0 — state as of 2026-12-11: WC-219 delivered (PR #726 merged as 2704dfaa57)
 Epoch:                1 — Foundation
-Constitutional Claims: 97 ratified (gaps at C-087/C-092/C-093) | ADRs: 71
+Constitutional Claims: 97 ratified (gaps at C-087/C-092/C-093) | ADRs: 72
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
 Internal Agents:      5 — Platform IT Expert (16 active + 1 proposed skill, §2.4 Pipeline-First Rule) · Steward Assistant · Self-Improvement Analyst ·
                           Platform Operations · RepoNav (AVD-001 v1.0 RATIFIED — INST-014)
