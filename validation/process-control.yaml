@@ -1,6 +1,6 @@
 schema: waooaw.process-control/v2
-revision: 19
-version: r019-5648633226cb
+revision: 20
+version: r020-d8fe6774ffc8
 authoritative_ref: origin/main
 bootstrap_first: constitution/BOOTSTRAP.md
 source_digests:
@@ -12,7 +12,7 @@ source_digests:
   scripts/derive_platform_state.py: 68702e557c42cca9f9b25e6a771b4236c853f21a9697cd5ab7a5042d7dd34a62
   scripts/prepare_pr_body.py: 94bb86b4fb46eb30031683d81d58670d4c3121844b6036fdb2a65885e39502fa
   scripts/run_platform_state_refresh.sh: f6b5a395d2074b16e90da004a8b9a494cff2bb70139245f724dc226aefbdeb1f
-  scripts/sync_platform_state.py: f9120b2edb00f82be87eb40454b1160f1cc6fa8d25c1ca66f4a0e2e8b803351f
+  scripts/sync_platform_state.py: efd452bd1824c599447c77e6a11ef650192e526245ef8fd5ef8e0e9db52ab1e9
   scripts/validate_requirement_ledger.py: ff398b112b0b0c2a5875307b570ca79c342ece09bc903472d956c92cba44d010
   scripts/verify_process_control.py: e34bb4fe85463bba6bd25e5bcb333c5777232befe0c2e115a863bcaef6a881da
   standards/AI-RESOURCE-GOVERNANCE.md: a9068a21b567ffa02cc822e5f18144059a38c6dedf4ee6af5beb4c45637512ef
