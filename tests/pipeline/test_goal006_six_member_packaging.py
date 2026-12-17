@@ -194,9 +194,10 @@ def test_release_images_pin_fixed_security_dependencies() -> None:
     web_package = (REPO_ROOT / "web/package.json").read_text(encoding="utf-8")
 
     assert (
-        "golang:1.26.11-alpine@sha256:f496f8c537ed506626ee1a6913afb32c45068a48697163c088f604cc775a0c38"
+        "golang:1.26.12-alpine@sha256:d34389256c71ba781b9caf896befc399bc5327885fe91de8d3edf449a6c04b2c"
         in constitutional_engine
     )
+    assert "ARG GOLANG_X_NET_VERSION=v0.64.0" in constitutional_engine
     assert "GRPC_GO_VERSION=v1.83.2" in constitutional_engine
     assert "ARG GO_JOSE_VERSION=v4.1.6" in constitutional_engine
     jose_pin = 'go get "github.com/go-jose/go-jose/v4@${GO_JOSE_VERSION}"'
