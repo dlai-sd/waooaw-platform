@@ -172,6 +172,8 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
     return () => {
       token.cancelled = true;
     };
+    // The run is keyed on the turn sequence alone: the copy and the live read are taken once, at the start of that turn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live?.seq]);
 
   // After the run has read the previous pieces, the current ones become the previous ones.
