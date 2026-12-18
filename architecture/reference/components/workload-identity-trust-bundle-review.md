@@ -10,7 +10,7 @@ The `wid-trust-bundle` is the staff directory and rule book every service reads.
 
 ## 2. What we measured
 
-Sizes are built from the repository's own issuer test fixture. The real Demo secret could not be read (no Azure login in this session), so these are estimates: the Demo vault holds five per-service bundles, and the second table builds the bundle for those five services.
+**Real Demo value (read by the Founder from the vault screen, 2026-12-18): 23,057 characters, which is 23,057 bytes, leaving 2,543 bytes under the 25,600 cap.** The vault is private-only, so the Codespace cannot read it (an attempt with the Founder's login was refused with "Public network access is disabled"). The tables below are built from the repository's own issuer test fixture; the Demo vault holds five per-service bundles, and the second table builds the bundle for those five services. The fixture estimate for `main` (23,050) matched the real value to within 7 bytes.
 
 | What | Size |
 |---|---|
@@ -26,7 +26,8 @@ Sizes are built from the repository's own issuer test fixture. The real Demo sec
 | Spare room under 25,600 | 2,550 | 1,869 |
 
 Findings:
-- Repository rule (WC-172 B10): keep 4 KiB free. `main` already had less than that for five services; the 4 KiB test uses the 4-service fixture, which is why it passed there.
+- Repository rule (WC-172 B10): keep 4 KiB free. Real Demo already has less than that (2,543 bytes free); the 4 KiB test uses the 4-service fixture, which is why it passed on `main`. The rule is already breached in the real environment, and this review treats that as the underlying issue.
+- With the WC-220 grants the real bundle would be about 23,740 bytes, leaving about 1,860 free. The deployment would still pass.
 - Each renewal added about 0.9 KB in the test (six renewals in 48 hours added about 5.5 KB), for 4 or for 5 services. What accumulates, and for how long, was not traced; the retention window should be checked against the issuer settings, because the real steady-state size depends on it.
 - WC-220 adds ten grants, about 0.7 to 1.1 KB. Adding a sixth service would add about 1.5 KB. Either one more service or roughly 25 more grants takes the estimate to the cap.
 
@@ -70,6 +71,7 @@ The 29 grant names that appear in no code are mostly names that live only in API
 
 ## 8. Verification limits
 
-- No Azure login was available, so the real Demo secret size is not measured. One read-only check of the secret's byte length would confirm the estimate.
-- Sizes use the repository fixture, not production traffic or certificates.
+- The real Demo size is a single reading (23,057 bytes). Its history was not read; the Key Vault version list shows 25 versions since 2026-11-24, issued irregularly, so the growth rate over time is not established.
+- The WC-220 figure (about 23,740) is the fixture's difference added to the real value, not a measurement.
+- Sizes in the tables use the repository fixture, not production certificates.
 - Whether the shared bundle's certificates are all needed by readers other than the per-service secrets was not traced.
