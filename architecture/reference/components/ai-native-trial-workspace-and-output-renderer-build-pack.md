@@ -123,14 +123,14 @@ client that did not negotiate `outputs=` receives the `fallback` blocks instead.
     "philosophyLine": { "text": "Painless, honest dentistry.", "status": "PROVISIONAL" },
     "groups": [
       { "groupId": "WORKING", "labelKey": "picture.working", "items": [
-        { "itemId": "i1", "text": "62 patients have reviewed you and many say 'painless'.", "evidenceRef": "obs_g1" } ] },
+        { "itemId": "i1", "text": "62 patients have reviewed us and many say 'painless'.", "evidenceRef": "obs_g1" } ] },
       { "groupId": "HOLDING_BACK", "labelKey": "picture.holding_back", "items": [] },
       { "groupId": "CAN_GRAB", "labelKey": "picture.can_grab", "items": [] },
       { "groupId": "WATCH", "labelKey": "picture.watch", "items": [] }
     ]
   },
   "sources": [ { "label": "Google reviews", "asOf": "2026-12-17", "evidenceRef": "obs_g1" } ],
-  "whyFits": { "text": "It uses the word your patients use.", "fit": "FITS" },
+  "whyFits": { "text": "It uses the word our patients use.", "fit": "FITS" },
   "pointTargets": [ { "targetId": "i1", "label": "the review count" } ],
   "fallback": [ { "type": "TEXT", "data": { "text": "I found 62 reviews; many say 'painless'. Ask me what else I see." } } ]
 }
@@ -177,7 +177,7 @@ a second agent declares its own labels over the same kinds or declares a `DOMAIN
 | 13 | `LEARNED` | What I learned | `lessons[]{text,evidenceRef,from}` | new (reads the improvement ledger, R049) |
 
 Kinds 8 and 9 are declared but have no trial content (no spend, no publishing); in trial they render only as the
-"in your plan from the first month" explanation, never with a figure the owner could take as a promise. A **moment layer**
+"in our plan from the first month" explanation, never with a figure the owner could take as a promise. A **moment layer**
 (celebration or noticing, R025) is an optional overlay (`moment{kind,evidenceRefs}`) that any component can carry; the renderer
 draws it only when `evidenceRefs` resolve.
 

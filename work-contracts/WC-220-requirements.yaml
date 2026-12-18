@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: dc3a73cae6caee84ac8ecad956d27d01018dbd15c60a7d568852fdaebc2d953a
+contract_digest: 7dd88e54ab7f64276f790eb9ecefe4a0214442ff98cf587ed9bceea12e5f2a1f
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -67,7 +67,7 @@ requirements:
   residual_risk: Translations need native review
 - requirement_id: WC220-R007
   source: WC-220 Canonical Requirement Index, R007 (Journey J1; D5)
-  observable_outcome: A signed-out visitor pressing Start your free trial is routed through registration and returned to the card with the start offered; no trial exists before registration completes
+  observable_outcome: A signed-out visitor pressing Start our free trial is routed through registration and returned to the card with the start offered; no trial exists before registration completes
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker web and Business Platform tests
   test_path_or_plan: Web flow test and Business Platform test that a trial start without a completed registration is refused, Docker

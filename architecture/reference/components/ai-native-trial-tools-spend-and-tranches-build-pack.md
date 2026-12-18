@@ -194,7 +194,7 @@ released amount never exceeds `capPaise`. A silent owner therefore releases only
 
 ### 6.7 At the cap (R018)
 
-When the cap or the released tranche is reached: the planner stops costed steps, says plainly "I am still learning about your
+When the cap or the released tranche is reached: the planner stops costed steps, says plainly "I am still learning about our
 business and I have used what a trial allows; here is what I have found so far", keeps `OBSERVE` on already cached data, and offers
 the way to hire. **It never lowers quality silently**: no cheaper model is substituted without saying so, and no output is quietly
 degraded; an output that cannot be completed shows what is missing. The turn record carries `stop.reason = "BUDGET_SPENT"`.

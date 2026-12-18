@@ -231,7 +231,7 @@ agent can observe and advise (`watchingNeeds` available) but not act; **Off** ot
 after hire, from `component_units.py`. What is outside the plan is said **once**, never repeated as an upsell loop (C-049, C-048); the
 record `saidOnce` is kept as a fact so the planner does not repeat it. `AD_BOOST` is `UNAVAILABLE` in `experience-components.v1.json`,
 so any track needing it is `WATCHING` at best. **Unit exhausted or entitlement unavailable:** if the entitlement read fails the
-composer returns every track `WATCHING` with the honest line "I cannot see what your package includes right now" and never claims
+composer returns every track `WATCHING` with the honest line "I cannot see what our package includes right now" and never claims
 `ACTING` (fail closed). The monthly re-check after hire is a scheduler job (pack 6). The composer never changes prices or packages.
 
 ### 6.9 "Our 90 days" and nothing locks in trial (R029)

@@ -107,7 +107,7 @@ in pack 6, `TRIAL_ENDING` in pack 6, `NEW_NO_PRESENCE` in pack 5 (the composer p
 
 ### 6.2 Registration gate and return to the card (R007)
 
-1. A signed-out visitor presses "Start your free trial". The web creates an acquisition intent (`POST api/v1/acquisition/intents`,
+1. A signed-out visitor presses "Start our free trial". The web creates an acquisition intent (`POST api/v1/acquisition/intents`,
    `Idempotency-Key` = a client UUID kept in the session) with `intent: "TRIAL"` and the disclosure revision and terms version it
    saw. This works before registration by design.
 2. The web routes to the existing register flow with `?professional=<slug>&resume=<intentId>`.

@@ -106,7 +106,7 @@ with source and date), what it prepared (previews, the plan), and what it would 
 `evidenceRef` or the line is refused (Evidence First). The composer words it in the shared-team voice and the vocabulary linter
 runs. **No dark patterns (C-048, C-049):** a data file `pressure-patterns.v1.json` lists banned patterns (countdowns, scarcity or
 urgency words such as "only", "last chance", "hurry", loss framing, invented social proof, hidden or buried limits, pre-ticked
-upsells); a test runs the story, the end alert and the hire step through it. Limits are stated plainly ("in your first month I would
+upsells); a test runs the story, the end alert and the hire step through it. Limits are stated plainly ("in our first month I would
 act on A and watch B"). The Founder reviews the copy (ledger test plan R032).
 
 ```json
@@ -115,10 +115,10 @@ act on A and watch B"). The Founder reviews the copy (ledger test plan R032).
   "state": "WAITING_ON_YOU",
   "data": {
     "lines": [
-      { "text": "I read 62 reviews and found that patients praise how painless you are.", "evidenceRef": "obs_g1" },
-      { "text": "I prepared your first week: a calendar and three posts you can read.", "evidenceRef": "out_01J8Z3K9" }
+      { "text": "I read 62 reviews and found that patients praise how painless we are.", "evidenceRef": "obs_g1" },
+      { "text": "I prepared our first week: a calendar and three posts we can read.", "evidenceRef": "out_01J8Z3K9" }
     ],
-    "next": [ { "text": "In your first month I would start with getting you found and watch the rest." } ]
+    "next": [ { "text": "In our first month I would start with getting us found and watch the rest." } ]
   },
   "sources": [ { "label": "Google reviews", "asOf": "2026-12-17", "evidenceRef": "obs_g1" } ]
 }
