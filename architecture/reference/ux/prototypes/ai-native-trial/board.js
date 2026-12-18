@@ -84,7 +84,7 @@ const CIC = {
   src: '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>'
 };
 const FST = {
-  confirmed: ['Confirmed', 'ok'], seen: ['I saw this · tell me if wrong', 'seen'], told: ['We told me · I am checking', 'told'], check: ['Please check', 'chk'],
+  confirmed: ['Confirmed', 'ok'], seen: ['I saw this · tell me if wrong', 'seen'], told: ['Told by us · I am checking', 'told'], check: ['Please check', 'chk'],
   asking: ['Waiting on us', 'ask'], missing: ['Not shared · optional', 'opt'], wait: ['Not looked at yet', 'wt']
 };
 /* Categories are declared as data, per agent and domain pack: a salon, a restaurant or a CA firm brings its own list and labels. */
@@ -98,14 +98,14 @@ function makeCats(note, read) {
       { id: 'where', l: 'Where we are', v: v(n.where, ''), st: st(n.where, n.where ? 'confirmed' : 'asking'), src: read && n.where ? 'Matches the Google map pin' : 'Our note', basic: 'where' },
       { id: 'serv', l: 'What we offer', v: read ? 'General dentistry, braces, implants' : '', st: read ? 'seen' : 'wait', src: 'Our website · today' }] },
     { id: 'cus', name: 'Our customers', ic: 'cus', facts: [
-      { id: 'who', l: 'Who they are', v: v(n.who, ''), st: st(n.who, n.who ? 'asking' : 'asking'), src: 'Our note · only we can confirm this', basic: 'who' },
+      { id: 'who', l: 'Who they are', v: v(n.who, ''), st: st(n.who, n.who ? 'asking' : 'asking'), src: 'Our note · for us to confirm', basic: 'who' },
       { id: 'why', l: 'Why they come', v: read ? 'Check-ups, braces and family visits' : '', st: read ? 'seen' : 'wait', src: 'What patients say in reviews' },
       { id: 'lang', l: 'Language they use', v: read ? (/marathi/i.test(n.who || '') ? 'Marathi and English' : 'English') : '', st: read ? 'seen' : 'wait', src: 'Reviews and our posts' }] },
     { id: 'cmp', name: 'Competitors', ic: 'cmp', facts: [
       { id: 'rival', l: 'A clinic we admire', v: v(n.rival && n.rival !== 'mentioned' ? n.rival : '', ''), st: st(n.rival, n.rival ? 'seen' : 'missing'), src: 'Our note' },
       { id: 'near', l: 'Others patients also look at', v: read ? '3 nearby clinics found' : '', st: read ? 'seen' : 'wait', src: 'Google search · today' }] },
     { id: 'web', name: 'Where we are online', ic: 'web', facts: [
-      { id: 'ig', l: 'Instagram', v: v(n.handle, ''), st: read ? (n.handle ? 'asking' : 'missing') : (n.handle ? 'told' : 'wait'), src: read && n.handle ? 'Found it · only we can confirm it is ours' : 'Our note', basic: 'ig' },
+      { id: 'ig', l: 'Instagram', v: v(n.handle, ''), st: read ? (n.handle ? 'asking' : 'missing') : (n.handle ? 'told' : 'wait'), src: read && n.handle ? 'Found it · for us to confirm it is ours' : 'Our note', basic: 'ig' },
       { id: 'fb', l: 'Facebook', v: read ? 'Page found, last post 14 days ago' : '', st: read ? 'seen' : (/facebook/i.test(n.social || '') ? 'told' : 'wait'), src: 'Facebook · today' },
       { id: 'yt', l: 'YouTube', v: /youtube/i.test(n.social || '') ? 'Mentioned, channel not found yet' : '', st: read ? (/youtube/i.test(n.social || '') ? 'asking' : 'missing') : 'wait', src: 'Our note' },
       { id: 'google', l: 'Google page', v: read ? '4.6★ from 62 reviews' : (n.google ? 'mentioned' : ''), st: read ? (/about (\d+) reviews/i.test(n.__raw || '') && !/62/.test(n.__raw || '') ? 'check' : 'seen') : 'wait', src: 'Google page · today' },
@@ -116,8 +116,8 @@ function makeCats(note, read) {
       { id: 'praise', l: 'What patients praise', v: read ? '"Painless", "friendly", "clear about cost"' : '', st: read ? 'seen' : 'wait', src: 'Google reviews · today' },
       { id: 'claims', l: 'What we never claim', v: read ? 'Cures and guarantees' : '', st: read ? 'seen' : 'wait', src: 'Dental domain pack' }] },
     { id: 'fin', name: 'Money and visits', ic: 'fin', opt: true, facts: [
-      { id: 'fee', l: 'A first visit costs', v: '', st: read ? 'missing' : 'wait', src: 'Only we know this' },
-      { id: 'rep', l: 'How often patients return', v: '', st: read ? 'missing' : 'wait', src: 'Only we know this' }] },
+      { id: 'fee', l: 'A first visit costs', v: '', st: read ? 'missing' : 'wait', src: 'Ours to share' },
+      { id: 'rep', l: 'How often patients return', v: '', st: read ? 'missing' : 'wait', src: 'Ours to share' }] },
     { id: 'src', name: 'Sources and measuring', ic: 'src', opt: true, facts: [
       { id: 'conn', l: 'Read-only connections', v: '', st: read ? 'missing' : 'wait', src: 'Optional · never required' },
       { id: 'trk', l: 'Where results are tracked', v: read ? 'Nothing found on our website' : '', st: read ? 'seen' : 'wait', src: 'Our website · today' }] }
@@ -288,7 +288,7 @@ function pzSvg() {
   cells.forEach((x) => {
     const { f, cat } = x, kk = pzKind(f), hue = pzHue(cat, x.ci), ox = X(x.c), oy = Y(x.r), fr = fresh[f.id], area = x.w * x.h;
     const loose = kk === 'seen' || kk === 'told' || kk === 'chk', ang = loose ? ((pzHash(f.id) - 0.5) * 3).toFixed(2) : 0, sc = loose ? 0.95 : kk === 'ask' ? 0.97 : 1, dl = fr ? fr.i * 0.16 : 0;
-    const val = f.v ? esc(f.v) : `<em>${kk === 'opt' ? 'not shared yet' : kk === 'ask' ? 'only we can tell me' : kk === 'wt' ? (noteSent ? '·' : '') : 'not found yet'}</em>`;
+    const val = f.v ? esc(f.v) : `<em>${kk === 'opt' ? 'not shared yet' : kk === 'ask' ? 'waiting for our answer' : kk === 'wt' ? (noteSent ? '·' : '') : 'not found yet'}</em>`;
     const fromRight = kk === 'told', fx = fromRight ? 520 + pzHash(f.id + 'x') * 140 : (pzHash(f.id + 'x') - 0.5) * 320, fy = fromRight ? 60 + (pzHash(f.id + 'y') - 0.5) * 260 : -(vh * 0.7);
     const cls = `pt pc ${kk}${rel.has(f.id) ? ' found' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
     const stat = pzSel === f.id ? 'I am listening' : rel.has(f.id) ? 'I found this · is it right?' : PZ_SHORT[kk];
@@ -502,7 +502,7 @@ function askNext() {
   const f = allFacts();
   if (F('google').st === 'check' && !skipped.has('rev')) { askKey = 'rev'; focusFact('google'); setCtx('checking our Google reviews'); return addAgent('One thing to check. Our note says about 80 Google reviews, but the Google page shows <b>62</b>.<br><span class="why">Why I ask: I use these numbers in our plan, so I want them right. Which should I use?</span>', [['Use Google\'s 62', 'rev-g'], ['Keep 80, there are more elsewhere', 'rev-n'], ['Later', 'later', 1]]); }
   if (F('ig').st === 'asking' && !skipped.has('ig')) { askKey = 'ig'; focusFact('ig'); setCtx('our Instagram account'); return addAgent(`${esc(note.handle || '@mehtadental')} looks like our Instagram. Is it ours?<br><span class="why">Why I ask: I only work with accounts we confirm, and it moves our level most.</span>`, [['Yes, it\'s ours', 'ig-y'], ['Not ours', 'ig-n'], ['Later', 'later', 1]]); }
-  if (F('who').st === 'asking' && !skipped.has('who')) { askKey = 'who'; focusFact('who'); setCtx('our customers'); return addAgent(`${F('who').v ? `From our note, our customers are <b>${esc(F('who').v)}</b>. Is that right?` : 'Who are our customers mostly?'}<br><span class="why">Why I ask: only we can confirm this, and it decides which nearby clinics I compare us with.</span>`, [['Yes, that is right', 'who-y'], ['Families nearby', 'who-y'], ['Working adults', 'who-y'], ['Not sure', 'later', 1]]); }
+  if (F('who').st === 'asking' && !skipped.has('who')) { askKey = 'who'; focusFact('who'); setCtx('our customers'); return addAgent(`${F('who').v ? `From our note, our customers are <b>${esc(F('who').v)}</b>. Is that right?` : 'Who are our customers mostly?'}<br><span class="why">Why I ask: this is ours to confirm, and it decides which nearby clinics I compare us with.</span>`, [['Yes, that is right', 'who-y'], ['Families nearby', 'who-y'], ['Working adults', 'who-y'], ['Not sure', 'later', 1]]); }
   if (!feeAsked) { feeAsked = true; askKey = 'fee'; focusFact('fee'); setCtx('our first-visit fee'); return addAgent('Optional: what do we usually charge for a first visit?<br><span class="why">Why I ask: it narrows how I can estimate our results. We can skip it and add it later.</span>', [['₹500 or less', 'fee'], ['₹500 to ₹1,000', 'fee'], ['More than ₹1,000', 'fee'], ['Skip', 'later', 1]]); }
   if (basicsDone() < 5) { setCtx('what is still open'); return addAgent(`Still open before we can approve: ${[['name', 'our name'], ['kind', 'our kind of business'], ['where', 'our location'], ['who', 'our customers'], ['ig', 'our Instagram']].filter(([k]) => F(k).st !== 'confirmed').map((x) => x[1]).join(', ')}. Tell me whenever we are ready, or point at it.`, [['Ask me now', 'again']]); }
   askApproval();
@@ -543,7 +543,7 @@ function startReading(text, cut) {
   renderAll(); $('dr').placeholder = 'Tell me what to look at, or ask me why'; $('dr').rows = 1; setCtx('reading our public pages'); startReadTicks();
   setTimeout(() => addAgent('Thank you, Dr Mehta, this is a great start. I am reading our public pages now. It takes a few seconds.'), 500);
   setTimeout(() => { read = true; cats = makeCats(note, true); renderAll();
-    addAgent(`From our note I picked up ${got.length ? got.join(', ') : 'very little, which is fine'}. ${miss.length ? `Not in our note: ${miss.join(', ')}. I looked for those on public pages. ` : ''}I checked what we told you against what is public, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`);
+    addAgent(`From our note I picked up ${got.length ? got.join(', ') : 'very little, which is fine'}. ${miss.length ? `Not in our note: ${miss.join(', ')}. I looked for those on public pages. ` : ''}I checked what we shared against what is public, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`);
     setTimeout(askNext, 900); }, 5600);
 }
 function send(text) {
@@ -553,7 +553,7 @@ function send(text) {
   if (tab === 'G' && !goalsOk) { const gs = parseGoals(body); if (gs.length) { addMe(body); goals = gs; $('dr').value = ''; autosize(); renderAll(); setTimeout(() => addAgent(`Thank you. I turned that into <b>${gs.length === 1 ? 'a goal' : gs.length + ' goals'}</b> on the left, with how likely each looks from what I can see outside, and what each needs from us. Nothing is locked yet. ${gs.some((g) => g.kind === 'enq' && g.target / g.base > 2) ? 'The enquiries target is a stretch from where we are, so I would suggest reaching it in two steps. ' : ''}Shall we <b>confirm these goals</b>?`, [['Yes, confirm', 'goal-y'], ['Let me change something', 'goal-n']]), 600); setCtx('confirming our goals'); return; } }
   if (text && tab === 'I' && noteSent && read && indMode === 'puzzle' && !pzThink) { const id = pointing && pzSel ? pzSel : pzMatch(body); if (id) return pzAnswer(body, id); }
   addMe(body, pointing); const had = pointing; setPointing(null); $('dr').value = ''; autosize();
-  setTimeout(() => addAgent(had ? 'I saw this on a public page today, and I can show you exactly where. If it looks wrong to you, tell me and I will correct it.' : (tab === 'I' && indMode === 'puzzle' ? 'Thank you. I am not sure which piece this belongs to. Point at it and send again, and I will fit it in.' : 'Thank you. I will take that into account and show what changes on the left.')), 600);
+  setTimeout(() => addAgent(had ? 'I saw this on a public page today, and I can show exactly where. If it looks wrong, tell me and I will correct it.' : (tab === 'I' && indMode === 'puzzle' ? 'Thank you. I am not sure which piece this belongs to. Point at it and send again, and I will fit it in.' : 'Thank you. I will take that into account and show what changes on the left.')), 600);
 }
 
 /* ---- Pointing ---- */
@@ -594,7 +594,7 @@ function setScenario(s) {
   renderAll();
   if (s === 'S') { addAgent('Hello Dr Mehta! I am so excited to start this with you, and thank you for giving me the chance. I am confident that in our next 14 days I can show where we stand online and what would help us most. I will always say honestly where I am still learning, and I will never post, spend or act on our accounts during the trial.');
     addAgent('To begin, click the box on the left, or just write to me below in a few lines. Voice is fine too, in Marathi, Hindi or English.'); setCtx('our first hello'); }
-  else if (s === 'I') { addAgent(`Thank you, Dr Mehta. I read our public pages, checked what we told you against them, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`); askNext(); }
+  else if (s === 'I') { addAgent(`Thank you, Dr Mehta. I read our public pages, checked what we shared against them, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`); askNext(); }
   else if (s === 'IR') { addAgent('All 5 basics are confirmed, and what we told each other has been checked.'); askApproval(); }
   else if (s === 'G') { addAgent('Our induction is approved. Thank you!'); goalAsk(); }
   else if (s === 'G2') { addAgent('Thank you. I turned that into <b>2 goals</b> on the left, with how likely each looks and what each needs from us. Nothing is locked yet. The enquiries target is a stretch from where we are, so I would suggest reaching it in two steps. Shall we <b>confirm these goals</b>?', [['Yes, confirm', 'goal-y'], ['Let me change something', 'goal-n']]); setCtx('confirming our goals'); }
