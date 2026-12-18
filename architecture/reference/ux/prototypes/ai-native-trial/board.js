@@ -369,17 +369,17 @@ const PZ_MATCH = [['fee', /₹|\brs\.?\b|rupee|charge|\bfees?\b|\bcost/i], ['ig'
 const pzMatch = (text) => { const m = PZ_MATCH.find(([id, re]) => re.test(text) && F(id)); return m ? m[0] : null; };
 function pzAnswer(body, id) {
   const f = F(id), n = String(++pzAnswers).padStart(2, '0'), label = pointing || `${catOf(id).name}: ${f.l}`;
-  addMe(body, label); $('dr').value = ''; autosize(); pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why';
+  addMe(body, label); $('dr').value = ''; autosize(); pointing = null; $('pnt').hidden = true; $('dr').placeholder = noteSent ? 'Tell me what to look at, or ask me why' : 'Tell me about our business, in our own words…';
   const raise = pzSel !== id; if (raise) { pzSel = id; pzLinkFrom = null; pzLinkTo = []; renderAll(); }
   const land = () => {
     pzGiven[id] = { v: body.length > 90 ? body.slice(0, 88) + '…' : body, st: 'confirmed', src: 'Told by us' };
     cats = makeCats(note, read); pzLanding = id; pzSel = null; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzThink = true; renderAll(); setCtx(`thinking about ${f.l.toLowerCase()}`);
     setTimeout(() => addAgent(`Thank you. <b>${esc(f.l)}</b> is in place. Let me think about what else this tells me.`), 500);
     setTimeout(() => {
-      const found = pzFind(id); found.forEach((x) => { pzGiven[x.id] = { v: x.v, st: 'seen', src: x.src }; });
+      const found = read ? pzFind(id) : []; found.forEach((x) => { pzGiven[x.id] = { v: x.v, st: 'seen', src: x.src }; });
       cats = makeCats(note, read); pzLinkFrom = id; pzLinkTo = found.map((x) => x.id); pzFound = new Set(pzLinkTo); renderAll();
       setTimeout(() => { pzThink = false; renderAll(); setCtx('checking what I found');
-        addAgent(found.length ? `Thinking it through, I also found ${found.length === 1 ? 'one more piece' : found.length + ' more pieces'} on our public pages: ${found.map((x) => `<b>${esc(F(x.id).l.toLowerCase())}</b>`).join(', ')}. They glow on the left. Please look at them and tell me if any is wrong.` : 'This did not add anything new, which is fine. Point at another piece whenever we are ready.'); }, 900 + found.length * 160 + 1100);
+        addAgent(found.length ? `Thinking it through, I also found ${found.length === 1 ? 'one more piece' : found.length + ' more pieces'} on our public pages: ${found.map((x) => `<b>${esc(F(x.id).l.toLowerCase())}</b>`).join(', ')}. They glow on the left. Please look at them and tell me if any is wrong.` : read ? 'This did not add anything new, which is fine. Point at another piece whenever we are ready.' : 'I will start reading our public pages once I have a little more. Two or three more lines, or another piece, will do.'); }, 900 + found.length * 160 + 1100);
     }, 2300);
   };
   const start = () => { const to = document.querySelector('.pc.sel'), from = document.querySelector('.fld');
@@ -516,6 +516,7 @@ function startReading(text) {
 }
 function send(text) {
   const body = text || (pointing ? 'Why is this here?' : ''); if (!body) return;
+  if (text && tab === 'I' && !noteSent && indMode === 'puzzle' && pointing && pzSel && !pzThink) return pzAnswer(body, pzSel);
   if (tab === 'I' && !noteSent) { if (body.length < 25) { addMe(body); setTimeout(() => addAgent('Thank you! A little more would help me start, even two or three lines. The example above shows what is useful, and I can fill in the rest from public pages.'), 500); $('dr').value = ''; autosize(); return; } return startReading(body); }
   if (tab === 'G' && !goalsOk) { const gs = parseGoals(body); if (gs.length) { addMe(body); goals = gs; $('dr').value = ''; autosize(); renderAll(); setTimeout(() => addAgent(`Thank you. I turned that into <b>${gs.length === 1 ? 'a goal' : gs.length + ' goals'}</b> on the left, with how likely each looks from what I can see outside, and what each needs from us. Nothing is locked yet. ${gs.some((g) => g.kind === 'enq' && g.target / g.base > 2) ? 'The enquiries target is a stretch from where we are, so I would suggest reaching it in two steps. ' : ''}Shall we <b>confirm these goals</b>?`, [['Yes, confirm', 'goal-y'], ['Let me change something', 'goal-n']]), 600); setCtx('confirming our goals'); return; } }
   if (text && tab === 'I' && noteSent && read && indMode === 'puzzle' && !pzThink) { const id = pointing && pzSel ? pzSel : pzMatch(body); if (id) return pzAnswer(body, id); }
@@ -527,7 +528,7 @@ function send(text) {
 const DIMCTX = { fp: ['Digital Footprint: our profile is consistent, but our pages have been quiet for 14 days. Shall I prepare a first week as previews?', [['Yes, previews', 'later'], ['Later', 'later', 1]]], rp: ['Online Reputation: we are strong at 4.6★, but 9 reviews wait for a reply. With a read-only connection I can also see replies on Instagram and Facebook.', [['Connect read-only', 'connect'], ['Not now', 'later', 1]]], lg: ['Lead Generation: phone and WhatsApp work, but there is no booking link. Counts of enquiries and our reply speed need a read-only connection.', [['Connect read-only', 'connect'], ['Not now', 'later', 1]]], aq: ['Customer Acquisition: this is probably where we leak. There is no way to book from our page.', null] };
 function setPointing(b) {
   document.querySelectorAll('.pt[aria-pressed="true"]').forEach((x) => { if (!x.classList.contains('dim')) x.setAttribute('aria-pressed', 'false'); });
-  if (!b) { pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why'; if (pzSel && tab === 'I' && indMode === 'puzzle' && !pzThink) { pzSel = null; renderAll(); } return; }
+  if (!b) { pointing = null; $('pnt').hidden = true; $('dr').placeholder = noteSent ? 'Tell me what to look at, or ask me why' : 'Tell me about our business, in our own words…'; if (pzSel && tab === 'I' && indMode === 'puzzle' && !pzThink) { pzSel = null; renderAll(); } return; }
   if (!b.classList.contains('dim')) b.setAttribute('aria-pressed', 'true');
   pointing = b.dataset.label; $('pnt-t').textContent = pointing; $('pnt').hidden = false; if (b.classList.contains('pc')) $('dr').placeholder = 'Tell me what to add or change…'; $('dr').focus();
 }
