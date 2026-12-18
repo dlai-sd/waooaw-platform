@@ -101,15 +101,29 @@ public static class TrialObservationParser
             channel = Text(target, "channel");
         }
         if (
-            (source == TrialObservationSources.PlacePublic && (placeId is null || placeId.Length > 300))
-            || (source == TrialObservationSources.YouTubePublic && (channel is null || channel.Length > 200))
+            (
+                source == TrialObservationSources.PlacePublic
+                && (placeId is null || placeId.Length > 300)
+            )
+            || (
+                source == TrialObservationSources.YouTubePublic
+                && (channel is null || channel.Length > 200)
+            )
             || (
                 targetClass is not null
-                && targetClass is not (ObservationPolicy.OwnPresence or ObservationPolicy.OwnerNamedCompetitor)
+                && targetClass
+                    is not (ObservationPolicy.OwnPresence or ObservationPolicy.OwnerNamedCompetitor)
             )
         )
             throw new TrialObservationException(RequestInvalid);
-        return new TrialObservationCall(tenantId, relationshipId, source, placeId, targetClass, channel);
+        return new TrialObservationCall(
+            tenantId,
+            relationshipId,
+            source,
+            placeId,
+            targetClass,
+            channel
+        );
     }
 
     private static string? Text(JsonElement element, string name) =>
@@ -145,7 +159,10 @@ public sealed class TrialObservationReadService(
         "direction_requests_30d",
     ];
 
-    public async Task<TrialObservationResult> ReadAsync(TrialObservationCall call, CancellationToken ct)
+    public async Task<TrialObservationResult> ReadAsync(
+        TrialObservationCall call,
+        CancellationToken ct
+    )
     {
         var now = clock.GetUtcNow();
         return call.Source switch
@@ -166,25 +183,68 @@ public sealed class TrialObservationReadService(
         var facts = await connection.GetFactsAsync(call.TenantId, ct);
         if (
             facts is null
-            || facts.Status is CustomerConnectionStatuses.Revoked or CustomerConnectionStatuses.NeedsRepair
+            || facts.Status
+                is CustomerConnectionStatuses.Revoked
+                    or CustomerConnectionStatuses.NeedsRepair
             || facts.Health == ConnectionHealth.NeedsRepair
-            || !facts.ScopeGroups.Contains(GoogleScopeGroups.BusinessProfile, StringComparer.Ordinal)
+            || !facts.ScopeGroups.Contains(
+                GoogleScopeGroups.BusinessProfile,
+                StringComparer.Ordinal
+            )
         )
-            return Result(call, TrialObservationStatuses.ConnectionAbsent, null, now, null, new Dictionary<string, object?>(), []);
-        var values = new Dictionary<string, object?>(StringComparer.Ordinal) { ["location_count"] = facts.Locations.Count };
+            return Result(
+                call,
+                TrialObservationStatuses.ConnectionAbsent,
+                null,
+                now,
+                null,
+                new Dictionary<string, object?>(),
+                []
+            );
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["location_count"] = facts.Locations.Count,
+        };
         var unread = new List<string>(UnreadableThroughConnection);
         // The Business Profile read runs only where the Founder's approval and a single confirmed location exist; a refusal is a limitation, not a failure.
         if (facts.ApiAccess == GoogleApiAccess.Approved && facts.Locations.Count == 1)
         {
-            var context = new GoogleCallContext(call.TenantId, facts.ConnectionId, facts.Locations[0].Ref);
-            await TryFieldAsync(context, GbpProfileFields.Hours, "hours_present", values, unread, ct);
-            await TryFieldAsync(context, GbpProfileFields.Services, "services_present", values, unread, ct);
+            var context = new GoogleCallContext(
+                call.TenantId,
+                facts.ConnectionId,
+                facts.Locations[0].Ref
+            );
+            await TryFieldAsync(
+                context,
+                GbpProfileFields.Hours,
+                "hours_present",
+                values,
+                unread,
+                ct
+            );
+            await TryFieldAsync(
+                context,
+                GbpProfileFields.Services,
+                "services_present",
+                values,
+                unread,
+                ct
+            );
         }
         else
         {
             unread.AddRange(["hours_present", "services_present"]);
         }
-        return Result(call, TrialObservationStatuses.Ok, null, now, Attribution, values, [], unread);
+        return Result(
+            call,
+            TrialObservationStatuses.Ok,
+            null,
+            now,
+            Attribution,
+            values,
+            [],
+            unread
+        );
     }
 
     private async Task TryFieldAsync(
@@ -226,12 +286,31 @@ public sealed class TrialObservationReadService(
                 values["hours_present"] = hours;
             if (place.ServiceAreaPresent is { } area)
                 values["service_area_present"] = area;
-            var reviews = place.Reviews.Take(5).Select(text => text.Length > 200 ? text[..200] : text).ToList();
-            return Result(call, TrialObservationStatuses.Ok, null, now, Attribution, values, reviews);
+            var reviews = place
+                .Reviews.Take(5)
+                .Select(text => text.Length > 200 ? text[..200] : text)
+                .ToList();
+            return Result(
+                call,
+                TrialObservationStatuses.Ok,
+                null,
+                now,
+                Attribution,
+                values,
+                reviews
+            );
         }
         catch (PlacesUnavailableException failure)
         {
-            return Result(call, TrialObservationStatuses.SourceUnavailable, failure.Code, now, null, new Dictionary<string, object?>(), []);
+            return Result(
+                call,
+                TrialObservationStatuses.SourceUnavailable,
+                failure.Code,
+                now,
+                null,
+                new Dictionary<string, object?>(),
+                []
+            );
         }
     }
 
@@ -250,14 +329,25 @@ public sealed class TrialObservationReadService(
                 ["latest_views_total"] = read.Posts.Sum(post => post.Views ?? 0),
                 ["latest_comments_total"] = read.Posts.Sum(post => post.Comments ?? 0),
             };
-            var dates = read.Posts.Where(post => post.PublishedAt is not null).Select(post => post.PublishedAt!.Value).ToList();
+            var dates = read
+                .Posts.Where(post => post.PublishedAt is not null)
+                .Select(post => post.PublishedAt!.Value)
+                .ToList();
             if (dates.Count > 0)
                 values["latest_video_at"] = dates.Max().UtcDateTime.ToString("yyyy-MM-dd");
             return Result(call, TrialObservationStatuses.Ok, null, now, null, values, []);
         }
         catch (ProviderConnectionException failure)
         {
-            return Result(call, TrialObservationStatuses.SourceUnavailable, failure.Code, now, null, new Dictionary<string, object?>(), []);
+            return Result(
+                call,
+                TrialObservationStatuses.SourceUnavailable,
+                failure.Code,
+                now,
+                null,
+                new Dictionary<string, object?>(),
+                []
+            );
         }
     }
 

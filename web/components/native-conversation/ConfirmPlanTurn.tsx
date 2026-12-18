@@ -7,7 +7,13 @@ import { MessageSquareText } from 'lucide-react';
 import { useState } from 'react';
 import { requestConversationTurn } from '@/lib/conversation-events';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
-import { CONFIRM_PHRASE, type ConfirmOutcome, type HirePlan, confirmed, readConfirmOutcome } from '@/lib/native-conversation/trial';
+import {
+  CONFIRM_PHRASE,
+  type ConfirmOutcome,
+  type HirePlan,
+  confirmed,
+  readConfirmOutcome,
+} from '@/lib/native-conversation/trial';
 
 type Props = {
   copy: NativeCopy;
@@ -60,10 +66,17 @@ export function ConfirmPlanTurn({ copy, relationshipId, plan, onConfirmed }: Pro
       <p className="nt-hint" id="nt-confirm-hint">
         {copy.confirmHint}
       </p>
-      <button aria-describedby="nt-confirm-hint" className="nt-plan-pt" disabled={state.working} onClick={confirm} type="button">
+      <button
+        aria-describedby="nt-confirm-hint"
+        className="nt-plan-pt"
+        disabled={state.working}
+        onClick={confirm}
+        type="button"
+      >
         <MessageSquareText aria-hidden="true" size={18} />
         {state.working ? copy.confirmWorking : copy.confirmPlanButton}
       </button>
+      {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
       <p aria-live="polite" className="nt-hint" role="status">
         {state.message}
       </p>

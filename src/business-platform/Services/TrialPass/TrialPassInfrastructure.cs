@@ -13,15 +13,42 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
     private const string Columns =
         "pass_id, tenant_id, relationship_id, turn_id, reservation_id, ceiling_paise, mandate_digest, mandate_json::text, expires_at, state, created_at";
 
-    public async Task<TrialModelPassRecord?> FindByTurnAsync(Guid tenantId, Guid relationshipId, string turnId, CancellationToken ct) =>
-        await ReadAsync("tenant_id = @t AND relationship_id = @r AND turn_id = @k", tenantId, relationshipId, turnId, ct);
+    public async Task<TrialModelPassRecord?> FindByTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string turnId,
+        CancellationToken ct
+    ) =>
+        await ReadAsync(
+            "tenant_id = @t AND relationship_id = @r AND turn_id = @k",
+            tenantId,
+            relationshipId,
+            turnId,
+            ct
+        );
 
-    public async Task<TrialModelPassRecord?> FindAsync(Guid tenantId, Guid relationshipId, Guid passId, CancellationToken ct) =>
-        await ReadAsync("tenant_id = @t AND relationship_id = @r AND pass_id = @k::uuid", tenantId, relationshipId, passId.ToString("D"), ct);
+    public async Task<TrialModelPassRecord?> FindAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        CancellationToken ct
+    ) =>
+        await ReadAsync(
+            "tenant_id = @t AND relationship_id = @r AND pass_id = @k::uuid",
+            tenantId,
+            relationshipId,
+            passId.ToString("D"),
+            ct
+        );
 
     public async Task<bool> TryAddAsync(TrialModelPassRecord record, CancellationToken ct)
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, record.TenantId, record.RelationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            record.TenantId,
+            record.RelationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -48,9 +75,20 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
         }
     }
 
-    public async Task<bool> TryConsumeAsync(Guid tenantId, Guid relationshipId, Guid passId, DateTimeOffset now, CancellationToken ct)
+    public async Task<bool> TryConsumeAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -70,13 +108,28 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
         }
     }
 
-    private async Task<TrialModelPassRecord?> ReadAsync(string where, Guid tenantId, Guid relationshipId, string key, CancellationToken ct)
+    private async Task<TrialModelPassRecord?> ReadAsync(
+        string where,
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
-            await using var read = new NpgsqlCommand($"SELECT {Columns} FROM business.trial_model_passes WHERE {where}", connection, transaction);
+            await using var read = new NpgsqlCommand(
+                $"SELECT {Columns} FROM business.trial_model_passes WHERE {where}",
+                connection,
+                transaction
+            );
             read.Parameters.AddWithValue("t", tenantId);
             read.Parameters.AddWithValue("r", relationshipId);
             read.Parameters.AddWithValue("k", key);
@@ -103,9 +156,19 @@ public sealed class PostgresTrialModelPassStore(string connectionString) : ITria
 /// <summary>Reads the TRIAL_ADVISORY mandate the turn carries from the delivered mandate snapshots, and whether the relationship has been stopped.</summary>
 public sealed class PostgresTrialPassParents(string connectionString) : ITrialPassParents
 {
-    public async Task<TrialPassParent?> FindAsync(Guid tenantId, Guid relationshipId, Guid mandateId, CancellationToken ct)
+    public async Task<TrialPassParent?> FindAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid mandateId,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -122,31 +185,43 @@ public sealed class PostgresTrialPassParents(string connectionString) : ITrialPa
             await using var reader = await read.ExecuteReaderAsync(ct);
             if (!await reader.ReadAsync(ct))
                 return null;
-            return JsonNode.Parse(reader.GetString(0)) is JsonObject mandate ? new TrialPassParent(mandate, reader.GetBoolean(1)) : null;
+            return JsonNode.Parse(reader.GetString(0)) is JsonObject mandate
+                ? new TrialPassParent(mandate, reader.GetBoolean(1))
+                : null;
         }
     }
 }
 
 public sealed class PromptLayerStoreTrialPassLayers(IPromptLayerStore store) : ITrialPassLayers
 {
-    public Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct) => store.FindAsync(name, version, ct);
+    public Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct) =>
+        store.FindAsync(name, version, ct);
 }
 
 public static class TrialPassRegistration
 {
     /// <summary>Registers the pass service. Every route behind it answers as if it did not exist until both Founder switches are on.</summary>
-    public static IServiceCollection AddTrialModelPass(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddTrialModelPass(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         var connection =
             configuration.GetConnectionString("EmploymentRelationship")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? "Host=localhost;Database=waooaw_bp;Username=business_app;";
-        services.AddSingleton<ITrialModelPassStore>(_ => new PostgresTrialModelPassStore(connection));
+        services.AddSingleton<ITrialModelPassStore>(_ => new PostgresTrialModelPassStore(
+            connection
+        ));
         services.AddSingleton<ITrialPassParents>(_ => new PostgresTrialPassParents(connection));
-        services.AddSingleton<ITrialPassLayers>(provider => new PromptLayerStoreTrialPassLayers(provider.GetRequiredService<IPromptLayerStore>()));
+        services.AddSingleton<ITrialPassLayers>(provider => new PromptLayerStoreTrialPassLayers(
+            provider.GetRequiredService<IPromptLayerStore>()
+        ));
         // Until billing can answer "does this reservation exist and what does it hold", no pass is minted: a caller's word is never enough.
         services.AddSingleton<ITrialReservationProof, UnconfiguredTrialReservationProof>();
-        services.AddSingleton<Func<TrialModelPassOptions>>(() => TrialModelPassOptions.From(configuration));
+        services.AddSingleton<Func<TrialModelPassOptions>>(() =>
+            TrialModelPassOptions.From(configuration)
+        );
         services.AddSingleton(provider => new TrialModelPassService(
             provider.GetRequiredService<Func<TrialModelPassOptions>>(),
             provider.GetRequiredService<ITrialPassParents>(),
@@ -155,13 +230,15 @@ public static class TrialPassRegistration
             provider.GetRequiredService<ITrialModelPassStore>(),
             provider.GetRequiredService<TimeProvider>()
         ));
-        services.AddSingleton(provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(
-            provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Google.IGoogleProfileConnection>(),
-            provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Google.IGoogleBusinessReader>(),
-            provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Observation.IPlacesClient>(),
-            provider.GetRequiredService<IYouTubePublicReadService>(),
-            provider.GetRequiredService<TimeProvider>()
-        ));
+        services.AddSingleton(
+            provider => new Waooaw.BusinessPlatform.Services.TrialObservation.TrialObservationReadService(
+                provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Google.IGoogleProfileConnection>(),
+                provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Google.IGoogleBusinessReader>(),
+                provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Observation.IPlacesClient>(),
+                provider.GetRequiredService<IYouTubePublicReadService>(),
+                provider.GetRequiredService<TimeProvider>()
+            )
+        );
         return services;
     }
 }

@@ -14,9 +14,20 @@ namespace Waooaw.BusinessPlatform.Services.TrialPlanner;
 /// </summary>
 public interface ITrialPlannerStore
 {
-    Task<JsonElement?> GetFactAsync(Guid tenantId, Guid relationshipId, string key, CancellationToken ct);
+    Task<JsonElement?> GetFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        CancellationToken ct
+    );
 
-    Task PutFactAsync(Guid tenantId, Guid relationshipId, string key, JsonElement value, CancellationToken ct);
+    Task PutFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        JsonElement value,
+        CancellationToken ct
+    );
 
     /// <summary>False when a record for the run and step already exists: a replayed turn writes nothing new.</summary>
     Task<bool> AppendTurnAsync(
@@ -30,16 +41,37 @@ public interface ITrialPlannerStore
         CancellationToken ct
     );
 
-    Task<JsonElement?> GetTurnAsync(Guid tenantId, Guid relationshipId, Guid runId, int stepIndex, CancellationToken ct);
+    Task<JsonElement?> GetTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid runId,
+        int stepIndex,
+        CancellationToken ct
+    );
 
-    Task<int> CountLargeMomentsAsync(Guid tenantId, Guid relationshipId, string dayKey, CancellationToken ct);
+    Task<int> CountLargeMomentsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string dayKey,
+        CancellationToken ct
+    );
 }
 
 public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialPlannerStore
 {
-    public async Task<JsonElement?> GetFactAsync(Guid tenantId, Guid relationshipId, string key, CancellationToken ct)
+    public async Task<JsonElement?> GetFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -55,9 +87,20 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
         }
     }
 
-    public async Task PutFactAsync(Guid tenantId, Guid relationshipId, string key, JsonElement value, CancellationToken ct)
+    public async Task PutFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        JsonElement value,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -87,7 +130,12 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
         CancellationToken ct
     )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -110,9 +158,20 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
         }
     }
 
-    public async Task<JsonElement?> GetTurnAsync(Guid tenantId, Guid relationshipId, Guid runId, int stepIndex, CancellationToken ct)
+    public async Task<JsonElement?> GetTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid runId,
+        int stepIndex,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -129,9 +188,19 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
         }
     }
 
-    public async Task<int> CountLargeMomentsAsync(Guid tenantId, Guid relationshipId, string dayKey, CancellationToken ct)
+    public async Task<int> CountLargeMomentsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string dayKey,
+        CancellationToken ct
+    )
     {
-        var (connection, transaction) = await ScopedPostgres.OpenAsync(connectionString, tenantId, relationshipId, ct);
+        var (connection, transaction) = await ScopedPostgres.OpenAsync(
+            connectionString,
+            tenantId,
+            relationshipId,
+            ct
+        );
         await using (connection)
         await using (transaction)
         {
@@ -155,12 +224,28 @@ public sealed class PostgresTrialPlannerStore(string connectionString) : ITrialP
 public sealed class InMemoryTrialPlannerStore : ITrialPlannerStore
 {
     private readonly ConcurrentDictionary<(Guid, Guid, string), JsonElement> _facts = new();
-    private readonly ConcurrentDictionary<(Guid, Guid, int), (string Day, bool Large, JsonElement Record)> _turns = new();
+    private readonly ConcurrentDictionary<
+        (Guid, Guid, int),
+        (string Day, bool Large, JsonElement Record)
+    > _turns = new();
 
-    public Task<JsonElement?> GetFactAsync(Guid tenantId, Guid relationshipId, string key, CancellationToken ct) =>
-        Task.FromResult<JsonElement?>(_facts.TryGetValue((tenantId, relationshipId, key), out var value) ? value : null);
+    public Task<JsonElement?> GetFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        CancellationToken ct
+    ) =>
+        Task.FromResult<JsonElement?>(
+            _facts.TryGetValue((tenantId, relationshipId, key), out var value) ? value : null
+        );
 
-    public Task PutFactAsync(Guid tenantId, Guid relationshipId, string key, JsonElement value, CancellationToken ct)
+    public Task PutFactAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string key,
+        JsonElement value,
+        CancellationToken ct
+    )
     {
         _facts[(tenantId, relationshipId, key)] = value.Clone();
         return Task.CompletedTask;
@@ -175,11 +260,33 @@ public sealed class InMemoryTrialPlannerStore : ITrialPlannerStore
         bool largeMoment,
         JsonElement record,
         CancellationToken ct
-    ) => Task.FromResult(_turns.TryAdd((relationshipId, runId, stepIndex), (dayKey, largeMoment, record.Clone())));
+    ) =>
+        Task.FromResult(
+            _turns.TryAdd((relationshipId, runId, stepIndex), (dayKey, largeMoment, record.Clone()))
+        );
 
-    public Task<JsonElement?> GetTurnAsync(Guid tenantId, Guid relationshipId, Guid runId, int stepIndex, CancellationToken ct) =>
-        Task.FromResult<JsonElement?>(_turns.TryGetValue((relationshipId, runId, stepIndex), out var turn) ? turn.Record : null);
+    public Task<JsonElement?> GetTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid runId,
+        int stepIndex,
+        CancellationToken ct
+    ) =>
+        Task.FromResult<JsonElement?>(
+            _turns.TryGetValue((relationshipId, runId, stepIndex), out var turn)
+                ? turn.Record
+                : null
+        );
 
-    public Task<int> CountLargeMomentsAsync(Guid tenantId, Guid relationshipId, string dayKey, CancellationToken ct) =>
-        Task.FromResult(_turns.Count(item => item.Key.Item1 == relationshipId && item.Value.Day == dayKey && item.Value.Large));
+    public Task<int> CountLargeMomentsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string dayKey,
+        CancellationToken ct
+    ) =>
+        Task.FromResult(
+            _turns.Count(item =>
+                item.Key.Item1 == relationshipId && item.Value.Day == dayKey && item.Value.Large
+            )
+        );
 }

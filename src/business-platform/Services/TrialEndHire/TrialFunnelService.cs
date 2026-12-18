@@ -13,33 +13,37 @@ namespace Waooaw.BusinessPlatform.Services.TrialEndHire;
 /// </summary>
 public static partial class TrialFunnelVocabulary
 {
-    public static readonly IReadOnlyDictionary<string, string> StepByEvent =
-        new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["public_page_viewed"] = "J0_DISCOVER",
-            ["professional_viewed"] = "J0_DISCOVER",
-            ["registration_started"] = "J1_REGISTER",
-            ["registration_completed"] = "J1_REGISTER",
-            ["notice_given"] = "J1_REGISTER",
-            ["trial_start_pressed"] = "J2_START",
-            ["trial_started"] = "J2_START",
-            ["trial_queued"] = "J2_QUEUED",
-            ["trial_queue_released"] = "J2_QUEUED",
-            ["picture_ready"] = "J3_KNOW_US",
-            ["plan_shown"] = "J4_PROPOSAL",
-            ["rhythm_note_sent"] = "J5_RHYTHM",
-            ["trial_story_shown"] = "J6_DECIDE",
-            ["hire_step_shown"] = "J6_DECIDE",
-            ["hire_intent_created"] = "J6_DECIDE",
-            ["hire_paid"] = "J7_AFTER_PAYMENT",
-            ["carry_over_done"] = "J7_AFTER_PAYMENT",
-            ["goal_confirmed"] = "J7_AFTER_PAYMENT",
-            ["trial_ended_no_hire"] = "J8_NO_HIRE",
-            ["trial_returned"] = "J8_NO_HIRE",
-        };
+    public static readonly IReadOnlyDictionary<string, string> StepByEvent = new Dictionary<
+        string,
+        string
+    >(StringComparer.Ordinal)
+    {
+        ["public_page_viewed"] = "J0_DISCOVER",
+        ["professional_viewed"] = "J0_DISCOVER",
+        ["registration_started"] = "J1_REGISTER",
+        ["registration_completed"] = "J1_REGISTER",
+        ["notice_given"] = "J1_REGISTER",
+        ["trial_start_pressed"] = "J2_START",
+        ["trial_started"] = "J2_START",
+        ["trial_queued"] = "J2_QUEUED",
+        ["trial_queue_released"] = "J2_QUEUED",
+        ["picture_ready"] = "J3_KNOW_US",
+        ["plan_shown"] = "J4_PROPOSAL",
+        ["rhythm_note_sent"] = "J5_RHYTHM",
+        ["trial_story_shown"] = "J6_DECIDE",
+        ["hire_step_shown"] = "J6_DECIDE",
+        ["hire_intent_created"] = "J6_DECIDE",
+        ["hire_paid"] = "J7_AFTER_PAYMENT",
+        ["carry_over_done"] = "J7_AFTER_PAYMENT",
+        ["goal_confirmed"] = "J7_AFTER_PAYMENT",
+        ["trial_ended_no_hire"] = "J8_NO_HIRE",
+        ["trial_returned"] = "J8_NO_HIRE",
+    };
 
     /// <summary>The ten journey paths of pack 1 section 6.1.</summary>
-    public static readonly IReadOnlySet<string> PathTags = new HashSet<string>(StringComparer.Ordinal)
+    public static readonly IReadOnlySet<string> PathTags = new HashSet<string>(
+        StringComparer.Ordinal
+    )
     {
         "RICH_RESPONSIVE",
         "THIN_EVIDENCE",
@@ -85,12 +89,24 @@ public sealed class TrialFunnelService(
             || (pathTag is not null && !TrialFunnelVocabulary.PathTags.Contains(pathTag))
         )
             return false;
-        await store.AppendAsync(eventName, step, domainTag, pathTag, clock.GetUtcNow(), cancellationToken);
+        await store.AppendAsync(
+            eventName,
+            step,
+            domainTag,
+            pathTag,
+            clock.GetUtcNow(),
+            cancellationToken
+        );
         return true;
     }
 
     /// <summary>A server-side event must never break the step that raised it.</summary>
-    public async Task TryRecordAsync(string eventName, string? domainTag, string? pathTag, CancellationToken cancellationToken)
+    public async Task TryRecordAsync(
+        string eventName,
+        string? domainTag,
+        string? pathTag,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

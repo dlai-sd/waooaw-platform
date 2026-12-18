@@ -47,7 +47,7 @@ def fetch_report(url: str, window: tuple[str | None, str | None]) -> dict[str, A
     if window[0] and window[1]:
         query = {"settled_from": window[0], "settled_to": window[1]}
     target = url.rstrip("/") + "/trial/cost-report" + ("?" + urllib.parse.urlencode(query) if query else "")
-    request = urllib.request.Request(target, headers={"X-Ops-Token": os.environ.get("OPS_AUTH_TOKEN", "")})
+    request = urllib.request.Request(target, headers={"X-Ops-Token": os.environ.get("OPS_AUTH_TOKEN", "")})  # noqa: S310 - the Founder names the billing address
     with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - the Founder names the billing address
         return json.load(response)
 
@@ -81,7 +81,9 @@ def render_table(report: dict[str, Any], rates: dict[str, Any] | None = None) ->
     lines = ["  ".join(cell.ljust(widths[index]) for index, cell in enumerate(row)).rstrip() for row in rows]
     lines.insert(1, "  ".join("-" * width for width in widths))
     lines.insert(0, f"{report.get('label', 'PROPOSAL_FOUNDER_REVIEWS')}: a proposal, the Founder reviews it. Paise per call.")
-    lines.append(f"Minimum sample: {report.get('minimumSampleCalls')} settled calls per component; {report.get('settledCalls')} read in all.")
+    lines.append(
+        f"Minimum sample: {report.get('minimumSampleCalls')} settled calls per component; {report.get('settledCalls')} read in all."
+    )
     shares = report.get("trancheShares", {})
     lines.append("")
     lines.append("Tranche shares (percent of the cap opened by each tranche, from where measured spend landed):")
@@ -149,7 +151,8 @@ def main(argv: list[str] | None = None) -> int:
         for note in notes:
             sys.stdout.write(f"# {note}\n")
         sys.stdout.write(
-            "# Proposal only: nothing has been changed. The Founder applies this diff, or not.\n" + (diff or "# no readable change to propose\n")
+            "# Proposal only: nothing has been changed. The Founder applies this diff, or not.\n"
+            + (diff or "# no readable change to propose\n")
         )
     return 0
 

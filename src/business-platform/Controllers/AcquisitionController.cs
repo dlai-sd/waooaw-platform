@@ -581,7 +581,11 @@ public sealed partial class AcquisitionController(
                     );
                 }
             }
-            if (trialExpiresAt is not null && plannerFacts is not null && TrialPlannerSwitches.PlannerOn(trialSettings))
+            if (
+                trialExpiresAt is not null
+                && plannerFacts is not null
+                && TrialPlannerSwitches.PlannerOn(trialSettings)
+            )
             {
                 // The planner reads these facts; a failed write never undoes the trial the customer already has, and a missing fact makes the planner wait.
                 try

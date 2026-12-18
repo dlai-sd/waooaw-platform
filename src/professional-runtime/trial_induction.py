@@ -133,7 +133,11 @@ def _declaration_is_valid(declaration: Any) -> bool:
     ):
         return False
     for block in fallback:
-        if not isinstance(block, dict) or block.get("type") not in FALLBACK_BLOCK_TYPES or not isinstance(block.get("data"), dict):
+        if (
+            not isinstance(block, dict)
+            or block.get("type") not in FALLBACK_BLOCK_TYPES
+            or not isinstance(block.get("data"), dict)
+        ):
             return False
         if block["type"] == "TEXT" and not _bounded_text(block["data"].get("text"), MAXIMUM_FALLBACK_TEXT_CHARACTERS):
             return False

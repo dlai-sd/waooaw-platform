@@ -74,6 +74,8 @@ def _ai_native_trial_ui_enabled(request: Request) -> bool:
     switches = getattr(request.app.state, "runtime_switches", None)
     value = switches.value("ai_native_trial_ui") if switches is not None else None
     return (value if value is not None else os.environ.get("AI_NATIVE_TRIAL_UI")) == "true"
+
+
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION: Literal["1.0"] = "1.0"
@@ -727,7 +729,13 @@ async def _dispatch_trial_induction(
         raise ValueError("Execution mandate is no longer valid")
     if hook is not None:
         try:
-            await run_in_threadpool(hook.after_turn, str(body.operational_mandate.relationship_id), str(execution_id), turn, datetime.now(timezone.utc))
+            await run_in_threadpool(
+                hook.after_turn,
+                str(body.operational_mandate.relationship_id),
+                str(execution_id),
+                turn,
+                datetime.now(timezone.utc),
+            )
         except Exception:
             logger.warning("Trial planner record not written: the reply goes out unchanged", exc_info=True)
     await handle.signal(

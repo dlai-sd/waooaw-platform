@@ -20,7 +20,19 @@ MAXIMUM_SIGNALS: Final = 40
 MAXIMUM_OBSERVED_INPUTS: Final = 20
 MAXIMUM_EDIT_CHARACTERS: Final = 600
 GOAL_STATE_KEYS: Final = frozenset(
-    {"schemaVersion", "goals", "baselines", "awaiting", "profile", "reframed", "saidOnce", "learned", "calibrationLog", "previewDrafts", "corrections"}
+    {
+        "schemaVersion",
+        "goals",
+        "baselines",
+        "awaiting",
+        "profile",
+        "reframed",
+        "saidOnce",
+        "learned",
+        "calibrationLog",
+        "previewDrafts",
+        "corrections",
+    }
 )
 MAXIMUM_CORRECTIONS: Final = 12
 CORRECTION_KEYS: Final = frozenset({"correctionId", "goalId", "assumptionId", "pieceId", "text", "evidenceRef"})

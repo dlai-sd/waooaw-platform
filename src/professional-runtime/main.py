@@ -225,7 +225,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         bp_base_url=bp_base_url,
         billing_base_url=wbe_spend_base_url,
         credentials=Path(workload_credentials) if workload_credentials else None,
-        data_directory=Path(os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "dma"),
+        data_directory=Path(os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "dma"),  # noqa: ASYNC240 - one-time path resolution at start-up
         environment=os.getenv("WAOOAW_ENVIRONMENT", ""),
         observation_handler=getattr(application.state, "observation_tool_handler", None),
         llm_handler=getattr(application.state, "llm_tool_handler", None),
@@ -544,13 +544,30 @@ def canonical_openapi() -> dict[str, Any]:
                             "properties": {
                                 "answeredTurns": {"type": "integer", "minimum": 0, "maximum": 10000},
                                 "replyNote": {"type": "string", "minLength": 1, "maxLength": 400},
-                                "pointedPieceId": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.-]+$"},
+                                "pointedPieceId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Za-z0-9_.-]+$",
+                                },
                                 "pieceStates": {"$ref": "#/components/schemas/PieceStatesV1"},
                                 "activeTab": {"type": "string", "enum": ["INDUCT", "GOALS", "OPERATIONS"]},
                                 "goalState": {"$ref": "#/components/schemas/GoalStateV1"},
-                                "packages": {"type": "array", "maxItems": 12, "items": {"$ref": "#/components/schemas/PackageUnitsV1"}},
-                                "profileSignals": {"type": "array", "maxItems": 40, "items": {"$ref": "#/components/schemas/ProfileSignalV1"}},
-                                "observedInputs": {"type": "array", "maxItems": 20, "items": {"$ref": "#/components/schemas/ObservedInputV1"}},
+                                "packages": {
+                                    "type": "array",
+                                    "maxItems": 12,
+                                    "items": {"$ref": "#/components/schemas/PackageUnitsV1"},
+                                },
+                                "profileSignals": {
+                                    "type": "array",
+                                    "maxItems": 40,
+                                    "items": {"$ref": "#/components/schemas/ProfileSignalV1"},
+                                },
+                                "observedInputs": {
+                                    "type": "array",
+                                    "maxItems": 20,
+                                    "items": {"$ref": "#/components/schemas/ObservedInputV1"},
+                                },
                                 "previewEdit": {"$ref": "#/components/schemas/PreviewEditV1"},
                                 "inductionApproved": {"type": "boolean"},
                                 "asOf": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
@@ -648,7 +665,10 @@ def canonical_openapi() -> dict[str, Any]:
                                         "properties": {
                                             "value": {"type": ["string", "null"], "minLength": 1, "maxLength": 600},
                                             "evidenceRef": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
-                                            "basis": {"type": ["string", "null"], "enum": ["STATED", "INFERRED", "OBSERVED", None]},
+                                            "basis": {
+                                                "type": ["string", "null"],
+                                                "enum": ["STATED", "INFERRED", "OBSERVED", None],
+                                            },
                                         },
                                     },
                                     "asked": {"type": "boolean"},
@@ -672,7 +692,11 @@ def canonical_openapi() -> dict[str, Any]:
                         },
                         "pieceStates": {"$ref": "#/components/schemas/PieceStatesV1"},
                         "goalState": {"$ref": "#/components/schemas/GoalStateV1"},
-                        "offerConnection": {"type": "string", "enum": ["google"], "description": "WC-220 amendment A4. The owner's words asked to connect Google: the client may show the connection card. Offered only; nothing is connected by it"},
+                        "offerConnection": {
+                            "type": "string",
+                            "enum": ["google"],
+                            "description": "WC-220 amendment A4. The owner's words asked to connect Google: the client may show the connection card. Offered only; nothing is connected by it",
+                        },
                     },
                 },
                 "GoalStateV1": {
@@ -706,7 +730,11 @@ def canonical_openapi() -> dict[str, Any]:
                                 },
                             },
                         },
-                        "previewDrafts": {"type": "object", "maxProperties": 3, "additionalProperties": {"type": "string", "maxLength": 600}},
+                        "previewDrafts": {
+                            "type": "object",
+                            "maxProperties": 3,
+                            "additionalProperties": {"type": "string", "maxLength": 600},
+                        },
                     },
                 },
                 "PackageUnitsV1": {

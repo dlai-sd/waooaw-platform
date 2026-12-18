@@ -31,8 +31,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 // A revoked connection is no connection; one the provider no longer honours needs repair.
 export function googleLinkOf(connections: unknown): GoogleLink {
   if (!Array.isArray(connections)) return 'unknown';
-  const mine = connections.filter((item) => isRecord(item) && item.provider === GOOGLE_PLATFORM && item.status !== 'REVOKED');
-  if (mine.some((item) => isRecord(item) && (item.status === 'CONNECTED' || item.status === 'EXPIRING'))) return 'connected';
+  const mine = connections.filter(
+    (item) => isRecord(item) && item.provider === GOOGLE_PLATFORM && item.status !== 'REVOKED'
+  );
+  if (mine.some((item) => isRecord(item) && (item.status === 'CONNECTED' || item.status === 'EXPIRING')))
+    return 'connected';
   if (mine.some((item) => isRecord(item) && item.status === 'NEEDS_REPAIR')) return 'repair';
   return 'none';
 }
@@ -59,18 +62,28 @@ export async function loadGoogleState(): Promise<GoogleState> {
   }
 }
 
-const UNAVAILABLE = new Set(['CONNECTION_NOT_OFFERED', 'CONNECTION_PROVIDER_NOT_CONFIGURED', 'CONNECTION_NOT_FOUND', 'CONNECTION_CAPABILITY_MISSING']);
+const UNAVAILABLE = new Set([
+  'CONNECTION_NOT_OFFERED',
+  'CONNECTION_PROVIDER_NOT_CONFIGURED',
+  'CONNECTION_NOT_FOUND',
+  'CONNECTION_CAPABILITY_MISSING',
+]);
 
 export async function startGoogleConnect(): Promise<{ ok: true } | { ok: false; problem: GoogleProblem }> {
   try {
-    const started = await connectionCall<ConnectionStart>('POST', `/${GOOGLE_PLATFORM}/start`, { scopeGroup: GOOGLE_SCOPE_GROUP });
+    const started = await connectionCall<ConnectionStart>('POST', `/${GOOGLE_PLATFORM}/start`, {
+      scopeGroup: GOOGLE_SCOPE_GROUP,
+    });
     const url = started.ok ? started.data?.authorizationUrl : undefined;
     if (isSafeAuthorizationUrl(url)) {
       rememberConnecting();
       navigateTo(url);
       return { ok: true };
     }
-    return { ok: false, problem: !started.ok && started.problem.code && UNAVAILABLE.has(started.problem.code) ? 'unavailable' : 'failed' };
+    return {
+      ok: false,
+      problem: !started.ok && started.problem.code && UNAVAILABLE.has(started.problem.code) ? 'unavailable' : 'failed',
+    };
   } catch {
     return { ok: false, problem: 'failed' };
   }
@@ -94,7 +107,12 @@ export function rememberDismissed(): void {
 }
 
 // Where the invitation shows in full: the first hello and the goals tab. Anywhere else, or after "Not now", it is one quiet line.
-export function invitationView(input: { state: GoogleState; dismissed: boolean; asked: boolean; place: 'hello' | 'goals' | 'elsewhere' }): InvitationView {
+export function invitationView(input: {
+  state: GoogleState;
+  dismissed: boolean;
+  asked: boolean;
+  place: 'hello' | 'goals' | 'elsewhere';
+}): InvitationView {
   const { state, dismissed, asked, place } = input;
   if (state.link === 'connected') return 'connected';
   if (!state.offered) return 'none';

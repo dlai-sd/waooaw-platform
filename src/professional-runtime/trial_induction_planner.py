@@ -21,7 +21,16 @@ from planner_declaration import LANGUAGES, PlannerDeclaration
 from runtime_switches import switch_is_on
 from trial_chase import ChasePolicy
 from trial_first_turn import FirstTurn, compose_first_turn, owner_language
-from trial_planner import EVENT_TYPE, SCHEMA_VERSION, StopChecks, TrajectoryStore, Wake, assert_no_text_keys, run_id_for, turn_id_for
+from trial_planner import (
+    EVENT_TYPE,
+    SCHEMA_VERSION,
+    StopChecks,
+    TrajectoryStore,
+    Wake,
+    assert_no_text_keys,
+    run_id_for,
+    turn_id_for,
+)
 from trial_ports import ChasePort, FactsPort, LedgerReadPort, ObservedFact, TimelinePort
 
 logger = logging.getLogger(__name__)
@@ -139,7 +148,16 @@ class InductionPlannerHook:
             logger.warning("The queued chase could not be cancelled", exc_info=True)
             return 0
 
-    def _enrich(self, context: dict[str, Any], relationship_id: str, owner_text: str | None, mandate: Any, execution_ref: str, now: datetime, language: str) -> None:
+    def _enrich(
+        self,
+        context: dict[str, Any],
+        relationship_id: str,
+        owner_text: str | None,
+        mandate: Any,
+        execution_ref: str,
+        now: datetime,
+        language: str,
+    ) -> None:
         notice = self._facts.get(relationship_id, NOTICE_KEY)
         if self._events is not None:
             if notice:
@@ -149,7 +167,11 @@ class InductionPlannerHook:
                 self._events.add(relationship_id, "owner.responded", now)
         stored = self._facts.get(relationship_id, CONTEXT_KEY)
         refs = self._facts.get(relationship_id, REFS_KEY)
-        refs = {piece: ref for piece, ref in refs.items() if isinstance(piece, str) and isinstance(ref, str)} if isinstance(refs, dict) else {}
+        refs = (
+            {piece: ref for piece, ref in refs.items() if isinstance(piece, str) and isinstance(ref, str)}
+            if isinstance(refs, dict)
+            else {}
+        )
         to_observe = stored.get("toObserve", []) if isinstance(stored, dict) else []
         context["refs"] = refs
         context["observationFailed"] = [piece for piece in to_observe if isinstance(piece, str) and piece not in refs]
@@ -158,7 +180,14 @@ class InductionPlannerHook:
             context["lessons"] = [dict(lesson) for lesson in self._ledger.lessons(relationship_id)][:12]
         started = None
         if self._events is not None:
-            started = next((_moment(event.get("occurredAt")) for event in self._events.read(relationship_id) if event.get("kind") == "trial.started"), None)
+            started = next(
+                (
+                    _moment(event.get("occurredAt"))
+                    for event in self._events.read(relationship_id)
+                    if event.get("kind") == "trial.started"
+                ),
+                None,
+            )
         trial = mandate.engagement_mode == "TRIAL" and mandate.relationship_lifecycle == "TRIAL_ACTIVE"
         wake = Wake(
             "OWNER_TURN",
@@ -174,7 +203,13 @@ class InductionPlannerHook:
         if result is None:
             return
         context["observedFacts"] = [
-            {"key": fact.key, "value": fact.value, "source": fact.source, "observedAt": fact.observed_at, "evidenceRef": fact.evidence_ref}
+            {
+                "key": fact.key,
+                "value": fact.value,
+                "source": fact.source,
+                "observedAt": fact.observed_at,
+                "evidenceRef": fact.evidence_ref,
+            }
             for fact in result.facts[:MAXIMUM_OBSERVED_FACTS]
         ]
         if result.stop_reason is not None:
@@ -193,7 +228,9 @@ class InductionPlannerHook:
         if merged != kept:
             self._facts.put(relationship_id, EVIDENCE_KEY, merged)
 
-    def first_turn(self, relationship_id: str, gate: HookGate, answered_turns: int, registration_locale: str | None = None) -> FirstTurn | None:
+    def first_turn(
+        self, relationship_id: str, gate: HookGate, answered_turns: int, registration_locale: str | None = None
+    ) -> FirstTurn | None:
         """R011: before the first question the agent speaks first, about something it already observed, in the owner's language. Only when this is
         the first turn and the planner really observed something it has a sentence for; otherwise the delivered first reply stands alone."""
         context = gate.planner_context
@@ -201,22 +238,43 @@ class InductionPlannerHook:
             return None
         priority = set(self._declaration.section("firstTurn").get("factPriority", ()))
         observed = [
-            ObservedFact(str(fact["key"]), fact.get("value"), str(fact.get("source", "")), str(fact.get("observedAt", "")), str(fact.get("evidenceRef", "")))
+            ObservedFact(
+                str(fact["key"]),
+                fact.get("value"),
+                str(fact.get("source", "")),
+                str(fact.get("observedAt", "")),
+                str(fact.get("evidenceRef", "")),
+            )
             for fact in context.get("observedFacts", ())
             if isinstance(fact, Mapping) and isinstance(fact.get("key"), str)
         ]
-        if not any(fact.key in priority and fact.value is not None and fact.value is not False and fact.value != "" for fact in observed):
+        if not any(
+            fact.key in priority and fact.value is not None and fact.value is not False and fact.value != "" for fact in observed
+        ):
             return None
         language_key = str(self._declaration.section("facts").get("ownerLanguage", "owner_language"))
-        preference = owner_language(registration_locale, {language_key: self._facts.get(relationship_id, language_key)}, self._declaration)
+        preference = owner_language(
+            registration_locale, {language_key: self._facts.get(relationship_id, language_key)}, self._declaration
+        )
         # The conversation carries a short code ("hi") where the declaration names a locale ("hi-IN").
-        preference = next((code for code in LANGUAGES if preference and code.split("-")[0] == preference.split("-")[0] and preference not in LANGUAGES), preference)
+        preference = next(
+            (
+                code
+                for code in LANGUAGES
+                if preference and code.split("-")[0] == preference.split("-")[0] and preference not in LANGUAGES
+            ),
+            preference,
+        )
         return compose_first_turn(self._declaration, observed, preference=preference)
 
     def declined_asks(self, relationship_id: str) -> list[str]:
         prefix = str(self._declaration.section("facts").get("askDeclinedPrefix", "ask_declined:"))
         listed = self._facts.get(relationship_id, "declined_asks")
-        return [ask for ask in (listed if isinstance(listed, list) else []) if isinstance(ask, str) and self._facts.get(relationship_id, prefix + ask)]
+        return [
+            ask
+            for ask in (listed if isinstance(listed, list) else [])
+            if isinstance(ask, str) and self._facts.get(relationship_id, prefix + ask)
+        ]
 
     def decline(self, relationship_id: str, ask_id: str) -> None:
         """A declined or skipped ask is stored as a fact and is never asked again unless the owner raises it."""
@@ -235,7 +293,9 @@ class InductionPlannerHook:
         if _SPACES.sub(" ", owner_text).strip().strip(".!").lower() in words:
             self.decline(relationship_id, last)
 
-    def after_turn(self, relationship_id: str, execution_ref: str, turn: Mapping[str, Any], now: datetime, language: str = "en-IN") -> bool:
+    def after_turn(
+        self, relationship_id: str, execution_ref: str, turn: Mapping[str, Any], now: datetime, language: str = "en-IN"
+    ) -> bool:
         """One record per turn, unique on (runId, stepIndex): a replayed turn writes nothing new. The record holds identifiers and a digest, never the
         owner's words or the agent's."""
         run_id = run_id_for(relationship_id, "ADAPTER_TURN", execution_ref)
@@ -303,7 +363,11 @@ class InductionPlannerHook:
             self._facts.put(relationship_id, FINDINGS_KEY, True)
             if self._events is not None:
                 self._events.add(relationship_id, "owner.finding_confirmed", now)
-        kept = {name: declared[name] for name in ("domain", "domainFlavours", "toObserve", "satisfied", "observeTargets", "asks") if name in declared}
+        kept = {
+            name: declared[name]
+            for name in ("domain", "domainFlavours", "toObserve", "satisfied", "observeTargets", "asks")
+            if name in declared
+        }
         while len(json.dumps(kept, ensure_ascii=False)) > MAXIMUM_CONTEXT_CHARACTERS and kept.get("asks"):
             kept["asks"] = list(kept["asks"])[: max(1, len(kept["asks"]) // 2)] if len(kept["asks"]) > 1 else []
         if len(json.dumps(kept, ensure_ascii=False)) > MAXIMUM_CONTEXT_CHARACTERS:
@@ -313,4 +377,4 @@ class InductionPlannerHook:
             self._events.add(relationship_id, "picture.ready", now)
 
 
-__all__ = ["HookGate", "InductionPlannerHook", "LAST_ASK_KEY", "SwitchStopPort"]
+__all__ = ["LAST_ASK_KEY", "HookGate", "InductionPlannerHook", "SwitchStopPort"]

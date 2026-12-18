@@ -19,10 +19,13 @@ type Props = {
 function dayName(value: string, locale: string): string {
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (!value || Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    date
+  );
 }
 
-const checkWord = (copy: NativeCopy, value: string) => (/^(ok|pass|passed|fits|true)$/i.test(value) ? copy.checkOk : copy.checkLook);
+const checkWord = (copy: NativeCopy, value: string) =>
+  /^(ok|pass|passed|fits|true)$/i.test(value) ? copy.checkOk : copy.checkLook;
 
 // The first-week calendar and the drafts, as a preview. It is labelled as one, can be read and pointed at, and has no button that
 // publishes, sends or approves: that is a turn in the conversation (R013, R030). A draft that failed its checks is never in it.
@@ -74,6 +77,7 @@ export function PreviewPanel({ copy, locale, data, pointedId, onPoint }: Props) 
               <li key={draft.itemId}>
                 <article className="nt-item">
                   <header>
+                    {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
                     <i aria-hidden="true" className="nt-ci">
                       <FileText size={20} />
                     </i>

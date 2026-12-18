@@ -33,7 +33,13 @@ export type PuzzlePiece = {
 };
 export type PuzzleLink = { from: string; to: string; reason: string };
 export type PuzzleRecent = { landed: string[]; found: string[]; completed: string[] };
-export type PuzzleCover = { invitation?: string; example?: string; pointers?: string; howItWorks?: string; demo?: DemoPiece[] };
+export type PuzzleCover = {
+  invitation?: string;
+  example?: string;
+  pointers?: string;
+  howItWorks?: string;
+  demo?: DemoPiece[];
+};
 export type DemoPiece = { label: string; value: string; hueIndex: number; col: number; row: number };
 export type PuzzleData = {
   phase: PuzzlePhase;
@@ -69,7 +75,8 @@ const strings = (value: unknown): string[] =>
 
 // Returns null for anything the closed schema would refuse, so the caller draws the plain fallback instead.
 export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
-  if (declaration.componentKind !== 'PUZZLE' || declaration.kindVersion !== 1 || !isRecord(declaration.data)) return null;
+  if (declaration.componentKind !== 'PUZZLE' || declaration.kindVersion !== 1 || !isRecord(declaration.data))
+    return null;
   const data = declaration.data;
   const phase = data.phase;
   if (phase !== 'COVER' && phase !== 'OPEN' && phase !== 'DONE') return null;
@@ -94,7 +101,12 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
     if (!known.has(raw.categoryId)) return null;
     if (!PIECE_STATES.includes(raw.state as PieceState)) return null;
     const layout = isRecord(raw.layout)
-      ? { col: count(raw.layout.col), row: count(raw.layout.row), w: count(raw.layout.w) || 1, h: count(raw.layout.h) || 1 }
+      ? {
+          col: count(raw.layout.col),
+          row: count(raw.layout.row),
+          w: count(raw.layout.w) || 1,
+          h: count(raw.layout.h) || 1,
+        }
       : null;
     pieces.push({
       pieceId: raw.pieceId,
@@ -106,7 +118,9 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
       value: text(raw.value),
       basis: typeof raw.basis === 'string' ? raw.basis : null,
       sourceLine: text(raw.sourceLine),
-      ...(typeof raw.connectsVia === 'string' && raw.connectsVia.trim() ? { connectsVia: raw.connectsVia.trim().toLowerCase() } : {}),
+      ...(typeof raw.connectsVia === 'string' && raw.connectsVia.trim()
+        ? { connectsVia: raw.connectsVia.trim().toLowerCase() }
+        : {}),
       layout,
     });
   }
@@ -114,7 +128,11 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
   if (ids.size !== pieces.length) return null;
   const links: PuzzleLink[] = Array.isArray(data.links)
     ? data.links.flatMap((raw): PuzzleLink[] =>
-        isRecord(raw) && typeof raw.from === 'string' && typeof raw.to === 'string' && ids.has(raw.from) && ids.has(raw.to)
+        isRecord(raw) &&
+        typeof raw.from === 'string' &&
+        typeof raw.to === 'string' &&
+        ids.has(raw.from) &&
+        ids.has(raw.to)
           ? [{ from: raw.from, to: raw.to, reason: text(raw.reason) }]
           : []
       )

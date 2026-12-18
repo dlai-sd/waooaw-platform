@@ -65,7 +65,9 @@ public sealed class TrialSourcesReader(
                 sources.Add(new TrialSource(sourceId, label, TrialSourceStates.Connected, at));
                 continue;
             }
-            sources.Add(await KeptAsync(tenantId, relationshipId, sourceId, label, cancellationToken));
+            sources.Add(
+                await KeptAsync(tenantId, relationshipId, sourceId, label, cancellationToken)
+            );
         }
         return sources;
     }
@@ -73,18 +75,24 @@ public sealed class TrialSourcesReader(
     /// <summary>The same test the planner's own Google read applies: a connection that is not revoked, not in need of repair and holds the business profile permission.</summary>
     public static bool IsUsable(GoogleConnectionFacts? facts) =>
         facts is not null
-        && facts.Status is not (CustomerConnectionStatuses.Revoked or CustomerConnectionStatuses.NeedsRepair)
+        && facts.Status
+            is not (CustomerConnectionStatuses.Revoked or CustomerConnectionStatuses.NeedsRepair)
         && facts.Health != ConnectionHealth.NeedsRepair
         && facts.ScopeGroups.Contains(GoogleScopeGroups.BusinessProfile, StringComparer.Ordinal);
 
-    private async Task<DateTimeOffset?> ConnectedAtAsync(Guid tenantId, CancellationToken cancellationToken)
+    private async Task<DateTimeOffset?> ConnectedAtAsync(
+        Guid tenantId,
+        CancellationToken cancellationToken
+    )
     {
         if (google is null)
             return null;
         try
         {
             var facts = await google.GetFactsAsync(tenantId, cancellationToken);
-            return IsUsable(facts) ? facts!.LastVerifiedAt ?? (clock ?? TimeProvider.System).GetUtcNow() : null;
+            return IsUsable(facts)
+                ? facts!.LastVerifiedAt ?? (clock ?? TimeProvider.System).GetUtcNow()
+                : null;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -104,7 +112,12 @@ public sealed class TrialSourcesReader(
             return new TrialSource(sourceId, label, TrialSourceStates.NotRead, null);
         try
         {
-            var kept = await store.GetFactAsync(tenantId, relationshipId, TrialSourceCatalogue.StatePrefix + sourceId, cancellationToken);
+            var kept = await store.GetFactAsync(
+                tenantId,
+                relationshipId,
+                TrialSourceCatalogue.StatePrefix + sourceId,
+                cancellationToken
+            );
             return Interpret(sourceId, label, kept);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -118,13 +131,28 @@ public sealed class TrialSourcesReader(
     {
         if (kept is not { ValueKind: JsonValueKind.Object } value)
             return new TrialSource(sourceId, label, TrialSourceStates.NotRead, null);
-        var state = value.TryGetProperty("state", out var word) && word.ValueKind == JsonValueKind.String ? word.GetString() : null;
-        if (state is not (TrialSourceStates.Read or TrialSourceStates.Blocked or TrialSourceStates.Reading))
+        var state =
+            value.TryGetProperty("state", out var word) && word.ValueKind == JsonValueKind.String
+                ? word.GetString()
+                : null;
+        if (
+            state
+            is not (
+                TrialSourceStates.Read
+                or TrialSourceStates.Blocked
+                or TrialSourceStates.Reading
+            )
+        )
             return new TrialSource(sourceId, label, TrialSourceStates.NotRead, null);
         DateTimeOffset? asOf =
             value.TryGetProperty("asOf", out var date)
             && date.ValueKind == JsonValueKind.String
-            && DateTimeOffset.TryParse(date.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
+            && DateTimeOffset.TryParse(
+                date.GetString(),
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal,
+                out var parsed
+            )
                 ? parsed
                 : null;
         return new TrialSource(sourceId, label, state, asOf);

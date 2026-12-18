@@ -10,7 +10,8 @@ import { type Recommendation, list, readRecommendation, strings, text, wordOnly,
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-const num = (value: unknown, fallback = 0): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+const num = (value: unknown, fallback = 0): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 
 // A goal is judged by reasoning over what can be seen today and explained in words (D14): no range, no likelihood figure, no
 // slider. The fit is one of five closed words, drawn in the owner's language, and a figure in a fit field is dropped (R024).
@@ -56,7 +57,10 @@ export type GoalsData = {
 };
 
 const closed = <T extends string>(allowed: readonly T[], value: unknown): T | '' => {
-  const key = text(value).trim().toUpperCase().replace(/[\s-]+/g, '_');
+  const key = text(value)
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
   return allowed.find((item) => item === key) ?? '';
 };
 
@@ -70,7 +74,9 @@ export function readGoals(declaration: OutputDeclaration | undefined): GoalsData
     const fit = closed(GOAL_FITS, raw.fit);
     const fitWord = wordOnly(text(raw.fitWord));
     const reasons = list(raw.reasons).flatMap((item): GoalReason[] =>
-      isRecord(item) && text(item.text) && text(item.evidenceRef) ? [{ text: text(item.text), evidenceRef: text(item.evidenceRef) }] : []
+      isRecord(item) && text(item.text) && text(item.evidenceRef)
+        ? [{ text: text(item.text), evidenceRef: text(item.evidenceRef) }]
+        : []
     );
     const assumptions = list(raw.assumptions).flatMap((item): GoalAssumption[] =>
       isRecord(item) && text(item.id) && text(item.text)
@@ -105,7 +111,11 @@ export function readGoals(declaration: OutputDeclaration | undefined): GoalsData
         steps,
         question,
         benchmarkNote: words(raw.benchmarkNote),
-        needs: Array.isArray(raw.needs) ? strings(raw.needs) : typeof raw.needs === 'string' && raw.needs ? [raw.needs] : [],
+        needs: Array.isArray(raw.needs)
+          ? strings(raw.needs)
+          : typeof raw.needs === 'string' && raw.needs
+            ? [raw.needs]
+            : [],
         quote: isRecord(raw.evidence) ? text(raw.evidence.quote) : '',
         reframe: words(raw.reframe),
         confirmed: status === 'CONFIRMED',
@@ -126,7 +136,8 @@ export function readGoals(declaration: OutputDeclaration | undefined): GoalsData
 }
 
 // The GOALS declaration at stage CONFIRMED with at least one goal is what the Business Platform reads as "goals confirmed".
-export const goalsAreConfirmed = (goals: GoalsData | null): boolean => !!goals && goals.stage === 'CONFIRMED' && goals.goals.length > 0;
+export const goalsAreConfirmed = (goals: GoalsData | null): boolean =>
+  !!goals && goals.stage === 'CONFIRMED' && goals.goals.length > 0;
 
 export type Signal = {
   signalId: string;
@@ -210,7 +221,9 @@ export function readProfile(declaration: OutputDeclaration | undefined): Profile
     });
     const rating = isRecord(raw.rating) ? raw.rating : null;
     const counts = isRecord(raw.evidenceCounts) ? raw.evidenceCounts : null;
-    const outside = counts ? num(counts.outside) + num(counts.connected) : signals.filter((signal) => !signal.locked).length;
+    const outside = counts
+      ? num(counts.outside) + num(counts.connected)
+      : signals.filter((signal) => !signal.locked).length;
     return [
       {
         dimId,
@@ -247,7 +260,9 @@ export function readProfile(declaration: OutputDeclaration | undefined): Profile
     state: text(data.state).toUpperCase(),
     intro: text(data.intro ?? (isRecord(data.recommendation) ? data.recommendation.summary : undefined)),
     requirements: list(data.requirements).flatMap((item) =>
-      isRecord(item) && typeof item.text === 'string' ? [{ key: text(item.key, item.text), text: item.text, met: item.met === true }] : []
+      isRecord(item) && typeof item.text === 'string'
+        ? [{ key: text(item.key, item.text), text: item.text, met: item.met === true }]
+        : []
     ),
     level,
     dimensions,
@@ -266,9 +281,15 @@ export function readProfile(declaration: OutputDeclaration | undefined): Profile
 
 // The first declared output of the named kind, or else the first that carries the named field; the kind or the field, not a
 // component name, says what it is (R047).
-export function findCarrying(outputs: readonly OutputDeclaration[], field: string, kind?: string): OutputDeclaration | undefined {
-  return (kind ? outputs.find((output) => output.componentKind === kind && Array.isArray(output.data[field])) : undefined) ??
-    outputs.find((output) => Array.isArray(output.data[field]));
+export function findCarrying(
+  outputs: readonly OutputDeclaration[],
+  field: string,
+  kind?: string
+): OutputDeclaration | undefined {
+  return (
+    (kind ? outputs.find((output) => output.componentKind === kind && Array.isArray(output.data[field])) : undefined) ??
+    outputs.find((output) => Array.isArray(output.data[field]))
+  );
 }
 
 export function plainFallback(declaration: OutputDeclaration | undefined): string[] {

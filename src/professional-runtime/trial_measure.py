@@ -110,7 +110,15 @@ class MeasureLog:
 
 
 def summarise(records: Iterable[Measured]) -> dict[str, Any]:
-    totals: dict[str, Any] = {"calls": 0, "paise": 0, "inputTokens": 0, "outputTokens": 0, "reads": 0, "latencyMs": 0, "byKind": {}}
+    totals: dict[str, Any] = {
+        "calls": 0,
+        "paise": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reads": 0,
+        "latencyMs": 0,
+        "byKind": {},
+    }
     for item in records:
         totals["calls"] += 1
         totals["paise"] += item.paise

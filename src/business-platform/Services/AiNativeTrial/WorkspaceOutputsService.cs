@@ -81,9 +81,14 @@ public sealed class WorkspaceOutputsService(
         return new WorkspaceOutputsView(
             outputs,
             fallback,
-            WorkspaceTabFacts.Of(puzzleDone || InductionReady(tenantId, relationshipId), goalsConfirmed),
+            WorkspaceTabFacts.Of(
+                puzzleDone || InductionReady(tenantId, relationshipId),
+                goalsConfirmed
+            ),
             clock.GetUtcNow(),
-            sources is null ? null : await sources.ReadAsync(tenantId, relationshipId, cancellationToken),
+            sources is null
+                ? null
+                : await sources.ReadAsync(tenantId, relationshipId, cancellationToken),
             await OfferedConnectionAsync(tenantId, relationshipId, cancellationToken)
         );
     }
@@ -96,7 +101,8 @@ public sealed class WorkspaceOutputsService(
     )
     {
         await using var db = await conversations.CreateDbContextAsync(cancellationToken);
-        var rows = db.OutputDeclarations.AsNoTracking()
+        var rows = db
+            .OutputDeclarations.AsNoTracking()
             .Where(row => row.TenantId == tenantId && row.RelationshipId == relationshipId);
         var newest = await rows.OrderByDescending(row => row.DeclaredAt)
             .ThenByDescending(row => row.Sequence)
@@ -104,7 +110,9 @@ public sealed class WorkspaceOutputsService(
             .FirstOrDefaultAsync(cancellationToken);
         if (newest is null)
             return null;
-        var offer = await rows.Where(row => row.ExecutionId == newest && row.OfferConnection != null)
+        var offer = await rows.Where(row =>
+                row.ExecutionId == newest && row.OfferConnection != null
+            )
             .Select(row => row.OfferConnection)
             .FirstOrDefaultAsync(cancellationToken);
         return offer == "google" ? offer : null;
@@ -119,7 +127,8 @@ public sealed class WorkspaceOutputsService(
     )
     {
         await using var db = await conversations.CreateDbContextAsync(cancellationToken);
-        var rows = db.OutputDeclarations.AsNoTracking()
+        var rows = db
+            .OutputDeclarations.AsNoTracking()
             .Where(row => row.TenantId == tenantId && row.RelationshipId == relationshipId);
         var components = await rows.Select(row => row.ComponentId)
             .Distinct()

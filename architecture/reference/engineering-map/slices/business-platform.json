@@ -22,8 +22,8 @@
   },
   {
    "path": "src/business-platform/Controllers/AcquisitionController.cs",
-   "sha": "c232ada9ddee07ac",
-   "lines": 1043,
+   "sha": "94d5712389e17496",
+   "lines": 1047,
    "symbols": [
     "record ContinueAcquisitionRequest:21",
     "record HireQuoteRequest:36",
@@ -86,8 +86,8 @@
   },
   {
    "path": "src/business-platform/Controllers/AlertCancelNudgesController.cs",
-   "sha": "482de0b8c58657fd",
-   "lines": 90,
+   "sha": "2ffe53409e917877",
+   "lines": 100,
    "symbols": [
     "class AlertCancelNudgesController:23"
    ]
@@ -317,16 +317,16 @@
   },
   {
    "path": "src/business-platform/Controllers/FounderTrialCostReportController.cs",
-   "sha": "befa3ce4e654e19d",
-   "lines": 51,
+   "sha": "16efa3e1d2ea8f87",
+   "lines": 61,
    "symbols": [
     "class FounderTrialCostReportController:22"
    ]
   },
   {
    "path": "src/business-platform/Controllers/FounderTrialEconomicsController.cs",
-   "sha": "930540c58d813908",
-   "lines": 54,
+   "sha": "cd6dcd40cc795bb9",
+   "lines": 61,
    "symbols": [
     "class FounderTrialEconomicsController:22"
    ]
@@ -785,8 +785,8 @@
   },
   {
    "path": "src/business-platform/Controllers/TrialEndHireController.cs",
-   "sha": "c15444a3c89cec21",
-   "lines": 299,
+   "sha": "1717dfafef687a3b",
+   "lines": 329,
    "symbols": [
     "record ConfirmHirePlanRequest:16",
     "record TrialFunnelEventRequest:19",
@@ -795,24 +795,24 @@
   },
   {
    "path": "src/business-platform/Controllers/TrialModelPassController.cs",
-   "sha": "6f9467d64079be5f",
-   "lines": 154,
+   "sha": "2c32f067e6c94806",
+   "lines": 230,
    "symbols": [
     "class TrialModelPassController:24"
    ]
   },
   {
    "path": "src/business-platform/Controllers/TrialObservationController.cs",
-   "sha": "d644e3955acb583b",
-   "lines": 96,
+   "sha": "baa5447b712e6f3d",
+   "lines": 101,
    "symbols": [
     "class TrialObservationController:24"
    ]
   },
   {
    "path": "src/business-platform/Controllers/TrialPlannerStateController.cs",
-   "sha": "aea2f3072a41595f",
-   "lines": 93,
+   "sha": "034114c9d7e4b3c4",
+   "lines": 98,
    "symbols": [
     "class TrialPlannerStateController:24"
    ]
@@ -1662,8 +1662,8 @@
   },
   {
    "path": "src/business-platform/Services/AiNativeTrial/TrialSources.cs",
-   "sha": "ef91b09099f6e7ae",
-   "lines": 133,
+   "sha": "d4e9761ae74da507",
+   "lines": 161,
    "symbols": [
     "record TrialSource:14",
     "class TrialSourceStates:15",
@@ -1673,8 +1673,8 @@
   },
   {
    "path": "src/business-platform/Services/AiNativeTrial/WorkspaceOutputsService.cs",
-   "sha": "25558b1ad3a49a64",
-   "lines": 217,
+   "sha": "057e67f2d2ce57df",
+   "lines": 226,
    "symbols": [
     "record WorkspaceTabFacts:13",
     "record WorkspaceOutputsView:36",
@@ -2456,44 +2456,44 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "5e49178a5f381c71",
-   "lines": 2666,
+   "sha": "54aa7719fdf56bcf",
+   "lines": 2669,
    "symbols": [
     "class ConversationInputContract:18",
-    "record ConversationTextBlockV1:43",
-    "record ConversationChannelOrigin:50",
-    "record ConversationWorkItemReferenceV1:52",
-    "record SendConversationMessageRequestV1:59",
-    "record UpdateConversationReadPositionRequestV1:80",
-    "record ConversationMessageV1:86",
-    "record ConversationTimelinePageV1:109",
-    "record ConversationSubmissionV1:121",
-    "record ConversationReadPositionV1:130",
-    "record ConversationExecutionStatusV1:137",
-    "record ConversationExecutionCallerV1:148",
-    "record ConversationStreamEventV1:157",
-    "record ConversationCommandResult:169",
-    "record OperationalMandateV1:171",
-    "class ConversationNotAccessibleException:223",
-    "class ConversationIdempotencyConflictException:225",
-    "class ConversationStateConflictException:227",
-    "class ConversationCursorExpiredException:229",
-    "class ConversationRetryNotAllowedException:231",
-    "class ConversationStoppedException:233",
-    "class ConversationExecutionUnavailableException:235",
-    "class OperationalMandateUnavailableException:243",
-    "class ConversationRefusalReason:252",
-    "class ConversationRequestException:270",
-    "class ConversationCursorOptions:272",
-    "class ConversationCursorOptionsValidator:282",
-    "class ConversationCursorHealthCheck:299",
-    "interface IConversationExecutionGateway:320",
-    "interface IOperationalMandateResolver:344",
-    "record OperationalMandateReadiness:365",
-    "class UnconfiguredOperationalMandateResolver:367",
-    "class UnconfiguredConversationExecutionGateway:394",
-    "class ConversationCursorCodec:418",
-    "class ConversationService:515"
+    "record ConversationTextBlockV1:47",
+    "record ConversationChannelOrigin:54",
+    "record ConversationWorkItemReferenceV1:56",
+    "record SendConversationMessageRequestV1:63",
+    "record UpdateConversationReadPositionRequestV1:83",
+    "record ConversationMessageV1:89",
+    "record ConversationTimelinePageV1:112",
+    "record ConversationSubmissionV1:124",
+    "record ConversationReadPositionV1:133",
+    "record ConversationExecutionStatusV1:140",
+    "record ConversationExecutionCallerV1:151",
+    "record ConversationStreamEventV1:160",
+    "record ConversationCommandResult:172",
+    "record OperationalMandateV1:174",
+    "class ConversationNotAccessibleException:226",
+    "class ConversationIdempotencyConflictException:228",
+    "class ConversationStateConflictException:230",
+    "class ConversationCursorExpiredException:232",
+    "class ConversationRetryNotAllowedException:234",
+    "class ConversationStoppedException:236",
+    "class ConversationExecutionUnavailableException:238",
+    "class OperationalMandateUnavailableException:246",
+    "class ConversationRefusalReason:255",
+    "class ConversationRequestException:273",
+    "class ConversationCursorOptions:275",
+    "class ConversationCursorOptionsValidator:285",
+    "class ConversationCursorHealthCheck:302",
+    "interface IConversationExecutionGateway:323",
+    "interface IOperationalMandateResolver:347",
+    "record OperationalMandateReadiness:368",
+    "class UnconfiguredOperationalMandateResolver:370",
+    "class UnconfiguredConversationExecutionGateway:397",
+    "class ConversationCursorCodec:421",
+    "class ConversationService:518"
    ]
   },
   {
@@ -3032,8 +3032,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/TrialPlannerSwitches.cs",
-   "sha": "035346409af0e459",
-   "lines": 35,
+   "sha": "653c5dd79c7e93df",
+   "lines": 36,
    "symbols": [
     "class TrialPlannerSwitches:13"
    ]
@@ -3202,8 +3202,8 @@
   },
   {
    "path": "src/business-platform/Services/Google/GoogleProviderConnections.cs",
-   "sha": "e85758ac88b98f03",
-   "lines": 180,
+   "sha": "a99841e6634dcd9d",
+   "lines": 183,
    "symbols": [
     "interface IGoogleProviderConnections:15",
     "class GoogleProviderConnections:44"
@@ -3257,8 +3257,8 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "0ef2e4c525c8f87e",
-   "lines": 903,
+   "sha": "b4900315adddeb4e",
+   "lines": 905,
    "symbols": [
     "interface IConversationBatchExecutionGateway:16",
     "class HttpConversationExecutionGateway:28",
@@ -4010,8 +4010,8 @@
   },
   {
    "path": "src/business-platform/Services/OutputDeclarationShape.cs",
-   "sha": "217f7ec965bc7ed0",
-   "lines": 370,
+   "sha": "e42d32cc0e7de026",
+   "lines": 388,
    "symbols": [
     "class OutputDeclarationShape:15"
    ]
@@ -5349,18 +5349,18 @@
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/HireGoalConfirmationService.cs",
-   "sha": "b9d493d345057e20",
-   "lines": 274,
+   "sha": "af926eeec65e1f2d",
+   "lines": 284,
    "symbols": [
     "record HirePlanGoal:8",
     "record HireRelationshipState:18",
     "interface IHireGoalPort:22",
     "class ConfigurationHireGoalPort:48",
-    "class HirePlanDigest:113",
-    "record HirePlanView:137",
-    "record GoalConfirmationResult:148",
-    "class GoalConfirmationOutcomes:150",
-    "class HireGoalConfirmationService:168"
+    "class HirePlanDigest:117",
+    "record HirePlanView:141",
+    "record GoalConfirmationResult:152",
+    "class GoalConfirmationOutcomes:154",
+    "class HireGoalConfirmationService:172"
    ]
   },
   {
@@ -5378,21 +5378,21 @@
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialAdmissionGate.cs",
-   "sha": "2586de4c3a1f1176",
-   "lines": 233,
+   "sha": "2c56291fde7b68da",
+   "lines": 265,
    "symbols": [
     "record TrialQueuedAdmission:7",
     "record TrialAdmissionDecision:17",
     "class TrialQueueWords:22",
     "class TrialAdmissionGate:47",
-    "class TrialQueueService:171",
-    "class TrialQueueHostedService:208"
+    "class TrialQueueService:195",
+    "class TrialQueueHostedService:237"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialBillingPort.cs",
-   "sha": "2a601219fea73663",
-   "lines": 292,
+   "sha": "4d1d35b602d82cae",
+   "lines": 298,
    "symbols": [
     "record TrialBillingStatus:10",
     "record HireReadiness:18",
@@ -5402,45 +5402,45 @@
     "record TrancheSpend:46",
     "record TrialCostRow:48",
     "interface ITrialBillingReader:63",
-    "class HttpTrialBillingReader:102"
+    "class HttpTrialBillingReader:105"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialCostReportService.cs",
-   "sha": "1652a277ccbb8079",
-   "lines": 83,
+   "sha": "26d96983edd8d768",
+   "lines": 96,
    "symbols": [
     "interface ITrialCostReportReader:10",
     "class HttpTrialCostReportReader:20",
-    "record TrialCostReportView:54",
-    "class TrialCostReportService:67"
+    "record TrialCostReportView:64",
+    "class TrialCostReportService:77"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialEconomicsService.cs",
-   "sha": "4b1bda2f1f1b45db",
-   "lines": 380,
+   "sha": "84cabc5a3d7a3885",
+   "lines": 483,
    "symbols": [
     "interface IMonthlyContributionSource:12",
-    "record MonthlyContribution:30",
-    "class UnreadableContributionSource:43",
-    "class BillingMonthlyContributionSource:53",
-    "interface IDomainTagResolver:106",
-    "class AgentTypeDomainTagResolver:110",
-    "record ReadableMetric:115",
-    "record BoardCut:125",
-    "record PaybackBasis:140",
-    "record TrancheTotal:141",
-    "record CeilingBoard:143",
-    "record FunnelBoardRow:153",
-    "record TrialEconomicsView:155",
-    "class TrialEconomicsService:188"
+    "record MonthlyContribution:36",
+    "class UnreadableContributionSource:49",
+    "class BillingMonthlyContributionSource:61",
+    "interface IDomainTagResolver:120",
+    "class AgentTypeDomainTagResolver:124",
+    "record ReadableMetric:129",
+    "record BoardCut:139",
+    "record PaybackBasis:154",
+    "record TrancheTotal:159",
+    "record CeilingBoard:161",
+    "record FunnelBoardRow:171",
+    "record TrialEconomicsView:173",
+    "class TrialEconomicsService:206"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialEndHirePorts.cs",
-   "sha": "6f831ca3c039ce89",
-   "lines": 296,
+   "sha": "bd65456406777c79",
+   "lines": 300,
    "symbols": [
     "record TrialBinding:10",
     "interface ITrialBindingLookup:20",
@@ -5448,30 +5448,30 @@
     "class TrialHireLinkKinds:99",
     "record TrialHireLink:105",
     "interface ITrialHireLinkStore:116",
-    "class CarryOverKinds:136",
-    "interface ICarryOverStore:145",
-    "class TrialRetentionStates:164",
-    "record TrialRetentionMark:171",
-    "interface ITrialRetentionStore:181",
-    "class TrialQueueReasons:214",
-    "class TrialQueueStatuses:221",
-    "record TrialQueueEntry:229",
-    "interface ITrialQueueStore:242",
-    "record FunnelCount:276",
-    "interface ITrialFunnelStore:278"
+    "class CarryOverKinds:140",
+    "interface ICarryOverStore:149",
+    "class TrialRetentionStates:168",
+    "record TrialRetentionMark:175",
+    "interface ITrialRetentionStore:185",
+    "class TrialQueueReasons:218",
+    "class TrialQueueStatuses:225",
+    "record TrialQueueEntry:233",
+    "interface ITrialQueueStore:246",
+    "record FunnelCount:280",
+    "interface ITrialFunnelStore:282"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialEndHireRegistration.cs",
-   "sha": "21a0ff1a95b62fb5",
-   "lines": 59,
+   "sha": "d22711e7657dd673",
+   "lines": 63,
    "symbols": [
     "class TrialEndHireRegistration:8"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialEndHireSwitches.cs",
-   "sha": "d281c4089913eecc",
+   "sha": "f008073b63cf4945",
    "lines": 63,
    "symbols": [
     "class TrialEndHireSwitches:14"
@@ -5479,46 +5479,46 @@
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialFunnelService.cs",
-   "sha": "56c4fb028ea6c98f",
-   "lines": 105,
+   "sha": "269476ed5024fc99",
+   "lines": 121,
    "symbols": [
     "class TrialFunnelVocabulary:14",
-    "class TrialFunnelService:62"
+    "class TrialFunnelService:66"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialHireLinkService.cs",
-   "sha": "40ed97f0ee03d649",
-   "lines": 402,
+   "sha": "29bf2132abe628b6",
+   "lines": 455,
    "symbols": [
     "class FromTrialCodes:12",
     "record FromTrialCheck:24",
-    "record CarryOverReport:25",
-    "interface ITrialPreviewSource:29",
-    "class StorePreviewSource:37",
-    "class TrialHireLinkService:71",
-    "interface IHirePaymentReferenceLookup:278",
-    "class EfHirePaymentReferenceLookup:288",
-    "record HireStartView:307",
-    "class HireStartService:324",
-    "class HirePaidSignal:374"
+    "record CarryOverReport:30",
+    "interface ITrialPreviewSource:39",
+    "class StorePreviewSource:47",
+    "class TrialHireLinkService:81",
+    "interface IHirePaymentReferenceLookup:322",
+    "class EfHirePaymentReferenceLookup:332",
+    "record HireStartView:351",
+    "class HireStartService:368",
+    "class HirePaidSignal:424"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialRetentionService.cs",
-   "sha": "9c439b2dfa8c62ab",
-   "lines": 187,
+   "sha": "8d12d42541534d55",
+   "lines": 195,
    "symbols": [
     "interface ITrialErasure:11",
     "class PostgresTrialErasure:25",
     "class TrialRetentionService:75",
-    "class TrialRetentionHostedService:159"
+    "class TrialRetentionHostedService:167"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialStatusService.cs",
-   "sha": "2caf53f42e2c0f35",
-   "lines": 161,
+   "sha": "0051ddc0506ea267",
+   "lines": 168,
    "symbols": [
     "record HireStepView:9",
     "record TrialRetentionView:17",
@@ -5529,8 +5529,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/TrialStoryService.cs",
-   "sha": "e27abe4071626afc",
-   "lines": 332,
+   "sha": "9ae1729579987db9",
+   "lines": 338,
    "symbols": [
     "record ObservedItem:11",
     "record PreparedItem:18",
@@ -5540,26 +5540,26 @@
     "record StorySource:43",
     "record TrialStory:45",
     "class TrialPressurePatterns:59",
-    "class TrialStoryBuilder:99",
-    "class StoreStoryEvidenceSource:171",
-    "record TrialStoryView:264",
-    "class TrialStoryService:279"
+    "class TrialStoryBuilder:102",
+    "class StoreStoryEvidenceSource:174",
+    "record TrialStoryView:270",
+    "class TrialStoryService:285"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialEndService.cs",
-   "sha": "4b9f8dbce9728c4f",
-   "lines": 224,
+   "sha": "13ad096c808622a6",
+   "lines": 234,
    "symbols": [
     "class TrialEndOptions:11",
     "class TrialEndService:35",
-    "class TrialEndHostedService:194"
+    "class TrialEndHostedService:204"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialObservation/TrialObservationReadService.cs",
-   "sha": "e5cf9f67b86e8ada",
-   "lines": 275,
+   "sha": "0468bd2ddedf0e45",
+   "lines": 365,
    "symbols": [
     "class TrialObservationException:11",
     "class TrialObservationSources:16",
@@ -5567,45 +5567,45 @@
     "record TrialObservationCall:35",
     "record TrialObservationResult:46",
     "class TrialObservationParser:58",
-    "class TrialObservationReadService:126"
+    "class TrialObservationReadService:140"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialModelPassService.cs",
-   "sha": "cec94e30ed8e748d",
-   "lines": 395,
+   "sha": "932a81d760e824f7",
+   "lines": 527,
    "symbols": [
     "class TrialModelPassException:12",
     "class TrialModelPassCodes:17",
     "record TrialModelPassOptions:38",
-    "record TrialModelPassRequest:56",
-    "record TrialModelPassRecord:70",
-    "record TrialModelPassIssued:88",
-    "record TrialPassParent:95",
-    "interface ITrialPassParents:99",
-    "interface ITrialPassLayers:105",
-    "interface ITrialReservationProof:111",
-    "class UnconfiguredTrialReservationProof:117",
-    "interface ITrialModelPassStore:122",
-    "class TrialModelPassService:143",
-    "class InMemoryTrialModelPassStore:356"
+    "record TrialModelPassRequest:61",
+    "record TrialModelPassRecord:75",
+    "record TrialModelPassIssued:93",
+    "record TrialPassParent:100",
+    "interface ITrialPassParents:104",
+    "interface ITrialPassLayers:115",
+    "interface ITrialReservationProof:121",
+    "class UnconfiguredTrialReservationProof:132",
+    "interface ITrialModelPassStore:141",
+    "class TrialModelPassService:178",
+    "class InMemoryTrialModelPassStore:450"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPass/TrialPassInfrastructure.cs",
-   "sha": "e8e1bb11f3530ccf",
-   "lines": 168,
+   "sha": "0712bbf40eb50631",
+   "lines": 245,
    "symbols": [
     "class PostgresTrialModelPassStore:10",
-    "class PostgresTrialPassParents:104",
-    "class PromptLayerStoreTrialPassLayers:129",
-    "class TrialPassRegistration:134"
+    "class PostgresTrialPassParents:157",
+    "class PromptLayerStoreTrialPassLayers:194",
+    "class TrialPassRegistration:200"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerFactWriter.cs",
-   "sha": "cb28088c42e42d66",
-   "lines": 106,
+   "sha": "c7564384fd2826c9",
+   "lines": 126,
    "symbols": [
     "record TrialPublicNotice:10",
     "class TrialPlannerFactWriter:23"
@@ -5613,32 +5613,32 @@
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerRegistration.cs",
-   "sha": "04691445c80b95cd",
-   "lines": 32,
+   "sha": "d6558df0420264e1",
+   "lines": 37,
    "symbols": [
     "class TrialPlannerRegistration:8"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerService.cs",
-   "sha": "f78e050dfcc9192c",
-   "lines": 221,
+   "sha": "2f53813baff50209",
+   "lines": 297,
    "symbols": [
     "class TrialPlannerException:9",
     "class TrialPlannerOps:14",
     "record TrialPlannerCall:29",
     "class TrialPlannerParser:44",
-    "class TrialPlannerService:166"
+    "class TrialPlannerService:217"
    ]
   },
   {
    "path": "src/business-platform/Services/TrialPlanner/TrialPlannerStore.cs",
-   "sha": "0001e08b44b70d6c",
-   "lines": 186,
+   "sha": "716f43aec96bb03a",
+   "lines": 293,
    "symbols": [
     "interface ITrialPlannerStore:15",
-    "class PostgresTrialPlannerStore:37",
-    "class InMemoryTrialPlannerStore:155"
+    "class PostgresTrialPlannerStore:59",
+    "class InMemoryTrialPlannerStore:224"
    ]
   },
   {

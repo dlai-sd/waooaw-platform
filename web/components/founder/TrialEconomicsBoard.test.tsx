@@ -30,16 +30,52 @@ const answer = {
     costPerHire: readablePaise(20800),
     paybackMonths: readableRatio(2.5),
     byDomain: [
-      { key: 'ALL', trialsStarted: 60, hires: 15, enoughToRead: true, acquisitionCostPerTrial: readablePaise(5200), conversion: readableRatio(0.25), costPerHire: readablePaise(20800), paybackMonths: readableRatio(2.5) },
-      { key: 'dental_clinic', trialsStarted: 50, hires: 12, enoughToRead: true, acquisitionCostPerTrial: readablePaise(5000), conversion: readableRatio(0.24), costPerHire: readablePaise(21000), paybackMonths: { readable: false, reason: 'CONTRIBUTION_NOT_READ', value: null, paise: null } },
-      { key: 'law_office', trialsStarted: 3, hires: 1, enoughToRead: false, acquisitionCostPerTrial: tooFew, conversion: tooFew, costPerHire: tooFew, paybackMonths: tooFew },
+      {
+        key: 'ALL',
+        trialsStarted: 60,
+        hires: 15,
+        enoughToRead: true,
+        acquisitionCostPerTrial: readablePaise(5200),
+        conversion: readableRatio(0.25),
+        costPerHire: readablePaise(20800),
+        paybackMonths: readableRatio(2.5),
+      },
+      {
+        key: 'dental_clinic',
+        trialsStarted: 50,
+        hires: 12,
+        enoughToRead: true,
+        acquisitionCostPerTrial: readablePaise(5000),
+        conversion: readableRatio(0.24),
+        costPerHire: readablePaise(21000),
+        paybackMonths: { readable: false, reason: 'CONTRIBUTION_NOT_READ', value: null, paise: null },
+      },
+      {
+        key: 'law_office',
+        trialsStarted: 3,
+        hires: 1,
+        enoughToRead: false,
+        acquisitionCostPerTrial: tooFew,
+        conversion: tooFew,
+        costPerHire: tooFew,
+        paybackMonths: tooFew,
+      },
     ],
-    pathCutNote: 'The journey path of a trial is held in the turn records; cost and payback by path are read there once they are exported to the board.',
+    pathCutNote:
+      'The journey path of a trial is held in the turn records; cost and payback by path are read there once they are exported to the board.',
     funnel: [
       { event: 'public_page_viewed', step: 'J0_DISCOVER', pathTag: null, count: 120 },
       { event: 'trial_started', step: 'J3_TRIAL', pathTag: 'PACKAGE_CHANGES', count: 12 },
     ],
-    ceiling: { enabled: true, paused: false, ceilingPaise: 100000, remainingTodayPaise: 80000, firstSlicePaise: 2000, queued: 4, releasedNotBegun: 2 },
+    ceiling: {
+      enabled: true,
+      paused: false,
+      ceilingPaise: 100000,
+      remainingTodayPaise: 80000,
+      firstSlicePaise: 2000,
+      queued: 4,
+      releasedNotBegun: 2,
+    },
     packHealth: [],
     calibration: 'NOT_READ_BY_THIS_ENDPOINT',
     redaction: ['agencyMoney', 'credentials', 'perCustomerAdSpend', 'customerText'],
@@ -56,7 +92,9 @@ describe('the trial economics read model', () => {
     const state = readBoard(answer);
     expect(state.kind).toBe('ok');
     const json = JSON.stringify(state);
-    expect(json).not.toMatch(/agencyMoney|credentials|secret-token-value|perCustomerAdSpend|Smile Care|987654|call me back|redaction/);
+    expect(json).not.toMatch(
+      /agencyMoney|credentials|secret-token-value|perCustomerAdSpend|Smile Care|987654|call me back|redaction/
+    );
     if (state.kind !== 'ok') return;
     expect(state.data.cohortWeek).toBe('2026-W51');
     expect(state.data.minimumToRead).toBe(50);
@@ -65,12 +103,30 @@ describe('the trial economics read model', () => {
       { tranche: 'T2', settledPaise: 2100, trials: 31 },
     ]);
     expect(state.data.byDomain.map((cut) => cut.key)).toEqual(['ALL', 'dental_clinic', 'law_office']);
-    expect(state.data.ceiling).toMatchObject({ enabled: true, ceilingPaise: 100000, remainingTodayPaise: 80000, queued: 4, releasedNotBegun: 2 });
+    expect(state.data.ceiling).toMatchObject({
+      enabled: true,
+      ceilingPaise: 100000,
+      remainingTodayPaise: 80000,
+      queued: 4,
+      releasedNotBegun: 2,
+    });
   });
 
   it('reads a metric as readable only when the server says so and sends a number', () => {
-    const state = readBoard({ switchOn: true, trialEconomics: { trialsStarted: 1, conversion: { readable: false, reason: 'TOO_FEW_TO_READ', value: 0.9, paise: null }, costPerHire: readablePaise(5), acquisitionCostPerTrial: { readable: true, paise: 'x', value: null } } });
-    expect(state.kind === 'ok' && state.data.conversion).toMatchObject({ readable: false, value: null, reason: 'TOO_FEW_TO_READ' });
+    const state = readBoard({
+      switchOn: true,
+      trialEconomics: {
+        trialsStarted: 1,
+        conversion: { readable: false, reason: 'TOO_FEW_TO_READ', value: 0.9, paise: null },
+        costPerHire: readablePaise(5),
+        acquisitionCostPerTrial: { readable: true, paise: 'x', value: null },
+      },
+    });
+    expect(state.kind === 'ok' && state.data.conversion).toMatchObject({
+      readable: false,
+      value: null,
+      reason: 'TOO_FEW_TO_READ',
+    });
     expect(state.kind === 'ok' && state.data.costPerHire).toMatchObject({ readable: true, paise: 5 });
     expect(state.kind === 'ok' && state.data.acquisitionCost.readable).toBe(false);
   });
@@ -83,8 +139,17 @@ describe('the trial economics read model', () => {
   });
 
   it('lists only the trial switches, and accepts only a real week as a cohort', () => {
-    const list = { switches: [{ key: 'trial_admission_enabled', title: 'New trials', effectiveValue: 'true' }, { key: 'ai_native_trial_ui', title: 'The native page', effectiveValue: 'false' }, { key: 'dma_publication_enabled', title: 'Publishing', effectiveValue: 'true' }] };
-    expect(trialSwitches(list).map((item) => [item.key, item.on])).toEqual([['trial_admission_enabled', true], ['ai_native_trial_ui', false]]);
+    const list = {
+      switches: [
+        { key: 'trial_admission_enabled', title: 'New trials', effectiveValue: 'true' },
+        { key: 'ai_native_trial_ui', title: 'The native page', effectiveValue: 'false' },
+        { key: 'dma_publication_enabled', title: 'Publishing', effectiveValue: 'true' },
+      ],
+    };
+    expect(trialSwitches(list).map((item) => [item.key, item.on])).toEqual([
+      ['trial_admission_enabled', true],
+      ['ai_native_trial_ui', false],
+    ]);
     expect(trialSwitches(null)).toEqual([]);
     expect(validCohort('2026-W52')).toBe('2026-W52');
     expect(validCohort('2026-52; drop')).toBeUndefined();
@@ -94,13 +159,20 @@ describe('the trial economics read model', () => {
 
 describe('the Founder trial board', () => {
   const state = readBoard(answer);
-  const switches = trialSwitches({ switches: [{ key: 'trial_admission_enabled', title: 'New trials', effectiveValue: 'true' }, { key: 'ai_native_trial_ui', title: 'The native page', effectiveValue: 'false' }] });
+  const switches = trialSwitches({
+    switches: [
+      { key: 'trial_admission_enabled', title: 'New trials', effectiveValue: 'true' },
+      { key: 'ai_native_trial_ui', title: 'The native page', effectiveValue: 'false' },
+    ],
+  });
 
   it('shows the cost per trial, the conversion, the cost per hire and the payback, with the first-review count', () => {
     render(<TrialEconomicsBoard cohort="2026-W51" state={state} switches={switches} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Trial economics' })).toBeInTheDocument();
-    const headline = screen.getByRole('heading', { name: 'Trials started in 2026-W51' }).closest('section') as HTMLElement;
+    const headline = screen
+      .getByRole('heading', { name: 'Trials started in 2026-W51' })
+      .closest('section') as HTMLElement;
     expect(within(headline).getByText('INR 52.00')).toBeInTheDocument();
     expect(within(headline).getByText('INR 10.00')).toBeInTheDocument();
     expect(within(headline).getByText('INR 90.00')).toBeInTheDocument();
@@ -116,7 +188,9 @@ describe('the Founder trial board', () => {
     const domains = screen.getByRole('table', { name: 'By domain' });
     expect(within(domains).getByRole('row', { name: /All domains/ })).toHaveTextContent('25%');
     expect(within(domains).getByRole('row', { name: /dental clinic/ })).toHaveTextContent('24%');
-    expect(within(domains).getByRole('row', { name: /dental clinic/ })).toHaveTextContent('The monthly contribution of a hire is not read yet');
+    expect(within(domains).getByRole('row', { name: /dental clinic/ })).toHaveTextContent(
+      'The monthly contribution of a hire is not read yet'
+    );
     expect(within(domains).getByRole('row', { name: /law office/ })).toHaveTextContent('Too few to read');
     expect(within(domains).getByRole('row', { name: /law office/ })).not.toHaveTextContent('%');
   });
@@ -133,13 +207,18 @@ describe('the Founder trial board', () => {
   it('shows the ceiling and its use, the queue, the pause state and the switches, linking and never duplicating the settings', () => {
     render(<TrialEconomicsBoard cohort={undefined} state={state} switches={switches} />);
 
-    const ceiling = screen.getByRole('heading', { name: 'The daily ceiling and its use' }).closest('section') as HTMLElement;
+    const ceiling = screen
+      .getByRole('heading', { name: 'The daily ceiling and its use' })
+      .closest('section') as HTMLElement;
     expect(within(ceiling).getByText('INR 1,000.00')).toBeInTheDocument();
     expect(within(ceiling).getByText('INR 800.00')).toBeInTheDocument();
     expect(within(ceiling).getByText('20% of the ceiling used today')).toBeInTheDocument();
     expect(within(ceiling).getByText('INR 20.00')).toBeInTheDocument();
     expect(within(ceiling).getByText('Admitting')).toBeInTheDocument();
-    expect(within(ceiling).getByRole('link', { name: 'trial grants' })).toHaveAttribute('href', '/admin/pricing/grants');
+    expect(within(ceiling).getByRole('link', { name: 'trial grants' })).toHaveAttribute(
+      'href',
+      '/admin/pricing/grants'
+    );
     expect(within(ceiling).getByRole('link', { name: 'budgets' })).toHaveAttribute('href', '/admin/pricing/budgets');
     const list = screen.getByRole('heading', { name: 'The switches' }).closest('section') as HTMLElement;
     expect(within(list).getByText('New trials').nextSibling).toHaveTextContent('On');
@@ -148,7 +227,21 @@ describe('the Founder trial board', () => {
   });
 
   it('says the ceiling is not switched on, and when new trials are paused', () => {
-    const off = readBoard({ switchOn: true, trialEconomics: { trialsStarted: 0, ceiling: { enabled: false, paused: true, ceilingPaise: null, remainingTodayPaise: null, firstSlicePaise: null, queued: 0, releasedNotBegun: 0 } } });
+    const off = readBoard({
+      switchOn: true,
+      trialEconomics: {
+        trialsStarted: 0,
+        ceiling: {
+          enabled: false,
+          paused: true,
+          ceilingPaise: null,
+          remainingTodayPaise: null,
+          firstSlicePaise: null,
+          queued: 0,
+          releasedNotBegun: 0,
+        },
+      },
+    });
     render(<TrialEconomicsBoard cohort={undefined} state={off} switches={[]} />);
     expect(screen.getByText(/The daily ceiling is not switched on/)).toHaveTextContent('New trials are paused.');
   });
@@ -159,10 +252,14 @@ describe('the Founder trial board', () => {
   });
 
   it('says "switched off" or "not available yet" with no figure of its own, and an alert when it fails', () => {
-    const { unmount } = render(<TrialEconomicsBoard cohort={undefined} state={{ kind: 'switch-off' }} switches={null} />);
+    const { unmount } = render(
+      <TrialEconomicsBoard cohort={undefined} state={{ kind: 'switch-off' }} switches={null} />
+    );
     expect(screen.getByRole('status')).toHaveTextContent('The trial economics board is switched off');
     unmount();
-    const second = render(<TrialEconomicsBoard cohort={undefined} state={{ kind: 'not-available-yet' }} switches={null} />);
+    const second = render(
+      <TrialEconomicsBoard cohort={undefined} state={{ kind: 'not-available-yet' }} switches={null} />
+    );
     expect(screen.getByRole('status')).toHaveTextContent('The trial economics are not available yet');
     expect(document.body.textContent).not.toMatch(/INR|%/);
     second.unmount();

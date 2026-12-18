@@ -185,7 +185,9 @@ describe('the public-observation notice at the start of a trial (WC220-R008)', (
       .mocked(persistAcquisitionIntent)
       .mockResolvedValue(new Response('{}', { status: 201, headers: { 'Content-Type': 'application/json' } }));
     jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
-    jest.mocked(createMyAgentsSelection).mockResolvedValue({ handle: 'a'.repeat(64), expiresAt: '2026-09-28T12:05:00.000Z' });
+    jest
+      .mocked(createMyAgentsSelection)
+      .mockResolvedValue({ handle: 'a'.repeat(64), expiresAt: '2026-09-28T12:05:00.000Z' });
     continueAcquisition.mockResolvedValue({ relationshipId: '22222222-2222-4222-8222-222222222222', resumePath: '/r' });
   });
 
@@ -196,8 +198,14 @@ describe('the public-observation notice at the start of a trial (WC220-R008)', (
 
     const [, init] = continueAcquisition.mock.calls[0];
     expect(typeof init).toBe('function');
-    const sent = await init({ init: { body: { professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE', intent: 'TRIAL' } } });
-    expect(sent.body).toEqual({ professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE', intent: 'TRIAL', publicNotice: notice });
+    const sent = await init({
+      init: { body: { professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE', intent: 'TRIAL' } },
+    });
+    expect(sent.body).toEqual({
+      professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+      intent: 'TRIAL',
+      publicNotice: notice,
+    });
     expect(sent.cache).toBe('no-store');
   });
 

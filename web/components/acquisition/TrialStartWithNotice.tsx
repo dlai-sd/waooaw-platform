@@ -18,5 +18,10 @@ const pageLanguage = () => (typeof document === 'undefined' ? undefined : docume
 export function TrialStartWithNotice({ locale, ...continuation }: Props) {
   const [decision, setDecision] = useState<NoticeDecision | null>(null);
   if (!decision) return <PublicNoticeStep locale={locale ?? pageLanguage()} onDecide={setDecision} />;
-  return <AcquisitionContinuation {...continuation} publicNotice={decision.kind === 'agreed' ? decision.notice : undefined} />;
+  return (
+    <AcquisitionContinuation
+      {...continuation}
+      publicNotice={decision.kind === 'agreed' ? decision.notice : undefined}
+    />
+  );
 }

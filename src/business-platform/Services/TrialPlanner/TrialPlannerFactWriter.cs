@@ -26,7 +26,11 @@ public sealed partial class TrialPlannerFactWriter(ITrialPlannerStore store)
     public const string ExpiryKey = "trial_expires_at";
     public const string RefsKey = "observation_refs";
     public const string WebsitePiece = "site";
-    public static readonly IReadOnlyList<string> ScopeValues = ["OWNER_PUBLIC_PAGES", "NEARBY_BUSINESS_PUBLIC_PAGES"];
+    public static readonly IReadOnlyList<string> ScopeValues =
+    [
+        "OWNER_PUBLIC_PAGES",
+        "NEARBY_BUSINESS_PUBLIC_PAGES",
+    ];
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")]
     private static partial Regex VersionPattern();
@@ -46,7 +50,13 @@ public sealed partial class TrialPlannerFactWriter(ITrialPlannerStore store)
         CancellationToken ct
     )
     {
-        await store.PutFactAsync(tenantId, relationshipId, ExpiryKey, Json(expiresAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")), ct);
+        await store.PutFactAsync(
+            tenantId,
+            relationshipId,
+            ExpiryKey,
+            Json(expiresAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")),
+            ct
+        );
         if (notice is null)
             return;
         var scope = ScopeOf(notice);
@@ -82,7 +92,13 @@ public sealed partial class TrialPlannerFactWriter(ITrialPlannerStore store)
             );
         var website = SafeWebsite(notice.WebsiteUrl);
         if (website is not null)
-            await store.PutFactAsync(tenantId, relationshipId, RefsKey, Json(new Dictionary<string, string> { [WebsitePiece] = website }), ct);
+            await store.PutFactAsync(
+                tenantId,
+                relationshipId,
+                RefsKey,
+                Json(new Dictionary<string, string> { [WebsitePiece] = website }),
+                ct
+            );
     }
 
     /// <summary>Only an https address with a host, no credentials and no spaces is registered as a reference the planner may read.</summary>
@@ -93,7 +109,11 @@ public sealed partial class TrialPlannerFactWriter(ITrialPlannerStore store)
             return null;
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri))
             return null;
-        return uri.Scheme == Uri.UriSchemeHttps && !string.IsNullOrEmpty(uri.Host) && string.IsNullOrEmpty(uri.UserInfo) && uri.IsDefaultPort
+        return
+            uri.Scheme == Uri.UriSchemeHttps
+            && !string.IsNullOrEmpty(uri.Host)
+            && string.IsNullOrEmpty(uri.UserInfo)
+            && uri.IsDefaultPort
             ? uri.AbsoluteUri
             : null;
     }

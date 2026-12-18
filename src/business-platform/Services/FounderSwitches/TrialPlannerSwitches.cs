@@ -30,5 +30,6 @@ public static class TrialPlannerSwitches
     public static bool PlannerOn(IConfiguration? configuration) => On(configuration, PlannerKey);
 
     /// <summary>The trial model pass needs the planner on as well: with either off, no pass is minted or accepted.</summary>
-    public static bool ModelPassOn(IConfiguration? configuration) => PlannerOn(configuration) && On(configuration, ModelPassKey);
+    public static bool ModelPassOn(IConfiguration? configuration) =>
+        PlannerOn(configuration) && On(configuration, ModelPassKey);
 }

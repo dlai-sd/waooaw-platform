@@ -72,7 +72,7 @@ MAXIMUM_LESSONS = 12
 ONCE_ONLY_EVENTS = frozenset({"trial.started", "public_observation_notice.recorded", "picture.ready"})
 
 
-class PlannerStateUnavailable(RuntimeError):
+class PlannerStateUnavailable(RuntimeError):  # noqa: N818 - a domain condition name shared with the planner tests
     """The state, the tenant or a signal could not be read. A planner step that needs it stops and records a wait; it never guesses."""
 
 
@@ -197,7 +197,9 @@ class BpPlannerClient:
     def _call(self, post: SignedBusinessPlatformPost, kind: str, relationship_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         tenant = str(self._scope.tenant_for(relationship_id))
         try:
-            return self._bridge.call(post.post(payload, self._key(kind, payload), tenant_id=tenant, relationship_id=relationship_id))
+            return self._bridge.call(
+                post.post(payload, self._key(kind, payload), tenant_id=tenant, relationship_id=relationship_id)
+            )
         except BusinessPlatformCallError as error:
             raise PlannerStateUnavailable(error.code) from error
         except Exception as error:
@@ -254,7 +256,12 @@ class BpTrajectoryStore:
 
     def append(self, record: Mapping[str, Any], *, day: str) -> bool:
         body = self._client.state(
-            "TURN_APPEND", str(record["relationshipId"]), runId=str(record["runId"]), stepIndex=int(record["stepIndex"]), day=day, record=dict(record)
+            "TURN_APPEND",
+            str(record["relationshipId"]),
+            runId=str(record["runId"]),
+            stepIndex=int(record["stepIndex"]),
+            day=day,
+            record=dict(record),
         )
         return body.get("appended") is True
 
@@ -284,7 +291,14 @@ class BpStopPort:
     """StopPort over the platform's own answers: the mandate's stop flag and the adapter barrier for the Emergency Stop, the signed kill switch
     read for the skills, and the Founder switch. Anything unreadable raises, and the stop checks turn that into a stop."""
 
-    def __init__(self, client: BpPlannerClient, scope: TenantScope, switches: object, environ: Mapping[str, str], gateway: Any | None = None) -> None:
+    def __init__(
+        self,
+        client: BpPlannerClient,
+        scope: TenantScope,
+        switches: object,
+        environ: Mapping[str, str],
+        gateway: Any | None = None,
+    ) -> None:
         self._client, self._scope, self._switches, self._environ, self._gateway = client, scope, switches, environ, gateway
 
     def emergency_stop(self, relationship_id: str) -> bool:
@@ -307,13 +321,17 @@ class BpChasePort:
     """ChasePort over the delivered alert declaration (the NUDGE signal, whose class, channels, quiet hours, mute and snooze are the policy's) and
     the cancel route that closes the relationship's unread nudges."""
 
-    def __init__(self, declarer: OwnerNotificationClient, client: BpPlannerClient, scope: TenantScope, bridge: AsyncBridge) -> None:
+    def __init__(
+        self, declarer: OwnerNotificationClient, client: BpPlannerClient, scope: TenantScope, bridge: AsyncBridge
+    ) -> None:
         self._declarer, self._client, self._scope, self._bridge = declarer, client, scope, bridge
 
     def declare_ask_digest(self, relationship_id: str, period: str, ask_ids: Sequence[str]) -> bool:
         tenant = self._scope.tenant_for(relationship_id)
         result = self._bridge.call(
-            self._declarer.declare(tenant_id=tenant, relationship_id=UUID(relationship_id), signal=NUDGE, severity="MEDIUM", period=period)
+            self._declarer.declare(
+                tenant_id=tenant, relationship_id=UUID(relationship_id), signal=NUDGE, severity="MEDIUM", period=period
+            )
         )
         return not result.deduplicated
 
@@ -335,7 +353,17 @@ class BpLedgerRead:
                 kind = row.get("hypothesis") if isinstance(row, Mapping) else None
                 if not isinstance(kind, str) or not kind.isupper():
                     continue
-                held = counts.setdefault(kind, {"lessonId": f"ls_{kind.lower()}", "kind": kind, "detail": {}, "evidenceRef": "ledger", "count": 0, "text": str(row.get("text", ""))[:120]})
+                held = counts.setdefault(
+                    kind,
+                    {
+                        "lessonId": f"ls_{kind.lower()}",
+                        "kind": kind,
+                        "detail": {},
+                        "evidenceRef": "ledger",
+                        "count": 0,
+                        "text": str(row.get("text", ""))[:120],
+                    },
+                )
                 held["count"] += 1
         return list(counts.values())[:MAXIMUM_LESSONS]
 
@@ -384,7 +412,13 @@ class StateContextPort:
             if isinstance(ask, Mapping) and isinstance(ask.get("askId"), str)
         )
         targets = tuple(
-            ObserveTarget(str(t["targetRef"]), str(t.get("purpose", "customer_profiling")), str(t["capabilityId"]), float(t.get("value", 1)), bool(t.get("competitor")))
+            ObserveTarget(
+                str(t["targetRef"]),
+                str(t.get("purpose", "customer_profiling")),
+                str(t["capabilityId"]),
+                float(t.get("value", 1)),
+                bool(t.get("competitor")),
+            )
             for t in stored.get("observeTargets", ())
             if isinstance(t, Mapping) and isinstance(t.get("targetRef"), str) and isinstance(t.get("capabilityId"), str)
         )
@@ -485,7 +519,12 @@ class ToolHandlerModel:
         grant = None
         if self._passes is not None:
             grant = self._passes.grant_for(
-                relationship_id, turn_id, step_index, len(reasons), reservation.reservation_id if reservation is not None else "", self._reserve
+                relationship_id,
+                turn_id,
+                step_index,
+                len(reasons),
+                reservation.reservation_id if reservation is not None else "",
+                self._reserve,
             )
             if grant is None:
                 # No pass: nothing was dispatched, so the whole hold goes back and the code scorer chooses.
@@ -573,12 +612,16 @@ class GatedPlannerHook:
         self._active.add(relationship_id)
         return gate
 
-    def first_turn(self, relationship_id: str, gate: HookGate, answered_turns: int, registration_locale: str | None = None) -> Any | None:
+    def first_turn(
+        self, relationship_id: str, gate: HookGate, answered_turns: int, registration_locale: str | None = None
+    ) -> Any | None:
         if relationship_id not in self._active:
             return None
         return self._hook.first_turn(relationship_id, gate, answered_turns, registration_locale)
 
-    def after_turn(self, relationship_id: str, execution_ref: str, turn: Mapping[str, Any], now: datetime, language: str = "en-IN") -> bool:
+    def after_turn(
+        self, relationship_id: str, execution_ref: str, turn: Mapping[str, Any], now: datetime, language: str = "en-IN"
+    ) -> bool:
         if relationship_id not in self._active:
             return False
         return self._hook.after_turn(relationship_id, execution_ref, turn, now, language)
@@ -589,7 +632,9 @@ def load_agent_data(directory: Path) -> tuple[PlannerDeclaration, TrialToolSet]:
     build, so the planner is never half configured."""
     documents = {name: json.loads((directory / name).read_text(encoding="utf-8")) for name in DATA_FILES}
     tools = TrialToolSet.from_document(documents["trial-tools.v1.json"])
-    declaration = PlannerDeclaration.from_document(documents["planner-declaration.v1.json"], DocumentDeclarations(documents["tool-declarations.v1.json"]), tools)
+    declaration = PlannerDeclaration.from_document(
+        documents["planner-declaration.v1.json"], DocumentDeclarations(documents["tool-declarations.v1.json"]), tools
+    )
     return declaration, tools
 
 
@@ -636,10 +681,14 @@ def spend_rates(environ: Mapping[str, str], directory: Path | None = None) -> di
     return {**rates, **{str(name): rate for name, rate in raw.items() if _whole(rate)}}
 
 
-def _bp_post(base_url: str, client: httpx.AsyncClient, credentials: Path, route: tuple[str, str, str]) -> SignedBusinessPlatformPost:
+def _bp_post(
+    base_url: str, client: httpx.AsyncClient, credentials: Path, route: tuple[str, str, str]
+) -> SignedBusinessPlatformPost:
     manifest = json.loads((credentials / "manifest.json").read_text(encoding="utf-8"))
     caller, target = manifest["workloads"]["professional-runtime"], manifest["workloads"]["business-platform"]
-    key = load_pem_private_key((credentials / "workloads" / "professional-runtime" / "delegation-key.pem").read_bytes(), password=None)
+    key = load_pem_private_key(
+        (credentials / "workloads" / "professional-runtime" / "delegation-key.pem").read_bytes(), password=None
+    )
     if not isinstance(key, (ec.EllipticCurvePrivateKey, ed25519.Ed25519PrivateKey)):
         raise ValueError("PR delegation key must be ECDSA or Ed25519")
     path, operation, purpose = route
@@ -683,7 +732,10 @@ def build_trial_planner_hook(
         return None
     http = httpx.AsyncClient(
         verify=str(credentials / "trust" / "ca-bundle.pem"),
-        cert=(str(credentials / "workloads" / "professional-runtime" / "tls-cert.pem"), str(credentials / "workloads" / "professional-runtime" / "tls-key.pem")),
+        cert=(
+            str(credentials / "workloads" / "professional-runtime" / "tls-cert.pem"),
+            str(credentials / "workloads" / "professional-runtime" / "tls-key.pem"),
+        ),
         timeout=15.0,
     )
     bridge, scope = AsyncBridge(loop), TenantScope()
@@ -699,9 +751,7 @@ def build_trial_planner_hook(
     store = RelationshipTrajectoryStore(client)
     timeline = BpTimelinePort(store)
     stop = BpStopPort(client, scope, switches, environ, gateway)
-    chase = BpChasePort(
-        OwnerNotificationClient(alert_transport_for(bp_base_url, http, credentials)), client, scope, bridge
-    )
+    chase = BpChasePort(OwnerNotificationClient(alert_transport_for(bp_base_url, http, credentials)), client, scope, bridge)
     spend = GatedSpend(_real_spend(billing_base_url, credentials, environ, scope, events, data_directory), switches, environ)
     routes = _observation_routes(bp_base_url, http, credentials, bridge, scope)
     if observation_handler is None:
@@ -712,7 +762,9 @@ def build_trial_planner_hook(
         # The delivered llm.complete handler, over a generation port that sends the planner's input to AI Runtime under the trial pass in force.
         from tool_handlers.inference import InferenceToolHandler
 
-        llm_handler = InferenceToolHandler(TrialPassGeneration(air_gateway, bridge, scope.turn), ReservedEstimate(), lambda context, refs: [], enabled=True)
+        llm_handler = InferenceToolHandler(
+            TrialPassGeneration(air_gateway, bridge, scope.turn), ReservedEstimate(), lambda context, refs: [], enabled=True
+        )
     model = _model(declaration, llm_handler, spend, scope, environment, passes)
     skills = sorted({capability.skill_id for capability in declaration.capabilities.values()})
     planner = TurnPlanner(
@@ -748,9 +800,7 @@ def build_trial_planner_hook(
     return GatedPlannerHook(hook, switches, environ, declaration, observation_handler=observation_handler)
 
 
-def _signed_call(
-    post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: TenantScope, with_tenant: bool
-) -> Any:
+def _signed_call(post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: TenantScope, with_tenant: bool) -> Any:
     """(relationship id, body) -> the closed answer of one signed route. Every failure is a BusinessPlatformCallError, so the caller reads it as 'no'."""
 
     def call(relationship_id: str, payload: dict[str, Any]) -> Mapping[str, Any]:
@@ -811,7 +861,7 @@ def _trial_observation_handler(
     def own_targets(relationship_id: str) -> list[dict[str, str]]:
         refs = facts.get(relationship_id, REFS_KEY)
         owned: list[dict[str, str]] = []
-        for ref in (refs.values() if isinstance(refs, dict) else ()):
+        for ref in refs.values() if isinstance(refs, dict) else ():
             if isinstance(ref, str) and ref.startswith("https://"):
                 owned.append({"url": ref})
             elif isinstance(ref, str) and ref.startswith("place:") and len(ref) > 6:
@@ -839,16 +889,28 @@ def _trial_observation_handler(
 def alert_transport_for(base_url: str, http: httpx.AsyncClient, credentials: Path) -> SignedBusinessPlatformPost:
     manifest = json.loads((credentials / "manifest.json").read_text(encoding="utf-8"))
     caller, target = manifest["workloads"]["professional-runtime"], manifest["workloads"]["business-platform"]
-    key = load_pem_private_key((credentials / "workloads" / "professional-runtime" / "delegation-key.pem").read_bytes(), password=None)
+    key = load_pem_private_key(
+        (credentials / "workloads" / "professional-runtime" / "delegation-key.pem").read_bytes(), password=None
+    )
     if not isinstance(key, (ec.EllipticCurvePrivateKey, ed25519.Ed25519PrivateKey)):
         raise ValueError("PR delegation key must be ECDSA or Ed25519")
     return alert_transport(
-        base_url=base_url, client=http, issuer_uri=caller["identity_uri"], key_id=caller["delegation_key_id"], audience=target["audience"], private_key=key
+        base_url=base_url,
+        client=http,
+        issuer_uri=caller["identity_uri"],
+        key_id=caller["delegation_key_id"],
+        audience=target["audience"],
+        private_key=key,
     )
 
 
 def _real_spend(
-    billing_base_url: str | None, credentials: Path, environ: Mapping[str, str], scope: TenantScope, events: TrialEvents, directory: Path | None = None
+    billing_base_url: str | None,
+    credentials: Path,
+    environ: Mapping[str, str],
+    scope: TenantScope,
+    events: TrialEvents,
+    directory: Path | None = None,
 ) -> Any | None:
     """TrialSpendPort over the billing trial-spend routes, with the Founder's rates. No billing address means no spend port: nothing is reserved."""
     if not billing_base_url:
@@ -863,7 +925,9 @@ def _real_spend(
     )
 
 
-def _real_observation(handler: Any | None, facts: BpFactsPort, scope: TenantScope, stop: BpStopPort, environment: str) -> Any | None:
+def _real_observation(
+    handler: Any | None, facts: BpFactsPort, scope: TenantScope, stop: BpStopPort, environment: str
+) -> Any | None:
     """TrialObservation over the delivered observation handler (registry, budget, cache and fetch worker). With no handler built nothing is read."""
     if handler is None:
         return None
@@ -887,7 +951,12 @@ def _real_observation(handler: Any | None, facts: BpFactsPort, scope: TenantScop
 
 
 def _model(
-    declaration: PlannerDeclaration, handler: Any | None, spend: Any, scope: TenantScope, environment: str, passes: Any | None = None
+    declaration: PlannerDeclaration,
+    handler: Any | None,
+    spend: Any,
+    scope: TenantScope,
+    environment: str,
+    passes: Any | None = None,
 ) -> ToolHandlerModel | None:
     section = declaration.section("model")
     layer = section.get("promptLayer")

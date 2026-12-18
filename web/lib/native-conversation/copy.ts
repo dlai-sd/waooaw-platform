@@ -31,7 +31,8 @@ const en = {
   missingInduct: 'Our basics confirmed and approved',
   missingGoals: 'Our goals confirmed',
   profileWaitingTitle: 'We have what we need',
-  profileWaitingBody: 'I will run our business profile and show the results here. I will ask in the conversation first.',
+  profileWaitingBody:
+    'I will run our business profile and show the results here. I will ask in the conversation first.',
   profileEmpty: 'Our profile is not here yet. I will show it as soon as I have drawn it.',
   hireLive: 'Our hire is live. We run and improve our work in our operation workspace.',
   hireOpen: 'Open our operation workspace',
@@ -41,7 +42,8 @@ const en = {
   breadcrumbAgents: 'My agents',
   breadcrumbHome: 'Back to our relationship',
   boxLabel: 'Our puzzle box. Select it to write a short note about our business',
-  boxHowItWorks: 'This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.',
+  boxHowItWorks:
+    'This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.',
   boxTitle: 'Our business, piece by piece',
   boxGo: 'Click the box to begin',
   boxInvitation: 'To begin, please share a short note about our business, in our own words. Voice is fine too.',
@@ -64,7 +66,8 @@ const en = {
   capListening: 'I am listening about {piece}. Tell me below and press enter, or press × to let it go.',
   capFound: 'From {piece} I also found these, and I would like us to check them:',
   capFoundDefault: 'It is on our public pages',
-  capHint: 'Point at any piece and tell me about it. When we agree, it fits into place, and the borders show each country.',
+  capHint:
+    'Point at any piece and tell me about it. When we agree, it fits into place, and the borders show each country.',
   thinking: 'Thinking about what this tells me…',
   brainLabel: 'I am thinking',
   toastCategory: '{category}: complete',
@@ -106,12 +109,14 @@ const en = {
   signalInside: 'Inside',
   signalUntil: 'Until then: {estimate}',
   signalUpside: 'to raise it: {upside}',
-  profileFoot: 'Anything wrong? Point at it and tell me, with proof if we have it. Nothing changes until we both agree.',
+  profileFoot:
+    'Anything wrong? Point at it and tell me, with proof if we have it. Nothing changes until we both agree.',
   recTitle: 'Our recommendation',
   recPerMonth: '/month',
   recOurPick: 'Our pick',
   recWhy: 'Why {name}',
-  recNote: 'This is my reading from what I can see today, in words. The goal is ours, and WAOOAW promises no number. Nothing is booked.',
+  recNote:
+    'This is my reading from what I can see today, in words. The goal is ours, and WAOOAW promises no number. Nothing is booked.',
   recEmpty: 'The package fit will show here once our profile is drawn.',
   cardTitleTrial: 'Avail {days} days free trial to assess the maturity of our business.',
   cardStart: 'Start our free trial',
@@ -239,7 +244,8 @@ const hi: BaseCopy = {
   recPerMonth: '/माह',
   recOurPick: 'हमारी पसंद',
   recWhy: '{name} क्यों',
-  recNote: 'यह आज जो मुझे दिखता है उस पर मेरा शब्दों में आकलन है। लक्ष्य हमारा है, और WAOOAW कोई संख्या का वादा नहीं करता। कुछ बुक नहीं होता।',
+  recNote:
+    'यह आज जो मुझे दिखता है उस पर मेरा शब्दों में आकलन है। लक्ष्य हमारा है, और WAOOAW कोई संख्या का वादा नहीं करता। कुछ बुक नहीं होता।',
   recEmpty: 'हमारी प्रोफ़ाइल बनते ही पैकेज का मेल यहाँ दिखेगा।',
   cardTitleTrial: 'हमारे व्यवसाय की परिपक्वता जाँचने के लिए {days} दिन का मुफ़्त ट्रायल लें।',
   cardStart: 'हमारा मुफ़्त ट्रायल शुरू करें',
@@ -363,7 +369,8 @@ const mr: BaseCopy = {
   recPerMonth: '/महिना',
   recOurPick: 'आमची निवड',
   recWhy: '{name} का',
-  recNote: 'आज जे मला दिसते त्यावरचा हा माझा शब्दांतला अंदाज आहे. उद्दिष्ट आमचे आहे, आणि WAOOAW कोणत्याही आकड्याचे वचन देत नाही. काहीही बुक होत नाही.',
+  recNote:
+    'आज जे मला दिसते त्यावरचा हा माझा शब्दांतला अंदाज आहे. उद्दिष्ट आमचे आहे, आणि WAOOAW कोणत्याही आकड्याचे वचन देत नाही. काहीही बुक होत नाही.',
   recEmpty: 'आमचे प्रोफाइल तयार होताच पॅकेजची जुळणी इथे दिसेल.',
   cardTitleTrial: 'आमच्या व्यवसायाची परिपक्वता तपासण्यासाठी {days} दिवसांचा मोफत ट्रायल घ्या.',
   cardStart: 'आमचा मोफत ट्रायल सुरू करा',

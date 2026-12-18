@@ -35,7 +35,12 @@ public static class TrialModelPassCodes
 }
 
 /// <summary>The settings of the pass. Everything is off or the stricter value unless the setting says otherwise.</summary>
-public sealed record TrialModelPassOptions(bool PlannerOn, bool PassOn, long MaximumCeilingPaise, TimeSpan Lifetime)
+public sealed record TrialModelPassOptions(
+    bool PlannerOn,
+    bool PassOn,
+    long MaximumCeilingPaise,
+    TimeSpan Lifetime
+)
 {
     public const string MaximumKey = "TrialModelPass:MaximumCeilingPaise";
     public const long DefaultMaximumCeilingPaise = 1000;
@@ -98,7 +103,12 @@ public sealed record TrialPassParent(JsonObject Mandate, bool RelationshipStoppe
 /// <summary>The parent mandate the trial turn carries: the TRIAL_ADVISORY mandate Business Platform resolved for the turn.</summary>
 public interface ITrialPassParents
 {
-    Task<TrialPassParent?> FindAsync(Guid tenantId, Guid relationshipId, Guid mandateId, CancellationToken ct);
+    Task<TrialPassParent?> FindAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid mandateId,
+        CancellationToken ct
+    );
 }
 
 /// <summary>The published prompt layer a pass may name. Only the planner's own layer pin is ever asked for.</summary>
@@ -110,27 +120,52 @@ public interface ITrialPassLayers
 /// <summary>Whether a spend reservation really exists for this relationship, and how many paise it holds. Null is no such reservation.</summary>
 public interface ITrialReservationProof
 {
-    Task<long?> HeldPaiseAsync(Guid tenantId, Guid relationshipId, Guid reservationId, CancellationToken ct);
+    Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    );
 }
 
 /// <summary>Until the billing lookup is wired no pass can be minted: the pass never relies on the caller's word for a reservation.</summary>
 public sealed class UnconfiguredTrialReservationProof : ITrialReservationProof
 {
-    public Task<long?> HeldPaiseAsync(Guid tenantId, Guid relationshipId, Guid reservationId, CancellationToken ct) =>
-        Task.FromResult<long?>(null);
+    public Task<long?> HeldPaiseAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid reservationId,
+        CancellationToken ct
+    ) => Task.FromResult<long?>(null);
 }
 
 public interface ITrialModelPassStore
 {
-    Task<TrialModelPassRecord?> FindByTurnAsync(Guid tenantId, Guid relationshipId, string turnId, CancellationToken ct);
+    Task<TrialModelPassRecord?> FindByTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string turnId,
+        CancellationToken ct
+    );
 
-    Task<TrialModelPassRecord?> FindAsync(Guid tenantId, Guid relationshipId, Guid passId, CancellationToken ct);
+    Task<TrialModelPassRecord?> FindAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        CancellationToken ct
+    );
 
     /// <summary>False when a pass for this turn already exists.</summary>
     Task<bool> TryAddAsync(TrialModelPassRecord record, CancellationToken ct);
 
     /// <summary>Marks the pass used, once: false for a pass that is not minted, is expired, or was already used.</summary>
-    Task<bool> TryConsumeAsync(Guid tenantId, Guid relationshipId, Guid passId, DateTimeOffset now, CancellationToken ct);
+    Task<bool> TryConsumeAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        DateTimeOffset now,
+        CancellationToken ct
+    );
 }
 
 /// <summary>
@@ -159,7 +194,10 @@ public sealed class TrialModelPassService(
     public const string Purpose = "TRIAL_PLANNER_THINKING";
     public const string Kind = "SKILL_COMPLETION";
 
-    public async Task<TrialModelPassIssued> MintAsync(TrialModelPassRequest request, CancellationToken ct)
+    public async Task<TrialModelPassIssued> MintAsync(
+        TrialModelPassRequest request,
+        CancellationToken ct
+    )
     {
         if (!options.Enabled)
             throw new TrialModelPassException(TrialModelPassCodes.Off);
@@ -169,23 +207,39 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
         var now = clock.GetUtcNow();
 
-        var existing = await store.FindByTurnAsync(request.TenantId, request.RelationshipId, request.TurnId, ct);
+        var existing = await store.FindByTurnAsync(
+            request.TenantId,
+            request.RelationshipId,
+            request.TurnId,
+            ct
+        );
         if (existing is not null)
         {
             // The same turn asking again gets the same live pass back; a used or expired one is never reissued.
-            if (existing.State != TrialModelPassRecord.Minted || existing.ExpiresAt <= now || existing.ReservationId != request.ReservationId)
+            if (
+                existing.State != TrialModelPassRecord.Minted
+                || existing.ExpiresAt <= now
+                || existing.ReservationId != request.ReservationId
+            )
                 throw new TrialModelPassException(TrialModelPassCodes.AlreadyUsed);
             return Issued(existing);
         }
 
         var parent =
-            await parents.FindAsync(request.TenantId, request.RelationshipId, request.ParentMandateId, ct)
-            ?? throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
+            await parents.FindAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ParentMandateId,
+                ct
+            ) ?? throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
         if (Text(parent.Mandate, "mandateDigest") != request.ParentMandateDigest)
             throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
         if (parent.RelationshipStopped || parent.Mandate["stopped"]?.GetValue<bool>() != false)
             throw new TrialModelPassException(TrialModelPassCodes.Stopped);
-        if (Text(parent.Mandate, "relationshipLifecycle") != "TRIAL_ACTIVE" || Text(parent.Mandate, "engagementMode") != "TRIAL")
+        if (
+            Text(parent.Mandate, "relationshipLifecycle") != "TRIAL_ACTIVE"
+            || Text(parent.Mandate, "engagementMode") != "TRIAL"
+        )
             throw new TrialModelPassException(TrialModelPassCodes.NotTrial);
 
         var layer =
@@ -195,14 +249,20 @@ public sealed class TrialModelPassService(
             throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
 
         var held =
-            await reservations.HeldPaiseAsync(request.TenantId, request.RelationshipId, request.ReservationId, ct)
-            ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
+            await reservations.HeldPaiseAsync(
+                request.TenantId,
+                request.RelationshipId,
+                request.ReservationId,
+                ct
+            ) ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
         if (request.ReservedPaise > held)
             throw new TrialModelPassException(TrialModelPassCodes.CeilingAboveReservation);
         if (request.ReservedPaise > options.MaximumCeilingPaise)
             throw new TrialModelPassException(TrialModelPassCodes.CeilingTooHigh);
 
-        var passId = InferenceKindAdmission.NameBased($"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}");
+        var passId = InferenceKindAdmission.NameBased(
+            $"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}"
+        );
         var expires = now + options.Lifetime;
         var mandate = Build(request, parent.Mandate, layer, passId, expires, now);
         var record = new TrialModelPassRecord(
@@ -245,7 +305,11 @@ public sealed class TrialModelPassService(
         var record =
             await store.FindAsync(tenantId, relationshipId, passId, ct)
             ?? throw new TrialModelPassException(TrialModelPassCodes.Tampered);
-        if (record.MandateDigest != Text(presented, "mandateDigest") || Text(presented, "tenantId") != tenantId.ToString("D") || Text(presented, "relationshipId") != relationshipId.ToString("D"))
+        if (
+            record.MandateDigest != Text(presented, "mandateDigest")
+            || Text(presented, "tenantId") != tenantId.ToString("D")
+            || Text(presented, "relationshipId") != relationshipId.ToString("D")
+        )
             throw new TrialModelPassException(TrialModelPassCodes.Tampered);
         var operation = presented["conversationOperation"] as JsonObject;
         if (
@@ -267,7 +331,12 @@ public sealed class TrialModelPassService(
     }
 
     private static TrialModelPassIssued Issued(TrialModelPassRecord record) =>
-        new(record.PassId, JsonNode.Parse(record.MandateJson)!.AsObject(), record.CeilingPaise, record.ExpiresAt);
+        new(
+            record.PassId,
+            JsonNode.Parse(record.MandateJson)!.AsObject(),
+            record.CeilingPaise,
+            record.ExpiresAt
+        );
 
     private static JsonObject Build(
         TrialModelPassRequest request,
@@ -297,7 +366,12 @@ public sealed class TrialModelPassService(
             ["governedAction"] = GovernedAction,
             ["inputSchemaDigest"] = Text(mandate, "inputSchemaDigest"),
             ["outputSchemaDigest"] = Text(mandate, "outputSchemaDigest"),
-            ["promptPolicy"] = new JsonObject { ["ref"] = LayerName, ["version"] = LayerVersion.ToString(), ["digest"] = layer.TextDigest },
+            ["promptPolicy"] = new JsonObject
+            {
+                ["ref"] = LayerName,
+                ["version"] = LayerVersion.ToString(),
+                ["digest"] = layer.TextDigest,
+            },
             ["modelPolicy"] = new JsonObject
             {
                 ["ref"] = "trial-planner-model",
@@ -328,9 +402,17 @@ public sealed class TrialModelPassService(
         using var document = JsonDocument.Parse(copy.ToJsonString());
         var builder = new StringBuilder("{");
         var separator = string.Empty;
-        foreach (var property in document.RootElement.EnumerateObject().OrderBy(value => value.Name, StringComparer.Ordinal))
+        foreach (
+            var property in document
+                .RootElement.EnumerateObject()
+                .OrderBy(value => value.Name, StringComparer.Ordinal)
+        )
         {
-            builder.Append(separator).Append(JsonSerializer.Serialize(property.Name)).Append(':').Append(Canonical(property.Value));
+            builder
+                .Append(separator)
+                .Append(JsonSerializer.Serialize(property.Name))
+                .Append(':')
+                .Append(Canonical(property.Value));
             separator = ",";
         }
         return Digest(builder.Append('}').ToString());
@@ -339,7 +421,17 @@ public sealed class TrialModelPassService(
     private static string Canonical(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
-            return "{" + string.Join(",", element.EnumerateObject().OrderBy(value => value.Name, StringComparer.Ordinal).Select(value => JsonSerializer.Serialize(value.Name) + ":" + Canonical(value.Value))) + "}";
+            return "{"
+                + string.Join(
+                    ",",
+                    element
+                        .EnumerateObject()
+                        .OrderBy(value => value.Name, StringComparer.Ordinal)
+                        .Select(value =>
+                            JsonSerializer.Serialize(value.Name) + ":" + Canonical(value.Value)
+                        )
+                )
+                + "}";
         if (element.ValueKind == JsonValueKind.Array)
             return "[" + string.Join(",", element.EnumerateArray().Select(Canonical)) + "]";
         return element.GetRawText();
@@ -349,7 +441,9 @@ public sealed class TrialModelPassService(
         $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant()}";
 
     private static string? Text(JsonObject? node, string name) =>
-        node is not null && node[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+        node is not null && node[name] is JsonValue value && value.TryGetValue<string>(out var text)
+            ? text
+            : null;
 }
 
 /// <summary>In memory, for tests and for a host without the table: the same once-only rules.</summary>
@@ -358,34 +452,72 @@ public sealed class InMemoryTrialModelPassStore : ITrialModelPassStore
     private readonly object _gate = new();
     private readonly Dictionary<Guid, TrialModelPassRecord> _passes = [];
 
-    public Task<TrialModelPassRecord?> FindByTurnAsync(Guid tenantId, Guid relationshipId, string turnId, CancellationToken ct)
+    public Task<TrialModelPassRecord?> FindByTurnAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        string turnId,
+        CancellationToken ct
+    )
     {
         lock (_gate)
-            return Task.FromResult(_passes.Values.FirstOrDefault(pass => pass.TenantId == tenantId && pass.RelationshipId == relationshipId && pass.TurnId == turnId));
+            return Task.FromResult(
+                _passes.Values.FirstOrDefault(pass =>
+                    pass.TenantId == tenantId
+                    && pass.RelationshipId == relationshipId
+                    && pass.TurnId == turnId
+                )
+            );
     }
 
-    public Task<TrialModelPassRecord?> FindAsync(Guid tenantId, Guid relationshipId, Guid passId, CancellationToken ct)
+    public Task<TrialModelPassRecord?> FindAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        CancellationToken ct
+    )
     {
         lock (_gate)
-            return Task.FromResult(_passes.TryGetValue(passId, out var pass) && pass.TenantId == tenantId && pass.RelationshipId == relationshipId ? pass : null);
+            return Task.FromResult(
+                _passes.TryGetValue(passId, out var pass)
+                && pass.TenantId == tenantId
+                && pass.RelationshipId == relationshipId
+                    ? pass
+                    : null
+            );
     }
 
     public Task<bool> TryAddAsync(TrialModelPassRecord record, CancellationToken ct)
     {
         lock (_gate)
         {
-            if (_passes.Values.Any(pass => pass.RelationshipId == record.RelationshipId && pass.TurnId == record.TurnId) || _passes.ContainsKey(record.PassId))
+            if (
+                _passes.Values.Any(pass =>
+                    pass.RelationshipId == record.RelationshipId && pass.TurnId == record.TurnId
+                ) || _passes.ContainsKey(record.PassId)
+            )
                 return Task.FromResult(false);
             _passes[record.PassId] = record;
             return Task.FromResult(true);
         }
     }
 
-    public Task<bool> TryConsumeAsync(Guid tenantId, Guid relationshipId, Guid passId, DateTimeOffset now, CancellationToken ct)
+    public Task<bool> TryConsumeAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid passId,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
     {
         lock (_gate)
         {
-            if (!_passes.TryGetValue(passId, out var pass) || pass.TenantId != tenantId || pass.RelationshipId != relationshipId || pass.State != TrialModelPassRecord.Minted || pass.ExpiresAt <= now)
+            if (
+                !_passes.TryGetValue(passId, out var pass)
+                || pass.TenantId != tenantId
+                || pass.RelationshipId != relationshipId
+                || pass.State != TrialModelPassRecord.Minted
+                || pass.ExpiresAt <= now
+            )
                 return Task.FromResult(false);
             _passes[passId] = pass with { State = TrialModelPassRecord.Consumed };
             return Task.FromResult(true);

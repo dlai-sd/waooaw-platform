@@ -25,9 +25,22 @@ import {
   mergeDeclaration,
   parseOutputsResponse,
 } from '@/lib/native-conversation/outputs';
-import { findCarrying, goalsAreConfirmed, plainFallback, readGoals, readProfile } from '@/lib/native-conversation/panels';
+import {
+  findCarrying,
+  goalsAreConfirmed,
+  plainFallback,
+  readGoals,
+  readProfile,
+} from '@/lib/native-conversation/panels';
 import { invitationView } from '@/lib/native-conversation/google-connection';
-import { celebrationDue, connectablePieceNotConnected, connectedPieceIds, rememberCelebrated, wasCelebrated, wasConnecting } from '@/lib/native-conversation/connected-pieces';
+import {
+  celebrationDue,
+  connectablePieceNotConnected,
+  connectedPieceIds,
+  rememberCelebrated,
+  wasCelebrated,
+  wasConnecting,
+} from '@/lib/native-conversation/connected-pieces';
 import { offerTurnKey, readOfferConnection } from '@/lib/native-conversation/connection-offer';
 import { readSources, type SourceStatus } from '@/lib/native-conversation/sources';
 import type { CardPackage } from '@/lib/native-conversation/packages';
@@ -102,7 +115,15 @@ function tabTitle(copy: NativeCopy, id: TabId): string {
   return id === 'induct' ? copy.tabInduct : id === 'goals' ? copy.tabGoals : copy.tabOperations;
 }
 
-export function NativeWorkspace({ relationshipId, initial, locale, hired = false, packages, trial = noTrialFacts, hireDefaults }: Props) {
+export function NativeWorkspace({
+  relationshipId,
+  initial,
+  locale,
+  hired = false,
+  packages,
+  trial = noTrialFacts,
+  hireDefaults,
+}: Props) {
   const copy = useMemo(() => nativeCopy(locale), [locale]);
   const [outputs, setOutputs] = useState<OutputDeclaration[]>(initial.outputs);
   const [tabs, setTabs] = useState(initial.tabs);
@@ -151,10 +172,18 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       if (hired) {
         const [start, plan] = await Promise.all([read('hire-start'), read('hire-plan')]);
         // An answer that could not be read keeps what the page has.
-        setFacts((current) => ({ ...current, hireStart: readHireStart(start) ?? current.hireStart, hirePlan: readHirePlan(plan) ?? current.hirePlan }));
+        setFacts((current) => ({
+          ...current,
+          hireStart: readHireStart(start) ?? current.hireStart,
+          hirePlan: readHirePlan(plan) ?? current.hirePlan,
+        }));
       } else {
         const [status, story] = await Promise.all([read('trial-status'), read('trial-story')]);
-        setFacts((current) => ({ ...current, status: readTrialStatus(status) ?? current.status, story: readTrialStory(story) ?? current.story }));
+        setFacts((current) => ({
+          ...current,
+          status: readTrialStatus(status) ?? current.status,
+          story: readTrialStory(story) ?? current.story,
+        }));
       }
     }, REFRESH_DELAY_MS);
   }, [relationshipId, hired, offerConnection]);
@@ -274,7 +303,8 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
     });
   }, [connectedKey, notConnectedYet, puzzlePhase, active]);
   // Goals are confirmed when the server's tab says so, or the GOALS declaration is at stage CONFIRMED, or the plan was confirmed.
-  const goalsConfirmed = tabs.goals.state === 'CONFIRMED' || goalsAreConfirmed(goals) || facts.hirePlan?.confirmed === true;
+  const goalsConfirmed =
+    tabs.goals.state === 'CONFIRMED' || goalsAreConfirmed(goals) || facts.hirePlan?.confirmed === true;
   const inductApproved = tabs.induct.state === 'APPROVED';
   const hirePlan = hiredNow && facts.hirePlan?.trialHire ? facts.hirePlan : null;
   // After payment the plan waits for the owner's confirmation turn; until then it is still a proposal (R034).
@@ -285,7 +315,12 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   );
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, id: TabId) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : 0;
     const edge = event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : null;
     if (!step && edge === null) return;
     event.preventDefault();
@@ -314,6 +349,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
 
   const requirement = (done: boolean, text: string) => (
     <li className={done ? 'ok' : ''} key={text}>
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
       <i aria-hidden="true">{done ? '✓' : ''}</i>
       {text}
       <span className="visually-hidden">{done ? copy.hintApproved : copy.hintNotStarted}</span>
@@ -398,7 +434,8 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         </section>
       );
     }
-    const approvalReady = puzzle.phase === 'OPEN' && puzzle.progress.neededOf > 0 && puzzle.progress.neededDone >= puzzle.progress.neededOf;
+    const approvalReady =
+      puzzle.phase === 'OPEN' && puzzle.progress.neededOf > 0 && puzzle.progress.neededDone >= puzzle.progress.neededOf;
     return (
       <PuzzleBoard
         approvalReady={approvalReady}
@@ -435,7 +472,12 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       />
 
       <GoogleInvitation connection={google} copy={copy} view={inviteView} />
-      <SourcesStrip copy={copy} googleConnected={google.state.link === 'connected' && !hiredNow} locale={locale} sources={shownSources} />
+      <SourcesStrip
+        copy={copy}
+        googleConnected={google.state.link === 'connected' && !hiredNow}
+        locale={locale}
+        sources={shownSources}
+      />
 
       <div aria-label={copy.tabsLabel} className="nt-tabs" role="tablist">
         {TABS.map((id, index) => {
@@ -463,7 +505,15 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
               </span>
               <span className="nt-tt">
                 <b>{tabTitle(copy, id)}</b>
-                <small>{tabHint(copy, id, id === 'goals' && goalsConfirmed ? { ...tab, state: 'CONFIRMED' } : tab, hiredNow, approvePending)}</small>
+                <small>
+                  {tabHint(
+                    copy,
+                    id,
+                    id === 'goals' && goalsConfirmed ? { ...tab, state: 'CONFIRMED' } : tab,
+                    hiredNow,
+                    approvePending
+                  )}
+                </small>
               </span>
             </button>
           );
@@ -471,6 +521,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       </div>
 
       {pointed ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         <div className="nt-pnt" role="status">
           <span>{fillCopy(copy.pointing, { label: pointed.label })}</span>
           <button aria-label={copy.stopPointing} onClick={() => setPointTarget(null, 'cleared')} type="button">
@@ -480,7 +531,9 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       ) : null}
 
       <div aria-labelledby={`nt-tab-${active}`} className="nt-view" id={`nt-panel-${active}`} role="tabpanel">
-        {active === 'induct' ? induct() : active === 'goals' ? (
+        {active === 'induct' ? (
+          induct()
+        ) : active === 'goals' ? (
           <>
             <GoalsPanel
               canPointPiece={!!puzzleDeclaration}

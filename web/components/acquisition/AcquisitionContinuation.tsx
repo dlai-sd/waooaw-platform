@@ -118,7 +118,9 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
     if (!queue?.intentId || queue.status === 'ENDED') return undefined;
     const timer = window.setInterval(async () => {
       try {
-        const response = await fetch(`/api/acquisition/queue/${encodeURIComponent(queue.intentId ?? '')}`, { cache: 'no-store' });
+        const response = await fetch(`/api/acquisition/queue/${encodeURIComponent(queue.intentId ?? '')}`, {
+          cache: 'no-store',
+        });
         if (!response.ok) return;
         const next = ((await response.json()) as { queuedAdmission?: QueuedAdmission }).queuedAdmission;
         if (!next) return;
@@ -165,7 +167,9 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
     // WC220-R048: a start that must wait is queued in order, with honest words and no countdown.
     if (response.status === 202) {
       setQueue(result.queuedAdmission ?? null);
-      setStatus(result.queuedAdmission?.plainMessage ?? 'Your trial start is waiting for room. Nothing was started or charged.');
+      setStatus(
+        result.queuedAdmission?.plainMessage ?? 'Your trial start is waiting for room. Nothing was started or charged.'
+      );
       setBusy(false);
       setRetryable(true);
       return;
@@ -404,7 +408,8 @@ const plainProblems: Record<string, string> = {
   FROM_TRIAL_NOT_FOUND: 'We could not find that trial. Nothing was started or charged.',
   FROM_TRIAL_OTHER_PROFESSIONAL: 'That trial was for a different professional. Nothing was started or charged.',
   FROM_TRIAL_ALREADY_CONVERTED: 'That trial has already become a hire. Nothing was started or charged.',
-  FROM_TRIAL_RETENTION_ENDED: 'That trial ended a while ago and what was prepared is no longer kept. Nothing was started or charged.',
+  FROM_TRIAL_RETENTION_ENDED:
+    'That trial ended a while ago and what was prepared is no longer kept. Nothing was started or charged.',
   FROM_TRIAL_UNREADABLE: 'We could not check that trial just now. Nothing was started or charged. Please try again.',
 };
 

@@ -15,9 +15,17 @@ const puzzle: OutputDeclaration = {
 
 describe('the outputs answer', () => {
   it('reads the server tab words and opens Operation only on READY', () => {
-    const locked = parseOutputsResponse({ outputs: [], switchOn: true, tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' } });
+    const locked = parseOutputsResponse({
+      outputs: [],
+      switchOn: true,
+      tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' },
+    });
     expect(locked?.tabs.operations.open).toBe(false);
-    const ready = parseOutputsResponse({ outputs: [], switchOn: true, tabs: { induct: 'APPROVED', goals: 'CONFIRMED', operations: 'READY' } });
+    const ready = parseOutputsResponse({
+      outputs: [],
+      switchOn: true,
+      tabs: { induct: 'APPROVED', goals: 'CONFIRMED', operations: 'READY' },
+    });
     expect(ready?.tabs.induct.state).toBe('APPROVED');
     expect(ready?.tabs.goals.state).toBe('CONFIRMED');
     expect(ready?.tabs.operations.open).toBe(true);
@@ -34,7 +42,9 @@ describe('the outputs answer', () => {
     expect(nativeEntryAvailable(answer({ switchOn: false, outputs: [puzzle] }))).toBe(false);
     expect(nativeEntryAvailable(answer({ switchOn: true, outputs: [puzzle] }))).toBe(true);
     expect(nativeEntryAvailable(answer({ switchOn: true, catalogue: [] }))).toBe(false);
-    expect(nativeEntryAvailable(answer({ switchOn: true, catalogue: [{ componentId: 'a', componentKind: 'PUZZLE' }] }))).toBe(true);
+    expect(
+      nativeEntryAvailable(answer({ switchOn: true, catalogue: [{ componentId: 'a', componentKind: 'PUZZLE' }] }))
+    ).toBe(true);
   });
 
   it('keeps the newer declaration when an older one arrives late', () => {
@@ -47,8 +57,21 @@ describe('the outputs answer', () => {
 describe('packages from the pricing source', () => {
   const list = parsePackages({
     items: [
-      { packageCode: 'B', displayName: 'Second', priceInclGstPaise: 200, components: [{ componentId: 'p', label: 'Posts', quantity: 8, cadence: 'MONTHLY' }, { componentId: 'q', label: 'Boosts', quantity: 2, cadence: 'MONTHLY' }] },
-      { packageCode: 'A', displayName: 'First', priceInclGstPaise: 100, components: [{ componentId: 'p', label: 'Posts', quantity: 4, cadence: 'MONTHLY' }] },
+      {
+        packageCode: 'B',
+        displayName: 'Second',
+        priceInclGstPaise: 200,
+        components: [
+          { componentId: 'p', label: 'Posts', quantity: 8, cadence: 'MONTHLY' },
+          { componentId: 'q', label: 'Boosts', quantity: 2, cadence: 'MONTHLY' },
+        ],
+      },
+      {
+        packageCode: 'A',
+        displayName: 'First',
+        priceInclGstPaise: 100,
+        components: [{ componentId: 'p', label: 'Posts', quantity: 4, cadence: 'MONTHLY' }],
+      },
       { packageCode: 'X', displayName: 'No price' },
     ],
   });

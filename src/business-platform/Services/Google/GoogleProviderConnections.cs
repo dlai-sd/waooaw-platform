@@ -70,7 +70,10 @@ public sealed class GoogleProviderConnections(
         );
     }
 
-    public async Task<ProviderConnectionSummary?> SummaryAsync(Guid tenantId, CancellationToken ct) =>
+    public async Task<ProviderConnectionSummary?> SummaryAsync(
+        Guid tenantId,
+        CancellationToken ct
+    ) =>
         await store.FindActiveAsync(tenantId, ct) is { } record
             ? Summarise(record, clock.GetUtcNow())
             : null;

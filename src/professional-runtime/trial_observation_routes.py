@@ -34,7 +34,9 @@ RouteCall = Callable[[str, dict[str, Any]], Mapping[str, Any]]
 
 def request_key(payload: Mapping[str, Any]) -> str:
     """The same call with the same body names the same key, so a replayed call is one call."""
-    return str(uuid5(NAMESPACE_URL, "waooaw:trial-call:" + json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)))
+    return str(
+        uuid5(NAMESPACE_URL, "waooaw:trial-call:" + json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str))
+    )
 
 
 class BpObservationRoutes:

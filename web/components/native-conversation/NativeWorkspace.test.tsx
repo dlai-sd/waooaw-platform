@@ -2,7 +2,12 @@
 // Constitutional basis: C-001, C-059, C-101
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { currentPointTarget, publishConversationActivity, publishOutputDeclared, setPointTarget } from '@/lib/conversation-events';
+import {
+  currentPointTarget,
+  publishConversationActivity,
+  publishOutputDeclared,
+  setPointTarget,
+} from '@/lib/conversation-events';
 import { type OutputsResponse, parseOutputsResponse } from '@/lib/native-conversation/outputs';
 import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 import { NativeWorkspace, declarationFrom } from './NativeWorkspace';
@@ -44,7 +49,11 @@ const puzzle = (overrides: Record<string, unknown> = {}, outputId = '0001'): Out
   },
 });
 
-const answer = (outputs: OutputDeclaration[], tabs: Record<string, string> = {}, extra: Record<string, unknown> = {}): OutputsResponse =>
+const answer = (
+  outputs: OutputDeclaration[],
+  tabs: Record<string, string> = {},
+  extra: Record<string, unknown> = {}
+): OutputsResponse =>
   parseOutputsResponse({
     outputs,
     switchOn: true,
@@ -53,7 +62,12 @@ const answer = (outputs: OutputDeclaration[], tabs: Record<string, string> = {},
   }) as OutputsResponse;
 
 function reduceMotion(reduce: boolean) {
-  window.matchMedia = ((query: string) => ({ matches: reduce && query.includes('reduce'), media: query, addEventListener: jest.fn(), removeEventListener: jest.fn() })) as never;
+  window.matchMedia = ((query: string) => ({
+    matches: reduce && query.includes('reduce'),
+    media: query,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+  })) as never;
 }
 
 beforeEach(() => {
@@ -121,7 +135,10 @@ describe('NativeWorkspace tabs (T9-12)', () => {
     );
 
     fireEvent.click(screen.getByRole('tab', { name: /Run and improve/ }));
-    expect(screen.getByRole('link', { name: 'Open our operation workspace' })).toHaveAttribute('href', '/relationships/r-1');
+    expect(screen.getByRole('link', { name: 'Open our operation workspace' })).toHaveAttribute(
+      'href',
+      '/relationships/r-1'
+    );
   });
 
   it('shows the goals the declaration carries, and an honest empty state when there is none', () => {
@@ -130,9 +147,23 @@ describe('NativeWorkspace tabs (T9-12)', () => {
       componentId: 'goals',
       componentKind: 'PLAN_WITH_RANGE',
       kindVersion: 1,
-      data: { goals: [{ goalId: 'g1', text: 'Close the backlog', by: 'by March', fit: 'POSSIBLE', fitWord: 'Possible', needs: 'Our files', state: 'PROPOSED' }] },
+      data: {
+        goals: [
+          {
+            goalId: 'g1',
+            text: 'Close the backlog',
+            by: 'by March',
+            fit: 'POSSIBLE',
+            fitWord: 'Possible',
+            needs: 'Our files',
+            state: 'PROPOSED',
+          },
+        ],
+      },
     };
-    const { unmount } = render(<NativeWorkspace initial={answer([puzzle(), goals])} locale="en" relationshipId="r-1" />);
+    const { unmount } = render(
+      <NativeWorkspace initial={answer([puzzle(), goals])} locale="en" relationshipId="r-1" />
+    );
     fireEvent.click(screen.getByRole('tab', { name: /Set our goals/ }));
     expect(screen.getByText('Close the backlog')).toBeInTheDocument();
     expect(screen.getByText('Proposed · not locked')).toBeInTheDocument();
@@ -158,7 +189,11 @@ describe('the puzzle from a declaration (T9-13)', () => {
   });
 
   it('draws the plain fallback, never a broken board, for a declaration the schema would refuse', () => {
-    const broken: OutputDeclaration = { ...puzzle(), data: { phase: 'OPEN', categories: [], pieces: [{ pieceId: 'x', categoryId: 'nope', state: 'WAIT' }] }, fallback: [{ type: 'TEXT', data: { text: 'Our matter is a tenancy dispute.' } }] };
+    const broken: OutputDeclaration = {
+      ...puzzle(),
+      data: { phase: 'OPEN', categories: [], pieces: [{ pieceId: 'x', categoryId: 'nope', state: 'WAIT' }] },
+      fallback: [{ type: 'TEXT', data: { text: 'Our matter is a tenancy dispute.' } }],
+    };
     render(<NativeWorkspace initial={answer([broken])} locale="en" relationshipId="r-1" />);
 
     expect(screen.getByText('I could not draw this one, here it is in words')).toBeInTheDocument();
@@ -229,7 +264,9 @@ describe('a live update from the execution stream (T9-12)', () => {
   it('ignores an older declaration that arrives late and a payload that is not a declaration', () => {
     render(<NativeWorkspace initial={answer([puzzle({}, '0005')])} locale="en" relationshipId="r-1" />);
 
-    act(() => publishOutputDeclared({ declaration: puzzle({ pieces: [piece('kind', 'matter', 'Old', 'WAIT')] }, '0004') }));
+    act(() =>
+      publishOutputDeclared({ declaration: puzzle({ pieces: [piece('kind', 'matter', 'Old', 'WAIT')] }, '0004') })
+    );
     act(() => publishOutputDeclared('not a declaration'));
 
     expect(screen.getByRole('button', { name: /Kind of matter/ })).toBeInTheDocument();

@@ -9,7 +9,8 @@ const en = {
   displayName: 'So I know who we are, and so our work stays safe under our name.',
   businessName: 'So I can start with our own business when I read our public pages.',
   businessDomain: 'So I know what kind of business we are and which nearby businesses are like us.',
-  website: 'So I can read our site and tell us what I find. It is optional, and I ask once more before I read anything.',
+  website:
+    'So I can read our site and tell us what I find. It is optional, and I ask once more before I read anything.',
   foot: 'No password to any other service is ever asked. Before I read any public page, I ask once more, in plain words.',
 };
 export type RegistrationWhy = typeof en;

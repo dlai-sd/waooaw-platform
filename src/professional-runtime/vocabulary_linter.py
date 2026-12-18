@@ -21,7 +21,7 @@ ECHO_MODES = ("ALL_BANNED_TERMS", "LISTED_TERMS_ONLY")
 RULE_BANNED_TERM = "VOCAB.BANNED_TERM"
 RULE_LIKELIHOOD_NUMBER = "VOCAB.LIKELIHOOD_NUMBER"
 RULE_DOMAIN_WORD = "VOCAB.DOMAIN_WORD"
-RULE_UNRESOLVED_TOKEN = "VOCAB.UNRESOLVED_TOKEN"
+RULE_UNRESOLVED_TOKEN = "VOCAB.UNRESOLVED_TOKEN"  # noqa: S105 - a lint rule name, not a credential
 RULE_LANGUAGE_NOT_DECLARED = "VOCAB.LANGUAGE_NOT_DECLARED"
 
 # The small generic base list shared by every agent. Agent-specific jargon lives in the agent's `vocabulary-rules.v1.json`.
@@ -197,7 +197,10 @@ class VocabularyLinter:
         self._default_domain = default_domain
         base = [_banned_term(entry) for entry in base_banned]
         known = {item.term.casefold() for item in rules.banned}
-        self._banned = [(item, _term_pattern(item.term, item.match)) for item in (*rules.banned, *(b for b in base if b.term.casefold() not in known))]
+        self._banned = [
+            (item, _term_pattern(item.term, item.match))
+            for item in (*rules.banned, *(b for b in base if b.term.casefold() not in known))
+        ]
         self._likelihood = self._likelihood_patterns(rules)
 
     @classmethod
@@ -227,7 +230,9 @@ class VocabularyLinter:
         if rules.likelihood_symbols:
             symbols = "|".join(re.escape(symbol) for symbol in rules.likelihood_symbols)
             patterns.append(re.compile(rf"{_NUMBER}\s*(?:{symbols})"))
-        patterns.append(re.compile(rf"\b{_NUMBER_WORDS}(?:[\s-]+\w+)?\s+per\s?cent\b|\b{_NUMBER_WORDS}\s+percent\b", re.IGNORECASE))
+        patterns.append(
+            re.compile(rf"\b{_NUMBER_WORDS}(?:[\s-]+\w+)?\s+per\s?cent\b|\b{_NUMBER_WORDS}\s+percent\b", re.IGNORECASE)
+        )
         return patterns
 
     def lint(
@@ -352,4 +357,6 @@ def guard(
         again = linter.lint(candidate, language=language, domain=domain, owner_text=owner_text)
         if again.ok:
             return GuardedText(candidate, True, False, again)
-    return GuardedText(fallback, rewrite is not None, True, linter.lint(fallback, language=language, domain=domain, owner_text=owner_text))
+    return GuardedText(
+        fallback, rewrite is not None, True, linter.lint(fallback, language=language, domain=domain, owner_text=owner_text)
+    )

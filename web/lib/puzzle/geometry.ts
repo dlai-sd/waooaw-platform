@@ -33,7 +33,8 @@ export function buildGeometry(cells: readonly Cell[], columns: number, metrics: 
   const prefix = metrics.keyPrefix ?? '';
   const at = new Map<string, string>();
   for (const cell of cells) {
-    for (let i = 0; i < cell.w; i++) for (let j = 0; j < cell.h; j++) at.set(`${cell.col + i},${cell.row + j}`, cell.pieceId);
+    for (let i = 0; i < cell.w; i++)
+      for (let j = 0; j < cell.h; j++) at.set(`${cell.col + i},${cell.row + j}`, cell.pieceId);
   }
   const rows = cells.length ? Math.max(...cells.map((cell) => cell.row + cell.h)) : 0;
   const cols = Math.max(columns, cells.length ? Math.max(...cells.map((cell) => cell.col + cell.w)) : 0);
@@ -48,8 +49,10 @@ export function buildGeometry(cells: readonly Cell[], columns: number, metrics: 
   const shapes: PieceShape[] = cells.map((cell) => {
     const id = cell.pieceId;
     const parts: Edge[] = [];
-    for (let i = 0; i < cell.w; i++) parts.push(horizontal(cell.col + i, cell.row, owner(cell.col + i, cell.row - 1), id));
-    for (let j = 0; j < cell.h; j++) parts.push(vertical(cell.col + cell.w, cell.row + j, id, owner(cell.col + cell.w, cell.row + j)));
+    for (let i = 0; i < cell.w; i++)
+      parts.push(horizontal(cell.col + i, cell.row, owner(cell.col + i, cell.row - 1), id));
+    for (let j = 0; j < cell.h; j++)
+      parts.push(vertical(cell.col + cell.w, cell.row + j, id, owner(cell.col + cell.w, cell.row + j)));
     for (let i = cell.w - 1; i >= 0; i--) {
       parts.push(pzRev(horizontal(cell.col + i, cell.row + cell.h, id, owner(cell.col + i, cell.row + cell.h))));
     }

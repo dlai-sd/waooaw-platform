@@ -12,7 +12,10 @@ public static class TrialPlannerRegistration
     /// Registers the planner's state and trajectory store and its service. Every route behind it answers as if it did not exist until the Founder
     /// switch trial_planner_enabled is true.
     /// </summary>
-    public static IServiceCollection AddTrialPlanner(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddTrialPlanner(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         var connection =
             configuration.GetConnectionString("EmploymentRelationship")
@@ -23,7 +26,9 @@ public static class TrialPlannerRegistration
             provider.GetRequiredService<ITrialPlannerStore>(),
             provider.GetRequiredService<IKillSwitchStore>()
         ));
-        services.AddScoped(provider => new TrialPlannerFactWriter(provider.GetRequiredService<ITrialPlannerStore>()));
+        services.AddScoped(provider => new TrialPlannerFactWriter(
+            provider.GetRequiredService<ITrialPlannerStore>()
+        ));
         // The planner's own reads (Google page, public place, public channel) and the trial model pass share the same switches.
         services.AddTrialModelPass(configuration);
         return services;

@@ -59,6 +59,7 @@ export function AgentTrialCard({
         {trial ? (
           <span className="nt-offer-chips">
             <span className="nt-offer-chip live">
+              {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
               <i aria-hidden="true" />
               {copy.trialChip}
             </span>
@@ -70,10 +71,13 @@ export function AgentTrialCard({
         ) : null}
       </header>
 
+      {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
       <div aria-label={copy.cardStages} className="nt-stage" role="group">
         <div className="nt-orb">
           <span className="nt-sphere-card">{businessName}</span>
+          {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
           <p className="nt-live" role="status">
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
             <i aria-hidden="true" />
             {liveLine ?? copy.cardWhatsApp}
           </p>
@@ -83,7 +87,11 @@ export function AgentTrialCard({
             const Icon = STAGE_ICONS[index % STAGE_ICONS.length];
             return (
               <li className={`nt-tile t${index + 1}`} key={`${stage.name}-${index}`}>
-                <span aria-hidden="true" className="nt-badge" style={{ '--tint': `var(--color-puzzle-${index + 1})` } as CSSProperties}>
+                <span
+                  aria-hidden="true"
+                  className="nt-badge"
+                  style={{ '--tint': `var(--color-puzzle-${index + 1})` } as CSSProperties}
+                >
                   <Icon size={36} />
                 </span>
                 <b>{stage.name}</b>

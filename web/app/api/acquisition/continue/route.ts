@@ -59,7 +59,8 @@ async function continueTrial(request: NextRequest) {
   }
   // WC220-R008: the public-observation notice the owner agreed to travels with the start; a notice that is not one is refused, and
   // none at all (the owner chose "Not yet") starts the trial with nothing public to read.
-  const publicNotice = body.publicNotice === undefined || body.publicNotice === null ? null : readPublicNotice(body.publicNotice);
+  const publicNotice =
+    body.publicNotice === undefined || body.publicNotice === null ? null : readPublicNotice(body.publicNotice);
   if (body.publicNotice !== undefined && body.publicNotice !== null && !publicNotice) {
     return NextResponse.json({ title: 'Acquisition continuation is invalid.' }, { status: 400 });
   }
@@ -87,7 +88,10 @@ async function continueTrial(request: NextRequest) {
     const waiting = (await readServerResponse(persisted, 'web.acquisition.continue.response_invalid', null)) as {
       queuedAdmission?: unknown;
     } | null;
-    return NextResponse.json({ queuedAdmission: waiting?.queuedAdmission ?? null }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(
+      { queuedAdmission: waiting?.queuedAdmission ?? null },
+      { status: 202, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
   const identity = await getIdentitySession(accessToken);

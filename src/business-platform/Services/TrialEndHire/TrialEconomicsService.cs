@@ -11,9 +11,15 @@ namespace Waooaw.BusinessPlatform.Services.TrialEndHire;
 /// </summary>
 public interface IMonthlyContributionSource
 {
-    Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken);
+    Task<long?> MonthlyContributionPaiseAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    );
 
-    async Task<MonthlyContribution> ContributionAsync(string agentType, CancellationToken cancellationToken)
+    async Task<MonthlyContribution> ContributionAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    )
     {
         var paise = await MonthlyContributionPaiseAsync(agentType, cancellationToken);
         return paise is > 0
@@ -42,20 +48,28 @@ public sealed record MonthlyContribution(
 /// <summary>Until pricing and measured delivery cost can be read, payback is honestly unreadable rather than a guess (WC220-R039 measures it).</summary>
 public sealed class UnreadableContributionSource : IMonthlyContributionSource
 {
-    public Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken) =>
-        Task.FromResult<long?>(null);
+    public Task<long?> MonthlyContributionPaiseAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    ) => Task.FromResult<long?>(null);
 }
 
 /// <summary>
 /// The contribution read from billing's pricing source: the package price excluding tax per month minus the delivery cost the Founder
 /// entered beside it (WC220-R068). It answers only when the agent has exactly one package in force; with none, or several, it says so.
 /// </summary>
-public sealed class BillingMonthlyContributionSource(IHttpClientFactory httpClientFactory) : IMonthlyContributionSource
+public sealed class BillingMonthlyContributionSource(IHttpClientFactory httpClientFactory)
+    : IMonthlyContributionSource
 {
-    public async Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken) =>
-        (await ContributionAsync(agentType, cancellationToken)).ContributionPaise;
+    public async Task<long?> MonthlyContributionPaiseAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    ) => (await ContributionAsync(agentType, cancellationToken)).ContributionPaise;
 
-    public async Task<MonthlyContribution> ContributionAsync(string agentType, CancellationToken cancellationToken)
+    public async Task<MonthlyContribution> ContributionAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
@@ -137,7 +151,11 @@ public sealed record BoardCut(
 );
 
 /// <summary>The parts of a readable or unreadable payback, in paise per month, so the Founder sees what it was computed from.</summary>
-public sealed record PaybackBasis(long? PriceExcludingTaxPaise, long? DeliveryCostPaise, long? ContributionPaise);
+public sealed record PaybackBasis(
+    long? PriceExcludingTaxPaise,
+    long? DeliveryCostPaise,
+    long? ContributionPaise
+);
 
 public sealed record TrancheTotal(string Tranche, long SettledPaise, int Trials);
 
@@ -197,7 +215,12 @@ public sealed class TrialEconomicsService(
 )
 {
     public static readonly IReadOnlyList<string> Redacted =
-        ["agencyMoney", "credentials", "perCustomerAdSpend", "customerText"];
+    [
+        "agencyMoney",
+        "credentials",
+        "perCustomerAdSpend",
+        "customerText",
+    ];
 
     private const double IndiaOffsetHours = 5.5;
 
@@ -207,8 +230,18 @@ public sealed class TrialEconomicsService(
         if (cohort is null || cohort.Length != 8 || cohort[4] != '-' || cohort[5] != 'W')
             return null;
         if (
-            !int.TryParse(cohort[..4], NumberStyles.None, CultureInfo.InvariantCulture, out var year)
-            || !int.TryParse(cohort[6..], NumberStyles.None, CultureInfo.InvariantCulture, out var week)
+            !int.TryParse(
+                cohort[..4],
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var year
+            )
+            || !int.TryParse(
+                cohort[6..],
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var week
+            )
             || year is < 2024 or > 2100
             || week is < 1 or > 53
         )
@@ -230,7 +263,10 @@ public sealed class TrialEconomicsService(
         return $"{ISOWeek.GetYear(local)}-W{ISOWeek.GetWeekOfYear(local):00}";
     }
 
-    public async Task<TrialEconomicsView> GetAsync(string? cohort, CancellationToken cancellationToken)
+    public async Task<TrialEconomicsView> GetAsync(
+        string? cohort,
+        CancellationToken cancellationToken
+    )
     {
         var now = clock.GetUtcNow();
         var from = WeekStart(cohort) ?? WeekStart(WeekOf(now))!.Value;
@@ -248,7 +284,8 @@ public sealed class TrialEconomicsService(
         var returned = (await links.ListAsync(from, to.AddDays(120), cancellationToken))
             .Select(link => link.TrialId)
             .ToHashSet();
-        bool Hired(TrialCostRow row) => row.Outcome == "CONVERTED" || returned.Contains(row.TrialId);
+        bool Hired(TrialCostRow row) =>
+            row.Outcome == "CONVERTED" || returned.Contains(row.TrialId);
         var modes = await billing.GetHireModesAsync(from, to, cancellationToken);
         var simulatedTrials = (modes ?? [])
             .Where(item => item.ConfirmationMode == "SIMULATED")
@@ -257,10 +294,31 @@ public sealed class TrialEconomicsService(
         bool Simulated(TrialCostRow row) => simulatedTrials.Contains(row.TrialId);
         var modesRead = modes is not null;
 
-        var allCut = await CutAsync("ALL", rows, Hired, Simulated, modesRead, minimum, cancellationToken);
+        var allCut = await CutAsync(
+            "ALL",
+            rows,
+            Hired,
+            Simulated,
+            modesRead,
+            minimum,
+            cancellationToken
+        );
         var cuts = new List<BoardCut>();
-        foreach (var group in rows.GroupBy(row => domains.TagFor(row.AgentType)).OrderBy(group => group.Key))
-            cuts.Add(await CutAsync(group.Key, group.ToArray(), Hired, Simulated, modesRead, minimum, cancellationToken));
+        foreach (
+            var group in rows.GroupBy(row => domains.TagFor(row.AgentType))
+                .OrderBy(group => group.Key)
+        )
+            cuts.Add(
+                await CutAsync(
+                    group.Key,
+                    group.ToArray(),
+                    Hired,
+                    Simulated,
+                    modesRead,
+                    minimum,
+                    cancellationToken
+                )
+            );
 
         var tranches = rows.SelectMany(row => row.ByTranche.Select(t => (row.TrialId, t)))
             .GroupBy(item => item.t.Tranche)
@@ -283,10 +341,14 @@ public sealed class TrialEconomicsService(
             allCut.AcquisitionCostPerTrial,
             spread
                 ? ReadableMetric.OfPaise(rows.Min(row => row.SettledPaise))
-                : ReadableMetric.Unreadable(costViewAvailable ? "TOO_FEW_TO_READ" : "COST_VIEW_UNAVAILABLE"),
+                : ReadableMetric.Unreadable(
+                    costViewAvailable ? "TOO_FEW_TO_READ" : "COST_VIEW_UNAVAILABLE"
+                ),
             spread
                 ? ReadableMetric.OfPaise(rows.Max(row => row.SettledPaise))
-                : ReadableMetric.Unreadable(costViewAvailable ? "TOO_FEW_TO_READ" : "COST_VIEW_UNAVAILABLE"),
+                : ReadableMetric.Unreadable(
+                    costViewAvailable ? "TOO_FEW_TO_READ" : "COST_VIEW_UNAVAILABLE"
+                ),
             tranches,
             allCut.Conversion,
             allCut.CostPerHire,
@@ -294,7 +356,12 @@ public sealed class TrialEconomicsService(
             cuts,
             "The journey path of a trial is held in the turn records; cost and payback by path are read there once they are exported to the board.",
             (await funnel.CountAsync(from, to, cancellationToken))
-                .Select(item => new FunnelBoardRow(item.EventName, item.Step, item.PathTag, item.Count))
+                .Select(item => new FunnelBoardRow(
+                    item.EventName,
+                    item.Step,
+                    item.PathTag,
+                    item.Count
+                ))
                 .ToArray(),
             await CeilingAsync(cancellationToken),
             [],
@@ -343,29 +410,65 @@ public sealed class TrialEconomicsService(
         PaybackBasis? basis = null;
         if (costPerHire.Readable && modesRead)
         {
-            var agentTypes = rows.Select(row => row.AgentType).Distinct(StringComparer.Ordinal).ToArray();
+            var agentTypes = rows.Select(row => row.AgentType)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
             if (agentTypes.Length == 1)
             {
-                var monthly = await contribution.ContributionAsync(agentTypes[0], cancellationToken);
-                basis = new PaybackBasis(monthly.PriceExcludingTaxPaise, monthly.DeliveryCostPaise, monthly.ContributionPaise);
+                var monthly = await contribution.ContributionAsync(
+                    agentTypes[0],
+                    cancellationToken
+                );
+                basis = new PaybackBasis(
+                    monthly.PriceExcludingTaxPaise,
+                    monthly.DeliveryCostPaise,
+                    monthly.ContributionPaise
+                );
                 // WC220-R068: payback is the cost per real hire over the price net of the Founder-entered delivery cost; no entry, no number.
                 payback = monthly.ContributionPaise is > 0
-                    ? ReadableMetric.OfRatio((double)costPerHire.Paise!.Value / monthly.ContributionPaise.Value)
-                    : ReadableMetric.Unreadable(monthly.Reason ?? MonthlyContribution.NotReadReason);
+                    ? ReadableMetric.OfRatio(
+                        (double)costPerHire.Paise!.Value / monthly.ContributionPaise.Value
+                    )
+                    : ReadableMetric.Unreadable(
+                        monthly.Reason ?? MonthlyContribution.NotReadReason
+                    );
             }
         }
-        return new BoardCut(key, rows.Count, hires, enough, costPerTrial, conversion, costPerHire, payback, simulatedHires, basis);
+        return new BoardCut(
+            key,
+            rows.Count,
+            hires,
+            enough,
+            costPerTrial,
+            conversion,
+            costPerHire,
+            payback,
+            simulatedHires,
+            basis
+        );
     }
 
     private async Task<CeilingBoard> CeilingAsync(CancellationToken cancellationToken)
     {
         var enabled = TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.DailyCeilingKey);
-        var paused = TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.AdmissionPausedKey);
-        var ceiling = TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.DailyPaiseKey, 0);
-        var slice = TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.FirstSlicePaiseKey, 0);
-        var usage = enabled && slice > 0
-            ? await billing.GetCeilingAsync(ceiling, slice, cancellationToken)
-            : null;
+        var paused = TrialEndHireSwitches.On(
+            configuration,
+            TrialEndHireSwitches.AdmissionPausedKey
+        );
+        var ceiling = TrialEndHireSwitches.Number(
+            configuration,
+            TrialEndHireSwitches.DailyPaiseKey,
+            0
+        );
+        var slice = TrialEndHireSwitches.Number(
+            configuration,
+            TrialEndHireSwitches.FirstSlicePaiseKey,
+            0
+        );
+        var usage =
+            enabled && slice > 0
+                ? await billing.GetCeilingAsync(ceiling, slice, cancellationToken)
+                : null;
         return new CeilingBoard(
             enabled,
             paused,

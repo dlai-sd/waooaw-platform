@@ -122,7 +122,9 @@ def _evidence_prefix(evidence: str) -> str:
     return evidence.split("#", 1)[0]
 
 
-def apply_rule(rules: SourceRules, source: str, facts: Sequence[Mapping[str, Any]], retrieved_at: datetime) -> list[dict[str, Any]]:
+def apply_rule(
+    rules: SourceRules, source: str, facts: Sequence[Mapping[str, Any]], retrieved_at: datetime
+) -> list[dict[str, Any]]:
     """The facts that may be written to the cache or ledger under this source's rule, each with its source and date.
 
     live_only keeps an evidence reference and nothing else; derive_only keeps small derived facts and drops free text and bodies;
@@ -137,13 +139,20 @@ def apply_rule(rules: SourceRules, source: str, facts: Sequence[Mapping[str, Any
         for prefix in prefixes:
             # A place identifier is a reference, not content; a search or any other prefix names no place.
             if prefix.startswith("places:") and prefix != "places:search" and "place_id" in allowed:
-                kept.append({"key": "place_id", "value": prefix.removeprefix("places:"), "provenance": "OBSERVED", "evidence": prefix})
+                kept.append(
+                    {"key": "place_id", "value": prefix.removeprefix("places:"), "provenance": "OBSERVED", "evidence": prefix}
+                )
             elif prefix.startswith("google:connected:") and "evidence_ref" in allowed:
                 # The owner's own page: the reference names the kind of connection read, never the relationship or any content.
                 kept.append({"key": "evidence_ref", "value": "google:connected", "provenance": "OBSERVED", "evidence": prefix})
         if "retrieved_at" in allowed:
             kept.append(
-                {"key": "retrieved_at", "value": stamp, "provenance": "OBSERVED", "evidence": prefixes[0] if prefixes else f"{source}:read"}
+                {
+                    "key": "retrieved_at",
+                    "value": stamp,
+                    "provenance": "OBSERVED",
+                    "evidence": prefixes[0] if prefixes else f"{source}:read",
+                }
             )
         return kept
     kept = []
@@ -566,7 +575,9 @@ class TrialObservation:
         cost = outcome.data.get("cost") if isinstance(outcome.data.get("cost"), Mapping) else {}
         reads = int(cost.get("reads", 0)) if isinstance(cost.get("reads", 0), int) else 0
         if any("hostile_page" in limitation for limitation in outcome.limitations):
-            return Reading(DROPPED, HOSTILE_SOURCE_DROPPED, source=source, source_rule=rule, notes=[HOSTILE_SOURCE_DROPPED], reads=1)
+            return Reading(
+                DROPPED, HOSTILE_SOURCE_DROPPED, source=source, source_rule=rule, notes=[HOSTILE_SOURCE_DROPPED], reads=1
+            )
         if outcome.status not in ("OK", "PARTIAL"):
             return Reading(
                 REFUSED if outcome.status == "REFUSED" else FAILED,

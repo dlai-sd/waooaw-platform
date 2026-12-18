@@ -65,16 +65,14 @@ CATALOGUE_GLOBS = ("src/*/contracts/**/*.json", "src/agent-adapters/*/contracts/
 CATALOGUE_NAME_PARTS = ("output-catalogue", "manifest")
 
 _MARKERS = ("data-point-target", "data-direct-move")
-_TAG = re.compile(
-    r"<(?P<tag>[A-Za-z][\w.]*)(?P<attrs>(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\"[^\"]*\"|'[^']*'|[^>\"'{}])*)>"
-)
+_TAG = re.compile(r"<(?P<tag>[A-Za-z][\w.]*)(?P<attrs>(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\"[^\"]*\"|'[^']*'|[^>\"'{}])*)>")
 _HANDLER = re.compile(r"\bon[A-Z]\w*\s*=")
 _KEY_VALUE = re.compile(r'^\s*"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')
 _STRING_ONLY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
 _LANGUAGE_DIR = re.compile(r"(?:^|[/._-])(hi|mr)(?:[/._-]|$)")
 
 
-class RatchetUnavailable(RuntimeError):
+class RatchetUnavailable(RuntimeError):  # noqa: N818 - a domain condition name shared with the ratchet tests
     """The ratchet cannot be evaluated (for example the base is unknown); it fails closed rather than pass."""
 
 
@@ -259,7 +257,13 @@ def evaluate(inputs: Inputs) -> tuple[list[Condition], list[dict[str, Any]], lis
 
 
 def git(args: list[str], root: Path = ROOT) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-c", "safe.directory=*", *args], cwd=root, capture_output=True, text=True, check=False)
+    return subprocess.run(  # noqa: S603 - a fixed git command with a closed argument list
+        ["git", "-c", "safe.directory=*", *args],  # noqa: S607 - git is resolved from the runner's PATH
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def git_show(ref: str, path: str, root: Path = ROOT) -> str | None:
@@ -313,7 +317,9 @@ def _find_kinds(value: Any) -> list[str]:
     if isinstance(value, dict):
         for key, item in value.items():
             if key == "outputCatalogue" and isinstance(item, list):
-                kinds.extend(str(entry["componentKind"]) for entry in item if isinstance(entry, dict) and "componentKind" in entry)
+                kinds.extend(
+                    str(entry["componentKind"]) for entry in item if isinstance(entry, dict) and "componentKind" in entry
+                )
             else:
                 kinds.extend(_find_kinds(item))
     elif isinstance(value, list):
@@ -415,7 +421,13 @@ def build_inputs(root: Path, base_ref: str) -> tuple[Inputs, str, str, bool]:
 
 
 def result_document(
-    conditions: list[Condition], honoured: list[dict[str, Any]], ignored: list[str], head: str, merge_base: str, base_ref: str, dirty: bool
+    conditions: list[Condition],
+    honoured: list[dict[str, Any]],
+    ignored: list[str],
+    head: str,
+    merge_base: str,
+    base_ref: str,
+    dirty: bool,
 ) -> dict[str, Any]:
     return {
         "schema": RESULT_SCHEMA,

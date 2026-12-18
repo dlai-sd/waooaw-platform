@@ -48,6 +48,13 @@ public sealed class FounderTrialEconomicsController(
             FounderAdminGate.Subject(User),
             view.CohortWeek
         );
-        return Ok(new { schemaVersion = "1.0", switchOn = true, trialEconomics = view });
+        return Ok(
+            new
+            {
+                schemaVersion = "1.0",
+                switchOn = true,
+                trialEconomics = view,
+            }
+        );
     }
 }

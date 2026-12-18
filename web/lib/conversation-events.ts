@@ -63,7 +63,8 @@ function subscribe<T>(name: string, listener: (detail: T) => void): () => void {
   return () => window.removeEventListener(name, handler);
 }
 
-export const subscribeOutputDeclared = (listener: (payload: unknown) => void) => subscribe(outputDeclaredEvent, listener);
+export const subscribeOutputDeclared = (listener: (payload: unknown) => void) =>
+  subscribe(outputDeclaredEvent, listener);
 export const subscribePointTarget = (listener: (change: PointChange) => void) => subscribe(pointTargetEvent, listener);
 export const subscribeConversationActivity = (listener: (activity: ConversationActivity) => void) =>
   subscribe(conversationActivityEvent, listener);
@@ -77,7 +78,8 @@ export function requestConnectionOffer(provider: ConnectionOffer['provider'] = '
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent<ConnectionOffer>(connectionOfferEvent, { detail: { provider } }));
 }
-export const subscribeConnectionOffer = (listener: (offer: ConnectionOffer) => void) => subscribe(connectionOfferEvent, listener);
+export const subscribeConnectionOffer = (listener: (offer: ConnectionOffer) => void) =>
+  subscribe(connectionOfferEvent, listener);
 
 // The owner's own words, announced once the dock has sent them, so the native page can notice a plain request ("Can I connect my
 // Google page?") and show the invitation straight away. The page only reads it; nothing is sent or connected by this event.

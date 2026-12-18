@@ -46,11 +46,13 @@ const en: PublicNoticeText = {
   websiteLabel: 'Our website',
   optional: '(optional)',
   websiteWhy: 'So I can start with our own pages. It is optional, and the trial starts without it.',
-  websiteInvalid: 'That is not a full secure web address (it starts with https://), so I will leave it out. Nothing is blocked.',
+  websiteInvalid:
+    'That is not a full secure web address (it starts with https://), so I will leave it out. Nothing is blocked.',
   recordNote: 'Choosing “Read our public pages” records that we agreed to this notice.',
   readAction: 'Read our public pages',
   notYetAction: 'Not yet',
-  notYetNote: 'If we choose “Not yet”, the trial still starts, but I will read no public pages. I will only know what we tell each other in the conversation.',
+  notYetNote:
+    'If we choose “Not yet”, the trial still starts, but I will read no public pages. I will only know what we tell each other in the conversation.',
 };
 
 const hi: PublicNoticeText = {
@@ -69,7 +71,8 @@ const hi: PublicNoticeText = {
   recordNote: '“हमारे सार्वजनिक पेज पढ़ें” चुनने पर दर्ज होता है कि हमने इस सूचना को माना।',
   readAction: 'हमारे सार्वजनिक पेज पढ़ें',
   notYetAction: 'अभी नहीं',
-  notYetNote: '“अभी नहीं” चुनने पर भी ट्रायल शुरू होगा, पर कोई सार्वजनिक पेज नहीं पढ़ा जाएगा। बातचीत में हम जो एक-दूसरे को बताएँगे, उतना ही मुझे पता होगा।',
+  notYetNote:
+    '“अभी नहीं” चुनने पर भी ट्रायल शुरू होगा, पर कोई सार्वजनिक पेज नहीं पढ़ा जाएगा। बातचीत में हम जो एक-दूसरे को बताएँगे, उतना ही मुझे पता होगा।',
 };
 
 const mr: PublicNoticeText = {
@@ -88,7 +91,8 @@ const mr: PublicNoticeText = {
   recordNote: '“आमची सार्वजनिक पाने वाचा” निवडल्यावर नोंद होते की आम्ही ही सूचना मान्य केली.',
   readAction: 'आमची सार्वजनिक पाने वाचा',
   notYetAction: 'आत्ता नको',
-  notYetNote: '“आत्ता नको” निवडले तरी ट्रायल सुरू होईल, पण कोणतेही सार्वजनिक पान वाचले जाणार नाही. संभाषणात आम्ही एकमेकांना जे सांगू तेवढेच मला कळेल.',
+  notYetNote:
+    '“आत्ता नको” निवडले तरी ट्रायल सुरू होईल, पण कोणतेही सार्वजनिक पान वाचले जाणार नाही. संभाषणात आम्ही एकमेकांना जे सांगू तेवढेच मला कळेल.',
 };
 
 export const publicNoticeCatalogues: Record<NoticeLanguage, PublicNoticeText> = { en, hi, mr };
@@ -107,7 +111,8 @@ export function noticeWords(language: NoticeLanguage): string[] {
   return [title, lead, ...items, foot];
 }
 
-export const noticeDigest = (language: NoticeLanguage): string => `sha256:${sha256Hex(noticeWords(language).join('\n'))}`;
+export const noticeDigest = (language: NoticeLanguage): string =>
+  `sha256:${sha256Hex(noticeWords(language).join('\n'))}`;
 
 // The platform registers only a secure address with a host, no credentials, no space and the default port.
 export function normaliseWebsite(raw: string): string | null {
@@ -154,7 +159,10 @@ export function readPublicNotice(value: unknown): PublicNoticePayload | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
   const scope = Array.isArray(raw.scope) ? raw.scope : [];
-  const website = raw.websiteUrl === undefined ? undefined : normaliseWebsite(typeof raw.websiteUrl === 'string' ? raw.websiteUrl : '');
+  const website =
+    raw.websiteUrl === undefined
+      ? undefined
+      : normaliseWebsite(typeof raw.websiteUrl === 'string' ? raw.websiteUrl : '');
   if (
     typeof raw.noticeVersion !== 'string' ||
     !versionPattern.test(raw.noticeVersion) ||

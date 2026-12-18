@@ -196,7 +196,10 @@ export function RelationshipWorkspace({
           )}
           <OpenConversationCommand label="AI enabled - Conversation" />
           {nativeEntry ? (
-            <a className="secondary-link" href={`/relationships/${encodeURIComponent(relationship.relationshipId)}/native`}>
+            <a
+              className="secondary-link"
+              href={`/relationships/${encodeURIComponent(relationship.relationshipId)}/native`}
+            >
               <Puzzle aria-hidden="true" size={17} />
               AI Native Conversation
             </a>

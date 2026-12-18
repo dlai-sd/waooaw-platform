@@ -135,7 +135,9 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     const copy = nativeCopy(locale);
     const packageLists = await Promise.all(
       page.items.map((professional) =>
-        nativeCards ? listAgentPackages(accessToken, professional.professionalType, professional.version) : Promise.resolve([])
+        nativeCards
+          ? listAgentPackages(accessToken, professional.professionalType, professional.version)
+          : Promise.resolve([])
       )
     );
     // The amount is the server-resolved quote from the for-sale packages; the listing itself carries no price.
@@ -198,7 +200,9 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                       locale={locale}
                       packages={packageLists[index]}
                       stages={professional.capabilitySignals.map((name) => ({ name }))}
-                      trialDays={professional.availableIntents.has('TRIAL') ? professional.trial.durationDays : undefined}
+                      trialDays={
+                        professional.availableIntents.has('TRIAL') ? professional.trial.durationDays : undefined
+                      }
                     >
                       {continuationControl}
                     </AgentTrialCard>

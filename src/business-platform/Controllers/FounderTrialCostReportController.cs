@@ -26,7 +26,10 @@ public sealed class FounderTrialCostReportController(
 ) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAsync([FromQuery] string? cohort, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAsync(
+        [FromQuery] string? cohort,
+        CancellationToken cancellationToken
+    )
     {
         Response.Headers.CacheControl = "no-store";
         if (FounderAdminGate.Refuse(User, false, "FOUNDER_TRIAL_COST_REPORT") is { } refused)
@@ -45,6 +48,13 @@ public sealed class FounderTrialCostReportController(
             FounderAdminGate.Subject(User),
             view.CohortWeek ?? "ALL"
         );
-        return Ok(new { schemaVersion = "1.0", switchOn = true, costReport = view });
+        return Ok(
+            new
+            {
+                schemaVersion = "1.0",
+                switchOn = true,
+                costReport = view,
+            }
+        );
     }
 }

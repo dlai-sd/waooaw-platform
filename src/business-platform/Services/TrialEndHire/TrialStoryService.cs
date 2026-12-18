@@ -83,7 +83,10 @@ public static class TrialPressurePatterns
     ];
 
     private static readonly Regex[] Compiled = Banned
-        .Select(pattern => new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+        .Select(pattern => new Regex(
+            pattern,
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+        ))
         .ToArray();
 
     /// <summary>The patterns found in the text; empty means the text holds no pressure pattern.</summary>
@@ -182,7 +185,9 @@ public sealed class StoreStoryEvidenceSource(
         CancellationToken cancellationToken
     )
     {
-        var observed = (await facts.ListAsync(tenantId, relationshipId, clock.GetUtcNow(), cancellationToken))
+        var observed = (
+            await facts.ListAsync(tenantId, relationshipId, clock.GetUtcNow(), cancellationToken)
+        )
             .Where(fact => fact.Provenance == "OBSERVED")
             .Select(fact => new ObservedItem(
                 TrialStoryBuilder.Humanize(fact.Key),
@@ -232,12 +237,13 @@ public sealed class StoreStoryEvidenceSource(
     private static string? DataString(string declarationJson, string name)
     {
         using var document = JsonDocument.Parse(declarationJson);
-        return document.RootElement.TryGetProperty("data", out var data)
+        return
+            document.RootElement.TryGetProperty("data", out var data)
             && data.ValueKind == JsonValueKind.Object
             && data.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
-                : null;
+            ? value.GetString()
+            : null;
     }
 
     private static IEnumerable<string> TrackStages(string declarationJson)

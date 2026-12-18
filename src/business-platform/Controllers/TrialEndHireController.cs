@@ -51,7 +51,16 @@ public sealed class TrialEndHireController(
         if (!EndHireOn())
             return Off(relationshipId);
         var view = await status.GetAsync(tenantId, relationshipId, cancellationToken);
-        return view is null ? Problem404() : Answer(new { relationshipId, switchOn = true, trial = view });
+        return view is null
+            ? Problem404()
+            : Answer(
+                new
+                {
+                    relationshipId,
+                    switchOn = true,
+                    trial = view,
+                }
+            );
     }
 
     [HttpGet("employment/relationships/{relationshipId:guid}/trial-story")]
@@ -138,7 +147,11 @@ public sealed class TrialEndHireController(
             {
                 relationshipId,
                 switchOn = true,
-                plan = await goalConfirmation.PlanAsync(tenantId, relationshipId, cancellationToken),
+                plan = await goalConfirmation.PlanAsync(
+                    tenantId,
+                    relationshipId,
+                    cancellationToken
+                ),
             }
         );
     }
@@ -150,7 +163,10 @@ public sealed class TrialEndHireController(
         CancellationToken cancellationToken
     )
     {
-        var (tenantId, participantId, refused) = await AccessAsync(relationshipId, cancellationToken);
+        var (tenantId, participantId, refused) = await AccessAsync(
+            relationshipId,
+            cancellationToken
+        );
         if (refused is not null)
             return refused;
         if (!EndHireOn())
@@ -204,7 +220,10 @@ public sealed class TrialEndHireController(
 
     /// <summary>The place of a trial start that is waiting for room or for the Founder to reopen starts.</summary>
     [HttpGet("acquisition/queue/{intentId:guid}")]
-    public async Task<IActionResult> GetQueueAsync(Guid intentId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetQueueAsync(
+        Guid intentId,
+        CancellationToken cancellationToken
+    )
     {
         if (!TryTenant(out var tenantId))
             return Refusal(404, "TRIAL_QUEUE_NOT_ACCESSIBLE");
@@ -213,7 +232,14 @@ public sealed class TrialEndHireController(
         var state = await gate.StateAsync(tenantId, intentId, cancellationToken);
         return state is null
             ? Refusal(404, "TRIAL_QUEUE_NOT_FOUND")
-            : Answer(new { intentId, switchOn = true, queuedAdmission = state });
+            : Answer(
+                new
+                {
+                    intentId,
+                    switchOn = true,
+                    queuedAdmission = state,
+                }
+            );
     }
 
     /// <summary>One bounded funnel event of a journey step. A name outside the vocabulary or a tag outside its shape is refused; nothing personal is stored.</summary>
@@ -244,7 +270,10 @@ public sealed class TrialEndHireController(
     private bool TryTenant(out Guid tenantId)
     {
         tenantId = Guid.Empty;
-        return HttpContext.Items.TryGetValue(TenantIsolationMiddleware.TenantIdItemKey, out var value)
+        return HttpContext.Items.TryGetValue(
+                TenantIsolationMiddleware.TenantIdItemKey,
+                out var value
+            )
             && value is string text
             && Guid.TryParse(text, out tenantId);
     }
@@ -269,7 +298,8 @@ public sealed class TrialEndHireController(
         return (tenantId, participantId, null);
     }
 
-    private IActionResult Off(Guid relationshipId) => Answer(new { relationshipId, switchOn = false });
+    private IActionResult Off(Guid relationshipId) =>
+        Answer(new { relationshipId, switchOn = false });
 
     private IActionResult Answer(object body)
     {

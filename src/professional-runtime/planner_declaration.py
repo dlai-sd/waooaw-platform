@@ -20,7 +20,7 @@ STRIP_STATES = ("looking", "asking", "waiting", "preparing")
 _ID = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
 
 
-class PlannerDeclarationInvalid(ValueError):
+class PlannerDeclarationInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the declaration loader and its tests
     """The declaration breaks a rule; the planner does not start from it."""
 
 
@@ -58,7 +58,9 @@ class PlannerDeclaration:
         if not actions or not set(actions) <= set(ACTIONS) or len(set(actions)) != len(actions):
             raise PlannerDeclarationInvalid("PLANNER_ACTIONS_INVALID")
         steps = document.get("steps")
-        if not isinstance(steps, Mapping) or not all(type(steps.get(name)) is int and steps[name] >= 1 for name in ("default", "hard")):
+        if not isinstance(steps, Mapping) or not all(
+            type(steps.get(name)) is int and steps[name] >= 1 for name in ("default", "hard")
+        ):
             raise PlannerDeclarationInvalid("PLANNER_STEPS_INVALID")
         # The declaration may lower the limits, never raise them above the tool loop's own hard limit.
         hard = min(steps["hard"], HARD_MAX_STEPS)
@@ -77,7 +79,8 @@ class PlannerDeclaration:
                 raise PlannerDeclarationInvalid("PLANNER_HOSTILE_RULE_INVALID") from error
         texts = document.get("texts", {})
         if not isinstance(texts, Mapping) or any(
-            not isinstance(by_language, Mapping) or not isinstance(by_language.get(FALLBACK_LANGUAGE), str) for by_language in texts.values()
+            not isinstance(by_language, Mapping) or not isinstance(by_language.get(FALLBACK_LANGUAGE), str)
+            for by_language in texts.values()
         ):
             raise PlannerDeclarationInvalid("PLANNER_TEXT_NEEDS_THE_FALLBACK_LANGUAGE")
         strip = document.get("liveStrip", {})
@@ -134,4 +137,12 @@ class PlannerDeclaration:
         return value if isinstance(value, Mapping) else {}
 
 
-__all__ = ["ACTIONS", "Capability", "FALLBACK_LANGUAGE", "LANGUAGES", "PlannerDeclaration", "PlannerDeclarationInvalid", "STRIP_STATES"]
+__all__ = [
+    "ACTIONS",
+    "FALLBACK_LANGUAGE",
+    "LANGUAGES",
+    "STRIP_STATES",
+    "Capability",
+    "PlannerDeclaration",
+    "PlannerDeclarationInvalid",
+]

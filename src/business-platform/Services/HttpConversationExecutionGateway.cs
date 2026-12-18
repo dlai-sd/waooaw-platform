@@ -238,7 +238,10 @@ public sealed partial class HttpConversationExecutionGateway(
         {
             GoalState = await GoalStateAsync(conversationId, cancellationToken),
             Packages = await PackageUnitsAsync(mandate, cancellationToken),
-            AsOf = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+            AsOf = DateTime.UtcNow.ToString(
+                "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture
+            ),
         };
     }
 
@@ -321,8 +324,7 @@ public sealed partial class HttpConversationExecutionGateway(
                 .Select(item => new PackageUnits(
                     item.PackageCode,
                     item.DisplayName.Length > 40 ? item.DisplayName[..40] : item.DisplayName,
-                    item
-                        .Components.Where(component =>
+                    item.Components.Where(component =>
                             ComponentIdPattern.IsMatch(component.ComponentId)
                             && component.Quantity >= 0
                             && component.Cadence.Length is >= 1 and <= 32

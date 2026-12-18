@@ -151,7 +151,10 @@ describe('conversation server boundary', () => {
     await send({ activeTab: 'GOALS', pointTarget: { outputId: 'out_1', targetId: 'g_enquiries' } });
     expect(sendConversationMessage).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        sendConversationMessageRequestV1: expect.objectContaining({ activeTab: 'GOALS', pointedPieceId: 'g_enquiries' }),
+        sendConversationMessageRequestV1: expect.objectContaining({
+          activeTab: 'GOALS',
+          pointedPieceId: 'g_enquiries',
+        }),
       })
     );
 

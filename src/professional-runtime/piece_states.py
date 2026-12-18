@@ -63,6 +63,9 @@ def piece_states_are_valid(states: Any) -> bool:
     return (
         isinstance(states, dict)
         and len(states) <= MAXIMUM_PIECES
-        and all(isinstance(key, str) and _PIECE_ID.fullmatch(key) is not None and piece_state_is_valid(state) for key, state in states.items())
+        and all(
+            isinstance(key, str) and _PIECE_ID.fullmatch(key) is not None and piece_state_is_valid(state)
+            for key, state in states.items()
+        )
         and len(json.dumps(states, ensure_ascii=False)) <= MAXIMUM_PIECE_STATES_CHARACTERS
     )

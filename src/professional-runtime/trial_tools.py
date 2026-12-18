@@ -20,7 +20,7 @@ MODE_UNKNOWN = "ADAPTER_TRIAL_MODE_UNKNOWN"
 TRIAL_EXPIRED = "ADAPTER_TRIAL_EXPIRED"
 
 
-class TrialToolSetInvalid(ValueError):
+class TrialToolSetInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the tool loader and its tests
     """The trial tool data breaks its own rules; no trial tool runs from it."""
 
 
@@ -122,11 +122,11 @@ __all__ = [
     "DENIED_IN_TRIAL",
     "KNOWN_MODES",
     "MODE_UNKNOWN",
+    "TRIAL_EXPIRED",
+    "TRIAL_MODE",
     "OperationMode",
     "OperationModeSource",
     "OperationModeUnknownError",
-    "TRIAL_EXPIRED",
-    "TRIAL_MODE",
     "TrialDecision",
     "TrialToolPolicy",
     "TrialToolSet",

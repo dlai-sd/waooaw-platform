@@ -56,7 +56,11 @@ public sealed class ConfigurationHireGoalPort(
         CancellationToken cancellationToken
     )
     {
-        var relationship = await relationships.GetAsync(tenantId, relationshipId, cancellationToken);
+        var relationship = await relationships.GetAsync(
+            tenantId,
+            relationshipId,
+            cancellationToken
+        );
         return relationship is null
             ? null
             : new HireRelationshipState(
@@ -179,9 +183,12 @@ public sealed class HireGoalConfirmationService(
         CancellationToken cancellationToken
     )
     {
-        var trialHire = await links.ByHireAsync(tenantId, relationshipId, cancellationToken) is not null;
+        var trialHire =
+            await links.ByHireAsync(tenantId, relationshipId, cancellationToken) is not null;
         var state = await goals.RelationshipAsync(tenantId, relationshipId, cancellationToken);
-        var goal = trialHire ? await CurrentGoalAsync(tenantId, relationshipId, cancellationToken) : null;
+        var goal = trialHire
+            ? await CurrentGoalAsync(tenantId, relationshipId, cancellationToken)
+            : null;
         var ready = trialHire && state?.State == ActiveState && goal is not null;
         return new HirePlanView(
             relationshipId,
@@ -191,13 +198,11 @@ public sealed class HireGoalConfirmationService(
             goal,
             goal is null ? null : HirePlanDigest.Of(goal),
             goal?.Verified == true,
-            goal is null || !trialHire
-                ? "There is no plan waiting for you to approve."
-                : goal.Verified
-                    ? "You approved our plan. We are working from it."
-                    : state?.State == ActiveState
-                        ? "Please read our plan and tell me when you approve it. Nothing is locked until you do."
-                        : "Our plan is ready. You will approve it here as soon as your payment is confirmed."
+            goal is null || !trialHire ? "There is no plan waiting for you to approve."
+                : goal.Verified ? "You approved our plan. We are working from it."
+                : state?.State == ActiveState
+                    ? "Please read our plan and tell me when you approve it. Nothing is locked until you do."
+                : "Our plan is ready. You will approve it here as soon as your payment is confirmed."
         );
     }
 
@@ -233,7 +238,13 @@ public sealed class HireGoalConfirmationService(
                 true,
                 "You approved our plan. We are working from it."
             );
-        if (!string.Equals(confirmation, HirePlanDigest.ConfirmationPhrase, StringComparison.Ordinal))
+        if (
+            !string.Equals(
+                confirmation,
+                HirePlanDigest.ConfirmationPhrase,
+                StringComparison.Ordinal
+            )
+        )
             return Refused(
                 GoalConfirmationOutcomes.ConfirmationInvalid,
                 "Please approve our plan with the approve button so I know it is what you mean."
@@ -265,8 +276,7 @@ public sealed class HireGoalConfirmationService(
         Guid tenantId,
         Guid relationshipId,
         CancellationToken cancellationToken
-    ) =>
-        (await goals.GoalsAsync(tenantId, relationshipId, cancellationToken)).LastOrDefault();
+    ) => (await goals.GoalsAsync(tenantId, relationshipId, cancellationToken)).LastOrDefault();
 
     private static GoalConfirmationResult Refused(string outcome, string message) =>
         new(outcome, false, message);

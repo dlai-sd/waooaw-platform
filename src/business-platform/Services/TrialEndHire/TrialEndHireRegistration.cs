@@ -22,9 +22,13 @@ public static class TrialEndHireRegistration
             Wc219FRegistration.ConnectionOf(configuration)
             ?? "Host=localhost;Database=waooaw_bp;Username=business_app;";
         services.TryAddSingleton<ITrialBillingReader, HttpTrialBillingReader>();
-        services.TryAddSingleton<ITrialHireLinkStore>(_ => new PostgresTrialHireLinkStore(connection));
+        services.TryAddSingleton<ITrialHireLinkStore>(_ => new PostgresTrialHireLinkStore(
+            connection
+        ));
         services.TryAddSingleton<ICarryOverStore>(_ => new PostgresCarryOverStore(connection));
-        services.TryAddSingleton<ITrialRetentionStore>(_ => new PostgresTrialRetentionStore(connection));
+        services.TryAddSingleton<ITrialRetentionStore>(_ => new PostgresTrialRetentionStore(
+            connection
+        ));
         services.TryAddSingleton<ITrialQueueStore>(_ => new PostgresTrialQueueStore(connection));
         services.TryAddSingleton<ITrialFunnelStore>(_ => new PostgresTrialFunnelStore(connection));
         services.TryAddSingleton<ITrialErasure>(provider => new PostgresTrialErasure(

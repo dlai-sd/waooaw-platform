@@ -37,10 +37,17 @@ function Meter({ low, high, estimate }: { low: number; high: number; estimate: b
 const modeClass = { out: 'out', in: 'in', conn: 'in' } as const;
 
 // The package fit is a word: the declaration's closed word in the reader's language, else the words it wrote. Never a number.
-const fitOf = (copy: NativeCopy, item: PackageFit) => (item.fitWord ? likelihoodWord(copy, item.fitWord) : item.fitText);
+const fitOf = (copy: NativeCopy, item: PackageFit) =>
+  item.fitWord ? likelihoodWord(copy, item.fitWord) : item.fitText;
 
-function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signal: Signal; pressed: boolean; onPoint: () => void }) {
-  const badge = signal.mode === 'in' ? copy.signalInside : signal.mode === 'conn' ? copy.signalConnected : copy.signalOutside;
+function SignalRow({
+  copy,
+  signal,
+  pressed,
+  onPoint,
+}: { copy: NativeCopy; signal: Signal; pressed: boolean; onPoint: () => void }) {
+  const badge =
+    signal.mode === 'in' ? copy.signalInside : signal.mode === 'conn' ? copy.signalConnected : copy.signalOutside;
   return (
     <li>
       <button aria-pressed={pressed} className="nt-sig" onClick={onPoint} type="button">
@@ -55,7 +62,9 @@ function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signa
           ) : (
             signal.evidence
           )}
-          {signal.locked && signal.estimate ? <em>{fillCopy(copy.signalUntil, { estimate: signal.estimate })}</em> : null}
+          {signal.locked && signal.estimate ? (
+            <em>{fillCopy(copy.signalUntil, { estimate: signal.estimate })}</em>
+          ) : null}
           {signal.source ? <em>{signal.source}</em> : null}
           {signal.upside ? <em>{fillCopy(copy.signalUpside, { upside: signal.upside })}</em> : null}
         </span>
@@ -114,7 +123,13 @@ function DimensionButton({
   );
 }
 
-function Package({ copy, locale, item, pressed, onPoint }: { copy: NativeCopy; locale: string; item: PackageFit; pressed: boolean; onPoint: (fit: string) => void }) {
+function Package({
+  copy,
+  locale,
+  item,
+  pressed,
+  onPoint,
+}: { copy: NativeCopy; locale: string; item: PackageFit; pressed: boolean; onPoint: (fit: string) => void }) {
   const fit = fitOf(copy, item);
   return (
     <li className={`nt-pk${item.pick ? ' me' : ''}`}>
@@ -165,6 +180,7 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
         <ul className="nt-req">
           {data.requirements.map((requirement) => (
             <li className={requirement.met ? 'ok' : ''} key={requirement.key}>
+              {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
               <i aria-hidden="true">{requirement.met ? '✓' : ''}</i>
               {requirement.text}
               <span className="visually-hidden">{requirement.met ? copy.hintApproved : copy.hintNotStarted}</span>
@@ -191,11 +207,15 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
   // The declaration says which package fits and in what words; the source says what it is called and what it costs.
   const fits = (data.recommendation?.packages ?? []).map((item): PackageFit => {
     const sold = packages.find((candidate) => candidate.packageCode === item.packageCode);
-    return { ...item, displayName: sold?.displayName ?? item.displayName, priceInclGstPaise: sold?.priceInclGstPaise ?? null };
+    return {
+      ...item,
+      displayName: sold?.displayName ?? item.displayName,
+      priceInclGstPaise: sold?.priceInclGstPaise ?? null,
+    };
   });
   const pick = fits.find((item) => item.pick);
   // The recommendation's own reasons stand in for the pick when the declaration gave none per package.
-  const why = pick && pick.why.length ? [] : (data.recommendation?.why ?? []);
+  const why = pick?.why.length ? [] : (data.recommendation?.why ?? []);
   const choose = (dimension: Dimension) => {
     setSelectedId(dimension.dimId);
     onPoint(dimension.dimId, `${dimension.name}: ${dimension.word}`);
@@ -267,7 +287,11 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
         </li>
       </ul>
       {selected ? (
-        <section aria-live="polite" className="nt-drill" style={{ '--tint': `var(--color-puzzle-${selected.hueIndex})` } as CSSProperties}>
+        <section
+          aria-live="polite"
+          className="nt-drill"
+          style={{ '--tint': `var(--color-puzzle-${selected.hueIndex})` } as CSSProperties}
+        >
           <h2>
             {selected.name} <small>{selected.tool}</small>
           </h2>
@@ -300,7 +324,9 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
                 item={item}
                 key={item.packageCode}
                 locale={locale}
-                onPoint={(fit) => onPoint(`pk_${item.packageCode}`, fillCopy(copy.pointPackage, { name: item.displayName, fit }))}
+                onPoint={(fit) =>
+                  onPoint(`pk_${item.packageCode}`, fillCopy(copy.pointPackage, { name: item.displayName, fit }))
+                }
                 pressed={pointedId === `pk_${item.packageCode}`}
               />
             ))}
@@ -333,7 +359,9 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
               ))}
             </ul>
           ) : null}
-          {data.question ? <p className="nt-hint">{fillCopy(copy.limitsQuestion, { question: data.question })}</p> : null}
+          {data.question ? (
+            <p className="nt-hint">{fillCopy(copy.limitsQuestion, { question: data.question })}</p>
+          ) : null}
         </section>
       ) : null}
       <p className="nt-foot">{copy.profileFoot}</p>

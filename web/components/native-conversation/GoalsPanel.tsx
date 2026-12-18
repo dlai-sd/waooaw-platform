@@ -5,7 +5,13 @@
 
 import { HelpCircle, Target } from 'lucide-react';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
-import { type GoalCard, type GoalChange, type GoalFit, type GoalsData, goalsAreConfirmed } from '@/lib/native-conversation/panels';
+import {
+  type GoalCard,
+  type GoalChange,
+  type GoalFit,
+  type GoalsData,
+  goalsAreConfirmed,
+} from '@/lib/native-conversation/panels';
 import { likelihoodWord } from '@/lib/native-conversation/words';
 
 type Props = {
@@ -54,7 +60,16 @@ function fitWordOf(copy: NativeCopy, goal: GoalCard): string {
 // the one narrowing question. A goal is the customer's and no number is promised (R064). Pressing a goal, a reason or an assumption
 // points at it, and the next message carries it (R013). There is no slider and no button that locks: confirming a goal is a turn in
 // the conversation. A goal that cannot be judged yet is never a dead end: it says what I can see, what I need and where we start.
-export function GoalsPanel({ copy, data, confirmed, pointedId, pointedLabel = null, canPointPiece = false, onPoint, onPointAt }: Props) {
+export function GoalsPanel({
+  copy,
+  data,
+  confirmed,
+  pointedId,
+  pointedLabel = null,
+  canPointPiece = false,
+  onPoint,
+  onPointAt,
+}: Props) {
   if (!data || !data.goals.length) {
     return (
       <section aria-labelledby="nt-goals-h" className="nt-card-panel">
@@ -73,7 +88,9 @@ export function GoalsPanel({ copy, data, confirmed, pointedId, pointedLabel = nu
   const allConfirmed = confirmed || goalsAreConfirmed(data);
   const pointInside = (goalId: string, pieceId: string | null, label: string) =>
     onPointAt ? onPointAt(goalId, pieceId, label) : onPoint(goalId, label);
-  const notes = Array.from(new Set([data.benchmarkNote, ...data.goals.map((goal) => goal.benchmarkNote)].filter(Boolean)));
+  const notes = Array.from(
+    new Set([data.benchmarkNote, ...data.goals.map((goal) => goal.benchmarkNote)].filter(Boolean))
+  );
   return (
     <>
       <ul aria-label={copy.goalsTitle} className="nt-goals">
@@ -89,7 +106,9 @@ export function GoalsPanel({ copy, data, confirmed, pointedId, pointedLabel = nu
           const steps = goal.steps.length ? goal.steps : goal.thin ? [copy.goalStepDefault] : [];
           return (
             <li key={goal.goalId}>
-              <div className={`nt-goal${goal.confirmed ? ' confirmed' : ''}${pressed ? ' sel' : ''}${goal.thin ? ' thin' : ''}`}>
+              <div
+                className={`nt-goal${goal.confirmed ? ' confirmed' : ''}${pressed ? ' sel' : ''}${goal.thin ? ' thin' : ''}`}
+              >
                 <button
                   aria-label={goalLabel}
                   aria-pressed={pressed}
@@ -161,7 +180,9 @@ export function GoalsPanel({ copy, data, confirmed, pointedId, pointedLabel = nu
                                 type="button"
                               >
                                 <span>{reason.text}</span>
-                                <small className="nt-src">{fillCopy(copy.goalSource, { ref: reason.evidenceRef })}</small>
+                                <small className="nt-src">
+                                  {fillCopy(copy.goalSource, { ref: reason.evidenceRef })}
+                                </small>
                               </button>
                             </li>
                           );

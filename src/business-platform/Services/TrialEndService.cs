@@ -124,7 +124,13 @@ public sealed class TrialEndService(
                     ct
                 );
                 if (endHire && retention is not null)
-                    await MarkRetentionAsync(item.TenantId, item.RelationshipId, item.TrialId, item.EndsAt, ct);
+                    await MarkRetentionAsync(
+                        item.TenantId,
+                        item.RelationshipId,
+                        item.TrialId,
+                        item.EndsAt,
+                        ct
+                    );
                 var participant = await db
                     .RelationshipParticipants.AsNoTracking()
                     .Where(value =>
@@ -187,7 +193,11 @@ public sealed class TrialEndService(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogWarning(exception, "Trial {TrialId} could not be marked for retention yet.", trialId);
+            logger.LogWarning(
+                exception,
+                "Trial {TrialId} could not be marked for retention yet.",
+                trialId
+            );
         }
     }
 }

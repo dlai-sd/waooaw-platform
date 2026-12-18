@@ -21,9 +21,19 @@ public static class FromTrialCodes
 }
 
 /// <summary>The outcome of checking a hire's <c>fromTrialId</c>. Any refusal is the existing 409 family with a stable code.</summary>
-public sealed record FromTrialCheck(bool Ok, string? Code, TrialBinding? Binding, string? TrialStatus);
+public sealed record FromTrialCheck(
+    bool Ok,
+    string? Code,
+    TrialBinding? Binding,
+    string? TrialStatus
+);
 
-public sealed record CarryOverReport(int Facts, int Previews, int Lessons, int StaleObservedLeftOut);
+public sealed record CarryOverReport(
+    int Facts,
+    int Previews,
+    int Lessons,
+    int StaleObservedLeftOut
+);
 
 /// <summary>The previews (and plans) the trial relationship prepared, as references the hire relationship can read.</summary>
 public interface ITrialPreviewSource
@@ -110,7 +120,11 @@ public sealed class TrialHireLinkService(
             !string.Equals(binding.ProfessionalType, professionalType, StringComparison.Ordinal)
             || (
                 binding.ProfessionalVersion is not null
-                && !string.Equals(binding.ProfessionalVersion, professionalVersion, StringComparison.Ordinal)
+                && !string.Equals(
+                    binding.ProfessionalVersion,
+                    professionalVersion,
+                    StringComparison.Ordinal
+                )
             )
         )
             return Refused(FromTrialCodes.OtherProfessional);
@@ -123,13 +137,21 @@ public sealed class TrialHireLinkService(
             return Refused(FromTrialCodes.AlreadyConverted);
         if (status.Status == "EXPIRED")
         {
-            var mark = await retention.GetAsync(tenantId, binding.RelationshipId, cancellationToken);
+            var mark = await retention.GetAsync(
+                tenantId,
+                binding.RelationshipId,
+                cancellationToken
+            );
             var retainUntil =
-                mark?.RetainUntil ?? status.EndsAt.AddDays(Math.Max(1, options.Value.RetentionDays));
+                mark?.RetainUntil
+                ?? status.EndsAt.AddDays(Math.Max(1, options.Value.RetentionDays));
             if (mark?.State == TrialRetentionStates.Purged || clock.GetUtcNow() > retainUntil)
                 return Refused(FromTrialCodes.RetentionEnded);
         }
-        var readiness = await billing.GetHireReadinessAsync(binding.ProfessionalType, cancellationToken);
+        var readiness = await billing.GetHireReadinessAsync(
+            binding.ProfessionalType,
+            cancellationToken
+        );
         if (readiness is null)
             return Refused(FromTrialCodes.Unreadable);
         if (!readiness.Open)
@@ -149,7 +171,9 @@ public sealed class TrialHireLinkService(
             throw new ArgumentException("The trial check was refused.", nameof(check));
         var now = clock.GetUtcNow();
         var kind =
-            check.TrialStatus == "ACTIVE" ? TrialHireLinkKinds.Conversion : TrialHireLinkKinds.Return;
+            check.TrialStatus == "ACTIVE"
+                ? TrialHireLinkKinds.Conversion
+                : TrialHireLinkKinds.Return;
         var added = await links.AddAsync(
             new TrialHireLink(
                 tenantId,
@@ -163,9 +187,19 @@ public sealed class TrialHireLinkService(
         );
         if (added)
         {
-            await funnel.TryRecordAsync("hire_intent_created", null, "TRIAL_ENDING", cancellationToken);
+            await funnel.TryRecordAsync(
+                "hire_intent_created",
+                null,
+                "TRIAL_ENDING",
+                cancellationToken
+            );
             if (kind == TrialHireLinkKinds.Return)
-                await funnel.TryRecordAsync("trial_returned", null, "TRIAL_ENDING", cancellationToken);
+                await funnel.TryRecordAsync(
+                    "trial_returned",
+                    null,
+                    "TRIAL_ENDING",
+                    cancellationToken
+                );
         }
         var report = await CarryOverAsync(
             tenantId,
@@ -187,7 +221,11 @@ public sealed class TrialHireLinkService(
     {
         var now = clock.GetUtcNow();
         var freshDays = (int)
-            TrialEndHireSwitches.Number(configuration, FreshObservedDaysKey, DefaultFreshObservedDays);
+            TrialEndHireSwitches.Number(
+                configuration,
+                FreshObservedDaysKey,
+                DefaultFreshObservedDays
+            );
         var copied = 0;
         var stale = 0;
         foreach (
@@ -235,7 +273,13 @@ public sealed class TrialHireLinkService(
         }
 
         var previewCount = 0;
-        foreach (var reference in await previews.RefsAsync(tenantId, trialRelationshipId, cancellationToken))
+        foreach (
+            var reference in await previews.RefsAsync(
+                tenantId,
+                trialRelationshipId,
+                cancellationToken
+            )
+        )
             if (
                 await carry.RecordAsync(
                     tenantId,
@@ -332,7 +376,11 @@ public sealed class HireStartService(
         CancellationToken cancellationToken
     )
     {
-        var reference = await payments.ForRelationshipAsync(tenantId, hireRelationshipId, cancellationToken);
+        var reference = await payments.ForRelationshipAsync(
+            tenantId,
+            hireRelationshipId,
+            cancellationToken
+        );
         var start = reference is null
             ? null
             : await billing.GetHireStartAsync(reference, cancellationToken);
@@ -358,8 +406,10 @@ public sealed class HireStartService(
             start.Source switch
             {
                 "PROVIDER" => null,
-                "SIMULATED" => "This hire was started with a practice payment in a test environment. No money was taken.",
-                _ => "We could not read the exact time your payment was confirmed, so this date is the time we recorded it.",
+                "SIMULATED" =>
+                    "This hire was started with a practice payment in a test environment. No money was taken.",
+                _ =>
+                    "We could not read the exact time your payment was confirmed, so this date is the time we recorded it.",
             },
             start.ConfirmationMode
         );
@@ -377,7 +427,10 @@ public sealed class HirePaidSignal(
     IConfiguration configuration
 )
 {
-    public async Task<bool> TryEmitAsync(string paymentReference, CancellationToken cancellationToken)
+    public async Task<bool> TryEmitAsync(
+        string paymentReference,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

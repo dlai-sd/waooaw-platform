@@ -25,7 +25,8 @@ export function readSources(value: unknown): SourceStatus[] {
   for (const raw of value) {
     if (!isRecord(raw)) continue;
     const label = typeof raw.label === 'string' ? raw.label.trim().slice(0, 120) : '';
-    const state = typeof raw.state === 'string' ? STATES.find((item) => item === (raw.state as string).toUpperCase()) : undefined;
+    const state =
+      typeof raw.state === 'string' ? STATES.find((item) => item === (raw.state as string).toUpperCase()) : undefined;
     if (!label || !state) continue;
     const sourceId = typeof raw.sourceId === 'string' && raw.sourceId ? raw.sourceId : label;
     bySource.set(sourceId, { sourceId, label, state, asOf: typeof raw.asOf === 'string' ? raw.asOf : '' });
@@ -48,6 +49,9 @@ export function sourceStateWord(copy: NativeCopy, state: SourceState): string {
 // One plain line: the label, the state in words and, for a source that was read, when.
 export function sourceLine(copy: NativeCopy, source: SourceStatus, locale: string): string {
   const line = copy.sourceLine.replace('{label}', source.label).replace('{state}', sourceStateWord(copy, source.state));
-  const dated = source.asOf && !Number.isNaN(new Date(source.asOf).getTime()) && (source.state === 'READ' || source.state === 'CONNECTED');
+  const dated =
+    source.asOf &&
+    !Number.isNaN(new Date(source.asOf).getTime()) &&
+    (source.state === 'READ' || source.state === 'CONNECTED');
   return dated ? `${line} · ${copy.sourceAsOf.replace('{date}', formatDay(source.asOf, locale))}` : line;
 }

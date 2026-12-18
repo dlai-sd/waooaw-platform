@@ -12,7 +12,9 @@ export const dynamic = 'force-dynamic';
 // 501: the page then says "not available yet" and shows no figure of its own.
 const notThereYet = new Set([404, 405, 501]);
 
-export default async function FounderTrialsPage({ searchParams }: { searchParams: Promise<{ cohort?: string | string[] }> }) {
+export default async function FounderTrialsPage({
+  searchParams,
+}: { searchParams: Promise<{ cohort?: string | string[] }> }) {
   const { accessToken } = await requireFounderPage();
   const query = await searchParams;
   const cohort = validCohort(Array.isArray(query.cohort) ? query.cohort[0] : query.cohort);
@@ -26,5 +28,7 @@ export default async function FounderTrialsPage({ searchParams }: { searchParams
   } else if (notThereYet.has(economics.status)) {
     state = { kind: 'not-available-yet' };
   }
-  return <TrialEconomicsBoard cohort={cohort} state={state} switches={switches.ok ? trialSwitches(switches.data) : null} />;
+  return (
+    <TrialEconomicsBoard cohort={cohort} state={state} switches={switches.ok ? trialSwitches(switches.data) : null} />
+  );
 }

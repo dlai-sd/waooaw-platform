@@ -32,7 +32,10 @@ const jsonResponse = (body: unknown) => Promise.resolve({ ok: true, status: 200,
 describe('our website at sign-up (R067)', () => {
   beforeEach(() => {
     sessionStorage.clear();
-    Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: jest.fn(() => '11111111-1111-4111-8111-111111111111') });
+    Object.defineProperty(crypto, 'randomUUID', {
+      configurable: true,
+      value: jest.fn(() => '11111111-1111-4111-8111-111111111111'),
+    });
     global.fetch = jest.fn(() => jsonResponse(profileStep));
   });
   afterEach(() => {
@@ -97,7 +100,10 @@ describe('the notice step carries the website given at sign-up (R067)', () => {
     expect(screen.getByLabelText(/Our website/)).toHaveValue('example.org/menu');
     fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
 
-    expect(onDecide).toHaveBeenCalledWith({ kind: 'agreed', notice: expect.objectContaining({ websiteUrl: 'https://example.org/menu' }) });
+    expect(onDecide).toHaveBeenCalledWith({
+      kind: 'agreed',
+      notice: expect.objectContaining({ websiteUrl: 'https://example.org/menu' }),
+    });
     expect(sessionStorage.getItem(siteKey)).toBeNull();
   });
 

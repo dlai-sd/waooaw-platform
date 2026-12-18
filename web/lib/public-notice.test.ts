@@ -25,7 +25,10 @@ describe('sha256Hex', () => {
     ['abc', 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
     ['The quick brown fox jumps over the lazy dog', 'd7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592'],
     // 56 bytes: the padding spills into a second block.
-    ['abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq', '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1'],
+    [
+      'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq',
+      '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1',
+    ],
   ])('matches the standard digest of %j', (text, digest) => {
     expect(sha256Hex(text)).toBe(digest);
   });
@@ -39,12 +42,17 @@ describe('sha256Hex', () => {
 });
 
 describe('the public-observation notice as data', () => {
-  it.each(languages)('keeps a stable digest of exactly the %s words shown, in the shape the platform accepts', (language) => {
-    const digest = noticeDigest(language);
-    expect(digest).toMatch(/^sha256:[0-9a-f]{64}$/);
-    expect(digest).toBe(noticeDigest(language));
-    expect(digest).toBe(`sha256:${createHash('sha256').update(noticeWords(language).join('\n'), 'utf8').digest('hex')}`);
-  });
+  it.each(languages)(
+    'keeps a stable digest of exactly the %s words shown, in the shape the platform accepts',
+    (language) => {
+      const digest = noticeDigest(language);
+      expect(digest).toMatch(/^sha256:[0-9a-f]{64}$/);
+      expect(digest).toBe(noticeDigest(language));
+      expect(digest).toBe(
+        `sha256:${createHash('sha256').update(noticeWords(language).join('\n'), 'utf8').digest('hex')}`
+      );
+    }
+  );
 
   it('is a different notice in each language, and one changed word is a different digest', () => {
     expect(new Set(languages.map(noticeDigest)).size).toBe(languages.length);
@@ -71,7 +79,8 @@ describe('the public-observation notice as data', () => {
       ...Object.values(registrationWhyCatalogues[language] ?? {}),
     ];
     for (const line of everything('en')) expect(line).not.toMatch(/\byou(?:r|rs|rself|rselves)?\b/i);
-    for (const line of everything('hi')) expect(line).not.toMatch(/(?:^|\s)(?:आप|आपका|आपकी|आपके|तुम|तुम्हारा|तुम्हारी)(?=\s|[,।.]|$)/);
+    for (const line of everything('hi'))
+      expect(line).not.toMatch(/(?:^|\s)(?:आप|आपका|आपकी|आपके|तुम|तुम्हारा|तुम्हारी)(?=\s|[,।.]|$)/);
     for (const line of everything('mr')) expect(line).not.toMatch(/(?:^|\s)(?:तुम्ही|तुमचा|तुमची|तुमचे|तू|तुझा)(?=\s|[,।.]|$)/);
   });
 

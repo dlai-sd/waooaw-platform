@@ -34,7 +34,12 @@ REPLAY_SCHEMA = "waooaw.trial-planner-replay/v1"
 class InMemoryObservationPort:
     """Answers each target from a table; a target that is not in the table is BLOCKED. Refuses before the notice exists, as the real port must."""
 
-    def __init__(self, results: Mapping[str, ObservationResult] | None = None, facts: "InMemoryFacts | None" = None, notice_key: str = "public_observation_notice") -> None:
+    def __init__(
+        self,
+        results: Mapping[str, ObservationResult] | None = None,
+        facts: InMemoryFacts | None = None,
+        notice_key: str = "public_observation_notice",
+    ) -> None:
         self.results = dict(results or {})
         self.calls: list[tuple[str, str, str, str]] = []
         self._facts, self._notice_key = facts, notice_key
@@ -160,7 +165,12 @@ class StaticContexts:
 class ScriptedModel:
     """Recorded proposals by step index; a step with no proposal gets None, so the code's own default runs. A TimeoutError can be scripted."""
 
-    def __init__(self, proposals: Mapping[int, Mapping[str, Any] | None] | None = None, repairs: Mapping[int, Mapping[str, Any] | None] | None = None, timeout: bool = False) -> None:
+    def __init__(
+        self,
+        proposals: Mapping[int, Mapping[str, Any] | None] | None = None,
+        repairs: Mapping[int, Mapping[str, Any] | None] | None = None,
+        timeout: bool = False,
+    ) -> None:
         self.proposals, self.repairs, self.timeout = dict(proposals or {}), dict(repairs or {}), timeout
         self.proposed = 0
         self.repaired = 0
@@ -181,13 +191,24 @@ def context_from_json(data: Mapping[str, Any]) -> PlannerContext:
     return PlannerContext(
         asks=tuple(
             AskCandidate(
-                a["askId"], bool(a.get("mandatory")), bool(a.get("observable")), float(a.get("narrowing", 0)), int(a.get("effort", 1)),
-                a.get("requirementRef"), label=a.get("label", ""),
+                a["askId"],
+                bool(a.get("mandatory")),
+                bool(a.get("observable")),
+                float(a.get("narrowing", 0)),
+                int(a.get("effort", 1)),
+                a.get("requirementRef"),
+                label=a.get("label", ""),
             )
             for a in data.get("asks", ())
         ),
         observe_targets=tuple(
-            ObserveTarget(t["targetRef"], t.get("purpose", "customer_profiling"), t["capabilityId"], float(t.get("value", 1)), bool(t.get("competitor")))
+            ObserveTarget(
+                t["targetRef"],
+                t.get("purpose", "customer_profiling"),
+                t["capabilityId"],
+                float(t.get("value", 1)),
+                bool(t.get("competitor")),
+            )
             for t in data.get("observeTargets", ())
         ),
         satisfied=frozenset(data.get("satisfied", ())),
@@ -227,7 +248,10 @@ def run_replay(scenario: Mapping[str, Any], declaration: PlannerDeclaration, tri
         raise ValueError("REPLAY_SCHEMA_UNKNOWN")
     relationship = str(scenario.get("relationshipId", "b1f0c9a2-0000-4000-8000-000000000001"))
     facts = InMemoryFacts(scenario.get("facts", {}))
-    timeline, spend = InMemoryTimeline(), InMemorySpendPort(int(scenario.get("capPaise", 20000)), int(scenario.get("estimatePaise", 100)))
+    timeline, spend = (
+        InMemoryTimeline(),
+        InMemorySpendPort(int(scenario.get("capPaise", 20000)), int(scenario.get("estimatePaise", 100))),
+    )
     proposals = {int(p["step"]): {k: v for k, v in p.items() if k != "step"} for p in scenario.get("modelProposals", ())}
     planner = TurnPlanner(
         declaration,
@@ -274,6 +298,7 @@ def run_replay(scenario: Mapping[str, Any], declaration: PlannerDeclaration, tri
 
 
 __all__ = [
+    "REPLAY_SCHEMA",
     "InMemoryChase",
     "InMemoryFacts",
     "InMemoryObservationPort",
@@ -281,7 +306,6 @@ __all__ = [
     "InMemoryStop",
     "InMemoryStrip",
     "InMemoryTimeline",
-    "REPLAY_SCHEMA",
     "ReplayOutcome",
     "ScriptedModel",
     "StaticContexts",

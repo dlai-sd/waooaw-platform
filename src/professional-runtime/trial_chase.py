@@ -162,14 +162,14 @@ class MomentPolicy:
 
 __all__ = [
     "ALREADY_DECLARED",
-    "ChaseDecision",
-    "ChasePolicy",
-    "ChasePrefs",
     "DECLARED",
     "MUTED",
-    "MomentPolicy",
-    "MomentVerdict",
     "NOTHING_TO_ASK",
     "QUIET",
     "SNOOZED",
+    "ChaseDecision",
+    "ChasePolicy",
+    "ChasePrefs",
+    "MomentPolicy",
+    "MomentVerdict",
 ]

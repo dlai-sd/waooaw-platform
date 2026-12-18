@@ -160,9 +160,7 @@ export default async function MyProfessionalsPage() {
               {item.endsAt ? (
                 <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
               ) : null}
-              {native[index] ? (
-                <NativeTrialCard copy={copy} entry={native[index]} item={item} locale={locale} />
-              ) : null}
+              {native[index] ? <NativeTrialCard copy={copy} entry={native[index]} item={item} locale={locale} /> : null}
               <div className="portal-item-heading">
                 <Bot aria-hidden="true" size={22} />
                 <h2>{item.professionalDisplayName}</h2>

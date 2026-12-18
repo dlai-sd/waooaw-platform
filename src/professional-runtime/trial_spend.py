@@ -171,7 +171,7 @@ class SpendPosition:
     message_key: str | None = None
 
 
-class EstimateRefused(Exception):
+class EstimateRefused(Exception):  # noqa: N818 - a domain condition name shared with the spend tests
     """No estimate could be made; the caller treats it as a stop (fail closed)."""
 
     def __init__(self, reason: str) -> None:
@@ -369,7 +369,10 @@ class TrialSpend:
         except (KeyError, ValueError):
             return Held(UNAVAILABLE, reason=BILLING_UNAVAILABLE, message_key=CHECKING_KEY)
         return Held(
-            RESERVED, reservation_id=reservation_id, paise=int(answer.get("reservedPaise", paise)), replayed=bool(answer.get("replayed"))
+            RESERVED,
+            reservation_id=reservation_id,
+            paise=int(answer.get("reservedPaise", paise)),
+            replayed=bool(answer.get("replayed")),
         )
 
     def release(self, tenant_id: UUID, relationship_id: UUID, reservation_id: UUID, actual_paise: int) -> bool:
@@ -498,7 +501,9 @@ class TrialSpendPort:
         components = getattr(self._last, "components", ())
         if paise > 0 and (stop := self._spend.preflight(tenant, relationship, components)) is not None:
             return CapReached(0, stop)
-        held = self._spend.reserve(tenant, relationship, turn_id, components[0][0] if components else "unattributed", paise, tranche)
+        held = self._spend.reserve(
+            tenant, relationship, turn_id, components[0][0] if components else "unattributed", paise, tranche
+        )
         if held.ok:
             return PortReservation(str(held.reservation_id or ""), relationship_id, turn_id, held.paise)
         return CapReached(self.remaining(relationship_id) if held.status == REFUSED else 0, held.reason or CAP_REACHED)

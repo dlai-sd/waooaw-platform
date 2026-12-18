@@ -62,7 +62,10 @@ describe('the public-observation notice step (R008, R019)', () => {
     fireEvent.change(field, { target: { value: 'example.org' } });
     fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
 
-    expect(onDecide).toHaveBeenCalledWith({ kind: 'agreed', notice: expect.objectContaining({ websiteUrl: 'https://example.org/' }) });
+    expect(onDecide).toHaveBeenCalledWith({
+      kind: 'agreed',
+      notice: expect.objectContaining({ websiteUrl: 'https://example.org/' }),
+    });
   });
 
   it('never blocks on the optional website: with none, or one that cannot be used, both choices still go through', () => {

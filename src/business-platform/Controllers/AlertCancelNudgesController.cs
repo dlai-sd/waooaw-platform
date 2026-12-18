@@ -33,14 +33,19 @@ public sealed class AlertCancelNudgesController(
 
     [HttpPost]
     [RequestSizeLimit(2048)]
-    public async Task<IActionResult> CancelAsync([FromBody] JsonElement body, CancellationToken cancellationToken)
+    public async Task<IActionResult> CancelAsync(
+        [FromBody] JsonElement body,
+        CancellationToken cancellationToken
+    )
     {
         PlatformWorkloadContext envelope;
         try
         {
             RuntimeEventStreamReader.ValidateUniqueProperties(body);
             var digest = Convert.ToHexStringLower(
-                SHA256.HashData(Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body)))
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body))
+                )
             );
             envelope = await validator.RequirePlatformAsync(
                 HttpContext,
@@ -61,7 +66,10 @@ public sealed class AlertCancelNudgesController(
 
         if (
             body.ValueKind != JsonValueKind.Object
-            || body.EnumerateObject().Any(property => property.Name is not ("schemaVersion" or "tenantId" or "relationshipId"))
+            || body.EnumerateObject()
+                .Any(property =>
+                    property.Name is not ("schemaVersion" or "tenantId" or "relationshipId")
+                )
             || !body.TryGetProperty("schemaVersion", out var version)
             || version.ValueKind != JsonValueKind.String
             || version.GetString() != "1.0"
@@ -85,5 +93,7 @@ public sealed class AlertCancelNudgesController(
     }
 
     private static string? Text(JsonElement body, string name) =>
-        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 }

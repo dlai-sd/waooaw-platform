@@ -102,15 +102,9 @@ describe('piece states and roads', () => {
   });
 
   it('maps the seven server states to the seven drawn kinds', () => {
-    expect((['WAIT', 'TOLD', 'SEEN', 'CHECK', 'ASKING', 'MISSING', 'CONFIRMED'] as const).map((s) => pieceKind(s, 'OPEN'))).toEqual([
-      'wt',
-      'told',
-      'seen',
-      'chk',
-      'ask',
-      'opt',
-      'ok',
-    ]);
+    expect(
+      (['WAIT', 'TOLD', 'SEEN', 'CHECK', 'ASKING', 'MISSING', 'CONFIRMED'] as const).map((s) => pieceKind(s, 'OPEN'))
+    ).toEqual(['wt', 'told', 'seen', 'chk', 'ask', 'opt', 'ok']);
     expect(pieceKind('SEEN', 'DONE')).toBe('ok');
   });
 

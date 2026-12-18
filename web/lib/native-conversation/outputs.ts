@@ -95,7 +95,12 @@ export function parseOutputsResponse(json: unknown): OutputsResponse | null {
         )
       : undefined,
     sources: Array.isArray(json.sources) ? readSources(json.sources) : undefined,
-    ...(offerConnection ? { offerConnection, offerTurn: offerTurnKey(json, newest || (typeof json.asOf === 'string' ? json.asOf : 'latest')) } : {}),
+    ...(offerConnection
+      ? {
+          offerConnection,
+          offerTurn: offerTurnKey(json, newest || (typeof json.asOf === 'string' ? json.asOf : 'latest')),
+        }
+      : {}),
   };
 }
 

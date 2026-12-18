@@ -61,14 +61,20 @@ const finite = (value: unknown): number | null => (typeof value === 'number' && 
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-export const unreadable = (reason = 'NOT_AVAILABLE'): Measure => ({ readable: false, paise: null, value: null, reason });
+export const unreadable = (reason = 'NOT_AVAILABLE'): Measure => ({
+  readable: false,
+  paise: null,
+  value: null,
+  reason,
+});
 
 // Readable only when the server says so and carries a number.
 export function readMeasure(raw: unknown): Measure {
   if (!isRecord(raw)) return unreadable();
   const paise = finite(raw.paise);
   const value = finite(raw.value);
-  if (raw.readable !== true || (paise === null && value === null)) return unreadable(text(raw.reason) || 'NOT_AVAILABLE');
+  if (raw.readable !== true || (paise === null && value === null))
+    return unreadable(text(raw.reason) || 'NOT_AVAILABLE');
   return { readable: true, paise, value, reason: '' };
 }
 
@@ -98,7 +104,9 @@ function readTranches(value: unknown): TrancheSpend[] {
   return list(value).flatMap((raw): TrancheSpend[] => {
     if (!isRecord(raw)) return [];
     const paise = finite(raw.settledPaise);
-    return typeof raw.tranche === 'string' && paise !== null ? [{ tranche: raw.tranche, settledPaise: paise, trials: finite(raw.trials) ?? 0 }] : [];
+    return typeof raw.tranche === 'string' && paise !== null
+      ? [{ tranche: raw.tranche, settledPaise: paise, trials: finite(raw.trials) ?? 0 }]
+      : [];
   });
 }
 
@@ -108,7 +116,8 @@ export function readBoard(json: unknown): BoardState {
   if (!isRecord(json)) return { kind: 'error' };
   if (json.switchOn === false) return { kind: 'switch-off' };
   const root = isRecord(json.trialEconomics) ? json.trialEconomics : null;
-  if (!root || !('trialsStarted' in root || 'acquisitionCostPerTrial' in root || 'ceiling' in root)) return { kind: 'error' };
+  if (!root || !('trialsStarted' in root || 'acquisitionCostPerTrial' in root || 'ceiling' in root))
+    return { kind: 'error' };
   return { kind: 'ok', data: parseTrialEconomics(root) };
 }
 
@@ -129,7 +138,9 @@ export function parseTrialEconomics(root: Record<string, unknown>): TrialEconomi
     byDomain: list(root.byDomain).flatMap(readCut),
     pathCutNote: text(root.pathCutNote),
     funnel: list(root.funnel).flatMap((raw): FunnelRow[] =>
-      isRecord(raw) && typeof raw.event === 'string' ? [{ event: raw.event, step: text(raw.step), pathTag: text(raw.pathTag), count: finite(raw.count) ?? 0 }] : []
+      isRecord(raw) && typeof raw.event === 'string'
+        ? [{ event: raw.event, step: text(raw.step), pathTag: text(raw.pathTag), count: finite(raw.count) ?? 0 }]
+        : []
     ),
     ceiling: {
       enabled: ceiling.enabled === true,
@@ -153,9 +164,17 @@ export function trialSwitches(source: unknown): TrialSwitch[] {
   return items.flatMap((raw): TrialSwitch[] => {
     if (!isRecord(raw) || typeof raw.key !== 'string' || !/trial/i.test(raw.key)) return [];
     const value = text(raw.effectiveValue);
-    return [{ key: raw.key, title: text(raw.title) || raw.key, value, on: value === 'true' ? true : value === 'false' ? false : null }];
+    return [
+      {
+        key: raw.key,
+        title: text(raw.title) || raw.key,
+        value,
+        on: value === 'true' ? true : value === 'false' ? false : null,
+      },
+    ];
   });
 }
 
 const weekPattern = /^\d{4}-W\d{2}$/;
-export const validCohort = (value: string | undefined): string | undefined => (value && weekPattern.test(value) ? value : undefined);
+export const validCohort = (value: string | undefined): string | undefined =>
+  value && weekPattern.test(value) ? value : undefined;

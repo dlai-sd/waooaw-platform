@@ -35,6 +35,7 @@ class CacheEntry:
     # The source rule this entry was stored under (store, derive_only or live_only; WC220-R058). None for entries the delivered path wrote.
     source_rule: str | None = None
 
+
 @dataclass(frozen=True)
 class Lookup:
     state: str

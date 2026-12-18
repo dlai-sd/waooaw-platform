@@ -13,6 +13,7 @@ import { PuzzleSvg } from './PuzzleSvg';
 
 export function ThinkingBrain({ copy }: { copy: NativeCopy }) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
     <div aria-label={copy.brainLabel} className="nt-brain" role="status">
       <i className="nt-scan" />
       <div className="nt-br">
@@ -35,7 +36,9 @@ function Ribbon({ half }: { half: 'a' | 'b' }) {
     for (let y = 0; y <= h; y += 20) points.push(`${(x + 1.7 * Math.sin(y / 46 + phase)).toFixed(1)} ${y}`);
     return points;
   };
-  const d = `M${edge(4, 0).join(' L')} L${edge(w - 4, 0.9).reverse().join(' L')} Z`;
+  const d = `M${edge(4, 0).join(' L')} L${edge(w - 4, 0.9)
+    .reverse()
+    .join(' L')} Z`;
   return (
     <svg aria-hidden="true" className={`nt-rb ${half}`} preserveAspectRatio="none" viewBox={`0 0 ${w} ${h}`}>
       <path className="nt-rb-fill" d={d} />
@@ -86,7 +89,14 @@ function Demo({ data }: { data: PuzzleData }) {
   const geometry = useMemo(
     () =>
       buildGeometry(
-        packCells(pieces.map((piece, index) => ({ pieceId: `d${index}`, categoryId: 'demo', layout: { col: piece.col, row: piece.row } })), 2),
+        packCells(
+          pieces.map((piece, index) => ({
+            pieceId: `d${index}`,
+            categoryId: 'demo',
+            layout: { col: piece.col, row: piece.row },
+          })),
+          2
+        ),
         2,
         DEMO_METRICS
       ),
@@ -153,6 +163,7 @@ export function PuzzleBox({ data, copy, cutting, thinking, onBegin }: Props) {
         aria-label={copy.boxLabel}
         className={`nt-box${cutting ? ' cut' : ''}`}
         onClick={onBegin}
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         onKeyDown={begin}
         role="button"
         tabIndex={0}

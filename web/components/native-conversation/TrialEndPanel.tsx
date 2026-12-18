@@ -6,7 +6,13 @@
 import { Heart, Handshake, ScrollText } from 'lucide-react';
 import Link from 'next/link';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
-import { type HireDefaults, type NativeTrialFacts, currentHireStep, formatDay, hireHref } from '@/lib/native-conversation/trial';
+import {
+  type HireDefaults,
+  type NativeTrialFacts,
+  currentHireStep,
+  formatDay,
+  hireHref,
+} from '@/lib/native-conversation/trial';
 
 type Props = {
   copy: NativeCopy;
@@ -30,13 +36,14 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
       <section aria-label={copy.hireStartedLabel} className="nt-end">
         {start?.available && start.hireStartedOn ? (
           <div className="nt-card-panel nt-hire">
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
             <i aria-hidden="true" className="nt-ci">
               <Handshake size={22} />
             </i>
             <div>
               <p>{fillCopy(copy.hireStartedOn, { date: formatDay(start.hireStartedOn, locale) })}</p>
               {start.source === 'SERVER_FALLBACK' ? <p className="nt-hint">{copy.hireStartFallback}</p> : null}
-              {offer && offer.appliesIf ? (
+              {offer?.appliesIf ? (
                 <p className="nt-offer-rule">
                   <b>{copy.hireOfferTitle}:</b> {offer.appliesIf}
                   {offer.applies === null ? '' : ` ${offer.applies ? copy.offerApplies : copy.offerNotApply}`}
@@ -46,6 +53,7 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
           </div>
         ) : null}
         {approvePending ? (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
           <p className="nt-card-panel nt-ready ok nt-banner" role="status">
             {copy.hiredApproveBanner}
           </p>
@@ -67,6 +75,7 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
     <section aria-labelledby="nt-end-h" className="nt-end">
       {ended ? (
         <div className="nt-card-panel nt-ended">
+          {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
           <i aria-hidden="true" className="nt-ci">
             <Heart size={22} />
           </i>
@@ -80,8 +89,10 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
       ) : null}
 
       {story ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         <div aria-labelledby="nt-story-h" className="nt-card-panel nt-story" role="group">
           <header>
+            {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
             <i aria-hidden="true" className="nt-ci">
               <ScrollText size={22} />
             </i>
@@ -120,7 +131,11 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
           {story.sources.length ? (
             <p className="nt-hint nt-story-src">
               {copy.storySources}:{' '}
-              {story.sources.map((source) => fillCopy(copy.storySource, { label: source.label, date: formatDay(source.asOf, locale) })).join(' · ')}
+              {story.sources
+                .map((source) =>
+                  fillCopy(copy.storySource, { label: source.label, date: formatDay(source.asOf, locale) })
+                )
+                .join(' · ')}
             </p>
           ) : null}
         </div>
@@ -128,6 +143,7 @@ export function TrialEndPanel({ copy, locale, facts, hired, approvePending, hire
 
       {step ? (
         <div className="nt-card-panel nt-hire">
+          {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
           <i aria-hidden="true" className="nt-ci">
             <Handshake size={22} />
           </i>

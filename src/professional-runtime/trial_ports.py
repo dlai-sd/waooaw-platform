@@ -197,6 +197,8 @@ class ContextPort(Protocol):  # pragma: no cover
 
 
 __all__ = [
+    "REFUSALS",
+    "SOURCE_RULES",
     "AskCandidate",
     "CapReached",
     "ChasePort",
@@ -207,13 +209,11 @@ __all__ = [
     "MomentCandidate",
     "ObservationPort",
     "ObservationResult",
-    "ObservedFact",
     "ObserveTarget",
+    "ObservedFact",
     "PlannerContext",
-    "REFUSALS",
     "Refusal",
     "Reservation",
-    "SOURCE_RULES",
     "SourceRule",
     "SpendPort",
     "StopPort",

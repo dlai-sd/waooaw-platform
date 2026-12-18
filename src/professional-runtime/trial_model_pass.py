@@ -52,7 +52,7 @@ def active_grant() -> PassGrant | None:
     return getattr(_ACTIVE, "grant", None)
 
 
-class use_grant:
+class use_grant:  # noqa: N801 - read as a function-style context manager, like contextlib.suppress
     """Holds the grant for the call in flight on this thread, so the generation port finds it without it travelling through the tool handler."""
 
     def __init__(self, grant: PassGrant | None) -> None:
@@ -88,7 +88,9 @@ class TrialPassSource:
     def enabled(self) -> bool:
         return switch_is_on(self._switches, SWITCH, self._environ)
 
-    def grant_for(self, relationship_id: str, turn_id: str, step_index: int, repairs: int, reservation_id: str, reserved_paise: int) -> PassGrant | None:
+    def grant_for(
+        self, relationship_id: str, turn_id: str, step_index: int, repairs: int, reservation_id: str, reserved_paise: int
+    ) -> PassGrant | None:
         """The grant for one model call, or None (no switch, no bound turn, no reservation, or Business Platform said no): the planner then falls back."""
         if not self.enabled() or not reservation_id or reserved_paise <= 0:
             return None
@@ -125,7 +127,9 @@ class TrialPassSource:
             return None
         if ceiling <= 0 or ceiling > reserved_paise:
             return None
-        return PassGrant(relationship_id, turn_id, reservation_id, int(reserved_paise), step, tool_request_id, invocation, mandate, ceiling)
+        return PassGrant(
+            relationship_id, turn_id, reservation_id, int(reserved_paise), step, tool_request_id, invocation, mandate, ceiling
+        )
 
 
 class TrialPassGeneration:

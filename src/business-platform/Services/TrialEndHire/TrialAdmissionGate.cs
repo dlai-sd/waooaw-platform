@@ -66,7 +66,12 @@ public sealed class TrialAdmissionGate(
         switch (existing?.Status)
         {
             case TrialQueueStatuses.Ready:
-                await queue.MarkAsync(existing.QueueId, TrialQueueStatuses.Admitted, now, cancellationToken);
+                await queue.MarkAsync(
+                    existing.QueueId,
+                    TrialQueueStatuses.Admitted,
+                    now,
+                    cancellationToken
+                );
                 return TrialAdmissionDecision.Admitted;
             case TrialQueueStatuses.Admitted:
                 return TrialAdmissionDecision.Admitted;
@@ -74,7 +79,10 @@ public sealed class TrialAdmissionGate(
                 return Held(existing, 0);
         }
 
-        var paused = TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.AdmissionPausedKey);
+        var paused = TrialEndHireSwitches.On(
+            configuration,
+            TrialEndHireSwitches.AdmissionPausedKey
+        );
         var slots = paused ? 0 : await FreeSlotsAsync(cancellationToken);
         if (existing is not null)
         {
@@ -82,7 +90,12 @@ public sealed class TrialAdmissionGate(
             var oldest = (await queue.OldestQueuedAsync(1, cancellationToken)).FirstOrDefault();
             if (slots is >= 1 && oldest?.IntentId == intentId)
             {
-                await queue.MarkAsync(existing.QueueId, TrialQueueStatuses.Admitted, now, cancellationToken);
+                await queue.MarkAsync(
+                    existing.QueueId,
+                    TrialQueueStatuses.Admitted,
+                    now,
+                    cancellationToken
+                );
                 return TrialAdmissionDecision.Admitted;
             }
             return Held(existing, await queue.PositionAsync(intentId, cancellationToken));
@@ -137,14 +150,25 @@ public sealed class TrialAdmissionGate(
     /// <summary>How many more first slices today's room covers, or null when billing's spend cannot be read (the start is then queued).</summary>
     public async Task<long?> FreeSlotsAsync(CancellationToken cancellationToken)
     {
-        var slice = TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.FirstSlicePaiseKey, 0);
-        var ceiling = TrialEndHireSwitches.Number(configuration, TrialEndHireSwitches.DailyPaiseKey, 0);
+        var slice = TrialEndHireSwitches.Number(
+            configuration,
+            TrialEndHireSwitches.FirstSlicePaiseKey,
+            0
+        );
+        var ceiling = TrialEndHireSwitches.Number(
+            configuration,
+            TrialEndHireSwitches.DailyPaiseKey,
+            0
+        );
         if (slice <= 0)
             return null;
         var usage = await billing.GetCeilingAsync(ceiling, slice, cancellationToken);
         if (usage is null)
             return null;
-        return Math.Max(0, usage.RemainingTodayPaise / slice - await queue.CountReadyAsync(cancellationToken));
+        return Math.Max(
+            0,
+            usage.RemainingTodayPaise / slice - await queue.CountReadyAsync(cancellationToken)
+        );
     }
 
     private static TrialAdmissionDecision Held(TrialQueueEntry entry, int position) =>
@@ -184,7 +208,12 @@ public sealed class TrialQueueService(
             return 0;
         var now = clock.GetUtcNow();
         foreach (var expired in await queue.ExpiredAsync(now, BatchSize, cancellationToken))
-            await queue.MarkAsync(expired.QueueId, TrialQueueStatuses.Ended, now, cancellationToken);
+            await queue.MarkAsync(
+                expired.QueueId,
+                TrialQueueStatuses.Ended,
+                now,
+                cancellationToken
+            );
         if (TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.AdmissionPausedKey))
             return 0;
         var slots = await gate.FreeSlotsAsync(cancellationToken);
@@ -225,7 +254,10 @@ public sealed class TrialQueueHostedService(
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                logger.LogError(exception, "Releasing the waiting trial starts failed; it is retried.");
+                logger.LogError(
+                    exception,
+                    "Releasing the waiting trial starts failed; it is retried."
+                );
             }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }

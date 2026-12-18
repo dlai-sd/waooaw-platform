@@ -11,7 +11,10 @@ const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localho
 
 // Never throws: a switch that is off, an agent without the puzzle or an unreachable service each mean "show only the
 // delivered conversation entry".
-export async function getWorkspaceOutputs(relationshipId: string, accessToken: string): Promise<OutputsResponse | null> {
+export async function getWorkspaceOutputs(
+  relationshipId: string,
+  accessToken: string
+): Promise<OutputsResponse | null> {
   try {
     const response = await fetch(
       `${businessPlatformUrl}/api/v1/relationships/${encodeURIComponent(relationshipId)}/workspace/outputs`,
@@ -36,5 +39,5 @@ export async function getWorkspaceOutputs(relationshipId: string, accessToken: s
 export async function nativeUiOn(accessToken: string, relationshipId: string | undefined): Promise<boolean> {
   if (!relationshipId) return false;
   const outputs = await getWorkspaceOutputs(relationshipId, accessToken);
-  return outputs !== null && outputs.switchOn;
+  return outputs?.switchOn === true;
 }

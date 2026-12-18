@@ -47,7 +47,12 @@ export type TrialStory = {
   hireStep: HireStep | null;
   story: StoryData | null;
 };
-export type OfferDisclosure = { ruleKey: string; appliesIf: string; statedDays: number | null; applies: boolean | null };
+export type OfferDisclosure = {
+  ruleKey: string;
+  appliesIf: string;
+  statedDays: number | null;
+  applies: boolean | null;
+};
 export type HireStart = {
   available: boolean;
   hireStartedAt: string;
@@ -211,8 +216,17 @@ export type HireDefaults = { professionalType: string; professionalVersion: stri
 // offered, and built only from parts that match the delivered patterns, never taken as a free link from an answer.
 export function hireHref(step: HireStep | null, defaults: HireDefaults | undefined): string | null {
   if (!step || !step.offered || !defaults) return null;
-  if (!typePattern.test(defaults.professionalType) || !versionPattern.test(defaults.professionalVersion) || !slugPattern.test(defaults.slug)) return null;
-  const query = new URLSearchParams({ professionalType: defaults.professionalType, version: defaults.professionalVersion, intent: 'hire' });
+  if (
+    !typePattern.test(defaults.professionalType) ||
+    !versionPattern.test(defaults.professionalVersion) ||
+    !slugPattern.test(defaults.slug)
+  )
+    return null;
+  const query = new URLSearchParams({
+    professionalType: defaults.professionalType,
+    version: defaults.professionalVersion,
+    intent: 'hire',
+  });
   if (uuidPattern.test(step.fromTrialId)) query.set('fromTrial', step.fromTrialId);
   return `/marketplace/${defaults.slug}?${query.toString()}`;
 }
@@ -222,7 +236,12 @@ export function formatDay(value: string, locale: string): string {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
 }
 
 // The trial-story answer and the trial-status answer each carry the step to hire; the more recent word wins, the story's first.

@@ -59,7 +59,9 @@ class ReadLimits:
         total = document.get("maxReadsPerDay", limits.get("perRelationshipPerDay"))
         return cls(
             per_relationship_per_day=_count(total, DEFAULT_PER_RELATIONSHIP_PER_DAY),
-            per_source_per_day={str(name): _count(value, 0) for name, value in sources.items()} if isinstance(sources, Mapping) else {},
+            per_source_per_day={str(name): _count(value, 0) for name, value in sources.items()}
+            if isinstance(sources, Mapping)
+            else {},
             min_delay_seconds=_seconds(limits.get("minDelaySecondsPerHost"), DEFAULT_MIN_DELAY_SECONDS),
             max_pace_wait_seconds=_seconds(limits.get("maxPaceWaitSeconds"), DEFAULT_MAX_PACE_WAIT_SECONDS),
             bucket_capacity=_count(bucket.get("capacity"), DEFAULT_BUCKET_CAPACITY),
@@ -99,7 +101,9 @@ class HostGuard:
             if host not in self._buckets and len(self._buckets) >= MAXIMUM_HOSTS_TRACKED:
                 return HOST_BUSY
             tokens, stamp = self._buckets.get(host, (float(self._limits.bucket_capacity), now))
-            tokens = min(float(self._limits.bucket_capacity), tokens + max(0.0, now - stamp) * self._limits.bucket_refill_per_minute / 60.0)
+            tokens = min(
+                float(self._limits.bucket_capacity), tokens + max(0.0, now - stamp) * self._limits.bucket_refill_per_minute / 60.0
+            )
             if tokens < 1.0:
                 self._buckets[host] = (tokens, now)
                 return HOST_BUSY

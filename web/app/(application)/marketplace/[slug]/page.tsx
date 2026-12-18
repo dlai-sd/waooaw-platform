@@ -29,7 +29,9 @@ export default async function MarketplaceOfferPage({
   const intent = query.intent as AcquisitionIntent | undefined;
   // The trial this hire comes from (WC220-R033), from the native workspace; anything that is not an id is ignored.
   const fromTrialId =
-    intent === 'hire' && query.fromTrial && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(query.fromTrial)
+    intent === 'hire' &&
+    query.fromTrial &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(query.fromTrial)
       ? query.fromTrial
       : undefined;
   if (

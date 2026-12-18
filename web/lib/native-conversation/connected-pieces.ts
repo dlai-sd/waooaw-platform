@@ -32,7 +32,11 @@ export function connectedPieceIds(
   linkConnected: boolean
 ): string[] {
   return pieces
-    .filter((piece) => piece.connectsVia && (sourceIsConnected(sources, piece.connectsVia) || (piece.connectsVia === 'google' && linkConnected)))
+    .filter(
+      (piece) =>
+        piece.connectsVia &&
+        (sourceIsConnected(sources, piece.connectsVia) || (piece.connectsVia === 'google' && linkConnected))
+    )
     .map((piece) => piece.pieceId);
 }
 
@@ -45,7 +49,11 @@ export function connectablePieceNotConnected(
 ): boolean {
   const connectable = pieces.filter((piece) => piece.connectsVia);
   if (!connectable.length || connectedPieceIds(pieces, sources, link === 'connected').length) return false;
-  return link === 'none' || link === 'repair' || connectable.some((piece) => sourceIsPresent(sources, piece.connectsVia as string));
+  return (
+    link === 'none' ||
+    link === 'repair' ||
+    connectable.some((piece) => sourceIsPresent(sources, piece.connectsVia as string))
+  );
 }
 
 export function wasCelebrated(): boolean {
@@ -84,6 +92,11 @@ export function wasConnecting(): boolean {
 
 // The celebration plays once in a session, for a state that turned connected: seen not connected on this page first, or the owner left
 // to connect and has come back. A page that opens already connected (a connection made long ago) shows the status line and no show.
-export function celebrationDue(input: { connectedNow: boolean; sawNotConnected: boolean; connecting: boolean; celebrated: boolean }): boolean {
+export function celebrationDue(input: {
+  connectedNow: boolean;
+  sawNotConnected: boolean;
+  connecting: boolean;
+  celebrated: boolean;
+}): boolean {
   return input.connectedNow && !input.celebrated && (input.sawNotConnected || input.connecting);
 }

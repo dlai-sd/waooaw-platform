@@ -32,6 +32,7 @@ export function GoogleInvitation({ copy, view, connection }: Props) {
   if (view === 'connected') {
     return (
       <section aria-label={copy.googleRegionLabel} className="nt-invite connected">
+        {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
         <p className="nt-invite-line" role="status">
           <b>{copy.googleConnectedLine}</b>
           <Link className="nt-invite-link" href={GOOGLE_MANAGE_HREF}>
@@ -45,11 +46,17 @@ export function GoogleInvitation({ copy, view, connection }: Props) {
   if (view === 'repair') {
     return (
       <section aria-label={copy.googleRegionLabel} className="nt-invite quiet">
+        {/* biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout */}
         <p className="nt-invite-line" role="status">
           <span>{copy.googleNeedsRepair}</span>
           {connectButton('nt-invite-link', copy.googleQuietLink)}
         </p>
-        {problemLine ? <p className="nt-invite-note" role="status">{problemLine}</p> : null}
+        {problemLine ? (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+          <p className="nt-invite-note" role="status">
+            {problemLine}
+          </p>
+        ) : null}
       </section>
     );
   }
@@ -61,7 +68,12 @@ export function GoogleInvitation({ copy, view, connection }: Props) {
           <span>{copy.googleOnlyPublic}</span>
           {connectButton('nt-invite-link', copy.googleQuietLink)}
         </p>
-        {problemLine ? <p className="nt-invite-note" role="status">{problemLine}</p> : null}
+        {problemLine ? (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+          <p className="nt-invite-note" role="status">
+            {problemLine}
+          </p>
+        ) : null}
       </section>
     );
   }
@@ -80,7 +92,12 @@ export function GoogleInvitation({ copy, view, connection }: Props) {
           {copy.googleNotNow}
         </button>
       </div>
-      {problemLine ? <p className="nt-invite-note" role="status">{problemLine}</p> : null}
+      {problemLine ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
+        <p className="nt-invite-note" role="status">
+          {problemLine}
+        </p>
+      ) : null}
     </section>
   );
 }

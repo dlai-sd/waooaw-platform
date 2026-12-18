@@ -35,7 +35,10 @@ public sealed class TrialPlannerStateController(
 
     [HttpPost]
     [RequestSizeLimit(32768)]
-    public async Task<IActionResult> RunAsync([FromBody] JsonElement body, CancellationToken cancellationToken)
+    public async Task<IActionResult> RunAsync(
+        [FromBody] JsonElement body,
+        CancellationToken cancellationToken
+    )
     {
         if (!TrialPlannerSwitches.PlannerOn(configuration))
             return NotFound();
@@ -44,7 +47,9 @@ public sealed class TrialPlannerStateController(
         {
             RuntimeEventStreamReader.ValidateUniqueProperties(body);
             var digest = Convert.ToHexStringLower(
-                SHA256.HashData(Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body)))
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body))
+                )
             );
             envelope = await validator.RequirePlatformAsync(
                 HttpContext,

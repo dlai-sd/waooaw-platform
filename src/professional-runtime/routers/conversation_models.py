@@ -188,7 +188,9 @@ class InductionContextV1(AliasModel):
 
     answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
     reply_note: str | None = Field(default=None, alias="replyNote", min_length=1, max_length=400)
-    pointed_piece_id: str | None = Field(default=None, alias="pointedPieceId", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$")
+    pointed_piece_id: str | None = Field(
+        default=None, alias="pointedPieceId", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$"
+    )
     piece_states: dict[str, str | dict[str, Any]] | None = Field(default=None, alias="pieceStates", max_length=64)
     active_tab: Literal["INDUCT", "GOALS", "OPERATIONS"] | None = Field(default=None, alias="activeTab")
     goal_state: dict[str, Any] | None = Field(default=None, alias="goalState")

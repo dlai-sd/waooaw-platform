@@ -104,7 +104,12 @@ public sealed class TrialRetentionService(
             null
         );
         if (await store.MarkAsync(mark, cancellationToken))
-            await funnel.TryRecordAsync("trial_ended_no_hire", null, "TRIAL_ENDING", cancellationToken);
+            await funnel.TryRecordAsync(
+                "trial_ended_no_hire",
+                null,
+                "TRIAL_ENDING",
+                cancellationToken
+            );
         return await store.GetAsync(tenantId, trialRelationshipId, cancellationToken) ?? mark;
     }
 
@@ -116,7 +121,10 @@ public sealed class TrialRetentionService(
         {
             try
             {
-                if (await links.ByTrialAsync(mark.TenantId, mark.TrialId, cancellationToken) is not null)
+                if (
+                    await links.ByTrialAsync(mark.TenantId, mark.TrialId, cancellationToken)
+                    is not null
+                )
                 {
                     await store.SetStateAsync(
                         mark.TenantId,

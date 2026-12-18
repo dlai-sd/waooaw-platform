@@ -63,7 +63,9 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
   // A declaration read again with nothing happening (a reload, a tab switch) settles the board without motion.
   useEffect(() => {
     if (!live || live.seq === seen.current)
-      setMotion((current) => (current.brain || current.fresh.size || current.toast || current.found.size ? current : REST(data)));
+      setMotion((current) =>
+        current.brain || current.fresh.size || current.toast || current.found.size ? current : REST(data)
+      );
   }, [data, live]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a run starts once for each server fact (live.seq) and reads the latest data from the ref
@@ -177,17 +179,22 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
     prior.current = new Map(data.pieces.map((piece) => [piece.pieceId, piece]));
   }, [data]);
 
-  const shown = useMemo(() => data.pieces.map((piece) => motion.held.get(piece.pieceId) ?? piece), [data.pieces, motion.held]);
+  const shown = useMemo(
+    () => data.pieces.map((piece) => motion.held.get(piece.pieceId) ?? piece),
+    [data.pieces, motion.held]
+  );
   const effectiveSelected = motion.raised ?? selectedId;
   const selected = effectiveSelected ? data.pieces.find((piece) => piece.pieceId === effectiveSelected) : undefined;
   const lead = motion.roads[0]?.from;
   const leadPiece = lead ? data.pieces.find((piece) => piece.pieceId === lead) : undefined;
   const showBrain = thinking || motion.brain;
   const caption = showBrain ? (
+    // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
     <p className="nt-capline" role="status">
       {copy.capThinking}
     </p>
   ) : selected ? (
+    // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
     <p className="nt-capline" role="status">
       {fillCopy(copy.capListening, { piece: selected.label })}
     </p>
@@ -219,6 +226,7 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, conn
       ) : null}
       <div className="nt-wrap">
         {motion.toast ? (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
           <div className="nt-toast" role="status">
             ✓ {motion.toast}
           </div>
@@ -274,7 +282,9 @@ export function PuzzleBoard(props: StageProps) {
   }, [data.phase]);
 
   if (boxShown) {
-    return <PuzzleBox copy={copy} cutting={cutting} data={data} onBegin={inviteComposer} thinking={thinking && !cutting} />;
+    return (
+      <PuzzleBox copy={copy} cutting={cutting} data={data} onBegin={inviteComposer} thinking={thinking && !cutting} />
+    );
   }
   return <OpenBoard {...props} />;
 }

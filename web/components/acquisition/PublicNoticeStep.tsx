@@ -80,6 +80,7 @@ export function PublicNoticeStep({ locale, onDecide }: Props) {
           value={website}
         />
         {websiteUnusable ? (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
           <p className="nt-notice-why" id={invalidId} role="status">
             {text.websiteInvalid}
           </p>
@@ -94,7 +95,12 @@ export function PublicNoticeStep({ locale, onDecide }: Props) {
         >
           {text.readAction}
         </button>
-        <button aria-describedby={laterId} className="nt-notice-later" onClick={() => decide({ kind: 'not-yet' })} type="button">
+        <button
+          aria-describedby={laterId}
+          className="nt-notice-later"
+          onClick={() => decide({ kind: 'not-yet' })}
+          type="button"
+        >
           {text.notYetAction}
         </button>
       </div>

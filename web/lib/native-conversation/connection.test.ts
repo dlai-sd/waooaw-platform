@@ -25,16 +25,19 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((mat
 describe('the words of the invitation and the source lines, in three languages', () => {
   const en = connectionCopyCatalogues.en as Record<string, string>;
 
-  it.each(['hi', 'mr'] as const)('has the same keys and placeholders in %s as in English, and is in its own script', (language) => {
-    const own = connectionCopyCatalogues[language] as Record<string, string>;
-    expect(Object.keys(own).sort()).toEqual(Object.keys(en).sort());
-    for (const key of Object.keys(en)) {
-      expect(placeholders(own[key])).toEqual(placeholders(en[key]));
-      expect(own[key].trim().length).toBeGreaterThan(0);
+  it.each(['hi', 'mr'] as const)(
+    'has the same keys and placeholders in %s as in English, and is in its own script',
+    (language) => {
+      const own = connectionCopyCatalogues[language] as Record<string, string>;
+      expect(Object.keys(own).sort()).toEqual(Object.keys(en).sort());
+      for (const key of Object.keys(en)) {
+        expect(placeholders(own[key])).toEqual(placeholders(en[key]));
+        expect(own[key].trim().length).toBeGreaterThan(0);
+      }
+      expect(own.googleInviteSee).toMatch(/[\u0900-\u097F]/);
+      expect(own.googleNotNow).not.toBe(en.googleNotNow);
     }
-    expect(own.googleInviteSee).toMatch(/[\u0900-\u097F]/);
-    expect(own.googleNotNow).not.toBe(en.googleNotNow);
-  });
+  );
 
   it('is written in the shared-team voice, never the second person, and says what I only see without a connection', () => {
     for (const text of Object.values(en)) expect(text).not.toMatch(/\byou(?:r|rs|rself)?\b/i);
@@ -44,7 +47,9 @@ describe('the words of the invitation and the source lines, in three languages',
     expect(en.googleOnlyPublic).toBe('I only see what is public.');
     expect(en.sourceBlocked).toBe('I could not read that page');
     expect(en.googleInviteSee).toMatch(/reviews and our replies, the calls, the direction requests and our posts/);
-    expect(en.googleInviteSee).toMatch(/I only read\. I post nothing and spend nothing, and we can disconnect any time\./);
+    expect(en.googleInviteSee).toMatch(
+      /I only read\. I post nothing and spend nothing, and we can disconnect any time\./
+    );
   });
 
   it('is part of the one copy the native page reads, and falls back to English for a language without its own', () => {
@@ -73,30 +78,50 @@ describe('reading the sources the server sends', () => {
     ]);
   });
 
-  it.each([[undefined], [null], ['x'], [{}], [[]], [[1, null, 'x', { state: 'READ' }, { label: 'L', state: 'WEIRD' }]]])('shows nothing for %j', (value) => {
+  it.each([
+    [undefined],
+    [null],
+    ['x'],
+    [{}],
+    [[]],
+    [[1, null, 'x', { state: 'READ' }, { label: 'L', state: 'WEIRD' }]],
+  ])('shows nothing for %j', (value) => {
     expect(readSources(value)).toEqual([]);
   });
 
   it('keeps the last word for one source and no more than twelve', () => {
-    expect(readSources([{ sourceId: 'a', label: 'One', state: 'READING' }, { sourceId: 'a', label: 'One', state: 'READ' }])).toEqual([
-      { sourceId: 'a', label: 'One', state: 'READ', asOf: '' },
-    ]);
-    const many = Array.from({ length: 20 }, (_, index) => ({ sourceId: `s${index}`, label: `Source ${index}`, state: 'READ' }));
+    expect(
+      readSources([
+        { sourceId: 'a', label: 'One', state: 'READING' },
+        { sourceId: 'a', label: 'One', state: 'READ' },
+      ])
+    ).toEqual([{ sourceId: 'a', label: 'One', state: 'READ', asOf: '' }]);
+    const many = Array.from({ length: 20 }, (_, index) => ({
+      sourceId: `s${index}`,
+      label: `Source ${index}`,
+      state: 'READ',
+    }));
     expect(readSources(many)).toHaveLength(12);
   });
 
   it('is part of the outputs answer only when the server sends it', () => {
     expect(parseOutputsResponse({ outputs: [], tabs: {} })?.sources).toBeUndefined();
-    expect(parseOutputsResponse({ outputs: [], tabs: {}, sources: [{ label: 'Our site', state: 'READ' }] })?.sources).toEqual([
-      { sourceId: 'Our site', label: 'Our site', state: 'READ', asOf: '' },
-    ]);
+    expect(
+      parseOutputsResponse({ outputs: [], tabs: {}, sources: [{ label: 'Our site', state: 'READ' }] })?.sources
+    ).toEqual([{ sourceId: 'Our site', label: 'Our site', state: 'READ', asOf: '' }]);
   });
 
   it('writes a line in the reader’s language, with the time only for what was read', () => {
     const copy = nativeCopy('en');
-    expect(sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READ', asOf: '2026-12-18T09:00:00Z' }, 'en')).toMatch(/^Our site: read · as of .*2026$/);
-    expect(sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READING', asOf: '2026-12-18T09:00:00Z' }, 'en')).toBe('Our site: reading…');
-    expect(sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READ', asOf: 'soon' }, 'en')).toBe('Our site: read');
+    expect(
+      sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READ', asOf: '2026-12-18T09:00:00Z' }, 'en')
+    ).toMatch(/^Our site: read · as of .*2026$/);
+    expect(
+      sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READING', asOf: '2026-12-18T09:00:00Z' }, 'en')
+    ).toBe('Our site: reading…');
+    expect(sourceLine(copy, { sourceId: 'a', label: 'Our site', state: 'READ', asOf: 'soon' }, 'en')).toBe(
+      'Our site: read'
+    );
   });
 });
 
@@ -106,7 +131,12 @@ describe('our Google connection, as the delivered connections list says it', () 
     expect(googleLinkOf([{ provider: 'google', status: 'EXPIRING' }])).toBe('connected');
     expect(googleLinkOf([{ provider: 'google', status: 'NEEDS_REPAIR' }])).toBe('repair');
     expect(googleLinkOf([{ provider: 'google', status: 'REVOKED' }])).toBe('none');
-    expect(googleLinkOf([{ provider: 'meta', status: 'CONNECTED' }, { provider: 'youtube', status: 'CONNECTED' }])).toBe('none');
+    expect(
+      googleLinkOf([
+        { provider: 'meta', status: 'CONNECTED' },
+        { provider: 'youtube', status: 'CONNECTED' },
+      ])
+    ).toBe('none');
     expect(googleLinkOf([])).toBe('none');
     expect(googleLinkOf({ not: 'a list' })).toBe('unknown');
     expect(googleLinkOf(null)).toBe('unknown');
@@ -122,7 +152,8 @@ describe('our Google connection, as the delivered connections list says it', () 
 
   it('shows the card only in the first hello and the goals tab, once a session, and a quiet line otherwise', () => {
     const state = { link: 'none' as const, offered: true };
-    const view = (over: Partial<Parameters<typeof invitationView>[0]>) => invitationView({ state, dismissed: false, asked: false, place: 'hello', ...over });
+    const view = (over: Partial<Parameters<typeof invitationView>[0]>) =>
+      invitationView({ state, dismissed: false, asked: false, place: 'hello', ...over });
     expect(view({})).toBe('card');
     expect(view({ place: 'goals' })).toBe('card');
     expect(view({ place: 'elsewhere' })).toBe('quiet');
@@ -147,7 +178,9 @@ describe('our Google connection, as the delivered connections list says it', () 
 
   it('asks the delivered connect route for the one read-only group and goes only to a secure address', async () => {
     const { navigateTo } = jest.requireMock('@/components/connections/navigate') as { navigateTo: jest.Mock };
-    global.fetch = jest.fn(async () => reply(200, { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=s', expiresAt: '' })) as unknown as typeof fetch;
+    global.fetch = jest.fn(async () =>
+      reply(200, { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=s', expiresAt: '' })
+    ) as unknown as typeof fetch;
 
     expect(await startGoogleConnect()).toEqual({ ok: true });
 

@@ -107,9 +107,7 @@ def _share_text(entry: dict[str, Any], total: int) -> float:
     return round(entry["skills"] / total, 4) if total else 0.0
 
 
-def scorecard_line(
-    month: str, measured_on: str, declarations: list[dict[str, Any]], baseline: dict[str, Any]
-) -> dict[str, Any]:
+def scorecard_line(month: str, measured_on: str, declarations: list[dict[str, Any]], baseline: dict[str, Any]) -> dict[str, Any]:
     if not _MONTH.match(month):
         raise ScorecardError(f"month must look like 2026-12, got {month!r}")
     measured = measure_proxy(declarations)
@@ -165,7 +163,9 @@ def render(measured: dict[str, Any], baseline: dict[str, Any]) -> str:
     rows = ["test      proxy tool     skills  operations  baseline skills"]
     base = _entries(baseline)
     for name, entry in _entries(measured).items():
-        rows.append(f"{name:<9} {entry['tool']:<14} {entry['skills']:>3}/{measured['skills']:<3} {entry['operations']:>10}  {base[name]['skills']:>8}")
+        rows.append(
+            f"{name:<9} {entry['tool']:<14} {entry['skills']:>3}/{measured['skills']:<3} {entry['operations']:>10}  {base[name]['skills']:>8}"
+        )
     rows.append("not measured: " + ", ".join(NOT_MEASURED_UNTIL))
     return "\n".join(rows)
 
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--baseline", type=Path, default=BASELINE)
     parser.add_argument("--scorecard", type=Path, default=SCORECARD)
     parser.add_argument("--append", metavar="YYYY-MM", help="append the scorecard line for this month")
-    parser.add_argument("--measured-on", default=date.today().isoformat())
+    parser.add_argument("--measured-on", default=date.today().isoformat())  # noqa: DTZ011 - the operator's own calendar day
     parser.add_argument("--check", action="store_true", help="exit 1 when a proxy share is below its baseline")
     args = parser.parse_args(argv)
     declarations = load_declarations(args.declarations)

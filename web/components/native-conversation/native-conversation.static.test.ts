@@ -9,7 +9,8 @@ const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]
   );
-const sources = (dir: string) => walk(join(root, dir)).filter((file) => /\.(tsx?|css)$/.test(file) && !/\.test\./.test(file));
+const sources = (dir: string) =>
+  walk(join(root, dir)).filter((file) => /\.(tsx?|css)$/.test(file) && !/\.test\./.test(file));
 
 // Every new file of the AI native conversation and its cards. The tokens live in globals.css, the one place a colour is written.
 const newFiles = [
@@ -41,7 +42,16 @@ describe('WC220-R063 no colour literal in the new surface', () => {
   it('scans at least the components, the libraries and the stylesheets, the trial ones included', () => {
     expect(newFiles.length).toBeGreaterThan(15);
     expect(newFiles.some((file) => file.endsWith('native-conversation.css'))).toBe(true);
-    for (const name of ['native-trial.css', 'PlanPanel.tsx', 'PreviewPanel.tsx', 'TrialEndPanel.tsx', 'trial-outputs.ts', 'trial-copy.ts', 'TrialEconomicsBoard.tsx', 'founder-trials.css'])
+    for (const name of [
+      'native-trial.css',
+      'PlanPanel.tsx',
+      'PreviewPanel.tsx',
+      'TrialEndPanel.tsx',
+      'trial-outputs.ts',
+      'trial-copy.ts',
+      'TrialEconomicsBoard.tsx',
+      'founder-trials.css',
+    ])
       expect(newFiles.some((file) => file.endsWith(name))).toBe(true);
   });
 
@@ -78,7 +88,9 @@ describe('WC220 plan, preview, story and end: motion, targets and the Founder bo
     expect(rules.length).toBeGreaterThan(20);
     for (const rule of rules) expect(rule.trimStart().startsWith('.nt-canvas')).toBe(true);
     expect(trialCss).not.toMatch(/@keyframes|animation\s*:/);
-    expect(readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8')).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.nt-canvas \*/);
+    expect(readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8')).toMatch(
+      /prefers-reduced-motion: reduce[\s\S]*\.nt-canvas \*/
+    );
   });
 
   it('gives every pressable of the new panels a 44px target and a visible focus ring', () => {
@@ -90,23 +102,39 @@ describe('WC220 plan, preview, story and end: motion, targets and the Founder bo
   });
 
   it('keeps the Founder board free of agency money, credentials, tokens and customer text', () => {
-    for (const file of ['components/founder/TrialEconomicsBoard.tsx', 'lib/api/founder-trials.ts', 'app/(founder)/founder/trials/page.tsx']) {
+    for (const file of [
+      'components/founder/TrialEconomicsBoard.tsx',
+      'lib/api/founder-trials.ts',
+      'app/(founder)/founder/trials/page.tsx',
+    ]) {
       const text = readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
-      expect(text).not.toMatch(/agencyMoney|credential|accessToken\b.*render|perCustomerAdSpend|customerText|refreshToken/);
+      expect(text).not.toMatch(
+        /agencyMoney|credential|accessToken\b.*render|perCustomerAdSpend|customerText|refreshToken/
+      );
     }
   });
 });
 
 describe('WC220 D14: goals are judged in words, with no range, likelihood figure or slider', () => {
-  const goalFiles = ['components/native-conversation/GoalsPanel.tsx', 'components/native-conversation/PlanPanel.tsx', 'lib/native-conversation/panels.ts'];
+  const goalFiles = [
+    'components/native-conversation/GoalsPanel.tsx',
+    'components/native-conversation/PlanPanel.tsx',
+    'lib/native-conversation/panels.ts',
+  ];
 
-  it.each(goalFiles.map((file) => [file]))('%s reads and draws no range, likelihood object, slider or percentage', (file) => {
-    const text = readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
-    expect(text).not.toMatch(/rangeWords|howLikely|basisWords|type="range"|role="slider"|<input\b|\d\s*%/);
-  });
+  it.each(goalFiles.map((file) => [file]))(
+    '%s reads and draws no range, likelihood object, slider or percentage',
+    (file) => {
+      const text = readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
+      expect(text).not.toMatch(/rangeWords|howLikely|basisWords|type="range"|role="slider"|<input\b|\d\s*%/);
+    }
+  );
 
   it('keeps the goal stylesheet free of range and slider rules', () => {
-    const css = [readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8'), readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8')].join('\n');
+    const css = [
+      readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8'),
+      readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8'),
+    ].join('\n');
     expect(css).not.toMatch(/\.nt-(?:range|slider|likely)\b|input\[type=["']?range/);
   });
 
@@ -131,8 +159,12 @@ describe('WC220-R067 the notice, the Google invitation and the read status: toke
   });
 
   it('gives each pressable of the invitation and the notice a 44px target and the shared focus ring', () => {
-    expect(trialCss).toMatch(/\.nt-canvas \.nt-invite-go, \.nt-canvas \.nt-invite-skip, \.nt-canvas \.nt-invite-link\s*\{[^}]*min-height: 44px/);
-    expect(trialCss).toMatch(/\.nt-canvas \.nt-invite-go:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+    expect(trialCss).toMatch(
+      /\.nt-canvas \.nt-invite-go,\s*\.nt-canvas \.nt-invite-skip,\s*\.nt-canvas \.nt-invite-link\s*\{[^}]*min-height: 44px/
+    );
+    expect(trialCss).toMatch(
+      /\.nt-canvas \.nt-invite-go:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/
+    );
     expect(noticeCss).toMatch(/\.nt-notice-later\s*\{[^}]*min-height: 44px/);
     expect(noticeCss).toMatch(/\.nt-notice-site input\s*\{[^}]*min-height: 48px/);
     expect(noticeCss).toMatch(/\.nt-notice-later:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/);
@@ -154,7 +186,11 @@ describe('WC220-R067 the notice, the Google invitation and the read status: toke
   });
 
   it('uses the delivered connect flow and builds no second OAuth flow', () => {
-    for (const file of ['lib/native-conversation/google-connection.ts', 'components/native-conversation/GoogleInvitation.tsx', 'components/native-conversation/useGoogleConnection.ts']) {
+    for (const file of [
+      'lib/native-conversation/google-connection.ts',
+      'components/native-conversation/GoogleInvitation.tsx',
+      'components/native-conversation/useGoogleConnection.ts',
+    ]) {
       const text = strip(file);
       expect(text).not.toMatch(/accounts\.google\.com|oauth2|client_id|redirect_uri|window\.open|location\.href\s*=/i);
     }
@@ -168,7 +204,11 @@ describe('WC220-R067 the notice, the Google invitation and the read status: toke
   });
 
   it('never writes the second person in the notice, the registration reasons or the invitation', () => {
-    for (const file of ['lib/public-notice.ts', 'lib/registration-why-copy.ts', 'lib/native-conversation/connection-copy.ts']) {
+    for (const file of [
+      'lib/public-notice.ts',
+      'lib/registration-why-copy.ts',
+      'lib/native-conversation/connection-copy.ts',
+    ]) {
       const text = strip(file).replace(/'[^']*[\u0900-\u097F][^']*'/g, '');
       expect(text).not.toMatch(/\byou(?:r|rs|rself)?\b/i);
     }
@@ -178,12 +218,18 @@ describe('WC220-R067 the notice, the Google invitation and the read status: toke
 describe('WC220-R067 connect by asking, the connected piece and our website at sign-up', () => {
   const read = (file: string) => readFileSync(join(root, file), 'utf8');
   const strip = (file: string) => read(file).replace(/\/\/.*$/gm, '');
-  const added = ['lib/native-conversation/connection-offer.ts', 'lib/native-conversation/connected-pieces.ts', 'lib/registration-site.ts'];
+  const added = [
+    'lib/native-conversation/connection-offer.ts',
+    'lib/native-conversation/connected-pieces.ts',
+    'lib/registration-site.ts',
+  ];
 
   it('opens every new file with its traceability lines and writes no colour', () => {
     for (const file of added) {
       const head = read(file).split('\n').slice(0, 3).join('\n');
-      expect(head).toMatch(/^\/\/ Implements: architecture\/reference\/components\/ai-native-trial-.*\(WC220-R0\d\d.*\)/);
+      expect(head).toMatch(
+        /^\/\/ Implements: architecture\/reference\/components\/ai-native-trial-.*\(WC220-R0\d\d.*\)/
+      );
       expect(head).toContain('// Constitutional basis: C-001, C-059, C-101');
       expect(strip(file)).not.toMatch(/#[0-9a-fA-F]{3,8}\b(?![-\w])|\b(?:rgba?|hsla?)\(/);
     }
@@ -195,7 +241,9 @@ describe('WC220-R067 connect by asking, the connected piece and our website at s
       expect(strip(file).replace(/'[^']*[\u0900-\u097F][^']*'/g, '')).not.toMatch(/\byou(?:r|rs|rself)?\b/i);
       expect(strip(file)).not.toMatch(/clinic|patient|dental|doctor|restaurant|salon|lawyer|court/i);
     }
-    expect(strip('lib/native-conversation/connected-pieces.ts')).not.toMatch(/pieceId\s*===|piece\.label|categoryId\s*===/);
+    expect(strip('lib/native-conversation/connected-pieces.ts')).not.toMatch(
+      /pieceId\s*===|piece\.label|categoryId\s*===/
+    );
   });
 
   it('keeps the connected piece line a plain status: tokens only, nothing pressable and no motion of its own', () => {
@@ -207,14 +255,18 @@ describe('WC220-R067 connect by asking, the connected piece and our website at s
       expect(rule).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
     }
     expect(css).toMatch(/\.nt-pfc\s*\{[^}]*color: var\(--color-puzzle-ink\)/);
-    expect(strip('components/native-conversation/PuzzleSvg.tsx')).toMatch(/<span className="nt-pfc">\{copy\.pieceConnected\}<\/span>/);
+    expect(strip('components/native-conversation/PuzzleSvg.tsx')).toMatch(
+      /<span className="nt-pfc">\{copy\.pieceConnected\}<\/span>/
+    );
   });
 
   it('gives the website field of the sign-up form a 48px target and the shared focus ring, and colours its note with tokens', () => {
     const globals = read('app/globals.css');
     expect(globals).toMatch(/\.identity-form input\s*\{[^}]*min-height: 48px/);
     expect(globals).toMatch(/\.identity-form input:focus-visible\s*\{[^}]*outline: 3px solid var\(--color-focus\)/);
-    expect(read('app/native-notice.css')).toMatch(/\.identity-form \.nt-field-optional\s*\{[^}]*color: var\(--color-text-muted\)/);
+    expect(read('app/native-notice.css')).toMatch(
+      /\.identity-form \.nt-field-optional\s*\{[^}]*color: var\(--color-text-muted\)/
+    );
   });
 
   it('keeps the website out of the identity registration: it is only in the browser session', () => {
@@ -224,7 +276,9 @@ describe('WC220-R067 connect by asking, the connected piece and our website at s
   });
 
   it('only shows the card on a request and never connects by itself', () => {
-    expect(strip('lib/native-conversation/connection-offer.ts')).not.toMatch(/startGoogleConnect|navigateTo|authorizationUrl|fetch\(/);
+    expect(strip('lib/native-conversation/connection-offer.ts')).not.toMatch(
+      /startGoogleConnect|navigateTo|authorizationUrl|fetch\(/
+    );
     const hook = strip('components/native-conversation/useGoogleConnection.ts');
     const listener = hook.match(/subscribeOwnerMessage\(\(text\) => \{[^}]*\}\)/)?.[0] ?? '';
     expect(listener).toMatch(/requestConnectionOffer\('GOOGLE'\)/);

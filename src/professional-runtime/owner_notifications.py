@@ -95,7 +95,9 @@ class SignedBusinessPlatformPost:
         self._operation = operation
         self._purpose = purpose
 
-    async def post(self, payload: dict[str, Any], key: str, *, tenant_id: str | None = None, relationship_id: str | None = None) -> dict[str, Any]:
+    async def post(
+        self, payload: dict[str, Any], key: str, *, tenant_id: str | None = None, relationship_id: str | None = None
+    ) -> dict[str, Any]:
         """The scope of the signed envelope is the body's own tenant and relationship, or the explicit pair for a route whose closed body carries neither."""
         # Same canonical form BP hashes: sorted keys, compact, and text that is not escaped to ASCII.
         canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False, ensure_ascii=False).encode(

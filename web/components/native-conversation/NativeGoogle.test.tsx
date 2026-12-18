@@ -34,7 +34,15 @@ const puzzle = (phase: 'COVER' | 'OPEN' = 'COVER'): OutputDeclaration => ({
   data: {
     phase,
     categories: [{ categoryId: 'matter', label: 'Our matter', optional: false, hueIndex: 1 }],
-    pieces: [piece('kind', 'Kind of matter', phase === 'COVER' ? 'WAIT' : 'CONFIRMED', phase === 'COVER' ? '' : 'Tenancy dispute'), piece('court', 'Court', 'WAIT')],
+    pieces: [
+      piece(
+        'kind',
+        'Kind of matter',
+        phase === 'COVER' ? 'WAIT' : 'CONFIRMED',
+        phase === 'COVER' ? '' : 'Tenancy dispute'
+      ),
+      piece('court', 'Court', 'WAIT'),
+    ],
     links: [],
     progress: { inPlace: 0, total: 2, neededDone: 0, neededOf: 2 },
     recent: { landed: [], found: [], completed: [] },
@@ -42,7 +50,12 @@ const puzzle = (phase: 'COVER' | 'OPEN' = 'COVER'): OutputDeclaration => ({
 });
 
 const answer = (extra: Record<string, unknown> = {}, phase: 'COVER' | 'OPEN' = 'COVER'): OutputsResponse =>
-  parseOutputsResponse({ outputs: [puzzle(phase)], switchOn: true, tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' }, ...extra }) as OutputsResponse;
+  parseOutputsResponse({
+    outputs: [puzzle(phase)],
+    switchOn: true,
+    tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' },
+    ...extra,
+  }) as OutputsResponse;
 
 type Wire = {
   connections?: unknown;
@@ -56,20 +69,43 @@ const reply = (status: number, body: unknown) => ({ ok: status < 400, status, js
 function wire(wiring: Wire = {}) {
   global.fetch = jest.fn(async (url: string | URL) => {
     const href = String(url);
-    if (href === '/api/provider-connections') return wiring.connections === undefined ? reply(503, {}) : reply(200, wiring.connections);
-    if (href === '/api/provider-connections/platforms') return wiring.platforms === undefined ? reply(503, {}) : reply(200, wiring.platforms);
+    if (href === '/api/provider-connections')
+      return wiring.connections === undefined ? reply(503, {}) : reply(200, wiring.connections);
+    if (href === '/api/provider-connections/platforms')
+      return wiring.platforms === undefined ? reply(503, {}) : reply(200, wiring.platforms);
     if (href === '/api/provider-connections/google/start')
-      return reply(wiring.start?.status ?? 200, wiring.start?.body ?? { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=s', expiresAt: '' });
-    if (href.endsWith('/workspace/outputs')) return wiring.outputs === undefined ? reply(503, {}) : reply(200, wiring.outputs);
+      return reply(
+        wiring.start?.status ?? 200,
+        wiring.start?.body ?? {
+          authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=s',
+          expiresAt: '',
+        }
+      );
+    if (href.endsWith('/workspace/outputs'))
+      return wiring.outputs === undefined ? reply(503, {}) : reply(200, wiring.outputs);
     return reply(503, {});
   }) as unknown as typeof fetch;
 }
 
-const googleConnection = (status: string) => ({ id: 'c-1', provider: 'google', status, accountName: 'Our page', accountId: 'a', scopes: [], expiresAt: null, connectedAt: null });
+const googleConnection = (status: string) => ({
+  id: 'c-1',
+  provider: 'google',
+  status,
+  accountName: 'Our page',
+  accountId: 'a',
+  scopes: [],
+  expiresAt: null,
+  connectedAt: null,
+});
 const card = () => screen.queryByRole('heading', { name: 'Connect our Google page' });
 
 function reduceMotion(reduce: boolean) {
-  window.matchMedia = ((query: string) => ({ matches: reduce && query.includes('reduce'), media: query, addEventListener: jest.fn(), removeEventListener: jest.fn() })) as never;
+  window.matchMedia = ((query: string) => ({
+    matches: reduce && query.includes('reduce'),
+    media: query,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+  })) as never;
 }
 
 beforeEach(() => {
@@ -89,7 +125,9 @@ describe('the invitation to connect our Google page (R067)', () => {
     expect(region).toHaveTextContent('our own Google page');
     expect(region).toHaveTextContent('reviews and our replies, the calls, the direction requests and our posts');
     expect(region).toHaveTextContent('I only read. I post nothing and spend nothing, and we can disconnect any time.');
-    expect(region).toHaveTextContent('Connecting is our choice. Without it I only see what is public, and everything still works.');
+    expect(region).toHaveTextContent(
+      'Connecting is our choice. Without it I only see what is public, and everything still works.'
+    );
     expect(within(region).getByRole('button', { name: 'Connect our Google page' })).toBeEnabled();
     expect(within(region).getByRole('button', { name: 'Not now' })).toBeEnabled();
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith('/api/provider-connections', expect.anything()));
@@ -101,7 +139,10 @@ describe('the invitation to connect our Google page (R067)', () => {
     const window_ = screen.getByRole('tabpanel');
     expect(within(window_).queryByRole('button', { name: /Google|Not now/ })).not.toBeInTheDocument();
     expect(window_).not.toContainElement(screen.getByRole('region', { name: 'Connect our Google page' }));
-    expect(screen.getByRole('region', { name: 'Connect our Google page' }).compareDocumentPosition(window_) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: 'Connect our Google page' }).compareDocumentPosition(window_) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it('is offered again in the goals tab, and only as a quiet line once the puzzle has begun and we are elsewhere', () => {
@@ -116,15 +157,27 @@ describe('the invitation to connect our Google page (R067)', () => {
   });
 
   it('uses the delivered connect flow: asks the connections route to start Google read-only and goes to Google’s own screen', async () => {
-    wire({ start: { status: 200, body: { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=abc', expiresAt: '2026-12-18T10:00:00Z' } } });
+    wire({
+      start: {
+        status: 200,
+        body: {
+          authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?state=abc',
+          expiresAt: '2026-12-18T10:00:00Z',
+        },
+      },
+    });
     render(<NativeWorkspace initial={answer()} locale="en" relationshipId="r-1" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect our Google page' }));
 
     expect(screen.getByRole('button', { name: 'Opening Google…' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Not now' })).toBeDisabled();
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?state=abc'));
-    const post = jest.mocked(global.fetch).mock.calls.find(([url]) => String(url) === '/api/provider-connections/google/start');
+    await waitFor(() =>
+      expect(navigateTo).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2/v2/auth?state=abc')
+    );
+    const post = jest
+      .mocked(global.fetch)
+      .mock.calls.find(([url]) => String(url) === '/api/provider-connections/google/start');
     expect(post?.[1]).toMatchObject({ method: 'POST' });
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ scopeGroup: 'BUSINESS_PROFILE' });
   });
@@ -135,7 +188,9 @@ describe('the invitation to connect our Google page (R067)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect our Google page' }));
 
-    expect(await screen.findByText(/We could not connect just now\. Nothing changed, and I carry on with what is public\./)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/We could not connect just now\. Nothing changed, and I carry on with what is public\./)
+    ).toBeInTheDocument();
     expect(navigateTo).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Connect our Google page' })).toBeEnabled();
   });
@@ -146,7 +201,9 @@ describe('the invitation to connect our Google page (R067)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Connect our Google page' }));
 
-    expect(await screen.findByText('Connecting is not switched on yet, so I carry on with what is public.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Connecting is not switched on yet, so I carry on with what is public.')
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Our puzzle box/ })).toBeInTheDocument();
   });
 
@@ -197,7 +254,18 @@ describe('the invitation to connect our Google page (R067)', () => {
   });
 
   it('offers nothing when the platform says plainly that Google is not offered, and the trial is whole without it', async () => {
-    wire({ platforms: [{ platform: 'google', displayName: 'Google', connectRoute: 'google', offered: false, configured: false, capabilities: [] }] });
+    wire({
+      platforms: [
+        {
+          platform: 'google',
+          displayName: 'Google',
+          connectRoute: 'google',
+          offered: false,
+          configured: false,
+          capabilities: [],
+        },
+      ],
+    });
     render(<NativeWorkspace initial={answer()} locale="en" relationshipId="r-1" />);
 
     await waitFor(() => expect(card()).not.toBeInTheDocument());
@@ -254,7 +322,11 @@ describe('the connected state (R067)', () => {
 
     expect(await screen.findByText('I can see our page now.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What I can see now' })).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'What I can see now, source by source' })).getByText('Our Google page: connected, read-only')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'What I can see now, source by source' })).getByText(
+        'Our Google page: connected, read-only'
+      )
+    ).toBeInTheDocument();
     expect(card()).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Connect our Google page' })).not.toBeInTheDocument();
     expect(screen.queryByText('I only see what is public.')).not.toBeInTheDocument();
@@ -281,7 +353,9 @@ describe('the connected state (R067)', () => {
 
     wire({ connections: [googleConnection('NEEDS_REPAIR')] });
     render(<NativeWorkspace initial={answer()} locale="en" relationshipId="r-1" />);
-    expect(await screen.findByText('Our Google connection needs to be reconnected. Until then I only see what is public.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Our Google connection needs to be reconnected. Until then I only see what is public.')
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Connect our Google page' })).toBeEnabled();
   });
 
@@ -312,7 +386,9 @@ describe('the read status of each source (R067)', () => {
     render(<NativeWorkspace initial={answer({ sources })} locale="en" relationshipId="r-1" />);
 
     const list = screen.getByRole('list', { name: 'What I can see now, source by source' });
-    const lines = within(list).getAllByRole('listitem').map((item) => item.textContent);
+    const lines = within(list)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
     expect(lines[0]).toMatch(/^Our site: read · as of .*2026$/);
     expect(lines.slice(1)).toEqual([
       'Nearby firms: reading…',
@@ -353,7 +429,11 @@ describe('the read status of each source (R067)', () => {
     const declared = puzzle();
     declared.data = { ...declared.data, sources: [{ sourceId: 's', label: 'Our site', state: 'READ' }] };
     render(
-      <NativeWorkspace initial={parseOutputsResponse({ outputs: [declared], switchOn: true, tabs: {} }) as OutputsResponse} locale="en" relationshipId="r-1" />
+      <NativeWorkspace
+        initial={parseOutputsResponse({ outputs: [declared], switchOn: true, tabs: {} }) as OutputsResponse}
+        locale="en"
+        relationshipId="r-1"
+      />
     );
 
     expect(screen.getByText('Our site: read')).toBeInTheDocument();
@@ -369,7 +449,14 @@ describe('the read status of each source (R067)', () => {
   });
 
   it('is updated from the next answer of the server', async () => {
-    wire({ outputs: { outputs: [puzzle()], switchOn: true, tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' }, sources: [{ sourceId: 'own-site', label: 'Our site', state: 'READ' }] } });
+    wire({
+      outputs: {
+        outputs: [puzzle()],
+        switchOn: true,
+        tabs: { induct: 'OPEN', goals: 'OPEN', operations: 'LOCKED' },
+        sources: [{ sourceId: 'own-site', label: 'Our site', state: 'READ' }],
+      },
+    });
     render(<NativeWorkspace initial={answer()} locale="en" relationshipId="r-1" />);
     expect(screen.queryByText('Our site: read')).not.toBeInTheDocument();
 
@@ -380,7 +467,13 @@ describe('the read status of each source (R067)', () => {
 
   it('does not repeat our Google page when the server already lists it as connected', async () => {
     wire({ connections: [googleConnection('CONNECTED')] });
-    render(<NativeWorkspace initial={answer({ sources: [{ sourceId: 'g', label: 'Our Google page', state: 'CONNECTED' }] })} locale="en" relationshipId="r-1" />);
+    render(
+      <NativeWorkspace
+        initial={answer({ sources: [{ sourceId: 'g', label: 'Our Google page', state: 'CONNECTED' }] })}
+        locale="en"
+        relationshipId="r-1"
+      />
+    );
 
     await screen.findByText('I can see our page now.');
     expect(screen.getAllByText(/Our Google page/)).toHaveLength(1);
@@ -391,7 +484,15 @@ describe('the read status of each source (R067)', () => {
     ['hi', 'हमारी साइट: पढ़ लिया'],
     ['mr', 'आमची साइट: वाचले'],
   ])('says each state in %s', (locale, line) => {
-    render(<NativeWorkspace initial={answer({ sources: [{ sourceId: 's', label: locale === 'hi' ? 'हमारी साइट' : 'आमची साइट', state: 'READ' }] })} locale={locale} relationshipId="r-1" />);
+    render(
+      <NativeWorkspace
+        initial={answer({
+          sources: [{ sourceId: 's', label: locale === 'hi' ? 'हमारी साइट' : 'आमची साइट', state: 'READ' }],
+        })}
+        locale={locale}
+        relationshipId="r-1"
+      />
+    );
 
     expect(screen.getByText(line)).toBeInTheDocument();
   });

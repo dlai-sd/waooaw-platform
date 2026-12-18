@@ -75,5 +75,7 @@ export function componentLine(component: PackageComponent): string {
 // The price is the pricing source's number, formatted for the reader; nothing is written here.
 export function formatPrice(paise: number | null, locale: string): string {
   if (paise === null) return '';
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(paise / 100);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
+    paise / 100
+  );
 }

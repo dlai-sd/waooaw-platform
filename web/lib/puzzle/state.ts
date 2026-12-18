@@ -33,7 +33,8 @@ export function completeCategories(
     const needed = pieces.filter(
       (piece) => piece.categoryId === category.categoryId && pieceKind(piece.state, phase) !== 'opt'
     );
-    if (needed.length && needed.every((piece) => pieceKind(piece.state, phase) === 'ok')) complete.add(category.categoryId);
+    if (needed.length && needed.every((piece) => pieceKind(piece.state, phase) === 'ok'))
+      complete.add(category.categoryId);
   }
   return complete;
 }

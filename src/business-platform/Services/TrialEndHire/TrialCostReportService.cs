@@ -17,7 +17,8 @@ public interface ITrialCostReportReader
 }
 
 /// <summary>Reads the report over the billing owner's named HTTP client (the one that carries the operations token).</summary>
-public sealed class HttpTrialCostReportReader(IHttpClientFactory httpClientFactory) : ITrialCostReportReader
+public sealed class HttpTrialCostReportReader(IHttpClientFactory httpClientFactory)
+    : ITrialCostReportReader
 {
     public async Task<JsonElement?> GetAsync(
         DateTimeOffset? settledFrom,
@@ -29,9 +30,13 @@ public sealed class HttpTrialCostReportReader(IHttpClientFactory httpClientFacto
         if (settledFrom is not null && settledTo is not null)
             path +=
                 "?settled_from="
-                + Uri.EscapeDataString(settledFrom.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture))
+                + Uri.EscapeDataString(
+                    settledFrom.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)
+                )
                 + "&settled_to="
-                + Uri.EscapeDataString(settledTo.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture));
+                + Uri.EscapeDataString(
+                    settledTo.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)
+                );
         try
         {
             var client = httpClientFactory.CreateClient("WBE");
@@ -45,7 +50,12 @@ public sealed class HttpTrialCostReportReader(IHttpClientFactory httpClientFacto
             return document.RootElement.Clone();
         }
         catch (Exception exception)
-            when (exception is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+            when (exception
+                    is HttpRequestException
+                        or TaskCanceledException
+                        or JsonException
+                        or InvalidOperationException
+            )
         {
             return null;
         }
@@ -68,7 +78,10 @@ public sealed class TrialCostReportService(ITrialCostReportReader reader)
 {
     public const string ProposalLabel = "PROPOSAL_FOUNDER_REVIEWS";
 
-    public async Task<TrialCostReportView> GetAsync(string? cohort, CancellationToken cancellationToken)
+    public async Task<TrialCostReportView> GetAsync(
+        string? cohort,
+        CancellationToken cancellationToken
+    )
     {
         var from = TrialEconomicsService.WeekStart(cohort);
         var report = await reader.GetAsync(from, from?.AddDays(7), cancellationToken);

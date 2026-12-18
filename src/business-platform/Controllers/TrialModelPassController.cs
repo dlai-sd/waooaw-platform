@@ -36,7 +36,20 @@ public sealed class TrialModelPassController(
     public const string VerifyOperation = "verifyTrialModelPass";
 
     private static readonly IReadOnlySet<string> MintFields = new HashSet<string>(
-        ["schemaVersion", "tenantId", "relationshipId", "parentMandateId", "parentMandateDigest", "turnId", "invocationId", "stepNumber", "toolRequestId", "reservationId", "reservedPaise", "layer"],
+        [
+            "schemaVersion",
+            "tenantId",
+            "relationshipId",
+            "parentMandateId",
+            "parentMandateDigest",
+            "turnId",
+            "invocationId",
+            "stepNumber",
+            "toolRequestId",
+            "reservationId",
+            "reservedPaise",
+            "layer",
+        ],
         StringComparer.Ordinal
     );
 
@@ -48,36 +61,76 @@ public sealed class TrialModelPassController(
     [HttpPost("mint")]
     [RequestSizeLimit(8192)]
     public Task<IActionResult> MintAsync([FromBody] JsonElement body, CancellationToken ct) =>
-        RunAsync(body, MintRoute, MintPurpose, MintOperation, "professional-runtime", MintFields, async (tenant, relationship) =>
-        {
-            var request = new TrialModelPassRequest(
-                tenant,
-                relationship,
-                GuidOf(body, "parentMandateId"),
-                Text(body, "parentMandateDigest"),
-                Text(body, "turnId", 96),
-                GuidOf(body, "invocationId"),
-                Int(body, "stepNumber"),
-                Text(body, "toolRequestId", 36),
-                GuidOf(body, "reservationId"),
-                Long(body, "reservedPaise"),
-                Text(body, "layer", 64)
-            );
-            var issued = await service.MintAsync(request, ct);
-            return Ok(new { status = "MINTED", passId = issued.PassId, ceilingPaise = issued.CeilingPaise, expiresAt = issued.ExpiresAt, mandate = issued.Mandate });
-        }, ct);
+        RunAsync(
+            body,
+            MintRoute,
+            MintPurpose,
+            MintOperation,
+            "professional-runtime",
+            MintFields,
+            async (tenant, relationship) =>
+            {
+                var request = new TrialModelPassRequest(
+                    tenant,
+                    relationship,
+                    GuidOf(body, "parentMandateId"),
+                    Text(body, "parentMandateDigest"),
+                    Text(body, "turnId", 96),
+                    GuidOf(body, "invocationId"),
+                    Int(body, "stepNumber"),
+                    Text(body, "toolRequestId", 36),
+                    GuidOf(body, "reservationId"),
+                    Long(body, "reservedPaise"),
+                    Text(body, "layer", 64)
+                );
+                var issued = await service.MintAsync(request, ct);
+                return Ok(
+                    new
+                    {
+                        status = "MINTED",
+                        passId = issued.PassId,
+                        ceilingPaise = issued.CeilingPaise,
+                        expiresAt = issued.ExpiresAt,
+                        mandate = issued.Mandate,
+                    }
+                );
+            },
+            ct
+        );
 
     [HttpPost("verify")]
     [RequestSizeLimit(32768)]
     public Task<IActionResult> VerifyAsync([FromBody] JsonElement body, CancellationToken ct) =>
-        RunAsync(body, VerifyRoute, VerifyPurpose, VerifyOperation, "ai-runtime", VerifyFields, async (tenant, relationship) =>
-        {
-            if (!body.TryGetProperty("mandate", out var mandate) || mandate.ValueKind != JsonValueKind.Object || JsonNode.Parse(mandate.GetRawText()) is not JsonObject presented)
-                throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
-            var consume = body.TryGetProperty("consume", out var flag) && flag.ValueKind == JsonValueKind.True;
-            await service.VerifyAsync(tenant, relationship, presented, Long(body, "requestedPaise"), consume, ct);
-            return Ok(new { status = "IN_FORCE" });
-        }, ct);
+        RunAsync(
+            body,
+            VerifyRoute,
+            VerifyPurpose,
+            VerifyOperation,
+            "ai-runtime",
+            VerifyFields,
+            async (tenant, relationship) =>
+            {
+                if (
+                    !body.TryGetProperty("mandate", out var mandate)
+                    || mandate.ValueKind != JsonValueKind.Object
+                    || JsonNode.Parse(mandate.GetRawText()) is not JsonObject presented
+                )
+                    throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
+                var consume =
+                    body.TryGetProperty("consume", out var flag)
+                    && flag.ValueKind == JsonValueKind.True;
+                await service.VerifyAsync(
+                    tenant,
+                    relationship,
+                    presented,
+                    Long(body, "requestedPaise"),
+                    consume,
+                    ct
+                );
+                return Ok(new { status = "IN_FORCE" });
+            },
+            ct
+        );
 
     private async Task<IActionResult> RunAsync(
         JsonElement body,
@@ -97,9 +150,21 @@ public sealed class TrialModelPassController(
         {
             RuntimeEventStreamReader.ValidateUniqueProperties(body);
             var digest = Convert.ToHexStringLower(
-                SHA256.HashData(Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body)))
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(AgentAdmissionCanonicalizer.Canonicalize(body))
+                )
             );
-            envelope = await validator.RequirePlatformAsync(HttpContext, caller, "business-platform", purpose, "/" + route, operation, digest, ct, "PR_RUNTIME");
+            envelope = await validator.RequirePlatformAsync(
+                HttpContext,
+                caller,
+                "business-platform",
+                purpose,
+                "/" + route,
+                operation,
+                digest,
+                ct,
+                "PR_RUNTIME"
+            );
         }
         catch (Exception error) when (error is InferenceWorkloadRejectedException or JsonException)
         {
@@ -107,7 +172,11 @@ public sealed class TrialModelPassController(
         }
         try
         {
-            if (body.ValueKind != JsonValueKind.Object || body.EnumerateObject().Any(property => !fields.Contains(property.Name)) || Text(body, "schemaVersion") != "1.0")
+            if (
+                body.ValueKind != JsonValueKind.Object
+                || body.EnumerateObject().Any(property => !fields.Contains(property.Name))
+                || Text(body, "schemaVersion") != "1.0"
+            )
                 throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
             if (
                 !Guid.TryParse(envelope.TenantId, out var signedTenant)
@@ -132,7 +201,10 @@ public sealed class TrialModelPassController(
     }
 
     private static string Text(JsonElement body, string name, int maximum = 128) =>
-        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text && text.Length <= maximum
+        body.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+        && value.GetString() is { Length: > 0 } text
+        && text.Length <= maximum
             ? text
             : throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
 
@@ -142,12 +214,16 @@ public sealed class TrialModelPassController(
             : throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
 
     private static int Int(JsonElement body, string name) =>
-        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number)
+        body.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt32(out var number)
             ? number
             : throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
 
     private static long Long(JsonElement body, string name) =>
-        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number)
+        body.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt64(out var number)
             ? number
             : throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
 }

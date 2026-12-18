@@ -742,7 +742,10 @@ describe('RelationshipWorkspace', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Relationship context' });
     const entries = within(nav).getAllByText(/Conversation/);
-    expect(entries.map((entry) => entry.textContent?.trim())).toEqual(['AI enabled - Conversation', 'AI Native Conversation']);
+    expect(entries.map((entry) => entry.textContent?.trim())).toEqual([
+      'AI enabled - Conversation',
+      'AI Native Conversation',
+    ]);
     expect(within(nav).getByRole('button', { name: 'AI enabled - Conversation' })).toBeVisible();
     expect(within(nav).getByRole('link', { name: 'AI Native Conversation' })).toHaveAttribute(
       'href',
@@ -751,7 +754,9 @@ describe('RelationshipWorkspace', () => {
   });
 
   it('T9-11 draws only the delivered conversation entry while the switch is off', () => {
-    render(<RelationshipWorkspace evaluation={evaluation} relationship={relationship} timeline={timeline} views={views} />);
+    render(
+      <RelationshipWorkspace evaluation={evaluation} relationship={relationship} timeline={timeline} views={views} />
+    );
 
     const nav = screen.getByRole('navigation', { name: 'Relationship context' });
     expect(within(nav).getByRole('button', { name: 'AI enabled - Conversation' })).toBeVisible();

@@ -67,7 +67,8 @@ const en = {
   pointTrack: 'Track: {track}',
   planReference: 'Plan reference {digest}',
   previewTitle: 'Our first week, as a preview',
-  previewLead: 'A preview is a draft I prepared to show us. Nothing is published, sent or counted until we agree in the conversation.',
+  previewLead:
+    'A preview is a draft I prepared to show us. Nothing is published, sent or counted until we agree in the conversation.',
   previewBadge: 'Preview · not published',
   previewTiming: 'When: {timing}',
   previewClaims: 'Claims check',
@@ -87,7 +88,8 @@ const en = {
   storySources: 'Where this comes from',
   storyWaiting: 'Waiting for us to read it',
   hireTitle: 'Hire me, in one step',
-  hireLead: 'When we are ready, hiring is one step from here. Our picture, our previews and our answers carry over, so I do not ask again.',
+  hireLead:
+    'When we are ready, hiring is one step from here. Our picture, our previews and our answers carry over, so I do not ask again.',
   hireStep: 'Continue to hire',
   hireNotOpen: 'Hiring is not open yet. I will say so here as soon as it is.',
   hireOfferTitle: 'The offer, as billing works it out',
@@ -96,7 +98,8 @@ const en = {
   hireTakeTime: 'We can take our time. Our trial carries on until it ends.',
   endedTitle: 'Our trial has ended',
   endedBody: 'Nothing was charged and nothing is committed. I was glad to get to know our business.',
-  endedKeep: 'I keep our picture and previews until {date}. After that I erase them, and nothing is used for anything else.',
+  endedKeep:
+    'I keep our picture and previews until {date}. After that I erase them, and nothing is used for anything else.',
   endedKeepNoDate: 'I keep our picture and previews for a while. I will tell us the date before I erase them.',
   endedBack: 'We can come back and hire me before then, and nothing we did is lost.',
   hiredApproveBanner: 'Our hire has started. Next, we approve our 90 days together, in the conversation.',
@@ -192,7 +195,8 @@ const hi: TrialCopy = {
   pointTrack: 'ट्रैक: {track}',
   planReference: 'योजना संदर्भ {digest}',
   previewTitle: 'हमारा पहला हफ़्ता, पूर्वावलोकन के रूप में',
-  previewLead: 'पूर्वावलोकन वह मसौदा है जो मैंने हमें दिखाने के लिए बनाया। बातचीत में सहमत होने तक कुछ भी प्रकाशित, भेजा या गिना नहीं जाता।',
+  previewLead:
+    'पूर्वावलोकन वह मसौदा है जो मैंने हमें दिखाने के लिए बनाया। बातचीत में सहमत होने तक कुछ भी प्रकाशित, भेजा या गिना नहीं जाता।',
   previewBadge: 'पूर्वावलोकन · प्रकाशित नहीं',
   previewTiming: 'कब: {timing}',
   previewClaims: 'दावों की जाँच',
@@ -211,7 +215,8 @@ const hi: TrialCopy = {
   storySources: 'यह कहाँ से आया',
   storyWaiting: 'हमारे पढ़ने की प्रतीक्षा में',
   hireTitle: 'मुझे हायर करें, एक कदम में',
-  hireLead: 'जब हम तैयार हों, हायर करना यहाँ से एक कदम है। हमारी तस्वीर, पूर्वावलोकन और जवाब साथ चलते हैं, इसलिए मैं दोबारा नहीं पूछता।',
+  hireLead:
+    'जब हम तैयार हों, हायर करना यहाँ से एक कदम है। हमारी तस्वीर, पूर्वावलोकन और जवाब साथ चलते हैं, इसलिए मैं दोबारा नहीं पूछता।',
   hireStep: 'हायर करने के लिए आगे बढ़ें',
   hireNotOpen: 'हायर करना अभी खुला नहीं है। खुलते ही मैं यहाँ बताऊँगा।',
   hireOfferTitle: 'ऑफ़र, जैसा बिलिंग तय करती है',
@@ -314,7 +319,8 @@ const mr: TrialCopy = {
   pointTrack: 'ट्रॅक: {track}',
   planReference: 'योजना संदर्भ {digest}',
   previewTitle: 'आमचा पहिला आठवडा, पूर्वावलोकन म्हणून',
-  previewLead: 'पूर्वावलोकन म्हणजे आम्हाला दाखवण्यासाठी मी तयार केलेला मसुदा. संभाषणात सहमत होईपर्यंत काहीही प्रकाशित, पाठवले किंवा मोजले जात नाही.',
+  previewLead:
+    'पूर्वावलोकन म्हणजे आम्हाला दाखवण्यासाठी मी तयार केलेला मसुदा. संभाषणात सहमत होईपर्यंत काहीही प्रकाशित, पाठवले किंवा मोजले जात नाही.',
   previewBadge: 'पूर्वावलोकन · प्रकाशित नाही',
   previewTiming: 'केव्हा: {timing}',
   previewClaims: 'दाव्यांची तपासणी',

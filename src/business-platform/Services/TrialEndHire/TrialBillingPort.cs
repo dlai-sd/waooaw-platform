@@ -68,7 +68,10 @@ public interface ITrialBillingReader
         CancellationToken cancellationToken
     );
 
-    Task<HireReadiness?> GetHireReadinessAsync(string agentType, CancellationToken cancellationToken);
+    Task<HireReadiness?> GetHireReadinessAsync(
+        string agentType,
+        CancellationToken cancellationToken
+    );
 
     Task<HireStartRecord?> GetHireStartAsync(
         string paymentReference,
@@ -99,7 +102,8 @@ public interface ITrialBillingReader
 }
 
 /// <summary>Reads the billing owner over its named HTTP client (the one that carries the operations token).</summary>
-public sealed class HttpTrialBillingReader(IHttpClientFactory httpClientFactory) : ITrialBillingReader
+public sealed class HttpTrialBillingReader(IHttpClientFactory httpClientFactory)
+    : ITrialBillingReader
 {
     public async Task<TrialBillingStatus?> GetStatusAsync(
         Guid customerId,
@@ -159,10 +163,12 @@ public sealed class HttpTrialBillingReader(IHttpClientFactory httpClientFactory)
                     root.GetProperty("hire_started_at_source").GetString() ?? "SERVER_FALLBACK",
                     trial.ValueKind == JsonValueKind.String ? trial.GetGuid() : null,
                     offer.ValueKind == JsonValueKind.Object ? offer.Clone() : null,
-                    root.TryGetProperty("confirmation_mode", out var mode) && mode.ValueKind == JsonValueKind.String
+                    root.TryGetProperty("confirmation_mode", out var mode)
+                    && mode.ValueKind == JsonValueKind.String
                         ? mode.GetString() ?? "PROVIDER"
                         : "PROVIDER",
-                    root.TryGetProperty("provider_time_basis", out var basis) && basis.ValueKind == JsonValueKind.String
+                    root.TryGetProperty("provider_time_basis", out var basis)
+                    && basis.ValueKind == JsonValueKind.String
                         ? basis.GetString()
                         : null
                 );

@@ -37,21 +37,36 @@ const levelWord = (copy: NativeCopy, level: TrackLevel) =>
 // "Our 90 days". A proposal until we confirm it in the conversation; nothing here locks a goal in a trial and no number is
 // promised. It shows the goal line, the tracks (each can be pointed at, R013; its point target is its profile dimension), what we
 // need from us and the recommended package in words, with the benchmark note when the declaration carries one.
-export function PlanPanel({ copy, locale, data, packages = [], approving, confirmed, pointedId, onPoint, children }: Props) {
+export function PlanPanel({
+  copy,
+  locale,
+  data,
+  packages = [],
+  approving,
+  confirmed,
+  pointedId,
+  onPoint,
+  children,
+}: Props) {
   const heading = approving ? copy.planApproveTitle : data.title || copy.planTitle;
   const pick = data.recommendation?.packages.find((item) => item.pick);
-  const pickName = pick ? (packages.find((item) => item.packageCode === pick.packageCode)?.displayName ?? pick.displayName) : '';
+  const pickName = pick
+    ? (packages.find((item) => item.packageCode === pick.packageCode)?.displayName ?? pick.displayName)
+    : '';
   const pickFit = pick ? (pick.fitWord ? likelihoodWord(copy, pick.fitWord) : pick.fitText) : '';
-  const pickWhy = pick && pick.why.length ? pick.why : (data.recommendation?.why ?? []);
+  const pickWhy = pick?.why.length ? pick.why : (data.recommendation?.why ?? []);
   return (
     <section aria-labelledby="nt-plan-h" className={`nt-card-panel nt-plan${confirmed ? ' ok' : ''}`}>
       <header className="nt-plan-head">
+        {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable */}
         <i aria-hidden="true" className="nt-ci">
           <CalendarRange size={22} />
         </i>
         <div>
           <h2 id="nt-plan-h">{heading}</h2>
-          <span className={`nt-chip ${confirmed ? 'ok' : 'ask'}`}>{confirmed ? copy.planConfirmed : copy.planProposal}</span>
+          <span className={`nt-chip ${confirmed ? 'ok' : 'ask'}`}>
+            {confirmed ? copy.planConfirmed : copy.planProposal}
+          </span>
         </div>
       </header>
       <dl className="nt-plan-dl">

@@ -71,7 +71,12 @@ public static class OutputDeclarationShape
     ];
 
     private static readonly HashSet<string> GoalAwaiting =
-    ["NONE", "CONFIRMATION", "CHANGE", "PROFILE_AGREEMENT"];
+    [
+        "NONE",
+        "CONFIRMATION",
+        "CHANGE",
+        "PROFILE_AGREEMENT",
+    ];
 
     private static readonly HashSet<string> GoalProfile = ["NOT_OFFERED", "OFFERED", "RUN"];
 
@@ -99,7 +104,15 @@ public static class OutputDeclarationShape
             && WordIn(state, "profile", GoalProfile);
     }
 
-    private static readonly HashSet<string> CorrectionKeys = ["correctionId", "goalId", "assumptionId", "pieceId", "text", "evidenceRef"];
+    private static readonly HashSet<string> CorrectionKeys =
+    [
+        "correctionId",
+        "goalId",
+        "assumptionId",
+        "pieceId",
+        "text",
+        "evidenceRef",
+    ];
 
     // Each owner correction is a closed object of bounded words; the list holds at most twelve.
     private static bool CorrectionsAreValid(JsonElement state)
@@ -223,7 +236,8 @@ public static class OutputDeclarationShape
             if (!valid)
                 return false;
         }
-        return hasState && state.EnumerateObject().All(property => StateKeys.Contains(property.Name));
+        return hasState
+            && state.EnumerateObject().All(property => StateKeys.Contains(property.Name));
     }
 
     private static bool PendingIsValid(JsonElement pending)
@@ -306,7 +320,11 @@ public static class OutputDeclarationShape
         {
             "GOALS" => !data.TryGetProperty("goals", out var goals)
                 || goals.ValueKind == JsonValueKind.Array
-                    && goals.EnumerateArray().All(goal => goal.ValueKind == JsonValueKind.Object && FlagIsFalse(goal, "locked")),
+                    && goals
+                        .EnumerateArray()
+                        .All(goal =>
+                            goal.ValueKind == JsonValueKind.Object && FlagIsFalse(goal, "locked")
+                        ),
             "PLAN" => FlagIsFalse(data, "locked"),
             "PREVIEW" => FlagIsFalse(data, "published") && FlagIsFalse(data, "consumesUnit"),
             _ => true,

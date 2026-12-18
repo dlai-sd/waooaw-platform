@@ -39,13 +39,27 @@ const WORD_KEYS: Record<string, WordKey> = {
   NOT_REALISTIC_YET: 'notRealistic',
 };
 export function likelihoodKey(raw: string): WordKey | null {
-  return WORD_KEYS[raw.trim().toUpperCase().replace(/[\s-]+/g, '_')] ?? null;
+  return (
+    WORD_KEYS[
+      raw
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, '_')
+    ] ?? null
+  );
 }
 
 export type KnowingStep = 0 | 1 | 2 | 3;
 const KNOWING: Record<string, KnowingStep> = { JUST_STARTED: 0, SOME: 1, WELL: 2, VERY_WELL: 3 };
 export function knowingStep(raw: string): KnowingStep | null {
-  return KNOWING[raw.trim().toUpperCase().replace(/[\s-]+/g, '_')] ?? null;
+  return (
+    KNOWING[
+      raw
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, '_')
+    ] ?? null
+  );
 }
 
 // ---- The recommendation object, inside PROFILE and PLAN: words only; names and prices come from the pricing source ----
@@ -133,10 +147,18 @@ const trackLevel = (value: unknown): TrackLevel => {
   const level = text(value).toUpperCase();
   return level === 'ACTING' || level === 'WATCHING' ? level : 'OFF';
 };
-const humanise = (ref: string) => ref.replace(/^TRACK_/, '').replace(/_/g, ' ').toLowerCase();
+const humanise = (ref: string) =>
+  ref
+    .replace(/^TRACK_/, '')
+    .replace(/_/g, ' ')
+    .toLowerCase();
 
 export function readPlan(declaration: OutputDeclaration | undefined): PlanData | null {
-  if (!declaration || (declaration.componentKind !== 'PLAN' && declaration.componentKind !== 'PLAN_WITH_RANGE') || declaration.kindVersion !== 1)
+  if (
+    !declaration ||
+    (declaration.componentKind !== 'PLAN' && declaration.componentKind !== 'PLAN_WITH_RANGE') ||
+    declaration.kindVersion !== 1
+  )
     return null;
   const data = declaration.data;
   const tracks = list(data.tracks).flatMap((raw): PlanTrack[] =>
@@ -155,16 +177,21 @@ export function readPlan(declaration: OutputDeclaration | undefined): PlanData |
       : []
   );
   // A declaration that carries only goals is the goals view; the plan needs at least one of its own fields.
-  if (!tracks.length && typeof data.goalLine !== 'string' && !list(data.needsFromUs ?? data.needsFromYou).length) return null;
+  if (!tracks.length && typeof data.goalLine !== 'string' && !list(data.needsFromUs ?? data.needsFromYou).length)
+    return null;
   const curve = list(data.curve).flatMap((raw, index): PlanMonth[] => {
     if (!isRecord(raw)) return [];
     const monthIndex = typeof raw.monthIndex === 'number' ? raw.monthIndex : index + 1;
     const month = text(raw.month);
-    return [{ key: `${monthIndex}-${month}`, month, monthIndex, seasonText: text(raw.seasonText ?? raw.word ?? raw.label) }];
+    return [
+      { key: `${monthIndex}-${month}`, month, monthIndex, seasonText: text(raw.seasonText ?? raw.word ?? raw.label) },
+    ];
   });
   const levers = list(data.levers).flatMap((raw): string[] => {
     if (typeof raw === 'string') return [raw];
-    return isRecord(raw) && (typeof raw.label === 'string' || typeof raw.text === 'string') ? [text(raw.label ?? raw.text)] : [];
+    return isRecord(raw) && (typeof raw.label === 'string' || typeof raw.text === 'string')
+      ? [text(raw.label ?? raw.text)]
+      : [];
   });
   const recommendation = readRecommendation(data.recommendation);
   return {
@@ -186,7 +213,14 @@ export function readPlan(declaration: OutputDeclaration | undefined): PlanData |
 
 // ---- PREVIEW: the first week, as a preview ----
 
-export type PreviewDay = { key: string; day: number; date: string; channelLabel: string; themeText: string; itemId: string };
+export type PreviewDay = {
+  key: string;
+  day: number;
+  date: string;
+  channelLabel: string;
+  themeText: string;
+  itemId: string;
+};
 export type PreviewDraft = {
   itemId: string;
   day: number;
@@ -197,7 +231,13 @@ export type PreviewDraft = {
   fitCheck: string;
   learnedFromUs: string[];
 };
-export type PreviewData = { title: string; labelText: string; week: PreviewDay[]; drafts: PreviewDraft[]; learned: string[] };
+export type PreviewData = {
+  title: string;
+  labelText: string;
+  week: PreviewDay[];
+  drafts: PreviewDraft[];
+  learned: string[];
+};
 
 export function readPreview(declaration: OutputDeclaration | undefined): PreviewData | null {
   if (!declaration || declaration.componentKind !== 'PREVIEW' || declaration.kindVersion !== 1) return null;
@@ -233,7 +273,13 @@ export function readPreview(declaration: OutputDeclaration | undefined): Preview
       : []
   );
   if (!week.length && !drafts.length) return null;
-  return { title: titleOf(declaration, ''), labelText: text(data.labelText), week, drafts, learned: strings(data.learned) };
+  return {
+    title: titleOf(declaration, ''),
+    labelText: text(data.labelText),
+    week,
+    drafts,
+    learned: strings(data.learned),
+  };
 }
 
 // ---- STORY: what we did together (the declaration, or the body of the trial-story answer) ----

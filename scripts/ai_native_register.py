@@ -131,13 +131,19 @@ def code_capability_ids(register: dict[str, Any], root: Path = ROOT) -> dict[str
 def stale_entries(register: dict[str, Any], root: Path = ROOT) -> list[str]:
     """Capabilities in the code that the register does not list. A stale register fails the pull request that made it so."""
     listed = entries(register)
-    return sorted(f"{capability} ({source})" for capability, source in code_capability_ids(register, root).items() if capability not in listed)
+    return sorted(
+        f"{capability} ({source})"
+        for capability, source in code_capability_ids(register, root).items()
+        if capability not in listed
+    )
 
 
 def uncited_new_entries(base: dict[str, Any], head: dict[str, Any]) -> list[str]:
     """Entries added since the base that neither extend an entry nor say why none fits."""
     before = set(entries(base))
-    return sorted(capability for capability, entry in entries(head).items() if capability not in before and not has_citation(entry))
+    return sorted(
+        capability for capability, entry in entries(head).items() if capability not in before and not has_citation(entry)
+    )
 
 
 def removed_entries(base: dict[str, Any], head: dict[str, Any]) -> list[str]:
@@ -145,8 +151,8 @@ def removed_entries(base: dict[str, Any], head: dict[str, Any]) -> list[str]:
 
 
 def register_at(ref: str, root: Path = ROOT) -> dict[str, Any] | None:
-    result = subprocess.run(
-        ["git", "-c", "safe.directory=*", "show", f"{ref}:{REGISTER.relative_to(ROOT)}"],
+    result = subprocess.run(  # noqa: S603 - a fixed git command with a closed argument list
+        ["git", "-c", "safe.directory=*", "show", f"{ref}:{REGISTER.relative_to(ROOT)}"],  # noqa: S607 - git is resolved from the runner's PATH
         cwd=root,
         capture_output=True,
         text=True,

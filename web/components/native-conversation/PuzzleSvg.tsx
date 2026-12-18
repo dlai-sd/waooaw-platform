@@ -81,7 +81,12 @@ function Filters() {
   );
 }
 
-function Burst({ at, delay, count, hue }: { at: readonly [number, number]; delay: number; count: number; hue: string }) {
+function Burst({
+  at,
+  delay,
+  count,
+  hue,
+}: { at: readonly [number, number]; delay: number; count: number; hue: string }) {
   const style = { '--dl': `${delay.toFixed(2)}s`, '--h': hue } as CSSProperties;
   return (
     <g className="nt-burst" style={style} transform={`translate(${at[0].toFixed(0)} ${at[1].toFixed(0)})`}>
@@ -93,7 +98,9 @@ function Burst({ at, delay, count, hue }: { at: readonly [number, number]; delay
           '--dx': `${(Math.cos(angle) * distance).toFixed(0)}px`,
           '--dy': `${(Math.sin(angle) * distance).toFixed(0)}px`,
         } as CSSProperties;
-        return <circle className={`nt-spark s${k % 3}`} key={`${at[0]}-${at[1]}-${k}`} r={2.5 + (k % 3)} style={spark} />;
+        return (
+          <circle className={`nt-spark s${k % 3}`} key={`${at[0]}-${at[1]}-${k}`} r={2.5 + (k % 3)} style={spark} />
+        );
       })}
     </g>
   );
@@ -135,13 +142,17 @@ export function PuzzleSvg({
   const geometry = useMemo(
     () =>
       buildGeometry(
-        packCells(pieces.map((piece) => ({ pieceId: piece.pieceId, categoryId: piece.categoryId, layout: piece.layout }))),
+        packCells(
+          pieces.map((piece) => ({ pieceId: piece.pieceId, categoryId: piece.categoryId, layout: piece.layout }))
+        ),
         DEFAULT_COLUMNS
       ),
     [pieces]
   );
   const byId = useMemo(() => new Map(pieces.map((piece) => [piece.pieceId, piece])), [pieces]);
-  const categories = new Map<string, PuzzleCategory>(data.categories.map((category) => [category.categoryId, category]));
+  const categories = new Map<string, PuzzleCategory>(
+    data.categories.map((category) => [category.categoryId, category])
+  );
   const shapeOf = new Map(geometry.shapes.map((shape) => [shape.pieceId, shape]));
   const kindOf = (piece: PuzzlePiece) => pieceKind(piece.state, data.phase);
   const done = data.phase === 'DONE';
@@ -252,6 +263,7 @@ export function PuzzleSvg({
     }
     if (selected) {
       sparks.push(
+        // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable
         <g
           aria-hidden="true"
           className="nt-eye"
@@ -267,10 +279,26 @@ export function PuzzleSvg({
       );
     }
     if (category && burstCategories.has(category.categoryId)) {
-      sparks.push(<Burst at={shape.centre} count={9} delay={0.25 + hashUnit(piece.pieceId) * 0.5} hue={hue} key={`cat-${piece.pieceId}`} />);
+      sparks.push(
+        <Burst
+          at={shape.centre}
+          count={9}
+          delay={0.25 + hashUnit(piece.pieceId) * 0.5}
+          hue={hue}
+          key={`cat-${piece.pieceId}`}
+        />
+      );
     }
     if (burstAll) {
-      sparks.push(<Burst at={shape.centre} count={12} delay={0.1 + hashUnit(piece.pieceId) * 0.9} hue={hue} key={`all-${piece.pieceId}`} />);
+      sparks.push(
+        <Burst
+          at={shape.centre}
+          count={12}
+          delay={0.1 + hashUnit(piece.pieceId) * 0.9}
+          hue={hue}
+          key={`all-${piece.pieceId}`}
+        />
+      );
     }
   }
 
@@ -285,6 +313,7 @@ export function PuzzleSvg({
     return Boolean(left && right && kindOf(left) === 'ok' && kindOf(right) === 'ok');
   };
   const mark = (position: 'back' | 'front') => (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable
     <g aria-hidden="true" className={`nt-mark ${position}${done ? ' done' : ''}`}>
       <text x={geometry.viewWidth / 2} y={geometry.viewHeight / 2 - 8}>
         {markA}

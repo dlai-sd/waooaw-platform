@@ -24,7 +24,9 @@ class FirstTurn:
     counted_against_allowance: bool = False
 
 
-def owner_language(registration_locale: str | None, facts: Mapping[str, Any] | None, declaration: PlannerDeclaration) -> str | None:
+def owner_language(
+    registration_locale: str | None, facts: Mapping[str, Any] | None, declaration: PlannerDeclaration
+) -> str | None:
     """Her own stated language first (an OWNER_SAID fact), then the registration locale."""
     key = str(declaration.section("facts").get("ownerLanguage", "owner_language"))
     stated = (facts or {}).get(key)
@@ -55,9 +57,17 @@ def compose_first_turn(
         template_key = by_source.get(fact.source, {}).get(key) or section.get("textKeyByFact", {}).get(key)
         if template_key is not None:
             return FirstTurn(
-                declaration.text(template_key, choice.language, value=fact.value, business=business), choice.language, key, choice.honest_line
+                declaration.text(template_key, choice.language, value=fact.value, business=business),
+                choice.language,
+                key,
+                choice.honest_line,
             )
-    return FirstTurn(declaration.text(str(section.get("nothingKey", "first.nothing")), choice.language), choice.language, None, choice.honest_line)
+    return FirstTurn(
+        declaration.text(str(section.get("nothingKey", "first.nothing")), choice.language),
+        choice.language,
+        None,
+        choice.honest_line,
+    )
 
 
 def live_strip(declaration: PlannerDeclaration, action: str) -> str:

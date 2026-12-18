@@ -97,7 +97,11 @@ function Board({ data, switches }: { data: TrialEconomics; switches: readonly Tr
         <h2 id="ft-head-h">{data.cohortWeek ? `Trials started in ${data.cohortWeek}` : 'Trials started'}</h2>
         <dl className="ft-measures">
           <Headline name="Trials started" value={String(data.trialsStarted)} />
-          <Headline name="Acquisition cost per trial" note="Mean, from what each trial settled" value={money(data.acquisitionCost)} />
+          <Headline
+            name="Acquisition cost per trial"
+            note="Mean, from what each trial settled"
+            value={money(data.acquisitionCost)}
+          />
           <Headline name="Cheapest trial" value={money(data.spreadMin)} />
           <Headline name="Dearest trial" value={money(data.spreadMax)} />
           <Headline name="Trial to hire" value={share(data.conversion)} />
@@ -111,6 +115,7 @@ function Board({ data, switches }: { data: TrialEconomics; switches: readonly Tr
           No figure on this page is typed by hand.
         </p>
         {data.costViewAvailable ? null : (
+          // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
           <p className="workbench-hint" role="status">
             The cost view could not be read, so no cost is shown rather than a stale one.
           </p>
@@ -178,15 +183,30 @@ function Board({ data, switches }: { data: TrialEconomics; switches: readonly Tr
         <h2 id="ft-ceiling-h">The daily ceiling and its use</h2>
         {ceiling.enabled ? (
           <dl className="ft-measures">
-            <Headline name="Daily ceiling" value={ceiling.ceilingPaise === null ? 'Not available yet' : formatPaise(ceiling.ceilingPaise)} />
-            <Headline name="Left today" note={used} value={ceiling.remainingTodayPaise === null ? 'Not available yet' : formatPaise(ceiling.remainingTodayPaise)} />
-            <Headline name="First slice of a trial" value={ceiling.firstSlicePaise === null ? 'Not available yet' : formatPaise(ceiling.firstSlicePaise)} />
+            <Headline
+              name="Daily ceiling"
+              value={ceiling.ceilingPaise === null ? 'Not available yet' : formatPaise(ceiling.ceilingPaise)}
+            />
+            <Headline
+              name="Left today"
+              note={used}
+              value={
+                ceiling.remainingTodayPaise === null ? 'Not available yet' : formatPaise(ceiling.remainingTodayPaise)
+              }
+            />
+            <Headline
+              name="First slice of a trial"
+              value={ceiling.firstSlicePaise === null ? 'Not available yet' : formatPaise(ceiling.firstSlicePaise)}
+            />
             <Headline name="Starts waiting in the queue" value={String(ceiling.queued)} />
             <Headline name="Released, not begun" value={String(ceiling.releasedNotBegun)} />
             <Headline name="New trials" value={ceiling.paused ? 'Paused' : 'Admitting'} />
           </dl>
         ) : (
-          <p className="workbench-hint">The daily ceiling is not switched on, so no start is held back by it.{ceiling.paused ? ' New trials are paused.' : ''}</p>
+          <p className="workbench-hint">
+            The daily ceiling is not switched on, so no start is held back by it.
+            {ceiling.paused ? ' New trials are paused.' : ''}
+          </p>
         )}
         <p className="workbench-hint">
           The trial grant and the daily ceiling are set on{' '}
@@ -261,14 +281,17 @@ export function TrialEconomicsBoard({ state, cohort, switches }: Props) {
       </form>
       {state.kind === 'ok' ? <Board data={state.data} switches={switches} /> : null}
       {state.kind === 'switch-off' ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         <p className="workbench-hint" role="status">
-          The trial economics board is switched off. Turn on the trial board switch to see it; nothing is shown until then.
+          The trial economics board is switched off. Turn on the trial board switch to see it; nothing is shown until
+          then.
         </p>
       ) : null}
       {state.kind === 'not-available-yet' ? (
+        // biome-ignore lint/a11y/useSemanticElements: a live region or group that keeps its existing paragraph or div markup and layout
         <p className="workbench-hint" role="status">
-          The trial economics are not available yet. The Business Platform read model for this board is still to be switched
-          on, so no figure is shown rather than a guess.
+          The trial economics are not available yet. The Business Platform read model for this board is still to be
+          switched on, so no figure is shown rather than a guess.
         </p>
       ) : null}
       {state.kind === 'error' ? (

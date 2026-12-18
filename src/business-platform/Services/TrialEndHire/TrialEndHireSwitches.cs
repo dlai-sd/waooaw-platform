@@ -43,13 +43,13 @@ public static class TrialEndHireSwitches
     public const int DefaultMinCohort = 50;
 
     public static bool On(IConfiguration? configuration, string configurationKey) =>
-        string.Equals(
-            configuration?[configurationKey],
-            "true",
-            StringComparison.OrdinalIgnoreCase
-        );
+        string.Equals(configuration?[configurationKey], "true", StringComparison.OrdinalIgnoreCase);
 
-    public static long Number(IConfiguration? configuration, string configurationKey, long fallback) =>
+    public static long Number(
+        IConfiguration? configuration,
+        string configurationKey,
+        long fallback
+    ) =>
         long.TryParse(
             configuration?[configurationKey],
             NumberStyles.Integer,

@@ -15,11 +15,19 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
   if (!accessToken) return NextResponse.json({ title: 'Secure sign in is required.' }, { status: 401 });
   const { relationshipId } = await params;
   const body = (await readRequestJson(request)) as { planDigest?: unknown; confirmation?: unknown } | null;
-  if (!body || typeof body.planDigest !== 'string' || !digestPattern.test(body.planDigest) || body.confirmation !== 'CONFIRM_PLAN') {
+  if (
+    !body ||
+    typeof body.planDigest !== 'string' ||
+    !digestPattern.test(body.planDigest) ||
+    body.confirmation !== 'CONFIRM_PLAN'
+  ) {
     return NextResponse.json({ title: 'The confirmation is invalid.' }, { status: 400 });
   }
   const answer = await confirmHirePlan(relationshipId, accessToken, body.planDigest);
   return NextResponse.json(answer.body, { status: answer.status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export const POST = withServerFailureBoundary('web.relationships.relationshipid.hire.plan.confirm.post_failed', POSTHandler);
+export const POST = withServerFailureBoundary(
+  'web.relationships.relationshipid.hire.plan.confirm.post_failed',
+  POSTHandler
+);

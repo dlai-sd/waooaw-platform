@@ -49,7 +49,19 @@ public static partial class TrialPlannerParser
     public const int MaximumRecordCharacters = 15000;
 
     private static readonly IReadOnlySet<string> Allowed = new HashSet<string>(
-        ["schemaVersion", "tenantId", "relationshipId", "op", "key", "value", "record", "runId", "stepIndex", "day", "skills"],
+        [
+            "schemaVersion",
+            "tenantId",
+            "relationshipId",
+            "op",
+            "key",
+            "value",
+            "record",
+            "runId",
+            "stepIndex",
+            "day",
+            "skills",
+        ],
         StringComparer.Ordinal
     );
 
@@ -91,15 +103,26 @@ public static partial class TrialPlannerParser
         JsonElement? value = body.TryGetProperty("value", out var rawValue) ? rawValue : null;
         JsonElement? record = body.TryGetProperty("record", out var rawRecord) ? rawRecord : null;
         Guid? runId = Guid.TryParse(Text(body, "runId"), out var run) ? run : null;
-        int? step = body.TryGetProperty("stepIndex", out var rawStep) && rawStep.ValueKind == JsonValueKind.Number && rawStep.TryGetInt32(out var index) ? index : null;
+        int? step =
+            body.TryGetProperty("stepIndex", out var rawStep)
+            && rawStep.ValueKind == JsonValueKind.Number
+            && rawStep.TryGetInt32(out var index)
+                ? index
+                : null;
         var skills = new List<string>();
         if (body.TryGetProperty("skills", out var rawSkills))
         {
-            if (rawSkills.ValueKind != JsonValueKind.Array || rawSkills.GetArrayLength() is 0 or > 16)
+            if (
+                rawSkills.ValueKind != JsonValueKind.Array
+                || rawSkills.GetArrayLength() is 0 or > 16
+            )
                 throw new TrialPlannerException(RequestInvalid);
             foreach (var skill in rawSkills.EnumerateArray())
             {
-                if (skill.ValueKind != JsonValueKind.String || !SkillPattern().IsMatch(skill.GetString() ?? ""))
+                if (
+                    skill.ValueKind != JsonValueKind.String
+                    || !SkillPattern().IsMatch(skill.GetString() ?? "")
+                )
                     throw new TrialPlannerException(RequestInvalid);
                 skills.Add(skill.GetString()!);
             }
@@ -115,21 +138,47 @@ public static partial class TrialPlannerParser
             throw new TrialPlannerException(RequestInvalid);
         if (record is { } turn)
         {
-            if (turn.ValueKind != JsonValueKind.Object || turn.GetRawText().Length > MaximumRecordCharacters)
+            if (
+                turn.ValueKind != JsonValueKind.Object
+                || turn.GetRawText().Length > MaximumRecordCharacters
+            )
                 throw new TrialPlannerException(RequestInvalid);
             if (HasText(turn))
                 throw new TrialPlannerException(RecordHasText);
         }
-        return new TrialPlannerCall(tenantId, relationshipId, op, key, value, record, runId, step, day, skills);
+        return new TrialPlannerCall(
+            tenantId,
+            relationshipId,
+            op,
+            key,
+            value,
+            record,
+            runId,
+            step,
+            day,
+            skills
+        );
     }
 
-    private static void Require(string op, string? key, JsonElement? value, JsonElement? record, Guid? run, int? step, string? day, List<string> skills)
+    private static void Require(
+        string op,
+        string? key,
+        JsonElement? value,
+        JsonElement? record,
+        Guid? run,
+        int? step,
+        string? day,
+        List<string> skills
+    )
     {
         var ok = op switch
         {
             TrialPlannerOps.FactGet => key is not null,
             TrialPlannerOps.FactPut => key is not null && value is not null,
-            TrialPlannerOps.TurnAppend => record is not null && run is not null && step is not null && day is not null,
+            TrialPlannerOps.TurnAppend => record is not null
+                && run is not null
+                && step is not null
+                && day is not null,
             TrialPlannerOps.TurnGet => run is not null && step is not null,
             TrialPlannerOps.LargeCount => day is not null,
             TrialPlannerOps.SkillHeld => skills.Count > 0,
@@ -156,7 +205,9 @@ public static partial class TrialPlannerParser
     }
 
     private static string? Text(JsonElement body, string name) =>
-        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 }
 
 /// <summary>
@@ -171,11 +222,22 @@ public sealed class TrialPlannerService(ITrialPlannerStore store, IKillSwitchSto
         {
             case TrialPlannerOps.FactGet:
             {
-                var value = await store.GetFactAsync(call.TenantId, call.RelationshipId, call.Key!, ct);
+                var value = await store.GetFactAsync(
+                    call.TenantId,
+                    call.RelationshipId,
+                    call.Key!,
+                    ct
+                );
                 return new { found = value is not null, value };
             }
             case TrialPlannerOps.FactPut:
-                await store.PutFactAsync(call.TenantId, call.RelationshipId, call.Key!, call.Value!.Value, ct);
+                await store.PutFactAsync(
+                    call.TenantId,
+                    call.RelationshipId,
+                    call.Key!,
+                    call.Value!.Value,
+                    ct
+                );
                 return new { ok = true };
             case TrialPlannerOps.TurnAppend:
             {
@@ -194,11 +256,25 @@ public sealed class TrialPlannerService(ITrialPlannerStore store, IKillSwitchSto
             }
             case TrialPlannerOps.TurnGet:
             {
-                var record = await store.GetTurnAsync(call.TenantId, call.RelationshipId, call.RunId!.Value, call.StepIndex!.Value, ct);
+                var record = await store.GetTurnAsync(
+                    call.TenantId,
+                    call.RelationshipId,
+                    call.RunId!.Value,
+                    call.StepIndex!.Value,
+                    ct
+                );
                 return new { found = record is not null, record };
             }
             case TrialPlannerOps.LargeCount:
-                return new { count = await store.CountLargeMomentsAsync(call.TenantId, call.RelationshipId, call.Day!, ct) };
+                return new
+                {
+                    count = await store.CountLargeMomentsAsync(
+                        call.TenantId,
+                        call.RelationshipId,
+                        call.Day!,
+                        ct
+                    ),
+                };
             case TrialPlannerOps.SkillHeld:
             {
                 foreach (var skill in call.Skills)

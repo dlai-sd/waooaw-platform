@@ -32,12 +32,16 @@ internal static class ConversationInputContract
     public static bool IsPieceId(string? value) =>
         value is { Length: >= 1 and <= 64 }
         && value.All(character =>
-            character is >= 'a' and <= 'z'
-            or >= 'A' and <= 'Z'
-            or >= '0' and <= '9'
-            or '_'
-            or '.'
-            or '-'
+            character
+                is >= 'a'
+                    and <= 'z'
+                    or >= 'A'
+                    and <= 'Z'
+                    or >= '0'
+                    and <= '9'
+                    or '_'
+                    or '.'
+                    or '-'
         );
 }
 
@@ -74,8 +78,7 @@ public sealed record SendConversationMessageRequestV1(
         ConversationWorkItemReferenceV1? WorkItem = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         string? PointedPieceId = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        string? ActiveTab = null
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ActiveTab = null
 );
 
 public sealed record UpdateConversationReadPositionRequestV1(

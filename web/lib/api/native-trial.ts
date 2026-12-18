@@ -19,7 +19,11 @@ const businessPlatformUrl = process.env.BUSINESS_PLATFORM_URL ?? 'http://localho
 export type TrialRead = 'trial-status' | 'trial-story' | 'hire-start' | 'hire-plan' | 'trial-retention';
 
 // The upstream answer as sent, or null when it cannot be read (switch off answers `{switchOn: false}`, which is an answer).
-export async function readTrialJson(relationshipId: string, accessToken: string, read: TrialRead): Promise<unknown | null> {
+export async function readTrialJson(
+  relationshipId: string,
+  accessToken: string,
+  read: TrialRead
+): Promise<unknown | null> {
   try {
     const response = await fetch(
       `${businessPlatformUrl}/api/v1/employment/relationships/${encodeURIComponent(relationshipId)}/${read}`,
@@ -34,7 +38,11 @@ export async function readTrialJson(relationshipId: string, accessToken: string,
 
 // A trial relationship reads its status and story; a hire reads its start date and its plan. Never throws: a part that cannot be
 // read is null and the page then says nothing about it.
-export async function getNativeTrialFacts(relationshipId: string, accessToken: string, hired: boolean): Promise<NativeTrialFacts> {
+export async function getNativeTrialFacts(
+  relationshipId: string,
+  accessToken: string,
+  hired: boolean
+): Promise<NativeTrialFacts> {
   if (hired) {
     const [start, plan] = await Promise.all([
       readTrialJson(relationshipId, accessToken, 'hire-start'),
@@ -60,7 +68,11 @@ export async function confirmHirePlan(
       `${businessPlatformUrl}/api/v1/employment/relationships/${encodeURIComponent(relationshipId)}/hire-plan/confirm`,
       {
         method: 'POST',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ planDigest, confirmation: 'CONFIRM_PLAN' }),
         cache: 'no-store',
       }

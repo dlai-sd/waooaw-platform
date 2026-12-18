@@ -124,7 +124,11 @@ public interface ITrialHireLinkStore
         CancellationToken cancellationToken
     );
 
-    Task<TrialHireLink?> ByTrialAsync(Guid tenantId, Guid trialId, CancellationToken cancellationToken);
+    Task<TrialHireLink?> ByTrialAsync(
+        Guid tenantId,
+        Guid trialId,
+        CancellationToken cancellationToken
+    );
 
     /// <summary>Every link made in the window, for the Founder board.</summary>
     Task<IReadOnlyList<TrialHireLink>> ListAsync(

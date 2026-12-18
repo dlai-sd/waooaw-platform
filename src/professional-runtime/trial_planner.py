@@ -64,7 +64,7 @@ _READ_LINES = {
 _STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
 
 
-class TrialPlannerRecordInvalid(ValueError):
+class TrialPlannerRecordInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the planner tests
     """A turn record would carry a text key; it is never written."""
 
 
@@ -172,7 +172,9 @@ class StepResult:
 
 
 class CapabilityExecutor(Protocol):  # pragma: no cover
-    async def execute(self, step: ProposedStep, wake: Wake, context: PlannerContext, facts: Sequence[ObservedFact]) -> StepResult: ...
+    async def execute(
+        self, step: ProposedStep, wake: Wake, context: PlannerContext, facts: Sequence[ObservedFact]
+    ) -> StepResult: ...
 
 
 class TrajectoryStore(Protocol):  # pragma: no cover
@@ -243,12 +245,15 @@ def score_default(
     owner), then the mandatory items still open, then the goal range when its conditions are met, then optional items that narrow it most per
     unit of effort, otherwise wait. An item that can be observed is never asked."""
     if moment_admissible and context.moment is not None:
-        return ProposedStep("CELEBRATE", moment_kind=context.moment.kind, moment_evidence=context.moment.evidence_refs, source="SCORER")
+        return ProposedStep(
+            "CELEBRATE", moment_kind=context.moment.kind, moment_evidence=context.moment.evidence_refs, source="SCORER"
+        )
     if notice and not last_step:
         targets = [
             (index, target)
             for index, target in enumerate(context.observe_targets)
-            if target.target_ref not in observed and (not target.competitor or target.target_ref in context.competitor_targets_confirmed)
+            if target.target_ref not in observed
+            and (not target.competitor or target.target_ref in context.competitor_targets_confirmed)
         ]
         if targets:
             _, best = min(targets, key=lambda pair: (-pair[1].value, pair[0]))
@@ -339,7 +344,11 @@ class AdmissionGate:
             moment = self._moment(step, context, relationship, wake, known_evidence)
             if not moment.accepted:
                 reasons.append(str(moment.reason))
-        if step.text is not None and self._linter is not None and not self._linter.lint(step.text, language=wake.language, domain=context.domain).ok:
+        if (
+            step.text is not None
+            and self._linter is not None
+            and not self._linter.lint(step.text, language=wake.language, domain=context.domain).ok
+        ):
             reasons.append("TEXT_LINTER")
         estimate, costed = 0, self._is_costed(step, capability)
         if costed:
@@ -385,7 +394,9 @@ class AdmissionGate:
         if target not in offered:
             reasons.append("TARGET_NOT_ALLOWED")
             return
-        if (offered[target].competitor or (capability is not None and capability.competitor_read)) and target not in context.competitor_targets_confirmed:
+        if (
+            offered[target].competitor or (capability is not None and capability.competitor_read)
+        ) and target not in context.competitor_targets_confirmed:
             reasons.append("COMPETITOR_UNCONFIRMED")
 
     def _ask_reasons(self, step: ProposedStep, context: PlannerContext, relationship: str, reasons: list[str]) -> None:
@@ -396,7 +407,9 @@ class AdmissionGate:
         if self._facts.get(relationship, prefix + step.ask_id):
             reasons.append("ASK_DECLINED")
 
-    def _moment(self, step: ProposedStep, context: PlannerContext, relationship: str, wake: Wake, known: Collection[str]) -> MomentVerdict:
+    def _moment(
+        self, step: ProposedStep, context: PlannerContext, relationship: str, wake: Wake, known: Collection[str]
+    ) -> MomentVerdict:
         level = self._moments.level_for(self._facts.get(relationship, str(self._facts_keys.get("momentsLevel", "moments_level"))))
         day = self._chase.local(wake.now).date().isoformat()
         return self._moments.admit(
@@ -547,7 +560,11 @@ class TurnPlanner:
         repairs = 0
         step: ProposedStep | None = None
         try:
-            raw = self._model.propose(self._model_context(wake, run_id, index, context, declined)) if self._model is not None else None
+            raw = (
+                self._model.propose(self._model_context(wake, run_id, index, context, declined))
+                if self._model is not None
+                else None
+            )
             if raw is not None and self._model is not None:
                 proposed, shape = parse_proposal(raw)
                 verdict = self._check(proposed, shape, wake, index, cap, context, known)
@@ -556,7 +573,9 @@ class TurnPlanner:
                 else:
                     refusals += verdict.reasons
                     repairs = 1
-                    repaired, shape = parse_proposal(self._model.repair(self._model_context(wake, run_id, index, context, declined), verdict.reasons))
+                    repaired, shape = parse_proposal(
+                        self._model.repair(self._model_context(wake, run_id, index, context, declined), verdict.reasons)
+                    )
                     verdict = self._check(repaired, shape, wake, index, cap, context, known)
                     if verdict.accepted:
                         step = repaired
@@ -568,7 +587,9 @@ class TurnPlanner:
             moment_ok = False
             if context.moment is not None:
                 probe = ProposedStep("CELEBRATE", moment_kind=context.moment.kind, moment_evidence=context.moment.evidence_refs)
-                moment_ok = self._gate.check(probe, step_index=index, cap=cap, wake=wake, context=context, known_evidence=known).accepted
+                moment_ok = self._gate.check(
+                    probe, step_index=index, cap=cap, wake=wake, context=context, known_evidence=known
+                ).accepted
             step = score_default(
                 context,
                 self._declaration.capabilities,
@@ -584,7 +605,17 @@ class TurnPlanner:
             reason = next((name for name in _STOP_PRIORITY if name in verdict.reasons), None)
             if reason is not None:
                 return (
-                    self._wait(wake, run_id, index, reason, context, result, "cap.line" if reason == "BUDGET_SPENT" else "wait.line", refusals=refusals, repairs=repairs),
+                    self._wait(
+                        wake,
+                        run_id,
+                        index,
+                        reason,
+                        context,
+                        result,
+                        "cap.line" if reason == "BUDGET_SPENT" else "wait.line",
+                        refusals=refusals,
+                        repairs=repairs,
+                    ),
                     True,
                 )
             step, verdict = ProposedStep("WAIT", source="SCORER"), GateVerdict(True)
@@ -604,7 +635,9 @@ class TurnPlanner:
             return GateVerdict(False, tuple(shape) or ("PROPOSAL_SHAPE",))
         return self._gate.check(step, step_index=index, cap=cap, wake=wake, context=context, known_evidence=known)
 
-    def _model_context(self, wake: Wake, run_id: str, index: int, context: PlannerContext, declined: Collection[str]) -> dict[str, Any]:
+    def _model_context(
+        self, wake: Wake, run_id: str, index: int, context: PlannerContext, declined: Collection[str]
+    ) -> dict[str, Any]:
         """Facts and identifiers only: no raw page text and no owner text ever reaches the model through this."""
         return {
             "relationshipId": wake.relationship_id,
@@ -639,7 +672,9 @@ class TurnPlanner:
             outcome = self._spend.reserve(relationship, spend_key(run_id, index), verdict.estimate_paise)
             if isinstance(outcome, CapReached) or not hasattr(outcome, "reservation_id"):
                 refusals.append("BUDGET_SPENT")
-                return self._wait(wake, run_id, index, "BUDGET_SPENT", context, result, "cap.line", refusals=refusals, repairs=repairs), True
+                return self._wait(
+                    wake, run_id, index, "BUDGET_SPENT", context, result, "cap.line", refusals=refusals, repairs=repairs
+                ), True
             reservation = outcome
         saw: list[dict[str, Any]] = []
         concluded: list[dict[str, Any]] = []
@@ -648,7 +683,9 @@ class TurnPlanner:
         settled = 0
         try:
             if step.action == "OBSERVE" and step.target is not None:
-                reads, latency, cached, outcome = self._read(step, wake, turn_id, run_facts, observed, saw, concluded, tools, notes, result)
+                reads, latency, cached, outcome = self._read(
+                    step, wake, turn_id, run_facts, observed, saw, concluded, tools, notes, result
+                )
                 # Settled on what was measured: a read that never reached its source (cached, refused, blocked before the call) cost nothing.
                 settled = verdict.estimate_paise if reads > 0 else 0
                 MEASURES.record(
@@ -667,14 +704,23 @@ class TurnPlanner:
                 outcome_step = await self._executor.execute(step, wake, context, tuple(run_facts.values()))
                 if outcome_step.status != "OK":
                     raise TimeoutError if outcome_step.status == "TIMEOUT" else RuntimeError(outcome_step.status)
-                saw, concluded, tools, notes = outcome_step.saw, outcome_step.concluded, outcome_step.tools_called, outcome_step.notes
+                saw, concluded, tools, notes = (
+                    outcome_step.saw,
+                    outcome_step.concluded,
+                    outcome_step.tools_called,
+                    outcome_step.notes,
+                )
                 settled = max(0, min(outcome_step.settled_paise, verdict.estimate_paise or outcome_step.settled_paise))
         except TimeoutError:
             self._settle(reservation, 0)
-            return self._wait(wake, run_id, index, "TIMEOUT", context, result, "wait.line", refusals=refusals, repairs=repairs), True
+            return self._wait(
+                wake, run_id, index, "TIMEOUT", context, result, "wait.line", refusals=refusals, repairs=repairs
+            ), True
         except Exception:
             self._settle(reservation, 0)
-            return self._wait(wake, run_id, index, "TOOL_FAILED", context, result, "wait.line", refusals=refusals, repairs=repairs), True
+            return self._wait(
+                wake, run_id, index, "TOOL_FAILED", context, result, "wait.line", refusals=refusals, repairs=repairs
+            ), True
         self._settle(reservation, settled)
         asked: dict[str, Any] | None = None
         if_answered: dict[str, Any] | None = None
@@ -682,15 +728,36 @@ class TurnPlanner:
         if step.action == "ASK":
             asked, if_answered = self._ask(step, wake, context, result)
         if step.action == "CELEBRATE" and verdict.moment is not None:
-            delight = {"kind": verdict.moment.kind, "size": verdict.moment.size, "flavourKey": verdict.moment.flavour_key, "evidenceRefs": list(verdict.moment.evidence_refs)}
+            delight = {
+                "kind": verdict.moment.kind,
+                "size": verdict.moment.size,
+                "flavourKey": verdict.moment.flavour_key,
+                "evidenceRefs": list(verdict.moment.evidence_refs),
+            }
         stop = None
         if step.action == "PROPOSE" and {"PICTURE_READY", "FINDINGS_CONFIRMED"} <= set(context.satisfied):
             stop = {"reason": "GATE_MET"}
         record = self._record(
-            wake, run_id, index, step, context,
-            saw=saw, concluded=concluded, tools=tools, asked=asked, if_answered=if_answered, delight=delight,
-            spend={"estimatePaise": verdict.estimate_paise, "reservedPaise": verdict.estimate_paise if reservation else 0, "settledPaise": settled},
-            refusals=refusals, repairs=repairs, stop=stop, notes=notes,
+            wake,
+            run_id,
+            index,
+            step,
+            context,
+            saw=saw,
+            concluded=concluded,
+            tools=tools,
+            asked=asked,
+            if_answered=if_answered,
+            delight=delight,
+            spend={
+                "estimatePaise": verdict.estimate_paise,
+                "reservedPaise": verdict.estimate_paise if reservation else 0,
+                "settledPaise": settled,
+            },
+            refusals=refusals,
+            repairs=repairs,
+            stop=stop,
+            notes=notes,
         )
         self._commit(record, wake)
         return record, step.action != "OBSERVE"
@@ -717,7 +784,12 @@ class TurnPlanner:
         latency = reading.latency_ms or int((time.monotonic() - started) * 1000)
         reads = max(0, int(getattr(reading, "reads", 1)))
         observed.add(str(step.target))
-        measure = (reads, latency, bool(getattr(reading, "from_cache", False)), "REFUSED" if reading.refused is not None else "OK")
+        measure = (
+            reads,
+            latency,
+            bool(getattr(reading, "from_cache", False)),
+            "REFUSED" if reading.refused is not None else "OK",
+        )
         self._note_source(relationship, step, wake, reading)
         if reading.refused is not None:
             entry = {"tool": "observe.read", "source": purpose, "outcome": f"REFUSED_{reading.refused}"}
@@ -736,13 +808,24 @@ class TurnPlanner:
         if hostile_sources:
             notes.append("HOSTILE_SOURCE_DROPPED")
         for source in sorted({fact.source for fact in reading.facts}):
-            tools.append({"tool": "observe.read", "source": source, "outcome": "HOSTILE_DROPPED" if source in hostile_sources else "OK"})
+            tools.append(
+                {"tool": "observe.read", "source": source, "outcome": "HOSTILE_DROPPED" if source in hostile_sources else "OK"}
+            )
         for fact in reading.facts:
             if fact.source in hostile_sources:
                 continue
             run_facts[fact.key] = fact
-            saw.append({"factRef": f"fct_{fact.key}", "evidenceRef": fact.evidence_ref, "source": fact.source, "observedAt": fact.observed_at})
-            concluded.append({"conclusionKey": f"observed.{fact.key}", "evidenceRefs": [fact.evidence_ref], "strength": "OBSERVED"})
+            saw.append(
+                {
+                    "factRef": f"fct_{fact.key}",
+                    "evidenceRef": fact.evidence_ref,
+                    "source": fact.source,
+                    "observedAt": fact.observed_at,
+                }
+            )
+            concluded.append(
+                {"conclusionKey": f"observed.{fact.key}", "evidenceRefs": [fact.evidence_ref], "strength": "OBSERVED"}
+            )
             self._keep(relationship, fact)
         return measure
 
@@ -766,7 +849,11 @@ class TurnPlanner:
     def _say_unread(self, reason: str | None, wake: Wake, result: RunResult | None) -> None:
         """One plain line to the owner when a source could not be read; nothing is guessed in its place. A missing connection says nothing."""
         key = UNREAD_LINE_KEY if reason in UNREAD_REASONS else NOT_BUILT_LINE_KEY if reason == NOT_BUILT_REASON else None
-        if key is None or result is None or any(line.get("kind") == "UNREAD" and line.get("key") == key for line in result.owner_lines):
+        if (
+            key is None
+            or result is None
+            or any(line.get("kind") == "UNREAD" and line.get("key") == key for line in result.owner_lines)
+        ):
             return
         try:
             text = self._declaration.text(key, wake.language)
@@ -777,15 +864,25 @@ class TurnPlanner:
     def _keep(self, relationship: str, fact: ObservedFact) -> None:
         """WC220-R053: a stored fact keeps its value; a derive-only fact keeps only its source and date; a live-only fact is never kept."""
         if fact.source_rule == "STORE":
-            self._facts.put(relationship, f"observed:{fact.key}", {"value": fact.value, "source": fact.source, "observedAt": fact.observed_at, "evidenceRef": fact.evidence_ref})
+            self._facts.put(
+                relationship,
+                f"observed:{fact.key}",
+                {"value": fact.value, "source": fact.source, "observedAt": fact.observed_at, "evidenceRef": fact.evidence_ref},
+            )
         elif fact.source_rule == "DERIVE_ONLY":
-            self._facts.put(relationship, f"derived:{fact.key}", {"source": fact.source, "observedAt": fact.observed_at, "evidenceRef": fact.evidence_ref})
+            self._facts.put(
+                relationship,
+                f"derived:{fact.key}",
+                {"source": fact.source, "observedAt": fact.observed_at, "evidenceRef": fact.evidence_ref},
+            )
 
     def _settle(self, reservation: Reservation | None, actual: int) -> None:
         if reservation is not None:
             self._spend.release(reservation, actual)
 
-    def _ask(self, step: ProposedStep, wake: Wake, context: PlannerContext, result: RunResult) -> tuple[dict[str, Any], dict[str, Any]]:
+    def _ask(
+        self, step: ProposedStep, wake: Wake, context: PlannerContext, result: RunResult
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
         ask = next(candidate for candidate in context.asks if candidate.ask_id == step.ask_id)
         words = {
             "reason": self._declaration.text(ask.reason_key, wake.language, label=ask.label),
@@ -821,12 +918,26 @@ class TurnPlanner:
     ) -> Mapping[str, Any]:
         """A timeout, a failure or the cap records a wait turn and never a guess; the owner sees one plain line."""
         self._set_strip(wake.relationship_id, "WAIT", result)
-        result.owner_lines.append({"kind": "CAP" if reason == "BUDGET_SPENT" else "WAIT", "text": self._declaration.text(line_key, wake.language)})
+        result.owner_lines.append(
+            {"kind": "CAP" if reason == "BUDGET_SPENT" else "WAIT", "text": self._declaration.text(line_key, wake.language)}
+        )
         record = self._record(
-            wake, run_id, index, ProposedStep("WAIT", source="SCORER"), context,
-            saw=[], concluded=[], tools=[], asked=None, if_answered=None, delight=None,
+            wake,
+            run_id,
+            index,
+            ProposedStep("WAIT", source="SCORER"),
+            context,
+            saw=[],
+            concluded=[],
+            tools=[],
+            asked=None,
+            if_answered=None,
+            delight=None,
             spend={"estimatePaise": 0, "reservedPaise": 0, "settledPaise": 0},
-            refusals=refusals, repairs=repairs, stop={"reason": reason}, notes=[],
+            refusals=refusals,
+            repairs=repairs,
+            stop={"reason": reason},
+            notes=[],
         )
         self._commit(record, wake)
         return record
@@ -880,7 +991,12 @@ class TurnPlanner:
             "action": step.action,
             "capability": None
             if capability is None
-            else {"capabilityId": capability.capability_id, "skillId": capability.skill_id, "skillVersion": capability.skill_version, "operation": capability.operation},
+            else {
+                "capabilityId": capability.capability_id,
+                "skillId": capability.skill_id,
+                "skillVersion": capability.skill_version,
+                "operation": capability.operation,
+            },
             "toolsCalled": tools,
             "saw": saw,
             "concluded": concluded,
@@ -919,7 +1035,9 @@ class TurnPlanner:
         key = "chase_declared_periods"
         declared = list(self._facts.get(relationship, key) or [])
         started = wake.trial_started_at or wake.now
-        decision = self._chase.decide(trial_started_at=started, now=wake.now, asks=asks, declined=declined, declared_periods=declared, prefs=prefs)
+        decision = self._chase.decide(
+            trial_started_at=started, now=wake.now, asks=asks, declined=declined, declared_periods=declared, prefs=prefs
+        )
         if decision.declare and decision.period is not None:
             if self._chase_port.declare_ask_digest(relationship, decision.period, decision.ask_ids):
                 self._facts.put(relationship, key, [*declared, decision.period])
@@ -952,13 +1070,13 @@ def assert_no_text_keys(value: Any) -> None:
 
 
 __all__ = [
+    "STOP_REASONS",
     "AdmissionGate",
     "CapabilityExecutor",
     "GateVerdict",
     "InMemoryTrajectoryStore",
     "ProposedStep",
     "RunResult",
-    "STOP_REASONS",
     "StepResult",
     "StopChecks",
     "TrajectoryStore",

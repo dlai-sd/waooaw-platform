@@ -54,7 +54,7 @@ class SourceAdapter(Protocol):  # pragma: no cover
     def read(self, request: ObservationRequest) -> AdapterResult: ...
 
 
-class ConnectionAbsent(Exception):
+class ConnectionAbsent(Exception):  # noqa: N818 - a domain condition name shared with the planner and its tests
     """The owner has not connected Google (or the connection needs repair); this is a state, never a failure."""
 
 

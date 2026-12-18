@@ -52,7 +52,7 @@ MAXIMUM_CACHE_CHARACTERS = 3000
 DEFAULT_READS_PER_DAY = 6
 
 
-class TrialObservationRowsInvalid(ValueError):
+class TrialObservationRowsInvalid(ValueError):  # noqa: N818 - a domain condition name shared with the observation tests
     """The trial source rows break their own rules; nothing is read from them."""
 
 
@@ -66,7 +66,11 @@ class DataRegistryRows:
         if not isinstance(sources, Mapping) or not sources:
             raise TrialObservationRowsInvalid("TRIAL_SOURCES_EMPTY")
         for source, row in sources.items():
-            if not isinstance(row, Mapping) or any(name not in row for name in self.REQUIRED) or not isinstance(row["cacheTtlHours"], int):
+            if (
+                not isinstance(row, Mapping)
+                or any(name not in row for name in self.REQUIRED)
+                or not isinstance(row["cacheTtlHours"], int)
+            ):
                 raise TrialObservationRowsInvalid(f"TRIAL_SOURCE_INVALID:{source}")
         self._rows = {str(source): dict(row) for source, row in sources.items()}
         reads = document.get("maxReadsPerDay", DEFAULT_READS_PER_DAY)
@@ -237,18 +241,22 @@ def build_observation_handler(
     if worker is None and routes is None:
         return None
     data = rows or DataRegistryRows.load()
-    gate = host_guard or HostGuard(ReadLimits(
-        per_relationship_per_day=data.max_reads_per_day,
-        per_source_per_day=data.limits.per_source_per_day,
-        min_delay_seconds=data.limits.min_delay_seconds,
-        max_pace_wait_seconds=data.limits.max_pace_wait_seconds,
-        bucket_capacity=data.limits.bucket_capacity,
-        bucket_refill_per_minute=data.limits.bucket_refill_per_minute,
-    ))
+    gate = host_guard or HostGuard(
+        ReadLimits(
+            per_relationship_per_day=data.max_reads_per_day,
+            per_source_per_day=data.limits.per_source_per_day,
+            min_delay_seconds=data.limits.min_delay_seconds,
+            max_pace_wait_seconds=data.limits.max_pace_wait_seconds,
+            bucket_capacity=data.limits.bucket_capacity,
+            bucket_refill_per_minute=data.limits.bucket_refill_per_minute,
+        )
+    )
 
     def adapter_for(source: str, context: ToolContext) -> SourceAdapter | None:
         if source == "site.audit" and worker is not None:
-            return TrialSiteAuditAdapter(PacedFetchPort(BoundFetchPort(worker, context.tenant_ref, context.relationship_id), gate))
+            return TrialSiteAuditAdapter(
+                PacedFetchPort(BoundFetchPort(worker, context.tenant_ref, context.relationship_id), gate)
+            )
         if routes is None:
             return None
         bound = routes.bound(context.relationship_id)
@@ -261,7 +269,9 @@ def build_observation_handler(
         return None
 
     return ObservationToolHandler(
-        ObservationSourceRegistry(data, lambda unit: switch_is_on(switches, "trial_observation_enabled", environ), fetch_worker_qualified=False),
+        ObservationSourceRegistry(
+            data, lambda unit: switch_is_on(switches, "trial_observation_enabled", environ), fetch_worker_qualified=False
+        ),
         ConfirmedTargetPolicy(book, own_targets),
         StateReadBudget(facts, data.max_reads_per_day, per_source=data.limits.per_source_per_day),
         SourceRuleCache(StateObservationCache(facts), rules),
@@ -275,8 +285,8 @@ __all__ = [
     "StateObservationCache",
     "StateReadBudget",
     "TrialDirectGateway",
-    "TrialSiteAuditAdapter",
     "TrialObservationRowsInvalid",
+    "TrialSiteAuditAdapter",
     "build_observation_handler",
     "fetch_client",
 ]

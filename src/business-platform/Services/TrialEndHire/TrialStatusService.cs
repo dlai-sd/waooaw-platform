@@ -63,7 +63,11 @@ public sealed class TrialStatusService(
         CancellationToken cancellationToken
     )
     {
-        var binding = await bindings.ByRelationshipAsync(tenantId, relationshipId, cancellationToken);
+        var binding = await bindings.ByRelationshipAsync(
+            tenantId,
+            relationshipId,
+            cancellationToken
+        );
         if (binding is null)
             return null;
         var status = await billing.GetStatusAsync(tenantId, binding.TrialId, cancellationToken);
@@ -121,7 +125,10 @@ public sealed class TrialStatusService(
                 "Our trial has ended and what we prepared is no longer kept. You can start a new hire any time.",
                 null
             );
-        var readiness = await billing.GetHireReadinessAsync(binding.ProfessionalType, cancellationToken);
+        var readiness = await billing.GetHireReadinessAsync(
+            binding.ProfessionalType,
+            cancellationToken
+        );
         if (readiness is null)
             return new HireStepView(
                 false,

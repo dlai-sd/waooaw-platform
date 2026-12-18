@@ -11,7 +11,8 @@ export function roadsFor(found: readonly string[], landed: readonly string[], li
   for (const id of found) {
     const touching = links.filter((link) => link.from === id || link.to === id);
     const other = (link: PuzzleLink) => (link.from === id ? link.to : link.from);
-    const chosen = touching.find((link) => landed.includes(other(link))) ?? touching.find((link) => !found.includes(other(link)));
+    const chosen =
+      touching.find((link) => landed.includes(other(link))) ?? touching.find((link) => !found.includes(other(link)));
     if (chosen) roads.push({ from: other(chosen), to: id, reason: chosen.reason });
   }
   return roads;
