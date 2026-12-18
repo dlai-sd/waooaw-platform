@@ -272,7 +272,9 @@ def test_the_trajectory_is_unique_on_run_and_step_and_counts_large_moments_by_da
         "delightMoment": {"kind": "CELEBRATING", "size": "LARGE"},
         "textDigest": "sha256:ab",
     }
-    assert stack.store.append(record, day="2026-12-18") is True and stack.store.append(record, day="2026-12-18") is False
+    first_append = stack.store.append(record, day="2026-12-18")
+    second_append = stack.store.append(record, day="2026-12-18")
+    assert first_append is True and second_append is False
     assert stack.store.get(run, 0) == record and stack.store.get(run, 1) is None
     assert (
         stack.store.large_moments_on(RELATIONSHIP, "2026-12-18") == 1
