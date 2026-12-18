@@ -359,6 +359,7 @@ Not decided here, because each is owner-decided or deferred: launch domains, ret
 | FR-14 | Whether the rupee trial budget is shown to the customer or only the plain limits (the disclosure carries the field either way) | Plain limits only (accepted by the Founder, 2026-12-17) |
 | FR-15 | The order of goal confirmation at hire: the delivered hire setup accepts the goal before payment, while D4 says goals are set after payment | Keep the goal proposed until the post-payment confirmation turn (R057) (accepted by the Founder, 2026-12-17) |
 | FR-13 | The conversion and payback thresholds at which the 200-rupee cap is kept, raised or lowered, and the number of trials after which the first review happens | Review after the first 50 trials; keep the cap while payback is three months or less |
+| FR-16 | Workload identity trust bundle, accepted as technical debt (Founder, 2026-12-18): the real Demo bundle is 23,057 of 25,600 bytes and this release adds about 850; the 4 KiB spare-room test (WC-172 B10) is expected to fail until it is paid down. Review: `architecture/reference/components/workload-identity-trust-bundle-review.md` | Pay it down in a later Work Contract through option B (a small policy secret per service), checking option C first; the Enterprise Architect records the ADR-046 amendment. Until then, no new signing service and no more than about 20 further grants |
 
 ## Definition Of Done
 

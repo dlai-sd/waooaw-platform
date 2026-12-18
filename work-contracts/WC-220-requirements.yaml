@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: baa7839ad1f21978232b1a64fa9e1902a357ed687a7f4221c08b90e082459f25
+contract_digest: 525bb36b12ac97a29e2f1fb545f373734c000d36f23da7ef0ccee0f4feb5929a
 implementation_scope: true
 result: PLANNED
 requirements:
