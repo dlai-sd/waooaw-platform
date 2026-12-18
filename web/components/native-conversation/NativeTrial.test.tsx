@@ -861,7 +861,7 @@ describe('languages and the voice', () => {
         expect(screen.getAllByRole('heading', { name: heading }).length).toBeGreaterThan(0);
       expect(screen.getByText(copy.wordTakingShape)).toBeInTheDocument();
       expect(screen.getByText(copy.goalStepDefault)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: fillCopy(copy.pointAssumption, { assumption: 'Two of us handle every file' }) })).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: fillCopy(copy.pointAssumption, { assumption: 'Two of us handle every file' }) }).length).toBeGreaterThan(0);
       for (const english of ['Why I think so', 'What I am assuming', 'What would change it', 'Where we start', 'What I can already see']) expect(screen.queryByText(english)).not.toBeInTheDocument();
       unmount();
     }

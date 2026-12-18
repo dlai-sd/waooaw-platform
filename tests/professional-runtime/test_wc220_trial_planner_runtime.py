@@ -142,7 +142,7 @@ class Stack:
         self.store = BpTrajectoryStore(self.client)
         self.store.for_relationship(RELATIONSHIP)
         self.switches = RuntimeSwitches()
-        self.switches._values.update(switches or {"trial_planner_enabled": "true"})  # noqa: SLF001
+        self.switches._values.update({"trial_planner_enabled": "true"} if switches is None else switches)  # noqa: SLF001
 
 
 # --- the Founder switches: exactly "true" turns anything on ------------------------------------------------------------------------

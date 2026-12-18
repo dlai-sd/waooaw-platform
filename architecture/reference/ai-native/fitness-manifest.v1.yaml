@@ -102,7 +102,7 @@ checks:
     statement: A goal is judged in words with evidence-tied reasons, never a single-number or percentage promise (D14)
     enforcedBy: src/digital-marketing-agent/tests/test_wc220_goals.py
     story: "4"
-    status: PLANNED
+    status: ACTIVE
   - fitnessId: FIT-NO-UNSOURCED-CLAIM
     rule: 10
     requirements: [WC220-R026, WC220-R032]

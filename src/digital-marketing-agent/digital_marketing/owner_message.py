@@ -25,7 +25,7 @@ ITEM_KEYS = frozenset({"code", "params", "evidenceRefs"})
 # UnderstandingResult and the stored piece states (WC220-R061, R062): pack-authored labels and the customer's own quoted words,
 # validated against their closed shapes by OutputGuard before they leave the adapter. `goalState` and `calibration` carry the goal state
 # (the customer's goals with their quotes, lessons in plain words) and the calibration report (WC220-R029, R039, R049), validated the same way.
-STRUCTURED_KEYS = frozenset({"ownerMessage", "proposals", "outputs", "understanding", "pieceStates", "goalState", "calibration", "learning", "plannerContext"})
+STRUCTURED_KEYS = frozenset({"ownerMessage", "proposals", "outputs", "understanding", "pieceStates", "goalState", "calibration", "learning", "plannerContext", "goalFlow"})
 PROSE_MINIMUM_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+")
 

@@ -1204,7 +1204,7 @@
   },
   {
    "path": "src/professional-runtime/tool_loop.py",
-   "sha": "1762b1afc6a6e231",
+   "sha": "af605d930f53b623",
    "lines": 374,
    "symbols": [
     "class KillSwitchUnknownError:35",
@@ -2848,7 +2848,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc220_trial_observation_chain.py",
-   "sha": "ce7d0d35e87d7f08",
+   "sha": "e457fc787fdcbb70",
    "lines": 257,
    "symbols": [
     "class Facts:41",
@@ -2930,7 +2930,7 @@
   },
   {
    "path": "tests/professional-runtime/test_wc220_trial_planner_runtime.py",
-   "sha": "e6df2f05abdcbc7f",
+   "sha": "1f918d9a583328a3",
    "lines": 729,
    "symbols": [
     "def mandate:60",

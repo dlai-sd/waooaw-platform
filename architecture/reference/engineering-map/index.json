@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 170,
-   "digest": "d68ac393eae06221",
+   "digest": "0b0c4760f8f5aa63",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -14,7 +14,7 @@
   },
   "digital-marketing-agent": {
    "files": 491,
-   "digest": "73e828d8d9338990",
+   "digest": "8867c930a765b4a9",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -37,7 +37,7 @@
   },
   "billing-engine": {
    "files": 207,
-   "digest": "d6e577ab85385b99",
+   "digest": "43545e71e2af7541",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"

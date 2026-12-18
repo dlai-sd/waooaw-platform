@@ -6,6 +6,7 @@ production and an unknown environment refuse a simulated confirmation, and the d
 from __future__ import annotations
 
 import importlib.util
+import sys
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -140,6 +141,7 @@ def _real_config():
         "billing_config_real", Path(__file__).parent.parent.parent / "src" / "billing-engine" / "config.py"
     )
     module = importlib.util.module_from_spec(spec)
+    sys.modules["billing_config_real"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -158,8 +160,8 @@ def _env(monkeypatch, **values: str) -> None:
 
 
 def test_r065_the_setting_defaults_to_the_provider_and_simulated_is_refused_outside_demo_and_uat(monkeypatch):
-    config = _real_config()
     _env(monkeypatch, WAOOAW_ENVIRONMENT="production")
+    config = _real_config()
     assert config.Settings().PAYMENT_CONFIRMATION_MODE == "PROVIDER"
     _env(monkeypatch, WAOOAW_ENVIRONMENT="production", PAYMENT_CONFIRMATION_MODE="SIMULATED")
     with pytest.raises(Exception, match="SIMULATED"):

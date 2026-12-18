@@ -74,7 +74,7 @@ class Chain:
     def __init__(self, *, switch: str = "true", notice: bool = True, per_day: int | None = None, worker: Worker | None = None) -> None:
         self.facts = Facts()
         if notice:
-            self.facts.put(RELATIONSHIP, "public_observation_notice", {"noticeVersion": "2026-12-17.1", "scope": ["OWNER_PUBLIC_PAGES", "NEARBY_BUSINESS_PUBLIC_PAGES"]})
+            self.facts.put(RELATIONSHIP, "public_observation_notice", {"factKey": "public_observation_notice", "noticeVersion": "2026-12-17.1", "givenAt": "2026-12-18T09:00:00Z", "scope": ["OWNER_PUBLIC_PAGES", "NEARBY_BUSINESS_PUBLIC_PAGES"]})
         self.facts.put(RELATIONSHIP, "observation_refs", {"site": OWN_SITE})
         self.switches = RuntimeSwitches()
         self.switches._values["trial_observation_enabled"] = switch  # noqa: SLF001

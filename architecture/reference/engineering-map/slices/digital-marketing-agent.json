@@ -1675,7 +1675,7 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/owner_message.py",
-   "sha": "dbf11fd0c4d1c1c0",
+   "sha": "83316501ecaf94f9",
    "lines": 131,
    "symbols": [
     "class OwnerMessageInvalidError:33",
