@@ -28,10 +28,10 @@ const DIMS = [
     locked('Enquiry to booking', 'Needs a connection and our monthly count', '0–3, depends on our count'),
     { n: 'Results tracked', r: 0, m: 'out', ev: 'No tracking found on our site', src: 'Our site · today', up: 'Simple tracking so we can learn' }] }
 ];
-const PKG = [{ n: 'Starter', p: '₹1,999', cap: 30 }, { n: 'Runner', p: '₹3,999', cap: 60 }, { n: 'Winner', p: '₹5,999', cap: 100 }];
+const PKG = [{ n: 'Starter', p: '₹2,999', cap: 30 }, { n: 'Runner', p: '₹6,999', cap: 60 }, { n: 'Winner', p: '₹10,999', cap: 100 }];
 const WHY = {
-  Starter: ['Fixes the basics: 4 accounts and our Google page', '1 post a week restarts our rhythm', 'Leaves: no weekly boost and no follow-up'],
-  Runner: ['2 posts a week ends our quiet weeks', '1 ad boost a week where nearby clinics are active', 'Fixes our social accounts, so waiting replies get handled', 'Leaves: the booking path on our site is ours to fix together'],
+  Starter: ['Fixes the basics: 4 accounts and our Google page', '4 posts a month restart our rhythm', 'Leaves: only 1 boost a month and no follow-up'],
+  Runner: ['8 posts a month end our quiet weeks', '4 ad boosts a month where nearby clinics are active', 'Fixes our social accounts, so waiting replies get handled', 'Leaves: the booking path on our site is ours to fix together'],
   Winner: ['20 posts and 8 boosts a month for the bigger goal', '2 campaigns a month', 'Costs more, so only worth it at this goal']
 };
 /* What helps in our note: pointers, not a form. Whatever is missing, the agent looks for on public pages first. */
@@ -254,8 +254,8 @@ function viewProfile() {
     <section class="bd-drill" id="drill" aria-live="polite"></section>
     <section class="bd-lower"><section class="card rec" aria-labelledby="rc-h"><h2 id="rc-h">Our recommendation: <span class="pick">${PKG[pi].n}</span></h2><p class="hint">Our biggest leak is turning enquiries into bookings. This is the smallest package that closes most of our gaps for our goal${g ? ` of ${g.text}` : ''}.</p>
       <div class="goal"><label for="goal">Our goal this month: <b id="goal-v">${target}</b> enquiries</label><input id="goal" type="range" min="20" max="200" value="${target}"></div>
-      <ul class="pk">${PKG.map((p, i) => `<li class="bpk${i === pi ? ' me' : ''}"><button type="button" class="pt" data-point="pk-${p.n}" data-label="${p.n} package, ${wd(fits[i])} for ${target} enquiries"><span class="pn">${p.n}${i === pi ? ' <em>Our pick</em>' : ''}</span><span class="pp">${p.p} <small>/month</small></span><span class="pw">${wd(fits[i])} for ${target}</span></button></li>`).join('')}</ul>
-      <div class="why"><h3>Why ${PKG[pi].n}</h3><ul>${WHY[PKG[pi].n].map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div><p class="hint">Ranges are estimates and still being calibrated. Dragging the goal shows what changes, and nothing is booked.</p></section></section>`;
+      <ul class="pk">${PKG.map((p, i) => `<li class="bpk${i === pi ? ' me' : ''}"><button type="button" class="pt" data-point="pk-${p.n}" data-label="${p.n} package, ${wd(fits[i])} for our goal"><span class="pn">${p.n}${i === pi ? ' <em>Our pick</em>' : ''}</span><span class="pp">${p.p} <small>/month</small></span><span class="pw">${wd(fits[i])} for our goal</span></button></li>`).join('')}</ul>
+      <div class="why"><h3>Why ${PKG[pi].n}</h3><ul>${WHY[PKG[pi].n].map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div><p class="hint">Ranges are estimates and still being calibrated. The goal is ours, and WAOOAW promises no number. Dragging the goal shows what changes, and nothing is booked.</p></section></section>`;
 }
 function renderDimsDrill() {
   const d = DIMS.find((x) => x.id === sel), [a, b] = rng(d), word = a === b ? WORDS[a] : `${WORDS[a]} to ${WORDS[b]}`; const el = $('drill'); if (!el) return;
