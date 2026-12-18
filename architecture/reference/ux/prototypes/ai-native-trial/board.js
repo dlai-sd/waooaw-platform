@@ -210,7 +210,7 @@ function viewInductionList() {
   return h;
 }
 /* ---- Induction as a puzzle: one piece per fact, one country per category, and roads between facts that depend on each other ---- */
-let indMode = 'puzzle', pzFocus = null, pzSel = null, pzDom = false;
+let indMode = 'puzzle', pzSel = null;
 // What we learn inside the puzzle lives here, so it survives the facts being rebuilt from our note.
 var pzGiven = {};
 let pzThink = false, pzLinkFrom = null, pzLinkTo = [], pzFound = new Set(), pzLanding = null, pzAnswers = 0;
@@ -290,7 +290,7 @@ function pzSvg() {
     const loose = kk === 'seen' || kk === 'told' || kk === 'chk', ang = loose ? ((pzHash(f.id) - 0.5) * 3).toFixed(2) : 0, sc = loose ? 0.95 : kk === 'ask' ? 0.97 : 1, dl = fr ? fr.i * 0.16 : 0;
     const val = f.v ? esc(f.v) : `<em>${kk === 'opt' ? 'not shared yet' : kk === 'ask' ? 'only we can tell me' : kk === 'wt' ? (noteSent ? '·' : '') : 'not found yet'}</em>`;
     const fromRight = kk === 'told', fx = fromRight ? 520 + pzHash(f.id + 'x') * 140 : (pzHash(f.id + 'x') - 0.5) * 320, fy = fromRight ? 60 + (pzHash(f.id + 'y') - 0.5) * 260 : -(vh * 0.7);
-    const cls = `pt pc ${kk}${pzFocus && pzFocus !== cat.id ? ' dim' : ''}${rel.has(f.id) ? ' found' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
+    const cls = `pt pc ${kk}${rel.has(f.id) ? ' found' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
     const stat = pzSel === f.id ? 'I am listening' : rel.has(f.id) ? 'I found this · is it right?' : PZ_SHORT[kk];
     const g = `<g class="${cls}" tabindex="0" role="button" data-point="f-${f.id}" data-label="${esc(cat.name)}: ${esc(f.l)}${f.v ? ' is ' + esc(f.v) : ''}" aria-label="${esc(f.l)}: ${esc(PZ_SHORT[kk] || 'not looked at yet')}" style="--dl:${dl.toFixed(2)}s;--fx:${fx.toFixed(0)}px;--fy:${fy.toFixed(0)}px;--fr:${((pzHash(f.id + 'r') - 0.5) * 40).toFixed(0)}deg">
       <path class="pcp" d="${pathOf(x)}" style="--h:${hue};transform:rotate(${ang}deg) scale(${sc})"/>
@@ -314,18 +314,11 @@ function pzSvg() {
   return `<svg class="pzsvg" viewBox="0 0 ${vw} ${vh}" role="group" aria-label="Our business puzzle, one piece for each thing I need to know">${defs}${mark('back')}${base}${lines}${mark('front')}${roads}${raised}${sparks}</svg>`;
 }
 function viewPuzzle(tg) {
-  const all = allFacts(), cnt = (...ks) => all.filter((f) => ks.includes(pzKind(f))).length, b = basicsDone();
-  const conf = cnt('ok'), look = cnt('seen', 'told'), ask = cnt('ask', 'chk'), opt = cnt('opt'), wt = cnt('wt'), tot = all.length;
-  let h = '';
+  const b = basicsDone();
+  let h = tg;
   if (noteSent && !read) h += `<div class="readstrip" role="status"><b>Reading public pages</b>${['Google page', 'Instagram and Facebook', 'Website', 'Nearby clinics', 'Reviews'].map((t, i) => `<span class="rc wait" id="rd${i}"><i></i>${t}</span>`).join('')}</div>`;
   if (read && b === 5 && !openChecks() && !approved) h += `<div class="banner">Ready for our approval. I will ask in the conversation, so we agree together.</div>`;
   if (approved) h += `<div class="banner ok">Induction approved. We can still add or change anything. Next: our goals.</div>`;
-  const seg = (k, n) => (n ? `<i class="${k}" style="flex:${n}"></i>` : '');
-  h += `<section class="pzhead" aria-label="Where our puzzle stands"><div class="pzprog"><b>${conf} of ${tot}</b> pieces in place<small>Starred pieces are needed for our approval: ${b} of 5 done</small></div>
-    <div class="pzmid"><div class="pzbar" aria-hidden="true">${seg('ok', conf)}${seg('seen', look)}${seg('ask', ask)}${seg('opt', opt)}${seg('wt', wt)}</div>
-    <ul class="pzleg"><li><i class="ok"></i>In place ${conf}</li><li><i class="seen"></i>Seen or checking ${look}</li><li><i class="ask"></i>Waiting on us ${ask}</li><li><i class="opt"></i>Optional ${opt}</li><li><i class="wt"></i>Not looked at ${wt}</li></ul></div>${tg}</section>`;
-  h += `<nav class="pzkey" aria-label="Countries of our puzzle">${cats.map((c, i) => { const [w, k] = catStatus(c), n = c.facts.filter((f) => pzKind(f) === 'ok').length;
-    return `<button type="button" class="${k}${pzFocus === c.id ? ' on' : ''}" data-k="${c.id}" aria-pressed="${pzFocus === c.id}"><i style="background:${pzHue(c, i)}"></i><b>${esc(c.name)}</b><small>${n}/${c.facts.length}${c.opt ? ' · optional' : ''}</small></button>`; }).join('')}${read ? `<button type="button" class="dk${pzDom ? ' on' : ''}" data-k="dom" aria-pressed="${pzDom}"><i class="bulb"></i><b>What I have learned</b></button>` : ''}</nav>`;
   const okCats = new Set(cats.filter((c) => { const need = c.facts.filter((f) => pzKind(f) !== 'opt'); return need.length && need.every((f) => pzKind(f) === 'ok'); }).map((c) => c.id));
   const newCats = pzPrevCats ? [...okCats].filter((id) => !pzPrevCats.has(id)) : [], newDone = pzPrevDone === false && approved;
   pzCel = { cats: new Set(newCats), done: newDone }; pzPrevCats = okCats; pzPrevDone = approved;
@@ -336,7 +329,6 @@ function viewPuzzle(tg) {
     : sel ? `<p class="pzcap" role="status">I am listening about <b>${esc(sel.l)}</b>. Tell me below and press enter, or press × to let it go.</p>`
     : from && pzLinkTo.length ? `<section class="pzcap" aria-live="polite">From <b>${esc(from.l)}</b> I also found these, and I would like us to check them:<ul>${pzLinkTo.map((id) => { const o = F(id), l = PZ_LINKS.find((q) => (q[0] === pzLinkFrom && q[1] === id) || (q[1] === pzLinkFrom && q[0] === id)); return o ? `<li><b>${esc(o.l)}</b> · ${esc(l ? l[2] : 'It is on our public pages')}</li>` : ''; }).join('')}</ul></section>`
     : `<p class="pzcap hint">Point at any piece and tell me about it. When we agree, it fits into place, and the borders show each country.</p>`;
-  if (pzDom && read) h += `<section class="panel dom"><p class="hint">Domain knowledge, not claims. It shapes what I ask and what I never say, and each line shows its source.</p><ul>${DOMAIN.map((d) => `<li><button type="button" class="pt dk" data-point="dk-${d[0].length}" data-label="${esc(d[0])}"><span>${esc(d[0])}</span><small>${esc(d[1])}</small></button></li>`).join('')}</ul></section>`;
   return h;
 }
 const pzIntro = () => `<p class="pzask">To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar clinic, so we can see how much helps:</p><div class="exbox">${esc(EXAMPLE)}</div><p class="pzwhy">It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a clinic we admire. Share what we have and skip the rest. I will look for the rest on public pages.</p><button type="button" class="pzuse">Use the example as a starting point</button>`;
@@ -426,7 +418,6 @@ function bindPuzzle() {
     bx.onclick = (e) => { if (!e.target.closest('.pzuse')) go(); }; bx.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
   document.querySelectorAll('.pzuse').forEach((u) => { u.onclick = (e) => { e.stopPropagation(); const dr = $('dr'); dr.value = EXAMPLE; autosize(); dr.focus(); }; });
   document.querySelectorAll('.pzmode button').forEach((x) => { x.onclick = () => { indMode = x.dataset.mode; renderAll(); }; });
-  document.querySelectorAll('.pzkey button').forEach((x) => { x.onclick = () => { if (x.dataset.k === 'dom') pzDom = !pzDom; else pzFocus = pzFocus === x.dataset.k ? null : x.dataset.k; renderAll(); }; });
   document.querySelectorAll('.pc').forEach((g) => { g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPoint(g); } }; });
 }
 function startReadTicks() { [0, 1, 2, 3, 4].forEach((i) => setTimeout(() => { const e = $('rd' + i); if (!e) return; const pv = e.querySelector('.pv'); e.className = e.classList.contains('rc') ? 'rc got' : 'got'; if (pv) pv.textContent = 'Done'; }, 700 + i * 800)); }
@@ -593,7 +584,7 @@ function resolveAll() { ['name', 'kind', 'where', 'who', 'ig'].forEach((k) => (F
 function setScenario(s) {
   $('state').value = s; $('dr').value = ''; autosize(); tl.innerHTML = ''; setPointing(null);
   const ex = parse(EXAMPLE); ex.__raw = EXAMPLE;
-  ctab = 'biz'; pzSel = null; pzFocus = null; pzDom = false; pzPrev = null; pzPrevCats = null; pzPrevDone = null; pzGiven = {}; pzThink = false; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzLanding = null; pzAnswers = 0; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
+  ctab = 'biz'; pzSel = null; pzPrev = null; pzPrevCats = null; pzPrevDone = null; pzGiven = {}; pzThink = false; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzLanding = null; pzAnswers = 0; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
   if (s === 'IR' || s === 'G' || s === 'G2' || s === 'P') { resolveAll(); }
   if (s === 'G' || s === 'G2' || s === 'P') approved = true;
   if (s === 'G2' || s === 'P') { goals = parseGoals('100 enquiries a month and 20% more visits to our website'); }
