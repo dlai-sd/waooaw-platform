@@ -4,8 +4,10 @@ from pathlib import Path
 import yaml
 
 from validate_requirement_ledger import (
+    conformance_touched_contracts,
     contract_requirement_ids,
     file_digest,
+    validate_ai_native_conformance,
     validate_changed_ledgers,
     validate_ledger,
 )
@@ -160,3 +162,63 @@ def test_changed_contract_uses_ledger_contract_path_with_companion_documents(tmp
     )
 
     assert violations == []
+
+
+def conformance_contract(rows: dict[int, tuple[str, str]], marker: str = "YES") -> str:
+    lines = [f"| WC300-R{number:03d} | Section 1 | obligation | test | PLANNED |" for number in range(1, 4)]
+    lines += [
+        "## AI-Native Conformance",
+        f"**Touches a customer touchpoint or an agent skill:** {marker}",
+        "| # | Rule | Met by requirement | Exemption (reason) |",
+        "|---|---|---|---|",
+    ]
+    lines += [f"| {number} | Rule {number} | {met_by} | {reason} |" for number, (met_by, reason) in rows.items()]
+    return "\n".join(lines) + "\n"
+
+
+def full_rows() -> dict[int, tuple[str, str]]:
+    return {number: ("R001, WC300-R002", "none") for number in range(1, 11)}
+
+
+def test_conformance_section_with_ten_met_rules_passes() -> None:
+    assert validate_ai_native_conformance(conformance_contract(full_rows()), "WC-300") == []
+
+
+def test_touching_contract_without_the_section_fails() -> None:
+    contract = "| WC300-R001 | Section 1 | obligation | test | PLANNED |\n**Touches a customer touchpoint or an agent skill:** YES\n"
+
+    assert validate_ai_native_conformance(contract, "WC-300") == ["AI_NATIVE_CONFORMANCE_MISSING"]
+
+
+def test_rows_must_name_an_existing_requirement_or_an_exemption_with_a_reason() -> None:
+    rows = full_rows()
+    rows[2] = ("R999", "")
+    rows[3] = ("EXEMPT", "")
+    del rows[4]
+    rows[5] = ("EXEMPT", "no customer-facing output in this story")
+    rows[6] = ("EXEMPT", "not needed")
+
+    violations = validate_ai_native_conformance(conformance_contract(rows), "WC-300")
+
+    assert violations == [
+        "AI_NATIVE_RULE_UNMET:2",
+        "AI_NATIVE_EXEMPTION_REASON_MISSING:3",
+        "AI_NATIVE_RULE_UNMET:4",
+        "AI_NATIVE_RULE_UNMET:6",
+    ]
+
+
+def test_contract_that_does_not_touch_needs_no_table_but_later_contracts_must_answer() -> None:
+    assert validate_ai_native_conformance(conformance_contract({}, marker="NO"), "WC-300") == []
+    assert validate_ai_native_conformance("| WC200-R001 | S | o | t | P |\n", "WC-200") == []
+    assert validate_ai_native_conformance("| WC221-R001 | S | o | t | P |\n", "WC-221") == ["AI_NATIVE_CONFORMANCE_MISSING"]
+
+
+def test_only_changed_contracts_that_declare_yes_are_touching(tmp_path: Path) -> None:
+    contracts = tmp_path / "work-contracts"
+    contracts.mkdir()
+    contract = conformance_contract(full_rows())
+    (contracts / "WC-300-example.md").write_text(contract, encoding="utf-8")
+    (contracts / "WC-301-example.md").write_text(conformance_contract({}, marker="NO"), encoding="utf-8")
+
+    assert conformance_touched_contracts(tmp_path, ["work-contracts/WC-300-example.md", "work-contracts/WC-301-example.md"]) == ["WC-300"]

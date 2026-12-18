@@ -42,6 +42,11 @@ Do not start the BOOTSTRAP sequence automatically. Run it only when the Founder 
 **Validation speed:** when you add or change tests, validation gates, pre-checks, the PR body preparation or CI, follow
 [CI Validation Speed Policy](../standards/CI-VALIDATION-SPEED-POLICY.md) (read only its rules table); do not invent another approach.
 
+**AI-native design (every office that authors or implements customer-facing work):** an agent skill or customer touchpoint follows
+the [AI-Native Standard](../standards/AI-NATIVE-STANDARD.md); load only sections 1, 4 and 5 (the definition, the ten conformance
+rules and the touchpoint check). A Work Contract that touches one fills the template's AI-Native Conformance section, and the pull
+request carries the head-bound `AI-Native Conformance:` line.
+
 **One roadmap (Founder Resolution FR-006):** [ROADMAP.md](../ROADMAP.md) is the only roadmap and progress record
 (platform-led, DMA-proved). Declare the current iteration with READY. Work that is not assigned by a Work Contract
 and listed there is a deviation: stop and tell the Founder in one sentence before starting. Never edit `ROADMAP.md`

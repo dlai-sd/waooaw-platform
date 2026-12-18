@@ -30,6 +30,14 @@ LEDGER_RESULTS = {"PLANNED", "QUALIFIED", "DONE", "NOT_APPLICABLE"}
 ROW_RESULTS = {"PLANNED", "PASS", "BLOCKED", "FOUNDER_RESERVED", "NOT_APPLICABLE"}
 WORK_CONTRACT_PATH = re.compile(r"^work-contracts/(?P<contract_id>WC-\d+)-.*\.md$")
 LEDGER_PATH = re.compile(r"^work-contracts/(?P<contract_id>WC-\d+)-requirements\.yaml$")
+# WC-220 R041: contracts numbered from here on must answer the AI-native marker; earlier ones only when they declare it.
+CONFORMANCE_FIRST_CONTRACT = 221
+CONFORMANCE_RULE_COUNT = 10
+CONFORMANCE_SHELL_RULES = {6, 10}
+CONFORMANCE_MARKER = re.compile(r"^\**Touches a customer touchpoint or an agent skill:\**\s*(YES|NO)\b", re.MULTILINE)
+CONFORMANCE_SECTION = re.compile(r"^## AI-Native Conformance[^\n]*\n(?P<body>.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+CONFORMANCE_REFERENCE = re.compile(r"\b(?:WC\d+-)?R\d{3}\b")
+NO_REASON = {"", "none", "-", "n/a", "no"}
 
 
 def contract_requirement_ids(contract: str) -> list[str]:
@@ -128,6 +136,68 @@ def validate_ledger(
     return violations
 
 
+def declared_conformance(contract: str) -> str | None:
+    """Return YES or NO when the contract answers the AI-native touchpoint marker, else None."""
+    marker = CONFORMANCE_MARKER.search(contract)
+    return marker.group(1) if marker else None
+
+
+def validate_ai_native_conformance(contract: str, contract_id: str) -> list[str]:
+    """Check the AI-Native Conformance section of a contract that touches a customer touchpoint or a skill."""
+    answer = declared_conformance(contract)
+    if answer is None:
+        number = int(contract_id.rpartition("-")[2]) if contract_id.rpartition("-")[2].isdigit() else 0
+        return ["AI_NATIVE_CONFORMANCE_MISSING"] if number >= CONFORMANCE_FIRST_CONTRACT else []
+    if answer == "NO":
+        return []
+    section = CONFORMANCE_SECTION.search(contract)
+    if section is None:
+        return ["AI_NATIVE_CONFORMANCE_MISSING"]
+    rows: dict[int, list[str]] = {}
+    for line in section.group("body").splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0].isdigit():
+            rows.setdefault(int(cells[0]), cells)
+    requirement_ids = contract_requirement_ids(contract)
+
+    def exists(reference: str) -> bool:
+        return any(requirement_id == reference or requirement_id.endswith(f"-{reference}") for requirement_id in requirement_ids)
+
+    violations: list[str] = []
+    for rule in range(1, CONFORMANCE_RULE_COUNT + 1):
+        cells = rows.get(rule)
+        if cells is None:
+            violations.append(f"AI_NATIVE_RULE_UNMET:{rule}")
+            continue
+        met_by = cells[2]
+        reason = cells[3] if len(cells) > 3 else ""
+        references = CONFORMANCE_REFERENCE.findall(met_by)
+        if references and all(exists(reference) for reference in references):
+            continue
+        has_reason = reason.lower() not in NO_REASON
+        if has_reason and rule not in CONFORMANCE_SHELL_RULES:
+            continue
+        if met_by.lower().startswith("exempt") and rule not in CONFORMANCE_SHELL_RULES and not has_reason:
+            violations.append(f"AI_NATIVE_EXEMPTION_REASON_MISSING:{rule}")
+        else:
+            violations.append(f"AI_NATIVE_RULE_UNMET:{rule}")
+    return violations
+
+
+def conformance_touched_contracts(repository_root: Path, changed_files: list[str]) -> list[str]:
+    """Return the changed Work Contract ids that declare they touch a customer touchpoint or a skill."""
+    touched: list[str] = []
+    for path in changed_files:
+        match = WORK_CONTRACT_PATH.fullmatch(path)
+        contract_path = repository_root / path
+        if match is not None and contract_path.is_file():
+            if declared_conformance(contract_path.read_text(encoding="utf-8")) == "YES":
+                touched.append(match.group("contract_id"))
+    return sorted(set(touched))
+
+
 def validate_changed_ledgers(repository_root: Path, changed_files: list[str]) -> list[str]:
     """Validate ledgers for every changed implementation Work Contract or ledger."""
     contract_ids = {
@@ -171,6 +241,8 @@ def validate_changed_ledgers(repository_root: Path, changed_files: list[str]) ->
         contract = contract_path.read_text(encoding="utf-8")
         for violation in validate_ledger(loaded, contract_requirement_ids(contract), file_digest(contract)):
             violations.append(f"{contract_id}: {violation}")
+        for violation in validate_ai_native_conformance(contract, contract_id):
+            violations.append(f"{contract_id}: {violation}")
     return violations
 
 
@@ -203,6 +275,8 @@ def main() -> int:
         print("Requirement ledger validation failed:\n- LEDGER_INVALID: root must be a mapping", file=sys.stderr)
         return 1
     violations = validate_ledger(loaded, contract_requirement_ids(contract), file_digest(contract))
+    contract_match = re.match(r"^(WC-\d+)-", arguments.contract.name)
+    violations.extend(validate_ai_native_conformance(contract, contract_match.group(1) if contract_match else "WC-0"))
     if violations:
         print("Requirement ledger validation failed:", file=sys.stderr)
         for violation in violations:
