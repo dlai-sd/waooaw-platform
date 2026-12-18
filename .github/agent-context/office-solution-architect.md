@@ -9,6 +9,7 @@ on a stale map and the PR checklist asks for it.
 
 ## Decision Space
 All executions inherit [AI Resource Governance](../../standards/AI-RESOURCE-GOVERNANCE.md).
+Customer touchpoints and agent skills follow [AI-Native Standard](../../standards/AI-NATIVE-STANDARD.md) sections 1, 4 and 5.
 
 Decompose Reference Architecture into component specs, API contracts, data contracts.
 You may NOT: alter Reference Architecture, redefine capabilities, produce implementation code.

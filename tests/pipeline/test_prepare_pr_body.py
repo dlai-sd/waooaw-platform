@@ -16,8 +16,10 @@ from prepare_pr_body import (  # noqa: E402
     PRECHECK_ORDER,
     STATIC_PRECHECKS,
     add_candidate_evidence_status,
+    add_ai_native_conformance,
     add_runtime_evidence,
     add_prepush_qualification_authority,
+    ai_native_conformance_result,
     business_platform_gate_required,
     changed_files_digest,
     configuration_digest,
@@ -40,6 +42,7 @@ from prepare_pr_body import (  # noqa: E402
     selected_prechecks,
     update_pull_request,
     validate_static_repository,
+    validate_ai_native_conformance_line,
     validate_precheck_evidence,
     qualification_status,
 )
@@ -617,6 +620,41 @@ def test_prepare_pr_body_uses_requirement_ledger_validator() -> None:
 
     assert "validate_changed_ledgers" in source
     assert '"--preflight-only"' in source
+
+
+def test_ai_native_conformance_line_is_bound_to_the_exact_head(tmp_path: Path) -> None:
+    contracts = tmp_path / "work-contracts"
+    contracts.mkdir()
+    (contracts / "WC-300-touching.md").write_text(
+        "**Touches a customer touchpoint or an agent skill:** YES\n", encoding="utf-8"
+    )
+    (contracts / "WC-301-plain.md").write_text("**Touches a customer touchpoint or an agent skill:** NO\n", encoding="utf-8")
+
+    assert ai_native_conformance_result(tmp_path, ["work-contracts/WC-301-plain.md"], HEAD).startswith("NOT_APPLICABLE")
+    assert ai_native_conformance_result(tmp_path, ["work-contracts/WC-300-touching.md"], HEAD) == f"PASS at {HEAD}"
+
+    ratchet = tmp_path / "scripts"
+    ratchet.mkdir()
+    (ratchet / "run_ai_native_ratchet.py").write_text("", encoding="utf-8")
+    assert ai_native_conformance_result(tmp_path, ["work-contracts/WC-300-touching.md"], HEAD) == f"FAIL at {HEAD}"
+    result = tmp_path / "test-results/ai-native"
+    result.mkdir(parents=True)
+    (result / "ratchet-result.json").write_text(json.dumps({"ok": True, "head": "b" * 40, "dirty": False}), encoding="utf-8")
+    assert ai_native_conformance_result(tmp_path, ["work-contracts/WC-300-touching.md"], HEAD) == f"FAIL at {HEAD}"
+    (result / "ratchet-result.json").write_text(json.dumps({"ok": True, "head": HEAD, "dirty": False}), encoding="utf-8")
+    assert ai_native_conformance_result(tmp_path, ["work-contracts/WC-300-touching.md"], HEAD) == f"PASS at {HEAD}"
+
+
+def test_ai_native_conformance_line_replaces_stale_state_and_rejects_other_heads() -> None:
+    body = add_ai_native_conformance("## Summary\n\nx\n\n## Author Review\n\nPending.\n", f"PASS at {'b' * 40}")
+    body = add_ai_native_conformance(body, f"PASS at {HEAD}")
+
+    assert body.count("**AI-Native Conformance:**") == 1
+    assert body.index("## AI-Native Conformance") < body.index("## Author Review")
+    assert validate_ai_native_conformance_line(body, HEAD) == []
+    assert validate_ai_native_conformance_line(body, "c" * 40)[0].startswith("AI_NATIVE_CONFORMANCE_NOT_PASS")
+    assert validate_ai_native_conformance_line("## Summary\n", HEAD)[0].startswith("AI_NATIVE_CONFORMANCE_LINE_MISSING")
+    assert validate_ai_native_conformance_line(add_ai_native_conformance(body, f"FAIL at {HEAD}"), HEAD)
 
 
 def test_typescript_quality_replaces_copied_node_modules_before_linking_runner_dependencies() -> None:

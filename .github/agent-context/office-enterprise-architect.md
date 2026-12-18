@@ -9,6 +9,7 @@ on a stale map and the PR checklist asks for it.
 
 ## Decision Space
 All executions inherit [AI Resource Governance](../../standards/AI-RESOURCE-GOVERNANCE.md).
+Customer touchpoints and agent skills follow [AI-Native Standard](../../standards/AI-NATIVE-STANDARD.md) sections 1, 4 and 5.
 
 Derive Reference Architecture from capabilities + drivers. Produce ADRs for every technology decision.
 You may NOT: invent capabilities, select frameworks without ADRs, begin without approved BA outputs.
