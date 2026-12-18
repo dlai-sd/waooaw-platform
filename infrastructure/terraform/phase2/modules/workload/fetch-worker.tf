@@ -17,15 +17,15 @@
 # https://<app>.<default domain> with no ".internal." label: public network access is Disabled on that environment, so the ingress below is
 # "external" only in the sense that it accepts the private endpoint. The first apply must prove the path from the Professional Runtime.
 #
-# Not decided here: how the worker image is built, scanned, signed and published (it is not one of the seven release members), so safe_fetch_worker.image
-# stays a digest the Founder supplies. Until the foundation switch, the image, the key and this block are all set, the address is absent and a page is
-# reported as one the agent could not read, which is the safe state.
+# The worker runs from the Digital Marketing adapter's own release image (the same signed digest as ca-<env>-dma, WC-127 mirror reference), started with
+# another command (python /app/safe_fetch_worker/main.py). There is no eighth release image and no image setting: the digest cannot drift from the
+# release. Until the foundation switch, the key and this block are all set, the address is absent and a page is reported as one the agent could not
+# read, which is the safe state.
 
 variable "safe_fetch_worker" {
-  description = "The DMA safe-fetch worker app and the Professional Runtime's address and key for it: off by default, Demo only, and needs the immutable image, the caller public key and the statement that the private key is already in the Key Vault."
+  description = "The DMA safe-fetch worker app and the Professional Runtime's address and key for it: off by default, Demo only, and needs the caller public key and the statement that the private key is already in the Key Vault. The image is the Digital Marketing adapter's release image."
   type = object({
     enabled               = optional(bool, false)
-    image                 = optional(string)
     caller_public_key_pem = optional(string)
     private_key_in_vault  = optional(bool, false)
   })
@@ -34,14 +34,6 @@ variable "safe_fetch_worker" {
   validation {
     condition     = !var.safe_fetch_worker.enabled || var.environment == "demo"
     error_message = "The safe-fetch worker is wired for Demo only until the Founder authorises more."
-  }
-
-  validation {
-    condition = !var.safe_fetch_worker.enabled || (
-      var.safe_fetch_worker.image != null &&
-      can(regex("^[a-z0-9][a-z0-9./_-]{0,200}@sha256:[0-9a-f]{64}$", coalesce(var.safe_fetch_worker.image, "-")))
-    )
-    error_message = "The safe-fetch worker image must be an immutable digest reference."
   }
 
   validation {
@@ -149,10 +141,11 @@ resource "azurerm_container_app" "safe_fetch" {
     }
 
     container {
-      name   = "safe-fetch"
-      image  = var.safe_fetch_worker.image
-      cpu    = 0.25
-      memory = "0.5Gi"
+      name    = "safe-fetch"
+      image   = local.image_refs["agent-runtime-adapter-digital-marketing"]
+      command = ["python", "/app/safe_fetch_worker/main.py"]
+      cpu     = 0.25
+      memory  = "0.5Gi"
 
       env {
         name  = "WAOOAW_ENVIRONMENT"

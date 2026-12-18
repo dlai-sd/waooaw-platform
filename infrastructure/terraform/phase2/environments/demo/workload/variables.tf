@@ -144,7 +144,7 @@ variable "feature_settings" {
 }
 
 variable "safe_fetch_worker" {
-  description = "WC220-R067: the DMA safe-fetch worker from the private workload configuration; off by default and refused unless the image, the caller public key and the private key in the Key Vault are all stated. Non-secret values only."
+  description = "WC220-R067: the DMA safe-fetch worker from the private workload configuration; off by default and refused unless the caller public key and the private key in the Key Vault are both stated. The image is the Digital Marketing adapter's release image. Non-secret values only."
   type        = any
   default     = {}
 }

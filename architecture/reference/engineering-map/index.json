@@ -59,7 +59,7 @@
   },
   "safe-fetch-worker": {
    "files": 8,
-   "digest": "edafdeed4981c655",
+   "digest": "826750ed7933a612",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "78a5492a4687e54d",
+   "digest": "d9577f997f0e314b",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

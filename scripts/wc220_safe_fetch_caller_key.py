@@ -17,8 +17,9 @@ What it prints: one status line and the SHA-256 of the public key, and it writes
 --summary-file). No private material is ever printed, logged or written outside the vault; Azure CLI output that could hold a value is discarded.
 
 What the Founder does with the public key: it is public configuration, not a secret. Put it in infrastructure/platform-settings/demo.json as
-safe_fetch_worker.caller_public_key_pem (the PEM with its newlines as \\n), together with safe_fetch_worker.image (the immutable worker image digest) and
-safe_fetch_worker.private_key_in_vault = true, then set safe_fetch_worker.enabled = true and dma_fetch_worker_enabled = true in the same pull request. The
+safe_fetch_worker.caller_public_key_pem (the PEM with its newlines as \\n), together with safe_fetch_worker.private_key_in_vault = true (there is no
+image setting: the worker runs from the Digital Marketing adapter's release image), then set safe_fetch_worker.enabled = true and
+dma_fetch_worker_enabled = true in the same pull request. The
 Professional Runtime reads the private half from the vault as SAFE_FETCH_CALLER_PRIVATE_KEY_PEM; the worker reads the public half as
 SAFE_FETCH_CALLER_PUBLIC_KEY_PEM. To rotate, the Founder deletes the secret in the vault and runs this again, then replaces the public key.
 """

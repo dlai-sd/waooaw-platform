@@ -1095,12 +1095,12 @@ def test_wc219_r052_zrs_nat_and_flow_logs_are_off_by_default_and_for_production_
         assert "nat_gateway_enabled" not in (root / f"environments/{environment}/foundation/main.tf").read_text(encoding="utf-8")
 
 
-# WC220-R067: the DMA safe-fetch worker on Demo is a closed, non-secret block that stays off until the image, the caller public key and the private
-# key in the Key Vault are all stated. Terraform code only: the caller private key is never in the block or in Terraform.
+# WC220-R067: the DMA safe-fetch worker on Demo is a closed, non-secret block that stays off until the caller public key and the private
+# key in the Key Vault are both stated. The image is the Digital Marketing adapter's release image, so the block has no image field.
+# Terraform code only: the caller private key is never in the block or in Terraform.
 SAFE_FETCH_PUBLIC_KEY_PEM = "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=\n-----END PUBLIC KEY-----\n"
 SAFE_FETCH_ON: dict[str, Any] = {
     "enabled": True,
-    "image": "acrwaooawdemo0a1b2c.azurecr.io/waooaw/safe-fetch-worker@sha256:" + "a" * 64,
     "caller_public_key_pem": SAFE_FETCH_PUBLIC_KEY_PEM,
     "private_key_in_vault": True,
 }
@@ -1127,9 +1127,7 @@ def test_wc220_r067_the_fetch_worker_block_is_demo_only_and_passes_through() -> 
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"image": None}, "image"),
-        ({"image": "ghcr.io/waooaw/safe-fetch-worker:latest"}, "image"),
-        ({"image": "ghcr.io/waooaw/safe-fetch-worker@sha256:abc"}, "image"),
+        ({"image": "acrwaooawdemo0a1b2c.azurecr.io/waooaw/safe-fetch-worker@sha256:" + "a" * 64}, "closed"),
         ({"caller_public_key_pem": None}, "PEM public key"),
         ({"caller_public_key_pem": "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n"}, "PEM public key"),
         ({"private_key_in_vault": False}, "Key Vault"),
@@ -1187,7 +1185,7 @@ def test_wc220_r067_the_terraform_wiring_is_off_by_default_private_and_holds_no_
     text = (root / "modules/workload/fetch-worker.tf").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert re.search(r"enabled\s+= optional\(bool, false\)", code) and re.search(r"private_key_in_vault\s+= optional\(bool, false\)", code)
-    assert 'var.environment == "demo"' in code and "@sha256:" in code
+    assert 'var.environment == "demo"' in code and "@sha256:" not in code
     assert "azurerm_key_vault_secret" not in code and "BEGIN PRIVATE KEY" not in code and "private_key_pem" not in code.replace(
         "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM", ""
     )
@@ -1268,7 +1266,13 @@ def test_wc220_r067_the_names_match_what_the_worker_and_the_runtime_read() -> No
         assert name in worker and f'"{name}"' in terraform, name
     assert "SAFE_FETCH_WORKER_URL" in runtime and "SAFE_FETCH_WORKER_URL = local.safe_fetch_worker_url" in terraform
     assert "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM" in runtime and '"SAFE_FETCH_CALLER_PRIVATE_KEY_PEM"' in main
-    assert re.search(r"EXPOSE 8080", (repo / "src/safe-fetch-worker/Dockerfile").read_text(encoding="utf-8"))
+    # The worker runs from the Digital Marketing adapter's release image with its own start command: no eighth image, no image setting.
+    dma_image = (repo / "src/digital-marketing-agent/Dockerfile").read_text(encoding="utf-8")
+    assert "safe-fetch-worker/main.py" in dma_image and "/app/safe_fetch_worker/" in dma_image
+    assert not (repo / "src/safe-fetch-worker/Dockerfile").exists()
+    assert 'image   = local.image_refs["agent-runtime-adapter-digital-marketing"]' in terraform
+    assert 'command = ["python", "/app/safe_fetch_worker/main.py"]' in terraform
+    assert "safe_fetch_worker.image" not in terraform
     assert re.search(r"safe_fetch_worker_port\s+= 8080", terraform)
 
 

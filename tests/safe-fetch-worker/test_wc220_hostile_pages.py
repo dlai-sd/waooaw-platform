@@ -93,6 +93,6 @@ def test_r056_with_the_screen_off_the_delivered_facts_only_answer_is_unchanged(n
 
 
 def test_t3_06_the_image_copies_the_screen_and_the_worker_reads_the_switch_from_its_environment():
-    dockerfile = (ROOT / "src" / "safe-fetch-worker" / "Dockerfile").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "src" / "digital-marketing-agent" / "Dockerfile").read_text(encoding="utf-8")
     app = (ROOT / "src" / "safe-fetch-worker" / "fetch_app.py").read_text(encoding="utf-8")
     assert "safe-fetch-worker/hostile_screen.py" in dockerfile and "SAFE_FETCH_HOSTILE_SCREEN" in app

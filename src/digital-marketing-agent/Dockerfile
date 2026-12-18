@@ -14,6 +14,9 @@ WORKDIR /app
 COPY --chown=adapter:adapter agent-adapters/runtime_contract/ /app/runtime_contract/
 COPY --chown=adapter:adapter digital-marketing-agent/digital_marketing/ /app/digital_marketing/
 COPY --chown=adapter:adapter digital-marketing-agent/contracts/ /app/contracts/
+# The page-reading worker (WC220-R067) ships in this image and runs as its own Container App with another start command
+# (python /app/safe_fetch_worker/main.py), in its own isolated network. It holds no secret and reads no file of the adapter.
+COPY --chown=adapter:adapter safe-fetch-worker/fetch_auth.py safe-fetch-worker/fetch_app.py safe-fetch-worker/safe_fetch.py safe-fetch-worker/hostile_screen.py safe-fetch-worker/main.py /app/safe_fetch_worker/
 
 USER adapter
 EXPOSE 8443 8444

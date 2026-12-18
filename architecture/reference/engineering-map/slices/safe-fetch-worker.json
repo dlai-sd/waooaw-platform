@@ -68,7 +68,7 @@
   },
   {
    "path": "tests/safe-fetch-worker/test_wc212_safe_fetch.py",
-   "sha": "6bfe7da0d688ddb8",
+   "sha": "8ad209a3dbe38f2a",
    "lines": 321,
    "symbols": [
     "class Resolver:31",
@@ -115,7 +115,7 @@
   },
   {
    "path": "tests/safe-fetch-worker/test_wc220_hostile_pages.py",
-   "sha": "20c489657f9d6fc6",
+   "sha": "864a83c8a53885af",
    "lines": 99,
    "symbols": [
     "class Resolver:38",

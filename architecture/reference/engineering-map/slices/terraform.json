@@ -77,7 +77,7 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/demo/workload/variables.tf",
-   "sha": "558e367c77c9368a",
+   "sha": "41a32866f3af41fd",
    "lines": 157,
    "symbols": [
     "variable whatsapp_monitoring",
@@ -559,8 +559,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/fetch-worker.tf",
-   "sha": "c08d8da94efbb2ff",
-   "lines": 216,
+   "sha": "87bb5d32d4ba9bcd",
+   "lines": 209,
    "symbols": [
     "variable safe_fetch_worker",
     "variable fetch_environment_id",
