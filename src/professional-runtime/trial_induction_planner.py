@@ -205,7 +205,7 @@ class InductionPlannerHook:
             for fact in context.get("observedFacts", ())
             if isinstance(fact, Mapping) and isinstance(fact.get("key"), str)
         ]
-        if not any(fact.key in priority for fact in observed):
+        if not any(fact.key in priority and fact.value is not None and fact.value is not False and fact.value != "" for fact in observed):
             return None
         language_key = str(self._declaration.section("facts").get("ownerLanguage", "owner_language"))
         preference = owner_language(registration_locale, {language_key: self._facts.get(relationship_id, language_key)}, self._declaration)

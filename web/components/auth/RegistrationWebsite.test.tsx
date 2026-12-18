@@ -1,0 +1,131 @@
+// Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.1 (WC220-R067)
+// Implements: architecture/reference/components/ai-native-trial-journey-and-entry-build-pack.md §6.3 (WC220-R008)
+// Constitutional basis: C-001, C-059, C-101
+
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { PublicNoticeStep } from '@/components/acquisition/PublicNoticeStep';
+import { RegistrationFlow } from '@/components/auth/RegistrationFlow';
+import { getIdentityMessages } from '@/lib/identity-messages';
+import { registrationWhyCatalogues } from '@/lib/registration-why-copy';
+
+const registrationId = '8f6f7550-98c7-4a8f-bd63-36f07ee15c9d';
+const siteKey = 'waooaw:native:registration-website';
+const originalFetch = global.fetch;
+jest.mock('next/navigation', () => ({ useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }) }));
+jest.mock('next-auth/react', () => ({ signIn: jest.fn() }));
+
+const profileStep = {
+  registrationId,
+  state: 'PROFILE_COMPLETION_REQUIRED',
+  nextAction: 'COMPLETE_PROFILE',
+  authenticationPath: 'GOOGLE',
+  providerLabel: 'google',
+  emailVerified: true,
+  mobileVerified: false,
+  maskedEmail: 'a***@example.com',
+  profile: {},
+  expiresAt: new Date(),
+  updatedAt: new Date(),
+};
+const jsonResponse = (body: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => body } as Response);
+
+describe('our website at sign-up (R067)', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: jest.fn(() => '11111111-1111-4111-8111-111111111111') });
+    global.fetch = jest.fn(() => jsonResponse(profileStep));
+  });
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('asks for it as an optional field with the reason beside it, and does not require it', async () => {
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    const field = await screen.findByLabelText(/Our website/);
+    expect(field).not.toBeRequired();
+    expect(screen.getByLabelText(/Our website/).closest('label')).toHaveTextContent('(optional)');
+    expect(field).toHaveAccessibleDescription(/So I can read our site and tell us what I find\./);
+    expect(screen.getByLabelText('Business name')).toBeRequired();
+  });
+
+  it('keeps it in the browser session only: the registration is never sent it', async () => {
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Asha' } });
+    fireEvent.change(screen.getByLabelText('Business name'), { target: { value: 'Field Works' } });
+    fireEvent.change(screen.getByLabelText(/Our website/), { target: { value: '  example.org/menu ' } });
+    expect(sessionStorage.getItem(siteKey)).toBe('example.org/menu');
+
+    const form = screen.getByLabelText('Your name').closest('form');
+    if (!form) throw new Error('Profile form is required');
+    fireEvent.submit(form);
+    await waitFor(() => expect(jest.mocked(fetch)).toHaveBeenCalledTimes(2));
+    const body = String(jest.mocked(fetch).mock.calls[1][1]?.body);
+    expect(JSON.parse(body)).toMatchObject({ action: 'profile', businessName: 'Field Works' });
+    expect(body).not.toMatch(/example\.org|website/i);
+    expect(sessionStorage.getItem('waooaw:identity:registration-draft')).not.toMatch(/example\.org/);
+  });
+
+  it('is empty when none was given, and clearing it forgets it', async () => {
+    render(<RegistrationFlow locale="en" messages={getIdentityMessages('en')} />);
+
+    const field = await screen.findByLabelText(/Our website/);
+    expect(field).toHaveValue('');
+    fireEvent.change(field, { target: { value: 'example.org' } });
+    fireEvent.change(field, { target: { value: '' } });
+    expect(sessionStorage.getItem(siteKey)).toBeNull();
+  });
+
+  it.each(['hi', 'mr'] as const)('says why in %s, in the shared-team voice', async (language) => {
+    render(<RegistrationFlow locale={language} messages={getIdentityMessages(language)} />);
+
+    const field = await screen.findByLabelText(/^(हमारी|आमची) वेबसाइट/);
+    expect(field).toHaveAccessibleDescription(registrationWhyCatalogues[language]?.website as string);
+    expect(registrationWhyCatalogues[language]?.website).not.toEqual(registrationWhyCatalogues.en?.website);
+  });
+});
+
+describe('the notice step carries the website given at sign-up (R067)', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('shows it ready, and agreeing records it normalised and forgets the kept copy', () => {
+    sessionStorage.setItem(siteKey, 'example.org/menu');
+    const onDecide = jest.fn();
+    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
+
+    expect(screen.getByLabelText(/Our website/)).toHaveValue('example.org/menu');
+    fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
+
+    expect(onDecide).toHaveBeenCalledWith({ kind: 'agreed', notice: expect.objectContaining({ websiteUrl: 'https://example.org/menu' }) });
+    expect(sessionStorage.getItem(siteKey)).toBeNull();
+  });
+
+  it('lets it be changed or cleared before anything is read', () => {
+    sessionStorage.setItem(siteKey, 'example.org');
+    const onDecide = jest.fn();
+    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
+
+    fireEvent.change(screen.getByLabelText(/Our website/), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Read our public pages' }));
+
+    expect(Object.keys((onDecide.mock.calls[0][0] as { notice: object }).notice)).not.toContain('websiteUrl');
+  });
+
+  it('reads nothing and records no website when we say not yet, and forgets the kept copy', () => {
+    sessionStorage.setItem(siteKey, 'example.org');
+    const onDecide = jest.fn();
+    render(<PublicNoticeStep locale="en" onDecide={onDecide} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Not yet/ }));
+
+    expect(onDecide).toHaveBeenCalledWith({ kind: 'not-yet' });
+    expect(sessionStorage.getItem(siteKey)).toBeNull();
+  });
+
+  it('is empty as before when no website was given at sign-up', () => {
+    render(<PublicNoticeStep locale="en" onDecide={jest.fn()} />);
+
+    expect(screen.getByLabelText(/Our website/)).toHaveValue('');
+  });
+});

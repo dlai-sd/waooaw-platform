@@ -73,6 +73,14 @@ public sealed class RelationshipWorkspaceOutputsController(
                     operations = view.Tabs.Operations,
                 },
                 asOf = view.AsOf,
+                sources = view.Sources?.Select(source => new
+                {
+                    sourceId = source.SourceId,
+                    label = source.Label,
+                    state = source.State,
+                    asOf = source.AsOf,
+                }),
+                offerConnection = view.OfferConnection,
             }
         );
     }

@@ -68,3 +68,22 @@ export const subscribePointTarget = (listener: (change: PointChange) => void) =>
 export const subscribeConversationActivity = (listener: (activity: ConversationActivity) => void) =>
   subscribe(conversationActivityEvent, listener);
 export const subscribeTurnRequest = (listener: (request: TurnRequest) => void) => subscribe(turnRequestEvent, listener);
+
+// The conversation can offer to connect our own Google page when the owner asks about it (WC220-R067); the page then shows the
+// invitation in full. The owner still chooses on the page: nothing is connected by this event.
+export const connectionOfferEvent = 'waooaw:connection-offer';
+export type ConnectionOffer = { provider: 'GOOGLE' };
+export function requestConnectionOffer(provider: ConnectionOffer['provider'] = 'GOOGLE'): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<ConnectionOffer>(connectionOfferEvent, { detail: { provider } }));
+}
+export const subscribeConnectionOffer = (listener: (offer: ConnectionOffer) => void) => subscribe(connectionOfferEvent, listener);
+
+// The owner's own words, announced once the dock has sent them, so the native page can notice a plain request ("Can I connect my
+// Google page?") and show the invitation straight away. The page only reads it; nothing is sent or connected by this event.
+export const ownerMessageEvent = 'waooaw:owner-message';
+export function publishOwnerMessage(text: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<string>(ownerMessageEvent, { detail: text }));
+}
+export const subscribeOwnerMessage = (listener: (text: string) => void) => subscribe(ownerMessageEvent, listener);

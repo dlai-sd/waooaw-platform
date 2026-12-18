@@ -1,13 +1,14 @@
 # Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.1 and §4.2 item 2.1 (own environment, VNet, subnet and NSG for the fetch worker)
 # Implements: work-contracts/WC-212-skill-engine.md WC212-R111 (partial: network isolation only; the app and the private endpoint are not built, see below)
+# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.2 item 2.2 (the worker app is declared in the workload module, modules/workload/fetch-worker.tf; WC220-R067)
 # Constitutional basis: C-041, C-062, C-063
 #
 # The fetch worker runs in its own virtual network, subnet, network security group and Container Apps environment, so that an
 # egress policy can be applied to it and nothing else (the shared subnet allows outbound Internet and cannot be restricted).
 # The switch defaults to off and is validated to allow demo only until the Founder authorises the spend and the Security
-# Architect and Enterprise Architect decide how the platform authenticates to the worker (R111 stop condition). Not built here:
-# the worker app (it needs the image and the authentication decision) and the private endpoint into the platform network,
-# whose provider support is unverified. No peering and no private DNS link is created, which is deliberate.
+# Architect and Enterprise Architect decide how the platform authenticates to the worker (R111 stop condition). The worker app, its
+# identity and the caller key are declared in the workload module (off by default). Not built here: the private endpoint into the platform
+# network, whose provider support is unverified. No peering and no private DNS link is created, which is deliberate.
 
 variable "dma_fetch_worker_enabled" {
   type        = bool
@@ -160,4 +161,9 @@ resource "azurerm_container_app_environment" "fetch" {
 
 output "fetch_environment_id" {
   value = var.dma_fetch_worker_enabled ? azurerm_container_app_environment.fetch[0].id : null
+}
+
+# The internal address of an app in the fetch environment is <app>.internal.<this domain>; the workload module builds the worker address from it.
+output "fetch_environment_default_domain" {
+  value = var.dma_fetch_worker_enabled ? azurerm_container_app_environment.fetch[0].default_domain : null
 }

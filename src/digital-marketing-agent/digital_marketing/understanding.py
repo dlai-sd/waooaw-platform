@@ -25,6 +25,7 @@ from .puzzle import (
     PuzzleDeclarationInvalid,
     build_puzzle_declaration,
     completed_categories,
+    connected_values,
     load_induction_pack,
     normalised_states,
     plain_text,
@@ -885,7 +886,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
         reader=reader_from_payload(payload),
     )
     phase = puzzle_phase(outcome["pieceStates"], approved=bool(payload.get("approved")))
-    declaration = build_puzzle_declaration(pack, outcome["pieceStates"], outcome["recent"], phase)
+    declaration = build_puzzle_declaration(pack, outcome["pieceStates"], outcome["recent"], phase, connected=connected_values(payload.get("planner")))
     return {"pack": pack, "outcome": outcome, "declaration": declaration}
 
 

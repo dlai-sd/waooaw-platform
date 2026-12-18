@@ -16,7 +16,7 @@ from fetch_auth import TokenVerifier, UnauthorizedError
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from safe_fetch import RefusedError, SafeFetcher, url_digest
+from safe_fetch import HOST_BUCKET_CAPACITY, HOST_BUCKET_REFILL_PER_MINUTE, HOST_INTERVAL_SECONDS, HostBucket, RefusedError, SafeFetcher, url_digest
 
 logger = logging.getLogger("safe-fetch-worker")
 MAX_CONCURRENT = 20
@@ -86,7 +86,17 @@ def build_from_environment() -> FastAPI:  # pragma: no cover
     """The public key and environment name are configuration, not secrets; the worker holds nothing else."""
     key = load_pem_public_key(os.environ["SAFE_FETCH_CALLER_PUBLIC_KEY_PEM"].encode("ascii"))
     blocked = [name for name in os.environ.get("SAFE_FETCH_BLOCKED_HOSTS", "").split(",") if name]
+    interval = float(os.environ.get("SAFE_FETCH_HOST_INTERVAL_SECONDS", "") or HOST_INTERVAL_SECONDS)
+    bucket = HostBucket(
+        int(os.environ.get("SAFE_FETCH_HOST_BUCKET_CAPACITY", "") or HOST_BUCKET_CAPACITY),
+        float(os.environ.get("SAFE_FETCH_HOST_REFILL_PER_MINUTE", "") or HOST_BUCKET_REFILL_PER_MINUTE),
+    )
     return create_app(
         TokenVerifier(key, os.environ["WAOOAW_ENVIRONMENT"]),
-        SafeFetcher(blocked_hosts=blocked, hostile_screen=os.environ.get("SAFE_FETCH_HOSTILE_SCREEN", "").strip() == "true"),
+        SafeFetcher(
+            blocked_hosts=blocked,
+            hostile_screen=os.environ.get("SAFE_FETCH_HOSTILE_SCREEN", "").strip() == "true",
+            host_interval=interval,
+            bucket=bucket,
+        ),
     )  # type: ignore[arg-type]

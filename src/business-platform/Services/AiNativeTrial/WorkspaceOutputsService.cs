@@ -28,19 +28,26 @@ public sealed record WorkspaceTabFacts(string Induct, string Goals, string Opera
         );
 }
 
-/// <summary>What one client may draw: the declarations it negotiated, the fallback blocks for the ones it did not, and the tab states.</summary>
+/// <summary>
+/// What one client may draw: the declarations it negotiated, the fallback blocks for the ones it did not, and the tab states. <c>Sources</c> says where
+/// the agent has looked (null when none is known) and <c>OfferConnection</c> is the one closed word <c>google</c> when the latest turn offered the
+/// connection card (WC220-R067).
+/// </summary>
 public sealed record WorkspaceOutputsView(
     IReadOnlyList<JsonElement> Outputs,
     IReadOnlyList<JsonElement> Fallback,
     WorkspaceTabFacts Tabs,
-    DateTimeOffset AsOf
+    DateTimeOffset AsOf,
+    IReadOnlyList<TrialSource>? Sources = null,
+    string? OfferConnection = null
 );
 
 public sealed class WorkspaceOutputsService(
     IDbContextFactory<ConversationStoreDbContext> conversations,
     TimeProvider clock,
     ConversationalEmploymentService? employment = null,
-    RelationshipConfigurationService? configuration = null
+    RelationshipConfigurationService? configuration = null,
+    TrialSourcesReader? sources = null
 )
 {
     private const int MaximumComponents = 32;
@@ -75,8 +82,32 @@ public sealed class WorkspaceOutputsService(
             outputs,
             fallback,
             WorkspaceTabFacts.Of(puzzleDone || InductionReady(tenantId, relationshipId), goalsConfirmed),
-            clock.GetUtcNow()
+            clock.GetUtcNow(),
+            sources is null ? null : await sources.ReadAsync(tenantId, relationshipId, cancellationToken),
+            await OfferedConnectionAsync(tenantId, relationshipId, cancellationToken)
         );
+    }
+
+    // The offer belongs to the latest turn only: the newest declaration names its execution, and an offer on any declaration of that execution counts.
+    private async Task<string?> OfferedConnectionAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var db = await conversations.CreateDbContextAsync(cancellationToken);
+        var rows = db.OutputDeclarations.AsNoTracking()
+            .Where(row => row.TenantId == tenantId && row.RelationshipId == relationshipId);
+        var newest = await rows.OrderByDescending(row => row.DeclaredAt)
+            .ThenByDescending(row => row.Sequence)
+            .Select(row => (Guid?)row.ExecutionId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (newest is null)
+            return null;
+        var offer = await rows.Where(row => row.ExecutionId == newest && row.OfferConnection != null)
+            .Select(row => row.OfferConnection)
+            .FirstOrDefaultAsync(cancellationToken);
+        return offer == "google" ? offer : null;
     }
 
     // A newer declaration for the same component replaces the older one; an older one is never edited. The latest row of each component

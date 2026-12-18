@@ -172,6 +172,7 @@ public sealed class ConversationOutputDeclaration
     public string FallbackJson { get; init; } = "[]";
     public string? PieceStatesJson { get; init; }
     public string? GoalStateJson { get; init; }
+    public string? OfferConnection { get; init; }
     public DateTimeOffset DeclaredAt { get; init; } = DateTimeOffset.UtcNow;
 }
 
@@ -745,6 +746,7 @@ public sealed class ConversationStoreDbContext : DbContext
             .Property(value => value.GoalStateJson)
             .HasColumnName("goal_state_json")
             .HasColumnType("jsonb");
+        entity.Property(value => value.OfferConnection).HasColumnName("offer_connection");
         entity.Property(value => value.DeclaredAt).HasColumnName("declared_at");
     }
 

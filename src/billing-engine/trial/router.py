@@ -1,6 +1,7 @@
 # Implements: work-contracts/WC-031-goal005-wbe-trial-promotions.md §WC031-01
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C3-02
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C3-03
+# Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.8 (WC220-R068)
 # constitutional_basis: C-059 (Implementation Traceability), C-003 (Ops Auth on internal endpoints)
 from __future__ import annotations
 
@@ -15,6 +16,8 @@ from config import Settings
 from trial.acquisition_cost import TrialAcquisitionCost
 from trial.daily_ceiling import TrialDailyCeiling
 from trial.hire_conversion import days_left, end_hire_enabled, hire_modes_for_trials, india_date, recorded_hire_start
+from trial.measured_costs import TrialMeasuredCosts
+from trial.package_economics import package_economics
 from trial.service import TrialService
 from wallet.service import WalletService, _billing_profile_status
 
@@ -267,6 +270,31 @@ async def get_trial_acquisition_cost(started_from: datetime, started_to: datetim
     async with get_session_factory()() as session:
         trials = await TrialAcquisitionCost(session).for_window(started_from, until)
     return {"startedFrom": started_from.isoformat(), "startedTo": until.isoformat(), "trials": trials}
+
+
+@router.get("/cost-report", dependencies=[Depends(_require_ops_auth)])
+async def get_trial_cost_report(settled_from: datetime | None = None, settled_to: datetime | None = None) -> dict:
+    """The measured cost report: per component calls, mean, p50 and p90 measured paise, and the proposed rates and tranche shares.
+
+    A proposal the Founder reviews (WC-220 R068); it changes no rate. Without a window it reads every settled trial call to date.
+    """
+    from database import get_session_factory
+
+    if (settled_from is None) != (settled_to is None) or (
+        settled_from is not None and settled_to is not None and (settled_to <= settled_from or settled_to - settled_from > timedelta(days=93))
+    ):
+        raise HTTPException(status_code=422, detail={"code": "COST_WINDOW_INVALID"})
+    async with get_session_factory()() as session:
+        return await TrialMeasuredCosts(session).report(settled_from, settled_to)
+
+
+@router.get("/package-economics", dependencies=[Depends(_require_ops_auth)])
+async def get_package_economics(agent_type: str) -> dict:
+    """The price excluding GST per month and the Founder-entered delivery cost of the agent's packages, for the trial payback (WC-220 R068)."""
+    from database import get_session_factory
+
+    async with get_session_factory()() as session:
+        return await package_economics(session, agent_type)
 
 
 @router.post("/expire", response_model=TrialExpireResponse, dependencies=[Depends(_require_ops_auth)])

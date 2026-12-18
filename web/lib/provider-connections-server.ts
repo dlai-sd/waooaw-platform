@@ -26,16 +26,16 @@ const connectionRoutes: readonly ConnectionRoute[] = [
   { operationId: 'revokeConnection', method: 'POST', pattern: new RegExp(`^${uuid}/revoke$`) },
   { operationId: 'publishPost', method: 'POST', pattern: new RegExp(`^${uuid}/publish$`) },
   { operationId: 'listPlatforms', method: 'GET', pattern: /^platforms$/ },
-  { operationId: 'startPlatformConnection', method: 'POST', pattern: /^(youtube|linkedin)\/start$/ },
+  { operationId: 'startPlatformConnection', method: 'POST', pattern: /^(youtube|linkedin|google)\/start$/ },
   {
     operationId: 'testPlatformConnection',
     method: 'POST',
-    pattern: new RegExp(`^(facebook|instagram|youtube|linkedin)/${uuid}/test$`),
+    pattern: new RegExp(`^(facebook|instagram|youtube|linkedin|google)/${uuid}/test$`),
   },
   {
     operationId: 'revokePlatformConnection',
     method: 'POST',
-    pattern: new RegExp(`^(youtube|linkedin)/${uuid}/revoke$`),
+    pattern: new RegExp(`^(youtube|linkedin|google)/${uuid}/revoke$`),
   },
   { operationId: 'readPublicYouTube', method: 'POST', pattern: /^youtube\/public$/ },
 ];
@@ -205,7 +205,7 @@ function failed(request: NextRequest, error: CallbackError, provider: CallbackPr
   return callbackRedirect(request, provider === 'meta' ? `error=${error}` : `error=${error}&provider=${provider}`);
 }
 
-type CallbackProvider = 'meta' | 'youtube' | 'linkedin';
+type CallbackProvider = 'meta' | 'youtube' | 'linkedin' | 'google';
 
 // The Meta redirect URI target. It only ever redirects to /connections with a fixed code; the OAuth code and provider messages are never echoed.
 export async function completeMetaCallback(request: NextRequest, accessToken: string | undefined): Promise<Response> {
@@ -226,6 +226,11 @@ export async function completeYouTubeCallback(
   accessToken: string | undefined
 ): Promise<Response> {
   return completeCallback(request, accessToken, 'youtube');
+}
+
+// The Google redirect URI target: /api/provider-connections/google/callback (our own Google page, read-only, WC220-R067).
+export async function completeGoogleCallback(request: NextRequest, accessToken: string | undefined): Promise<Response> {
+  return completeCallback(request, accessToken, 'google');
 }
 
 async function completeCallback(

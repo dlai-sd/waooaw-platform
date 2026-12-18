@@ -122,6 +122,30 @@
 .nt-canvas .nt-confirm .nt-hint { margin: 0; }
 .nt-canvas .nt-plan-pt:disabled { cursor: progress; opacity: .7; }
 
+/* ---- Connecting our Google page, offered and never required: a card in the shell beside the tabs, and what I can see now ---- */
+.nt-canvas .nt-invite { margin: .75rem 0 0; }
+.nt-canvas .nt-invite.card { padding: 1.125rem; border-radius: 1.5rem; background: color-mix(in srgb, var(--color-puzzle-paper) 70%, var(--color-puzzle-board)); box-shadow: inset 0 0 0 1px var(--color-border); }
+.nt-canvas .nt-invite.card h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .375rem; font-size: 1.1rem; font-weight: 600; }
+.nt-canvas .nt-invite.card p { margin: 0 0 .5rem; max-width: 68ch; }
+.nt-canvas .nt-invite.card .nt-hint { margin: 0 0 .75rem; }
+.nt-canvas .nt-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+.nt-canvas .nt-invite-go, .nt-canvas .nt-invite-skip, .nt-canvas .nt-invite-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .25rem 1.125rem; border: 0; border-radius: 999px; font: inherit; font-size: .875rem; font-weight: 600; color: var(--color-puzzle-ink); text-decoration: none; cursor: pointer; }
+.nt-canvas .nt-invite-go { background: color-mix(in srgb, var(--color-focus) 20%, var(--color-puzzle-board)); box-shadow: inset 0 0 0 2px var(--color-focus); }
+.nt-canvas .nt-invite-skip { background: transparent; box-shadow: inset 0 0 0 1px var(--color-border); }
+.nt-canvas .nt-invite-link { background: transparent; text-decoration: underline; padding-inline: .5rem; }
+.nt-canvas .nt-invite-go:disabled, .nt-canvas .nt-invite-skip:disabled, .nt-canvas .nt-invite-link:disabled { cursor: progress; opacity: .7; }
+.nt-canvas .nt-invite-go:focus-visible, .nt-canvas .nt-invite-skip:focus-visible, .nt-canvas .nt-invite-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.nt-canvas .nt-invite-line { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0; font-size: .875rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-invite.connected .nt-invite-line { color: var(--color-puzzle-ink); }
+.nt-canvas .nt-invite-note { margin: .25rem 0 0; font-size: .8125rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-see { margin: .75rem 0 0; padding: .75rem 1.125rem; border-radius: 1.25rem; background: color-mix(in srgb, var(--color-puzzle-ink) 5%, var(--color-puzzle-board)); }
+.nt-canvas .nt-see h2 { margin: 0 0 .375rem; font-size: .9375rem; font-weight: 600; }
+.nt-canvas .nt-see ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.nt-canvas .nt-src { display: flex; align-items: center; gap: .5rem; min-height: 28px; font-size: .875rem; }
+.nt-canvas .nt-src svg { flex: none; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-src.connected svg, .nt-canvas .nt-src.read svg { color: var(--color-puzzle-ok); }
+.nt-canvas .nt-src.blocked, .nt-canvas .nt-src.not_read { color: var(--color-puzzle-ink-soft); }
+
 @media (max-width: 760px) {
   .nt-canvas .nt-plan-dl { grid-template-columns: 1fr; }
   .nt-canvas .nt-ended, .nt-canvas .nt-hire { flex-direction: column; }

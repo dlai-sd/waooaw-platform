@@ -59,6 +59,7 @@ from trial_induction import (
     AdapterTrialInductionClient,
     TrialInductionError,
     declared_goal_state,
+    declared_offer_connection,
     declared_outputs,
     declared_piece_states,
     render_reply,
@@ -750,11 +751,14 @@ async def _dispatch_trial_induction(
         goal_state = declared_goal_state(turn)
         if outputs and goal_state is None and turn.get("goalState") is not None:
             logger.warning("Trial induction goal state refused: the previous state stays")
+        offer_connection = declared_offer_connection(turn)
         for index, output in enumerate(outputs):
             if index == 0 and piece_states is not None:
                 output = {**output, "pieceStates": piece_states}
             if index == 0 and goal_state is not None:
                 output = {**output, "goalState": goal_state}
+            if index == 0 and offer_connection is not None:
+                output = {**output, "offerConnection": offer_connection}
             await handle.signal(
                 "AppendConversationExecutionEvent",
                 ExecutionEventSignal(

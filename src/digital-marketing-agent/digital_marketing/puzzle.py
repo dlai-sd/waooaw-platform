@@ -47,6 +47,28 @@ class PuzzleDeclarationInvalid(ValueError):
     """The pack or the declaration is not the closed shape; nothing is stored or drawn from it."""
 
 
+# What a piece that names `connectsVia` may show once the owner's connection has been read: the planner's source for each way, and the only
+# facts used (counts and whether a field is filled in; never review text, a rating or any other content Google returns, which is live only).
+CONNECTED_SOURCES = {"google.connected": "google"}
+CONNECTED_VALUE_KEYS = ("location_count", "hours_present", "services_present")
+CONNECTED_SOURCE_KEY = "CONNECTED"
+_VIA = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+
+
+def connected_values(planner: Any) -> dict[str, tuple[str, str]]:
+    """Way of connecting to (value text, evidence reference), from the facts the planner read through the owner's own connection this turn.
+    Nothing is invented: a way with none of the allowed facts is not returned."""
+    facts = planner.get("observedFacts") if isinstance(planner, Mapping) else None
+    found: dict[str, list[tuple[str, str]]] = {}
+    for fact in facts[:40] if isinstance(facts, list) else []:
+        via = CONNECTED_SOURCES.get(fact.get("source")) if isinstance(fact, Mapping) else None
+        value = fact.get("value") if via else None
+        if via is None or fact.get("key") not in CONNECTED_VALUE_KEYS or not isinstance(value, (bool, int)) or not isinstance(fact.get("evidenceRef"), str):
+            continue
+        found.setdefault(via, []).append((f"{fact['key']}: {str(value).lower() if isinstance(value, bool) else value}", fact["evidenceRef"]))
+    return {via: ("; ".join(text for text, _ in items), items[0][1]) for via, items in found.items()}
+
+
 def localized(value: Any, language: str = "en") -> str:
     """The text for a language, falling back to English while a translation is still unreviewed."""
     if isinstance(value, Mapping):
@@ -253,18 +275,27 @@ def build_puzzle_declaration(
     *,
     output_id: str | None = None,
     language: str = "en",
+    connected: Mapping[str, tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """The PUZZLE OutputDeclaration of section 6.4: categories, pieces, links, progress, recent and fallback blocks, as data."""
+    """The PUZZLE OutputDeclaration of section 6.4: categories, pieces, links, progress, recent and fallback blocks, as data.
+
+    A piece that names `connectsVia` is shown SEEN, with the connected facts as its value and the source line "connected", when that way of
+    connecting was read this turn and the piece has not been told or confirmed; it is never CONFIRMED by this alone."""
     if phase not in PHASES:
         raise PuzzleDeclarationInvalid("PUZZLE_PHASE_INVALID")
     induction = pack["induction"]
     states = normalised_states(pack, piece_states)
+    connected = {via: pair for via, pair in (connected or {}).items() if _VIA.fullmatch(via)}
     piece_ids = [piece["pieceId"] for piece in induction["pieces"]]
     category_ids = [category["categoryId"] for category in induction["categories"]]
     source_lines = induction.get("sourceLines", {})
     pieces: list[dict[str, Any]] = []
     for piece in induction["pieces"]:
         state = states[piece["pieceId"]]
+        via = piece.get("connectsVia") if isinstance(piece.get("connectsVia"), str) and _VIA.fullmatch(piece["connectsVia"]) else None
+        if via in connected and state["state"] in ("WAIT", "ASKING", "MISSING") and not state["value"]:
+            text, ref = connected[via]
+            state = {**state, "state": "SEEN", "value": text, "basis": "OBSERVED", "evidenceRef": ref, "sourceKey": CONNECTED_SOURCE_KEY}
         source_key = state["sourceKey"] or state["basis"]
         declared: dict[str, Any] = {
             "pieceId": piece["pieceId"],
@@ -280,6 +311,8 @@ def build_puzzle_declaration(
         }
         if piece.get("layout"):
             declared["layout"] = {key: int(piece["layout"][key]) for key in ("col", "row", "w", "h")}
+        if via is not None:
+            declared["connectsVia"] = via
         pieces.append(declared)
     in_place = sum(1 for piece in pieces if piece["state"] == "CONFIRMED")
     needed = [piece for piece in pieces if piece["needed"]]
@@ -330,7 +363,10 @@ def build_puzzle_declaration(
         }
     fallback_key = {"COVER": "fallback.cover", "OPEN": "fallback.open", "DONE": "fallback.done"}[phase]
     fallback_text = localized(induction["texts"][fallback_key], language).replace("{inPlace}", str(in_place)).replace("{total}", str(len(pieces)))
-    digest = hashlib.sha256(json.dumps([states, phase, recent_ids, language], sort_keys=True).encode("utf-8")).hexdigest()
+    digest_parts: list[Any] = [states, phase, recent_ids, language]
+    if connected:
+        digest_parts.append(connected)
+    digest = hashlib.sha256(json.dumps(digest_parts, sort_keys=True).encode("utf-8")).hexdigest()
     return {
         "schemaVersion": SCHEMA_VERSION,
         "outputId": output_id or f"out_puzzle_{digest[:12]}",
@@ -448,7 +484,7 @@ def validate_puzzle_declaration(declaration: Any) -> dict[str, Any]:
             piece,
             "PIECE",
             ("pieceId", "categoryId", "label", "needed", "weight", "state", "value", "basis", "evidenceRef", "sourceLine"),
-            ("layout",),
+            ("layout", "connectsVia"),
         )
         if not isinstance(piece["pieceId"], str) or not _ID.fullmatch(piece["pieceId"]) or piece["categoryId"] not in category_ids:
             raise PuzzleDeclarationInvalid("PUZZLE_DECLARATION_PIECE_INVALID")
@@ -459,6 +495,8 @@ def validate_puzzle_declaration(declaration: Any) -> dict[str, Any]:
         _text(piece["value"], "PIECE", nullable=True)
         _text(piece["evidenceRef"], "PIECE", 64, nullable=True)
         _text(piece["sourceLine"], "PIECE", nullable=True)
+        if "connectsVia" in piece and (not isinstance(piece["connectsVia"], str) or not _VIA.fullmatch(piece["connectsVia"])):
+            raise PuzzleDeclarationInvalid("PUZZLE_DECLARATION_PIECE_CONNECTS_VIA_INVALID")
         if "layout" in piece:
             layout = _shape(piece["layout"], "LAYOUT", ("col", "row", "w", "h"))
             _integer(layout["col"], "LAYOUT", 0, 11)

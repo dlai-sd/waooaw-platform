@@ -27,6 +27,8 @@ export type PuzzlePiece = {
   value: string;
   basis: string | null;
   sourceLine: string;
+  // The source this piece is filled from when connected (R067), as the declaration names it; null for a piece that connects to nothing.
+  connectsVia?: string | null;
   layout: PieceSlot['layout'];
 };
 export type PuzzleLink = { from: string; to: string; reason: string };
@@ -104,6 +106,7 @@ export function readPuzzle(declaration: OutputDeclaration): PuzzleData | null {
       value: text(raw.value),
       basis: typeof raw.basis === 'string' ? raw.basis : null,
       sourceLine: text(raw.sourceLine),
+      ...(typeof raw.connectsVia === 'string' && raw.connectsVia.trim() ? { connectsVia: raw.connectsVia.trim().toLowerCase() } : {}),
       layout,
     });
   }

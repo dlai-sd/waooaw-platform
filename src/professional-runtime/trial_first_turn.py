@@ -46,10 +46,14 @@ def compose_first_turn(
     choice = LanguageService(languages).choose(preference)
     section = declaration.section("firstTurn")
     by_key = {fact.key: fact for fact in observed}
+    by_source = section.get("textKeyBySource", {})
     for key in section.get("factPriority", ()):
         fact = by_key.get(key)
-        template_key = section.get("textKeyByFact", {}).get(key)
-        if fact is not None and template_key is not None:
+        # A fact that is False or absent says nothing worth greeting about ("no opening hours" is not a thing seen).
+        if fact is None or fact.value is None or fact.value is False or fact.value == "":
+            continue
+        template_key = by_source.get(fact.source, {}).get(key) or section.get("textKeyByFact", {}).get(key)
+        if template_key is not None:
             return FirstTurn(
                 declaration.text(template_key, choice.language, value=fact.value, business=business), choice.language, key, choice.honest_line
             )

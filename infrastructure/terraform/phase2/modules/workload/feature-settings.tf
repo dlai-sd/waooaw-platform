@@ -101,7 +101,8 @@ variable "feature_settings" {
     trial_planner_enabled     = optional(bool, false)
     trial_spend_enabled       = optional(bool, false)
     trial_observation_enabled = optional(bool, false)
-  })
+    # WC-220 (R067, amendment A4): the trial-only model pass that lets planner thinking reach the model inside the 200 rupees. Off by default.
+    trial_model_pass_enabled = optional(bool, false)
   default = {}
 
   validation {
@@ -317,6 +318,7 @@ locals {
         TrialPlanner__Enabled                                 = tostring(var.feature_settings.trial_planner_enabled)
         TrialSpend__Enabled                                   = tostring(var.feature_settings.trial_spend_enabled)
         TrialObservation__Enabled                             = tostring(var.feature_settings.trial_observation_enabled)
+        TrialModelPass__Enabled                               = tostring(var.feature_settings.trial_model_pass_enabled)
         # WC-216 (pack I): the policy service reads Policy:Enabled; absent or false means off and nothing reaches execution on its verdict.
         Policy__Enabled = tostring(var.feature_settings.dma_policy_checks_enabled)
         # WC-216 (pack K): the publish-due route and slot proposals read Scheduler:Enabled; off they answer as if they did not exist.
@@ -399,6 +401,7 @@ locals {
       TRIAL_PLANNER_ENABLED          = tostring(var.feature_settings.trial_planner_enabled)
       TRIAL_SPEND_ENABLED            = tostring(var.feature_settings.trial_spend_enabled)
       TRIAL_OBSERVATION_ENABLED      = tostring(var.feature_settings.trial_observation_enabled)
+      TRIAL_MODEL_PASS_ENABLED       = tostring(var.feature_settings.trial_model_pass_enabled)
       },
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.

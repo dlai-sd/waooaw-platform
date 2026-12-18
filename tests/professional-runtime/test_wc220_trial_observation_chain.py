@@ -109,10 +109,12 @@ class Chain:
 
 
 # --- the rows are data, and only the owner's own site is listed -------------------------------------------------------------------
-def test_the_trial_rows_are_data_and_list_only_the_owners_own_site() -> None:
+def test_the_trial_rows_are_data_and_list_the_owners_site_a_public_place_a_public_channel_and_the_owners_own_google_page() -> None:
     rows = DataRegistryRows.load()
-    assert set(rows.rows()) == {"site.audit"} and rows.rows()["site.audit"]["targetClasses"] == ["OWN_PRESENCE"]
-    assert rows.rows()["site.audit"]["threadUnit"] == "observation.read.site_audit" and rows.max_reads_per_day == 6
+    assert set(rows.rows()) == {"site.audit", "google.place_public", "youtube.public", "google.connected"}
+    assert rows.rows()["site.audit"]["targetClasses"] == ["OWN_PRESENCE"] and rows.rows()["google.connected"]["targetClasses"] == ["OWN_PRESENCE"]
+    assert rows.rows()["site.audit"]["threadUnit"] == "observation.read.site_audit" and rows.max_reads_per_day == 12
+    assert rows.limits.per_source_per_day["google.place_public"] == 4 and rows.limits.min_delay_seconds == 1.0 and rows.limits.bucket_capacity == 10
 
 
 @pytest.mark.parametrize(
@@ -201,6 +203,18 @@ def test_the_owners_own_site_is_read_after_the_notice_as_facts_with_source_and_d
     assert result.refused is None and {fact.key for fact in result.facts} == {"website_found", "mobile_friendly"}
     assert all(fact.source == "site.audit" and fact.observed_at and fact.evidence_ref and fact.source_rule == "DERIVE_ONLY" for fact in result.facts)
     assert chain.worker.calls == [(OWN_SITE, "7d0c1b6e-0000-4000-8000-000000000001", RELATIONSHIP)]
+
+
+def test_a_site_that_answered_gives_website_found_from_the_audits_own_status_and_one_that_did_not_gives_nothing_extra() -> None:
+    answered = Chain(worker=Worker({OWN_SITE: {"facts": [{"key": "http_status", "value": 200}, {"key": "has_title", "value": True}], "robots_blocked": False}})).observe()
+    found = [fact for fact in answered.facts if fact.key == "website_found"]
+    assert [fact.value for fact in found] == [True] and found[0].source == "site.audit" and found[0].observed_at and found[0].evidence_ref.endswith("#http_status")
+    assert {fact.key for fact in answered.facts} == {"http_status", "has_title", "website_found"}
+    for status in (404, 500):
+        missing = Chain(worker=Worker({OWN_SITE: {"facts": [{"key": "http_status", "value": status}], "robots_blocked": False}})).observe()
+        assert "website_found" not in {fact.key for fact in missing.facts}
+    silent = Chain(worker=Worker({OWN_SITE: {"facts": [{"key": "has_title", "value": True}], "robots_blocked": False}})).observe()
+    assert "website_found" not in {fact.key for fact in silent.facts}
 
 
 def test_a_second_read_of_the_same_page_is_served_from_the_cache_and_costs_no_read() -> None:

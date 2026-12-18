@@ -5,10 +5,38 @@ using System.Globalization;
 
 namespace Waooaw.BusinessPlatform.Services.TrialEndHire;
 
-/// <summary>The monthly contribution of one hire in paise (package price excluding tax minus the measured delivery cost), read from pricing and billing records. Never typed.</summary>
+/// <summary>
+/// The monthly contribution of one hire in paise (package price excluding tax minus the Founder-entered delivery cost), read from pricing
+/// and billing records. Never typed. <see cref="ContributionAsync"/> says why it cannot be read; the older method keeps its shape.
+/// </summary>
 public interface IMonthlyContributionSource
 {
     Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken);
+
+    async Task<MonthlyContribution> ContributionAsync(string agentType, CancellationToken cancellationToken)
+    {
+        var paise = await MonthlyContributionPaiseAsync(agentType, cancellationToken);
+        return paise is > 0
+            ? new MonthlyContribution(paise, null, null, null)
+            : MonthlyContribution.NotRead(MonthlyContribution.NotReadReason);
+    }
+}
+
+/// <summary>
+/// What the payback is made of: the package price excluding tax per month, the delivery cost the Founder entered beside it, and their
+/// difference. A missing part is null and the reason says which (DELIVERY_COST_NOT_ENTERED, PACKAGE_NOT_FOUND, PACKAGE_AMBIGUOUS,
+/// NO_POSITIVE_CONTRIBUTION or CONTRIBUTION_NOT_READ); nothing is guessed.
+/// </summary>
+public sealed record MonthlyContribution(
+    long? ContributionPaise,
+    long? PriceExcludingTaxPaise,
+    long? DeliveryCostPaise,
+    string? Reason
+)
+{
+    public const string NotReadReason = "CONTRIBUTION_NOT_READ";
+
+    public static MonthlyContribution NotRead(string reason) => new(null, null, null, reason);
 }
 
 /// <summary>Until pricing and measured delivery cost can be read, payback is honestly unreadable rather than a guess (WC220-R039 measures it).</summary>
@@ -16,6 +44,62 @@ public sealed class UnreadableContributionSource : IMonthlyContributionSource
 {
     public Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken) =>
         Task.FromResult<long?>(null);
+}
+
+/// <summary>
+/// The contribution read from billing's pricing source: the package price excluding tax per month minus the delivery cost the Founder
+/// entered beside it (WC220-R068). It answers only when the agent has exactly one package in force; with none, or several, it says so.
+/// </summary>
+public sealed class BillingMonthlyContributionSource(IHttpClientFactory httpClientFactory) : IMonthlyContributionSource
+{
+    public async Task<long?> MonthlyContributionPaiseAsync(string agentType, CancellationToken cancellationToken) =>
+        (await ContributionAsync(agentType, cancellationToken)).ContributionPaise;
+
+    public async Task<MonthlyContribution> ContributionAsync(string agentType, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var client = httpClientFactory.CreateClient("WBE");
+            using var response = await client.GetAsync(
+                $"/trial/package-economics?agent_type={Uri.EscapeDataString(agentType)}",
+                cancellationToken
+            );
+            if (!response.IsSuccessStatusCode)
+                return MonthlyContribution.NotRead(MonthlyContribution.NotReadReason);
+            using var document = await System.Text.Json.JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken
+            );
+            var packages = document.RootElement.GetProperty("packages");
+            if (packages.GetArrayLength() == 0)
+                return MonthlyContribution.NotRead("PACKAGE_NOT_FOUND");
+            if (packages.GetArrayLength() > 1)
+                return MonthlyContribution.NotRead("PACKAGE_AMBIGUOUS");
+            var package = packages[0];
+            var price = package.GetProperty("monthlyBasePricePaise").GetInt64();
+            if (
+                !package.TryGetProperty("deliveryCostPaisePerMonth", out var delivery)
+                || delivery.ValueKind != System.Text.Json.JsonValueKind.Number
+            )
+                return new MonthlyContribution(null, price, null, "DELIVERY_COST_NOT_ENTERED");
+            var cost = delivery.GetInt64();
+            return price - cost > 0
+                ? new MonthlyContribution(price - cost, price, cost, null)
+                : new MonthlyContribution(null, price, cost, "NO_POSITIVE_CONTRIBUTION");
+        }
+        catch (Exception exception)
+            when (exception
+                    is HttpRequestException
+                        or TaskCanceledException
+                        or System.Text.Json.JsonException
+                        or InvalidOperationException
+                        or KeyNotFoundException
+                        or FormatException
+            )
+        {
+            return MonthlyContribution.NotRead(MonthlyContribution.NotReadReason);
+        }
+    }
 }
 
 /// <summary>The opaque agent type as a domain tag. A catalogue-backed resolver can replace it without changing the board.</summary>
@@ -48,8 +132,12 @@ public sealed record BoardCut(
     ReadableMetric Conversion,
     ReadableMetric CostPerHire,
     ReadableMetric PaybackMonths,
-    int SimulatedHires = 0
+    int SimulatedHires = 0,
+    PaybackBasis? PaybackBasis = null
 );
+
+/// <summary>The parts of a readable or unreadable payback, in paise per month, so the Founder sees what it was computed from.</summary>
+public sealed record PaybackBasis(long? PriceExcludingTaxPaise, long? DeliveryCostPaise, long? ContributionPaise);
 
 public sealed record TrancheTotal(string Tranche, long SettledPaise, int Trials);
 
@@ -87,7 +175,8 @@ public sealed record TrialEconomicsView(
     string Calibration,
     IReadOnlyList<string> Redaction,
     int SimulatedHires = 0,
-    bool HireModesRead = true
+    bool HireModesRead = true,
+    PaybackBasis? PaybackBasis = null
 );
 
 /// <summary>
@@ -212,7 +301,8 @@ public sealed class TrialEconomicsService(
             "NOT_READ_BY_THIS_ENDPOINT",
             Redacted,
             allCut.SimulatedHires,
-            modesRead
+            modesRead,
+            allCut.PaybackBasis
         );
     }
 
@@ -250,16 +340,21 @@ public sealed class TrialEconomicsService(
             : !modesRead ? "HIRE_MODE_NOT_READ"
             : "CONTRIBUTION_NOT_READ"
         );
+        PaybackBasis? basis = null;
         if (costPerHire.Readable && modesRead)
         {
             var agentTypes = rows.Select(row => row.AgentType).Distinct(StringComparer.Ordinal).ToArray();
-            var monthly = agentTypes.Length == 1
-                ? await contribution.MonthlyContributionPaiseAsync(agentTypes[0], cancellationToken)
-                : null;
-            if (monthly is > 0)
-                payback = ReadableMetric.OfRatio((double)costPerHire.Paise!.Value / monthly.Value);
+            if (agentTypes.Length == 1)
+            {
+                var monthly = await contribution.ContributionAsync(agentTypes[0], cancellationToken);
+                basis = new PaybackBasis(monthly.PriceExcludingTaxPaise, monthly.DeliveryCostPaise, monthly.ContributionPaise);
+                // WC220-R068: payback is the cost per real hire over the price net of the Founder-entered delivery cost; no entry, no number.
+                payback = monthly.ContributionPaise is > 0
+                    ? ReadableMetric.OfRatio((double)costPerHire.Paise!.Value / monthly.ContributionPaise.Value)
+                    : ReadableMetric.Unreadable(monthly.Reason ?? MonthlyContribution.NotReadReason);
+            }
         }
-        return new BoardCut(key, rows.Count, hires, enough, costPerTrial, conversion, costPerHire, payback, simulatedHires);
+        return new BoardCut(key, rows.Count, hires, enough, costPerTrial, conversion, costPerHire, payback, simulatedHires, basis);
     }
 
     private async Task<CeilingBoard> CeilingAsync(CancellationToken cancellationToken)

@@ -15,6 +15,7 @@ import asyncio
 import json
 import logging
 import threading
+import time
 from collections.abc import Awaitable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -38,6 +39,9 @@ from runtime_switches import switch_is_on
 from tool_handlers import ToolContext
 from tool_loop import DocumentDeclarations
 from trial_induction_planner import HookGate, InductionPlannerHook
+from trial_measure import KIND_MODEL, MEASURES, paise_from_rupees
+from trial_model_pass import MINT_ROUTE, ReservedEstimate, TrialPassGeneration, TrialPassSource, use_grant
+from trial_observation_routes import OBSERVATION_ROUTE, BpObservationRoutes, request_key
 from trial_planner import StopChecks, TurnPlanner, Wake
 from trial_ports import (
     AskCandidate,
@@ -106,6 +110,10 @@ class BoundTurn:
     ce_decision_ref: str
     ce_evidence_ref: str
     execution_ref: str
+    actor_id: str = ""
+    actor_role: str = ""
+    mandate_id: str = ""
+    mandate_digest: str = ""
 
 
 class TenantScope:
@@ -128,6 +136,10 @@ class TenantScope:
             str(mandate.constitutional_decision_ref),
             str(mandate.constitutional_evidence_ref),
             execution_ref,
+            str(getattr(mandate, "actor_id", "")),
+            str(getattr(mandate, "actor_role", "")),
+            str(getattr(mandate, "mandate_id", "")),
+            str(getattr(mandate, "mandate_digest", "")),
         )
         self._bound[turn.relationship_id] = turn
         return turn
@@ -434,9 +446,23 @@ class ToolHandlerModel:
     settles it against the trial lot; the planner reserves the declared amount first, so the cap holds even if the handler misbehaves. A closed
     schema comes back or nothing does; a timeout is a TimeoutError and the planner records a wait."""
 
-    def __init__(self, handler: Any, spend: Any, scope: TenantScope, environment: str, *, layer: str, tier: str, reserve_paise: int) -> None:
+    def __init__(
+        self,
+        handler: Any,
+        spend: Any,
+        scope: TenantScope,
+        environment: str,
+        *,
+        layer: str,
+        tier: str,
+        reserve_paise: int,
+        passes: Any | None = None,
+    ) -> None:
         self._handler, self._spend, self._scope, self._environment = handler, spend, scope, environment
         self._layer, self._tier, self._reserve = layer, tier, reserve_paise
+        # With a pass source the model is reached only under a one-turn pass Business Platform issued for this reservation (TRIAL_MODEL_PASS_ENABLED);
+        # without a pass the call is not made and the planner chooses with its code scorer.
+        self._passes = passes
 
     def propose(self, context: Mapping[str, Any]) -> Mapping[str, Any] | None:
         return self._ask(context, [])
@@ -446,16 +472,33 @@ class ToolHandlerModel:
 
     def _ask(self, context: Mapping[str, Any], reasons: list[str]) -> Mapping[str, Any] | None:
         relationship_id = str(context.get("relationshipId", ""))
-        turn_id = f"model:{context.get('runId', '')}:{context.get('stepIndex', 0)}:{len(reasons)}"
+        step_index = int(context.get("stepIndex", 0))
+        turn_id = f"model:{context.get('runId', '')}:{step_index}:{len(reasons)}"
+        if self._passes is not None and not self._passes.enabled():
+            return None
         reservation: Reservation | None = None
         if self._reserve > 0:
             outcome = self._spend.reserve(relationship_id, turn_id, self._reserve)
             if not hasattr(outcome, "reservation_id"):
                 return None
             reservation = outcome
+        grant = None
+        if self._passes is not None:
+            grant = self._passes.grant_for(
+                relationship_id, turn_id, step_index, len(reasons), reservation.reservation_id if reservation is not None else "", self._reserve
+            )
+            if grant is None:
+                # No pass: nothing was dispatched, so the whole hold goes back and the code scorer chooses.
+                if reservation is not None:
+                    self._spend.release(reservation, 0)
+                return None
+        # Until the call reports what it cost, the hold itself is what it cost: a measured amount only ever lowers the charge.
+        actual, measured, outcome_word = self._reserve, False, "UNKNOWN"
+        started = time.monotonic()
+        tokens: Mapping[str, Any] = {}
         try:
             request = {
-                "id": "tr_planner",
+                "id": grant.tool_request_id if grant is not None else "tr_planner",
                 "tool": "llm.complete",
                 "args": {
                     "promptLayers": {"L4": self._layer},
@@ -464,19 +507,43 @@ class ToolHandlerModel:
                 },
                 "costClass": "model_" + self._tier,
             }
-            outcome_tool = self._handler.handle(self._scope.tool_context(relationship_id, self._environment), request)
+            with use_grant(grant):
+                outcome_tool = self._handler.handle(self._scope.tool_context(relationship_id, self._environment), request)
             if getattr(outcome_tool, "status", "FAILED") != "OK":
+                if getattr(outcome_tool, "status", "FAILED") == "REFUSED":
+                    # A refusal dispatched nothing.
+                    actual, measured, outcome_word = 0, True, "REFUSED"
                 if getattr(outcome_tool, "error_code", None) in ("model_unavailable", "outcome_unknown"):
                     raise TimeoutError
                 return None
             data = getattr(outcome_tool, "data", {})
+            tokens = data.get("tokens", {}) if isinstance(data, Mapping) and isinstance(data.get("tokens"), Mapping) else {}
+            cost = float(getattr(outcome_tool, "cost_rupees", 0.0) or 0.0)
+            if cost > 0:
+                actual, measured = min(self._reserve, paise_from_rupees(cost)), True
+            elif self._tier == "local":
+                actual, measured = 0, True
+            outcome_word = "OK"
             parsed = json.loads(data.get("text", "")) if isinstance(data, Mapping) and isinstance(data.get("text"), str) else None
             return parsed if isinstance(parsed, Mapping) else None
         except (ValueError, TypeError):
             return None
         finally:
+            MEASURES.record(
+                KIND_MODEL,
+                relationship_id,
+                self._layer,
+                paise=actual,
+                reserved_paise=self._reserve,
+                input_tokens=int(tokens.get("input") or 0),
+                output_tokens=int(tokens.get("output") or 0),
+                latency_ms=int((time.monotonic() - started) * 1000),
+                measured=measured,
+                outcome=outcome_word,
+                reservation_id=reservation.reservation_id if reservation is not None else "",
+            )
             if reservation is not None:
-                self._spend.release(reservation, self._reserve)
+                self._spend.release(reservation, actual)
 
 
 class GatedPlannerHook:
@@ -602,6 +669,7 @@ def build_trial_planner_hook(
     gateway: Any | None = None,
     observation_handler: Any | None = None,
     llm_handler: Any | None = None,
+    air_gateway: Any | None = None,
 ) -> GatedPlannerHook | None:
     """Builds the planner hook with its real adapters, or None when something it cannot do without is missing (Business Platform, the workload
     credentials or the agent's data). The hook it returns does nothing until the Founder switches are exactly "true"."""
@@ -635,10 +703,17 @@ def build_trial_planner_hook(
         OwnerNotificationClient(alert_transport_for(bp_base_url, http, credentials)), client, scope, bridge
     )
     spend = GatedSpend(_real_spend(billing_base_url, credentials, environ, scope, events, data_directory), switches, environ)
+    routes = _observation_routes(bp_base_url, http, credentials, bridge, scope)
     if observation_handler is None:
-        observation_handler = _trial_observation_handler(facts, environ, environment, switches)
+        observation_handler = _trial_observation_handler(facts, environ, environment, switches, routes)
     observation = GatedObservation(_real_observation(observation_handler, facts, scope, stop, environment), switches, environ)
-    model = _model(declaration, llm_handler, spend, scope, environment)
+    passes = _pass_source(declaration, bp_base_url, http, credentials, bridge, scope, switches, environ)
+    if llm_handler is None and air_gateway is not None:
+        # The delivered llm.complete handler, over a generation port that sends the planner's input to AI Runtime under the trial pass in force.
+        from tool_handlers.inference import InferenceToolHandler
+
+        llm_handler = InferenceToolHandler(TrialPassGeneration(air_gateway, bridge, scope.turn), ReservedEstimate(), lambda context, refs: [], enabled=True)
+    model = _model(declaration, llm_handler, spend, scope, environment, passes)
     skills = sorted({capability.skill_id for capability in declaration.capabilities.values()})
     planner = TurnPlanner(
         declaration,
@@ -673,9 +748,63 @@ def build_trial_planner_hook(
     return GatedPlannerHook(hook, switches, environ, declaration, observation_handler=observation_handler)
 
 
-def _trial_observation_handler(facts: BpFactsPort, environ: Mapping[str, str], environment: str, switches: object) -> Any | None:
-    """The delivered observation handler assembled for a trial: the trial's source rows, a per-day read budget and a cache held in the planner
-    state, and the signed fetch worker client. With no fetch worker configured there is nothing to read through, so there is no handler."""
+def _signed_call(
+    post: SignedBusinessPlatformPost, bridge: AsyncBridge, scope: TenantScope, with_tenant: bool
+) -> Any:
+    """(relationship id, body) -> the closed answer of one signed route. Every failure is a BusinessPlatformCallError, so the caller reads it as 'no'."""
+
+    def call(relationship_id: str, payload: dict[str, Any]) -> Mapping[str, Any]:
+        try:
+            tenant = str(scope.tenant_for(relationship_id))
+            body = {**payload, "tenantId": tenant} if with_tenant else payload
+            return bridge.call(post.post(body, request_key(body), tenant_id=tenant, relationship_id=relationship_id))
+        except BusinessPlatformCallError:
+            raise
+        except Exception as error:
+            raise BusinessPlatformCallError("business_platform_unreachable") from error
+
+    return call
+
+
+def _observation_routes(
+    bp_base_url: str, http: httpx.AsyncClient, credentials: Path, bridge: AsyncBridge, scope: TenantScope
+) -> BpObservationRoutes | None:
+    """The owner's own Google page, a public place and a public channel, read in Business Platform over one signed route. Built only when the
+    route's signing material is there; the route itself answers as if it did not exist until the Founder switches are on."""
+    try:
+        return BpObservationRoutes(_signed_call(_bp_post(bp_base_url, http, credentials, OBSERVATION_ROUTE), bridge, scope, True))
+    except Exception as error:
+        logger.error("Trial observation route not built (%s)", type(error).__name__)
+        return None
+
+
+def _pass_source(
+    declaration: PlannerDeclaration,
+    bp_base_url: str,
+    http: httpx.AsyncClient,
+    credentials: Path,
+    bridge: AsyncBridge,
+    scope: TenantScope,
+    switches: object,
+    environ: Mapping[str, str],
+) -> TrialPassSource | None:
+    layer = declaration.section("model").get("promptLayer")
+    if not isinstance(layer, str):
+        return None
+    try:
+        post = _bp_post(bp_base_url, http, credentials, MINT_ROUTE)
+    except Exception as error:
+        logger.error("Trial pass route not built (%s)", type(error).__name__)
+        return None
+    return TrialPassSource(_signed_call(post, bridge, scope, True), scope.turn, switches, environ, layer=layer)
+
+
+def _trial_observation_handler(
+    facts: BpFactsPort, environ: Mapping[str, str], environment: str, switches: object, routes: BpObservationRoutes | None = None
+) -> Any | None:
+    """The delivered observation handler assembled for a trial: the trial's source rows, per-day and per-source read limits and a cache held in the
+    planner state, the polite host gate, the signed fetch worker client and the Business Platform observation route. With neither the fetch worker
+    nor the route configured there is nothing to read through, so there is no handler."""
     from trial_observation import FactsCompetitorBook, SourceRules
     from trial_observation_chain import build_observation_handler
 
@@ -687,6 +816,8 @@ def _trial_observation_handler(facts: BpFactsPort, environ: Mapping[str, str], e
                 owned.append({"url": ref})
             elif isinstance(ref, str) and ref.startswith("place:") and len(ref) > 6:
                 owned.append({"placeId": ref[6:]})
+            elif isinstance(ref, str) and ref.startswith("youtube:") and len(ref) > 8:
+                owned.append({"channel": ref[8:]})
         return owned
 
     try:
@@ -698,6 +829,7 @@ def _trial_observation_handler(facts: BpFactsPort, environ: Mapping[str, str], e
             book=FactsCompetitorBook(facts),
             rules=SourceRules.load(),
             own_targets=own_targets,
+            routes=routes,
         )
     except Exception as error:
         logger.error("Trial observation not built (%s): no page is read", type(error).__name__)
@@ -754,12 +886,23 @@ def _real_observation(handler: Any | None, facts: BpFactsPort, scope: TenantScop
     )
 
 
-def _model(declaration: PlannerDeclaration, handler: Any | None, spend: Any, scope: TenantScope, environment: str) -> ToolHandlerModel | None:
+def _model(
+    declaration: PlannerDeclaration, handler: Any | None, spend: Any, scope: TenantScope, environment: str, passes: Any | None = None
+) -> ToolHandlerModel | None:
     section = declaration.section("model")
     layer = section.get("promptLayer")
     if handler is None or not isinstance(layer, str):
         return None
-    return ToolHandlerModel(handler, spend, scope, environment, layer=layer, tier=str(section.get("tier", "local")), reserve_paise=int(section.get("reservePaise", 0)))
+    return ToolHandlerModel(
+        handler,
+        spend,
+        scope,
+        environment,
+        layer=layer,
+        tier=str(section.get("tier", "local")),
+        reserve_paise=int(section.get("reservePaise", 0)),
+        passes=passes,
+    )
 
 
 __all__ = [

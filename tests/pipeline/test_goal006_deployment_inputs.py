@@ -1093,3 +1093,103 @@ def test_wc219_r052_zrs_nat_and_flow_logs_are_off_by_default_and_for_production_
         assert f"{name}" in prod
     for environment in ("demo", "uat"):
         assert "nat_gateway_enabled" not in (root / f"environments/{environment}/foundation/main.tf").read_text(encoding="utf-8")
+
+
+# WC220-R067: the DMA safe-fetch worker on Demo is a closed, non-secret block that stays off until the image, the caller public key and the private
+# key in the Key Vault are all stated. Terraform code only: the caller private key is never in the block or in Terraform.
+SAFE_FETCH_PUBLIC_KEY_PEM = "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=\n-----END PUBLIC KEY-----\n"
+SAFE_FETCH_ON: dict[str, Any] = {
+    "enabled": True,
+    "image": "acrwaooawdemo0a1b2c.azurecr.io/waooaw/safe-fetch-worker@sha256:" + "a" * 64,
+    "caller_public_key_pem": SAFE_FETCH_PUBLIC_KEY_PEM,
+    "private_key_in_vault": True,
+}
+
+
+def test_wc220_r067_the_fetch_worker_block_is_demo_only_and_passes_through() -> None:
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    inputs = create_inputs("demo", manifest(), configured("demo", safe_fetch_worker=SAFE_FETCH_ON), True, current_time=now)
+    assert inputs["safe_fetch_worker"] == SAFE_FETCH_ON
+    assert "safe_fetch_worker" not in create_inputs("demo", manifest(), configured("demo"), True, current_time=now)
+    off = {"enabled": False}
+    assert create_inputs("demo", manifest(), configured("demo", safe_fetch_worker=off), True, current_time=now)["safe_fetch_worker"] == off
+    for environment in ("uat", "prod"):
+        with pytest.raises(ValueError, match="Demo only"):
+            create_inputs(
+                environment,
+                manifest(),
+                configured(environment, safe_fetch_worker=SAFE_FETCH_ON, ce_min_replicas=1, pr_min_replicas=2),
+                True,
+                current_time=now,
+            )
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"image": None}, "image"),
+        ({"image": "ghcr.io/waooaw/safe-fetch-worker:latest"}, "image"),
+        ({"image": "ghcr.io/waooaw/safe-fetch-worker@sha256:abc"}, "image"),
+        ({"caller_public_key_pem": None}, "PEM public key"),
+        ({"caller_public_key_pem": "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n"}, "PEM public key"),
+        ({"private_key_in_vault": False}, "Key Vault"),
+        ({"enabled": "yes"}, "boolean"),
+        ({"private_key_in_vault": "yes"}, "boolean"),
+        ({"caller_private_key_pem": "-----BEGIN"}, "closed"),
+    ],
+)
+def test_wc220_r067_the_fetch_worker_block_refuses_everything_else(change: dict[str, Any], message: str) -> None:
+    now = datetime(2026, 8, 25, tzinfo=timezone.utc)
+    with pytest.raises(ValueError, match=message):
+        create_inputs("demo", manifest(), configured("demo", safe_fetch_worker={**SAFE_FETCH_ON, **change}), True, current_time=now)
+    with pytest.raises(ValueError, match="closed"):
+        create_inputs("demo", manifest(), configured("demo", safe_fetch_worker=["enabled"]), True, current_time=now)
+
+
+def test_wc220_r067_the_terraform_wiring_is_off_by_default_internal_and_holds_no_secret() -> None:
+    root = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2"
+    foundation = (root / "modules/foundation/fetch-worker.tf").read_text(encoding="utf-8")
+    switch = foundation.split('variable "dma_fetch_worker_enabled"', 1)[1].split("\n}\n", 1)[0]
+    assert re.search(r"default\s+= false", switch) and 'var.environment == "demo"' in switch
+    assert 'output "fetch_environment_default_domain"' in foundation
+    assert "dma_fetch_worker_enabled" not in (root / "environments/demo/foundation/main.tf").read_text(encoding="utf-8")
+
+    text = (root / "modules/workload/fetch-worker.tf").read_text(encoding="utf-8")
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    assert re.search(r"enabled\s+= optional\(bool, false\)", code) and re.search(r"private_key_in_vault\s+= optional\(bool, false\)", code)
+    assert 'var.environment == "demo"' in code and "@sha256:" in code
+    assert "azurerm_key_vault_secret" not in code and "BEGIN PRIVATE KEY" not in code and "private_key_pem" not in code.replace(
+        "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM", ""
+    )
+    worker = code.split('resource "azurerm_container_app" "safe_fetch"', 1)[1].split("\n}\n", 1)[0]
+    assert "external_enabled = false" in worker and "target_port      = local.safe_fetch_worker_port" in worker
+    assert "SAFE_FETCH_CALLER_PUBLIC_KEY_PEM" in worker and 'name  = "SAFE_FETCH_CALLER_PUBLIC_KEY_PEM"' in worker
+    assert "secret_name" not in worker and "key_vault_secret_id" not in worker  # the worker holds no secret
+    assert re.findall(r'resource "azurerm_role_assignment" "(\w+)"', code) == ["safe_fetch_caller_secret"]
+    assignment = code.split('resource "azurerm_role_assignment" "safe_fetch_caller_secret"', 1)[1].split("\n}\n", 1)[0]
+    assert 'member["professional-runtime"]' in assignment and "Key Vault Secrets User" in assignment
+    assert "business-platform" not in code  # Business Platform does not read the worker
+
+    main = (root / "modules/workload/main.tf").read_text(encoding="utf-8")
+    assert "local.safe_fetch_runtime" in main and "azurerm_role_assignment.safe_fetch_caller_secret" in main
+    assert 'name        = "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM"' in main and "local.safe_fetch_caller_secret_uris" in main
+    assert "safe_fetch_worker" in (root / "environments/demo/workload/main.tf").read_text(encoding="utf-8")
+    for environment in ("uat", "prod"):
+        assert "safe_fetch" not in (root / f"environments/{environment}/workload/main.tf").read_text(encoding="utf-8")
+    for environment in ("demo", "uat", "prod"):
+        settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
+        assert "safe_fetch_worker" not in settings and not any("fetch" in key for key in settings.get("feature_settings", {}))
+
+
+def test_wc220_r067_the_names_match_what_the_worker_and_the_runtime_read() -> None:
+    repo = SETTINGS_DIR.parents[1]
+    terraform = (repo / "infrastructure/terraform/phase2/modules/workload/fetch-worker.tf").read_text(encoding="utf-8")
+    main = (repo / "infrastructure/terraform/phase2/modules/workload/main.tf").read_text(encoding="utf-8")
+    worker = (repo / "src/safe-fetch-worker/fetch_app.py").read_text(encoding="utf-8")
+    runtime = (repo / "src/professional-runtime/trial_observation_chain.py").read_text(encoding="utf-8")
+    for name in ("SAFE_FETCH_CALLER_PUBLIC_KEY_PEM", "WAOOAW_ENVIRONMENT", "SAFE_FETCH_HOSTILE_SCREEN"):
+        assert name in worker and f'"{name}"' in terraform, name
+    assert "SAFE_FETCH_WORKER_URL" in runtime and "SAFE_FETCH_WORKER_URL = local.safe_fetch_worker_url" in terraform
+    assert "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM" in runtime and '"SAFE_FETCH_CALLER_PRIVATE_KEY_PEM"' in main
+    assert re.search(r"EXPOSE 8080", (repo / "src/safe-fetch-worker/Dockerfile").read_text(encoding="utf-8"))
+    assert re.search(r"safe_fetch_worker_port\s+= 8080", terraform)

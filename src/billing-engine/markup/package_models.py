@@ -49,6 +49,8 @@ class PackageComponent(CamelModel):
     price_allocation_paise: int = Field(ge=0)
     recipe: list[RecipeEntry] = Field(default_factory=list)
     topup_allowed: bool = False
+    # The Founder's measured cost of delivering one unit of a COUNTED component; optional, never defaulted (WC220-R068).
+    delivery_cost_paise_per_unit: int | None = Field(default=None, ge=0)
 
 
 class PackageBody(CamelModel):
@@ -63,6 +65,8 @@ class PackageBody(CamelModel):
     components: list[PackageComponent] = Field(min_length=1)
     description: str | None = Field(default=None, max_length=500)
     target_margin_pct: float | None = Field(default=None, ge=0, lt=100)
+    # The Founder-entered cost of delivering this package for one month, beside its price; absent until entered (WC220-R068).
+    delivery_cost_paise_per_month: int | None = Field(default=None, ge=0)
 
 
 class ComponentCost(CamelModel):

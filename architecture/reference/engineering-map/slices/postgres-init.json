@@ -2696,6 +2696,27 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-08-trial-model-pass.sql",
+   "sha": "4fda5ce8537beb88",
+   "lines": 65,
+   "symbols": [
+    "table business.trial_model_passes",
+    "index idx_trial_model_passes_relationship",
+    "policy trial_model_passes_relationship_isolation",
+    "policy trial_model_passes_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-09-package-delivery-cost.sql",
+   "sha": "230116dc2ae4bb40",
+   "lines": 37
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-10-offer-connection.sql",
+   "sha": "0c9a72b6362dcb91",
+   "lines": 22
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

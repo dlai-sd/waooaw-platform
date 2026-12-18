@@ -1,0 +1,394 @@
+// Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md §6.5 and architecture/reference/components/ai-native-trial-trial-pass-proposal.md (WC220-R016, R018, R067)
+// Constitutional basis: C-001, C-023, C-059, C-063, C-101
+
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
+using Waooaw.BusinessPlatform.Services.PromptLayers;
+
+namespace Waooaw.BusinessPlatform.Services.TrialPass;
+
+public sealed class TrialModelPassException(string code) : Exception(code)
+{
+    public string Code { get; } = code;
+}
+
+public static class TrialModelPassCodes
+{
+    public const string RequestInvalid = "TRIAL_PASS_REQUEST_INVALID";
+    public const string Off = "TRIAL_PASS_OFF";
+    public const string LayerUnknown = "TRIAL_PASS_LAYER_UNKNOWN";
+    public const string ParentUnknown = "TRIAL_PASS_PARENT_UNKNOWN";
+    public const string NotTrial = "TRIAL_PASS_NOT_TRIAL";
+    public const string Stopped = "TRIAL_PASS_STOPPED";
+    public const string ReservationUnproven = "TRIAL_PASS_RESERVATION_UNPROVEN";
+    public const string CeilingAboveReservation = "TRIAL_PASS_CEILING_ABOVE_RESERVATION";
+    public const string CeilingTooHigh = "TRIAL_PASS_CEILING_TOO_HIGH";
+    public const string AlreadyUsed = "TRIAL_PASS_ALREADY_USED";
+    public const string Tampered = "TRIAL_PASS_TAMPERED";
+    public const string Expired = "TRIAL_PASS_EXPIRED";
+    public const string Replayed = "TRIAL_PASS_REPLAYED";
+    public const string CeilingExceeded = "TRIAL_PASS_CEILING_EXCEEDED";
+    public const string ScopeMismatch = "TRIAL_PASS_SCOPE_MISMATCH";
+}
+
+/// <summary>The settings of the pass. Everything is off or the stricter value unless the setting says otherwise.</summary>
+public sealed record TrialModelPassOptions(bool PlannerOn, bool PassOn, long MaximumCeilingPaise, TimeSpan Lifetime)
+{
+    public const string MaximumKey = "TrialModelPass:MaximumCeilingPaise";
+    public const long DefaultMaximumCeilingPaise = 1000;
+    public static readonly TimeSpan DefaultLifetime = TimeSpan.FromSeconds(120);
+
+    public static TrialModelPassOptions From(IConfiguration configuration) =>
+        new(
+            TrialPlannerSwitches.PlannerOn(configuration),
+            TrialPlannerSwitches.On(configuration, TrialPlannerSwitches.ModelPassKey),
+            long.TryParse(configuration[MaximumKey], out var maximum) && maximum is > 0 and <= 20000
+                ? maximum
+                : DefaultMaximumCeilingPaise,
+            DefaultLifetime
+        );
+
+    public bool Enabled => PlannerOn && PassOn;
+}
+
+public sealed record TrialModelPassRequest(
+    Guid TenantId,
+    Guid RelationshipId,
+    Guid ParentMandateId,
+    string ParentMandateDigest,
+    string TurnId,
+    Guid InvocationId,
+    int StepNumber,
+    string ToolRequestId,
+    Guid ReservationId,
+    long ReservedPaise,
+    string Layer
+);
+
+public sealed record TrialModelPassRecord(
+    Guid PassId,
+    Guid TenantId,
+    Guid RelationshipId,
+    string TurnId,
+    Guid ReservationId,
+    long CeilingPaise,
+    string MandateDigest,
+    string MandateJson,
+    DateTimeOffset ExpiresAt,
+    string State,
+    DateTimeOffset CreatedAt
+)
+{
+    public const string Minted = "MINTED";
+    public const string Consumed = "CONSUMED";
+}
+
+public sealed record TrialModelPassIssued(
+    Guid PassId,
+    JsonObject Mandate,
+    long CeilingPaise,
+    DateTimeOffset ExpiresAt
+);
+
+public sealed record TrialPassParent(JsonObject Mandate, bool RelationshipStopped);
+
+/// <summary>The parent mandate the trial turn carries: the TRIAL_ADVISORY mandate Business Platform resolved for the turn.</summary>
+public interface ITrialPassParents
+{
+    Task<TrialPassParent?> FindAsync(Guid tenantId, Guid relationshipId, Guid mandateId, CancellationToken ct);
+}
+
+/// <summary>The published prompt layer a pass may name. Only the planner's own layer pin is ever asked for.</summary>
+public interface ITrialPassLayers
+{
+    Task<PromptLayer?> FindAsync(string name, int version, CancellationToken ct);
+}
+
+/// <summary>Whether a spend reservation really exists for this relationship, and how many paise it holds. Null is no such reservation.</summary>
+public interface ITrialReservationProof
+{
+    Task<long?> HeldPaiseAsync(Guid tenantId, Guid relationshipId, Guid reservationId, CancellationToken ct);
+}
+
+/// <summary>Until the billing lookup is wired no pass can be minted: the pass never relies on the caller's word for a reservation.</summary>
+public sealed class UnconfiguredTrialReservationProof : ITrialReservationProof
+{
+    public Task<long?> HeldPaiseAsync(Guid tenantId, Guid relationshipId, Guid reservationId, CancellationToken ct) =>
+        Task.FromResult<long?>(null);
+}
+
+public interface ITrialModelPassStore
+{
+    Task<TrialModelPassRecord?> FindByTurnAsync(Guid tenantId, Guid relationshipId, string turnId, CancellationToken ct);
+
+    Task<TrialModelPassRecord?> FindAsync(Guid tenantId, Guid relationshipId, Guid passId, CancellationToken ct);
+
+    /// <summary>False when a pass for this turn already exists.</summary>
+    Task<bool> TryAddAsync(TrialModelPassRecord record, CancellationToken ct);
+
+    /// <summary>Marks the pass used, once: false for a pass that is not minted, is expired, or was already used.</summary>
+    Task<bool> TryConsumeAsync(Guid tenantId, Guid relationshipId, Guid passId, DateTimeOffset now, CancellationToken ct);
+}
+
+/// <summary>
+/// A trial-only model pass: the one thing that lets the trial planner think with the model inside the trial's own 200 rupees. It is minted only while
+/// the Founder switches trial_planner_enabled and trial_model_pass_enabled are both on, for a relationship in a live trial, for one turn, for the
+/// planner's own prompt layer, with the paise the planner has already reserved as its ceiling and a short life. It carries the same mandate digest as
+/// the mandates Business Platform resolves for a conversation, is stored once per turn, and is accepted once: a second use, an expired or altered pass
+/// and a call above the ceiling are all refused. AI Runtime still verifies it here before it reserves and before it generates.
+/// </summary>
+public sealed class TrialModelPassService(
+    Func<TrialModelPassOptions> optionsSource,
+    ITrialPassParents parents,
+    ITrialPassLayers layers,
+    ITrialReservationProof reservations,
+    ITrialModelPassStore store,
+    TimeProvider clock
+)
+{
+    // Read on every call, so a Founder switch turned off stops the next mint or check.
+    private TrialModelPassOptions options => optionsSource();
+
+    public const string LayerName = "skill_trial_planner";
+    public const int LayerVersion = 1;
+    public const string LayerPin = "skill_trial_planner@1";
+    public const string GovernedAction = "llm.complete";
+    public const string Purpose = "TRIAL_PLANNER_THINKING";
+    public const string Kind = "SKILL_COMPLETION";
+
+    public async Task<TrialModelPassIssued> MintAsync(TrialModelPassRequest request, CancellationToken ct)
+    {
+        if (!options.Enabled)
+            throw new TrialModelPassException(TrialModelPassCodes.Off);
+        if (request.Layer != LayerPin)
+            throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
+        if (request.ReservedPaise <= 0 || request.StepNumber is < 1 or > 12)
+            throw new TrialModelPassException(TrialModelPassCodes.RequestInvalid);
+        var now = clock.GetUtcNow();
+
+        var existing = await store.FindByTurnAsync(request.TenantId, request.RelationshipId, request.TurnId, ct);
+        if (existing is not null)
+        {
+            // The same turn asking again gets the same live pass back; a used or expired one is never reissued.
+            if (existing.State != TrialModelPassRecord.Minted || existing.ExpiresAt <= now || existing.ReservationId != request.ReservationId)
+                throw new TrialModelPassException(TrialModelPassCodes.AlreadyUsed);
+            return Issued(existing);
+        }
+
+        var parent =
+            await parents.FindAsync(request.TenantId, request.RelationshipId, request.ParentMandateId, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
+        if (Text(parent.Mandate, "mandateDigest") != request.ParentMandateDigest)
+            throw new TrialModelPassException(TrialModelPassCodes.ParentUnknown);
+        if (parent.RelationshipStopped || parent.Mandate["stopped"]?.GetValue<bool>() != false)
+            throw new TrialModelPassException(TrialModelPassCodes.Stopped);
+        if (Text(parent.Mandate, "relationshipLifecycle") != "TRIAL_ACTIVE" || Text(parent.Mandate, "engagementMode") != "TRIAL")
+            throw new TrialModelPassException(TrialModelPassCodes.NotTrial);
+
+        var layer =
+            await layers.FindAsync(LayerName, LayerVersion, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
+        if (layer.Status != "PUBLISHED")
+            throw new TrialModelPassException(TrialModelPassCodes.LayerUnknown);
+
+        var held =
+            await reservations.HeldPaiseAsync(request.TenantId, request.RelationshipId, request.ReservationId, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.ReservationUnproven);
+        if (request.ReservedPaise > held)
+            throw new TrialModelPassException(TrialModelPassCodes.CeilingAboveReservation);
+        if (request.ReservedPaise > options.MaximumCeilingPaise)
+            throw new TrialModelPassException(TrialModelPassCodes.CeilingTooHigh);
+
+        var passId = InferenceKindAdmission.NameBased($"waooaw:trial-pass:{request.RelationshipId:D}:{request.TurnId}");
+        var expires = now + options.Lifetime;
+        var mandate = Build(request, parent.Mandate, layer, passId, expires, now);
+        var record = new TrialModelPassRecord(
+            passId,
+            request.TenantId,
+            request.RelationshipId,
+            request.TurnId,
+            request.ReservationId,
+            request.ReservedPaise,
+            Text(mandate, "mandateDigest")!,
+            mandate.ToJsonString(),
+            expires,
+            TrialModelPassRecord.Minted,
+            now
+        );
+        if (!await store.TryAddAsync(record, ct))
+            throw new TrialModelPassException(TrialModelPassCodes.AlreadyUsed);
+        return Issued(record);
+    }
+
+    /// <summary>What AI Runtime asks before it reserves (consume false) and as it dispatches (consume true): the pass is exactly the one issued, in force, in scope and not above its ceiling.</summary>
+    public async Task VerifyAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        JsonObject presented,
+        long requestedPaise,
+        bool consume,
+        CancellationToken ct
+    )
+    {
+        if (!options.Enabled)
+            throw new TrialModelPassException(TrialModelPassCodes.Off);
+        var now = clock.GetUtcNow();
+        if (
+            presented["trialPass"] is not JsonObject terms
+            || !Guid.TryParse(Text(presented, "mandateId"), out var passId)
+            || Text(presented, "mandateDigest") != DigestOf(presented)
+        )
+            throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+        var record =
+            await store.FindAsync(tenantId, relationshipId, passId, ct)
+            ?? throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+        if (record.MandateDigest != Text(presented, "mandateDigest") || Text(presented, "tenantId") != tenantId.ToString("D") || Text(presented, "relationshipId") != relationshipId.ToString("D"))
+            throw new TrialModelPassException(TrialModelPassCodes.Tampered);
+        var operation = presented["conversationOperation"] as JsonObject;
+        if (
+            Text(operation, "kind") != Kind
+            || Text(operation, "governedAction") != GovernedAction
+            || Text(terms, "layer") != LayerPin
+            || presented["permittedActions"] is not JsonArray { Count: 1 } actions
+            || actions[0]?.GetValue<string>() != GovernedAction
+        )
+            throw new TrialModelPassException(TrialModelPassCodes.ScopeMismatch);
+        if (record.ExpiresAt <= now)
+            throw new TrialModelPassException(TrialModelPassCodes.Expired);
+        if (requestedPaise > record.CeilingPaise || requestedPaise < 0)
+            throw new TrialModelPassException(TrialModelPassCodes.CeilingExceeded);
+        if (record.State != TrialModelPassRecord.Minted)
+            throw new TrialModelPassException(TrialModelPassCodes.Replayed);
+        if (consume && !await store.TryConsumeAsync(tenantId, relationshipId, passId, now, ct))
+            throw new TrialModelPassException(TrialModelPassCodes.Replayed);
+    }
+
+    private static TrialModelPassIssued Issued(TrialModelPassRecord record) =>
+        new(record.PassId, JsonNode.Parse(record.MandateJson)!.AsObject(), record.CeilingPaise, record.ExpiresAt);
+
+    private static JsonObject Build(
+        TrialModelPassRequest request,
+        JsonObject parent,
+        PromptLayer layer,
+        Guid passId,
+        DateTimeOffset expires,
+        DateTimeOffset now
+    )
+    {
+        var mandate = (JsonObject)parent.DeepClone();
+        var identity = InferenceKindAdmission.NameBased(
+            $"waooaw:skill-completion:{request.InvocationId:D}:{request.StepNumber}:{request.ToolRequestId}"
+        );
+        mandate["mandateId"] = passId.ToString("D");
+        mandate["idempotencyIdentity"] = identity.ToString("D");
+        mandate["operationalPurpose"] = Purpose;
+        mandate["permittedActions"] = new JsonArray(GovernedAction);
+        mandate["exclusions"] = new JsonArray();
+        mandate["promptVersion"] = LayerVersion.ToString();
+        mandate["promptDigest"] = layer.TextDigest;
+        mandate["deadline"] = expires.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        mandate["billingReservationRef"] = request.ReservationId.ToString("D");
+        mandate["conversationOperation"] = new JsonObject
+        {
+            ["kind"] = Kind,
+            ["governedAction"] = GovernedAction,
+            ["inputSchemaDigest"] = Text(mandate, "inputSchemaDigest"),
+            ["outputSchemaDigest"] = Text(mandate, "outputSchemaDigest"),
+            ["promptPolicy"] = new JsonObject { ["ref"] = LayerName, ["version"] = LayerVersion.ToString(), ["digest"] = layer.TextDigest },
+            ["modelPolicy"] = new JsonObject
+            {
+                ["ref"] = "trial-planner-model",
+                ["version"] = "1",
+                ["digest"] = Digest("trial-planner-model@1"),
+            },
+        };
+        mandate["trialPass"] = new JsonObject
+        {
+            ["layer"] = LayerPin,
+            ["turnId"] = request.TurnId,
+            ["reservationId"] = request.ReservationId.ToString("D"),
+            ["ceilingPaise"] = request.ReservedPaise,
+            ["parentMandateId"] = request.ParentMandateId.ToString("D"),
+            ["parentMandateDigest"] = request.ParentMandateDigest,
+            ["issuedAt"] = now.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
+        };
+        mandate["mandateDigest"] = string.Empty;
+        mandate["mandateDigest"] = DigestOf(mandate);
+        return mandate;
+    }
+
+    /// <summary>The digest of a mandate with its own digest left out: sorted names, compact form, the deadline to the second, as the delivered mandates are digested.</summary>
+    public static string DigestOf(JsonObject mandate)
+    {
+        var copy = (JsonObject)mandate.DeepClone();
+        copy.Remove("mandateDigest");
+        using var document = JsonDocument.Parse(copy.ToJsonString());
+        var builder = new StringBuilder("{");
+        var separator = string.Empty;
+        foreach (var property in document.RootElement.EnumerateObject().OrderBy(value => value.Name, StringComparer.Ordinal))
+        {
+            builder.Append(separator).Append(JsonSerializer.Serialize(property.Name)).Append(':').Append(Canonical(property.Value));
+            separator = ",";
+        }
+        return Digest(builder.Append('}').ToString());
+    }
+
+    private static string Canonical(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+            return "{" + string.Join(",", element.EnumerateObject().OrderBy(value => value.Name, StringComparer.Ordinal).Select(value => JsonSerializer.Serialize(value.Name) + ":" + Canonical(value.Value))) + "}";
+        if (element.ValueKind == JsonValueKind.Array)
+            return "[" + string.Join(",", element.EnumerateArray().Select(Canonical)) + "]";
+        return element.GetRawText();
+    }
+
+    private static string Digest(string value) =>
+        $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant()}";
+
+    private static string? Text(JsonObject? node, string name) =>
+        node is not null && node[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+}
+
+/// <summary>In memory, for tests and for a host without the table: the same once-only rules.</summary>
+public sealed class InMemoryTrialModelPassStore : ITrialModelPassStore
+{
+    private readonly object _gate = new();
+    private readonly Dictionary<Guid, TrialModelPassRecord> _passes = [];
+
+    public Task<TrialModelPassRecord?> FindByTurnAsync(Guid tenantId, Guid relationshipId, string turnId, CancellationToken ct)
+    {
+        lock (_gate)
+            return Task.FromResult(_passes.Values.FirstOrDefault(pass => pass.TenantId == tenantId && pass.RelationshipId == relationshipId && pass.TurnId == turnId));
+    }
+
+    public Task<TrialModelPassRecord?> FindAsync(Guid tenantId, Guid relationshipId, Guid passId, CancellationToken ct)
+    {
+        lock (_gate)
+            return Task.FromResult(_passes.TryGetValue(passId, out var pass) && pass.TenantId == tenantId && pass.RelationshipId == relationshipId ? pass : null);
+    }
+
+    public Task<bool> TryAddAsync(TrialModelPassRecord record, CancellationToken ct)
+    {
+        lock (_gate)
+        {
+            if (_passes.Values.Any(pass => pass.RelationshipId == record.RelationshipId && pass.TurnId == record.TurnId) || _passes.ContainsKey(record.PassId))
+                return Task.FromResult(false);
+            _passes[record.PassId] = record;
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<bool> TryConsumeAsync(Guid tenantId, Guid relationshipId, Guid passId, DateTimeOffset now, CancellationToken ct)
+    {
+        lock (_gate)
+        {
+            if (!_passes.TryGetValue(passId, out var pass) || pass.TenantId != tenantId || pass.RelationshipId != relationshipId || pass.State != TrialModelPassRecord.Minted || pass.ExpiresAt <= now)
+                return Task.FromResult(false);
+            _passes[passId] = pass with { State = TrialModelPassRecord.Consumed };
+            return Task.FromResult(true);
+        }
+    }
+}

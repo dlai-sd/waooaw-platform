@@ -20,8 +20,10 @@ MAXIMUM_SIGNALS: Final = 40
 MAXIMUM_OBSERVED_INPUTS: Final = 20
 MAXIMUM_EDIT_CHARACTERS: Final = 600
 GOAL_STATE_KEYS: Final = frozenset(
-    {"schemaVersion", "goals", "baselines", "awaiting", "profile", "reframed", "saidOnce", "learned", "calibrationLog", "previewDrafts"}
+    {"schemaVersion", "goals", "baselines", "awaiting", "profile", "reframed", "saidOnce", "learned", "calibrationLog", "previewDrafts", "corrections"}
 )
+MAXIMUM_CORRECTIONS: Final = 12
+CORRECTION_KEYS: Final = frozenset({"correctionId", "goalId", "assumptionId", "pieceId", "text", "evidenceRef"})
 AWAITING: Final = frozenset({"NONE", "CONFIRMATION", "CHANGE", "PROFILE_AGREEMENT"})
 PROFILE_STATES: Final = frozenset({"NOT_OFFERED", "OFFERED", "RUN"})
 _PACKAGE_CODE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
@@ -50,6 +52,21 @@ def _within(state: dict[str, Any], name: str, kind: type, maximum: int) -> bool:
     return name not in state or (isinstance(state[name], kind) and len(state[name]) <= maximum)
 
 
+def _correction_is_valid(correction: Any) -> bool:
+    """One owner correction as the agent writes it: the owner's own words with the assumption they correct and their evidence reference."""
+    return (
+        isinstance(correction, dict)
+        and set(correction) <= CORRECTION_KEYS
+        and {"correctionId", "goalId", "assumptionId", "text", "evidenceRef"} <= set(correction)
+        and _text(correction["correctionId"], 32)
+        and _text(correction["goalId"], 32)
+        and _text(correction["assumptionId"], 32)
+        and _text(correction.get("pieceId"), 32, nullable=True)
+        and _text(correction["text"], 200)
+        and _text(correction["evidenceRef"], 64)
+    )
+
+
 def goal_state_is_valid(state: Any) -> bool:
     """The agent's goal state: a closed set of keys, each collection bounded, the whole bounded in size."""
     return (
@@ -63,6 +80,8 @@ def goal_state_is_valid(state: Any) -> bool:
         and _within(state, "saidOnce", list, 24)
         and _within(state, "learned", list, 12)
         and _within(state, "calibrationLog", list, 100)
+        and _within(state, "corrections", list, MAXIMUM_CORRECTIONS)
+        and all(_correction_is_valid(correction) for correction in state.get("corrections", ()))
         and state.get("awaiting", "NONE") in AWAITING
         and state.get("profile", "NOT_OFFERED") in PROFILE_STATES
     )

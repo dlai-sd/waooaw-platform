@@ -708,10 +708,10 @@ def test_without_a_model_a_timeout_or_a_refusal_the_planner_still_ends_its_turn_
 
 def test_the_observation_handler_is_assembled_inside_the_builder_and_exposed_for_the_service() -> None:
     runtime = (ROOT / "src/professional-runtime/trial_planner_runtime.py").read_text(encoding="utf-8")
-    assert "_trial_observation_handler(facts, environ, environment, switches)" in runtime and "observation_handler=observation_handler" in runtime
+    assert "_trial_observation_handler(facts, environ, environment, switches, routes)" in runtime and "observation_handler=observation_handler" in runtime
     main = (ROOT / "src/professional-runtime/main.py").read_text(encoding="utf-8")
     assert 'application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)' in main
-    assert "llm_tool_handler stays unset on purpose" in main
+    assert "llm_tool_handler stays unset on purpose" in main and "TRIAL_MODEL_PASS_ENABLED" in main
 
 
 def test_the_three_switches_reach_the_services_through_the_deployment_inputs_and_the_module_with_every_default_off() -> None:
@@ -721,6 +721,7 @@ def test_the_three_switches_reach_the_services_through_the_deployment_inputs_and
         ("trial_planner_enabled", "TrialPlanner__Enabled", "TRIAL_PLANNER_ENABLED"),
         ("trial_spend_enabled", "TrialSpend__Enabled", "TRIAL_SPEND_ENABLED"),
         ("trial_observation_enabled", "TrialObservation__Enabled", "TRIAL_OBSERVATION_ENABLED"),
+        ("trial_model_pass_enabled", "TrialModelPass__Enabled", "TRIAL_MODEL_PASS_ENABLED"),
     ):
         assert f"{name}" in module and f"{name}" in inputs
         assert re.search(rf"{name}\s*=\s*optional\(bool, false\)", module)

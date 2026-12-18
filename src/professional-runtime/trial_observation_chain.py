@@ -27,14 +27,23 @@ from typing import Any
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
-from observation.adapters import SiteAuditAdapter, SourceAdapter, guard
+from observation.adapters import (
+    GoogleConnectedAdapter,
+    PlacesAdapter,
+    SiteAuditAdapter,
+    SourceAdapter,
+    YouTubePublicAdapter,
+    guard,
+)
 from observation.cache import HIT, MISS, RETENTION_EXPIRED, CacheEntry, Lookup
-from observation.facts import ObservationRequest
+from observation.facts import AdapterResult, Fact, ObservationRequest
 from observation.fetch_client import FetchWorkerClient
 from observation.registry import ObservationSourceRegistry
 from runtime_switches import switch_is_on
 from tool_handlers import ToolContext
 from tool_handlers.observation import ObservationToolHandler
+from trial_observation_routes import BpObservationRoutes
+from trial_read_safety import HostGuard, PacedFetchPort, ReadLimits, SourceBudget
 
 SOURCES_PATH = Path(__file__).resolve().parent / "observation" / "trial-observation-sources.v1.json"
 CACHE_PREFIX = "obscache:"
@@ -62,6 +71,7 @@ class DataRegistryRows:
         self._rows = {str(source): dict(row) for source, row in sources.items()}
         reads = document.get("maxReadsPerDay", DEFAULT_READS_PER_DAY)
         self.max_reads_per_day = reads if isinstance(reads, int) and not isinstance(reads, bool) and reads >= 0 else 0
+        self.limits = ReadLimits.from_document(document)
 
     @classmethod
     def load(cls, path: Path = SOURCES_PATH) -> DataRegistryRows:
@@ -72,20 +82,17 @@ class DataRegistryRows:
 
 
 class StateReadBudget:
-    """ReadBudget: reads per relationship per day, counted in the planner state. The read's cost is reserved separately by the spend port."""
+    """ReadBudget: reads per relationship per day, in total and by source, counted in the planner state. The read's cost is reserved separately by
+    the spend port."""
 
-    def __init__(self, facts: Any, per_day: int, clock: Callable[[], datetime] | None = None) -> None:
-        self._facts, self._per_day = facts, per_day
-        self._clock = clock or (lambda: datetime.now(timezone.utc))
+    def __init__(
+        self, facts: Any, per_day: int, clock: Callable[[], datetime] | None = None, per_source: Mapping[str, int] | None = None
+    ) -> None:
+        limits = ReadLimits(per_relationship_per_day=per_day, per_source_per_day=dict(per_source or {}))
+        self._budget = SourceBudget(facts, limits, clock or (lambda: datetime.now(timezone.utc)))
 
     def reserve(self, context: ToolContext, source: str) -> bool:
-        key = READS_PREFIX + self._clock().astimezone(timezone.utc).date().isoformat()
-        used = self._facts.get(context.relationship_id, key)
-        used = used if isinstance(used, int) and not isinstance(used, bool) else 0
-        if used >= self._per_day:
-            return False
-        self._facts.put(context.relationship_id, key, used + 1)
-        return True
+        return self._budget.reserve(context.relationship_id, source)
 
 
 class StateObservationCache:
@@ -148,6 +155,21 @@ class BoundFetchPort:
         return self._client.audit(url, self._tenant, self._relationship)
 
 
+class TrialSiteAuditAdapter(SiteAuditAdapter):
+    """The delivered site audit plus one derived fact: `website_found` is true when the page answered with a success status, so an owner who gave
+    only a website still gets a first hello from something observed. It is derived from the audit's own `http_status`, never assumed; a page that
+    did not answer, or a read that returned nothing, adds nothing."""
+
+    def read(self, request: ObservationRequest) -> AdapterResult:
+        result = super().read(request)
+        status = next((fact.value for fact in result.facts if fact.key == "http_status"), None)
+        found = isinstance(status, int) and not isinstance(status, bool) and 200 <= status < 300
+        if found and not any(fact.key == "website_found" for fact in result.facts):
+            url = str(request.target.get("url", ""))
+            result.facts.append(Fact("website_found", True, f"site:{url}#http_status"))
+        return result
+
+
 class TrialDirectGateway:
     """GatewayPort for a trial: only `observe.read`, only through a source adapter, and a source with no adapter is simply unavailable."""
 
@@ -170,7 +192,13 @@ class TrialDirectGateway:
             target_class=args.get("targetClass"),
         )
         result = guard(adapter, request)
-        return {"status": result.status, "facts": result.facts, "limitations": result.limitations, "reads": result.reads}
+        return {
+            "status": result.status,
+            "facts": result.facts,
+            "limitations": result.limitations,
+            "reads": result.reads,
+            "reason": result.reason,
+        }
 
 
 def fetch_client(environ: Mapping[str, str], environment: str) -> FetchWorkerClient | None:
@@ -195,25 +223,47 @@ def build_observation_handler(
     own_targets: Callable[[str], Sequence[Mapping[str, Any]]],
     rows: DataRegistryRows | None = None,
     client: FetchWorkerClient | None = None,
+    routes: BpObservationRoutes | None = None,
+    host_guard: HostGuard | None = None,
 ) -> ObservationToolHandler | None:
-    """The delivered handler with the trial's rows, budget, cache and gateway, or None when the fetch worker is not configured: with nothing
-    to read through, the planner has no eyes and says so by refusing every read."""
+    """The delivered handler with the trial's rows, budget, cache and gateway, or None when there is nothing to read through: neither the fetch
+    worker (public pages) nor the Business Platform observation route (the owner's Google page, a public place, a public channel) is configured.
+
+    Every public host is read through one gate shared by all relationships (a minimum delay and a token bucket), and a source with no way to be
+    read is unavailable and says so."""
     from trial_observation import ConfirmedTargetPolicy, SourceRuleCache
 
     worker = client if client is not None else fetch_client(environ, environment)
-    if worker is None:
+    if worker is None and routes is None:
         return None
     data = rows or DataRegistryRows.load()
+    gate = host_guard or HostGuard(ReadLimits(
+        per_relationship_per_day=data.max_reads_per_day,
+        per_source_per_day=data.limits.per_source_per_day,
+        min_delay_seconds=data.limits.min_delay_seconds,
+        max_pace_wait_seconds=data.limits.max_pace_wait_seconds,
+        bucket_capacity=data.limits.bucket_capacity,
+        bucket_refill_per_minute=data.limits.bucket_refill_per_minute,
+    ))
 
     def adapter_for(source: str, context: ToolContext) -> SourceAdapter | None:
-        if source == "site.audit":
-            return SiteAuditAdapter(BoundFetchPort(worker, context.tenant_ref, context.relationship_id))
+        if source == "site.audit" and worker is not None:
+            return TrialSiteAuditAdapter(PacedFetchPort(BoundFetchPort(worker, context.tenant_ref, context.relationship_id), gate))
+        if routes is None:
+            return None
+        bound = routes.bound(context.relationship_id)
+        if source == "google.connected":
+            return GoogleConnectedAdapter(bound)
+        if source == "google.place_public":
+            return PlacesAdapter(bound)
+        if source == "youtube.public":
+            return YouTubePublicAdapter(bound)
         return None
 
     return ObservationToolHandler(
         ObservationSourceRegistry(data, lambda unit: switch_is_on(switches, "trial_observation_enabled", environ), fetch_worker_qualified=False),
         ConfirmedTargetPolicy(book, own_targets),
-        StateReadBudget(facts, data.max_reads_per_day),
+        StateReadBudget(facts, data.max_reads_per_day, per_source=data.limits.per_source_per_day),
         SourceRuleCache(StateObservationCache(facts), rules),
         TrialDirectGateway(adapter_for),
     )
@@ -225,6 +275,7 @@ __all__ = [
     "StateObservationCache",
     "StateReadBudget",
     "TrialDirectGateway",
+    "TrialSiteAuditAdapter",
     "TrialObservationRowsInvalid",
     "build_observation_handler",
     "fetch_client",

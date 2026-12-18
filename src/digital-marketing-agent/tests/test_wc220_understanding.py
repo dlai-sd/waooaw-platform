@@ -583,3 +583,79 @@ def test_t9_13_a_second_agent_pack_is_declared_and_read_with_no_change_to_shared
     assert [piece["pieceId"] for piece in declaration["data"]["pieces"]] == ["price", "service"]
     assert "layout" not in declaration["data"]["pieces"][0]
     validate_puzzle_declaration(declaration)
+
+
+# ---- the owner's Google page: a piece that can be connected, and the offer to connect (WC220-R067) ----
+
+KEY = ("CUSTOMER_PROFILING", "INDUCTION_TURN")
+
+
+def _google_fact(key: str, value: Any, source: str = "google.connected", ref: str = "google:connected:rel#") -> dict[str, Any]:
+    return {"key": key, "value": value, "source": source, "observedAt": "2026-12-18T03:40:00Z", "evidenceRef": ref + key}
+
+
+@pytest.mark.parametrize("domain", ["general_local_business", "dental_clinic", "beauty_artist", "restaurant"])
+def test_the_google_piece_of_every_pack_says_it_connects_via_google(domain: str) -> None:
+    pack = load_induction_pack(domain)
+    google = next(piece for piece in pack["induction"]["pieces"] if piece["pieceId"] == "google")
+    assert google["connectsVia"] == "google" and [piece["pieceId"] for piece in pack["induction"]["pieces"] if piece.get("connectsVia")] == ["google"]
+    declared = build_puzzle_declaration(pack, None, None, "OPEN")["data"]["pieces"]
+    assert [piece["pieceId"] for piece in declared if piece.get("connectsVia")] == ["google"]
+
+
+def test_a_connected_google_page_makes_the_piece_seen_with_its_connected_facts_and_never_confirmed() -> None:
+    facts = [_google_fact("location_count", 1), _google_fact("hours_present", True), _google_fact("rating", 4.6)]
+    out = induction_turn({**TRIAL_TURN, "planner": {"enabled": True, "observedFacts": facts}})
+    google = next(piece for piece in out["outputs"][0]["data"]["pieces"] if piece["pieceId"] == "google")
+
+    assert (google["state"], google["basis"], google["sourceLine"], google["connectsVia"]) == ("SEEN", "OBSERVED", "Our Google page, connected", "google")
+    assert google["value"] == "location_count: 1; hours_present: true" and google["evidenceRef"] == "google:connected:rel#location_count"
+    assert "4.6" not in json.dumps(out["outputs"]) and out["pieceStates"]["google"]["state"] == "WAIT"
+    validate_puzzle_declaration(out["outputs"][0])
+    assert list(Draft202012Validator(SCHEMA).iter_errors(out["outputs"][0])) == []
+
+
+def test_a_google_page_the_owner_told_us_about_or_a_public_read_is_left_as_it_is() -> None:
+    pack = load_induction_pack("dental_clinic")
+    states = initial_piece_states(pack)
+    states["google"] = {**states["google"], "state": "TOLD", "value": "Our Google page is Smile Care", "basis": "STATED", "evidenceRef": "turn_t1:0", "sourceKey": "STATED"}
+    connected = {"google": ("location_count: 1", "google:connected:rel#location_count")}
+    declared = build_puzzle_declaration(pack, states, None, "OPEN", connected=connected)["data"]["pieces"]
+    assert next(piece for piece in declared if piece["pieceId"] == "google")["state"] == "TOLD"
+    public = [_google_fact("rating", 4.6, source="google.place_public"), _google_fact("hours_present", True, source="google.place_public")]
+    out = induction_turn({**TRIAL_TURN, "planner": {"enabled": True, "observedFacts": public}})
+    assert next(piece for piece in out["outputs"][0]["data"]["pieces"] if piece["pieceId"] == "google")["state"] != "SEEN"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Please connect Google for us",
+        "can you link my Google page?",
+        "Connect our google business profile",
+        "गूगल जोड़ दो",
+        "हमारा गूगल पेज जोड़ें",
+        "आमचा गूगल पेज जोडा",
+    ],
+)
+def test_an_owner_asking_to_connect_google_gets_the_offer_in_the_turn_output_and_the_guard_accepts_it(message: str) -> None:
+    out = induction_turn({**TRIAL_TURN, "customerText": message})
+    assert out["offerConnection"] == "google"
+    envelope = SimpleNamespace(schema_version=TOOL_LOOP_VERSION, correlation_id="c1", skill_id="CUSTOMER_PROFILING")
+    OutputGuard(load_default_registry())(envelope, to_v1_1_output(KEY, out))
+
+
+@pytest.mark.parametrize("message", ["", "We open at nine", "Connect me with Instagram", "my google reviews are good", "Do not connect Google", "गूगल नहीं जोड़ना", "आत्ता गूगल नको जोडू"])
+def test_other_words_never_offer_the_connection(message: str) -> None:
+    assert "offerConnection" not in induction_turn({**TRIAL_TURN, "customerText": message})
+
+
+def test_the_offer_key_is_a_structured_key_in_both_services_and_only_google_passes_the_guard() -> None:
+    from digital_marketing.owner_message import STRUCTURED_KEYS
+
+    assert "offerConnection" in STRUCTURED_KEYS
+    assert "offerConnection" in (ROOT / "src/professional-runtime/tool_loop.py").read_text(encoding="utf-8").split("STRUCTURED_OUTPUT_KEYS", 1)[1].split("\n", 1)[0]
+    out = induction_turn({**TRIAL_TURN, "customerText": "connect Google"})
+    envelope = SimpleNamespace(schema_version=TOOL_LOOP_VERSION, correlation_id="c1", skill_id="CUSTOMER_PROFILING")
+    with pytest.raises(AdapterContractError):
+        OutputGuard(load_default_registry())(envelope, to_v1_1_output(KEY, {**out, "offerConnection": "facebook"}))

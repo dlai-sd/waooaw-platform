@@ -37,6 +37,7 @@ import {
   currentPointTarget,
   publishConversationActivity,
   publishOutputDeclared,
+  publishOwnerMessage,
   setPointTarget,
   subscribeTurnRequest,
 } from '@/lib/conversation-events';
@@ -515,6 +516,7 @@ export function ConversationExperience({
         setQueued(undefined);
         setDraft('');
         publishConversationActivity('sent');
+        publishOwnerMessage(contribution.text);
         setAnnouncement('Message accepted. Professional processing is pending.');
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : 'The send outcome is unknown.';

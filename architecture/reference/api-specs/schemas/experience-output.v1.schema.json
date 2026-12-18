@@ -557,6 +557,7 @@
               "basis": {"enum": ["STATED", "INFERRED", "OBSERVED", null]},
               "evidenceRef": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1, "maxLength": 64}]},
               "sourceLine": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PlainText"}]},
+              "connectsVia": {"description": "The way the owner can connect this piece (for example google), so a client can show it as connected and read-only when the outputs answer's sources say so.", "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
               "layout": {
                 "description": "A hint from the agent pack; a piece without one is packed into free cells.",
                 "type": "object",

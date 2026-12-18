@@ -211,3 +211,12 @@ output "acceptance_key_vault_id" {
 output "acceptance_key_vault_uri" {
   value = module.foundation.acceptance_key_vault_uri
 }
+
+# Null while the page-reading worker switch is off (it is not set here until the Founder authorises the spend); the Demo workload reads them with try().
+output "fetch_environment_id" {
+  value = module.foundation.fetch_environment_id
+}
+
+output "fetch_environment_default_domain" {
+  value = module.foundation.fetch_environment_default_domain
+}

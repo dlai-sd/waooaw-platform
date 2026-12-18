@@ -10,8 +10,8 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "35ae2b1ec71cd57c",
-   "lines": 93,
+   "sha": "044a4ef33981c38f",
+   "lines": 103,
    "symbols": [
     "class FetchRequest:25",
     "def create_app:34",
@@ -45,24 +45,25 @@
   },
   {
    "path": "src/safe-fetch-worker/safe_fetch.py",
-   "sha": "11276d16bd3a4eaa",
-   "lines": 353,
+   "sha": "ae02662ec81322fb",
+   "lines": 389,
    "symbols": [
-    "class RefusedError:49",
-    "def is_public:58",
-    "def validate_url:84",
-    "class Resolver:101",
-    "class Response:106",
-    "class Transport:114",
-    "class SystemResolver:118",
-    "class _PinnedConnection:132",
-    "class PinnedTransport:143",
-    "class AuditFacts:169",
-    "class _Extractor:174",
-    "def _is_whatsapp_link:214",
-    "def facts_from_html:220",
-    "class SafeFetcher:242",
-    "def url_digest:351"
+    "class RefusedError:53",
+    "def is_public:62",
+    "def validate_url:88",
+    "class Resolver:105",
+    "class Response:110",
+    "class Transport:118",
+    "class SystemResolver:122",
+    "class _PinnedConnection:136",
+    "class PinnedTransport:147",
+    "class AuditFacts:173",
+    "class _Extractor:178",
+    "def _is_whatsapp_link:218",
+    "def facts_from_html:224",
+    "class HostBucket:246",
+    "class SafeFetcher:272",
+    "def url_digest:387"
    ]
   },
   {
@@ -95,6 +96,21 @@
     "def test_a_refusal_is_a_closed_reason_and_the_log_holds_no_url_path:296",
     "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:304",
     "def test_a_whatsapp_link_is_judged_by_its_host_not_by_a_substring:314"
+   ]
+  },
+  {
+   "path": "tests/safe-fetch-worker/test_wc220_host_pacing.py",
+   "sha": "a25835735ed371fe",
+   "lines": 91,
+   "symbols": [
+    "class Clock:21",
+    "class Resolver:33",
+    "class Transport:38",
+    "def test_the_bucket_is_per_host_refills_with_time_and_is_never_unbounded:49",
+    "def test_a_zero_capacity_bucket_refuses_every_read:60",
+    "def test_every_relationship_shares_the_fetchers_bucket_and_an_empty_bucket_fetches_nothing:64",
+    "def test_the_minimum_delay_between_reads_of_one_host_is_configurable:77",
+    "def test_the_default_bucket_leaves_room_for_an_ordinary_audit:86"
    ]
   },
   {

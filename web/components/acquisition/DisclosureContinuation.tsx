@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BillingProfileForm } from '@/components/billing/BillingProfileForm';
 import { AcquisitionContinuation, type AcquisitionContinuationProps } from './AcquisitionContinuation';
+import { TrialStartWithNotice } from './TrialStartWithNotice';
 
 type AcquisitionIntent = 'trial' | 'hire';
 
@@ -27,6 +28,7 @@ export function DisclosureContinuation({
   activeTrial = false,
   trialAvailable,
   trialDurationDays,
+  locale,
 }: {
   disclosureRevision: string;
   initialIntent?: AcquisitionIntent;
@@ -44,6 +46,8 @@ export function DisclosureContinuation({
   activeTrial?: boolean;
   trialAvailable: boolean;
   trialDurationDays?: number;
+  // The owner's language, for the public-observation notice shown before a trial starts.
+  locale?: string;
 }) {
   const [accepted, setAccepted] = useState(false);
   const [couponCode, setCouponCode] = useState('');
@@ -137,7 +141,14 @@ export function DisclosureContinuation({
     }
   }
 
-  if (continuation) return <AcquisitionContinuation {...continuation} />;
+  // WC220-R008: a trial shows the public-observation notice before it starts; a hire has none.
+  if (continuation) {
+    return continuation.intent === 'trial' ? (
+      <TrialStartWithNotice {...continuation} locale={locale} />
+    ) : (
+      <AcquisitionContinuation {...continuation} />
+    );
+  }
   // An offer without an experience declaration cannot be assured to the customer, so neither Trial nor Hire is offered.
   if (notOpenYet) {
     return (

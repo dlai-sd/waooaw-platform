@@ -229,11 +229,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         environment=os.getenv("WAOOAW_ENVIRONMENT", ""),
         observation_handler=getattr(application.state, "observation_tool_handler", None),
         llm_handler=getattr(application.state, "llm_tool_handler", None),
+        air_gateway=getattr(application.state, "employment_air_gateway", None),
     )
     # The handler the hook assembled for trial reads (None without a configured fetch worker); exposed so the same chain is the one that is tested.
     application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)
-    # llm_tool_handler stays unset on purpose: AI Runtime accepts a generation only with a Business Platform-signed skill-completion mandate, which
-    # a trial turn does not carry, so the planner chooses with its code scorer until that mandate exists. Nothing waits on a model (R016).
+    # llm_tool_handler stays unset on purpose: AI Runtime accepts a generation only under a Business Platform-issued mandate. With TRIAL_MODEL_PASS_ENABLED
+    # exactly "true" (and the planner on) the hook builds its own handler over the employment gateway and asks Business Platform for a one-turn trial pass
+    # bound to the planner's reservation; with the switch off, or no pass, the planner chooses with its code scorer. Nothing waits on a model (R016).
     application.state.media_tool_handlers = build_media_tool_handlers(
         os.environ, switches, air_base_url=air_base_url, service_secret=air_secret
     )
@@ -670,6 +672,7 @@ def canonical_openapi() -> dict[str, Any]:
                         },
                         "pieceStates": {"$ref": "#/components/schemas/PieceStatesV1"},
                         "goalState": {"$ref": "#/components/schemas/GoalStateV1"},
+                        "offerConnection": {"type": "string", "enum": ["google"], "description": "WC-220 amendment A4. The owner's words asked to connect Google: the client may show the connection card. Offered only; nothing is connected by it"},
                     },
                 },
                 "GoalStateV1": {
@@ -686,6 +689,23 @@ def canonical_openapi() -> dict[str, Any]:
                         "saidOnce": {"type": "array", "maxItems": 24, "items": {"type": "string", "maxLength": 96}},
                         "learned": {"type": "array", "maxItems": 12, "items": {"type": "object"}},
                         "calibrationLog": {"type": "array", "maxItems": 100, "items": {"type": "object"}},
+                        "corrections": {
+                            "type": "array",
+                            "maxItems": 12,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "required": ["correctionId", "goalId", "assumptionId", "text", "evidenceRef"],
+                                "properties": {
+                                    "correctionId": {"type": "string", "minLength": 1, "maxLength": 32},
+                                    "goalId": {"type": "string", "minLength": 1, "maxLength": 32},
+                                    "assumptionId": {"type": "string", "minLength": 1, "maxLength": 32},
+                                    "pieceId": {"type": ["string", "null"], "minLength": 1, "maxLength": 32},
+                                    "text": {"type": "string", "minLength": 1, "maxLength": 200},
+                                    "evidenceRef": {"type": "string", "minLength": 1, "maxLength": 64},
+                                },
+                            },
+                        },
                         "previewDrafts": {"type": "object", "maxProperties": 3, "additionalProperties": {"type": "string", "maxLength": 600}},
                     },
                 },

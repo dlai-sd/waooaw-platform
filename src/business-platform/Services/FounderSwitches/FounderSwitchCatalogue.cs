@@ -252,6 +252,15 @@ public static class FounderSwitchCatalogue
                 live: true
             ),
             Flag(
+                TrialPlannerSwitches.ModelPass,
+                "The trial planner may think with the model inside the trial's own allowance, through a one-turn pass that carries the paise already reserved as its ceiling (never on its own: the planner switch, the spend reservation and the pass checks still apply)",
+                Safety,
+                BpPr,
+                [TrialPlannerSwitches.ModelPassKey],
+                [After(TrialPlannerSwitches.Planner, "The trial planner is on.")],
+                live: true
+            ),
+            Flag(
                 TrialEndHireSwitches.EndHire,
                 "The end of a trial: days left, the story, the hire on the payment confirmation time, the goal confirmed after payment and the retention",
                 Skills,

@@ -182,6 +182,10 @@
 .nt-pfs.seen i { background: var(--color-puzzle-seen); }
 .nt-pfs.told i { background: var(--color-puzzle-told); }
 .nt-pfs.wt { display: none; }
+.nt-pfc { margin-top: 2px; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--color-puzzle-ink); }
+.nt-pfc::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--color-puzzle-found); flex: none; }
+.nt-pfs.wt + .nt-pfc { margin-top: auto; }
+.nt-pc.conn .nt-pcp { fill: color-mix(in srgb, var(--h) var(--puzzle-mix-ok), var(--color-puzzle-board)); }
 .nt-star { font-style: normal; color: var(--color-puzzle-ask); margin-left: 4px; }
 .nt-capline { margin: .5rem 0 0; padding: .625rem .875rem; border-radius: 1rem; font-size: .8125rem; background: color-mix(in srgb, var(--color-puzzle-ink) 6%, var(--color-puzzle-board)); }
 .nt-capline ul { margin: .25rem 0 0; padding-left: 1.125rem; }

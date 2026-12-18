@@ -7,6 +7,7 @@ import { CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { PublicNoticePayload } from '@/lib/public-notice';
 
 export type AcquisitionContinuationProps = {
   professionalType: string;
@@ -20,6 +21,8 @@ export type AcquisitionContinuationProps = {
   packageCode?: string;
   quoteVersion?: string;
   fromTrialId?: string;
+  // The public-observation notice the owner agreed to at the start of a trial (WC220-R008); absent when the owner chose "Not yet".
+  publicNotice?: PublicNoticePayload;
 };
 
 // A trial start the daily ceiling or the pause is holding back (WC220-R048); the words are the Business Platform's.

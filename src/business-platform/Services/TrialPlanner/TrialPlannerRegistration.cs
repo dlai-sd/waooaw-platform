@@ -2,6 +2,7 @@
 // Constitutional basis: C-001, C-059, C-101
 
 using Waooaw.BusinessPlatform.Services.Observation;
+using Waooaw.BusinessPlatform.Services.TrialPass;
 
 namespace Waooaw.BusinessPlatform.Services.TrialPlanner;
 
@@ -23,6 +24,8 @@ public static class TrialPlannerRegistration
             provider.GetRequiredService<IKillSwitchStore>()
         ));
         services.AddScoped(provider => new TrialPlannerFactWriter(provider.GetRequiredService<ITrialPlannerStore>()));
+        // The planner's own reads (Google page, public place, public channel) and the trial model pass share the same switches.
+        services.AddTrialModelPass(configuration);
         return services;
     }
 }

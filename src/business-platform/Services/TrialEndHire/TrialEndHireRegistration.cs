@@ -31,7 +31,8 @@ public static class TrialEndHireRegistration
             connection,
             provider.GetRequiredService<Waooaw.BusinessPlatform.Services.Context.PostgresMemoryRetention>()
         ));
-        services.TryAddSingleton<IMonthlyContributionSource, UnreadableContributionSource>();
+        services.TryAddSingleton<IMonthlyContributionSource, BillingMonthlyContributionSource>();
+        services.TryAddSingleton<ITrialCostReportReader, HttpTrialCostReportReader>();
         services.TryAddSingleton<IDomainTagResolver, AgentTypeDomainTagResolver>();
         services.TryAddScoped<ITrialBindingLookup, EfTrialBindingLookup>();
         services.TryAddScoped<IHirePaymentReferenceLookup, EfHirePaymentReferenceLookup>();
@@ -49,6 +50,7 @@ public static class TrialEndHireRegistration
         services.AddScoped<TrialAdmissionGate>();
         services.AddScoped<TrialQueueService>();
         services.AddScoped<TrialEconomicsService>();
+        services.AddScoped<TrialCostReportService>();
         services.AddHostedService<TrialRetentionHostedService>();
         services.AddHostedService<TrialQueueHostedService>();
         return services;

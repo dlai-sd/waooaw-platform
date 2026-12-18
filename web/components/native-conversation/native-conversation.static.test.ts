@@ -25,6 +25,16 @@ const newFiles = [
   join(root, 'app/(founder)/founder/trials/founder-trials.css'),
   join(root, 'components/founder/TrialEconomicsBoard.tsx'),
   join(root, 'lib/api/founder-trials.ts'),
+  // Wave 8A: the public-observation notice, the registration reasons, the Google invitation and the read status.
+  join(root, 'app/native-notice.css'),
+  join(root, 'components/acquisition/PublicNoticeStep.tsx'),
+  join(root, 'components/acquisition/TrialStartWithNotice.tsx'),
+  join(root, 'lib/public-notice.ts'),
+  join(root, 'lib/sha256.ts'),
+  join(root, 'lib/registration-why-copy.ts'),
+  join(root, 'lib/registration-site.ts'),
+  join(root, 'lib/api/acquisition-notice.ts'),
+  join(root, 'app/api/provider-connections/google/callback/route.ts'),
 ];
 
 describe('WC220-R063 no colour literal in the new surface', () => {
@@ -105,5 +115,122 @@ describe('WC220 D14: goals are judged in words, with no range, likelihood figure
     expect(css).toMatch(/\.nt-canvas \.nt-gpt\s*\{[^}]*min-height: 44px/);
     expect(css).toMatch(/\.nt-canvas \.nt-gpt:focus-visible\s*\{[^}]*outline: 3px solid var\(--color-focus\)/);
     expect(css).not.toMatch(/\.nt-(?:gpt|gq|fit)[^{]*\{[^}]*(?:transition|animation)/);
+  });
+});
+
+describe('WC220-R067 the notice, the Google invitation and the read status: tokens, targets, focus, motion and the output-window rule', () => {
+  const trialCss = readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8');
+  const noticeCss = readFileSync(join(root, 'app/native-notice.css'), 'utf8');
+  const strip = (file: string) => readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
+
+  it('keeps every rule of the invitation inside the canvas, so the reduced-motion rules cover it, and writes no motion of its own', () => {
+    const rules = trialCss.split('\n').filter((line) => /^\s*\.nt-canvas \.nt-(?:invite|see|src)/.test(line));
+    expect(rules.length).toBeGreaterThan(10);
+    for (const rule of rules) expect(rule).not.toMatch(/transition|animation|@keyframes/);
+    expect(noticeCss).not.toMatch(/@keyframes|animation\s*:|transition\s*:/);
+  });
+
+  it('gives each pressable of the invitation and the notice a 44px target and the shared focus ring', () => {
+    expect(trialCss).toMatch(/\.nt-canvas \.nt-invite-go, \.nt-canvas \.nt-invite-skip, \.nt-canvas \.nt-invite-link\s*\{[^}]*min-height: 44px/);
+    expect(trialCss).toMatch(/\.nt-canvas \.nt-invite-go:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+    expect(noticeCss).toMatch(/\.nt-notice-later\s*\{[^}]*min-height: 44px/);
+    expect(noticeCss).toMatch(/\.nt-notice-site input\s*\{[^}]*min-height: 48px/);
+    expect(noticeCss).toMatch(/\.nt-notice-later:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+  });
+
+  it('colours the notice with delivered tokens only, so it holds in light and in dark', () => {
+    expect(noticeCss).toMatch(/var\(--color-text\)/);
+    expect(noticeCss).toMatch(/var\(--color-surface\)/);
+    expect(noticeCss.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+  });
+
+  it('keeps the invitation out of the output window and the sources free of any action', () => {
+    const workspace = strip('components/native-conversation/NativeWorkspace.tsx');
+    expect(workspace.indexOf('<GoogleInvitation')).toBeGreaterThan(-1);
+    expect(workspace.indexOf('<GoogleInvitation')).toBeLessThan(workspace.indexOf('role="tablist"'));
+    expect(workspace.indexOf('<SourcesStrip')).toBeLessThan(workspace.indexOf('role="tabpanel"'));
+    const sources = strip('components/native-conversation/SourcesStrip.tsx');
+    expect(sources).not.toMatch(/<button|<a\b|<Link|onClick|<input/);
+  });
+
+  it('uses the delivered connect flow and builds no second OAuth flow', () => {
+    for (const file of ['lib/native-conversation/google-connection.ts', 'components/native-conversation/GoogleInvitation.tsx', 'components/native-conversation/useGoogleConnection.ts']) {
+      const text = strip(file);
+      expect(text).not.toMatch(/accounts\.google\.com|oauth2|client_id|redirect_uri|window\.open|location\.href\s*=/i);
+    }
+    expect(strip('lib/native-conversation/google-connection.ts')).toMatch(/connectionCall/);
+    expect(strip('lib/native-conversation/google-connection.ts')).toMatch(/navigateTo/);
+  });
+
+  it('names no domain in the shared source code: the labels come from the declaration', () => {
+    for (const file of ['lib/native-conversation/sources.ts', 'components/native-conversation/SourcesStrip.tsx'])
+      expect(strip(file)).not.toMatch(/clinic|patient|dental|doctor|restaurant|salon|lawyer|court/i);
+  });
+
+  it('never writes the second person in the notice, the registration reasons or the invitation', () => {
+    for (const file of ['lib/public-notice.ts', 'lib/registration-why-copy.ts', 'lib/native-conversation/connection-copy.ts']) {
+      const text = strip(file).replace(/'[^']*[\u0900-\u097F][^']*'/g, '');
+      expect(text).not.toMatch(/\byou(?:r|rs|rself)?\b/i);
+    }
+  });
+});
+
+describe('WC220-R067 connect by asking, the connected piece and our website at sign-up', () => {
+  const read = (file: string) => readFileSync(join(root, file), 'utf8');
+  const strip = (file: string) => read(file).replace(/\/\/.*$/gm, '');
+  const added = ['lib/native-conversation/connection-offer.ts', 'lib/native-conversation/connected-pieces.ts', 'lib/registration-site.ts'];
+
+  it('opens every new file with its traceability lines and writes no colour', () => {
+    for (const file of added) {
+      const head = read(file).split('\n').slice(0, 3).join('\n');
+      expect(head).toMatch(/^\/\/ Implements: architecture\/reference\/components\/ai-native-trial-.*\(WC220-R0\d\d.*\)/);
+      expect(head).toContain('// Constitutional basis: C-001, C-059, C-101');
+      expect(strip(file)).not.toMatch(/#[0-9a-fA-F]{3,8}\b(?![-\w])|\b(?:rgba?|hsla?)\(/);
+    }
+    expect(newFiles.some((file) => file.endsWith('registration-site.ts'))).toBe(true);
+  });
+
+  it('never writes the second person in the new words, and names no domain or piece in the shared code', () => {
+    for (const file of added) {
+      expect(strip(file).replace(/'[^']*[\u0900-\u097F][^']*'/g, '')).not.toMatch(/\byou(?:r|rs|rself)?\b/i);
+      expect(strip(file)).not.toMatch(/clinic|patient|dental|doctor|restaurant|salon|lawyer|court/i);
+    }
+    expect(strip('lib/native-conversation/connected-pieces.ts')).not.toMatch(/pieceId\s*===|piece\.label|categoryId\s*===/);
+  });
+
+  it('keeps the connected piece line a plain status: tokens only, nothing pressable and no motion of its own', () => {
+    const css = read('app/(application)/native-conversation.css');
+    const rules = css.split('\n').filter((line) => /\.nt-pfc|\.nt-pc\.conn/.test(line));
+    expect(rules.length).toBeGreaterThanOrEqual(3);
+    for (const rule of rules) {
+      expect(rule).not.toMatch(/transition|animation|cursor:\s*pointer/);
+      expect(rule).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+    }
+    expect(css).toMatch(/\.nt-pfc\s*\{[^}]*color: var\(--color-puzzle-ink\)/);
+    expect(strip('components/native-conversation/PuzzleSvg.tsx')).toMatch(/<span className="nt-pfc">\{copy\.pieceConnected\}<\/span>/);
+  });
+
+  it('gives the website field of the sign-up form a 48px target and the shared focus ring, and colours its note with tokens', () => {
+    const globals = read('app/globals.css');
+    expect(globals).toMatch(/\.identity-form input\s*\{[^}]*min-height: 48px/);
+    expect(globals).toMatch(/\.identity-form input:focus-visible\s*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+    expect(read('app/native-notice.css')).toMatch(/\.identity-form \.nt-field-optional\s*\{[^}]*color: var\(--color-text-muted\)/);
+  });
+
+  it('keeps the website out of the identity registration: it is only in the browser session', () => {
+    expect(strip('app/api/identity/registration/route.ts')).not.toMatch(/website/i);
+    expect(strip('components/auth/RegistrationFlow.tsx')).not.toMatch(/\.\.\.draft[\s\S]{0,80}website/);
+    expect(strip('lib/registration-site.ts')).not.toMatch(/fetch\(|localStorage|document\.cookie/);
+  });
+
+  it('only shows the card on a request and never connects by itself', () => {
+    expect(strip('lib/native-conversation/connection-offer.ts')).not.toMatch(/startGoogleConnect|navigateTo|authorizationUrl|fetch\(/);
+    const hook = strip('components/native-conversation/useGoogleConnection.ts');
+    const listener = hook.match(/subscribeOwnerMessage\(\(text\) => \{[^}]*\}\)/)?.[0] ?? '';
+    expect(listener).toMatch(/requestConnectionOffer\('GOOGLE'\)/);
+    expect(listener).not.toMatch(/startGoogleConnect|connect\(/);
+    const offerOnce = hook.match(/const offerOnce = useCallback\([\s\S]*?\}, \[\]\);/)?.[0] ?? '';
+    expect(offerOnce).toMatch(/requestConnectionOffer\('GOOGLE'\)/);
+    expect(offerOnce).not.toMatch(/startGoogleConnect|connect\(/);
   });
 });

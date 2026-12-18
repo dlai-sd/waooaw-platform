@@ -16,9 +16,9 @@ from datetime import datetime
 from typing import Any, Literal, Protocol, runtime_checkable
 
 SourceRule = Literal["STORE", "DERIVE_ONLY", "LIVE_ONLY"]
-Refusal = Literal["HOSTILE", "NO_NOTICE", "BLOCKED"]
+Refusal = Literal["HOSTILE", "NO_NOTICE", "BLOCKED", "CONNECTION_ABSENT"]
 SOURCE_RULES: tuple[str, ...] = ("STORE", "DERIVE_ONLY", "LIVE_ONLY")
-REFUSALS: tuple[str, ...] = ("HOSTILE", "NO_NOTICE", "BLOCKED")
+REFUSALS: tuple[str, ...] = ("HOSTILE", "NO_NOTICE", "BLOCKED", "CONNECTION_ABSENT")
 
 
 @dataclass(frozen=True)
@@ -35,10 +35,18 @@ class ObservedFact:
 
 @dataclass(frozen=True)
 class ObservationResult:
-    """What a read returned: facts with source, date and source rule, or a refusal and no facts."""
+    """What a read returned: facts with source, date and source rule, or a refusal and no facts.
+
+    `reason` is the closed word for a read that did not happen (BLOCKED_BY_SITE, ROBOTS, TIMEOUT, WORKER_DOWN, HOST_BUSY, NOT_BUILT); the planner
+    says "I could not read it" and never invents a fact. `reads` is how many live reads were really made (a cached or refused read made none),
+    and `latency_ms` how long the read took: the spend port settles on what was measured (WC220-R068)."""
 
     facts: tuple[ObservedFact, ...] = ()
     refused: Refusal | None = None
+    reason: str | None = None
+    reads: int = 1
+    latency_ms: int = 0
+    from_cache: bool = False
 
 
 @runtime_checkable

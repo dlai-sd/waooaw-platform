@@ -409,6 +409,8 @@ public sealed class WorkspaceOutputsTests
         );
         Assert.Equal("LOCKED", body.GetProperty("tabs").GetProperty("operations").GetString());
         Assert.True(body.TryGetProperty("asOf", out _));
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("sources").ValueKind);
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("offerConnection").ValueKind);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
     }
 

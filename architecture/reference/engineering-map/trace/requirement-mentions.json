@@ -1241,6 +1241,7 @@
    "src/business-platform/Services/Google/GoogleContracts.cs",
    "src/business-platform/Services/Google/GoogleOAuth.cs",
    "src/business-platform/Services/Google/GoogleOptions.cs",
+   "src/business-platform/Services/Google/GoogleProviderConnections.cs",
    "src/business-platform/Services/Google/Wc217BRegistration.cs",
    "tests/business-platform.Tests/Google/GoogleConnectionTests.cs",
    "tests/business-platform.Tests/Google/GoogleFakes.cs"
@@ -1265,6 +1266,7 @@
    "src/business-platform/Services/Google/GoogleContracts.cs",
    "src/business-platform/Services/Google/GoogleOAuth.cs",
    "src/business-platform/Services/Google/GoogleOptions.cs",
+   "src/business-platform/Services/Google/GoogleProviderConnections.cs",
    "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
   ],
   "WC217-R031": [

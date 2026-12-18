@@ -342,18 +342,18 @@
   },
   {
    "path": "src/billing-engine/markup/package_models.py",
-   "sha": "2dbd1172fca6f3de",
-   "lines": 119,
+   "sha": "84f09568220b5792",
+   "lines": 123,
    "symbols": [
     "class CamelModel:25",
     "class Violation:29",
     "class RecipeEntry:38",
     "class PackageComponent:43",
-    "class PackageBody:54",
-    "class ComponentCost:68",
-    "class CostLine:75",
-    "class PackageProjection:90",
-    "class PackageEvaluation:112"
+    "class PackageBody:56",
+    "class ComponentCost:72",
+    "class CostLine:79",
+    "class PackageProjection:94",
+    "class PackageEvaluation:116"
    ]
   },
   {
@@ -1511,6 +1511,19 @@
    ]
   },
   {
+   "path": "src/billing-engine/trial/measured_costs.py",
+   "sha": "39b1d5593cf32e52",
+   "lines": 168,
+   "symbols": [
+    "def nearest_rank:41",
+    "def rounded_mean:47",
+    "def component_summary:52",
+    "def proposed_tranche_shares:81",
+    "def build_report:97",
+    "class TrialMeasuredCosts:139"
+   ]
+  },
+  {
    "path": "src/billing-engine/trial/models.py",
    "sha": "b63f535a1164464a",
    "lines": 44,
@@ -1521,28 +1534,38 @@
    ]
   },
   {
-   "path": "src/billing-engine/trial/router.py",
-   "sha": "b5839a998dfd18de",
-   "lines": 279,
+   "path": "src/billing-engine/trial/package_economics.py",
+   "sha": "3d2962f8486648e3",
+   "lines": 58,
    "symbols": [
-    "def _get_settings:28",
-    "def _get_trial_service:32",
-    "def _require_ops_auth:40",
-    "class TrialStartRequest:52",
-    "class TrialStartResponse:63",
-    "class TrialConvertRequest:71",
-    "class TrialConvertResponse:79",
-    "class TrialExpireRequest:92",
-    "class TrialExpireResponse:96",
-    "def start_trial:106",
-    "def get_trial_status:129",
-    "def convert_trial:163",
-    "def get_hire_readiness:205",
-    "def get_hire_start:216",
-    "def get_hire_modes:236",
-    "def get_trial_ceiling:248",
-    "def get_trial_acquisition_cost:260",
-    "def expire_trial:273"
+    "def package_economics:24"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/router.py",
+   "sha": "4f996274db43f08a",
+   "lines": 307,
+   "symbols": [
+    "def _get_settings:31",
+    "def _get_trial_service:35",
+    "def _require_ops_auth:43",
+    "class TrialStartRequest:55",
+    "class TrialStartResponse:66",
+    "class TrialConvertRequest:74",
+    "class TrialConvertResponse:82",
+    "class TrialExpireRequest:95",
+    "class TrialExpireResponse:99",
+    "def start_trial:109",
+    "def get_trial_status:132",
+    "def convert_trial:166",
+    "def get_hire_readiness:208",
+    "def get_hire_start:219",
+    "def get_hire_modes:239",
+    "def get_trial_ceiling:251",
+    "def get_trial_acquisition_cost:263",
+    "def get_trial_cost_report:276",
+    "def get_package_economics:292",
+    "def expire_trial:301"
    ]
   },
   {
@@ -3634,6 +3657,33 @@
     "def test_t1_07_the_india_day_starts_at_half_past_six_in_the_evening_utc:492",
     "def test_t1_07_a_start_is_admitted_only_when_not_paused_and_one_first_slice_fits:499",
     "def test_t1_07_spend_yesterday_is_ignored_and_unspent_first_slices_of_todays_starts_are_held_back:506"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc220_measured_costs.py",
+   "sha": "7b003f9957571c04",
+   "lines": 306,
+   "symbols": [
+    "def test_nearest_rank_and_the_rounded_mean_are_whole_paise:71",
+    "def test_below_the_minimum_sample_a_component_reads_too_few_and_proposes_nothing:78",
+    "def test_at_the_minimum_sample_the_figures_are_read_and_the_proposal_is_the_p90:86",
+    "def test_tranche_shares_are_whole_numbers_that_sum_to_the_whole:94",
+    "def test_the_report_is_labelled_a_proposal_and_never_proposes_shares_from_a_thin_sample:100",
+    "def _grant:117",
+    "def _call:126",
+    "def _measured_trial:134",
+    "def test_r068_the_measured_amount_is_stored_on_the_settled_reservation_and_the_report_reads_it:147",
+    "def test_r068_a_window_reads_only_the_calls_settled_in_it:174",
+    "def test_r068_the_report_route_answers_the_proposal_and_refuses_a_bad_window:187",
+    "def _costed:205",
+    "def _context:213",
+    "def test_r068_the_delivery_cost_is_part_of_the_package_body_and_is_optional:219",
+    "def test_r068_a_negative_or_non_numeric_delivery_cost_is_refused:230",
+    "def test_r068_entering_the_cost_goes_through_the_founder_path_and_is_audited:236",
+    "def pricing:260",
+    "def test_r068_the_economics_read_gives_the_price_and_the_entered_cost_or_null:266",
+    "def test_r068_a_package_billed_over_another_period_is_normalised_to_a_month:283",
+    "def test_r068_the_sql_file_is_idempotent_update_class_and_adds_no_default_or_column:299"
    ]
   },
   {

@@ -277,6 +277,8 @@ class OutputGuard:
         proposals = [proposal for proposal in output.get("proposals", []) if isinstance(proposal, dict)]
         if output.get("sideEffects") or any(proposal.get("sideEffects") for proposal in proposals):
             raise AdapterContractError("ADAPTER_PROPOSAL_HAS_SIDE_EFFECT", envelope.correlation_id)
+        if "offerConnection" in output and output["offerConnection"] != "google":
+            raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id)
         if any(name in output for name in ("outputs", "understanding", "pieceStates", "goalState", "calibration")):
             # The one place declared labels and the customer's own words may travel: only the closed shapes pass.
             try:

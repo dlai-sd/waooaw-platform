@@ -27,6 +27,9 @@ TOTAL_SECONDS = 10.0
 RESOLVE_SECONDS = 2.0
 MAX_FACTS = 200
 HOST_INTERVAL_SECONDS = 1.0
+HOST_BUCKET_CAPACITY = 20
+HOST_BUCKET_REFILL_PER_MINUTE = 60.0
+MAXIMUM_HOSTS_TRACKED = 5000
 USER_AGENT = "WAOOAW-SiteAudit/1.0 (+https://waooaw.com/bot; bot@waooaw.com)"
 ALLOWED_TYPES = ("text/html", "text/plain", "application/xml", "text/xml")
 REFUSALS = frozenset(
@@ -40,6 +43,7 @@ REFUSALS = frozenset(
         "tls_failed",
         "target_invalid",
         "hostile_page",
+        "host_rate_limited",
     }
 )
 _NUMERIC_HOST = re.compile(r"^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$", re.IGNORECASE)
@@ -239,6 +243,32 @@ def facts_from_html(html: str, status: int, elapsed_ms: int, size: int) -> list[
     return [{"key": key, "value": value} for key, value in raw.items()][:MAX_FACTS]
 
 
+class HostBucket:
+    """One token bucket per host for everything that reaches the worker, whichever relationship asked: one noisy agent cannot get the shared
+    WAOOAW reader identity blocked by a site. An empty bucket is a plain refusal (`host_rate_limited`) and nothing is fetched."""
+
+    def __init__(
+        self,
+        capacity: int = HOST_BUCKET_CAPACITY,
+        refill_per_minute: float = HOST_BUCKET_REFILL_PER_MINUTE,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._capacity, self._rate, self._clock = max(0, capacity), max(0.0, refill_per_minute) / 60.0, clock
+        self._buckets: dict[str, tuple[float, float]] = {}
+
+    def take(self, host: str) -> bool:
+        now = self._clock()
+        if host not in self._buckets and len(self._buckets) >= MAXIMUM_HOSTS_TRACKED:
+            return False
+        tokens, stamp = self._buckets.get(host, (float(self._capacity), now))
+        tokens = min(float(self._capacity), tokens + max(0.0, now - stamp) * self._rate)
+        if tokens < 1.0:
+            self._buckets[host] = (tokens, now)
+            return False
+        self._buckets[host] = (tokens - 1.0, now)
+        return True
+
+
 class SafeFetcher:
     def __init__(
         self,
@@ -250,9 +280,13 @@ class SafeFetcher:
         sleep: Callable[[float], None] = time.sleep,
         max_bytes: int = MAX_BYTES,
         hostile_screen: bool = False,
+        host_interval: float = HOST_INTERVAL_SECONDS,
+        bucket: HostBucket | None = None,
     ) -> None:
         self._resolver = resolver or SystemResolver()
         self._hostile_screen = hostile_screen
+        self._host_interval = max(0.0, host_interval)
+        self._bucket = bucket if bucket is not None else HostBucket(clock=clock)
         self._transport = transport or PinnedTransport()
         self._blocked = tuple(name.lower() for name in blocked_hosts)
         self._clock = clock
@@ -262,10 +296,10 @@ class SafeFetcher:
         self._robots: dict[str, urllib.robotparser.RobotFileParser] = {}
 
     def _pace(self, host: str) -> None:
-        """At most one request per host per second."""
+        """At most one request per host per interval (one second unless configured)."""
         last = self._last_by_host.get(host)
-        if last is not None and self._clock() - last < HOST_INTERVAL_SECONDS:
-            self._sleep(HOST_INTERVAL_SECONDS - (self._clock() - last))
+        if last is not None and self._clock() - last < self._host_interval:
+            self._sleep(self._host_interval - (self._clock() - last))
         self._last_by_host[host] = self._clock()
 
     def _hop(self, url: str, deadline: float) -> Response:
@@ -281,6 +315,8 @@ class SafeFetcher:
             raise RefusedError("too_slow")
         if not self._allowed_by_robots(host, path, addresses[0], deadline):
             raise RefusedError("robots_disallowed")
+        if not self._bucket.take(host):
+            raise RefusedError("host_rate_limited")
         self._pace(host)
         response = self._transport.get(
             addresses[0],

@@ -5,6 +5,7 @@
 // declarations. A new language is one more block; Hindi and Marathi await review by a speaker (open item OI-9.1).
 
 import type { SupportedLocale } from '@/lib/preferences';
+import { type ConnectionCopy, connectionCopy } from './connection-copy';
 import { type TrialCopy, trialCopy } from './trial-copy';
 
 const en = {
@@ -133,7 +134,7 @@ const en = {
 };
 
 export type BaseCopy = typeof en;
-export type NativeCopy = BaseCopy & TrialCopy;
+export type NativeCopy = BaseCopy & TrialCopy & ConnectionCopy;
 
 const hi: BaseCopy = {
   ...en,
@@ -387,7 +388,7 @@ const catalogues: Partial<Record<SupportedLocale, BaseCopy>> = { en, hi, mr };
 
 export function nativeCopy(locale: string | undefined): NativeCopy {
   const language = (locale ?? 'en').slice(0, 2).toLowerCase() as SupportedLocale;
-  return { ...(catalogues[language] ?? en), ...trialCopy(locale) };
+  return { ...(catalogues[language] ?? en), ...trialCopy(locale), ...connectionCopy(locale) };
 }
 
 export function fillCopy(template: string, values: Record<string, string | number>): string {

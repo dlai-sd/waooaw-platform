@@ -179,6 +179,11 @@ def declared_goal_state(turn: dict[str, Any]) -> dict[str, Any] | None:
     return state if state is not None and goal_state_is_valid(state) else None
 
 
+def declared_offer_connection(turn: dict[str, Any]) -> str | None:
+    """`"google"` when the agent offers the connection card this turn, else None; any other value is dropped, never forwarded."""
+    return "google" if turn.get("offerConnection") == "google" else None
+
+
 def understanding_counts(turn: dict[str, Any]) -> dict[str, int] | None:
     """Counts only of the agent's optional `understanding` result: never a quote, a value or a piece text."""
     understanding = turn.get("understanding")

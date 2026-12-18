@@ -25,10 +25,12 @@ from trial_induction import (
     AdapterTrialInductionClient,
     TrialInductionError,
     declared_goal_state,
+    declared_offer_connection,
     declared_outputs,
     render_reply,
     workload_uri_from_credentials,
 )
+from goal_state import GOAL_STATE_KEYS
 
 WORKLOAD_URI = os.environ.get("PR_WORKLOAD_URI", "spiffe://demo.waooaw.internal/workload/professional-runtime")
 TRIAL_SKILLS = ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"]
@@ -290,6 +292,30 @@ def test_the_goal_state_is_forwarded_only_when_it_is_the_bounded_shape() -> None
         assert declared_goal_state({"goalState": bad}) is None
     oversized = {"previewDrafts": {"pv_1": "x" * 200000}}
     assert declared_goal_state({"goalState": oversized}) is None
+
+
+def test_the_goal_state_keeps_owner_corrections_as_a_bounded_closed_list() -> None:
+    correction = {"correctionId": "co_0123456789", "goalId": "g_enquiries", "assumptionId": "as_enquiries_package", "pieceId": None, "text": "We are moving to the Runner package.", "evidenceRef": "trn_1:as_enquiries_package"}
+
+    assert declared_goal_state({"goalState": {"corrections": [correction]}}) == {"corrections": [correction]}
+    assert declared_goal_state({"goalState": {"corrections": [{**correction, "pieceId": "fee"}]}}) is not None
+    assert "corrections" in GOAL_STATE_KEYS
+    for bad in (
+        [correction] * 13,
+        [{**correction, "extra": 1}],
+        [{key: value for key, value in correction.items() if key != "text"}],
+        [{**correction, "text": "x" * 201}],
+        [{**correction, "evidenceRef": ""}],
+        ["a correction"],
+        "none",
+    ):
+        assert declared_goal_state({"goalState": {"corrections": bad}}) is None
+
+
+def test_an_offer_to_connect_google_is_forwarded_only_as_the_one_closed_word() -> None:
+    assert declared_offer_connection({"offerConnection": "google"}) == "google"
+    for other in ({}, {"offerConnection": "facebook"}, {"offerConnection": None}, {"offerConnection": ["google"]}):
+        assert declared_offer_connection(other) is None
 
 
 @pytest.mark.parametrize(

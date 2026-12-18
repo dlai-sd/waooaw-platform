@@ -26,6 +26,10 @@ import {
   parseOutputsResponse,
 } from '@/lib/native-conversation/outputs';
 import { findCarrying, goalsAreConfirmed, plainFallback, readGoals, readProfile } from '@/lib/native-conversation/panels';
+import { invitationView } from '@/lib/native-conversation/google-connection';
+import { celebrationDue, connectablePieceNotConnected, connectedPieceIds, rememberCelebrated, wasCelebrated, wasConnecting } from '@/lib/native-conversation/connected-pieces';
+import { offerTurnKey, readOfferConnection } from '@/lib/native-conversation/connection-offer';
+import { readSources, type SourceStatus } from '@/lib/native-conversation/sources';
 import type { CardPackage } from '@/lib/native-conversation/packages';
 import {
   type HireDefaults,
@@ -41,11 +45,14 @@ import { readPlan, readPreview, undrawnFallbacks } from '@/lib/native-conversati
 import { type OutputDeclaration, type PuzzlePiece, readPuzzle } from '@/lib/puzzle/declaration';
 import { ConfirmPlanTurn } from './ConfirmPlanTurn';
 import { GoalsPanel } from './GoalsPanel';
+import { GoogleInvitation } from './GoogleInvitation';
 import { PlanPanel } from './PlanPanel';
 import { PreviewPanel } from './PreviewPanel';
 import { type LiveUpdate, PuzzleBoard } from './PuzzleBoard';
 import { ProfilePanel } from './ProfilePanel';
+import { SourcesStrip } from './SourcesStrip';
 import { TrialEndPanel } from './TrialEndPanel';
+import { useGoogleConnection } from './useGoogleConnection';
 
 type Props = {
   relationshipId: string;
@@ -100,6 +107,10 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   const [outputs, setOutputs] = useState<OutputDeclaration[]>(initial.outputs);
   const [tabs, setTabs] = useState(initial.tabs);
   const [facts, setFacts] = useState<NativeTrialFacts>(trial);
+  // What the agent has read, source by source, when the server says; undefined shows nothing.
+  const [sources, setSources] = useState<SourceStatus[] | undefined>(initial.sources);
+  const google = useGoogleConnection(!hired);
+  const offerConnection = google.offerOnce;
   const [active, setActive] = useState<TabId>('induct');
   const [pointed, setPointed] = useState<OutputPoint | null>(() => currentPointTarget());
   const [thinking, setThinking] = useState(false);
@@ -107,6 +118,9 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   const outputsRef = useRef(outputs);
   outputsRef.current = outputs;
   const sequence = useRef(0);
+  const eventOffers = useRef(0);
+  const sawNotConnected = useRef(false);
+  const celebrated = useRef(false);
   const refreshTimer = useRef<number | undefined>(undefined);
   const thinkingTimer = useRef<number | undefined>(undefined);
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({ induct: null, goals: null, operations: null });
@@ -129,6 +143,9 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       const parsed = parseOutputsResponse(outputsAnswer);
       if (parsed) {
         setTabs(parsed.tabs);
+        if (parsed.sources) setSources(parsed.sources);
+        // The server heard the owner ask to connect: the card shows once for that turn and connects nothing.
+        if (parsed.offerConnection && parsed.offerTurn) offerConnection(parsed.offerTurn);
         setOutputs((current) => parsed.outputs.reduce((all, next) => mergeDeclaration(all, next), current));
       }
       if (hired) {
@@ -140,12 +157,16 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         setFacts((current) => ({ ...current, status: readTrialStatus(status) ?? current.status, story: readTrialStory(story) ?? current.story }));
       }
     }, REFRESH_DELAY_MS);
-  }, [relationshipId, hired]);
+  }, [relationshipId, hired, offerConnection]);
 
   useEffect(
     () =>
       subscribeOutputDeclared((payload) => {
         const declaration = declarationFrom(payload);
+        if (readOfferConnection(payload)) {
+          eventOffers.current += 1;
+          offerConnection(offerTurnKey(payload, declaration?.outputId ?? `event-${eventOffers.current}`));
+        }
         if (!declaration) return;
         const before = findByKind(outputsRef.current, declaration.componentKind);
         if (before && before.outputId > declaration.outputId) return;
@@ -164,7 +185,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         }
         refresh();
       }),
-    [refresh]
+    [refresh, offerConnection]
   );
 
   useEffect(
@@ -218,6 +239,40 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   const previewDeclaration = outputs.find((output) => readPreview(output));
   const preview = readPreview(previewDeclaration);
   const hiredNow = hired || facts.status?.status === 'CONVERTED';
+  // The invitation to connect our Google page shows in full in the first hello and the goals tab; elsewhere it is one quiet line.
+  const place = active === 'goals' ? 'goals' : active === 'induct' && puzzle?.phase === 'COVER' ? 'hello' : 'elsewhere';
+  const inviteView = hiredNow
+    ? 'none'
+    : invitationView({ state: google.state, dismissed: google.dismissed, asked: google.asked, place });
+  const shownSources = sources?.length ? sources : puzzleDeclaration ? readSources(puzzleDeclaration.data.sources) : [];
+  // A piece whose declaration says it connects via a source shows "Connected, read-only" once that source is connected; the first time
+  // that turns true in a session the piece snaps in with the celebration (reduced motion: the status line only).
+  const connectedIds = puzzle ? connectedPieceIds(puzzle.pieces, shownSources, google.state.link === 'connected') : [];
+  const connectedKey = connectedIds.join('|');
+  const notConnectedYet = puzzle ? connectablePieceNotConnected(puzzle.pieces, shownSources, google.state.link) : false;
+  const puzzlePhase = puzzle?.phase;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the facts above are read by their keys
+  useEffect(() => {
+    if (puzzlePhase === undefined || puzzlePhase === 'COVER' || active !== 'induct') return;
+    if (notConnectedYet) sawNotConnected.current = true;
+    if (!connectedKey) return;
+    const due = celebrationDue({
+      connectedNow: true,
+      sawNotConnected: sawNotConnected.current,
+      connecting: wasConnecting(),
+      celebrated: celebrated.current || wasCelebrated(),
+    });
+    if (!due) return;
+    celebrated.current = true;
+    rememberCelebrated();
+    sequence.current += 1;
+    setLive({
+      seq: sequence.current,
+      recent: { landed: [], found: [], completed: [] },
+      becameDone: false,
+      connected: connectedKey.split('|'),
+    });
+  }, [connectedKey, notConnectedYet, puzzlePhase, active]);
   // Goals are confirmed when the server's tab says so, or the GOALS declaration is at stage CONFIRMED, or the plan was confirmed.
   const goalsConfirmed = tabs.goals.state === 'CONFIRMED' || goalsAreConfirmed(goals) || facts.hirePlan?.confirmed === true;
   const inductApproved = tabs.induct.state === 'APPROVED';
@@ -347,6 +402,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
     return (
       <PuzzleBoard
         approvalReady={approvalReady}
+        connectedIds={new Set(connectedIds)}
         copy={copy}
         data={puzzle}
         live={live}
@@ -377,6 +433,9 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         hired={hiredNow}
         locale={locale}
       />
+
+      <GoogleInvitation connection={google} copy={copy} view={inviteView} />
+      <SourcesStrip copy={copy} googleConnected={google.state.link === 'connected' && !hiredNow} locale={locale} sources={shownSources} />
 
       <div aria-label={copy.tabsLabel} className="nt-tabs" role="tablist">
         {TABS.map((id, index) => {

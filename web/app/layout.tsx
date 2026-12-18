@@ -21,6 +21,7 @@ import { AuthSessionProvider } from '@/components/auth/AuthSessionProvider';
 import { directionForLocale, resolveLocale, resolveTheme } from '@/lib/preferences';
 import { homeDescription, homeTitle, shareImage, verificationMetadata } from '@/lib/public-seo';
 import './globals.css';
+import './native-notice.css';
 
 // Implements: architecture/reference/ux/hybrid-application-shell.md §Server and Client Rendering Rules
 // Constitutional basis: C-042 (Vocabulary Mandate), C-059 (Implementation Traceability)

@@ -39,7 +39,8 @@
       "INFERRED": {"en": "My guess, please correct me"},
       "OBSERVED": {"en": "A public page, seen today"},
       "MATCHED": {"en": "Matches what is public"},
-      "CONFLICT": {"en": "Does not match what is public"}
+      "CONFLICT": {"en": "Does not match what is public"},
+      "CONNECTED": {"en": "Our Google page, connected"}
     },
     "categories": [
       {"categoryId": "BUSINESS", "labelKey": "puzzle.cat.business", "label": {"en": "Our business"}, "optional": false, "hueIndex": 1},
@@ -63,7 +64,7 @@
       {"pieceId": "ig", "categoryId": "ONLINE", "label": {"en": "Instagram"}, "needed": true, "optional": false, "weight": 1, "layout": {"col": 0, "row": 2, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": "handle", "claimCheck": false, "requirementRef": "DMA-IND-010"},
       {"pieceId": "fb", "categoryId": "ONLINE", "label": {"en": "Facebook"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 1, "row": 2, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010"},
       {"pieceId": "yt", "categoryId": "ONLINE", "label": {"en": "YouTube"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 0, "row": 3, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010"},
-      {"pieceId": "google", "categoryId": "ONLINE", "label": {"en": "Google page"}, "needed": false, "optional": false, "weight": 2, "layout": {"col": 0, "row": 4, "w": 2, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010"},
+      {"pieceId": "google", "categoryId": "ONLINE", "label": {"en": "Google page"}, "needed": false, "optional": false, "weight": 2, "layout": {"col": 0, "row": 4, "w": 2, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010", "connectsVia": "google"},
       {"pieceId": "site", "categoryId": "ONLINE", "label": {"en": "Website"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 1, "row": 3, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": "url", "claimCheck": false, "requirementRef": "DMA-IND-009"},
       {"pieceId": "wa", "categoryId": "ONLINE", "label": {"en": "WhatsApp number"}, "needed": false, "optional": true, "weight": 2, "layout": {"col": 2, "row": 3, "w": 1, "h": 2}, "ownerOnly": false, "publiclyCheckable": true, "shape": "phone", "claimCheck": false, "requirementRef": null},
       {"pieceId": "voice", "categoryId": "BRAND", "label": {"en": "How we sound"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 3, "row": 3, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": true, "requirementRef": "DMA-IND-014"},

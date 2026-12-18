@@ -1041,6 +1041,20 @@ components:
         saidOnce: { type: array, maxItems: 24, items: { type: string, maxLength: 96 } }
         learned: { type: array, maxItems: 12, items: { type: object } }
         calibrationLog: { type: array, maxItems: 100, items: { type: object } }
+        corrections:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            additionalProperties: false
+            required: [correctionId, goalId, assumptionId, text, evidenceRef]
+            properties:
+              correctionId: { type: string, minLength: 1, maxLength: 32 }
+              goalId: { type: string, minLength: 1, maxLength: 32 }
+              assumptionId: { type: string, minLength: 1, maxLength: 32 }
+              pieceId: { type: [string, "null"], minLength: 1, maxLength: 32 }
+              text: { type: string, minLength: 1, maxLength: 200 }
+              evidenceRef: { type: string, minLength: 1, maxLength: 64 }
         previewDrafts: { type: object, maxProperties: 3, additionalProperties: { type: string, maxLength: 600 } }
 
     PackageUnitsV1:
@@ -1282,6 +1296,7 @@ components:
           items: { type: object, additionalProperties: true }
         pieceStates: { $ref: "#/components/schemas/PieceStatesV1" }
         goalState: { $ref: "#/components/schemas/GoalStateV1" }
+        offerConnection: { type: string, enum: [google], description: "WC-220 amendment A4. The owner's words asked to connect Google: the client may show the connection card. Offered only; nothing is connected by it" }
 
     ProfessionalSystemResponseV1:
       type: object

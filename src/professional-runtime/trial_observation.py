@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
@@ -27,7 +28,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from observation.cache import HIT, MISS, Clock, Lookup, ObservationCachePort, CacheEntry, utc_now
-from observation.facts import BODY_KEYS
+from observation.facts import BODY_KEYS, READ_REASONS
 from tool_handlers import ToolContext, ToolOutcome
 from tool_handlers.observation import COMPETITOR_CLASS, OWN_CLASS, ObservationToolHandler
 from trial_ports import ObservationResult as PortResult
@@ -56,6 +57,11 @@ SCOPE_DENIED = "SCOPE_DENIED"
 TARGET_FORBIDDEN = "TARGET_FORBIDDEN"
 COMPETITOR_NOT_CONFIRMED = "COMPETITOR_NOT_CONFIRMED"
 HOSTILE_SOURCE_DROPPED = "HOSTILE_SOURCE_DROPPED"
+GOOGLE_CONNECTED = "google.connected"
+INSTAGRAM_CONNECTED = "instagram.connected_media"
+CONNECTION_ABSENT = "CONNECTION_ABSENT"
+NOT_BUILT = "NOT_BUILT"
+NEEDS_CONNECTION = "needs_connection"
 
 MAX_PROPOSED = 5
 MAX_NAME = 80
@@ -132,6 +138,9 @@ def apply_rule(rules: SourceRules, source: str, facts: Sequence[Mapping[str, Any
             # A place identifier is a reference, not content; a search or any other prefix names no place.
             if prefix.startswith("places:") and prefix != "places:search" and "place_id" in allowed:
                 kept.append({"key": "place_id", "value": prefix.removeprefix("places:"), "provenance": "OBSERVED", "evidence": prefix})
+            elif prefix.startswith("google:connected:") and "evidence_ref" in allowed:
+                # The owner's own page: the reference names the kind of connection read, never the relationship or any content.
+                kept.append({"key": "evidence_ref", "value": "google:connected", "provenance": "OBSERVED", "evidence": prefix})
         if "retrieved_at" in allowed:
             kept.append(
                 {"key": "retrieved_at", "value": stamp, "provenance": "OBSERVED", "evidence": prefixes[0] if prefixes else f"{source}:read"}
@@ -270,6 +279,8 @@ class CompetitorBookPort(Protocol):  # pragma: no cover
 def _target_ref(target: Mapping[str, Any]) -> str | None:
     if target.get("placeId"):
         return f"place:{target['placeId']}"
+    if target.get("channel"):
+        return f"youtube:{str(target['channel']).lower()}"
     url = str(target.get("url", ""))
     return f"url:{url.lower()}" if url.startswith("https://") else None
 
@@ -370,6 +381,9 @@ class ConfirmedTargetPolicy:
         self._own = own_targets
 
     def target_class(self, relationship_id: str, source: str, target: dict[str, Any]) -> str | None:
+        # The owner's own Google page is the owner's own presence by definition: it is read through the owner's own connection and nothing else.
+        if source == GOOGLE_CONNECTED:
+            return OWN_CLASS
         ref = _target_ref(target)
         if ref is not None and any(_target_ref(own) == ref for own in self._own(relationship_id)):
             return OWN_CLASS
@@ -416,6 +430,9 @@ class Reading:
     attribution: str | None = None
     notes: list[str] = field(default_factory=list)
     signals: list[str] = field(default_factory=list)
+    read_reason: str | None = None
+    reads: int = 0
+    latency_ms: int = 0
 
     @property
     def evidence_refs(self) -> list[str]:
@@ -492,22 +509,31 @@ class TrialObservation:
             args["window"] = {"days": window_days}
         if max_age_hours is not None:
             args["freshness"] = {"maxAgeHours": max_age_hours}
-        return self._interpret(source, self._handler.handle(context, {"args": args}))
+        started = time.monotonic()
+        reading = self._interpret(source, self._handler.handle(context, {"args": args}))
+        reading.latency_ms = int((time.monotonic() - started) * 1000)
+        return reading
 
     def observe(self, url_or_ref: str, purpose: str, *, relationship_id: str, turn_id: str) -> PortResult:
-        """The ObservationPort of trial_ports.py: NO_NOTICE before the notice, HOSTILE for a page that tries to instruct, BLOCKED for anything
-        else the gates refuse. Facts come back with source, date, evidence reference and their source rule."""
+        """The ObservationPort of trial_ports.py: NO_NOTICE before the notice, HOSTILE for a page that tries to instruct, CONNECTION_ABSENT when the
+        owner's Google is not connected (a state, not a failure), BLOCKED (with a closed reason) for anything else the gates refuse or the source
+        refuses. Facts come back with source, date, evidence reference and their source rule."""
         resolved = resolve_target(url_or_ref)
         if resolved is None:
-            return PortResult(refused="BLOCKED")
+            return PortResult(refused="BLOCKED", reads=0)
         source, target, question = resolved
+        if source == INSTAGRAM_CONNECTED:
+            # Connected-only and not built: it says so, and nothing is read or guessed.
+            return PortResult(refused="BLOCKED", reason=NOT_BUILT, reads=0)
         reading = self.read(relationship_id, source, target, question, purpose=_PURPOSES.get(purpose, "customer_profiling"))
         if reading.reason == NO_NOTICE:
-            return PortResult(refused="NO_NOTICE")
+            return PortResult(refused="NO_NOTICE", reads=0)
+        if reading.reason == NEEDS_CONNECTION:
+            return PortResult(refused="CONNECTION_ABSENT", reason=CONNECTION_ABSENT, reads=0, latency_ms=reading.latency_ms)
         if reading.status == DROPPED:
-            return PortResult(refused="HOSTILE")
+            return PortResult(refused="HOSTILE", reads=max(1, reading.reads), latency_ms=reading.latency_ms)
         if reading.status != OK:
-            return PortResult(refused="BLOCKED")
+            return PortResult(refused="BLOCKED", reason=reading.read_reason, reads=reading.reads, latency_ms=reading.latency_ms)
         rule = (reading.source_rule or LIVE_ONLY).upper()
         return PortResult(
             facts=tuple(
@@ -520,7 +546,10 @@ class TrialObservation:
                     source_rule=rule,  # type: ignore[arg-type]
                 )
                 for fact in reading.facts
-            )
+            ),
+            reads=reading.reads,
+            latency_ms=reading.latency_ms,
+            from_cache=reading.from_cache,
         )
 
     def propose_competitors(self, relationship_id: str, candidates: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -534,8 +563,10 @@ class TrialObservation:
 
     def _interpret(self, source: str, outcome: ToolOutcome) -> Reading:
         rule = self._rules.rule_for(source)
+        cost = outcome.data.get("cost") if isinstance(outcome.data.get("cost"), Mapping) else {}
+        reads = int(cost.get("reads", 0)) if isinstance(cost.get("reads", 0), int) else 0
         if any("hostile_page" in limitation for limitation in outcome.limitations):
-            return Reading(DROPPED, HOSTILE_SOURCE_DROPPED, source=source, source_rule=rule, notes=[HOSTILE_SOURCE_DROPPED])
+            return Reading(DROPPED, HOSTILE_SOURCE_DROPPED, source=source, source_rule=rule, notes=[HOSTILE_SOURCE_DROPPED], reads=1)
         if outcome.status not in ("OK", "PARTIAL"):
             return Reading(
                 REFUSED if outcome.status == "REFUSED" else FAILED,
@@ -543,6 +574,8 @@ class TrialObservation:
                 source=source,
                 source_rule=rule,
                 cost_rupees=outcome.cost_rupees,
+                read_reason=outcome.data.get("reason") if outcome.data.get("reason") in READ_REASONS else None,
+                reads=reads,
             )
         facts, signals = screen_facts(outcome.data.get("facts", []))
         observed_at = str(outcome.data.get("observedAt", self._clock().isoformat()))
@@ -575,11 +608,13 @@ class TrialObservation:
             attribution=self._rules.attribution_for(source) if live else None,
             notes=notes,
             signals=signals,
+            reads=reads,
         )
 
 
 # What a planner target reference means: an https address is a public page of the owner or a confirmed competitor, `place:<id>` is a
-# Google place, `search:<text>` a place search, `youtube:<channel>` a public channel and `instagram:connected` the owner's own connection.
+# Google place, `search:<text>` a place search, `youtube:<channel>` a public channel, `google:connected` the owner's own Google page through their
+# own connection (offered, never required) and `instagram:connected` the owner's own Instagram connection (connected-only, not built).
 _PURPOSES = {
     "customer_profiling": "customer_profiling",
     "competitive_intelligence": "competitive_intelligence",
@@ -595,7 +630,9 @@ def resolve_target(reference: str) -> tuple[str, dict[str, Any], str] | None:
     if text.startswith("https://"):
         return "site.audit", {"url": text}, "site_audit_facts"
     if text == "instagram:connected":
-        return "instagram.connected_media", {}, "posting_rhythm"
+        return INSTAGRAM_CONNECTED, {}, "posting_rhythm"
+    if text == "google:connected":
+        return GOOGLE_CONNECTED, {"connection": "own"}, "own_google_page_facts"
     kind, _, value = text.partition(":")
     if not value:
         return None

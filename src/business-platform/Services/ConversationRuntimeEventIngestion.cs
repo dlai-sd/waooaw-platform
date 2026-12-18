@@ -766,6 +766,13 @@ public sealed class ConversationRuntimeEventIngestion(
                         GoalStateJson = value.Data.TryGetProperty("goalState", out var goalState)
                             ? goalState.GetRawText()
                             : null,
+                        // Only the one closed word is kept; anything else the event carries under this name is dropped.
+                        OfferConnection =
+                            value.Data.TryGetProperty("offerConnection", out var offer)
+                            && offer.ValueKind == JsonValueKind.String
+                            && offer.GetString() == "google"
+                                ? "google"
+                                : null,
                         DeclaredAt = now,
                     }
                 );

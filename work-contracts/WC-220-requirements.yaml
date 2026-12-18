@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 5c2285850648c312883c44a9690a9bcfb0831289a291ab89955f2045315363e5
+contract_digest: baa7839ad1f21978232b1a64fa9e1902a357ed687a7f4221c08b90e082459f25
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -665,3 +665,23 @@ requirements:
   dependencies: R003, R022, R058
   completion_rule: The named tests pass at the recorded head
   residual_risk: Free sources are national or regional, not local; the pack says so and the Founder may replace a value with a sourced local one
+- requirement_id: WC220-R067
+  source: WC-220 Canonical Requirement Index, R067 (Amendment A4; D15; R015, R019, R058)
+  observable_outcome: The agent reads and searches the internet for the customer's business through the safe-fetch worker with polite pacing, caching, per-source limits and a plain could-not-read when blocked, and offers the customer's own read-only Google connection with a what-I-will-see line in the first hello and the goals tab, never requiring it, the public-only path staying complete, the notice recorded at registration before any read, and connected facts kept only as their source rule allows
+  component_owner: Platform IT Expert (INST-010), Web, Business Platform and Professional Runtime
+  evidence_class: Docker web, Business Platform and Professional Runtime tests and a journey trace
+  test_path_or_plan: Tests that sign-up sends the notice, that the Google invitation is offered and skippable and the public path completes without it, that a connected Google page fact is used live only, that a blocked page reads plainly and invents nothing, and a journey trace from sign-up to the first insight
+  initial_state: new
+  dependencies: R015, R019, R058
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The worker and the Google approval are environment steps; on Demo test accounts are used
+- requirement_id: WC220-R068
+  source: WC-220 Canonical Requirement Index, R068 (Amendment A4; D15; R018, R036, R039)
+  observable_outcome: Every planner call and observation read logs its measured paise against the reservation, a Founder-reviewed report replaces the assumed rates and cap shares with measured ones, a package delivery cost is entered by the Founder beside its price in the pricing source, and trial payback is computed from the price net of delivery cost and the measured acquisition cost with simulated hires kept apart
+  component_owner: Platform IT Expert (INST-010), Billing Engine and Business Platform
+  evidence_class: Docker billing and Business Platform tests
+  test_path_or_plan: Tests that measured paise are logged per reservation, that the report reads them, that payback is computed from price net of delivery cost and separates simulated hires, and reads not-entered when the delivery cost is absent
+  initial_state: new
+  dependencies: R018, R036, R039
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Measured values exist only after trials run; until then the assumed rates stay labelled

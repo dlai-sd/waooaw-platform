@@ -2,6 +2,8 @@
 // Constitutional basis: C-001, C-059, C-101
 
 import type { OutputDeclaration } from '@/lib/puzzle/declaration';
+import { offerTurnKey, readOfferConnection } from './connection-offer';
+import { type SourceStatus, readSources } from './sources';
 
 // GET api/v1/relationships/{relationshipId}/workspace/outputs. Every tab state and the Founder switch come from the
 // server, never from the browser (R060).
@@ -24,6 +26,11 @@ export type OutputsResponse = {
   asOf: string;
   switchOn: boolean;
   catalogue?: { componentId: string; componentKind: string }[];
+  // What the agent has read, source by source; absent when the server does not say, and then nothing is shown.
+  sources?: SourceStatus[];
+  // The server heard the owner ask to connect Google (R067): the invitation is then shown once for this turn. Absent means nothing.
+  offerConnection?: 'google';
+  offerTurn?: string;
 };
 
 // The kinds this page can draw (pack 9 section 6.7). A kind that is not named here arrives as its fallback blocks, not as an output.
@@ -69,8 +76,11 @@ export function parseOutputsResponse(json: unknown): OutputsResponse | null {
   if (!isRecord(json) || !Array.isArray(json.outputs)) return null;
   const tabs = isRecord(json.tabs) ? json.tabs : {};
   const flags = isRecord(json.flags) ? json.flags : {};
+  const declared = json.outputs.filter(isDeclaration);
+  const offerConnection = readOfferConnection(json) ?? undefined;
+  const newest = declared.reduce((latest, output) => (output.outputId > latest ? output.outputId : latest), '');
   return {
-    outputs: json.outputs.filter(isDeclaration),
+    outputs: declared,
     tabs: {
       induct: readTab(tabs.induct, true),
       goals: readTab(tabs.goals, true),
@@ -84,6 +94,8 @@ export function parseOutputsResponse(json: unknown): OutputsResponse | null {
             isRecord(item) && typeof item.componentId === 'string' && typeof item.componentKind === 'string'
         )
       : undefined,
+    sources: Array.isArray(json.sources) ? readSources(json.sources) : undefined,
+    ...(offerConnection ? { offerConnection, offerTurn: offerTurnKey(json, newest || (typeof json.asOf === 'string' ? json.asOf : 'latest')) } : {}),
   };
 }
 

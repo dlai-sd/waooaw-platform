@@ -67,6 +67,7 @@ public static class OutputDeclarationShape
         "learned",
         "calibrationLog",
         "previewDrafts",
+        "corrections",
     ];
 
     private static readonly HashSet<string> GoalAwaiting =
@@ -93,8 +94,46 @@ public static class OutputDeclarationShape
             && ArrayWithin(state, "saidOnce", 24)
             && ArrayWithin(state, "learned", 12)
             && ArrayWithin(state, "calibrationLog", 100)
+            && CorrectionsAreValid(state)
             && WordIn(state, "awaiting", GoalAwaiting)
             && WordIn(state, "profile", GoalProfile);
+    }
+
+    private static readonly HashSet<string> CorrectionKeys = ["correctionId", "goalId", "assumptionId", "pieceId", "text", "evidenceRef"];
+
+    // Each owner correction is a closed object of bounded words; the list holds at most twelve.
+    private static bool CorrectionsAreValid(JsonElement state)
+    {
+        if (!state.TryGetProperty("corrections", out var list))
+            return true;
+        if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() > 12)
+            return false;
+        foreach (var item in list.EnumerateArray())
+        {
+            if (
+                item.ValueKind != JsonValueKind.Object
+                || item.EnumerateObject().Any(property => !CorrectionKeys.Contains(property.Name))
+                || !CorrectionWord(item, "correctionId", 32, false)
+                || !CorrectionWord(item, "goalId", 32, false)
+                || !CorrectionWord(item, "assumptionId", 32, false)
+                || !CorrectionWord(item, "pieceId", 32, true)
+                || !CorrectionWord(item, "text", 200, false)
+                || !CorrectionWord(item, "evidenceRef", 64, false)
+            )
+                return false;
+        }
+        return true;
+    }
+
+    private static bool CorrectionWord(JsonElement item, string name, int maximum, bool optional)
+    {
+        if (!item.TryGetProperty(name, out var value))
+            return optional;
+        if (value.ValueKind == JsonValueKind.Null)
+            return optional;
+        return value.ValueKind == JsonValueKind.String
+            && value.GetString() is { Length: > 0 } text
+            && text.Length <= maximum;
     }
 
     private static bool ObjectWithin(JsonElement state, string name, int maximum) =>

@@ -18,6 +18,15 @@ FACT_KEY = re.compile(r"^[a-z][a-z0-9_.]{1,63}$")
 BODY_KEYS = frozenset({"body", "html", "text", "content", "page"})
 
 
+BLOCKED_BY_SITE = "BLOCKED_BY_SITE"
+ROBOTS = "ROBOTS"
+TIMEOUT = "TIMEOUT"
+WORKER_DOWN = "WORKER_DOWN"
+HOST_BUSY = "HOST_BUSY"
+# The closed reasons a read that did not happen can carry (WC220-R067); none of them ever comes with a fact.
+READ_REASONS = (BLOCKED_BY_SITE, ROBOTS, TIMEOUT, WORKER_DOWN, HOST_BUSY)
+
+
 class SourceDownError(Exception):
     """The provider could not be read. Carries only a stable reason; the handler states it as a limitation."""
 
@@ -67,6 +76,8 @@ class AdapterResult:
     facts: list[Fact] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
     reads: int = 1
+    # A closed reason for a read that did not happen (BLOCKED_BY_SITE, ROBOTS, TIMEOUT, WORKER_DOWN, HOST_BUSY), for the planner's plain "could not read".
+    reason: str | None = None
 
 
 def scalar(value: Any) -> bool:

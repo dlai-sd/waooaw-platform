@@ -82,8 +82,10 @@ public sealed class GbpExecutorContractTests
                 .Select(type => type.Name);
 
         Holders(typeof(IGoogleBusinessClient)).Should().Equal(nameof(GbpExecutor));
-        // The worker holds the read-only side only, so it can never write.
-        Holders(typeof(IGoogleBusinessReader)).Should().Equal(nameof(GbpReconciler));
+        // Only read-only holders: the reconciler and the trial reader (WC220-R067), so neither can ever write.
+        Holders(typeof(IGoogleBusinessReader))
+            .Should()
+            .BeEquivalentTo(nameof(GbpReconciler), "TrialObservationReadService");
     }
 
     [Fact]

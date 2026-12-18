@@ -8,10 +8,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.Google;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
 public sealed record YouTubePublicRequest(string? Channel);
+
+public sealed record GoogleStartRequest(string? ScopeGroup);
 
 /// <summary>
 /// A customer's provider account connections. The tenant comes from the validated membership, never from the
@@ -26,6 +29,7 @@ public sealed class ProviderConnectionsController(
     IProviderConnectionService connections,
     ISocialConnectionService social,
     IYouTubePublicReadService publicYouTube,
+    IGoogleProviderConnections google,
     ILogger<ProviderConnectionsController> logger
 ) : ControllerBase
 {
@@ -38,7 +42,16 @@ public sealed class ProviderConnectionsController(
 
     [HttpGet]
     public Task<IActionResult> ListAsync(CancellationToken ct) =>
-        RunAsync(async (tenant, _) => Ok(await connections.ListAsync(tenant, ct)));
+        RunAsync(
+            async (tenant, _) =>
+            {
+                var rows = (await connections.ListAsync(tenant, ct)).ToList();
+                // A connected Google account appears beside the others, in the same shape.
+                if (await google.SummaryAsync(tenant, ct) is { } googleRow)
+                    rows.Insert(0, googleRow);
+                return Ok(rows);
+            }
+        );
 
     [HttpPost("meta/start")]
     public Task<IActionResult> StartAsync(CancellationToken ct) =>
@@ -63,7 +76,50 @@ public sealed class ProviderConnectionsController(
 
     [HttpGet("platforms")]
     public Task<IActionResult> PlatformsAsync(CancellationToken ct) =>
-        RunAsync(async (_, _) => Ok(await social.PlatformsAsync(ct)));
+        RunAsync(
+            async (_, _) =>
+            {
+                var views = (await social.PlatformsAsync(ct)).ToList();
+                if (!views.Any(view => view.Platform == GoogleProviderConnections.Platform))
+                    views.Add(await google.PlatformAsync(ct));
+                return Ok(views);
+            }
+        );
+
+    /// <summary>The explicit owner step that opens Google's own allow screen for the read-only business profile permission (WC220-R067).</summary>
+    [HttpPost("google/start")]
+    public Task<IActionResult> StartGoogleAsync(CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                var request = await ReadOptionalBodyAsync<GoogleStartRequest>(ct);
+                return Ok(await google.StartAsync(tenant, actor, request?.ScopeGroup, ct));
+            }
+        );
+
+    [HttpPost("google/callback")]
+    public Task<IActionResult> GoogleCallbackAsync(CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                var request = await ReadBodyAsync<ProviderConnectionCallbackRequest>(ct);
+                return Ok(await google.CompleteAsync(tenant, actor, request, ct));
+            }
+        );
+
+    [HttpPost("google/{id:guid}/test")]
+    public Task<IActionResult> TestGoogleAsync(Guid id, CancellationToken ct) =>
+        RunAsync(async (tenant, actor) => Ok(await google.TestAsync(tenant, actor, id, ct)));
+
+    [HttpPost("google/{id:guid}/revoke")]
+    public Task<IActionResult> RevokeGoogleAsync(Guid id, CancellationToken ct) =>
+        RunAsync(
+            async (tenant, actor) =>
+            {
+                await google.RevokeAsync(tenant, actor, id, ct);
+                return NoContent();
+            }
+        );
 
     [HttpPost("{platform}/start")]
     public Task<IActionResult> StartPlatformAsync(string platform, CancellationToken ct) =>
@@ -157,7 +213,13 @@ public sealed class ProviderConnectionsController(
         }
     }
 
+    private async Task<T?> ReadOptionalBodyAsync<T>(CancellationToken ct)
+        where T : class => await ReadBodyAsync<T>(ct, optional: true);
+
     private async Task<T> ReadBodyAsync<T>(CancellationToken ct)
+        where T : class => (await ReadBodyAsync<T>(ct, optional: false))!;
+
+    private async Task<T?> ReadBodyAsync<T>(CancellationToken ct, bool optional)
         where T : class
     {
         using var buffer = new MemoryStream();
@@ -169,6 +231,8 @@ public sealed class ProviderConnectionsController(
             if (buffer.Length > MaximumBodyBytes)
                 throw Invalid("The request body is too large.");
         }
+        if (optional && buffer.Length == 0)
+            return null;
         try
         {
             return JsonSerializer.Deserialize<T>(buffer.ToArray(), BodyOptions)

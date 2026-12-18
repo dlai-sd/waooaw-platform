@@ -1,7 +1,18 @@
 {
   "schemaVersion": "1.0",
-  "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md section 6.6 (WC220-R019, R053). The sources a trial may read and under what policy, as data for the generic observation registry. Only the owner's own public site through the fetch worker is listed: every other source in the closed list stays refused until its row, its Business Platform route and its Founder authorisation exist. Constitutional basis: C-041, C-062, C-063, C-101.",
-  "maxReadsPerDay": 6,
+  "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md section 6.6 (WC220-R019, R053, R067). The sources a trial may read and under what policy, as data for the generic observation registry. The owner's own public site through the fetch worker, a public Google place, a public video channel and the owner's own Google page through their own connection (offered, never required) are listed; every other source in the closed list stays refused until its row, its Business Platform route and its Founder authorisation exist. The limits are data too: reads per relationship per day (in total and by source), the minimum delay between reads of one host, and one token bucket per host shared by every relationship so that one noisy agent cannot get the shared reader identity blocked. Constitutional basis: C-041, C-062, C-063, C-101.",
+  "maxReadsPerDay": 12,
+  "limits": {
+    "perSourcePerDay": {
+      "site.audit": 6,
+      "google.place_public": 4,
+      "youtube.public": 4,
+      "google.connected": 4
+    },
+    "minDelaySecondsPerHost": 1.0,
+    "maxPaceWaitSeconds": 3.0,
+    "hostBucket": { "capacity": 10, "refillPerMinute": 30 }
+  },
   "sources": {
     "site.audit": {
       "access": "public_pages",
@@ -9,6 +20,30 @@
       "cacheTtlHours": 24,
       "retentionDays": null,
       "termsChecked": false,
+      "targetClasses": ["OWN_PRESENCE"]
+    },
+    "google.place_public": {
+      "access": "platform_key",
+      "threadUnit": "observation.read.google_place",
+      "cacheTtlHours": 1,
+      "retentionDays": null,
+      "termsChecked": true,
+      "targetClasses": ["OWN_PRESENCE", "OWNER_NAMED_COMPETITOR"]
+    },
+    "youtube.public": {
+      "access": "platform_key",
+      "threadUnit": "observation.read.youtube_public",
+      "cacheTtlHours": 12,
+      "retentionDays": null,
+      "termsChecked": false,
+      "targetClasses": ["OWN_PRESENCE", "OWNER_NAMED_COMPETITOR"]
+    },
+    "google.connected": {
+      "access": "owner_connection",
+      "threadUnit": "observation.read.google_connected",
+      "cacheTtlHours": 1,
+      "retentionDays": null,
+      "termsChecked": true,
       "targetClasses": ["OWN_PRESENCE"]
     }
   }

@@ -545,6 +545,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<RelationshipEmergencyStopService>();
 builder.Services.AddScoped<RelationshipConfigurationService>();
 builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AiNativeTrial.WorkspaceOutputsService>();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AiNativeTrial.TrialSourcesReader>();
 builder.Services.AddScoped<CustomerAlertService>();
 
 // WC-171: the one alert policy. The proactive WhatsApp gate is off by default and the sender and allowance stay

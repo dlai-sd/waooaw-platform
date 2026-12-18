@@ -88,12 +88,22 @@
   "liveStrip": { "OBSERVE": "looking", "ASK": "asking", "WAIT": "waiting", "PROPOSE": "preparing", "CELEBRATE": "preparing" },
   "model": { "tier": "mid", "promptLayer": "skill_trial_planner@1", "reservePaise": 540 },
   "firstTurn": {
-    "factPriority": ["review_count", "rating", "website_found", "instagram_found"],
+    "factPriority": ["review_count", "rating", "subscriber_count", "location_count", "hours_present", "website_found", "contact_whatsapp_link", "mobile_viewport"],
     "textKeyByFact": {
       "review_count": "first.review_count",
       "rating": "first.rating",
+      "subscriber_count": "first.subscriber_count",
+      "location_count": "first.location_count",
+      "hours_present": "first.hours_present",
       "website_found": "first.website_found",
-      "instagram_found": "first.instagram_found"
+      "contact_whatsapp_link": "first.contact_whatsapp_link",
+      "mobile_viewport": "first.mobile_viewport"
+    },
+    "textKeyBySource": {
+      "google.connected": {
+        "review_count": "first.review_count_connected",
+        "rating": "first.rating_connected"
+      }
     },
     "nothingKey": "first.nothing",
     "language": "en-IN"
@@ -114,14 +124,44 @@
       "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक Google पेज पाहिला: लोक आपल्याला 5 पैकी {value} रेटिंग देतात. मी काय पाहिले ते सांगू का?"
     },
     "first.website_found": {
-      "en-IN": "I looked at our public website before saying hello and it opens and reads well. May I tell you what I noticed?",
-      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारी सार्वजनिक वेबसाइट देखी, वह खुलती है और ठीक से पढ़ी जाती है। क्या मैं बताऊँ कि मैंने क्या देखा?",
-      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक वेबसाइट पाहिली, ती उघडते आणि नीट वाचता येते. मी काय पाहिले ते सांगू का?"
+      "en-IN": "I looked at our public website before saying hello and it opens. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारी सार्वजनिक वेबसाइट देखी, वह खुलती है। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक वेबसाइट पाहिली, ती उघडते. मी काय पाहिले ते सांगू का?"
     },
-    "first.instagram_found": {
-      "en-IN": "I looked at our public Instagram page before saying hello and we are already posting there. May I tell you what I noticed?",
-      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारा सार्वजनिक Instagram पेज देखा, हम वहाँ पहले से पोस्ट करते हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
-      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक Instagram पेज पाहिला, आपण तिथे आधीच पोस्ट करता. मी काय पाहिले ते सांगू का?"
+    "first.contact_whatsapp_link": {
+      "en-IN": "I looked at our public website before saying hello and it has a WhatsApp link for our customers. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारी सार्वजनिक वेबसाइट देखी, उस पर हमारे ग्राहकों के लिए WhatsApp लिंक है। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक वेबसाइट पाहिली, तिच्यावर आपल्या ग्राहकांसाठी WhatsApp लिंक आहे. मी काय पाहिले ते सांगू का?"
+    },
+    "first.mobile_viewport": {
+      "en-IN": "I looked at our public website before saying hello and its page is set up to fit a phone screen. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारी सार्वजनिक वेबसाइट देखी, उसका पेज फ़ोन की स्क्रीन में फ़िट होने के लिए बना है। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक वेबसाइट पाहिली, तिचे पेज फोनच्या स्क्रीनवर बसेल असे केलेले आहे. मी काय पाहिले ते सांगू का?"
+    },
+    "first.review_count_connected": {
+      "en-IN": "I looked at our Google page through the connection you allowed before saying hello: we have {value} reviews so far. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने आपकी दी हुई कनेक्शन से हमारा Google पेज देखा: हमारे अब तक {value} रिव्यू हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपण दिलेल्या कनेक्शनमधून आपला Google पेज पाहिला: आपले आतापर्यंत {value} रिव्ह्यू आहेत. मी काय पाहिले ते सांगू का?"
+    },
+    "first.rating_connected": {
+      "en-IN": "I looked at our Google page through the connection you allowed before saying hello: people rate us {value} out of 5. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने आपकी दी हुई कनेक्शन से हमारा Google पेज देखा: लोग हमें 5 में से {value} रेटिंग देते हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपण दिलेल्या कनेक्शनमधून आपला Google पेज पाहिला: लोक आपल्याला 5 पैकी {value} रेटिंग देतात. मी काय पाहिले ते सांगू का?"
+    },
+    "first.subscriber_count": {
+      "en-IN": "I looked at our public YouTube channel before saying hello: we have {value} subscribers so far. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारा सार्वजनिक YouTube चैनल देखा: हमारे अब तक {value} सब्सक्राइबर हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक YouTube चॅनल पाहिला: आपले आतापर्यंत {value} सबस्क्रायबर आहेत. मी काय पाहिले ते सांगू का?"
+    },
+    "first.location_count": {
+      "en-IN": "I looked at our Google page through the connection you allowed before saying hello: it shows {value} place(s) for us. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने आपकी दी हुई कनेक्शन से हमारा Google पेज देखा: उसमें हमारी {value} जगह दिखती हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपण दिलेल्या कनेक्शनमधून आपला Google पेज पाहिला: त्यावर आपली {value} ठिकाणे दिसतात. मी काय पाहिले ते सांगू का?"
+    },
+    "first.hours_present": {
+      "en-IN": "I looked at our Google page through the connection you allowed before saying hello and it lists our opening hours. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने आपकी दी हुई कनेक्शन से हमारा Google पेज देखा, उसमें हमारे खुलने का समय लिखा है। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपण दिलेल्या कनेक्शनमधून आपला Google पेज पाहिला, त्यावर आपल्या उघडण्याच्या वेळा दिल्या आहेत. मी काय पाहिले ते सांगू का?"
     },
     "first.nothing": {
       "en-IN": "I looked for our public pages before saying hello and found nothing I can read yet. May I ask you one small thing so I can start?",
@@ -147,6 +187,16 @@
       "en-IN": "Let me look into that and come back to you.",
       "hi-IN": "मैं इसे देखकर आपके पास लौटता हूँ।",
       "mr-IN": "मी हे पाहून तुमच्याकडे परत येतो."
+    },
+    "read.could_not.line": {
+      "en-IN": "I could not read that one, so I have not guessed anything about it.",
+      "hi-IN": "मैं उसे पढ़ नहीं पाया, इसलिए मैंने उसके बारे में कोई अंदाज़ा नहीं लगाया है।",
+      "mr-IN": "मला ते वाचता आले नाही, म्हणून मी त्याबद्दल कोणताही अंदाज बांधलेला नाही."
+    },
+    "read.not_built.line": {
+      "en-IN": "I can only look at our Instagram through our own connection, and that is not ready yet.",
+      "hi-IN": "मैं हमारा Instagram सिर्फ़ हमारे अपने कनेक्शन से देख सकता हूँ, और वह अभी तैयार नहीं है।",
+      "mr-IN": "मी आपला Instagram फक्त आपल्या स्वतःच्या कनेक्शनमधून पाहू शकतो, आणि ते अजून तयार नाही."
     },
     "ask.reason.generic": {
       "en-IN": "I cannot see {label} on any public page, so I need to ask.",

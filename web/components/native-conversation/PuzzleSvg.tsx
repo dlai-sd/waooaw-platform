@@ -25,6 +25,8 @@ type Props = {
   burstCategories: ReadonlySet<string>;
   burstAll: boolean;
   interactive: boolean;
+  // Pieces whose source is connected, read-only (R067): lit, and with a plain status line.
+  connectedIds?: ReadonlySet<string>;
   onPoint?: (piece: PuzzlePiece) => void;
 };
 
@@ -127,6 +129,7 @@ export function PuzzleSvg({
   burstCategories,
   burstAll,
   interactive,
+  connectedIds,
   onPoint,
 }: Props) {
   const geometry = useMemo(
@@ -157,6 +160,7 @@ export function PuzzleSvg({
     const kind = kindOf(piece);
     const effect = fresh.get(piece.pieceId);
     const selected = selectedId === piece.pieceId;
+    const connected = connectedIds?.has(piece.pieceId) === true;
     const loose = kind === 'seen' || kind === 'told' || kind === 'chk';
     const angle = loose ? ((hashUnit(piece.pieceId) - 0.5) * 3).toFixed(2) : '0';
     const scale = loose ? 0.95 : kind === 'ask' ? 0.97 : 1;
@@ -171,11 +175,12 @@ export function PuzzleSvg({
       kind,
       foundIds.has(piece.pieceId) ? 'found' : '',
       selected ? 'sel' : '',
+      connected ? 'conn' : '',
       effect?.given ? 'fly' : effect?.snap ? 'snap' : '',
     ]
       .filter(Boolean)
       .join(' ');
-    const label = `${piece.label}: ${stateText(kind, copy) || copy.stateWait}${piece.value ? `. ${piece.value}` : ''}`;
+    const label = `${piece.label}: ${stateText(kind, copy) || copy.stateWait}${piece.value ? `. ${piece.value}` : ''}${connected ? `. ${copy.pieceConnected}` : ''}`;
     const style = {
       '--h': hue,
       '--dl': `${(effect?.delay ?? 0).toFixed(2)}s`,
@@ -227,6 +232,7 @@ export function PuzzleSvg({
               <i />
               {status}
             </span>
+            {connected ? <span className="nt-pfc">{copy.pieceConnected}</span> : null}
           </div>
         </foreignObject>
       </g>

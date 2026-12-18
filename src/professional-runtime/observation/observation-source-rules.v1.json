@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "rulesVersion": "1.0.0",
+  "rulesVersion": "1.1.0",
   "record": "architecture/reference/components/ai-native-trial-benchmark-sources-decision.md section 3 (S3) and section 5; WC220-R053, WC220-R058",
   "ruleWords": {
     "store": "the facts may be kept as content, with their source and date",
@@ -23,6 +23,13 @@
       "attribution": "Google",
       "basis": "Same Google Maps Platform terms as google.place_public",
       "verified": true
+    },
+    "google.connected": {
+      "rule": "live_only",
+      "referenceKeys": ["retrieved_at", "evidence_ref"],
+      "attribution": "Google",
+      "basis": "The owner's own Google page read through their own read-only connection (WC220-R067). Google-derived content (name, category, rating, review counts and timing, reply rate, posting cadence, call and direction counts) is read live and shown with attribution; only a retrieved-at time and an evidence reference are kept, never the content (R058: an unknown or unverified retention is live only).",
+      "verified": false
     },
     "youtube.public": {
       "rule": "derive_only",

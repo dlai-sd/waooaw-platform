@@ -215,6 +215,7 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "trial_planner_enabled": bool,
     "trial_spend_enabled": bool,
     "trial_observation_enabled": bool,
+    "trial_model_pass_enabled": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
@@ -329,6 +330,39 @@ def temporal_cloud_inputs(environment: str, configuration: Mapping[str, Any]) ->
                 "temporal_cloud stays off until the cost premise is accepted and the credentials are in the Key Vault"
             )
     return {"temporal_cloud": dict(block)}
+
+
+SAFE_FETCH_IMAGE = re.compile(r"[a-z0-9][a-z0-9./_-]{0,200}@sha256:[0-9a-f]{64}")
+SAFE_FETCH_PUBLIC_KEY = re.compile(r"-----BEGIN PUBLIC KEY-----\n[A-Za-z0-9+/=\n]{40,200}-----END PUBLIC KEY-----\n?")
+
+
+def safe_fetch_worker_inputs(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the non-secret block that wires the DMA safe-fetch worker for Demo (WC220-R067); the caller private key lives only in the Key Vault.
+
+    The block stays off unless it says so, and turning it on needs the immutable worker image, the caller public key (configuration, not a secret)
+    and the statement that the caller private key is already in the Key Vault. It also needs the fetch environment, which the foundation creates
+    only when dma_fetch_worker_enabled is on; the module refuses the plan without it.
+    """
+    block = configuration.get("safe_fetch_worker")
+    if block is None:
+        return {}
+    fields = {"enabled", "image", "caller_public_key_pem", "private_key_in_vault"}
+    if not isinstance(block, Mapping) or set(block) - fields:
+        raise ValueError("safe_fetch_worker fields are closed: " + ", ".join(sorted(fields)))
+    for name in ("enabled", "private_key_in_vault"):
+        if name in block and not isinstance(block[name], bool):
+            raise ValueError(f"safe_fetch_worker.{name} must be a boolean")
+    if block.get("enabled") is True:
+        if environment != "demo":
+            raise ValueError("safe_fetch_worker is wired for Demo only")
+        image, key = block.get("image"), block.get("caller_public_key_pem")
+        if not isinstance(image, str) or SAFE_FETCH_IMAGE.fullmatch(image) is None:
+            raise ValueError("safe_fetch_worker.image must be an immutable digest reference")
+        if not isinstance(key, str) or SAFE_FETCH_PUBLIC_KEY.fullmatch(key) is None:
+            raise ValueError("safe_fetch_worker.caller_public_key_pem must be a PEM public key")
+        if block.get("private_key_in_vault") is not True:
+            raise ValueError("safe_fetch_worker stays off until the caller private key is in the Key Vault")
+    return {"safe_fetch_worker": dict(block)}
 
 
 def whatsapp_provider_configuration(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -622,6 +656,7 @@ def create_inputs(
     inputs.update(whatsapp_monitoring_inputs(environment, configuration, manifest))
     inputs.update(feature_settings_inputs(configuration))
     inputs.update(temporal_cloud_inputs(environment, configuration))
+    inputs.update(safe_fetch_worker_inputs(environment, configuration))
     if "graph_api_version" not in inputs.get("feature_settings", {}):
         raise ValueError("feature_settings.graph_api_version is required for every environment")
     if image_registry_server:

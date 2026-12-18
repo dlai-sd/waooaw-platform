@@ -16,10 +16,11 @@ from typing import Any, Protocol
 import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from observation.facts import SourceDownError
+from observation.facts import BLOCKED_BY_SITE, HOST_BUSY, ROBOTS, TIMEOUT, WORKER_DOWN, SourceDownError
 
 AUDIENCE = "urn:waooaw:service:safe-fetch-worker"
 LIFETIME_SECONDS = 30
+WORKER_REASONS = {"robots_disallowed": ROBOTS, "too_slow": TIMEOUT, "host_rate_limited": HOST_BUSY}
 
 
 def _b64(data: bytes) -> str:
@@ -69,16 +70,30 @@ class FetchWorkerClient:
 
     def audit(self, url: str, tenant: str, relationship: str) -> dict[str, Any]:
         if self._base_url is None:
-            raise SourceDownError("fetch_worker_not_configured")
-        response = self._transport.post(
-            f"{self._base_url}/v1/fetch",
-            json={"requestId": uuid.uuid4().hex, "url": url, "maxBytes": 2 * 1024 * 1024, "timeoutMs": 10000, "robots": True},
-            headers={"Authorization": f"Bearer {self.token(url, tenant, relationship)}"},
-            timeout=12.0,
-        )
+            raise SourceDownError(WORKER_DOWN)
+        try:
+            response = self._transport.post(
+                f"{self._base_url}/v1/fetch",
+                json={"requestId": uuid.uuid4().hex, "url": url, "maxBytes": 2 * 1024 * 1024, "timeoutMs": 10000, "robots": True},
+                headers={"Authorization": f"Bearer {self.token(url, tenant, relationship)}"},
+                timeout=12.0,
+            )
+        except httpx.TimeoutException as error:
+            raise SourceDownError(TIMEOUT) from error
+        except (httpx.HTTPError, OSError) as error:
+            raise SourceDownError(WORKER_DOWN) from error
+        if response.status_code == 429:
+            raise SourceDownError(HOST_BUSY)
         if response.status_code != 200:
-            raise SourceDownError("fetch_worker_refused")
+            raise SourceDownError(WORKER_DOWN)
         data = response.json()
         if data.get("status") != "ok":
-            raise SourceDownError(str(data.get("reason", "fetch_refused")))
+            raise SourceDownError(reason_of(str(data.get("reason", ""))))
         return {"facts": data.get("facts", []), "robots_blocked": bool(data.get("robotsBlocked"))}
+
+
+def reason_of(worker_reason: str) -> str:
+    """The closed read reason of a worker refusal. A hostile page keeps its own word, which the observation handler reads as hostile."""
+    if worker_reason == "hostile_page":
+        return worker_reason
+    return WORKER_REASONS.get(worker_reason, BLOCKED_BY_SITE)

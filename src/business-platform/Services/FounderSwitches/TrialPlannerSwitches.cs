@@ -21,8 +21,14 @@ public static class TrialPlannerSwitches
     public const string Observation = "trial_observation_enabled";
     public const string ObservationKey = "TrialObservation:Enabled";
 
+    public const string ModelPass = "trial_model_pass_enabled";
+    public const string ModelPassKey = "TrialModelPass:Enabled";
+
     public static bool On(IConfiguration? configuration, string configurationKey) =>
         string.Equals(configuration?[configurationKey], "true", StringComparison.OrdinalIgnoreCase);
 
     public static bool PlannerOn(IConfiguration? configuration) => On(configuration, PlannerKey);
+
+    /// <summary>The trial model pass needs the planner on as well: with either off, no pass is minted or accepted.</summary>
+    public static bool ModelPassOn(IConfiguration? configuration) => PlannerOn(configuration) && On(configuration, ModelPassKey);
 }

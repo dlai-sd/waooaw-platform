@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { AcquisitionContinuation } from '@/components/acquisition/AcquisitionContinuation';
 import { DisclosureContinuation } from '@/components/acquisition/DisclosureContinuation';
+import { TrialStartWithNotice } from '@/components/acquisition/TrialStartWithNotice';
 import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
@@ -94,16 +95,31 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     filters.disclosureRevision &&
     filters.termsVersion &&
     filters.idempotencyKey ? (
-      <AcquisitionContinuation
-        disclosureRevision={filters.disclosureRevision}
-        idempotencyKey={filters.idempotencyKey}
-        intent={filters.intent}
-        professionalType={filters.professionalType}
-        professionalVersion={filters.version}
-        termsVersion={filters.termsVersion}
-        couponCode={filters.couponCode}
-        contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
-      />
+      // WC220-R008: coming back from registration, a trial shows the public-observation notice before it starts.
+      filters.intent === 'trial' ? (
+        <TrialStartWithNotice
+          contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
+          couponCode={filters.couponCode}
+          disclosureRevision={filters.disclosureRevision}
+          idempotencyKey={filters.idempotencyKey}
+          intent={filters.intent}
+          locale={locale}
+          professionalType={filters.professionalType}
+          professionalVersion={filters.version}
+          termsVersion={filters.termsVersion}
+        />
+      ) : (
+        <AcquisitionContinuation
+          disclosureRevision={filters.disclosureRevision}
+          idempotencyKey={filters.idempotencyKey}
+          intent={filters.intent}
+          professionalType={filters.professionalType}
+          professionalVersion={filters.version}
+          termsVersion={filters.termsVersion}
+          couponCode={filters.couponCode}
+          contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
+        />
+      )
     ) : null;
 
   try {
@@ -158,6 +174,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                   disclosureRevision={professional.disclosureRevision}
                   hireUnavailable={hireOffered && !quote}
                   hireUnavailableReason={quoted.kind === 'unavailable' ? 'temporary' : 'not-for-sale'}
+                  locale={locale}
                   notOpenYet={notOpenYet}
                   packageCode={quote?.packageCode}
                   priceInrPaise={quote?.grossAmountInrPaise}

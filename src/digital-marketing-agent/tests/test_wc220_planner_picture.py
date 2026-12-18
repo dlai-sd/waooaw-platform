@@ -236,7 +236,8 @@ def test_the_planner_declaration_data_is_complete_for_the_three_languages() -> N
     texts = declaration["texts"]
     needed = {declaration["ask"]["reasonKey"], declaration["ask"]["unlocksDefaultKey"], declaration["ask"]["skipKey"], *declaration["ask"]["unlocksByCategory"].values()}
     needed |= set(declaration["ask"]["effortRank"]) | set(declaration["firstTurn"]["textKeyByFact"].values()) | {declaration["firstTurn"]["nothingKey"]}
-    needed |= {"stop.line", "cap.line", "wait.line", "fallback.neutral"}
+    needed |= {"stop.line", "cap.line", "wait.line", "fallback.neutral", "read.could_not.line", "read.not_built.line"}
+    needed |= {key for by_fact in declaration["firstTurn"]["textKeyBySource"].values() for key in by_fact.values()}
     assert needed <= set(texts) and set(declaration["ask"]["effortByShape"].values()) | {declaration["ask"]["effortDefaultKey"]} <= set(declaration["ask"]["effortRank"])
     for key in needed:
         assert {"en-IN", "hi-IN", "mr-IN"} <= set(texts[key]), key

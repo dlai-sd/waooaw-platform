@@ -417,6 +417,23 @@ def test_r053_each_source_rule_decides_what_is_kept() -> None:
     assert not any("live" in key for key in stored) and "v3" not in json.dumps(stored, default=str)
 
 
+def test_each_read_keeps_the_state_of_its_source_for_the_owners_board_and_never_a_fact_value() -> None:
+    results = {
+        "https://own.example": ObservationResult((fact("http_status", 200, source="site.audit", rule="LIVE_ONLY", ref="obs_s"),)),
+        "youtube:chan": ObservationResult(refused="BLOCKED", reason="BLOCKED_BY_SITE", reads=0),
+        "google:connected": ObservationResult(refused="CONNECTION_ABSENT", reason="CONNECTION_ABSENT", reads=0),
+        "place:abc": ObservationResult((fact("rating", 4.6, rule="LIVE_ONLY", ref="obs_p"),)),
+    }
+    targets = (target("https://own.example", 5), target("youtube:chan", 4), target("google:connected", 3), target("place:abc", 2))
+    rig = Rig(PlannerContext(observe_targets=targets, asks=(ask(),)), results=results)
+    rig.run()
+    kept = {key[1]: value for key, value in rig.facts.values.items() if key[1].startswith("source_state:")}
+    assert kept["source_state:site"] == {"state": "READ", "asOf": "2026-12-18T03:40:00Z", "reason": None}
+    assert kept["source_state:youtube"]["state"] == "BLOCKED" and kept["source_state:youtube"]["reason"] == "BLOCKED_BY_SITE"
+    assert kept["source_state:google"]["state"] == "READ"  # the public place read; the missing connection said nothing
+    assert "4.6" not in json.dumps(kept)
+
+
 # --- T3-14 and R054: stop within one turn ---------------------------------------------------------------------------------------
 @pytest.mark.parametrize("cause", ["emergency", "kill_switch", "planner_switch", "unreadable"])
 def test_t3_14_an_emergency_stop_a_kill_switch_or_the_planner_switch_ends_the_run_within_one_turn_and_cancels_chases(cause: str) -> None:
@@ -522,6 +539,32 @@ def test_t3_13_it_speaks_about_the_declared_priority_fact_and_says_so_plainly_wh
     assert "12 reviews" in both.text and both.fact_key == "review_count"
     nothing = compose_first_turn(DECLARATION, [], preference=None)
     assert nothing.fact_key is None and "found nothing I can read" in nothing.text
+
+
+def test_t3_13_an_owner_who_gave_only_a_website_is_greeted_from_what_the_site_audit_derived_with_source_and_date() -> None:
+    site = fact("website_found", True, source="site.audit", rule="DERIVE_ONLY")
+    first = compose_first_turn(DECLARATION, [fact("http_status", 200, source="site.audit"), site], preference="en-IN")
+    assert first.fact_key == "website_found" and "public website" in first.text
+    assert (site.source, site.observed_at, site.evidence_ref) == ("site.audit", "2026-12-18T03:40:00Z", "obs_website_found")
+
+
+def test_t3_13_every_priority_key_is_one_a_registered_trial_source_really_emits_and_a_fact_that_is_false_says_nothing() -> None:
+    from observation.adapters import GOOGLE_CONNECTED_KEYS, YOUTUBE_KEYS
+
+    emitted = {"website_found", "rating", "review_count", "contact_whatsapp_link", "mobile_viewport", *YOUTUBE_KEYS, *GOOGLE_CONNECTED_KEYS}
+    priority = list(DECLARATION.section("firstTurn")["factPriority"])
+    assert priority and set(priority) <= emitted and set(priority) == set(DECLARATION.section("firstTurn")["textKeyByFact"])
+    absent = compose_first_turn(DECLARATION, [fact("hours_present", False, source="google.connected")], preference="en-IN")
+    assert absent.fact_key is None and "found nothing I can read" in absent.text
+    listed = compose_first_turn(DECLARATION, [fact("hours_present", True, source="google.connected")], preference="en-IN")
+    assert listed.fact_key == "hours_present" and "connection you allowed" in listed.text
+
+
+def test_t3_13_a_rating_read_through_the_owners_connection_is_not_called_public() -> None:
+    connected = compose_first_turn(DECLARATION, [fact("rating", 4.6, source="google.connected")], preference="en-IN")
+    public = compose_first_turn(DECLARATION, [fact("rating", 4.6, source="google.place_public")], preference="en-IN")
+    assert "connection you allowed" in connected.text and "4.6" in connected.text and "public Google page" not in connected.text
+    assert "public Google page" in public.text
 
 
 def test_t3_13_the_live_strip_follows_the_planners_current_action() -> None:

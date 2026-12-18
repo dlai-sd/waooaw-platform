@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from typing import Any
 from urllib.parse import urlparse
 
+from .connect_intent import asks_to_connect
 from .employment import _load_json
 from .goal_guard import JudgementInvalid
 from .goal_data import GoalDataInvalid
@@ -468,6 +469,9 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         "learning": learning,
         "sideEffects": [],
     }
+    if (offer := asks_to_connect(payload.get("customerText"))) is not None:
+        # Offered, never done: the web shows the connection card, and the owner chooses on Google's own screen.
+        result["offerConnection"] = offer
     if planner_view is not None:
         # The planner's context for its next wake: the domain it ran on (the resolved pack, never a default), what it can still observe, what it may
         # ask and which conditions hold. A reference is offered only where the platform registered one for the piece.

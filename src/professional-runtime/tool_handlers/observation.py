@@ -131,7 +131,13 @@ class ObservationToolHandler:
                 status=mapped[0],
                 error_code=code,
                 limitations=limitations,
-                data={"status": code or status, "facts": [], "fromCache": False, "cost": {"rupees": cost, "reads": reads}},
+                data={
+                    "status": code or status,
+                    "facts": [],
+                    "fromCache": False,
+                    "cost": {"rupees": cost, "reads": reads},
+                    "reason": answer.get("reason"),
+                },
                 cost_rupees=cost,
                 untrusted=True,
             )

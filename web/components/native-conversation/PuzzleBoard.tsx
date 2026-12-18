@@ -13,7 +13,8 @@ import { PuzzleBox, ThinkingBrain } from './PuzzleBox';
 import { type Fresh, PuzzleSvg } from './PuzzleSvg';
 
 // What the server just said happened. Motion follows these facts only, and a declaration read on load carries none.
-export type LiveUpdate = { seq: number; recent: PuzzleRecent; becameDone: boolean };
+// `connected` names the pieces whose source has just turned connected (R067): they snap in like an answer that landed.
+export type LiveUpdate = { seq: number; recent: PuzzleRecent; becameDone: boolean; connected?: string[] };
 
 type Motion = {
   held: Map<string, PuzzlePiece>;
@@ -46,10 +47,12 @@ type BoardProps = {
   thinking: boolean;
   live: LiveUpdate | null;
   approvalReady: boolean;
+  // The pieces whose source is connected, read-only: each shows its plain status line.
+  connectedIds?: ReadonlySet<string>;
   onPoint: (piece: PuzzlePiece) => void;
 };
 
-function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, onPoint }: BoardProps) {
+function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, connectedIds, onPoint }: BoardProps) {
   const [motion, setMotion] = useState<Motion>(() => REST(data));
   const prior = useRef<Map<string, PuzzlePiece>>(new Map(data.pieces.map((piece) => [piece.pieceId, piece])));
   const latest = useRef(data);
@@ -73,6 +76,7 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, onPo
     const byId = new Map(current.pieces.map((piece) => [piece.pieceId, piece]));
     const landed = live.recent.landed.filter((id) => byId.has(id));
     const found = live.recent.found.filter((id) => byId.has(id));
+    const connected = (live.connected ?? []).filter((id) => byId.has(id) && !landed.includes(id));
     const roads = roadsFor(found, landed, current.links);
     const completed = completeCategories(current.categories, current.pieces, current.phase);
     const newlyComplete = live.recent.completed.filter((id) => completed.has(id) || id);
@@ -102,6 +106,8 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, onPo
       const snap = pieceKind(old.state, current.phase) !== 'ok' && pieceKind(piece.state, current.phase) === 'ok';
       if (given || snap) fresh.set(piece.pieceId, { given, snap: !given, landed: false, delay: order++ * 0.16 });
     }
+    // A piece whose source has just been connected lights up, fills and snaps in with the same celebration as a landed answer.
+    for (const id of connected) fresh.set(id, { given: false, snap: true, landed: true, delay: order++ * 0.16 });
     const held = new Map<string, PuzzlePiece>();
     for (const id of landed) {
       const old = before.get(id);
@@ -221,6 +227,7 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, onPo
         <PuzzleSvg
           burstAll={motion.burstAll}
           burstCategories={motion.burstCategories}
+          connectedIds={connectedIds}
           copy={copy}
           data={data}
           foundIds={motion.found}

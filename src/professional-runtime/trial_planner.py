@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 import uuid
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from typing import Any, Protocol
 
 from planner_declaration import ACTIONS, Capability, PlannerDeclaration
 from trial_chase import ChaseDecision, ChasePolicy, ChasePrefs, MomentPolicy, MomentVerdict
+from trial_measure import KIND_OBSERVE, MEASURES
 from trial_ports import (
     AskCandidate,
     CapReached,
@@ -45,6 +47,19 @@ STOP_REASONS = ("EMERGENCY_STOP", "KILL_SWITCH", "PLANNER_SWITCH_OFF", "STOP_UNK
 _PROPOSAL_KEYS = frozenset({"action", "capabilityId", "target", "purpose", "askId", "moment", "text"})
 _FOREIGN_SCOPE = re.compile(r"^(?:relationship|rel):([^:/\s]+)")
 COSTED_TOOLS = frozenset({"llm.complete", "observe.read"})
+# A read that did not happen for one of these reasons becomes one plain line to the owner: "I could not read it". A missing Google connection is
+# not among them: it is a state, the public path carries on and nothing is said.
+UNREAD_REASONS = frozenset({"BLOCKED_BY_SITE", "ROBOTS", "TIMEOUT", "WORKER_DOWN", "HOST_BUSY"})
+NOT_BUILT_REASON = "NOT_BUILT"
+UNREAD_LINE_KEY = "read.could_not.line"
+NOT_BUILT_LINE_KEY = "read.not_built.line"
+# The planner state key of what the last read of a kind of source came to (`source_state:site`, `:google`, `:youtube`, `:nearby`): a state, a date
+# and a closed reason, never a fact value. The Business Platform reads these to tell the owner's board which sources were read.
+SOURCE_STATE_PREFIX = "source_state:"
+_READ_LINES = {
+    UNREAD_LINE_KEY: "I could not read that one, so I have not guessed anything about it.",
+    NOT_BUILT_LINE_KEY: "I can only look at Instagram through your own connection, and that is not ready yet.",
+}
 # What a refused step becomes: a wait turn that carries the reason as its stop, in this order.
 _STOP_PRIORITY = ("BUDGET_SPENT", "ESTIMATE_UNAVAILABLE", "MODE_UNKNOWN", "MODE_NOT_TRIAL", "TRIAL_EXPIRED")
 
@@ -633,8 +648,21 @@ class TurnPlanner:
         settled = 0
         try:
             if step.action == "OBSERVE" and step.target is not None:
-                self._read(step, wake, turn_id, run_facts, observed, saw, concluded, tools, notes)
-                settled = verdict.estimate_paise
+                reads, latency, cached, outcome = self._read(step, wake, turn_id, run_facts, observed, saw, concluded, tools, notes, result)
+                # Settled on what was measured: a read that never reached its source (cached, refused, blocked before the call) cost nothing.
+                settled = verdict.estimate_paise if reads > 0 else 0
+                MEASURES.record(
+                    KIND_OBSERVE,
+                    relationship,
+                    _source_label(str(step.target)),
+                    paise=settled,
+                    reserved_paise=verdict.estimate_paise,
+                    latency_ms=latency,
+                    reads=reads,
+                    from_cache=cached,
+                    outcome=outcome,
+                    reservation_id=reservation.reservation_id if reservation is not None else "",
+                )
             elif step.action in ("OBSERVE", "PROPOSE") and self._executor is not None:
                 outcome_step = await self._executor.execute(step, wake, context, tuple(run_facts.values()))
                 if outcome_step.status != "OK":
@@ -678,16 +706,28 @@ class TurnPlanner:
         concluded: list[dict[str, Any]],
         tools: list[dict[str, Any]],
         notes: list[str],
-    ) -> None:
+        result: RunResult | None = None,
+    ) -> tuple[int, int, bool, str]:
+        """One read of one source. Returns (live reads really made, latency in ms, served from cache, outcome): the step is settled on what was
+        measured, and a measurement is recorded for it."""
         relationship = wake.relationship_id
         purpose = step.purpose or "customer_profiling"
+        started = time.monotonic()
         reading = self._observation.observe(str(step.target), purpose, relationship_id=relationship, turn_id=turn_id)
+        latency = reading.latency_ms or int((time.monotonic() - started) * 1000)
+        reads = max(0, int(getattr(reading, "reads", 1)))
         observed.add(str(step.target))
+        measure = (reads, latency, bool(getattr(reading, "from_cache", False)), "REFUSED" if reading.refused is not None else "OK")
+        self._note_source(relationship, step, wake, reading)
         if reading.refused is not None:
-            tools.append({"tool": "observe.read", "source": purpose, "outcome": f"REFUSED_{reading.refused}"})
+            entry = {"tool": "observe.read", "source": purpose, "outcome": f"REFUSED_{reading.refused}"}
+            if getattr(reading, "reason", None):
+                entry["reason"] = str(reading.reason)
+            tools.append(entry)
             if reading.refused == "HOSTILE":
                 notes.append("HOSTILE_SOURCE_DROPPED")
-            return
+            self._say_unread(getattr(reading, "reason", None), wake, result)
+            return measure
         hostile_sources = {
             fact.source
             for fact in reading.facts
@@ -704,6 +744,35 @@ class TurnPlanner:
             saw.append({"factRef": f"fct_{fact.key}", "evidenceRef": fact.evidence_ref, "source": fact.source, "observedAt": fact.observed_at})
             concluded.append({"conclusionKey": f"observed.{fact.key}", "evidenceRefs": [fact.evidence_ref], "strength": "OBSERVED"})
             self._keep(relationship, fact)
+        return measure
+
+    def _note_source(self, relationship: str, step: ProposedStep, wake: Wake, reading: Any) -> None:
+        """What the last read of a kind of source came to, kept so the owner's board can say it (READ with its date, or BLOCKED with the closed
+        reason). No fact value is kept here. A missing notice, a missing connection or a hostile page leaves the source as not read."""
+        capability = self._declaration.capabilities.get(step.capability_id) if step.capability_id else None
+        label = _state_label(str(step.target), competitor=bool(capability is not None and capability.competitor_read))
+        if label is None:
+            return
+        reason = getattr(reading, "reason", None)
+        if reading.refused is None:
+            dates = [fact.observed_at for fact in reading.facts if fact.observed_at]
+            record: dict[str, Any] = {"state": "READ", "asOf": max(dates) if dates else wake.now.isoformat(), "reason": None}
+        elif reason in UNREAD_REASONS:
+            record = {"state": "BLOCKED", "asOf": wake.now.isoformat(), "reason": str(reason)}
+        else:
+            return
+        self._facts.put(wake.relationship_id, SOURCE_STATE_PREFIX + label, record)
+
+    def _say_unread(self, reason: str | None, wake: Wake, result: RunResult | None) -> None:
+        """One plain line to the owner when a source could not be read; nothing is guessed in its place. A missing connection says nothing."""
+        key = UNREAD_LINE_KEY if reason in UNREAD_REASONS else NOT_BUILT_LINE_KEY if reason == NOT_BUILT_REASON else None
+        if key is None or result is None or any(line.get("kind") == "UNREAD" and line.get("key") == key for line in result.owner_lines):
+            return
+        try:
+            text = self._declaration.text(key, wake.language)
+        except Exception:
+            text = _READ_LINES[key]
+        result.owner_lines.append({"kind": "UNREAD", "key": key, "text": text})
 
     def _keep(self, relationship: str, fact: ObservedFact) -> None:
         """WC220-R053: a stored fact keeps its value; a derive-only fact keeps only its source and date; a live-only fact is never kept."""
@@ -855,6 +924,20 @@ class TurnPlanner:
             if self._chase_port.declare_ask_digest(relationship, decision.period, decision.ask_ids):
                 self._facts.put(relationship, key, [*declared, decision.period])
         return decision
+
+
+def _state_label(target: str, *, competitor: bool) -> str | None:
+    """Which of the board's sources a read belongs to: the owner's own site, Google page (connected or a public place) or video channel, or the
+    nearby businesses the owner confirmed. Any other target (a search, an Instagram connection) has no board line."""
+    if competitor:
+        return "nearby"
+    kind = "site" if target.startswith("https://") else target.partition(":")[0]
+    return {"site": "site", "google": "google", "place": "google", "youtube": "youtube"}.get(kind)
+
+
+def _source_label(target: str) -> str:
+    """The kind of source a target reference names, for the measurement line: never the address itself."""
+    return "site" if target.startswith("https://") else target.partition(":")[0] or "unknown"
 
 
 def assert_no_text_keys(value: Any) -> None:

@@ -7,15 +7,62 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
 
-from observation.facts import AdapterResult, Fact, ObservationRequest, SourceDownError, normalise
+from observation.facts import (
+    BLOCKED_BY_SITE,
+    READ_REASONS,
+    AdapterResult,
+    Fact,
+    ObservationRequest,
+    SourceDownError,
+    normalise,
+)
 from observation.registry import PLACE_SEARCH_LABEL, GOOGLE_DERIVED
 
 INSTAGRAM_SCOPE = "instagram_basic"
 MAX_POSTING_DATES = 50
+# A page that answers with one of these statuses has refused the reader; nothing it returned is a fact about the business.
+SITE_REFUSAL_STATUSES = frozenset({401, 403, 407, 429, 451})
+YOUTUBE_KEYS = (
+    "subscriber_count",
+    "video_count",
+    "view_count",
+    "latest_video_count",
+    "latest_video_at",
+    "latest_views_total",
+    "latest_comments_total",
+)
+GOOGLE_CONNECTED_KEYS = (
+    "location_count",
+    "hours_present",
+    "services_present",
+    "business_name",
+    "primary_category",
+    "rating",
+    "review_count",
+    "latest_review_count",
+    "latest_review_at",
+    "reply_rate",
+    "reply_hours_median",
+    "posts_last_30_days",
+    "last_post_at",
+    "call_clicks_30d",
+    "direction_requests_30d",
+)
 
 
 class SourceAdapter(Protocol):  # pragma: no cover
     def read(self, request: ObservationRequest) -> AdapterResult: ...
+
+
+class ConnectionAbsent(Exception):
+    """The owner has not connected Google (or the connection needs repair); this is a state, never a failure."""
+
+
+class GoogleConnectedPort(Protocol):  # pragma: no cover
+    """Business Platform's read of the owner's OWN Google page facts over a signed internal route, for one relationship. It raises ConnectionAbsent
+    when no usable connection exists. Rating, review text and counts come back live and are never kept (R058)."""
+
+    def facts(self, relationship_id: str) -> dict[str, Any]: ...
 
 
 class YouTubePublicPort(Protocol):  # pragma: no cover
@@ -52,12 +99,33 @@ class YouTubePublicAdapter:
         channel = str(request.target.get("channel", ""))
         data = self._port.read(channel)
         evidence = f"youtube:{channel}"
-        facts = [
-            Fact(key, data[key], f"{evidence}#{key}") for key in ("subscriber_count", "video_count", "view_count") if key in data
-        ]
+        facts = [Fact(key, data[key], f"{evidence}#{key}") for key in YOUTUBE_KEYS if key in data]
         return AdapterResult(
             "ok" if facts else "partial", facts, [] if facts else ["No public counts were returned for this channel"]
         )
+
+
+class GoogleConnectedAdapter:
+    """The owner's OWN Google page, read through their connection when one exists. Offered, never required: without a connection the answer is
+    `needs_connection` and the public path carries on. Every fact is Google-derived and live only, so nothing here is kept as content."""
+
+    def __init__(self, port: GoogleConnectedPort) -> None:
+        self._port = port
+
+    def read(self, request: ObservationRequest) -> AdapterResult:
+        try:
+            data = self._port.facts(request.relationship_id)
+        except ConnectionAbsent:
+            return AdapterResult("needs_connection", [], ["Google is not connected; the public path carries on"], 0)
+        evidence = f"google:connected:{request.relationship_id}"
+        facts = [
+            Fact(key, data[key], f"{evidence}#{key}", tags=(GOOGLE_DERIVED,), label="Google")
+            for key in GOOGLE_CONNECTED_KEYS
+            if key in data and data[key] is not None
+        ]
+        unread = [str(item) for item in data.get("notReadable", [])][:12]
+        limitations = [f"{item} is not available through the connection yet" for item in unread]
+        return AdapterResult("ok" if facts else "partial", facts, limitations)
 
 
 class InstagramConnectedMediaAdapter:
@@ -155,6 +223,10 @@ class SiteAuditAdapter:
             if isinstance(item, dict)
         ]
         facts = normalise(facts, limitations)
+        status = next((item.value for item in facts if item.key == "http_status"), None)
+        if isinstance(status, int) and not isinstance(status, bool) and status in SITE_REFUSAL_STATUSES:
+            # The site refused the reader: what its error page holds is not a fact about the business, so none is returned.
+            raise SourceDownError(BLOCKED_BY_SITE)
         if data.get("robots_blocked"):
             return AdapterResult("partial", facts, [*limitations, "The site's robots rules did not allow every page"])
         return AdapterResult("ok" if facts else "partial", facts, limitations)
@@ -165,6 +237,11 @@ def guard(adapter: SourceAdapter, request: ObservationRequest) -> AdapterResult:
     try:
         return adapter.read(request)
     except SourceDownError as down:
-        return AdapterResult("source_unavailable", [], [f"The source could not be read ({down.reason})"], 0)
-    except (OSError, TimeoutError, KeyError, ValueError):
+        reason = down.reason if down.reason in READ_REASONS else None
+        return AdapterResult("source_unavailable", [], [f"The source could not be read ({down.reason})"], 0, reason)
+    except TimeoutError:
+        return AdapterResult("source_unavailable", [], ["The source could not be read (TIMEOUT)"], 0, "TIMEOUT")
+    except OSError:
+        return AdapterResult("source_unavailable", [], ["The source could not be read (WORKER_DOWN)"], 0, "WORKER_DOWN")
+    except (KeyError, ValueError):
         return AdapterResult("source_unavailable", [], ["The source could not be read"], 0)
