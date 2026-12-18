@@ -1,0 +1,155 @@
+# Implements: architecture/reference/components/ai-native-trial-founder-surface-and-enforcement-build-pack.md §6.3 (WC220-R045)
+# Constitutional basis: C-001, C-059, C-101
+# Delivered capabilities, seeded from the code: the skill ids and operations in tool-declarations.v1.json, the TOOLS of
+# tool_catalogue.py, the paths named below. A pull request that adds a capability adds an entry that carries `extends`
+# (the capabilityId it extends) or `whyNothingFits`. A PLANNED entry names a capability a build pack specifies and no code
+# delivers yet; it flips to DELIVERED (status removed) in the story that builds it.
+schema: waooaw.capability-register/v1
+registerVersion: 1.0.0
+
+# Code that defines a capability the register must list. A stale register fails (T8-05).
+policyIndex:
+  - {capabilityId: POLICY.AlertPolicy, path: src/business-platform/Services/Alerts/AlertPolicy.cs}
+  - {capabilityId: POLICY.KillSwitch, path: src/professional-runtime/kill_switch.py}
+  - {capabilityId: POLICY.AdmissionGuard, path: src/professional-runtime/admission_guard.py}
+  - {capabilityId: POLICY.VoiceConductLinter, path: src/professional-runtime/conversation_layer/voice_conduct.py}
+  - {capabilityId: POLICY.VocabularyLinter, path: src/professional-runtime/vocabulary_linter.py}
+
+capabilities:
+  # ---- Skills (digital-marketing-agent), one per skillId in tool-declarations.v1.json ----
+  - {capabilityId: SKILL.ACCOUNT_SETUP_AND_HEALTH, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: CHECK_ACCOUNT_HEALTH, PROPOSE_SETUP_FIXES"}
+  - {capabilityId: SKILL.ADVANCED_CREATIVE_OPTIMIZATION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: ASSESS_CREATIVE_TEST_READINESS, PROPOSE_CREATIVE_ROTATION, REVIEW_CREATIVE_RESULTS"}
+  - {capabilityId: SKILL.AGENCY_OPERATIONS, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_CLIENT_STATUS"}
+  - {capabilityId: SKILL.AVAILABILITY_AND_TRAVEL_PLANNER, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: CAPTURE_AVAILABILITY, PROPOSE_SLOTS, REVIEW_SLOT_RESULTS"}
+  - {capabilityId: SKILL.BOOKING_PAYMENT_AND_CATALOGUE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_SERVICE_CATALOGUE, PLAN_BOOKING_FLOW, REVIEW_BOOKING_FUNNEL"}
+  - {capabilityId: SKILL.BRAND_IDENTITY_KIT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_BRAND_KIT_OPTIONS, BUILD_BRAND_TEMPLATES, CHECK_BRAND_CONSISTENCY"}
+  - {capabilityId: SKILL.CAMPAIGN_MANAGER, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_CAMPAIGN_BRIEF, CHECK_CAMPAIGN_READINESS, REVIEW_CAMPAIGN_RESULTS, CLOSE_CAMPAIGN"}
+  - {capabilityId: SKILL.CAMPAIGN_THEME_ENGINE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_MASTER_THEMES, BUILD_THEME_CASCADE, REVIEW_THEME_RESULTS"}
+  - {capabilityId: SKILL.COMPETITIVE_INTELLIGENCE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_COMPARISON_SET, BASELINE_COMPETITORS, COMPETITIVE_GAP_REPORT"}
+  - {capabilityId: SKILL.CONTENT_STRATEGY_AND_CALENDAR, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_CONTENT_CALENDAR, REVIEW_CALENDAR_RESULTS"}
+  - {capabilityId: SKILL.CONVERSION_OPTIMISATION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: ASSESS_CONVERSION_PATH, PROPOSE_CONVERSION_TEST"}
+  - {capabilityId: SKILL.CREATOR_UGC_AND_REFERRAL, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: DRAFT_CONSENT_WORDING, PLAN_REFERRAL_PROGRAMME, IDENTIFY_ADVOCATES, PROPOSE_CONSENTED_STORY, REVIEW_REFERRAL_RESULTS"}
+  - {capabilityId: SKILL.CRISIS_COMMUNICATIONS, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_CRISIS_PLAYBOOK, ASSESS_REPUTATION_EVENT, TRACK_CRISIS_RECOVERY"}
+  - {capabilityId: SKILL.CUSTOMER_LIFECYCLE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_LIFECYCLE, PROPOSE_DUE_MESSAGES, PROPOSE_REACTIVATION, REVIEW_LIFECYCLE_RESULTS"}
+  - {capabilityId: SKILL.CUSTOMER_PROFILING, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Induction turns, first picture, proposed goals. Operations: INDUCTION_TURN, PROPOSE_GOALS, FIRST_PICTURE, REFRESH_PICTURE"}
+  - {capabilityId: SKILL.EMAIL_MARKETING, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: CHECK_EMAIL_READINESS, PROPOSE_EMAIL_PLAN, REVIEW_EMAIL_RESULTS"}
+  - {capabilityId: SKILL.FEEDBACK_AND_REFERRAL, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_FEEDBACK_ASK, PROPOSE_REFERRAL_ASK, REVIEW_FEEDBACK_RESULTS"}
+  - {capabilityId: SKILL.FIRST_PARTY_AUDIENCE_ACTIVATION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: ASSESS_AUDIENCE_ELIGIBILITY, PLAN_AUDIENCE_TEST, REVIEW_AUDIENCE_RESULTS"}
+  - {capabilityId: SKILL.GENERATIVE_ENGINE_OPTIMISATION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_AI_ANSWER_FACTS, REPORT_AI_ANSWER_SAMPLE"}
+  - {capabilityId: SKILL.GOOGLE_BUSINESS_PROFILE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: READ_PROFILE_GAPS, DRAFT_PROFILE_UPDATES, DRAFT_REVIEW_REPLIES, DRAFT_REVIEW_REQUEST, REVIEW_PROFILE_RESULTS"}
+  - {capabilityId: SKILL.LEAD_MANAGEMENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: REPLY_TO_ENQUIRY, PREPARE_HANDOVER, PLAN_FOLLOW_UP, PROPOSE_LEAD_OUTCOME, REVIEW_LEAD_RESULTS"}
+  - {capabilityId: SKILL.LISTINGS_AND_CITATIONS, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: AUDIT_LISTINGS, PREPARE_LISTING_CORRECTIONS"}
+  - {capabilityId: SKILL.LOCAL_LEAD_SOURCES, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_LEAD_SOURCE_SETUP, RESPOND_TO_DIRECTORY_LEAD, BUILD_SOURCE_REPORT"}
+  - {capabilityId: SKILL.MARKETING_PERFORMANCE_AND_IMPROVEMENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_PERFORMANCE_REPORT"}
+  - {capabilityId: SKILL.MARKET_RESEARCH_AND_MATURITY, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PUBLIC_ENRICHMENT, ASSESS_MATURITY, REFRESH_MATURITY"}
+  - {capabilityId: SKILL.MULTI_LOCATION_OPERATIONS, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: CHECK_LOCATION_FACTS, BUILD_LOCATION_SCORECARD, REVIEW_LOCATION_RESULTS"}
+  - {capabilityId: SKILL.OFFER_AND_PRICING_ADVISOR, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_OFFERS, DRAFT_OFFER_TERMS, REVIEW_OFFER_RESULTS"}
+  - {capabilityId: SKILL.PAID_MEDIA_MANAGEMENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_BOOST, REVIEW_BOOST_RESULTS"}
+  - {capabilityId: SKILL.PRESENCE_BUILDER, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_PRESENCE, PREPARE_PRESENCE_KIT, GUIDE_SETUP_STEP"}
+  - {capabilityId: SKILL.PRESENCE_REPAIR, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: RANK_REPAIR_LIST, PREPARE_REPAIR_DRAFTS, REVIEW_REPAIR_PROGRESS"}
+  - {capabilityId: SKILL.PRINT_AND_OFFLINE_COLLATERAL, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_PRINT_PLAN, DESIGN_PRINT_PIECE, PREPARE_PRINT_HANDOVER, REVIEW_PRINT_RESULTS"}
+  - {capabilityId: SKILL.QUARTERLY_STRATEGY_REVIEW, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PREPARE_QUARTERLY_REVIEW, PROPOSE_QUARTER_GOALS"}
+  - {capabilityId: SKILL.REPUTATION_AND_RESPONSE, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: READ_REVIEWS, DRAFT_REVIEW_REPLIES, PROPOSE_REVIEW_REQUEST, REVIEW_REPUTATION_RESULTS"}
+  - {capabilityId: SKILL.REVENUE_ATTRIBUTION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_SOURCE_TABLE, PROPOSE_SOURCE_CAPTURE"}
+  - {capabilityId: SKILL.SCREENPLAY_AND_NARRATION, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: WRITE_REEL_SCRIPT, REVISE_SCRIPT, REVIEW_SCRIPT_RESULTS"}
+  - {capabilityId: SKILL.SEARCH_DISCOVERABILITY, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: BUILD_LOCAL_SEO_PLAN, DRAFT_LOCAL_CONTENT"}
+  - {capabilityId: SKILL.SOCIAL_CONTENT_CREATION_AND_PUBLISHING, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: CHECK_INSTAGRAM_ACCOUNT, PROPOSE_INSTAGRAM_POSTS, PROPOSE_INSTAGRAM_REEL, REVIEW_INSTAGRAM_RESULTS, CHECK_FACEBOOK_PAGE, PROPOSE_FACEBOOK_POSTS, PROPOSE_FACEBOOK_EVENT, REVIEW_PAGE_RESULTS"}
+  - {capabilityId: SKILL.STORYBOARD_AND_PREVIEW, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: DRAW_STORYBOARD_SKETCH, MAKE_KEYFRAME_PREVIEW, PREPARE_FINAL_ESTIMATE, REVIEW_LADDER_RESULTS"}
+  - {capabilityId: SKILL.VISUAL_AND_VIDEO_CONTENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PROPOSE_MEDIA_BRIEF, RENDER_APPROVED_ITEM, PREPARE_ASSET_FOR_USE, REVIEW_VISUAL_RESULTS"}
+  - {capabilityId: SKILL.WEBSITE_DEVELOPMENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: AUDIT_WEBSITE, PREPARE_SITE_CHANGES, PROPOSE_LANDING_PAGE, REVIEW_SITE_RESULTS"}
+  - {capabilityId: SKILL.WHATSAPP_BUSINESS_ENGAGEMENT, kind: SKILL, owner: digital-marketing-agent, path: src/digital-marketing-agent/contracts/tool-declarations.v1.json, use: "Operations: PLAN_WHATSAPP_SETUP, PROPOSE_REMINDER, PROPOSE_REVIEW_REQUEST, REVIEW_WHATSAPP_PERFORMANCE"}
+
+  # ---- Tools, one per entry of TOOLS in tool_catalogue.py ----
+  - {capabilityId: TOOL.context.read, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Read the owner's own context (no effect)}
+  - {capabilityId: TOOL.ledger.read, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Read the improvement and decision ledger (no effect)}
+  - {capabilityId: TOOL.observe.read, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Budgeted read of a registered public source}
+  - {capabilityId: TOOL.llm.complete, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: A model call through the governed inference chain}
+  - {capabilityId: TOOL.media.estimate, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Estimate the cost of a media item}
+  - {capabilityId: TOOL.media.render, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Render an approved media item}
+  - {capabilityId: TOOL.policy.check, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Check a proposed action against policy (a guard)}
+  - {capabilityId: TOOL.credit.estimate, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Estimate credit before spend (no effect)}
+  - {capabilityId: TOOL.contact.read, kind: TOOL, owner: professional-runtime, path: src/professional-runtime/tool_catalogue.py, use: Read contact details held for the owner}
+
+  # ---- Components (delivered) ----
+  - {capabilityId: COMPONENT.workbench.BlockRenderer, kind: COMPONENT, owner: web, path: web/components/workbench/BlockRenderer.tsx, use: Renders the closed experience blocks}
+  - {capabilityId: COMPONENT.workbench.DeclaredSurface, kind: COMPONENT, owner: web, path: web/components/workbench/DeclaredSurface.tsx, use: The agent names what to open, never markup}
+  - {capabilityId: COMPONENT.operation.OperationWorkspace, kind: COMPONENT, owner: web, path: web/components/operation/OperationWorkspace.tsx, use: The operation workspace with its modes}
+  - {capabilityId: COMPONENT.operation.ModeRail, kind: COMPONENT, owner: web, path: web/components/operation/ModeRail.tsx, use: "Mode rail: INDUCT, GOALS, OPERATIONS"}
+  - {capabilityId: COMPONENT.operation.InductViews, kind: COMPONENT, owner: web, path: web/components/operation/InductViews.tsx, use: Induction views and the quest map}
+  - {capabilityId: COMPONENT.operation.GoalsView, kind: COMPONENT, owner: web, path: web/components/operation/GoalsView.tsx, use: Goals and plan view}
+  - {capabilityId: COMPONENT.operation.OperationsViews, kind: COMPONENT, owner: web, path: web/components/operation/OperationsViews.tsx, use: Operations views and platform status}
+  - {capabilityId: COMPONENT.operation.ItemCard, kind: COMPONENT, owner: web, path: web/components/operation/ItemCard.tsx, use: One item awaiting a decision}
+  - {capabilityId: COMPONENT.operation.CalendarBlock, kind: COMPONENT, owner: web, path: web/components/operation/CalendarBlock.tsx, use: Calendar of planned items}
+  - {capabilityId: COMPONENT.operation.PlanTreeBlock, kind: COMPONENT, owner: web, path: web/components/operation/PlanTreeBlock.tsx, use: Plan tree}
+  - {capabilityId: COMPONENT.operation.ConversationDock, kind: COMPONENT, owner: web, path: web/components/operation/ConversationDock.tsx, use: Next-step guide with a counted chat allowance}
+  - {capabilityId: COMPONENT.conversation.OpenConversationCommand, kind: COMPONENT, owner: web, path: web/components/conversation/OpenConversationCommand.tsx, use: "The command labelled AI enabled - Conversation (event waooaw:open-conversation)"}
+  - {capabilityId: COMPONENT.conversation.PersistentConversationDock, kind: COMPONENT, owner: web, path: web/components/conversation/PersistentConversationDock.tsx, use: The persistent conversation dock}
+  - {capabilityId: COMPONENT.conversation.ConversationExperience, kind: COMPONENT, owner: web, path: web/components/conversation/ConversationExperience.tsx, use: The one conversation component}
+  - {capabilityId: COMPONENT.relationships.RelationshipWorkspace, kind: COMPONENT, owner: web, path: web/components/relationships/RelationshipWorkspace.tsx, use: The relationship workspace that offers the conversation entries}
+  - {capabilityId: COMPONENT.runtime.ToolLoop, kind: COMPONENT, owner: professional-runtime, path: src/professional-runtime/tool_loop.py, use: The tool loop with step limit, declared tools, kill switch and emergency stop}
+  - {capabilityId: COMPONENT.runtime.DomainVocabulary, kind: COMPONENT, owner: professional-runtime, path: src/professional-runtime/domain_vocabulary.py, use: "Resolves {DVE.TOKEN} references from the vocabulary bound to the agent version"}
+  - {capabilityId: COMPONENT.runtime.Observation, kind: COMPONENT, owner: professional-runtime, path: src/professional-runtime/observation, use: "Observation budget, cache and gateway"}
+  - {capabilityId: COMPONENT.runtime.TrialInduction, kind: COMPONENT, owner: professional-runtime, path: src/professional-runtime/trial_induction.py, use: Trial induction limits and dispatch}
+  - {capabilityId: COMPONENT.runtime.SafeFetch, kind: COMPONENT, owner: safe-fetch-worker, path: src/safe-fetch-worker/safe_fetch.py, use: Safe public-page fetch}
+  - {capabilityId: COMPONENT.billing.CreditGuard, kind: COMPONENT, owner: billing-engine, path: src/billing-engine/meter/credit_guard.py, use: "Credit estimate and decision: PROCEED, NEEDS_OWNER_YES, DENY"}
+  - {capabilityId: COMPONENT.dma.InductionTurn, kind: COMPONENT, owner: digital-marketing-agent, path: src/digital-marketing-agent/digital_marketing/operation.py, use: Induction turn that marks one mandatory item confirmed per answered turn}
+  - {capabilityId: COMPONENT.agent-adapters.FixtureOrchard, kind: COMPONENT, owner: agent-adapters, path: src/agent-adapters/fixture_orchard, use: A second agent made of declarative files only}
+
+  # ---- Policies, listed in the policyIndex above ----
+  - {capabilityId: POLICY.AlertPolicy, kind: POLICY, owner: business-platform, path: src/business-platform/Services/Alerts/AlertPolicy.cs, use: "The one alert policy: class, channels, quiet hours, deduplication"}
+  - {capabilityId: POLICY.KillSwitch, kind: POLICY, owner: professional-runtime, path: src/professional-runtime/kill_switch.py, use: A kill switch that fails closed}
+  - {capabilityId: POLICY.AdmissionGuard, kind: POLICY, owner: professional-runtime, path: src/professional-runtime/admission_guard.py, use: Admits an agent version only against its activation binding}
+  - {capabilityId: POLICY.VoiceConductLinter, kind: POLICY, owner: professional-runtime, path: src/professional-runtime/conversation_layer/voice_conduct.py, use: "The house voice: length, sentence shape, one question, reflection before a question"}
+  - capabilityId: POLICY.VocabularyLinter
+    kind: POLICY
+    owner: professional-runtime
+    path: src/professional-runtime/vocabulary_linter.py
+    use: Generic engine that keeps jargon out of owner-facing words; the rules are agent data
+    whyNothingFits: VoiceConductLinter checks length and shape, not words; nothing delivered matches banned terms, likelihood numbers or domain words
+
+  # ---- Planned: named by the AI-native build packs, not delivered yet ----
+  - capabilityId: TOOL.goal.calculate
+    kind: TOOL
+    owner: professional-runtime
+    path: src/professional-runtime/tool_handlers/goal.py
+    use: Deterministic goal ranges
+    status: PLANNED
+    whyNothingFits: No delivered capability computes a range from evidence classes and capacity
+  # The 13 output kinds of pack 2 section 6.3 and the PUZZLE kind of pack 9. Each is a kind inside the experience-output.v1 schema.
+  - {capabilityId: COMPONENT.output.PICTURE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our business at a glance, status: PLANNED, extends: COMPONENT.operation.InductViews}
+  - {capabilityId: COMPONENT.output.COMPARISON, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Us and the ones nearby, status: PLANNED, extends: COMPONENT.operation.ItemCard, whyNothingFits: No delivered component draws subjects side by side with evidence per row}
+  - {capabilityId: COMPONENT.output.PLAN_WITH_RANGE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our 90 days, status: PLANNED, extends: COMPONENT.operation.GoalsView}
+  - {capabilityId: COMPONENT.output.SCHEDULE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our weeks, status: PLANNED, extends: COMPONENT.operation.CalendarBlock}
+  - {capabilityId: COMPONENT.output.ITEM_PREVIEW, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Here is the post (read-only), status: PLANNED, extends: COMPONENT.operation.ItemCard}
+  - {capabilityId: COMPONENT.output.BEFORE_AFTER, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: How we look on Google and the web, status: PLANNED, extends: COMPONENT.operation.OperationsViews}
+  - {capabilityId: COMPONENT.output.REPLY_QUEUE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Replies waiting, status: PLANNED, extends: COMPONENT.operation.ItemCard}
+  - {capabilityId: COMPONENT.output.PROPOSAL, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our boost (post-trial; empty in trial), status: PLANNED, whyNothingFits: No delivered component shows a spend proposal with its cap and safety stop}
+  - {capabilityId: COMPONENT.output.PIPELINE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Who asked (post-trial), status: PLANNED, whyNothingFits: No delivered component shows enquiries by state without contact detail}
+  - {capabilityId: COMPONENT.output.STORY, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: What happened, status: PLANNED, extends: COMPONENT.operation.OperationsViews}
+  - {capabilityId: COMPONENT.output.OFFER, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our offer, status: PLANNED, whyNothingFits: No delivered component draws an offer with its audience and variants}
+  - {capabilityId: COMPONENT.output.TODO, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: What is left to do, status: PLANNED, extends: COMPONENT.operation.InductViews}
+  - {capabilityId: COMPONENT.output.LEARNED, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: What I learned, status: PLANNED, whyNothingFits: No delivered component reads the improvement ledger as lessons with evidence}
+  - capabilityId: COMPONENT.output.PUZZLE
+    kind: COMPONENT
+    owner: web
+    path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json
+    use: The induction puzzle (WC220-R061), a declared output drawn by shared code with no action buttons
+    status: PLANNED
+    extends: COMPONENT.operation.InductViews
+    whyNothingFits: The quest map lists steps; nothing delivered draws categorised pieces with server-fact states, a first-hello box cover and a thinking brain
+  - capabilityId: COMPONENT.dma.UnderstandingReader
+    kind: COMPONENT
+    owner: digital-marketing-agent
+    path: src/digital-marketing-agent/digital_marketing/understanding.py
+    use: One reader per customer message that returns facts with value, evidence quote, basis and checks (WC220-R062)
+    status: PLANNED
+    extends: COMPONENT.dma.InductionTurn
+    whyNothingFits: InductionTurn confirms one mandatory item per answered turn by counting; nothing delivered reads facts with an evidence quote or routes by pointing
+  - capabilityId: COMPONENT.conversation.AINativeConversationEntry
+    kind: COMPONENT
+    owner: web
+    path: web/components/relationships/RelationshipWorkspace.tsx
+    use: The second conversation entry, AI Native Conversation, a sibling of the delivered command that opens the trial workspace (WC220-R059)
+    status: PLANNED
+    extends: COMPONENT.conversation.OpenConversationCommand
+    whyNothingFits: The delivered command opens the dock and stays unchanged; the new entry opens the workspace route and shows only while the Founder switch is on and the agent declares PUZZLE

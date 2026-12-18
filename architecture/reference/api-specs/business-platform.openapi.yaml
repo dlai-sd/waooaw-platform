@@ -8999,6 +8999,7 @@ components:
         locale: { $ref: "#/components/schemas/ConversationLanguageTag" }
         expectedCursor: { type: string, minLength: 16, maxLength: 2048 }
         workItem: { $ref: "#/components/schemas/ConversationWorkItemReferenceV1" }
+        pointedPieceId: { type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9_.-]+$", description: "WC-220. The piece of the puzzle the customer pointed at; sent only while the Founder switch ai_native_trial_ui is on" }
 
     ConversationWorkItemReferenceV1:
       type: object

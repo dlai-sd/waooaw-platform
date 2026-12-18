@@ -27,7 +27,7 @@ MTLS_REQUIRED_ENVIRONMENTS = frozenset({"uat", "prod"})
 _MINOR_1_1 = re.compile(r"^1\.1\.[0-9]+$")
 PROSE_MINIMUM_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+")
-STRUCTURED_OUTPUT_KEYS = frozenset({"ownerMessage", "proposals"})
+STRUCTURED_OUTPUT_KEYS = frozenset({"ownerMessage", "proposals", "outputs", "understanding", "pieceStates"})
 
 
 class KillSwitchUnknownError(RuntimeError):

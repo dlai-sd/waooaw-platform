@@ -1,0 +1,1 @@
+{"fixtureId": "vocab-domain-word", "expect": "FAIL", "term": "customers", "expectedWord": "patients", "language": "en-IN", "domain": "dental_clinic", "ownerText": [], "text": "We will bring more customers to your clinic."}

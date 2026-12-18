@@ -4,11 +4,13 @@
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Implements: architecture/reference/agents/digital-marketing-agent.md §Skill 2 (content planning), §3.21 (theme cascade)
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.3, §6.4 (WC220-R061, WC220-R062)
 # Constitutional basis: C-058, C-061, C-062, C-063, C-071, C-094
 
 from __future__ import annotations
 
 import calendar
+import copy
 import hashlib
 import re
 from datetime import date, timedelta
@@ -17,7 +19,9 @@ from urllib.parse import urlparse
 
 from .employment import _load_json
 from .owner_message import item, owner_message
+from .puzzle import PuzzleDeclarationInvalid
 from .skills import SkillInputDenied, _is_private_host
+from .understanding import UnderstandingInvalid, confirmed_requirement_refs, run_payload_turn, understanding_requested
 
 SENSITIVE_LAYERS = frozenset({"RELIGION", "POLITICS"})
 ALWAYS_SUGGESTED_LAYERS = ("FESTIVAL", "LOCAL", "SEASON")
@@ -331,37 +335,7 @@ def _packaged_induction_requirements(engagement_mode: Any) -> list[dict[str, Any
     ]
 
 
-def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
-    """One focused conversation turn: what is already found, labels to confirm, and exactly one new question."""
-    requirements = payload.get("requirements")
-    if requirements is None:
-        requirements = _packaged_induction_requirements(payload.get("engagementMode"))
-    findings = payload.get("findings", [])
-    platforms = payload.get("platforms", [])
-    trust = payload.get("trust", {})
-    if not isinstance(requirements, list) or not requirements:
-        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    answered_turns = payload.get("answeredTurns")
-    if answered_turns is not None and (
-        not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
-    ):
-        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    if answered_turns:
-        # WC197-R009: each earlier customer message answered one question, so the next open question is asked.
-        answered = 0
-        for item in sorted(
-            (
-                item
-                for item in requirements
-                if isinstance(item, dict) and item.get("mandatory") and item.get("state") != "CONFIRMED"
-            ),
-            key=lambda item: str(item.get("ref")),
-        ):
-            if answered == answered_turns:
-                break
-            item["state"] = "CONFIRMED"
-            answered += 1
-    first_turn = bool(payload.get("firstTurn", answered_turns is not None and answered_turns == 0))
+def _profile_labels(findings: Any) -> list[dict[str, Any]]:
     labels = []
     for finding in findings if isinstance(findings, list) else []:
         if not isinstance(finding, dict):
@@ -381,6 +355,103 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
                 "payload": {"requirementRef": ref, "group": str(finding.get("group", "Business"))},
             }
         )
+    return labels
+
+
+def _induction_summary_state(requirements: list[Any], unanswered: list[Any]) -> str:
+    open_items = [item for item in requirements if isinstance(item, dict) and item.get("state") != "CONFIRMED"]
+    mandatory_ok = not any(item.get("mandatory") for item in open_items)
+    unknown = [
+        item
+        for item in requirements
+        if isinstance(item, dict) and item.get("state") in {"MISSING", "STALE", "CONFLICTED", "UNKNOWN"}
+    ]
+    if mandatory_ok and not unanswered and not unknown:
+        return "READY"
+    return "PARTIAL" if mandatory_ok and not unanswered else "INCOMPLETE"
+
+
+def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
+    """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns."""
+    try:
+        run = run_payload_turn(payload)
+    except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID") from error
+    pack, outcome, declaration = run["pack"], run["outcome"], run["declaration"]
+    confirmed = confirmed_requirement_refs(pack, outcome["pieceStates"])
+    requirements = copy.deepcopy(requirements)
+    for requirement in requirements:
+        if isinstance(requirement, dict) and requirement.get("ref") in confirmed:
+            requirement["state"] = "CONFIRMED"
+    labels = _profile_labels(payload.get("findings", []))
+    question = outcome["nextQuestion"]
+    next_question: dict[str, Any] | None = None
+    if question:
+        piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == question["pieceId"]), None)
+        label = piece["label"]["en"] if piece else None
+        next_question = {
+            "requirementRef": piece["requirementRef"] if piece and piece.get("requirementRef") else None,
+            "pieceId": question["pieceId"],
+            "kind": "ASK_PIECE" if piece else "SAY_AGAIN",
+            "reasonKey": question["reasonKey"],
+            "skippable": question["skippable"],
+            "text": f"I would like to know: {label}." if label else "Please say it again, or point at the piece.",
+        }
+    return {
+        "kind": "INDUCTION_TURN",
+        "opening": None,
+        "labels": labels,
+        "nextQuestion": next_question,
+        "summaryState": _induction_summary_state(requirements, []),
+        "outputs": [declaration],
+        "understanding": outcome["result"],
+        "pieceStates": outcome["pieceStates"],
+        "waitReason": outcome["waitReason"],
+        "confirmedRequirementRefs": sorted(confirmed),
+        "learning": outcome["learning"],
+        "sideEffects": [],
+    }
+
+
+def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
+    """One focused conversation turn: what is already found, labels to confirm, and exactly one new question.
+
+    When the payload carries `pieceStates` and/or `pointedPieceId` (with the customer's words in `customerText`) the turn reads
+    the words into the induction puzzle (`understanding.run_payload_turn`) and returns `outputs` (a PUZZLE OutputDeclaration list)
+    and `understanding` (the UnderstandingResult). In a Trial a requirement is never confirmed by counting answered turns."""
+    requirements = payload.get("requirements")
+    if requirements is None:
+        requirements = _packaged_induction_requirements(payload.get("engagementMode"))
+    findings = payload.get("findings", [])
+    platforms = payload.get("platforms", [])
+    trust = payload.get("trust", {})
+    if not isinstance(requirements, list) or not requirements:
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
+    answered_turns = payload.get("answeredTurns")
+    if answered_turns is not None and (
+        not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
+    ):
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
+    if understanding_requested(payload):
+        return _understood_induction_turn(payload, requirements)
+    if answered_turns and payload.get("engagementMode") != "TRIAL":
+        # WC197-R009, deprecated for a Trial (WC220-R062): each earlier customer message answered one question, so the next
+        # open question is asked. A Trial confirms only through `understanding`.
+        answered = 0
+        for item in sorted(
+            (
+                item
+                for item in requirements
+                if isinstance(item, dict) and item.get("mandatory") and item.get("state") != "CONFIRMED"
+            ),
+            key=lambda item: str(item.get("ref")),
+        ):
+            if answered == answered_turns:
+                break
+            item["state"] = "CONFIRMED"
+            answered += 1
+    first_turn = bool(payload.get("firstTurn", answered_turns is not None and answered_turns == 0))
+    labels = _profile_labels(findings)
     open_items = [item for item in requirements if isinstance(item, dict) and item.get("state") != "CONFIRMED"]
     mandatory_open = sorted((item for item in open_items if item.get("mandatory")), key=lambda item: str(item.get("ref")))
     unanswered = [item for item in platforms if isinstance(item, dict) and not item.get("answer")]

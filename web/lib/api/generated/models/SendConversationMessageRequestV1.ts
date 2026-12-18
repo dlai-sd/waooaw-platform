@@ -70,6 +70,12 @@ export interface SendConversationMessageRequestV1 {
    * @memberof SendConversationMessageRequestV1
    */
   expectedCursor?: string;
+  /**
+   *
+   * @type {string}
+   * @memberof SendConversationMessageRequestV1
+   */
+  pointedPieceId?: string;
 }
 
 /**
@@ -111,6 +117,8 @@ export function SendConversationMessageRequestV1FromJSONTyped(
     locale: json["locale"],
     expectedCursor:
       json["expectedCursor"] == null ? undefined : json["expectedCursor"],
+    pointedPieceId:
+      json["pointedPieceId"] == null ? undefined : json["pointedPieceId"],
   };
 }
 
@@ -137,5 +145,6 @@ export function SendConversationMessageRequestV1ToJSONTyped(
     ),
     locale: value["locale"],
     expectedCursor: value["expectedCursor"],
+    pointedPieceId: value["pointedPieceId"],
   };
 }

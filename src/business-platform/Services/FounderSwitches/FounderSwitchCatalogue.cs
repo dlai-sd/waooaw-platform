@@ -217,6 +217,14 @@ public static class FounderSwitchCatalogue
                 live: true
             ),
             Flag(
+                "ai_native_trial_ui",
+                "The AI Native trial: the puzzle conversation page and its output events",
+                Skills,
+                BpPr,
+                [AiNativeTrialSwitch.ConfigurationKey],
+                live: true
+            ),
+            Flag(
                 "dma_context_read_enabled",
                 "Skills can read what the platform knows about the business",
                 Skills,

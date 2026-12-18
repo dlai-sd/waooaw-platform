@@ -31,13 +31,14 @@ POLL_SECONDS: Final = 15.0
 SWITCHES_ROUTE: Final = "/internal/v1/switches"
 SWITCHES_OPERATION: Final = "readSwitches"
 SWITCHES_PURPOSE: Final = "PLATFORM_SWITCHES_READ"
-# The five switches that apply live (feature_settings key -> the environment names this service reads them under).
+# The live switches (feature_settings key -> the environment names this service reads them under).
 SWITCH_ENVIRONMENT: Final[dict[str, tuple[str, ...]]] = {
     "dma_scheduler_enabled": ("Scheduler__Enabled", "DMA_SCHEDULER_ENABLED"),
     "dma_policy_checks_enabled": ("DMA_POLICY_CHECKS_ENABLED",),
     "dma_media_images_enabled": ("DMA_MEDIA_IMAGES_ENABLED",),
     "dma_media_uploads_enabled": ("DMA_MEDIA_UPLOADS_ENABLED",),
     "dma_media_image_vendor": ("MEDIA_IMAGE_VENDOR",),
+    "ai_native_trial_ui": ("AI_NATIVE_TRIAL_UI",),
 }
 CLOSED_WORDS: Final[dict[str, tuple[str, ...]]] = {
     "dma_media_image_vendor": ("NONE", "GEMINI_IMAGE"),

@@ -254,13 +254,27 @@ def test_induction_asks_exactly_one_new_question_and_explains_purpose_before_a_s
 
 
 def test_each_answered_turn_moves_induction_to_the_next_question_instead_of_repeating_the_first() -> None:
-    first = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 0, "customerText": "hello"})
-    second = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 1, "customerText": "grow my clinic"})
-    third = induction_turn({"engagementMode": "TRIAL", "answeredTurns": 2, "customerText": "Pune"})
+    # WC197-R009 turn counting remains only for a hire (not a Trial); WC220-R062 replaced it for a Trial.
+    first = induction_turn({"engagementMode": "LIVE", "answeredTurns": 0, "customerText": "hello"})
+    second = induction_turn({"engagementMode": "LIVE", "answeredTurns": 1, "customerText": "grow my clinic"})
+    third = induction_turn({"engagementMode": "LIVE", "answeredTurns": 2, "customerText": "Pune"})
 
     refs = [turn["nextQuestion"]["requirementRef"] for turn in (first, second, third)]
     assert len(set(refs)) == 3
     assert first["opening"] is None and second["opening"] == "Thank you. To keep this, add it under Our Business."
+    with pytest.raises(SkillInputDenied):
+        induction_turn({"engagementMode": "LIVE", "answeredTurns": -1})
+
+
+def test_a_trial_never_confirms_a_requirement_by_counting_answered_turns() -> None:
+    refs = [
+        induction_turn({"engagementMode": "TRIAL", "answeredTurns": answered, "customerText": "grow my clinic"})["nextQuestion"][
+            "requirementRef"
+        ]
+        for answered in (0, 1, 2, 5)
+    ]
+
+    assert len(set(refs)) == 1
     with pytest.raises(SkillInputDenied):
         induction_turn({"engagementMode": "TRIAL", "answeredTurns": -1})
 

@@ -20,6 +20,16 @@ function optionalQuery(request: NextRequest, name: string): string | undefined {
   return request.nextUrl.searchParams.get(name) ?? undefined;
 }
 
+const pointIdPattern = /^[A-Za-z0-9_.-]{1,64}$/;
+
+// The piece id (the target) when both ids are plain identifiers, otherwise nothing: a malformed pointer is ignored, never forwarded.
+function pointedPiece(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { outputId, targetId } = value as { outputId?: unknown; targetId?: unknown };
+  if (typeof outputId !== 'string' || typeof targetId !== 'string') return undefined;
+  return pointIdPattern.test(outputId) && pointIdPattern.test(targetId) ? targetId : undefined;
+}
+
 function sessionRequired() {
   return NextResponse.json(
     {
@@ -137,27 +147,29 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
           { headers: { 'Cache-Control': 'no-store' } }
         );
       }
-      case 'send':
-        return NextResponse.json(
-          await api.sendConversationMessage({
-            relationshipId,
-            idempotencyKey,
-            sendConversationMessageRequestV1: {
-              schemaVersion: '1.0',
-              clientMessageId: requiredString(body, 'clientMessageId'),
-              skillId: requiredString(body, 'skillId'),
-              content: [
-                {
-                  schemaVersion: '1.0',
-                  blockType: 'TEXT',
-                  text: requiredString(body, 'text'),
-                },
-              ],
-              locale: requiredString(body, 'locale'),
-              expectedCursor: typeof body.expectedCursor === 'string' ? body.expectedCursor : undefined,
-            },
-          })
-        );
+      case 'send': {
+        const message = {
+          relationshipId,
+          idempotencyKey,
+          sendConversationMessageRequestV1: {
+            schemaVersion: '1.0' as const,
+            clientMessageId: requiredString(body, 'clientMessageId'),
+            skillId: requiredString(body, 'skillId'),
+            content: [
+              {
+                schemaVersion: '1.0' as const,
+                blockType: 'TEXT' as const,
+                text: requiredString(body, 'text'),
+              },
+            ],
+            locale: requiredString(body, 'locale'),
+            expectedCursor: typeof body.expectedCursor === 'string' ? body.expectedCursor : undefined,
+            pointedPieceId: pointedPiece(body.pointTarget),
+          },
+        };
+        // WC220-R013: the piece the customer pointed at rides in the message so the agent can route the answer to it.
+        return NextResponse.json(await api.sendConversationMessage(message));
+      }
       case 'retry':
         return NextResponse.json(
           await api.retryConversationMessage({

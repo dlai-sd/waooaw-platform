@@ -27,6 +27,18 @@ internal static class ConversationInputContract
         value is { Length: >= 2 and <= 35 } && LanguageTagPattern.IsMatch(value);
 
     public static bool IsPersistableText(string value) => !value.Contains('\0');
+
+    /// <summary>The id of a piece of the puzzle the customer pointed at (WC220-R061): 1 to 64 letters, digits, underscore, dot or hyphen.</summary>
+    public static bool IsPieceId(string? value) =>
+        value is { Length: >= 1 and <= 64 }
+        && value.All(character =>
+            character is >= 'a' and <= 'z'
+            or >= 'A' and <= 'Z'
+            or >= '0' and <= '9'
+            or '_'
+            or '.'
+            or '-'
+        );
 }
 
 public sealed record ConversationTextBlockV1(
@@ -59,7 +71,9 @@ public sealed record SendConversationMessageRequestV1(
         string? PayloadDigest = null,
     string Channel = "WEB",
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        ConversationWorkItemReferenceV1? WorkItem = null
+        ConversationWorkItemReferenceV1? WorkItem = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? PointedPieceId = null
 );
 
 public sealed record UpdateConversationReadPositionRequestV1(
@@ -1193,6 +1207,16 @@ public sealed class ConversationService
             execution.ExecutionId
         );
         db.Messages.Add(message);
+        if (request.PointedPieceId is { } pointedPieceId)
+            db.MessagePointers.Add(
+                new()
+                {
+                    TenantId = tenantId,
+                    MessageId = message.MessageId,
+                    ConversationId = conversation.ConversationId,
+                    PointedPieceId = pointedPieceId,
+                }
+            );
         db.Executions.Add(execution);
         db.Events.Add(conversationEvent);
         db.IdempotencyOutcomes.Add(idempotency);
@@ -2586,6 +2610,8 @@ public sealed class ConversationService
             || request.Content[0].Language is { } language
                 && !ConversationInputContract.IsLanguageTag(language)
             || request.ContextVersion is { Length: > 128 }
+            || request.PointedPieceId is { } pointedPiece
+                && !ConversationInputContract.IsPieceId(pointedPiece)
             || request.WorkItem is { } workItem
                 && (
                     workItem.Owner != "professional-runtime"

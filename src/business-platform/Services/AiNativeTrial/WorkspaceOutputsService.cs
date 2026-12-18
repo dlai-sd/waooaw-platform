@@ -1,0 +1,153 @@
+// Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061, WC220-R060)
+// Constitutional basis: C-001, C-059, C-101
+
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.Workbench;
+
+namespace Waooaw.BusinessPlatform.Services.AiNativeTrial;
+
+/// <summary>The three tab states, computed from server facts only (WC220-R060).</summary>
+public sealed record WorkspaceTabFacts(string Induct, string Goals, string Operations)
+{
+    public const string InductOpen = "OPEN";
+    public const string InductApproved = "APPROVED";
+    public const string GoalsOpen = "OPEN";
+    public const string GoalsConfirmed = "CONFIRMED";
+    public const string OperationsLocked = "LOCKED";
+    public const string OperationsReady = "READY";
+
+    /// <summary>Operations opens only when the induction is approved and the goals are confirmed.</summary>
+    public static WorkspaceTabFacts Of(bool inductionApproved, bool goalsConfirmed) =>
+        new(
+            inductionApproved ? InductApproved : InductOpen,
+            goalsConfirmed ? GoalsConfirmed : GoalsOpen,
+            inductionApproved && goalsConfirmed ? OperationsReady : OperationsLocked
+        );
+}
+
+/// <summary>What one client may draw: the declarations it negotiated, the fallback blocks for the ones it did not, and the tab states.</summary>
+public sealed record WorkspaceOutputsView(
+    IReadOnlyList<JsonElement> Outputs,
+    IReadOnlyList<JsonElement> Fallback,
+    WorkspaceTabFacts Tabs,
+    DateTimeOffset AsOf
+);
+
+public sealed class WorkspaceOutputsService(
+    IDbContextFactory<ConversationStoreDbContext> conversations,
+    TimeProvider clock,
+    ConversationalEmploymentService? employment = null,
+    RelationshipConfigurationService? configuration = null
+)
+{
+    private const int LookBack = 50;
+
+    /// <summary>What the route answers while the Founder switch is off, and when no delivered state exists: open, open, locked.</summary>
+    public WorkspaceOutputsView Closed() =>
+        new([], [], WorkspaceTabFacts.Of(false, false), clock.GetUtcNow());
+
+    public async Task<WorkspaceOutputsView> ReadAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        ChannelCapabilities capabilities,
+        CancellationToken cancellationToken
+    )
+    {
+        var latest = await LatestAsync(tenantId, relationshipId, cancellationToken);
+        var outputs = new List<JsonElement>();
+        var fallback = new List<JsonElement>();
+        foreach (var row in latest)
+        {
+            if (capabilities.SupportsOutput(row.ComponentKind, row.KindVersion))
+                outputs.Add(Parse(row.DeclarationJson));
+            else
+                fallback.AddRange(Parse(row.FallbackJson).EnumerateArray());
+        }
+        var puzzleDone = latest.Any(row => PhaseIsDone(row.DeclarationJson));
+        return new WorkspaceOutputsView(
+            outputs,
+            fallback,
+            WorkspaceTabFacts.Of(
+                puzzleDone || InductionReady(tenantId, relationshipId),
+                await GoalsConfirmedAsync(tenantId, relationshipId, cancellationToken)
+            ),
+            clock.GetUtcNow()
+        );
+    }
+
+    // A newer declaration for the same component replaces the older one; an older one is never edited.
+    private async Task<IReadOnlyList<ConversationOutputDeclaration>> LatestAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var db = await conversations.CreateDbContextAsync(cancellationToken);
+        var rows = await db
+            .OutputDeclarations.AsNoTracking()
+            .Where(row => row.TenantId == tenantId && row.RelationshipId == relationshipId)
+            .OrderByDescending(row => row.DeclaredAt)
+            .ThenByDescending(row => row.Sequence)
+            .Take(LookBack)
+            .ToListAsync(cancellationToken);
+        return rows.GroupBy(row => row.ComponentId, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .OrderBy(row => row.DeclaredAt)
+            .ToList();
+    }
+
+    private bool InductionReady(Guid tenantId, Guid relationshipId) =>
+        employment?.GetWorkspace(tenantId, relationshipId) is { } workspace
+        && workspace.Readiness.ValueKind == JsonValueKind.Object
+        && workspace.Readiness.TryGetProperty("induction", out var induction)
+        && induction.ValueKind == JsonValueKind.String
+        && induction.GetString() is "READY" or "READY_WITH_DEFERRED_ITEMS";
+
+    private async Task<bool> GoalsConfirmedAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (configuration is null)
+            return false;
+        try
+        {
+            var active = (
+                await configuration.GetPortalGoalsAsync(tenantId, relationshipId, cancellationToken)
+            )
+                .Where(item =>
+                    item.Goal.Status.ToUpperInvariant()
+                        is not ("SUPERSEDED" or "RETIRED" or "BLOCKED")
+                )
+                .ToArray();
+            return active.Length > 0
+                && active.All(item => item.CurrentDecision?.Decision == "VERIFIED");
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    // The agent declares phase DONE only after the owner approved the induction; no other state in the platform carries that fact yet.
+    private static bool PhaseIsDone(string declarationJson)
+    {
+        using var document = JsonDocument.Parse(declarationJson);
+        return document.RootElement.TryGetProperty("componentKind", out var kind)
+            && kind.GetString() == "PUZZLE"
+            && document.RootElement.TryGetProperty("data", out var data)
+            && data.ValueKind == JsonValueKind.Object
+            && data.TryGetProperty("phase", out var phase)
+            && phase.ValueKind == JsonValueKind.String
+            && phase.GetString() == "DONE";
+    }
+
+    private static JsonElement Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
+}

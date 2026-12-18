@@ -2,7 +2,8 @@
 
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
-# Constitutional basis: C-023, C-035, C-059, C-063, C-071, C-079
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
+# Constitutional basis: C-001, C-023, C-035, C-059, C-063, C-071, C-079, C-101
 
 from __future__ import annotations
 
@@ -17,11 +18,18 @@ from typing import Any
 
 import httpx
 
+from piece_states import piece_states_are_valid
+
 INDUCTION_OPERATION = "INDUCTION_TURN"
 ADAPTER_SCHEMA_VERSION = "1.0.0"
 MAXIMUM_REPLY_CHARACTERS = 1200
 MAXIMUM_SENTENCE_CHARACTERS = 400
 MAXIMUM_CUSTOMER_TEXT_CHARACTERS = 2000
+MAXIMUM_DECLARATION_CHARACTERS = 65536
+MAXIMUM_FALLBACK_BLOCKS = 8
+MAXIMUM_FALLBACK_TEXT_CHARACTERS = 2000
+MAXIMUM_OUTPUTS = 4
+FALLBACK_BLOCK_TYPES = frozenset({"TEXT", "LIST"})
 SUMMARY_STATES = frozenset({"READY", "PARTIAL", "INCOMPLETE"})
 TRIAL_NOTICE = (
     "This is your Trial. Here I only ask questions and give advice: I do not use paid services, "
@@ -58,6 +66,89 @@ def _sentence(value: Any) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > MAXIMUM_SENTENCE_CHARACTERS or _CONTROL.search(value):
         raise TrialInductionError("TRIAL_REPLY_INVALID")
     return value.strip()
+
+
+_COMPONENT_KIND = re.compile(r"^[A-Z][A-Z_]{0,39}$")
+_FORBIDDEN_NAMES = frozenset({"action", "actions", "button", "buttons", "script", "onclick", "html"})
+
+
+def _carries_forbidden_name(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(str(key).lower() in _FORBIDDEN_NAMES or _carries_forbidden_name(child) for key, child in value.items())
+    if isinstance(value, list):
+        return any(_carries_forbidden_name(child) for child in value)
+    return False
+
+
+def _bounded_text(value: Any, maximum: int) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= maximum and "\x00" not in value
+
+
+def _declaration_is_valid(declaration: Any) -> bool:
+    """The boundary shape of an OutputDeclaration (pack 2 section 6.2); the closed component schema stays with the agent and the web."""
+    if not isinstance(declaration, dict) or len(json.dumps(declaration, ensure_ascii=False)) > MAXIMUM_DECLARATION_CHARACTERS:
+        return False
+    version = declaration.get("kindVersion")
+    fallback = declaration.get("fallback")
+    if (
+        not _bounded_text(declaration.get("outputId"), 128)
+        or not _bounded_text(declaration.get("componentId"), 128)
+        or not isinstance(declaration.get("componentKind"), str)
+        or _COMPONENT_KIND.fullmatch(declaration["componentKind"]) is None
+        or type(version) is not int
+        or version < 1
+        or _carries_forbidden_name(declaration)
+        or not isinstance(fallback, list)
+        or not 1 <= len(fallback) <= MAXIMUM_FALLBACK_BLOCKS
+    ):
+        return False
+    for block in fallback:
+        if not isinstance(block, dict) or block.get("type") not in FALLBACK_BLOCK_TYPES or not isinstance(block.get("data"), dict):
+            return False
+        if block["type"] == "TEXT" and not _bounded_text(block["data"].get("text"), MAXIMUM_FALLBACK_TEXT_CHARACTERS):
+            return False
+    return True
+
+
+def declared_outputs(turn: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
+    """The agent's optional `outputs` list as event payloads (declaration plus its fallback blocks), and how many were refused.
+
+    A declaration that fails the boundary shape is refused and never forwarded; the plain reply still goes out, so a malformed
+    declaration can never leave the customer without an answer.
+    """
+    declared = turn.get("outputs")
+    if declared is None:
+        return [], 0
+    if not isinstance(declared, list):
+        return [], 1
+    accepted: list[dict[str, Any]] = []
+    refused = 0
+    for declaration in declared:
+        if len(accepted) < MAXIMUM_OUTPUTS and _declaration_is_valid(declaration):
+            accepted.append({"declaration": declaration, "fallback": declaration["fallback"]})
+        else:
+            refused += 1
+    return accepted, refused
+
+
+def declared_piece_states(turn: dict[str, Any]) -> dict[str, Any] | None:
+    """The agent's full map of piece states after this turn, or None when it sent none or sent a malformed or oversized one.
+
+    A refused map is never trimmed: the Business Platform then keeps the previous states and the agent reads the next message against them.
+    """
+    states = turn.get("pieceStates")
+    return states if states is not None and piece_states_are_valid(states) else None
+
+
+def understanding_counts(turn: dict[str, Any]) -> dict[str, int] | None:
+    """Counts only of the agent's optional `understanding` result: never a quote, a value or a piece text."""
+    understanding = turn.get("understanding")
+    if not isinstance(understanding, dict):
+        return None
+    return {
+        name: len(understanding[name]) if isinstance(understanding.get(name), list) else 0
+        for name in ("facts", "unrouted", "refused")
+    }
 
 
 def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None) -> str:
@@ -106,12 +197,19 @@ class AdapterTrialInductionClient:
         correlation_id: uuid.UUID,
         customer_text: str | None = None,
         answered_turns: int = 0,
+        pointed_piece_id: str | None = None,
+        piece_states: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
             "engagementMode": "TRIAL",
             "answeredTurns": answered_turns,
         }
+        # WC220-R061: only when the AI Native trial is on; the reader places facts against the piece states, not the turn count.
+        if pointed_piece_id is not None:
+            payload["pointedPieceId"] = pointed_piece_id
+        if piece_states is not None:
+            payload["pieceStates"] = piece_states
         if customer_text:
             payload["customerText"] = customer_text[:MAXIMUM_CUSTOMER_TEXT_CHARACTERS]
         deadline = mandate.deadline if mandate.deadline.tzinfo else mandate.deadline.replace(tzinfo=timezone.utc)

@@ -33,6 +33,16 @@ public sealed class RuntimeEventPayloadTests
             "card.proposed",
             """{"schemaVersion":"1.0","cardType":"ACTION","cardId":"00000000-0000-0000-0000-000000000001","owner":"CUSTOMER","state":"DRAFT","effect":"review","data":{}}""",
         ];
+        yield return
+        [
+            "output.declared",
+            """{"declaration":{"outputId":"out_1","componentId":"induction.puzzle","componentKind":"PUZZLE","kindVersion":1,"data":{"phase":"OPEN"}},"fallback":[{"type":"TEXT","data":{"text":"2 of 12 pieces are in place."}}]}""",
+        ];
+        yield return
+        [
+            "output.declared",
+            """{"declaration":{"outputId":"out_1","componentId":"induction.puzzle","componentKind":"PUZZLE","kindVersion":1,"data":{"phase":"OPEN"}},"fallback":[{"type":"TEXT","data":{"text":"2 of 12 pieces are in place."}}],"pieceStates":{"fee":{"state":"CONFIRMED","value":"About 800 rupees","basis":"STATED","evidenceRef":"turn_1:0","sourceKey":"STATED","pending":null,"asked":false},"site":{"state":"CHECK","value":"salon.example","basis":"STATED","evidenceRef":"turn_1:1","sourceKey":"CONFLICT","pending":{"value":"salon.example.in","evidenceRef":"obs_1","basis":"OBSERVED"},"asked":false},"name":"WAIT"}}""",
+        ];
         yield return ["evidence.pending", """{"state":"PENDING"}"""];
         yield return
         [
@@ -69,7 +79,10 @@ public sealed class RuntimeEventPayloadTests
         var data = JsonNode.Parse(json)!.AsObject();
         RuntimeEventStreamReader.ValidatePayload(Event(type, data));
         foreach (
-            var field in data.Select(pair => pair.Key).Where(key => key != "errorCode").ToArray()
+            var field in data
+                .Select(pair => pair.Key)
+                .Where(key => key is not ("errorCode" or "pieceStates"))
+                .ToArray()
         )
         {
             var changed = JsonNode.Parse(json)!.AsObject();
@@ -98,6 +111,38 @@ public sealed class RuntimeEventPayloadTests
         """{"state":"RECORDED","evidenceRecordId":"00000000-0000-0000-0000-000000000000"}"""
     )]
     [InlineData("reconciliation.required", """{"reason":"OTHER"}""")]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1,"actions":[]},"fallback":[{"type":"TEXT","data":{"text":"x"}}]}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"puzzle","kindVersion":1},"fallback":[{"type":"TEXT","data":{"text":"x"}}]}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[]}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[{"type":"BUTTON","data":{}}]}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[{"type":"TEXT","data":{"text":"x"}}],"pieceStates":{"fee":{"state":"TOLD","basis":"GUESSED"}}}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[{"type":"TEXT","data":{"text":"x"}}],"pieceStates":{"fee":{"state":"TOLD","price":"1"}}}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[{"type":"TEXT","data":{"text":"x"}}],"pieceStates":{"fee":"a state word that is far too long"}}"""
+    )]
+    [InlineData(
+        "output.declared",
+        """{"declaration":{"outputId":"out_1","componentId":"c","componentKind":"PUZZLE","kindVersion":1},"fallback":[{"type":"TEXT","data":{"text":"x"}}],"pieceStates":{"bad id":"TOLD"}}"""
+    )]
     [InlineData(
         "execution.completed",
         """{"state":"COMPLETED","completionReason":"COMPLETE","partial":false,"errorCode":123}"""

@@ -20,9 +20,11 @@ MAX_PARAMS = 10
 MAX_PARAM_TEXT = 200
 OWNER_MESSAGE_KEYS = frozenset({"observed", "unknown", "ask", "nextStep", "options", "evidenceRefs"})
 ITEM_KEYS = frozenset({"code", "params", "evidenceRefs"})
-# Output keys whose content is not a conversation with the owner: proposals are items the owner approves as artifacts
-# and the owner message is the closed structure itself.
-STRUCTURED_KEYS = frozenset({"ownerMessage", "proposals"})
+# Output keys whose content is not a conversation with the owner: proposals are items the owner approves as artifacts, the owner
+# message is the closed structure itself, and `outputs`, `understanding` and `pieceStates` carry PUZZLE OutputDeclarations, the
+# UnderstandingResult and the stored piece states (WC220-R061, R062): pack-authored labels and the customer's own quoted words,
+# validated against their closed shapes by OutputGuard before they leave the adapter.
+STRUCTURED_KEYS = frozenset({"ownerMessage", "proposals", "outputs", "understanding", "pieceStates"})
 PROSE_MINIMUM_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+")
 

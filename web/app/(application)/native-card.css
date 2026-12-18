@@ -1,0 +1,92 @@
+/* Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.5, §6.6 (WC220-R063, WC220-R064) */
+/* Constitutional basis: C-001, C-059, C-101 */
+
+/*
+ * The frozen marketplace and My agents card: the business at the centre, its stages around it, the packages as an accordion and the
+ * three phases of the trial. Tokens only: the --color-puzzle-* tokens derived in globals.css, in light and in dark.
+ */
+
+.nt-offer {
+  position: relative;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  min-width: min(100%, 20rem);
+  max-width: 65rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.5rem;
+  color: var(--color-puzzle-on-deep);
+  background: radial-gradient(ellipse 90% 80% at 50% 36%, var(--color-puzzle-card), var(--color-puzzle-deep) 70%);
+  box-shadow: 0 0 0 1px var(--color-border), 0 0 3rem color-mix(in srgb, var(--color-focus) 28%, transparent);
+}
+.nt-offer h2 { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+.nt-offer h3 { margin: 0; font-size: 1rem; font-weight: 600; flex: 1 1 17.5rem; }
+.nt-offer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.nt-offer-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nt-offer-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 32px; padding: .25rem .875rem; border-radius: 999px; font-size: .8125rem; background: color-mix(in srgb, var(--color-puzzle-on-deep) 14%, transparent); }
+.nt-offer-chip i, .nt-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-puzzle-ask); }
+.nt-offer-chip.live i { background: var(--color-puzzle-ok); }
+
+/* ---- Stage: the business and its stages ---- */
+.nt-stage { position: relative; display: grid; grid-template-columns: 1fr minmax(10rem, 15rem) 1fr; align-items: center; gap: 1rem; margin-top: .75rem; }
+.nt-orb { grid-column: 2; grid-row: 1; display: grid; justify-items: center; gap: .5rem; }
+.nt-sphere-card { width: min(100%, 13rem); aspect-ratio: 1; padding: 1.25rem; border-radius: 50%; display: grid; place-items: center; text-align: center; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; color: var(--color-puzzle-on-deep); background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--color-focus) 70%, var(--color-puzzle-deep)), var(--color-puzzle-deep) 70%); box-shadow: inset -1.2rem -1.5rem 2.8rem color-mix(in srgb, var(--color-puzzle-shade-solid) 55%, transparent), 0 0 3.5rem color-mix(in srgb, var(--color-focus) 40%, transparent); }
+.nt-live { display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .375rem .875rem; border-radius: 999px; font-size: .8125rem; background: color-mix(in srgb, var(--color-puzzle-on-deep) 12%, transparent); }
+.nt-tiles { display: contents; list-style: none; margin: 0; padding: 0; }
+.nt-tile { --tint: var(--color-puzzle-1); display: grid; justify-items: center; gap: .125rem; text-align: center; }
+.nt-tile.t1 { grid-column: 1; grid-row: 1; }
+.nt-tile.t2 { grid-column: 3; grid-row: 1; }
+.nt-tile.t3 { grid-column: 1; grid-row: 2; }
+.nt-tile.t4 { grid-column: 3; grid-row: 2; }
+.nt-badge { width: 76px; height: 76px; margin-bottom: .5rem; border-radius: 1.5rem; display: grid; place-items: center; color: var(--color-puzzle-on-deep); background: color-mix(in srgb, var(--tint) 75%, var(--color-puzzle-shade-solid)); box-shadow: 0 0 1.8rem color-mix(in srgb, var(--tint) 55%, transparent); }
+.nt-badge svg { stroke: currentColor; fill: none; stroke-width: 2; }
+.nt-tile b { font-size: .875rem; font-weight: 600; }
+.nt-tile small { font-size: .75rem; }
+
+/* ---- Packages ---- */
+.nt-packages { margin-top: 1.25rem; }
+.nt-trial-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: .875rem; }
+.nt-trial-row .primary-link, .nt-trial-row button { min-height: 48px; }
+.nt-pkg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .875rem; align-items: start; }
+.nt-pkg { border-radius: 1.375rem; background: color-mix(in srgb, var(--color-puzzle-on-deep) 10%, transparent); transition: background .25s, box-shadow .25s; }
+.nt-pkg:has(details[open]) { background: color-mix(in srgb, var(--color-puzzle-on-deep) 16%, transparent); box-shadow: 0 0 2rem color-mix(in srgb, var(--color-focus) 22%, transparent); }
+.nt-pkg summary { list-style: none; cursor: pointer; display: grid; gap: .375rem; min-height: 44px; padding: 1rem 2.75rem 1rem 1rem; position: relative; border-radius: 1.375rem; }
+.nt-pkg summary::-webkit-details-marker { display: none; }
+.nt-pkg summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.nt-pkg-top, .nt-pkg-head { display: flex; justify-content: space-between; align-items: flex-end; gap: .625rem; }
+.nt-pkg-head { justify-content: flex-start; }
+.nt-pkg b { font-size: 1.25rem; font-weight: 600; }
+.nt-price { display: flex; align-items: baseline; gap: 2px; font-size: .8125rem; }
+.nt-price strong { font-size: 1.15rem; font-weight: 600; }
+.nt-chev { position: absolute; right: 1rem; bottom: 1.125rem; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .25s; }
+.nt-pkg details[open] .nt-chev { transform: rotate(-135deg); bottom: .875rem; }
+.nt-steps { display: flex; align-items: flex-end; gap: 3px; height: 22px; margin-bottom: 4px; }
+.nt-steps i { width: 8px; height: 8px; border-radius: 3px; background: var(--color-puzzle-on-deep); }
+.nt-steps i:nth-child(2) { height: 15px; }
+.nt-steps i:nth-child(n+3) { height: 22px; }
+.nt-inc { list-style: none; margin: 0; padding: .25rem 1rem 1.125rem; display: grid; gap: .5rem; font-size: .875rem; }
+.nt-inc li { position: relative; padding-left: 1.375rem; }
+.nt-inc li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 9px; height: 5px; border-left: 2px solid var(--color-puzzle-toast); border-bottom: 2px solid var(--color-puzzle-toast); transform: rotate(-45deg); }
+.nt-note-line { margin: .625rem 0 0; font-size: .8125rem; }
+
+/* ---- Phases ---- */
+.nt-phases { list-style: none; margin: 1.375rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.nt-phases li { position: relative; display: flex; gap: .625rem; align-items: flex-start; padding: .625rem .75rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-puzzle-on-deep) 8%, transparent); }
+.nt-phases li.now { background: color-mix(in srgb, var(--color-focus) 30%, transparent); box-shadow: 0 0 1.6rem color-mix(in srgb, var(--color-focus) 22%, transparent); }
+.nt-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 700; color: var(--color-puzzle-deep); background: var(--color-puzzle-on-deep); }
+.nt-phases b { display: block; font-weight: 600; font-size: .875rem; }
+.nt-phases small { font-size: .75rem; }
+.nt-here { position: absolute; right: .75rem; top: .625rem; font-style: normal; font-size: .6875rem; padding: .125rem .5625rem; border-radius: 999px; background: color-mix(in srgb, var(--color-puzzle-on-deep) 18%, transparent); }
+
+@media (max-width: 900px) {
+  .nt-stage { grid-template-columns: 1fr 1fr; }
+  .nt-orb { grid-column: 1 / -1; grid-row: 1; }
+  .nt-tile.t1 { grid-column: 1; grid-row: 2; }
+  .nt-tile.t2 { grid-column: 2; grid-row: 2; }
+  .nt-tile.t3 { grid-column: 1; grid-row: 3; }
+  .nt-tile.t4 { grid-column: 2; grid-row: 3; }
+  .nt-phases { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-offer *, .nt-offer *::before { transition-duration: .01ms !important; }
+}

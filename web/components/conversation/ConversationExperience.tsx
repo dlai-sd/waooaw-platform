@@ -32,6 +32,12 @@ import { VoiceMic, type VoiceNote } from './VoiceMic';
 import { CelebrationSwitch, ConversationNotices } from './ConversationNotices';
 import { ExpertIdentity } from '@/components/customer-workbench/ExpertIdentity';
 import { subscribeDrafts } from '@/lib/conversation/notices';
+import {
+  currentPointTarget,
+  publishConversationActivity,
+  publishOutputDeclared,
+  setPointTarget,
+} from '@/lib/conversation-events';
 import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 
 // WC205-R011: two or more of the customer's messages in a row that the professional could not process are shown as one calm
@@ -73,6 +79,8 @@ interface QueuedContribution {
   idempotencyKey: string;
   skillId: string;
   text: string;
+  // WC220-R013: the output piece the customer pointed at; the page sends it with this turn only.
+  pointTarget?: { outputId: string; targetId: string };
 }
 
 interface ConversationSkill {
@@ -485,6 +493,7 @@ export function ConversationExperience({
         localStorage.removeItem(storageKey(relationshipId, 'draft'));
         setQueued(undefined);
         setDraft('');
+        publishConversationActivity('sent');
         setAnnouncement('Message accepted. Professional processing is pending.');
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : 'The send outcome is unknown.';
@@ -574,8 +583,14 @@ export function ConversationExperience({
     const handleEvent = async (event: ConversationStreamEventV1) => {
       if (event.eventId) localStorage.setItem(streamCursorKey(relationshipId), event.eventId);
       if (event.eventType === 'heartbeat') return;
+      // WC220: an additive event, not part of the generated event list; the native page draws it and nothing else changes.
+      if ((event.eventType as string) === 'output.declared') {
+        publishOutputDeclared(event.data);
+        return;
+      }
 
       if (['message.completed', 'message.failed', 'stream.cancelled', 'stop.applied'].includes(event.eventType)) {
+        publishConversationActivity('done');
         setExecutionId((current) => {
           const terminalExecutionId = event.executionId ?? current;
           if (terminalExecutionId) localStorage.removeItem(cancellationKey(relationshipId, terminalExecutionId));
@@ -693,14 +708,17 @@ export function ConversationExperience({
   async function sendMessage() {
     const text = draft.trim();
     if (!text || !selectedSkillId || sending || queued) return;
+    const point = currentPointTarget();
     const contribution = {
       clientMessageId: crypto.randomUUID(),
       idempotencyKey: crypto.randomUUID(),
       skillId: selectedSkillId,
       text,
+      ...(point ? { pointTarget: { outputId: point.outputId, targetId: point.targetId } } : {}),
     };
     localStorage.setItem(storageKey(relationshipId, 'outbox'), JSON.stringify(contribution));
     setQueued(contribution);
+    if (point) setPointTarget(null, 'sent');
     setMessages((current) =>
       mergeMessages(current, [
         {

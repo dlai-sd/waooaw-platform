@@ -548,5 +548,11 @@ def test_the_prose_rule_is_the_same_in_both_images() -> None:
         {"opening": "Here is what I already found"},
         {"nested": {"list": ["short", "one two three four"]}},
         {"kind": "INDUCTION_TURN", "summaryState": "READY", "withheld": [{"code": "LAWFUL_BASIS_NOT_DECIDED"}]},
+        {
+            "kind": "INDUCTION_TURN",
+            "outputs": [{"fallback": [{"type": "TEXT", "data": {"text": "Two of twelve pieces are in place."}}]}],
+            "understanding": {"unrouted": [{"quote": "this is a long free sentence"}]},
+            "pieceStates": {"fee": {"state": "TOLD", "value": "about eight hundred rupees"}},
+        },
     ):
         assert find_owner_prose(output) == adapter_rule(output)

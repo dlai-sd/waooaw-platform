@@ -55,9 +55,23 @@ from workflows.conversation_execution_workflow import (
 from workload_identity import DelegatedContext
 from workload_identity import ServiceAuthError
 from relationship_workspace import authorize_service_request
-from trial_induction import AdapterTrialInductionClient, TrialInductionError, render_reply
+from trial_induction import (
+    AdapterTrialInductionClient,
+    TrialInductionError,
+    declared_outputs,
+    declared_piece_states,
+    render_reply,
+    understanding_counts,
+)
 
 router = APIRouter(prefix="/api/v1/internal/conversations", tags=["Conversation Execution"])
+
+
+def _ai_native_trial_ui_enabled(request: Request) -> bool:
+    """The Founder switch ai_native_trial_ui: the polled runtime value, else the environment; anything but exactly "true" is off."""
+    switches = getattr(request.app.state, "runtime_switches", None)
+    value = switches.value("ai_native_trial_ui") if switches is not None else None
+    return (value if value is not None else os.environ.get("AI_NATIVE_TRIAL_UI")) == "true"
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION: Literal["1.0"] = "1.0"
@@ -581,10 +595,24 @@ async def _dispatch_trial_induction(
     key: uuid.UUID,
     execution_id: uuid.UUID,
     correlation_id: uuid.UUID,
+    ai_native_trial_ui: bool = False,
 ) -> None:
-    """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action."""
+    """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action.
+
+    WC220-R061: with the Founder switch ai_native_trial_ui on, the customer's pointed piece and the declared piece states go to the
+    agent, and each valid OutputDeclaration in the turn is signalled as an additive output.declared event after the reply text and
+    before the completion. The reply text is always sent, so a client that did not negotiate outputs= still has its plain answer, and
+    the declaration travels with its fallback blocks. With the switch off nothing here differs from the delivered behaviour.
+    """
     answered_turns = body.induction_context.answered_turns if body.induction_context else 0
     note = body.induction_context.reply_note if body.induction_context else None
+    new_call: dict[str, Any] = {}
+    if ai_native_trial_ui:
+        induction = body.induction_context
+        # An empty map still tells the agent to read the turn as AI Native; the turn count no longer decides what is confirmed.
+        new_call["piece_states"] = (induction.piece_states if induction else None) or {}
+        if induction is not None and induction.pointed_piece_id is not None:
+            new_call["pointed_piece_id"] = induction.pointed_piece_id
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
@@ -593,6 +621,7 @@ async def _dispatch_trial_induction(
             correlation_id=correlation_id,
             customer_text=body.content.text,
             answered_turns=answered_turns,
+            **new_call,
         )
         text = render_reply(turn, include_notice=answered_turns == 0, note=note)
     except TrialInductionError as error:
@@ -636,6 +665,27 @@ async def _dispatch_trial_induction(
             dispatch_result_key=f"trial-induction-text:{execution_id}",
         ),
     )
+    if ai_native_trial_ui:
+        outputs, refused = declared_outputs(turn)
+        if refused:
+            logger.warning("Trial induction output declarations refused: count=%s", refused)
+        if (counts := understanding_counts(turn)) is not None:
+            logger.info("Trial induction understanding: facts=%s unrouted=%s refused=%s", *counts.values())
+        piece_states = declared_piece_states(turn)
+        if outputs and piece_states is None and turn.get("pieceStates") is not None:
+            logger.warning("Trial induction piece states refused: the previous states stay")
+        for index, output in enumerate(outputs):
+            if index == 0 and piece_states is not None:
+                output = {**output, "pieceStates": piece_states}
+            await handle.signal(
+                "AppendConversationExecutionEvent",
+                ExecutionEventSignal(
+                    event_type="output.declared",
+                    data=output,
+                    occurred_at=_now_iso(),
+                    dispatch_result_key=f"trial-induction-output:{execution_id}:{index}",
+                ),
+            )
     await handle.signal(
         "AppendConversationExecutionEvent",
         ExecutionEventSignal(
@@ -755,6 +805,7 @@ async def _dispatch_employment_proposal(
                 idempotency_key,
                 execution_id,
                 correlation_id,
+                ai_native_trial_ui=_ai_native_trial_ui_enabled(request),
             )
             return
         if operation is None:

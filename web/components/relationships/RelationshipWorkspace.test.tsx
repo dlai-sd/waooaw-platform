@@ -728,4 +728,33 @@ describe('RelationshipWorkspace', () => {
       commercialEvidenceId: '14eddf57-ef75-4a94-bfac-06b2b550dd44',
     });
   });
+
+  it('T9-11 draws the delivered conversation entry then the AI native entry while the switch is on', () => {
+    render(
+      <RelationshipWorkspace
+        evaluation={evaluation}
+        nativeEntry
+        relationship={relationship}
+        timeline={timeline}
+        views={views}
+      />
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Relationship context' });
+    const entries = within(nav).getAllByText(/Conversation/);
+    expect(entries.map((entry) => entry.textContent?.trim())).toEqual(['AI enabled - Conversation', 'AI Native Conversation']);
+    expect(within(nav).getByRole('button', { name: 'AI enabled - Conversation' })).toBeVisible();
+    expect(within(nav).getByRole('link', { name: 'AI Native Conversation' })).toHaveAttribute(
+      'href',
+      `/relationships/${relationship.relationshipId}/native`
+    );
+  });
+
+  it('T9-11 draws only the delivered conversation entry while the switch is off', () => {
+    render(<RelationshipWorkspace evaluation={evaluation} relationship={relationship} timeline={timeline} views={views} />);
+
+    const nav = screen.getByRole('navigation', { name: 'Relationship context' });
+    expect(within(nav).getByRole('button', { name: 'AI enabled - Conversation' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'AI Native Conversation' })).not.toBeInTheDocument();
+  });
 });

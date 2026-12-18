@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "rulesVersion": "1.0.0",
+  "description": "The words DMA never says to an owner, as data for the generic VocabularyLinter (pack 2 section 6.7, WC220-R014). A term the owner used in their own words may be echoed back. The Hindi and Marathi jargon lists are not reviewed by a native speaker yet (OI-2.2), so the English rules also apply to Latin-script terms inside Indic text.",
+  "banned": [
+    { "term": "SWOT", "match": "WORD", "hintKey": "vocab.hint.what_is_working_for_us" },
+    { "term": "CTR", "match": "WORD", "hintKey": "vocab.hint.how_many_tapped" },
+    { "term": "CPV", "match": "WORD" },
+    { "term": "ROAS", "match": "WORD" },
+    { "term": "impressions", "match": "WORD" },
+    { "term": "regression", "match": "WORD" },
+    { "term": "negative keywords", "match": "PHRASE" },
+    { "term": "OAuth", "match": "WORD" },
+    { "term": "scope", "match": "WORD", "exceptWhen": ["OWNER_USED_TERM"] }
+  ],
+  "likelihoodNumbers": {
+    "match": "NUMBER_WITH_LIKELIHOOD_WORD",
+    "applies": "ALL_OWNER_TEXT",
+    "words": ["percent", "per cent", "chance", "chances", "probability", "probabilities", "likelihood", "likely", "sure"],
+    "symbols": ["%"],
+    "indicWords": ["प्रतिशत", "फीसदी", "संभावना", "शक्यता", "टक्के"],
+    "indicReviewStatus": "NOT_REVIEWED"
+  },
+  "ownerUsedTermRule": "A term the owner has used themselves in their own words may be echoed back",
+  "ownerEcho": {
+    "enabled": true,
+    "applies": "ALL_BANNED_TERMS",
+    "quotedOwnerSentences": true
+  },
+  "domainAdaptation": {
+    "vocabularyRef": "domain-vocabulary.v1.json",
+    "neutralWords": [
+      { "word": "customers", "token": "CUSTOMER_PLURAL" },
+      { "word": "customer", "token": "CUSTOMER_SINGULAR" }
+    ],
+    "rejectUnresolvedTokens": true
+  },
+  "languages": ["en-IN", "hi-IN", "mr-IN"],
+  "indic": {
+    "reviewStatus": "NOT_REVIEWED",
+    "banned": []
+  }
+}

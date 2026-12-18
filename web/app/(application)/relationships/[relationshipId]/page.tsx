@@ -16,6 +16,8 @@ import { getRelationshipWorkspaceViews } from '@/lib/api/relationship-workspace'
 import { getEmploymentWorkspace } from '@/lib/api/employment-workspace';
 import { getCustomerEngagementProgress } from '@/lib/api/customer-engagement';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
+import { getWorkspaceOutputs } from '@/lib/api/native-outputs';
+import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
 import { getServerAccessToken } from '@/lib/server-auth';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { getWorkbench } from '@/lib/api/workbench';
@@ -121,10 +123,11 @@ export default async function RelationshipPage({
       />
     );
   }
-  const [workspaceViews, employment, engagementProgress] = await Promise.all([
+  const [workspaceViews, employment, engagementProgress, nativeOutputs] = await Promise.all([
     getRelationshipWorkspaceViews(relationshipId, accessToken),
     getEmploymentWorkspace(relationshipId, accessToken),
     getCustomerEngagementProgress(relationshipId, accessToken),
+    getWorkspaceOutputs(relationshipId, accessToken),
   ]);
   return (
     <RelationshipWorkspace
@@ -136,6 +139,7 @@ export default async function RelationshipPage({
       contractJourney={contractJourney}
       employment={employment}
       engagementProgress={engagementProgress}
+      nativeEntry={nativeEntryAvailable(nativeOutputs)}
     />
   );
 }

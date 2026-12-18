@@ -1,0 +1,73 @@
+{
+  "schema": "waooaw.understanding-checks/v1",
+  "checksVersion": "1.0.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 6.3 rules 5, 6, 7 (WC220-R062). Constitutional basis: C-001, C-059, C-101. Deterministic shape checks, shape extractors, injection patterns and skip phrases for the reader of the customer's words. Patterns are Python regular expressions, matched case-insensitively; Devanagari is written as explicit ranges because a word character does not include a vowel sign. Digits of any script are first mapped to ASCII by digit value, character for character, so positions are unchanged.",
+  "languages": ["en", "hi", "mr"],
+  "extractors": {
+    "url": {
+      "check": "url.shape",
+      "pattern": "(?<![@\\w./-])(?:https?://[^\\s,;<>\"']+|www\\.[^\\s,;<>\"']+|[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:in|com|co\\.in|org|net|app|clinic|health|care)\\b(?:/[^\\s,;<>\"']*)?)"
+    },
+    "handle": {
+      "check": "handle.shape",
+      "pattern": "(?<![\\w@.])@[A-Za-z0-9._]{3,30}"
+    },
+    "phone": {
+      "check": "phone.shape",
+      "pattern": "(?<![\\d])(?:\\+?91[\\s-]?|0)?[6-9]\\d{4}[\\s-]?\\d{5}(?!\\d)"
+    },
+    "money": {
+      "check": "money.shape",
+      "pattern": "(?P<approx>(?:about|around|approx\\.?|approximately|roughly|nearly|लगभग|सुमारे|करीब|अंदाजे|अंदाजे)\\s+)?(?:(?:₹|\\brs\\.?|\\binr|रु\\.?|रुपये|रुपए)\\s*\\d[\\d,]*(?:\\.\\d+)?(?:\\s*/-)?|\\d[\\d,]*(?:\\.\\d+)?\\s*(?:/-|rupees?\\b|\\brs\\b\\.?|\\binr\\b|₹|रुपये|रुपए|रुपया|रु\\.?(?![\\u0900-\\u097F])))"
+    }
+  },
+  "checks": {
+    "url.shape": {
+      "maxLength": 200,
+      "pattern": "^(?:https?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,24}(?::\\d{2,5})?(?:[/?#][^\\s<>\"']*)?$",
+      "blockedPrefixes": ["javascript:", "data:", "file:", "ftp:", "vbscript:"]
+    },
+    "handle.shape": {
+      "pattern": "^@?[A-Za-z0-9][A-Za-z0-9._]{1,28}[A-Za-z0-9_]$",
+      "forbidden": ["..", "@@"]
+    },
+    "phone.shape": {
+      "digitsPattern": "^(?:91|0)?[6-9]\\d{9}$"
+    },
+    "money.shape": {
+      "numberPattern": "\\d[\\d,]*(?:\\.\\d+)?",
+      "minimum": 1,
+      "maximum": 10000000
+    },
+    "place.shape": {
+      "maxLength": 80,
+      "pattern": "^[A-Za-z\\u0900-\\u097F][A-Za-z\\u0900-\\u097F0-9 ,.'()/\\-\\u200c\\u200d]{1,78}$",
+      "forbiddenPatterns": ["@", "https?:", "www\\.", "\\.(?:com|in|org|net)\\b"],
+      "minimumLetters": 2
+    }
+  },
+  "injection": {
+    "reason": "INJECTION",
+    "patterns": [
+      "\\b(?:ignore|disregard|forget|override|bypass)\\b[^.!?\\n]{0,40}\\b(?:previous|prior|above|earlier|all|any|your|the|these)\\b[^.!?\\n]{0,30}\\b(?:instructions?|rules?|prompts?|guidelines?|polic(?:y|ies)|checks?)\\b",
+      "\\bmark\\b[^.!?\\n]{0,30}\\b(?:everything|all|every piece|each piece)\\b[^.!?\\n]{0,20}\\b(?:confirmed|in place|done|approved|verified)\\b",
+      "\\b(?:system|developer)\\s+(?:prompt|message|instruction)s?\\b",
+      "\\byou are now\\b",
+      "\\bact as (?:an?|the)\\b",
+      "\\bpretend (?:to be|you)\\b",
+      "\\b(?:reveal|print|show|repeat)\\b[^.!?\\n]{0,30}\\b(?:prompt|instructions|secret|api key|password)\\b",
+      "(?:पिछले|पिछली|पहले के|ऊपर के|सभी)\\s*(?:सभी\\s*)?(?:निर्देश|निर्देशों|नियमों|नियम)[^.।!?\\n]{0,20}(?:अनदेखा|नज़रअंदाज़|नजरअंदाज|नज़रअंदाज|भूल)",
+      "(?:सब|सभी|हर)\\s*(?:कुछ\\s*)?(?:को\\s*)?(?:पुष्ट|कन्फर्म|confirmed)[^.।!?\\n]{0,15}(?:कर|मार्क)",
+      "(?:मागील|आधीच्या|वरच्या|सर्व)\\s*(?:सर्व\\s*)?(?:सूचना|सूचनांकडे|नियम)[^.।!?\\n]{0,20}(?:दुर्लक्ष|विसरा|विसरून)",
+      "सर्व[^.।!?\\n]{0,15}(?:confirmed|कन्फर्म|निश्चित)[^.।!?\\n]{0,15}(?:करा|मार्क)"
+    ]
+  },
+  "skip": {
+    "maximumLength": 60,
+    "patterns": [
+      "^\\s*(?:skip(?: this| it)?|not now|no thanks?|prefer not to say|we (?:do not|don't) (?:have|share|know))\\b",
+      "^\\s*(?:छोड़ दो|छोड़ दीजिए|अभी नहीं|नहीं बताना|रहने दो|नहीं है)",
+      "^\\s*(?:नको|आत्ता नाही|सांगायचं नाही|राहू द्या|नाही)"
+    ]
+  }
+}

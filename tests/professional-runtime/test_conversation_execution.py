@@ -3813,3 +3813,132 @@ async def test_live_skill_without_an_operation_never_takes_the_trial_induction_p
     events = app.state.temporal_client.handles[execution["executionId"]].events
     assert induction.calls == []
     assert events[-1]["data"]["errorCode"] == "OPERATION_UNSUPPORTED"
+
+
+def _puzzle_declaration(**changes: Any) -> dict[str, Any]:
+    declaration: dict[str, Any] = {
+        "outputId": "out_puzzle_0001",
+        "componentId": "induction.puzzle",
+        "componentKind": "PUZZLE",
+        "kindVersion": 1,
+        "data": {"phase": "OPEN", "pieces": [{"pieceId": "fee", "state": "ASKING"}]},
+        "fallback": [{"type": "TEXT", "data": {"text": "2 of 12 pieces are in place."}}],
+    }
+    declaration.update(changes)
+    return declaration
+
+
+PIECE_STATES = {
+    "fee": {"state": "CONFIRMED", "value": "About 800 rupees", "basis": "STATED", "evidenceRef": "turn_1:0", "sourceKey": "STATED", "pending": None, "asked": False},
+    "site": {
+        "state": "CHECK",
+        "value": "salon.example",
+        "basis": "STATED",
+        "evidenceRef": "turn_1:1",
+        "sourceKey": "CONFLICT",
+        "pending": {"value": "salon.example.in", "evidenceRef": "obs_1", "basis": "OBSERVED"},
+        "asked": False,
+    },
+    "name": "WAIT",
+}
+
+
+class FakePuzzleInduction(FakeTrialInduction):
+    def __init__(self, *, outputs: Any = None, piece_states: Any = None) -> None:
+        super().__init__()
+        self.outputs = outputs
+        self.piece_states = piece_states
+
+    async def induction_turn(self, **call: Any) -> dict[str, Any]:
+        turn = await super().induction_turn(**call)
+        if self.outputs is not None:
+            turn["outputs"] = self.outputs
+        if self.piece_states is not None:
+            turn["pieceStates"] = self.piece_states
+        turn["understanding"] = {"facts": [{"pieceId": "fee", "value": "secret value"}], "unrouted": [], "refused": []}
+        return turn
+
+
+def _pointed_trial_body() -> dict[str, Any]:
+    body = _trial_body()
+    body["inductionContext"] = {"answeredTurns": 2, "pointedPieceId": "fee", "pieceStates": PIECE_STATES}
+    return body
+
+
+async def test_ai_native_trial_signals_output_declared_before_completion_and_keeps_the_text_reply(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    induction = FakePuzzleInduction(outputs=[_puzzle_declaration(), _puzzle_declaration(outputId="out_puzzle_0002")], piece_states=PIECE_STATES)
+    monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
+    monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
+
+    _, execution = await _start(client, body=_pointed_trial_body())
+
+    events = app.state.temporal_client.handles[execution["executionId"]].events
+    kinds = [event["eventType"] for event in events]
+    assert kinds.index("response.delta") < kinds.index("output.declared") < kinds.index("execution.completed")
+    declared_events = [event["data"] for event in events if event["eventType"] == "output.declared"]
+    declared = declared_events[0]
+    assert declared["declaration"]["componentKind"] == "PUZZLE"
+    assert declared["fallback"] == _puzzle_declaration()["fallback"]
+    # The full piece states travel once, with the first declaration of the turn, and come back unchanged on the next turn.
+    assert declared["pieceStates"] == PIECE_STATES
+    assert "pieceStates" not in declared_events[1]
+    assert "selected business outcomes" in next(event for event in events if event["eventType"] == "response.delta")["data"]["appendText"]
+    assert induction.calls[0]["pointed_piece_id"] == "fee"
+    assert induction.calls[0]["piece_states"] == PIECE_STATES
+    assert "secret value" not in json.dumps(events)
+
+
+async def test_ai_native_trial_never_forwards_malformed_piece_states(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    bad_states = {"fee": {"state": "TOLD", "value": "x" * 601, "basis": "STATED"}}
+    monkeypatch.setattr(app.state, "trial_induction_client", FakePuzzleInduction(outputs=[_puzzle_declaration()], piece_states=bad_states), raising=False)
+    monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
+
+    _, execution = await _start(client, body=_trial_body())
+
+    events = app.state.temporal_client.handles[execution["executionId"]].events
+    declared = next(event for event in events if event["eventType"] == "output.declared")["data"]
+    assert "pieceStates" not in declared
+    assert events[-1]["eventType"] == "execution.completed"
+
+
+async def test_ai_native_trial_refuses_a_malformed_declaration_and_still_answers(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    bad = [_puzzle_declaration(actions=[{"label": "Pay"}]), _puzzle_declaration(fallback=[])]
+    monkeypatch.setattr(app.state, "trial_induction_client", FakePuzzleInduction(outputs=bad), raising=False)
+    monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
+
+    _, execution = await _start(client, body=_trial_body())
+
+    events = app.state.temporal_client.handles[execution["executionId"]].events
+    assert not any(event["eventType"] == "output.declared" for event in events)
+    assert any(event["eventType"] == "response.delta" for event in events)
+    assert events[-1]["eventType"] == "execution.completed"
+
+
+async def test_trial_dispatch_is_unchanged_while_the_ai_native_switch_is_off(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    induction = FakePuzzleInduction(outputs=[_puzzle_declaration()])
+    monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
+    monkeypatch.delenv("AI_NATIVE_TRIAL_UI", raising=False)
+
+    _, execution = await _start(client, body=_pointed_trial_body())
+
+    events = app.state.temporal_client.handles[execution["executionId"]].events
+    assert not any(event["eventType"] == "output.declared" for event in events)
+    assert "pointed_piece_id" not in induction.calls[0] and "piece_states" not in induction.calls[0]
+    assert induction.calls[0]["answered_turns"] == 2
+    assert events[-1]["eventType"] == "execution.completed"

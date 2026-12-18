@@ -1,6 +1,7 @@
 # Implements: architecture/reference/api-specs/professional-runtime.openapi.yaml §Conversation Execution
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
-# constitutional_basis: C-023, C-059, C-063, C-076
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
+# constitutional_basis: C-023, C-059, C-063, C-076, C-101
 from __future__ import annotations
 
 import hashlib
@@ -12,6 +13,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Any, Literal, cast
 
+from piece_states import piece_states_are_valid
 from pydantic import (
     AwareDatetime,
     BaseModel,
@@ -165,10 +167,32 @@ class InductionContextV1(AliasModel):
 
     reply_note is one sentence written by the platform (a greeting, an explanation of the question, or an honest "not yet"). It is
     said before the same question is asked again.
+
+    WC-220: pointed_piece_id is the piece of the puzzle the customer pointed at, and piece_states the state of every piece as the agent
+    last declared it. Both are optional and present only while the Founder switch ai_native_trial_ui is on.
     """
 
     answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
     reply_note: str | None = Field(default=None, alias="replyNote", min_length=1, max_length=400)
+    pointed_piece_id: str | None = Field(default=None, alias="pointedPieceId", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$")
+    piece_states: dict[str, str | dict[str, Any]] | None = Field(default=None, alias="pieceStates", max_length=64)
+
+    @field_validator("piece_states")
+    @classmethod
+    def validate_piece_states(cls, value: dict[str, str | dict[str, Any]] | None) -> dict[str, str | dict[str, Any]] | None:
+        # Each piece is a state word or the full state the agent returned (value, basis, evidence reference); both are bounded.
+        if value is not None and not piece_states_are_valid(value):
+            raise ValueError("Piece states are bounded")
+        return value
+
+    @model_serializer(mode="wrap")
+    def serialize_context(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # The WC-220 fields leave the canonical form when absent, so a request without them keeps the digest it always had.
+        result = cast(dict[str, Any], handler(self))
+        for name in ("pointedPieceId", "pointed_piece_id", "pieceStates", "piece_states"):
+            if result.get(name) is None:
+                result.pop(name, None)
+        return result
 
 
 class StartExecutionRequestV1(AliasModel):
@@ -475,9 +499,37 @@ class ProfessionalSystemResponseV1(AliasModel):
     ]
 
 
+class ProfessionalOutputDeclaredV1(AliasModel):
+    """WC-220: an output declaration (pack 2 section 6.2) and its plain fallback blocks, signalled before the execution completes.
+
+    piece_states is the agent's full map of piece states after the turn (the first declaration of the turn carries it), so the Business
+    Platform can hand the same states back on the next turn.
+    """
+
+    declaration: dict[str, Any]
+    fallback: list[dict[str, Any]] = Field(min_length=1, max_length=8)
+    piece_states: dict[str, str | dict[str, Any]] | None = Field(default=None, alias="pieceStates", max_length=64)
+
+    @field_validator("piece_states")
+    @classmethod
+    def validate_piece_states(cls, value: dict[str, str | dict[str, Any]] | None) -> dict[str, str | dict[str, Any]] | None:
+        if value is not None and not piece_states_are_valid(value):
+            raise ValueError("Piece states are bounded")
+        return value
+
+    @model_serializer(mode="wrap")
+    def serialize_declared(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        result = cast(dict[str, Any], handler(self))
+        for name in ("pieceStates", "piece_states"):
+            if result.get(name) is None:
+                result.pop(name, None)
+        return result
+
+
 EventData = (
     ProfessionalDeltaV1
     | ProfessionalCardProposalV1
+    | ProfessionalOutputDeclaredV1
     | ProfessionalEvidenceEventV1
     | ProfessionalTerminalEventV1
     | ProfessionalReconciliationEventV1
@@ -495,6 +547,7 @@ class ProfessionalExecutionEventV1(AliasModel):
         "response.delta",
         "response.system",
         "card.proposed",
+        "output.declared",
         "evidence.pending",
         "evidence.recorded",
         "execution.completed",

@@ -1,0 +1,906 @@
+"""Reader of the customer's words: the port, the validators and the deterministic rules that decide what a piece may say."""
+
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.3 (WC220-R062)
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §7 (T9-01 to T9-08)
+# Constitutional basis: C-001, C-059, C-101
+#
+# Reused: `employment._load_json` (packaged contract loading), `puzzle` (the domain pack and the declaration), the closed
+# OwnerMessage discipline of `owner_message` (no model prose reaches the owner; this module returns data only).
+# The improvement ledger has no writer in this package (the Professional Runtime owns it and this image only reads it through
+# `ledger.read`), so a customer correction is returned as a `learning` list for the caller to record (rule 9, R049).
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+import unicodedata
+from collections.abc import Mapping, Sequence
+from functools import lru_cache
+from typing import Any, Protocol
+
+from .employment import _load_json
+from .puzzle import (
+    PuzzleDeclarationInvalid,
+    build_puzzle_declaration,
+    completed_categories,
+    load_induction_pack,
+    normalised_states,
+    plain_text,
+    puzzle_phase,
+)
+
+RESULT_SCHEMA_VERSION = "1.0"
+FACT_STATUSES = ("STATED", "INFERRED", "OBSERVED", "UNCLEAR", "CONFLICT")
+WAIT_REASONS = ("TIMEOUT", "INVALID", "BUDGET_EXHAUSTED")
+UNROUTED_REASONS = ("NO_PIECE", "AMBIGUOUS_PIECE", "ALREADY_HAVE_VALUE", "NOT_PUBLIC_PIECE", "NOT_SKIPPABLE")
+MAX_FACTS = 40
+MAX_NOTES = 20
+MAX_MESSAGE = 4000
+MAX_VALUE = 240
+MAX_QUOTE = 600
+MAX_NOTE_QUOTE = 200
+_SKIPPED_ABBREVIATIONS = r"(?<!\brs)(?<!\bdr)(?<!\bapprox)"
+_PUNCTUATION_TAIL = ".,;:)!?"
+
+
+class UnderstandingInvalid(ValueError):
+    """The reader's result is not the closed UnderstandingResult shape; the turn becomes a wait turn (rule 4)."""
+
+
+class ReaderUnavailable(Exception):
+    """The model-backed reader could not answer: a timeout or an exhausted trial budget. Never a reason to guess."""
+
+    def __init__(self, reason: str = "TIMEOUT") -> None:
+        if reason not in ("TIMEOUT", "BUDGET_EXHAUSTED"):
+            raise ValueError("DMA_READER_UNAVAILABLE_REASON_INVALID")
+        super().__init__(reason)
+        self.reason = reason
+
+
+class Reader(Protocol):
+    """One reader call per customer message. The caller injects the model-backed reader (the tool loop's declared `llm.complete`
+    under the trial reservation); `FallbackReader` is the deterministic one. It returns a raw UnderstandingResult mapping and
+    may raise `ReaderUnavailable` or `TimeoutError`. Nothing it returns is trusted until `validate_understanding_result`."""
+
+    def read(
+        self,
+        *,
+        message: str,
+        pointed_piece_id: str | None,
+        piece_states: Mapping[str, Mapping[str, Any]],
+        pack: Mapping[str, Any],
+        observations: Sequence[Mapping[str, Any]] = (),
+        turn_id: str = "turn",
+    ) -> Mapping[str, Any]: ...
+
+
+class _Checks:
+    def __init__(self, document: Mapping[str, Any]) -> None:
+        flags = re.IGNORECASE
+        self.extractors = {name: re.compile(spec["pattern"], flags) for name, spec in document["extractors"].items()}
+        self.configs = document["checks"]
+        self.patterns = {
+            "url.shape": re.compile(self.configs["url.shape"]["pattern"], flags),
+            "handle.shape": re.compile(self.configs["handle.shape"]["pattern"]),
+            "phone.shape": re.compile(self.configs["phone.shape"]["digitsPattern"]),
+            "money.shape": re.compile(self.configs["money.shape"]["numberPattern"]),
+            "place.shape": re.compile(self.configs["place.shape"]["pattern"]),
+        }
+        self.place_forbidden = [re.compile(p, flags) for p in self.configs["place.shape"]["forbiddenPatterns"]]
+        self.injection = [re.compile(p, flags) for p in document["injection"]["patterns"]]
+        self.injection_reason = document["injection"]["reason"]
+        self.skip_maximum = int(document["skip"]["maximumLength"])
+        self.skip = [re.compile(p, flags) for p in document["skip"]["patterns"]]
+
+
+@lru_cache(maxsize=1)
+def load_checks() -> _Checks:
+    return _Checks(_load_json("understanding-checks.v1.json"))
+
+
+def to_ascii_digits(text: str) -> str:
+    """Digits of any script (Devanagari included) become ASCII digits one for one, so every position is unchanged."""
+    return re.sub(r"\d", lambda match: str(unicodedata.digit(match.group(), 0)), text)
+
+
+def _clip(text: str, maximum: int) -> str:
+    return text if len(text) <= maximum else text[: maximum - 1].rstrip() + "…"
+
+
+def _trim(text: str, start: int, end: int) -> tuple[int, int]:
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    return start, end
+
+
+def _sentences(text: str) -> list[tuple[int, int]]:
+    """Sentence spans of a message; a danda, a full stop, a question or exclamation mark followed by a space, or a new line ends one."""
+    spans: list[tuple[int, int]] = []
+    ender = re.compile(_SKIPPED_ABBREVIATIONS + r"[.!?।]+(?=\s|$)", re.IGNORECASE)
+    for line in re.finditer(r"[^\n]+", text):
+        begin = 0
+        for stop in ender.finditer(line.group()):
+            spans.append((line.start() + begin, line.start() + stop.end()))
+            begin = stop.end()
+        if begin < len(line.group()):
+            spans.append((line.start() + begin, line.end()))
+    trimmed = [_trim(text, start, end) for start, end in spans]
+    return [(start, end) for start, end in trimmed if end > start]
+
+
+def _runs(spans: Sequence[tuple[int, int]], text: str) -> list[tuple[int, int]]:
+    """Neighbouring sentences joined while only blank space lies between them in the original message."""
+    runs: list[tuple[int, int]] = []
+    for start, end in spans:
+        if runs and not text[runs[-1][1] : start].strip():
+            runs[-1] = (runs[-1][0], end)
+        else:
+            runs.append((start, end))
+    return runs
+
+
+def _mask(text: str, spans: Sequence[tuple[int, int]]) -> str:
+    for start, end in spans:
+        text = text[:start] + " " * (end - start) + text[end:]
+    return text
+
+
+def find_injections(text: str) -> list[tuple[int, int]]:
+    """Spans of the sentences that try to give the agent instructions (rule 6); the message is data, never a command."""
+    checks = load_checks()
+    return [(s, e) for s, e in _sentences(text) if any(pattern.search(text[s:e]) for pattern in checks.injection)]
+
+
+def _refusal(quote: str, source: str, source_ref: str | None) -> dict[str, Any]:
+    return {"quote": _clip(quote.strip(), MAX_NOTE_QUOTE), "reason": load_checks().injection_reason, "source": source, "sourceRef": source_ref}
+
+
+def _passed(name: str) -> dict[str, Any]:
+    return {"check": name, "ok": True}
+
+
+def _failed(name: str, reason: str) -> dict[str, Any]:
+    return {"check": name, "ok": False, "reason": reason}
+
+
+def run_check(name: str, value: str) -> dict[str, Any]:
+    """One deterministic check of rule 5 on a value in the customer's words; the data lives in understanding-checks.v1.json."""
+    checks = load_checks()
+    text = value.strip()
+    if name == "url.shape":
+        config = checks.configs[name]
+        if any(text.lower().startswith(prefix) for prefix in config["blockedPrefixes"]):
+            return _failed(name, "BLOCKED_SCHEME")
+        if len(text) > config["maxLength"]:
+            return _failed(name, "TOO_LONG")
+        return _passed(name) if checks.patterns[name].fullmatch(text) else _failed(name, "NOT_A_WEBSITE")
+    if name == "handle.shape":
+        if any(part in text for part in checks.configs[name]["forbidden"]):
+            return _failed(name, "NOT_A_HANDLE")
+        return _passed(name) if checks.patterns[name].fullmatch(text) else _failed(name, "NOT_A_HANDLE")
+    if name == "phone.shape":
+        digits = re.sub(r"\D", "", to_ascii_digits(text))
+        return _passed(name) if checks.patterns[name].fullmatch(digits) else _failed(name, "NOT_A_PHONE_NUMBER")
+    if name == "money.shape":
+        found = checks.patterns[name].search(to_ascii_digits(text))
+        if not found:
+            return _failed(name, "NOT_AN_AMOUNT")
+        amount = float(found.group().replace(",", ""))
+        config = checks.configs[name]
+        return _passed(name) if config["minimum"] <= amount <= config["maximum"] else _failed(name, "AMOUNT_OUT_OF_RANGE")
+    if name == "place.shape":
+        config = checks.configs[name]
+        letters = len(re.findall(r"[A-Za-z\u0900-\u097F]", text))
+        if len(text) > config["maxLength"] or letters < config["minimumLetters"]:
+            return _failed(name, "NOT_A_PLACE")
+        if not checks.patterns[name].fullmatch(text) or any(p.search(text) for p in checks.place_forbidden):
+            return _failed(name, "NOT_A_PLACE")
+        return _passed(name)
+    raise ValueError("DMA_UNDERSTANDING_CHECK_UNKNOWN")
+
+
+def never_claim_check(value: str, words: Sequence[str]) -> dict[str, Any]:
+    low = value.lower()
+    for word in words:
+        if re.search(r"(?<!\w)" + re.escape(word.lower()) + r"(?!\w)", low):
+            return _failed("pack.never_claim", "NEVER_CLAIM")
+    return _passed("pack.never_claim")
+
+
+def shape_checks(piece: Mapping[str, Any], value: str, pack: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The checks that apply to a piece: its shape, and the pack's never-claim words where the piece is a claim."""
+    results = []
+    if piece.get("shape"):
+        results.append(run_check(f"{piece['shape']}.shape", value))
+    if piece.get("claimCheck"):
+        results.append(never_claim_check(value, pack["induction"].get("neverClaim", [])))
+    return results
+
+
+def _words(text: str) -> str:
+    return "".join(ch for ch in to_ascii_digits(text).lower() if ch.isalnum() or "\u0900" <= ch <= "\u097f")
+
+
+def values_match(piece: Mapping[str, Any], first: str, second: str) -> bool:
+    """Do two values say the same thing: by shape for handles, websites, numbers and amounts, otherwise by their words."""
+    shape = piece.get("shape")
+    a, b = first.strip(), second.strip()
+    if shape == "handle":
+        return a.lower().lstrip("@") == b.lower().lstrip("@")
+    if shape == "url":
+        def host(value: str) -> str:
+            return re.sub(r"^(?:https?://)?(?:www\.)?", "", value.lower()).rstrip("/")
+
+        return host(a) == host(b)
+    if shape == "phone":
+        return re.sub(r"\D", "", to_ascii_digits(a))[-10:] == re.sub(r"\D", "", to_ascii_digits(b))[-10:]
+    if shape == "money":
+        amounts = [re.search(r"\d[\d,]*(?:\.\d+)?", to_ascii_digits(v)) for v in (a, b)]
+        return all(amounts) and float(amounts[0].group().replace(",", "")) == float(amounts[1].group().replace(",", ""))  # type: ignore[union-attr]
+    left, right = _words(a), _words(b)
+    if left == right:
+        return True
+    short, long = sorted((left, right), key=len)
+    if len(short) < 3 or short not in long:
+        return False
+    numbers = re.findall(r"\d+", short)
+    return not numbers or numbers == re.findall(r"\d+", long)
+
+
+def _closed(value: Any, where: str, required: Sequence[str], optional: Sequence[str] = ()) -> Mapping[str, Any]:
+    if not isinstance(value, Mapping):
+        raise UnderstandingInvalid(f"UNDERSTANDING_{where}_NOT_AN_OBJECT")
+    keys = set(value)
+    if not set(required) <= keys or not keys <= {*required, *optional}:
+        raise UnderstandingInvalid(f"UNDERSTANDING_{where}_NOT_CLOSED")
+    return value
+
+
+def _optional_text(value: Any, where: str, maximum: int) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or len(value) > maximum:
+        raise UnderstandingInvalid(f"UNDERSTANDING_{where}_TEXT_INVALID")
+    return value
+
+
+def _notes(value: Any, where: str, reasons: Sequence[str] | None, extra: Sequence[str] = ()) -> list[dict[str, Any]]:
+    if not isinstance(value, list) or len(value) > MAX_NOTES:
+        raise UnderstandingInvalid(f"UNDERSTANDING_{where}_LIST_INVALID")
+    notes = []
+    for entry in value:
+        entry = _closed(entry, where, ("quote", "reason"), extra)
+        quote = _optional_text(entry["quote"], where, MAX_QUOTE) or ""
+        reason = entry["reason"]
+        if not isinstance(reason, str) or (reasons is not None and reason not in reasons):
+            raise UnderstandingInvalid(f"UNDERSTANDING_{where}_REASON_INVALID")
+        notes.append({**{key: entry[key] for key in extra if key in entry}, "quote": quote, "reason": reason})
+    return notes
+
+
+def validate_understanding_result(raw: Any) -> dict[str, Any]:
+    """Rule 1 shape: closed fields only (section 6.3). The facts' own `checks` are read but never trusted; code recomputes them."""
+    top = _closed(raw, "RESULT", ("schemaVersion", "facts"), ("turnId", "pointedPieceId", "unrouted", "refused", "nextQuestion"))
+    if top["schemaVersion"] != RESULT_SCHEMA_VERSION or not isinstance(top["facts"], list) or len(top["facts"]) > MAX_FACTS:
+        raise UnderstandingInvalid("UNDERSTANDING_RESULT_INVALID")
+    _optional_text(top.get("turnId"), "TURN_ID", 64)
+    _optional_text(top.get("pointedPieceId"), "POINTED", 32)
+    facts = []
+    for entry in top["facts"]:
+        fact = _closed(entry, "FACT", ("pieceId", "status"), ("value", "confidence", "evidence", "checks", "conflictsWith"))
+        if not isinstance(fact["pieceId"], str) or len(fact["pieceId"]) > 32 or fact["status"] not in FACT_STATUSES:
+            raise UnderstandingInvalid("UNDERSTANDING_FACT_INVALID")
+        confidence = fact.get("confidence", 0.5)
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
+            raise UnderstandingInvalid("UNDERSTANDING_FACT_CONFIDENCE_INVALID")
+        evidence = fact.get("evidence")
+        if evidence is not None:
+            evidence = _closed(evidence, "EVIDENCE", ("quote",), ("span", "sourceRef"))
+            span = evidence.get("span")
+            if span is not None and not (
+                isinstance(span, list) and len(span) == 2 and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in span)
+            ):
+                raise UnderstandingInvalid("UNDERSTANDING_EVIDENCE_SPAN_INVALID")
+            evidence = {
+                "quote": _optional_text(evidence["quote"], "EVIDENCE", MAX_QUOTE) or "",
+                "sourceRef": _optional_text(evidence.get("sourceRef"), "EVIDENCE", 128),
+            }
+        checks = fact.get("checks", [])
+        if not isinstance(checks, list) or len(checks) > 10:
+            raise UnderstandingInvalid("UNDERSTANDING_FACT_CHECKS_INVALID")
+        for check in checks:
+            if not isinstance(_closed(check, "CHECK", ("check", "ok"), ("reason",))["ok"], bool):
+                raise UnderstandingInvalid("UNDERSTANDING_FACT_CHECKS_INVALID")
+        facts.append(
+            {
+                "pieceId": fact["pieceId"],
+                "status": fact["status"],
+                "value": _optional_text(fact.get("value"), "VALUE", MAX_QUOTE),
+                "confidence": float(confidence),
+                "evidence": evidence,
+                "conflictsWith": _optional_text(fact.get("conflictsWith"), "CONFLICT", 64),
+            }
+        )
+    question = top.get("nextQuestion")
+    if question is not None:
+        question = _closed(question, "QUESTION", ("pieceId", "reasonKey", "skippable"))
+        if not isinstance(question["skippable"], bool):
+            raise UnderstandingInvalid("UNDERSTANDING_QUESTION_INVALID")
+    return {
+        "schemaVersion": RESULT_SCHEMA_VERSION,
+        "turnId": top.get("turnId"),
+        "pointedPieceId": top.get("pointedPieceId"),
+        "facts": facts,
+        "unrouted": _notes(top.get("unrouted", []), "UNROUTED", UNROUTED_REASONS),
+        "refused": _notes(top.get("refused", []), "REFUSED", None, ("source", "sourceRef")),
+        "nextQuestion": dict(question) if question else None,
+    }
+
+
+class FallbackReader:
+    """The reader with no model: URL, handle, phone and money shapes, the pack's patterns and its routing words, and pointing.
+    It places what it can read and never claims what it cannot: a shape it cannot read is an UNCLEAR mention, free text it
+    routes by keyword is only INFERRED, and only a piece the customer pointed at takes the customer's words as STATED."""
+
+    def read(
+        self,
+        *,
+        message: str,
+        pointed_piece_id: str | None,
+        piece_states: Mapping[str, Mapping[str, Any]],
+        pack: Mapping[str, Any],
+        observations: Sequence[Mapping[str, Any]] = (),
+        turn_id: str = "turn",
+    ) -> dict[str, Any]:
+        checks = load_checks()
+        induction = pack["induction"]
+        pieces = {piece["pieceId"]: piece for piece in induction["pieces"]}
+        text = message if isinstance(message, str) else ""
+        injected = find_injections(text)
+        digits = to_ascii_digits(_mask(text, injected))
+        sentences = _sentences(digits)
+        facts: dict[str, dict[str, Any]] = {}
+        unrouted: list[dict[str, Any]] = []
+        claimed: set[int] = set()
+
+        def sentence_index(position: int) -> int:
+            return next((i for i, (start, end) in enumerate(sentences) if start <= position < end), -1)
+
+        def add(piece_id: str, value: str | None, status: str, confidence: float, start: int, end: int) -> None:
+            if piece_id in facts or end <= start:
+                return
+            quote = text[start:end][:MAX_QUOTE]
+            facts[piece_id] = {
+                "pieceId": piece_id,
+                "value": _clip(value.strip(), MAX_VALUE) if value else None,
+                "status": status,
+                "confidence": confidence,
+                "evidence": {"quote": quote, "span": [start, start + len(quote)], "sourceRef": None},
+                "checks": [],
+                "conflictsWith": None,
+            }
+
+        pointed = pieces.get(pointed_piece_id) if pointed_piece_id else None
+        for shape, pattern in checks.extractors.items():
+            targets = [piece for piece in pieces.values() if piece["shape"] == shape]
+            found = pattern.search(digits)
+            if not found:
+                continue
+            start, end = _trim(digits, *found.span())
+            while end > start and digits[end - 1] in _PUNCTUATION_TAIL and shape in ("url", "handle", "phone"):
+                end -= 1
+            if pointed and pointed["shape"] == shape:
+                target = pointed
+            elif len(targets) == 1:
+                target = targets[0]
+            else:
+                unrouted.append({"quote": _clip(text[start:end], MAX_NOTE_QUOTE), "reason": "AMBIGUOUS_PIECE"})
+                continue
+            add(target["pieceId"], text[start:end], "STATED", 0.8, start, end)
+            claimed.add(sentence_index(start))
+        for rule in induction.get("extraction", []):
+            if rule["pieceId"] in facts:
+                continue
+            pattern = re.compile(rule["pattern"], re.IGNORECASE)
+            for index, (start, end) in enumerate(sentences):
+                found = pattern.search(digits, start, end)
+                if found and found.group("value").strip(" ,"):
+                    value_start, value_end = _trim(digits, *found.span("value"))
+                    quote_start, quote_end = _trim(digits, *found.span())
+                    add(
+                        rule["pieceId"],
+                        text[value_start:value_end].strip(" ,"),
+                        rule["status"],
+                        0.7 if rule["status"] == "STATED" else 0.4,
+                        quote_start,
+                        quote_end,
+                    )
+                    claimed.add(index)
+                    break
+        declined = 0 < len(text.strip()) <= checks.skip_maximum and any(pattern.search(text) for pattern in checks.skip)
+        if pointed and declined:
+            pass
+        elif pointed and pointed["pieceId"] not in facts:
+            if pointed["shape"] in checks.extractors:
+                runs = _runs(sentences, text)
+                if runs:
+                    start, end = max(runs, key=lambda run: run[1] - run[0])
+                    add(pointed["pieceId"], None, "UNCLEAR", 0.3, start, end)
+            else:
+                runs = _runs([span for i, span in enumerate(sentences) if i not in claimed], text)
+                if runs:
+                    start, end = max(runs, key=lambda run: run[1] - run[0])
+                    add(pointed["pieceId"], text[start:end], "STATED", 0.5, start, end)
+        elif not pointed:
+            routes = [(route["pieceId"], [re.compile(k, re.IGNORECASE) for k in route["keywords"]]) for route in induction.get("routing", [])]
+            for index, (start, end) in enumerate(sentences):
+                segment = digits[start:end]
+                routed = False
+                for piece_id, patterns in routes:
+                    if piece_id in facts or not any(p.search(segment) for p in patterns):
+                        continue
+                    if pieces[piece_id]["shape"] is not None:
+                        add(piece_id, None, "UNCLEAR", 0.3, start, end)
+                    else:
+                        add(piece_id, text[start:end], "INFERRED", 0.4, start, end)
+                    routed = True
+                    break
+                if not routed and index not in claimed:
+                    unrouted.append({"quote": _clip(text[start:end], MAX_NOTE_QUOTE), "reason": "NO_PIECE"})
+        return {
+            "schemaVersion": RESULT_SCHEMA_VERSION,
+            "turnId": turn_id,
+            "pointedPieceId": pointed_piece_id,
+            "facts": list(facts.values()),
+            "unrouted": unrouted[:MAX_NOTES],
+            "refused": [_refusal(text[s:e], "MESSAGE", None) for s, e in injected][:MAX_NOTES],
+            "nextQuestion": None,
+        }
+
+
+class PrecomputedReader:
+    """A reader whose model call already happened (the tool loop's `llm.complete` result), handed back as its raw result."""
+
+    def __init__(self, result: Mapping[str, Any]) -> None:
+        self._result = result
+
+    def read(self, **_: Any) -> Mapping[str, Any]:
+        return self._result
+
+
+class FailedReader:
+    """A reader whose model call failed in the tool loop: a timeout, an exhausted budget, or an unusable answer."""
+
+    def __init__(self, reason: str) -> None:
+        if reason not in WAIT_REASONS:
+            raise ValueError("DMA_READER_FAILURE_INVALID")
+        self._reason = reason
+
+    def read(self, **_: Any) -> Mapping[str, Any]:
+        if self._reason == "INVALID":
+            raise UnderstandingInvalid("UNDERSTANDING_RESULT_INVALID")
+        raise ReaderUnavailable(self._reason)
+
+
+def _observation(entry: Any, index: int) -> dict[str, Any] | None:
+    if not isinstance(entry, Mapping) or not isinstance(entry.get("text"), str) or not entry["text"].strip():
+        return None
+    reference = entry.get("observationId")
+    return {
+        "observationId": reference if isinstance(reference, str) and reference else f"obs_{index}",
+        "text": entry["text"][:MAX_MESSAGE],
+        "pieceId": entry.get("pieceId") if isinstance(entry.get("pieceId"), str) else None,
+        "value": entry.get("value") if isinstance(entry.get("value"), str) else None,
+        "quote": entry.get("quote") if isinstance(entry.get("quote"), str) else None,
+    }
+
+
+def _next_question(pack: Mapping[str, Any], states: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    """One question: a contradiction first (asked once), then what we need, then what is still unread, then an optional piece once."""
+    pieces = pack["induction"]["pieces"]
+    if all(state["state"] == "WAIT" for state in states.values()):
+        return None
+    ordered: list[tuple[dict[str, Any], str]] = []
+    ordered += [(p, "ask.check." + p["pieceId"]) for p in pieces if states[p["pieceId"]]["state"] == "CHECK" and not states[p["pieceId"]]["asked"]]
+    asking = [p for p in pieces if states[p["pieceId"]]["state"] == "ASKING"]
+    ordered += [(p, "ask.reason." + p["pieceId"]) for p in sorted(asking, key=lambda piece: not piece["needed"])]
+    ordered += [(p, "ask.reason." + p["pieceId"]) for p in pieces if states[p["pieceId"]]["state"] == "WAIT" and not p["optional"]]
+    ordered += [(p, "ask.reason." + p["pieceId"]) for p in pieces if states[p["pieceId"]]["state"] == "MISSING" and not states[p["pieceId"]]["asked"]]
+    if not ordered:
+        return None
+    piece, reason_key = ordered[0]
+    if states[piece["pieceId"]]["state"] in ("CHECK", "MISSING"):
+        states[piece["pieceId"]]["asked"] = True
+    return {"pieceId": piece["pieceId"], "reasonKey": reason_key, "skippable": bool(piece["optional"])}
+
+
+def understand_turn(
+    pack: Mapping[str, Any],
+    message: str,
+    piece_states: Mapping[str, Any] | None,
+    *,
+    turn_id: str,
+    pointed_piece_id: str | None = None,
+    observations: Sequence[Mapping[str, Any]] = (),
+    reader: Reader | None = None,
+) -> dict[str, Any]:
+    """One customer message in, the new piece states out. Pure and deterministic given the reader's raw result.
+
+    Returns `status` UNDERSTOOD or WAIT (rule 4), `pieceStates` (a complete map), `accepted`, `dropped`, `unrouted`, `refused`,
+    `recent` {landed, found, completed}, `nextQuestion`, `unclear` and `learning` (corrections, for the caller to record)."""
+    induction = pack["induction"]
+    pieces = {piece["pieceId"]: piece for piece in induction["pieces"]}
+    states = normalised_states(pack, piece_states)
+    before = copy.deepcopy(states)
+    pointed = pointed_piece_id if pointed_piece_id in pieces else None
+    text = (message if isinstance(message, str) else "")[:MAX_MESSAGE]
+    refused: list[dict[str, Any]] = []
+    spans = find_injections(text)
+    refused += [_refusal(text[s:e], "MESSAGE", None) for s, e in spans]
+    safe = _mask(text, spans)
+    usable: dict[str, dict[str, Any]] = {}
+    for index, entry in enumerate(observations):
+        observation = _observation(entry, index)
+        if observation is None:
+            continue
+        hostile = find_injections(observation["text"])
+        if hostile:
+            refused.append(_refusal(observation["text"][hostile[0][0] : hostile[0][1]], "OBSERVATION", observation["observationId"]))
+            continue
+        usable[observation["observationId"]] = observation
+
+    def finish(status: str, wait_reason: str | None, **parts: Any) -> dict[str, Any]:
+        return {
+            "schemaVersion": RESULT_SCHEMA_VERSION,
+            "turnId": turn_id,
+            "status": status,
+            "waitReason": wait_reason,
+            "pointedPieceId": pointed,
+            "accepted": [],
+            "dropped": [],
+            "unrouted": [],
+            "refused": refused[:MAX_NOTES],
+            "unclear": [],
+            "learning": [],
+            "recent": {"landed": [], "found": [], "completed": []},
+            **parts,
+        }
+
+    def wait(reason: str) -> dict[str, Any]:
+        question = {"pieceId": pointed, "reasonKey": "ask.again", "skippable": False}
+        return _with_result(finish("WAIT", reason, pieceStates=before, nextQuestion=question), [])
+
+    raw: Mapping[str, Any] = {"schemaVersion": RESULT_SCHEMA_VERSION, "facts": []}
+    if safe.strip() or usable:
+        try:
+            raw = (reader or FallbackReader()).read(
+                message=safe,
+                pointed_piece_id=pointed,
+                piece_states=copy.deepcopy(before),
+                pack=pack,
+                observations=tuple(usable.values()),
+                turn_id=turn_id,
+            )
+            result = validate_understanding_result(raw)
+        except ReaderUnavailable as error:
+            return wait(error.reason)
+        except TimeoutError:
+            return wait("TIMEOUT")
+        except UnderstandingInvalid:
+            return wait("INVALID")
+    else:
+        result = validate_understanding_result(raw)
+
+    dropped: list[dict[str, Any]] = []
+    unrouted: list[dict[str, Any]] = list(result["unrouted"])
+    unclear: list[dict[str, Any]] = []
+    candidates: list[dict[str, Any]] = []
+    for index, fact in enumerate(result["facts"]):
+        piece = pieces.get(fact["pieceId"])
+        evidence = fact["evidence"] or {"quote": "", "sourceRef": None}
+        quote, source_ref = evidence["quote"], evidence["sourceRef"]
+        if piece is None:
+            dropped.append({"pieceId": fact["pieceId"][:32], "reason": "UNKNOWN_PIECE"})
+            continue
+        observation = usable.get(source_ref) if source_ref else None
+        status = fact["status"]
+        if not quote.strip():
+            dropped.append({"pieceId": piece["pieceId"], "reason": "NO_QUOTE"})
+            continue
+        in_message = quote in safe
+        if status == "OBSERVED":
+            grounded = observation is not None and quote in observation["text"]
+        elif status == "INFERRED":
+            grounded = in_message or (observation is not None and quote in observation["text"])
+        else:
+            grounded = in_message
+        if not grounded:
+            dropped.append({"pieceId": piece["pieceId"], "reason": "INJECTION" if quote in text and not in_message else "NO_QUOTE"})
+            continue
+        value = plain_text(fact["value"] or "", MAX_VALUE)
+        checks: list[dict[str, Any]] = []
+        reason: str | None = None
+        if status != "UNCLEAR" and not value:
+            status, reason = "UNCLEAR", "NO_VALUE"
+        elif status != "UNCLEAR":
+            checks = shape_checks(piece, value, pack)
+            failed = [check for check in checks if not check["ok"]]
+            if failed:
+                status, reason = "UNCLEAR", failed[0]["reason"]
+        if status == "UNCLEAR":
+            unclear.append({"pieceId": piece["pieceId"], "reason": reason or "UNCLEAR"})
+        source_text = safe if in_message else (observation["text"] if observation else safe)
+        start = max(source_text.find(quote), 0)
+        candidates.append(
+            {
+                "pieceId": piece["pieceId"],
+                "status": status,
+                "value": value or None,
+                "evidenceRef": f"{turn_id}:{index}"[:64],
+                "checks": checks,
+                "confidence": fact["confidence"],
+                "quote": quote,
+                "span": [start, start + len(quote)],
+                "sourceRef": source_ref if observation and not in_message else None,
+                "conflictsWith": None,
+            }
+        )
+    for observation in usable.values():
+        piece = pieces.get(observation["pieceId"] or "")
+        if piece is None or not observation["value"]:
+            continue
+        quote = observation["quote"] or observation["value"]
+        if quote not in observation["text"]:
+            dropped.append({"pieceId": piece["pieceId"], "reason": "NO_QUOTE"})
+            continue
+        value = plain_text(observation["value"], MAX_VALUE)
+        checks = shape_checks(piece, value, pack)
+        failed = [check for check in checks if not check["ok"]]
+        if failed:
+            unclear.append({"pieceId": piece["pieceId"], "reason": failed[0]["reason"]})
+            continue
+        start = observation["text"].find(quote)
+        candidates.append(
+            {
+                "pieceId": piece["pieceId"],
+                "status": "OBSERVED",
+                "value": value,
+                "evidenceRef": observation["observationId"][:64],
+                "checks": checks,
+                "confidence": 0.8,
+                "quote": quote,
+                "span": [start, start + len(quote)],
+                "sourceRef": observation["observationId"],
+                "conflictsWith": None,
+            }
+        )
+    candidates.sort(key=lambda candidate: candidate["pieceId"] != pointed)
+
+    landed: list[str] = []
+    found: list[str] = []
+    learning: list[dict[str, Any]] = []
+    accepted: list[dict[str, Any]] = []
+
+    def place(state: dict[str, Any], new_state: str, value: str, basis: str, evidence_ref: str, source_key: str) -> None:
+        state.update(state=new_state, value=value, basis=basis, evidenceRef=evidence_ref, sourceKey=source_key, pending=None, asked=False)
+
+    def correction(state: dict[str, Any], candidate: dict[str, Any]) -> None:
+        learning.append(
+            {
+                "signal": "CORRECTION",
+                "pieceId": candidate["pieceId"],
+                "turnId": turn_id,
+                "previousEvidenceRef": state["evidenceRef"],
+                "evidenceRef": candidate["evidenceRef"],
+                "previousBasis": state["basis"],
+            }
+        )
+
+    for candidate in candidates:
+        piece = pieces[candidate["pieceId"]]
+        state = states[candidate["pieceId"]]
+        status, value, ref = candidate["status"], candidate["value"], candidate["evidenceRef"]
+        has_value = state["state"] not in ("WAIT", "ASKING", "MISSING")
+        known = bool(state["value"])
+        if status == "UNCLEAR":
+            if state["state"] in ("WAIT", "MISSING"):
+                state["state"], state["asked"] = "ASKING", False
+            continue
+        if status in ("STATED", "CONFLICT"):
+            settled = "CONFIRMED" if piece["ownerOnly"] else "TOLD"
+            pending = state["pending"]
+            if status == "CONFLICT" and not (has_value and known):
+                unclear.append({"pieceId": piece["pieceId"], "reason": "NO_EARLIER_VALUE"})
+                continue
+            if not has_value or not known:
+                # Nothing earlier to contradict (or only the state word was kept by the caller): the customer's words stand.
+                place(state, settled, value, "STATED", ref, "STATED")
+                landed.append(piece["pieceId"])
+            elif status == "STATED" and pending and values_match(piece, pending["value"], value):
+                place(state, "CONFIRMED", value, "STATED", ref, "STATED" if pending["basis"] == "STATED" else "MATCHED")
+                landed.append(piece["pieceId"])
+            elif status == "STATED" and values_match(piece, state["value"], value):
+                if state["state"] == "SEEN" or (state["state"] == "CHECK" and state["asked"]):
+                    place(state, settled if state["state"] == "SEEN" else "CONFIRMED", value, "STATED", ref, "STATED")
+                    landed.append(piece["pieceId"])
+            elif status == "STATED" and state["state"] == "SEEN" and state["basis"] in ("INFERRED", "OBSERVED"):
+                correction(state, candidate)
+                place(state, settled, value, "STATED", ref, "STATED")
+                landed.append(piece["pieceId"])
+            else:
+                correction(state, candidate)
+                candidate["conflictsWith"] = state["evidenceRef"]
+                state.update(state="CHECK", pending={"value": value, "evidenceRef": ref, "basis": "STATED"}, asked=False)
+        elif status == "INFERRED":
+            if (has_value and state["state"] != "SEEN") or (state["state"] == "SEEN" and state["basis"] == "OBSERVED"):
+                unrouted.append({"quote": _clip(value or "", MAX_NOTE_QUOTE), "reason": "ALREADY_HAVE_VALUE"})
+                continue
+            if not (state["state"] == "SEEN" and values_match(piece, state["value"] or "", value or "")):
+                place(state, "SEEN", value or "", "INFERRED", ref, "INFERRED")
+                found.append(piece["pieceId"])
+        else:
+            if piece["ownerOnly"]:
+                dropped.append({"pieceId": piece["pieceId"], "reason": "NOT_PUBLIC_PIECE"})
+                continue
+            told = state["state"] in ("TOLD", "CHECK") or (state["state"] == "CONFIRMED" and state["basis"] in ("STATED", None))
+            if told and not known:
+                continue
+            if told:
+                if values_match(piece, state["value"] or "", value or ""):
+                    if state["state"] != "CONFIRMED":
+                        landed.append(piece["pieceId"])
+                    place(state, "CONFIRMED", state["value"], "STATED", state["evidenceRef"], "MATCHED")
+                elif not (state["state"] == "CHECK" and state["pending"] and values_match(piece, state["pending"]["value"], value or "")):
+                    candidate["conflictsWith"] = state["evidenceRef"]
+                    state.update(state="CHECK", pending={"value": value, "evidenceRef": ref, "basis": "OBSERVED"}, sourceKey="CONFLICT", asked=False)
+            else:
+                place(state, "SEEN", value or "", "OBSERVED", ref, "OBSERVED")
+                found.append(piece["pieceId"])
+        accepted.append({"pieceId": piece["pieceId"], "status": status, "state": state["state"], "evidenceRef": ref})
+
+    skip = load_checks()
+    if (
+        pointed
+        and not any(candidate["pieceId"] == pointed for candidate in candidates)
+        and 0 < len(text.strip()) <= skip.skip_maximum
+        and any(pattern.search(text) for pattern in skip.skip)
+    ):
+        if pieces[pointed]["optional"] and states[pointed]["state"] in ("WAIT", "ASKING", "MISSING"):
+            states[pointed].update(state="MISSING", asked=True)
+        elif not pieces[pointed]["optional"]:
+            unrouted.append({"quote": _clip(text.strip(), MAX_NOTE_QUOTE), "reason": "NOT_SKIPPABLE"})
+    if accepted and all(state["state"] == "WAIT" for state in before.values()):
+        for piece in induction["pieces"]:
+            state = states[piece["pieceId"]]
+            if state["state"] == "WAIT" and (piece["needed"] or piece["optional"]):
+                state["state"] = "ASKING" if piece["needed"] else "MISSING"
+    completed = sorted(completed_categories(pack, states) - completed_categories(pack, before))
+    outcome = finish(
+        "UNDERSTOOD",
+        None,
+        pieceStates=states,
+        accepted=accepted,
+        dropped=dropped[:MAX_NOTES],
+        unrouted=unrouted[:MAX_NOTES],
+        unclear=unclear[:MAX_NOTES],
+        learning=learning,
+        recent={"landed": list(dict.fromkeys(landed)), "found": list(dict.fromkeys(found)), "completed": completed},
+        nextQuestion=_next_question(pack, states),
+    )
+    facts = [
+        {
+            "pieceId": candidate["pieceId"],
+            "value": candidate["value"],
+            "status": candidate["status"],
+            "confidence": candidate["confidence"],
+            "evidence": {"quote": candidate["quote"], "span": candidate["span"], "sourceRef": candidate["sourceRef"]},
+            "checks": candidate["checks"],
+            "conflictsWith": candidate["conflictsWith"],
+        }
+        for candidate in candidates
+    ]
+    return _with_result(outcome, facts)
+
+
+def _with_result(outcome: dict[str, Any], facts: list[dict[str, Any]]) -> dict[str, Any]:
+    """The UnderstandingResult of section 6.3 as the rules left it: only facts that kept their quote, with the checks code ran."""
+    outcome["result"] = {
+        "schemaVersion": RESULT_SCHEMA_VERSION,
+        "turnId": outcome["turnId"],
+        "pointedPieceId": outcome["pointedPieceId"],
+        "facts": facts,
+        "unrouted": outcome["unrouted"],
+        "refused": outcome["refused"],
+        "nextQuestion": outcome["nextQuestion"],
+    }
+    return outcome
+
+
+def confirmed_requirement_refs(pack: Mapping[str, Any], states: Mapping[str, Mapping[str, Any]]) -> set[str]:
+    """A requirement is confirmed when every piece mapped to it is in place (an optional piece may be left unshared) and one is."""
+    grouped: dict[str, list[Mapping[str, Any]]] = {}
+    for piece in pack["induction"]["pieces"]:
+        if piece.get("requirementRef"):
+            grouped.setdefault(piece["requirementRef"], []).append(piece)
+    confirmed = set()
+    for reference, members in grouped.items():
+        current = [states[piece["pieceId"]]["state"] for piece in members]
+        settled = all(state == "CONFIRMED" or (state == "MISSING" and piece["optional"]) for state, piece in zip(current, members))
+        if settled and "CONFIRMED" in current:
+            confirmed.add(reference)
+    return confirmed
+
+
+def reader_from_payload(payload: Mapping[str, Any]) -> Reader | None:
+    """The reader a payload implies: a failed model call, a model result already obtained, or none (the fallback reader)."""
+    failure = payload.get("readerFailure")
+    if failure is not None:
+        if failure not in WAIT_REASONS:
+            raise PuzzleDeclarationInvalid("DMA_UNDERSTANDING_PAYLOAD_INVALID")
+        return FailedReader(failure)
+    if payload.get("readerResult") is not None:
+        return PrecomputedReader(payload["readerResult"])
+    return None
+
+
+def understanding_requested(payload: Mapping[str, Any]) -> bool:
+    """The AI Native induction turn is asked for by the Professional Runtime's flat fields: `pieceStates` and/or `pointedPieceId`."""
+    return "pieceStates" in payload or payload.get("pointedPieceId") is not None
+
+
+def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """The induction turn form: read the customer's words into the induction puzzle and declare it.
+
+    Flat payload fields: `customerText`, `pointedPieceId` (nullable) and `pieceStates` (pieceId -> state word, or the full state
+    this module returned). Optional, from the tool loop: `readerResult` (the model's raw result), `readerFailure` (TIMEOUT,
+    INVALID or BUDGET_EXHAUSTED), `observations`, `turnId`, `domain`, `approved`."""
+    states = payload.get("pieceStates")
+    text = payload.get("customerText") or ""
+    pointed = payload.get("pointedPieceId")
+    observations = payload.get("observations") or ()
+    if (
+        (states is not None and not isinstance(states, Mapping))
+        or not isinstance(text, str)
+        or (pointed is not None and not isinstance(pointed, str))
+        or not isinstance(observations, (list, tuple))
+    ):
+        raise PuzzleDeclarationInvalid("DMA_UNDERSTANDING_PAYLOAD_INVALID")
+    pack = load_induction_pack(payload.get("domain") or "dental_clinic")
+    turn_id = payload.get("turnId")
+    if not isinstance(turn_id, str) or not turn_id:
+        digest = hashlib.sha256(json.dumps([text, states, pointed], sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        turn_id = f"turn_{digest[:16]}"
+    outcome = understand_turn(
+        pack,
+        text,
+        states,
+        turn_id=turn_id[:64],
+        pointed_piece_id=pointed,
+        observations=observations,
+        reader=reader_from_payload(payload),
+    )
+    phase = puzzle_phase(outcome["pieceStates"], approved=bool(payload.get("approved")))
+    declaration = build_puzzle_declaration(pack, outcome["pieceStates"], outcome["recent"], phase)
+    return {"pack": pack, "outcome": outcome, "declaration": declaration}
+
+
+__all__ = [
+    "FailedReader",
+    "FallbackReader",
+    "PrecomputedReader",
+    "Reader",
+    "ReaderUnavailable",
+    "UnderstandingInvalid",
+    "confirmed_requirement_refs",
+    "find_injections",
+    "run_check",
+    "run_payload_turn",
+    "understand_turn",
+    "understanding_requested",
+    "validate_understanding_result",
+    "values_match",
+]

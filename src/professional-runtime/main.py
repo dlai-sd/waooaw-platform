@@ -521,6 +521,8 @@ def canonical_openapi() -> dict[str, Any]:
                             "properties": {
                                 "answeredTurns": {"type": "integer", "minimum": 0, "maximum": 10000},
                                 "replyNote": {"type": "string", "minLength": 1, "maxLength": 400},
+                                "pointedPieceId": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.-]+$"},
+                                "pieceStates": {"$ref": "#/components/schemas/PieceStatesV1"},
                             },
                         },
                     },
@@ -533,6 +535,7 @@ def canonical_openapi() -> dict[str, Any]:
                         "response.delta",
                         "response.system",
                         "card.proposed",
+                        "output.declared",
                         "evidence.pending",
                         "evidence.recorded",
                         "execution.completed",
@@ -571,6 +574,7 @@ def canonical_openapi() -> dict[str, Any]:
                                 {"$ref": "#/components/schemas/ProfessionalDeltaV1"},
                                 {"$ref": "#/components/schemas/ProfessionalSystemResponseV1"},
                                 {"$ref": "#/components/schemas/ProfessionalCardProposalV1"},
+                                {"$ref": "#/components/schemas/ProfessionalOutputDeclaredV1"},
                                 {"$ref": "#/components/schemas/ProfessionalEvidenceEventV1"},
                                 {"$ref": "#/components/schemas/ProfessionalTerminalEventV1"},
                                 {"$ref": "#/components/schemas/ProfessionalReconciliationEventV1"},
@@ -587,6 +591,55 @@ def canonical_openapi() -> dict[str, Any]:
                         "temporalConnected": {"type": "boolean"},
                         "constitutionalEngineReachable": {"type": "boolean"},
                         "activePAASSessions": {"type": "integer"},
+                    },
+                },
+                "PieceStatesV1": {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "description": "WC-220. Piece id to the state of that piece, as the agent last returned it. A plain state word is also accepted",
+                    "propertyNames": {"pattern": "^[A-Za-z0-9_.-]{1,64}$"},
+                    "additionalProperties": {
+                        "oneOf": [
+                            {"type": "string", "minLength": 1, "maxLength": 16},
+                            {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "required": ["state"],
+                                "properties": {
+                                    "state": {"type": "string", "minLength": 1, "maxLength": 16},
+                                    "value": {"type": ["string", "null"], "minLength": 1, "maxLength": 600},
+                                    "basis": {"type": ["string", "null"], "enum": ["STATED", "INFERRED", "OBSERVED", None]},
+                                    "evidenceRef": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
+                                    "sourceKey": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
+                                    "pending": {
+                                        "type": ["object", "null"],
+                                        "additionalProperties": False,
+                                        "properties": {
+                                            "value": {"type": ["string", "null"], "minLength": 1, "maxLength": 600},
+                                            "evidenceRef": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
+                                            "basis": {"type": ["string", "null"], "enum": ["STATED", "INFERRED", "OBSERVED", None]},
+                                        },
+                                    },
+                                    "asked": {"type": "boolean"},
+                                },
+                            },
+                        ]
+                    },
+                },
+                "ProfessionalOutputDeclaredV1": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "description": "WC-220. An output declaration and its plain fallback blocks, signalled before the execution completes",
+                    "required": ["declaration", "fallback"],
+                    "properties": {
+                        "declaration": {"type": "object", "additionalProperties": True},
+                        "fallback": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 8,
+                            "items": {"type": "object", "additionalProperties": True},
+                        },
+                        "pieceStates": {"$ref": "#/components/schemas/PieceStatesV1"},
                     },
                 },
                 "ProfessionalSystemResponseV1": {

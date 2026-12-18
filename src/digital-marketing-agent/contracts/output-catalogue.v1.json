@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "catalogueVersion": "0.1.0",
+  "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
+  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.3 and ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 5 N1 (WC220-R012, WC220-R061). Constitutional basis: C-001, C-059, C-101. The outputs this agent may declare, as data. It is the content of experience.outputCatalogue; it is kept in its own file until the manifest experience block (a closed schema in runtime_contract.ExperienceManifest) admits that key. Other kinds are added by their stories.",
+  "outputCatalogue": [
+    {
+      "componentId": "OUR_BUSINESS_PUZZLE",
+      "componentKind": "PUZZLE",
+      "kindVersion": 1,
+      "label": "Our business, piece by piece",
+      "labelKey": "output.puzzle.title",
+      "fallbackBlocks": ["TEXT"],
+      "domainPackRef": "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.induction.v1.json"
+    }
+  ]
+}
