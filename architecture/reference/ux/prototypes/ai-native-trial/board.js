@@ -364,9 +364,13 @@ function pzCard(text, label, no, fromEl, toEl, done) {
   const an = c.animate([{ transform: T(sx, sy, 0, -10, 0.7), opacity: 0 }, { transform: T(sx + (mx - sx) * 0.5, sy + (my - sy) * 0.6, 270, -22, 1.05), opacity: 1, offset: 0.3 }, { transform: T(mx, my, 540, 12, 1.1), opacity: 1, offset: 0.6 }, { transform: T(tx, ty, 720, 0, 1), opacity: 1 }], { duration: 1100, easing: 'cubic-bezier(.35,.6,.25,1)' });
   an.onfinish = () => { c.remove(); done(); };
 }
-function pzAnswer(body) {
-  const id = pzSel, f = F(id), n = String(++pzAnswers).padStart(2, '0');
-  addMe(body, pointing); $('dr').value = ''; autosize(); pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why';
+// A free answer is matched to the piece it speaks about, so the customer need not point first.
+const PZ_MATCH = [['fee', /₹|\brs\.?\b|rupee|charge|\bfees?\b|\bcost/i], ['ig', /insta|@\w{3,}/i], ['fb', /facebook|\bfb\b/i], ['yt', /youtube|channel/i], ['site', /website|\bsite\b|www\.|\.(in|com)\b/i], ['wa', /whatsapp|\b\d{10}\b/i], ['google', /google|reviews?|rating/i], ['rep', /return|repeat|come back|follow.?up/i], ['rival', /compet|rival|admire/i], ['serv', /offer|service|implant|braces|treatment/i], ['who', /patients|customers|famil|age\b|marathi|hindi|english/i], ['where', /located|address|\bpune\b|\bbaner\b|area\b/i]];
+const pzMatch = (text) => { const m = PZ_MATCH.find(([id, re]) => re.test(text) && F(id)); return m ? m[0] : null; };
+function pzAnswer(body, id) {
+  const f = F(id), n = String(++pzAnswers).padStart(2, '0'), label = pointing || `${catOf(id).name}: ${f.l}`;
+  addMe(body, label); $('dr').value = ''; autosize(); pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why';
+  const raise = pzSel !== id; if (raise) { pzSel = id; pzLinkFrom = null; pzLinkTo = []; renderAll(); }
   const land = () => {
     pzGiven[id] = { v: body.length > 90 ? body.slice(0, 88) + '…' : body, st: 'confirmed', src: 'Told by us' };
     cats = makeCats(note, read); pzLanding = id; pzSel = null; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzThink = true; renderAll(); setCtx(`thinking about ${f.l.toLowerCase()}`);
@@ -378,8 +382,9 @@ function pzAnswer(body) {
         addAgent(found.length ? `Thinking it through, I also found ${found.length === 1 ? 'one more piece' : found.length + ' more pieces'} on our public pages: ${found.map((x) => `<b>${esc(F(x.id).l.toLowerCase())}</b>`).join(', ')}. They glow on the left. Please look at them and tell me if any is wrong.` : 'This did not add anything new, which is fine. Point at another piece whenever we are ready.'); }, 900 + found.length * 160 + 1100);
     }, 2300);
   };
-  const to = document.querySelector('.pc.sel'), from = document.querySelector('.fld');
-  if (document.documentElement.classList.contains('no-motion') || !to || !from) land(); else pzCard(body, f.l, n, from, to, land);
+  const start = () => { const to = document.querySelector('.pc.sel'), from = document.querySelector('.fld');
+    if (document.documentElement.classList.contains('no-motion') || !to || !from) land(); else pzCard(body, f.l, n, from, to, land); };
+  if (raise) setTimeout(start, 650); else start();
 }
 function bindPuzzle() {
   document.querySelectorAll('.pzmode button').forEach((x) => { x.onclick = () => { indMode = x.dataset.mode; renderAll(); }; });
@@ -513,9 +518,9 @@ function send(text) {
   const body = text || (pointing ? 'Why is this here?' : ''); if (!body) return;
   if (tab === 'I' && !noteSent) { if (body.length < 25) { addMe(body); setTimeout(() => addAgent('Thank you! A little more would help me start, even two or three lines. The example above shows what is useful, and I can fill in the rest from public pages.'), 500); $('dr').value = ''; autosize(); return; } return startReading(body); }
   if (tab === 'G' && !goalsOk) { const gs = parseGoals(body); if (gs.length) { addMe(body); goals = gs; $('dr').value = ''; autosize(); renderAll(); setTimeout(() => addAgent(`Thank you. I turned that into <b>${gs.length === 1 ? 'a goal' : gs.length + ' goals'}</b> on the left, with how likely each looks from what I can see outside, and what each needs from us. Nothing is locked yet. ${gs.some((g) => g.kind === 'enq' && g.target / g.base > 2) ? 'The enquiries target is a stretch from where we are, so I would suggest reaching it in two steps. ' : ''}Shall we <b>confirm these goals</b>?`, [['Yes, confirm', 'goal-y'], ['Let me change something', 'goal-n']]), 600); setCtx('confirming our goals'); return; } }
-  if (text && tab === 'I' && noteSent && read && indMode === 'puzzle' && pointing && pzSel && !pzThink) return pzAnswer(body);
+  if (text && tab === 'I' && noteSent && read && indMode === 'puzzle' && !pzThink) { const id = pointing && pzSel ? pzSel : pzMatch(body); if (id) return pzAnswer(body, id); }
   addMe(body, pointing); const had = pointing; setPointing(null); $('dr').value = ''; autosize();
-  setTimeout(() => addAgent(had ? 'I saw this on a public page today, and I can show you exactly where. If it looks wrong to you, tell me and I will correct it.' : 'Thank you. I will take that into account and show you what changes on the left.'), 600);
+  setTimeout(() => addAgent(had ? 'I saw this on a public page today, and I can show you exactly where. If it looks wrong to you, tell me and I will correct it.' : (tab === 'I' && indMode === 'puzzle' ? 'Thank you. I am not sure which piece this belongs to. Point at it and send again, and I will fit it in.' : 'Thank you. I will take that into account and show what changes on the left.')), 600);
 }
 
 /* ---- Pointing ---- */
