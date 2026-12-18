@@ -342,25 +342,33 @@ function viewPuzzle(tg) {
 const pzIntro = () => `<p class="pzask">To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar clinic, so we can see how much helps:</p><div class="exbox">${esc(EXAMPLE)}</div><p class="pzwhy">It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a clinic we admire. Share what we have and skip the rest. I will look for the rest on public pages.</p><button type="button" class="pzuse">Use the example as a starting point</button>`;
 // A small loop that shows how the puzzle works: facts fly in and fit, one by one.
 function pzDemo() {
-  const W = 98, H = 84, P = 18, S = [['Name', 'Smile Care Dental', '#6aa9ff', 0, 0], ['Where we are', 'Baner, Pune', '#6aa9ff', 1, 0], ['Our patients', 'Families nearby', '#a98bff', 2, 0], ['Instagram', '@smilecare.baner', '#4fd1c5', 0, 1], ['Google page', '4.6★ · 62 reviews', '#4fd1c5', 1, 1], ['Website', 'smilecare.in', '#4fd1c5', 2, 1]];
+  const W = 124, H = 80, P = 18, S = [['Name', 'Smile Care Dental', '#6aa9ff', 0, 0], ['Where we are', 'Baner, Pune', '#6aa9ff', 1, 0], ['Our patients', 'Families nearby', '#a98bff', 0, 1], ['Instagram', '@smilecare.baner', '#4fd1c5', 1, 1], ['Google page', '4.6★ · 62 reviews', '#4fd1c5', 0, 2], ['Website', 'smilecare.in', '#4fd1c5', 1, 2]];
   const at = {}; S.forEach((p, i) => { at[p[3] + ',' + p[4]] = i; });
   const U = (c, r) => at[c + ',' + r], X = (c) => P + c * W, Y = (r) => P + r * H;
   const eh = (c, r, a, b) => pzEdge(X(c), Y(r), X(c + 1), Y(r), `dh${c},${r}`, a === undefined || b === undefined), ev = (c, r, a, b) => pzEdge(X(c), Y(r), X(c), Y(r + 1), `dv${c},${r}`, a === undefined || b === undefined);
   let s = '';
   S.forEach(([l, v, hue, c, r], i) => {
     const d = `M${X(c)} ${Y(r)} ${pzD(eh(c, r, U(c, r - 1), i))} ${pzD(ev(c + 1, r, i, U(c + 1, r)))} ${pzD(pzRev(eh(c, r + 1, i, U(c, r + 1))))} ${pzD(pzRev(ev(c, r, U(c - 1, r), i)))} Z`;
-    const fx = [-260, 0, 260, -260, 0, 260][i], fy = [-120, -170, -120, 150, 170, 150][i], cx = X(c) + W / 2, cy = Y(r) + H / 2;
-    s += `<g class="dp" style="--i:${i};--fx:${fx}px;--fy:${fy}px;--fr:${(i % 2 ? 1 : -1) * (14 + i * 3)}deg"><path d="${d}" style="--h:${hue}"/><text class="dl" x="${cx}" y="${cy - 3}">${l}</text><text class="dv" x="${cx}" y="${cy + 13}">${v}</text><circle class="dr" cx="${cx}" cy="${cy}" r="10"/></g>`;
+    const fx = [-220, 220, -240, 240, -220, 220][i], fy = [-130, -150, 0, 10, 150, 160][i], cx = X(c) + W / 2, cy = Y(r) + H / 2;
+    s += `<g class="dp" style="--i:${i};--fx:${fx}px;--fy:${fy}px;--fr:${(i % 2 ? 1 : -1) * (14 + i * 3)}deg"><path d="${d}" style="--h:${hue}"/><circle class="dr" cx="${cx}" cy="${cy}" r="10"/><text class="dl" x="${cx}" y="${cy - 4}">${l}</text><text class="dv" x="${cx}" y="${cy + 14}">${v}</text></g>`;
   });
-  return `<svg class="pzdemo" viewBox="0 0 ${P * 2 + 3 * W} ${P * 2 + 2 * H}" aria-hidden="true">${s}</svg>`;
+  return `<svg class="pzdemo" viewBox="0 0 ${P * 2 + 2 * W} ${P * 2 + 3 * H}" aria-hidden="true">${s}</svg>`;
 }
 // The box: the puzzle waits underneath, the lid carries the invitation, and a ribbon is cut when the first note arrives.
+// A satin ribbon: slightly wavy edges, a soft sheen and folds, drawn twice so each half can fall away when it is cut.
+function pzRibbon(cls) {
+  const w = 46, h = 600, edge = (x, ph) => { const p = []; for (let y = 0; y <= h; y += 20) p.push(`${(x + 1.7 * Math.sin(y / 46 + ph)).toFixed(1)} ${y}`); return p; };
+  const d = `M${edge(4, 0).join(' L')} L${edge(w - 4, 0.9).reverse().join(' L')} Z`, folds = [70, 220, 380, 540].map((y) => `<ellipse cx="23" cy="${y}" rx="26" ry="16" fill="url(#rbf)"/>`).join('');
+  return `<svg class="rb ${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rbg" x1="0" x2="1"><stop offset="0" stop-color="#9a6a14"/><stop offset=".22" stop-color="#e9bb55"/><stop offset=".42" stop-color="#fff0b8"/><stop offset=".62" stop-color="#e2ad45"/><stop offset="1" stop-color="#8b5e10"/></linearGradient><radialGradient id="rbf"><stop offset="0" stop-color="#5a3a05" stop-opacity=".32"/><stop offset="1" stop-color="#5a3a05" stop-opacity="0"/></radialGradient></defs><path d="${d}" fill="url(#rbg)" stroke="#7a520e" stroke-opacity=".55" stroke-width="1"/>${folds}<path d="M17 0C21 150 13 300 19 600" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4"/><path d="M31 0C28 170 34 330 29 600" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6"/></svg>`;
+}
+const PZ_BOW = '<svg class="bow" viewBox="0 0 150 112" aria-hidden="true"><defs><linearGradient id="bwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#eab84e"/><stop offset="1" stop-color="#9a6a14"/></linearGradient><linearGradient id="bwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a336"/><stop offset="1" stop-color="#8b5e10"/></linearGradient></defs><path d="M66 62L40 108L54 101L61 110L80 66Z" fill="url(#bwd)"/><path d="M84 62L110 108L96 101L89 110L70 66Z" fill="url(#bwd)"/><path d="M75 58C52 12 6 10 8 44C10 78 52 76 75 61Z" fill="url(#bwg)"/><path d="M75 58C56 32 26 30 27 46C29 62 56 64 75 60Z" fill="#8b5e10" opacity=".5"/><path d="M75 58C98 12 144 10 142 44C140 78 98 76 75 61Z" fill="url(#bwg)"/><path d="M75 58C94 32 124 30 123 46C121 62 94 64 75 60Z" fill="#8b5e10" opacity=".5"/><path d="M18 30C30 20 46 22 58 38" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M132 30C120 20 104 22 92 38" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="75" cy="60" rx="13" ry="12" fill="url(#bwg)"/><path d="M69 55C72 51 78 51 81 55" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg>';
 function pzCover() {
   return `<div class="pzbox" role="button" tabindex="0" aria-label="Our puzzle box. Select it to write a short note about our business">
+    <div class="pzbody"></div>
     <div class="pzbase">${pzSvg()}</div>
     <div class="pzlid">
       <div class="pzdemowrap">${pzDemo()}<p class="pzcap2">This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.</p></div>
-      <div class="pzrib" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="bow"><i></i><i></i><b></b></span><svg class="pzsc" viewBox="0 0 40 24"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg></div>
+      <div class="pzrib" aria-hidden="true">${pzRibbon('a')}${pzRibbon('b')}${PZ_BOW}<svg class="pzsc" viewBox="0 0 40 24"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg></div>
       <div class="pztext"><h2>Our business, piece by piece</h2>${pzIntro()}<span class="pzgo">Click the box to begin<i></i></span></div>
     </div></div>`;
 }
