@@ -148,11 +148,5 @@ public sealed class TrialPlannerFactWriterTests
         Assert.Contains($"REFS_KEY = \"{TrialPlannerFactWriter.RefsKey}\"", python);
     }
 
-    private static string RepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "ROADMAP.md")))
-            directory = directory.Parent;
-        return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
-    }
+    private static string RepositoryRoot() => RepositoryPaths.Root();
 }
