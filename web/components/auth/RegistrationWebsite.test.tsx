@@ -66,8 +66,9 @@ describe('our website at sign-up (R067)', () => {
     await waitFor(() => expect(jest.mocked(fetch)).toHaveBeenCalledTimes(2));
     const body = String(jest.mocked(fetch).mock.calls[1][1]?.body);
     expect(JSON.parse(body)).toMatchObject({ action: 'profile', businessName: 'Field Works' });
-    expect(body).not.toMatch(/example\.org|website/i);
-    expect(sessionStorage.getItem('waooaw:identity:registration-draft')).not.toMatch(/example\.org/);
+    expect(body).not.toContain('example.org');
+    expect(body.toLowerCase()).not.toContain('website');
+    expect(String(sessionStorage.getItem('waooaw:identity:registration-draft'))).not.toContain('example.org');
   });
 
   it('is empty when none was given, and clearing it forgets it', async () => {

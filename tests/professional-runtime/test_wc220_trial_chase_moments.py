@@ -28,7 +28,15 @@ from trial_chase import (
 )
 from trial_planner import InMemoryTrajectoryStore, ProposedStep, TurnPlanner, Wake
 from trial_ports import MomentCandidate, PlannerContext
-from trial_replay import InMemoryChase, InMemoryFacts, InMemoryObservationPort, InMemorySpendPort, InMemoryStop, InMemoryTimeline, StaticContexts
+from trial_replay import (
+    InMemoryChase,
+    InMemoryFacts,
+    InMemoryObservationPort,
+    InMemorySpendPort,
+    InMemoryStop,
+    InMemoryTimeline,
+    StaticContexts,
+)
 from trial_tools import TrialToolSet
 from tool_loop import DocumentDeclarations
 
@@ -44,12 +52,21 @@ def load(name: str) -> dict[str, Any]:
 
 
 TRIAL_SET = TrialToolSet.from_document(load("trial-tools.v1.json"))
-DECLARATION = PlannerDeclaration.from_document(load("planner-declaration.v1.json"), DocumentDeclarations(load("tool-declarations.v1.json")), TRIAL_SET)
+DECLARATION = PlannerDeclaration.from_document(
+    load("planner-declaration.v1.json"), DocumentDeclarations(load("tool-declarations.v1.json")), TRIAL_SET
+)
 CHASE = ChasePolicy(DECLARATION)
 MOMENTS = MomentPolicy(DECLARATION)
 
 
-def decide(now: datetime, *, asks: tuple[str, ...] = ("ask_a",), declined: tuple[str, ...] = (), declared: tuple[str, ...] = (), prefs: ChasePrefs = ChasePrefs()) -> Any:
+def decide(
+    now: datetime,
+    *,
+    asks: tuple[str, ...] = ("ask_a",),
+    declined: tuple[str, ...] = (),
+    declared: tuple[str, ...] = (),
+    prefs: ChasePrefs = ChasePrefs(),
+) -> Any:
     return CHASE.decide(trial_started_at=STARTED, now=now, asks=asks, declined=declined, declared_periods=declared, prefs=prefs)
 
 
@@ -210,7 +227,10 @@ def test_t3_11_the_planner_celebrates_only_with_resolving_evidence_and_only_one_
     planner, _ = _planner(PlannerContext(moment=win, known_evidence=frozenset({"obs_1"})))
     first = asyncio.run(planner.run(_wake("a")))
     assert first.actions == ["CELEBRATE"] and first.records[0]["delightMoment"] == {
-        "kind": "CELEBRATING", "size": "LARGE", "flavourKey": "moment.general.celebrating", "evidenceRefs": ["obs_1"],
+        "kind": "CELEBRATING",
+        "size": "LARGE",
+        "flavourKey": "moment.general.celebrating",
+        "evidenceRefs": ["obs_1"],
     }
     second = asyncio.run(planner.run(_wake("b", STARTED + timedelta(hours=2))))
     assert second.actions == ["WAIT"] and second.records[0]["delightMoment"] is None
@@ -221,14 +241,30 @@ def test_t3_11_the_planner_celebrates_only_with_resolving_evidence_and_only_one_
 def test_t3_11_the_planner_never_celebrates_without_evidence_or_during_a_complaint() -> None:
     no_evidence, _ = _planner(PlannerContext(moment=MomentCandidate("CELEBRATING", ("obs_unknown",))))
     assert asyncio.run(no_evidence.run(_wake("a"))).actions == ["WAIT"]
-    complaint, _ = _planner(PlannerContext(moment=MomentCandidate("NOTICING", ("obs_1",)), known_evidence=frozenset({"obs_1"}), last_owner_sentiment="COMPLAINT"))
+    complaint, _ = _planner(
+        PlannerContext(
+            moment=MomentCandidate("NOTICING", ("obs_1",)), known_evidence=frozenset({"obs_1"}), last_owner_sentiment="COMPLAINT"
+        )
+    )
     assert asyncio.run(complaint.run(_wake("a"))).actions == ["WAIT"]
-    forced = complaint.gate.check(ProposedStep("CELEBRATE", moment_kind="NOTICING", moment_evidence=("obs_1",)), step_index=0, cap=6, wake=_wake("a"), context=PlannerContext(last_owner_sentiment="COMPLAINT", known_evidence=frozenset({"obs_1"})))
+    forced = complaint.gate.check(
+        ProposedStep("CELEBRATE", moment_kind="NOTICING", moment_evidence=("obs_1",)),
+        step_index=0,
+        cap=6,
+        wake=_wake("a"),
+        context=PlannerContext(last_owner_sentiment="COMPLAINT", known_evidence=frozenset({"obs_1"})),
+    )
     assert forced.refused and "MOMENT_DURING_COMPLAINT" in forced.reasons
 
 
 def test_t3_11_the_dial_is_read_from_the_owners_fact() -> None:
-    planner, _ = _planner(PlannerContext(moment=MomentCandidate("FORESEEING", ("obs_1",)), known_evidence=frozenset({"obs_1"})), {"moments_level": "LOW"})
+    planner, _ = _planner(
+        PlannerContext(moment=MomentCandidate("FORESEEING", ("obs_1",)), known_evidence=frozenset({"obs_1"})),
+        {"moments_level": "LOW"},
+    )
     assert asyncio.run(planner.run(_wake("a"))).actions == ["WAIT"]
-    open_planner, _ = _planner(PlannerContext(moment=MomentCandidate("FORESEEING", ("obs_1",)), known_evidence=frozenset({"obs_1"})), {"moments_level": "NORMAL"})
+    open_planner, _ = _planner(
+        PlannerContext(moment=MomentCandidate("FORESEEING", ("obs_1",)), known_evidence=frozenset({"obs_1"})),
+        {"moments_level": "NORMAL"},
+    )
     assert asyncio.run(open_planner.run(_wake("a"))).actions == ["CELEBRATE"]

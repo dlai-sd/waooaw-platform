@@ -90,7 +90,9 @@ class FakeBusinessPlatform:
         outer = self
 
         class Post:
-            async def post(self, payload: dict[str, Any], key: str, *, tenant_id: str | None = None, relationship_id: str | None = None) -> dict[str, Any]:
+            async def post(
+                self, payload: dict[str, Any], key: str, *, tenant_id: str | None = None, relationship_id: str | None = None
+            ) -> dict[str, Any]:
                 outer.calls.append((kind, payload, tenant_id))
                 if outer.down:
                     raise BusinessPlatformCallError("business_platform_unreachable")
@@ -109,7 +111,10 @@ class FakeBusinessPlatform:
             return {"lessons": [row for row in self.ledger_rows if row["skill"] == payload["skill"]]}
         op = payload["op"]
         if op == "FACT_GET":
-            return {"found": (relationship, payload["key"]) in self.facts, "value": self.facts.get((relationship, payload["key"]))}
+            return {
+                "found": (relationship, payload["key"]) in self.facts,
+                "value": self.facts.get((relationship, payload["key"])),
+            }
         if op == "FACT_PUT":
             self.facts[(relationship, payload["key"])] = payload["value"]
             return {"ok": True}
@@ -125,7 +130,13 @@ class FakeBusinessPlatform:
             turn = self.turns.get((relationship, payload["runId"], payload["stepIndex"]))
             return {"found": turn is not None, "record": turn[2] if turn else None}
         if op == "LARGE_COUNT":
-            return {"count": sum(1 for (rel, _, _), (day, large, _) in self.turns.items() if rel == relationship and day == payload["day"] and large)}
+            return {
+                "count": sum(
+                    1
+                    for (rel, _, _), (day, large, _) in self.turns.items()
+                    if rel == relationship and day == payload["day"] and large
+                )
+            }
         if op == "SKILL_HELD":
             return {"held": any(skill in self.held for skill in payload["skills"])}
         raise AssertionError(op)
@@ -137,16 +148,25 @@ class Stack:
         self.scope = TenantScope()
         self.scope.bind(mandate(), "exec-1")
         self.bridge = AsyncBridge(_LOOP)
-        self.client = BpPlannerClient(self.bridge, self.scope, state=self.platform.post("state"), cancel=self.platform.post("cancel"), ledger=self.platform.post("ledger"))
+        self.client = BpPlannerClient(
+            self.bridge,
+            self.scope,
+            state=self.platform.post("state"),
+            cancel=self.platform.post("cancel"),
+            ledger=self.platform.post("ledger"),
+        )
         self.facts = BpFactsPort(self.client)
         self.store = BpTrajectoryStore(self.client)
         self.store.for_relationship(RELATIONSHIP)
         self.switches = RuntimeSwitches()
-        self.switches._values.update({"trial_planner_enabled": "true"} if switches is None else switches)  # noqa: SLF001
+        self.switches._values.update({"trial_planner_enabled": "true"} if switches is None else switches)
 
 
 # --- the Founder switches: exactly "true" turns anything on ------------------------------------------------------------------------
-@pytest.mark.parametrize(("value", "expected"), [(None, False), ("true", True), ("false", False), ("TRUE", False), ("yes", False), ("1", False), ("", False)])
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(None, False), ("true", True), ("false", False), ("TRUE", False), ("yes", False), ("1", False), ("", False)],
+)
 def test_a_switch_is_on_only_when_its_value_is_exactly_true(value: str | None, expected: bool) -> None:
     switches = SimpleNamespace(value=lambda key: value)
     assert switch_is_on(switches, "trial_planner_enabled") is expected
@@ -154,13 +174,17 @@ def test_a_switch_is_on_only_when_its_value_is_exactly_true(value: str | None, e
 
 
 def test_the_three_trial_switches_are_live_keys_with_closed_boolean_words_and_absent_means_off() -> None:
-    for key, name in (("trial_planner_enabled", "TRIAL_PLANNER_ENABLED"), ("trial_spend_enabled", "TRIAL_SPEND_ENABLED"), ("trial_observation_enabled", "TRIAL_OBSERVATION_ENABLED")):
+    for key, name in (
+        ("trial_planner_enabled", "TRIAL_PLANNER_ENABLED"),
+        ("trial_spend_enabled", "TRIAL_SPEND_ENABLED"),
+        ("trial_observation_enabled", "TRIAL_OBSERVATION_ENABLED"),
+    ):
         assert SWITCH_ENVIRONMENT[key] == (name,)
         assert acceptable(key, "true") and acceptable(key, "false") and not acceptable(key, "maybe")
         assert switch_is_on(RuntimeSwitches(), key, {}) is False
     # the poll beats the environment, and a poll that says false beats an environment that says true
     live = RuntimeSwitches()
-    live._values["trial_planner_enabled"] = "false"  # noqa: SLF001
+    live._values["trial_planner_enabled"] = "false"
     assert switch_is_on(live, "trial_planner_enabled", {"TRIAL_PLANNER_ENABLED": "true"}) is False
 
 
@@ -170,7 +194,7 @@ def test_the_planner_switch_of_the_stop_port_is_off_unless_exactly_true() -> Non
     assert SwitchStopPort(RuntimeSwitches(), None, None, {"TRIAL_PLANNER_ENABLED": "false"}).planner_enabled() is False
     assert SwitchStopPort(RuntimeSwitches(), None, None, {"TRIAL_PLANNER_ENABLED": "true"}).planner_enabled() is True
     on = RuntimeSwitches()
-    on._values["trial_planner_enabled"] = "true"  # noqa: SLF001
+    on._values["trial_planner_enabled"] = "true"
     assert SwitchStopPort(on, None, None, {}).planner_enabled() is True
 
 
@@ -201,7 +225,12 @@ def test_an_unbound_relationship_is_unknown_and_never_guessed() -> None:
     turn = scope.bind(mandate(), "exec-9")
     assert scope.tenant_for(RELATIONSHIP) == __import__("uuid").UUID(TENANT) and scope.stopped(RELATIONSHIP) is False
     context = scope.tool_context(RELATIONSHIP, "demo")
-    assert (context.tenant_ref, context.relationship_id, context.mode, context.invocation_id) == (TENANT, RELATIONSHIP, "TRIAL", turn.execution_ref)
+    assert (context.tenant_ref, context.relationship_id, context.mode, context.invocation_id) == (
+        TENANT,
+        RELATIONSHIP,
+        "TRIAL",
+        turn.execution_ref,
+    )
 
 
 # --- facts, trajectory and timeline over Business Platform -----------------------------------------------------------------------
@@ -210,7 +239,9 @@ def test_facts_round_trip_through_the_signed_state_route_and_missing_is_none() -
     assert stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is None
     stack.facts.put(RELATIONSHIP, "ask_declined:ask_a", True)
     stack.facts.put(RELATIONSHIP, "declined_asks", ["ask_a"])
-    assert stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is True and stack.facts.get(RELATIONSHIP, "declined_asks") == ["ask_a"]
+    assert stack.facts.get(RELATIONSHIP, "ask_declined:ask_a") is True and stack.facts.get(RELATIONSHIP, "declined_asks") == [
+        "ask_a"
+    ]
     assert {call[0] for call in stack.platform.calls} == {"state"} and all(call[2] == TENANT for call in stack.platform.calls)
 
 
@@ -220,16 +251,33 @@ def test_a_platform_that_cannot_answer_is_an_error_and_never_a_silent_none() -> 
     with pytest.raises(PlannerStateUnavailable):
         stack.facts.get(RELATIONSHIP, "public_observation_notice")
     with pytest.raises(PlannerStateUnavailable):
-        BpFactsPort(BpPlannerClient(stack.bridge, TenantScope(), state=stack.platform.post("state"), cancel=stack.platform.post("cancel"), ledger=stack.platform.post("ledger"))).get(RELATIONSHIP, "x1")
+        BpFactsPort(
+            BpPlannerClient(
+                stack.bridge,
+                TenantScope(),
+                state=stack.platform.post("state"),
+                cancel=stack.platform.post("cancel"),
+                ledger=stack.platform.post("ledger"),
+            )
+        ).get(RELATIONSHIP, "x1")
 
 
 def test_the_trajectory_is_unique_on_run_and_step_and_counts_large_moments_by_day() -> None:
     stack = Stack()
     run = run_id_for(RELATIONSHIP, "OWNER_TURN", "exec-1")
-    record = {"relationshipId": RELATIONSHIP, "runId": run, "stepIndex": 0, "delightMoment": {"kind": "CELEBRATING", "size": "LARGE"}, "textDigest": "sha256:ab"}
+    record = {
+        "relationshipId": RELATIONSHIP,
+        "runId": run,
+        "stepIndex": 0,
+        "delightMoment": {"kind": "CELEBRATING", "size": "LARGE"},
+        "textDigest": "sha256:ab",
+    }
     assert stack.store.append(record, day="2026-12-18") is True and stack.store.append(record, day="2026-12-18") is False
     assert stack.store.get(run, 0) == record and stack.store.get(run, 1) is None
-    assert stack.store.large_moments_on(RELATIONSHIP, "2026-12-18") == 1 and stack.store.large_moments_on(RELATIONSHIP, "2026-12-19") == 0
+    assert (
+        stack.store.large_moments_on(RELATIONSHIP, "2026-12-18") == 1
+        and stack.store.large_moments_on(RELATIONSHIP, "2026-12-19") == 0
+    )
     with pytest.raises(PlannerStateUnavailable):
         stack.store.append({**record, "stepIndex": 1, "text": "never stored"}, day="2026-12-18")
     unbound = BpTrajectoryStore(stack.client)
@@ -243,10 +291,21 @@ def test_the_planner_runs_on_the_real_adapters_and_a_replay_after_a_crash_writes
     stack.facts.put(
         RELATIONSHIP,
         "planner_context",
-        {"asks": [{"askId": "ask_a", "mandatory": True, "narrowing": 3, "effort": 1, "label": "Who they are"}], "observeTargets": [{"targetRef": "search:x", "capabilityId": "FIRST_PICTURE", "value": 2}], "domain": "salon_fixture"},
+        {
+            "asks": [{"askId": "ask_a", "mandatory": True, "narrowing": 3, "effort": 1, "label": "Who they are"}],
+            "observeTargets": [{"targetRef": "search:x", "capabilityId": "FIRST_PICTURE", "value": 2}],
+            "domain": "salon_fixture",
+        },
     )
     data = load_agent_data(DATA)
-    observation = InMemoryObservationPort({"search:x": ObservationResult((ObservedFact("rating", 4.5, "google.place_public", "2026-12-18T03:00:00Z", "obs_1", "STORE"),))}, None)
+    observation = InMemoryObservationPort(
+        {
+            "search:x": ObservationResult(
+                (ObservedFact("rating", 4.5, "google.place_public", "2026-12-18T03:00:00Z", "obs_1", "STORE"),)
+            )
+        },
+        None,
+    )
     spend = InMemorySpendPort()
     stop = BpStopPort(stack.client, stack.scope, stack.switches, {})
     chase = BpChasePort(SimpleNamespace(), stack.client, stack.scope, stack.bridge)
@@ -276,19 +335,46 @@ def test_the_planner_runs_on_the_real_adapters_and_a_replay_after_a_crash_writes
 def test_the_planner_context_comes_from_the_resolved_pack_and_has_no_default_domain() -> None:
     stack = Stack()
     assert StateContextPort(stack.facts).snapshot(RELATIONSHIP, NOW).domain is None
-    stack.facts.put(RELATIONSHIP, "planner_context", {"domain": "restaurant", "domainFlavours": {"CELEBRATING": "moment.restaurant.celebrating"}, "satisfied": ["PICTURE_READY"]})
+    stack.facts.put(
+        RELATIONSHIP,
+        "planner_context",
+        {
+            "domain": "restaurant",
+            "domainFlavours": {"CELEBRATING": "moment.restaurant.celebrating"},
+            "satisfied": ["PICTURE_READY"],
+        },
+    )
     context = StateContextPort(stack.facts).snapshot(RELATIONSHIP, NOW)
-    assert context.domain == "restaurant" and context.domain_flavours == {"CELEBRATING": "moment.restaurant.celebrating"} and context.satisfied == {"PICTURE_READY"}
-    stack.facts.put(RELATIONSHIP, "planner_context", {"asks": [{"askId": "ask_b", "label": "Hours"}, "junk"], "observeTargets": [{"targetRef": "https://example.org", "capabilityId": "FIRST_PICTURE"}, {"targetRef": 1}]})
+    assert (
+        context.domain == "restaurant"
+        and context.domain_flavours == {"CELEBRATING": "moment.restaurant.celebrating"}
+        and context.satisfied == {"PICTURE_READY"}
+    )
+    stack.facts.put(
+        RELATIONSHIP,
+        "planner_context",
+        {
+            "asks": [{"askId": "ask_b", "label": "Hours"}, "junk"],
+            "observeTargets": [{"targetRef": "https://example.org", "capabilityId": "FIRST_PICTURE"}, {"targetRef": 1}],
+        },
+    )
     shaped = StateContextPort(stack.facts).snapshot(RELATIONSHIP, NOW)
-    assert [ask.ask_id for ask in shaped.asks] == ["ask_b"] and [t.target_ref for t in shaped.observe_targets] == ["https://example.org"]
+    assert [ask.ask_id for ask in shaped.asks] == ["ask_b"] and [t.target_ref for t in shaped.observe_targets] == [
+        "https://example.org"
+    ]
 
 
 # --- stop, chase, ledger -----------------------------------------------------------------------------------------------------------
 def test_the_stop_port_reads_the_mandate_the_adapter_barrier_the_signed_kill_switch_and_the_switch() -> None:
     stack = Stack()
-    port = BpStopPort(stack.client, stack.scope, stack.switches, {}, gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: False))
-    assert port.emergency_stop(RELATIONSHIP) is False and port.skill_held("CUSTOMER_PROFILING", RELATIONSHIP) is False and port.planner_enabled() is True
+    port = BpStopPort(
+        stack.client, stack.scope, stack.switches, {}, gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: False)
+    )
+    assert (
+        port.emergency_stop(RELATIONSHIP) is False
+        and port.skill_held("CUSTOMER_PROFILING", RELATIONSHIP) is False
+        and port.planner_enabled() is True
+    )
     stack.platform.held.add("CUSTOMER_PROFILING")
     assert port.skill_held("CUSTOMER_PROFILING", RELATIONSHIP) is True
     stack.scope.bind(mandate(stopped=True), "exec-2")
@@ -296,7 +382,16 @@ def test_the_stop_port_reads_the_mandate_the_adapter_barrier_the_signed_kill_swi
     stack.scope.bind(mandate(relationship_lifecycle="ACTIVE"), "exec-3")
     assert port.emergency_stop(RELATIONSHIP) is True
     stack.scope.bind(mandate(), "exec-4")
-    assert BpStopPort(stack.client, stack.scope, stack.switches, {}, gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: True)).emergency_stop(RELATIONSHIP) is True
+    assert (
+        BpStopPort(
+            stack.client,
+            stack.scope,
+            stack.switches,
+            {},
+            gateway=SimpleNamespace(is_relationship_stopped=lambda tenant, rel: True),
+        ).emergency_stop(RELATIONSHIP)
+        is True
+    )
     assert BpStopPort(stack.client, stack.scope, RuntimeSwitches(), {}).planner_enabled() is False
 
 
@@ -358,24 +453,46 @@ def test_with_the_spend_switch_off_or_no_spend_port_nothing_can_be_estimated_res
     off = GatedSpend(inner, RuntimeSwitches(), {})
     with pytest.raises(PlannerStateUnavailable):
         off.estimate(SimpleNamespace(action="OBSERVE"))
-    assert isinstance(off.reserve(RELATIONSHIP, "t", 10), CapReached) and off.remaining(RELATIONSHIP) == 0 and off.tranche_open(RELATIONSHIP) is False
+    assert (
+        isinstance(off.reserve(RELATIONSHIP, "t", 10), CapReached)
+        and off.remaining(RELATIONSHIP) == 0
+        and off.tranche_open(RELATIONSHIP) is False
+    )
     assert inner.reserve_calls == 0
     on = RuntimeSwitches()
-    on._values["trial_spend_enabled"] = "true"  # noqa: SLF001
+    on._values["trial_spend_enabled"] = "true"
     live = GatedSpend(inner, on, {})
-    assert live.estimate(None) == 100 and isinstance(live.reserve(RELATIONSHIP, "t", 10), Reservation) and live.tranche_open(RELATIONSHIP) is True
+    assert (
+        live.estimate(None) == 100
+        and isinstance(live.reserve(RELATIONSHIP, "t", 10), Reservation)
+        and live.tranche_open(RELATIONSHIP) is True
+    )
     with pytest.raises(PlannerStateUnavailable):
         GatedSpend(None, on, {}).estimate(None)
 
 
 def test_with_the_observation_switch_off_or_no_handler_nothing_is_read() -> None:
-    inner = InMemoryObservationPort({"search:x": ObservationResult((ObservedFact("k", 1, "s", "2026-12-18T00:00:00Z", "obs_1", "STORE"),))}, None)
-    assert GatedObservation(inner, RuntimeSwitches(), {}).observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t").refused == "BLOCKED"
+    inner = InMemoryObservationPort(
+        {"search:x": ObservationResult((ObservedFact("k", 1, "s", "2026-12-18T00:00:00Z", "obs_1", "STORE"),))}, None
+    )
+    assert (
+        GatedObservation(inner, RuntimeSwitches(), {})
+        .observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t")
+        .refused
+        == "BLOCKED"
+    )
     assert inner.calls == []
     on = RuntimeSwitches()
-    on._values["trial_observation_enabled"] = "true"  # noqa: SLF001
-    assert GatedObservation(inner, on, {}).observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t").facts
-    assert GatedObservation(None, on, {}).observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t").refused == "BLOCKED"
+    on._values["trial_observation_enabled"] = "true"
+    assert (
+        GatedObservation(inner, on, {}).observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t").facts
+    )
+    assert (
+        GatedObservation(None, on, {})
+        .observe("search:x", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t")
+        .refused
+        == "BLOCKED"
+    )
 
 
 def test_the_model_reserves_before_the_trial_safe_llm_call_releases_after_and_a_closed_schema_comes_back_or_nothing() -> None:
@@ -394,21 +511,48 @@ def test_the_model_reserves_before_the_trial_safe_llm_call_releases_after_and_a_
     ok = SimpleNamespace(status="OK", data={"text": json.dumps({"action": "WAIT"})}, error_code=None)
     model = ToolHandlerModel(Handler(ok), spend, stack.scope, "demo", layer="planner_turn@1", tier="local", reserve_paise=30)
     context = {"relationshipId": RELATIONSHIP, "runId": "r1", "stepIndex": 0}
-    assert model.propose(context) == {"action": "WAIT"} and seen[0]["tool"] == "llm.complete" and seen[0]["args"]["tier"] == "local"
+    assert (
+        model.propose(context) == {"action": "WAIT"} and seen[0]["tool"] == "llm.complete" and seen[0]["args"]["tier"] == "local"
+    )
     assert len(spend.reservations) == 1 and len(spend.settled) == 1
     assert model.repair(context, ["ASK_DECLINED"]) == {"action": "WAIT"} and len(spend.reservations) == 2
-    garbled = ToolHandlerModel(Handler(SimpleNamespace(status="OK", data={"text": "not json"}, error_code=None)), spend, stack.scope, "demo", layer="l@1", tier="local", reserve_paise=0)
+    garbled = ToolHandlerModel(
+        Handler(SimpleNamespace(status="OK", data={"text": "not json"}, error_code=None)),
+        spend,
+        stack.scope,
+        "demo",
+        layer="l@1",
+        tier="local",
+        reserve_paise=0,
+    )
     assert garbled.propose(context) is None
-    down = ToolHandlerModel(Handler(SimpleNamespace(status="FAILED", data={}, error_code="model_unavailable")), spend, stack.scope, "demo", layer="l@1", tier="local", reserve_paise=0)
+    down = ToolHandlerModel(
+        Handler(SimpleNamespace(status="FAILED", data={}, error_code="model_unavailable")),
+        spend,
+        stack.scope,
+        "demo",
+        layer="l@1",
+        tier="local",
+        reserve_paise=0,
+    )
     with pytest.raises(TimeoutError):
         down.propose(context)
     capped = InMemorySpendPort(cap_paise=5)
-    assert ToolHandlerModel(Handler(ok), capped, stack.scope, "demo", layer="l@1", tier="local", reserve_paise=30).propose(context) is None
+    assert (
+        ToolHandlerModel(Handler(ok), capped, stack.scope, "demo", layer="l@1", tier="local", reserve_paise=30).propose(context)
+        is None
+    )
 
 
 def test_spend_rates_are_the_founders_data_and_without_them_every_component_is_unrated() -> None:
-    assert spend_rates({}) == {} and spend_rates({"TRIAL_SPEND_RATES": "not json"}) == {} and spend_rates({"TRIAL_SPEND_RATES": "[1]"}) == {}
-    assert spend_rates({"TRIAL_SPEND_RATES": json.dumps({"model.mid": 40, "observe.read": 5, "bad": "x", "worse": True, "neg": -1})}) == {"model.mid": 40, "observe.read": 5}
+    assert (
+        spend_rates({}) == {}
+        and spend_rates({"TRIAL_SPEND_RATES": "not json"}) == {}
+        and spend_rates({"TRIAL_SPEND_RATES": "[1]"}) == {}
+    )
+    assert spend_rates(
+        {"TRIAL_SPEND_RATES": json.dumps({"model.mid": 40, "observe.read": 5, "bad": "x", "worse": True, "neg": -1})}
+    ) == {"model.mid": 40, "observe.read": 5}
 
 
 # --- building, the hook and its gate --------------------------------------------------------------------------------------------------
@@ -417,8 +561,32 @@ def test_the_agent_data_loads_and_is_checked_and_a_missing_directory_stops_the_b
     assert declaration.capabilities and tools.allows("observe.read") and not tools.allows("media.render")
     with pytest.raises(OSError):
         load_agent_data(tmp_path)
-    assert build_trial_planner_hook(loop=_LOOP, environ={}, switches=RuntimeSwitches(), bp_base_url=None, billing_base_url=None, credentials=None, data_directory=DATA, environment="demo") is None
-    assert build_trial_planner_hook(loop=_LOOP, environ={}, switches=RuntimeSwitches(), bp_base_url="https://bp.internal", billing_base_url=None, credentials=tmp_path, data_directory=tmp_path, environment="demo") is None
+    assert (
+        build_trial_planner_hook(
+            loop=_LOOP,
+            environ={},
+            switches=RuntimeSwitches(),
+            bp_base_url=None,
+            billing_base_url=None,
+            credentials=None,
+            data_directory=DATA,
+            environment="demo",
+        )
+        is None
+    )
+    assert (
+        build_trial_planner_hook(
+            loop=_LOOP,
+            environ={},
+            switches=RuntimeSwitches(),
+            bp_base_url="https://bp.internal",
+            billing_base_url=None,
+            credentials=tmp_path,
+            data_directory=tmp_path,
+            environment="demo",
+        )
+        is None
+    )
 
 
 def hook_for(stack: Stack, runner: Any = None, ledger: Any = None) -> tuple[InductionPlannerHook, Any]:
@@ -445,20 +613,32 @@ def test_the_hook_hands_the_agent_the_refs_the_lessons_what_was_read_and_the_pie
     stack.facts.put(RELATIONSHIP, "observation_refs", {"site": "https://example.org", "bad": 5})
     stack.facts.put(RELATIONSHIP, "planner_context", {"toObserve": ["site", "google"]})
     stack.facts.put(RELATIONSHIP, "trial_expires_at", (NOW + timedelta(days=10)).isoformat())
-    stack.platform.ledger_rows = [{"skill": "CUSTOMER_PROFILING", "hypothesis": "AVOID_EMOJI", "text": "I learned: no emoji on our posts."}]
+    stack.platform.ledger_rows = [
+        {"skill": "CUSTOMER_PROFILING", "hypothesis": "AVOID_EMOJI", "text": "I learned: no emoji on our posts."}
+    ]
     wakes: list[Wake] = []
 
     def runner(wake: Wake) -> Any:
         wakes.append(wake)
-        return SimpleNamespace(facts=(ObservedFact("rating", 4.5, "google.place_public", "2026-12-18T03:00:00Z", "obs_1"),), stop_reason=None)
+        return SimpleNamespace(
+            facts=(ObservedFact("rating", 4.5, "google.place_public", "2026-12-18T03:00:00Z", "obs_1"),), stop_reason=None
+        )
 
     hook, _ = hook_for(stack, runner, BpLedgerRead(stack.client, ["CUSTOMER_PROFILING"]))
     gate = hook.before_turn(RELATIONSHIP, "We are open on Sundays.", mandate=mandate(), execution_ref="exec-5", now=NOW)
     context = gate.planner_context
     assert not gate.stopped and context is not None
-    assert context["refs"] == {"site": "https://example.org"} and context["observationFailed"] == ["google"] and context["findingsConfirmed"] is False
+    assert (
+        context["refs"] == {"site": "https://example.org"}
+        and context["observationFailed"] == ["google"]
+        and context["findingsConfirmed"] is False
+    )
     assert context["lessons"][0]["kind"] == "AVOID_EMOJI" and context["observedFacts"][0]["evidenceRef"] == "obs_1"
-    assert wakes[0].mode == "TRIAL_ADVISORY" and wakes[0].trial_expires_at == NOW + timedelta(days=10) and wakes[0].kind == "OWNER_TURN"
+    assert (
+        wakes[0].mode == "TRIAL_ADVISORY"
+        and wakes[0].trial_expires_at == NOW + timedelta(days=10)
+        and wakes[0].kind == "OWNER_TURN"
+    )
     kinds = [event["kind"] for event in TrialEvents(stack.facts).read(RELATIONSHIP)]
     assert "trial.started" in kinds and "public_observation_notice.recorded" in kinds
 
@@ -488,14 +668,30 @@ def test_a_stopped_mandate_ends_the_turn_with_one_plain_line_and_cancels_the_cha
     stack.platform.unread_nudges[RELATIONSHIP] = 1
     hook, declaration = hook_for(stack, lambda wake: pytest.fail("no planner run after a stop"))
     gate = hook.before_turn(RELATIONSHIP, "hello", mandate=mandate(**changes), execution_ref="exec-8", now=NOW)
-    assert gate.stopped and gate.stop_reason == "EMERGENCY_STOP" and gate.owner_line == declaration.text("stop.line") and gate.cancelled_chases == 1
+    assert (
+        gate.stopped
+        and gate.stop_reason == "EMERGENCY_STOP"
+        and gate.owner_line == declaration.text("stop.line")
+        and gate.cancelled_chases == 1
+    )
 
 
 def test_after_the_turn_the_context_is_kept_the_picture_event_is_added_and_a_replay_writes_nothing_new() -> None:
     stack = Stack()
     hook, _ = hook_for(stack)
-    turn = {"nextQuestion": {"askId": "ask_a", "reasonKey": "ask.reason.generic", "text": "words", "skippable": True}, "outputs": [], "plannerContext": {"domain": "restaurant", "pictureState": "READY", "asks": [{"askId": "ask_a", "label": "x" * 100}] * 60, "toObserve": ["site"]}}
-    assert hook.after_turn(RELATIONSHIP, "exec-9", turn, NOW) is True and hook.after_turn(RELATIONSHIP, "exec-9", turn, NOW) is False
+    turn = {
+        "nextQuestion": {"askId": "ask_a", "reasonKey": "ask.reason.generic", "text": "words", "skippable": True},
+        "outputs": [],
+        "plannerContext": {
+            "domain": "restaurant",
+            "pictureState": "READY",
+            "asks": [{"askId": "ask_a", "label": "x" * 100}] * 60,
+            "toObserve": ["site"],
+        },
+    }
+    assert (
+        hook.after_turn(RELATIONSHIP, "exec-9", turn, NOW) is True and hook.after_turn(RELATIONSHIP, "exec-9", turn, NOW) is False
+    )
     stored = stack.facts.get(RELATIONSHIP, "planner_context")
     assert stored["domain"] == "restaurant" and 0 < len(stored["asks"]) < 60 and len(json.dumps(stored)) <= 3400
     assert any(event["kind"] == "picture.ready" for event in TrialEvents(stack.facts).read(RELATIONSHIP))
@@ -518,20 +714,28 @@ def test_the_gated_hook_is_the_delivered_turn_until_the_switch_is_on_and_stops_w
     off = gated.before_turn(RELATIONSHIP, "hello", mandate=mandate(), execution_ref="e1")
     assert (off.stopped, off.planner_context) == (False, None) and stack.platform.calls == []
     assert gated.after_turn(RELATIONSHIP, "e1", {}, NOW) is False
-    stack.switches._values["trial_planner_enabled"] = "true"  # noqa: SLF001
+    stack.switches._values["trial_planner_enabled"] = "true"
     on = gated.before_turn(RELATIONSHIP, "hello", mandate=mandate(), execution_ref="e2")
     assert on.stopped is False and on.planner_context is not None and on.planner_context["enabled"] is True
     stack.platform.unread_nudges[RELATIONSHIP] = 3
-    stack.switches._values["trial_planner_enabled"] = "false"  # noqa: SLF001
+    stack.switches._values["trial_planner_enabled"] = "false"
     stopped = gated.before_turn(RELATIONSHIP, "hello", mandate=mandate(), execution_ref="e3")
-    assert stopped.stopped and stopped.stop_reason == "PLANNER_SWITCH_OFF" and stopped.owner_line == declaration.text("stop.line") and stopped.cancelled_chases == 3
+    assert (
+        stopped.stopped
+        and stopped.stop_reason == "PLANNER_SWITCH_OFF"
+        and stopped.owner_line == declaration.text("stop.line")
+        and stopped.cancelled_chases == 3
+    )
     again = gated.before_turn(RELATIONSHIP, "hello", mandate=mandate(), execution_ref="e4")
     assert (again.stopped, again.planner_context) == (False, None)
 
 
 def test_the_planner_is_wired_into_the_service_the_router_and_the_image() -> None:
     main = (ROOT / "src/professional-runtime/main.py").read_text(encoding="utf-8")
-    assert "application.state.trial_planner_hook = build_trial_planner_hook(" in main and "application.state.trial_planner_hook = None" in main
+    assert (
+        "application.state.trial_planner_hook = build_trial_planner_hook(" in main
+        and "application.state.trial_planner_hook = None" in main
+    )
     router = (ROOT / "src/professional-runtime/routers/conversation_execution.py").read_text(encoding="utf-8")
     assert 'getattr(request.app.state, "trial_planner_hook", None)' in router and "mandate=body.operational_mandate" in router
     assert "agent-data/dma" in (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8")
@@ -539,15 +743,19 @@ def test_the_planner_is_wired_into_the_service_the_router_and_the_image() -> Non
     for route in ("/internal/v1/trial-planner/state", "/internal/v1/alerts/cancel-nudges", "/internal/v1/ledger/context"):
         assert f'route: "{route}"' in registry
     sql = (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc220-07-planner-wiring.sql").read_text(encoding="utf-8")
-    assert sql.startswith("-- wc177-apply: update") and "business.trial_planner_state" in sql and "business.trial_planner_turns" in sql
+    assert (
+        sql.startswith("-- wc177-apply: update")
+        and "business.trial_planner_state" in sql
+        and "business.trial_planner_turns" in sql
+    )
     assert "ADD CONSTRAINT" not in sql and "DROP TABLE" not in sql
 
 
 def test_the_idempotency_key_of_a_signed_call_is_the_same_for_the_same_call_so_a_retry_is_a_repeat() -> None:
     stack = Stack()
     payload = {"op": "FACT_GET", "key": "moments_level"}
-    assert stack.client._key("trial-planner", payload) == stack.client._key("trial-planner", dict(payload))  # noqa: SLF001
-    assert stack.client._key("trial-planner", payload) != stack.client._key("trial-planner", {**payload, "key": "other"})  # noqa: SLF001
+    assert stack.client._key("trial-planner", payload) == stack.client._key("trial-planner", dict(payload))
+    assert stack.client._key("trial-planner", payload) != stack.client._key("trial-planner", {**payload, "key": "other"})
 
 
 # --- WC-220 6A round 3: the facts the planner reads, the first turn, the rates, the model data and the environment ---------------------------
@@ -555,10 +763,22 @@ def test_findings_confirmed_is_written_once_from_the_agents_declared_context_and
     stack = Stack()
     hook, _ = hook_for(stack)
     assert stack.facts.get(RELATIONSHIP, "findings_confirmed") is None
-    hook.after_turn(RELATIONSHIP, "exec-20", {"plannerContext": {"domain": "general_local_business", "pictureState": "READY", "findingsConfirmed": False}}, NOW)
+    hook.after_turn(
+        RELATIONSHIP,
+        "exec-20",
+        {"plannerContext": {"domain": "general_local_business", "pictureState": "READY", "findingsConfirmed": False}},
+        NOW,
+    )
     assert stack.facts.get(RELATIONSHIP, "findings_confirmed") is None
-    hook.after_turn(RELATIONSHIP, "exec-21", {"plannerContext": {"domain": "general_local_business", "pictureState": "READY", "findingsConfirmed": True}}, NOW)
-    hook.after_turn(RELATIONSHIP, "exec-22", {"plannerContext": {"domain": "general_local_business", "findingsConfirmed": False}}, NOW)
+    hook.after_turn(
+        RELATIONSHIP,
+        "exec-21",
+        {"plannerContext": {"domain": "general_local_business", "pictureState": "READY", "findingsConfirmed": True}},
+        NOW,
+    )
+    hook.after_turn(
+        RELATIONSHIP, "exec-22", {"plannerContext": {"domain": "general_local_business", "findingsConfirmed": False}}, NOW
+    )
     assert stack.facts.get(RELATIONSHIP, "findings_confirmed") is True
     assert [event["kind"] for event in TrialEvents(stack.facts).read(RELATIONSHIP)].count("owner.finding_confirmed") == 1
 
@@ -580,11 +800,19 @@ def first_turn_gate(stack: Stack, facts: tuple[ObservedFact, ...]) -> tuple[Indu
     return hook, hook.before_turn(RELATIONSHIP, None, mandate=mandate(), execution_ref="exec-30", now=NOW)
 
 
-def test_the_agent_speaks_first_about_something_it_observed_in_the_owners_language_and_not_counted_against_the_allowance() -> None:
+def test_the_agent_speaks_first_about_something_it_observed_in_the_owners_language_and_not_counted_against_the_allowance() -> (
+    None
+):
     stack = Stack()
     hook, gate = first_turn_gate(stack, (ObservedFact("rating", 4.5, "google.place_public", "2026-12-18T03:00:00Z", "obs_1"),))
     english = hook.first_turn(RELATIONSHIP, gate, 0, "en")
-    assert english is not None and "4.5" in english.text and english.language == "en-IN" and english.started_by == "AGENT" and english.counted_against_allowance is False
+    assert (
+        english is not None
+        and "4.5" in english.text
+        and english.language == "en-IN"
+        and english.started_by == "AGENT"
+        and english.counted_against_allowance is False
+    )
     hindi = hook.first_turn(RELATIONSHIP, gate, 0, "hi")
     assert hindi is not None and hindi.language == "hi-IN" and "4.5" in hindi.text
     stack.facts.put(RELATIONSHIP, "owner_language", "mr-IN")
@@ -599,7 +827,9 @@ def test_there_is_no_first_turn_after_the_first_with_nothing_observed_with_nothi
     quiet_hook, quiet_gate = first_turn_gate(quiet_stack, ())
     assert quiet_hook.first_turn(RELATIONSHIP, quiet_gate, 0, "en") is None
     other_stack = Stack()
-    other_hook, other_gate = first_turn_gate(other_stack, (ObservedFact("unlisted_fact", 1, "site.audit", "2026-12-18T03:00:00Z", "obs_9"),))
+    other_hook, other_gate = first_turn_gate(
+        other_stack, (ObservedFact("unlisted_fact", 1, "site.audit", "2026-12-18T03:00:00Z", "obs_9"),)
+    )
     assert other_hook.first_turn(RELATIONSHIP, other_gate, 0, "en") is None
     stopped = other_hook.before_turn(RELATIONSHIP, None, mandate=mandate(stopped=True), execution_ref="exec-31", now=NOW)
     assert other_hook.first_turn(RELATIONSHIP, stopped, 0, "en") is None
@@ -631,13 +861,20 @@ def test_the_rates_file_is_data_with_a_basis_on_every_component_and_loads_into_t
     assert (ROOT / "src/professional-runtime/Dockerfile").read_text(encoding="utf-8").count("trial-spend-rates.v1.json") == 1
 
 
-def test_a_rate_without_a_basis_a_source_or_a_whole_value_is_dropped_and_the_environment_overrides_the_file(tmp_path: Path) -> None:
+def test_a_rate_without_a_basis_a_source_or_a_whole_value_is_dropped_and_the_environment_overrides_the_file(
+    tmp_path: Path,
+) -> None:
     (tmp_path / "trial-spend-rates.v1.json").write_text(
         json.dumps(
             {
                 "components": {
                     "assumed": {"paisePerUnit": 10, "basis": "ASSUMED_PENDING_MEASUREMENT", "date": "2026-12-18"},
-                    "listed": {"paisePerUnit": 20, "basis": "PUBLIC_LIST_PRICE", "source": "https://example.org/price", "date": "2026-12-18"},
+                    "listed": {
+                        "paisePerUnit": 20,
+                        "basis": "PUBLIC_LIST_PRICE",
+                        "source": "https://example.org/price",
+                        "date": "2026-12-18",
+                    },
                     "listed_without_source": {"paisePerUnit": 30, "basis": "PUBLIC_LIST_PRICE", "date": "2026-12-18"},
                     "no_basis": {"paisePerUnit": 40},
                     "unknown_basis": {"paisePerUnit": 50, "basis": "GUESS"},
@@ -651,7 +888,11 @@ def test_a_rate_without_a_basis_a_source_or_a_whole_value_is_dropped_and_the_env
         encoding="utf-8",
     )
     assert spend_rates({}, tmp_path) == {"assumed": 10, "listed": 20}
-    assert spend_rates({"TRIAL_SPEND_RATES": json.dumps({"assumed": 99, "extra": 5})}, tmp_path) == {"assumed": 99, "listed": 20, "extra": 5}
+    assert spend_rates({"TRIAL_SPEND_RATES": json.dumps({"assumed": 99, "extra": 5})}, tmp_path) == {
+        "assumed": 99,
+        "listed": 20,
+        "extra": 5,
+    }
     assert spend_rates({"TRIAL_SPEND_RATES": "not json"}, tmp_path) == {"assumed": 10, "listed": 20}
     assert spend_rates({}, tmp_path / "missing") == {} and spend_rates({}, None) == {}
     (tmp_path / "trial-spend-rates.v1.json").write_text("{not json", encoding="utf-8")
@@ -699,18 +940,39 @@ def test_without_a_model_a_timeout_or_a_refusal_the_planner_still_ends_its_turn_
             return None
 
     stack.facts.put(RELATIONSHIP, "public_observation_notice", {"factKey": "public_observation_notice"})
-    stack.facts.put(RELATIONSHIP, "planner_context", {"observeTargets": [{"targetRef": "https://example.org", "capabilityId": "FIRST_PICTURE", "value": 1}]})
+    stack.facts.put(
+        RELATIONSHIP,
+        "planner_context",
+        {"observeTargets": [{"targetRef": "https://example.org", "capabilityId": "FIRST_PICTURE", "value": 1}]},
+    )
     for index, model in enumerate((None, Timeout(), Refused())):
         planner = TurnPlanner(declaration, tools, model=model, **ports)
-        result = asyncio.run(planner.run(Wake("OWNER_TURN", f"exec-{40 + index}", RELATIONSHIP, NOW, mode="TRIAL_ADVISORY", trial_expires_at=NOW + timedelta(days=5))))
+        result = asyncio.run(
+            planner.run(
+                Wake(
+                    "OWNER_TURN",
+                    f"exec-{40 + index}",
+                    RELATIONSHIP,
+                    NOW,
+                    mode="TRIAL_ADVISORY",
+                    trial_expires_at=NOW + timedelta(days=5),
+                )
+            )
+        )
         assert result.records and result.facts == ()
 
 
 def test_the_observation_handler_is_assembled_inside_the_builder_and_exposed_for_the_service() -> None:
     runtime = (ROOT / "src/professional-runtime/trial_planner_runtime.py").read_text(encoding="utf-8")
-    assert "_trial_observation_handler(facts, environ, environment, switches, routes)" in runtime and "observation_handler=observation_handler" in runtime
+    assert (
+        "_trial_observation_handler(facts, environ, environment, switches, routes)" in runtime
+        and "observation_handler=observation_handler" in runtime
+    )
     main = (ROOT / "src/professional-runtime/main.py").read_text(encoding="utf-8")
-    assert 'application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)' in main
+    assert (
+        'application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)'
+        in main
+    )
     assert "llm_tool_handler stays unset on purpose" in main and "TRIAL_MODEL_PASS_ENABLED" in main
 
 

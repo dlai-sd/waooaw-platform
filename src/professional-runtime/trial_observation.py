@@ -572,7 +572,8 @@ class TrialObservation:
 
     def _interpret(self, source: str, outcome: ToolOutcome) -> Reading:
         rule = self._rules.rule_for(source)
-        cost = outcome.data.get("cost") if isinstance(outcome.data.get("cost"), Mapping) else {}
+        raw_cost = outcome.data.get("cost")
+        cost: Mapping[str, Any] = raw_cost if isinstance(raw_cost, Mapping) else {}
         reads = int(cost.get("reads", 0)) if isinstance(cost.get("reads", 0), int) else 0
         if any("hostile_page" in limitation for limitation in outcome.limitations):
             return Reading(

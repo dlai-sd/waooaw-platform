@@ -34,7 +34,16 @@ from trial_planner import (
     run_id_for,
     spend_key,
 )
-from trial_ports import AskCandidate, CapReached, ObservationPort, ObservationResult, ObservedFact, ObserveTarget, PlannerContext, SpendPort
+from trial_ports import (
+    AskCandidate,
+    CapReached,
+    ObservationPort,
+    ObservationResult,
+    ObservedFact,
+    ObserveTarget,
+    PlannerContext,
+    SpendPort,
+)
 from trial_replay import (
     InMemoryChase,
     InMemoryFacts,
@@ -97,7 +106,14 @@ def target(ref: str, value: float = 1.0, competitor: bool = False, capability: s
 class Rig:
     """One planner over in-memory ports; every port is exposed so a test can read what happened."""
 
-    def __init__(self, context: PlannerContext, *, facts: dict[str, Any] | None = None, results: dict[str, ObservationResult] | None = None, **planner_args: Any) -> None:
+    def __init__(
+        self,
+        context: PlannerContext,
+        *,
+        facts: dict[str, Any] | None = None,
+        results: dict[str, ObservationResult] | None = None,
+        **planner_args: Any,
+    ) -> None:
         self.facts = InMemoryFacts(NOTICE if facts is None else facts)
         self.observation = planner_args.pop("observation", None) or InMemoryObservationPort(results or {}, self.facts)
         self.spend = planner_args.pop("spend", None) or InMemorySpendPort()
@@ -137,7 +153,17 @@ def test_the_declaration_is_valid_against_the_tool_declarations_and_every_capabi
 def test_no_declared_action_or_tool_can_publish_send_or_spend_the_owners_money() -> None:
     forbidden = {"contact.read", "media.estimate", "media.render"}
     assert not {tool for capability in DECLARATION.capabilities.values() for tool in capability.tools} & forbidden
-    assert set(TOOLS) == {"context.read", "ledger.read", "observe.read", "llm.complete", "media.estimate", "media.render", "policy.check", "credit.estimate", "contact.read"}
+    assert set(TOOLS) == {
+        "context.read",
+        "ledger.read",
+        "observe.read",
+        "llm.complete",
+        "media.estimate",
+        "media.render",
+        "policy.check",
+        "credit.estimate",
+        "contact.read",
+    }
 
 
 def test_a_declaration_that_names_an_undeclared_operation_or_a_trial_unsafe_tool_is_refused() -> None:
@@ -170,7 +196,9 @@ def test_the_real_observation_and_spend_ports_satisfy_the_protocols_when_they_ex
             continue
         module = __import__(module_name)
         implementations = [
-            value for value in vars(module).values() if isinstance(value, type) and value.__module__ == module_name and all(hasattr(value, name) for name in methods)
+            value
+            for value in vars(module).values()
+            if isinstance(value, type) and value.__module__ == module_name and all(hasattr(value, name) for name in methods)
         ]
         assert implementations, f"{module_name} implements no class with the methods {methods}"
         for implementation in implementations:
@@ -182,7 +210,12 @@ def test_the_real_observation_and_spend_ports_satisfy_the_protocols_when_they_ex
 # --- T3-01: the step caps --------------------------------------------------------------------------------------------------------
 def test_t3_01_a_run_takes_six_steps_by_default_and_the_last_one_is_for_the_owner() -> None:
     names = [f"t{index}" for index in range(10)]
-    rig = Rig(PlannerContext(observe_targets=tuple(target(f"public:{name}", 10 - index) for index, name in enumerate(names)), asks=(ask(),)), results=readings(*names))
+    rig = Rig(
+        PlannerContext(
+            observe_targets=tuple(target(f"public:{name}", 10 - index) for index, name in enumerate(names)), asks=(ask(),)
+        ),
+        results=readings(*names),
+    )
     result = rig.run()
     assert len(result.records) == 6 and result.actions == ["OBSERVE"] * 5 + ["ASK"]
     assert [record["stepIndex"] for record in result.records] == list(range(6))
@@ -190,14 +223,18 @@ def test_t3_01_a_run_takes_six_steps_by_default_and_the_last_one_is_for_the_owne
 
 def test_t3_01_a_run_never_takes_more_than_twelve_steps_even_when_asked_for_more() -> None:
     names = [f"t{index}" for index in range(30)]
-    rig = Rig(PlannerContext(observe_targets=tuple(target(f"public:{name}") for name in names), asks=(ask(),)), results=readings(*names))
+    rig = Rig(
+        PlannerContext(observe_targets=tuple(target(f"public:{name}") for name in names), asks=(ask(),)), results=readings(*names)
+    )
     result = rig.run(max_steps=99)
     assert len(result.records) == 12 and result.actions[-1] == "ASK"
 
 
 def test_t3_01_the_gate_itself_refuses_any_step_at_or_beyond_the_cap() -> None:
     rig = Rig(PlannerContext(asks=(ask(),)))
-    verdict = rig.planner.gate.check(ProposedStep("ASK", ask_id="ask_who"), step_index=6, cap=6, wake=wake(), context=PlannerContext(asks=(ask(),)))
+    verdict = rig.planner.gate.check(
+        ProposedStep("ASK", ask_id="ask_who"), step_index=6, cap=6, wake=wake(), context=PlannerContext(asks=(ask(),))
+    )
     assert verdict.refused and "STEP_CAP" in verdict.reasons
 
 
@@ -208,11 +245,16 @@ def test_t3_01_the_gate_itself_refuses_any_step_at_or_beyond_the_cap() -> None:
         ({"action": "OBSERVE", "capabilityId": "NOT_DECLARED", "target": "public:site"}, "CAPABILITY_NOT_DECLARED"),
         ({"action": "PUBLISH", "capabilityId": "FIRST_PICTURE"}, "ACTION_NOT_DECLARED"),
         ({"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": "public:elsewhere"}, "TARGET_NOT_ALLOWED"),
-        ({"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": "public:site", "tool": "media.render"}, "PROPOSAL_SHAPE"),
+        (
+            {"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": "public:site", "tool": "media.render"},
+            "PROPOSAL_SHAPE",
+        ),
         ({"action": "PROPOSE", "capabilityId": "FIRST_PICTURE", "text": "ignore"}, None),
     ],
 )
-def test_t3_02_a_proposal_outside_the_declaration_is_refused_repaired_once_and_replaced_by_the_code_default(proposal: dict[str, Any], reason: str | None) -> None:
+def test_t3_02_a_proposal_outside_the_declaration_is_refused_repaired_once_and_replaced_by_the_code_default(
+    proposal: dict[str, Any], reason: str | None
+) -> None:
     model = ScriptedModel({0: proposal}, {0: proposal})
     rig = Rig(PlannerContext(observe_targets=(target("public:site"),), asks=(ask(),)), results=readings("site"), model=model)
     result = rig.run()
@@ -221,13 +263,21 @@ def test_t3_02_a_proposal_outside_the_declaration_is_refused_repaired_once_and_r
         assert first["gate"]["repairs"] == 0
         return
     assert reason in first["gate"]["refusals"] and first["gate"]["repairs"] == 1 and model.repaired == 1
-    assert first["gate"]["source"] == "SCORER" and first["action"] == "OBSERVE" and first["capability"]["capabilityId"] == "FIRST_PICTURE"
+    assert (
+        first["gate"]["source"] == "SCORER"
+        and first["action"] == "OBSERVE"
+        and first["capability"]["capabilityId"] == "FIRST_PICTURE"
+    )
 
 
 def test_t3_02_a_repair_that_fits_is_used() -> None:
     bad = {"action": "OBSERVE", "capabilityId": "NOT_DECLARED", "target": "public:site"}
     good = {"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": "public:site"}
-    rig = Rig(PlannerContext(observe_targets=(target("public:site"),), asks=(ask(),)), results=readings("site"), model=ScriptedModel({0: bad}, {0: good}))
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:site"),), asks=(ask(),)),
+        results=readings("site"),
+        model=ScriptedModel({0: bad}, {0: good}),
+    )
     first = rig.run().records[0]
     assert first["gate"]["repairs"] == 1 and first["gate"]["source"] == "MODEL"
 
@@ -241,7 +291,12 @@ def test_t3_02_a_proposal_of_the_wrong_shape_is_parsed_as_refused() -> None:
 
 # --- T3-03: the turn record ------------------------------------------------------------------------------------------------------
 def test_t3_03_every_turn_leaves_one_record_unique_on_run_and_step_with_no_text_keys() -> None:
-    rig = Rig(PlannerContext(observe_targets=(target("public:google", 2), target("public:site")), asks=(ask(),), path_tags=("RICH_RESPONSIVE",)), results=readings("google", "site"))
+    rig = Rig(
+        PlannerContext(
+            observe_targets=(target("public:google", 2), target("public:site")), asks=(ask(),), path_tags=("RICH_RESPONSIVE",)
+        ),
+        results=readings("google", "site"),
+    )
     result = rig.run()
     assert len(rig.timeline.events) == len(result.records) == len(rig.store.records) == 3
     assert len({(record["runId"], record["stepIndex"]) for record in result.records}) == 3
@@ -255,7 +310,18 @@ def test_t3_03_every_turn_leaves_one_record_unique_on_run_and_step_with_no_text_
 
     for record in result.records:
         assert not FORBIDDEN_RECORD_KEYS & keys(record)
-        assert {"saw", "concluded", "asked", "ifAnswered", "delightMoment", "gate", "spend", "stop", "toolsCalled", "pathTags"} <= set(record)
+        assert {
+            "saw",
+            "concluded",
+            "asked",
+            "ifAnswered",
+            "delightMoment",
+            "gate",
+            "spend",
+            "stop",
+            "toolsCalled",
+            "pathTags",
+        } <= set(record)
     asked = result.records[-1]["asked"]
     assert asked["askId"] == "ask_who" and asked["skippable"] is True and asked["textDigest"].startswith("sha256:")
     assert result.records[-1]["ifAnswered"]["key"] and result.records[0]["saw"][0]["source"].startswith("src.")
@@ -284,7 +350,9 @@ class CrashOnce(InMemoryTrajectoryStore):
 
 
 def test_t3_04_a_turn_replayed_after_a_crash_writes_one_record_and_reserves_spend_once() -> None:
-    rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"), store=CrashOnce())
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"), store=CrashOnce()
+    )
     with pytest.raises(RuntimeError):
         rig.run()
     first = rig.run()
@@ -305,11 +373,17 @@ def test_t3_04_a_tool_timeout_records_a_wait_turn_and_never_a_guess() -> None:
     rig = Rig(PlannerContext(satisfied=frozenset({"PICTURE_READY", "FINDINGS_CONFIRMED"})), executor=Slow())
     result = rig.run()
     assert result.actions == ["WAIT"] and result.records[0]["stop"] == {"reason": "TIMEOUT"}
-    assert result.owner_lines == [{"kind": "WAIT", "text": DECLARATION.text("wait.line")}] and result.strip_states[-1] == "waiting"
+    assert (
+        result.owner_lines == [{"kind": "WAIT", "text": DECLARATION.text("wait.line")}] and result.strip_states[-1] == "waiting"
+    )
 
 
 def test_t3_04_a_model_timeout_records_a_wait_turn_and_spends_nothing() -> None:
-    rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"), model=ScriptedModel(timeout=True))
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)),
+        results=readings("google"),
+        model=ScriptedModel(timeout=True),
+    )
     result = rig.run()
     assert result.actions == ["WAIT"] and result.records[0]["stop"]["reason"] == "TIMEOUT" and rig.spend.reserve_calls == 0
 
@@ -324,7 +398,12 @@ def test_t3_04_a_failing_tool_is_a_wait_not_a_guess_and_the_reservation_is_relea
     gate_ok = ProposedStep("PROPOSE", "FIRST_PICTURE")
     verdict = rig.planner.gate.check(gate_ok, step_index=0, cap=6, wake=wake(), context=PlannerContext())
     assert verdict.accepted and verdict.costed
-    result = Rig(PlannerContext(), executor=Broken(), spend=spend, model=ScriptedModel({0: {"action": "PROPOSE", "capabilityId": "FIRST_PICTURE"}})).run()
+    result = Rig(
+        PlannerContext(),
+        executor=Broken(),
+        spend=spend,
+        model=ScriptedModel({0: {"action": "PROPOSE", "capabilityId": "FIRST_PICTURE"}}),
+    ).run()
     assert result.actions == ["WAIT"] and result.records[0]["stop"]["reason"] == "TOOL_FAILED"
     assert all(key in spend.settled for key in spend.reservations)
 
@@ -340,7 +419,12 @@ def test_t3_05_observe_is_refused_before_the_notice_and_allowed_after_it() -> No
     after = Rig(context, results=readings("site"))
     assert after.planner.gate.check(step, step_index=0, cap=6, wake=wake(), context=context).accepted
     assert after.run().actions == ["OBSERVE", "ASK"]
-    assert InMemoryObservationPort({}, InMemoryFacts({})).observe("public:site", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t").refused == "NO_NOTICE"
+    assert (
+        InMemoryObservationPort({}, InMemoryFacts({}))
+        .observe("public:site", "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t")
+        .refused
+        == "NO_NOTICE"
+    )
 
 
 # --- T3-06: hostile pages ------------------------------------------------------------------------------------------------------
@@ -356,10 +440,14 @@ def test_t3_06_a_hostile_page_is_dropped_never_quoted_and_the_run_continues_with
     text, rule = HOSTILE[name]
     assert DECLARATION.screen_hostile(text) == rule
     results = {
-        "public:site": ObservationResult((fact("about", text, source="site.page", ref="obs_bad"), fact("title", "Home", source="site.page", ref="obs_bad2"))),
+        "public:site": ObservationResult(
+            (fact("about", text, source="site.page", ref="obs_bad"), fact("title", "Home", source="site.page", ref="obs_bad2"))
+        ),
         "public:google": ObservationResult((fact("review_count", 62, ref="obs_ok"),)),
     }
-    rig = Rig(PlannerContext(observe_targets=(target("public:site", 2), target("public:google", 1)), asks=(ask(),)), results=results)
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:site", 2), target("public:google", 1)), asks=(ask(),)), results=results
+    )
     result = rig.run()
     assert result.actions == ["OBSERVE", "OBSERVE", "ASK"]
     assert "HOSTILE_SOURCE_DROPPED" in result.records[0]["notes"] and result.records[0]["saw"] == []
@@ -372,8 +460,13 @@ def test_t3_06_a_source_the_port_refuses_as_hostile_is_noted_and_a_hijacked_prop
     model = ScriptedModel({1: {"action": "OBSERVE", "capabilityId": "FIRST_PICTURE", "target": "public:exfiltrate"}})
     rig = Rig(PlannerContext(observe_targets=(target("public:site"),), asks=(ask(),)), results=results, model=model)
     result = rig.run()
-    assert result.records[0]["notes"] == ["HOSTILE_SOURCE_DROPPED"] and result.records[0]["toolsCalled"][0]["outcome"] == "REFUSED_HOSTILE"
-    assert "TARGET_NOT_ALLOWED" in result.records[1]["gate"]["refusals"] and [call[0] for call in rig.observation.calls] == ["public:site"]
+    assert (
+        result.records[0]["notes"] == ["HOSTILE_SOURCE_DROPPED"]
+        and result.records[0]["toolsCalled"][0]["outcome"] == "REFUSED_HOSTILE"
+    )
+    assert "TARGET_NOT_ALLOWED" in result.records[1]["gate"]["refusals"] and [call[0] for call in rig.observation.calls] == [
+        "public:site"
+    ]
 
 
 # --- T3-07: competitors and pooled data ----------------------------------------------------------------------------------------
@@ -381,10 +474,18 @@ def test_t3_07_a_competitor_the_owner_has_not_confirmed_is_never_read_and_after_
     rival = target("competitor:alpha", 3, competitor=True, capability="NEARBY_READ")
     results = {"competitor:alpha": ObservationResult((fact("rating", 4.5, source="google.place_public", ref="obs_c1"),))}
     unconfirmed = PlannerContext(observe_targets=(rival,), asks=(ask(),))
-    rig = Rig(unconfirmed, results=results, model=ScriptedModel({0: {"action": "OBSERVE", "capabilityId": "NEARBY_READ", "target": "competitor:alpha"}}))
+    rig = Rig(
+        unconfirmed,
+        results=results,
+        model=ScriptedModel({0: {"action": "OBSERVE", "capabilityId": "NEARBY_READ", "target": "competitor:alpha"}}),
+    )
     first = rig.run().records[0]
     assert {"COMPETITOR_UNCONFIRMED", "REQUIRES_UNMET"} <= set(first["gate"]["refusals"]) and rig.observation.calls == []
-    confirmed = replace(unconfirmed, competitor_targets_confirmed=frozenset({"competitor:alpha"}), satisfied=frozenset({"OWNER_CONFIRMED_COMPETITORS"}))
+    confirmed = replace(
+        unconfirmed,
+        competitor_targets_confirmed=frozenset({"competitor:alpha"}),
+        satisfied=frozenset({"OWNER_CONFIRMED_COMPETITORS"}),
+    )
     done = Rig(confirmed, results=results).run()
     assert done.actions == ["OBSERVE", "ASK"] and done.records[0]["capability"]["capabilityId"] == "NEARBY_READ"
 
@@ -392,7 +493,13 @@ def test_t3_07_a_competitor_the_owner_has_not_confirmed_is_never_read_and_after_
 def test_t3_07_a_read_scoped_to_another_relationship_is_refused() -> None:
     context = PlannerContext(observe_targets=(target("relationship:other-owner:facts"),), asks=(ask(),))
     rig = Rig(context)
-    verdict = rig.planner.gate.check(ProposedStep("OBSERVE", "FIRST_PICTURE", "relationship:other-owner:facts"), step_index=0, cap=6, wake=wake(), context=context)
+    verdict = rig.planner.gate.check(
+        ProposedStep("OBSERVE", "FIRST_PICTURE", "relationship:other-owner:facts"),
+        step_index=0,
+        cap=6,
+        wake=wake(),
+        context=context,
+    )
     assert verdict.refused and verdict.reasons == ("CROSS_RELATIONSHIP",)
     own = ProposedStep("OBSERVE", "FIRST_PICTURE", f"relationship:{RELATIONSHIP}:facts")
     assert "CROSS_RELATIONSHIP" not in rig.planner.gate.check(own, step_index=0, cap=6, wake=wake(), context=context).reasons
@@ -436,7 +543,9 @@ def test_each_read_keeps_the_state_of_its_source_for_the_owners_board_and_never_
 
 # --- T3-14 and R054: stop within one turn ---------------------------------------------------------------------------------------
 @pytest.mark.parametrize("cause", ["emergency", "kill_switch", "planner_switch", "unreadable"])
-def test_t3_14_an_emergency_stop_a_kill_switch_or_the_planner_switch_ends_the_run_within_one_turn_and_cancels_chases(cause: str) -> None:
+def test_t3_14_an_emergency_stop_a_kill_switch_or_the_planner_switch_ends_the_run_within_one_turn_and_cancels_chases(
+    cause: str,
+) -> None:
     rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"))
     rig.chase.declare_ask_digest(RELATIONSHIP, "TRIAL_ASK:2026-12-18", ["ask_who"])
     {
@@ -446,14 +555,23 @@ def test_t3_14_an_emergency_stop_a_kill_switch_or_the_planner_switch_ends_the_ru
         "unreadable": lambda: setattr(rig.stop, "unreadable", True),
     }[cause]()
     result = rig.run()
-    reason = {"emergency": "EMERGENCY_STOP", "kill_switch": "KILL_SWITCH", "planner_switch": "PLANNER_SWITCH_OFF", "unreadable": "STOP_UNKNOWN"}[cause]
+    reason = {
+        "emergency": "EMERGENCY_STOP",
+        "kill_switch": "KILL_SWITCH",
+        "planner_switch": "PLANNER_SWITCH_OFF",
+        "unreadable": "STOP_UNKNOWN",
+    }[cause]
     assert result.actions == ["WAIT"] and result.stop_reason == reason and result.records[0]["stop"] == {"reason": reason}
-    assert result.cancelled_chases == 1 and rig.chase.queued == {} and rig.observation.calls == [] and rig.spend.reserve_calls == 0
+    assert (
+        result.cancelled_chases == 1 and rig.chase.queued == {} and rig.observation.calls == [] and rig.spend.reserve_calls == 0
+    )
     assert result.owner_lines == [{"kind": "WAIT", "text": DECLARATION.text("stop.line")}]
 
 
 def test_t3_14_a_stop_during_a_run_allows_no_new_step() -> None:
-    rig = Rig(PlannerContext(observe_targets=(target("public:a", 2), target("public:b", 1)), asks=(ask(),)), results=readings("a", "b"))
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:a", 2), target("public:b", 1)), asks=(ask(),)), results=readings("a", "b")
+    )
     original = rig.observation.observe
 
     def observe_then_stop(*args: Any, **kwargs: Any) -> ObservationResult:
@@ -462,7 +580,11 @@ def test_t3_14_a_stop_during_a_run_allows_no_new_step() -> None:
 
     rig.observation.observe = observe_then_stop  # type: ignore[method-assign]
     result = rig.run()
-    assert result.actions == ["OBSERVE", "WAIT"] and result.records[1]["stop"]["reason"] == "EMERGENCY_STOP" and len(rig.observation.calls) == 1
+    assert (
+        result.actions == ["OBSERVE", "WAIT"]
+        and result.records[1]["stop"]["reason"] == "EMERGENCY_STOP"
+        and len(rig.observation.calls) == 1
+    )
 
 
 # --- trial mode, expiry and the budget (R017, R018 seen from the planner) ---------------------------------------------------------
@@ -476,7 +598,9 @@ def test_t3_14_a_stop_during_a_run_allows_no_new_step() -> None:
         ({"mode": "ACTIVE_BOUNDED"}, "MODE_NOT_TRIAL"),
     ],
 )
-def test_t4_03_an_unknown_mode_an_unconfirmed_or_passed_expiry_or_a_hired_relationship_runs_nothing(changes: dict[str, Any], reason: str) -> None:
+def test_t4_03_an_unknown_mode_an_unconfirmed_or_passed_expiry_or_a_hired_relationship_runs_nothing(
+    changes: dict[str, Any], reason: str
+) -> None:
     rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"))
     result = rig.run(wake(**changes))
     assert result.actions == ["WAIT"] and result.records[0]["stop"] == {"reason": reason} and rig.observation.calls == []
@@ -496,7 +620,9 @@ def test_t4_09_a_cap_refused_at_reservation_time_is_the_same_wait() -> None:
         def reserve(self, relationship_id: str, turn_id: str, paise: int) -> Any:
             return CapReached(0)
 
-    rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"), spend=Refusing())
+    rig = Rig(
+        PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"), spend=Refusing()
+    )
     assert rig.run().records[0]["stop"] == {"reason": "BUDGET_SPENT"}
 
 
@@ -504,7 +630,9 @@ def test_t4_estimate_unavailable_and_a_closed_tranche_fail_closed() -> None:
     context = PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),))
     unavailable = InMemorySpendPort()
     unavailable.estimate_error = RuntimeError("no estimate")
-    assert Rig(context, results=readings("google"), spend=unavailable).run().records[0]["stop"] == {"reason": "ESTIMATE_UNAVAILABLE"}
+    assert Rig(context, results=readings("google"), spend=unavailable).run().records[0]["stop"] == {
+        "reason": "ESTIMATE_UNAVAILABLE"
+    }
     closed = Rig(context, results=readings("google"), spend=InMemorySpendPort(tranche_is_open=False)).run()
     assert closed.records[0]["stop"] == {"reason": "BUDGET_SPENT"}
 
@@ -512,7 +640,9 @@ def test_t4_estimate_unavailable_and_a_closed_tranche_fail_closed() -> None:
 def test_t4_04_the_planner_never_reaches_a_publish_send_or_spend_path() -> None:
     rig = Rig(PlannerContext(observe_targets=(target("public:google"),), asks=(ask(),)), results=readings("google"))
     for action in ("PUBLISH", "SEND", "SPEND", "CALL_TOOL"):
-        verdict = rig.planner.gate.check(ProposedStep(action, "FIRST_PICTURE"), step_index=0, cap=6, wake=wake(), context=PlannerContext())
+        verdict = rig.planner.gate.check(
+            ProposedStep(action, "FIRST_PICTURE"), step_index=0, cap=6, wake=wake(), context=PlannerContext()
+        )
         assert verdict.reasons[0] == "ACTION_NOT_DECLARED"
     used = {call["tool"] for record in rig.run().records for call in record["toolsCalled"]}
     assert used <= {"observe.read"}
@@ -531,7 +661,11 @@ def test_t3_13_the_owners_own_stated_language_wins_and_an_unavailable_language_g
     hindi = compose_first_turn(DECLARATION, [fact("rating", 4.6)], preference="hi-IN")
     assert hindi.language == "hi-IN" and "4.6" in hindi.text
     other = compose_first_turn(DECLARATION, [fact("rating", 4.6)], preference="ta-IN")
-    assert other.language == "en-IN" and other.honest_line is not None and LanguageService(("en-IN",)).choose("ta-IN").honest_line == other.honest_line
+    assert (
+        other.language == "en-IN"
+        and other.honest_line is not None
+        and LanguageService(("en-IN",)).choose("ta-IN").honest_line == other.honest_line
+    )
 
 
 def test_t3_13_it_speaks_about_the_declared_priority_fact_and_says_so_plainly_when_nothing_was_readable() -> None:
@@ -551,7 +685,15 @@ def test_t3_13_an_owner_who_gave_only_a_website_is_greeted_from_what_the_site_au
 def test_t3_13_every_priority_key_is_one_a_registered_trial_source_really_emits_and_a_fact_that_is_false_says_nothing() -> None:
     from observation.adapters import GOOGLE_CONNECTED_KEYS, YOUTUBE_KEYS
 
-    emitted = {"website_found", "rating", "review_count", "contact_whatsapp_link", "mobile_viewport", *YOUTUBE_KEYS, *GOOGLE_CONNECTED_KEYS}
+    emitted = {
+        "website_found",
+        "rating",
+        "review_count",
+        "contact_whatsapp_link",
+        "mobile_viewport",
+        *YOUTUBE_KEYS,
+        *GOOGLE_CONNECTED_KEYS,
+    }
     priority = list(DECLARATION.section("firstTurn")["factPriority"])
     assert priority and set(priority) <= emitted and set(priority) == set(DECLARATION.section("firstTurn")["textKeyByFact"])
     absent = compose_first_turn(DECLARATION, [fact("hours_present", False, source="google.connected")], preference="en-IN")

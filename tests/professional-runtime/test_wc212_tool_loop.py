@@ -605,7 +605,9 @@ class Modes:
         return state
 
 
-def trial_loop(client: Any, modes: Modes, declarations: DocumentDeclarations = EVERY_TOOL) -> tuple[ToolLoopOrchestrator, Any, dict[str, Recorder]]:
+def trial_loop(
+    client: Any, modes: Modes, declarations: DocumentDeclarations = EVERY_TOOL
+) -> tuple[ToolLoopOrchestrator, Any, dict[str, Recorder]]:
     gateway, activation = gateway_for(client)
     handlers = replay_handlers()
     loop = ToolLoopOrchestrator(
@@ -640,7 +642,9 @@ def test_t4_01_in_a_trial_only_the_declared_trial_safe_tools_run_and_every_other
 
 def test_t4_01_for_every_declared_operation_exactly_what_it_declares_and_the_trial_allows_is_allowed() -> None:
     policy = TrialToolPolicy(TRIAL_SET, Modes(in_a_trial()))
-    entries = json.loads((ROOT / "src/digital-marketing-agent/contracts/tool-declarations.v1.json").read_text(encoding="utf-8"))["declarations"]
+    entries = json.loads((ROOT / "src/digital-marketing-agent/contracts/tool-declarations.v1.json").read_text(encoding="utf-8"))[
+        "declarations"
+    ]
     assert entries
     for entry in entries:
         declared = {item["tool"]: bool(item["required"]) for item in entry["tools"]}
@@ -688,7 +692,9 @@ def test_t4_02_there_is_no_goal_calculator_tool_and_an_unlisted_tool_is_denied_i
         (RuntimeError("the platform is down"), MODE_UNKNOWN),
     ],
 )
-def test_t4_03_an_unknown_mode_an_unconfirmed_expiry_or_an_expired_trial_denies_every_tool_even_a_read(state: Any, reason: str) -> None:
+def test_t4_03_an_unknown_mode_an_unconfirmed_expiry_or_an_expired_trial_denies_every_tool_even_a_read(
+    state: Any, reason: str
+) -> None:
     scripted = ScriptedClient([asking_for("context.read"), done()])
     loop, activation, handlers = trial_loop(scripted, Modes(state))
     outcome = loop.execute(activation, envelope(scripted), payload())

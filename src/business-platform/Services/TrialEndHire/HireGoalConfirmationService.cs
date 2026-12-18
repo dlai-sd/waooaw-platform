@@ -198,7 +198,7 @@ public sealed class HireGoalConfirmationService(
             goal,
             goal is null ? null : HirePlanDigest.Of(goal),
             goal?.Verified == true,
-            goal is null || !trialHire ? "There is no plan waiting for you to approve."
+            goal is null ? "There is no plan waiting for you to approve."
                 : goal.Verified ? "You approved our plan. We are working from it."
                 : state?.State == ActiveState
                     ? "Please read our plan and tell me when you approve it. Nothing is locked until you do."

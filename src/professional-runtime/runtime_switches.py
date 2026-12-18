@@ -55,7 +55,7 @@ Fetch = Callable[[], Awaitable[Mapping[str, str]]]
 def switch_is_on(switches: object, key: str, environ: Mapping[str, str] | None = None) -> bool:
     """A Founder switch is on only when its polled runtime value, else its environment value, is exactly "true". An absent value, an unreadable
     poll and any other word are off, so with no value anywhere the delivered behaviour is unchanged (WC220-R056)."""
-    value = switches.value(key) if switches is not None and hasattr(switches, "value") else None  # type: ignore[attr-defined]
+    value = switches.value(key) if switches is not None and hasattr(switches, "value") else None
     if value is None and environ is not None:
         value = next((environ[name] for name in SWITCH_ENVIRONMENT.get(key, ()) if name in environ), None)
     return value == "true"

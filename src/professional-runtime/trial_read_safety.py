@@ -129,7 +129,8 @@ class PacedFetchPort:
         reason = self._guard.admit(host_of(url))
         if reason is not None:
             raise SourceDownError(reason)
-        return self._inner.audit(url)
+        result: dict[str, Any] = self._inner.audit(url)
+        return result
 
 
 class SourceBudget:

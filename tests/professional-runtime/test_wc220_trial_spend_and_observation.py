@@ -135,12 +135,26 @@ def _reply(payload, status=200):
 
 
 def _reserved(reservation: uuid.UUID, paise: int = 3000, replayed: bool = False) -> dict:
-    return {"status": "RESERVED", "code": None, "reservationId": str(reservation), "reservedPaise": paise, "replayed": replayed, "spend": {}}
+    return {
+        "status": "RESERVED",
+        "code": None,
+        "reservationId": str(reservation),
+        "reservedPaise": paise,
+        "replayed": replayed,
+        "spend": {},
+    }
 
 
 POSITION = {
-    "capPaise": 20000, "releasedPaise": 8000, "reservedPaise": 1000, "settledPaise": 2000,
-    "remainingToCapPaise": 17000, "remainingReleasedPaise": 5000, "tranche": "T1", "atCap": False, "messageKey": None,
+    "capPaise": 20000,
+    "releasedPaise": 8000,
+    "reservedPaise": 1000,
+    "settledPaise": 2000,
+    "remainingToCapPaise": 17000,
+    "remainingReleasedPaise": 5000,
+    "tranche": "T1",
+    "atCap": False,
+    "messageKey": None,
 }
 OBSERVE_STEP = SimpleNamespace(action="OBSERVE", target="https://own.example.com/", capability_id=None)
 MODEL_STEP = SimpleNamespace(action="PROPOSE", target=None, capability_id="FIRST_PICTURE")
@@ -178,7 +192,9 @@ def test_t4_07_a_reserve_is_signed_keyed_by_the_relationship_and_turn_and_a_repl
     ],
 )
 def test_t4_07_billing_that_cannot_be_read_fails_closed_and_the_planner_waits(answer, status):
-    held = _spend(lambda request: httpx.Response(status, json=answer)).reserve(TENANT, RELATIONSHIP, "turn-2", "model.mid", 100, "T1")
+    held = _spend(lambda request: httpx.Response(status, json=answer)).reserve(
+        TENANT, RELATIONSHIP, "turn-2", "model.mid", 100, "T1"
+    )
     assert (held.ok, held.wait, held.reason) == (False, True, BILLING_UNAVAILABLE)
     assert held.reservation_id is None and held.paise == 0
 
@@ -203,7 +219,14 @@ def test_t4_07_the_port_satisfies_the_planners_protocols_exactly():
 def test_t4_07_the_port_prices_a_step_from_rate_data_and_a_component_without_a_rate_is_refused():
     port = _port(_reply({}))
     assert (port.estimate(OBSERVE_STEP), port.estimate(MODEL_STEP), port.estimate(ASK_STEP)) == (50, 2, 0)
-    unpriced = TrialSpendPort(_spend(_reply({}), ), lambda r: TENANT, lambda r: "T1", lambda step: [("model.frontier", 1)])
+    unpriced = TrialSpendPort(
+        _spend(
+            _reply({}),
+        ),
+        lambda r: TENANT,
+        lambda r: "T1",
+        lambda step: [("model.frontier", 1)],
+    )
     with pytest.raises(EstimateRefused) as refused:
         unpriced.estimate(MODEL_STEP)
     assert refused.value.reason == UNKNOWN_COMPONENT
@@ -225,7 +248,12 @@ def test_t4_07_the_port_reserves_once_per_turn_and_returns_the_reservation_the_p
     port = _port(handler)
     port.estimate(OBSERVE_STEP)
     held = port.reserve(REL, str(uuid.uuid4()), 50)
-    assert isinstance(held, Reservation) and held.reservation_id == str(reservation) and held.paise == 50 and held.relationship_id == REL
+    assert (
+        isinstance(held, Reservation)
+        and held.reservation_id == str(reservation)
+        and held.paise == 50
+        and held.relationship_id == REL
+    )
     port.release(held, 30)
     port.release(held, 0)
     port.release(Reservation("", REL, "turn-x", 0), 0)  # a free step holds nothing and sends nothing
@@ -267,7 +295,9 @@ def test_t4_09_at_the_cap_the_answer_says_still_learning_in_the_teams_voice_and_
         assert not re.search(r"(?i)\b(paise|rupees?|budget|credits?|top[- ]?up|tokens?|model|api)\b", text)
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=capped if request.url.path.endswith("/reserve") else {**POSITION, "remainingReleasedPaise": 0})
+        return httpx.Response(
+            200, json=capped if request.url.path.endswith("/reserve") else {**POSITION, "remainingReleasedPaise": 0}
+        )
 
     port = _port(handler, tranche="T4")
     outcome = port.reserve(REL, "turn-4", 100)
@@ -385,14 +415,18 @@ class Gateway:
         self.calls.append(args)
         return {
             "status": self.status,
-            "facts": self.facts if self.facts is not None else [Fact("rating", 4.8, "places:own-place#rating", tags=("google_derived",))],
+            "facts": self.facts
+            if self.facts is not None
+            else [Fact("rating", 4.8, "places:own-place#rating", tags=("google_derived",))],
             "limitations": self.limitations,
             "reads": 1,
         }
 
 
 def _context(relationship: str) -> ToolContext:
-    return ToolContext("demo", str(TENANT), relationship, "a", "CUSTOMER_PROFILING", "1.0.0", "enrichment", "i", 1, "ce", "ev", "c", "TRIAL")
+    return ToolContext(
+        "demo", str(TENANT), relationship, "a", "CUSTOMER_PROFILING", "1.0.0", "enrichment", "i", 1, "ce", "ev", "c", "TRIAL"
+    )
 
 
 def _observation(gateway=None, notices=None, enabled=True, stop=None, retention=None, book=None):
@@ -421,7 +455,9 @@ def test_t3_05_observe_is_refused_before_the_notice_and_touches_nothing_then_all
     refused = _read(setup)
     assert (refused.status, refused.reason) == ("REFUSED", NO_NOTICE)
     assert setup.gateway.calls == [] and setup.budget.calls == [] and setup.inner._entries == {}
-    assert setup.port.observe("place:own-place", "customer_profiling", relationship_id="rel-1", turn_id="t").refused == "NO_NOTICE"
+    assert (
+        setup.port.observe("place:own-place", "customer_profiling", relationship_id="rel-1", turn_id="t").refused == "NO_NOTICE"
+    )
 
     setup.notices.fact = NOTICE
     allowed = setup.port.observe("place:own-place", "customer_profiling", relationship_id="rel-1", turn_id="t")
@@ -472,7 +508,9 @@ def test_t3_05_the_notice_scope_limits_what_is_read_and_a_stop_ends_the_run_befo
 
     stopped = _observation(stop=lambda relationship: "EMERGENCY_STOP")
     assert _read(stopped).reason == "EMERGENCY_STOP" and stopped.notices.calls == 0 and stopped.gateway.calls == []
-    assert stopped.port.observe("place:own-place", "customer_profiling", relationship_id="rel-1", turn_id="t").refused == "BLOCKED"
+    assert (
+        stopped.port.observe("place:own-place", "customer_profiling", relationship_id="rel-1", turn_id="t").refused == "BLOCKED"
+    )
 
 
 def test_r056_with_the_switch_off_nothing_is_read_and_the_notice_is_not_even_consulted():
@@ -488,10 +526,20 @@ def test_t3_05_a_planner_reference_is_resolved_to_a_source_and_anything_else_is_
     assert resolve_target("https://own.example.com/")[:2] == ("site.audit", {"url": "https://own.example.com/"})
     assert resolve_target("place:abc")[:2] == ("google.place_public", {"placeId": "abc"})
     assert resolve_target("instagram:connected")[0] == "instagram.connected_media"
-    for refused in ("http://own.example.com", "file:///etc/passwd", "ftp://x.example.com", "just words", "javascript:alert(1)", ""):
+    for refused in (
+        "http://own.example.com",
+        "file:///etc/passwd",
+        "ftp://x.example.com",
+        "just words",
+        "javascript:alert(1)",
+        "",
+    ):
         assert resolve_target(refused) is None
     setup = _observation()
-    assert setup.port.observe("http://own.example.com", "customer_profiling", relationship_id="rel-1", turn_id="t").refused == "BLOCKED"
+    assert (
+        setup.port.observe("http://own.example.com", "customer_profiling", relationship_id="rel-1", turn_id="t").refused
+        == "BLOCKED"
+    )
     assert setup.gateway.calls == []
 
 
@@ -535,7 +583,12 @@ def test_t3_06_a_page_the_fetch_worker_refused_as_hostile_is_dropped_whole_and_t
     gateway = Gateway(facts=[], status="source_unavailable", limitations=["The source could not be read (hostile_page)"])
     setup = _observation(gateway=gateway)
     result = _read(setup, source="site.audit", target={"url": "https://own.example.com/"})
-    assert (result.status, result.reason, result.notes, result.facts) == ("DROPPED", HOSTILE_SOURCE_DROPPED, [HOSTILE_SOURCE_DROPPED], [])
+    assert (result.status, result.reason, result.notes, result.facts) == (
+        "DROPPED",
+        HOSTILE_SOURCE_DROPPED,
+        [HOSTILE_SOURCE_DROPPED],
+        [],
+    )
     port = setup.port.observe("https://own.example.com/", "customer_profiling", relationship_id="rel-1", turn_id="t")
     assert port.refused == "HOSTILE" and port.facts == ()
 
@@ -573,7 +626,9 @@ def test_t3_07_an_unconfirmed_competitor_is_never_read_after_confirmation_it_is_
     [candidate] = setup.port.propose_competitors("rel-1", [RIVAL_CANDIDATE])
     before = _read(setup, target=RIVAL)
     assert (before.status, before.reason) == ("REFUSED", COMPETITOR_NOT_CONFIRMED) and setup.gateway.calls == []
-    assert setup.port.observe("place:rival-1", "competitive_intelligence", relationship_id="rel-1", turn_id="t").refused == "BLOCKED"
+    assert (
+        setup.port.observe("place:rival-1", "competitive_intelligence", relationship_id="rel-1", turn_id="t").refused == "BLOCKED"
+    )
 
     assert setup.port.confirm_competitor("rel-1", candidate["candidateId"]) is True
     after = _read(setup, target=RIVAL)
@@ -648,7 +703,9 @@ def test_r058_google_places_keeps_the_place_id_and_a_retrieved_at_time_and_never
     facts = [
         Fact("rating", 4.8, "places:own-place#rating", tags=("google_derived",)),
         Fact("review_count", 62, "places:own-place#review_count", tags=("google_derived",)),
-        Fact("review_1", "Friendly staff and a painless visit.", "places:own-place#review_1", tags=("google_derived",), quoted=True),
+        Fact(
+            "review_1", "Friendly staff and a painless visit.", "places:own-place#review_1", tags=("google_derived",), quoted=True
+        ),
     ]
     setup = _observation(gateway=Gateway(facts=facts))
     first = _read(setup)
@@ -681,7 +738,10 @@ def test_t3_15_observed_content_is_kept_only_as_derived_facts_with_source_and_da
 
     assert entry.source_rule == DERIVE_ONLY
     assert [fact["key"] for fact in entry.facts] == ["has_title", "link_count"]
-    assert all(fact["source"] == "site.audit" and fact["observedAt"] == "2026-12-18T09:00:00Z" and fact["evidence"] for fact in entry.facts)
+    assert all(
+        fact["source"] == "site.audit" and fact["observedAt"] == "2026-12-18T09:00:00Z" and fact["evidence"]
+        for fact in entry.facts
+    )
     assert "Painless" not in json.dumps(entry.facts)
     assert {fact["key"] for fact in result.facts} == {"has_title", "link_count", "headline"}
     assert all(fact["source"] == "site.audit" and fact["observedAt"] and fact["evidenceRef"] for fact in result.facts)
@@ -694,7 +754,9 @@ def test_t3_15_observed_content_is_kept_only_as_derived_facts_with_source_and_da
 
 
 def test_t3_15_raw_text_never_outlives_the_cache_and_the_trial_retention_caps_every_entry():
-    setup = _observation(gateway=Gateway(facts=[Fact("has_title", True, "site:https://own.example.com/#has_title")]), retention=14)
+    setup = _observation(
+        gateway=Gateway(facts=[Fact("has_title", True, "site:https://own.example.com/#has_title")]), retention=14
+    )
     _read(setup, source="site.audit", target={"url": "https://own.example.com/"})
     [(key, entry)] = [(key[1], value) for key, value in setup.inner._entries.items()]
     assert entry.retention_days == 14
@@ -708,12 +770,18 @@ def test_t3_15_raw_text_never_outlives_the_cache_and_the_trial_retention_caps_ev
 
 def test_r058_no_rule_stores_a_body_or_a_fact_without_evidence_and_the_sql_guard_exists():
     rules = SourceRules.load()
-    facts = [{"key": "body", "value": "x", "evidence": "e"}, {"key": "has_title", "value": True}, {"key": "ok", "value": 1, "evidence": "e"}]
+    facts = [
+        {"key": "body", "value": "x", "evidence": "e"},
+        {"key": "has_title", "value": True},
+        {"key": "ok", "value": 1, "evidence": "e"},
+    ]
     assert [fact["key"] for fact in apply_rule(rules, "site.audit", facts, NOW)] == ["ok"]
     store_rules = SourceRules({**json.loads(RULES_PATH.read_text()), "sources": {"x.y": {"rule": "store", "referenceKeys": []}}})
     assert [fact["key"] for fact in apply_rule(store_rules, "x.y", facts, NOW)] == ["ok"]
 
-    sql = (ROOT / "infrastructure" / "postgres" / "init" / "99zzzzzzzz-wc220-05-trial-spend-and-source-rules.sql").read_text(encoding="utf-8")
+    sql = (ROOT / "infrastructure" / "postgres" / "init" / "99zzzzzzzz-wc220-05-trial-spend-and-source-rules.sql").read_text(
+        encoding="utf-8"
+    )
     assert "observation_facts_live_only_reference_only" in sql and "wallet_reservations_tranche_values" in sql
     assert sql.count("ADD CONSTRAINT") == sql.count("IF NOT EXISTS (") and "ADD COLUMN IF NOT EXISTS source_rule" in sql
 
@@ -726,6 +794,8 @@ def test_t3_15_the_delivered_places_adapter_keeps_its_facts_and_the_rules_layer_
         def search(self, relationship_id, query):
             return {"results": []}
 
-    result = guard(PlacesAdapter(Port()), ObservationRequest("google.place_public", {"placeId": "p"}, "q", "customer_profiling", "rel-1"))
+    result = guard(
+        PlacesAdapter(Port()), ObservationRequest("google.place_public", {"placeId": "p"}, "q", "customer_profiling", "rel-1")
+    )
     kept = apply_rule(SourceRules.load(), "google.place_public", [fact.as_dict() for fact in result.facts], NOW)
     assert [fact["key"] for fact in kept] == ["place_id", "retrieved_at"]

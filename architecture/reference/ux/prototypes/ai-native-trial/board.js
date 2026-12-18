@@ -134,7 +134,7 @@ let tab = 'I', noteSent = false, read = false, note = {}, cats = makeCats({}, fa
 let approved = false, goalsOk = false, profile = 'wait'; // profile: wait | R | B
 let skipped = new Set(), goals = [], goalAsked = false, feeAsked = false, sel = 'fp', goal = 100, pointing = null, askKey = null;
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const allFacts = () => cats.flatMap((c) => c.facts);
 const F = (id) => allFacts().find((f) => f.id === id);
 const basicsDone = () => ['name', 'kind', 'where', 'who', 'ig'].filter((k) => F(k).st === 'confirmed').length;

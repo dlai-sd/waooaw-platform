@@ -59,9 +59,7 @@ def rules_data() -> dict[str, Any]:
 
 
 def run(linter: VocabularyLinter, fixture: dict[str, Any]):
-    return linter.lint(
-        fixture["text"], language=fixture["language"], domain=fixture["domain"], owner_text=fixture["ownerText"]
-    )
+    return linter.lint(fixture["text"], language=fixture["language"], domain=fixture["domain"], owner_text=fixture["ownerText"])
 
 
 def test_the_rules_ban_exactly_the_terms_the_contract_names(linter: VocabularyLinter) -> None:
@@ -84,7 +82,10 @@ def test_each_failing_fixture_is_refused_for_its_banned_term(linter: VocabularyL
         for violation in result.violations
     )
     first = result.violations[0]
-    assert " ".join(fixture["text"][first.span[0] : first.span[1]].casefold().split()) == fixture["term"].casefold() or len(result.violations) > 1
+    assert (
+        " ".join(fixture["text"][first.span[0] : first.span[1]].casefold().split()) == fixture["term"].casefold()
+        or len(result.violations) > 1
+    )
 
 
 @pytest.mark.parametrize("fixture", [item for item in fixtures() if item["expect"] == "PASS"], ids=lambda item: item["fixtureId"])
@@ -136,7 +137,9 @@ def test_ordinary_words_and_numbers_apart_are_not_a_likelihood(linter: Vocabular
     assert linter.lint(text).ok
 
 
-def test_a_likelihood_number_in_hindi_text_fails_and_the_result_says_the_indic_list_is_not_reviewed(linter: VocabularyLinter) -> None:
+def test_a_likelihood_number_in_hindi_text_fails_and_the_result_says_the_indic_list_is_not_reviewed(
+    linter: VocabularyLinter,
+) -> None:
     result = linter.lint("७० प्रतिशत संभावना है।", language="hi-IN")
 
     assert RULE_LIKELIHOOD_NUMBER in result.rules

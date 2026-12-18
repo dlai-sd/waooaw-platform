@@ -54,6 +54,7 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
         started = time.monotonic()
         # The host comes from the caller: keep only characters a host name can hold, so a log line cannot be forged.
         host = re.sub(r"[^a-z0-9.-]", "_", (urlsplit(body.url).hostname or "").lower())[:253]
+        tenant = re.sub(r"[^A-Za-z0-9_.-]", "_", str(claims["tenant"]))[:64]
         try:
             result = fetcher.audit(body.url)
             outcome, reason = "ok", None
@@ -75,7 +76,7 @@ def create_app(verifier: TokenVerifier, fetcher: SafeFetcher) -> FastAPI:
             outcome,
             reason,
             int((time.monotonic() - started) * 1000),
-            claims["tenant"],
+            tenant,
         )
         return payload
 

@@ -3829,7 +3829,15 @@ def _puzzle_declaration(**changes: Any) -> dict[str, Any]:
 
 
 PIECE_STATES = {
-    "fee": {"state": "CONFIRMED", "value": "About 800 rupees", "basis": "STATED", "evidenceRef": "turn_1:0", "sourceKey": "STATED", "pending": None, "asked": False},
+    "fee": {
+        "state": "CONFIRMED",
+        "value": "About 800 rupees",
+        "basis": "STATED",
+        "evidenceRef": "turn_1:0",
+        "sourceKey": "STATED",
+        "pending": None,
+        "asked": False,
+    },
     "site": {
         "state": "CHECK",
         "value": "salon.example",
@@ -3873,7 +3881,9 @@ async def test_ai_native_trial_signals_output_declared_before_completion_and_kee
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     app.state.employment_air_gateway = FakeEmploymentAirGateway()
-    induction = FakePuzzleInduction(outputs=[_puzzle_declaration(), _puzzle_declaration(outputId="out_puzzle_0002")], piece_states=PIECE_STATES)
+    induction = FakePuzzleInduction(
+        outputs=[_puzzle_declaration(), _puzzle_declaration(outputId="out_puzzle_0002")], piece_states=PIECE_STATES
+    )
     monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
     monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
 
@@ -3889,7 +3899,10 @@ async def test_ai_native_trial_signals_output_declared_before_completion_and_kee
     # The full piece states travel once, with the first declaration of the turn, and come back unchanged on the next turn.
     assert declared["pieceStates"] == PIECE_STATES
     assert "pieceStates" not in declared_events[1]
-    assert "selected business outcomes" in next(event for event in events if event["eventType"] == "response.delta")["data"]["appendText"]
+    assert (
+        "selected business outcomes"
+        in next(event for event in events if event["eventType"] == "response.delta")["data"]["appendText"]
+    )
     assert induction.calls[0]["pointed_piece_id"] == "fee"
     assert induction.calls[0]["piece_states"] == PIECE_STATES
     assert "secret value" not in json.dumps(events)
@@ -3902,11 +3915,51 @@ async def test_ai_native_trial_forwards_goals_profile_plan_and_preview_after_the
     app.state.employment_air_gateway = FakeEmploymentAirGateway()
     fallback = [{"type": "TEXT", "data": {"text": "Nothing is locked."}}]
     extra = [
-        {"outputId": "out_goals_0001", "componentId": "OUR_GOALS", "componentKind": "GOALS", "kindVersion": 1, "state": "DRAFT", "data": {"stage": "PROPOSED", "goals": []}, "fallback": fallback},
-        {"outputId": "out_plan_0001", "componentId": "OUR_90_DAYS", "componentKind": "PLAN", "kindVersion": 1, "state": "DRAFT", "data": {"locked": False}, "fallback": fallback},
-        {"outputId": "out_profile_0001", "componentId": "OUR_BUSINESS_PROFILE", "componentKind": "PROFILE", "kindVersion": 1, "state": "DRAFT", "data": {"state": "READY"}, "fallback": fallback},
-        {"outputId": "out_preview_0001", "componentId": "OUR_FIRST_WEEK", "componentKind": "PREVIEW", "kindVersion": 1, "state": "PREVIEW", "data": {"published": False, "consumesUnit": False}, "fallback": fallback},
-        {"outputId": "out_goals_0002", "componentId": "OUR_GOALS", "componentKind": "GOALS", "kindVersion": 1, "state": "DRAFT", "data": {"goals": [{"locked": True}]}, "fallback": fallback},
+        {
+            "outputId": "out_goals_0001",
+            "componentId": "OUR_GOALS",
+            "componentKind": "GOALS",
+            "kindVersion": 1,
+            "state": "DRAFT",
+            "data": {"stage": "PROPOSED", "goals": []},
+            "fallback": fallback,
+        },
+        {
+            "outputId": "out_plan_0001",
+            "componentId": "OUR_90_DAYS",
+            "componentKind": "PLAN",
+            "kindVersion": 1,
+            "state": "DRAFT",
+            "data": {"locked": False},
+            "fallback": fallback,
+        },
+        {
+            "outputId": "out_profile_0001",
+            "componentId": "OUR_BUSINESS_PROFILE",
+            "componentKind": "PROFILE",
+            "kindVersion": 1,
+            "state": "DRAFT",
+            "data": {"state": "READY"},
+            "fallback": fallback,
+        },
+        {
+            "outputId": "out_preview_0001",
+            "componentId": "OUR_FIRST_WEEK",
+            "componentKind": "PREVIEW",
+            "kindVersion": 1,
+            "state": "PREVIEW",
+            "data": {"published": False, "consumesUnit": False},
+            "fallback": fallback,
+        },
+        {
+            "outputId": "out_goals_0002",
+            "componentId": "OUR_GOALS",
+            "componentKind": "GOALS",
+            "kindVersion": 1,
+            "state": "DRAFT",
+            "data": {"goals": [{"locked": True}]},
+            "fallback": fallback,
+        },
     ]
     induction = FakePuzzleInduction(outputs=[_puzzle_declaration(), *extra], piece_states=PIECE_STATES)
     monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
@@ -3957,8 +4010,13 @@ async def test_ai_native_trial_passes_the_goal_tab_goal_state_and_package_units_
     app.state.employment_air_gateway = FakeEmploymentAirGateway()
     new_state = {**GOAL_STATE, "awaiting": "NONE", "profile": "RUN"}
     goals = {
-        "outputId": "out_goals_0001", "componentId": "OUR_GOALS", "componentKind": "GOALS", "kindVersion": 1, "state": "DRAFT",
-        "data": {"stage": "CONFIRMED", "goals": []}, "fallback": [{"type": "TEXT", "data": {"text": "Nothing is locked."}}],
+        "outputId": "out_goals_0001",
+        "componentId": "OUR_GOALS",
+        "componentKind": "GOALS",
+        "kindVersion": 1,
+        "state": "DRAFT",
+        "data": {"stage": "CONFIRMED", "goals": []},
+        "fallback": [{"type": "TEXT", "data": {"text": "Nothing is locked."}}],
     }
     induction = FakePuzzleInduction(outputs=[_puzzle_declaration(), goals], piece_states=PIECE_STATES, goal_state=new_state)
     monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
@@ -3999,7 +4057,16 @@ async def test_ai_native_trial_without_goal_inputs_sends_the_agent_only_what_it_
 
     await _start(client, body=_pointed_trial_body())
 
-    assert not {"active_tab", "goal_state", "packages", "profile_signals", "observed_inputs", "preview_edit", "induction_approved", "as_of"} & set(induction.calls[0])
+    assert not {
+        "active_tab",
+        "goal_state",
+        "packages",
+        "profile_signals",
+        "observed_inputs",
+        "preview_edit",
+        "induction_approved",
+        "as_of",
+    } & set(induction.calls[0])
 
 
 async def test_ai_native_trial_never_forwards_a_malformed_or_oversized_goal_state(
@@ -4007,8 +4074,17 @@ async def test_ai_native_trial_never_forwards_a_malformed_or_oversized_goal_stat
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     app.state.employment_air_gateway = FakeEmploymentAirGateway()
-    for bad in ({**GOAL_STATE, "awaiting": "EVERYTHING"}, {**GOAL_STATE, "unexpected": 1}, {**GOAL_STATE, "saidOnce": ["x"] * 25}):
-        monkeypatch.setattr(app.state, "trial_induction_client", FakePuzzleInduction(outputs=[_puzzle_declaration()], goal_state=bad), raising=False)
+    for bad in (
+        {**GOAL_STATE, "awaiting": "EVERYTHING"},
+        {**GOAL_STATE, "unexpected": 1},
+        {**GOAL_STATE, "saidOnce": ["x"] * 25},
+    ):
+        monkeypatch.setattr(
+            app.state,
+            "trial_induction_client",
+            FakePuzzleInduction(outputs=[_puzzle_declaration()], goal_state=bad),
+            raising=False,
+        )
         monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
 
         _, execution = await _start(client, body=_goal_trial_body(activeTab="GOALS"))
@@ -4024,7 +4100,15 @@ async def test_ai_native_trial_never_forwards_a_malformed_or_oversized_goal_stat
         {"activeTab": "EVERYWHERE"},
         {"goalState": {**GOAL_STATE, "awaiting": "EVERYTHING"}},
         {"packages": [{**PACKAGE_UNITS[0], "price": 2999}]},
-        {"packages": [{"packageCode": "A", "name": "Starter", "components": [{"componentId": "CONTENT_DRAFT", "quantity": -1, "cadence": "MONTHLY"}]}]},
+        {
+            "packages": [
+                {
+                    "packageCode": "A",
+                    "name": "Starter",
+                    "components": [{"componentId": "CONTENT_DRAFT", "quantity": -1, "cadence": "MONTHLY"}],
+                }
+            ]
+        },
         {"packages": PACKAGE_UNITS * 13},
         {"previewEdit": {"itemId": "pv_1"}},
         {"profileSignals": [{"signalId": "posting_rhythm", "rating": 9}]},
@@ -4058,7 +4142,12 @@ async def test_ai_native_trial_never_forwards_malformed_piece_states(
 ) -> None:
     app.state.employment_air_gateway = FakeEmploymentAirGateway()
     bad_states = {"fee": {"state": "TOLD", "value": "x" * 601, "basis": "STATED"}}
-    monkeypatch.setattr(app.state, "trial_induction_client", FakePuzzleInduction(outputs=[_puzzle_declaration()], piece_states=bad_states), raising=False)
+    monkeypatch.setattr(
+        app.state,
+        "trial_induction_client",
+        FakePuzzleInduction(outputs=[_puzzle_declaration()], piece_states=bad_states),
+        raising=False,
+    )
     monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
 
     _, execution = await _start(client, body=_trial_body())

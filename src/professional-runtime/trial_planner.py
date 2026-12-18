@@ -683,7 +683,7 @@ class TurnPlanner:
         settled = 0
         try:
             if step.action == "OBSERVE" and step.target is not None:
-                reads, latency, cached, outcome = self._read(
+                reads, latency, cached, read_outcome = self._read(
                     step, wake, turn_id, run_facts, observed, saw, concluded, tools, notes, result
                 )
                 # Settled on what was measured: a read that never reached its source (cached, refused, blocked before the call) cost nothing.
@@ -697,7 +697,7 @@ class TurnPlanner:
                     latency_ms=latency,
                     reads=reads,
                     from_cache=cached,
-                    outcome=outcome,
+                    outcome=read_outcome,
                     reservation_id=reservation.reservation_id if reservation is not None else "",
                 )
             elif step.action in ("OBSERVE", "PROPOSE") and self._executor is not None:

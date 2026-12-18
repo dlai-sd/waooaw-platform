@@ -3,7 +3,7 @@
  "slices": {
   "professional-runtime": {
    "files": 176,
-   "digest": "a3ad79d18cb9dab0",
+   "digest": "6e4754a131c1a249",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -59,7 +59,7 @@
   },
   "safe-fetch-worker": {
    "files": 8,
-   "digest": "826750ed7933a612",
+   "digest": "c83ff1c9f93ea02a",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"
@@ -70,7 +70,7 @@
   },
   "business-platform": {
    "files": 977,
-   "digest": "b3ff305c05f0ef4a",
+   "digest": "8b7bc3a7f4ed1efd",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"

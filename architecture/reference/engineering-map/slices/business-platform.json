@@ -5349,7 +5349,7 @@
   },
   {
    "path": "src/business-platform/Services/TrialEndHire/HireGoalConfirmationService.cs",
-   "sha": "af926eeec65e1f2d",
+   "sha": "70923594e8e91958",
    "lines": 284,
    "symbols": [
     "record HirePlanGoal:8",
@@ -6771,7 +6771,7 @@
   },
   {
    "path": "tests/business-platform.Tests/AiNativeTrial/WorkspaceOutputsTests.cs",
-   "sha": "4be57ee87895e908",
+   "sha": "ea1044017142babe",
    "lines": 440,
    "symbols": [
     "class WorkspaceOutputsTests:19"
@@ -9472,7 +9472,7 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialEndHire/TrialAdmissionAndBoardTests.cs",
-   "sha": "c754b19c19516582",
+   "sha": "6f4a4123eac408ea",
    "lines": 613,
    "symbols": [
     "class TrialAdmissionTests:18",
@@ -9503,7 +9503,7 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialEndHire/TrialHireTests.cs",
-   "sha": "48d71ba30f48791b",
+   "sha": "44b80636715fe020",
    "lines": 486,
    "symbols": [
     "class TrialHireTests:11"
@@ -9570,8 +9570,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPlanner/TrialPlannerFactWriterTests.cs",
-   "sha": "b166b7bd37ae28c0",
-   "lines": 159,
+   "sha": "d46c93fcea9b8259",
+   "lines": 153,
    "symbols": [
     "class TrialPlannerFactWriterTests:11"
    ]

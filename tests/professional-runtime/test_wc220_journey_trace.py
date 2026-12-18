@@ -62,7 +62,14 @@ from trial_observation import (  # noqa: E402
     resolve_target,
 )
 from trial_observation_chain import DataRegistryRows, build_observation_handler  # noqa: E402
-from trial_planner_runtime import GatedObservation, GatedPlannerHook, GatedSpend, TenantScope, _real_spend, build_trial_planner_hook  # noqa: E402
+from trial_planner_runtime import (  # noqa: E402
+    GatedObservation,
+    GatedPlannerHook,
+    GatedSpend,
+    TenantScope,
+    _real_spend,
+    build_trial_planner_hook,
+)
 from trial_ports import CapReached, ObservationResult, ObservedFact  # noqa: E402
 from trial_replay import run_replay  # noqa: E402
 from trial_tools import TrialToolSet  # noqa: E402
@@ -109,7 +116,11 @@ def test_link1_the_notice_the_web_sends_has_the_fields_and_patterns_the_business
     assert payload
     assert re.findall(r"^\s*(\w+)\??:", payload.group(1), re.MULTILINE) == csharp_json
 
-    for csharp_name, web_name in (("VersionPattern", "versionPattern"), ("DigestPattern", "digestPattern"), ("LanguagePattern", "languagePattern")):
+    for csharp_name, web_name in (
+        ("VersionPattern", "versionPattern"),
+        ("DigestPattern", "digestPattern"),
+        ("LanguagePattern", "languagePattern"),
+    ):
         web_pattern = re.search(r"const " + web_name + r" = /(.+)/;", web)
         assert web_pattern and web_pattern.group(1) == csharp_pattern(writer, csharp_name)
 
@@ -125,7 +136,9 @@ def test_link1_the_request_field_is_named_the_same_on_both_sides_and_the_route_a
     assert "readPublicNotice(body.publicNotice)" in route and "continuationInit(publicNotice)" in route
     component = read("web/components/acquisition/AcquisitionContinuation.tsx")
     assert "publicNotice?: PublicNoticePayload" in component
-    assert re.search(r"fetch\('/api/acquisition/continue',.*?body:\s*JSON\.stringify\(props\)", component, re.DOTALL), "the start does not post its props, which carry publicNotice"
+    assert re.search(r"fetch\('/api/acquisition/continue',.*?body:\s*JSON\.stringify\(props\)", component, re.DOTALL), (
+        "the start does not post its props, which carry publicNotice"
+    )
 
     handed_to_the_writer = re.search(r"RecordTrialStartAsync\([^;]*request\.PublicNotice", controller, re.DOTALL)
     assert handed_to_the_writer, "the continuation does not hand request.PublicNotice to the planner fact writer"
@@ -163,19 +176,24 @@ def test_link2_the_fixture_is_exactly_what_the_csharp_writer_stores() -> None:
     stored = re.search(r"Json\(\s*new\s*\{(.*?)\}\s*\)", writer, re.DOTALL)
     assert stored
     assert re.findall(r"^\s*(\w+)\s*(?:=|,)", stored.group(1), re.MULTILINE) == list(BP_NOTICE_FACT)
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", BP_NOTICE_FACT["givenAt"]) and 'yyyy-MM-ddTHH:mm:ssZ' in writer
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", BP_NOTICE_FACT["givenAt"]) and "yyyy-MM-ddTHH:mm:ssZ" in writer
     assert datetime.fromisoformat(BP_NOTICE_FACT["givenAt"]).tzinfo is not None
 
 
 def test_link2_the_runtime_accepts_the_notice_and_both_scopes_and_the_fact_keys_are_the_same_on_both_sides() -> None:
     writer = read("src/business-platform/Services/TrialPlanner/TrialPlannerFactWriter.cs")
-    assert notice_scope(BP_NOTICE_FACT) == frozenset(csharp_strings(writer, "ScopeValues")) == frozenset({SCOPE_OWN, SCOPE_NEARBY})
+    assert (
+        notice_scope(BP_NOTICE_FACT) == frozenset(csharp_strings(writer, "ScopeValues")) == frozenset({SCOPE_OWN, SCOPE_NEARBY})
+    )
     constants = dict(re.findall(r'public const string (\w+) = "([^"]+)"', writer))
     assert constants["NoticeKey"] == NOTICE_FACT_KEY and constants["ExpiryKey"] == EXPIRY_KEY and constants["RefsKey"] == REFS_KEY
     service = read("src/business-platform/Services/TrialPlanner/TrialPlannerService.cs")
     key_pattern = re.search(r'\[GeneratedRegex\("([^"]+)"\)\]\s*private static partial Regex KeyPattern', service)
     assert key_pattern and all(re.fullmatch(key_pattern.group(1), key) for key in (NOTICE_FACT_KEY, EXPIRY_KEY, REFS_KEY))
-    assert notice_scope({**BP_NOTICE_FACT, "scope": []}) == frozenset() and notice_scope({**BP_NOTICE_FACT, "scope": "OWNER_PUBLIC_PAGES"}) == frozenset()
+    assert (
+        notice_scope({**BP_NOTICE_FACT, "scope": []}) == frozenset()
+        and notice_scope({**BP_NOTICE_FACT, "scope": "OWNER_PUBLIC_PAGES"}) == frozenset()
+    )
     assert notice_scope({k: v for k, v in BP_NOTICE_FACT.items() if k != "givenAt"}) == frozenset()
 
 
@@ -198,7 +216,7 @@ def worker_facts() -> list[dict[str, object]]:
     directory = str(ROOT / "src/safe-fetch-worker")
     sys.path.insert(0, directory)
     try:
-        from safe_fetch import facts_from_html  # noqa: PLC0415
+        from safe_fetch import facts_from_html
     finally:
         sys.path.remove(directory)
     return facts_from_html(SITE_HTML, 200, 180, len(SITE_HTML))
@@ -228,12 +246,26 @@ class WorkerTransport:
 
 
 def tool_context(relationship_id: str = RELATIONSHIP) -> ToolContext:
-    return ToolContext("demo", TENANT, relationship_id, "agent-1", "CUSTOMER_PROFILING", "1.0.0", "INDUCTION_TURN", "exec-1", 0, "ce:1", "ev:1", "exec-1", "TRIAL")
+    return ToolContext(
+        "demo",
+        TENANT,
+        relationship_id,
+        "agent-1",
+        "CUSTOMER_PROFILING",
+        "1.0.0",
+        "INDUCTION_TURN",
+        "exec-1",
+        0,
+        "ce:1",
+        "ev:1",
+        "exec-1",
+        "TRIAL",
+    )
 
 
 def observation_port(facts: Facts, transport: WorkerTransport, switch: str = "true") -> TrialObservation:
     switches = RuntimeSwitches()
-    switches._values["trial_observation_enabled"] = switch  # noqa: SLF001
+    switches._values["trial_observation_enabled"] = switch
     client = FetchWorkerClient("https://fetch.internal", ed25519.Ed25519PrivateKey.generate(), "demo", transport=transport)  # type: ignore[arg-type]
     handler = build_observation_handler(
         facts=facts,
@@ -247,25 +279,48 @@ def observation_port(facts: Facts, transport: WorkerTransport, switch: str = "tr
         client=client,
     )
     assert isinstance(handler, ObservationToolHandler)
-    return TrialObservation(handler, FactsNotices(facts), FactsCompetitorBook(facts), SourceRules.load(), tool_context, enabled=True, clock=lambda: NOW)
+    return TrialObservation(
+        handler,
+        FactsNotices(facts),
+        FactsCompetitorBook(facts),
+        SourceRules.load(),
+        tool_context,
+        enabled=True,
+        clock=lambda: NOW,
+    )
 
 
 def test_link3_the_owners_site_is_read_through_the_chain_after_the_business_platform_notice_and_comes_back_as_facts() -> None:
     facts, transport = Facts(), WorkerTransport(worker_facts())
     facts.put(RELATIONSHIP, NOTICE_FACT_KEY, BP_NOTICE_FACT)
     facts.put(RELATIONSHIP, REFS_KEY, BP_REFS)
-    result = observation_port(facts, transport).observe(OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t1")
+    result = observation_port(facts, transport).observe(
+        OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t1"
+    )
     assert result.refused is None and transport.calls == 1
     assert {"has_title", "mobile_viewport", "contact_tel_link"} <= {fact.key for fact in result.facts}
-    assert all(fact.source == "site.audit" and fact.observed_at and fact.evidence_ref and fact.source_rule == "DERIVE_ONLY" for fact in result.facts)
+    assert all(
+        fact.source == "site.audit" and fact.observed_at and fact.evidence_ref and fact.source_rule == "DERIVE_ONLY"
+        for fact in result.facts
+    )
 
 
 def test_link3_without_the_notice_or_the_switch_nothing_is_read() -> None:
     facts, transport = Facts(), WorkerTransport(worker_facts())
     facts.put(RELATIONSHIP, REFS_KEY, BP_REFS)
-    assert observation_port(facts, transport).observe(OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t1").refused == "NO_NOTICE"
+    assert (
+        observation_port(facts, transport)
+        .observe(OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t1")
+        .refused
+        == "NO_NOTICE"
+    )
     facts.put(RELATIONSHIP, NOTICE_FACT_KEY, BP_NOTICE_FACT)
-    assert observation_port(facts, transport, switch="false").observe(OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t2").refused is not None
+    assert (
+        observation_port(facts, transport, switch="false")
+        .observe(OWN_SITE, "customer_profiling", relationship_id=RELATIONSHIP, turn_id="t2")
+        .refused
+        is not None
+    )
     assert transport.calls == 0
 
 
@@ -277,7 +332,10 @@ def test_link3_the_gates_open_only_when_each_founder_switch_is_exactly_true() ->
         def reserve(self, *args: Any) -> str:
             return "reserved"
 
-    off, on = {"TRIAL_OBSERVATION_ENABLED": "yes", "TRIAL_SPEND_ENABLED": "1"}, {"TRIAL_OBSERVATION_ENABLED": "true", "TRIAL_SPEND_ENABLED": "true"}
+    off, on = (
+        {"TRIAL_OBSERVATION_ENABLED": "yes", "TRIAL_SPEND_ENABLED": "1"},
+        {"TRIAL_OBSERVATION_ENABLED": "true", "TRIAL_SPEND_ENABLED": "true"},
+    )
     assert GatedObservation(Inner(), None, off).observe("https://x", "p", relationship_id="r", turn_id="t").refused == "BLOCKED"
     assert GatedObservation(Inner(), None, on).observe("https://x", "p", relationship_id="r", turn_id="t").refused is None
     assert isinstance(GatedSpend(Inner(), None, off).reserve("r", "t", 5), CapReached)
@@ -305,10 +363,15 @@ def write_credentials(root: Path) -> None:
     workload.mkdir(parents=True)
     (workload / "tls-cert.pem").write_bytes(pem)
     (workload / "tls-key.pem").write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
-    (workload / "delegation-key.pem").write_bytes(ed25519.Ed25519PrivateKey.generate().private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+    (workload / "delegation-key.pem").write_bytes(
+        ed25519.Ed25519PrivateKey.generate().private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+    )
     manifest = {
         "workloads": {
-            "professional-runtime": {"identity_uri": "spiffe://demo.waooaw.internal/workload/professional-runtime", "delegation_key_id": "pr-key-1"},
+            "professional-runtime": {
+                "identity_uri": "spiffe://demo.waooaw.internal/workload/professional-runtime",
+                "delegation_key_id": "pr-key-1",
+            },
             "business-platform": {"audience": "urn:waooaw:service:business-platform"},
             "billing-engine": {"audience": "urn:waooaw:service:billing-engine"},
         }
@@ -317,14 +380,18 @@ def write_credentials(root: Path) -> None:
 
 
 @pytest.mark.filterwarnings("ignore")
-def test_link3_the_delivered_builders_make_the_hook_the_observation_handler_and_the_spend_port_when_the_switches_are_true() -> None:
+def test_link3_the_delivered_builders_make_the_hook_the_observation_handler_and_the_spend_port_when_the_switches_are_true() -> (
+    None
+):
     environ = {
         "AI_NATIVE_TRIAL_UI": "true",
         "TRIAL_PLANNER_ENABLED": "true",
         "TRIAL_SPEND_ENABLED": "true",
         "TRIAL_OBSERVATION_ENABLED": "true",
         "SAFE_FETCH_WORKER_URL": "https://fetch.internal",
-        "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM": ed25519.Ed25519PrivateKey.generate().private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()).decode(),
+        "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM": ed25519.Ed25519PrivateKey.generate()
+        .private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+        .decode(),
     }
     loop = asyncio.new_event_loop()
     try:
@@ -341,7 +408,14 @@ def test_link3_the_delivered_builders_make_the_hook_the_observation_handler_and_
                 data_directory=CONTRACTS,
                 environment="demo",
             )
-            spend = _real_spend("https://billing.internal", credentials, environ, TenantScope(), SimpleNamespace(read=lambda relationship: []), CONTRACTS)
+            spend = _real_spend(
+                "https://billing.internal",
+                credentials,
+                environ,
+                TenantScope(),
+                SimpleNamespace(read=lambda relationship: []),
+                CONTRACTS,
+            )
         assert isinstance(hook, GatedPlannerHook)
         assert isinstance(hook.observation_handler, ObservationToolHandler)
         assert spend is not None and hasattr(spend, "reserve") and hasattr(spend, "tranche_open")
@@ -359,9 +433,13 @@ DECLARATION = PlannerDeclaration.from_document(
 def test_link3_the_first_hello_is_composed_from_each_observed_fact_the_declaration_prefers() -> None:
     priority = DECLARATION.section("firstTurn")["factPriority"]
     for key in priority:
-        turn = compose_first_turn(DECLARATION, [ObservedFact(key, 87, "site.audit", "2026-12-18T03:40:00Z", "obs_1")], preference="en-IN")
+        turn = compose_first_turn(
+            DECLARATION, [ObservedFact(key, 87, "site.audit", "2026-12-18T03:40:00Z", "obs_1")], preference="en-IN"
+        )
         assert turn.fact_key == key and turn.started_by == "AGENT" and not turn.counted_against_allowance
-    nothing = compose_first_turn(DECLARATION, [ObservedFact("has_title", True, "site.audit", "2026-12-18T03:40:00Z", "obs_1")], preference="en-IN")
+    nothing = compose_first_turn(
+        DECLARATION, [ObservedFact("has_title", True, "site.audit", "2026-12-18T03:40:00Z", "obs_1")], preference="en-IN"
+    )
     assert nothing.fact_key is None and nothing.text
 
 
@@ -405,7 +483,10 @@ def test_link3_a_deployment_declares_the_fetch_worker_address_and_key_the_runtim
     names = ("SAFE_FETCH_WORKER_URL", "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM")
     declared: set[str] = set()
     candidates = list(ROOT.glob("docker-compose*.yml")) + [
-        path for base in ("infrastructure", ".github/workflows") for path in (ROOT / base).rglob("*") if path.suffix in {".yml", ".yaml", ".tf", ".tfvars", ".json", ".sh"} and path.is_file()
+        path
+        for base in ("infrastructure", ".github/workflows")
+        for path in (ROOT / base).rglob("*")
+        if path.suffix in {".yml", ".yaml", ".tf", ".tfvars", ".json", ".sh"} and path.is_file()
     ]
     for path in candidates:
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -416,10 +497,42 @@ def test_link3_a_deployment_declares_the_fetch_worker_address_and_key_the_runtim
 # ---- link 4: the agent's outputs are kinds the Business Platform accepts and the web draws ------------------------------------------
 
 PIECES = {
-    "name": {"state": "CONFIRMED", "value": "Smile Care Dental", "basis": "STATED", "evidenceRef": "turn_1:0", "sourceKey": "STATED", "pending": None, "asked": False},
-    "where": {"state": "CONFIRMED", "value": "Baner, Pune", "basis": "STATED", "evidenceRef": "turn_1:0", "sourceKey": "STATED", "pending": None, "asked": False},
-    "google": {"state": "SEEN", "value": "Smile Care on Google", "basis": "OBSERVED", "evidenceRef": "turn_1:0", "sourceKey": "OBSERVED", "pending": None, "asked": False},
-    "site": {"state": "SEEN", "value": "smilecare.example", "basis": "OBSERVED", "evidenceRef": "turn_1:0", "sourceKey": "OBSERVED", "pending": None, "asked": False},
+    "name": {
+        "state": "CONFIRMED",
+        "value": "Smile Care Dental",
+        "basis": "STATED",
+        "evidenceRef": "turn_1:0",
+        "sourceKey": "STATED",
+        "pending": None,
+        "asked": False,
+    },
+    "where": {
+        "state": "CONFIRMED",
+        "value": "Baner, Pune",
+        "basis": "STATED",
+        "evidenceRef": "turn_1:0",
+        "sourceKey": "STATED",
+        "pending": None,
+        "asked": False,
+    },
+    "google": {
+        "state": "SEEN",
+        "value": "Smile Care on Google",
+        "basis": "OBSERVED",
+        "evidenceRef": "turn_1:0",
+        "sourceKey": "OBSERVED",
+        "pending": None,
+        "asked": False,
+    },
+    "site": {
+        "state": "SEEN",
+        "value": "smilecare.example",
+        "basis": "OBSERVED",
+        "evidenceRef": "turn_1:0",
+        "sourceKey": "OBSERVED",
+        "pending": None,
+        "asked": False,
+    },
 }
 THIN_PIECES = {name: PIECES[name] for name in ("name", "where")}
 PACKAGES = [
@@ -427,14 +540,48 @@ PACKAGES = [
         "packageCode": "A",
         "name": "Starter",
         "price": 2999,
-        "components": [{"componentId": name, "quantity": quantity, "cadence": "MONTHLY"} for name, quantity in (("CONTENT_PLAN", 1), ("CONTENT_DRAFT", 6), ("SOCIAL_PUBLICATION", 6), ("SOCIAL_OBSERVATION", 1))],
+        "components": [
+            {"componentId": name, "quantity": quantity, "cadence": "MONTHLY"}
+            for name, quantity in (
+                ("CONTENT_PLAN", 1),
+                ("CONTENT_DRAFT", 6),
+                ("SOCIAL_PUBLICATION", 6),
+                ("SOCIAL_OBSERVATION", 1),
+            )
+        ],
     }
 ]
-SIGNALS = [{"signalId": name, "rating": rating} for name, rating in (("profile_consistency", 3), ("posting_rhythm", 1), ("website_and_search", 2), ("ready_for_ai_search", 2), ("rating_and_reviews", 4), ("review_replies", 2), ("how_described", 4), ("ways_to_reach", 2), ("booking_path", 1), ("results_tracked", 0))]
+SIGNALS = [
+    {"signalId": name, "rating": rating}
+    for name, rating in (
+        ("profile_consistency", 3),
+        ("posting_rhythm", 1),
+        ("website_and_search", 2),
+        ("ready_for_ai_search", 2),
+        ("rating_and_reviews", 4),
+        ("review_replies", 2),
+        ("how_described", 4),
+        ("ways_to_reach", 2),
+        ("booking_path", 1),
+        ("results_tracked", 0),
+    )
+]
 
 
 def agent_turn(tab: str, text: str, state: Any = None, **changes: Any) -> dict[str, Any]:
-    payload = {"engagementMode": "TRIAL", "answeredTurns": 1, "domain": "dental_clinic", "tab": tab, "customerText": text, "goalState": state, "approved": True, "pieceStates": PIECES, "packages": PACKAGES, "asOf": "2027-01-15", "profileSignals": SIGNALS}
+    payload = {
+        "engagementMode": "TRIAL",
+        "answeredTurns": 1,
+        "domain": "dental_clinic",
+        "tab": tab,
+        "customerText": text,
+        "goalState": state,
+        "approved": True,
+        "pieceStates": PIECES,
+        "packages": PACKAGES,
+        "asOf": "2027-01-15",
+        "profileSignals": SIGNALS,
+    }
     return induction_turn({**payload, **changes})
 
 
@@ -460,15 +607,29 @@ def test_link4_the_kinds_agree_across_the_schema_the_catalogue_the_business_plat
     web_kinds = {item.split(":")[0] for item in web_capabilities.group(1).split(",")}
     assert schema_kinds == catalogue_kinds == additive | {"PUZZLE"}
     assert schema_kinds <= web_kinds
-    web_sources = "".join(path.read_text(encoding="utf-8") for pattern in ("web/lib/native-conversation/*.ts", "web/components/native-conversation/*.tsx") for path in ROOT.glob(pattern) if ".test." not in path.name)
-    assert all(f"'{kind}'" in web_sources for kind in schema_kinds), "a kind the agent can declare is not named by the web renderer"
+    web_sources = "".join(
+        path.read_text(encoding="utf-8")
+        for pattern in ("web/lib/native-conversation/*.ts", "web/components/native-conversation/*.tsx")
+        for path in ROOT.glob(pattern)
+        if ".test." not in path.name
+    )
+    assert all(f"'{kind}'" in web_sources for kind in schema_kinds), (
+        "a kind the agent can declare is not named by the web renderer"
+    )
 
 
 def test_link4_every_output_of_the_whole_journey_is_a_kind_the_business_platform_boundary_accepts() -> None:
     shape = read("src/business-platform/Services/OutputDeclarationShape.cs")
-    states = {kind: re.findall(r'"([A-Z_]+)"', row) for kind, row in re.findall(r'\["([A-Z]+)"\]\s*=\s*\[([^\]]*)\]', shape.split("AdditiveKindStates")[1].split("};")[0])}
+    states = {
+        kind: re.findall(r'"([A-Z_]+)"', row)
+        for kind, row in re.findall(r'\["([A-Z]+)"\]\s*=\s*\[([^\]]*)\]', shape.split("AdditiveKindStates")[1].split("};")[0])
+    }
     forbidden = {"action", "actions", "button", "buttons", "script", "onclick", "html"}
-    schema_kinds = set(json.loads(read("architecture/reference/api-specs/schemas/experience-output.v1.schema.json"))["properties"]["componentKind"]["enum"])
+    schema_kinds = set(
+        json.loads(read("architecture/reference/api-specs/schemas/experience-output.v1.schema.json"))["properties"][
+            "componentKind"
+        ]["enum"]
+    )
 
     def names(value: Any) -> set[str]:
         if isinstance(value, dict):
@@ -482,7 +643,12 @@ def test_link4_every_output_of_the_whole_journey_is_a_kind_the_business_platform
     for output in declarations(turns):
         kind = output["componentKind"]
         seen_kinds.add(kind)
-        assert re.fullmatch(r"[A-Z][A-Z_]{0,39}", kind) and output["kindVersion"] >= 1 and output["outputId"] and output["componentId"]
+        assert (
+            re.fullmatch(r"[A-Z][A-Z_]{0,39}", kind)
+            and output["kindVersion"] >= 1
+            and output["outputId"]
+            and output["componentId"]
+        )
         assert len(json.dumps(output)) <= 65_536 and not names(output) & forbidden
         if kind in states:
             assert output["state"] in states[kind] and isinstance(output["data"], dict)
@@ -492,7 +658,9 @@ def test_link4_every_output_of_the_whole_journey_is_a_kind_the_business_platform
             assert output["data"]["locked"] is False
         if kind == "PREVIEW":
             assert output["data"]["published"] is False and output["data"]["consumesUnit"] is False
-        assert 1 <= len(output["fallback"]) <= 8 and all(block["type"] in {"TEXT", "LIST"} and isinstance(block["data"], dict) for block in output["fallback"])
+        assert 1 <= len(output["fallback"]) <= 8 and all(
+            block["type"] in {"TEXT", "LIST"} and isinstance(block["data"], dict) for block in output["fallback"]
+        )
     assert seen_kinds == schema_kinds
 
 
@@ -501,21 +669,42 @@ def test_link4_the_goal_state_the_agent_returns_is_kept_by_the_runtime_and_accep
     business_platform_keys = set(csharp_strings(shape, "GoalStateKeys"))
     for turn in journey():
         state = turn["goalState"]
-        assert goal_state_is_valid(state), f"the runtime refuses the agent's goal state and keeps the previous one; keys it does not know: {sorted(set(state) - GOAL_STATE_KEYS)}"
-        assert set(state) <= business_platform_keys, f"the Business Platform refuses the whole output event; keys it does not know: {sorted(set(state) - business_platform_keys)}"
-        assert state["awaiting"] in csharp_strings(shape, "GoalAwaiting") and state["profile"] in csharp_strings(shape, "GoalProfile")
+        assert goal_state_is_valid(state), (
+            f"the runtime refuses the agent's goal state and keeps the previous one; keys it does not know: {sorted(set(state) - GOAL_STATE_KEYS)}"
+        )
+        assert set(state) <= business_platform_keys, (
+            f"the Business Platform refuses the whole output event; keys it does not know: {sorted(set(state) - business_platform_keys)}"
+        )
+        assert state["awaiting"] in csharp_strings(shape, "GoalAwaiting") and state["profile"] in csharp_strings(
+            shape, "GoalProfile"
+        )
         assert len(json.dumps(state)) <= 131_072 and len(state["goals"]) <= 8 and len(state["calibrationLog"]) <= 100
 
 
 # ---- link 5: the goal judgement never speaks in digits about how likely a goal is ----------------------------------------------------
 
 FITS = {"FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_ENOUGH_TO_SAY"}
-LIKELIHOOD_WORDS = re.compile(r"%|\bper\s?cent\b|\bpercent\b|\bprobab\w*|\blikelihood\b|\bchances?\b|\bodds\b|\bout of\b|\d\s*(?:in|/)\s*\d", re.IGNORECASE)
+LIKELIHOOD_WORDS = re.compile(
+    r"%|\bper\s?cent\b|\bpercent\b|\bprobab\w*|\blikelihood\b|\bchances?\b|\bodds\b|\bout of\b|\d\s*(?:in|/)\s*\d", re.IGNORECASE
+)
 
 
 def likelihood_problems(goal: dict[str, Any]) -> list[str]:
     """Numbers the owner or the package already gave are restated; any other number, or any likelihood wording, is a problem."""
-    allowed = set(re.findall(r"\d[\d,]*", " ".join([goal["text"], goal["target"]["text"], (goal.get("whereNow") or {}).get("text", ""), str(goal["byWhen"].get("horizonDays", "")), goal["byWhen"]["text"]])))
+    allowed = set(
+        re.findall(
+            r"\d[\d,]*",
+            " ".join(
+                [
+                    goal["text"],
+                    goal["target"]["text"],
+                    (goal.get("whereNow") or {}).get("text", ""),
+                    str(goal["byWhen"].get("horizonDays", "")),
+                    goal["byWhen"]["text"],
+                ]
+            ),
+        )
+    )
     allowed |= {str(component["quantity"]) for package in PACKAGES for component in package["components"]}
     problems = [] if goal["fit"] in FITS and not re.search(r"\d", goal["fitWord"]) else [f"fit {goal['fit']!r}"]
     for key in ("reasons", "assumptions", "whatWouldChange"):
@@ -527,7 +716,15 @@ def likelihood_problems(goal: dict[str, Any]) -> list[str]:
 
 
 def test_link5_the_checker_catches_a_digit_as_a_likelihood() -> None:
-    goal = {"text": "50 enquiries a month", "target": {"text": "50 enquiries a month"}, "whereNow": {"text": "About 40 now"}, "byWhen": {"text": "In 3 months", "horizonDays": 90}, "fit": "POSSIBLE", "fitWord": "Possible", "reasons": [{"text": "There is a 70 percent chance."}]}
+    goal = {
+        "text": "50 enquiries a month",
+        "target": {"text": "50 enquiries a month"},
+        "whereNow": {"text": "About 40 now"},
+        "byWhen": {"text": "In 3 months", "horizonDays": 90},
+        "fit": "POSSIBLE",
+        "fitWord": "Possible",
+        "reasons": [{"text": "There is a 70 percent chance."}],
+    }
     assert likelihood_problems(goal)
 
 
@@ -540,12 +737,18 @@ def test_link5_the_checker_catches_a_digit_as_a_likelihood() -> None:
         ("hindi", PIECES, PACKAGES, "हमें महीने में 50 पूछताछ चाहिए। अभी लगभग 40 आती हैं।"),
     ],
 )
-def test_link5_the_goal_judgement_states_a_fit_in_words_with_no_digit_as_a_likelihood(name: str, pieces: Any, packages: Any, text: str) -> None:
+def test_link5_the_goal_judgement_states_a_fit_in_words_with_no_digit_as_a_likelihood(
+    name: str, pieces: Any, packages: Any, text: str
+) -> None:
     out = agent_turn("GOALS", text, pieceStates=pieces, packages=packages, language="hi" if name == "hindi" else "en")
     goals = [goal for output in out["outputs"] if output["componentKind"] == "GOALS" for goal in output["data"]["goals"]]
     assert goals, f"{name}: the turn returned no goal"
     for goal in goals:
-        assert goal["basis"] == "JUDGEMENT" and goal["locked"] is False and not {"range", "rangeWords", "howLikely", "likelihood", "probability"} & set(goal)
+        assert (
+            goal["basis"] == "JUDGEMENT"
+            and goal["locked"] is False
+            and not {"range", "rangeWords", "howLikely", "likelihood", "probability"} & set(goal)
+        )
         assert likelihood_problems(goal) == [], f"{name}: {likelihood_problems(goal)}"
 
 
@@ -561,5 +764,7 @@ def test_the_ten_golden_path_fixtures_exist_one_for_each_declared_path_tag() -> 
 
 @pytest.mark.parametrize("path", PATHS, ids=lambda path: path.stem)
 def test_each_golden_path_replays_with_its_expected_actions_and_no_external_action(path: Path) -> None:
-    outcome = run_replay(json.loads(path.read_text(encoding="utf-8")), DECLARATION, TrialToolSet.from_document(contract("trial-tools.v1.json")))
+    outcome = run_replay(
+        json.loads(path.read_text(encoding="utf-8")), DECLARATION, TrialToolSet.from_document(contract("trial-tools.v1.json"))
+    )
     assert outcome.failures == [], outcome.failures

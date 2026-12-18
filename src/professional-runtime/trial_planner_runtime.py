@@ -17,6 +17,7 @@ import logging
 import threading
 import time
 from collections.abc import Awaitable, Mapping, Sequence
+from concurrent.futures import Future
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -89,7 +90,7 @@ class AsyncBridge:
         except RuntimeError as error:
             if "bridge" in str(error):
                 raise
-        future = asyncio.run_coroutine_threadsafe(coroutine, self._loop)  # type: ignore[arg-type]
+        future: Future[T] = asyncio.run_coroutine_threadsafe(coroutine, self._loop)  # type: ignore[arg-type]
         try:
             return future.result(self._timeout)
         except Exception:
@@ -443,7 +444,8 @@ class GatedObservation:
     def observe(self, url_or_ref: str, purpose: str, *, relationship_id: str, turn_id: str) -> ObservationResult:
         if self._inner is None or not switch_is_on(self._switches, "trial_observation_enabled", self._environ):
             return ObservationResult(refused="BLOCKED")
-        return self._inner.observe(url_or_ref, purpose, relationship_id=relationship_id, turn_id=turn_id)
+        observed: ObservationResult = self._inner.observe(url_or_ref, purpose, relationship_id=relationship_id, turn_id=turn_id)
+        return observed
 
 
 class GatedSpend:
@@ -453,26 +455,37 @@ class GatedSpend:
     def __init__(self, inner: Any | None, switches: object, environ: Mapping[str, str]) -> None:
         self._inner, self._switches, self._environ = inner, switches, environ
 
-    def _on(self) -> bool:
-        return self._inner is not None and switch_is_on(self._switches, "trial_spend_enabled", self._environ)
+    def _live(self) -> Any | None:
+        return (
+            self._inner
+            if self._inner is not None and switch_is_on(self._switches, "trial_spend_enabled", self._environ)
+            else None
+        )
 
     def estimate(self, step: Any) -> int:
-        if not self._on():
+        inner = self._live()
+        if inner is None:
             raise PlannerStateUnavailable("TRIAL_SPEND_OFF")
-        return int(self._inner.estimate(step))
+        return int(inner.estimate(step))
 
     def reserve(self, relationship_id: str, turn_id: str, paise: int) -> Reservation | CapReached:
-        return self._inner.reserve(relationship_id, turn_id, paise) if self._on() else CapReached(0, "DISABLED")
+        inner = self._live()
+        if inner is None:
+            return CapReached(0, "DISABLED")
+        reserved: Reservation | CapReached = inner.reserve(relationship_id, turn_id, paise)
+        return reserved
 
     def release(self, reservation: Reservation, actual_paise: int) -> None:
         if self._inner is not None:
             self._inner.release(reservation, actual_paise)
 
     def remaining(self, relationship_id: str) -> int:
-        return int(self._inner.remaining(relationship_id)) if self._on() else 0
+        inner = self._live()
+        return int(inner.remaining(relationship_id)) if inner is not None else 0
 
     def tranche_open(self, relationship_id: str) -> bool:
-        return bool(self._inner.tranche_open(relationship_id)) if self._on() else False
+        inner = self._live()
+        return bool(inner.tranche_open(relationship_id)) if inner is not None else False
 
 
 class ToolHandlerModel:
