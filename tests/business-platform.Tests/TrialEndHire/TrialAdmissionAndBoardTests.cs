@@ -520,7 +520,7 @@ public sealed class TrialEconomicsTests
         var view = await rig.Service(Min(1)).GetAsync("2026-W51", default);
         var names = Kit.PropertyNames(view);
 
-        Assert.Empty(names.Where(name => Forbidden.Contains(name, StringComparer.OrdinalIgnoreCase)));
+        Assert.DoesNotContain(names, name => Forbidden.Contains(name, StringComparer.OrdinalIgnoreCase));
         Assert.Equal(["agencyMoney", "credentials", "perCustomerAdSpend", "customerText"], view.Redaction);
         Assert.Equal("hire_paid", Assert.Single(view.Funnel).Event);
     }

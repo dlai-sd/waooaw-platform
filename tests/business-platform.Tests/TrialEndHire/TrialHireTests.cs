@@ -417,7 +417,7 @@ public sealed class TrialHireTests
         Assert.True(ready.ReadyToConfirm);
         Assert.False(ready.Confirmed);
         Assert.Equal(HirePlanDigest.Of(ProposedGoal()), ready.PlanDigest);
-        Assert.Equal(0, TrialPressurePatterns.Scan(ready.PlainMessage).Count);
+        Assert.Empty(TrialPressurePatterns.Scan(ready.PlainMessage));
 
         await rig.Confirm(ready.PlanDigest, HirePlanDigest.ConfirmationPhrase);
         var confirmed = await rig.Service().PlanAsync(Kit.Tenant, HireRelationship, default);

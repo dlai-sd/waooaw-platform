@@ -287,7 +287,7 @@ public sealed class WorkspaceOutputsTests
 
         Assert.Equal(
             ["GOALS", "PROFILE", "PLAN", "PREVIEW", "PUZZLE"],
-            view.Outputs.Select(output => output.GetProperty("componentKind").GetString()).ToArray()
+            view.Outputs.Select(output => output.GetProperty("componentKind").GetString()!).ToArray()
         );
         Assert.Equal("out_puzzle_79", view.Outputs[^1].GetProperty("outputId").GetString());
     }
