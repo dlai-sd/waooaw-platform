@@ -355,14 +355,15 @@ function pzRibbon(cls) {
 }
 const PZ_BOW = '<svg class="bow" viewBox="0 0 150 112" aria-hidden="true"><defs><linearGradient id="bwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#eab84e"/><stop offset="1" stop-color="#9a6a14"/></linearGradient><linearGradient id="bwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a336"/><stop offset="1" stop-color="#8b5e10"/></linearGradient></defs><path d="M66 62L40 108L54 101L61 110L80 66Z" fill="url(#bwd)"/><path d="M84 62L110 108L96 101L89 110L70 66Z" fill="url(#bwd)"/><path d="M75 58C52 12 6 10 8 44C10 78 52 76 75 61Z" fill="url(#bwg)"/><path d="M75 58C56 32 26 30 27 46C29 62 56 64 75 60Z" fill="#8b5e10" opacity=".5"/><path d="M75 58C98 12 144 10 142 44C140 78 98 76 75 61Z" fill="url(#bwg)"/><path d="M75 58C94 32 124 30 123 46C121 62 94 64 75 60Z" fill="#8b5e10" opacity=".5"/><path d="M18 30C30 20 46 22 58 38" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M132 30C120 20 104 22 92 38" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="75" cy="60" rx="13" ry="12" fill="url(#bwg)"/><path d="M69 55C72 51 78 51 81 55" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg>';
 function pzCover() {
-  return `<div class="pzbox" role="button" tabindex="0" aria-label="Our puzzle box. Select it to write a short note about our business">
-    <div class="pzbody"></div>
+  return `<div class="pzfit"><div class="pzbox" role="button" tabindex="0" aria-label="Our puzzle box. Select it to write a short note about our business">
+    <div class="pzobj">
+    <div class="pzbody"><i class="pzwall"></i></div>
     <div class="pzbase">${pzSvg()}</div>
     <div class="pzlid">
       <div class="pzdemowrap">${pzDemo()}<p class="pzcap2">This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.</p></div>
       <div class="pzrib" aria-hidden="true">${pzRibbon('a')}${pzRibbon('b')}${PZ_BOW}<svg class="pzsc" viewBox="0 0 40 24"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg></div>
       <div class="pztext"><h2>Our business, piece by piece</h2>${pzIntro()}<span class="pzgo">Click the box to begin<i></i></span></div>
-    </div></div>`;
+    <i class="pzlip"></i></div></div></div></div>`;
 }
 function viewInduction() {
   const tg = `<div class="pzmode" role="group" aria-label="How we see our business"><button type="button" data-mode="puzzle" class="${indMode === 'puzzle' ? 'on' : ''}" aria-pressed="${indMode === 'puzzle'}">Puzzle</button><button type="button" data-mode="list" class="${indMode === 'list' ? 'on' : ''}" aria-pressed="${indMode === 'list'}">List</button></div>`;
