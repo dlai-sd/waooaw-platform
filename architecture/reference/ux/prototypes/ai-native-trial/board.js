@@ -360,9 +360,10 @@ function pzCover() {
     <div class="pzbody"><i class="pzwall"></i></div>
     <div class="pzbase">${pzSvg()}</div>
     <div class="pzlid">
+      <div class="pzrib" aria-hidden="true">${pzRibbon('a')}${pzRibbon('b')}<i class="rh l"></i><i class="rh r"></i></div>
       <div class="pzdemowrap">${pzDemo()}<p class="pzcap2">This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.</p></div>
-      <div class="pzrib" aria-hidden="true">${pzRibbon('a')}${pzRibbon('b')}${PZ_BOW}<svg class="pzsc" viewBox="0 0 40 24"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg></div>
       <div class="pztext"><h2>Our business, piece by piece</h2>${pzIntro()}<span class="pzgo">Click the box to begin<i></i></span></div>
+      ${PZ_BOW}<svg class="pzsc" viewBox="0 0 40 24" aria-hidden="true"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg>
     <i class="pzlip"></i></div></div></div></div>`;
 }
 function viewInduction() {

@@ -296,27 +296,27 @@
 .pzcard b { font: 700 1.9rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ffe2a8; text-shadow: 0 0 14px rgb(255 210 122 / 70%); }
 .pzcard span { display: grid; gap: 2px; font-size: 13px; font-weight: 600; line-height: 1.25; } .pzcard small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
 /* The puzzle box: lid, ribbon and a loop that shows how the pieces fit */
-.pzfit { container-type: inline-size; width: min(100%, calc((100vh - 410px) * 1.48)); min-width: min(100%, 520px); margin: 0 auto; padding-top: 44px; }
-.pzbox { position: relative; perspective: 1700px; perspective-origin: 50% 20%; margin-bottom: 9cqw; cursor: pointer; outline: none; }
+.pzfit { container-type: inline-size; width: min(100%, calc((100vh - 395px) * 1.38)); min-width: min(100%, 520px); margin: 0 auto; padding-top: 34px; }
+.pzbox { position: relative; perspective: 1700px; perspective-origin: 50% 20%; margin-bottom: 7cqw; cursor: pointer; outline: none; }
 .pzbox:focus-visible .pzlid { outline: 3px solid #fff; outline-offset: 4px; }
 .pzbox::before { content: ""; position: absolute; left: 3%; right: 3%; bottom: -5cqw; height: 7cqw; background: radial-gradient(ellipse at center, rgb(0 0 0 / 60%), transparent 70%); filter: blur(7px); }
-.pzobj { position: relative; transform-style: preserve-3d; transform: rotateX(22deg); transform-origin: 50% 60%; }
-.pzbody { position: absolute; inset: -3.2cqw; border-radius: 2cqw; transform-style: preserve-3d; background: linear-gradient(180deg, #e3caa0, #c1a06b 60%, #a37f4e); box-shadow: inset 0 2px 0 rgb(255 255 255 / 50%); }
-.pzwall { position: absolute; left: 0; right: 0; top: 100%; height: 20cqw; transform-origin: 50% 0; transform: rotateX(-90deg); border-radius: 0 0 2cqw 2cqw; background: linear-gradient(180deg, #b48f5a, #8a6738); box-shadow: inset 0 4px 8px rgb(0 0 0 / 28%); }
-.pzbase { position: relative; aspect-ratio: 1.7; border-radius: 1.4cqw; overflow: hidden; background: #0d2442; box-shadow: inset 0 10px 24px rgb(0 0 0 / 60%), 0 0 0 4px rgb(80 56 24 / 55%); pointer-events: none; } .pzbase svg { position: absolute; inset: 0; margin: auto; display: block; height: 100%; width: auto; max-width: 100%; }
-.pzlid { position: absolute; inset: -.6cqw; translate: 0 0 4.2cqw; transform-style: preserve-3d; display: grid; grid-template-columns: 36% 4.6cqw 1fr; gap: 0 2cqw; padding: 3cqw 3.8cqw 3cqw 3cqw; border-radius: 2.4cqw; transform-origin: 50% 0; transition: translate .25s ease-out;
+.pzobj { position: relative; transform-style: preserve-3d; transform: rotateX(18deg); transform-origin: 50% 60%; }
+.pzbody { position: absolute; inset: -3.2cqw; border-radius: 2cqw; transform-style: preserve-3d; background: linear-gradient(180deg, #12695d, #0b4a42 60%, #073a34); box-shadow: inset 0 2px 0 rgb(255 255 255 / 30%); }
+.pzwall { position: absolute; left: 0; right: 0; top: 100%; height: 20cqw; transform-origin: 50% 0; transform: rotateX(-90deg); border-radius: 0 0 2cqw 2cqw; background: linear-gradient(180deg, #0d5a4f, #052a25); box-shadow: inset 0 .5cqw 0 #d6a23a, inset 0 1.2cqw 1.6cqw rgb(0 0 0 / 28%); }
+.pzbase { position: relative; aspect-ratio: 1.6; border-radius: 1.4cqw; overflow: hidden; background: #0d2442; box-shadow: inset 0 10px 24px rgb(0 0 0 / 60%), 0 0 0 4px rgb(3 30 27 / 70%); pointer-events: none; } .pzbase svg { position: absolute; inset: 0; margin: auto; display: block; height: 100%; width: auto; max-width: 100%; }
+.pzlid { position: absolute; inset: -.6cqw; translate: 0 0 4.2cqw; transform-style: preserve-3d; border-radius: 2.4cqw; transform-origin: 50% 0; transition: translate .25s ease-out;
   background: radial-gradient(ellipse 90% 70% at 30% 0%, #23a08d 0%, #0f6d60 48%, #0a4b43 100%);
   box-shadow: 0 2.4cqw 3.4cqw rgb(0 0 0 / 40%), inset 0 2px 0 rgb(255 255 255 / 35%), inset 0 -16px 36px rgb(0 0 0 / 30%); }
 .pzlip { position: absolute; left: 0; right: 0; top: 100%; height: 6cqw; transform-origin: 50% 0; transform: rotateX(-90deg); border-radius: 0 0 2.4cqw 2.4cqw; background: linear-gradient(180deg, #0c5249, #06302b); }
 .pzlid::before { content: ""; position: absolute; inset: 1.1cqw; border: 1.5px solid rgb(246 210 122 / 45%); border-radius: 1.8cqw; pointer-events: none; }
 .pzlid::after { content: ""; position: absolute; inset: 0; border-radius: 2.4cqw; pointer-events: none; background: linear-gradient(118deg, rgb(255 255 255 / 16%) 0%, rgb(255 255 255 / 0%) 36%); }
 .pzbox:hover .pzlid { translate: 0 0 5.6cqw; }
-.pzbox .pzdemowrap { gap: 1.1cqw; } .pzbox .pzcap2 { font-size: 1.42cqw; }
-.pzbox .pztext { gap: .9cqw; } .pzbox .pztext h2 { font-size: 2.5cqw; }
-.pzbox .pzask { font-size: 1.5cqw; } .pzbox .pzwhy { font-size: 1.36cqw; }
-.pzbox .exbox { padding: 1.1cqw 1.6cqw; border-radius: 1.6cqw; font-size: 1.42cqw; }
-.pzbox .pzuse { min-height: 3.6cqw; padding: 0 1.8cqw; font-size: 1.42cqw; }
-.pzbox .pzgo { gap: .9cqw; padding: .9cqw 2cqw; font-size: 1.56cqw; } .pzbox .pzgo i { width: 1cqw; height: 1cqw; }
+.pzbox .pzdemowrap { position: absolute; left: 2.8cqw; top: 12.4cqw; bottom: 2.8cqw; width: 39.5%; padding: 1.4cqw; gap: 1cqw; overflow: hidden; border-radius: 1.6cqw; background: rgb(3 30 27 / 55%); box-shadow: inset 0 .3cqw 1.2cqw rgb(0 0 0 / 45%); } .pzbox .pzcap2 { font-size: 1.4cqw; }
+.pzbox .pztext { position: absolute; left: 45.5%; right: 2.8cqw; top: 12.4cqw; bottom: 2.8cqw; padding: 1.4cqw 1.7cqw; gap: .7cqw; align-content: start; overflow: hidden; border-radius: 1cqw; transform: rotate(.5deg); background: linear-gradient(170deg, #fcf5e1, #f0e2bd); color: #2a2112; box-shadow: 0 .5cqw 1.6cqw rgb(0 0 0 / 45%); } .pzbox .pztext h2 { font-size: 2.1cqw; color: #0b4a42; text-shadow: none; }
+.pzbox .pzask { font-size: 1.46cqw; color: #2a2112; } .pzbox .pzwhy { font-size: 1.3cqw; color: #5c4a28; }
+.pzbox .pztext .exbox { padding: .9cqw 1.3cqw; border-radius: 1.1cqw; font-size: 1.38cqw; color: #1d2b24; background: rgb(11 74 66 / 8%); box-shadow: none; border: 1px dashed rgb(11 74 66 / 35%); }
+.pzbox .pzuse { min-height: 3.2cqw; padding: 0 1.6cqw; font-size: 1.4cqw; color: #0b4a42; background: rgb(11 74 66 / 12%); } .pzbox .pzuse:hover { background: rgb(11 74 66 / 20%); }
+.pzbox .pzgo { gap: .8cqw; padding: .8cqw 1.8cqw; font-size: 1.54cqw; } .pzbox .pzgo i { width: .9cqw; height: .9cqw; }
 .pzdemowrap { display: grid; align-content: center; gap: 10px; } .pzdemo { width: 100%; height: auto; stroke: none; overflow: visible; }
 .pzcap2 { margin: 0; font-size: 12.5px; line-height: 1.4; color: #d5e6f8; text-align: center; }
 .pztext { min-width: 0; display: grid; align-content: center; gap: 8px; } .pztext h2 { margin: 0; font-size: 1.4rem; font-weight: 600; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 35%); }
@@ -327,13 +327,16 @@
 .pzgo i { width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
 @keyframes pzgo { 50% { transform: translateX(5px); box-shadow: 0 0 38px rgb(255 210 122 / 80%); } }
 .pzintro { margin: 10px 0; padding: 14px 18px; border-radius: 18px; display: grid; gap: 8px; background: rgb(255 255 255 / 6%); }
-.pzrib { position: relative; margin: -3cqw 0; pointer-events: none; } .bd .pzrib .rb, .bd .pzrib .bow, .bd .pzdemo, .bd .pzdemo text { stroke: none; }
-.pzrib .rb { position: absolute; left: 50%; top: 0; width: 5.2cqw; height: 100%; transform: translateX(-50%); filter: drop-shadow(3px 0 5px rgb(0 0 0 / 35%)); } .pzrib .rb.a { clip-path: inset(0 -12px 50% -12px); } .pzrib .rb.b { clip-path: inset(50% -12px 0 -12px); }
-.pzrib .bow { position: absolute; left: 50%; top: -5cqw; width: 17cqw; height: auto; transform: translateX(-50%); filter: drop-shadow(0 8px 7px rgb(0 0 0 / 45%)); }
-.pzsc { position: absolute; left: calc(50% - 7cqw); top: calc(50% - 1.4cqw); width: 5.4cqw; height: 3.3cqw; opacity: 0; stroke: #fff; fill: none; stroke-width: 2; filter: drop-shadow(0 0 6px rgb(255 255 255 / 70%)); }
+.pzrib { position: absolute; inset: 0; pointer-events: none; } .bd .pzrib .rb, .bd .pzlid > .bow, .bd .pzdemo, .bd .pzdemo text { stroke: none; }
+.pzrib .rb { position: absolute; left: 50%; top: 0; width: 5.2cqw; height: 100%; transform: translateX(-50%); filter: drop-shadow(3px 0 5px rgb(0 0 0 / 35%)); } .pzrib .rb.a { clip-path: inset(0 -12px calc(100% - 6.5cqw) -12px); } .pzrib .rb.b { clip-path: inset(6.5cqw -12px 0 -12px); }
+.pzrib .rh { position: absolute; top: 4.2cqw; height: 4.6cqw; background: linear-gradient(180deg, #9a6a14, #e9bb55 22%, #fff0b8 44%, #e2ad45 64%, #8b5e10); box-shadow: 0 .4cqw .9cqw rgb(0 0 0 / 40%); } .pzrib .rh.l { left: 0; right: 50%; } .pzrib .rh.r { left: 50%; right: 0; }
+.pzlid > .bow { position: absolute; left: 50%; top: .2cqw; width: 17cqw; height: auto; transform: translateX(-50%); filter: drop-shadow(0 8px 7px rgb(0 0 0 / 45%)); pointer-events: none; }
+.pzsc { position: absolute; left: calc(50% - 8cqw); top: 4.9cqw; width: 5.4cqw; height: 3.3cqw; opacity: 0; stroke: #fff; fill: none; stroke-width: 2; filter: drop-shadow(0 0 6px rgb(255 255 255 / 70%)); pointer-events: none; }
 .pzbox.cut { cursor: default; pointer-events: none; }
 .pzbox.cut .pzsc { animation: pzsc .8s ease-in-out forwards; } @keyframes pzsc { 0% { opacity: 0; transform: translateX(-30px); } 15% { opacity: 1; } 35% { transform: translateX(0) scaleY(.5); } 50% { transform: translateX(22px) scaleY(1); } 65% { transform: translateX(44px) scaleY(.5); } 100% { opacity: 0; transform: translateX(78px); } }
-.pzbox.cut .pzrib .rb.a { animation: pzra .8s .75s ease-in forwards; } .pzbox.cut .pzrib .rb.b { animation: pzrb .8s .75s ease-in forwards; } .pzbox.cut .pzrib .bow { animation: pzbow .8s .75s ease-in forwards; }
+.pzbox.cut .pzrib .rb.a { animation: pzra .8s .75s ease-in forwards; } .pzbox.cut .pzrib .rb.b { animation: pzrb .8s .75s ease-in forwards; } .pzbox.cut .pzlid > .bow { animation: pzbow .8s .75s ease-in forwards; }
+.pzbox.cut .pzrib .rh.l { animation: pzhl .8s .75s ease-in forwards; } .pzbox.cut .pzrib .rh.r { animation: pzhr .8s .75s ease-in forwards; }
+@keyframes pzhl { to { transform: translateX(-110%) rotate(-5deg); opacity: 0; } } @keyframes pzhr { to { transform: translateX(110%) rotate(5deg); opacity: 0; } }
 @keyframes pzra { to { transform: translate(-50%, -58%) rotate(-9deg); opacity: 0; } } @keyframes pzrb { to { transform: translate(-50%, 58%) rotate(8deg); opacity: 0; } } @keyframes pzbow { to { transform: translate(-90%, 230px) rotate(-40deg) scale(.6); opacity: 0; } }
 .pzbox.cut .pzlid { animation: pzopen 1s 1.45s cubic-bezier(.5, 0, .3, 1) forwards; } @keyframes pzopen { to { transform: rotateX(-108deg) translateY(-12px); opacity: 0; } }
 .pzbox.nudge .pzlid { animation: pznudge .7s ease; } @keyframes pznudge { 25% { transform: translateY(-9px) rotate(-.6deg); } 55% { transform: translateY(3px) rotate(.4deg); } }
@@ -344,7 +347,7 @@
 .pzdemo .dr { fill: none; stroke: #fff; stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pzdring 8s ease-out infinite; animation-delay: calc(var(--i) * .75s); }
 @keyframes pzdemo { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(1.35); } 6% { opacity: 1; } 22% { transform: translate(-2px, -8px) scale(1.08); } 26% { transform: none; } 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: none; } }
 @keyframes pzdring { 0%, 24% { opacity: 0; transform: scale(.5); } 26% { opacity: .9; } 40%, 100% { opacity: 0; transform: scale(4); } }
-@media (max-width: 760px) { .pzlid { grid-template-columns: 1fr; overflow: auto; } .pzrib { display: none; } }
+@media (max-width: 760px) { .pzrib { display: none; } }
 .pzsvg .pc:focus-visible .pcp { stroke: #fff; stroke-width: 3; } .pzsvg .pc.dim { opacity: .28; }
 .pzsvg .seam { fill: none; stroke: rgb(8 22 40 / 55%); stroke-width: 1.4; pointer-events: none; } .pzsvg .seam.joined { stroke: rgb(8 22 40 / 12%); }
 .pzsvg .bord { fill: none; stroke: rgb(226 240 255 / 50%); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
