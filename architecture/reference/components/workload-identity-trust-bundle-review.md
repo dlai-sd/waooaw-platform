@@ -27,15 +27,17 @@ The `wid-trust-bundle` is the staff directory and rule book every service reads.
 
 Findings:
 - Repository rule (WC-172 B10): keep 4 KiB free. Real Demo already has less than that (2,543 bytes free); the 4 KiB test uses the 4-service fixture, which is why it passed on `main`. The rule is already breached in the real environment, and this review treats that as the underlying issue.
-- With the WC-220 grants the real bundle would be about 23,740 bytes, leaving about 1,860 free. The deployment would still pass.
-- Each renewal added about 0.9 KB in the test (six renewals in 48 hours added about 5.5 KB), for 4 or for 5 services. What accumulates, and for how long, was not traced; the retention window should be checked against the issuer settings, because the real steady-state size depends on it.
-- WC-220 adds ten grants, about 0.7 to 1.1 KB. Adding a sixth service would add about 1.5 KB. Either one more service or roughly 25 more grants takes the estimate to the cap.
+- With the WC-220 grants the real bundle would be about 23,900 bytes. The deployment would still pass.
+- **Measured from the real value (23,057 bytes, 2026-12-18):** route grants 9,295 bytes (109 grants in 8 caller-target pairs; `business-platform` to `billing-engine` alone is 56 grants, 4,525 bytes). Service data 10,583 bytes, of which the delegation certificates are about 8,330: only the three signing services (`ai-runtime`, `business-platform`, `professional-runtime`) hold them, three each at about 930 bytes. The authority certificates are written twice: `root_pem` (662) plus `intermediate_pem` (674) are repeated in `ca_bundle_pem` (1,334), so about 1.3 KB is duplicate text.
+- **Growth is bounded, not unbounded.** Each signing service holds three overlapping certificates (valid from 2026-12-17 17:59 to 2026-12-19 10:29, none expired), so renewals replace certificates and do not pile up. This corrects the fixture's "grows per renewal" reading: the test shows the steady state, not endless growth. Real growth comes from new grants (about 85 bytes each) and new services (about 0.4 KB for a service that does not sign, about 3.2 KB for one that does).
+- **The Demo bundle holds only 109 of the 143 registry grants.** The 22 adapter grants and the 2 constitutional-engine grants are not in it, because those services are not issued in Demo. They therefore cost Demo nothing. All ten WC-220 grants are between issued services, so they do count.
+- With the ten WC-220 grants the real bundle would be about 23,900 bytes (10 grants at about 85 bytes each is about 850), leaving about 1,700 free. About 20 more grants, or one more signing service, reaches the cap.
 
 ## 3. Why this matters for deployment
 
 The deployment workflow (`.github/workflows/deploy.yaml`, named Environment Deployment) has a step "Issue workload credentials and prove Business Platform uses them". It runs `scripts/goal006_wid_gate.py`, which runs the issuer. The issuer raises an error and publishes nothing if the bundle is over 25 KiB (`workload_identity_issuance.py`, the two `MAX_SECRET_BYTES` checks). A bundle that is too big would fail the deployment at that step.
 
-The estimate says this branch would still fit in Demo, with about 1.9 KB to spare. That is too thin to rely on.
+The real bundle would still fit with this branch, with about 1.7 KB to spare. That is too thin to rely on.
 
 ## 4. How it differs from the industry standard
 
@@ -54,12 +56,12 @@ This is a design consequence, not a mistake in one change. The structure is soun
 |---|---|---|---|---|
 | **A. Compact the grant format** | A shared route prefix in the grouped form. The five readers of the format change: Python in billing-engine, ai-runtime, agent-adapters, professional-runtime, and C# `InferenceWorkloadValidator`. | Medium. Security-sensitive parsers in two languages. | About 1.8 KB | A stopgap only. |
 | **B. Move the rules out of the shared secret** | One small policy secret per target service (`wid-policy-<service>`), holding only the grants that target it. The shared bundle keeps authority keys, and certificates only if they are still needed. Each service loads its own policy. | Larger: issuer, five readers, the manifest signature, and the tests. Needs an ADR-046 amendment. | Takes the grant list (about 9 KB) out of the shared secret and removes its growth. | **Recommended target.** |
-| **C. Trim what accumulates** | Find what grows by about 0.9 KB per renewal and shorten its retention, or drop expired items sooner. | Small if safe, but it changes rotation behaviour. To be verified against ADR-046. | Up to about 5 KB, depending on the window | Worth checking first, alongside B. |
+| **C. Smaller steady-state parts** | (1) Keep two delegation certificates per signing service instead of three (about 2.8 KB), if the rotation overlap allows it. (2) Write the authority certificates once instead of twice (about 1.3 KB); the readers in all five services use both forms today, so they change too. | (1) Small to medium and changes rotation behaviour, to be verified against ADR-046. (2) Medium: format change across the readers. | Up to about 4 KB combined | Worth checking first, alongside B. |
 | **D. Relax or ignore the 4 KiB rule** | Change the test threshold. | One line, but it removes a safeguard and the cap stays on the deploy path. | None | Not recommended. |
 
 ## 6. What is not junk
 
-The trading-adapter grants (11) and digital-marketing adapter grants (11) look unused in Demo, but they are not junk. A contract test (`tests/contract/test_agent_runtime_adapter_contract.py::test_openapi_operations_have_exact_pr_only_route_grants`) requires exactly these grants. The adapter qualification script uses them as well. Removing them is a contract change, so this review leaves them alone.
+The trading-adapter grants (11) and digital-marketing adapter grants (11) are not junk. A contract test (`tests/contract/test_agent_runtime_adapter_contract.py::test_openapi_operations_have_exact_pr_only_route_grants`) requires exactly these grants. The adapter qualification script uses them as well. They are not in the real Demo bundle (see section 2), so they cost Demo nothing today. Removing them is a contract change, so this review leaves them alone.
 
 The 29 grant names that appear in no code are mostly names that live only in API spec files. The routes themselves are in the code. No grant was proven unused.
 
@@ -67,11 +69,11 @@ The 29 grant names that appear in no code are mostly names that live only in API
 
 - **Founder:** which direction (B recommended, C first), and whether a Demo deployment of the WC-220 branch waits for this.
 - **Enterprise Architect:** record the ADR-046 amendment for the chosen option. This review is an input to that, not a substitute.
-- **Not decided here:** what accumulates per renewal and its retention window; it needs the issuer settings.
+- **Not decided here:** whether the rotation overlap can safely drop from three delegation certificates to two; it needs the issuer settings and ADR-046.
 
 ## 8. Verification limits
 
-- The real Demo size is a single reading (23,057 bytes). Its history was not read; the Key Vault version list shows 25 versions since 2026-11-24, issued irregularly, so the growth rate over time is not established.
-- The WC-220 figure (about 23,740) is the fixture's difference added to the real value, not a measurement.
-- Sizes in the tables use the repository fixture, not production certificates.
+- The real Demo size and structure come from one reading (23,057 bytes, 2026-12-18), pasted by the Founder and analysed in Docker; the value itself is not stored in the repository. The Key Vault version list shows 25 versions since 2026-11-24, so the size over time was not read.
+- The WC-220 figure (about 23,900) is the real size plus ten grants at about 85 bytes each, not a measurement.
+- The fixture tables in section 2 use the repository test setup and are kept for comparison.
 - Whether the shared bundle's certificates are all needed by readers other than the per-service secrets was not traced.
