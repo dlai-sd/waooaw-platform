@@ -339,9 +339,35 @@ function viewPuzzle(tg) {
   if (pzDom && read) h += `<section class="panel dom"><p class="hint">Domain knowledge, not claims. It shapes what I ask and what I never say, and each line shows its source.</p><ul>${DOMAIN.map((d) => `<li><button type="button" class="pt dk" data-point="dk-${d[0].length}" data-label="${esc(d[0])}"><span>${esc(d[0])}</span><small>${esc(d[1])}</small></button></li>`).join('')}</ul></section>`;
   return h;
 }
+const pzIntro = () => `<p class="pzask">To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar clinic, so we can see how much helps:</p><div class="exbox">${esc(EXAMPLE)}</div><p class="pzwhy">It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a clinic we admire. Share what we have and skip the rest. I will look for the rest on public pages.</p><button type="button" class="pzuse">Use the example as a starting point</button>`;
+// A small loop that shows how the puzzle works: facts fly in and fit, one by one.
+function pzDemo() {
+  const W = 98, H = 84, P = 18, S = [['Name', 'Smile Care Dental', '#6aa9ff', 0, 0], ['Where we are', 'Baner, Pune', '#6aa9ff', 1, 0], ['Our patients', 'Families nearby', '#a98bff', 2, 0], ['Instagram', '@smilecare.baner', '#4fd1c5', 0, 1], ['Google page', '4.6★ · 62 reviews', '#4fd1c5', 1, 1], ['Website', 'smilecare.in', '#4fd1c5', 2, 1]];
+  const at = {}; S.forEach((p, i) => { at[p[3] + ',' + p[4]] = i; });
+  const U = (c, r) => at[c + ',' + r], X = (c) => P + c * W, Y = (r) => P + r * H;
+  const eh = (c, r, a, b) => pzEdge(X(c), Y(r), X(c + 1), Y(r), `dh${c},${r}`, a === undefined || b === undefined), ev = (c, r, a, b) => pzEdge(X(c), Y(r), X(c), Y(r + 1), `dv${c},${r}`, a === undefined || b === undefined);
+  let s = '';
+  S.forEach(([l, v, hue, c, r], i) => {
+    const d = `M${X(c)} ${Y(r)} ${pzD(eh(c, r, U(c, r - 1), i))} ${pzD(ev(c + 1, r, i, U(c + 1, r)))} ${pzD(pzRev(eh(c, r + 1, i, U(c, r + 1))))} ${pzD(pzRev(ev(c, r, U(c - 1, r), i)))} Z`;
+    const fx = [-260, 0, 260, -260, 0, 260][i], fy = [-120, -170, -120, 150, 170, 150][i], cx = X(c) + W / 2, cy = Y(r) + H / 2;
+    s += `<g class="dp" style="--i:${i};--fx:${fx}px;--fy:${fy}px;--fr:${(i % 2 ? 1 : -1) * (14 + i * 3)}deg"><path d="${d}" style="--h:${hue}"/><text class="dl" x="${cx}" y="${cy - 3}">${l}</text><text class="dv" x="${cx}" y="${cy + 13}">${v}</text><circle class="dr" cx="${cx}" cy="${cy}" r="10"/></g>`;
+  });
+  return `<svg class="pzdemo" viewBox="0 0 ${P * 2 + 3 * W} ${P * 2 + 2 * H}" aria-hidden="true">${s}</svg>`;
+}
+// The box: the puzzle waits underneath, the lid carries the invitation, and a ribbon is cut when the first note arrives.
+function pzCover() {
+  return `<div class="pzbox" role="button" tabindex="0" aria-label="Our puzzle box. Select it to write a short note about our business">
+    <div class="pzbase">${pzSvg()}</div>
+    <div class="pzlid">
+      <div class="pzdemowrap">${pzDemo()}<p class="pzcap2">This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture.</p></div>
+      <div class="pzrib" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="bow"><i></i><i></i><b></b></span><svg class="pzsc" viewBox="0 0 40 24"><circle cx="8" cy="6" r="4"/><circle cx="8" cy="18" r="4"/><path d="M11 8l26 12M11 16L37 4"/></svg></div>
+      <div class="pztext"><h2>Our business, piece by piece</h2>${pzIntro()}<span class="pzgo">Click the box to begin<i></i></span></div>
+    </div></div>`;
+}
 function viewInduction() {
   const tg = `<div class="pzmode" role="group" aria-label="How we see our business"><button type="button" data-mode="puzzle" class="${indMode === 'puzzle' ? 'on' : ''}" aria-pressed="${indMode === 'puzzle'}">Puzzle</button><button type="button" data-mode="list" class="${indMode === 'list' ? 'on' : ''}" aria-pressed="${indMode === 'list'}">List</button></div>`;
-  return indMode === 'list' ? tg + viewInductionList() : viewPuzzle(tg);
+  if (indMode === 'list') return tg + (noteSent ? '' : `<section class="pzintro">${pzIntro()}</section>`) + viewInductionList();
+  return noteSent ? viewPuzzle(tg) : tg + pzCover();
 }
 const PZ_BRAIN = '<div class="pzbrain" role="status" aria-label="I am thinking"><i class="pzscan"></i><div class="pzbr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/></svg><b></b><b></b><b></b></div><span class="pzthink">Thinking about what this tells me…</span></div>';
 // What else a given fact lets me find: first its linked facts, then anything still empty that the public pages hold.
@@ -387,6 +413,10 @@ function pzAnswer(body, id) {
   if (raise) setTimeout(start, 650); else start();
 }
 function bindPuzzle() {
+  const bx = document.querySelector('.pzbox');
+  if (bx) { const go = () => { bx.classList.remove('nudge'); void bx.offsetWidth; bx.classList.add('nudge'); const f = document.querySelector('.fld'); f.classList.remove('attn'); void f.offsetWidth; f.classList.add('attn'); $('dr').focus(); };
+    bx.onclick = (e) => { if (!e.target.closest('.pzuse')) go(); }; bx.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
+  document.querySelectorAll('.pzuse').forEach((u) => { u.onclick = (e) => { e.stopPropagation(); const dr = $('dr'); dr.value = EXAMPLE; autosize(); dr.focus(); }; });
   document.querySelectorAll('.pzmode button').forEach((x) => { x.onclick = () => { indMode = x.dataset.mode; renderAll(); }; });
   document.querySelectorAll('.pzkey button').forEach((x) => { x.onclick = () => { if (x.dataset.k === 'dom') pzDom = !pzDom; else pzFocus = pzFocus === x.dataset.k ? null : x.dataset.k; renderAll(); }; });
   document.querySelectorAll('.pc').forEach((g) => { g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPoint(g); } }; });
@@ -504,8 +534,11 @@ function act(a, text) {
 function pulseDimsAll() { DIMS.forEach((d) => pulseDim(d.id)); }
 
 /* ---- Sending ---- */
-function startReading(text) {
-  addMe(text); noteSent = true; note = parse(text); note.__raw = text; $('dr').value = ''; autosize(); cats = makeCats(note, false);
+function startReading(text, cut) {
+  const box = document.querySelector('.pzbox');
+  if (!cut && box && box.classList.contains('cut')) return;
+  if (!cut && box && !document.documentElement.classList.contains('no-motion')) { addMe(text); $('dr').value = ''; autosize(); box.classList.add('cut'); setTimeout(() => startReading(text, true), 2500); return; }
+  if (!cut) addMe(text); noteSent = true; note = parse(text); note.__raw = text; $('dr').value = ''; autosize(); cats = makeCats(note, false);
   const SHORT = { name: 'our name', where: 'our location', who: 'our customers', social: 'our social accounts', google: 'our Google page', site: 'our website', wa: 'our WhatsApp number', rival: 'a clinic we admire' };
   const got = POINTERS.filter((x) => note[x.k]).map((x) => SHORT[x.k]), miss = POINTERS.filter((x) => !note[x.k]).map((x) => SHORT[x.k]);
   renderAll(); $('dr').placeholder = 'Tell me what to look at, or ask me why'; $('dr').rows = 1; setCtx('reading our public pages'); startReadTicks();
@@ -561,7 +594,7 @@ function setScenario(s) {
   $('dr').rows = s === 'S' ? 3 : 1; $('dr').placeholder = s === 'S' ? 'Tell me about our business, in our own words…' : 'Tell me what to look at, or ask me why';
   renderAll();
   if (s === 'S') { addAgent('Hello Dr Mehta! I am so excited to start this with you, and thank you for giving me the chance. I am confident that in our next 14 days I can show where we stand online and what would help us most. I will always say honestly where I am still learning, and I will never post, spend or act on our accounts during the trial.');
-    addAgent(`To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar clinic, so we can see how much helps:<div class="exbox">${esc(EXAMPLE)}</div><span class="why">It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a clinic we admire. Share what we have and skip the rest. I will look for the rest on public pages.</span>`, [['Use the example as a starting point', 'useex']]); setCtx('our first hello'); }
+    addAgent('To begin, click the box on the left, or just write to me below in a few lines. Voice is fine too, in Marathi, Hindi or English.'); setCtx('our first hello'); }
   else if (s === 'I') { addAgent(`Thank you, Dr Mehta. I read our public pages, checked what we told you against them, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`); askNext(); }
   else if (s === 'IR') { addAgent('All 5 basics are confirmed, and what we told each other has been checked.'); askApproval(); }
   else if (s === 'G') { addAgent('Our induction is approved. Thank you!'); goalAsk(); }

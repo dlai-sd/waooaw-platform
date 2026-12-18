@@ -308,6 +308,44 @@
 .pzcard { position: fixed; left: 0; top: 0; z-index: 90; display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 16px; pointer-events: none; color: #fff; background: linear-gradient(150deg, #3f7fd0, #1d4a86); box-shadow: 0 18px 40px rgb(0 0 0 / 45%), 0 0 30px rgb(121 183 255 / 55%), inset 0 1px 0 rgb(255 255 255 / 40%); }
 .pzcard b { font: 700 1.9rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ffe2a8; text-shadow: 0 0 14px rgb(255 210 122 / 70%); }
 .pzcard span { display: grid; gap: 2px; font-size: 13px; font-weight: 600; line-height: 1.25; } .pzcard small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
+/* The puzzle box: lid, ribbon and a loop that shows how the pieces fit */
+.pzbox { position: relative; max-width: 880px; margin: 14px auto 4px; perspective: 1500px; cursor: pointer; outline: none; }
+.pzbox:focus-visible .pzlid { box-shadow: 0 0 0 3px #fff, 0 30px 50px rgb(0 0 0 / 45%); }
+.pzbase { border-radius: 20px; overflow: hidden; background: #0d2442; box-shadow: 0 26px 46px rgb(0 0 0 / 40%); pointer-events: none; } .pzbase svg { display: block; width: 100%; height: auto; }
+.pzlid { position: absolute; inset: -6px -8px 10px; display: grid; grid-template-columns: 36% 40px 1fr; gap: 0 18px; padding: 26px 34px 26px 26px; border-radius: 22px; overflow: hidden; transform-origin: 50% 0; transition: transform .25s ease-out;
+  background: radial-gradient(ellipse 90% 70% at 30% 0%, #3a74b8 0%, #234f86 45%, #163a67 100%);
+  box-shadow: 0 34px 56px rgb(0 0 0 / 50%), 0 0 70px rgb(121 183 255 / 30%), inset 0 2px 0 rgb(255 255 255 / 28%), inset 0 -14px 36px rgb(0 0 0 / 28%); }
+.pzbox:hover .pzlid { transform: translateY(-5px); }
+.pzdemowrap { display: grid; align-content: center; gap: 10px; } .pzdemo { width: 100%; height: auto; stroke: none; overflow: visible; }
+.pzcap2 { margin: 0; font-size: 12.5px; line-height: 1.4; color: #d5e6f8; text-align: center; }
+.pztext { min-width: 0; display: grid; align-content: center; gap: 8px; } .pztext h2 { margin: 0; font-size: 1.4rem; font-weight: 600; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 35%); }
+.pzask, .pzwhy { margin: 0; font-size: 13px; line-height: 1.45; color: #e3effb; } .pzwhy { font-size: 12px; color: #b9cfe6; }
+.pzbox .exbox, .pzintro .exbox { padding: 10px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.45; color: #fff; background: rgb(8 24 46 / 45%); box-shadow: inset 0 1px 6px rgb(0 0 0 / 30%); }
+.pzuse { justify-self: start; min-height: 32px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 12.5px; color: #fff; cursor: pointer; background: rgb(255 255 255 / 16%); } .pzuse:hover { background: rgb(255 255 255 / 26%); }
+.pzgo { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; padding: 8px 18px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: #3a2400; background: linear-gradient(160deg, #ffe7a8, #f2b64f); box-shadow: 0 0 26px rgb(255 210 122 / 55%); animation: pzgo 2s ease-in-out infinite; }
+.pzgo i { width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
+@keyframes pzgo { 50% { transform: translateX(5px); box-shadow: 0 0 38px rgb(255 210 122 / 80%); } }
+.pzintro { margin: 10px 0; padding: 14px 18px; border-radius: 18px; display: grid; gap: 8px; background: rgb(255 255 255 / 6%); }
+.pzrib { position: relative; margin: -26px 0; pointer-events: none; }
+.pzrib .a, .pzrib .b { position: absolute; left: 50%; width: 38px; transform: translateX(-50%); background: linear-gradient(90deg, #b98424, #f6d27a 45%, #c9922f); box-shadow: 0 0 14px rgb(0 0 0 / 30%); } .pzrib .a { top: 0; bottom: 50%; } .pzrib .b { top: 50%; bottom: 0; }
+.pzrib .bow { position: absolute; left: 50%; top: 6px; width: 74px; height: 44px; transform: translateX(-50%); }
+.pzrib .bow i { position: absolute; top: 4px; width: 34px; height: 30px; border-radius: 50% 50% 50% 8%; background: linear-gradient(150deg, #f6d27a, #b98424); box-shadow: 0 4px 10px rgb(0 0 0 / 35%); } .pzrib .bow i:first-child { left: 0; transform: rotate(-24deg); } .pzrib .bow i:nth-child(2) { right: 0; transform: scaleX(-1) rotate(-24deg); }
+.pzrib .bow b { position: absolute; left: 50%; top: 14px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); background: radial-gradient(circle at 35% 30%, #ffe9b0, #b98424); box-shadow: 0 3px 6px rgb(0 0 0 / 40%); }
+.pzsc { position: absolute; left: calc(50% - 64px); top: calc(50% - 12px); width: 48px; height: 29px; opacity: 0; stroke: #fff; fill: none; stroke-width: 2; filter: drop-shadow(0 0 6px rgb(255 255 255 / 70%)); }
+.pzbox.cut { cursor: default; pointer-events: none; }
+.pzbox.cut .pzsc { animation: pzsc .8s ease-in-out forwards; } @keyframes pzsc { 0% { opacity: 0; transform: translateX(-30px); } 15% { opacity: 1; } 35% { transform: translateX(0) scaleY(.5); } 50% { transform: translateX(22px) scaleY(1); } 65% { transform: translateX(44px) scaleY(.5); } 100% { opacity: 0; transform: translateX(78px); } }
+.pzbox.cut .pzrib .a { animation: pzra .7s .75s ease-in forwards; } .pzbox.cut .pzrib .b { animation: pzrb .7s .75s ease-in forwards; } .pzbox.cut .pzrib .bow { animation: pzbow .8s .75s ease-in forwards; }
+@keyframes pzra { to { transform: translate(-50%, -130%) rotate(-9deg); opacity: 0; } } @keyframes pzrb { to { transform: translate(-50%, 130%) rotate(8deg); opacity: 0; } } @keyframes pzbow { to { transform: translate(-90%, 190px) rotate(-40deg) scale(.6); opacity: 0; } }
+.pzbox.cut .pzlid { animation: pzopen 1s 1.45s cubic-bezier(.5, 0, .3, 1) forwards; } @keyframes pzopen { to { transform: rotateX(-108deg) translateY(-12px); opacity: 0; } }
+.pzbox.nudge .pzlid { animation: pznudge .7s ease; } @keyframes pznudge { 25% { transform: translateY(-9px) rotate(-.6deg); } 55% { transform: translateY(3px) rotate(.4deg); } }
+.fld.attn { animation: pzattn 2.2s ease 1; } @keyframes pzattn { 0%, 100% { box-shadow: none; } 35% { box-shadow: 0 0 0 3px #ffd27a, 0 0 30px 6px rgb(255 210 122 / 55%); } }
+.pzdemo .dp { animation: pzdemo 8s ease-in-out infinite; animation-delay: calc(var(--i) * .75s); transform-box: fill-box; transform-origin: center; }
+.pzdemo path { fill: color-mix(in srgb, var(--h) 70%, #12304f); stroke: rgb(8 22 40 / 55%); stroke-width: 1.4; filter: drop-shadow(0 4px 5px rgb(0 0 0 / 40%)); }
+.pzdemo .dl { fill: rgb(255 255 255 / 80%); font: 600 9.5px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; text-anchor: middle; } .pzdemo .dv { fill: #fff; font: 600 10.5px system-ui, sans-serif; text-anchor: middle; }
+.pzdemo .dr { fill: none; stroke: #fff; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pzdring 8s ease-out infinite; animation-delay: calc(var(--i) * .75s); }
+@keyframes pzdemo { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(1.35); } 6% { opacity: 1; } 22% { transform: translate(-2px, -8px) scale(1.08); } 26% { transform: none; } 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: none; } }
+@keyframes pzdring { 0%, 24% { opacity: 0; transform: scale(.5); } 26% { opacity: .9; } 40%, 100% { opacity: 0; transform: scale(4); } }
+@media (max-width: 760px) { .pzlid { grid-template-columns: 1fr; overflow: auto; } .pzrib { display: none; } }
 .pzsvg .pc:focus-visible .pcp { stroke: #fff; stroke-width: 3; } .pzsvg .pc.dim { opacity: .28; }
 .pzsvg .seam { fill: none; stroke: rgb(8 22 40 / 55%); stroke-width: 1.4; pointer-events: none; } .pzsvg .seam.joined { stroke: rgb(8 22 40 / 12%); }
 .pzsvg .bord { fill: none; stroke: rgb(226 240 255 / 50%); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
