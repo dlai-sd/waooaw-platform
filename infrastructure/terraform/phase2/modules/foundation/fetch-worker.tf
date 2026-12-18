@@ -1,14 +1,23 @@
 # Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.1 and §4.2 item 2.1 (own environment, VNet, subnet and NSG for the fetch worker)
-# Implements: work-contracts/WC-212-skill-engine.md WC212-R111 (partial: network isolation only; the app and the private endpoint are not built, see below)
-# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.2 item 2.2 (the worker app is declared in the workload module, modules/workload/fetch-worker.tf; WC220-R067)
+# Implements: work-contracts/WC-212-skill-engine.md WC212-R111 (network isolation, and the private endpoint that reaches it)
+# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.2 item 2.2 (the worker app is declared in the workload module, modules/workload/fetch-worker.tf; WC220-R067, amendment A4)
 # Constitutional basis: C-041, C-062, C-063
 #
 # The fetch worker runs in its own virtual network, subnet, network security group and Container Apps environment, so that an
 # egress policy can be applied to it and nothing else (the shared subnet allows outbound Internet and cannot be restricted).
 # The switch defaults to off and is validated to allow demo only until the Founder authorises the spend and the Security
 # Architect and Enterprise Architect decide how the platform authenticates to the worker (R111 stop condition). The worker app, its
-# identity and the caller key are declared in the workload module (off by default). Not built here: the private endpoint into the platform
-# network, whose provider support is unverified. No peering and no private DNS link is created, which is deliberate.
+# identity and the caller key are declared in the workload module (off by default).
+#
+# Network path (ADR-047 pattern: a private endpoint and a private DNS zone linked to the platform virtual network; there is no peering anywhere
+# and none is added). Microsoft Learn (Container Apps, "Use a private endpoint with an Azure Container Apps environment") supports a private endpoint
+# only on a workload-profiles environment (this one declares the Consumption profile; the subnet is a /27, the minimum), with public network access
+# Disabled on the environment, group id managedEnvironments, the private DNS zone privatelink.<region>.azurecontainerapps.io linked to the
+# consuming network, and one A record named by the first label of the environment's default domain. An app's address is then <app>.<default domain>
+# (a public-DNS alias of <label>.privatelink.<region>.azurecontainerapps.io); public network access being Disabled, only the private endpoint reaches it.
+# The pinned azurerm 4.14.0 has no public_network_access argument on azurerm_container_app_environment, so it is set through azapi (already pinned in
+# this root), after the environment and before the private endpoint. Everything is counted on dma_fetch_worker_enabled, so a plan with the default
+# changes nothing. The Learn procedure is the only evidence for this path: the first apply must prove it (see the proofs listed in the PR).
 
 variable "dma_fetch_worker_enabled" {
   type        = bool
@@ -97,6 +106,10 @@ resource "azurerm_network_security_group" "fetch" {
     }
   }
 
+  # Inbound is only the platform private-endpoint subnet (where pe-<name>-fetch sits) and the load balancer probes; the outbound denies stay as
+  # they were (replies are stateful, so a request that arrives through the private endpoint is answered without an outbound allow). Whether the
+  # Container Apps environment sees the private endpoint's own subnet address or a service-side address is unverified: the first apply must show a
+  # signed request reaching the worker, and if it does not, this rule's source is the first thing to read.
   security_rule {
     name                       = "allow-platform-private-endpoint-in"
     priority                   = 100
@@ -144,13 +157,18 @@ resource "azurerm_subnet_network_security_group_association" "fetch" {
 resource "azurerm_container_app_environment" "fetch" {
   count = var.dma_fetch_worker_enabled ? 1 : 0
 
-  name                           = "cae-${local.name}-fetch"
-  location                       = azurerm_resource_group.environment.location
-  resource_group_name            = azurerm_resource_group.environment.name
-  infrastructure_subnet_id       = azurerm_subnet.fetch[0].id
-  internal_load_balancer_enabled = true
-  log_analytics_workspace_id     = azurerm_log_analytics_workspace.environment.id
-  tags                           = local.tags
+  name                       = "cae-${local.name}-fetch"
+  location                   = azurerm_resource_group.environment.location
+  resource_group_name        = azurerm_resource_group.environment.name
+  infrastructure_subnet_id   = azurerm_subnet.fetch[0].id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.environment.id
+  tags                       = local.tags
+
+  # A private endpoint is supported only on a workload-profiles environment; the worker app already names this profile.
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 
   depends_on = [azurerm_subnet_network_security_group_association.fetch]
 
@@ -159,11 +177,73 @@ resource "azurerm_container_app_environment" "fetch" {
   }
 }
 
+# Required before a private endpoint can be created on the environment. Set through azapi because the pinned azurerm has no argument for it.
+resource "azapi_update_resource" "fetch_public_network_access" {
+  count = var.dma_fetch_worker_enabled ? 1 : 0
+
+  type        = "Microsoft.App/managedEnvironments@2024-10-02-preview"
+  resource_id = azurerm_container_app_environment.fetch[0].id
+  body = {
+    properties = {
+      publicNetworkAccess = "Disabled"
+    }
+  }
+}
+
+resource "azurerm_private_endpoint" "fetch" {
+  count = var.dma_fetch_worker_enabled ? 1 : 0
+
+  name                = "pe-${local.name}-fetch"
+  location            = azurerm_resource_group.environment.location
+  resource_group_name = azurerm_resource_group.environment.name
+  subnet_id           = azurerm_subnet.private_endpoints.id
+  tags                = local.tags
+
+  private_service_connection {
+    name                           = "psc-${local.name}-fetch"
+    private_connection_resource_id = azurerm_container_app_environment.fetch[0].id
+    subresource_names              = ["managedEnvironments"]
+    is_manual_connection           = false
+  }
+
+  depends_on = [azapi_update_resource.fetch_public_network_access]
+}
+
+resource "azurerm_private_dns_zone" "fetch" {
+  count = var.dma_fetch_worker_enabled ? 1 : 0
+
+  name                = "privatelink.${azurerm_resource_group.environment.location}.azurecontainerapps.io"
+  resource_group_name = azurerm_resource_group.environment.name
+  tags                = local.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "fetch" {
+  count = var.dma_fetch_worker_enabled ? 1 : 0
+
+  name                  = "link-${local.name}-fetch"
+  resource_group_name   = azurerm_resource_group.environment.name
+  private_dns_zone_name = azurerm_private_dns_zone.fetch[0].name
+  virtual_network_id    = azurerm_virtual_network.environment.id
+  tags                  = local.tags
+}
+
+# The record is named by the first label of the environment's default domain, as in the Learn procedure; the app's own name is a public-DNS alias to it.
+resource "azurerm_private_dns_a_record" "fetch" {
+  count = var.dma_fetch_worker_enabled ? 1 : 0
+
+  name                = split(".", azurerm_container_app_environment.fetch[0].default_domain)[0]
+  zone_name           = azurerm_private_dns_zone.fetch[0].name
+  resource_group_name = azurerm_resource_group.environment.name
+  ttl                 = 300
+  records             = [azurerm_private_endpoint.fetch[0].private_service_connection[0].private_ip_address]
+}
+
 output "fetch_environment_id" {
   value = var.dma_fetch_worker_enabled ? azurerm_container_app_environment.fetch[0].id : null
 }
 
-# The internal address of an app in the fetch environment is <app>.internal.<this domain>; the workload module builds the worker address from it.
+# An app in the fetch environment is addressed as <app>.<this domain>; the workload module builds the worker address from it. It resolves to the
+# private endpoint only from the platform virtual network (the linked private DNS zone above).
 output "fetch_environment_default_domain" {
   value = var.dma_fetch_worker_enabled ? azurerm_container_app_environment.fetch[0].default_domain : null
 }

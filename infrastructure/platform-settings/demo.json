@@ -9,7 +9,15 @@
     "employment_protocol_enabled": true,
     "employment_protocol_rollback_epoch": 0,
     "web_conversation_enabled": true,
+    "payment_confirmation_mode": "SIMULATED",
+    "trial_planner_enabled": false,
+    "trial_observation_enabled": false,
+    "trial_spend_enabled": false,
+    "trial_model_pass_enabled": false,
     "graph_api_version": "v27.0"
+  },
+  "safe_fetch_worker": {
+    "enabled": false
   },
   "platform_access": {
     "founders": [

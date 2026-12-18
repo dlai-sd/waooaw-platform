@@ -232,16 +232,16 @@ def merge_environment_settings(configuration: Mapping[str, Any], settings: Any) 
     The same release images are promoted Demo -> UAT -> Prod, so these values are data per environment, never code.
     A value present in the blob wins, key by key, so an operator can still override without a pull request.
     """
-    if not isinstance(settings, Mapping) or set(settings) - {"feature_settings", "platform_access"}:
-        raise ValueError("environment settings may only define feature_settings and platform_access")
+    if not isinstance(settings, Mapping) or set(settings) - {"feature_settings", "platform_access", "safe_fetch_worker"}:
+        raise ValueError("environment settings may only define feature_settings, platform_access and safe_fetch_worker")
     merged = dict(configuration)
-    for name in ("feature_settings", "platform_access"):
+    for name in ("feature_settings", "platform_access", "safe_fetch_worker"):
         base, override = settings.get(name), configuration.get(name)
         if base is None:
             continue
         if override is None:
             merged[name] = base
-        elif name == "feature_settings" and isinstance(base, Mapping) and isinstance(override, Mapping):
+        elif name != "platform_access" and isinstance(base, Mapping) and isinstance(override, Mapping):
             merged[name] = {**base, **override}
     return merged
 

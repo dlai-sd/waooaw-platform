@@ -62,6 +62,11 @@ on:
         default: start
         type: choice
         options: [start, activation]
+      provision_safe_fetch_caller_key:
+        description: "Demo apply only: create the DMA safe-fetch caller key pair if its Key Vault secret is absent; only the public key is published (step summary and evidence artifact). Leave off otherwise."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -87,6 +92,7 @@ jobs:
       reset_demo_database: ${{ steps.dispatch.outputs.reset_demo_database }}
       database_path: ${{ steps.dispatch.outputs.database_path }}
       resume_from: ${{ steps.dispatch.outputs.resume_from }}
+      provision_safe_fetch_caller_key: ${{ steps.dispatch.outputs.provision_safe_fetch_caller_key }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -100,6 +106,7 @@ jobs:
           RESET_DEMO_DATABASE: ${{ inputs.reset_demo_database && 'true' || 'false' }}
           DATABASE_PATH: ${{ inputs.database_path || 'auto' }}
           RESUME_FROM: ${{ inputs.resume_from || 'start' }}
+          PROVISION_SAFE_FETCH_CALLER_KEY: ${{ inputs.provision_safe_fetch_caller_key && 'true' || 'false' }}
         run: |
           normalized=$(python3 scripts/goal006_dispatch_inputs.py \
             --environment "$TARGET_ENVIRONMENT" \
@@ -126,6 +133,11 @@ jobs:
             activation) test "$DATABASE_PATH:$RESET_DEMO_DATABASE" = auto:false ;;
             *) exit 1 ;;
           esac
+          case "$PROVISION_SAFE_FETCH_CALLER_KEY" in
+            true) test "$TARGET_ENVIRONMENT:$EXECUTION_MODE" = demo:apply ;;
+            false) ;;
+            *) exit 1 ;;
+          esac
           jq -e . >/dev/null <<< "$normalized"
           {
             echo "lease_expires_at=$(jq -r '.lease_expires_at' <<< "$normalized")"
@@ -136,6 +148,7 @@ jobs:
             echo "reset_demo_database=$RESET_DEMO_DATABASE"
             echo "database_path=$DATABASE_PATH"
             echo "resume_from=$RESUME_FROM"
+            echo "provision_safe_fetch_caller_key=$PROVISION_SAFE_FETCH_CALLER_KEY"
           } >> "$GITHUB_OUTPUT"
 
       - name: Select trusted current-main release
@@ -199,6 +212,7 @@ jobs:
       reset_demo_database: ${{ needs.authorize.outputs.reset_demo_database == 'true' }}
       database_path: ${{ needs.authorize.outputs.database_path }}
       resume_from: ${{ needs.authorize.outputs.resume_from }}
+      provision_safe_fetch_caller_key: ${{ needs.authorize.outputs.provision_safe_fetch_caller_key == 'true' }}
     secrets: inherit
 
   publish-url:

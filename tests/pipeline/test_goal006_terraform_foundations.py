@@ -1122,7 +1122,7 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     for evidence in ("wc124-activation-readiness.json", "wc124-connection-budget-post-activation.json"):
         assert workflow.count(evidence) == 2, evidence  # produced once, uploaded once
     assert (
-        workflow.count("if: inputs.apply") == 49
+        workflow.count("if: inputs.apply") == 50
     )  # WC-177 adds the database update and the vendor reuse decision; includes WC-134 dispatch rollout fencing, Demo WhatsApp activation and its Azure login refresh (#600), the WC-143 chain record fetch, decision and fact capture, the ADR-046 workload credential issuance gate, and the WC-168 Demo quiesce for a reused database chain
     assert (
         workflow.count("always() && inputs.apply") == 7

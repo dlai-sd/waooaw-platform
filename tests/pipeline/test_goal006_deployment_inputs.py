@@ -1146,13 +1146,43 @@ def test_wc220_r067_the_fetch_worker_block_refuses_everything_else(change: dict[
         create_inputs("demo", manifest(), configured("demo", safe_fetch_worker=["enabled"]), True, current_time=now)
 
 
-def test_wc220_r067_the_terraform_wiring_is_off_by_default_internal_and_holds_no_secret() -> None:
+def test_wc220_r067_the_terraform_wiring_is_off_by_default_private_and_holds_no_secret() -> None:
     root = SETTINGS_DIR.parents[1] / "infrastructure/terraform/phase2"
     foundation = (root / "modules/foundation/fetch-worker.tf").read_text(encoding="utf-8")
     switch = foundation.split('variable "dma_fetch_worker_enabled"', 1)[1].split("\n}\n", 1)[0]
     assert re.search(r"default\s+= false", switch) and 'var.environment == "demo"' in switch
     assert 'output "fetch_environment_default_domain"' in foundation
-    assert "dma_fetch_worker_enabled" not in (root / "environments/demo/foundation/main.tf").read_text(encoding="utf-8")
+    assert re.search(r"^\s+dma_fetch_worker_enabled\s+= false$", (root / "environments/demo/foundation/main.tf").read_text(encoding="utf-8"), re.M)
+    for environment in ("uat", "prod"):
+        assert "dma_fetch_worker_enabled" not in (root / f"environments/{environment}/foundation/main.tf").read_text(encoding="utf-8")
+
+    # The path in: a private endpoint and a private DNS zone linked to the platform network (ADR-047), all counted on the one switch, and no peering.
+    network = "\n".join(line for line in foundation.splitlines() if not line.lstrip().startswith("#"))
+    resources = re.findall(r'resource "(\w+)" "(\w+)" \{\n(.*?)\n\}\n', network, re.S)
+    assert {kind for kind, _, _ in resources} >= {
+        "azurerm_private_endpoint",
+        "azurerm_private_dns_zone",
+        "azurerm_private_dns_zone_virtual_network_link",
+        "azurerm_private_dns_a_record",
+        "azapi_update_resource",
+    }
+    assert all("count = var.dma_fetch_worker_enabled ? 1 : 0" in body for _, _, body in resources)
+    assert not [path for path in root.rglob("*.tf") if "virtual_network_peering" in path.read_text(encoding="utf-8")]
+    endpoint = network.split('resource "azurerm_private_endpoint" "fetch"', 1)[1].split("\n}\n", 1)[0]
+    assert re.search(r"subnet_id\s+= azurerm_subnet\.private_endpoints\.id", endpoint)
+    assert re.search(r'subresource_names\s+= \["managedEnvironments"\]', endpoint) and "azurerm_container_app_environment.fetch[0].id" in endpoint
+    assert "azapi_update_resource.fetch_public_network_access" in endpoint
+    assert 'publicNetworkAccess = "Disabled"' in network and "internal_load_balancer_enabled" not in network
+    assert re.search(r'workload_profile_type\s+= "Consumption"', network)
+    assert re.search(r'name\s+= "privatelink\.\$\{azurerm_resource_group\.environment\.location\}\.azurecontainerapps\.io"', network)
+    assert re.search(r"virtual_network_id\s+= azurerm_virtual_network\.environment\.id", network)
+    assert 'split(".", azurerm_container_app_environment.fetch[0].default_domain)[0]' in network
+    assert "azurerm_private_endpoint.fetch[0].private_service_connection[0].private_ip_address" in network
+    # The fetch subnet is a /27 slice of the /24 (the minimum a workload-profiles environment accepts); the egress denies and the one inbound source stay.
+    assert re.search(r"cidrsubnet\(local\.fetch_address_spaces\[var\.environment\], 3, 0\)", network) and '"10.70.0.0/24"' in network
+    for rule in ("deny-metadata-link-local", "deny-platform-private-ranges", "deny-private-172", "deny-private-192", "deny-all-outbound"):
+        assert f'name = "{rule}"' in network
+    assert "source_address_prefix      = azurerm_subnet.private_endpoints.address_prefixes[0]" in network
 
     text = (root / "modules/workload/fetch-worker.tf").read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
@@ -1161,8 +1191,10 @@ def test_wc220_r067_the_terraform_wiring_is_off_by_default_internal_and_holds_no
     assert "azurerm_key_vault_secret" not in code and "BEGIN PRIVATE KEY" not in code and "private_key_pem" not in code.replace(
         "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM", ""
     )
+    assert 'safe_fetch_worker_url = local.safe_fetch_worker_enabled ? "https://${local.safe_fetch_worker_name}.${var.fetch_environment_default_domain}" : null' in code
+    assert ".internal." not in code
     worker = code.split('resource "azurerm_container_app" "safe_fetch"', 1)[1].split("\n}\n", 1)[0]
-    assert "external_enabled = false" in worker and "target_port      = local.safe_fetch_worker_port" in worker
+    assert "external_enabled = true" in worker and "target_port      = local.safe_fetch_worker_port" in worker
     assert "SAFE_FETCH_CALLER_PUBLIC_KEY_PEM" in worker and 'name  = "SAFE_FETCH_CALLER_PUBLIC_KEY_PEM"' in worker
     assert "secret_name" not in worker and "key_vault_secret_id" not in worker  # the worker holds no secret
     assert re.findall(r'resource "azurerm_role_assignment" "(\w+)"', code) == ["safe_fetch_caller_secret"]
@@ -1178,7 +1210,52 @@ def test_wc220_r067_the_terraform_wiring_is_off_by_default_internal_and_holds_no
         assert "safe_fetch" not in (root / f"environments/{environment}/workload/main.tf").read_text(encoding="utf-8")
     for environment in ("demo", "uat", "prod"):
         settings = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8"))
-        assert "safe_fetch_worker" not in settings and not any("fetch" in key for key in settings.get("feature_settings", {}))
+        assert not any("fetch" in key for key in settings.get("feature_settings", {}))
+        # Demo declares the block off, with no image digest and no key; UAT and Production carry none.
+        assert settings.get("safe_fetch_worker") == ({"enabled": False} if environment == "demo" else None)
+    demo_inputs = create_inputs(
+        "demo",
+        manifest(),
+        configured("demo", **merge_environment_settings({}, json.loads((SETTINGS_DIR / "demo.json").read_text(encoding="utf-8")))),
+        True,
+        current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
+    )
+    assert demo_inputs["safe_fetch_worker"] == {"enabled": False}
+
+
+def test_wc220_r067_the_environment_settings_file_may_declare_the_fetch_worker_and_the_blob_still_wins() -> None:
+    merged = merge_environment_settings({}, {"safe_fetch_worker": {"enabled": False}})
+    assert merged["safe_fetch_worker"] == {"enabled": False}
+    blob = {"safe_fetch_worker": {"enabled": True, "private_key_in_vault": True}}
+    assert merge_environment_settings(blob, {"safe_fetch_worker": {"enabled": False}})["safe_fetch_worker"] == blob["safe_fetch_worker"]
+    with pytest.raises(ValueError, match="closed"):
+        create_inputs(
+            "demo",
+            manifest(),
+            configured("demo", safe_fetch_worker={"enabled": False, "caller_private_key_pem": "x"}),
+            True,
+            current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
+        )
+
+
+def test_wc220_r067_demo_simulates_payment_and_ships_every_trial_switch_off_while_uat_and_production_keep_the_provider() -> None:
+    demo = json.loads((SETTINGS_DIR / "demo.json").read_text(encoding="utf-8"))["feature_settings"]
+    assert demo["payment_confirmation_mode"] == "SIMULATED"
+    switches = ("trial_planner_enabled", "trial_observation_enabled", "trial_spend_enabled", "trial_model_pass_enabled")
+    assert all(demo[name] is False for name in switches)
+    for environment in ("uat", "prod"):
+        committed = json.loads((SETTINGS_DIR / f"{environment}.json").read_text(encoding="utf-8")).get("feature_settings", {})
+        assert "payment_confirmation_mode" not in committed and not set(switches) & set(committed)
+    with pytest.raises(ValueError, match="exist only for Demo and UAT"):
+        create_inputs(
+            "prod",
+            manifest(),
+            configured("prod", feature_settings={"payment_confirmation_mode": "SIMULATED"}, ce_min_replicas=1, pr_min_replicas=1),
+            True,
+            current_time=datetime(2026, 8, 25, tzinfo=timezone.utc),
+        )
+    with pytest.raises(ValueError, match="payment_confirmation_mode"):
+        feature_settings_inputs({"feature_settings": {"payment_confirmation_mode": "WALLET"}})
 
 
 def test_wc220_r067_the_names_match_what_the_worker_and_the_runtime_read() -> None:
@@ -1193,3 +1270,83 @@ def test_wc220_r067_the_names_match_what_the_worker_and_the_runtime_read() -> No
     assert "SAFE_FETCH_CALLER_PRIVATE_KEY_PEM" in runtime and '"SAFE_FETCH_CALLER_PRIVATE_KEY_PEM"' in main
     assert re.search(r"EXPOSE 8080", (repo / "src/safe-fetch-worker/Dockerfile").read_text(encoding="utf-8"))
     assert re.search(r"safe_fetch_worker_port\s+= 8080", terraform)
+
+
+class FakeVault:
+    """A stand-in for az and openssl: a vault holding at most one secret, and keys that are recognisable only by the word FAKE."""
+
+    def __init__(self, existing: str | None = None) -> None:
+        self.value = existing
+        self.writes: list[str] = []
+        self.file_modes: list[int] = []
+
+    def __call__(self, command: list[str], stdin: bytes | None = None) -> Any:
+        import os
+        import subprocess
+
+        def done(code: int = 0, out: bytes = b"", err: bytes = b"") -> Any:
+            return subprocess.CompletedProcess(command, code, out, err)
+
+        if command[:4] == ["az", "keyvault", "secret", "show"]:
+            return done(0, json.dumps(self.value).encode()) if self.value is not None else done(3, b"", b"ERROR: (SecretNotFound) not found")
+        if command[:4] == ["az", "keyvault", "secret", "set"]:
+            assert "--value" not in command and command[command.index("--output") + 1] == "none"
+            path = command[command.index("--file") + 1]
+            self.file_modes.append(os.stat(path).st_mode & 0o777)
+            self.value = Path(path).read_text(encoding="ascii")
+            self.writes.append(self.value)
+            return done()
+        if command[:3] == ["openssl", "genpkey", "-algorithm"]:
+            return done(0, b"-----BEGIN PRIVATE KEY-----\nFAKE\n-----END PRIVATE KEY-----\n")
+        if command[:3] == ["openssl", "pkey", "-pubout"]:
+            return done(0, SAFE_FETCH_PUBLIC_KEY_PEM.encode()) if stdin is not None and b"FAKE" in stdin else done(1, b"", b"not a key")
+        raise AssertionError(command)
+
+
+def test_wc220_r067_the_caller_key_is_made_once_kept_in_the_vault_and_only_the_public_half_is_published(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import wc220_safe_fetch_caller_key as script
+
+    vault = FakeVault()
+    public_file, summary = tmp_path / "public.pem", tmp_path / "summary.md"
+    arguments = ["--vault-name", "kv-waooaw-demo", "--public-key-file", str(public_file), "--summary-file", str(summary)]
+    assert script.main(arguments, run=vault) == 0
+    assert len(vault.writes) == 1 and vault.file_modes == [0o600]
+    assert public_file.read_text(encoding="ascii") == SAFE_FETCH_PUBLIC_KEY_PEM and SAFE_FETCH_PUBLIC_KEY_PEM in summary.read_text(encoding="utf-8")
+    first = capsys.readouterr().out
+    assert "status=created" in first and "PRIVATE" not in first and "FAKE" not in first
+    assert script.main(arguments, run=vault) == 0
+    assert len(vault.writes) == 1  # a second run changes nothing and still yields the public key
+    second = capsys.readouterr().out
+    assert "status=present" in second and "PRIVATE" not in second and "FAKE" not in second
+    assert "FAKE" not in public_file.read_text(encoding="ascii") + summary.read_text(encoding="utf-8")
+
+
+def test_wc220_r067_a_present_secret_that_is_not_an_ed25519_key_is_never_overwritten(tmp_path: Path) -> None:
+    import wc220_safe_fetch_caller_key as script
+
+    vault = FakeVault(existing="something else")
+    with pytest.raises(SystemExit):
+        script.main(["--vault-name", "kv-waooaw-demo", "--public-key-file", str(tmp_path / "public.pem")], run=vault)
+    assert vault.writes == [] and vault.value == "something else"
+    assert not (tmp_path / "public.pem").exists()
+    with pytest.raises(SystemExit):
+        script.main(["--vault-name", "KV_BAD", "--public-key-file", str(tmp_path / "public.pem")], run=vault)
+
+
+def test_wc220_r067_the_caller_key_step_is_demo_apply_only_and_the_script_never_prints_or_commits_the_private_half() -> None:
+    repo = SETTINGS_DIR.parents[1]
+    source = (repo / "scripts/wc220_safe_fetch_caller_key.py").read_text(encoding="utf-8")
+    assert "BEGIN PRIVATE KEY" not in source and "--value" not in source and '"--output", "none"' in source
+    engine = (repo / ".github/workflows/environment-deployment.yaml").read_text(encoding="utf-8")
+    name = "      - name: Provision the safe-fetch caller key and publish only its public half"
+    step = engine.split(name, 1)[1].split("\n      - name:", 1)[0]
+    assert "if: inputs.apply && inputs.environment == 'demo' && inputs.provision_safe_fetch_caller_key" in step
+    assert "scripts/wc220_safe_fetch_caller_key.py" in step and "--public-key-file wc220-safe-fetch-caller-public-key.pem" in step
+    assert engine.count("wc220-safe-fetch-caller-public-key.pem") == 2  # the step writes it and the evidence artifact keeps it
+    assert engine.index("      - name: Run private credential seeder") < engine.index(name) < engine.index("      - name: Decide WC-124 database chain reuse")
+    deploy = (repo / ".github/workflows/deploy.yaml").read_text(encoding="utf-8")
+    assert re.search(r"provision_safe_fetch_caller_key:\n(?:        .*\n)+?        type: boolean\n        default: false\n", engine)
+    assert re.search(r"provision_safe_fetch_caller_key:\n(?:        .*\n)+?        default: false\n        type: boolean\n", deploy)
+    assert 'true) test "$TARGET_ENVIRONMENT:$EXECUTION_MODE" = demo:apply' in deploy.split('PROVISION_SAFE_FETCH_CALLER_KEY" in', 1)[1]

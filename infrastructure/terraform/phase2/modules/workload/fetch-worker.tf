@@ -1,4 +1,4 @@
-# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.1 and §4.2 item 2.2 (the fetch worker app, its internal ingress, identity and caller key) (WC220-R067)
+# Implements: architecture/reference/components/dma-mesh-platform-architect-2026-12-10.md §4.1 and §4.2 item 2.2 (the fetch worker app, its private-endpoint ingress, identity and caller key) (WC220-R067)
 # Constitutional basis: C-041, C-062, C-063
 #
 # Terraform code only; nothing here is applied and no value is committed. The worker app runs in the fetch environment that the foundation module
@@ -12,10 +12,14 @@
 # The worker holds no secret and its identity holds no role: it needs no vault, and its network could not reach one (the fetch subnet denies every
 # private range). Business Platform does not read the worker, so it gets neither setting.
 #
-# Not decided here: how the Professional Runtime network reaches the internal address (no peering and no private DNS link exists by design, and
-# the private endpoint support for a Container Apps environment is unverified, so the first apply must prove the path), and how the worker image
-# is built, scanned, signed and published (it is not one of the seven release members). Until both are settled the address does not resolve from
-# the Professional Runtime and a page is reported as one the agent could not read, which is the safe state.
+# The Professional Runtime reaches the worker through a private endpoint on the fetch environment with a private DNS zone linked to the platform
+# network (foundation module, modules/foundation/fetch-worker.tf; no peering exists or is added). The worker's address is therefore
+# https://<app>.<default domain> with no ".internal." label: public network access is Disabled on that environment, so the ingress below is
+# "external" only in the sense that it accepts the private endpoint. The first apply must prove the path from the Professional Runtime.
+#
+# Not decided here: how the worker image is built, scanned, signed and published (it is not one of the seven release members), so safe_fetch_worker.image
+# stays a digest the Founder supplies. Until the foundation switch, the image, the key and this block are all set, the address is absent and a page is
+# reported as one the agent could not read, which is the safe state.
 
 variable "safe_fetch_worker" {
   description = "The DMA safe-fetch worker app and the Professional Runtime's address and key for it: off by default, Demo only, and needs the immutable image, the caller public key and the statement that the private key is already in the Key Vault."
@@ -71,8 +75,8 @@ locals {
   safe_fetch_worker_name            = "ca-${var.environment}-safe-fetch"
   safe_fetch_worker_port            = 8080
   safe_fetch_caller_key_secret_name = "safe-fetch-caller-private-key"
-  # An internal ingress answers on <app>.internal.<default domain>, as the other internal apps do.
-  safe_fetch_worker_url = local.safe_fetch_worker_enabled ? "https://${local.safe_fetch_worker_name}.internal.${var.fetch_environment_default_domain}" : null
+  # An app whose ingress is external answers on <app>.<default domain>; the private endpoint's DNS zone makes that name resolve inside the platform network.
+  safe_fetch_worker_url = local.safe_fetch_worker_enabled ? "https://${local.safe_fetch_worker_name}.${var.fetch_environment_default_domain}" : null
   safe_fetch_caller_secret_uris = local.safe_fetch_worker_enabled ? {
     (local.safe_fetch_caller_key_secret_name) = "${trimsuffix(var.key_vault_secret_uris["professional-runtime"], "/professional-runtime")}/${local.safe_fetch_caller_key_secret_name}"
   } : {}
@@ -185,7 +189,8 @@ resource "azurerm_container_app" "safe_fetch" {
   }
 
   ingress {
-    external_enabled = false
+    # Reachable only through the private endpoint: the fetch environment has public network access Disabled (foundation module).
+    external_enabled = true
     target_port      = local.safe_fetch_worker_port
     transport        = "auto"
 

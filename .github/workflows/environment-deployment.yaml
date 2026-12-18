@@ -68,6 +68,11 @@ on:
         required: false
         type: string
         default: start
+      provision_safe_fetch_caller_key:
+        description: "Demo apply only: create the DMA safe-fetch caller key pair if its Key Vault secret is absent and publish only the public key."
+        required: false
+        type: boolean
+        default: false
     outputs:
       verification_client_id:
         value: ${{ jobs.terraform.outputs.verification_client_id }}
@@ -1531,6 +1536,19 @@ jobs:
             fi
             sleep 10
           done
+
+      - name: Provision the safe-fetch caller key and publish only its public half
+        if: inputs.apply && inputs.environment == 'demo' && inputs.provision_safe_fetch_caller_key
+        env:
+          KEY_VAULT_NAME: ${{ steps.foundation.outputs.key_vault_name }}
+        run: |
+          set -euo pipefail
+          # WC220-R067: runs on this private runner, which reaches the private Key Vault. Creates the Ed25519 pair only when the secret is absent, writes the
+          # private half to the vault and nowhere else, and writes the public key (public configuration) to the step summary and the evidence artifact.
+          python3 scripts/wc220_safe_fetch_caller_key.py \
+            --vault-name "$KEY_VAULT_NAME" \
+            --public-key-file wc220-safe-fetch-caller-public-key.pem \
+            --summary-file "$GITHUB_STEP_SUMMARY"
 
       - name: Decide WC-124 database chain reuse
         id: database-chain
@@ -4489,6 +4507,7 @@ jobs:
             secret-seeder-job.json
             secret-seeder-execution.json
             secret-seeder-console.log
+            wc220-safe-fetch-caller-public-key.pem
             wc124-db-provisioner-job-definition.json
             wc124-db-provisioner-job.json
             wc124-db-provisioner-execution.json

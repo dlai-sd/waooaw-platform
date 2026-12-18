@@ -10,8 +10,8 @@
  "files": [
   {
    "path": "infrastructure/terraform/phase2/environments/demo/foundation/main.tf",
-   "sha": "34fe8aaa7d6266cb",
-   "lines": 223,
+   "sha": "18b02414d0abc402",
+   "lines": 226,
    "symbols": [
     "module foundation",
     "output resource_group_name",
@@ -314,8 +314,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/foundation/fetch-worker.tf",
-   "sha": "9ba0184ed040ebc2",
-   "lines": 170,
+   "sha": "4b9dbf4eb730fc15",
+   "lines": 250,
    "symbols": [
     "variable dma_fetch_worker_enabled",
     "resource azurerm_virtual_network fetch",
@@ -323,6 +323,11 @@
     "resource azurerm_network_security_group fetch",
     "resource azurerm_subnet_network_security_group_association fetch",
     "resource azurerm_container_app_environment fetch",
+    "resource azapi_update_resource fetch_public_network_access",
+    "resource azurerm_private_endpoint fetch",
+    "resource azurerm_private_dns_zone fetch",
+    "resource azurerm_private_dns_zone_virtual_network_link fetch",
+    "resource azurerm_private_dns_a_record fetch",
     "output fetch_environment_id",
     "output fetch_environment_default_domain"
    ]
@@ -554,8 +559,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/fetch-worker.tf",
-   "sha": "589605f91ccd3bbe",
-   "lines": 211,
+   "sha": "c08d8da94efbb2ff",
+   "lines": 216,
    "symbols": [
     "variable safe_fetch_worker",
     "variable fetch_environment_id",
@@ -781,7 +786,7 @@
   },
   {
    "path": "tests/pipeline/test_goal006_terraform_foundations.py",
-   "sha": "6df0629bd16b0544",
+   "sha": "2b398c1f7b50a9c1",
    "lines": 1959,
    "symbols": [
     "def read_contract:32",
