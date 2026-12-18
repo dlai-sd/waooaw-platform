@@ -461,7 +461,7 @@ function addAgent(html, chips) {
 function addMe(text, label) { const d = document.createElement('div'); d.className = 'm me'; d.innerHTML = (label ? `<span class="src">Pointing at: ${esc(label)}</span>` : '') + `<p>${esc(text)}</p>`; tl.appendChild(d); tl.scrollTop = tl.scrollHeight; }
 const setCtx = (t) => { $('ctx').textContent = `Now: ${t}`; };
 function autosize() { const d = $('dr'); d.style.height = 'auto'; d.style.height = Math.min(d.scrollHeight, 150) + 'px'; }
-function onType() { autosize(); if (tab === 'I' && !noteSent) { const p = parse($('dr').value); cats = makeCats(p, false); renderAll(); } }
+function onType() { autosize(); }
 
 /* ---- The agent's questions, in order of what matters ---- */
 function askNext() {
@@ -530,8 +530,7 @@ function onPoint(b) {
   if (b.classList.contains('dim')) { sel = b.dataset.id; renderAll(); setCtx(DIMS.find((d) => d.id === sel).name); const [t, c] = DIMCTX[sel]; addMe('Show me this one.', b.dataset.label); setTimeout(() => addAgent(t, c), 500); return; }
   const id = b.dataset.point;
   if (id.startsWith('f-')) { const f = F(id.slice(2));
-    if (tab === 'I' && indMode === 'puzzle') { pzSel = f.id; pzLinkFrom = null; pzLinkTo = []; pzFound.delete(f.id); renderAll(); setPointing(b); setCtx(f.l.toLowerCase());
-      setTimeout(() => addAgent(f.v ? `I am listening. For <b>${esc(f.l.toLowerCase())}</b> I have <b>${esc(f.v)}</b>. <span class="why">${esc(f.src)}. Tell me what to add or change.</span>` : `I am listening. Tell me about <b>${esc(f.l.toLowerCase())}</b>, in our own words.`), 350); return; }
+    if (tab === 'I' && indMode === 'puzzle') { pzSel = f.id; pzLinkFrom = null; pzLinkTo = []; pzFound.delete(f.id); renderAll(); setPointing(b); setCtx(f.l.toLowerCase()); return; }
     setCtx(f.l.toLowerCase()); addMe(`Let us look at this one.`, b.dataset.label);
     const ask = f.st === 'asking' || f.st === 'check'; setTimeout(() => { if (ask) askNext(); else if (f.st === 'missing') addAgent(`We have not shared <b>${esc(f.l.toLowerCase())}</b> yet. It is optional. Tell me here, in our own words, and I will fill it in and show what it affects.`); else addAgent(`${esc(f.l)}: ${esc(f.v || 'not found yet')}. <span class="why">${esc(f.src)}. If it is wrong, tell me and I will correct it.</span>`); }, 500); return; }
   setPointing(b);
