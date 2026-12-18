@@ -91,7 +91,7 @@ const FST = {
 function makeCats(note, read) {
   const n = note || {}, v = (x, f) => (x ? x : f);
   const st = (told, after) => (read ? after : told ? 'told' : 'wait');
-  return [
+  return pzApply([
     { id: 'biz', name: 'Our business', ic: 'biz', facts: [
       { id: 'name', l: 'Name', v: v(n.name, ''), st: st(n.name, n.name ? 'confirmed' : 'asking'), src: read && n.name ? 'Matches our Google page' : 'Our note', basic: 'name' },
       { id: 'kind', l: 'Kind of business', v: n.domain ? 'Dental clinic' : '', st: st(n.domain, n.domain ? 'confirmed' : 'asking'), src: read ? 'Our note and Google category' : 'Our note', basic: 'kind' },
@@ -121,7 +121,7 @@ function makeCats(note, read) {
     { id: 'src', name: 'Sources and measuring', ic: 'src', opt: true, facts: [
       { id: 'conn', l: 'Read-only connections', v: '', st: read ? 'missing' : 'wait', src: 'Optional · never required' },
       { id: 'trk', l: 'Where results are tracked', v: read ? 'Nothing found on our website' : '', st: read ? 'seen' : 'wait', src: 'Our website · today' }] }
-  ];
+  ]);
 }
 const DOMAIN = [
   ['Families often look for check-ups before school exams in February, and for braces in the summer.', 'Dental domain pack · reviewed Dec 2026'],
@@ -211,6 +211,10 @@ function viewInductionList() {
 }
 /* ---- Induction as a puzzle: one piece per fact, one country per category, and roads between facts that depend on each other ---- */
 let indMode = 'puzzle', pzFocus = null, pzSel = null, pzDom = false;
+// What we learn inside the puzzle lives here, so it survives the facts being rebuilt from our note.
+var pzGiven = {};
+let pzThink = false, pzLinkFrom = null, pzLinkTo = [], pzFound = new Set(), pzLanding = null, pzAnswers = 0;
+function pzApply(list) { if (pzGiven) list.forEach((c) => c.facts.forEach((f) => { const g = pzGiven[f.id]; if (g) { f.v = g.v; f.st = g.st; f.src = g.src; } })); return list; }
 const PZ = { W: 150, H: 122, PAD: 30, COLS: 6 };
 // One slot per fact: [column, row, width, height] in grid units. The facts that carry the most get bigger pieces; a fact without a slot is packed into free units.
 const PZ_SLOTS = { name: [0, 0, 2, 1], kind: [2, 0], why: [3, 0], rival: [4, 0], near: [5, 0, 1, 2], where: [0, 1], serv: [1, 1], who: [2, 1, 2, 2], lang: [4, 1], ig: [0, 2], fb: [1, 2], fee: [4, 2], rep: [5, 2], yt: [0, 3], site: [1, 3], wa: [2, 3, 1, 2], voice: [3, 3], praise: [4, 3, 1, 2], conn: [5, 3], google: [0, 4, 2, 1], claims: [3, 4], trk: [5, 4] };
@@ -260,7 +264,7 @@ function pzSvg() {
   const cells = pzCells(), at = {}; cells.forEach((x) => { for (let i = 0; i < x.w; i++) for (let j = 0; j < x.h; j++) at[(x.c + i) + ',' + (x.r + j)] = x; });
   const cols = PZ.COLS, rows = Math.max(...cells.map((x) => x.r + x.h)), { W, H, PAD } = PZ, X = (c) => PAD + c * W, Y = (r) => PAD + r * H, U = (c, r) => at[c + ',' + r];
   const vw = PAD * 2 + cols * W, vh = PAD * 2 + rows * H;
-  const rel = new Set(); if (pzSel) PZ_LINKS.forEach(([a, b]) => { if (a === pzSel) rel.add(b); if (b === pzSel) rel.add(a); });
+  const rel = pzFound;
   const ctr = {}; cells.forEach((x) => { ctr[x.f.id] = [X(x.c) + (x.w * W) / 2, Y(x.r) + (x.h * H) / 2]; });
   // A knob appears only where two different pieces meet, and both pieces read the same edge, so they always fit.
   const eh = (c, r, a, b) => pzEdge(X(c), Y(r), X(c + 1), Y(r), `h${c},${r}`, !(a && b && a !== b));
@@ -274,9 +278,9 @@ function pzSvg() {
     return `M${X(x.c)} ${Y(x.r)} ${p.map(pzD).join(' ')} Z`;
   };
   // What changed since the last drawing: information given flies in, and a piece that is confirmed snaps tight.
-  const now = {}, fresh = {}; cells.forEach((x) => { now[x.f.id] = { k: pzKind(x.f), v: !!x.f.v }; });
-  if (pzPrev) { let n = 0; cells.forEach((x) => { const p = pzPrev[x.f.id], q = now[x.f.id]; if (!p) return; const given = !p.v && q.v, snap = p.k !== 'ok' && q.k === 'ok'; if (given || snap) fresh[x.f.id] = { given, snap, i: n++ }; }); }
-  pzPrev = now;
+  const now = {}, fresh = {}; cells.forEach((x) => { now[x.f.id] = { k: pzKind(x.f), v: x.f.v || '' }; });
+  if (pzPrev) { let n = 0; cells.forEach((x) => { const p = pzPrev[x.f.id], q = now[x.f.id]; if (!p) return; const landed = pzLanding === x.f.id, given = !landed && q.v && p.v !== q.v, snap = landed || (p.k !== 'ok' && q.k === 'ok'); if (given || snap) fresh[x.f.id] = { given, snap, landed, i: landed ? 0 : n++ }; }); }
+  pzPrev = now; pzLanding = null;
   const burst = (id, hue, dl, n) => { const [cx, cy] = ctr[id]; let s = `<g class="pzburst" transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)})" style="--dl:${dl.toFixed(2)}s"><circle class="pzring" r="8"/>`;
     for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + pzHash(id + k), d = 50 + pzHash(id + 'd' + k) * 50; s += `<circle class="pzsp" r="${2.5 + (k % 3)}" fill="${['#fff', hue, '#ffd27a'][k % 3]}" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px"/>`; }
     return s + '</g>'; };
@@ -286,12 +290,14 @@ function pzSvg() {
     const loose = kk === 'seen' || kk === 'told' || kk === 'chk', ang = loose ? ((pzHash(f.id) - 0.5) * 3).toFixed(2) : 0, sc = loose ? 0.95 : kk === 'ask' ? 0.97 : 1, dl = fr ? fr.i * 0.16 : 0;
     const val = f.v ? esc(f.v) : `<em>${kk === 'opt' ? 'not shared yet' : kk === 'ask' ? 'only we can tell me' : kk === 'wt' ? (noteSent ? '·' : '') : 'not found yet'}</em>`;
     const fromRight = kk === 'told', fx = fromRight ? 520 + pzHash(f.id + 'x') * 140 : (pzHash(f.id + 'x') - 0.5) * 320, fy = fromRight ? 60 + (pzHash(f.id + 'y') - 0.5) * 260 : -(vh * 0.7);
-    const cls = `pt pc ${kk}${pzFocus && pzFocus !== cat.id ? ' dim' : ''}${rel.has(f.id) ? ' rel' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
+    const cls = `pt pc ${kk}${pzFocus && pzFocus !== cat.id ? ' dim' : ''}${rel.has(f.id) ? ' found' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
+    const stat = pzSel === f.id ? 'I am listening' : rel.has(f.id) ? 'I found this · is it right?' : PZ_SHORT[kk];
     const g = `<g class="${cls}" tabindex="0" role="button" data-point="f-${f.id}" data-label="${esc(cat.name)}: ${esc(f.l)}${f.v ? ' is ' + esc(f.v) : ''}" aria-label="${esc(f.l)}: ${esc(PZ_SHORT[kk] || 'not looked at yet')}" style="--dl:${dl.toFixed(2)}s;--fx:${fx.toFixed(0)}px;--fy:${fy.toFixed(0)}px;--fr:${((pzHash(f.id + 'r') - 0.5) * 40).toFixed(0)}deg">
       <path class="pcp" d="${pathOf(x)}" style="--h:${hue};transform:rotate(${ang}deg) scale(${sc})"/>
-      <foreignObject x="${ox + 22}" y="${oy + 22}" width="${x.w * W - 44}" height="${x.h * H - 44}"><div class="pf a${area}"><span class="pfl">${esc(f.l)}${f.basic ? '<i class="bstar" title="Needed for our approval">★</i>' : ''}</span><span class="pfv">${val}</span><span class="pfs ${kk}"><i></i>${PZ_SHORT[kk]}</span></div></foreignObject></g>`;
+      <foreignObject x="${ox + 22}" y="${oy + 22}" width="${x.w * W - 44}" height="${x.h * H - 44}"><div class="pf a${area}"><span class="pfl">${esc(f.l)}${f.basic ? '<i class="bstar" title="Needed for our approval">★</i>' : ''}</span><span class="pfv">${val}</span><span class="pfs ${kk}"><i></i>${stat}</span></div></foreignObject></g>`;
     if (pzSel === f.id || fr) raised += g; else base += g;
-    if (fr) sparks += burst(f.id, hue, dl + (fr.given ? 0.85 : 0.05), fr.snap ? 12 : 7);
+    if (fr) sparks += burst(f.id, hue, dl + (fr.given ? 0.85 : 0.05), fr.landed ? 20 : fr.snap ? 12 : 7);
+    if (pzSel === f.id) sparks += `<g class="pzeye" transform="translate(${(ox + x.w * W - 26).toFixed(0)} ${(oy + 6).toFixed(0)})" aria-hidden="true"><circle class="pzear" r="15"/><circle class="pzear e2" r="15"/><circle class="pzeyebg" r="15"/><path class="pzeyelid" d="M-9 0Q0-8 9 0Q0 8-9 0Z"/><circle class="pzpupil" r="3.2"/></g>`;
     if (pzCel.cats.has(cat.id)) sparks += burst(f.id, hue, 0.25 + pzHash(f.id) * 0.5, 9);
     if (pzCel.done) sparks += burst(f.id, hue, 0.1 + pzHash(f.id) * 0.9, 12);
   });
@@ -300,7 +306,7 @@ function pzSvg() {
   for (let r = 0; r <= rows; r++) for (let c = 0; c < cols; c++) { const a = U(c, r - 1), b = U(c, r); if ((a || b) && a !== b) line(eh(c, r, a, b), a, b); }
   for (let c = 0; c <= cols; c++) for (let r = 0; r < rows; r++) { const a = U(c - 1, r), b = U(c, r); if ((a || b) && a !== b) line(ev(c, r, a, b), a, b); }
   let roads = '';
-  if (pzSel && ctr[pzSel]) PZ_LINKS.forEach(([a, b]) => { const o = a === pzSel ? b : b === pzSel ? a : null; if (!o || !ctr[o]) return; const [x0, y0] = ctr[pzSel], [x1, y1] = ctr[o], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, k = 0.18;
+  if (pzLinkFrom && ctr[pzLinkFrom]) pzLinkTo.forEach((o) => { if (!ctr[o]) return; const [x0, y0] = ctr[pzLinkFrom], [x1, y1] = ctr[o], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, k = 0.18;
     roads += `<path class="pzroad" d="M${x0} ${y0} Q${mx - dy * k} ${my + dx * k} ${x1} ${y1}"/><circle class="pzdot" cx="${x1}" cy="${y1}" r="5"/>`; });
   const wm = approved ? ['Our business,', 'understood.'] : ['Understanding our business,', 'piece by piece.'];
   const mark = (c) => `<g class="pzmark ${c}${approved ? ' done' : ''}" aria-hidden="true"><text x="${vw / 2}" y="${vh / 2 - 8}">${wm[0]}</text><text x="${vw / 2}" y="${vh / 2 + 56}">${wm[1]}</text></g>`;
@@ -324,16 +330,56 @@ function viewPuzzle(tg) {
   const newCats = pzPrevCats ? [...okCats].filter((id) => !pzPrevCats.has(id)) : [], newDone = pzPrevDone === false && approved;
   pzCel = { cats: new Set(newCats), done: newDone }; pzPrevCats = okCats; pzPrevDone = approved;
   const toast = newDone ? 'Our business, understood' : newCats.length ? `${cats.find((c) => c.id === newCats[0]).name}: complete` : '';
-  h += `<div class="pzwrap">${toast ? `<div class="pztoast" role="status">✓ ${esc(toast)}</div>` : ''}${pzSvg()}</div>`;
-  const sel = pzSel && F(pzSel);
-  h += sel ? `<section class="pzcap" aria-live="polite"><b>${esc(sel.l)}</b> connects to:<ul>${PZ_LINKS.filter((l) => l[0] === pzSel || l[1] === pzSel).map((l) => { const o = F(l[0] === pzSel ? l[1] : l[0]); return o ? `<li><b>${esc(o.l)}</b> · ${esc(l[2])}</li>` : ''; }).join('') || '<li>Nothing else yet. It stands on its own.</li>'}</ul></section>`
-    : `<p class="pzcap hint">Point at any piece to see what it connects to. A piece clicks into place once we have both confirmed it, and the borders show each country.</p>`;
+  h += `<div class="pzwrap">${toast ? `<div class="pztoast" role="status">✓ ${esc(toast)}</div>` : ''}${pzThink ? PZ_BRAIN : ''}${pzSvg()}</div>`;
+  const sel = pzSel && F(pzSel), from = pzLinkFrom && F(pzLinkFrom);
+  h += pzThink ? `<p class="pzcap" role="status">I am thinking about what this tells me…</p>`
+    : sel ? `<p class="pzcap" role="status">I am listening about <b>${esc(sel.l)}</b>. Tell me below and press enter, or press × to let it go.</p>`
+    : from && pzLinkTo.length ? `<section class="pzcap" aria-live="polite">From <b>${esc(from.l)}</b> I also found these, and I would like us to check them:<ul>${pzLinkTo.map((id) => { const o = F(id), l = PZ_LINKS.find((q) => (q[0] === pzLinkFrom && q[1] === id) || (q[1] === pzLinkFrom && q[0] === id)); return o ? `<li><b>${esc(o.l)}</b> · ${esc(l ? l[2] : 'It is on our public pages')}</li>` : ''; }).join('')}</ul></section>`
+    : `<p class="pzcap hint">Point at any piece and tell me about it. When we agree, it fits into place, and the borders show each country.</p>`;
   if (pzDom && read) h += `<section class="panel dom"><p class="hint">Domain knowledge, not claims. It shapes what I ask and what I never say, and each line shows its source.</p><ul>${DOMAIN.map((d) => `<li><button type="button" class="pt dk" data-point="dk-${d[0].length}" data-label="${esc(d[0])}"><span>${esc(d[0])}</span><small>${esc(d[1])}</small></button></li>`).join('')}</ul></section>`;
   return h;
 }
 function viewInduction() {
   const tg = `<div class="pzmode" role="group" aria-label="How we see our business"><button type="button" data-mode="puzzle" class="${indMode === 'puzzle' ? 'on' : ''}" aria-pressed="${indMode === 'puzzle'}">Puzzle</button><button type="button" data-mode="list" class="${indMode === 'list' ? 'on' : ''}" aria-pressed="${indMode === 'list'}">List</button></div>`;
   return indMode === 'list' ? tg + viewInductionList() : viewPuzzle(tg);
+}
+const PZ_BRAIN = '<div class="pzbrain" role="status" aria-label="I am thinking"><i class="pzscan"></i><div class="pzbr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/></svg><b></b><b></b><b></b></div><span class="pzthink">Thinking about what this tells me…</span></div>';
+// What else a given fact lets me find: first its linked facts, then anything still empty that the public pages hold.
+const PZ_INFER = { rep: ['About twice a year, my guess', 'Review wording · my guess, please correct me'] };
+function pzFind(id) {
+  const ref = makeCats(note, true).flatMap((c) => c.facts), have = (k) => { const f = F(k); return f && f.v; };
+  const pick = (k, why) => { const r = ref.find((f) => f.id === k), inf = PZ_INFER[k], v = r && r.v ? r.v : inf ? inf[0] : ''; return v && !have(k) ? { id: k, why, v, src: r && r.v ? r.src : inf[1] } : null; };
+  let out = PZ_LINKS.filter((l) => l[0] === id || l[1] === id).map((l) => pick(l[0] === id ? l[1] : l[0], l[2])).filter(Boolean);
+  if (!out.length) out = ref.filter((f) => f.id !== id && f.v && !have(f.id)).slice(0, 2).map((f) => ({ id: f.id, why: 'It is on our public pages', v: f.v, src: f.src }));
+  return out;
+}
+// The answer travels from the conversation as a numbered card, rolls over, and fits into the raised piece.
+function pzCard(text, label, no, fromEl, toEl, done) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(), w = 210, h = 70;
+  const c = document.createElement('div'); c.className = 'pzcard';
+  c.innerHTML = `<b>${no}</b><span><small>${esc(label)}</small>${esc(text.length > 52 ? text.slice(0, 50) + '…' : text)}</span>`;
+  c.style.cssText = `width:${w}px;height:${h}px`; document.body.appendChild(c);
+  const sx = a.left + 24, sy = a.top - 10, tx = b.left + b.width / 2 - w / 2, ty = b.top + b.height / 2 - h / 2, mx = (sx + tx) / 2, my = Math.min(sy, ty) - 120;
+  const T = (x, y, ry, rz, s) => `perspective(700px) translate(${x}px, ${y}px) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+  const an = c.animate([{ transform: T(sx, sy, 0, -10, 0.7), opacity: 0 }, { transform: T(sx + (mx - sx) * 0.5, sy + (my - sy) * 0.6, 270, -22, 1.05), opacity: 1, offset: 0.3 }, { transform: T(mx, my, 540, 12, 1.1), opacity: 1, offset: 0.6 }, { transform: T(tx, ty, 720, 0, 1), opacity: 1 }], { duration: 1100, easing: 'cubic-bezier(.35,.6,.25,1)' });
+  an.onfinish = () => { c.remove(); done(); };
+}
+function pzAnswer(body) {
+  const id = pzSel, f = F(id), n = String(++pzAnswers).padStart(2, '0');
+  addMe(body, pointing); $('dr').value = ''; autosize(); pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why';
+  const land = () => {
+    pzGiven[id] = { v: body.length > 90 ? body.slice(0, 88) + '…' : body, st: 'confirmed', src: 'Told by us' };
+    cats = makeCats(note, read); pzLanding = id; pzSel = null; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzThink = true; renderAll(); setCtx(`thinking about ${f.l.toLowerCase()}`);
+    setTimeout(() => addAgent(`Thank you. <b>${esc(f.l)}</b> is in place. Let me think about what else this tells me.`), 500);
+    setTimeout(() => {
+      const found = pzFind(id); found.forEach((x) => { pzGiven[x.id] = { v: x.v, st: 'seen', src: x.src }; });
+      cats = makeCats(note, read); pzLinkFrom = id; pzLinkTo = found.map((x) => x.id); pzFound = new Set(pzLinkTo); renderAll();
+      setTimeout(() => { pzThink = false; renderAll(); setCtx('checking what I found');
+        addAgent(found.length ? `Thinking it through, I also found ${found.length === 1 ? 'one more piece' : found.length + ' more pieces'} on our public pages: ${found.map((x) => `<b>${esc(F(x.id).l.toLowerCase())}</b>`).join(', ')}. They glow on the left. Please look at them and tell me if any is wrong.` : 'This did not add anything new, which is fine. Point at another piece whenever we are ready.'); }, 900 + found.length * 160 + 1100);
+    }, 2300);
+  };
+  const to = document.querySelector('.pc.sel'), from = document.querySelector('.fld');
+  if (document.documentElement.classList.contains('no-motion') || !to || !from) land(); else pzCard(body, f.l, n, from, to, land);
 }
 function bindPuzzle() {
   document.querySelectorAll('.pzmode button').forEach((x) => { x.onclick = () => { indMode = x.dataset.mode; renderAll(); }; });
@@ -415,13 +461,7 @@ function addAgent(html, chips) {
 function addMe(text, label) { const d = document.createElement('div'); d.className = 'm me'; d.innerHTML = (label ? `<span class="src">Pointing at: ${esc(label)}</span>` : '') + `<p>${esc(text)}</p>`; tl.appendChild(d); tl.scrollTop = tl.scrollHeight; }
 const setCtx = (t) => { $('ctx').textContent = `Now: ${t}`; };
 function autosize() { const d = $('dr'); d.style.height = 'auto'; d.style.height = Math.min(d.scrollHeight, 150) + 'px'; }
-function renderChips() {
-  const box = $('pcs'); box.hidden = !(tab === 'I' && !noteSent); if (box.hidden) return;
-  const p = parse($('dr').value);
-  box.innerHTML = POINTERS.map((x) => `<button type="button" class="pc${p[x.k] ? ' on' : ''}" data-k="${x.k}">${p[x.k] ? '✓ ' : '+ '}${esc(x.t.split(' (')[0].replace('Where we are online: ', 'Online: '))}</button>`).join('');
-  box.querySelectorAll('.pc').forEach((b) => b.addEventListener('click', () => { const x = POINTERS.find((q) => q.k === b.dataset.k), dr = $('dr'); dr.value = (dr.value && !dr.value.endsWith('\n') ? dr.value + '\n' : dr.value) + x.ins; dr.focus(); onType(); }));
-}
-function onType() { autosize(); if (tab === 'I' && !noteSent) { const p = parse($('dr').value); cats = makeCats(p, false); renderAll(); renderChips(); } }
+function onType() { autosize(); if (tab === 'I' && !noteSent) { const p = parse($('dr').value); cats = makeCats(p, false); renderAll(); } }
 
 /* ---- The agent's questions, in order of what matters ---- */
 function askNext() {
@@ -463,7 +503,7 @@ function startReading(text) {
   addMe(text); noteSent = true; note = parse(text); note.__raw = text; $('dr').value = ''; autosize(); cats = makeCats(note, false);
   const SHORT = { name: 'our name', where: 'our location', who: 'our customers', social: 'our social accounts', google: 'our Google page', site: 'our website', wa: 'our WhatsApp number', rival: 'a clinic we admire' };
   const got = POINTERS.filter((x) => note[x.k]).map((x) => SHORT[x.k]), miss = POINTERS.filter((x) => !note[x.k]).map((x) => SHORT[x.k]);
-  renderAll(); renderChips(); $('dr').placeholder = 'Tell me what to look at, or ask me why'; $('dr').rows = 1; setCtx('reading our public pages'); startReadTicks();
+  renderAll(); $('dr').placeholder = 'Tell me what to look at, or ask me why'; $('dr').rows = 1; setCtx('reading our public pages'); startReadTicks();
   setTimeout(() => addAgent('Thank you, Dr Mehta, this is a great start. I am reading our public pages now. It takes a few seconds.'), 500);
   setTimeout(() => { read = true; cats = makeCats(note, true); renderAll();
     addAgent(`From our note I picked up ${got.length ? got.join(', ') : 'very little, which is fine'}. ${miss.length ? `Not in our note: ${miss.join(', ')}. I looked for those on public pages. ` : ''}I checked what we told you against what is public, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`);
@@ -473,6 +513,7 @@ function send(text) {
   const body = text || (pointing ? 'Why is this here?' : ''); if (!body) return;
   if (tab === 'I' && !noteSent) { if (body.length < 25) { addMe(body); setTimeout(() => addAgent('Thank you! A little more would help me start, even two or three lines. The example above shows what is useful, and I can fill in the rest from public pages.'), 500); $('dr').value = ''; autosize(); return; } return startReading(body); }
   if (tab === 'G' && !goalsOk) { const gs = parseGoals(body); if (gs.length) { addMe(body); goals = gs; $('dr').value = ''; autosize(); renderAll(); setTimeout(() => addAgent(`Thank you. I turned that into <b>${gs.length === 1 ? 'a goal' : gs.length + ' goals'}</b> on the left, with how likely each looks from what I can see outside, and what each needs from us. Nothing is locked yet. ${gs.some((g) => g.kind === 'enq' && g.target / g.base > 2) ? 'The enquiries target is a stretch from where we are, so I would suggest reaching it in two steps. ' : ''}Shall we <b>confirm these goals</b>?`, [['Yes, confirm', 'goal-y'], ['Let me change something', 'goal-n']]), 600); setCtx('confirming our goals'); return; } }
+  if (text && tab === 'I' && noteSent && read && indMode === 'puzzle' && pointing && pzSel && !pzThink) return pzAnswer(body);
   addMe(body, pointing); const had = pointing; setPointing(null); $('dr').value = ''; autosize();
   setTimeout(() => addAgent(had ? 'I saw this on a public page today, and I can show you exactly where. If it looks wrong to you, tell me and I will correct it.' : 'Thank you. I will take that into account and show you what changes on the left.'), 600);
 }
@@ -481,14 +522,17 @@ function send(text) {
 const DIMCTX = { fp: ['Digital Footprint: our profile is consistent, but our pages have been quiet for 14 days. Shall I prepare a first week as previews?', [['Yes, previews', 'later'], ['Later', 'later', 1]]], rp: ['Online Reputation: we are strong at 4.6★, but 9 reviews wait for a reply. With a read-only connection I can also see replies on Instagram and Facebook.', [['Connect read-only', 'connect'], ['Not now', 'later', 1]]], lg: ['Lead Generation: phone and WhatsApp work, but there is no booking link. Counts of enquiries and our reply speed need a read-only connection.', [['Connect read-only', 'connect'], ['Not now', 'later', 1]]], aq: ['Customer Acquisition: this is probably where we leak. There is no way to book from our page.', null] };
 function setPointing(b) {
   document.querySelectorAll('.pt[aria-pressed="true"]').forEach((x) => { if (!x.classList.contains('dim')) x.setAttribute('aria-pressed', 'false'); });
-  if (!b) { pointing = null; $('pnt').hidden = true; return; }
+  if (!b) { pointing = null; $('pnt').hidden = true; $('dr').placeholder = 'Tell me what to look at, or ask me why'; if (pzSel && tab === 'I' && indMode === 'puzzle' && !pzThink) { pzSel = null; renderAll(); } return; }
   if (!b.classList.contains('dim')) b.setAttribute('aria-pressed', 'true');
-  pointing = b.dataset.label; $('pnt-t').textContent = pointing; $('pnt').hidden = false; $('dr').focus();
+  pointing = b.dataset.label; $('pnt-t').textContent = pointing; $('pnt').hidden = false; if (b.classList.contains('pc')) $('dr').placeholder = 'Tell me what to add or change…'; $('dr').focus();
 }
 function onPoint(b) {
   if (b.classList.contains('dim')) { sel = b.dataset.id; renderAll(); setCtx(DIMS.find((d) => d.id === sel).name); const [t, c] = DIMCTX[sel]; addMe('Show me this one.', b.dataset.label); setTimeout(() => addAgent(t, c), 500); return; }
   const id = b.dataset.point;
-  if (id.startsWith('f-')) { const f = F(id.slice(2)); if (tab === 'I' && indMode === 'puzzle') { pzSel = f.id; renderAll(); } setCtx(f.l.toLowerCase()); addMe(`Let us look at this one.`, b.dataset.label);
+  if (id.startsWith('f-')) { const f = F(id.slice(2));
+    if (tab === 'I' && indMode === 'puzzle') { pzSel = f.id; pzLinkFrom = null; pzLinkTo = []; pzFound.delete(f.id); renderAll(); setPointing(b); setCtx(f.l.toLowerCase());
+      setTimeout(() => addAgent(f.v ? `I am listening. For <b>${esc(f.l.toLowerCase())}</b> I have <b>${esc(f.v)}</b>. <span class="why">${esc(f.src)}. Tell me what to add or change.</span>` : `I am listening. Tell me about <b>${esc(f.l.toLowerCase())}</b>, in our own words.`), 350); return; }
+    setCtx(f.l.toLowerCase()); addMe(`Let us look at this one.`, b.dataset.label);
     const ask = f.st === 'asking' || f.st === 'check'; setTimeout(() => { if (ask) askNext(); else if (f.st === 'missing') addAgent(`We have not shared <b>${esc(f.l.toLowerCase())}</b> yet. It is optional. Tell me here, in our own words, and I will fill it in and show what it affects.`); else addAgent(`${esc(f.l)}: ${esc(f.v || 'not found yet')}. <span class="why">${esc(f.src)}. If it is wrong, tell me and I will correct it.</span>`); }, 500); return; }
   setPointing(b);
 }
@@ -503,14 +547,14 @@ function resolveAll() { ['name', 'kind', 'where', 'who', 'ig'].forEach((k) => (F
 function setScenario(s) {
   $('state').value = s; $('dr').value = ''; autosize(); tl.innerHTML = ''; setPointing(null);
   const ex = parse(EXAMPLE); ex.__raw = EXAMPLE;
-  ctab = 'biz'; pzSel = null; pzFocus = null; pzDom = false; pzPrev = null; pzPrevCats = null; pzPrevDone = null; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
+  ctab = 'biz'; pzSel = null; pzFocus = null; pzDom = false; pzPrev = null; pzPrevCats = null; pzPrevDone = null; pzGiven = {}; pzThink = false; pzLinkFrom = null; pzLinkTo = []; pzFound = new Set(); pzLanding = null; pzAnswers = 0; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
   if (s === 'IR' || s === 'G' || s === 'G2' || s === 'P') { resolveAll(); }
   if (s === 'G' || s === 'G2' || s === 'P') approved = true;
   if (s === 'G2' || s === 'P') { goals = parseGoals('100 enquiries a month and 20% more visits to our website'); }
   if (s === 'P') { goals.forEach((g) => (g.st = 'confirmed')); goalsOk = true; profile = 'B'; }
   tab = s === 'S' || s === 'I' || s === 'IR' ? 'I' : s === 'G' || s === 'G2' ? 'G' : 'O';
   $('dr').rows = s === 'S' ? 3 : 1; $('dr').placeholder = s === 'S' ? 'Tell me about our business, in our own words…' : 'Tell me what to look at, or ask me why';
-  renderAll(); renderChips();
+  renderAll();
   if (s === 'S') { addAgent('Hello Dr Mehta! I am so excited to start this with you, and thank you for giving me the chance. I am confident that in our next 14 days I can show where we stand online and what would help us most. I will always say honestly where I am still learning, and I will never post, spend or act on our accounts during the trial.');
     addAgent(`To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar clinic, so we can see how much helps:<div class="exbox">${esc(EXAMPLE)}</div><span class="why">It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a clinic we admire. Share what we have and skip the rest. I will look for the rest on public pages.</span>`, [['Use the example as a starting point', 'useex']]); setCtx('our first hello'); }
   else if (s === 'I') { addAgent(`Thank you, Dr Mehta. I read our public pages, checked what we told you against them, and drafted our induction on the left: <b>${basicsDone()} of 5 basics</b> are confirmed so far.`); askNext(); }

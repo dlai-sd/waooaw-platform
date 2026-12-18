@@ -137,10 +137,6 @@
 .next li::before { content: counter(s); position: absolute; left: 14px; top: 11px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #79b7ff; color: #0b1117; }
 .next b { font-size: 14px; } .next span { font-size: 13px; color: #b7c9dc; }
 .exbox { margin: 8px 0 6px; padding: 10px 12px; border-radius: 14px; background: rgb(255 255 255 / 7%); color: #dce7f2; font-size: 12.5px; line-height: 1.55; }
-.pcs { display: flex; flex-wrap: wrap; gap: 5px; } .pcs[hidden] { display: none; }
-.pc { min-height: 26px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 11.5px; color: #cfe0f0; cursor: pointer; background: rgb(255 255 255 / 9%); }
-.pc.on { color: #e6f6e3; background: linear-gradient(160deg, rgb(117 200 109 / 30%), rgb(117 200 109 / 10%)); }
-.pc:hover { background: rgb(255 255 255 / 16%); }
 
 @media (max-width: 1000px) {
   .bd { flex-direction: column; }
@@ -287,6 +283,31 @@
 .pztoast { position: absolute; z-index: 2; top: 6px; left: 50%; transform: translateX(-50%); padding: 8px 20px; border-radius: 999px; font-weight: 600; color: #1d2a10; background: linear-gradient(160deg, #e9ffd6, #9bd36a); box-shadow: 0 0 30px rgb(155 211 106 / 60%); animation: pztoast 3.2s ease both; pointer-events: none; }
 @keyframes pztoast { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.9); } 12%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
 .pzsvg .pf.a2 .pfv { font-size: 15px; -webkit-line-clamp: 4; } .pzsvg .pf.a4 .pfv { font-size: 19px; -webkit-line-clamp: 6; } .pzsvg .pf.a2 .pfl, .pzsvg .pf.a4 .pfl { font-size: 11px; }
+/* The listening eye on the raised piece */
+.pzsvg .pzeye { pointer-events: none; }
+.pzsvg .pzeyebg { fill: rgb(10 28 52 / 88%); stroke: rgb(255 255 255 / 70%); stroke-width: 1.6; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%)); }
+.pzsvg .pzeyelid { fill: #fff; stroke: none; transform-box: fill-box; transform-origin: center; animation: pzblink 4.2s ease-in-out infinite; }
+.pzsvg .pzpupil { fill: #1b3a62; animation: pzlook 3.4s ease-in-out infinite; }
+.pzsvg .pzear { fill: none; stroke: #9fd3ff; stroke-width: 2; opacity: 0; animation: pzlisten 2.2s ease-out infinite; } .pzsvg .pzear.e2 { animation-delay: 1.1s; }
+@keyframes pzblink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes pzlook { 0%, 100% { transform: translateX(-2.6px); } 50% { transform: translateX(2.6px); } }
+@keyframes pzlisten { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+.pzsvg .pc.sel .pcp { animation: pzattend 2s ease-in-out infinite; } @keyframes pzattend { 50% { stroke-opacity: .35; } }
+.pzsvg .pc.found .pcp { filter: url(#pzb1) drop-shadow(0 0 9px #7fe3ff); animation: pzfound 1.6s ease-in-out infinite; } @keyframes pzfound { 50% { filter: url(#pzb1) drop-shadow(0 0 3px #7fe3ff); } }
+/* The brain that hovers over the puzzle while I think */
+.pzbrain { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; overflow: hidden; border-radius: 12px; }
+.pzscan { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgb(160 220 255 / 22%) 50%, transparent 62%); transform: translateX(-100%); animation: pzscan 1.8s ease-in-out infinite; }
+@keyframes pzscan { to { transform: translateX(100%); } }
+.pzbr { position: relative; width: 128px; height: 128px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgb(20 52 92 / 92%) 55%, rgb(20 52 92 / 0%) 72%); box-shadow: 0 0 60px 10px rgb(121 183 255 / 45%); animation: pzhover 2.6s ease-in-out infinite; }
+.pzbr svg { width: 78px; height: 78px; stroke: #cfeaff; stroke-width: 1.4; fill: rgb(121 183 255 / 14%); filter: drop-shadow(0 0 10px #79b7ff); animation: pzpulse 1.4s ease-in-out infinite; }
+.pzbr b { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #cfeaff; box-shadow: 0 0 10px #79b7ff; animation: pzthought 1.8s ease-in-out infinite; }
+.pzbr b:nth-of-type(1) { right: -6px; top: 4px; } .pzbr b:nth-of-type(2) { right: -24px; top: -14px; width: 6px; height: 6px; animation-delay: .35s; } .pzbr b:nth-of-type(3) { right: -38px; top: -28px; width: 4px; height: 4px; animation-delay: .7s; }
+.pzthink { position: absolute; left: 50%; top: calc(50% + 86px); transform: translateX(-50%); white-space: nowrap; padding: 6px 16px; border-radius: 999px; font-size: 13px; color: #e6f3ff; background: rgb(20 52 92 / 88%); box-shadow: 0 0 22px rgb(121 183 255 / 40%); }
+@keyframes pzhover { 50% { transform: translateY(-14px); } } @keyframes pzpulse { 50% { transform: scale(1.1); } } @keyframes pzthought { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+/* The answer card that rolls from the conversation into the raised piece */
+.pzcard { position: fixed; left: 0; top: 0; z-index: 90; display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 16px; pointer-events: none; color: #fff; background: linear-gradient(150deg, #3f7fd0, #1d4a86); box-shadow: 0 18px 40px rgb(0 0 0 / 45%), 0 0 30px rgb(121 183 255 / 55%), inset 0 1px 0 rgb(255 255 255 / 40%); }
+.pzcard b { font: 700 1.9rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ffe2a8; text-shadow: 0 0 14px rgb(255 210 122 / 70%); }
+.pzcard span { display: grid; gap: 2px; font-size: 13px; font-weight: 600; line-height: 1.25; } .pzcard small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
 .pzsvg .pc:focus-visible .pcp { stroke: #fff; stroke-width: 3; } .pzsvg .pc.dim { opacity: .28; }
 .pzsvg .seam { fill: none; stroke: rgb(8 22 40 / 55%); stroke-width: 1.4; pointer-events: none; } .pzsvg .seam.joined { stroke: rgb(8 22 40 / 12%); }
 .pzsvg .bord { fill: none; stroke: rgb(226 240 255 / 50%); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
