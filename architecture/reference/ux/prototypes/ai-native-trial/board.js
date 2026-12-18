@@ -169,6 +169,7 @@ function gotoTab(t, fromUser) {
 
 /* ---- Views ---- */
 function renderAll() {
+  if (!(tab === 'I' && indMode === 'puzzle')) { pzPrev = null; pzPrevCats = null; pzPrevDone = null; }
   renderTabs(); if (tab === 'O' && $('state').value !== 'P' && scored()) $('state').value = 'P';
   $('legend').hidden = !(tab === 'O' && scored()); $('legend').style.display = $('legend').hidden ? 'none' : '';
   if (tab === 'I') { $('bd-title').textContent = 'Get to know our business'; $('bd-sub').textContent = approved ? 'Approved · 5 of 5 basics · we can still add or change anything' : !noteSent ? 'Our first hello. Nothing has been read yet, and nothing will be posted or spent.' : !read ? 'Reading our public pages now' : `Learning · ${basicsDone()} of 5 basics confirmed · I check everything we tell each other before it counts`; $('view').innerHTML = viewInduction(); }
@@ -210,9 +211,9 @@ function viewInductionList() {
 }
 /* ---- Induction as a puzzle: one piece per fact, one country per category, and roads between facts that depend on each other ---- */
 let indMode = 'puzzle', pzFocus = null, pzSel = null, pzDom = false;
-const PZ = { W: 176, H: 132, PAD: 30, COLS: 5 };
-// Layout is a hint per category; a new domain pack without one is packed into free slots.
-const PZ_LAYOUT = { biz: [[0, 0], [1, 0], [0, 1], [1, 1]], cus: [[2, 0], [2, 1], [3, 1]], cmp: [[3, 0], [4, 0]], fin: [[4, 1], [4, 2]], web: [[0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3]], brd: [[3, 2], [3, 3], [4, 3]], src: [[3, 4], [4, 4]] };
+const PZ = { W: 150, H: 122, PAD: 30, COLS: 6 };
+// One slot per fact: [column, row, width, height] in grid units. The facts that carry the most get bigger pieces; a fact without a slot is packed into free units.
+const PZ_SLOTS = { name: [0, 0, 2, 1], kind: [2, 0], why: [3, 0], rival: [4, 0], near: [5, 0, 1, 2], where: [0, 1], serv: [1, 1], who: [2, 1, 2, 2], lang: [4, 1], ig: [0, 2], fb: [1, 2], fee: [4, 2], rep: [5, 2], yt: [0, 3], site: [1, 3], wa: [2, 3, 1, 2], voice: [3, 3], praise: [4, 3, 1, 2], conn: [5, 3], google: [0, 4, 2, 1], claims: [3, 4], trk: [5, 4] };
 const PZ_HUE = { biz: '#6aa9ff', cus: '#a98bff', cmp: '#ff8fb0', web: '#4fd1c5', brd: '#e6c35c', fin: '#9bd36a', src: '#9fb3c8' };
 const PZ_SPARE = ['#6aa9ff', '#a98bff', '#ff8fb0', '#4fd1c5', '#e6c35c', '#9bd36a', '#9fb3c8'];
 const PZ_LINKS = [
@@ -241,42 +242,73 @@ function pzRev(e) {
 }
 const pzD = (e) => e.segs.map((s) => s.map((v) => (typeof v === 'number' ? v.toFixed(1) : v)).join(' ')).join(' ');
 function pzCells() {
-  const used = new Set(), out = [], loose = [];
-  cats.forEach((cat, ci) => { const lay = PZ_LAYOUT[cat.id] || []; cat.facts.forEach((f, i) => { if (lay[i]) { used.add(lay[i].join(',')); out.push({ c: lay[i][0], r: lay[i][1], cat, f, ci }); } else loose.push({ cat, f, ci }); }); });
-  let r = 0, c = 0; loose.forEach((x) => { while (used.has(c + ',' + r)) { c++; if (c >= PZ.COLS) { c = 0; r++; } } used.add(c + ',' + r); out.push({ c, r, ...x }); });
+  const occ = new Set(), out = [], loose = [], key = (c, r) => c + ',' + r;
+  cats.forEach((cat, ci) => cat.facts.forEach((f) => {
+    const s = PZ_SLOTS[f.id]; if (!s) { loose.push({ cat, f, ci }); return; }
+    const x = { c: s[0], r: s[1], w: s[2] || 1, h: s[3] || 1, cat, f, ci };
+    for (let i = 0; i < x.w; i++) for (let j = 0; j < x.h; j++) occ.add(key(x.c + i, x.r + j));
+    out.push(x);
+  }));
+  let r = 0, c = 0; loose.forEach((x) => { while (occ.has(key(c, r))) { c++; if (c >= PZ.COLS) { c = 0; r++; } } occ.add(key(c, r)); out.push({ c, r, w: 1, h: 1, ...x }); });
   return out;
 }
 const pzHue = (cat, ci) => PZ_HUE[cat.id] || PZ_SPARE[ci % PZ_SPARE.length];
+const pzKind = (f) => { const k = FST[f.st][1]; return approved && (k === 'seen' || k === 'told') ? 'ok' : k; };
+let pzPrev = null, pzPrevCats = null, pzPrevDone = null, pzCel = { cats: new Set(), done: false };
+const pzFilter = (id, dx, dy, sd, op, ss) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="s"><feFuncA type="linear" slope="40"/></feComponentTransfer><feGaussianBlur in="s" stdDeviation="2.2" result="b"/><feSpecularLighting in="b" surfaceScale="${ss}" specularConstant=".9" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="45"/></feSpecularLighting><feComposite in="sp" in2="s" operator="in" result="hi"/><feGaussianBlur in="s" stdDeviation="${sd}" result="sb"/><feOffset in="sb" dx="${dx}" dy="${dy}" result="so"/><feFlood flood-color="#020a14" flood-opacity="${op}"/><feComposite in2="so" operator="in" result="sh"/><feComposite in="sh" in2="s" operator="out" result="shout"/><feMerge><feMergeNode in="shout"/><feMergeNode in="SourceGraphic"/><feMergeNode in="hi"/></feMerge></filter>`;
 function pzSvg() {
-  const cells = pzCells(), at = {}; cells.forEach((x) => { at[x.c + ',' + x.r] = x; });
-  const cols = PZ.COLS, rows = Math.max(...cells.map((x) => x.r)) + 1, { W, H, PAD } = PZ, X = (c) => PAD + c * W, Y = (r) => PAD + r * H;
-  const has = (c, r) => !!at[c + ',' + r];
+  const cells = pzCells(), at = {}; cells.forEach((x) => { for (let i = 0; i < x.w; i++) for (let j = 0; j < x.h; j++) at[(x.c + i) + ',' + (x.r + j)] = x; });
+  const cols = PZ.COLS, rows = Math.max(...cells.map((x) => x.r + x.h)), { W, H, PAD } = PZ, X = (c) => PAD + c * W, Y = (r) => PAD + r * H, U = (c, r) => at[c + ',' + r];
+  const vw = PAD * 2 + cols * W, vh = PAD * 2 + rows * H;
   const rel = new Set(); if (pzSel) PZ_LINKS.forEach(([a, b]) => { if (a === pzSel) rel.add(b); if (b === pzSel) rel.add(a); });
-  const ctr = {}; cells.forEach((x) => { ctr[x.f.id] = [X(x.c) + W / 2, Y(x.r) + H / 2]; });
-  let pieces = '';
+  const ctr = {}; cells.forEach((x) => { ctr[x.f.id] = [X(x.c) + (x.w * W) / 2, Y(x.r) + (x.h * H) / 2]; });
+  // A knob appears only where two different pieces meet, and both pieces read the same edge, so they always fit.
+  const eh = (c, r, a, b) => pzEdge(X(c), Y(r), X(c + 1), Y(r), `h${c},${r}`, !(a && b && a !== b));
+  const ev = (c, r, a, b) => pzEdge(X(c), Y(r), X(c), Y(r + 1), `v${c},${r}`, !(a && b && a !== b));
+  const pathOf = (x) => {
+    const p = [];
+    for (let i = 0; i < x.w; i++) p.push(eh(x.c + i, x.r, U(x.c + i, x.r - 1), x));
+    for (let j = 0; j < x.h; j++) p.push(ev(x.c + x.w, x.r + j, x, U(x.c + x.w, x.r + j)));
+    for (let i = x.w - 1; i >= 0; i--) p.push(pzRev(eh(x.c + i, x.r + x.h, x, U(x.c + i, x.r + x.h))));
+    for (let j = x.h - 1; j >= 0; j--) p.push(pzRev(ev(x.c, x.r + j, U(x.c - 1, x.r + j), x)));
+    return `M${X(x.c)} ${Y(x.r)} ${p.map(pzD).join(' ')} Z`;
+  };
+  // What changed since the last drawing: information given flies in, and a piece that is confirmed snaps tight.
+  const now = {}, fresh = {}; cells.forEach((x) => { now[x.f.id] = { k: pzKind(x.f), v: !!x.f.v }; });
+  if (pzPrev) { let n = 0; cells.forEach((x) => { const p = pzPrev[x.f.id], q = now[x.f.id]; if (!p) return; const given = !p.v && q.v, snap = p.k !== 'ok' && q.k === 'ok'; if (given || snap) fresh[x.f.id] = { given, snap, i: n++ }; }); }
+  pzPrev = now;
+  const burst = (id, hue, dl, n) => { const [cx, cy] = ctr[id]; let s = `<g class="pzburst" transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)})" style="--dl:${dl.toFixed(2)}s"><circle class="pzring" r="8"/>`;
+    for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + pzHash(id + k), d = 50 + pzHash(id + 'd' + k) * 50; s += `<circle class="pzsp" r="${2.5 + (k % 3)}" fill="${['#fff', hue, '#ffd27a'][k % 3]}" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px"/>`; }
+    return s + '</g>'; };
+  let base = '', raised = '', sparks = '';
   cells.forEach((x) => {
-    const { c, r, cat, f } = x, kk = FST[f.st][1], hue = pzHue(cat, x.ci), ox = X(c), oy = Y(r);
-    const top = pzEdge(ox, oy, ox + W, oy, `h${c},${r}`, !has(c, r - 1)), right = pzEdge(ox + W, oy, ox + W, oy + H, `v${c + 1},${r}`, !has(c + 1, r));
-    const bot = pzRev(pzEdge(ox, oy + H, ox + W, oy + H, `h${c},${r + 1}`, !has(c, r + 1))), left = pzRev(pzEdge(ox, oy, ox, oy + H, `v${c},${r}`, !has(c - 1, r)));
-    const d = `M${ox} ${oy} ${pzD(top)} ${pzD(right)} ${pzD(bot)} ${pzD(left)} Z`;
-    const loose = kk === 'seen' || kk === 'told' || kk === 'chk', ang = loose ? ((pzHash(f.id) - 0.5) * 3).toFixed(2) : 0, sc = loose ? 0.95 : kk === 'ask' ? 0.97 : 1;
+    const { f, cat } = x, kk = pzKind(f), hue = pzHue(cat, x.ci), ox = X(x.c), oy = Y(x.r), fr = fresh[f.id], area = x.w * x.h;
+    const loose = kk === 'seen' || kk === 'told' || kk === 'chk', ang = loose ? ((pzHash(f.id) - 0.5) * 3).toFixed(2) : 0, sc = loose ? 0.95 : kk === 'ask' ? 0.97 : 1, dl = fr ? fr.i * 0.16 : 0;
     const val = f.v ? esc(f.v) : `<em>${kk === 'opt' ? 'not shared yet' : kk === 'ask' ? 'only we can tell me' : kk === 'wt' ? (noteSent ? '·' : '') : 'not found yet'}</em>`;
-    const cls = `pt pc ${kk}${pzFocus && pzFocus !== cat.id ? ' dim' : ''}${rel.has(f.id) ? ' rel' : ''}${pzSel === f.id ? ' sel' : ''}`;
-    pieces += `<g class="${cls}" tabindex="0" role="button" data-point="f-${f.id}" data-label="${esc(cat.name)}: ${esc(f.l)}${f.v ? ' is ' + esc(f.v) : ''}" aria-label="${esc(f.l)}: ${esc(PZ_SHORT[kk] || 'not looked at yet')}">
-      <path class="pcp" d="${d}" style="--h:${hue};transform:rotate(${ang}deg) scale(${sc})"/>
-      <foreignObject x="${ox + 24}" y="${oy + 24}" width="${W - 48}" height="${H - 48}"><div class="pf"><span class="pfl">${esc(f.l)}${f.basic ? '<i class="bstar" title="Needed for our approval">★</i>' : ''}</span><span class="pfv">${val}</span><span class="pfs ${kk}"><i></i>${PZ_SHORT[kk]}</span></div></foreignObject></g>`;
+    const fromRight = kk === 'told', fx = fromRight ? 520 + pzHash(f.id + 'x') * 140 : (pzHash(f.id + 'x') - 0.5) * 320, fy = fromRight ? 60 + (pzHash(f.id + 'y') - 0.5) * 260 : -(vh * 0.7);
+    const cls = `pt pc ${kk}${pzFocus && pzFocus !== cat.id ? ' dim' : ''}${rel.has(f.id) ? ' rel' : ''}${pzSel === f.id ? ' sel' : ''}${fr && fr.given ? ' fly' : fr && fr.snap ? ' snap' : ''}`;
+    const g = `<g class="${cls}" tabindex="0" role="button" data-point="f-${f.id}" data-label="${esc(cat.name)}: ${esc(f.l)}${f.v ? ' is ' + esc(f.v) : ''}" aria-label="${esc(f.l)}: ${esc(PZ_SHORT[kk] || 'not looked at yet')}" style="--dl:${dl.toFixed(2)}s;--fx:${fx.toFixed(0)}px;--fy:${fy.toFixed(0)}px;--fr:${((pzHash(f.id + 'r') - 0.5) * 40).toFixed(0)}deg">
+      <path class="pcp" d="${pathOf(x)}" style="--h:${hue};transform:rotate(${ang}deg) scale(${sc})"/>
+      <foreignObject x="${ox + 22}" y="${oy + 22}" width="${x.w * W - 44}" height="${x.h * H - 44}"><div class="pf a${area}"><span class="pfl">${esc(f.l)}${f.basic ? '<i class="bstar" title="Needed for our approval">★</i>' : ''}</span><span class="pfv">${val}</span><span class="pfs ${kk}"><i></i>${PZ_SHORT[kk]}</span></div></foreignObject></g>`;
+    if (pzSel === f.id || fr) raised += g; else base += g;
+    if (fr) sparks += burst(f.id, hue, dl + (fr.given ? 0.85 : 0.05), fr.snap ? 12 : 7);
+    if (pzCel.cats.has(cat.id)) sparks += burst(f.id, hue, 0.25 + pzHash(f.id) * 0.5, 9);
+    if (pzCel.done) sparks += burst(f.id, hue, 0.1 + pzHash(f.id) * 0.9, 12);
   });
   let lines = '';
-  const line = (e, a, b) => { const same = a && b && a.cat === b.cat, joined = same && a.f.st === 'confirmed' && b.f.st === 'confirmed'; lines += `<path class="${same ? 'seam' + (joined ? ' joined' : '') : 'bord'}" d="M${e.start[0].toFixed(1)} ${e.start[1].toFixed(1)} ${pzD(e)}"/>`; };
-  for (let r = 0; r <= rows; r++) for (let c = 0; c < cols; c++) { const a = at[c + ',' + (r - 1)], b = at[c + ',' + r]; if (a || b) line(pzEdge(X(c), Y(r), X(c + 1), Y(r), `h${c},${r}`, !(a && b)), a, b); }
-  for (let c = 0; c <= cols; c++) for (let r = 0; r < rows; r++) { const a = at[(c - 1) + ',' + r], b = at[c + ',' + r]; if (a || b) line(pzEdge(X(c), Y(r), X(c), Y(r + 1), `v${c},${r}`, !(a && b)), a, b); }
+  const line = (e, a, b) => { const same = a && b && a.cat === b.cat, joined = same && pzKind(a.f) === 'ok' && pzKind(b.f) === 'ok'; lines += `<path class="${same ? 'seam' + (joined ? ' joined' : '') : 'bord'}" d="M${e.start[0].toFixed(1)} ${e.start[1].toFixed(1)} ${pzD(e)}"/>`; };
+  for (let r = 0; r <= rows; r++) for (let c = 0; c < cols; c++) { const a = U(c, r - 1), b = U(c, r); if ((a || b) && a !== b) line(eh(c, r, a, b), a, b); }
+  for (let c = 0; c <= cols; c++) for (let r = 0; r < rows; r++) { const a = U(c - 1, r), b = U(c, r); if ((a || b) && a !== b) line(ev(c, r, a, b), a, b); }
   let roads = '';
   if (pzSel && ctr[pzSel]) PZ_LINKS.forEach(([a, b]) => { const o = a === pzSel ? b : b === pzSel ? a : null; if (!o || !ctr[o]) return; const [x0, y0] = ctr[pzSel], [x1, y1] = ctr[o], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0, k = 0.18;
     roads += `<path class="pzroad" d="M${x0} ${y0} Q${mx - dy * k} ${my + dx * k} ${x1} ${y1}"/><circle class="pzdot" cx="${x1}" cy="${y1}" r="5"/>`; });
-  return `<svg class="pzsvg" viewBox="0 0 ${PAD * 2 + cols * W} ${PAD * 2 + rows * H}" role="group" aria-label="Our business puzzle, one piece for each thing I need to know">${pieces}${lines}${roads}</svg>`;
+  const wm = approved ? ['Our business,', 'understood.'] : ['Understanding our business,', 'piece by piece.'];
+  const mark = (c) => `<g class="pzmark ${c}${approved ? ' done' : ''}" aria-hidden="true"><text x="${vw / 2}" y="${vh / 2 - 8}">${wm[0]}</text><text x="${vw / 2}" y="${vh / 2 + 56}">${wm[1]}</text></g>`;
+  const defs = `<defs>${pzFilter('pzb0', 1, 2, 2, 0.4, 3)}${pzFilter('pzb1', 3, 6, 4, 0.5, 4)}${pzFilter('pzb2', 7, 14, 8, 0.55, 6)}</defs>`;
+  return `<svg class="pzsvg" viewBox="0 0 ${vw} ${vh}" role="group" aria-label="Our business puzzle, one piece for each thing I need to know">${defs}${mark('back')}${base}${lines}${mark('front')}${roads}${raised}${sparks}</svg>`;
 }
 function viewPuzzle(tg) {
-  const all = allFacts(), cnt = (...ks) => all.filter((f) => ks.includes(FST[f.st][1])).length, b = basicsDone();
+  const all = allFacts(), cnt = (...ks) => all.filter((f) => ks.includes(pzKind(f))).length, b = basicsDone();
   const conf = cnt('ok'), look = cnt('seen', 'told'), ask = cnt('ask', 'chk'), opt = cnt('opt'), wt = cnt('wt'), tot = all.length;
   let h = '';
   if (noteSent && !read) h += `<div class="readstrip" role="status"><b>Reading public pages</b>${['Google page', 'Instagram and Facebook', 'Website', 'Nearby clinics', 'Reviews'].map((t, i) => `<span class="rc wait" id="rd${i}"><i></i>${t}</span>`).join('')}</div>`;
@@ -286,9 +318,13 @@ function viewPuzzle(tg) {
   h += `<section class="pzhead" aria-label="Where our puzzle stands"><div class="pzprog"><b>${conf} of ${tot}</b> pieces in place<small>Starred pieces are needed for our approval: ${b} of 5 done</small></div>
     <div class="pzmid"><div class="pzbar" aria-hidden="true">${seg('ok', conf)}${seg('seen', look)}${seg('ask', ask)}${seg('opt', opt)}${seg('wt', wt)}</div>
     <ul class="pzleg"><li><i class="ok"></i>In place ${conf}</li><li><i class="seen"></i>Seen or checking ${look}</li><li><i class="ask"></i>Waiting on us ${ask}</li><li><i class="opt"></i>Optional ${opt}</li><li><i class="wt"></i>Not looked at ${wt}</li></ul></div>${tg}</section>`;
-  h += `<nav class="pzkey" aria-label="Countries of our puzzle">${cats.map((c, i) => { const [w, k] = catStatus(c), n = c.facts.filter((f) => f.st === 'confirmed').length;
+  h += `<nav class="pzkey" aria-label="Countries of our puzzle">${cats.map((c, i) => { const [w, k] = catStatus(c), n = c.facts.filter((f) => pzKind(f) === 'ok').length;
     return `<button type="button" class="${k}${pzFocus === c.id ? ' on' : ''}" data-k="${c.id}" aria-pressed="${pzFocus === c.id}"><i style="background:${pzHue(c, i)}"></i><b>${esc(c.name)}</b><small>${n}/${c.facts.length}${c.opt ? ' · optional' : ''}</small></button>`; }).join('')}${read ? `<button type="button" class="dk${pzDom ? ' on' : ''}" data-k="dom" aria-pressed="${pzDom}"><i class="bulb"></i><b>What I have learned</b></button>` : ''}</nav>`;
-  h += `<div class="pzwrap">${pzSvg()}</div>`;
+  const okCats = new Set(cats.filter((c) => { const need = c.facts.filter((f) => pzKind(f) !== 'opt'); return need.length && need.every((f) => pzKind(f) === 'ok'); }).map((c) => c.id));
+  const newCats = pzPrevCats ? [...okCats].filter((id) => !pzPrevCats.has(id)) : [], newDone = pzPrevDone === false && approved;
+  pzCel = { cats: new Set(newCats), done: newDone }; pzPrevCats = okCats; pzPrevDone = approved;
+  const toast = newDone ? 'Our business, understood' : newCats.length ? `${cats.find((c) => c.id === newCats[0]).name}: complete` : '';
+  h += `<div class="pzwrap">${toast ? `<div class="pztoast" role="status">✓ ${esc(toast)}</div>` : ''}${pzSvg()}</div>`;
   const sel = pzSel && F(pzSel);
   h += sel ? `<section class="pzcap" aria-live="polite"><b>${esc(sel.l)}</b> connects to:<ul>${PZ_LINKS.filter((l) => l[0] === pzSel || l[1] === pzSel).map((l) => { const o = F(l[0] === pzSel ? l[1] : l[0]); return o ? `<li><b>${esc(o.l)}</b> · ${esc(l[2])}</li>` : ''; }).join('') || '<li>Nothing else yet. It stands on its own.</li>'}</ul></section>`
     : `<p class="pzcap hint">Point at any piece to see what it connects to. A piece clicks into place once we have both confirmed it, and the borders show each country.</p>`;
@@ -467,7 +503,7 @@ function resolveAll() { ['name', 'kind', 'where', 'who', 'ig'].forEach((k) => (F
 function setScenario(s) {
   $('state').value = s; $('dr').value = ''; autosize(); tl.innerHTML = ''; setPointing(null);
   const ex = parse(EXAMPLE); ex.__raw = EXAMPLE;
-  ctab = 'biz'; pzSel = null; pzFocus = null; pzDom = false; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
+  ctab = 'biz'; pzSel = null; pzFocus = null; pzDom = false; pzPrev = null; pzPrevCats = null; pzPrevDone = null; noteSent = s !== 'S'; read = s !== 'S'; note = s === 'S' ? {} : ex; cats = makeCats(note, read); approved = false; goalsOk = false; profile = 'wait'; goals = []; goalAsked = false; feeAsked = false; skipped = new Set(); sel = 'fp'; goal = 100;
   if (s === 'IR' || s === 'G' || s === 'G2' || s === 'P') { resolveAll(); }
   if (s === 'G' || s === 'G2' || s === 'P') approved = true;
   if (s === 'G2' || s === 'P') { goals = parseGoals('100 enquiries a month and 20% more visits to our website'); }
