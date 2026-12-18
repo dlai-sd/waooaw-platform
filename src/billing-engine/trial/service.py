@@ -413,7 +413,7 @@ class TrialService:
                 raise HTTPException(status_code=404, detail={"code": "TRIAL_NOT_FOUND"})
             earlier = await recorded_hire_start(session, payment_reference)
             if earlier is not None:
-                return self._conversion_result(earlier, None)
+                return self._conversion_result(earlier, earlier.subscription_id)
             if str(row[4]) == "CONVERTED":
                 raise HTTPException(
                     status_code=409,
@@ -436,6 +436,8 @@ class TrialService:
                 )
                 activated_id = getattr(activation, "subscription_id", None)
                 subscription_id = activated_id if isinstance(activated_id, uuid.UUID) else None
+            # A hire with no activated subscription still gets one stable id, so a replay returns exactly what the first call did.
+            subscription_id = subscription_id or uuid.uuid4()
             conversion = await convert_for_payment(
                 session,
                 customer_id=customer_id,

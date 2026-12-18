@@ -71,8 +71,8 @@
   },
   {
    "path": "src/billing-engine/config.py",
-   "sha": "821acc1878367a0f",
-   "lines": 82,
+   "sha": "bb3a716652e9ed9b",
+   "lines": 85,
    "symbols": [
     "class Settings:15"
    ]
@@ -554,8 +554,8 @@
   },
   {
    "path": "src/billing-engine/payment/capture_reconciliation.py",
-   "sha": "f58fa963d0765b98",
-   "lines": 241,
+   "sha": "e571d8fce5bc4ac9",
+   "lines": 243,
    "symbols": [
     "class CaptureReconciliationReport:61",
     "def _default_completer:69",
@@ -563,20 +563,22 @@
     "def _has_invoice:83",
     "def _hire_activated:96",
     "def reconcile_captures:106",
-    "def run_capture_reconciliation:201",
-    "def _run_cli:214",
-    "def main:229"
+    "def run_capture_reconciliation:203",
+    "def _run_cli:216",
+    "def main:231"
    ]
   },
   {
    "path": "src/billing-engine/payment/capture_records.py",
-   "sha": "d4be42cb31a951db",
-   "lines": 194,
+   "sha": "febacedbc67db4b8",
+   "lines": 225,
    "symbols": [
-    "def _stmt:35",
-    "def event_id_of:42",
-    "def notes_of:48",
-    "class CaptureLedger:54"
+    "def _stmt:36",
+    "def event_id_of:43",
+    "def notes_of:49",
+    "def capture_options:55",
+    "def provider_time_of:60",
+    "class CaptureLedger:71"
    ]
   },
   {
@@ -722,10 +724,10 @@
   },
   {
    "path": "src/billing-engine/payment/paid_activation.py",
-   "sha": "b02a8720d6adcce0",
-   "lines": 140,
+   "sha": "f4648ec4c6e62c64",
+   "lines": 161,
    "symbols": [
-    "class PaidActivationService:23"
+    "class PaidActivationService:29"
    ]
   },
   {
@@ -780,7 +782,7 @@
   },
   {
    "path": "src/billing-engine/payment/router.py",
-   "sha": "5e0b3c180c441087",
+   "sha": "86401293acf39603",
    "lines": 1405,
    "symbols": [
     "class OnboardingOrderBody:52",
@@ -1446,9 +1448,49 @@
    "lines": 1
   },
   {
+   "path": "src/billing-engine/trial/acquisition_cost.py",
+   "sha": "f4ccb07fee6cdd4f",
+   "lines": 131,
+   "symbols": [
+    "class TrialSpend:27",
+    "def spend_by_trial:40",
+    "class TrialAcquisitionCost:84"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/daily_ceiling.py",
+   "sha": "8f21446dd083c9a5",
+   "lines": 92,
+   "symbols": [
+    "def india_day_start:27",
+    "def admits:33",
+    "class CeilingUsage:38",
+    "class TrialDailyCeiling:62"
+   ]
+  },
+  {
+   "path": "src/billing-engine/trial/hire_conversion.py",
+   "sha": "8a4caeddc4ee2fef",
+   "lines": 223,
+   "symbols": [
+    "def end_hire_enabled:38",
+    "def end_hire_enabled_from_environment:43",
+    "def hire_start:48",
+    "def offer_applies:55",
+    "def offer_disclosure:60",
+    "def days_left:74",
+    "def india_date:80",
+    "class HireConversion:85",
+    "def provider_confirmed_at_of:103",
+    "def recorded_hire_start:115",
+    "def _find_trial:137",
+    "def convert_for_payment:156"
+   ]
+  },
+  {
    "path": "src/billing-engine/trial/models.py",
-   "sha": "d58b8d98452d5ba3",
-   "lines": 36,
+   "sha": "aceb05184a337563",
+   "lines": 42,
    "symbols": [
     "class TrialStartResult:11",
     "class TrialStatus:20",
@@ -1457,30 +1499,34 @@
   },
   {
    "path": "src/billing-engine/trial/router.py",
-   "sha": "15a5556f9034c6c1",
-   "lines": 161,
+   "sha": "3af76aa0c276c31d",
+   "lines": 261,
    "symbols": [
-    "def _get_settings:23",
-    "def _get_trial_service:27",
-    "def _require_ops_auth:35",
-    "class TrialStartRequest:47",
-    "class TrialStartResponse:58",
-    "class TrialConvertRequest:66",
-    "class TrialConvertResponse:72",
-    "class TrialExpireRequest:77",
-    "class TrialExpireResponse:81",
-    "def start_trial:91",
-    "def get_trial_status:114",
-    "def convert_trial:139",
-    "def expire_trial:155"
+    "def _get_settings:28",
+    "def _get_trial_service:32",
+    "def _require_ops_auth:40",
+    "class TrialStartRequest:52",
+    "class TrialStartResponse:63",
+    "class TrialConvertRequest:71",
+    "class TrialConvertResponse:79",
+    "class TrialExpireRequest:90",
+    "class TrialExpireResponse:94",
+    "def start_trial:104",
+    "def get_trial_status:127",
+    "def convert_trial:161",
+    "def get_hire_readiness:201",
+    "def get_hire_start:212",
+    "def get_trial_ceiling:230",
+    "def get_trial_acquisition_cost:242",
+    "def expire_trial:255"
    ]
   },
   {
    "path": "src/billing-engine/trial/service.py",
-   "sha": "6527196504b3c186",
-   "lines": 507,
+   "sha": "42d64ae2abc92582",
+   "lines": 629,
    "symbols": [
-    "class TrialService:37"
+    "class TrialService:46"
    ]
   },
   {
@@ -3493,6 +3539,48 @@
     "def test_an_unused_reservation_expires_frees_its_units_and_settle_after_expiry_is_refused:249",
     "def test_balance_reads_only_the_relationships_own_rows_and_names_no_units:306",
     "def test_the_trigger_allows_reserved_to_expired_and_nothing_after_it:328"
+   ]
+  },
+  {
+   "path": "tests/billing-engine/test_wc220_end_hire.py",
+   "sha": "a030b01335b160e3",
+   "lines": 529,
+   "symbols": [
+    "def _ts:61",
+    "def _settings:66",
+    "class _Wallet:73",
+    "def session_factory:88",
+    "def _insert_trial:99",
+    "def _scalar:121",
+    "def _service:126",
+    "def test_t6_04_the_hire_start_is_the_provider_time_and_a_late_call_does_not_move_it:133",
+    "def test_t6_04_the_time_recorded_with_the_captured_payment_is_used_when_the_caller_sends_none:148",
+    "def test_t6_04_a_missing_provider_time_is_recorded_as_a_server_fallback_never_hidden:167",
+    "def test_t6_05_conversion_activates_the_subscription_and_marks_the_trial_converted:181",
+    "def test_t6_05_a_replay_returns_the_same_result_and_activates_nothing_twice:196",
+    "def test_t6_05_a_second_payment_cannot_convert_a_trial_that_was_already_converted:211",
+    "def test_t6_06_a_payment_confirmed_before_the_end_converts_an_expired_trial:226",
+    "def test_t6_06_a_payment_confirmed_after_the_end_is_a_normal_hire_with_no_trial_link_and_no_offer:242",
+    "def test_t6_06_a_trial_still_marked_active_after_its_end_is_expired_by_a_later_payment:258",
+    "def test_t6_07_a_profile_that_cannot_activate_converts_nothing_and_records_no_hire:273",
+    "def test_t6_08_the_offer_applies_exactly_when_the_payment_is_confirmed_on_or_before_the_trial_end:301",
+    "def test_t6_08_a_payment_at_14_5_days_no_longer_gets_the_offer_the_delivered_boundary_gave:313",
+    "def test_r056_with_the_switch_off_an_expired_trial_is_refused_and_the_delivered_boundary_applies:328",
+    "def test_r056_the_switch_reads_only_an_exact_true_and_the_capture_option_follows_the_environment:344",
+    "def test_r031_days_left_round_up_and_never_go_below_zero:357",
+    "def _status:365",
+    "def _get_status:378",
+    "def test_r031_the_status_carries_the_end_date_and_days_left_only_while_the_switch_is_on:390",
+    "def test_r031_an_expired_trial_reports_zero_days_left:400",
+    "def test_r033_the_provider_time_is_the_payment_created_at_in_unix_seconds_and_nothing_implausible:408",
+    "def test_r033_a_capture_keeps_the_provider_time_only_when_asked_and_the_first_record_wins:414",
+    "class _Clock:428",
+    "def _trial_account:436",
+    "def _spend:447",
+    "def test_t4_10_the_acquisition_cost_sums_equal_the_wallet_settlements_and_hold_nothing_personal:455",
+    "def test_t1_07_the_india_day_starts_at_half_past_six_in_the_evening_utc:487",
+    "def test_t1_07_a_start_is_admitted_only_when_not_paused_and_one_first_slice_fits:494",
+    "def test_t1_07_spend_yesterday_is_ignored_and_unspent_first_slices_of_todays_starts_are_held_back:501"
    ]
   },
   {

@@ -106,7 +106,7 @@ public sealed class RuntimeEventPayloadTests
         foreach (
             var field in data
                 .Select(pair => pair.Key)
-                .Where(key => key is not ("errorCode" or "pieceStates"))
+                .Where(key => key is not ("errorCode" or "pieceStates" or "goalState"))
                 .ToArray()
         )
         {

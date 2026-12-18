@@ -10,6 +10,7 @@ import { listAgentPackages } from '@/lib/api/native-packages';
 import { getNativeTrialFacts } from '@/lib/api/native-trial';
 import { getProfessionalDisclosure } from '@/lib/api/professionals';
 import { getRequestI18n } from '@/lib/i18n-server';
+import { logServerFailure } from '@/lib/server-failure';
 import { nativeEntryAvailable } from '@/lib/native-conversation/outputs';
 import { getServerAccessToken } from '@/lib/server-auth';
 import '../../../native-conversation.css';
@@ -33,7 +34,10 @@ export default async function NativeConversationPage({ params }: { params: Promi
   const hired = relationship.state === 'ACTIVE';
   const [packages, disclosure, facts] = await Promise.all([
     version ? listAgentPackages(accessToken, relationship.professionalType, version) : Promise.resolve([]),
-    getProfessionalDisclosure(relationship.professionalType).catch(() => undefined),
+    getProfessionalDisclosure(relationship.professionalType).catch((error) => {
+      logServerFailure('web.native.disclosure_unavailable', error);
+      return undefined;
+    }),
     // Days left, the story, the hire start and the plan to confirm are the Business Platform's own answers, read here and again by
     // the browser through its routes; a part that cannot be read is null and the page says nothing about it.
     getNativeTrialFacts(relationshipId, accessToken, hired),

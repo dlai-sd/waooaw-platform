@@ -14,9 +14,15 @@ ALTER TABLE business.conversation_output_declarations
     ADD COLUMN IF NOT EXISTS goal_state_json JSONB;
 ALTER TABLE business.conversation_output_declarations
     DROP CONSTRAINT IF EXISTS conversation_output_declarations_goal_state_bound;
-ALTER TABLE business.conversation_output_declarations
-    ADD CONSTRAINT conversation_output_declarations_goal_state_bound
-    CHECK (goal_state_json IS NULL OR (jsonb_typeof(goal_state_json) = 'object' AND octet_length(goal_state_json::text) <= 524288));
+DO $idempotent$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'conversation_output_declarations_goal_state_bound' AND conrelid = 'business.conversation_output_declarations'::regclass) THEN
+        ALTER TABLE business.conversation_output_declarations
+            ADD CONSTRAINT conversation_output_declarations_goal_state_bound
+            CHECK (goal_state_json IS NULL OR (jsonb_typeof(goal_state_json) = 'object' AND octet_length(goal_state_json::text) <= 524288));
+    END IF;
+END
+$idempotent$;
 
 ALTER TABLE business.conversation_message_pointers
     ALTER COLUMN pointed_piece_id DROP NOT NULL;
@@ -24,6 +30,12 @@ ALTER TABLE business.conversation_message_pointers
     ADD COLUMN IF NOT EXISTS active_tab TEXT;
 ALTER TABLE business.conversation_message_pointers
     DROP CONSTRAINT IF EXISTS conversation_message_pointers_active_tab_values;
-ALTER TABLE business.conversation_message_pointers
-    ADD CONSTRAINT conversation_message_pointers_active_tab_values
-    CHECK (active_tab IS NULL OR active_tab IN ('INDUCT', 'GOALS', 'OPERATIONS'));
+DO $idempotent$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'conversation_message_pointers_active_tab_values' AND conrelid = 'business.conversation_message_pointers'::regclass) THEN
+        ALTER TABLE business.conversation_message_pointers
+            ADD CONSTRAINT conversation_message_pointers_active_tab_values
+            CHECK (active_tab IS NULL OR active_tab IN ('INDUCT', 'GOALS', 'OPERATIONS'));
+    END IF;
+END
+$idempotent$;

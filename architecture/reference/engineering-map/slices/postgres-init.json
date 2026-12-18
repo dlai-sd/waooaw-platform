@@ -2635,6 +2635,38 @@
    ]
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-02-billing-end-hire.sql",
+   "sha": "8d57b5be28cbf2c1",
+   "lines": 42,
+   "symbols": [
+    "table business.hire_starts",
+    "index idx_hire_starts_trial",
+    "index idx_hire_starts_started"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-03-bp-trial-end-hire.sql",
+   "sha": "13c3db52ef829642",
+   "lines": 123,
+   "symbols": [
+    "table business.trial_hire_links",
+    "index idx_trial_hire_links_trial",
+    "table business.trial_carry_over_links",
+    "table business.trial_retention",
+    "index idx_trial_retention_due",
+    "table business.trial_admission_queue",
+    "index idx_trial_admission_queue_order",
+    "table business.trial_funnel_events",
+    "index idx_trial_funnel_events_window",
+    "function business.wc220_purge_trial_previews"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-04-goal-state-and-active-tab.sql",
+   "sha": "9ee4d4fd205fbe76",
+   "lines": 42
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

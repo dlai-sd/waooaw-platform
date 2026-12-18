@@ -65,7 +65,11 @@ export async function confirmHirePlan(
         cache: 'no-store',
       }
     );
-    return { status: response.status, body: await response.json().catch(() => ({})) };
+    const body = await response.json().catch((error) => {
+      logServerFailure('web.api.native_trial.confirm_body_unreadable', error);
+      return {};
+    });
+    return { status: response.status, body };
   } catch (error) {
     logServerFailure('web.api.native_trial.confirm_failed', error);
     return { status: 503, body: { title: 'The confirmation is unavailable just now.' } };
