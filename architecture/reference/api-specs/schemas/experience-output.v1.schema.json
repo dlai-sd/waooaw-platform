@@ -1,16 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://waooaw.example/schemas/experience-output.v1.schema.json",
-  "title": "Experience Output v1 (PUZZLE kind only)",
-  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.2 (OutputDeclaration) and ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 6.4 (WC220-R061). Constitutional basis: C-001, C-059, C-101. The closed OutputDeclaration an agent returns and the web draws. NOTE: this file carries only the PUZZLE component kind (kindVersion 1). The other kinds of the catalogue (PICTURE, COMPARISON, PLAN_WITH_RANGE and the rest) are added to the componentKind enum and to the oneOf below by their own stories. Every object is closed (additionalProperties false); every string is bounded plain text with no markup and no link syntax, so an action, a button, a script or markup is refused, never rendered. A bare host name in a piece value is plain text and is never drawn as a link.",
+  "title": "Experience Output v1 (PUZZLE, GOALS, PROFILE, PLAN and PREVIEW kinds)",
+  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.2 (OutputDeclaration) and ai-native-trial-induction-puzzle-and-conversation-build-pack.md sections 6.4 and 6.7 (WC220-R061, WC220-R024, WC220-R026 to R030). Constitutional basis: C-001, C-059, C-101. The closed OutputDeclaration an agent returns and the web draws. NOTE: this file carries the PUZZLE kind and the four kinds of story 4 (GOALS, PROFILE, PLAN, PREVIEW), each kindVersion 1; the other kinds of the catalogue (PICTURE, COMPARISON, PLAN_WITH_RANGE and the rest) are added to the componentKind enum and to the allOf below by their own stories. Every object is closed (additionalProperties false); every string is bounded plain text with no markup and no link syntax, so an action, a button, a script or markup is refused, never rendered. A bare host name in a piece value is plain text and is never drawn as a link. A likelihood is only ever one of five closed words: no number about how likely a goal is exists in any declaration. A goal is never locked in a trial (locked is the constant false), and a preview is never published and uses no package unit (both constants false).",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "outputId", "componentId", "componentKind", "kindVersion", "state", "title", "data", "pointTargets", "fallback"],
+  "allOf": [
+    {"if": {"required": ["componentKind"], "properties": {"componentKind": {"const": "PUZZLE"}}}, "then": {"properties": {"data": {"$ref": "#/$defs/PuzzleData"}}}},
+    {"if": {"required": ["componentKind"], "properties": {"componentKind": {"const": "GOALS"}}}, "then": {"properties": {"componentId": {"const": "OUR_GOALS"}, "state": {"const": "DRAFT"}, "data": {"$ref": "#/$defs/GoalsData"}}}},
+    {"if": {"required": ["componentKind"], "properties": {"componentKind": {"const": "PROFILE"}}}, "then": {"properties": {"componentId": {"const": "OUR_BUSINESS_PROFILE"}, "state": {"enum": ["DRAFT", "WAITING_ON_YOU"]}, "data": {"$ref": "#/$defs/ProfileData"}}}},
+    {"if": {"required": ["componentKind"], "properties": {"componentKind": {"const": "PLAN"}}}, "then": {"properties": {"componentId": {"const": "OUR_90_DAYS"}, "state": {"const": "DRAFT"}, "data": {"$ref": "#/$defs/PlanData"}}}},
+    {"if": {"required": ["componentKind"], "properties": {"componentKind": {"const": "PREVIEW"}}}, "then": {"properties": {"componentId": {"const": "OUR_FIRST_WEEK"}, "state": {"const": "PREVIEW"}, "data": {"$ref": "#/$defs/PreviewData"}}}}
+  ],
   "properties": {
     "schemaVersion": {"const": "1.0"},
     "outputId": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{3,64}$"},
     "componentId": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$"},
-    "componentKind": {"enum": ["PUZZLE"]},
+    "componentKind": {"enum": ["PUZZLE", "GOALS", "PROFILE", "PLAN", "PREVIEW"]},
     "kindVersion": {"const": 1},
     "state": {"enum": ["PREVIEW", "DRAFT", "WAITING_ON_YOU"]},
     "title": {
@@ -19,7 +26,7 @@
       "required": ["key", "text"],
       "properties": {"key": {"$ref": "#/$defs/Code"}, "text": {"$ref": "#/$defs/PlainText"}}
     },
-    "data": {"$ref": "#/$defs/PuzzleData"},
+    "data": {"type": "object"},
     "pointTargets": {
       "type": "array",
       "maxItems": 64,
@@ -62,6 +69,423 @@
       "pattern": "^(?![\\s\\S]*(?:\\]\\(|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:|[Vv][Bb][Ss][Cc][Rr][Ii][Pp][Tt]:))[^<>\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]*$"
     },
     "PieceState": {"enum": ["WAIT", "TOLD", "SEEN", "CHECK", "ASKING", "MISSING", "CONFIRMED"]},
+    "Plain40": {"allOf": [{"$ref": "#/$defs/PlainText"}, {"maxLength": 40}]},
+    "Plain80": {"allOf": [{"$ref": "#/$defs/PlainText"}, {"maxLength": 80}]},
+    "NullPlain": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PlainText"}]},
+    "NullPlain40": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Plain40"}]},
+    "NullPlain80": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Plain80"}]},
+    "NullDate": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"}]},
+    "NullInt": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 0, "maximum": 1000000000}]},
+    "Likelihood": {"enum": ["FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_SURE_YET"]},
+    "Coverage": {"enum": ["ALL", "MOST", "SOME", "FEW"]},
+    "RatingRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "high", "scaleMax", "words"],
+      "properties": {
+        "low": {"type": "integer", "minimum": 0, "maximum": 5},
+        "high": {"type": "integer", "minimum": 0, "maximum": 5},
+        "scaleMax": {"const": 5},
+        "words": {"$ref": "#/$defs/PlainText"}
+      }
+    },
+    "StatedRange": {
+      "description": "A range with its horizon, never a single number. Null while the evidence is thin (not enough information yet).",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["low", "high", "unit", "horizonDays"],
+          "properties": {
+            "low": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+            "high": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+            "unit": {"enum": ["count", "money"]},
+            "horizonDays": {"type": "integer", "minimum": 1, "maximum": 365}
+          }
+        }
+      ]
+    },
+    "Recommendation": {
+      "description": "The package fit in words only: no price, no capacity and no enquiry number (R064). Package names come from the pricing source.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recommendedCode", "pickText", "fits", "why", "tooSmall", "tooSmallText", "disclaimer"],
+          "properties": {
+            "recommendedCode": {"$ref": "#/$defs/NullPlain40"},
+            "pickText": {"$ref": "#/$defs/PlainText"},
+            "fits": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["packageCode", "name", "fitWord", "fitText", "coverageWord", "coverageText", "isPick"],
+                "properties": {
+                  "packageCode": {"$ref": "#/$defs/Plain40"},
+                  "name": {"$ref": "#/$defs/Plain40"},
+                  "fitWord": {"$ref": "#/$defs/Likelihood"},
+                  "fitText": {"$ref": "#/$defs/PlainText"},
+                  "coverageWord": {"$ref": "#/$defs/Coverage"},
+                  "coverageText": {"$ref": "#/$defs/PlainText"},
+                  "isPick": {"type": "boolean"}
+                }
+              }
+            },
+            "why": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/PlainText"}},
+            "tooSmall": {"type": "boolean"},
+            "tooSmallText": {"$ref": "#/$defs/NullPlain"},
+            "disclaimer": {"$ref": "#/$defs/PlainText"}
+          }
+        }
+      ]
+    },
+    "GoalItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goalId", "measureId", "text", "status", "statusText", "target", "byWhen", "whereNow", "howLikely", "range", "rangeWords", "needs", "evidence", "reframe", "oneQuestion", "locked"],
+      "properties": {
+        "goalId": {"$ref": "#/$defs/PieceId"},
+        "measureId": {"$ref": "#/$defs/PieceId"},
+        "text": {"$ref": "#/$defs/PlainText"},
+        "status": {"enum": ["PROPOSED", "CONFIRMED"]},
+        "statusText": {"$ref": "#/$defs/PlainText"},
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount", "kind", "text"],
+          "properties": {
+            "amount": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+            "kind": {"enum": ["COUNT", "PERCENT_MORE", "AMOUNT"]},
+            "text": {"$ref": "#/$defs/PlainText"}
+          }
+        },
+        "byWhen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["horizonDays", "text"],
+          "properties": {"horizonDays": {"type": "integer", "minimum": 1, "maximum": 365}, "text": {"$ref": "#/$defs/PlainText"}}
+        },
+        "whereNow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "text"],
+          "properties": {"state": {"enum": ["OBSERVED", "OWNER_CONFIRMED", "UNKNOWN"]}, "text": {"$ref": "#/$defs/PlainText"}}
+        },
+        "howLikely": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "text", "basisText", "calibration"],
+          "properties": {
+            "word": {"$ref": "#/$defs/Likelihood"},
+            "text": {"$ref": "#/$defs/PlainText"},
+            "basisText": {"$ref": "#/$defs/PlainText"},
+            "calibration": {"const": "STILL_LEARNING"}
+          }
+        },
+        "range": {"$ref": "#/$defs/StatedRange"},
+        "rangeWords": {"$ref": "#/$defs/PlainText"},
+        "needs": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/PlainText"}},
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["quote", "source"],
+          "properties": {"quote": {"$ref": "#/$defs/PlainText"}, "source": {"const": "OWNER_WORDS"}}
+        },
+        "reframe": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "stages"],
+              "properties": {
+                "text": {"$ref": "#/$defs/PlainText"},
+                "stages": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["rungId", "label"],
+                    "properties": {"rungId": {"enum": ["FOUND", "TRUSTED", "ENQUIRIES", "BOOKINGS", "REVENUE"]}, "label": {"$ref": "#/$defs/PlainText"}}
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "oneQuestion": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "object", "additionalProperties": false, "required": ["key", "text"], "properties": {"key": {"$ref": "#/$defs/Code"}, "text": {"$ref": "#/$defs/PlainText"}}}
+          ]
+        },
+        "locked": {"const": false}
+      }
+    },
+    "GoalsData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "goals", "confirmation", "nextQuestion"],
+      "properties": {
+        "stage": {"enum": ["EMPTY", "PROPOSED", "CONFIRMED"]},
+        "empty": {
+          "description": "Present only while stage is EMPTY: the invitation and the examples.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "hint", "examples"],
+          "properties": {
+            "title": {"$ref": "#/$defs/PlainText"},
+            "hint": {"$ref": "#/$defs/CoverText"},
+            "examples": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/PlainText"}}
+          }
+        },
+        "goals": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/GoalItem"}},
+        "confirmation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "text"],
+          "properties": {"state": {"enum": ["NOT_ASKED", "ASKED", "CONFIRMED"]}, "text": {"$ref": "#/$defs/PlainText"}}
+        },
+        "nextQuestion": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "object", "additionalProperties": false, "required": ["key", "text"], "properties": {"key": {"$ref": "#/$defs/Code"}, "text": {"$ref": "#/$defs/PlainText"}}}
+          ]
+        }
+      }
+    },
+    "ProfileSignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signalId", "label", "mode", "rating", "readText", "evidence", "source", "asOf", "lift"],
+      "properties": {
+        "signalId": {"$ref": "#/$defs/PieceId"},
+        "label": {"$ref": "#/$defs/PlainText"},
+        "mode": {"enum": ["OUTSIDE", "INSIDE"]},
+        "rating": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["low", "high", "words"],
+              "properties": {
+                "low": {"type": "integer", "minimum": 0, "maximum": 5},
+                "high": {"type": "integer", "minimum": 0, "maximum": 5},
+                "words": {"$ref": "#/$defs/PlainText"}
+              }
+            }
+          ]
+        },
+        "readText": {"$ref": "#/$defs/PlainText"},
+        "evidence": {"$ref": "#/$defs/NullPlain"},
+        "source": {"$ref": "#/$defs/NullPlain80"},
+        "asOf": {"$ref": "#/$defs/NullPlain40"},
+        "lift": {"$ref": "#/$defs/PlainText"}
+      }
+    },
+    "ProfileDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimensionId", "name", "trackRef", "rating", "ratingText", "evidenceCounts", "signals", "isLeak"],
+      "properties": {
+        "dimensionId": {"$ref": "#/$defs/PieceId"},
+        "name": {"$ref": "#/$defs/PlainText"},
+        "trackRef": {"$ref": "#/$defs/Plain40"},
+        "rating": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/RatingRange"}]},
+        "ratingText": {"$ref": "#/$defs/PlainText"},
+        "evidenceCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outside", "inside", "connected", "outsideText", "insideText"],
+          "properties": {
+            "outside": {"type": "integer", "minimum": 0, "maximum": 20},
+            "inside": {"type": "integer", "minimum": 0, "maximum": 20},
+            "connected": {"type": "integer", "minimum": 0, "maximum": 20},
+            "outsideText": {"$ref": "#/$defs/PlainText"},
+            "insideText": {"$ref": "#/$defs/PlainText"}
+          }
+        },
+        "signals": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/ProfileSignal"}},
+        "isLeak": {"type": "boolean"}
+      }
+    },
+    "ProfileData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "intro", "requirements", "level", "dimensions", "leak", "recommendation", "calibrationText"],
+      "properties": {
+        "state": {"enum": ["NOT_READY", "READY_TO_RUN", "READY"]},
+        "intro": {"$ref": "#/$defs/CoverText"},
+        "requirements": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "text", "met"],
+            "properties": {"key": {"$ref": "#/$defs/Code"}, "text": {"$ref": "#/$defs/PlainText"}, "met": {"type": "boolean"}}
+          }
+        },
+        "level": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["low", "high", "scaleMax", "words", "confidenceWord", "confidenceText"],
+              "properties": {
+                "low": {"type": "integer", "minimum": 0, "maximum": 5},
+                "high": {"type": "integer", "minimum": 0, "maximum": 5},
+                "scaleMax": {"const": 5},
+                "words": {"$ref": "#/$defs/PlainText"},
+                "confidenceWord": {"$ref": "#/$defs/Likelihood"},
+                "confidenceText": {"$ref": "#/$defs/PlainText"}
+              }
+            }
+          ]
+        },
+        "dimensions": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/ProfileDimension"}},
+        "leak": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dimensionId", "text", "confidenceWord", "confidenceText"],
+              "properties": {
+                "dimensionId": {"$ref": "#/$defs/PieceId"},
+                "text": {"$ref": "#/$defs/PlainText"},
+                "confidenceWord": {"$ref": "#/$defs/Likelihood"},
+                "confidenceText": {"$ref": "#/$defs/PlainText"}
+              }
+            }
+          ]
+        },
+        "recommendation": {"$ref": "#/$defs/Recommendation"},
+        "calibrationText": {"$ref": "#/$defs/PlainText"}
+      }
+    },
+    "PlanData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "labelText", "locked", "goalLine", "horizon", "tracks", "range", "rangeWords", "likelihood", "basisWords", "calibrationText", "needsFromUs", "curve", "recommendation"],
+      "properties": {
+        "label": {"const": "PROPOSAL"},
+        "labelText": {"$ref": "#/$defs/PlainText"},
+        "locked": {"const": false},
+        "goalLine": {"$ref": "#/$defs/PlainText"},
+        "horizon": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["days", "text"],
+          "properties": {"days": {"type": "integer", "minimum": 1, "maximum": 365}, "text": {"$ref": "#/$defs/PlainText"}}
+        },
+        "tracks": {
+          "description": "Three or four tracks by stage name; skill ids never appear.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["trackRef", "dimensionId", "label", "level", "levelText", "reasonText", "needs"],
+            "properties": {
+              "trackRef": {"$ref": "#/$defs/Plain40"},
+              "dimensionId": {"$ref": "#/$defs/PieceId"},
+              "label": {"$ref": "#/$defs/PlainText"},
+              "level": {"enum": ["ACTING", "WATCHING", "OFF"]},
+              "levelText": {"$ref": "#/$defs/PlainText"},
+              "reasonText": {"$ref": "#/$defs/NullPlain"},
+              "needs": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/PlainText"}}
+            }
+          }
+        },
+        "range": {"$ref": "#/$defs/StatedRange"},
+        "rangeWords": {"$ref": "#/$defs/PlainText"},
+        "likelihood": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "text"],
+          "properties": {"word": {"$ref": "#/$defs/Likelihood"}, "text": {"$ref": "#/$defs/PlainText"}}
+        },
+        "basisWords": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/PlainText"}},
+        "calibrationText": {"$ref": "#/$defs/PlainText"},
+        "needsFromUs": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/PlainText"}},
+        "curve": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["monthIndex", "month", "low", "high", "seasonState", "seasonText"],
+            "properties": {
+              "monthIndex": {"type": "integer", "minimum": 1, "maximum": 12},
+              "month": {"$ref": "#/$defs/NullDate"},
+              "low": {"$ref": "#/$defs/NullInt"},
+              "high": {"$ref": "#/$defs/NullInt"},
+              "seasonState": {"enum": ["KNOWN", "UNKNOWN"]},
+              "seasonText": {"$ref": "#/$defs/PlainText"}
+            }
+          }
+        },
+        "recommendation": {"$ref": "#/$defs/Recommendation"}
+      }
+    },
+    "PreviewData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "labelText", "published", "consumesUnit", "week", "drafts", "learned"],
+      "properties": {
+        "label": {"const": "PREVIEW"},
+        "labelText": {"$ref": "#/$defs/PlainText"},
+        "published": {"const": false},
+        "consumesUnit": {"const": false},
+        "week": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["day", "date", "channel", "channelLabel", "themeText", "itemId"],
+            "properties": {
+              "day": {"type": "integer", "minimum": 1, "maximum": 7},
+              "date": {"$ref": "#/$defs/NullDate"},
+              "channel": {"$ref": "#/$defs/Plain40"},
+              "channelLabel": {"$ref": "#/$defs/PlainText"},
+              "themeText": {"$ref": "#/$defs/PlainText"},
+              "itemId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PieceId"}]}
+            }
+          }
+        },
+        "drafts": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["itemId", "day", "channel", "channelLabel", "title", "text", "claimsCheck", "fitCheck", "learnedFromUs"],
+            "properties": {
+              "itemId": {"$ref": "#/$defs/PieceId"},
+              "day": {"type": "integer", "minimum": 1, "maximum": 7},
+              "channel": {"$ref": "#/$defs/Plain40"},
+              "channelLabel": {"$ref": "#/$defs/PlainText"},
+              "title": {"$ref": "#/$defs/PlainText"},
+              "text": {"$ref": "#/$defs/CoverText"},
+              "claimsCheck": {"const": "PASSED"},
+              "fitCheck": {"const": "PASSED"},
+              "learnedFromUs": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/PlainText"}}
+            }
+          }
+        },
+        "learned": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/PlainText"}}
+      }
+    },
     "PuzzleData": {
       "type": "object",
       "additionalProperties": false,

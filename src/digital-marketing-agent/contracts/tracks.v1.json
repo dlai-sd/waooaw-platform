@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "tracksVersion": "1.0.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.8 (WC220-R028, R047). Constitutional basis: C-001, C-059, C-101. The tracks of the digital marketing agent over its delivered skills, as data: what each needs to act (a minimum viable set of counted units) and what it needs to only watch. The skill ids stay inside this file and are never shown to the owner; the owner reads the track label, which is the profile dimension name (the contract replaces the older stage names with the four dimensions). Shared code (the track composer) reads this file; a second agent brings its own.",
+  "source": {
+    "ref": "architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.8; src/digital-marketing-agent/contracts/experience-components.v1.json (counted units); wireframe board.js DIMS",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "tracks": [
+    {
+      "trackRef": "TRACK_DIGITAL_FOOTPRINT",
+      "dimensionId": "fp",
+      "rungs": ["FOUND"],
+      "labelKey": "track.digital_footprint",
+      "label": {"en": "Digital Footprint"},
+      "skills": ["PRESENCE_BUILDER", "GOOGLE_BUSINESS_PROFILE", "LISTINGS_AND_CITATIONS", "SEARCH_DISCOVERABILITY"],
+      "minimumViableSet": [{"componentId": "CONTENT_PLAN", "quantity": 1}],
+      "watchingNeeds": ["SOCIAL_OBSERVATION"],
+      "needs": [
+        {"key": "track.fp.need.services", "en": "Our services and photos for the Google page"},
+        {"key": "track.fp.need.hours", "en": "Our opening hours and phone number, so they match everywhere"}
+      ]
+    },
+    {
+      "trackRef": "TRACK_ONLINE_REPUTATION",
+      "dimensionId": "rp",
+      "rungs": ["TRUSTED"],
+      "labelKey": "track.online_reputation",
+      "label": {"en": "Online Reputation"},
+      "skills": ["REPUTATION_AND_RESPONSE", "FEEDBACK_AND_REFERRAL"],
+      "minimumViableSet": [{"componentId": "CONTENT_DRAFT", "quantity": 1}],
+      "watchingNeeds": ["SOCIAL_OBSERVATION"],
+      "needs": [
+        {"key": "track.rp.need.reviews", "en": "A yes from us to invite happy people to review"},
+        {"key": "track.rp.need.replies", "en": "A look at each reply before it goes out"}
+      ]
+    },
+    {
+      "trackRef": "TRACK_LEAD_GENERATION",
+      "dimensionId": "lg",
+      "rungs": ["ENQUIRIES"],
+      "labelKey": "track.lead_generation",
+      "label": {"en": "Lead Generation"},
+      "skills": ["CONTENT_STRATEGY_AND_CALENDAR", "SOCIAL_CONTENT_CREATION_AND_PUBLISHING", "WHATSAPP_BUSINESS_ENGAGEMENT"],
+      "minimumViableSet": [
+        {"componentId": "CONTENT_PLAN", "quantity": 1},
+        {"componentId": "CONTENT_DRAFT", "quantity": 1},
+        {"componentId": "SOCIAL_PUBLICATION", "quantity": 1}
+      ],
+      "watchingNeeds": ["SOCIAL_OBSERVATION"],
+      "needs": [
+        {"key": "track.lg.need.booking_link", "en": "A booking link or form for our page"},
+        {"key": "track.lg.need.approve", "en": "A quick yes on each post before it goes out"}
+      ]
+    },
+    {
+      "trackRef": "TRACK_CUSTOMER_ACQUISITION",
+      "dimensionId": "aq",
+      "rungs": ["BOOKINGS", "REVENUE"],
+      "labelKey": "track.customer_acquisition",
+      "label": {"en": "Customer Acquisition"},
+      "skills": ["CONVERSION_OPTIMISATION", "BOOKING_PAYMENT_AND_CATALOGUE", "PAID_MEDIA_MANAGEMENT"],
+      "minimumViableSet": [{"componentId": "AD_BOOST", "quantity": 1}],
+      "watchingNeeds": ["SOCIAL_OBSERVATION"],
+      "needs": [
+        {"key": "track.aq.need.count", "en": "Our monthly count of enquiries and bookings"},
+        {"key": "track.aq.need.booking_step", "en": "One clear booking step on our page"}
+      ]
+    }
+  ],
+  "texts": {
+    "level.ACTING": {"key": "track.level.acting", "en": "We act on this"},
+    "level.WATCHING": {"key": "track.level.watching", "en": "We watch and advise"},
+    "level.OFF": {"key": "track.level.off", "en": "Not in our plan yet"},
+    "reason.UNITS_NOT_IN_PACKAGE": {"key": "track.reason.units_not_in_package", "en": "What it needs is not in our package, so I only watch and advise. I will say this once."},
+    "reason.NOT_AVAILABLE_YET": {"key": "track.reason.not_available_yet", "en": "What it needs is not offered yet, so I only watch and advise. I will say this once."},
+    "reason.ENTITLEMENT_UNKNOWN": {"key": "track.reason.entitlement_unknown", "en": "I cannot see what our package includes right now, so I only watch and advise."},
+    "reason.NOTHING_TO_WATCH": {"key": "track.reason.nothing_to_watch", "en": "There is nothing for me to watch here with our package, so this stays off. I will say this once."},
+    "entitlementDown": {"key": "track.entitlement_down", "en": "I cannot see what our package includes right now."},
+    "proposalLabel": {"key": "plan.proposal", "en": "A proposal, nothing is locked"},
+    "planTitle": {"key": "output.plan.title", "en": "Our 90 days"},
+    "planGoalNone": {"key": "plan.goal_none", "en": "Our goals are not set yet"},
+    "horizon": {"key": "plan.horizon", "en": "90 days"}
+  }
+}

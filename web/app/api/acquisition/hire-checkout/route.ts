@@ -39,6 +39,8 @@ interface HireCheckoutCommand {
   couponCode?: string;
   packageCode?: string;
   quoteVersion?: string;
+  // The trial this hire comes from (WC220-R033); the Business Platform checks it belongs to the same customer and agent.
+  fromTrialId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
@@ -78,7 +80,8 @@ async function hireCheckout(request: NextRequest) {
     !uuidPattern.test(body.idempotencyKey) ||
     body.contractAcceptance !== 'ACCEPT_EMPLOYMENT_CONTRACT' ||
     (body.packageCode !== undefined && !packageCodePattern.test(body.packageCode)) ||
-    (body.quoteVersion !== undefined && !quoteVersionPattern.test(body.quoteVersion))
+    (body.quoteVersion !== undefined && !quoteVersionPattern.test(body.quoteVersion)) ||
+    (body.fromTrialId !== undefined && !uuidPattern.test(body.fromTrialId))
   ) {
     return NextResponse.json({ title: 'Hire checkout request is invalid.' }, { status: 400 });
   }
@@ -131,6 +134,7 @@ async function hireCheckout(request: NextRequest) {
     ...(body.couponCode ? { couponCode: body.couponCode.trim().toUpperCase() } : {}),
     ...(body.packageCode ? { packageCode: body.packageCode } : {}),
     ...(body.quoteVersion ? { quoteVersion: body.quoteVersion } : {}),
+    ...(body.fromTrialId ? { fromTrialId: body.fromTrialId } : {}),
     // Only creating the order charges at today's price; confirming a payment already taken keeps the locked quote.
     ...(body.action === 'start' ? { validateQuoteBeforeCharge: true } : {}),
   });
@@ -292,6 +296,8 @@ async function hireCheckout(request: NextRequest) {
           acceptance: body.contractAcceptance,
           ...(body.couponCode ? { couponCode: body.couponCode.trim().toUpperCase() } : {}),
           ...(body.packageCode ? { packageCode: body.packageCode } : {}),
+          // WC220-R033: the hire is linked to its trial, and the trial's picture is carried over, only by this continuation.
+          ...(body.fromTrialId ? { fromTrialId: body.fromTrialId } : {}),
         },
       },
       { cache: 'no-store' }

@@ -79,6 +79,12 @@ export interface ContinueAcquisitionRequest {
    * @memberof ContinueAcquisitionRequest
    */
   validateQuoteBeforeCharge?: boolean;
+  /**
+   * The trial a hire comes from (WC220-R033). The Business Platform checks it belongs to the same customer and professional and is not yet converted.
+   * @type {string}
+   * @memberof ContinueAcquisitionRequest
+   */
+  fromTrialId?: string;
 }
 
 /**
@@ -154,6 +160,7 @@ export function ContinueAcquisitionRequestFromJSONTyped(
       json["validateQuoteBeforeCharge"] == null
         ? undefined
         : json["validateQuoteBeforeCharge"],
+    fromTrialId: json["fromTrialId"] == null ? undefined : json["fromTrialId"],
   };
 }
 
@@ -182,5 +189,6 @@ export function ContinueAcquisitionRequestToJSONTyped(
     packageCode: value["packageCode"],
     quoteVersion: value["quoteVersion"],
     validateQuoteBeforeCharge: value["validateQuoteBeforeCharge"],
+    fromTrialId: value["fromTrialId"],
   };
 }

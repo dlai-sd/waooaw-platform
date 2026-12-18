@@ -20,6 +20,23 @@ export type ConversationActivity = 'sent' | 'done';
 
 let pointed: OutputPoint | null = null;
 
+// The tab the customer is looking at on the native page; the dock sends it with each turn (R060). Null off the native page.
+export type NativeTab = 'INDUCT' | 'GOALS' | 'OPERATIONS';
+let activeTab: NativeTab | null = null;
+export const currentActiveTab = (): NativeTab | null => activeTab;
+export function setActiveTab(tab: NativeTab | null): void {
+  activeTab = tab;
+}
+
+// The native page asks the dock to send one turn in the customer's name through the same send path as typing (R034): the
+// customer's explicit words, never a hidden call. The dock decides whether it can send now.
+export const turnRequestEvent = 'waooaw:conversation-turn-request';
+export type TurnRequest = { text: string; pointTarget?: OutputPoint };
+export function requestConversationTurn(request: TurnRequest): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<TurnRequest>(turnRequestEvent, { detail: request }));
+}
+
 export function currentPointTarget(): OutputPoint | null {
   return pointed;
 }
@@ -50,3 +67,4 @@ export const subscribeOutputDeclared = (listener: (payload: unknown) => void) =>
 export const subscribePointTarget = (listener: (change: PointChange) => void) => subscribe(pointTargetEvent, listener);
 export const subscribeConversationActivity = (listener: (activity: ConversationActivity) => void) =>
   subscribe(conversationActivityEvent, listener);
+export const subscribeTurnRequest = (listener: (request: TurnRequest) => void) => subscribe(turnRequestEvent, listener);

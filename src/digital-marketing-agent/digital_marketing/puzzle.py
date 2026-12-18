@@ -24,6 +24,9 @@ SCHEMA_VERSION = "1.0"
 COMPONENT_ID = "OUR_BUSINESS_PUZZLE"
 COMPONENT_KIND = "PUZZLE"
 KIND_VERSION = 1
+# The output kinds added after the puzzle (pack 9 section 6.7); each has its own closed shape in `goal_outputs`.
+ADDITIVE_KINDS = frozenset({"GOALS", "PROFILE", "PLAN", "PREVIEW"})
+MAXIMUM_OUTPUTS = 6
 SHORT_TEXT = 240
 COVER_TEXT = 600
 SHAPES = frozenset({"url", "handle", "phone", "money", "place"})
@@ -298,8 +301,13 @@ def validate_puzzle_output(output: Any) -> dict[str, Any]:
     the full `pieceStates`. Anything else in a declaration is refused."""
     outputs = output.get("outputs") if isinstance(output, Mapping) else None
     if outputs is not None:
-        for declaration in _list(outputs, "OUTPUTS", 0, 4):
-            validate_puzzle_declaration(declaration)
+        for declaration in _list(outputs, "OUTPUTS", 0, MAXIMUM_OUTPUTS):
+            if isinstance(declaration, Mapping) and declaration.get("componentKind") in ADDITIVE_KINDS:
+                from .goal_outputs import validate_goal_declaration  # the four additive kinds are validated by their own closed shapes
+
+                validate_goal_declaration(declaration)
+            else:
+                validate_puzzle_declaration(declaration)
     states = output.get("pieceStates") if isinstance(output, Mapping) else None
     if states is not None:
         if not isinstance(states, Mapping) or len(states) > 64:

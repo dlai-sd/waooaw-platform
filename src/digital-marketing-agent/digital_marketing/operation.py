@@ -18,6 +18,10 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .employment import _load_json
+from .goal_calculator import CalculatorRequestInvalid
+from .goal_data import GoalDataInvalid
+from .goal_reader import GoalsInvalid, goals_requested
+from .goal_turn import goal_flow
 from .owner_message import item, owner_message
 from .puzzle import PuzzleDeclarationInvalid
 from .skills import SkillInputDenied, _is_private_host
@@ -372,9 +376,18 @@ def _induction_summary_state(requirements: list[Any], unanswered: list[Any]) -> 
 
 
 def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
-    """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns."""
+    """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns.
+
+    WC220-R024, R026 to R030, R049: with a goal tab asked for (`tab` GOALS or OPERATIONS, or a stored `goalState`) the words belong to the
+    goal reader instead, and the GOALS, PROFILE, PLAN and PREVIEW outputs of that tab are returned additively after the PUZZLE."""
+    on_goal_tab = goals_requested(payload)
+    puzzle_payload = (
+        {**{k: v for k, v in payload.items() if k not in ("readerResult", "readerFailure")}, "customerText": "", "pointedPieceId": None}
+        if on_goal_tab
+        else payload
+    )
     try:
-        run = run_payload_turn(payload)
+        run = run_payload_turn(puzzle_payload)
     except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
         raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID") from error
     pack, outcome, declaration = run["pack"], run["outcome"], run["declaration"]
@@ -397,7 +410,19 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "skippable": question["skippable"],
             "text": f"I would like to know: {label}." if label else "Please say it again, or point at the piece.",
         }
-    return {
+    # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
+    learning = list(outcome["learning"])
+    if not on_goal_tab:
+        learning.append(
+            {
+                "signal": "TURN_OUTCOME",
+                "turnId": outcome["turnId"],
+                "tab": "INDUCT",
+                "outcome": str(outcome["status"]),
+                "counts": {"accepted": len(outcome["accepted"]), "dropped": len(outcome["dropped"]), "refused": len(outcome["refused"])},
+            }
+        )
+    result: dict[str, Any] = {
         "kind": "INDUCTION_TURN",
         "opening": None,
         "labels": labels,
@@ -408,9 +433,31 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         "pieceStates": outcome["pieceStates"],
         "waitReason": outcome["waitReason"],
         "confirmedRequirementRefs": sorted(confirmed),
-        "learning": outcome["learning"],
+        "learning": learning,
         "sideEffects": [],
     }
+    if on_goal_tab:
+        try:
+            flow = goal_flow(payload, outcome["pieceStates"])
+        except (GoalDataInvalid, GoalsInvalid, CalculatorRequestInvalid, PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+            raise SkillInputDenied("DMA_GOAL_INPUT_INVALID") from error
+        result["outputs"] = [declaration, *flow["outputs"]]
+        result["goalState"] = flow["goalState"]
+        result["goalFlow"] = flow["goalFlow"]
+        result["calibration"] = flow["calibration"]
+        result["learning"] = learning + flow["learning"]
+        if flow["question"]:
+            result["nextQuestion"] = {
+                "requirementRef": None,
+                "pieceId": None,
+                "kind": flow["question"]["kind"],
+                "reasonKey": flow["question"]["key"],
+                "skippable": False,
+                "text": flow["question"]["text"],
+            }
+        elif flow["goalFlow"]["tab"] != "INDUCT":
+            result["nextQuestion"] = None
+    return result
 
 
 def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
@@ -432,7 +479,7 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
         not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
     ):
         raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    if understanding_requested(payload):
+    if understanding_requested(payload) or goals_requested(payload):
         return _understood_induction_turn(payload, requirements)
     if answered_turns and payload.get("engagementMode") != "TRIAL":
         # WC197-R009, deprecated for a Trial (WC220-R062): each earlier customer message answered one question, so the next

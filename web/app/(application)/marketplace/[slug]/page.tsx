@@ -22,10 +22,16 @@ export default async function MarketplaceOfferPage({
     professionalType?: string;
     version?: string;
     intent?: string;
+    fromTrial?: string;
   }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const intent = query.intent as AcquisitionIntent | undefined;
+  // The trial this hire comes from (WC220-R033), from the native workspace; anything that is not an id is ignored.
+  const fromTrialId =
+    intent === 'hire' && query.fromTrial && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(query.fromTrial)
+      ? query.fromTrial
+      : undefined;
   if (
     !query.professionalType ||
     !/^[A-Z][A-Z0-9_]{0,63}$/.test(query.professionalType) ||
@@ -153,6 +159,7 @@ export default async function MarketplaceOfferPage({
             professionalType={disclosure.professionalType}
             professionalVersion={disclosure.projectionVersion}
             quoteVersion={quote?.quoteVersion}
+            fromTrialId={fromTrialId}
             termsVersion={disclosure.termsVersion}
             trialAvailable={disclosure.trial.available}
             trialDurationDays={disclosure.trial.durationDays}

@@ -16,6 +16,12 @@ from markup.package_engine import SqlPackageReferenceData
 from payment.lifecycle import credit_paid_period
 from payment.models import PaidActivationRequest, PaidActivationResult
 from payment.package_pin import pin_hire_package
+from trial.hire_conversion import (
+    convert_for_payment,
+    end_hire_enabled_from_environment,
+    hire_start,
+    provider_confirmed_at_of,
+)
 from wallet import mirror
 from wallet.service import WalletService
 
@@ -80,13 +86,28 @@ class PaidActivationService:
             )
             now = datetime.now(timezone.utc)
             database_time = now if is_postgres else now.isoformat()
-            await self._db.execute(text(
-                "UPDATE trial_allocations SET status = 'CONVERTED', converted_at = :now, "
-                "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
-            ).bindparams(
-                now=database_time, subscription_id=database_uuid(outcome.subscription_id),
-                customer_id=database_uuid(organisation_id),
-            ))
+            if end_hire_enabled_from_environment():
+                # WC-220 R033, R051: the hire starts when the provider confirmed the payment, a payment confirmed on or before
+                # the trial end converts the trial even when it has already expired, and a later one is a normal hire.
+                provider_time = await provider_confirmed_at_of(self._db, request.payment_reference)
+                confirmed_at, source = hire_start(provider_time, now)
+                await convert_for_payment(
+                    self._db,
+                    customer_id=organisation_id,
+                    agent_type=row.agent_type,
+                    payment_reference=request.payment_reference,
+                    subscription_id=outcome.subscription_id,
+                    confirmed_at=confirmed_at,
+                    source=source,
+                )
+            else:
+                await self._db.execute(text(
+                    "UPDATE trial_allocations SET status = 'CONVERTED', converted_at = :now, "
+                    "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
+                ).bindparams(
+                    now=database_time, subscription_id=database_uuid(outcome.subscription_id),
+                    customer_id=database_uuid(organisation_id),
+                ))
             await self._db.execute(text(
                 "UPDATE payment_intents SET status = 'ACTIVATED', activated_at = :now, "
                 "outcome_subscription_id = :subscription_id WHERE razorpay_payment_id = :payment_reference"

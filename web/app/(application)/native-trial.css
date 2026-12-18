@@ -1,0 +1,99 @@
+/* Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md §6.9, §6.10; ai-native-trial-end-hire-and-handoff-build-pack.md §6.2, §6.3 (WC220-R029, WC220-R030, WC220-R031, WC220-R032) */
+/* Constitutional basis: C-001, C-059, C-101 */
+
+/*
+ * The plan, the first-week preview, the story and the end of the trial, in the same frozen look as the tabs, goals and profile.
+ * Every colour is a delivered token or a --color-puzzle-* token from globals.css, in light and in dark; no colour is written here.
+ * Targets are 44px or more, focus is the shared ring, and the little motion there is stops under reduced motion (the rules of
+ * native-conversation.css apply to everything inside .nt-canvas).
+ */
+
+/* ---- Two meters, in words ---- */
+.nt-canvas .nt-meters { list-style: none; margin: .875rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem .875rem; }
+.nt-canvas .nt-meters li { display: flex; align-items: center; gap: .625rem; min-height: 44px; padding: .25rem 1rem; border-radius: 999px; font-size: .875rem; background: color-mix(in srgb, var(--color-puzzle-ink) 7%, var(--color-puzzle-board)); }
+.nt-canvas .nt-ml { color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-bar { display: inline-flex; gap: 3px; }
+.nt-canvas .nt-bar i { width: 18px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--color-puzzle-ink) 16%, var(--color-puzzle-board)); transition: background .3s; }
+.nt-canvas .nt-bar i.on { background: var(--color-puzzle-ok); }
+.nt-canvas .nt-q { display: block; margin-top: .25rem; font-style: normal; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-limits { margin-top: .875rem; }
+.nt-canvas .nt-limits ul { margin: .5rem 0 0; padding-left: 1.2em; display: grid; gap: .25rem; font-size: .875rem; }
+
+/* ---- Our 90 days ---- */
+.nt-canvas .nt-plan { margin-top: .875rem; }
+.nt-canvas .nt-plan.ok { background: color-mix(in srgb, var(--color-puzzle-ok) 16%, var(--color-puzzle-board)); }
+.nt-canvas .nt-plan-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.nt-canvas .nt-plan-head > div { flex: 1 1 12rem; min-width: 0; }
+.nt-canvas .nt-plan-pt, .nt-canvas .nt-hire-link { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .25rem 1.125rem; border: 0; border-radius: 999px; font: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; color: var(--color-puzzle-ink); cursor: pointer; background: color-mix(in srgb, var(--color-focus) 20%, var(--color-puzzle-board)); }
+.nt-canvas .nt-plan-pt[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.nt-canvas .nt-plan-pt:focus-visible, .nt-canvas .nt-track:focus-visible, .nt-canvas .nt-wk:focus-visible, .nt-canvas .nt-cap:focus-visible, .nt-canvas .nt-hire-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.nt-canvas .nt-plan-dl { margin: .875rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: .625rem .875rem; }
+.nt-canvas .nt-plan-dl .wide { grid-column: 1 / -1; }
+.nt-canvas .nt-plan-dl dt { font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-plan-dl dd { margin: .125rem 0 0; font-size: .875rem; }
+.nt-canvas .nt-plan-h3 { margin: 1rem 0 .375rem; font-size: .95rem; }
+.nt-canvas .nt-tracks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem; }
+.nt-canvas .nt-track { display: flex; align-items: center; gap: .625rem; width: 100%; min-height: 52px; padding: .375rem .875rem; border: 0; border-radius: 1rem; font: inherit; text-align: left; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--color-puzzle-ink) 7%, var(--color-puzzle-board)); }
+.nt-canvas .nt-track span { flex: 1; display: grid; min-width: 0; }
+.nt-canvas .nt-track small { font-size: .75rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-track em { font-style: normal; font-size: .75rem; font-weight: 600; }
+.nt-canvas .nt-track.acting { background: color-mix(in srgb, var(--color-puzzle-ok) 22%, var(--color-puzzle-board)); }
+.nt-canvas .nt-track.watching { background: color-mix(in srgb, var(--color-puzzle-ask) 20%, var(--color-puzzle-board)); }
+.nt-canvas .nt-track[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.nt-canvas .nt-track svg { flex: none; stroke: currentColor; fill: none; stroke-width: 2; }
+.nt-canvas .nt-curve { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+.nt-canvas .nt-curve li { display: grid; gap: .125rem; padding: .5rem .75rem; border-radius: .875rem; font-size: .8125rem; background: color-mix(in srgb, var(--color-puzzle-ink) 7%, var(--color-puzzle-board)); }
+.nt-canvas .nt-curve span { color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-plan-list { margin: 0; padding-left: 1.2em; display: grid; gap: .25rem; font-size: .875rem; }
+.nt-canvas .nt-digest { margin-bottom: 0; }
+
+/* ---- The first week, as a preview ---- */
+.nt-canvas .nt-prev { margin-top: .875rem; }
+.nt-canvas .nt-badge { display: inline-block; padding: .0625rem .625rem; border-radius: 999px; font-style: normal; font-size: .72rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--color-puzzle-ask) 26%, var(--color-puzzle-board)); }
+.nt-canvas .nt-week { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .625rem; }
+.nt-canvas .nt-week > li { display: grid; align-content: start; gap: .375rem; padding: .625rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-puzzle-ink) 6%, var(--color-puzzle-board)); }
+.nt-canvas .nt-week > li > b { display: flex; align-items: center; gap: .375rem; font-size: .8125rem; }
+.nt-canvas .nt-week ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
+.nt-canvas .nt-wk { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; width: 100%; min-height: 44px; padding: .375rem .625rem; border: 0; border-radius: .75rem; font: inherit; font-size: .8125rem; text-align: left; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--color-puzzle-paper) 70%, var(--color-puzzle-board)); }
+.nt-canvas .nt-wk[aria-pressed="true"], .nt-canvas .nt-cap[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.nt-canvas .nt-occ h3 { margin: 1rem 0 .375rem; font-size: .95rem; }
+.nt-canvas .nt-occ ul { margin: 0; padding-left: 1.2em; font-size: .875rem; }
+.nt-canvas .nt-items { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .75rem; }
+.nt-canvas .nt-item { display: grid; gap: .5rem; padding: .875rem; border-radius: 1.25rem; height: 100%; background: color-mix(in srgb, var(--color-puzzle-paper) 70%, var(--color-puzzle-board)); box-shadow: inset 0 0 0 1px var(--color-border); }
+.nt-canvas .nt-item header { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.nt-canvas .nt-item header b { flex: 1; min-width: 0; text-transform: capitalize; }
+.nt-canvas .nt-cap { display: block; width: 100%; min-height: 44px; padding: .625rem .75rem; border: 0; border-radius: .875rem; font: inherit; font-size: .875rem; text-align: left; white-space: pre-wrap; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--color-puzzle-ink) 6%, var(--color-puzzle-board)); }
+.nt-canvas .nt-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem .875rem; font-size: .8125rem; }
+
+/* ---- What we did together, the end, and the one path to hire ---- */
+.nt-canvas .nt-end { display: grid; gap: .75rem; margin-top: .875rem; }
+.nt-canvas .nt-ended, .nt-canvas .nt-hire, .nt-canvas .nt-story header { display: flex; align-items: flex-start; gap: .75rem; }
+.nt-canvas .nt-ended p, .nt-canvas .nt-hire p { margin: .25rem 0 0; font-size: .875rem; }
+.nt-canvas .nt-ended .nt-hint, .nt-canvas .nt-hire .nt-hint { margin: .25rem 0 0; }
+.nt-canvas .nt-story-lines { margin: .5rem 0 0; padding-left: 1.2em; display: grid; gap: .375rem; font-size: .9rem; }
+.nt-canvas .nt-story-src { margin-bottom: 0; }
+.nt-canvas .nt-offer-rule { padding: .5rem .75rem; border-radius: .875rem; background: color-mix(in srgb, var(--color-puzzle-ink) 7%, var(--color-puzzle-board)); }
+.nt-canvas .nt-hire-link { margin-top: .5rem; color: var(--color-puzzle-on-deep); background: var(--color-puzzle-deep); }
+.nt-canvas .nt-banner { margin-top: .875rem; }
+.nt-canvas .nt-more { margin-top: .875rem; }
+.nt-canvas .nt-more h3 { margin: .75rem 0 .25rem; font-size: .95rem; }
+.nt-canvas .nt-more p { margin: .25rem 0; font-size: .875rem; }
+
+/* ---- Real-server shapes: pointable package cards, the leak line, the confirmation turn ---- */
+.nt-canvas .nt-pk { padding: 0; }
+.nt-canvas .nt-pkb { display: grid; gap: .125rem; width: 100%; min-height: 44px; padding: .875rem 1rem; border: 0; border-radius: 1.25rem; font: inherit; text-align: left; color: inherit; cursor: pointer; background: none; }
+.nt-canvas .nt-pkb[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.nt-canvas .nt-pkb:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.nt-canvas .nt-pc2 { font-size: .75rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-leaktext { margin: .625rem 0 0; font-size: .875rem; font-weight: 600; }
+.nt-canvas .nt-plan-pick { margin: .875rem 0 0; font-size: .875rem; }
+.nt-canvas .nt-wkc { font-size: .75rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-wk.plain { margin: 0; cursor: default; }
+.nt-canvas .nt-confirm { display: grid; justify-items: start; gap: .375rem; margin-top: .875rem; padding-top: .875rem; border-top: 1px solid var(--color-border); }
+.nt-canvas .nt-confirm .nt-hint { margin: 0; }
+.nt-canvas .nt-plan-pt:disabled { cursor: progress; opacity: .7; }
+
+@media (max-width: 760px) {
+  .nt-canvas .nt-plan-dl { grid-template-columns: 1fr; }
+  .nt-canvas .nt-ended, .nt-canvas .nt-hire { flex-direction: column; }
+}

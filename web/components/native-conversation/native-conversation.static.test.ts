@@ -18,13 +18,21 @@ const newFiles = [
   ...sources('lib/puzzle'),
   join(root, 'app/(application)/native-conversation.css'),
   join(root, 'app/(application)/native-card.css'),
+  join(root, 'app/(application)/native-trial.css'),
   join(root, 'app/(application)/relationships/[relationshipId]/native/page.tsx'),
+  // Waves 4 and 5: the Founder trial board.
+  join(root, 'app/(founder)/founder/trials/page.tsx'),
+  join(root, 'app/(founder)/founder/trials/founder-trials.css'),
+  join(root, 'components/founder/TrialEconomicsBoard.tsx'),
+  join(root, 'lib/api/founder-trials.ts'),
 ];
 
 describe('WC220-R063 no colour literal in the new surface', () => {
-  it('scans at least the components, the libraries and both stylesheets', () => {
+  it('scans at least the components, the libraries and the stylesheets, the trial ones included', () => {
     expect(newFiles.length).toBeGreaterThan(15);
     expect(newFiles.some((file) => file.endsWith('native-conversation.css'))).toBe(true);
+    for (const name of ['native-trial.css', 'PlanPanel.tsx', 'PreviewPanel.tsx', 'TrialEndPanel.tsx', 'trial-outputs.ts', 'trial-copy.ts', 'TrialEconomicsBoard.tsx', 'founder-trials.css'])
+      expect(newFiles.some((file) => file.endsWith(name))).toBe(true);
   });
 
   it.each(newFiles.map((file) => [file.replace(root, '')]))('%s writes no hex, rgb, hsl or named colour', (name) => {
@@ -49,5 +57,32 @@ describe('WC220-R064 no price, capacity or enquiry number in a page', () => {
     expect(text).not.toMatch(/\b(?:Rs\.?|INR)\s*\d/);
     expect(text).not.toMatch(/\b\d{1,3},\d{3}\b/);
     expect(text).not.toMatch(/\b\d+\s*(?:enquir|leads?|bookings?|posts a month|ad boosts)/i);
+  });
+});
+
+describe('WC220 plan, preview, story and end: motion, targets and the Founder board', () => {
+  const trialCss = readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8');
+
+  it('keeps the trial stylesheet inside the canvas, so the reduced-motion rules of the conversation stylesheet cover it', () => {
+    const rules = trialCss.split('\n').filter((line) => /^\s*\./.test(line));
+    expect(rules.length).toBeGreaterThan(20);
+    for (const rule of rules) expect(rule.trimStart().startsWith('.nt-canvas')).toBe(true);
+    expect(trialCss).not.toMatch(/@keyframes|animation\s*:/);
+    expect(readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8')).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.nt-canvas \*/);
+  });
+
+  it('gives every pressable of the new panels a 44px target and a visible focus ring', () => {
+    expect(trialCss).toMatch(/\.nt-plan-pt[^{]*\{[^}]*min-height: 44px/);
+    expect(trialCss).toMatch(/\.nt-wk\s*\{[^}]*min-height: 44px/);
+    expect(trialCss).toMatch(/\.nt-cap\s*\{[^}]*min-height: 44px/);
+    expect(trialCss).toMatch(/\.nt-track\s*\{[^}]*min-height: 52px/);
+    expect(trialCss).toMatch(/:focus-visible[^{]*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+  });
+
+  it('keeps the Founder board free of agency money, credentials, tokens and customer text', () => {
+    for (const file of ['components/founder/TrialEconomicsBoard.tsx', 'lib/api/founder-trials.ts', 'app/(founder)/founder/trials/page.tsx']) {
+      const text = readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
+      expect(text).not.toMatch(/agencyMoney|credential|accessToken\b.*render|perCustomerAdSpend|customerText|refreshToken/);
+    }
   });
 });

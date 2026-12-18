@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0",
+  "wordsVersion": "1.0.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.7 and 6.9 and ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 6.3 (WC220-R062, WC220-R029, WC220-R020). Constitutional basis: C-001, C-059, C-101. How the owner's own words about a goal are recognised, in English, Hindi and Marathi, as data: the measures a goal can be about, the number and percent markers, which sentences state where we are now rather than where we want to be, the confirmation words and the owner-facing lines. The recognition words are matching aids, not owner-facing copy. Shared code reads this file; no measure or marker is written in code.",
+  "source": {
+    "ref": "architecture/reference/ux/prototypes/ai-native-trial/board.js parseGoals (frozen wireframe, tag ux-ai-native-trial-v1-frozen); contract WC220-R062",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Recognition words only; owner-facing lines fall back to English until a speaker reviews them (OI-9.1)."},
+    "mr": {"status": "UNREVIEWED", "note": "Recognition words only; owner-facing lines fall back to English until a speaker reviews them (OI-9.1)."}
+  },
+  "measures": [
+    {
+      "measureId": "enquiries",
+      "rung": "ENQUIRIES",
+      "kind": "COUNT",
+      "words": ["enquir\\w*", "inquir\\w*", "leads?", "calls?", "पूछताछ", "इन्क्वायरी\\w*", "इंक्वायरी\\w*", "कॉल\\w*", "चौकशी\\w*", "चौकश्या"],
+      "short": {"en": "enquiries"},
+      "perMonth": {"en": "enquiries a month"},
+      "baselineInput": "enquiry_volume"
+    },
+    {
+      "measureId": "bookings",
+      "rung": "BOOKINGS",
+      "kind": "COUNT",
+      "words": ["bookings?", "appointments?", "patients?", "बुकिंग\\w*", "अपॉइंटमेंट\\w*", "अपॉइंटमेंट्स", "मरीज\\w*", "रोगी\\w*", "पेशंट\\w*", "रुग्ण\\w*"],
+      "short": {"en": "bookings"},
+      "perMonth": {"en": "bookings a month"},
+      "baselineInput": "booking_volume"
+    },
+    {
+      "measureId": "traffic",
+      "rung": "FOUND",
+      "kind": "PERCENT_MORE",
+      "words": ["traffic", "visitors?", "website visits?", "site visits?", "visits?", "ट्रैफिक", "ट्रॅफिक", "विज़िटर\\w*", "विजिटर\\w*", "व्हिजिटर\\w*", "विज़िट\\w*", "वेबसाइट\\w*", "वेबसाईट\\w*"],
+      "short": {"en": "website visits"},
+      "perMonth": {"en": "website visits a month"},
+      "baselineInput": "visits_per_month"
+    },
+    {
+      "measureId": "reviews",
+      "rung": "TRUSTED",
+      "kind": "PERCENT_MORE",
+      "words": ["reviews?", "ratings?", "रिव्यू\\w*", "रेटिंग\\w*", "समीक्षा\\w*", "परीक्षण"],
+      "short": {"en": "reviews"},
+      "perMonth": {"en": "reviews"},
+      "baselineInput": "review_count"
+    },
+    {
+      "measureId": "revenue",
+      "rung": "REVENUE",
+      "kind": "AMOUNT",
+      "words": ["revenue", "income", "earnings?", "turnover", "कमाई", "आमदनी", "आय", "उत्पन्न", "महसूल", "कमाइ"],
+      "short": {"en": "income"},
+      "perMonth": {"en": "income a month"},
+      "baselineInput": "income_per_month"
+    }
+  ],
+  "quantity": {
+    "multipliers": {"lakh": 100000, "lakhs": 100000, "lac": 100000, "lacs": 100000, "लाख": 100000, "thousand": 1000, "k": 1000, "हज़ार": 1000, "हजार": 1000},
+    "multiplierWords": ["lakhs?", "lacs?", "thousand", "k", "लाख", "हज़ार", "हजार"],
+    "fillerWords": ["new", "more", "extra", "नए", "नये", "नवीन", "अधिक", "ज्यादा", "ज़्यादा", "जास्त", "और"],
+    "percentMarkers": ["%", "percent", "per\\s?cent", "प्रतिशत", "फीसदी", "फ़ीसदी", "टक्के"],
+    "moreWords": ["more", "extra", "increase\\w*", "growth", "higher", "up", "ज़्यादा", "ज्यादा", "अधिक", "जास्त", "वाढ\\w*"],
+    "maximumCount": 1000000,
+    "maximumPercent": 1000
+  },
+  "sentences": {
+    "baselineMarkers": ["right now", "currently", "at the moment", "these days", "today", "we get", "we receive", "we now get", "अभी", "फिलहाल", "आज", "आता", "सध्या"],
+    "goalMarkers": ["want", "goal", "target", "aim", "hope", "would like", "wish", "need", "chahiye", "चाहिए", "चाहते", "चाहता", "लक्ष्य", "हवे", "हवेत", "पाहिजे", "वाढवायचे", "वाढवायचं"],
+    "minimumLength": 8
+  },
+  "confirmation": {
+    "maximumLength": 60,
+    "yes": ["yes", "yeah", "yep", "ok", "okay", "confirm", "confirmed", "correct", "right", "go ahead", "looks good", "that is right", "haan", "han", "ji", "हाँ", "हां", "जी", "ठीक है", "सही है", "कन्फर्म", "होय", "हो", "बरोबर", "ठीक आहे", "चालेल"],
+    "no": ["no", "not yet", "change", "wait", "later", "not now", "नहीं", "नही", "बदल", "बदलो", "रुको", "बाद में", "नाही", "बदला", "थांबा", "नंतर"]
+  },
+  "texts": {
+    "title": {"key": "output.goals.title", "en": "Our goals"},
+    "empty.title": {"key": "goals.empty.title", "en": "Our goals, in our own words"},
+    "empty.hint": {"key": "goals.empty.hint", "en": "Tell me in the conversation, in numbers if we have them. I turn it into goals here, show how it looks from what I can see outside, and what each one needs from us."},
+    "empty.examples": [
+      {"key": "goals.empty.ex1", "en": "100 enquiries a month"},
+      {"key": "goals.empty.ex2", "en": "More visits to our website, with a number if we have one"},
+      {"key": "goals.empty.ex3", "en": "More bookings from families nearby"}
+    ],
+    "status.PROPOSED": {"key": "goals.status.proposed", "en": "Proposed, not locked"},
+    "status.CONFIRMED": {"key": "goals.status.confirmed", "en": "Confirmed"},
+    "target.COUNT": {"key": "goals.target.count", "en": "{n} {perMonth}"},
+    "target.PERCENT_MORE": {"key": "goals.target.percent_more", "en": "{n} more in every 100 {short}"},
+    "target.AMOUNT": {"key": "goals.target.amount", "en": "{short} of {n} rupees a month"},
+    "byWhen": {"key": "goals.by_when", "en": "In 3 months"},
+    "whereNow.OBSERVED": {"key": "goals.where_now.observed", "en": "{n} {short} today, read from public pages"},
+    "whereNow.OWNER_CONFIRMED": {"key": "goals.where_now.owner", "en": "About {n} {short} now, in our own words"},
+    "whereNow.UNKNOWN": {"key": "goals.where_now.unknown", "en": "Not measured yet. Our monthly count would tell me more"},
+    "howLikely.basis": {"key": "goals.how_likely.basis", "en": "Still learning, from what I can see outside"},
+    "ask.measure": {"key": "goals.ask.measure", "en": "How would we know we have grown? Please say it with a number if we have one, for example: 100 enquiries a month."},
+    "ask.again": {"key": "goals.ask.again", "en": "I did not quite catch the goal. Please say it again, or point at the goal."},
+    "ask.confirm": {"key": "goals.ask.confirm", "en": "Shall we confirm these goals? Nothing is locked, and we can change them any time."},
+    "ask.change": {"key": "goals.ask.change", "en": "Which goal would we like to change?"},
+    "ask.profile": {"key": "goals.ask.profile", "en": "Our goals are confirmed. Shall I run our business profile now?"},
+    "ask.profile_wait": {"key": "goals.ask.profile_wait", "en": "Our goals are confirmed. Our induction needs approving before I can run our profile."},
+    "say.profile_ready": {"key": "goals.say.profile_ready", "en": "Thanks. I have run our profile. It is in Run and improve, with our 90 days as a proposal."},
+    "say.goals_noted": {"key": "goals.say.goals_noted", "en": "Thanks. Our goals are noted, and nothing is locked."},
+    "say.edit_learned": {"key": "goals.say.edit_learned", "en": "Thanks. I will remember what we changed in our next draft."},
+    "say.edit_unknown": {"key": "goals.say.edit_unknown", "en": "I could not find that preview, so I changed nothing. Please point at the post again."},
+    "need.baseline": {"key": "goals.need.baseline", "en": "Our monthly number of {short}"},
+    "confirmation.NOT_ASKED": {"key": "goals.confirmation.not_asked", "en": "I will ask in the conversation, so we agree together. Nothing is locked before then."},
+    "confirmation.ASKED": {"key": "goals.confirmation.asked", "en": "Waiting for us to confirm. Nothing is locked."},
+    "confirmation.CONFIRMED": {"key": "goals.confirmation.confirmed", "en": "Our goals are confirmed. Next, I can run our business profile."},
+    "fallback.empty": {"key": "goals.fallback.empty", "en": "No goal is set yet. Tell me our goal in our own words, for example: 100 enquiries a month."},
+    "fallback.goals": {"key": "goals.fallback.goals", "en": "{count} goals are proposed. Nothing is locked until we confirm."},
+    "fallback.confirmed": {"key": "goals.fallback.confirmed", "en": "{count} goals are confirmed."}
+  }
+}

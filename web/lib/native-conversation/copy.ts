@@ -5,6 +5,7 @@
 // declarations. A new language is one more block; Hindi and Marathi await review by a speaker (open item OI-9.1).
 
 import type { SupportedLocale } from '@/lib/preferences';
+import { type TrialCopy, trialCopy } from './trial-copy';
 
 const en = {
   nativeEntry: 'AI Native Conversation',
@@ -133,9 +134,10 @@ const en = {
   cardDates: '{from} → {to}',
 };
 
-export type NativeCopy = typeof en;
+export type BaseCopy = typeof en;
+export type NativeCopy = BaseCopy & TrialCopy;
 
-const hi: NativeCopy = {
+const hi: BaseCopy = {
   ...en,
   nativeEntry: 'एआई नेटिव बातचीत',
   deliveredEntry: 'एआई सक्षम - बातचीत',
@@ -261,7 +263,7 @@ const hi: NativeCopy = {
   cardStages: 'हमारा व्यवसाय और हमारे चरण',
 };
 
-const mr: NativeCopy = {
+const mr: BaseCopy = {
   ...en,
   nativeEntry: 'एआय नेटिव संभाषण',
   deliveredEntry: 'एआय सक्षम - संभाषण',
@@ -387,11 +389,11 @@ const mr: NativeCopy = {
   cardStages: 'आमचा व्यवसाय आणि आमचे टप्पे',
 };
 
-const catalogues: Partial<Record<SupportedLocale, NativeCopy>> = { en, hi, mr };
+const catalogues: Partial<Record<SupportedLocale, BaseCopy>> = { en, hi, mr };
 
 export function nativeCopy(locale: string | undefined): NativeCopy {
   const language = (locale ?? 'en').slice(0, 2).toLowerCase() as SupportedLocale;
-  return catalogues[language] ?? en;
+  return { ...(catalogues[language] ?? en), ...trialCopy(locale) };
 }
 
 export function fillCopy(template: string, values: Record<string, string | number>): string {

@@ -58,6 +58,7 @@ from relationship_workspace import authorize_service_request
 from trial_induction import (
     AdapterTrialInductionClient,
     TrialInductionError,
+    declared_goal_state,
     declared_outputs,
     declared_piece_states,
     render_reply,
@@ -613,6 +614,20 @@ async def _dispatch_trial_induction(
         new_call["piece_states"] = (induction.piece_states if induction else None) or {}
         if induction is not None and induction.pointed_piece_id is not None:
             new_call["pointed_piece_id"] = induction.pointed_piece_id
+        if induction is not None:
+            # WC220 story 4: the goal tab, the stored goal state, the counted package units and the rest travel only when present.
+            for name in (
+                "active_tab",
+                "goal_state",
+                "packages",
+                "profile_signals",
+                "observed_inputs",
+                "preview_edit",
+                "induction_approved",
+                "as_of",
+            ):
+                if getattr(induction, name) is not None:
+                    new_call[name] = getattr(induction, name)
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
@@ -674,9 +689,14 @@ async def _dispatch_trial_induction(
         piece_states = declared_piece_states(turn)
         if outputs and piece_states is None and turn.get("pieceStates") is not None:
             logger.warning("Trial induction piece states refused: the previous states stay")
+        goal_state = declared_goal_state(turn)
+        if outputs and goal_state is None and turn.get("goalState") is not None:
+            logger.warning("Trial induction goal state refused: the previous state stays")
         for index, output in enumerate(outputs):
             if index == 0 and piece_states is not None:
                 output = {**output, "pieceStates": piece_states}
+            if index == 0 and goal_state is not None:
+                output = {**output, "goalState": goal_state}
             await handle.signal(
                 "AppendConversationExecutionEvent",
                 ExecutionEventSignal(

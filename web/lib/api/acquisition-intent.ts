@@ -8,6 +8,7 @@ export type AcquisitionIntentCommand = {
   couponCode?: string;
   packageCode?: string;
   quoteVersion?: string;
+  fromTrialId?: string;
   validateQuoteBeforeCharge?: boolean;
 };
 

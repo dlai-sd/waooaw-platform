@@ -72,6 +72,14 @@ async function continueTrial(request: NextRequest) {
       headers: { 'Cache-Control': 'no-store' },
     });
   }
+  // WC220-R048: a start the daily ceiling or the pause holds back is queued, in order, with honest words. Nothing is created or spent,
+  // so the page is told and nothing else runs; it asks again when the place is ready.
+  if (persisted.status === 202) {
+    const waiting = (await readServerResponse(persisted, 'web.acquisition.continue.response_invalid', null)) as {
+      queuedAdmission?: unknown;
+    } | null;
+    return NextResponse.json({ queuedAdmission: waiting?.queuedAdmission ?? null }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   const identity = await getIdentitySession(accessToken);
   if (identity.kind === 'registration-required') {

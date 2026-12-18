@@ -1,0 +1,237 @@
+{
+  "schema": "waooaw.domain-pack-goals/v1",
+  "domain": "dental_clinic",
+  "packVersion": "0.1.0-draft",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.1 to 6.11 and ai-native-trial-domain-pack-and-economics-build-pack.md section 6 (WC220-R026, R027, R029, R030, R058, R047). Constitutional basis: C-001, C-059, C-101. The goals section of the dental_clinic pack as data: the funnel the goal calculator reads, the priors and season calendar (every value unknown until sourced, never guessed), the benchmark source rule, the four profile dimensions and the first-week preview themes. Shared code reads this file; no funnel stage, dimension, rating word or theme is written in code. Where a value is unknown, status is UNKNOWN, value is null and unknownReason says why (pack 7 section 6.1); an unknown never becomes a guess.",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "REQUIRED_BEFORE_USE"
+  },
+  "source": {
+    "ref": "architecture/reference/ux/prototypes/ai-native-trial/board.js DIMS, WORDS, PKG fit (frozen wireframe, tag ux-ai-native-trial-v1-frozen); build packs 5 and 7",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1)."},
+    "mr": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1)."}
+  },
+  "goals": {
+    "horizonDays": 90,
+    "funnel": {
+      "status": "DRAFT",
+      "source": {"ref": "ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.1 (funnel with input ranges)", "date": "2026-12-18", "retrievedAt": "2026-12-18"},
+      "thinEvidenceRule": "STRICT",
+      "inputs": [
+        {"inputId": "enquiry_volume", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.enquiry_volume", "en": "About how many enquiries do we get in a month now?"}},
+        {"inputId": "booking_volume", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.booking_volume", "en": "About how many new patients do we book in a month now?"}},
+        {"inputId": "income_per_month", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.income_per_month", "en": "About how much do we earn in a month now?"}},
+        {"inputId": "visits_per_month", "ownerAnswerable": false, "pieceId": null, "priorId": null, "question": null},
+        {"inputId": "review_count", "ownerAnswerable": false, "pieceId": null, "priorId": null, "question": null},
+        {"inputId": "growth_factor", "ownerAnswerable": false, "pieceId": null, "priorId": "growth_over_horizon", "question": null},
+        {"inputId": "close_rate", "ownerAnswerable": true, "pieceId": null, "priorId": "enquiry_to_booking_rate", "question": {"key": "ask.close_rate", "en": "Out of 10 enquiries, about how many become a booking?"}},
+        {"inputId": "typical_fee", "ownerAnswerable": true, "pieceId": "fee", "priorId": "typical_ticket", "question": {"key": "ask.typical_fee", "en": "About how much does a first visit cost?"}}
+      ],
+      "rungs": {
+        "FOUND": {
+          "metricId": "website_visits_per_month", "unit": "count",
+          "terms": [["visits_per_month", "growth_factor"]],
+          "stages": [{"stageId": "BASELINE", "inputIds": ["visits_per_month"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
+          "criticalStages": ["BASELINE"],
+          "capacityModel": {"components": [{"componentId": "CONTENT_PLAN", "unitsForFull": null, "weight": 1}]}
+        },
+        "TRUSTED": {
+          "metricId": "reviews_total", "unit": "count",
+          "terms": [["review_count", "growth_factor"]],
+          "stages": [{"stageId": "BASELINE", "inputIds": ["review_count"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
+          "criticalStages": ["BASELINE"],
+          "capacityModel": {"components": [{"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1}]}
+        },
+        "ENQUIRIES": {
+          "metricId": "enquiries_per_month", "unit": "count",
+          "terms": [["enquiry_volume", "growth_factor"]],
+          "stages": [{"stageId": "BASELINE", "inputIds": ["enquiry_volume"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
+          "criticalStages": ["BASELINE"],
+          "capacityModel": {"components": [
+            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
+            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
+          ]}
+        },
+        "BOOKINGS": {
+          "metricId": "bookings_per_month", "unit": "count",
+          "terms": [["enquiry_volume", "growth_factor", "close_rate"]],
+          "stages": [
+            {"stageId": "BASELINE", "inputIds": ["enquiry_volume"]},
+            {"stageId": "GROWTH", "inputIds": ["growth_factor"]},
+            {"stageId": "CONVERSION", "inputIds": ["close_rate"]}
+          ],
+          "criticalStages": ["BASELINE"],
+          "capacityModel": {"components": [
+            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
+            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
+          ]}
+        },
+        "REVENUE": {
+          "metricId": "income_per_month", "unit": "money",
+          "terms": [["enquiry_volume", "growth_factor", "close_rate", "typical_fee"]],
+          "stages": [
+            {"stageId": "BASELINE", "inputIds": ["enquiry_volume"]},
+            {"stageId": "GROWTH", "inputIds": ["growth_factor"]},
+            {"stageId": "CONVERSION", "inputIds": ["close_rate"]},
+            {"stageId": "TICKET", "inputIds": ["typical_fee"]}
+          ],
+          "criticalStages": ["BASELINE"],
+          "capacityModel": {"components": [
+            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
+            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
+          ]}
+        }
+      }
+    },
+    "priors": {
+      "items": [
+        {"priorId": "growth_over_horizon", "status": "UNKNOWN", "value": null, "unit": "multiplier", "unknownReason": "No sourced range for how far a clinic's own level can grow in 90 days", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}},
+        {"priorId": "enquiry_to_booking_rate", "status": "UNKNOWN", "value": null, "unit": "share", "unknownReason": "No sourced range", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}},
+        {"priorId": "typical_ticket", "status": "UNKNOWN", "value": null, "unit": "rupees", "unknownReason": "No sourced range", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}}
+      ]
+    },
+    "seasonCalendar": {
+      "status": "UNKNOWN",
+      "unknownReason": "No sourced month-by-month demand factors yet (pack 7)",
+      "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"},
+      "months": [
+        {"month": 1, "factor": null}, {"month": 2, "factor": null}, {"month": 3, "factor": null}, {"month": 4, "factor": null},
+        {"month": 5, "factor": null}, {"month": 6, "factor": null}, {"month": 7, "factor": null}, {"month": 8, "factor": null},
+        {"month": 9, "factor": null}, {"month": 10, "factor": null}, {"month": 11, "factor": null}, {"month": 12, "factor": null}
+      ],
+      "texts": {
+        "known": {"key": "season.known", "en": "Season is taken into account"},
+        "unknown": {"key": "season.unknown", "en": "Season is not known yet, so the months are drawn flat"}
+      }
+    },
+    "benchmarkSources": {
+      "default": "LIVE_ONLY",
+      "note": "Observed third-party content is stored only as its terms allow (R058): the rule is store, derive only or live only, and an unknown source is live only. No pooled customer data is used (WC214-R026).",
+      "sources": [
+        {"sourceId": "google_places", "rule": "LIVE_ONLY", "reference": "PLACE_ID_AND_RETRIEVED_AT", "source": {"ref": "ai-native-trial-benchmark-sources-decision.md", "date": "2026-12-17", "retrievedAt": "2026-12-18"}},
+        {"sourceId": "owner_words", "rule": "STORE", "reference": "EVIDENCE_QUOTE", "source": {"ref": "WC220-R062", "date": "2026-12-18", "retrievedAt": "2026-12-18"}}
+      ]
+    }
+  },
+  "profile": {
+    "scaleMax": 5,
+    "ratingWords": ["Not there", "Occasional", "Patchy", "Steady", "Tuned", "On autopilot"],
+    "unknownSignal": {"low": 0, "high": 5, "note": "With no benchmark source a signal that has not been read counts from the bottom to the top of the scale (live only, R058); the range narrows only as signals are read."},
+    "texts": {
+      "title": {"key": "output.profile.title", "en": "Our business profile"},
+      "requirement.induction": {"key": "profile.req.induction", "en": "Our basics confirmed and approved"},
+      "requirement.goals": {"key": "profile.req.goals", "en": "Our goals confirmed"},
+      "requirement.agreed": {"key": "profile.req.agreed", "en": "A yes from us to run our profile"},
+      "notReady": {"key": "profile.not_ready", "en": "Our profile opens when it has what it needs. I would rather score us once, fairly, than guess now."},
+      "ready": {"key": "profile.ready", "en": "We have what we need. I will run our profile when we say yes."},
+      "outside": {"key": "profile.outside", "en": "seen from outside"},
+      "inside": {"key": "profile.inside", "en": "need a connection"},
+      "leak": {"key": "profile.leak", "en": "Our biggest leak looks like {dimension}"},
+      "leakNone": {"key": "profile.leak_none", "en": "Not enough read yet to say where we leak"},
+      "signalNotRead": {"key": "profile.signal_not_read", "en": "Not read yet"},
+      "signalNeedsConnection": {"key": "profile.signal_needs_connection", "en": "Needs a read-only connection"},
+      "calibration": {"key": "profile.calibration", "en": "Ranges are estimates and still being calibrated. The goal is ours, and WAOOAW promises no number. Nothing is booked."},
+      "recommendation.pick": {"key": "profile.rec.pick", "en": "Our pick"},
+      "recommendation.disclaimer": {"key": "profile.rec.disclaimer", "en": "The goal is ours and WAOOAW promises no number. A package is chosen by us, in our own time."},
+      "why.acting": {"key": "profile.rec.why_acting", "en": "I can act on: {tracks}"},
+      "why.watching": {"key": "profile.rec.why_watching", "en": "I would only watch and advise on: {tracks}"},
+      "why.off": {"key": "profile.rec.why_off", "en": "Left out for now: {tracks}"},
+      "why.none": {"key": "profile.rec.why_none", "en": "I cannot see the packages right now, so I make no suggestion"},
+      "tooSmall": {"key": "profile.rec.too_small", "en": "Our goal needs more than any package gives today. I will say this once, and suggest reaching it in stages."}
+    },
+    "dimensions": [
+      {
+        "dimensionId": "fp", "name": {"key": "profile.dim.fp", "en": "Digital Footprint"}, "trackRef": "TRACK_DIGITAL_FOOTPRINT",
+        "signals": [
+          {"signalId": "profile_consistency", "label": {"en": "Profile consistency"}, "mode": "OUTSIDE", "lift": {"en": "Add our services and photos to the Google page"}},
+          {"signalId": "posting_rhythm", "label": {"en": "Posting rhythm"}, "mode": "OUTSIDE", "lift": {"en": "Regular posts would lift this"}},
+          {"signalId": "website_and_search", "label": {"en": "Website and local search"}, "mode": "OUTSIDE", "lift": {"en": "A faster page and a clear services list"}},
+          {"signalId": "ready_for_ai_search", "label": {"en": "Ready for AI search"}, "mode": "OUTSIDE", "lift": {"en": "A few plain questions and answers"}}
+        ]
+      },
+      {
+        "dimensionId": "rp", "name": {"key": "profile.dim.rp", "en": "Online Reputation"}, "trackRef": "TRACK_ONLINE_REPUTATION",
+        "signals": [
+          {"signalId": "rating_and_reviews", "label": {"en": "Rating and reviews"}, "mode": "OUTSIDE", "lift": {"en": "Keep inviting happy patients to review"}},
+          {"signalId": "review_replies", "label": {"en": "Replies to reviews"}, "mode": "OUTSIDE", "lift": {"en": "A short, kind reply on each"}},
+          {"signalId": "social_replies", "label": {"en": "Replies on Instagram and Facebook"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "how_described", "label": {"en": "How patients describe us"}, "mode": "OUTSIDE", "lift": {"en": "Use these words in our posts"}}
+        ]
+      },
+      {
+        "dimensionId": "lg", "name": {"key": "profile.dim.lg", "en": "Lead Generation"}, "trackRef": "TRACK_LEAD_GENERATION",
+        "signals": [
+          {"signalId": "ways_to_reach", "label": {"en": "Ways to reach us"}, "mode": "OUTSIDE", "lift": {"en": "Add a booking link and an enquiry form"}},
+          {"signalId": "enquiries_a_month", "label": {"en": "Enquiries a month"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "reply_speed", "label": {"en": "How fast we reply"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "ads_and_boosts", "label": {"en": "Ads and boosts"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}}
+        ]
+      },
+      {
+        "dimensionId": "aq", "name": {"key": "profile.dim.aq", "en": "Customer Acquisition"}, "trackRef": "TRACK_CUSTOMER_ACQUISITION",
+        "signals": [
+          {"signalId": "booking_path", "label": {"en": "Booking path"}, "mode": "OUTSIDE", "lift": {"en": "One clear booking step"}},
+          {"signalId": "enquiry_to_booking", "label": {"en": "Enquiry to booking"}, "mode": "INSIDE", "lift": {"en": "Needs a connection and our monthly count"}},
+          {"signalId": "results_tracked", "label": {"en": "Results tracked"}, "mode": "OUTSIDE", "lift": {"en": "Simple tracking so we can learn"}}
+        ]
+      }
+    ]
+  },
+  "preview": {
+    "days": 7,
+    "maxDrafts": 3,
+    "texts": {
+      "title": {"key": "output.preview.title", "en": "Our first week, as a preview"},
+      "label": {"key": "preview.label", "en": "A preview only. Nothing is posted and nothing is used up."},
+      "learned": {"key": "preview.learned", "en": "Shaped by what we changed before: {lesson}"},
+      "fallback": {"key": "preview.fallback", "en": "Our first week is drafted as a preview. Nothing is posted."},
+      "notReady": {"key": "preview.not_ready", "en": "I will draft our first week once our basics are in place."}
+    },
+    "channels": {
+      "INSTAGRAM": {"label": {"en": "Instagram"}},
+      "FACEBOOK": {"label": {"en": "Facebook"}},
+      "GOOGLE_BUSINESS": {"label": {"en": "Google page"}}
+    },
+    "calendar": [
+      {"day": 1, "channel": "INSTAGRAM", "themeId": "about_us"},
+      {"day": 3, "channel": "FACEBOOK", "themeId": "care_tip"},
+      {"day": 5, "channel": "GOOGLE_BUSINESS", "themeId": "hello_neighbours"},
+      {"day": 6, "channel": "INSTAGRAM", "themeId": "meet_the_team"},
+      {"day": 7, "channel": "FACEBOOK", "themeId": "review_invite"}
+    ],
+    "themes": {
+      "about_us": {
+        "label": {"en": "Meet our clinic"},
+        "title": {"en": "Meet {name}"},
+        "message": {"en": "We are {name}[ in {where}]. [We look after {service}. ]Come and say hello to the team."}
+      },
+      "care_tip": {
+        "label": {"en": "A small habit that helps"},
+        "title": {"en": "A small habit that helps"},
+        "message": {"en": "A small habit that helps: brush gently, twice a day, and visit us for a regular check-up. [We are in {where}, and ]we are happy to answer any question."}
+      },
+      "hello_neighbours": {
+        "label": {"en": "Hello to our neighbours"},
+        "title": {"en": "Hello neighbours"},
+        "message": {"en": "Hello to our neighbours[ in {where}]. {name} is here for families nearby. Walk in or message us on WhatsApp to book a visit."}
+      },
+      "meet_the_team": {
+        "label": {"en": "Meet the team"},
+        "title": {"en": "The team at {name}"},
+        "message": {"en": "The team at {name} is glad to see you[ in {where}]. [We look after {service}. ]Tell us what matters to you and we will listen first."}
+      },
+      "review_invite": {
+        "label": {"en": "Thank those who reviewed us"},
+        "title": {"en": "Thank you for your kind words"},
+        "message": {"en": "A warm thank you to everyone who has reviewed {name}. If we looked after you well, a short review on Google helps other families find us."}
+      }
+    }
+  }
+}

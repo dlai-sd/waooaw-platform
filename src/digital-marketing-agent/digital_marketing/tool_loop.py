@@ -36,7 +36,8 @@ from .owner_message import (
     owner_message,
     validate_owner_message,
 )
-from .puzzle import PuzzleDeclarationInvalid, validate_puzzle_output
+from .goal_reader import GoalsInvalid, normalised_goal_state
+from .puzzle import ADDITIVE_KINDS, PuzzleDeclarationInvalid, validate_puzzle_output
 from .understanding import UnderstandingInvalid, validate_understanding_result
 from .skill_manifest import SkillRegistry, UnknownSkillError
 from .skills import SkillInputDenied
@@ -243,6 +244,9 @@ def _induction_message(output: dict[str, Any], proposals: list[dict[str, Any]]) 
         for name, code in (("landed", "puzzle.landed"), ("found", "puzzle.found"), ("completed", "puzzle.completed")):
             if recent[name]:
                 observed.append(item(code, {"count": len(recent[name])}))
+        for extra in puzzle[1:]:
+            if isinstance(extra, dict) and extra.get("componentKind") in ADDITIVE_KINDS:
+                observed.append(item("output.declared", {"kind": str(extra["componentKind"]).lower(), "outputId": extra["outputId"]}))
         if output.get("waitReason"):
             unknown.append(item("understanding.wait_turn", {"reason": str(output["waitReason"]).lower()}))
     ask = None
@@ -273,13 +277,17 @@ class OutputGuard:
         proposals = [proposal for proposal in output.get("proposals", []) if isinstance(proposal, dict)]
         if output.get("sideEffects") or any(proposal.get("sideEffects") for proposal in proposals):
             raise AdapterContractError("ADAPTER_PROPOSAL_HAS_SIDE_EFFECT", envelope.correlation_id)
-        if any(name in output for name in ("outputs", "understanding", "pieceStates")):
+        if any(name in output for name in ("outputs", "understanding", "pieceStates", "goalState", "calibration")):
             # The one place declared labels and the customer's own words may travel: only the closed shapes pass.
             try:
                 validate_puzzle_output(output)
                 if "understanding" in output:
                     validate_understanding_result(output["understanding"])
-            except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+                if "goalState" in output:
+                    normalised_goal_state(output["goalState"])
+                if "calibration" in output and (not isinstance(output["calibration"], dict) or output["calibration"].get("claim") != "NONE_BEFORE_PILOTS"):
+                    raise GoalsInvalid("CALIBRATION_CLAIM_REFUSED")
+            except (PuzzleDeclarationInvalid, UnderstandingInvalid, GoalsInvalid) as error:
                 raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id) from error
         if envelope.schema_version != TOOL_LOOP_VERSION:
             return

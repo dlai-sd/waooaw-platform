@@ -1,45 +1,48 @@
 'use client';
 
-// Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.4 (WC220-R061)
+// Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.7 (WC220-R024, WC220-R060, WC220-R064)
 // Constitutional basis: C-001, C-059, C-101
 
-import { CheckCircle2, Lock, Radar } from 'lucide-react';
+import { Check, CheckCircle2, Lock, Radar } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
-import type { Dimension, PackageFit, ProfileData, Signal } from '@/lib/native-conversation/panels';
-import { formatPrice } from '@/lib/native-conversation/packages';
+import type { Dimension, ProfileData, Signal } from '@/lib/native-conversation/panels';
+import { formatPrice, type CardPackage } from '@/lib/native-conversation/packages';
+import type { PackageFit } from '@/lib/native-conversation/trial-outputs';
+import { knowingMeter, likelihoodWord } from '@/lib/native-conversation/words';
 
 type Props = {
   copy: NativeCopy;
   locale: string;
   data: ProfileData;
+  // The packages the pricing source has on sale: names and prices come from here, never from the declaration (R064).
+  packages?: readonly CardPackage[];
   pointedId: string | null;
   onPoint: (targetId: string, label: string) => void;
 };
 
 const range = (low: number, high: number) => (low === high ? String(low) : `${low}–${high}`);
 
-function Meter({ rating, estimate }: { rating: number; estimate: boolean }) {
+// The five steps are the 0 to 5 scale: solid up to the low end of the range, lighter up to the high end.
+function Meter({ low, high, estimate }: { low: number; high: number; estimate: boolean }) {
   return (
     <span aria-hidden="true" className={`nt-mt${estimate ? ' est' : ''}`}>
       {[1, 2, 3, 4, 5].map((step) => (
-        <i className={rating >= step ? 'on' : rating >= step - 0.5 ? 'maybe' : ''} key={step} />
+        <i className={!estimate && low >= step ? 'on' : !estimate && high >= step ? 'maybe' : ''} key={step} />
       ))}
     </span>
   );
 }
 
-function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signal: Signal; pressed: boolean; onPoint: Props['onPoint'] }) {
+const modeClass = { out: 'out', in: 'in', conn: 'in' } as const;
+
+function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signal: Signal; pressed: boolean; onPoint: () => void }) {
+  const badge = signal.mode === 'in' ? copy.signalInside : signal.mode === 'conn' ? copy.signalConnected : copy.signalOutside;
   return (
     <li>
-      <button
-        aria-pressed={pressed}
-        className="nt-sig"
-        onClick={() => onPoint(signal.signalId, signal.name)}
-        type="button"
-      >
+      <button aria-pressed={pressed} className="nt-sig" onClick={onPoint} type="button">
         <span className="nt-sn">{signal.name}</span>
-        <Meter estimate={signal.locked} rating={signal.rating} />
+        <Meter estimate={signal.locked} high={signal.high} low={signal.low} />
         <span className="nt-se">
           {signal.locked ? (
             <span className="nt-lockline">
@@ -53,7 +56,7 @@ function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signa
           {signal.source ? <em>{signal.source}</em> : null}
           {signal.upside ? <em>{fillCopy(copy.signalUpside, { upside: signal.upside })}</em> : null}
         </span>
-        <span className={`nt-md ${signal.inside ? 'in' : 'out'}`}>{signal.inside ? copy.signalInside : copy.signalOutside}</span>
+        <span className={`nt-md ${modeClass[signal.mode]}`}>{badge}</span>
       </button>
     </li>
   );
@@ -72,8 +75,6 @@ function DimensionButton({
   pointed: boolean;
   onSelect: (dimension: Dimension) => void;
 }) {
-  const outside = dimension.signals.filter((signal) => !signal.inside).length;
-  const inside = dimension.signals.length - outside;
   const style = { '--tint': `var(--color-puzzle-${dimension.hueIndex})` } as CSSProperties;
   return (
     <button
@@ -91,12 +92,18 @@ function DimensionButton({
         <b>{dimension.name}</b>
         {dimension.tool ? <small>{dimension.tool}</small> : null}
         <span className="nt-rt">
-          <strong>{range(dimension.low, dimension.high)}</strong>
-          <em>{dimension.word}</em>
+          {dimension.rated ? (
+            <>
+              <strong>{range(dimension.low, dimension.high)}</strong>
+              <em>{dimension.word}</em>
+            </>
+          ) : (
+            <em>{copy.profileNotRead}</em>
+          )}
         </span>
         <span className="nt-dsc">
-          {fillCopy(copy.profileOutside, { n: outside })}
-          {inside ? ` · ${fillCopy(copy.profileInside, { n: inside })}` : ''}
+          {fillCopy(copy.profileOutside, { n: dimension.outside })}
+          {dimension.inside ? ` · ${fillCopy(copy.profileInside, { n: dimension.inside })}` : ''}
         </span>
         {dimension.leak ? <span className="nt-leak">{copy.profileLeak}</span> : null}
       </span>
@@ -104,29 +111,80 @@ function DimensionButton({
   );
 }
 
-function Package({ copy, locale, item }: { copy: NativeCopy; locale: string; item: PackageFit }) {
+function Package({ copy, locale, item, pressed, onPoint }: { copy: NativeCopy; locale: string; item: PackageFit; pressed: boolean; onPoint: () => void }) {
+  const fit = item.fitWord ? likelihoodWord(copy, item.fitWord) : item.fitText;
   return (
     <li className={`nt-pk${item.pick ? ' me' : ''}`}>
-      <span className="nt-pn">
-        {item.displayName}
-        {item.pick ? <em>{copy.recOurPick}</em> : null}
-      </span>
-      {item.priceInclGstPaise !== null ? (
-        <span className="nt-pp">
-          {formatPrice(item.priceInclGstPaise, locale)} <small>{copy.recPerMonth}</small>
+      <button
+        aria-label={fillCopy(copy.pointPackage, { name: item.displayName, fit })}
+        aria-pressed={pressed}
+        className="nt-pkb"
+        onClick={onPoint}
+        type="button"
+      >
+        <span className="nt-pn">
+          {item.displayName}
+          {item.pick ? <em>{copy.recOurPick}</em> : null}
         </span>
-      ) : null}
-      {item.fitWord ? <span className="nt-pw">{item.fitWord}</span> : null}
+        {item.priceInclGstPaise !== null ? (
+          <span className="nt-pp">
+            {formatPrice(item.priceInclGstPaise, locale)} <small>{copy.recPerMonth}</small>
+          </span>
+        ) : null}
+        {fit ? <span className="nt-pw">{fit}</span> : null}
+        {item.coverageText ? <span className="nt-pc2">{item.coverageText}</span> : null}
+      </button>
     </li>
   );
 }
 
-// The business profile and the package recommendation. Dimensions, signals, ratings and packages are the declaration's;
-// a signal that needs a connection shows its estimate in words, and no enquiry number is promised (R064).
-export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) {
+// The business profile and the package recommendation. Dimensions, signals, ratings and fit words are the PROFILE declaration's;
+// a signal that needs a connection shows its estimate in words, and no enquiry number is promised (R064). Until the induction is
+// approved and the goals are confirmed the declaration says what is missing, and nothing is scored.
+export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onPoint }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(data.dimensions.find((item) => item.leak)?.dimId ?? null);
+
+  if (data.state === 'NOT_READY') {
+    return (
+      <section className="nt-card-panel nt-lockp">
+        <span aria-hidden="true" className="nt-lk-ic">
+          <Lock size={30} />
+        </span>
+        <h2>{copy.missingTitle}</h2>
+        <p className="nt-hint">{data.intro || copy.missingLead}</p>
+        <ul className="nt-req">
+          {data.requirements.map((requirement) => (
+            <li className={requirement.met ? 'ok' : ''} key={requirement.key}>
+              <i aria-hidden="true">{requirement.met ? '✓' : ''}</i>
+              {requirement.text}
+              <span className="visually-hidden">{requirement.met ? copy.hintApproved : copy.hintNotStarted}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="nt-hint">{copy.missingFoot}</p>
+      </section>
+    );
+  }
+  if (data.state === 'READY_TO_RUN') {
+    return (
+      <section className="nt-card-panel nt-lockp">
+        <span aria-hidden="true" className="nt-lk-ic ok">
+          <Check size={30} />
+        </span>
+        <h2>{copy.profileWaitingTitle}</h2>
+        <p className="nt-hint">{data.intro || copy.profileWaitingBody}</p>
+      </section>
+    );
+  }
+
   const selected = data.dimensions.find((item) => item.dimId === selectedId) ?? null;
-  const pick = data.packages.find((item) => item.pick);
+  // The declaration says which package fits and in what words; the source says what it is called and what it costs.
+  const fits = (data.recommendation?.packages ?? []).map((item): PackageFit => {
+    const sold = packages.find((candidate) => candidate.packageCode === item.packageCode);
+    return { ...item, displayName: sold?.displayName ?? item.displayName, priceInclGstPaise: sold?.priceInclGstPaise ?? null };
+  });
+  const pick = fits.find((item) => item.pick);
+  const why = data.recommendation?.why ?? [];
   const choose = (dimension: Dimension) => {
     setSelectedId(dimension.dimId);
     onPoint(dimension.dimId, `${dimension.name}: ${dimension.word}`);
@@ -142,6 +200,7 @@ export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) 
               <span>
                 {fillCopy(copy.profileOf, { of: data.level.of })}
                 {data.level.word ? ` · ${data.level.word}` : ''}
+                {data.level.confidence ? ` · ${likelihoodWord(copy, data.level.confidence)}` : ''}
               </span>
             </>
           ) : null}
@@ -159,6 +218,33 @@ export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) 
           ))}
         </div>
       </div>
+      {data.leakText ? <p className="nt-leaktext">{data.leakText}</p> : null}
+      {data.meters.knowing || data.meters.likely ? (
+        <ul aria-label={copy.metersLabel} className="nt-meters">
+          {data.meters.knowing
+            ? (() => {
+                const knowing = knowingMeter(copy, data.meters.knowing.raw, data.meters.knowing.word);
+                return (
+                  <li>
+                    <span className="nt-ml">{copy.meterKnowingLabel}</span>
+                    <span aria-hidden="true" className="nt-bar">
+                      {[0, 1, 2, 3].map((step) => (
+                        <i className={knowing.step !== null && knowing.step >= step ? 'on' : ''} key={step} />
+                      ))}
+                    </span>
+                    <b>{knowing.word}</b>
+                  </li>
+                );
+              })()
+            : null}
+          {data.meters.likely ? (
+            <li>
+              <span className="nt-ml">{copy.meterLikelyLabel}</span>
+              <b>{likelihoodWord(copy, data.meters.likely)}</b>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
       <ul aria-label={copy.profileLegendLabel} className="nt-legend">
         <li>
           <i className="nt-k out" />
@@ -176,7 +262,13 @@ export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) 
           </h2>
           <ul className="nt-sigs">
             {selected.signals.map((signal) => (
-              <SignalRow copy={copy} key={signal.signalId} onPoint={onPoint} pressed={pointedId === signal.signalId} signal={signal} />
+              <SignalRow
+                copy={copy}
+                key={signal.signalId}
+                onPoint={() => onPoint(selected.dimId, `${selected.name}: ${signal.name}`)}
+                pressed={pointedId === selected.dimId}
+                signal={signal}
+              />
             ))}
           </ul>
         </section>
@@ -186,20 +278,28 @@ export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) 
           {copy.recTitle}
           {pick ? `: ${pick.displayName}` : ''}
         </h2>
-        {data.summary ? <p className="nt-hint">{data.summary}</p> : null}
-        {data.packages.length ? null : <p className="nt-hint">{copy.recEmpty}</p>}
-        {data.packages.length ? (
+        {data.intro ? <p className="nt-hint">{data.intro}</p> : null}
+        {data.recommendation?.tooSmallText ? <p className="nt-hint">{data.recommendation.tooSmallText}</p> : null}
+        {fits.length ? null : <p className="nt-hint">{copy.recEmpty}</p>}
+        {fits.length ? (
           <ul className="nt-pks">
-            {data.packages.map((item) => (
-              <Package copy={copy} item={item} key={item.packageCode} locale={locale} />
+            {fits.map((item) => (
+              <Package
+                copy={copy}
+                item={item}
+                key={item.packageCode}
+                locale={locale}
+                onPoint={() => onPoint(`pk_${item.packageCode}`, fillCopy(copy.pointPackage, { name: item.displayName, fit: item.fitText }))}
+                pressed={pointedId === `pk_${item.packageCode}`}
+              />
             ))}
           </ul>
         ) : null}
-        {pick?.why.length ? (
+        {pick && why.length ? (
           <div className="nt-why-list">
             <h3>{fillCopy(copy.recWhy, { name: pick.displayName })}</h3>
             <ul>
-              {pick.why.map((reason) => (
+              {why.map((reason) => (
                 <li key={reason}>
                   <CheckCircle2 aria-hidden="true" size={16} />
                   {reason}
@@ -208,8 +308,22 @@ export function ProfilePanel({ copy, locale, data, pointedId, onPoint }: Props) 
             </ul>
           </div>
         ) : null}
-        <p className="nt-hint">{copy.recNote}</p>
+        <p className="nt-hint">{data.recommendation?.disclaimer || copy.recNote}</p>
+        {data.calibrationText ? <p className="nt-hint">{data.calibrationText}</p> : null}
       </section>
+      {data.limits.length || data.question ? (
+        <section aria-labelledby="nt-lim-h" className="nt-card-panel nt-limits">
+          <h2 id="nt-lim-h">{copy.limitsTitle}</h2>
+          {data.limits.length ? (
+            <ul>
+              {data.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          ) : null}
+          {data.question ? <p className="nt-hint">{fillCopy(copy.limitsQuestion, { question: data.question })}</p> : null}
+        </section>
+      ) : null}
       <p className="nt-foot">{copy.profileFoot}</p>
     </>
   );

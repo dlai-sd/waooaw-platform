@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     TRIAL_DURATION_DAYS: PositiveInt = 14
     MAX_DISCOUNT_PCT: int = Field(default=0, ge=0, le=100)
     TRIAL_IDENTITY_BINDING_MODE: Literal["OFF", "RECORD", "ENFORCE"] = "RECORD"
+    # WC-220 (pack 6): the Founder switch trial_end_hire_enabled, off unless a Founder-authorized setting turns it on. Off means the
+    # delivered conversion: an active trial only, the server's clock, and the "under 15 days" offer boundary.
+    TRIAL_END_HIRE_ENABLED: bool = False
     GST_LEGAL_NAME: str = ""
     GST_GSTIN: str = ""
     GST_ADDRESS: str = ""

@@ -32,7 +32,9 @@ public sealed class WorkspaceOutputsTests
         Guid relationshipId,
         string declaration,
         long sequence,
-        DateTimeOffset declaredAt
+        DateTimeOffset declaredAt,
+        string componentId = "induction.puzzle",
+        string componentKind = "PUZZLE"
     ) =>
         new()
         {
@@ -42,13 +44,16 @@ public sealed class WorkspaceOutputsTests
             ExecutionId = Guid.NewGuid(),
             Sequence = sequence,
             OutputId = JsonDocument.Parse(declaration).RootElement.GetProperty("outputId").GetString()!,
-            ComponentId = "induction.puzzle",
-            ComponentKind = "PUZZLE",
+            ComponentId = componentId,
+            ComponentKind = componentKind,
             KindVersion = 1,
             DeclarationJson = declaration,
             FallbackJson = Fallback,
             DeclaredAt = declaredAt,
         };
+
+    private static string Goals(string outputId, string stage) =>
+        $$"""{"outputId":"{{outputId}}","componentId":"OUR_GOALS","componentKind":"GOALS","kindVersion":1,"state":"DRAFT","data":{"stage":"{{stage}}","goals":[{"goalId":"g_enquiries","locked":false}]},"fallback":{{Fallback}}}""";
 
     private static async Task<(WorkspaceOutputsService Service, ConversationFitnessDbFactory Store)> ServiceAsync(
         params ConversationOutputDeclaration[] rows
@@ -177,6 +182,49 @@ public sealed class WorkspaceOutputsTests
     }
 
     [Fact]
+    public async Task AConfirmedGoalsDeclarationConfirmsTheGoalsTabAndOpensOperationsWithoutAVerifiedDecision()
+    {
+        var tenantId = Guid.NewGuid();
+        var relationshipId = Guid.NewGuid();
+        var (service, _) = await ServiceAsync(
+            Row(tenantId, relationshipId, Puzzle("out_done", "DONE"), 1, DateTimeOffset.UtcNow),
+            Row(tenantId, relationshipId, Goals("out_goals", "CONFIRMED"), 2, DateTimeOffset.UtcNow, "OUR_GOALS", "GOALS")
+        );
+
+        var view = await service.ReadAsync(
+            tenantId,
+            relationshipId,
+            Capabilities("channel=WEB;outputs=PUZZLE:1,GOALS:1"),
+            CancellationToken.None
+        );
+
+        Assert.Equal(new WorkspaceTabFacts("APPROVED", "CONFIRMED", "READY"), view.Tabs);
+        Assert.Contains(view.Outputs, output => output.GetProperty("componentKind").GetString() == "GOALS");
+    }
+
+    [Fact]
+    public async Task ProposedGoalsDoNotConfirmTheGoalsTabAndAClientWithoutTheCapabilityGetsTheFallback()
+    {
+        var tenantId = Guid.NewGuid();
+        var relationshipId = Guid.NewGuid();
+        var (service, _) = await ServiceAsync(
+            Row(tenantId, relationshipId, Puzzle("out_done", "DONE"), 1, DateTimeOffset.UtcNow),
+            Row(tenantId, relationshipId, Goals("out_goals", "PROPOSED"), 2, DateTimeOffset.UtcNow, "OUR_GOALS", "GOALS")
+        );
+
+        var view = await service.ReadAsync(
+            tenantId,
+            relationshipId,
+            Capabilities("channel=WEB;outputs=PUZZLE:1"),
+            CancellationToken.None
+        );
+
+        Assert.Equal(new WorkspaceTabFacts("APPROVED", "OPEN", "LOCKED"), view.Tabs);
+        Assert.DoesNotContain(view.Outputs, output => output.GetProperty("componentKind").GetString() == "GOALS");
+        Assert.Equal("TEXT", Assert.Single(view.Fallback).GetProperty("type").GetString());
+    }
+
+    [Fact]
     public void OperationsOpenOnlyWhenTheInductionIsApprovedAndTheGoalsAreConfirmed()
     {
         Assert.Equal("LOCKED", WorkspaceTabFacts.Of(true, false).Operations);
@@ -196,6 +244,60 @@ public sealed class WorkspaceOutputsTests
     [Fact]
     public void APointedPieceIdLongerThanSixtyFourCharactersIsRefused() =>
         Assert.False(ConversationInputContract.IsPieceId(new string('a', 65)));
+
+    [Fact]
+    public void TheActiveTabStaysOutOfTheRequestHashWhenAbsentAndIsSerialisedWhenSent()
+    {
+        var request = new SendConversationMessageRequestV1(
+            "1.0",
+            Guid.NewGuid(),
+            "SKILL",
+            [new("1.0", "TEXT", "hello")],
+            "en"
+        );
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        Assert.DoesNotContain("activeTab", JsonSerializer.Serialize(request, web), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("\"activeTab\":\"GOALS\"", JsonSerializer.Serialize(request with { ActiveTab = "GOALS" }, web));
+    }
+
+    [Fact]
+    public async Task TheLatestDeclarationOfEveryComponentIsReadEvenWhenOneComponentDeclaresOften()
+    {
+        var tenantId = Guid.NewGuid();
+        var relationshipId = Guid.NewGuid();
+        var start = DateTimeOffset.UtcNow.AddMinutes(-120);
+        var rows = new List<ConversationOutputDeclaration>
+        {
+            Row(tenantId, relationshipId, Goals("out_goals", "PROPOSED"), 1, start, "OUR_GOALS", "GOALS"),
+            Row(tenantId, relationshipId, Declaration("out_profile", "OUR_BUSINESS_PROFILE", "PROFILE", "WAITING_ON_YOU", """{"state":"NOT_READY"}"""), 2, start.AddSeconds(1), "OUR_BUSINESS_PROFILE", "PROFILE"),
+            Row(tenantId, relationshipId, Declaration("out_plan", "OUR_90_DAYS", "PLAN", "DRAFT", """{"locked":false}"""), 3, start.AddSeconds(2), "OUR_90_DAYS", "PLAN"),
+            Row(tenantId, relationshipId, Declaration("out_preview", "OUR_FIRST_WEEK", "PREVIEW", "PREVIEW", """{"published":false,"consumesUnit":false}"""), 4, start.AddSeconds(3), "OUR_FIRST_WEEK", "PREVIEW"),
+        };
+        for (var turn = 0; turn < 80; turn++)
+            rows.Add(Row(tenantId, relationshipId, Puzzle($"out_puzzle_{turn}"), 10 + turn, start.AddSeconds(10 + turn), "OUR_BUSINESS_PUZZLE"));
+        var (service, _) = await ServiceAsync([.. rows]);
+
+        var view = await service.ReadAsync(
+            tenantId,
+            relationshipId,
+            Capabilities("channel=WEB;outputs=PUZZLE:1,GOALS:1,PROFILE:1,PLAN:1,PREVIEW:1"),
+            CancellationToken.None
+        );
+
+        Assert.Equal(
+            ["GOALS", "PROFILE", "PLAN", "PREVIEW", "PUZZLE"],
+            view.Outputs.Select(output => output.GetProperty("componentKind").GetString()).ToArray()
+        );
+        Assert.Equal("out_puzzle_79", view.Outputs[^1].GetProperty("outputId").GetString());
+    }
+
+    [Fact]
+    public void WithNoEmploymentServiceTheInductionIsNotApproved() =>
+        Assert.False(WorkspaceOutputsService.InductionIsReady(null, Guid.NewGuid(), Guid.NewGuid()));
+
+    private static string Declaration(string outputId, string componentId, string kind, string state, string data) =>
+        $$"""{"outputId":"{{outputId}}","componentId":"{{componentId}}","componentKind":"{{kind}}","kindVersion":1,"state":"{{state}}","data":{{data}},"fallback":{{Fallback}}}""";
 
     [Fact]
     public void ThePointedPieceStaysOutOfTheRequestHashWhenAbsent()

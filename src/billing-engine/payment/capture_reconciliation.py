@@ -135,7 +135,9 @@ async def reconcile_captures(
             ledger = records.CaptureLedger(session, now=clock)
             for item in items:
                 if item.get("status") == "captured" and item.get("id") and not await ledger.known(str(item["id"])):
-                    ingested += await ledger.record_capture(item, records.SOURCE_RECONCILIATION)
+                    ingested += await ledger.record_capture(
+                        item, records.SOURCE_RECONCILIATION, **records.capture_options()
+                    )
 
     async with open_session() as session:
         received = await records.CaptureLedger(session, now=clock).captures_with_status(records.RECEIVED, _BATCH)

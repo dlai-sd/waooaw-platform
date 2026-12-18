@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import re
 import uuid
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
@@ -19,6 +20,14 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from config import Settings
+from trial.hire_conversion import (
+    HireConversion,
+    convert_for_payment,
+    end_hire_enabled,
+    hire_start,
+    provider_confirmed_at_of,
+    recorded_hire_start,
+)
 from trial.models import ConvertResult, TrialStartResult, TrialStatus
 from wallet import metrics
 from wallet.log_safe import log_value
@@ -352,13 +361,124 @@ class TrialService:
         payment_reference: str,
         bundle_tier: str = "STANDARD",
         wallet_service: object | None = None,
+        payment_confirmed_at: datetime | None = None,
+        wallet_factory: Callable[[AsyncSession], object] | None = None,
     ) -> ConvertResult:
         """
-        Convert an active trial to a paid subscription.
+        Convert a trial to a paid subscription.
+
+        With the Founder switch trial_end_hire_enabled off this is the delivered conversion (an active trial, the server's clock,
+        grandfather applied under 15 days). With it on, see convert_on_payment (WC-220 R033, R051).
+        wallet_service may be injected for testing; production wires it from DI.
+        """
+        if end_hire_enabled(self._settings):
+            return await self.convert_on_payment(
+                trial_id,
+                payment_reference,
+                bundle_tier,
+                wallet_service=wallet_service,
+                wallet_factory=wallet_factory,
+                payment_confirmed_at=payment_confirmed_at,
+            )
+        return await self._convert_delivered(trial_id, payment_reference, bundle_tier, wallet_service)
+
+    async def convert_on_payment(
+        self,
+        trial_id: uuid.UUID,
+        payment_reference: str,
+        bundle_tier: str = "STANDARD",
+        *,
+        wallet_service: object | None = None,
+        wallet_factory: Callable[[AsyncSession], object] | None = None,
+        payment_confirmed_at: datetime | None = None,
+    ) -> ConvertResult:
+        """
+        The conversion of a payment, in one transaction and idempotent on the payment reference (WC-220 R033, R051).
+
+        An ACTIVE or EXPIRED trial converts when the payment was confirmed on or before the trial end, however late this call
+        arrives; a payment confirmed after the end is a normal hire (no trial link, no offer). The hire start is the provider's
+        confirmation time (the caller's value, else the one recorded with the captured payment), else the server time recorded as
+        SERVER_FALLBACK. The subscription is activated in the same transaction, so a billing profile that cannot activate
+        (403 BILLING_PROFILE_NOT_AUTHORIZED) converts nothing.
+        """
+        async with self._session_factory() as session:
+            row = (
+                await session.execute(
+                    text(
+                        "SELECT customer_id, agent_type, started_at, expires_at, status FROM trial_allocations WHERE trial_id = :trial_id"
+                    ).bindparams(bindparam("trial_id", str(trial_id), type_=_UUID_BIND_TYPE))
+                )
+            ).fetchone()
+            if row is None:
+                raise HTTPException(status_code=404, detail={"code": "TRIAL_NOT_FOUND"})
+            earlier = await recorded_hire_start(session, payment_reference)
+            if earlier is not None:
+                return self._conversion_result(earlier, None)
+            if str(row[4]) == "CONVERTED":
+                raise HTTPException(
+                    status_code=409,
+                    detail={"code": "TRIAL_ALREADY_CONVERTED", "message": "This trial was converted by another payment"},
+                )
+            customer_id = uuid.UUID(str(row[0]))
+            agent_type = str(row[1])
+            provider_time = payment_confirmed_at or await provider_confirmed_at_of(session, payment_reference)
+            confirmed_at, source = hire_start(provider_time, datetime.now(tz=timezone.utc))
+            subscription_id: uuid.UUID | None = None
+            wallet = wallet_factory(session) if wallet_factory is not None else wallet_service
+            if wallet is not None:
+                activation = await wallet.activate_subscription(  # type: ignore[attr-defined]
+                    customer_id=customer_id,
+                    agent_type=agent_type,
+                    bundle_tier=bundle_tier,
+                    razorpay_order_id=payment_reference,
+                    razorpay_payment_id=payment_reference,
+                    commit=False,
+                )
+                activated_id = getattr(activation, "subscription_id", None)
+                subscription_id = activated_id if isinstance(activated_id, uuid.UUID) else None
+            conversion = await convert_for_payment(
+                session,
+                customer_id=customer_id,
+                agent_type=agent_type,
+                payment_reference=payment_reference,
+                subscription_id=subscription_id,
+                confirmed_at=confirmed_at,
+                source=source,
+                trial_id=trial_id,
+            )
+            await session.commit()
+        logger.info(
+            "Hire recorded: trial_converted=%s offer_applies=%s source=%s",
+            conversion.trial_converted,
+            conversion.offer_applies,
+            conversion.hire_started_at_source,
+        )
+        return self._conversion_result(conversion, subscription_id)
+
+    @staticmethod
+    def _conversion_result(conversion: HireConversion, subscription_id: uuid.UUID | None) -> ConvertResult:
+        return ConvertResult(
+            new_subscription_id=subscription_id or uuid.uuid4(),
+            grandfather_applied=conversion.offer_applies,
+            hire_started_at=conversion.hire_started_at,
+            hire_started_at_source=conversion.hire_started_at_source,
+            offer_disclosure=conversion.offer,
+            trial_converted=conversion.trial_converted,
+            replayed=conversion.replayed,
+        )
+
+    async def _convert_delivered(
+        self,
+        trial_id: uuid.UUID,
+        payment_reference: str,
+        bundle_tier: str,
+        wallet_service: object | None,
+    ) -> ConvertResult:
+        """
+        Convert an active trial to a paid subscription (the delivered behaviour, kept while the Founder switch is off).
 
         C-090: grandfather pricing applies if conversion is within 14 days of trial start.
         WalletService.activate_subscription is called to create the paid subscription.
-        wallet_service may be injected for testing; production wires it from DI.
         """
         async with self._session_factory() as session:
             result = await session.execute(

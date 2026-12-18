@@ -12,10 +12,12 @@ import { getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { listAgentPackages } from '@/lib/api/native-packages';
 import { getWorkspaceOutputs } from '@/lib/api/native-outputs';
+import { getNativeTrialFacts } from '@/lib/api/native-trial';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import type { EmploymentRelationshipSummaryV1 } from '@/lib/api/generated/models/EmploymentRelationshipSummaryV1';
 import { type NativeCopy, nativeCopy } from '@/lib/native-conversation/copy';
 import type { CardPackage } from '@/lib/native-conversation/packages';
+import type { CardTrial } from '@/components/native-conversation/AgentTrialCard';
 import { type OutputsResponse, nativeEntryAvailable } from '@/lib/native-conversation/outputs';
 import {
   commercialStatus,
@@ -53,7 +55,7 @@ function SetupNextStep({ goalKnown, state }: { goalKnown: boolean; state: SetupS
   );
 }
 
-type NativeEntry = { outputs: OutputsResponse; packages: CardPackage[] };
+type NativeEntry = { outputs: OutputsResponse; packages: CardPackage[]; trial?: CardTrial };
 
 function NativeTrialCard({
   copy,
@@ -66,7 +68,8 @@ function NativeTrialCard({
   item: EmploymentRelationshipSummaryV1;
   locale: string;
 }) {
-  const { tabs, trial } = entry.outputs;
+  const { tabs } = entry.outputs;
+  const { trial } = entry;
   const phase = tabs.induct.state !== 'APPROVED' ? 1 : tabs.goals.state !== 'CONFIRMED' ? 2 : 3;
   return (
     <AgentTrialCard
@@ -128,10 +131,19 @@ export default async function MyProfessionalsPage() {
         if (item.acquisitionMode !== 'TRIAL') return null;
         const outputs = await getWorkspaceOutputs(item.relationshipId, accessToken);
         if (!outputs || !nativeEntryAvailable(outputs)) return null;
-        const packages = item.professionalVersion
-          ? await listAgentPackages(accessToken, item.professionalType, item.professionalVersion)
-          : [];
-        return { outputs, packages };
+        const [packages, facts] = await Promise.all([
+          item.professionalVersion
+            ? listAgentPackages(accessToken, item.professionalType, item.professionalVersion)
+            : Promise.resolve([]),
+          // The days left and the end date are the Business Platform's own answer; nothing is computed here.
+          getNativeTrialFacts(item.relationshipId, accessToken, false),
+        ]);
+        const status = facts.status;
+        const trial: CardTrial | undefined =
+          status && status.status === 'ACTIVE' && status.billingReadable && status.daysLeft !== null
+            ? { daysLeft: status.daysLeft, endsOn: status.endsOn || undefined }
+            : undefined;
+        return { outputs, packages, trial };
       })
     );
     return (

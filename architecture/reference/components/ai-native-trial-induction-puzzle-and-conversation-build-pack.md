@@ -171,6 +171,200 @@ The marketplace and My agents cards draw package names, prices, inclusions and c
 30 percent, counted per month) are the Founder's sample and are entered in pricing admin by the Founder. No price or capacity is written into a page.
 No enquiry number is ever promised: a goal is the customer's, and the package fit is shown in words.
 
+### 6.7 Goals, profile, plan and preview kinds (story 4; WC220-R024, R026 to R030, R049; shapes fixed by the build, 2026-12-18)
+
+Four more kinds join `PUZZLE` in `experience-output.v1` (each `kindVersion` 1, closed objects, plain text only, no action element). They are
+produced by the DMA (`goal_outputs.py`), checked again at the Professional Runtime boundary (`trial_induction.py`) and the Business Platform
+boundary (`OutputDeclarationShape.cs`), and drawn by shared web code. `PLAN` is the Founder-assigned name for the "Our 90 days" component that
+pack 2 listed as `PLAN_WITH_RANGE`. Every declaration carries the common envelope of section 6.4 (`schemaVersion`, `outputId`, `componentId`,
+`componentKind`, `kindVersion`, `state`, `title{key,text}`, `data`, `pointTargets[{targetId,label}]`, `fallback[TEXT]`), and the JSON schema holds
+the same shapes as `$defs/GoalsData`, `ProfileData`, `PlanData`, `PreviewData`.
+
+| Kind | `componentId` | `state` | Point targets | Drawn on |
+|---|---|---|---|---|
+| `GOALS` | `OUR_GOALS` | `DRAFT` | each `goalId` (for example `g_enquiries`) | Set our goals |
+| `PROFILE` | `OUR_BUSINESS_PROFILE` | `DRAFT`, or `WAITING_ON_YOU` while it is not ready | each `dimensionId` (`fp`, `rp`, `lg`, `aq`) and each package card `pk_<code>` | Run and improve (trial) |
+| `PLAN` | `OUR_90_DAYS` | `DRAFT` | each track's `dimensionId` | Set our goals once goals are confirmed; Run and improve |
+| `PREVIEW` | `OUR_FIRST_WEEK` | `PREVIEW` only | each draft `itemId` (`pv_1`, `pv_2`, `pv_3`) | Run and improve |
+
+Rules that hold for all four: a likelihood is only ever one of the closed words `FAIRLY_SURE`, `POSSIBLE`, `A_STRETCH`, `NOT_REALISTIC_YET`,
+`NOT_SURE_YET` (the number stays inside the agent and is never serialised); a range is `{low, high, unit, horizonDays}` or `null` (never one
+number); no price, package capacity or enquiry number is promised anywhere (the package fit is words, and the package names come from the
+pricing source through the caller); no skill id appears; a goal is never locked in a trial (`locked` is the constant `false`).
+
+#### `GOALS`
+
+```json
+{
+  "stage": "PROPOSED",
+  "empty": { "title": "...", "hint": "...", "examples": ["100 enquiries a month"] },
+  "goals": [
+    {
+      "goalId": "g_enquiries", "measureId": "enquiries",
+      "text": "50 enquiries a month", "status": "PROPOSED", "statusText": "Proposed, not locked",
+      "target": { "amount": 50, "kind": "COUNT", "text": "50 enquiries a month" },
+      "byWhen": { "horizonDays": 90, "text": "In 3 months" },
+      "whereNow": { "state": "OWNER_CONFIRMED", "text": "About 40 enquiries now, in our own words" },
+      "howLikely": { "word": "POSSIBLE", "text": "Possible", "basisText": "Still learning, from what I can see outside", "calibration": "STILL_LEARNING" },
+      "range": { "low": 40, "high": 60, "unit": "count", "horizonDays": 90 },
+      "rangeWords": "Somewhere between 40 and 60 enquiries a month, over 90 days",
+      "needs": ["A booking link or form for our page"],
+      "evidence": { "quote": "We want 50 enquiries a month.", "source": "OWNER_WORDS" },
+      "reframe": null,
+      "oneQuestion": null,
+      "locked": false
+    }
+  ],
+  "confirmation": { "state": "ASKED", "text": "Waiting for us to confirm. Nothing is locked." },
+  "nextQuestion": { "key": "ask.confirm", "text": "Shall we confirm these goals? ..." }
+}
+```
+
+`stage` is `EMPTY` (no goal yet; `empty` is present and `goals` is `[]`), `PROPOSED` or `CONFIRMED` (every goal confirmed). `target.kind` is `COUNT`
+("100 enquiries a month"), `PERCENT_MORE` (shown as "20 more in every 100 website visits"; the percent sign is never drawn, see the vocabulary rules)
+or `AMOUNT`. `whereNow.state` is `OBSERVED`, `OWNER_CONFIRMED` or `UNKNOWN`. `range` is `null` and `rangeWords` reads "Not enough information yet for
+a range" while the evidence is thin; `oneQuestion` then carries the one question that would narrow most (only when the owner can answer it).
+`reframe` appears once per goal when the rung asked for is beyond what the evidence supports (`stages` are the rungs on the way). The Business
+Platform treats a GOALS declaration with `stage: "CONFIRMED"` and at least one goal as "goals confirmed" for the tab states (no verified goal
+decision exists in a trial).
+
+#### `PROFILE`
+
+```json
+{
+  "state": "READY",
+  "intro": "...",
+  "requirements": [ { "key": "profile.req.induction", "text": "Our basics confirmed and approved", "met": true } ],
+  "level": { "low": 1, "high": 3, "scaleMax": 5, "words": "Occasional to Steady", "confidenceWord": "POSSIBLE", "confidenceText": "Possible" },
+  "dimensions": [
+    {
+      "dimensionId": "fp", "name": "Digital Footprint", "trackRef": "TRACK_DIGITAL_FOOTPRINT",
+      "rating": { "low": 2, "high": 2, "scaleMax": 5, "words": "Patchy" },
+      "ratingText": "Patchy",
+      "evidenceCounts": { "outside": 4, "inside": 0, "connected": 0, "outsideText": "seen from outside", "insideText": "need a connection" },
+      "signals": [
+        { "signalId": "profile_consistency", "label": "Profile consistency", "mode": "OUTSIDE",
+          "rating": { "low": 3, "high": 3, "words": "Steady" }, "readText": "Phone and hours match on Google and our site",
+          "evidence": "Phone and hours match on Google and our site", "source": "Google, our site", "asOf": "2026-12-18", "lift": "Add our services and photos to the Google page" }
+      ],
+      "isLeak": false
+    }
+  ],
+  "leak": { "dimensionId": "aq", "text": "Our biggest leak looks like Customer Acquisition", "confidenceWord": "POSSIBLE", "confidenceText": "Possible" },
+  "recommendation": { "...": "see the recommendation object below" },
+  "calibrationText": "Ranges are estimates and still being calibrated. ..."
+}
+```
+
+`state` is `NOT_READY` (the induction, the goals or the owner's yes is missing: `requirements` says which, and the output `state` is
+`WAITING_ON_YOU`), `READY_TO_RUN` (the induction is approved and the goals are confirmed; the agent asks for a yes) or `READY` (run). The four
+dimensions, their signals and the 0 to 5 rating words are pack data (`dental_clinic.goals.v1.json`), never code. A rating is a range in words on
+the 0 to 5 scale: a signal not yet read counts from 0 to 5, so the range narrows only as signals are read, and a dimension with nothing read has
+`rating: null`. `evidenceCounts.outside` counts signals read from public pages, `inside` those that still need a connection and `connected` those
+read through one. `leak` is the dimension with the lowest range, with the confidence word; it is `null` while nothing is read.
+
+#### `PLAN`
+
+```json
+{
+  "label": "PROPOSAL", "labelText": "A proposal, nothing is locked", "locked": false,
+  "goalLine": "50 enquiries a month",
+  "horizon": { "days": 90, "text": "90 days" },
+  "tracks": [
+    { "trackRef": "TRACK_DIGITAL_FOOTPRINT", "dimensionId": "fp", "label": "Digital Footprint", "level": "ACTING", "levelText": "We act on this", "reasonText": null, "needs": ["..."] },
+    { "trackRef": "TRACK_CUSTOMER_ACQUISITION", "dimensionId": "aq", "label": "Customer Acquisition", "level": "WATCHING", "levelText": "We watch and advise", "reasonText": "What it needs is not offered yet, so I only watch and advise. I will say this once.", "needs": ["..."] }
+  ],
+  "range": { "low": 40, "high": 60, "unit": "count", "horizonDays": 90 },
+  "rangeWords": "Somewhere between 40 and 60 enquiries a month, over 90 days",
+  "likelihood": { "word": "POSSIBLE", "text": "Possible" },
+  "basisWords": ["Our own words", "A starting assumption for our kind of business"],
+  "calibrationText": "Ranges are estimates and still being calibrated. ...",
+  "needsFromUs": ["A booking link or form for our page"],
+  "curve": [ { "monthIndex": 1, "month": "2027-01", "low": 40, "high": 60, "seasonState": "KNOWN", "seasonText": "Season is taken into account" } ],
+  "recommendation": { "...": "see the recommendation object below" }
+}
+```
+
+There are three or four tracks, by stage name (the profile dimension name), each `ACTING`, `WATCHING` or `OFF` from the counted units of the recommended
+package this month (`AD_BOOST` is not offered yet, so a track that needs it watches at best). `reasonText` is present only the first time a track
+is outside the plan ("said once"); afterwards it is `null`. `curve` has one entry per month of the horizon; `seasonState` is `UNKNOWN` (flat) until
+the pack's season calendar holds sourced factors. `month` is `null` when the caller sent no `asOf` date.
+
+#### `PREVIEW`
+
+```json
+{
+  "label": "PREVIEW", "labelText": "A preview only. Nothing is posted and nothing is used up.",
+  "published": false, "consumesUnit": false,
+  "week": [ { "day": 1, "date": "2027-01-15", "channel": "INSTAGRAM", "channelLabel": "Instagram", "themeText": "Meet our clinic", "itemId": "pv_1" } ],
+  "drafts": [
+    { "itemId": "pv_1", "day": 1, "channel": "INSTAGRAM", "channelLabel": "Instagram", "title": "Meet Smile Care Dental",
+      "text": "We are Smile Care Dental in Baner, Pune. Come and say hello to the team.\n#Meet #Smile",
+      "claimsCheck": "PASSED", "fitCheck": "PASSED", "learnedFromUs": [] }
+  ],
+  "learned": ["I learned: shorter posts suit us."]
+}
+```
+
+`week` is the first week's calendar (five entries; `itemId` is `null` where no draft was made); `drafts` are two or three text drafts. A draft that fails its
+claims or fit check is never in the declaration. `published` and `consumesUnit` are the constants `false`: no publish route accepts a `PREVIEW`
+and a preview is never counted as a package unit. The owner's edit of a draft is returned as a learning record and shapes the next draft
+(`learnedFromUs` lists what changed it; `learned` is "What I learned" in plain words).
+
+#### The recommendation object (inside `PROFILE` and `PLAN`; words only)
+
+```json
+{
+  "recommendedCode": "B", "pickText": "Our pick",
+  "fits": [
+    { "packageCode": "A", "name": "Starter", "fitWord": "NOT_REALISTIC_YET", "fitText": "Not realistic yet", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": false },
+    { "packageCode": "B", "name": "Runner", "fitWord": "POSSIBLE", "fitText": "Possible", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": true }
+  ],
+  "why": ["I can act on: Digital Footprint, Online Reputation, Lead Generation", "I would only watch and advise on: Customer Acquisition"],
+  "tooSmall": false, "tooSmallText": null,
+  "disclaimer": "The goal is ours and WAOOAW promises no number. A package is chosen by us, in our own time."
+}
+```
+
+`fitWord` compares the goal with the same-method range of that package (`NOT_SURE_YET` when no range can be stated); `coverageWord` is
+`ALL`, `MOST`, `SOME` or `FEW` of the tracks on the way to the goal that the package can act on. The pick is the smallest package that covers the most
+tracks and does not read `A_STRETCH` or `NOT_REALISTIC_YET`; when none qualifies, `tooSmall` is true and the text says so once. The page draws names,
+prices and capacities from the pricing source (section 6.6); this object carries `packageCode` and `name` only so the card can be matched.
+
+#### What the trial turn needs and returns (DMA `INDUCTION_TURN`, flat fields, additive)
+
+In: `tab` (`INDUCT`, `GOALS` or `OPERATIONS`; absent means the delivered turn), `goalState` (the state the agent returned last time), `customerText`,
+`pointedPieceId` (on the goal tab, a `goalId`), `approved` (the induction is approved), `packages` (the published packages from the pricing source:
+`packageCode`, `name`, `components[{componentId, quantity, cadence}]`; any price is ignored), `entitlementKnown`, `observedInputs`
+(`inputId`, `low`, `high`, `evidenceRef`, `asOf`, `sourceId`), `profileSignals` (`signalId`, `rating` 0 to 5, `evidence`, `source`, `asOf`),
+`previewEdit` (`itemId`, `editedText`), `asOf` (ISO date), `language` (`en`, `hi`, `mr`), and `readerResult` or `readerFailure` for the goal reader.
+
+Out (besides the existing `outputs[PUZZLE]`, `understanding`, `pieceStates`): more `outputs` for the tab (`GOALS` then `PLAN` when the goals are confirmed on
+the goal tab; `PROFILE`, `PLAN` and, after the owner's yes, `PREVIEW` on the operations tab; when the owner says yes to run the profile or edits a
+preview, `PROFILE`, `PLAN` and `PREVIEW` follow whatever the tab), `goalState` (store it and send it back), `goalFlow` (`tab`, `status`, `awaiting`,
+`profile`, `goalsConfirmed`, `profileCanRun`, `outputKinds`, `observedRules`, `learningRecorded`), `calibration` (the report the board reads, with
+`claim: "NONE_BEFORE_PILOTS"`), `learning` (records for the improvement ledger: `TURN_OUTCOME`, `CORRECTION`, `GOAL_REVISED`, `PREVIEW_EDIT`, no
+free text) and `nextQuestion` (with `text`). `observedRules` names, per observed input, how its source may be kept (`STORE`, `DERIVE_ONLY` or
+`LIVE_ONLY`; an unknown source is `LIVE_ONLY`): the caller must not persist a live-only value. The Professional Runtime forwards at most six outputs
+per turn, the puzzle first.
+
+How the fields travel (final names). The web sends `activeTab` (`INDUCT`, `GOALS` or `OPERATIONS`; optional) on the message request next to `pointedPieceId`; the
+Business Platform keeps it with the pointer row (`conversation_message_pointers.active_tab`) and sends the Professional Runtime, inside `inductionContext`,
+`activeTab`, `inductionApproved` (the employment workspace reads the induction READY), `asOf` (today, an ISO date) and, on the two goal tabs only, `goalState`
+(the last one the agent returned, kept in `conversation_output_declarations.goal_state_json`) and `packages` (the published packages of this agent version
+from the delivered package source as `{packageCode, name, components[{componentId, quantity, cadence}]}`: counted units only, never a price; absent when the
+source is unreadable, and the agent then says it cannot see what the package includes). `profileSignals`, `observedInputs` and `previewEdit` are accepted by
+the Professional Runtime and forwarded, but the Business Platform sends none of them yet: it has no delivered store of observations and no preview-edit
+message. The Professional Runtime forwards them to the agent as `tab`, `goalState`, `packages`, `profileSignals`, `observedInputs`, `previewEdit`, `approved`
+and `asOf`, and returns the agent's new `goalState` with the first `output.declared` event of the turn (bounded; a malformed one is dropped and the previous
+state stays). `GET /api/v1/relationships/{id}/workspace/outputs` returns the latest declaration of every component (`OUR_BUSINESS_PUZZLE`, `OUR_GOALS`,
+`OUR_BUSINESS_PROFILE`, `OUR_90_DAYS`, `OUR_FIRST_WEEK`), each as a declaration or its fallback by the negotiated `outputs=` capabilities.
+
+Where the pieces live: the calculator `digital_marketing/goal_calculator.py` (one implementation of the `goal.calculate` request and response of pack 5,
+hosted in the adapter as the operation-level fallback until the tenth tool is in the catalogue; it imports nothing from the agent, so the tool handler
+lifts it unchanged), the ladder, tracks and words as data (`goal-ladder.v1.json`, `tracks.v1.json`, `goal-words.v1.json`), the dental goals pack
+(`domain-packs/dental_clinic.goals.v1.json`), the tests `src/digital-marketing-agent/tests/test_wc220_goals.py`.
+
 ## 7. Test Plan (Docker, once, after all waves)
 
 | Test | Proves |

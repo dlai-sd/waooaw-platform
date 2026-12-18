@@ -763,6 +763,9 @@ public sealed class ConversationRuntimeEventIngestion(
                         PieceStatesJson = value.Data.TryGetProperty("pieceStates", out var states)
                             ? states.GetRawText()
                             : null,
+                        GoalStateJson = value.Data.TryGetProperty("goalState", out var goalState)
+                            ? goalState.GetRawText()
+                            : null,
                         DeclaredAt = now,
                     }
                 );

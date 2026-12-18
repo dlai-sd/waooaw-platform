@@ -458,7 +458,7 @@ public sealed class AcquisitionIntent
     public string Status { get; set; } = "PENDING_REGISTRATION";
     public DateTimeOffset ContractAcceptedAt { get; init; }
     public Guid? RelationshipId { get; set; }
-    public DateTimeOffset ExpiresAt { get; init; }
+    public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? CompletedAt { get; set; }

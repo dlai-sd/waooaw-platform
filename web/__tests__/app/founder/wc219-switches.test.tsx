@@ -379,6 +379,7 @@ describe('founder switches screen', () => {
       '/founder',
       '/founder/access',
       '/founder/switches',
+      '/founder/trials',
     ]);
   });
 });

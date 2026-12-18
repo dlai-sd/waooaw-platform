@@ -24,10 +24,10 @@ export type OutputsResponse = {
   asOf: string;
   switchOn: boolean;
   catalogue?: { componentId: string; componentKind: string }[];
-  trial?: { dayOf: number; days: number; daysLeft: number };
 };
 
-export const outputCapabilities = 'outputs=PUZZLE:1,PLAN_WITH_RANGE:1,PICTURE:1';
+// The kinds this page can draw (pack 9 section 6.7). A kind that is not named here arrives as its fallback blocks, not as an output.
+export const outputCapabilities = 'outputs=PUZZLE:1,GOALS:1,PROFILE:1,PLAN:1,PREVIEW:1,PICTURE:1';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -69,8 +69,6 @@ export function parseOutputsResponse(json: unknown): OutputsResponse | null {
   if (!isRecord(json) || !Array.isArray(json.outputs)) return null;
   const tabs = isRecord(json.tabs) ? json.tabs : {};
   const flags = isRecord(json.flags) ? json.flags : {};
-  const trial = isRecord(json.trial) ? json.trial : null;
-  const number = (item: unknown) => (typeof item === 'number' && Number.isFinite(item) ? item : 0);
   return {
     outputs: json.outputs.filter(isDeclaration),
     tabs: {
@@ -86,7 +84,6 @@ export function parseOutputsResponse(json: unknown): OutputsResponse | null {
             isRecord(item) && typeof item.componentId === 'string' && typeof item.componentKind === 'string'
         )
       : undefined,
-    trial: trial ? { dayOf: number(trial.dayOf), days: number(trial.days), daysLeft: number(trial.daysLeft) } : undefined,
   };
 }
 

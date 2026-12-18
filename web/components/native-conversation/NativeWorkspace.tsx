@@ -9,6 +9,7 @@ import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState }
 import {
   type OutputPoint,
   currentPointTarget,
+  setActiveTab,
   setPointTarget,
   subscribeConversationActivity,
   subscribeOutputDeclared,
@@ -24,11 +25,27 @@ import {
   mergeDeclaration,
   parseOutputsResponse,
 } from '@/lib/native-conversation/outputs';
-import { findCarrying, plainFallback, readGoals, readProfile } from '@/lib/native-conversation/panels';
+import { findCarrying, goalsAreConfirmed, plainFallback, readGoals, readProfile } from '@/lib/native-conversation/panels';
+import type { CardPackage } from '@/lib/native-conversation/packages';
+import {
+  type HireDefaults,
+  type NativeTrialFacts,
+  formatDay,
+  noTrialFacts,
+  readHirePlan,
+  readHireStart,
+  readTrialStatus,
+  readTrialStory,
+} from '@/lib/native-conversation/trial';
+import { readPlan, readPreview, undrawnFallbacks } from '@/lib/native-conversation/trial-outputs';
 import { type OutputDeclaration, type PuzzlePiece, readPuzzle } from '@/lib/puzzle/declaration';
+import { ConfirmPlanTurn } from './ConfirmPlanTurn';
 import { GoalsPanel } from './GoalsPanel';
+import { PlanPanel } from './PlanPanel';
+import { PreviewPanel } from './PreviewPanel';
 import { type LiveUpdate, PuzzleBoard } from './PuzzleBoard';
 import { ProfilePanel } from './ProfilePanel';
+import { TrialEndPanel } from './TrialEndPanel';
 
 type Props = {
   relationshipId: string;
@@ -36,6 +53,12 @@ type Props = {
   locale: string;
   // The relationship is a paid hire: the third tab then opens the delivered operation workspace.
   hired?: boolean;
+  // The packages the pricing source has on sale for this agent; the recommendation takes names and prices from here.
+  packages?: readonly CardPackage[];
+  // The trial and hire facts the Business Platform answered when the page was drawn (trial-status, trial-story, hire-start, hire-plan).
+  trial?: NativeTrialFacts;
+  // What the hire path needs: the delivered hire page is named by the agent's type, version and route slug.
+  hireDefaults?: HireDefaults;
 };
 
 const TABS: readonly TabId[] = ['induct', 'goals', 'operations'];
@@ -52,7 +75,7 @@ export function declarationFrom(payload: unknown): OutputDeclaration | null {
   return isDeclaration(candidate) ? candidate : null;
 }
 
-function tabHint(copy: NativeCopy, id: TabId, tab: TabFact, hired: boolean): string {
+function tabHint(copy: NativeCopy, id: TabId, tab: TabFact, hired: boolean, approvePlan: boolean): string {
   if (id === 'induct') {
     if (tab.state === 'APPROVED') return copy.hintApproved;
     if (tab.basicsOf) return fillCopy(copy.hintBasics, { done: tab.basicsDone ?? 0, of: tab.basicsOf });
@@ -60,6 +83,7 @@ function tabHint(copy: NativeCopy, id: TabId, tab: TabFact, hired: boolean): str
   }
   if (id === 'goals') {
     if (tab.state === 'CONFIRMED') return copy.hintConfirmed;
+    if (approvePlan) return copy.hintApprovePlan;
     if (tab.proposed) return fillCopy(copy.hintProposed, { n: tab.proposed });
     return copy.hintNotStarted;
   }
@@ -71,11 +95,11 @@ function tabTitle(copy: NativeCopy, id: TabId): string {
   return id === 'induct' ? copy.tabInduct : id === 'goals' ? copy.tabGoals : copy.tabOperations;
 }
 
-export function NativeWorkspace({ relationshipId, initial, locale, hired = false }: Props) {
+export function NativeWorkspace({ relationshipId, initial, locale, hired = false, packages, trial = noTrialFacts, hireDefaults }: Props) {
   const copy = useMemo(() => nativeCopy(locale), [locale]);
   const [outputs, setOutputs] = useState<OutputDeclaration[]>(initial.outputs);
   const [tabs, setTabs] = useState(initial.tabs);
-  const [trial, setTrial] = useState(initial.trial);
+  const [facts, setFacts] = useState<NativeTrialFacts>(trial);
   const [active, setActive] = useState<TabId>('induct');
   const [pointed, setPointed] = useState<OutputPoint | null>(() => currentPointTarget());
   const [thinking, setThinking] = useState(false);
@@ -87,25 +111,36 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   const thinkingTimer = useRef<number | undefined>(undefined);
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({ induct: null, goals: null, operations: null });
 
-  // The tab states are the server's; they are read again after every declaration and every finished turn.
+  // The tab states are the server's; they are read again after every declaration and every finished turn. So are the trial and
+  // hire facts (days left, the story, the hire start, the plan to confirm), each through its own route and never computed here.
   const refresh = useCallback(() => {
     window.clearTimeout(refreshTimer.current);
     refreshTimer.current = window.setTimeout(async () => {
-      try {
-        const response = await fetch(`/api/relationships/${encodeURIComponent(relationshipId)}/workspace/outputs`, {
-          cache: 'no-store',
-        });
-        if (!response.ok) return;
-        const parsed = parseOutputsResponse(await response.json());
-        if (!parsed) return;
+      const base = `/api/relationships/${encodeURIComponent(relationshipId)}`;
+      const read = async (path: string): Promise<unknown> => {
+        try {
+          const response = await fetch(`${base}/${path}`, { cache: 'no-store' });
+          return response.ok ? await response.json() : null;
+        } catch {
+          return null;
+        }
+      };
+      const outputsAnswer = await read('workspace/outputs');
+      const parsed = parseOutputsResponse(outputsAnswer);
+      if (parsed) {
         setTabs(parsed.tabs);
-        if (parsed.trial) setTrial(parsed.trial);
         setOutputs((current) => parsed.outputs.reduce((all, next) => mergeDeclaration(all, next), current));
-      } catch {
-        // The next event reads again; the page keeps what it has.
+      }
+      if (hired) {
+        const [start, plan] = await Promise.all([read('hire-start'), read('hire-plan')]);
+        // An answer that could not be read keeps what the page has.
+        setFacts((current) => ({ ...current, hireStart: readHireStart(start) ?? current.hireStart, hirePlan: readHirePlan(plan) ?? current.hirePlan }));
+      } else {
+        const [status, story] = await Promise.all([read('trial-status'), read('trial-story')]);
+        setFacts((current) => ({ ...current, status: readTrialStatus(status) ?? current.status, story: readTrialStory(story) ?? current.story }));
       }
     }, REFRESH_DELAY_MS);
-  }, [relationshipId]);
+  }, [relationshipId, hired]);
 
   useEffect(
     () =>
@@ -148,6 +183,11 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
   );
 
   useEffect(() => subscribePointTarget((change) => setPointed(change.target)), []);
+  // The dock sends the tab we are on with each turn (R060).
+  useEffect(() => {
+    setActiveTab(active === 'induct' ? 'INDUCT' : active === 'goals' ? 'GOALS' : 'OPERATIONS');
+  }, [active]);
+  useEffect(() => () => setActiveTab(null), []);
   useEffect(
     () => () => {
       window.clearTimeout(refreshTimer.current);
@@ -169,12 +209,25 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
 
   const puzzleDeclaration = findByKind(outputs, 'PUZZLE');
   const puzzle = puzzleDeclaration ? readPuzzle(puzzleDeclaration) : null;
-  const goalsDeclaration = findCarrying(outputs, 'goals');
-  const profileDeclaration = findCarrying(outputs, 'dimensions');
+  const goalsDeclaration = findCarrying(outputs, 'goals', 'GOALS');
+  const profileDeclaration = findCarrying(outputs, 'dimensions', 'PROFILE');
   const goals = readGoals(goalsDeclaration);
   const profile = readProfile(profileDeclaration);
-  const goalsConfirmed = tabs.goals.state === 'CONFIRMED';
+  const planDeclaration = outputs.find((output) => readPlan(output));
+  const plan = readPlan(planDeclaration);
+  const previewDeclaration = outputs.find((output) => readPreview(output));
+  const preview = readPreview(previewDeclaration);
+  const hiredNow = hired || facts.status?.status === 'CONVERTED';
+  // Goals are confirmed when the server's tab says so, or the GOALS declaration is at stage CONFIRMED, or the plan was confirmed.
+  const goalsConfirmed = tabs.goals.state === 'CONFIRMED' || goalsAreConfirmed(goals) || facts.hirePlan?.confirmed === true;
   const inductApproved = tabs.induct.state === 'APPROVED';
+  const hirePlan = hiredNow && facts.hirePlan?.trialHire ? facts.hirePlan : null;
+  // After payment the plan waits for the owner's confirmation turn; until then it is still a proposal (R034).
+  const approvePending = hiredNow && !goalsConfirmed && (!!plan || hirePlan !== null);
+  const undrawn = undrawnFallbacks(
+    outputs,
+    (output) => !!(readGoals(output) || readProfile(output) || readPlan(output) || readPreview(output))
+  );
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, id: TabId) => {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
@@ -186,9 +239,23 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
     tabRefs.current[target]?.focus();
   };
 
-  const trialLine = trial
-    ? `${copy.trialChip} · ${fillCopy(copy.trialDay, { day: trial.dayOf, days: trial.days })}${trial.daysLeft ? ` · ${fillCopy(copy.trialLeft, { n: trial.daysLeft })}` : ''}`
-    : null;
+  // The days left and the end date are billing's, read through the Business Platform; an unreadable status says nothing.
+  const status = facts.status;
+  const trialLine =
+    status && !hiredNow && status.status
+      ? status.status === 'EXPIRED'
+        ? `${copy.trialChip} · ${copy.trialEnded}`
+        : status.billingReadable && status.daysLeft !== null
+          ? `${copy.trialChip} · ${status.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: status.daysLeft })}${
+              status.endsOn ? ` · ${fillCopy(copy.trialEndsOn, { date: formatDay(status.endsOn, locale) })}` : ''
+            }`
+          : copy.trialChip
+      : null;
+
+  // The confirmation turn after payment: our words go through the conversation, naming the plan by its digest (R034).
+  const confirmTurn = hirePlan ? (
+    <ConfirmPlanTurn copy={copy} onConfirmed={refresh} plan={hirePlan} relationshipId={relationshipId} />
+  ) : null;
 
   const requirement = (done: boolean, text: string) => (
     <li className={done ? 'ok' : ''} key={text}>
@@ -215,7 +282,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         </section>
       );
     }
-    if (hired) {
+    if (hiredNow) {
       return (
         <section className="nt-card-panel nt-lockp">
           <span aria-hidden="true" className="nt-lk-ic ok">
@@ -229,26 +296,39 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         </section>
       );
     }
-    if (profile) {
-      return (
-        <ProfilePanel
+    const previewPanel =
+      preview && previewDeclaration ? (
+        <PreviewPanel
           copy={copy}
-          data={profile}
+          data={preview}
           locale={locale}
-          onPoint={(targetId, label) => profileDeclaration && point(profileDeclaration.outputId, targetId, label)}
-          pointedId={pointedIn(profileDeclaration)}
+          onPoint={(itemId, label) => point(previewDeclaration.outputId, itemId, label)}
+          pointedId={pointedIn(previewDeclaration)}
         />
-      );
-    }
+      ) : null;
     return (
-      <section className="nt-card-panel nt-lockp">
-        <span aria-hidden="true" className="nt-lk-ic ok">
-          <Check size={30} />
-        </span>
-        <h2>{copy.profileWaitingTitle}</h2>
-        <p className="nt-hint">{copy.profileWaitingBody}</p>
-        <p className="nt-hint">{copy.profileEmpty}</p>
-      </section>
+      <>
+        {profile ? (
+          <ProfilePanel
+            copy={copy}
+            data={profile}
+            locale={locale}
+            onPoint={(targetId, label) => profileDeclaration && point(profileDeclaration.outputId, targetId, label)}
+            packages={packages}
+            pointedId={pointedIn(profileDeclaration)}
+          />
+        ) : (
+          <section className="nt-card-panel nt-lockp">
+            <span aria-hidden="true" className="nt-lk-ic ok">
+              <Check size={30} />
+            </span>
+            <h2>{copy.profileWaitingTitle}</h2>
+            <p className="nt-hint">{copy.profileWaitingBody}</p>
+            <p className="nt-hint">{copy.profileEmpty}</p>
+          </section>
+        )}
+        {previewPanel}
+      </>
     );
   }
 
@@ -289,6 +369,15 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
       </div>
       <h1 className="nt-title">{copy.workspaceTitle}</h1>
 
+      <TrialEndPanel
+        approvePending={approvePending}
+        copy={copy}
+        facts={facts}
+        hireDefaults={hireDefaults}
+        hired={hiredNow}
+        locale={locale}
+      />
+
       <div aria-label={copy.tabsLabel} className="nt-tabs" role="tablist">
         {TABS.map((id, index) => {
           const tab = tabs[id];
@@ -315,7 +404,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
               </span>
               <span className="nt-tt">
                 <b>{tabTitle(copy, id)}</b>
-                <small>{tabHint(copy, id, tab, hired)}</small>
+                <small>{tabHint(copy, id, id === 'goals' && goalsConfirmed ? { ...tab, state: 'CONFIRMED' } : tab, hiredNow, approvePending)}</small>
               </span>
             </button>
           );
@@ -333,16 +422,52 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
 
       <div aria-labelledby={`nt-tab-${active}`} className="nt-view" id={`nt-panel-${active}`} role="tabpanel">
         {active === 'induct' ? induct() : active === 'goals' ? (
-          <GoalsPanel
-            confirmed={goalsConfirmed}
-            copy={copy}
-            data={goals}
-            onPoint={(goalId, label) => goalsDeclaration && point(goalsDeclaration.outputId, goalId, label)}
-            pointedId={pointedIn(goalsDeclaration)}
-          />
+          <>
+            <GoalsPanel
+              confirmed={goalsConfirmed}
+              copy={copy}
+              data={goals}
+              onPoint={(goalId, label) => goalsDeclaration && point(goalsDeclaration.outputId, goalId, label)}
+              pointedId={pointedIn(goalsDeclaration)}
+            />
+            {plan && planDeclaration ? (
+              <PlanPanel
+                approving={approvePending}
+                confirmed={goalsConfirmed || !plan.proposal}
+                copy={copy}
+                data={plan}
+                locale={locale}
+                onPoint={(targetId, label) => point(planDeclaration.outputId, targetId, label)}
+                packages={packages}
+                pointedId={pointedIn(planDeclaration)}
+              >
+                {hirePlan ? confirmTurn : null}
+              </PlanPanel>
+            ) : hirePlan && !goalsConfirmed ? (
+              <section className="nt-card-panel nt-plan">
+                <h2>{copy.planApproveTitle}</h2>
+                {hirePlan.goalText ? <p>{hirePlan.goalText}</p> : null}
+                {confirmTurn}
+              </section>
+            ) : null}
+          </>
         ) : (
           operations()
         )}
+        {undrawn.length ? (
+          <section aria-labelledby="nt-more-h" className="nt-card-panel nt-more">
+            <h2 id="nt-more-h">{copy.moreTitle}</h2>
+            <p className="nt-hint">{copy.moreLead}</p>
+            {undrawn.map((entry) => (
+              <div key={entry.declaration.outputId}>
+                {entry.declaration.title?.text ? <h3>{entry.declaration.title.text}</h3> : null}
+                {entry.lines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            ))}
+          </section>
+        ) : null}
       </div>
     </div>
   );

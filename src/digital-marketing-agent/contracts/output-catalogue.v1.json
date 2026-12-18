@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "catalogueVersion": "0.1.0",
   "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
-  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.3 and ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 5 N1 (WC220-R012, WC220-R061). Constitutional basis: C-001, C-059, C-101. The outputs this agent may declare, as data. It is the content of experience.outputCatalogue; it is kept in its own file until the manifest experience block (a closed schema in runtime_contract.ExperienceManifest) admits that key. Other kinds are added by their stories.",
+  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.3 and ai-native-trial-induction-puzzle-and-conversation-build-pack.md section 5 N1 (WC220-R012, WC220-R061). Constitutional basis: C-001, C-059, C-101. The outputs this agent may declare, as data. It is the content of experience.outputCatalogue; it is kept in its own file until the manifest experience block (a closed schema in runtime_contract.ExperienceManifest) admits that key. Other kinds are added by their stories (GOALS, PROFILE, PLAN and PREVIEW by story 4, pack 9 section 6.7).",
   "outputCatalogue": [
     {
       "componentId": "OUR_BUSINESS_PUZZLE",
@@ -12,6 +12,42 @@
       "labelKey": "output.puzzle.title",
       "fallbackBlocks": ["TEXT"],
       "domainPackRef": "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.induction.v1.json"
+    },
+    {
+      "componentId": "OUR_GOALS",
+      "componentKind": "GOALS",
+      "kindVersion": 1,
+      "label": "Our goals",
+      "labelKey": "output.goals.title",
+      "fallbackBlocks": ["TEXT"],
+      "domainPackRef": "src/digital-marketing-agent/contracts/goal-words.v1.json"
+    },
+    {
+      "componentId": "OUR_BUSINESS_PROFILE",
+      "componentKind": "PROFILE",
+      "kindVersion": 1,
+      "label": "Our business profile",
+      "labelKey": "output.profile.title",
+      "fallbackBlocks": ["TEXT"],
+      "domainPackRef": "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.goals.v1.json"
+    },
+    {
+      "componentId": "OUR_90_DAYS",
+      "componentKind": "PLAN",
+      "kindVersion": 1,
+      "label": "Our 90 days",
+      "labelKey": "output.plan.title",
+      "fallbackBlocks": ["TEXT"],
+      "domainPackRef": "src/digital-marketing-agent/contracts/tracks.v1.json"
+    },
+    {
+      "componentId": "OUR_FIRST_WEEK",
+      "componentKind": "PREVIEW",
+      "kindVersion": 1,
+      "label": "Our first week, as a preview",
+      "labelKey": "output.preview.title",
+      "fallbackBlocks": ["TEXT"],
+      "domainPackRef": "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.goals.v1.json"
     }
   ]
 }

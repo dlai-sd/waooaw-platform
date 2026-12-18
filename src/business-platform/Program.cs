@@ -1059,6 +1059,10 @@ Waooaw.BusinessPlatform.Services.Context.Wc213BRegistration.AddWc213B(
     builder.Services,
     builder.Configuration
 );
+Waooaw.BusinessPlatform.Services.TrialEndHire.TrialEndHireRegistration.AddTrialEndHire(
+    builder.Services,
+    builder.Configuration
+);
 Waooaw.BusinessPlatform.Services.Alerts.Wc213CRegistration.AddWc213C(
     builder.Services,
     builder.Configuration

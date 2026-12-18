@@ -1,4 +1,5 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
+// Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.7 (WC220-R029, WC220-R030)
 // Constitutional basis: C-001, C-059, C-101
 
 using System.Text.Json;
@@ -47,8 +48,66 @@ public static class OutputDeclarationShape
             || !IsValid(declaration, fallback)
         )
             return false;
+        if (data.TryGetProperty("goalState", out var goalState) && !GoalStateIsValid(goalState))
+            return false;
         return !data.TryGetProperty("pieceStates", out var states) || PieceStatesAreValid(states);
     }
+
+    public const int MaximumGoalStateCharacters = 131_072;
+
+    private static readonly HashSet<string> GoalStateKeys =
+    [
+        "schemaVersion",
+        "goals",
+        "baselines",
+        "awaiting",
+        "profile",
+        "reframed",
+        "saidOnce",
+        "learned",
+        "calibrationLog",
+        "previewDrafts",
+    ];
+
+    private static readonly HashSet<string> GoalAwaiting =
+    ["NONE", "CONFIRMATION", "CHANGE", "PROFILE_AGREEMENT"];
+
+    private static readonly HashSet<string> GoalProfile = ["NOT_OFFERED", "OFFERED", "RUN"];
+
+    /// <summary>
+    /// The agent's goal state after a goal turn (WC220-R029, R049), kept next to the piece states and handed back on the next turn: a closed set of
+    /// keys, each collection bounded, and the whole bounded in size. A state that breaks a bound is refused whole, never trimmed.
+    /// </summary>
+    public static bool GoalStateIsValid(JsonElement state)
+    {
+        if (
+            state.ValueKind != JsonValueKind.Object
+            || state.GetRawText().Length > MaximumGoalStateCharacters
+            || state.EnumerateObject().Any(property => !GoalStateKeys.Contains(property.Name))
+        )
+            return false;
+        return ObjectWithin(state, "goals", 8)
+            && ObjectWithin(state, "baselines", 8)
+            && ObjectWithin(state, "previewDrafts", 3)
+            && ArrayWithin(state, "reframed", 8)
+            && ArrayWithin(state, "saidOnce", 24)
+            && ArrayWithin(state, "learned", 12)
+            && ArrayWithin(state, "calibrationLog", 100)
+            && WordIn(state, "awaiting", GoalAwaiting)
+            && WordIn(state, "profile", GoalProfile);
+    }
+
+    private static bool ObjectWithin(JsonElement state, string name, int maximum) =>
+        !state.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Object && value.EnumerateObject().Count() <= maximum;
+
+    private static bool ArrayWithin(JsonElement state, string name, int maximum) =>
+        !state.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Array && value.GetArrayLength() <= maximum;
+
+    private static bool WordIn(JsonElement state, string name, HashSet<string> words) =>
+        !state.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.String && words.Contains(value.GetString()!);
 
     public const int MaximumPieces = 64;
     public const int MaximumPieceStatesCharacters = 98_304;
@@ -175,7 +234,48 @@ public static class OutputDeclarationShape
         && version.ValueKind == JsonValueKind.Number
         && version.TryGetInt32(out var kindVersion)
         && kindVersion >= 1
-        && !CarriesForbiddenName(declaration);
+        && !CarriesForbiddenName(declaration)
+        && AdditiveKindIsValid(declaration, kindText);
+
+    // The output kinds added after the puzzle (pack 9 section 6.7): the states each may declare. The closed data shapes stay with the agent
+    // and the web renderer; this is only the boundary rule that keeps a locked goal, a published preview or a unit-consuming preview off the timeline.
+    private static readonly Dictionary<string, string[]> AdditiveKindStates = new()
+    {
+        ["GOALS"] = ["DRAFT"],
+        ["PROFILE"] = ["DRAFT", "WAITING_ON_YOU"],
+        ["PLAN"] = ["DRAFT"],
+        ["PREVIEW"] = ["PREVIEW"],
+    };
+
+    /// <summary>
+    /// GOALS, PROFILE, PLAN and PREVIEW (WC220-R029, WC220-R030): a data object, a state the kind may have, no goal or plan locked in a trial,
+    /// and a preview that is never published and never uses a package unit. Any other kind is not judged here.
+    /// </summary>
+    public static bool AdditiveKindIsValid(JsonElement declaration, string kind)
+    {
+        if (!AdditiveKindStates.TryGetValue(kind, out var states))
+            return true;
+        if (
+            !declaration.TryGetProperty("state", out var state)
+            || state.ValueKind != JsonValueKind.String
+            || !states.Contains(state.GetString())
+            || !declaration.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Object
+        )
+            return false;
+        return kind switch
+        {
+            "GOALS" => !data.TryGetProperty("goals", out var goals)
+                || goals.ValueKind == JsonValueKind.Array
+                    && goals.EnumerateArray().All(goal => goal.ValueKind == JsonValueKind.Object && FlagIsFalse(goal, "locked")),
+            "PLAN" => FlagIsFalse(data, "locked"),
+            "PREVIEW" => FlagIsFalse(data, "published") && FlagIsFalse(data, "consumesUnit"),
+            _ => true,
+        };
+    }
+
+    private static bool FlagIsFalse(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.False;
 
     public static bool FallbackIsValid(JsonElement fallback)
     {

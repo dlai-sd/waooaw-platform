@@ -5,12 +5,14 @@ import { Filter, Globe, Phone, ShieldCheck } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { fillCopy, type NativeCopy } from '@/lib/native-conversation/copy';
 import { type CardPackage, componentLine, formatPrice, inclusionsOf } from '@/lib/native-conversation/packages';
+import { formatDay } from '@/lib/native-conversation/trial';
 
 // Neutral badges by position; what each stage is called comes from the agent's own capability signals.
 const STAGE_ICONS = [Globe, ShieldCheck, Phone, Filter];
 
 export type CardStage = { name: string; status?: string };
-export type CardTrial = { dayOf: number; days: number; daysLeft: number; from?: string; to?: string };
+// The days left and the end date are billing's, read through the Business Platform; the card computes none of them (R031).
+export type CardTrial = { daysLeft: number; endsOn?: string };
 
 type Props = {
   copy: NativeCopy;
@@ -58,11 +60,11 @@ export function AgentTrialCard({
           <span className="nt-offer-chips">
             <span className="nt-offer-chip live">
               <i aria-hidden="true" />
-              {copy.trialChip} · {fillCopy(copy.trialDay, { day: trial.dayOf, days: trial.days })}
+              {copy.trialChip}
             </span>
             <span className="nt-offer-chip">
-              {trial.from && trial.to ? `${fillCopy(copy.cardDates, { from: trial.from, to: trial.to })} · ` : ''}
-              {fillCopy(copy.trialLeft, { n: trial.daysLeft })}
+              {trial.endsOn ? `${fillCopy(copy.trialEndsOn, { date: formatDay(trial.endsOn, locale) })} · ` : ''}
+              {trial.daysLeft === 1 ? copy.trialLeftOne : fillCopy(copy.trialLeft, { n: trial.daysLeft })}
             </span>
           </span>
         ) : null}

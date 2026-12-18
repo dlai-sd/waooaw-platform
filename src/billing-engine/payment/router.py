@@ -32,7 +32,7 @@ from payment.models import (
     RelationshipCheckoutResult,
 )
 from payment.commercial_outcomes import ZeroPriceCommercialOutcomeStore
-from payment.capture_records import SOURCE_WEBHOOK, CaptureLedger, event_id_of, notes_of
+from payment.capture_records import SOURCE_WEBHOOK, CaptureLedger, capture_options, event_id_of, notes_of
 from payment.onboarding import OnboardingService
 from payment.razorpay_client import RazorpayClient
 from payment.renewals import start_grace_once
@@ -1148,7 +1148,7 @@ async def razorpay_webhook(request: Request) -> dict:
         ledger = CaptureLedger(db)
         if not await ledger.begin_event(event_id, event_type, payment_id, raw_body):
             return {"status": "replayed", "event": event_type, "payment_reference": payment_id}
-        await ledger.record_capture(payment, SOURCE_WEBHOOK)
+        await ledger.record_capture(payment, SOURCE_WEBHOOK, **capture_options())
     try:
         result = await complete_captured_payment(payment, signature, razorpay_client)
     except HTTPException as error:

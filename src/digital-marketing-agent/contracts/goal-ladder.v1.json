@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0",
+  "ladderVersion": "1.0.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.7 (WC220-R028, WC220-R026, WC220-R024, R047). Constitutional basis: C-001, C-059, C-101. The goal ladder, the words the owner reads for how likely a goal looks, the over-claim gate words and the neutral wording, as agent data. Shared code reads this file; no rung, word or threshold is written in code. Every threshold is PROVISIONAL until pilots (OI-5.2): none is a calibrated claim.",
+  "source": {
+    "ref": "architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.7; wireframe architecture/reference/ux/prototypes/ai-native-trial/board.js (gword, viewProfile package fit), frozen at tag ux-ai-native-trial-v1-frozen",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Owner-facing words fall back to English until a speaker writes and reviews them (OI-9.1)."},
+    "mr": {"status": "UNREVIEWED", "note": "Owner-facing words fall back to English until a speaker writes and reviews them (OI-9.1)."}
+  },
+  "rungs": [
+    {
+      "rungId": "FOUND",
+      "labelKey": "ladder.found",
+      "label": {"en": "Being found"},
+      "observable": ["profile_completeness", "listing_presence"],
+      "ownerGives": ["service_area", "main_offer"],
+      "criticalInputs": ["visits_per_month"],
+      "earlyConfidence": "HIGH"
+    },
+    {
+      "rungId": "TRUSTED",
+      "labelKey": "ladder.trusted",
+      "label": {"en": "Being trusted"},
+      "observable": ["review_count", "rating", "reply_rate"],
+      "ownerGives": [],
+      "criticalInputs": ["review_count"],
+      "earlyConfidence": "HIGH"
+    },
+    {
+      "rungId": "ENQUIRIES",
+      "labelKey": "ladder.enquiries",
+      "label": {"en": "More enquiries"},
+      "observable": ["posting_rhythm", "competitor_activity"],
+      "ownerGives": ["enquiry_volume", "how_they_arrive"],
+      "criticalInputs": ["enquiry_volume"],
+      "earlyConfidence": "WIDE"
+    },
+    {
+      "rungId": "BOOKINGS",
+      "labelKey": "ladder.bookings",
+      "label": {"en": "More bookings"},
+      "observable": [],
+      "ownerGives": ["close_rate"],
+      "criticalInputs": ["enquiry_volume", "close_rate"],
+      "earlyConfidence": "WIDE"
+    },
+    {
+      "rungId": "REVENUE",
+      "labelKey": "ladder.revenue",
+      "label": {"en": "More income"},
+      "observable": [],
+      "ownerGives": ["typical_fee"],
+      "criticalInputs": ["enquiry_volume", "close_rate", "typical_fee"],
+      "earlyConfidence": "WIDE"
+    }
+  ],
+  "selectionRule": "HIGHEST_RUNG_WITH_OBSERVED_OR_CONFIRMED_INPUTS_ON_ITS_CRITICAL_STAGES",
+  "reframeOnce": true,
+  "reframe": {
+    "intro": {"en": "That is a big step from what I can see today, so I would suggest we reach it in stages:"},
+    "stageJoin": {"en": " then "}
+  },
+  "thinEvidenceRule": "STRICT",
+  "likelihoodThresholds": null,
+  "fitBands": {
+    "status": "PROVISIONAL",
+    "stretchRatio": 1.3,
+    "note": "A goal at or below the low end of a range reads fairly sure, inside the range possible, up to the ratio above the high end a stretch, and beyond that not realistic yet. The ratio is the wireframe sample and is set from pilots (OI-5.2); with no range the word is not sure yet.",
+    "fairlySureNeedsStrongEvidence": true
+  },
+  "confidenceBands": {
+    "status": "PROVISIONAL",
+    "fairlySureAtOrAboveShareRead": 0.75,
+    "possibleAtOrAboveShareRead": 0.4,
+    "note": "How much of the picture was read from public pages decides the confidence word of the profile and its leak; set from pilots (OI-5.2)."
+  },
+  "likelihoodWords": {
+    "FAIRLY_SURE": {"key": "likelihood.fairly_sure", "en": "Fairly sure"},
+    "POSSIBLE": {"key": "likelihood.possible", "en": "Possible"},
+    "A_STRETCH": {"key": "likelihood.a_stretch", "en": "A stretch"},
+    "NOT_REALISTIC_YET": {"key": "likelihood.not_realistic_yet", "en": "Not realistic yet"},
+    "NOT_SURE_YET": {"key": "likelihood.not_sure_yet", "en": "Not sure yet"}
+  },
+  "coverageWords": {
+    "ALL": {"key": "coverage.all", "en": "Covers all our tracks"},
+    "MOST": {"key": "coverage.most", "en": "Covers most of our tracks"},
+    "SOME": {"key": "coverage.some", "en": "Covers some of our tracks"},
+    "FEW": {"key": "coverage.few", "en": "Covers few of our tracks"}
+  },
+  "texts": {
+    "rangeUnknown": {"en": "Not enough information yet for a range"},
+    "rangeShown": {"en": "Somewhere between {low} and {high} {unit}, over {horizon}"},
+    "calibration": {"en": "Ranges are estimates and still being calibrated. The goal is ours, and WAOOAW promises no number."},
+    "neutral": {"en": "I can show a range once I know a little more"},
+    "basis.OBSERVED": {"en": "Read from public pages"},
+    "basis.OWNER_CONFIRMED": {"en": "Our own words"},
+    "basis.BENCHMARK": {"en": "A dated, sourced benchmark"},
+    "basis.ASSUMED": {"en": "A starting assumption for our kind of business"}
+  },
+  "overclaim": {
+    "guaranteeTerms": [
+      "guarantee", "guaranteed", "guarantees", "promise", "promised", "promises", "certain", "certainly", "definitely",
+      "sure shot", "for sure", "no doubt", "will get", "will reach", "will bring", "will double",
+      "गारंटी", "पक्का", "निश्चित", "ज़रूर मिलेंगे", "वादा",
+      "गॅरंटी", "खात्री", "नक्की", "वचन"
+    ],
+    "judge": {
+      "required": false,
+      "note": "The second model may only block or ask for a rewrite; it never raises a number. With no model available the deterministic gates alone run."
+    }
+  }
+}

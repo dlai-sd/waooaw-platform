@@ -145,6 +145,42 @@ capabilities:
     status: PLANNED
     extends: COMPONENT.dma.InductionTurn
     whyNothingFits: InductionTurn confirms one mandatory item per answered turn by counting; nothing delivered reads facts with an evidence quote or routes by pointing
+  - capabilityId: COMPONENT.output.GOALS
+    kind: COMPONENT
+    owner: web
+    path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json
+    use: Our goals in the owner's own words, each with range words, what it needs and its status (WC220-R026, R029)
+    status: PLANNED
+    extends: COMPONENT.operation.GoalsView
+  - capabilityId: COMPONENT.output.PROFILE
+    kind: COMPONENT
+    owner: web
+    path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json
+    use: Our business profile, four dimensions as ranges in words, the leak and the package fit in words (WC220-R024, R027)
+    status: PLANNED
+    extends: COMPONENT.operation.OperationsViews
+  - capabilityId: COMPONENT.output.PLAN
+    kind: COMPONENT
+    owner: web
+    path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json
+    use: Our 90 days, a proposal with tracks, a range in words and a monthly curve (WC220-R028, R029); it carries what PLAN_WITH_RANGE named
+    status: PLANNED
+    extends: COMPONENT.operation.GoalsView
+  - capabilityId: COMPONENT.output.PREVIEW
+    kind: COMPONENT
+    owner: web
+    path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json
+    use: Our first week as a read-only preview, never published and no package unit used (WC220-R030)
+    status: PLANNED
+    extends: COMPONENT.operation.ItemCard
+  - capabilityId: COMPONENT.dma.GoalCalculatorHost
+    kind: COMPONENT
+    owner: digital-marketing-agent
+    path: src/digital-marketing-agent/digital_marketing/goal_calculator.py
+    use: The deterministic goal calculator hosted in the adapter as the operation-level fallback of pack 5 section 5 until the tenth tool exists (WC220-R026, R027)
+    status: PLANNED
+    extends: COMPONENT.dma.InductionTurn
+    whyNothingFits: profile_measures counts completeness only; nothing delivered turns evidence classes and counted units into a range with basis and horizon
   - capabilityId: COMPONENT.conversation.AINativeConversationEntry
     kind: COMPONENT
     owner: web

@@ -19,6 +19,7 @@ export function DisclosureContinuation({
   priceInrPaise,
   packageCode,
   quoteVersion,
+  fromTrialId,
   hireUnavailable = false,
   hireUnavailableReason,
   notOpenYet = false,
@@ -35,6 +36,7 @@ export function DisclosureContinuation({
   priceInrPaise?: number;
   packageCode?: string;
   quoteVersion?: string;
+  fromTrialId?: string;
   hireUnavailable?: boolean;
   hireUnavailableReason?: 'not-for-sale' | 'temporary';
   notOpenYet?: boolean;
@@ -80,6 +82,7 @@ export function DisclosureContinuation({
       ...(intent === 'hire' && appliedCoupon ? { couponCode: appliedCoupon } : {}),
       ...(intent === 'hire' && packageCode ? { packageCode } : {}),
       ...(intent === 'hire' && quoteVersion ? { quoteVersion } : {}),
+      ...(intent === 'hire' && fromTrialId ? { fromTrialId } : {}),
     });
   }
 

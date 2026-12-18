@@ -33,10 +33,12 @@ import { CelebrationSwitch, ConversationNotices } from './ConversationNotices';
 import { ExpertIdentity } from '@/components/customer-workbench/ExpertIdentity';
 import { subscribeDrafts } from '@/lib/conversation/notices';
 import {
+  currentActiveTab,
   currentPointTarget,
   publishConversationActivity,
   publishOutputDeclared,
   setPointTarget,
+  subscribeTurnRequest,
 } from '@/lib/conversation-events';
 import { fill, useExperienceCopy } from '@/lib/workbench/experience-copy';
 
@@ -81,6 +83,8 @@ interface QueuedContribution {
   text: string;
   // WC220-R013: the output piece the customer pointed at; the page sends it with this turn only.
   pointTarget?: { outputId: string; targetId: string };
+  // WC220-R060: the native tab the customer was on when the message went out.
+  activeTab?: 'INDUCT' | 'GOALS' | 'OPERATIONS';
 }
 
 interface ConversationSkill {
@@ -353,6 +357,23 @@ export function ConversationExperience({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workbench, relationshipId]);
+
+  // WC220-R034: the native page may ask for one turn in the customer's name ("confirm our 90 days"). It goes through the same send
+  // path as typing; a draft the customer is writing is never overwritten or sent, the request is put in the box instead.
+  const sendRef = useRef<(request: { text: string }) => void>(() => undefined);
+  sendRef.current = (next) => void sendMessage(next);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sendRef always points at the latest sendMessage
+  useEffect(() => {
+    if (!workbench) return undefined;
+    return subscribeTurnRequest((request) => {
+      if (draft.trim()) {
+        updateDraft(request.text);
+        return;
+      }
+      sendRef.current(request);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workbench, relationshipId, draft]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the field is re-measured whenever the draft changes
   useEffect(() => {
@@ -705,16 +726,18 @@ export function ConversationExperience({
     if (connection !== 'stopped') void sendMessage();
   }
 
-  async function sendMessage() {
-    const text = draft.trim();
+  async function sendMessage(request?: { text: string; pointTarget?: { outputId: string; targetId: string } }) {
+    const text = (request?.text ?? draft).trim();
     if (!text || !selectedSkillId || sending || queued) return;
-    const point = currentPointTarget();
+    const point = request ? request.pointTarget : currentPointTarget();
+    const tab = currentActiveTab();
     const contribution = {
       clientMessageId: crypto.randomUUID(),
       idempotencyKey: crypto.randomUUID(),
       skillId: selectedSkillId,
       text,
       ...(point ? { pointTarget: { outputId: point.outputId, targetId: point.targetId } } : {}),
+      ...(tab ? { activeTab: tab } : {}),
     };
     localStorage.setItem(storageKey(relationshipId, 'outbox'), JSON.stringify(contribution));
     setQueued(contribution);

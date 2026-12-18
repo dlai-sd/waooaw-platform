@@ -21,6 +21,12 @@ function optionalQuery(request: NextRequest, name: string): string | undefined {
 }
 
 const pointIdPattern = /^[A-Za-z0-9_.-]{1,64}$/;
+const activeTabs = ['INDUCT', 'GOALS', 'OPERATIONS'] as const;
+
+// The tab the customer is on (WC220-R060), only when it is one of the three; anything else is ignored, never forwarded.
+function activeTabOf(value: unknown): (typeof activeTabs)[number] | undefined {
+  return activeTabs.find((tab) => tab === value);
+}
 
 // The piece id (the target) when both ids are plain identifiers, otherwise nothing: a malformed pointer is ignored, never forwarded.
 function pointedPiece(value: unknown): string | undefined {
@@ -165,6 +171,7 @@ async function POSTHandler(request: NextRequest, { params }: { params: Promise<{
             locale: requiredString(body, 'locale'),
             expectedCursor: typeof body.expectedCursor === 'string' ? body.expectedCursor : undefined,
             pointedPieceId: pointedPiece(body.pointTarget),
+            activeTab: activeTabOf(body.activeTab),
           },
         };
         // WC220-R013: the piece the customer pointed at rides in the message so the agent can route the answer to it.

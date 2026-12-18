@@ -73,7 +73,9 @@ public sealed record SendConversationMessageRequestV1(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         ConversationWorkItemReferenceV1? WorkItem = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        string? PointedPieceId = null
+        string? PointedPieceId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? ActiveTab = null
 );
 
 public sealed record UpdateConversationReadPositionRequestV1(
@@ -1207,14 +1209,15 @@ public sealed class ConversationService
             execution.ExecutionId
         );
         db.Messages.Add(message);
-        if (request.PointedPieceId is { } pointedPieceId)
+        if (request.PointedPieceId is not null || request.ActiveTab is not null)
             db.MessagePointers.Add(
                 new()
                 {
                     TenantId = tenantId,
                     MessageId = message.MessageId,
                     ConversationId = conversation.ConversationId,
-                    PointedPieceId = pointedPieceId,
+                    PointedPieceId = request.PointedPieceId,
+                    ActiveTab = request.ActiveTab,
                 }
             );
         db.Executions.Add(execution);
@@ -2612,6 +2615,8 @@ public sealed class ConversationService
             || request.ContextVersion is { Length: > 128 }
             || request.PointedPieceId is { } pointedPiece
                 && !ConversationInputContract.IsPieceId(pointedPiece)
+            || request.ActiveTab is { } activeTab
+                && activeTab is not ("INDUCT" or "GOALS" or "OPERATIONS")
             || request.WorkItem is { } workItem
                 && (
                     workItem.Owner != "professional-runtime"

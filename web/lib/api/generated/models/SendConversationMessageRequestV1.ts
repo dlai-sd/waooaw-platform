@@ -76,7 +76,24 @@ export interface SendConversationMessageRequestV1 {
    * @memberof SendConversationMessageRequestV1
    */
   pointedPieceId?: string;
+  /**
+   * The tab of the AI native conversation the customer is on when the message is sent (WC220-R060). Optional; absent for the delivered conversation.
+   * @type {string}
+   * @memberof SendConversationMessageRequestV1
+   */
+  activeTab?: SendConversationMessageRequestV1ActiveTabEnum;
 }
+
+/**
+ * @export
+ */
+export const SendConversationMessageRequestV1ActiveTabEnum = {
+  Induct: "INDUCT",
+  Goals: "GOALS",
+  Operations: "OPERATIONS",
+} as const;
+export type SendConversationMessageRequestV1ActiveTabEnum =
+  (typeof SendConversationMessageRequestV1ActiveTabEnum)[keyof typeof SendConversationMessageRequestV1ActiveTabEnum];
 
 /**
  * Check if a given object implements the SendConversationMessageRequestV1 interface.
@@ -119,6 +136,7 @@ export function SendConversationMessageRequestV1FromJSONTyped(
       json["expectedCursor"] == null ? undefined : json["expectedCursor"],
     pointedPieceId:
       json["pointedPieceId"] == null ? undefined : json["pointedPieceId"],
+    activeTab: json["activeTab"] == null ? undefined : json["activeTab"],
   };
 }
 
@@ -146,5 +164,6 @@ export function SendConversationMessageRequestV1ToJSONTyped(
     locale: value["locale"],
     expectedCursor: value["expectedCursor"],
     pointedPieceId: value["pointedPieceId"],
+    activeTab: value["activeTab"],
   };
 }

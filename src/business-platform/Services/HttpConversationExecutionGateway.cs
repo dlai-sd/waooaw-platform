@@ -31,7 +31,9 @@ public sealed partial class HttpConversationExecutionGateway(
     WorkloadIdentityClient? workloadIdentity = null,
     IDbContextFactory<ConversationStoreDbContext>? stores = null,
     ChatFieldCapture? chatFieldCapture = null,
-    IConfiguration? configuration = null
+    IConfiguration? configuration = null,
+    PackageCatalogService? packageCatalog = null,
+    ConversationalEmploymentService? employment = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -154,8 +156,38 @@ public sealed partial class HttpConversationExecutionGateway(
         [property: System.Text.Json.Serialization.JsonIgnore(
             Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         )]
-            IReadOnlyDictionary<string, JsonElement>? PieceStates = null
+            IReadOnlyDictionary<string, JsonElement>? PieceStates = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            string? ActiveTab = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            JsonElement? GoalState = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            IReadOnlyList<PackageUnits>? Packages = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            bool? InductionApproved = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            string? AsOf = null
     );
+
+    // WC220-R027, R064: a published package as the goal calculator reads it: its code, its name and its counted units only. No price, no cost,
+    // no label and no selectable maximum ever leave the Business Platform in this field.
+    private sealed record PackageUnits(
+        string PackageCode,
+        string Name,
+        IReadOnlyList<PackageUnit> Components
+    );
+
+    private sealed record PackageUnit(string ComponentId, int Quantity, string Cadence);
 
     private sealed record StartRequest(
         string SchemaVersion,
@@ -174,6 +206,7 @@ public sealed partial class HttpConversationExecutionGateway(
     private async Task<InductionContext?> InductionContextForAsync(
         Guid conversationId,
         Guid messageId,
+        OperationalMandateV1 mandate,
         CancellationToken cancellationToken
     )
     {
@@ -185,22 +218,131 @@ public sealed partial class HttpConversationExecutionGateway(
         if (context is null || stores is null || !AiNativeTrialSwitch.IsOn(configuration))
             return context;
         var states = await PieceStatesAsync(conversationId, cancellationToken);
-        var pointed = await PointedPieceAsync(messageId, cancellationToken);
-        return context with { PieceStates = states, PointedPieceId = pointed };
+        var (pointed, tab) = await PointerAsync(messageId, cancellationToken);
+        var approved = AiNativeTrial.WorkspaceOutputsService.InductionIsReady(
+            employment,
+            mandate.TenantId,
+            mandate.RelationshipId
+        );
+        context = context with
+        {
+            PieceStates = states,
+            PointedPieceId = pointed,
+            ActiveTab = tab,
+            InductionApproved = approved ? true : null,
+        };
+        // WC220 story 4: only the goal tabs carry the stored goal state and the counted package units; the induction tab stays as it was.
+        if (tab is not ("GOALS" or "OPERATIONS"))
+            return context;
+        return context with
+        {
+            GoalState = await GoalStateAsync(conversationId, cancellationToken),
+            Packages = await PackageUnitsAsync(mandate, cancellationToken),
+            AsOf = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        };
     }
 
-    // WC220-R061: the piece the customer pointed at when sending this message, if the message carried one.
-    private async Task<string?> PointedPieceAsync(
+    // WC220-R061: the piece the customer pointed at, and the workspace tab the customer was on, when sending this message.
+    private async Task<(string? PieceId, string? Tab)> PointerAsync(
         Guid messageId,
         CancellationToken cancellationToken
     )
     {
         await using var store = await stores!.CreateDbContextAsync(cancellationToken);
-        return await store
+        var row = await store
             .MessagePointers.AsNoTracking()
-            .Where(row => row.MessageId == messageId)
-            .Select(row => row.PointedPieceId)
+            .Where(candidate => candidate.MessageId == messageId)
+            .Select(candidate => new { candidate.PointedPieceId, candidate.ActiveTab })
             .FirstOrDefaultAsync(cancellationToken);
+        return (row?.PointedPieceId, row?.ActiveTab);
+    }
+
+    // WC220-R029, R049: the goal state the agent last returned for this conversation, handed back unchanged so the next goal turn reads it.
+    private async Task<JsonElement?> GoalStateAsync(
+        Guid conversationId,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var store = await stores!.CreateDbContextAsync(cancellationToken);
+        var stored = await store
+            .OutputDeclarations.AsNoTracking()
+            .Where(row => row.ConversationId == conversationId && row.GoalStateJson != null)
+            .OrderByDescending(row => row.DeclaredAt)
+            .ThenByDescending(row => row.Sequence)
+            .Select(row => row.GoalStateJson)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (stored is null)
+            return null;
+        using var document = JsonDocument.Parse(stored);
+        return OutputDeclarationShape.GoalStateIsValid(document.RootElement)
+            ? document.RootElement.Clone()
+            : null;
+    }
+
+    private const int MaximumPackages = 12;
+    private const int MaximumPackageUnits = 24;
+
+    private static readonly System.Text.RegularExpressions.Regex PackageCodePattern = new(
+        "^[A-Za-z0-9_-]{1,32}$",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
+    private static readonly System.Text.RegularExpressions.Regex ComponentIdPattern = new(
+        "^[A-Z][A-Z0-9_]{2,63}$",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
+    // WC220-R027, R064: the published packages of this agent version from the delivered package source, as counted units only. With the source
+    // unconfigured or unreachable nothing is passed, and the agent then says it cannot see what the package includes (every track only watches).
+    private async Task<IReadOnlyList<PackageUnits>?> PackageUnitsAsync(
+        OperationalMandateV1 mandate,
+        CancellationToken cancellationToken
+    )
+    {
+        if (packageCatalog is null)
+            return null;
+        try
+        {
+            var page = await packageCatalog.ListAsync(
+                mandate.TenantId,
+                mandate.ActorId.ToString("D"),
+                mandate.ProfessionalType,
+                mandate.ProfessionalVersion,
+                null,
+                MaximumPackages,
+                Guid.NewGuid().ToString("D"),
+                cancellationToken
+            );
+            var units = page
+                .Items.Where(item => PackageCodePattern.IsMatch(item.PackageCode))
+                .Take(MaximumPackages)
+                .Select(item => new PackageUnits(
+                    item.PackageCode,
+                    item.DisplayName.Length > 40 ? item.DisplayName[..40] : item.DisplayName,
+                    item
+                        .Components.Where(component =>
+                            ComponentIdPattern.IsMatch(component.ComponentId)
+                            && component.Quantity >= 0
+                            && component.Cadence.Length is >= 1 and <= 32
+                        )
+                        .Take(MaximumPackageUnits)
+                        .Select(component => new PackageUnit(
+                            component.ComponentId,
+                            component.Quantity,
+                            component.Cadence
+                        ))
+                        .ToList()
+                ))
+                .ToList();
+            return units.Count == 0 ? null : units;
+        }
+        catch (Exception exception)
+            when (exception is PackageCatalogUnavailableException or PackageCatalogCursorException)
+        {
+            return null;
+        }
     }
 
     // WC220-R061: the piece states the agent last returned for this conversation, in full (value, basis, evidence reference), so the agent
@@ -372,7 +514,12 @@ public sealed partial class HttpConversationExecutionGateway(
             locale,
             operationalMandate,
             new ExecutionText("1.0", "TEXT", content[0].Text, content[0].Language ?? locale),
-            await InductionContextForAsync(conversationId, messageId, cancellationToken)
+            await InductionContextForAsync(
+                conversationId,
+                messageId,
+                operationalMandate,
+                cancellationToken
+            )
         );
         var canonicalBody = AgentAdmissionCanonicalizer.Canonicalize(
             JsonSerializer.SerializeToElement(

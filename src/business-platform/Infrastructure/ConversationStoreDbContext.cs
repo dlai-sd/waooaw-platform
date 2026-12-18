@@ -171,16 +171,18 @@ public sealed class ConversationOutputDeclaration
     public string DeclarationJson { get; init; } = "{}";
     public string FallbackJson { get; init; } = "[]";
     public string? PieceStatesJson { get; init; }
+    public string? GoalStateJson { get; init; }
     public DateTimeOffset DeclaredAt { get; init; } = DateTimeOffset.UtcNow;
 }
 
-// WC220-R061: the piece of the puzzle the customer pointed at when sending one message; kept apart from the message row.
+// WC220-R061: the piece of the puzzle the customer pointed at, and the workspace tab the customer was on, when sending one message; kept apart from the message row.
 public sealed class ConversationMessagePointer
 {
     public Guid TenantId { get; init; }
     public Guid MessageId { get; init; }
     public Guid ConversationId { get; init; }
-    public string PointedPieceId { get; init; } = string.Empty;
+    public string? PointedPieceId { get; init; }
+    public string? ActiveTab { get; init; }
     public DateTimeOffset RecordedAt { get; init; } = DateTimeOffset.UtcNow;
 }
 
@@ -330,6 +332,7 @@ public sealed class ConversationStoreDbContext : DbContext
         pointer.Property(value => value.MessageId).HasColumnName("message_id");
         pointer.Property(value => value.ConversationId).HasColumnName("conversation_id");
         pointer.Property(value => value.PointedPieceId).HasColumnName("pointed_piece_id");
+        pointer.Property(value => value.ActiveTab).HasColumnName("active_tab");
         pointer.Property(value => value.RecordedAt).HasColumnName("recorded_at");
         ConfigurePortalContext(modelBuilder.Entity<PortalInteractionContext>());
         ConfigurePortalMessage(modelBuilder.Entity<PortalInteractionMessage>());
@@ -737,6 +740,10 @@ public sealed class ConversationStoreDbContext : DbContext
         entity
             .Property(value => value.PieceStatesJson)
             .HasColumnName("piece_states_json")
+            .HasColumnType("jsonb");
+        entity
+            .Property(value => value.GoalStateJson)
+            .HasColumnName("goal_state_json")
             .HasColumnType("jsonb");
         entity.Property(value => value.DeclaredAt).HasColumnName("declared_at");
     }
