@@ -481,7 +481,7 @@ def test_t9_09_the_declaration_matches_the_spec_and_validates_against_the_closed
 
     assert (declaration["componentKind"], declaration["kindVersion"], declaration["componentId"]) == ("PUZZLE", 1, "OUR_BUSINESS_PUZZLE")
     assert data["progress"] == {"inPlace": 1, "total": 22, "neededDone": 0, "neededOf": 5}
-    assert data["recent"] == {"landed": ["fee"], "found": [], "completed": []}
+    assert data["recent"] == {"landed": ["fee"], "found": [], "completed": ["MONEY"]}
     fee = next(piece for piece in data["pieces"] if piece["pieceId"] == "fee")
     assert (fee["state"], fee["basis"], fee["sourceLine"], fee["evidenceRef"]) == ("CONFIRMED", "STATED", "Our note", "turn_t1:0")
     assert fee["layout"] == {"col": 4, "row": 2, "w": 1, "h": 1} and "cover" not in data

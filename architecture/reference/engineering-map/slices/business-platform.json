@@ -694,6 +694,14 @@
    ]
   },
   {
+   "path": "src/business-platform/Controllers/RelationshipWorkspaceOutputsController.cs",
+   "sha": "7689feca247ab559",
+   "lines": 97,
+   "symbols": [
+    "class RelationshipWorkspaceOutputsController:25"
+   ]
+  },
+  {
    "path": "src/business-platform/Controllers/SchedulerInternalController.cs",
    "sha": "ae9bf7e792a0b48a",
    "lines": 242,
@@ -822,8 +830,8 @@
   },
   {
    "path": "src/business-platform/Infrastructure/ConversationStoreDbContext.cs",
-   "sha": "83489d7f1ab19694",
-   "lines": 749,
+   "sha": "9f63b98d96526a4f",
+   "lines": 829,
    "symbols": [
     "class ConversationProjection:7",
     "class ConversationMessage:19",
@@ -834,10 +842,12 @@
     "class ConversationIdempotencyOutcome:116",
     "class ConversationReadPosition:133",
     "class ConversationEvent:143",
-    "class PortalInteractionContext:157",
-    "class PortalInteractionMessage:167",
-    "class PortalInteractionIdempotencyOutcome:182",
-    "class ConversationStoreDbContext:193"
+    "class ConversationOutputDeclaration:159",
+    "class ConversationMessagePointer:178",
+    "class PortalInteractionContext:186",
+    "class PortalInteractionMessage:196",
+    "class PortalInteractionIdempotencyOutcome:211",
+    "class ConversationStoreDbContext:222"
    ]
   },
   {
@@ -1079,10 +1089,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "f6065c82b28aa76a",
-   "lines": 1613,
+   "sha": "0d5f09ceecc4e741",
+   "lines": 1615,
    "symbols": [
-    "class Program:1612"
+    "class Program:1614"
    ]
   },
   {
@@ -1589,6 +1599,16 @@
     "class WhatsAppPlanCommands:81",
     "class WhatsAppPlanChannel:195",
     "class PlanText:414"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/AiNativeTrial/WorkspaceOutputsService.cs",
+   "sha": "cce7744a4e746779",
+   "lines": 154,
+   "symbols": [
+    "record WorkspaceTabFacts:12",
+    "record WorkspaceOutputsView:31",
+    "class WorkspaceOutputsService:37"
    ]
   },
   {
@@ -2329,11 +2349,11 @@
   },
   {
    "path": "src/business-platform/Services/ConversationRuntimeEventIngestion.cs",
-   "sha": "985e3ac61d8906ad",
-   "lines": 1041,
+   "sha": "d153601890c7a50f",
+   "lines": 1077,
    "symbols": [
-    "record ConversationRuntimeSource:12",
-    "class ConversationRuntimeEventIngestion:25"
+    "record ConversationRuntimeSource:14",
+    "class ConversationRuntimeEventIngestion:27"
    ]
   },
   {
@@ -2366,44 +2386,44 @@
   },
   {
    "path": "src/business-platform/Services/ConversationService.cs",
-   "sha": "caa9f6b3625392c1",
-   "lines": 2635,
+   "sha": "e97afae7f9cba650",
+   "lines": 2661,
    "symbols": [
     "class ConversationInputContract:18",
-    "record ConversationTextBlockV1:31",
-    "record ConversationChannelOrigin:38",
-    "record ConversationWorkItemReferenceV1:40",
-    "record SendConversationMessageRequestV1:47",
-    "record UpdateConversationReadPositionRequestV1:64",
-    "record ConversationMessageV1:70",
-    "record ConversationTimelinePageV1:93",
-    "record ConversationSubmissionV1:105",
-    "record ConversationReadPositionV1:114",
-    "record ConversationExecutionStatusV1:121",
-    "record ConversationExecutionCallerV1:132",
-    "record ConversationStreamEventV1:141",
-    "record ConversationCommandResult:153",
-    "record OperationalMandateV1:155",
-    "class ConversationNotAccessibleException:207",
-    "class ConversationIdempotencyConflictException:209",
-    "class ConversationStateConflictException:211",
-    "class ConversationCursorExpiredException:213",
-    "class ConversationRetryNotAllowedException:215",
-    "class ConversationStoppedException:217",
-    "class ConversationExecutionUnavailableException:219",
-    "class OperationalMandateUnavailableException:227",
-    "class ConversationRefusalReason:236",
-    "class ConversationRequestException:254",
-    "class ConversationCursorOptions:256",
-    "class ConversationCursorOptionsValidator:266",
-    "class ConversationCursorHealthCheck:283",
-    "interface IConversationExecutionGateway:304",
-    "interface IOperationalMandateResolver:328",
-    "record OperationalMandateReadiness:349",
-    "class UnconfiguredOperationalMandateResolver:351",
-    "class UnconfiguredConversationExecutionGateway:378",
-    "class ConversationCursorCodec:402",
-    "class ConversationService:499"
+    "record ConversationTextBlockV1:43",
+    "record ConversationChannelOrigin:50",
+    "record ConversationWorkItemReferenceV1:52",
+    "record SendConversationMessageRequestV1:59",
+    "record UpdateConversationReadPositionRequestV1:78",
+    "record ConversationMessageV1:84",
+    "record ConversationTimelinePageV1:107",
+    "record ConversationSubmissionV1:119",
+    "record ConversationReadPositionV1:128",
+    "record ConversationExecutionStatusV1:135",
+    "record ConversationExecutionCallerV1:146",
+    "record ConversationStreamEventV1:155",
+    "record ConversationCommandResult:167",
+    "record OperationalMandateV1:169",
+    "class ConversationNotAccessibleException:221",
+    "class ConversationIdempotencyConflictException:223",
+    "class ConversationStateConflictException:225",
+    "class ConversationCursorExpiredException:227",
+    "class ConversationRetryNotAllowedException:229",
+    "class ConversationStoppedException:231",
+    "class ConversationExecutionUnavailableException:233",
+    "class OperationalMandateUnavailableException:241",
+    "class ConversationRefusalReason:250",
+    "class ConversationRequestException:268",
+    "class ConversationCursorOptions:270",
+    "class ConversationCursorOptionsValidator:280",
+    "class ConversationCursorHealthCheck:297",
+    "interface IConversationExecutionGateway:318",
+    "interface IOperationalMandateResolver:342",
+    "record OperationalMandateReadiness:363",
+    "class UnconfiguredOperationalMandateResolver:365",
+    "class UnconfiguredConversationExecutionGateway:392",
+    "class ConversationCursorCodec:416",
+    "class ConversationService:513"
    ]
   },
   {
@@ -2883,9 +2903,17 @@
    ]
   },
   {
+   "path": "src/business-platform/Services/FounderSwitches/AiNativeTrialSwitch.cs",
+   "sha": "4bba9a41504bfbb0",
+   "lines": 20,
+   "symbols": [
+    "class AiNativeTrialSwitch:12"
+   ]
+  },
+  {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchCatalogue.cs",
-   "sha": "a5bdf3aaba4d4817",
-   "lines": 649,
+   "sha": "918ee64f16fb7763",
+   "lines": 657,
    "symbols": [
     "enum SwitchNeedKind:5",
     "record SwitchNeedDefinition:22",
@@ -3123,8 +3151,8 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.Events.cs",
-   "sha": "215196352c35f161",
-   "lines": 451,
+   "sha": "9103c717aa0eae3e",
+   "lines": 453,
    "symbols": [
     "record RuntimeExecutionEventV1:9",
     "interface IConversationExecutionEventSource:21",
@@ -3142,16 +3170,16 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "ae9c0288dcfca50b",
-   "lines": 652,
+   "sha": "315e1c78f9b1f7f7",
+   "lines": 756,
    "symbols": [
-    "interface IConversationBatchExecutionGateway:14",
-    "class HttpConversationExecutionGateway:26",
-    "record BatchExecutionSource:37",
-    "record BatchStartRequest:51",
-    "record BatchExecutionReceipt:61",
-    "record PreparedBatchExecution:73",
-    "record ExecutionText:133"
+    "interface IConversationBatchExecutionGateway:16",
+    "class HttpConversationExecutionGateway:28",
+    "record BatchExecutionSource:40",
+    "record BatchStartRequest:54",
+    "record BatchExecutionReceipt:64",
+    "record PreparedBatchExecution:76",
+    "record ExecutionText:136"
    ]
   },
   {
@@ -3891,6 +3919,14 @@
     "enum SignInRelinkOutcome:8",
     "interface ISignInRelink:20",
     "class SignInRelinkService:35"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/OutputDeclarationShape.cs",
+   "sha": "5b548c89e1fc4d17",
+   "lines": 231,
+   "symbols": [
+    "class OutputDeclarationShape:14"
    ]
   },
   {
@@ -5696,8 +5732,8 @@
   },
   {
    "path": "src/business-platform/Services/Workbench/ChannelCapabilities.cs",
-   "sha": "58910a1747107256",
-   "lines": 84,
+   "sha": "532d3517d9983738",
+   "lines": 101,
    "symbols": [
     "record ChannelCapabilities:12"
    ]
@@ -6355,6 +6391,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/AiNativeTrial/WorkspaceOutputsTests.cs",
+   "sha": "1f927e9d88fd7b14",
+   "lines": 336,
+   "symbols": [
+    "class WorkspaceOutputsTests:19"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/AlertAndOperationsServiceTests.cs",
    "sha": "ffa993aded75e55e",
    "lines": 1461,
@@ -6740,8 +6784,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/RuntimeEventPayloadTests.cs",
-   "sha": "b6d1d2ebe6ad6c39",
-   "lines": 129,
+   "sha": "3b3b7be4ce07afb2",
+   "lines": 174,
    "symbols": [
     "class RuntimeEventPayloadTests:9"
    ]
@@ -7429,8 +7473,8 @@
   },
   {
    "path": "tests/business-platform.Tests/FounderSwitches/FounderSwitchApiTests.cs",
-   "sha": "22ec534f894f6fef",
-   "lines": 656,
+   "sha": "2baa26b31983591f",
+   "lines": 653,
    "symbols": [
     "class FounderSwitchApiTests:14"
    ]
@@ -7760,11 +7804,11 @@
   },
   {
    "path": "tests/business-platform.Tests/Inbox/Wc219AInboxControllerTests.cs",
-   "sha": "bcb51828cab94aaf",
-   "lines": 1065,
+   "sha": "aceaaad68bbc805e",
+   "lines": 1090,
    "symbols": [
     "class Wc219AIdentityFixture:23",
-    "class Wc219AInboxControllerTests:60"
+    "class Wc219AInboxControllerTests:85"
    ]
   },
   {

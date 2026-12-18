@@ -84,7 +84,7 @@ def test_each_failing_fixture_is_refused_for_its_banned_term(linter: VocabularyL
         for violation in result.violations
     )
     first = result.violations[0]
-    assert fixture["text"][first.span[0] : first.span[1]].casefold() == fixture["term"].casefold() or len(result.violations) > 1
+    assert " ".join(fixture["text"][first.span[0] : first.span[1]].casefold().split()) == fixture["term"].casefold() or len(result.violations) > 1
 
 
 @pytest.mark.parametrize("fixture", [item for item in fixtures() if item["expect"] == "PASS"], ids=lambda item: item["fixtureId"])

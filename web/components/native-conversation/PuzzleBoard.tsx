@@ -59,7 +59,8 @@ function OpenBoard({ data, copy, selectedId, thinking, live, approvalReady, onPo
 
   // A declaration read again with nothing happening (a reload, a tab switch) settles the board without motion.
   useEffect(() => {
-    if (!live || live.seq === seen.current) setMotion((current) => (current.brain || current.fresh.size ? current : REST(data)));
+    if (!live || live.seq === seen.current)
+      setMotion((current) => (current.brain || current.fresh.size || current.toast || current.found.size ? current : REST(data)));
   }, [data, live]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a run starts once for each server fact (live.seq) and reads the latest data from the ref

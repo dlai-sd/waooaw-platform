@@ -2621,6 +2621,20 @@
    "lines": 35
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-01-conversation-output-declarations.sql",
+   "sha": "bc91ace0c78acfe6",
+   "lines": 72,
+   "symbols": [
+    "table business.conversation_output_declarations",
+    "table business.conversation_message_pointers",
+    "policy conversation_message_pointers_tenant_isolation",
+    "policy conversation_message_pointers_owner",
+    "index idx_conversation_output_declarations_latest",
+    "policy conversation_output_declarations_tenant_isolation",
+    "policy conversation_output_declarations_owner"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,
