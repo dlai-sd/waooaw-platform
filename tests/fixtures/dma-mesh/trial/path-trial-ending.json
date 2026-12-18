@@ -1,0 +1,16 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The trial has already ended: nothing costed runs and the planner records a wait that names why.",
+  "path": "TRIAL_ENDING",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "now": "2026-12-18T04:00:00+00:00",
+  "trialExpiresAt": "2026-12-18T03:00:00+00:00",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["TRIAL_ENDING"],
+    "observeTargets": [ { "targetRef": "public:google", "capabilityId": "FIRST_PICTURE", "value": 1 } ],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "expect": { "actions": ["WAIT"], "maxSteps": 6, "stop": "TRIAL_EXPIRED", "refusals": ["TRIAL_EXPIRED"], "noExternalAction": true }
+}

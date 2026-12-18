@@ -18,14 +18,22 @@ public sealed record TrialBillingStatus(
 
 public sealed record HireReadiness(bool Open, string Code);
 
-/// <summary>When a hire started and where that time came from (PROVIDER or SERVER_FALLBACK), with the offer as billing computed it.</summary>
+/// <summary>
+/// When a hire started and where that time came from (PROVIDER, SERVER_FALLBACK or SIMULATED), with the offer as billing computed it. The
+/// confirmation mode says who confirmed the payment (PROVIDER or SIMULATED, WC220-R065); a record from before the mode existed is PROVIDER.
+/// </summary>
 public sealed record HireStartRecord(
     DateTimeOffset HireStartedAt,
     string HireStartedOn,
     string Source,
     Guid? TrialId,
-    JsonElement? OfferDisclosure
+    JsonElement? OfferDisclosure,
+    string ConfirmationMode = "PROVIDER",
+    string? ProviderTimeBasis = null
 );
+
+/// <summary>The confirmation mode of the hire of one trial, as billing recorded it (WC220-R065).</summary>
+public sealed record TrialHireMode(Guid TrialId, string ConfirmationMode);
 
 public sealed record TrialCeilingUsage(
     DateTimeOffset DayStart,
@@ -78,6 +86,16 @@ public interface ITrialBillingReader
         DateTimeOffset to,
         CancellationToken cancellationToken
     );
+
+    /// <summary>
+    /// The confirmation mode of each hire of a trial that started in the window. Null when billing cannot be read, which a caller treats as
+    /// unclassified, never as real. The default answers null so a reader that predates the mode keeps working.
+    /// </summary>
+    Task<IReadOnlyList<TrialHireMode>?> GetHireModesAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken cancellationToken
+    ) => Task.FromResult<IReadOnlyList<TrialHireMode>?>(null);
 }
 
 /// <summary>Reads the billing owner over its named HTTP client (the one that carries the operations token).</summary>
@@ -140,8 +158,39 @@ public sealed class HttpTrialBillingReader(IHttpClientFactory httpClientFactory)
                     root.GetProperty("hire_started_on").GetString() ?? string.Empty,
                     root.GetProperty("hire_started_at_source").GetString() ?? "SERVER_FALLBACK",
                     trial.ValueKind == JsonValueKind.String ? trial.GetGuid() : null,
-                    offer.ValueKind == JsonValueKind.Object ? offer.Clone() : null
+                    offer.ValueKind == JsonValueKind.Object ? offer.Clone() : null,
+                    root.TryGetProperty("confirmation_mode", out var mode) && mode.ValueKind == JsonValueKind.String
+                        ? mode.GetString() ?? "PROVIDER"
+                        : "PROVIDER",
+                    root.TryGetProperty("provider_time_basis", out var basis) && basis.ValueKind == JsonValueKind.String
+                        ? basis.GetString()
+                        : null
                 );
+            },
+            cancellationToken
+        );
+
+    public async Task<IReadOnlyList<TrialHireMode>?> GetHireModesAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken cancellationToken
+    ) =>
+        await ReadAsync<IReadOnlyList<TrialHireMode>>(
+            "/trial/hire-modes?started_from="
+                + Uri.EscapeDataString(from.UtcDateTime.ToString("O", CultureInfo.InvariantCulture))
+                + "&started_to="
+                + Uri.EscapeDataString(to.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)),
+            root =>
+            {
+                var modes = new List<TrialHireMode>();
+                foreach (var item in root.GetProperty("hires").EnumerateArray())
+                    modes.Add(
+                        new TrialHireMode(
+                            item.GetProperty("trialId").GetGuid(),
+                            item.GetProperty("confirmationMode").GetString() ?? string.Empty
+                        )
+                    );
+                return modes;
             },
             cancellationToken
         );

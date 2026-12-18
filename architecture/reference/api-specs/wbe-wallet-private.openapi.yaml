@@ -173,6 +173,61 @@ paths:
         "409": { $ref: "#/components/responses/Refused" }
         "422": { $ref: "#/components/responses/Refused" }
 
+  /internal/v1/relationships/{relationshipId}/trial-spend/reserve:
+    post:
+      tags: [Wallet Private]
+      operationId: wbeReserveTrialSpend
+      x-internal: true
+      summary: Hold paise against the relationship's trial lot for one turn (WC220-R018)
+      description: |
+        The `Idempotency-Key` is `uuid5(relationshipId, "<turnId>:spend")`, so a replayed turn reserves once. A refusal
+        (`TRIAL_CAP_REACHED`, `TRIAL_TRANCHE_NOT_RELEASED`, `TRIAL_SPEND_NO_GRANT`) is a typed result, not an error. The route answers 404
+        until the Founder switch TRIAL_SPEND_CAP_ENABLED is on. Settling and releasing use the wallet routes.
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrialSpendReserveRequestV1" }
+      responses:
+        "200":
+          description: Reserved or refused
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrialSpendReserveV1" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Refused" }
+        "409": { $ref: "#/components/responses/Refused" }
+        "422": { $ref: "#/components/responses/Refused" }
+
+  /internal/v1/relationships/{relationshipId}/trial-spend/remaining:
+    post:
+      tags: [Wallet Private]
+      operationId: wbeGetTrialSpend
+      x-internal: true
+      summary: What is left of the relationship's trial cap and of the open tranche (WC220-R018)
+      parameters:
+        - $ref: "#/components/parameters/RelationshipId"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TrialSpendRemainingRequestV1" }
+      responses:
+        "200":
+          description: The trial spend position
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TrialSpendV1" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/Refused" }
+        "409": { $ref: "#/components/responses/Refused" }
+
   /internal/v1/relationships/{relationshipId}/component-units/consume:
     post:
       tags: [Wallet Private]
@@ -495,6 +550,51 @@ components:
         maximumPaise: { type: integer, format: int64, minimum: 1, maximum: 100000000 }
         invocationId: { type: string, format: uuid }
         ownerEvidenceId: { type: string, format: uuid }
+
+    TrialSpendReserveRequestV1:
+      type: object
+      additionalProperties: false
+      required: [turnId, componentId, paise, tranche, ownerEvidenceId]
+      properties:
+        turnId: { type: string, minLength: 1, maxLength: 64, pattern: '^[A-Za-z0-9._:-]+$' }
+        componentId: { type: string, minLength: 1, maxLength: 100 }
+        paise: { type: integer, format: int64, minimum: 1, maximum: 100000000 }
+        tranche: { type: string, enum: [T1, T2, T3, T4] }
+        ownerEvidenceId: { type: string, format: uuid }
+
+    TrialSpendRemainingRequestV1:
+      type: object
+      additionalProperties: false
+      required: [tranche]
+      properties:
+        tranche: { type: string, enum: [T1, T2, T3, T4] }
+
+    TrialSpendV1:
+      type: object
+      additionalProperties: false
+      required: [capPaise, releasedPaise, reservedPaise, settledPaise, remainingToCapPaise, remainingReleasedPaise, tranche, atCap]
+      properties:
+        capPaise: { type: integer, format: int64, minimum: 0 }
+        releasedPaise: { type: integer, format: int64, minimum: 0 }
+        reservedPaise: { type: integer, format: int64, minimum: 0 }
+        settledPaise: { type: integer, format: int64, minimum: 0 }
+        remainingToCapPaise: { type: integer, format: int64, minimum: 0 }
+        remainingReleasedPaise: { type: integer, format: int64, minimum: 0 }
+        tranche: { type: string, enum: [T1, T2, T3, T4] }
+        atCap: { type: boolean }
+        messageKey: { type: [string, "null"] }
+
+    TrialSpendReserveV1:
+      type: object
+      additionalProperties: false
+      required: [status, reservedPaise]
+      properties:
+        status: { type: string, enum: [RESERVED, REFUSED] }
+        code: { type: [string, "null"] }
+        reservationId: { type: [string, "null"], format: uuid }
+        reservedPaise: { type: integer, format: int64, minimum: 0 }
+        replayed: { type: boolean }
+        spend: { oneOf: [{ $ref: "#/components/schemas/TrialSpendV1" }, { type: "null" }] }
 
     SetupGrantReserveV1:
       type: object

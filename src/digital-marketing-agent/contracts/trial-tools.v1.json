@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "setVersion": "1.0.0",
+  "mode": "TRIAL_ADVISORY",
+  "description": "Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md section 6.1 (WC220-R017, R015). The tools a relationship in the trial advisory mode may use, as data for the generic trial tool policy of the Professional Runtime. Every other tool is denied. Constitutional basis: C-001, C-059, C-101.",
+  "trialSafeTools": [
+    "context.read",
+    "observe.read",
+    "ledger.read",
+    "llm.complete",
+    "policy.check",
+    "credit.estimate"
+  ],
+  "futureTrialSafeTools": [],
+  "deniedInTrial": [
+    { "tool": "contact.read", "reason": "reads a customer's contact data; no customer relationship exists in trial" },
+    { "tool": "media.estimate", "reason": "media is not used in trial previews (text and layout only)" },
+    { "tool": "media.render", "reason": "a paid render; previews are not pictures" }
+  ],
+  "defaultForUnlisted": "DENY",
+  "failClosed": "An unresolved operation mode, an unconfirmed expiry or an expired trial denies every tool."
+}

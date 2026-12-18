@@ -1,0 +1,112 @@
+{
+  "schema": "waooaw.domain-pack-benchmarks/v1",
+  "layer": "general",
+  "domain": "general_local_business",
+  "packVersion": "0.1.0-draft",
+  "description": "Implements: architecture/reference/components/ai-native-trial-domain-pack-and-economics-build-pack.md section 6.4a (WC220-R066, R003, R022, R058). Constitutional basis: C-001, C-059, C-101. The GENERAL layer of the benchmark pack: only sources that apply to any local business (Google Business Profile behaviour, the India small-business adoption survey), retrieved 2026-12-18 from free sources. A domain layer overrides or extends it. Every stated item carries source, url, retrievedOn, licence, class and useAs context, or it is explicitly UNKNOWN with the reason. A benchmark is dated context shown with its source and the one customer line; it is never a prior and never an input to a number (D14, Amendment A3).",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "NOT_REQUIRED_FOR_GENERAL_WORDS"
+  },
+  "retrievedOn": "2026-12-18",
+  "classes": ["observed", "owner_confirmed", "benchmark", "assumed"],
+  "useAsValues": ["context", "unknown"],
+  "customerLine": {
+    "key": "benchmark.customer_line",
+    "en": "This is a starting point from similar businesses, and our own results may differ, so we will check it together.",
+    "hi": "यह मिलते-जुलते कारोबारों से मिली एक शुरुआती समझ है, हमारे अपने नतीजे अलग हो सकते हैं, इसलिए हम इसे साथ मिलकर जाँचेंगे।",
+    "mr": "ही अशाच व्यवसायांकडून मिळालेली एक सुरुवातीची कल्पना आहे, आमचे स्वतःचे निकाल वेगळे असू शकतात, म्हणून आपण ती एकत्र तपासू.",
+    "translations": {
+      "hi": {"status": "UNREVIEWED", "note": "Written by the assistant, not by a speaker. English is shown until a speaker reviews it (OI-9.1)."},
+      "mr": {"status": "UNREVIEWED", "note": "Written by the assistant, not by a speaker. English is shown until a speaker reviews it (OI-9.1)."}
+    }
+  },
+  "items": [
+    {
+      "itemId": "local_profile_action_share",
+      "topic": "Share of local profile views that led to a website click, call or direction request, all industries",
+      "status": "KNOWN",
+      "contextLine": "An older study across all kinds of business looked at how many views of a local profile lead to a website tap, a call or a request for directions.",
+      "rungs": ["FOUND", "ENQUIRIES"],
+      "class": "benchmark",
+      "classLabel": "contextual",
+      "useAs": "context",
+      "source": "BrightLocal Google Business Profile insights study, 2017 to 2018",
+      "url": "https://www.brightlocal.com/research/google-my-business-insights-study/",
+      "retrievedOn": "2026-12-18",
+      "licence": "Free to read; redistribution rights not verified; attribution required (BrightLocal terms 8.5).",
+      "geography": "All industries, not India",
+      "note": "Old and general: context only."
+    },
+    {
+      "itemId": "local_pack_position_one_click_share",
+      "topic": "Share of clicks that went to local pack position 1 in service-business tests",
+      "status": "KNOWN",
+      "contextLine": "An older local-search test of service businesses looked at how many taps the first place on the map list gets.",
+      "rungs": ["FOUND"],
+      "class": "benchmark",
+      "classLabel": "contextual",
+      "useAs": "context",
+      "source": "BrightLocal local search tests (San Francisco, service businesses; old)",
+      "url": "https://www.brightlocal.com/research/google-my-business-insights-study/",
+      "retrievedOn": "2026-12-18",
+      "licence": "Free to read; redistribution rights not verified; attribution required (BrightLocal terms 8.5).",
+      "geography": "San Francisco service businesses, not India",
+      "note": "Context only."
+    },
+    {
+      "itemId": "msme_expanded_market_access",
+      "topic": "Share of surveyed Indian small businesses that said digital tools expanded their market access",
+      "status": "KNOWN",
+      "contextLine": "A survey of small businesses in India asked whether digital tools widened their market. The survey was run by parties with an interest.",
+      "rungs": ["FOUND", "ENQUIRIES"],
+      "class": "benchmark",
+      "classLabel": "contextual",
+      "useAs": "context",
+      "source": "Google and India SME Forum survey of 3,249 MSMEs",
+      "url": "https://indiasmeforum.org/high-level-dialogue/uploads/Report_Google.pdf",
+      "retrievedOn": "2026-12-18",
+      "licence": "Free to read; redistribution rights not verified; cite the source.",
+      "geography": "India, all small businesses",
+      "note": "Background wording only; a survey by a party with an interest."
+    },
+    {
+      "itemId": "msme_improved_customer_acquisition",
+      "topic": "Share of surveyed Indian small businesses that said digital tools improved customer acquisition",
+      "status": "KNOWN",
+      "contextLine": "A survey of small businesses in India asked whether digital tools helped them win customers. The survey was run by parties with an interest.",
+      "rungs": ["ENQUIRIES", "BOOKINGS"],
+      "class": "benchmark",
+      "classLabel": "contextual",
+      "useAs": "context",
+      "source": "Google and India SME Forum survey of 3,249 MSMEs",
+      "url": "https://indiasmeforum.org/high-level-dialogue/uploads/Report_Google.pdf",
+      "retrievedOn": "2026-12-18",
+      "licence": "Free to read; redistribution rights not verified; cite the source.",
+      "geography": "India, all small businesses",
+      "note": "Background wording only; a survey by a party with an interest."
+    },
+    {"itemId": "india_profile_action_rates", "topic": "How often Indian local profile views lead to a call, direction or website click", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable India source found; the old all-industry figure is context only"},
+    {"itemId": "review_averages", "topic": "Typical review rating and count for a local business of this kind", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable source found; Google content is read live only and never stored (R058)"},
+    {"itemId": "local_pack_click_rate", "topic": "Click rate of the local pack for this kind of search in India", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "Only an old United States service-business figure exists, which is context and not an India value"},
+    {"itemId": "india_paid_cpc", "topic": "Paid search cost per click in India", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "Only United States figures were found for any trade; they are context and never used for India"},
+    {"itemId": "india_paid_cpm", "topic": "Paid social cost per thousand views in India", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable India source found"},
+    {"itemId": "india_paid_cpl", "topic": "Paid cost per lead in India", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "The only India figure found was from an agency blog whose numbers do not agree with each other, so it was not used"},
+    {"itemId": "organic_visit_to_enquiry_rate", "topic": "Share of website visits that become an enquiry", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable source found; the business's own measured months fill it"},
+    {"itemId": "enquiry_to_booking_rate", "topic": "Share of enquiries that become a booking", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable source found; the owner is asked, and the business's own counts replace it"},
+    {"itemId": "repeat_customer_share", "topic": "Share of customers who are returning customers", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable source found; the owner is asked"},
+    {"itemId": "new_customer_search_share", "topic": "Share of new customers who found the business through search", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable India source found"},
+    {"itemId": "new_customer_referral_share", "topic": "Share of new customers who came through a referral", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable India source found"},
+    {"itemId": "whatsapp_response_time_effect", "topic": "Effect of a faster WhatsApp reply on bookings", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No free, reliable source found; the business's own reply times and bookings fill it"}
+  ],
+  "refusedSources": [
+    {
+      "sourceId": "ichelon_india_meta_cpl",
+      "name": "An agency blog (Ichelon) giving India Meta cost per lead",
+      "reason": "Its figures are internally inconsistent, so no value is taken from it",
+      "retrievedOn": "2026-12-18"
+    }
+  ]
+}

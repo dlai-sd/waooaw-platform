@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 0eea6c4af5d01fb2933d7100d4418c1be80b6c2b6f034ee6c3423a3e2f0f65d7
+contract_digest: 5c2285850648c312883c44a9690a9bcfb0831289a291ab89955f2045315363e5
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -256,11 +256,11 @@ requirements:
   completion_rule: The named tests pass at the recorded head
   residual_risk: Tone is subjective; owner mute rate is watched on pilots
 - requirement_id: WC220-R026
-  source: WC-220 Canonical Requirement Index, R026 (Journey J4)
-  observable_outcome: The goal model returns a range with basis and horizon, never a single number, computed by a deterministic goal calculator declared in the tool declarations and registry (a tenth tool if R050 allows, otherwise a deterministic skill operation) and reachable only through the tool loop, tags each number with its evidence class, runs a second-model over-claim check and says not enough information on thin evidence
+  source: WC-220 Canonical Requirement Index, R026 (Journey J4; Amendment A3; D14)
+  observable_outcome: The goal judgement tells the owner in words how realistic a goal looks and why, never a single number and never from a statistical model or past-data regression, by a reasoning step that reads what can be seen today with fit, evidence-tied reasons, correctable assumptions, what would change the fit and first steps, guarded by deterministic checks and a second over-claim check, reachable only through the tool loop and trial-safe, and never leaving the owner at a dead end
   component_owner: Platform IT Expert (INST-010)
   evidence_class: Docker DMA tests and replays
-  test_path_or_plan: Calculator unit tests over ranges and evidence classes, single-number refusal, over-claim fixtures and thin-evidence cases, Docker
+  test_path_or_plan: Tests that a reason without evidence, a number or percentage as a likelihood, a fit above what the counted units allow and an over-claim are each refused, that the fit is monotonic in counted units, that no funnel or regression module exists, and that thin evidence asks the one narrowing question, Docker
   initial_state: new
   dependencies: R003 approved; R020; R050 approved (tool or operation host)
   completion_rule: The named tests and replays pass at the recorded head
@@ -645,3 +645,23 @@ requirements:
   dependencies: R027
   completion_rule: The named test passes at the recorded head
   residual_risk: The three packages must be entered in pricing admin by the Founder before the cards show them
+- requirement_id: WC220-R065
+  source: WC-220 Canonical Requirement Index, R065 (Amendment A2; D13; R033, R051)
+  observable_outcome: The payment confirmation that starts a hire is configured per environment, provider confirmation in production and a labelled simulated confirmation in Demo and lower with the payment workflow running and no money moving, the hire records the mode, hire_paid is emitted for either, and a simulated confirmation is refused in production
+  component_owner: Platform IT Expert (INST-010), Billing Engine and Business Platform
+  evidence_class: Docker billing and Business Platform tests
+  test_path_or_plan: Tests in tests/billing-engine and tests/business-platform.Tests that each mode starts the hire, the mode is recorded, hire_paid is emitted, and production refuses a simulated confirmation
+  initial_state: new
+  dependencies: R033, R051
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: The provider's confirmation time is verified against its documentation (recorded in the build pack) but not against a live provider
+- requirement_id: WC220-R066
+  source: WC-220 Canonical Requirement Index, R066 (Amendment A2; D13; R003, R022, R058)
+  observable_outcome: Benchmark values in a domain pack come only from free reliable sources recorded with source, date and licence, unverified values stay unknown, and the customer is told in one short line that a figure is typical for businesses like theirs and worth checking
+  component_owner: Platform IT Expert (INST-010), DMA domain pack
+  evidence_class: Docker DMA tests and a document check
+  test_path_or_plan: A test that every pack value has source, date and licence or is marked unknown, and a test that the customer line is one short sentence with no banned vocabulary
+  initial_state: new
+  dependencies: R003, R022, R058
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Free sources are national or regional, not local; the pack says so and the Founder may replace a value with a sourced local one

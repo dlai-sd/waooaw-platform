@@ -58,6 +58,7 @@ from scheduler.runtime import build_booking_store, build_scheduler_worker, compo
 from scheduler.settings import ScheduleSettingsError, scheduler_enabled
 from media_wiring import build_media_tool_handlers
 from runtime_switches import PlatformSwitchesClient, RuntimeSwitches
+from trial_planner_runtime import build_trial_planner_hook
 from scheduler.stop_barrier import RunContextRegistry, ScheduledStopBarrier
 
 logger = logging.getLogger(__name__)
@@ -214,6 +215,25 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     with suppress(TimeoutError):
         await asyncio.wait_for(switches.refresh(), timeout=5.0)
     live_environment = switches.overlay(os.environ)
+    # WC-220 6A: the trial planner hook. Built only when Business Platform, the workload credentials and the agent's data are all present; it does
+    # nothing until the Founder switches ai_native_trial_ui and trial_planner_enabled are exactly "true". Its spend and observation have their own
+    # switches (trial_spend_enabled, trial_observation_enabled) and fail closed without their data or their handler.
+    application.state.trial_planner_hook = build_trial_planner_hook(
+        loop=asyncio.get_running_loop(),
+        environ=os.environ,
+        switches=switches,
+        bp_base_url=bp_base_url,
+        billing_base_url=wbe_spend_base_url,
+        credentials=Path(workload_credentials) if workload_credentials else None,
+        data_directory=Path(os.getenv("TRIAL_PLANNER_DATA_DIR") or Path(__file__).resolve().parent / "agent-data" / "dma"),
+        environment=os.getenv("WAOOAW_ENVIRONMENT", ""),
+        observation_handler=getattr(application.state, "observation_tool_handler", None),
+        llm_handler=getattr(application.state, "llm_tool_handler", None),
+    )
+    # The handler the hook assembled for trial reads (None without a configured fetch worker); exposed so the same chain is the one that is tested.
+    application.state.observation_tool_handler = getattr(application.state.trial_planner_hook, "observation_handler", None)
+    # llm_tool_handler stays unset on purpose: AI Runtime accepts a generation only with a Business Platform-signed skill-completion mandate, which
+    # a trial turn does not carry, so the planner chooses with its code scorer until that mandate exists. Nothing waits on a model (R016).
     application.state.media_tool_handlers = build_media_tool_handlers(
         os.environ, switches, air_base_url=air_base_url, service_secret=air_secret
     )
@@ -315,6 +335,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     if employment_air_gateway is not None:
         await employment_air_gateway.close()
     application.state.trial_induction_client = None
+    application.state.trial_planner_hook = None
     if trial_induction_client is not None:
         await trial_induction_client.close()
     application.state.real_work_spend_client = None

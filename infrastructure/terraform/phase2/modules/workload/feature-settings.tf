@@ -20,6 +20,9 @@ variable "feature_settings" {
     employment_protocol_rollback_epoch = optional(number, 0)
     # WC-170: the web switch that moves the conversation stories from the stream route to the events route.
     web_conversation_enabled = optional(bool, false)
+    # WC-220 (R065): who confirms the payment that starts a hire. PROVIDER (the provider's confirmation) is the default and the only value
+    # Production accepts; SIMULATED runs the payment workflow with no money moving, for Demo and UAT only.
+    payment_confirmation_mode = optional(string, "PROVIDER")
     # WC-212 (settings policy S1 to S9): the DMA mesh switches. Each is off, empty or its launch default; Demo values enter only in a
     # pull request that quotes the Founder's authorization, and UAT and Production stay {}.
     dma_tool_loop_skills              = optional(list(string), [])
@@ -93,6 +96,11 @@ variable "feature_settings" {
     publication_asset_store_url       = optional(string)
     publication_capability_rules_file = optional(string)
     booking_payment_link_scope        = optional(string)
+    # WC-220 (R056): the trial planner, its 200-rupee spend and its public-page reading. Off by default in every environment; Demo values enter
+    # only in a pull request that quotes the Founder's authorization, and UAT and Production stay {}. The Founder screen overlays each live.
+    trial_planner_enabled     = optional(bool, false)
+    trial_spend_enabled       = optional(bool, false)
+    trial_observation_enabled = optional(bool, false)
   })
   default = {}
 
@@ -125,6 +133,11 @@ variable "feature_settings" {
       (var.environment != "prod" || var.feature_settings.acceptance_synthetic_whatsapp_messages_per_minute == 0)
     )
     error_message = "acceptance_synthetic_whatsapp_messages_per_minute must be a whole number from 0 to 600 and exists only for Demo and UAT."
+  }
+
+  validation {
+    condition     = contains(["PROVIDER", "SIMULATED"], var.feature_settings.payment_confirmation_mode) && (var.environment != "prod" || var.feature_settings.payment_confirmation_mode == "PROVIDER")
+    error_message = "payment_confirmation_mode must be PROVIDER or SIMULATED, and SIMULATED exists only for Demo and UAT, never Production."
   }
 
   validation {
@@ -301,6 +314,9 @@ locals {
         SkillEngine__ConversationLayerEnabled                 = tostring(var.feature_settings.dma_conversation_layer_enabled)
         SkillEngine__Languages                                = jsonencode(var.feature_settings.dma_languages)
         PublishGuard__Enabled                                 = tostring(var.feature_settings.real_work_publish_guard_enabled)
+        TrialPlanner__Enabled                                 = tostring(var.feature_settings.trial_planner_enabled)
+        TrialSpend__Enabled                                   = tostring(var.feature_settings.trial_spend_enabled)
+        TrialObservation__Enabled                             = tostring(var.feature_settings.trial_observation_enabled)
         # WC-216 (pack I): the policy service reads Policy:Enabled; absent or false means off and nothing reaches execution on its verdict.
         Policy__Enabled = tostring(var.feature_settings.dma_policy_checks_enabled)
         # WC-216 (pack K): the publish-due route and slot proposals read Scheduler:Enabled; off they answer as if they did not exist.
@@ -354,6 +370,7 @@ locals {
     "billing-engine" = {
       WALLET_AUTHORITY               = var.feature_settings.wallet_authority
       TRIAL_IDENTITY_BINDING_MODE    = var.feature_settings.trial_identity_binding_mode
+      PAYMENT_CONFIRMATION_MODE      = var.feature_settings.payment_confirmation_mode
       DMA_CREDIT_ESTIMATE_ENABLED    = tostring(var.feature_settings.dma_credit_estimate_enabled)
       DMA_RESERVATION_EXPIRY_ENABLED = tostring(var.feature_settings.dma_reservation_expiry_enabled)
     }
@@ -379,6 +396,9 @@ locals {
       DMA_MEDIA_IMAGES_ENABLED       = tostring(var.feature_settings.dma_media_images_enabled)
       DMA_CONVERSATION_LAYER_ENABLED = tostring(var.feature_settings.dma_conversation_layer_enabled)
       DMA_LANGUAGES                  = jsonencode(var.feature_settings.dma_languages)
+      TRIAL_PLANNER_ENABLED          = tostring(var.feature_settings.trial_planner_enabled)
+      TRIAL_SPEND_ENABLED            = tostring(var.feature_settings.trial_spend_enabled)
+      TRIAL_OBSERVATION_ENABLED      = tostring(var.feature_settings.trial_observation_enabled)
       },
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.

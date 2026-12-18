@@ -5,9 +5,9 @@
 # Constitutional basis: C-001, C-059, C-101
 #
 # The same additive pattern as the PUZZLE kind: a closed schema (experience-output.v1), an entry in the output catalogue data, a builder and a
-# validator. The web draws these declarations; it never receives model-written code. Words come from the agent's data files, and a likelihood
-# is only ever a closed word (the number stays internal). No price, no capacity and no enquiry number is promised: the package recommendation
-# is words, and the package names arrive from the pricing source through the caller.
+# validator. The web draws these declarations; it never receives model-written code. Words come from the agent's data files, and a goal's fit is
+# only ever a closed word with reasons (no number about how likely a goal is exists: D14). No price, no capacity and no enquiry number is
+# promised: the package recommendation is words, and the package names arrive from the pricing source through the caller.
 
 from __future__ import annotations
 
@@ -17,8 +17,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from .goal_data import fill, load_goal_words, load_ladder, load_tracks, text
-from .goal_guard import guard_goal_text
+from .goal_data import FITS, fill, load_goal_words, load_ladder, load_tracks, text
 from .goal_profile import rating_words
 from .puzzle import (
     OUTPUT_STATES,
@@ -42,7 +41,9 @@ KIND_STATES = {
     "PLAN": ("DRAFT",),
     "PREVIEW": ("PREVIEW",),
 }
-LIKELIHOOD_ENUM = ("FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_SURE_YET")
+FIT_ENUM = FITS
+CONFIDENCE_ENUM = ("FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_SURE_YET")
+LEVER_ENUM = ("PACKAGE_UNITS", "TIME", "CONNECTION", "FACT")
 COVERAGE_ENUM = ("ALL", "MOST", "SOME", "FEW")
 TRACK_LEVEL_ENUM = ("ACTING", "WATCHING", "OFF")
 MEASURE_KIND_ENUM = ("COUNT", "PERCENT_MORE", "AMOUNT")
@@ -50,6 +51,7 @@ _OUTPUT_ID = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
 _CODE = re.compile(r"^[a-z][a-z0-9_.]{2,63}$")
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _DATE = re.compile(r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")
+_URL = re.compile(r"^https://[^\s<>]{1,200}$")
 _PACKAGE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 
 
@@ -86,7 +88,7 @@ FALSE, TRUE = ("const", False), ("const", True)
 BOOL = ("bool",)
 
 RATING = _o({"low": _i(0, 5), "high": _i(0, 5), "scaleMax": _i(5, 5), "words": TEXT})
-RANGE = _o({"low": _i(0, 10**9), "high": _i(0, 10**9), "unit": _e(("count", "money")), "horizonDays": _i(1, 365)}, nullable=True)
+URL = ("url",)
 RECOMMENDATION = _o(
     {
         "recommendedCode": _t(40, True),
@@ -96,7 +98,7 @@ RECOMMENDATION = _o(
                 {
                     "packageCode": _t(40),
                     "name": _t(40),
-                    "fitWord": _e(LIKELIHOOD_ENUM),
+                    "fitWord": _e(FIT_ENUM),
                     "fitText": TEXT,
                     "coverageWord": _e(COVERAGE_ENUM),
                     "coverageText": TEXT,
@@ -113,6 +115,13 @@ RECOMMENDATION = _o(
     },
     nullable=True,
 )
+BENCHMARK_NOTE = _o(
+    {
+        "key": CODE,
+        "text": TEXT,
+        "context": _l(_o({"itemId": ID, "text": TEXT, "source": TEXT, "url": URL, "retrievedOn": DATE, "licence": TEXT}), 0, 3),
+    }
+)
 GOAL_ITEM = _o(
     {
         "goalId": ID,
@@ -123,15 +132,22 @@ GOAL_ITEM = _o(
         "target": _o({"amount": _i(1, 10**9), "kind": _e(MEASURE_KIND_ENUM), "text": TEXT}),
         "byWhen": _o({"horizonDays": _i(1, 365), "text": TEXT}),
         "whereNow": _o({"state": _e(("OBSERVED", "OWNER_CONFIRMED", "UNKNOWN")), "text": TEXT}),
-        "howLikely": _o({"word": _e(LIKELIHOOD_ENUM), "text": TEXT, "basisText": TEXT, "calibration": _e(("STILL_LEARNING",))}),
-        "range": RANGE,
-        "rangeWords": TEXT,
+        "fit": _e(FIT_ENUM),
+        "fitWord": _t(80),
+        "basis": ("const", "JUDGEMENT"),
+        "reasons": _l(_o({"text": TEXT, "evidenceRef": _t(80)}), 1, 6),
+        "assumptions": _l(_o({"id": ID, "text": TEXT, "pieceId": NID}), 0, 4),
+        "whatWouldChange": _l(_o({"lever": _e(LEVER_ENUM), "text": TEXT}), 0, 4),
+        "firstSteps": _l(_o({"text": TEXT}), 1, 3),
         "needs": _l(TEXT, 0, 6),
         "evidence": _o({"quote": TEXT, "source": _e(("OWNER_WORDS",))}),
         "reframe": _o({"text": TEXT, "stages": _l(_o({"rungId": _e(("FOUND", "TRUSTED", "ENQUIRIES", "BOOKINGS", "REVENUE")), "label": TEXT}), 1, 5)}, nullable=True),
-        "oneQuestion": _o({"key": CODE, "text": TEXT}, nullable=True),
         "locked": FALSE,
-    }
+    },
+    {
+        "question": _o({"pieceId": NID, "text": TEXT, "reasonKey": CODE, "skippable": BOOL}),
+        "benchmarkNote": BENCHMARK_NOTE,
+    },
 )
 GOALS_DATA = _o(
     {
@@ -175,14 +191,15 @@ PROFILE_DATA = _o(
         "intro": LONG,
         "requirements": _l(_o({"key": CODE, "text": TEXT, "met": BOOL}), 0, 6),
         "level": _o(
-            {"low": _i(0, 5), "high": _i(0, 5), "scaleMax": _i(5, 5), "words": TEXT, "confidenceWord": _e(LIKELIHOOD_ENUM), "confidenceText": TEXT},
+            {"low": _i(0, 5), "high": _i(0, 5), "scaleMax": _i(5, 5), "words": TEXT, "confidenceWord": _e(CONFIDENCE_ENUM), "confidenceText": TEXT},
             nullable=True,
         ),
         "dimensions": _l(DIMENSION, 0, 4),
-        "leak": _o({"dimensionId": ID, "text": TEXT, "confidenceWord": _e(LIKELIHOOD_ENUM), "confidenceText": TEXT}, nullable=True),
+        "leak": _o({"dimensionId": ID, "text": TEXT, "confidenceWord": _e(CONFIDENCE_ENUM), "confidenceText": TEXT}, nullable=True),
         "recommendation": RECOMMENDATION,
         "calibrationText": TEXT,
-    }
+    },
+    {"benchmarkNote": BENCHMARK_NOTE},
 )
 PLAN_DATA = _o(
     {
@@ -206,28 +223,11 @@ PLAN_DATA = _o(
             0,
             4,
         ),
-        "range": RANGE,
-        "rangeWords": TEXT,
-        "likelihood": _o({"word": _e(LIKELIHOOD_ENUM), "text": TEXT}),
-        "basisWords": _l(TEXT, 0, 4),
         "calibrationText": TEXT,
         "needsFromUs": _l(TEXT, 0, 8),
-        "curve": _l(
-            _o(
-                {
-                    "monthIndex": _i(1, 12),
-                    "month": NDATE,
-                    "low": _i(0, 10**9, True),
-                    "high": _i(0, 10**9, True),
-                    "seasonState": _e(("KNOWN", "UNKNOWN")),
-                    "seasonText": TEXT,
-                }
-            ),
-            0,
-            12,
-        ),
         "recommendation": RECOMMENDATION,
-    }
+    },
+    {"benchmarkNote": BENCHMARK_NOTE},
 )
 PREVIEW_DATA = _o(
     {
@@ -282,8 +282,11 @@ def _check(value: Any, spec: tuple[Any, ...], where: str) -> None:
         if not isinstance(value, bool):
             raise GoalOutputInvalid(f"GOAL_OUTPUT_{where}_BOOL_INVALID")
     elif kind == "const":
-        if value is not spec[1]:
+        if value != spec[1] or type(value) is not type(spec[1]):
             raise GoalOutputInvalid(f"GOAL_OUTPUT_{where}_CONSTANT_BROKEN")
+    elif kind == "url":
+        if not isinstance(value, str) or not _URL.fullmatch(value):
+            raise GoalOutputInvalid(f"GOAL_OUTPUT_{where}_URL_INVALID")
     elif kind == "enum":
         if value not in spec[1]:
             raise GoalOutputInvalid(f"GOAL_OUTPUT_{where}_VALUE_INVALID")
@@ -313,7 +316,7 @@ def _check(value: Any, spec: tuple[Any, ...], where: str) -> None:
 
 def _point_ids(kind: str, data: Mapping[str, Any]) -> set[str]:
     if kind == "GOALS":
-        return {goal["goalId"] for goal in data["goals"]}
+        return {goal["goalId"] for goal in data["goals"]} | {a["id"] for goal in data["goals"] for a in goal["assumptions"]}
     if kind == "PROFILE":
         return {d["dimensionId"] for d in data["dimensions"]} | {package_point_id(f["packageCode"]) for f in (data["recommendation"] or {}).get("fits", [])}
     if kind == "PLAN":
@@ -381,32 +384,18 @@ def _declare(kind: str, state: str, title: Mapping[str, Any], data: dict[str, An
     return validate_goal_declaration(declaration)
 
 
-def likelihood_text(word: str, language: str = "en") -> str:
-    return text(load_ladder()["likelihoodWords"][word], language, 80)
+def fit_text(word: str, language: str = "en") -> str:
+    """The closed fit word of a goal judgement as the owner reads it."""
+    return text(load_ladder()["fitWords"][word], language, 80)
+
+
+def confidence_text(word: str, language: str = "en") -> str:
+    """The closed confidence word of the business profile reading (never a goal's fit)."""
+    return text(load_ladder()["confidenceWords"][word], language, 80)
 
 
 def coverage_text(word: str, language: str = "en") -> str:
     return text(load_ladder()["coverageWords"][word], language, 80)
-
-
-def range_words(rng: Mapping[str, Any] | None, short: str, language: str = "en") -> str:
-    ladder = load_ladder()["texts"]
-    if rng is None:
-        return text(ladder["rangeUnknown"], language)
-    return fill(text(ladder["rangeShown"], language), {"low": rng["low"], "high": rng["high"], "unit": short, "horizon": f"{rng['horizonDays']} days"})
-
-
-def guarded_range(response: Mapping[str, Any] | None, short: str, known_numbers: Sequence[float], language: str = "en") -> dict[str, Any]:
-    """The range as the owner may read it: only after the over-claim gates (6.4). If the wording is blocked the figures are dropped with it."""
-    rng = response.get("range") if response else None
-    words = range_words(rng, short, language)
-    if rng is None or not response:
-        return {"range": None, "words": words, "likelihood": (response or {}).get("likelihoodWord") or "NOT_SURE_YET", "blocked": None}
-    verdict = guard_goal_text(words, response, known_numbers=[*known_numbers, 100], language=language)
-    if verdict["fellBack"]:
-        return {"range": None, "words": verdict["text"], "likelihood": "NOT_SURE_YET", "blocked": verdict["verdict"]}
-    shown = {"low": rng["low"], "high": rng["high"], "unit": rng["unit"], "horizonDays": rng["horizonDays"]}
-    return {"range": shown, "words": words, "likelihood": response.get("likelihoodWord") or "NOT_SURE_YET", "blocked": None}
 
 
 def goal_target_text(goal: Mapping[str, Any], measure: Mapping[str, Any], language: str = "en") -> str:
@@ -425,17 +414,31 @@ def build_goals_declaration(
     next_question: Mapping[str, Any] | None,
     language: str = "en",
 ) -> dict[str, Any]:
-    """The GOALS component (section 6.7 of pack 9): the owner's goals parsed from their words, each with how it looks in words, what it
-    needs, and its status. A goal is PROPOSED until a confirmation turn; in a trial nothing locks (locked is always false)."""
+    """The GOALS component (section 6.7 of pack 9): the owner's goals parsed from their words, each judged in words (a fit, reasons tied to
+    evidence, assumptions the owner can correct, what would change the fit, first steps and, where needed, the one question), what it needs,
+    and its status. A goal is PROPOSED until a confirmation turn; in a trial nothing locks (locked is always false). The judgement is a
+    word and reasons: no number about how likely a goal is exists in the declaration (D14)."""
     words = load_goal_words()["texts"]
     items: list[dict[str, Any]] = []
     for view in views:
-        goal, measure, shown = view["goal"], view["measure"], view["shown"]
+        goal, measure, judgement = view["goal"], view["measure"], view["judgement"]
         status = goal["status"]
         where = view["whereNow"]
         reframe = view.get("reframe")
+        optional: dict[str, Any] = {}
+        if judgement.get("question"):
+            question = judgement["question"]
+            optional["question"] = {
+                "pieceId": question["pieceId"],
+                "text": plain_text(question["text"]),
+                "reasonKey": question["reasonKey"],
+                "skippable": bool(question["skippable"]),
+            }
+        if view.get("benchmark"):
+            optional["benchmarkNote"] = dict(view["benchmark"])
         items.append(
             {
+                **optional,
                 "goalId": goal["goalId"],
                 "measureId": goal["measureId"],
                 "text": goal_target_text(goal, measure, language),
@@ -447,18 +450,16 @@ def build_goals_declaration(
                     "state": where["class"] or "UNKNOWN",
                     "text": fill(text(words[f"whereNow.{where['class'] or 'UNKNOWN'}"], language), {"n": where.get("amount"), "short": text(measure["short"], language, 60)}),
                 },
-                "howLikely": {
-                    "word": shown["likelihood"],
-                    "text": likelihood_text(shown["likelihood"], language),
-                    "basisText": text(words["howLikely.basis"], language),
-                    "calibration": "STILL_LEARNING",
-                },
-                "range": shown["range"],
-                "rangeWords": shown["words"],
+                "fit": judgement["fit"],
+                "fitWord": fit_text(judgement["fit"], language),
+                "basis": "JUDGEMENT",
+                "reasons": [{"text": plain_text(reason["text"]), "evidenceRef": plain_text(reason["evidenceRefs"][0], 80)} for reason in judgement["reasons"]],
+                "assumptions": [{"id": item["id"], "text": plain_text(item["text"]), "pieceId": item["pieceId"]} for item in judgement["assumptions"]],
+                "whatWouldChange": [{"lever": change["lever"], "text": plain_text(change["text"])} for change in judgement["whatWouldChange"]],
+                "firstSteps": [{"text": plain_text(step["text"])} for step in judgement["firstSteps"]],
                 "needs": view["needs"],
                 "evidence": {"quote": plain_text(goal["quote"], 240), "source": "OWNER_WORDS"},
                 "reframe": reframe,
-                "oneQuestion": view.get("oneQuestion"),
                 "locked": False,
             }
         )
@@ -482,7 +483,7 @@ def build_goals_declaration(
         "DRAFT",
         words["title"],
         data,
-        [(item["goalId"], item["text"]) for item in items],
+        [*[(item["goalId"], item["text"]) for item in items], *[(a["id"], a["text"]) for item in items for a in item["assumptions"]]],
         fill(text(words[fallback_key], language), {"count": len(items)}),
         language,
     )
@@ -516,7 +517,7 @@ def build_recommendation(comparison: Mapping[str, Any], pack: Mapping[str, Any],
                 "packageCode": fit["packageCode"],
                 "name": fit["name"],
                 "fitWord": fit["fitWord"],
-                "fitText": likelihood_text(fit["fitWord"], language),
+                "fitText": fit_text(fit["fitWord"], language),
                 "coverageWord": fit["coverageWord"],
                 "coverageText": coverage_text(fit["coverageWord"], language),
                 "isPick": fit["packageCode"] == comparison["recommended"],
@@ -537,9 +538,11 @@ def build_profile_declaration(
     recommendation: Mapping[str, Any] | None,
     *,
     language: str = "en",
+    benchmark: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The PROFILE component: four dimensions rated as ranges in words on a 0 to 5 scale, how much was read from outside and how much needs a
-    connection, the leak and the confidence. Until the owner agrees and the data exists it is a WAITING_ON_YOU list of what is needed."""
+    connection, the leak and the confidence. Until the owner agrees and the data exists it is a WAITING_ON_YOU list of what is needed.
+    A benchmarkNote is present only where a benchmark-class figure is used (R066)."""
     texts = pack["profile"]["texts"]
     scale = int(pack["profile"]["scaleMax"])
     requirement_keys = {"induction": "requirement.induction", "goals": "requirement.goals", "agreed": "requirement.agreed"}
@@ -613,7 +616,7 @@ def build_profile_declaration(
             "scaleMax": scale,
             "words": rating_words(pack, level["low"], level["high"]),
             "confidenceWord": confidence,
-            "confidenceText": likelihood_text(confidence, language),
+            "confidenceText": confidence_text(confidence, language),
         },
         "dimensions": dimensions,
         "leak": None
@@ -622,10 +625,12 @@ def build_profile_declaration(
             "dimensionId": leak_dimension["dimensionId"],
             "text": fill(text(texts["leak"], language), {"dimension": leak_dimension["name"]}),
             "confidenceWord": confidence,
-            "confidenceText": likelihood_text(confidence, language),
+            "confidenceText": confidence_text(confidence, language),
         },
         "recommendation": dict(recommendation) if recommendation else None,
     }
+    if benchmark:
+        data["benchmarkNote"] = dict(benchmark)
     targets = [(d["dimensionId"], f"{d['name']}: {d['ratingText']}") for d in dimensions]
     if recommendation:
         targets += [(package_point_id(f["packageCode"]), f"{f['name']} package, {f['fitText']} for our goal") for f in recommendation["fits"]]
@@ -637,21 +642,21 @@ def build_plan_declaration(
     pack: Mapping[str, Any],
     *,
     goal_lines: Sequence[str],
-    primary: Mapping[str, Any] | None,
     composition: Sequence[Mapping[str, Any]],
-    curve: Sequence[Mapping[str, Any]],
     recommendation: Mapping[str, Any] | None,
     needs_from_us: Sequence[str],
     language: str = "en",
+    benchmark: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The PLAN component, "Our 90 days": the goal in one line, three or four tracks, the range in words, what we need and the monthly
-    curve. It is labelled a proposal and nothing in it locks (R029). The tracks show stage names, never skill ids."""
+    """The PLAN component, "Our 90 days": the goal in one line, three or four tracks (Acting, Watching or Off from the counted units), what we
+    need and the package view in words. It is labelled a proposal and nothing in it locks (R029). The tracks show stage names, never skill ids.
+    There is no range, curve or likelihood here (D14): the judgement lives on each goal. A benchmarkNote (the one customer line and the dated
+    context items) is present only where a reason cites a contextual benchmark (R066)."""
     tracks_data = load_tracks()
     tracks = {t["trackRef"]: t for t in tracks_data["tracks"]}
     texts = tracks_data["texts"]
     ladder = load_ladder()
     proposal = text(texts["proposalLabel"], language)
-    shown = (primary or {}).get("shown") or {"range": None, "words": text(ladder["texts"]["rangeUnknown"], language), "likelihood": "NOT_SURE_YET"}
     items: list[dict[str, Any]] = []
     for entry in composition:
         track = tracks[entry["trackRef"]]
@@ -666,7 +671,6 @@ def build_plan_declaration(
                 "needs": [text(need, language) for need in track["needs"]] if entry["level"] != "OFF" else [],
             }
         )
-    basis = (primary or {}).get("basis", [])
     data = {
         "label": "PROPOSAL",
         "labelText": text(texts["proposalLabel"], language),
@@ -674,15 +678,12 @@ def build_plan_declaration(
         "goalLine": " and ".join(goal_lines[:2]) if goal_lines else text(texts["planGoalNone"], language),
         "horizon": {"days": int(pack["goals"]["horizonDays"]), "text": text(texts["horizon"], language, 40)},
         "tracks": items,
-        "range": shown["range"],
-        "rangeWords": shown["words"],
-        "likelihood": {"word": shown["likelihood"], "text": likelihood_text(shown["likelihood"], language)},
-        "basisWords": [text(ladder["texts"][f"basis.{klass}"], language) for klass in basis][:4],
         "calibrationText": text(ladder["texts"]["calibration"], language),
         "needsFromUs": [plain_text(need) for need in needs_from_us][:8],
-        "curve": list(curve),
         "recommendation": dict(recommendation) if recommendation else None,
     }
+    if benchmark:
+        data["benchmarkNote"] = dict(benchmark)
     return _declare(
         "PLAN",
         "DRAFT",
@@ -751,10 +752,9 @@ __all__ = [
     "build_preview_declaration",
     "build_profile_declaration",
     "build_recommendation",
+    "confidence_text",
+    "fit_text",
     "goal_target_text",
-    "guarded_range",
-    "likelihood_text",
     "package_point_id",
-    "range_words",
     "validate_goal_declaration",
 ]

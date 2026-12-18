@@ -19,6 +19,8 @@ from html.parser import HTMLParser
 from typing import Protocol
 from urllib.parse import urljoin, urlsplit
 
+from hostile_screen import screen_page
+
 MAX_REDIRECTS = 3
 MAX_BYTES = 2 * 1024 * 1024
 TOTAL_SECONDS = 10.0
@@ -37,6 +39,7 @@ REFUSALS = frozenset(
         "redirect_limit",
         "tls_failed",
         "target_invalid",
+        "hostile_page",
     }
 )
 _NUMERIC_HOST = re.compile(r"^(0x[0-9a-f]+|[0-9]+)(\.(0x[0-9a-f]+|[0-9]+))*$", re.IGNORECASE)
@@ -246,8 +249,10 @@ class SafeFetcher:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         max_bytes: int = MAX_BYTES,
+        hostile_screen: bool = False,
     ) -> None:
         self._resolver = resolver or SystemResolver()
+        self._hostile_screen = hostile_screen
         self._transport = transport or PinnedTransport()
         self._blocked = tuple(name.lower() for name in blocked_hosts)
         self._clock = clock
@@ -336,6 +341,9 @@ class SafeFetcher:
                 raise RefusedError("bad_type")
             elapsed = int((self._clock() - started) * 1000)
             text = response.body.decode("utf-8", "replace") if kind in ("text/html", "text/plain") else ""
+            # R019: a page written to steer an assistant is refused whole, so no fact of it reaches the platform.
+            if self._hostile_screen and text and screen_page(text):
+                raise RefusedError("hostile_page")
             return AuditFacts(facts_from_html(text, response.status, elapsed, len(response.body)))
         raise RefusedError("redirect_limit")
 

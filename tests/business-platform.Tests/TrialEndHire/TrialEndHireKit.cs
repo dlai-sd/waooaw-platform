@@ -79,7 +79,11 @@ internal sealed class FakeBilling : ITrialBillingReader
     public HireStartRecord? Start { get; set; }
     public long? RemainingPaise { get; set; }
     public IReadOnlyList<TrialCostRow>? Cost { get; set; } = [];
+    public IReadOnlyList<TrialHireMode>? Modes { get; set; } = [];
     public int CeilingCalls { get; private set; }
+
+    public Task<IReadOnlyList<TrialHireMode>?> GetHireModesAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
+        Task.FromResult(Modes);
 
     public Task<TrialBillingStatus?> GetStatusAsync(Guid customerId, Guid trialId, CancellationToken ct) =>
         Task.FromResult(Status);

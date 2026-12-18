@@ -199,7 +199,7 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
 
   const point = useCallback(
     (outputId: string, targetId: string, label: string) => {
-      const same = pointed?.outputId === outputId && pointed.targetId === targetId;
+      const same = pointed?.outputId === outputId && pointed.targetId === targetId && pointed.label === label;
       setPointTarget(same ? null : { outputId, targetId, label }, same ? 'cleared' : undefined);
     },
     [pointed]
@@ -424,11 +424,18 @@ export function NativeWorkspace({ relationshipId, initial, locale, hired = false
         {active === 'induct' ? induct() : active === 'goals' ? (
           <>
             <GoalsPanel
+              canPointPiece={!!puzzleDeclaration}
               confirmed={goalsConfirmed}
               copy={copy}
               data={goals}
               onPoint={(goalId, label) => goalsDeclaration && point(goalsDeclaration.outputId, goalId, label)}
+              onPointAt={(goalId, pieceId, label) =>
+                pieceId && puzzleDeclaration
+                  ? point(puzzleDeclaration.outputId, pieceId, label)
+                  : goalsDeclaration && point(goalsDeclaration.outputId, goalId, label)
+              }
               pointedId={pointedIn(goalsDeclaration)}
+              pointedLabel={pointed?.label ?? null}
             />
             {plan && planDeclaration ? (
               <PlanPanel

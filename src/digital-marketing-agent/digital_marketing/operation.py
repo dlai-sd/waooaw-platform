@@ -18,12 +18,14 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .employment import _load_json
-from .goal_calculator import CalculatorRequestInvalid
+from .goal_guard import JudgementInvalid
 from .goal_data import GoalDataInvalid
-from .goal_reader import GoalsInvalid, goals_requested
+from .goal_reader import GoalsInvalid, goals_requested, normalised_goal_state
 from .goal_turn import goal_flow
 from .owner_message import item, owner_message
-from .puzzle import PuzzleDeclarationInvalid
+from .picture import clean_refs, findings_are_confirmed, observations_from_facts, picture_view, planner_context_fields, planner_question
+from .planner_learning import clean_lessons, fold_ledger_lessons
+from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
 from .understanding import UnderstandingInvalid, confirmed_requirement_refs, run_payload_turn, understanding_requested
 
@@ -375,12 +377,32 @@ def _induction_summary_state(requirements: list[Any], unanswered: list[Any]) -> 
     return "PARTIAL" if mandatory_ok and not unanswered else "INCOMPLETE"
 
 
+def _with_ledger_lessons(payload: dict[str, Any]) -> dict[str, Any]:
+    """R049: the lessons the improvement ledger holds join the goal state's own, so the next draft is shaped by what the owner's edits taught.
+    Only on a goal turn that already carries a goal state or a tab; a ledger read never turns an induction turn into a goal turn."""
+    planner = payload.get("planner")
+    lessons = clean_lessons(planner.get("lessons")) if isinstance(planner, dict) and planner.get("enabled") is True else []
+    if not lessons:
+        return payload
+    state = normalised_goal_state(payload.get("goalState"))
+    state["learned"] = fold_ledger_lessons(state["learned"], lessons)
+    return {**payload, "goalState": state}
+
+
 def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
     """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns.
 
     WC220-R024, R026 to R030, R049: with a goal tab asked for (`tab` GOALS or OPERATIONS, or a stored `goalState`) the words belong to the
     goal reader instead, and the GOALS, PROFILE, PLAN and PREVIEW outputs of that tab are returned additively after the PUZZLE."""
     on_goal_tab = goals_requested(payload)
+    planner_on = isinstance(payload.get("planner"), dict) and payload["planner"].get("enabled") is True
+    if planner_on and not on_goal_tab and payload["planner"].get("observedFacts"):
+        # What the planner already read goes to the reader as observations, routed to a piece only where the domain pack says so.
+        read_pack = load_induction_pack(resolve_domain(payload)["domain"])
+        payload = {
+            **payload,
+            "observations": [*(payload.get("observations") or []), *observations_from_facts(read_pack, payload["planner"]["observedFacts"])],
+        }
     puzzle_payload = (
         {**{k: v for k, v in payload.items() if k not in ("readerResult", "readerFailure")}, "customerText": "", "pointedPieceId": None}
         if on_goal_tab
@@ -410,6 +432,16 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "skippable": question["skippable"],
             "text": f"I would like to know: {label}." if label else "Please say it again, or point at the piece.",
         }
+    # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
+    planner = payload.get("planner")
+    planner_view: dict[str, Any] | None = None
+    if not on_goal_tab and isinstance(planner, dict) and planner.get("enabled") is True:
+        declined = [ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64]
+        failed = [piece for piece in planner.get("observationFailed", []) if isinstance(piece, str)][:64]
+        planner_view = picture_view(
+            pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
+        )
+        next_question = planner_question(planner_view, question["pieceId"] if question else None, str(payload.get("language") or "en"))
     # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
     learning = list(outcome["learning"])
     if not on_goal_tab:
@@ -436,10 +468,22 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         "learning": learning,
         "sideEffects": [],
     }
+    if planner_view is not None:
+        # The planner's context for its next wake: the domain it ran on (the resolved pack, never a default), what it can still observe, what it may
+        # ask and which conditions hold. A reference is offered only where the platform registered one for the piece.
+        flavours = pack["induction"].get("momentFlavours", {})
+        result["plannerContext"] = {
+            "domain": str(pack.get("domain", "")),
+            "domainFlavours": {k: v for k, v in flavours.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(flavours, dict) else {},
+            "pictureState": planner_view["state"],
+            "toObserve": list(planner_view["toObserve"]),
+            "findingsConfirmed": findings_are_confirmed(pack, outcome["pieceStates"]),
+            **planner_context_fields(planner_view, pack, clean_refs(planner.get("refs"))),
+        }
     if on_goal_tab:
         try:
-            flow = goal_flow(payload, outcome["pieceStates"])
-        except (GoalDataInvalid, GoalsInvalid, CalculatorRequestInvalid, PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+            flow = goal_flow(_with_ledger_lessons(payload), outcome["pieceStates"])
+        except (GoalDataInvalid, GoalsInvalid, JudgementInvalid, PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
             raise SkillInputDenied("DMA_GOAL_INPUT_INVALID") from error
         result["outputs"] = [declaration, *flow["outputs"]]
         result["goalState"] = flow["goalState"]
@@ -449,10 +493,10 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         if flow["question"]:
             result["nextQuestion"] = {
                 "requirementRef": None,
-                "pieceId": None,
+                "pieceId": flow["question"].get("pieceId"),
                 "kind": flow["question"]["kind"],
                 "reasonKey": flow["question"]["key"],
-                "skippable": False,
+                "skippable": bool(flow["question"].get("skippable", False)),
                 "text": flow["question"]["text"],
             }
         elif flow["goalFlow"]["tab"] != "INDUCT":

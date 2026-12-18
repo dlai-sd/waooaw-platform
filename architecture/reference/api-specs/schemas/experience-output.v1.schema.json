@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://waooaw.example/schemas/experience-output.v1.schema.json",
   "title": "Experience Output v1 (PUZZLE, GOALS, PROFILE, PLAN and PREVIEW kinds)",
-  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.2 (OutputDeclaration) and ai-native-trial-induction-puzzle-and-conversation-build-pack.md sections 6.4 and 6.7 (WC220-R061, WC220-R024, WC220-R026 to R030). Constitutional basis: C-001, C-059, C-101. The closed OutputDeclaration an agent returns and the web draws. NOTE: this file carries the PUZZLE kind and the four kinds of story 4 (GOALS, PROFILE, PLAN, PREVIEW), each kindVersion 1; the other kinds of the catalogue (PICTURE, COMPARISON, PLAN_WITH_RANGE and the rest) are added to the componentKind enum and to the allOf below by their own stories. Every object is closed (additionalProperties false); every string is bounded plain text with no markup and no link syntax, so an action, a button, a script or markup is refused, never rendered. A bare host name in a piece value is plain text and is never drawn as a link. A likelihood is only ever one of five closed words: no number about how likely a goal is exists in any declaration. A goal is never locked in a trial (locked is the constant false), and a preview is never published and uses no package unit (both constants false).",
+  "description": "Implements: architecture/reference/components/ai-native-trial-workspace-and-output-renderer-build-pack.md section 6.2 (OutputDeclaration) and ai-native-trial-induction-puzzle-and-conversation-build-pack.md sections 6.4 and 6.7 (WC220-R061, WC220-R024, WC220-R026 to R030). Constitutional basis: C-001, C-059, C-101. The closed OutputDeclaration an agent returns and the web draws. NOTE: this file carries the PUZZLE kind and the four kinds of story 4 (GOALS, PROFILE, PLAN, PREVIEW), each kindVersion 1; the other kinds of the catalogue (PICTURE, COMPARISON, PLAN_WITH_RANGE and the rest) are added to the componentKind enum and to the allOf below by their own stories. Every object is closed (additionalProperties false); every string is bounded plain text with no markup and no link syntax, so an action, a button, a script or markup is refused, never rendered. A bare host name in a piece value is plain text and is never drawn as a link. A goal's fit is only ever one of five closed words (FAIRLY_SURE, POSSIBLE, A_STRETCH, NOT_REALISTIC_YET, NOT_ENOUGH_TO_SAY) with reasons tied to evidence, assumptions the owner can correct, what would change the fit and first steps (D14, Amendment A3): no number about how likely a goal is, and no range computed from numbers, exists in any declaration. A goal is never locked in a trial (locked is the constant false), and a preview is never published and uses no package unit (both constants false).",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "outputId", "componentId", "componentKind", "kindVersion", "state", "title", "data", "pointTargets", "fallback"],
@@ -76,7 +76,8 @@
     "NullPlain80": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Plain80"}]},
     "NullDate": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"}]},
     "NullInt": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 0, "maximum": 1000000000}]},
-    "Likelihood": {"enum": ["FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_SURE_YET"]},
+    "Likelihood": {"description": "How much of the profile was read (the confidence word of the business profile only; never a goal's fit).", "enum": ["FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_SURE_YET"]},
+    "Fit": {"description": "How realistic a goal looks from what can be seen today, in words (WC220-R026, D14).", "enum": ["FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET", "NOT_ENOUGH_TO_SAY"]},
     "Coverage": {"enum": ["ALL", "MOST", "SOME", "FEW"]},
     "RatingRange": {
       "type": "object",
@@ -88,23 +89,6 @@
         "scaleMax": {"const": 5},
         "words": {"$ref": "#/$defs/PlainText"}
       }
-    },
-    "StatedRange": {
-      "description": "A range with its horizon, never a single number. Null while the evidence is thin (not enough information yet).",
-      "oneOf": [
-        {"type": "null"},
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["low", "high", "unit", "horizonDays"],
-          "properties": {
-            "low": {"type": "integer", "minimum": 0, "maximum": 1000000000},
-            "high": {"type": "integer", "minimum": 0, "maximum": 1000000000},
-            "unit": {"enum": ["count", "money"]},
-            "horizonDays": {"type": "integer", "minimum": 1, "maximum": 365}
-          }
-        }
-      ]
     },
     "Recommendation": {
       "description": "The package fit in words only: no price, no capacity and no enquiry number (R064). Package names come from the pricing source.",
@@ -127,7 +111,7 @@
                 "properties": {
                   "packageCode": {"$ref": "#/$defs/Plain40"},
                   "name": {"$ref": "#/$defs/Plain40"},
-                  "fitWord": {"$ref": "#/$defs/Likelihood"},
+                  "fitWord": {"$ref": "#/$defs/Fit"},
                   "fitText": {"$ref": "#/$defs/PlainText"},
                   "coverageWord": {"$ref": "#/$defs/Coverage"},
                   "coverageText": {"$ref": "#/$defs/PlainText"},
@@ -146,7 +130,7 @@
     "GoalItem": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["goalId", "measureId", "text", "status", "statusText", "target", "byWhen", "whereNow", "howLikely", "range", "rangeWords", "needs", "evidence", "reframe", "oneQuestion", "locked"],
+      "required": ["goalId", "measureId", "text", "status", "statusText", "target", "byWhen", "whereNow", "fit", "fitWord", "basis", "reasons", "assumptions", "whatWouldChange", "firstSteps", "needs", "evidence", "reframe", "locked"],
       "properties": {
         "goalId": {"$ref": "#/$defs/PieceId"},
         "measureId": {"$ref": "#/$defs/PieceId"},
@@ -175,19 +159,33 @@
           "required": ["state", "text"],
           "properties": {"state": {"enum": ["OBSERVED", "OWNER_CONFIRMED", "UNKNOWN"]}, "text": {"$ref": "#/$defs/PlainText"}}
         },
-        "howLikely": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["word", "text", "basisText", "calibration"],
-          "properties": {
-            "word": {"$ref": "#/$defs/Likelihood"},
-            "text": {"$ref": "#/$defs/PlainText"},
-            "basisText": {"$ref": "#/$defs/PlainText"},
-            "calibration": {"const": "STILL_LEARNING"}
-          }
+        "fit": {"$ref": "#/$defs/Fit"},
+        "fitWord": {"$ref": "#/$defs/Plain80"},
+        "basis": {"const": "JUDGEMENT"},
+        "reasons": {
+          "description": "Each reason is tied to one piece of evidence the agent can name (what it saw, what the owner said, a counted unit of the package, or a dated context source).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {"type": "object", "additionalProperties": false, "required": ["text", "evidenceRef"], "properties": {"text": {"$ref": "#/$defs/PlainText"}, "evidenceRef": {"$ref": "#/$defs/Plain80"}}}
         },
-        "range": {"$ref": "#/$defs/StatedRange"},
-        "rangeWords": {"$ref": "#/$defs/PlainText"},
+        "assumptions": {
+          "description": "What the judgement leans on that the owner can correct by pointing at the assumption (its id is a point target).",
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "pieceId"], "properties": {"id": {"$ref": "#/$defs/PieceId"}, "text": {"$ref": "#/$defs/PlainText"}, "pieceId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PieceId"}]}}}
+        },
+        "whatWouldChange": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "object", "additionalProperties": false, "required": ["lever", "text"], "properties": {"lever": {"enum": ["PACKAGE_UNITS", "TIME", "CONNECTION", "FACT"]}, "text": {"$ref": "#/$defs/PlainText"}}}
+        },
+        "firstSteps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {"type": "object", "additionalProperties": false, "required": ["text"], "properties": {"text": {"$ref": "#/$defs/PlainText"}}}
+        },
         "needs": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/PlainText"}},
         "evidence": {
           "type": "object",
@@ -219,13 +217,42 @@
             }
           ]
         },
-        "oneQuestion": {
-          "oneOf": [
-            {"type": "null"},
-            {"type": "object", "additionalProperties": false, "required": ["key", "text"], "properties": {"key": {"$ref": "#/$defs/Code"}, "text": {"$ref": "#/$defs/PlainText"}}}
-          ]
+        "question": {
+          "description": "The one question that would narrow the judgement most; absent when none is needed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pieceId", "text", "reasonKey", "skippable"],
+          "properties": {"pieceId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PieceId"}]}, "text": {"$ref": "#/$defs/PlainText"}, "reasonKey": {"$ref": "#/$defs/Code"}, "skippable": {"type": "boolean"}}
         },
-        "locked": {"const": false}
+        "locked": {"const": false},
+        "benchmarkNote": {"$ref": "#/$defs/BenchmarkNote"}
+      }
+    },
+    "BenchmarkNote": {
+      "description": "Present only where a contextual benchmark is cited by a reason (R066): the one short customer line and the dated, sourced context items (source, url, retrievedOn, licence). A benchmark is context, never a prior or an input to any number.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "text", "context"],
+      "properties": {
+        "key": {"$ref": "#/$defs/Code"},
+        "text": {"$ref": "#/$defs/PlainText"},
+        "context": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["itemId", "text", "source", "url", "retrievedOn", "licence"],
+            "properties": {
+              "itemId": {"$ref": "#/$defs/PieceId"},
+              "text": {"$ref": "#/$defs/PlainText"},
+              "source": {"$ref": "#/$defs/PlainText"},
+              "url": {"type": "string", "pattern": "^https://[^\\s<>]{1,200}$"},
+              "retrievedOn": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+              "licence": {"$ref": "#/$defs/PlainText"}
+            }
+          }
+        }
       }
     },
     "GoalsData": {
@@ -369,13 +396,14 @@
           ]
         },
         "recommendation": {"$ref": "#/$defs/Recommendation"},
-        "calibrationText": {"$ref": "#/$defs/PlainText"}
+        "calibrationText": {"$ref": "#/$defs/PlainText"},
+        "benchmarkNote": {"$ref": "#/$defs/BenchmarkNote"}
       }
     },
     "PlanData": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "labelText", "locked", "goalLine", "horizon", "tracks", "range", "rangeWords", "likelihood", "basisWords", "calibrationText", "needsFromUs", "curve", "recommendation"],
+      "required": ["label", "labelText", "locked", "goalLine", "horizon", "tracks", "calibrationText", "needsFromUs", "recommendation"],
       "properties": {
         "label": {"const": "PROPOSAL"},
         "labelText": {"$ref": "#/$defs/PlainText"},
@@ -406,35 +434,10 @@
             }
           }
         },
-        "range": {"$ref": "#/$defs/StatedRange"},
-        "rangeWords": {"$ref": "#/$defs/PlainText"},
-        "likelihood": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["word", "text"],
-          "properties": {"word": {"$ref": "#/$defs/Likelihood"}, "text": {"$ref": "#/$defs/PlainText"}}
-        },
-        "basisWords": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/PlainText"}},
         "calibrationText": {"$ref": "#/$defs/PlainText"},
         "needsFromUs": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/PlainText"}},
-        "curve": {
-          "type": "array",
-          "maxItems": 12,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["monthIndex", "month", "low", "high", "seasonState", "seasonText"],
-            "properties": {
-              "monthIndex": {"type": "integer", "minimum": 1, "maximum": 12},
-              "month": {"$ref": "#/$defs/NullDate"},
-              "low": {"$ref": "#/$defs/NullInt"},
-              "high": {"$ref": "#/$defs/NullInt"},
-              "seasonState": {"enum": ["KNOWN", "UNKNOWN"]},
-              "seasonText": {"$ref": "#/$defs/PlainText"}
-            }
-          }
-        },
-        "recommendation": {"$ref": "#/$defs/Recommendation"}
+        "recommendation": {"$ref": "#/$defs/Recommendation"},
+        "benchmarkNote": {"$ref": "#/$defs/BenchmarkNote"}
       }
     },
     "PreviewData": {
@@ -492,6 +495,17 @@
       "required": ["phase", "categories", "pieces", "links", "progress", "recent"],
       "properties": {
         "phase": {"enum": ["COVER", "OPEN", "DONE"]},
+        "pack": {
+          "description": "Which domain pack drew this puzzle. isGeneral is true when the general local-business pack is used, with one plain line the web may say once (R010).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["packId", "isGeneral", "text"],
+          "properties": {
+            "packId": {"type": "string", "pattern": "^[a-z][a-z_]{2,39}$"},
+            "isGeneral": {"type": "boolean"},
+            "text": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/PlainText"}]}
+          }
+        },
         "cover": {
           "description": "Present only while phase is COVER: the box cover text and the example, from the agent's domain pack, in the customer's language.",
           "type": "object",

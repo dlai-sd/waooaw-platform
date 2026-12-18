@@ -1,4 +1,4 @@
-// Implements: architecture/reference/components/ai-native-trial-end-hire-and-handoff-build-pack.md §11 (WC220-R031 to WC220-R036, WC220-R048, WC220-R055, WC220-R057)
+// Implements: architecture/reference/components/ai-native-trial-end-hire-and-handoff-build-pack.md §6.10 (WC220-R065), §11 (WC220-R031 to WC220-R036, WC220-R048, WC220-R055, WC220-R057)
 // Constitutional basis: C-001, C-059, C-101
 
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -44,6 +44,7 @@ public static class TrialEndHireRegistration
         services.AddScoped<TrialRetentionService>();
         services.AddScoped<TrialHireLinkService>();
         services.AddScoped<HireStartService>();
+        services.AddScoped<HirePaidSignal>();
         services.AddScoped<HireGoalConfirmationService>();
         services.AddScoped<TrialAdmissionGate>();
         services.AddScoped<TrialQueueService>();

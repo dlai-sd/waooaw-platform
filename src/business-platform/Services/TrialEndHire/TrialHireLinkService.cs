@@ -313,7 +313,8 @@ public sealed record HireStartView(
     string? Source,
     bool? FromTrial,
     JsonElement? OfferDisclosure,
-    string? PlainMessage
+    string? PlainMessage,
+    string? ConfirmationMode = null
 );
 
 /// <summary>
@@ -354,9 +355,47 @@ public sealed class HireStartService(
             start.Source,
             start.TrialId is not null,
             start.OfferDisclosure,
-            start.Source == "PROVIDER"
-                ? null
-                : "We could not read the exact time your payment was confirmed, so this date is the time we recorded it."
+            start.Source switch
+            {
+                "PROVIDER" => null,
+                "SIMULATED" => "This hire was started with a practice payment in a test environment. No money was taken.",
+                _ => "We could not read the exact time your payment was confirmed, so this date is the time we recorded it.",
+            },
+            start.ConfirmationMode
         );
+    }
+}
+
+/// <summary>
+/// The funnel event <c>hire_paid</c> (WC220-R065), raised once when a hire's activation completes, for either confirmation mode. It is
+/// derived from billing's hire-start record, so it is raised only when billing recorded the hire start; it carries no payment reference,
+/// person or amount. A server-side event never breaks the activation that raised it.
+/// </summary>
+public sealed class HirePaidSignal(
+    ITrialBillingReader billing,
+    TrialFunnelService funnel,
+    IConfiguration configuration
+)
+{
+    public async Task<bool> TryEmitAsync(string paymentReference, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.FunnelKey))
+                return false;
+            var start = await billing.GetHireStartAsync(paymentReference, cancellationToken);
+            if (start is null)
+                return false;
+            return await funnel.RecordAsync(
+                "hire_paid",
+                null,
+                start.TrialId is null ? null : "TRIAL_ENDING",
+                cancellationToken
+            );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
+        }
     }
 }

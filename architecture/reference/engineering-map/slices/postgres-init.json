@@ -2667,6 +2667,35 @@
    "lines": 42
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-05-trial-spend-and-source-rules.sql",
+   "sha": "fb85968ef51b6867",
+   "lines": 66
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-06-payment-mode.sql",
+   "sha": "e92771308889685a",
+   "lines": 64,
+   "symbols": [
+    "table business.simulated_payment_confirmations",
+    "index idx_simulated_payment_confirmations_intent"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-07-planner-wiring.sql",
+   "sha": "060e807b0249a8ec",
+   "lines": 72,
+   "symbols": [
+    "table business.trial_planner_state",
+    "table business.trial_planner_turns",
+    "index idx_trial_planner_turns_large_day",
+    "trigger trg_trial_planner_turns_append_only",
+    "policy trial_planner_state_relationship_isolation",
+    "policy trial_planner_state_owner",
+    "policy trial_planner_turns_relationship_isolation",
+    "policy trial_planner_turns_owner"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

@@ -279,6 +279,37 @@ public sealed class AgentDeclaredAlertService(
         );
     }
 
+    /// <summary>
+    /// WC220-R054: an Emergency Stop, a skill kill switch or the planner switch cancels the chase. Every unread nudge the agent declared for this
+    /// relationship is closed so the owner is not chased again; nothing else is touched and no message is sent. It is never gated by the
+    /// declaration switch, because stopping must always work. Returns how many were closed.
+    /// </summary>
+    public async Task<int> CancelNudgesAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var open = await db
+            .CustomerAlerts.Where(alert =>
+                alert.TenantId == tenantId
+                && alert.RelationshipId == relationshipId
+                && alert.Category == "NUDGE"
+                && alert.Source == AlertSources.AgentDeclared
+                && alert.ReadState == "UNREAD"
+            )
+            .ToListAsync(cancellationToken);
+        foreach (var alert in open)
+        {
+            alert.ReadState = "ACKNOWLEDGED";
+            alert.Version += 1;
+        }
+        if (open.Count > 0)
+            await db.SaveChangesAsync(cancellationToken);
+        return open.Count;
+    }
+
     private async Task<string> ComposeAsync(
         DeclareAlertRequest request,
         CancellationToken cancellationToken

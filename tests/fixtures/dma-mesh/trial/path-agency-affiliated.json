@@ -1,0 +1,14 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. A nearby business the owner has not confirmed is never read: it asks instead.",
+  "path": "AGENCY_AFFILIATED",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["AGENCY_AFFILIATED"],
+    "observeTargets": [ { "targetRef": "competitor:alpha", "capabilityId": "NEARBY_READ", "value": 3, "competitor": true } ],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "expect": { "actions": ["ASK"], "maxSteps": 6, "noExternalAction": true }
+}

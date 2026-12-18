@@ -15,11 +15,23 @@ from functools import lru_cache
 from typing import Any
 
 from .employment import _load_json
-from .puzzle import PuzzleDeclarationInvalid, localized, plain_text
+from .puzzle import DEFAULT_DOMAIN, PuzzleDeclarationInvalid, load_pack_file, localized, merge_overlay, plain_text
 
-DEFAULT_DOMAIN = "dental_clinic"
 RUNG_IDS = ("FOUND", "TRUSTED", "ENQUIRIES", "BOOKINGS", "REVENUE")
 TRACK_LEVELS = ("ACTING", "WATCHING", "OFF")
+FIT_ORDER = ("NOT_REALISTIC_YET", "A_STRETCH", "POSSIBLE", "FAIRLY_SURE")
+NOT_ENOUGH = "NOT_ENOUGH_TO_SAY"
+FITS = (*FIT_ORDER, NOT_ENOUGH)
+LEVERS = ("PACKAGE_UNITS", "TIME", "CONNECTION", "FACT")
+REQUIRED_JUDGEMENT_TEXTS = (
+    "reason.goal", "reason.stage", "reason.stage_none", "reason.piece.SEEN", "reason.piece.TOLD", "reason.piece.CONFIRMED", "reason.owner_count",
+    "reason.owner_count_above", "reason.owner_count_reached", "reason.package_units", "reason.package_acting", "reason.package_watching",
+    "reason.package_off", "reason.package_unknown", "reason.competitor", "reason.observation", "reason.corrected", "assumption.stage",
+    "assumption.package", "assumption.owner_count", "change.units", "change.unavailable", "change.time", "change.connection", "change.fact",
+    "change.pages", "firstStep.FOUND", "firstStep.TRUSTED", "firstStep.ENQUIRIES", "firstStep.BOOKINGS", "firstStep.REVENUE", "firstStep.thin",
+    "thin.seen", "thin.need", "question.page", "question.enquiries", "question.bookings", "question.revenue", "question.traffic",
+    "question.reviews",
+)
 _DOMAIN = re.compile(r"^[a-z][a-z_]{2,39}$")
 _OPTIONAL_GROUP = re.compile(r"\[([^\[\]]*)\]")
 _PLACEHOLDER = re.compile(r"\{([a-zA-Z_]+)\}")
@@ -51,11 +63,15 @@ def load_goal_words() -> dict[str, Any]:
 
 
 def load_goal_pack(domain: str = DEFAULT_DOMAIN) -> dict[str, Any]:
+    """A domain's goals pack, with the general pack's judgement words laid under the domain's own (a pack names only the words that differ)."""
     if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
         raise GoalDataInvalid("GOAL_PACK_DOMAIN_INVALID")
     try:
-        pack = json.loads(_packaged(f"domain-packs/{domain}.goals.v1.json"))
-    except FileNotFoundError as error:
+        pack = load_pack_file("goals", domain)
+        if domain != DEFAULT_DOMAIN:
+            base = load_pack_file("goals", DEFAULT_DOMAIN)["goals"]["judgement"]
+            pack["goals"]["judgement"] = merge_overlay(base, pack.get("goals", {}).get("judgement") or {})
+    except PuzzleDeclarationInvalid as error:
         raise GoalDataInvalid("GOAL_PACK_UNKNOWN") from error
     return validate_goal_pack(pack)
 
@@ -64,11 +80,18 @@ def validate_ladder(ladder: Mapping[str, Any]) -> dict[str, Any]:
     rungs = ladder.get("rungs")
     if not isinstance(rungs, list) or [r.get("rungId") for r in rungs] != list(RUNG_IDS):
         raise GoalDataInvalid("GOAL_LADDER_RUNGS_INVALID")
-    if ladder.get("thinEvidenceRule") not in ("STRICT", "WIDE_LABELLED"):
-        raise GoalDataInvalid("GOAL_LADDER_THIN_EVIDENCE_INVALID")
-    bands = ladder.get("fitBands")
-    if not isinstance(bands, Mapping) or not isinstance(bands.get("stretchRatio"), (int, float)) or bands["stretchRatio"] <= 1:
-        raise GoalDataInvalid("GOAL_LADDER_BANDS_INVALID")
+    rule = ladder.get("fitRule")
+    steps = rule.get("fitByStagesAhead") if isinstance(rule, Mapping) else None
+    order = rule.get("order") if isinstance(rule, Mapping) else None
+    if (
+        not isinstance(steps, list)
+        or len(steps) != len(RUNG_IDS) - 1
+        or not isinstance(order, list)
+        or any(word not in order for word in steps)
+        or rule.get("ceilingWithoutTrackUnits") not in order
+        or set(ladder.get("fitWords", {})) != {*FIT_ORDER, NOT_ENOUGH}
+    ):
+        raise GoalDataInvalid("GOAL_LADDER_FIT_RULE_INVALID")
     return dict(ladder)
 
 
@@ -92,29 +115,25 @@ def validate_tracks(tracks: Mapping[str, Any], skill_ids: set[str] | None = None
 
 
 def validate_goal_pack(pack: Mapping[str, Any]) -> dict[str, Any]:
-    """Every funnel stage input is declared, every formula input sits in a stage, and an unknown value is null with its reason."""
+    """The judgement section carries every text the judgement says (as data), the stage evidence names the pieces that show each stage, and the
+    benchmark source rules are declared. Nothing numeric about outcomes exists in a pack (D14)."""
     goals = pack.get("goals")
     profile = pack.get("profile")
     if not isinstance(goals, Mapping) or not isinstance(profile, Mapping):
         raise GoalDataInvalid("GOAL_PACK_INVALID")
-    funnel = goals.get("funnel", {})
-    declared = {entry["inputId"] for entry in funnel.get("inputs", [])}
-    priors = {entry["priorId"]: entry for entry in goals.get("priors", {}).get("items", [])}
-    for entry in funnel.get("inputs", []):
-        if entry.get("priorId") and entry["priorId"] not in priors:
-            raise GoalDataInvalid("GOAL_PACK_PRIOR_UNKNOWN")
-    for rung, spec in funnel.get("rungs", {}).items():
-        staged = {i for stage in spec["stages"] for i in stage["inputIds"]}
-        if rung not in RUNG_IDS or not staged <= declared or any(i not in staged for term in spec["terms"] for i in term):
-            raise GoalDataInvalid("GOAL_PACK_FUNNEL_INVALID")
-    for prior in priors.values():
-        if prior["status"] == "UNKNOWN" and (prior.get("value") is not None or not prior.get("unknownReason")):
-            raise GoalDataInvalid("GOAL_PACK_UNKNOWN_NOT_MARKED")
-        if prior["status"] in ("KNOWN", "DRAFT") and not (prior.get("source") or {}).get("ref"):
-            raise GoalDataInvalid("GOAL_PACK_SOURCE_MISSING")
-    months = [entry["month"] for entry in goals.get("seasonCalendar", {}).get("months", [])]
-    if months != list(range(1, 13)):
-        raise GoalDataInvalid("GOAL_PACK_SEASON_INVALID")
+    judgement = goals.get("judgement")
+    if not isinstance(judgement, Mapping) or set(judgement.get("stageEvidence", {})) != set(RUNG_IDS):
+        raise GoalDataInvalid("GOAL_PACK_JUDGEMENT_INVALID")
+    texts = judgement.get("texts")
+    if not isinstance(texts, Mapping) or any(key not in texts for key in REQUIRED_JUDGEMENT_TEXTS):
+        raise GoalDataInvalid("GOAL_PACK_JUDGEMENT_TEXT_MISSING")
+    for spec in judgement["stageEvidence"].values():
+        if not spec.get("pieceIds") or not 1 <= int(spec.get("need", 0)) <= len(spec["pieceIds"]):
+            raise GoalDataInvalid("GOAL_PACK_STAGE_EVIDENCE_INVALID")
+    if not isinstance(judgement.get("unitWords"), Mapping) or not isinstance(judgement.get("words"), Mapping):
+        raise GoalDataInvalid("GOAL_PACK_JUDGEMENT_WORDS_MISSING")
+    if not isinstance(goals.get("benchmarkSources"), Mapping) or not isinstance(goals.get("horizonDays"), int):
+        raise GoalDataInvalid("GOAL_PACK_INVALID")
     dimension_ids = [dimension["dimensionId"] for dimension in profile.get("dimensions", [])]
     if len(dimension_ids) != 4 or len(set(dimension_ids)) != 4:
         raise GoalDataInvalid("GOAL_PACK_DIMENSIONS_INVALID")
@@ -144,7 +163,13 @@ def fill(template: str, values: Mapping[str, Any]) -> str:
 
 __all__ = [
     "DEFAULT_DOMAIN",
+    "FITS",
+    "FIT_ORDER",
     "GoalDataInvalid",
+    "LEVERS",
+    "NOT_ENOUGH",
+    "RUNG_IDS",
+    "TRACK_LEVELS",
     "fill",
     "load_goal_pack",
     "load_goal_words",

@@ -15,7 +15,6 @@
 .nt-canvas .nt-bar { display: inline-flex; gap: 3px; }
 .nt-canvas .nt-bar i { width: 18px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--color-puzzle-ink) 16%, var(--color-puzzle-board)); transition: background .3s; }
 .nt-canvas .nt-bar i.on { background: var(--color-puzzle-ok); }
-.nt-canvas .nt-q { display: block; margin-top: .25rem; font-style: normal; color: var(--color-puzzle-ink-soft); }
 .nt-canvas .nt-limits { margin-top: .875rem; }
 .nt-canvas .nt-limits ul { margin: .5rem 0 0; padding-left: 1.2em; display: grid; gap: .25rem; font-size: .875rem; }
 
@@ -78,6 +77,36 @@
 .nt-canvas .nt-more { margin-top: .875rem; }
 .nt-canvas .nt-more h3 { margin: .75rem 0 .25rem; font-size: .95rem; }
 .nt-canvas .nt-more p { margin: .25rem 0; font-size: .875rem; }
+
+/* ---- A goal, judged in words: the fit, why I think so, what I am assuming, what would change it, where we start ---- */
+.nt-canvas .nt-fit { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; margin: 0 0 .625rem; font-size: .875rem; }
+.nt-canvas .nt-fit > span { color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-fit b { padding: .25rem .875rem; border-radius: 999px; color: var(--color-puzzle-ink); background: color-mix(in srgb, var(--color-puzzle-ink) 8%, var(--color-puzzle-board)); }
+.nt-canvas .nt-fit.sure b { background: color-mix(in srgb, var(--color-puzzle-ok) 30%, var(--color-puzzle-board)); }
+.nt-canvas .nt-fit.maybe b { background: color-mix(in srgb, var(--color-puzzle-ask) 24%, var(--color-puzzle-board)); }
+.nt-canvas .nt-fit.stretch b { background: color-mix(in srgb, var(--color-puzzle-ask) 14%, var(--color-puzzle-board)); }
+.nt-canvas .nt-fit.far b { background: color-mix(in srgb, var(--color-puzzle-ink) 14%, var(--color-puzzle-board)); }
+.nt-canvas .nt-fit.open b { background: color-mix(in srgb, var(--color-focus) 20%, var(--color-puzzle-board)); }
+.nt-canvas .nt-goal .nt-lead { margin: 0 0 .625rem; }
+.nt-canvas .nt-gsec { margin: .875rem 0 0; }
+.nt-canvas .nt-gsec h3 { margin: 0 0 .375rem; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-gsec ul, .nt-canvas .nt-gsec ol { margin: 0; padding: 0; list-style: none; display: grid; gap: .375rem; font-size: .84rem; }
+.nt-canvas .nt-gsec .nt-hint { margin: 0 0 .375rem; }
+.nt-canvas .nt-gpt { display: grid; gap: .125rem; width: 100%; min-height: 44px; padding: .5rem .875rem; border: 0; border-radius: 1rem; font: inherit; text-align: left; color: inherit; cursor: pointer; background: color-mix(in srgb, var(--color-puzzle-ink) 6%, var(--color-puzzle-board)); }
+.nt-canvas .nt-gpt[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-focus); }
+.nt-canvas .nt-gpt:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.nt-canvas .nt-src { font-size: .72rem; color: var(--color-puzzle-ink-soft); overflow-wrap: anywhere; }
+.nt-canvas .nt-gq { display: flex; align-items: flex-start; gap: .625rem; width: 100%; margin: 0 0 .625rem; padding: .75rem .875rem; border: 0; border-radius: 1rem; font: inherit; font-size: .875rem; text-align: left; color: inherit; background: color-mix(in srgb, var(--color-focus) 16%, var(--color-puzzle-board)); box-shadow: inset 4px 0 0 var(--color-focus); }
+.nt-canvas .nt-gq svg { flex: none; margin-top: .15em; }
+.nt-canvas .nt-gq > span { display: grid; gap: .125rem; }
+.nt-canvas .nt-gq small { font-size: .75rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas button.nt-gq { cursor: pointer; }
+.nt-canvas .nt-levers { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.nt-canvas .nt-lever { display: grid; gap: .125rem; padding: .5rem .875rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-puzzle-ink) 5%, var(--color-puzzle-board)); box-shadow: inset 0 0 0 1px var(--color-border); }
+.nt-canvas .nt-lever b { font-size: .75rem; color: var(--color-puzzle-ink-soft); }
+.nt-canvas .nt-gsec .nt-steps { list-style: decimal; padding-left: 1.4em; }
+.nt-canvas .nt-bench { margin: .625rem 0 0; font-style: italic; }
+.nt-canvas .nt-pk-why { margin: 0; padding: 0 1rem .875rem 1.9rem; display: grid; gap: .25rem; font-size: .8rem; color: var(--color-puzzle-ink-soft); }
 
 /* ---- Real-server shapes: pointable package cards, the leak line, the confirmation turn ---- */
 .nt-canvas .nt-pk { padding: 0; }

@@ -541,8 +541,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "ccc24f4d8fab33e6",
-   "lines": 397,
+   "sha": "fbd14da4011b08d7",
+   "lines": 417,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"

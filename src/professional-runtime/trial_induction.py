@@ -246,6 +246,7 @@ class AdapterTrialInductionClient:
         preview_edit: dict[str, Any] | None = None,
         induction_approved: bool | None = None,
         as_of: str | None = None,
+        planner_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
@@ -267,6 +268,7 @@ class AdapterTrialInductionClient:
             ("previewEdit", preview_edit),
             ("approved", induction_approved),
             ("asOf", as_of),
+            ("planner", planner_context),
         ):
             if value is not None:
                 payload[name] = value

@@ -2,7 +2,7 @@
   "schema": "waooaw.domain-pack-goals/v1",
   "domain": "dental_clinic",
   "packVersion": "0.1.0-draft",
-  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.1 to 6.11 and ai-native-trial-domain-pack-and-economics-build-pack.md section 6 (WC220-R026, R027, R029, R030, R058, R047). Constitutional basis: C-001, C-059, C-101. The goals section of the dental_clinic pack as data: the funnel the goal calculator reads, the priors and season calendar (every value unknown until sourced, never guessed), the benchmark source rule, the four profile dimensions and the first-week preview themes. Shared code reads this file; no funnel stage, dimension, rating word or theme is written in code. Where a value is unknown, status is UNKNOWN, value is null and unknownReason says why (pack 7 section 6.1); an unknown never becomes a guess.",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.1 to 6.11 and ai-native-trial-domain-pack-and-economics-build-pack.md section 6 (WC220-R026, R027, R029, R030, R058, R047). Constitutional basis: C-001, C-059, C-101. The goals section of the dental_clinic pack as data: the trade's words for the goal judgement (laid over the general pack's judgement), the benchmark source rule, the four profile dimensions and the first-week preview themes. Shared code reads this file; no stage, dimension, rating word or theme is written in code. The goal judgement reads only evidence and counted units (D14, Amendment A3): no rate, prior or season factor exists here.",
   "approval": {
     "status": "NOT_APPROVED",
     "approvedBy": null,
@@ -20,95 +20,19 @@
   },
   "goals": {
     "horizonDays": 90,
-    "funnel": {
+    "judgement": {
       "status": "DRAFT",
-      "source": {"ref": "ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.1 (funnel with input ranges)", "date": "2026-12-18", "retrievedAt": "2026-12-18"},
-      "thinEvidenceRule": "STRICT",
-      "inputs": [
-        {"inputId": "enquiry_volume", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.enquiry_volume", "en": "About how many enquiries do we get in a month now?"}},
-        {"inputId": "booking_volume", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.booking_volume", "en": "About how many new patients do we book in a month now?"}},
-        {"inputId": "income_per_month", "ownerAnswerable": true, "pieceId": null, "priorId": null, "question": {"key": "ask.income_per_month", "en": "About how much do we earn in a month now?"}},
-        {"inputId": "visits_per_month", "ownerAnswerable": false, "pieceId": null, "priorId": null, "question": null},
-        {"inputId": "review_count", "ownerAnswerable": false, "pieceId": null, "priorId": null, "question": null},
-        {"inputId": "growth_factor", "ownerAnswerable": false, "pieceId": null, "priorId": "growth_over_horizon", "question": null},
-        {"inputId": "close_rate", "ownerAnswerable": true, "pieceId": null, "priorId": "enquiry_to_booking_rate", "question": {"key": "ask.close_rate", "en": "Out of 10 enquiries, about how many become a booking?"}},
-        {"inputId": "typical_fee", "ownerAnswerable": true, "pieceId": "fee", "priorId": "typical_ticket", "question": {"key": "ask.typical_fee", "en": "About how much does a first visit cost?"}}
-      ],
-      "rungs": {
-        "FOUND": {
-          "metricId": "website_visits_per_month", "unit": "count",
-          "terms": [["visits_per_month", "growth_factor"]],
-          "stages": [{"stageId": "BASELINE", "inputIds": ["visits_per_month"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
-          "criticalStages": ["BASELINE"],
-          "capacityModel": {"components": [{"componentId": "CONTENT_PLAN", "unitsForFull": null, "weight": 1}]}
-        },
-        "TRUSTED": {
-          "metricId": "reviews_total", "unit": "count",
-          "terms": [["review_count", "growth_factor"]],
-          "stages": [{"stageId": "BASELINE", "inputIds": ["review_count"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
-          "criticalStages": ["BASELINE"],
-          "capacityModel": {"components": [{"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1}]}
-        },
-        "ENQUIRIES": {
-          "metricId": "enquiries_per_month", "unit": "count",
-          "terms": [["enquiry_volume", "growth_factor"]],
-          "stages": [{"stageId": "BASELINE", "inputIds": ["enquiry_volume"]}, {"stageId": "GROWTH", "inputIds": ["growth_factor"]}],
-          "criticalStages": ["BASELINE"],
-          "capacityModel": {"components": [
-            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
-            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
-          ]}
-        },
-        "BOOKINGS": {
-          "metricId": "bookings_per_month", "unit": "count",
-          "terms": [["enquiry_volume", "growth_factor", "close_rate"]],
-          "stages": [
-            {"stageId": "BASELINE", "inputIds": ["enquiry_volume"]},
-            {"stageId": "GROWTH", "inputIds": ["growth_factor"]},
-            {"stageId": "CONVERSION", "inputIds": ["close_rate"]}
-          ],
-          "criticalStages": ["BASELINE"],
-          "capacityModel": {"components": [
-            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
-            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
-          ]}
-        },
-        "REVENUE": {
-          "metricId": "income_per_month", "unit": "money",
-          "terms": [["enquiry_volume", "growth_factor", "close_rate", "typical_fee"]],
-          "stages": [
-            {"stageId": "BASELINE", "inputIds": ["enquiry_volume"]},
-            {"stageId": "GROWTH", "inputIds": ["growth_factor"]},
-            {"stageId": "CONVERSION", "inputIds": ["close_rate"]},
-            {"stageId": "TICKET", "inputIds": ["typical_fee"]}
-          ],
-          "criticalStages": ["BASELINE"],
-          "capacityModel": {"components": [
-            {"componentId": "CONTENT_DRAFT", "unitsForFull": null, "weight": 1},
-            {"componentId": "SOCIAL_PUBLICATION", "unitsForFull": null, "weight": 1}
-          ]}
-        }
-      }
-    },
-    "priors": {
-      "items": [
-        {"priorId": "growth_over_horizon", "status": "UNKNOWN", "value": null, "unit": "multiplier", "unknownReason": "No sourced range for how far a clinic's own level can grow in 90 days", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}},
-        {"priorId": "enquiry_to_booking_rate", "status": "UNKNOWN", "value": null, "unit": "share", "unknownReason": "No sourced range", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}},
-        {"priorId": "typical_ticket", "status": "UNKNOWN", "value": null, "unit": "rupees", "unknownReason": "No sourced range", "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"}}
-      ]
-    },
-    "seasonCalendar": {
-      "status": "UNKNOWN",
-      "unknownReason": "No sourced month-by-month demand factors yet (pack 7)",
-      "source": {"ref": null, "date": null, "retrievedAt": "2026-12-18"},
-      "months": [
-        {"month": 1, "factor": null}, {"month": 2, "factor": null}, {"month": 3, "factor": null}, {"month": 4, "factor": null},
-        {"month": 5, "factor": null}, {"month": 6, "factor": null}, {"month": 7, "factor": null}, {"month": 8, "factor": null},
-        {"month": 9, "factor": null}, {"month": 10, "factor": null}, {"month": 11, "factor": null}, {"month": 12, "factor": null}
-      ],
+      "source": {"ref": "ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.1 (the goal judgement, D14); the general pack's judgement lies under these words", "date": "2026-12-18", "retrievedAt": "2026-12-18"},
+      "words": {
+        "customer": {"en": "patient"},
+        "customers": {"en": "patients"},
+        "business": {"en": "clinic"}
+      },
       "texts": {
-        "known": {"key": "season.known", "en": "Season is taken into account"},
-        "unknown": {"key": "season.unknown", "en": "Season is not known yet, so the months are drawn flat"}
+        "question.bookings": {"key": "ask.booking_volume", "en": "About how many new patients do we book in a month now?"},
+        "question.traffic": {"key": "ask.judgement.traffic", "en": "Where do most of our patients find us today?"},
+        "question.reviews": {"key": "ask.judgement.reviews", "en": "Where do our patients leave their reviews today?"},
+        "question.page": {"key": "ask.judgement.page", "en": "Is there a Google page, a website or a social page for our clinic that I can read? Pointing at one on our puzzle is enough."}
       }
     },
     "benchmarkSources": {
@@ -137,14 +61,14 @@
       "leakNone": {"key": "profile.leak_none", "en": "Not enough read yet to say where we leak"},
       "signalNotRead": {"key": "profile.signal_not_read", "en": "Not read yet"},
       "signalNeedsConnection": {"key": "profile.signal_needs_connection", "en": "Needs a read-only connection"},
-      "calibration": {"key": "profile.calibration", "en": "Ranges are estimates and still being calibrated. The goal is ours, and WAOOAW promises no number. Nothing is booked."},
+      "calibration": {"key": "profile.calibration", "en": "This is our judgement from what I can see today, in words. It is not a promise, and we can correct it together. Nothing is booked."},
       "recommendation.pick": {"key": "profile.rec.pick", "en": "Our pick"},
       "recommendation.disclaimer": {"key": "profile.rec.disclaimer", "en": "The goal is ours and WAOOAW promises no number. A package is chosen by us, in our own time."},
       "why.acting": {"key": "profile.rec.why_acting", "en": "I can act on: {tracks}"},
       "why.watching": {"key": "profile.rec.why_watching", "en": "I would only watch and advise on: {tracks}"},
       "why.off": {"key": "profile.rec.why_off", "en": "Left out for now: {tracks}"},
       "why.none": {"key": "profile.rec.why_none", "en": "I cannot see the packages right now, so I make no suggestion"},
-      "tooSmall": {"key": "profile.rec.too_small", "en": "Our goal needs more than any package gives today. I will say this once, and suggest reaching it in stages."}
+      "tooSmall": {"key": "profile.rec.too_small", "en": "No package gives me what I need to act on our goal today. I will say this once, and suggest reaching it in stages."}
     },
     "dimensions": [
       {

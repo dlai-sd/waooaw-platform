@@ -66,9 +66,11 @@ def test_register_the_vocabulary_linter_is_registered_beside_the_voice_linter_it
     assert "POLICY.VoiceConductLinter" in listed
 
 
-def test_register_the_planned_goal_calculator_states_why_nothing_fits(register: dict[str, Any]) -> None:
-    goal = register_mod.entries(register)["TOOL.goal.calculate"]
+def test_register_the_goal_judgement_states_why_nothing_fits_and_no_goal_calculator_tool_exists(register: dict[str, Any]) -> None:
+    listed = register_mod.entries(register)
+    goal = listed["COMPONENT.dma.GoalJudgement"]
     assert goal["status"] == "PLANNED" and goal["whyNothingFits"]
+    assert "TOOL.goal.calculate" not in listed
 
 
 def test_register_stale_fixture_a_skill_a_tool_and_a_policy_missing_from_the_register_are_reported(tmp_path: Path) -> None:

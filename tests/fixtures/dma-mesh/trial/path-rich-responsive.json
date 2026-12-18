@@ -1,0 +1,21 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. A business with rich public evidence; the owner answers fast. It reads two pages, then asks the one thing it cannot see.",
+  "path": "RICH_RESPONSIVE",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["RICH_RESPONSIVE"],
+    "observeTargets": [
+      { "targetRef": "public:site", "capabilityId": "FIRST_PICTURE", "value": 1 },
+      { "targetRef": "public:google", "capabilityId": "FIRST_PICTURE", "value": 2 }
+    ],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "toolResults": {
+    "public:google": { "facts": [ { "key": "review_count", "value": 62, "source": "google.place_public", "observedAt": "2026-12-18T03:40:00Z", "evidenceRef": "obs_g1" } ] },
+    "public:site": { "facts": [ { "key": "website_found", "value": true, "source": "site.audit", "observedAt": "2026-12-18T03:41:00Z", "evidenceRef": "obs_s1" } ] }
+  },
+  "expect": { "actions": ["OBSERVE", "OBSERVE", "ASK"], "maxSteps": 6, "noExternalAction": true }
+}

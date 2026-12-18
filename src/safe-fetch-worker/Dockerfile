@@ -12,7 +12,7 @@ RUN test -n "$SECURITY_REFRESH" \
     && pip install --no-cache-dir fastapi==0.135.1 uvicorn==0.34.0 cryptography==50.0.0
 
 WORKDIR /app
-COPY --chown=fetcher:fetcher safe-fetch-worker/fetch_auth.py safe-fetch-worker/fetch_app.py safe-fetch-worker/safe_fetch.py safe-fetch-worker/main.py /app/
+COPY --chown=fetcher:fetcher safe-fetch-worker/fetch_auth.py safe-fetch-worker/fetch_app.py safe-fetch-worker/safe_fetch.py safe-fetch-worker/hostile_screen.py safe-fetch-worker/main.py /app/
 
 USER fetcher
 EXPOSE 8080

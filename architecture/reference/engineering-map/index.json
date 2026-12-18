@@ -2,8 +2,8 @@
  "schema": "waooaw.engineering-map/v1",
  "slices": {
   "professional-runtime": {
-   "files": 153,
-   "digest": "3bf0bd30467aa93c",
+   "files": 170,
+   "digest": "d68ac393eae06221",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/professional-runtime",
    "code": [
     "src/professional-runtime"
@@ -13,8 +13,8 @@
    ]
   },
   "digital-marketing-agent": {
-   "files": 462,
-   "digest": "dabc1d9519a095a7",
+   "files": 491,
+   "digest": "73e828d8d9338990",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest src/digital-marketing-agent/tests",
    "code": [
     "src/digital-marketing-agent",
@@ -36,8 +36,8 @@
    ]
   },
   "billing-engine": {
-   "files": 202,
-   "digest": "9f073d64060d4256",
+   "files": 207,
+   "digest": "d6e577ab85385b99",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/billing-engine",
    "code": [
     "src/billing-engine"
@@ -58,8 +58,8 @@
    ]
   },
   "safe-fetch-worker": {
-   "files": 5,
-   "digest": "d9317a866cce7a3c",
+   "files": 7,
+   "digest": "9b481814ca492323",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/safe-fetch-worker",
    "code": [
     "src/safe-fetch-worker"
@@ -69,8 +69,8 @@
    ]
   },
   "business-platform": {
-   "files": 953,
-   "digest": "01ac87db4b952b5f",
+   "files": 963,
+   "digest": "4d733223ca3a5638",
    "run": "docker compose --profile test-dotnet run --rm test-runner-dotnet dotnet test tests/business-platform.Tests --filter <name>",
    "code": [
     "src/business-platform"
@@ -91,8 +91,8 @@
    ]
   },
   "postgres-init": {
-   "files": 195,
-   "digest": "1c01daf55e2cff2d",
+   "files": 198,
+   "digest": "1aec12b17e5215ba",
    "run": "docker compose --profile test-python run --rm test-runner-python pytest tests/pipeline/test_wc124_init_chain_lint.py",
    "code": [
     "infrastructure/postgres/init"
@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 37,
-   "digest": "d4faef456449f28d",
+   "digest": "506bf9d57bda1d80",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

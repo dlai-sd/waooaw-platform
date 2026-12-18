@@ -12,18 +12,33 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const num = (value: unknown, fallback = 0): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
 
+// A goal is judged by reasoning over what can be seen today and explained in words (D14): no range, no likelihood figure, no
+// slider. The fit is one of five closed words, drawn in the owner's language, and a figure in a fit field is dropped (R024).
+const GOAL_FITS = ['FAIRLY_SURE', 'POSSIBLE', 'A_STRETCH', 'NOT_REALISTIC_YET', 'NOT_ENOUGH_TO_SAY'] as const;
+export type GoalFit = (typeof GOAL_FITS)[number];
+const LEVERS = ['PACKAGE_UNITS', 'TIME', 'CONNECTION', 'FACT'] as const;
+export type GoalLever = (typeof LEVERS)[number];
+
+export type GoalReason = { text: string; evidenceRef: string };
+export type GoalAssumption = { id: string; text: string; pieceId: string | null };
+export type GoalChange = { lever: GoalLever | ''; text: string };
+export type GoalQuestion = { pieceId: string | null; text: string; skippable: boolean };
 export type GoalCard = {
   goalId: string;
   text: string;
   by: string;
   now: string;
-  likelihood: string;
-  // What the likelihood rests on, in words ("still learning, from what I can see outside").
-  basis: string;
-  // Where it could land, in words, and the one question when there is not enough to say (R026).
-  rangeWords: string;
+  fit: GoalFit | '';
+  // The fit in the declaration's own words, when it carries none with a digit.
+  fitWord: string;
+  // True when there is not enough to give a fit yet: the card then says what I can see, what I need, the question and a first step.
   thin: boolean;
-  question: string;
+  reasons: GoalReason[];
+  assumptions: GoalAssumption[];
+  changes: GoalChange[];
+  steps: string[];
+  question: GoalQuestion | null;
+  benchmarkNote: string;
   needs: string[];
   quote: string;
   reframe: string;
@@ -37,6 +52,12 @@ export type GoalsData = {
   emptyHint: string;
   confirmationText: string;
   nextQuestion: string;
+  benchmarkNote: string;
+};
+
+const closed = <T extends string>(allowed: readonly T[], value: unknown): T | '' => {
+  const key = text(value).trim().toUpperCase().replace(/[\s-]+/g, '_');
+  return allowed.find((item) => item === key) ?? '';
 };
 
 export function readGoals(declaration: OutputDeclaration | undefined): GoalsData | null {
@@ -44,22 +65,46 @@ export function readGoals(declaration: OutputDeclaration | undefined): GoalsData
   const data = declaration.data;
   const goals = list(data.goals).flatMap((raw): GoalCard[] => {
     if (!isRecord(raw) || typeof raw.goalId !== 'string') return [];
-    const howLikely = isRecord(raw.howLikely) ? raw.howLikely : {};
     const target = isRecord(raw.target) ? raw.target : {};
     const status = text(raw.status ?? raw.state).toUpperCase();
-    // `range: null` is the closed way to say "not enough information yet" (pack 9 section 6.7).
-    const thin = ('range' in raw && raw.range === null) || raw.status === 'NOT_ENOUGH_INFORMATION';
+    const fit = closed(GOAL_FITS, raw.fit);
+    const fitWord = wordOnly(text(raw.fitWord));
+    const reasons = list(raw.reasons).flatMap((item): GoalReason[] =>
+      isRecord(item) && text(item.text) && text(item.evidenceRef) ? [{ text: text(item.text), evidenceRef: text(item.evidenceRef) }] : []
+    );
+    const assumptions = list(raw.assumptions).flatMap((item): GoalAssumption[] =>
+      isRecord(item) && text(item.id) && text(item.text)
+        ? [{ id: text(item.id), text: text(item.text), pieceId: text(item.pieceId) || null }]
+        : []
+    );
+    const changes = list(raw.whatWouldChange).flatMap((item): GoalChange[] =>
+      isRecord(item) && text(item.text) ? [{ lever: closed(LEVERS, item.lever), text: text(item.text) }] : []
+    );
+    const steps = list(raw.firstSteps).flatMap((item): string[] => (words(item) ? [words(item)] : []));
+    const asked = isRecord(raw.question) ? raw.question : null;
+    const earlier = asked ? '' : words(raw.oneQuestion ?? raw.question ?? raw.narrowingQuestion);
+    const question: GoalQuestion | null = asked
+      ? text(asked.text)
+        ? { pieceId: text(asked.pieceId) || null, text: text(asked.text), skippable: asked.skippable === true }
+        : null
+      : earlier
+        ? { pieceId: null, text: earlier, skippable: false }
+        : null;
     return [
       {
         goalId: raw.goalId,
         text: text(raw.text ?? target.text, raw.goalId),
         by: words(raw.byWhen ?? raw.by),
         now: words(raw.whereNow ?? raw.now),
-        likelihood: wordOnly(text(howLikely.word ?? raw.likelihood ?? raw.likelihoodWord)),
-        basis: text(howLikely.basisText ?? raw.basis),
-        rangeWords: thin ? '' : text(raw.rangeWords),
-        thin,
-        question: words(raw.oneQuestion ?? raw.question ?? raw.narrowingQuestion),
+        fit,
+        fitWord,
+        thin: fit === 'NOT_ENOUGH_TO_SAY',
+        reasons,
+        assumptions,
+        changes,
+        steps,
+        question,
+        benchmarkNote: words(raw.benchmarkNote),
         needs: Array.isArray(raw.needs) ? strings(raw.needs) : typeof raw.needs === 'string' && raw.needs ? [raw.needs] : [],
         quote: isRecord(raw.evidence) ? text(raw.evidence.quote) : '',
         reframe: words(raw.reframe),
@@ -76,6 +121,7 @@ export function readGoals(declaration: OutputDeclaration | undefined): GoalsData
     emptyHint: text(empty.hint),
     confirmationText: isRecord(data.confirmation) ? text(data.confirmation.text) : '',
     nextQuestion: words(data.nextQuestion),
+    benchmarkNote: words(data.benchmarkNote),
   };
 }
 
@@ -119,6 +165,7 @@ export type ProfileData = {
   leakText: string;
   recommendation: Recommendation | null;
   calibrationText: string;
+  benchmarkNote: string;
   // The two meters, in words, when the declaration carries them (R024).
   meters: { knowing: { raw: string; word: string } | null; likely: string };
   // What I cannot see yet, in plain words, and the one question that would help most (R064).
@@ -207,6 +254,7 @@ export function readProfile(declaration: OutputDeclaration | undefined): Profile
     leakText: isRecord(data.leak) ? text(data.leak.text) : '',
     recommendation,
     calibrationText: text(data.calibrationText),
+    benchmarkNote: words(data.benchmarkNote) || recommendation?.benchmarkNote || '',
     meters: {
       knowing: knowingRaw ? { raw: knowingRaw, word: isRecord(knowing) ? text(knowing.word) : '' } : null,
       likely: wordOnly(text(likelyValue)),

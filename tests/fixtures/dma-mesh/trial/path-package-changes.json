@@ -1,0 +1,14 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The model proposes a goal range before the picture is ready; the gate refuses it, the repair gives nothing, and the code asks the open question instead.",
+  "path": "PACKAGE_CHANGES",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["PACKAGE_CHANGES"],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "modelProposals": [ { "step": 0, "action": "PROPOSE", "capabilityId": "GOAL_RANGE" } ],
+  "expect": { "actions": ["ASK"], "maxSteps": 6, "refusals": ["REQUIRES_UNMET"], "noExternalAction": true }
+}

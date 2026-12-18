@@ -15,7 +15,8 @@ from typing import Any
 
 from .employment import _load_json
 
-DEFAULT_DOMAIN = "dental_clinic"
+GENERAL_DOMAIN = "general_local_business"
+DEFAULT_DOMAIN = GENERAL_DOMAIN
 PHASES = ("COVER", "OPEN", "DONE")
 PIECE_STATES = ("WAIT", "TOLD", "SEEN", "CHECK", "ASKING", "MISSING", "CONFIRMED")
 BASES = ("STATED", "INFERRED", "OBSERVED")
@@ -63,20 +64,96 @@ def plain_text(value: Any, maximum: int = SHORT_TEXT) -> str:
     return text if len(text) <= maximum else text[: maximum - 1].rstrip() + "…"
 
 
-@lru_cache(maxsize=8)
-def _packaged_pack(domain: str) -> str:
-    return json.dumps(_load_json(f"domain-packs/{domain}.induction.v1.json"))
+_ID_KEYS = ("pieceId", "categoryId")
+_MAXIMUM_EXTENDS_DEPTH = 2
+PACK_KINDS = ("induction", "goals", "benchmarks")
+COMPLETE_PACK_KINDS = ("induction", "goals")
+_PROFILE_DOMAIN_KEYS = (("profile", "businessDomain"), ("businessProfile", "domain"), ("relationship", "domain"))
+
+
+def _list_key(*lists: Sequence[Any]) -> str | None:
+    """The id key a list of objects merges by, when every object in both lists has one and no id repeats."""
+    for key in _ID_KEYS:
+        if all(isinstance(item, Mapping) and isinstance(item.get(key), str) for items in lists for item in items) and all(
+            len({item[key] for item in items}) == len(items) for items in lists
+        ):
+            return key
+    return None
+
+
+def merge_overlay(base: Any, overlay: Any) -> Any:
+    """A pack that extends another is the base with its own words laid over it: objects merge key by key, lists of pieces or categories
+    merge by id (a new id is added), and anything else is replaced. The base and the overlay are never changed."""
+    if isinstance(base, Mapping) and isinstance(overlay, Mapping):
+        merged = {key: json.loads(json.dumps(value)) for key, value in base.items()}
+        for key, value in overlay.items():
+            merged[key] = merge_overlay(base[key], value) if key in base else json.loads(json.dumps(value))
+        return merged
+    if isinstance(base, list) and isinstance(overlay, list) and base and overlay:
+        key = _list_key(base, overlay)
+        if key:
+            by_id = {item[key]: item for item in overlay}
+            known = {item[key] for item in base}
+            return [merge_overlay(item, by_id[item[key]]) if item[key] in by_id else json.loads(json.dumps(item)) for item in base] + [
+                json.loads(json.dumps(item)) for item in overlay if item[key] not in known
+            ]
+    return json.loads(json.dumps(overlay))
+
+
+@lru_cache(maxsize=32)
+def _pack_text(kind: str, domain: str, depth: int = 0) -> str:
+    document = _load_json(f"domain-packs/{domain}.{kind}.v1.json")
+    parent = document.get("extends") if kind != "benchmarks" else None  # benchmark layers are read layer by layer, never merged here
+    if parent is not None:
+        if depth >= _MAXIMUM_EXTENDS_DEPTH or not isinstance(parent, str) or not _DOMAIN.fullmatch(parent):
+            raise PuzzleDeclarationInvalid("PUZZLE_PACK_EXTENDS_INVALID")
+        document = merge_overlay(json.loads(_pack_text(kind, parent, depth + 1)), {key: value for key, value in document.items() if key != "extends"})
+        document["extends"] = parent
+    return json.dumps(document)
+
+
+def load_pack_file(kind: str, domain: str) -> dict[str, Any]:
+    """One section file of a domain pack (induction, goals or one benchmark layer), with the pack it extends laid under it (not for a
+    benchmark layer, which is read as its own layer); a fresh copy each call."""
+    if kind not in PACK_KINDS or not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
+        raise PuzzleDeclarationInvalid("PUZZLE_PACK_DOMAIN_INVALID")
+    try:
+        return json.loads(_pack_text(kind, domain))
+    except FileNotFoundError as error:
+        raise PuzzleDeclarationInvalid("PUZZLE_PACK_UNKNOWN") from error
+
+
+def _domain_key(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    key = re.sub(r"[\s\-]+", "_", value.strip().lower())
+    return key if _DOMAIN.fullmatch(key) else None
+
+
+def resolve_domain(payload: Mapping[str, Any] | None) -> dict[str, str]:
+    """Which pack a turn runs on: the payload's `domain`, then the business profile's domain when the payload carries one, then the general
+    pack. A domain with no complete pack falls to the general pack and is never mapped to another business (R010: the general look is said)."""
+    payload = payload if isinstance(payload, Mapping) else {}
+    candidates: list[tuple[str, Any]] = [("PAYLOAD", payload.get("domain"))]
+    for outer, inner in _PROFILE_DOMAIN_KEYS:
+        section = payload.get(outer)
+        candidates.append(("PROFILE", section.get(inner) if isinstance(section, Mapping) else None))
+    for source, candidate in candidates:
+        key = _domain_key(candidate)
+        if key is None:
+            continue
+        try:
+            for kind in COMPLETE_PACK_KINDS:
+                _pack_text(kind, key)
+        except (FileNotFoundError, PuzzleDeclarationInvalid):
+            continue
+        return {"domain": key, "source": source}
+    return {"domain": GENERAL_DOMAIN, "source": "GENERAL_FALLBACK"}
 
 
 def load_induction_pack(domain: str = DEFAULT_DOMAIN) -> dict[str, Any]:
     """The induction pack of one domain, checked once (a fresh copy each call)."""
-    if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
-        raise PuzzleDeclarationInvalid("PUZZLE_PACK_DOMAIN_INVALID")
-    try:
-        pack = json.loads(_packaged_pack(domain))
-    except FileNotFoundError as error:
-        raise PuzzleDeclarationInvalid("PUZZLE_PACK_UNKNOWN") from error
-    return validate_pack(pack)
+    return validate_pack(load_pack_file("induction", domain))
 
 
 def validate_pack(pack: Mapping[str, Any]) -> dict[str, Any]:
@@ -237,6 +314,13 @@ def build_puzzle_declaration(
         ],
         "progress": progress,
         "recent": recent_ids,
+        "pack": {
+            "packId": str(pack.get("domain", GENERAL_DOMAIN)),
+            "isGeneral": pack.get("domain", GENERAL_DOMAIN) == GENERAL_DOMAIN,
+            "text": plain_text(localized(induction["generalLook"], language))
+            if pack.get("domain", GENERAL_DOMAIN) == GENERAL_DOMAIN and induction.get("generalLook")
+            else None,
+        },
     }
     if phase == "COVER":
         cover = induction["cover"]
@@ -336,7 +420,12 @@ def validate_puzzle_declaration(declaration: Any) -> dict[str, Any]:
     if not isinstance(title["key"], str) or not _CODE.fullmatch(title["key"]):
         raise PuzzleDeclarationInvalid("PUZZLE_DECLARATION_TITLE_KEY_INVALID")
     _text(title["text"], "TITLE")
-    data = _shape(top["data"], "DATA", ("phase", "categories", "pieces", "links", "progress", "recent"), ("cover",))
+    data = _shape(top["data"], "DATA", ("phase", "categories", "pieces", "links", "progress", "recent"), ("cover", "pack"))
+    if "pack" in data:
+        label = _shape(data["pack"], "PACK", ("packId", "isGeneral", "text"))
+        if not isinstance(label["packId"], str) or not _DOMAIN.fullmatch(label["packId"]) or not isinstance(label["isGeneral"], bool):
+            raise PuzzleDeclarationInvalid("PUZZLE_DECLARATION_PACK_INVALID")
+        _text(label["text"], "PACK", nullable=True)
     if data["phase"] not in PHASES or ("cover" in data and data["phase"] != "COVER"):
         raise PuzzleDeclarationInvalid("PUZZLE_DECLARATION_PHASE_INVALID")
     if "cover" in data:

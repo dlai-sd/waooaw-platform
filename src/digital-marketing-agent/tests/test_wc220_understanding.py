@@ -41,7 +41,7 @@ from digital_marketing.understanding import (
 
 ROOT = Path(__file__).resolve().parents[3]
 SCHEMA = json.loads((ROOT / "architecture/reference/api-specs/schemas/experience-output.v1.schema.json").read_text(encoding="utf-8"))
-PACK = load_induction_pack()
+PACK = load_induction_pack("dental_clinic")
 PIECES = {piece["pieceId"]: piece for piece in PACK["induction"]["pieces"]}
 INITIAL = initial_piece_states(PACK)
 FEE_EN = "We charge about 800 rupees for a first visit"
@@ -397,6 +397,7 @@ def test_the_result_validator_keeps_the_fields_closed() -> None:
 # T9-08
 TRIAL_TURN = {
     "operation": "INDUCTION_TURN",
+    "domain": "dental_clinic",
     "engagementMode": "TRIAL",
     "answeredTurns": 3,
     "customerText": "Mostly families and working adults",

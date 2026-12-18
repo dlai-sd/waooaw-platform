@@ -1063,6 +1063,10 @@ Waooaw.BusinessPlatform.Services.TrialEndHire.TrialEndHireRegistration.AddTrialE
     builder.Services,
     builder.Configuration
 );
+Waooaw.BusinessPlatform.Services.TrialPlanner.TrialPlannerRegistration.AddTrialPlanner(
+    builder.Services,
+    builder.Configuration
+);
 Waooaw.BusinessPlatform.Services.Alerts.Wc213CRegistration.AddWc213C(
     builder.Services,
     builder.Configuration

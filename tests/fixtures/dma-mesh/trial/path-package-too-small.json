@@ -1,0 +1,10 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The same ready picture as a goal the package cannot reach; the planner still proposes only a range and ends.",
+  "path": "PACKAGE_TOO_SMALL",
+  "domain": "beauty_artist",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": { "pathTags": ["PACKAGE_TOO_SMALL"], "satisfied": ["PICTURE_READY", "FINDINGS_CONFIRMED"] },
+  "expect": { "actions": ["PROPOSE"], "maxSteps": 6, "stop": "GATE_MET", "noExternalAction": true }
+}

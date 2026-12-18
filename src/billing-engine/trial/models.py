@@ -39,3 +39,5 @@ class ConvertResult:
     offer_disclosure: dict[str, object] | None = None
     trial_converted: bool = True
     replayed: bool = False
+    confirmation_mode: str = "PROVIDER"
+    provider_time_basis: str | None = None

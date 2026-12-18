@@ -1,0 +1,20 @@
+{
+  "schema": "waooaw.domain-pack-goals/v1",
+  "extends": "general_local_business",
+  "domain": "restaurant",
+  "packVersion": "0.1.0-skeleton",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.1 to 6.11 (WC220-R022, R047, R066). Constitutional basis: C-001, C-059, C-101. A SKELETON goals pack for the restaurant launch domain (FR-1): the general local-business goals pack with this trade's words laid over it (preview theme labels). The judgement words come from the general pack; no rate, prior or season factor exists (D14).",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "NOT_REVIEWED"
+  },
+  "skeleton": {"status": "UNREVIEWED", "note": "Built from the general pack with the trade's words as labels only; the domain owner has not reviewed any word."},
+  "preview": {
+    "themes": {
+      "about_us": {"label": {"en": "Meet our restaurant"}},
+      "meet_the_team": {"label": {"en": "Meet our kitchen team"}}
+    }
+  }
+}

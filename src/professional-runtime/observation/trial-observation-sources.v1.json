@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md section 6.6 (WC220-R019, R053). The sources a trial may read and under what policy, as data for the generic observation registry. Only the owner's own public site through the fetch worker is listed: every other source in the closed list stays refused until its row, its Business Platform route and its Founder authorisation exist. Constitutional basis: C-041, C-062, C-063, C-101.",
+  "maxReadsPerDay": 6,
+  "sources": {
+    "site.audit": {
+      "access": "public_pages",
+      "threadUnit": "observation.read.site_audit",
+      "cacheTtlHours": 24,
+      "retentionDays": null,
+      "termsChecked": false,
+      "targetClasses": ["OWN_PRESENCE"]
+    }
+  }
+}

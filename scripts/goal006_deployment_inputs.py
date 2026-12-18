@@ -187,6 +187,9 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "employment_protocol_enabled": bool,
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
+    # WC-220 (R065): who confirms the payment that starts a hire. PROVIDER by default; SIMULATED runs the workflow with no money moving and
+    # exists only for Demo and UAT (Production rejects the key before Terraform).
+    "payment_confirmation_mode": ("PROVIDER", "SIMULATED"),
     **DMA_FEATURE_SETTING_TYPES,
     # WC-213 (GVM-R001): the Meta Graph API version, a well-formed version only; required per environment, no default.
     "graph_api_version": PatternString(r"v[0-9]{1,2}\.[0-9]{1,2}"),
@@ -207,11 +210,16 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "publication_asset_store_url": PatternString(r"https://[A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}"),
     "publication_capability_rules_file": PatternString(r"[A-Za-z0-9._/-]{1,200}"),
     "booking_payment_link_scope": PatternString(r"[A-Za-z0-9_.:/-]{1,128}"),
+    # WC-220 (R056): the trial planner, its 200-rupee spend and its public-page reading. Off by default; a Demo value needs the Founder's
+    # authorization in a pull request (UAT and Production stay {}). The Founder screen can also turn each on live.
+    "trial_planner_enabled": bool,
+    "trial_spend_enabled": bool,
+    "trial_observation_enabled": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
 NON_PRODUCTION_FEATURE_SETTINGS = frozenset(
-    {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute"}
+    {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute", "payment_confirmation_mode"}
 )
 FOUNDER_EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}")
 FOUNDER_SUBJECT = re.compile(r"[A-Za-z0-9._:@-]{8,128}")

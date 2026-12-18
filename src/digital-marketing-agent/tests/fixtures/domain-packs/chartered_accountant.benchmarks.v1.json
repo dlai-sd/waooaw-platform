@@ -1,0 +1,13 @@
+{
+  "schema": "waooaw.domain-pack-benchmarks/v1",
+  "layer": "domain",
+  "extends": "general_local_business",
+  "domain": "chartered_accountant",
+  "packVersion": "0.0.1-fixture",
+  "description": "TEST FIXTURE ONLY (WC220-R047). A third domain defined as data. Every domain value is unknown.",
+  "approval": {"status": "NOT_APPROVED", "approvedBy": null, "approvedAt": null, "counselReview": "NOT_REVIEWED"},
+  "retrievedOn": "2026-12-18",
+  "items": [
+    {"itemId": "filing_season_demand", "topic": "How demand for filing help moves across the year", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "Test fixture: no research"}
+  ]
+}

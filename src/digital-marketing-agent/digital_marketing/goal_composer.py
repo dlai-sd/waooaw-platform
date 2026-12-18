@@ -1,26 +1,24 @@
-"""The goal ladder, the track composer and the package comparison: deterministic, data-driven, counted units only."""
+"""The goal ladder step, the track composer and the package comparison: deterministic, data-driven, counted units only, and every result in words."""
 
 # Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md §6.5, §6.7, §6.8, §6.9 (WC220-R027, WC220-R028, WC220-R029)
 # Constitutional basis: C-001, C-049, C-059, C-101
 #
-# Reused: `goal_calculator` (the one calculator, run once per package for the per-package ranges), `goal_data` (ladder, tracks and pack data),
-# `experience-components.v1.json` (which counted units exist and which are still UNAVAILABLE, such as AD_BOOST), `understanding.to_ascii_digits`.
+# Reused: `goal_data` (ladder, tracks and pack data), `goal_guard` (the fit ceiling the counted units allow and the monotone rule),
+# `experience-components.v1.json` (which counted units exist and which are still UNAVAILABLE, such as AD_BOOST). No price, no capacity and no
+# outcome number enters here: a package is read only by the units it counts each month.
 
 from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from datetime import date
 from functools import lru_cache
 from typing import Any
 
 from .employment import _load_json
-from .goal_calculator import calculate, package_ranges
-from .goal_data import GoalDataInvalid, RUNG_IDS, load_ladder, load_tracks
-from .understanding import to_ascii_digits
+from .goal_data import NOT_ENOUGH, RUNG_IDS, GoalDataInvalid, load_tracks
+from .goal_guard import cap_fit, monotone_fits
 
 MAXIMUM_PACKAGES = 12
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 MONTHLY_CADENCES = ("MONTHLY", "PER_BILLING_PERIOD")
 
 
@@ -72,27 +70,18 @@ def valid_packages(packages: Any) -> list[dict[str, Any]]:
     return kept
 
 
-def offered_rung(known_inputs: set[str]) -> str:
-    """The highest rung whose critical inputs are all observed or confirmed; the first rung is always offered (selection rule of 6.7)."""
-    chosen = "FOUND"
-    for rung in load_ladder()["rungs"]:
-        if all(input_id in known_inputs for input_id in rung["criticalInputs"]):
-            chosen = rung["rungId"]
-    return chosen
-
-
-def ladder_step(requested_rung: str, known_inputs: set[str], reframed: Sequence[str] = (), *, goal_id: str = "") -> dict[str, Any]:
-    """Is the rung the owner asked for one the evidence supports? If not, reframe once into stages and never again for that goal."""
-    if requested_rung not in RUNG_IDS:
+def ladder_step(requested_rung: str, current_stage: str, reframed: Sequence[str] = (), *, goal_id: str = "") -> dict[str, Any]:
+    """Is the stage the owner asked for within one step of the stage the business shows today? If it is further, reframe once into the stages
+    on the way, and never again for that goal."""
+    if requested_rung not in RUNG_IDS or current_stage not in RUNG_IDS:
         raise GoalDataInvalid("GOAL_RUNG_UNKNOWN")
-    offered = offered_rung(known_inputs)
-    asked, given = RUNG_IDS.index(requested_rung), RUNG_IDS.index(offered)
-    if asked <= given:
-        return {"requestedRung": requested_rung, "offeredRung": offered, "supported": True, "reframe": None}
+    asked, given = RUNG_IDS.index(requested_rung), RUNG_IDS.index(current_stage)
+    if asked - given <= 1:
+        return {"requestedRung": requested_rung, "currentStage": current_stage, "supported": True, "reframe": None}
     stages = list(RUNG_IDS[given : asked + 1])
     return {
         "requestedRung": requested_rung,
-        "offeredRung": offered,
+        "currentStage": current_stage,
         "supported": False,
         "reframe": None if goal_id in reframed else {"stages": stages, "reason": "EVIDENCE"},
     }
@@ -151,6 +140,17 @@ def compose_tracks(
     return {"composition": composition, "saidOnce": said, "entitlementKnown": entitlement_known}
 
 
+def track_for_rung(rung: str | None, tracks: Mapping[str, Any] | None = None) -> dict[str, Any] | None:
+    """The one track that serves a stage of the goal ladder (the track whose rungs include it)."""
+    data = tracks or load_tracks()
+    return next((track for track in data["tracks"] if rung in track["rungs"]), None)
+
+
+def level_for_rung(composition: Sequence[Mapping[str, Any]], rung: str | None) -> str | None:
+    """Acting, Watching or Off for the track that serves the goal's stage; None while there is no goal or no composition."""
+    return next((entry["level"] for entry in composition if rung in entry["rungs"]), None)
+
+
 def needed_tracks(composition: Sequence[Mapping[str, Any]], goal_rung: str | None) -> list[Mapping[str, Any]]:
     """The tracks on the way to a goal: those serving the rungs from the first up to the goal's rung (all of them with no goal)."""
     if goal_rung not in RUNG_IDS:
@@ -173,18 +173,20 @@ def compare_packages(
     packages: Sequence[Mapping[str, Any]],
     *,
     goal_rung: str | None,
-    ranges: Mapping[str, Mapping[str, Any]] | None = None,
+    base_fit: str | None = None,
     entitlement_known: bool = True,
     said_once: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Section 6.5 and the wireframe package fit: each package composed from its own counted units, the fit word from the same-method range
-    where one exists, and the smallest package that gives the most acting tracks for the goal. Words come later; no price enters here."""
+    """Section 6.5 and the wireframe package fit, in words. Each package is composed from its own counted units. Its fit word is the goal's
+    fit from the evidence (`base_fit`) capped by what the package's units allow for the goal's own track: a package that does not act on the
+    track never reads above the ladder's ceiling, and more units never read lower (the monotone rule). The pick is the smallest package that
+    gives the most acting tracks on the way to the goal. No price and no number enters."""
     fits: list[dict[str, Any]] = []
     for package in packages:
-        composed = compose_tracks(package_units(package), entitlement_known=entitlement_known, said_once=said_once)
+        units = package_units(package)
+        composed = compose_tracks(units, entitlement_known=entitlement_known, said_once=said_once)
         path = needed_tracks(composed["composition"], goal_rung)
-        response = (ranges or {}).get(package["packageCode"]) or {}
-        word = response.get("likelihoodWord") or "NOT_SURE_YET"
+        goal_level = level_for_rung(composed["composition"], goal_rung)
         fits.append(
             {
                 "packageCode": package["packageCode"],
@@ -194,40 +196,27 @@ def compare_packages(
                 "watching": [t["trackRef"] for t in path if t["level"] == "WATCHING"],
                 "off": [t["trackRef"] for t in path if t["level"] == "OFF"],
                 "coverageWord": coverage_word(path),
-                "fitWord": word,
-                "totalUnits": sum(package_units(package).values()),
+                "goalTrackLevel": goal_level,
+                "fitWord": cap_fit(base_fit, goal_level) if base_fit else NOT_ENOUGH,
+                "units": units,
+                "totalUnits": sum(units.values()),
             }
         )
+    rows, _ = monotone_fits([{"packageCode": f["packageCode"], "units": f["units"], "fit": f["fitWord"]} for f in fits])
+    for fit, row in zip(fits, rows):
+        fit["fitWord"] = row["fit"]
     recommended: str | None = None
     too_small = False
     if fits:
         best = max(len(fit["acting"]) for fit in fits)
         candidates = [fit for fit in fits if len(fit["acting"]) == best]
-        acceptable = [fit for fit in candidates if fit["fitWord"] not in ("A_STRETCH", "NOT_REALISTIC_YET")]
-        if acceptable:
-            recommended = min(acceptable, key=lambda fit: (fit["totalUnits"], fit["packageCode"]))["packageCode"]
+        acting_goal = [fit for fit in candidates if fit["goalTrackLevel"] == "ACTING" or goal_rung is None]
+        if acting_goal:
+            recommended = min(acting_goal, key=lambda fit: (fit["totalUnits"], fit["packageCode"]))["packageCode"]
         else:
-            too_small = True
+            too_small = goal_rung is not None
             recommended = max(candidates, key=lambda fit: (fit["totalUnits"], fit["packageCode"]))["packageCode"]
     return {"fits": fits, "recommended": recommended, "tooSmall": too_small}
-
-
-def _amount(value: Any) -> int | None:
-    """The first amount in a confirmed owner value such as 'about 800 rupees', digits of any script; None when there is none."""
-    found = _NUMBER.search(to_ascii_digits(str(value or "")))
-    return int(float(found.group().replace(",", ""))) if found else None
-
-
-def owner_inputs_from_pieces(pack: Mapping[str, Any], piece_states: Mapping[str, Any] | None) -> dict[str, dict[str, Any]]:
-    """Funnel inputs the owner already confirmed on the puzzle (a piece in place), as owner-confirmed single facts with their evidence."""
-    found: dict[str, dict[str, Any]] = {}
-    for spec in pack["goals"]["funnel"]["inputs"]:
-        state = (piece_states or {}).get(spec.get("pieceId") or "")
-        if isinstance(state, Mapping) and state.get("state") == "CONFIRMED" and state.get("evidenceRef"):
-            amount = _amount(state.get("value"))
-            if amount is not None:
-                found[spec["inputId"]] = {"low": amount, "high": amount, "evidenceRef": str(state["evidenceRef"])[:64], "asOf": None}
-    return found
 
 
 def source_rule(pack: Mapping[str, Any], source_id: str | None) -> str:
@@ -239,129 +228,16 @@ def source_rule(pack: Mapping[str, Any], source_id: str | None) -> str:
     return str(rules["default"])
 
 
-def _major(pack: Mapping[str, Any]) -> str:
-    match = re.match(r"\d+", str(pack.get("packVersion", "0")))
-    return match.group() if match else "0"
-
-
-def season_factors(pack: Mapping[str, Any], as_of: date | None, horizon_days: int) -> list[dict[str, Any]]:
-    """One season entry per month of the horizon from the pack calendar; an unknown factor stays unknown (null), never a default."""
-    if as_of is None:
-        return []
-    calendar = {entry["month"]: entry for entry in pack["goals"]["seasonCalendar"]["months"]}
-    months = max(1, round(horizon_days / 30))
-    entries: list[dict[str, Any]] = []
-    for offset in range(months):
-        index = as_of.month - 1 + offset
-        year, month = as_of.year + index // 12, index % 12 + 1
-        factor = calendar[month].get("factor")
-        entries.append(
-            {
-                "month": f"{year:04d}-{month:02d}",
-                "low": factor["low"] if isinstance(factor, Mapping) else None,
-                "high": factor["high"] if isinstance(factor, Mapping) else None,
-                "sourceRef": f"pack:{pack['domain']}@{_major(pack)}#season.{month}",
-            }
-        )
-    return entries
-
-
-def assemble_request(
-    pack: Mapping[str, Any],
-    *,
-    rung: str,
-    request_id: str,
-    owner_inputs: Mapping[str, Mapping[str, Any]],
-    observed_inputs: Mapping[str, Mapping[str, Any]],
-    units: Mapping[str, int | float],
-    target: float | None,
-    as_of: date | None = None,
-    package_code: str = "NONE",
-    levers: Sequence[Mapping[str, Any]] = (),
-) -> dict[str, Any]:
-    """The calculator request of section 6.1 from the pack's funnel and the evidence in hand. For each funnel input the best evidence wins:
-    observed, then owner-confirmed, then the pack prior; a prior the pack does not know has null bounds and is never replaced by a default."""
-    funnel = pack["goals"]["funnel"]
-    spec = funnel["rungs"][rung]
-    wanted = [i for stage in spec["stages"] for i in stage["inputIds"]]
-    declared = {entry["inputId"]: entry for entry in funnel["inputs"]}
-    priors = {entry["priorId"]: entry for entry in pack["goals"]["priors"]["items"]}
-    inputs: list[dict[str, Any]] = []
-    for input_id in dict.fromkeys(wanted):
-        if input_id in observed_inputs:
-            item, klass = observed_inputs[input_id], "OBSERVED"
-        elif input_id in owner_inputs:
-            item, klass = owner_inputs[input_id], "OWNER_CONFIRMED"
-        else:
-            prior = priors.get(declared[input_id].get("priorId") or "")
-            value = prior.get("value") if prior and prior["status"] in ("KNOWN", "DRAFT") else None
-            ref_id = f"priors.{prior['priorId']}" if prior else f"inputs.{input_id}"
-            inputs.append(
-                {
-                    "inputId": input_id,
-                    "low": value["low"] if isinstance(value, Mapping) else None,
-                    "high": value["high"] if isinstance(value, Mapping) else None,
-                    "evidenceClass": "ASSUMED",
-                    "priorRef": f"pack:{pack['domain']}@{_major(pack)}#{ref_id}",
-                    "asOf": (prior or {}).get("source", {}).get("date"),
-                }
-            )
-            continue
-        inputs.append(
-            {
-                "inputId": input_id,
-                "low": item["low"],
-                "high": item["high"],
-                "evidenceClass": klass,
-                "evidenceRef": item["evidenceRef"],
-                "asOf": item.get("asOf"),
-            }
-        )
-    horizon = int(pack["goals"]["horizonDays"])
-    request: dict[str, Any] = {
-        "schemaVersion": "1.0",
-        "requestId": request_id[:64],
-        "tool": "goal.calculate",
-        "rung": rung,
-        "horizonDays": horizon,
-        "metric": {"metricId": spec["metricId"], "unit": spec["unit"]},
-        "inputs": inputs,
-        "funnel": {
-            "funnelRef": f"pack:{pack['domain']}@{_major(pack)}#funnel",
-            "stages": spec["stages"],
-            "criticalStages": spec["criticalStages"],
-            "terms": spec["terms"],
-            "capacityModel": spec["capacityModel"],
-            "thinEvidenceRule": funnel.get("thinEvidenceRule", "STRICT"),
-        },
-        "capacity": {
-            "packageCode": package_code,
-            "source": "marketplace_package",
-            "units": [{"componentId": c, "quantity": q, "cadence": "MONTHLY"} for c, q in sorted(units.items())],
-        },
-        "seasonFactors": season_factors(pack, as_of, horizon),
-        "levers": [dict(lever) for lever in levers],
-    }
-    if target is not None:
-        request["target"] = target
-        request["bands"] = {"stretchRatio": load_ladder()["fitBands"]["stretchRatio"]}
-    return request
-
-
 __all__ = [
-    "assemble_request",
-    "calculate",
     "compare_packages",
     "compose_tracks",
     "component_availability",
     "coverage_word",
     "ladder_step",
+    "level_for_rung",
     "needed_tracks",
-    "offered_rung",
-    "owner_inputs_from_pieces",
-    "package_ranges",
     "package_units",
-    "season_factors",
     "source_rule",
+    "track_for_rung",
     "valid_packages",
 ]

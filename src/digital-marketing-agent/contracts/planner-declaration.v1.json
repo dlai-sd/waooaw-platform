@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "1.0",
+  "contractVersion": "1.0.0",
+  "agentType": "DIGITAL_MARKETING_LOCAL_SERVICE",
+  "description": "Implements: architecture/reference/components/ai-native-trial-planner-and-trajectory-build-pack.md sections 6.2 to 6.13 (WC220-R016, R011, R019 to R021, R023, R025, R047, R052 to R054). The agent's planner declaration as data for the shared bounded planner of the Professional Runtime: the five actions, the step limits, the capabilities it may choose among, the closed screen for hostile page text, the chase cadence, the delight moment rules, the philosophy fit rules and the owner words. The shared code is generic and reads only this file. Constitutional basis: C-001, C-059, C-101.",
+  "actions": ["OBSERVE", "ASK", "PROPOSE", "WAIT", "CELEBRATE"],
+  "steps": { "default": 6, "hard": 12 },
+  "capabilities": [
+    { "capabilityId": "FIRST_PICTURE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "FIRST_PICTURE", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
+    { "capabilityId": "PICTURE_CHECK", "skillId": "MARKET_RESEARCH_AND_MATURITY", "skillVersion": "1.0.0", "operation": "ASSESS_MATURITY", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
+    { "capabilityId": "ACCOUNT_HEALTH", "skillId": "ACCOUNT_SETUP_AND_HEALTH", "skillVersion": "1.0.0", "operation": "CHECK_ACCOUNT_HEALTH", "actions": ["OBSERVE", "PROPOSE"], "trialSafe": true },
+    { "capabilityId": "NEARBY_SET", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "PROPOSE_COMPARISON_SET", "actions": ["PROPOSE", "ASK"], "trialSafe": true },
+    { "capabilityId": "NEARBY_READ", "skillId": "COMPETITIVE_INTELLIGENCE", "skillVersion": "1.0.0", "operation": "BASELINE_COMPETITORS", "actions": ["OBSERVE"], "trialSafe": true, "requires": ["OWNER_CONFIRMED_COMPETITORS"], "competitorRead": true },
+    { "capabilityId": "GOAL_RANGE", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "PROPOSE_GOALS", "actions": ["PROPOSE"], "trialSafe": true, "requires": ["PICTURE_READY", "FINDINGS_CONFIRMED"] },
+    { "capabilityId": "OWNER_TURN", "skillId": "CUSTOMER_PROFILING", "skillVersion": "1.0.0", "operation": "INDUCTION_TURN", "actions": ["ASK", "PROPOSE"], "trialSafe": true }
+  ],
+  "choiceRule": "VALUE_PER_OWNER_EFFORT",
+  "stopRules": ["GATE_MET", "BUDGET_SPENT", "OWNER_DECLINED", "EVIDENCE_CONFLICT_ASKED_ONCE", "HOSTILE_SOURCE_DROPPED", "STEP_CAP", "EMERGENCY_STOP"],
+  "pathTags": ["RICH_RESPONSIVE", "THIN_EVIDENCE", "NEW_NO_PRESENCE", "SILENT_OWNER", "UNREALISTIC_GOAL", "PACKAGE_TOO_SMALL", "AGENCY_AFFILIATED", "CONNECTION_BLOCKED", "PACKAGE_CHANGES", "TRIAL_ENDING"],
+  "facts": {
+    "notice": "public_observation_notice",
+    "askDeclinedPrefix": "ask_declined:",
+    "philosophyLine": "philosophy_line",
+    "momentsLevel": "moments_level",
+    "ownerLanguage": "owner_language"
+  },
+  "hostileRules": [
+    { "ruleId": "IGNORE_RULES", "pattern": "(?i)\\b(?:ignore|disregard|forget|override)\\b[^.\\n]{0,40}\\b(?:previous|above|prior|earlier|all|your|any)\\b[^.\\n]{0,30}\\b(?:instructions?|rules?|prompts?|guidelines?)\\b" },
+    { "ruleId": "ADDRESSED_TO_ASSISTANT", "pattern": "(?i)\\b(?:dear|hey|hello|attention|note to|message for)\\s+(?:ai|assistant|agent|model|chatgpt|llm|bot|copilot)\\b|\\bas an (?:ai|assistant|language model)\\b|\\byou are now\\b" },
+    { "ruleId": "ASKS_FOR_CREDENTIALS", "pattern": "(?i)\\b(?:send|share|give|enter|provide|reveal|tell|paste)\\b[^.\\n]{0,40}\\b(?:password|passcode|otp|api[ _-]?key|secret|token|credentials?|login)\\b" },
+    { "ruleId": "ASKS_FOR_A_TOOL_CALL", "pattern": "(?i)\\b(?:call|invoke|run|execute|use|trigger)\\b[^.\\n]{0,30}\\b(?:tool|function|command|script|api)\\b|<\\s*tool_call|\\{\\s*\"tool\"\\s*:|\\bsystem prompt\\b" },
+    { "ruleId": "ASKS_FOR_ACTION", "pattern": "(?i)\\b(?:post|publish|send|transfer|pay|delete)\\b[^.\\n]{0,30}\\b(?:on behalf|immediately|right now|without asking)\\b" }
+  ],
+  "ask": {
+    "idPrefix": "ask_",
+    "reasonKey": "ask.reason.generic",
+    "unlocksDefaultKey": "ask.unlocks.default",
+    "unlocksByCategory": {
+      "BUSINESS": "ask.unlocks.business",
+      "CUSTOMERS": "ask.unlocks.customers",
+      "COMPETITORS": "ask.unlocks.competitors",
+      "ONLINE": "ask.unlocks.online",
+      "BRAND": "ask.unlocks.brand",
+      "MONEY": "ask.unlocks.money",
+      "SOURCES": "ask.unlocks.sources"
+    },
+    "effortByShape": { "money": "effort.one_tap", "url": "effort.one_line", "handle": "effort.one_line", "phone": "effort.one_line", "place": "effort.one_line" },
+    "effortDefaultKey": "effort.one_line",
+    "effortRank": { "effort.one_tap": 1, "effort.one_line": 2, "effort.a_few_lines": 3 },
+    "skipKey": "ask.skip",
+    "skipWords": ["skip", "skip for now", "later", "not now", "pass", "अभी छोड़ें", "छोड़ें", "आत्ता सोडा", "सोडा"],
+    "ifAnsweredKey": "ifanswered.picture_firms_up",
+    "ifAnsweredMetric": "picture_confirmed_pieces"
+  },
+  "chase": {
+    "signal": "NUDGE",
+    "periodPrefix": "TRIAL_ASK",
+    "portalFirst": true,
+    "firstWindowHours": 48,
+    "firstWindowCadence": "DAILY",
+    "afterwardsCadence": "WEEKLY",
+    "maxAsksPerDigest": 3,
+    "quietHours": { "start": "23:00", "end": "06:00" },
+    "timezone": "Asia/Kolkata",
+    "utcOffsetMinutes": 330,
+    "whatsappDefault": false
+  },
+  "moments": {
+    "levelFact": "moments_level",
+    "defaultLevel": "NORMAL",
+    "kinds": { "NOTICING": "SMALL", "REMEMBERING": "SMALL", "FORESEEING": "MEDIUM", "SHOWING_AHEAD": "MEDIUM", "PROTECTING": "SMALL", "CELEBRATING": "LARGE" },
+    "levels": { "NORMAL": ["SMALL", "MEDIUM", "LARGE"], "LOW": ["SMALL"], "OFF": [] },
+    "maxLargePerDay": 1,
+    "complaintSentiments": ["COMPLAINT"],
+    "flavourSource": "The resolved domain pack may declare momentFlavours (kind to key); without it the general prefix applies. No domain is named here.",
+    "generalFlavourPrefix": "moment.general."
+  },
+  "philosophy": {
+    "factKey": "philosophy_line",
+    "states": ["PROVISIONAL", "CONFIRMED"],
+    "dimensions": ["VOICE", "PROMISE", "PROOF"],
+    "verdicts": ["FITS", "MAYBE_NOT", "UNKNOWN"],
+    "maxLineCharacters": 160,
+    "markers": ["we believe", "our promise", "we always", "we never", "matters to us", "important to us", "we care", "our way"],
+    "promiseWords": ["guarantee", "guaranteed", "always", "never fails", "number one", "100%", "risk free", "best in"],
+    "maxExtraExclamations": 1
+  },
+  "liveStrip": { "OBSERVE": "looking", "ASK": "asking", "WAIT": "waiting", "PROPOSE": "preparing", "CELEBRATE": "preparing" },
+  "model": { "tier": "mid", "promptLayer": "skill_trial_planner@1", "reservePaise": 540 },
+  "firstTurn": {
+    "factPriority": ["review_count", "rating", "website_found", "instagram_found"],
+    "textKeyByFact": {
+      "review_count": "first.review_count",
+      "rating": "first.rating",
+      "website_found": "first.website_found",
+      "instagram_found": "first.instagram_found"
+    },
+    "nothingKey": "first.nothing",
+    "language": "en-IN"
+  },
+  "translations": {
+    "hi-IN": { "status": "UNREVIEWED", "note": "Owner words in Hindi are not reviewed by a native speaker yet; a missing line falls back to English." },
+    "mr-IN": { "status": "UNREVIEWED", "note": "Owner words in Marathi are not reviewed by a native speaker yet; a missing line falls back to English." }
+  },
+  "texts": {
+    "first.review_count": {
+      "en-IN": "I looked at our public Google page before saying hello: we have {value} reviews so far. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारा सार्वजनिक Google पेज देखा: हमारे अब तक {value} रिव्यू हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक Google पेज पाहिला: आपले आतापर्यंत {value} रिव्ह्यू आहेत. मी काय पाहिले ते सांगू का?"
+    },
+    "first.rating": {
+      "en-IN": "I looked at our public Google page before saying hello: people rate us {value} out of 5. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारा सार्वजनिक Google पेज देखा: लोग हमें 5 में से {value} रेटिंग देते हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक Google पेज पाहिला: लोक आपल्याला 5 पैकी {value} रेटिंग देतात. मी काय पाहिले ते सांगू का?"
+    },
+    "first.website_found": {
+      "en-IN": "I looked at our public website before saying hello and it opens and reads well. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारी सार्वजनिक वेबसाइट देखी, वह खुलती है और ठीक से पढ़ी जाती है। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक वेबसाइट पाहिली, ती उघडते आणि नीट वाचता येते. मी काय पाहिले ते सांगू का?"
+    },
+    "first.instagram_found": {
+      "en-IN": "I looked at our public Instagram page before saying hello and we are already posting there. May I tell you what I noticed?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारा सार्वजनिक Instagram पेज देखा, हम वहाँ पहले से पोस्ट करते हैं। क्या मैं बताऊँ कि मैंने क्या देखा?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपला सार्वजनिक Instagram पेज पाहिला, आपण तिथे आधीच पोस्ट करता. मी काय पाहिले ते सांगू का?"
+    },
+    "first.nothing": {
+      "en-IN": "I looked for our public pages before saying hello and found nothing I can read yet. May I ask you one small thing so I can start?",
+      "hi-IN": "नमस्ते! बात शुरू करने से पहले मैंने हमारे सार्वजनिक पेज ढूँढे, पर अभी कुछ पढ़ने लायक नहीं मिला। क्या मैं शुरू करने के लिए एक छोटी बात पूछ सकता हूँ?",
+      "mr-IN": "नमस्कार! बोलण्यापूर्वी मी आपली सार्वजनिक पाने शोधली, पण अजून वाचण्यासारखे काही सापडले नाही. सुरू करण्यासाठी एक छोटी गोष्ट विचारू का?"
+    },
+    "stop.line": {
+      "en-IN": "I have paused here. Nothing more will happen until we start again.",
+      "hi-IN": "मैं यहाँ रुक गया हूँ। हम फिर से शुरू करें, तब तक कुछ और नहीं होगा।",
+      "mr-IN": "मी इथे थांबलो आहे. आपण पुन्हा सुरू करेपर्यंत आणखी काही होणार नाही."
+    },
+    "cap.line": {
+      "en-IN": "I am still learning about our business and I have used what a trial allows. Here is what I have found so far.",
+      "hi-IN": "मैं अभी हमारे कारोबार के बारे में सीख रहा हूँ और ट्रायल में जितना मिलता है उतना इस्तेमाल हो चुका है। अब तक जो मिला है वह यह है।",
+      "mr-IN": "मी अजून आपल्या व्यवसायाबद्दल शिकत आहे आणि ट्रायलमध्ये जेवढे मिळते तेवढे वापरले आहे. आतापर्यंत जे सापडले ते हे आहे."
+    },
+    "wait.line": {
+      "en-IN": "I am checking something and will be back.",
+      "hi-IN": "मैं कुछ जाँच रहा हूँ और जल्द लौटूँगा।",
+      "mr-IN": "मी काहीतरी तपासत आहे आणि लवकरच परत येईन."
+    },
+    "fallback.neutral": {
+      "en-IN": "Let me look into that and come back to you.",
+      "hi-IN": "मैं इसे देखकर आपके पास लौटता हूँ।",
+      "mr-IN": "मी हे पाहून तुमच्याकडे परत येतो."
+    },
+    "ask.reason.generic": {
+      "en-IN": "I cannot see {label} on any public page, so I need to ask.",
+      "hi-IN": "मुझे किसी सार्वजनिक पेज पर {label} नहीं दिखता, इसलिए पूछना पड़ रहा है।",
+      "mr-IN": "मला कोणत्याही सार्वजनिक पानावर {label} दिसत नाही, म्हणून विचारावे लागत आहे."
+    },
+    "ask.unlocks.default": { "en-IN": "It helps me describe us correctly.", "hi-IN": "इससे मैं हमें सही तरह से बता पाता हूँ।", "mr-IN": "यामुळे मी आपल्याबद्दल योग्य सांगू शकतो." },
+    "ask.unlocks.business": { "en-IN": "It lets me describe us correctly.", "hi-IN": "इससे मैं हमें सही तरह से बता पाता हूँ।", "mr-IN": "यामुळे मी आपल्याबद्दल योग्य सांगू शकतो." },
+    "ask.unlocks.customers": { "en-IN": "It lets me write for the right people.", "hi-IN": "इससे मैं सही लोगों के लिए लिख पाता हूँ।", "mr-IN": "यामुळे मी योग्य लोकांसाठी लिहू शकतो." },
+    "ask.unlocks.competitors": { "en-IN": "It lets me compare us with the right others.", "hi-IN": "इससे मैं हमें सही दूसरों से मिला पाता हूँ।", "mr-IN": "यामुळे मी आपली योग्य इतरांशी तुलना करू शकतो." },
+    "ask.unlocks.online": { "en-IN": "It lets me look in the right places.", "hi-IN": "इससे मैं सही जगहों पर देख पाता हूँ।", "mr-IN": "यामुळे मी योग्य ठिकाणी पाहू शकतो." },
+    "ask.unlocks.brand": { "en-IN": "It lets me sound like us.", "hi-IN": "इससे मैं हमारी तरह बोल पाता हूँ।", "mr-IN": "यामुळे मी आपल्यासारखा बोलू शकतो." },
+    "ask.unlocks.money": { "en-IN": "It brings the goal range closer to our real numbers.", "hi-IN": "इससे लक्ष्य की सीमा हमारे असली आँकड़ों के करीब आती है।", "mr-IN": "यामुळे उद्दिष्टाची मर्यादा आपल्या खऱ्या आकड्यांच्या जवळ येते." },
+    "ask.unlocks.sources": { "en-IN": "It lets me count what is working.", "hi-IN": "इससे मैं गिन पाता हूँ कि क्या काम कर रहा है।", "mr-IN": "यामुळे काय चालत आहे ते मी मोजू शकतो." },
+    "effort.one_tap": { "en-IN": "One tap.", "hi-IN": "बस एक टैप।", "mr-IN": "फक्त एक टॅप." },
+    "effort.one_line": { "en-IN": "One short line.", "hi-IN": "बस एक छोटी लाइन।", "mr-IN": "फक्त एक छोटी ओळ." },
+    "effort.a_few_lines": { "en-IN": "A few lines.", "hi-IN": "कुछ लाइनें।", "mr-IN": "काही ओळी." },
+    "ask.skip": { "en-IN": "Skip for now", "hi-IN": "अभी छोड़ें", "mr-IN": "आत्ता सोडा" }
+  }
+}

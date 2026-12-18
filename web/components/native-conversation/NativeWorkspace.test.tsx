@@ -130,7 +130,7 @@ describe('NativeWorkspace tabs (T9-12)', () => {
       componentId: 'goals',
       componentKind: 'PLAN_WITH_RANGE',
       kindVersion: 1,
-      data: { goals: [{ goalId: 'g1', text: 'Close the backlog', by: 'by March', likelihood: 'Possible', needs: 'Our files', state: 'PROPOSED' }] },
+      data: { goals: [{ goalId: 'g1', text: 'Close the backlog', by: 'by March', fit: 'POSSIBLE', fitWord: 'Possible', needs: 'Our files', state: 'PROPOSED' }] },
     };
     const { unmount } = render(<NativeWorkspace initial={answer([puzzle(), goals])} locale="en" relationshipId="r-1" />);
     fireEvent.click(screen.getByRole('tab', { name: /Set our goals/ }));

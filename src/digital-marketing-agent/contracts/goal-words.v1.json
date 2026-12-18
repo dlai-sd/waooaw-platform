@@ -80,7 +80,7 @@
   "texts": {
     "title": {"key": "output.goals.title", "en": "Our goals"},
     "empty.title": {"key": "goals.empty.title", "en": "Our goals, in our own words"},
-    "empty.hint": {"key": "goals.empty.hint", "en": "Tell me in the conversation, in numbers if we have them. I turn it into goals here, show how it looks from what I can see outside, and what each one needs from us."},
+    "empty.hint": {"key": "goals.empty.hint", "en": "Tell me in the conversation, in numbers if we have them. I turn it into goals here, say in words how realistic each one looks from what I can see today and why, and what each one needs from us."},
     "empty.examples": [
       {"key": "goals.empty.ex1", "en": "100 enquiries a month"},
       {"key": "goals.empty.ex2", "en": "More visits to our website, with a number if we have one"},
@@ -95,7 +95,6 @@
     "whereNow.OBSERVED": {"key": "goals.where_now.observed", "en": "{n} {short} today, read from public pages"},
     "whereNow.OWNER_CONFIRMED": {"key": "goals.where_now.owner", "en": "About {n} {short} now, in our own words"},
     "whereNow.UNKNOWN": {"key": "goals.where_now.unknown", "en": "Not measured yet. Our monthly count would tell me more"},
-    "howLikely.basis": {"key": "goals.how_likely.basis", "en": "Still learning, from what I can see outside"},
     "ask.measure": {"key": "goals.ask.measure", "en": "How would we know we have grown? Please say it with a number if we have one, for example: 100 enquiries a month."},
     "ask.again": {"key": "goals.ask.again", "en": "I did not quite catch the goal. Please say it again, or point at the goal."},
     "ask.confirm": {"key": "goals.ask.confirm", "en": "Shall we confirm these goals? Nothing is locked, and we can change them any time."},
@@ -106,6 +105,8 @@
     "say.goals_noted": {"key": "goals.say.goals_noted", "en": "Thanks. Our goals are noted, and nothing is locked."},
     "say.edit_learned": {"key": "goals.say.edit_learned", "en": "Thanks. I will remember what we changed in our next draft."},
     "say.edit_unknown": {"key": "goals.say.edit_unknown", "en": "I could not find that preview, so I changed nothing. Please point at the post again."},
+    "say.correction_learned": {"key": "goals.say.correction_learned", "en": "Thanks. I have noted our correction, and I will use it the next time I judge our goal."},
+    "say.correction_unclear": {"key": "goals.say.correction_unclear", "en": "I could not use that as a correction. Please say it again in our own words, with no promise and no percentage."},
     "need.baseline": {"key": "goals.need.baseline", "en": "Our monthly number of {short}"},
     "confirmation.NOT_ASKED": {"key": "goals.confirmation.not_asked", "en": "I will ask in the conversation, so we agree together. Nothing is locked before then."},
     "confirmation.ASKED": {"key": "goals.confirmation.asked", "en": "Waiting for us to confirm. Nothing is locked."},

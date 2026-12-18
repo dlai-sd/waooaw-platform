@@ -12,8 +12,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
 using Waooaw.BusinessPlatform.Services.PlatformApprovals;
 using Waooaw.BusinessPlatform.Services.TrialEndHire;
+using Waooaw.BusinessPlatform.Services.TrialPlanner;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -28,7 +30,8 @@ public sealed record ContinueAcquisitionRequest(
     string? PackageCode = null,
     string? QuoteVersion = null,
     bool ValidateQuoteBeforeCharge = false,
-    Guid? FromTrialId = null
+    Guid? FromTrialId = null,
+    TrialPublicNotice? PublicNotice = null
 );
 
 public sealed record HireQuoteRequest(
@@ -81,7 +84,8 @@ public sealed partial class AcquisitionController(
     EmploymentWorkspaceBootstrapper? workspaces = null,
     TrialHireLinkService? trialHire = null,
     TrialAdmissionGate? admissionGate = null,
-    IConfiguration? trialSettings = null
+    IConfiguration? trialSettings = null,
+    TrialPlannerFactWriter? plannerFacts = null
 ) : ControllerBase
 {
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
@@ -464,6 +468,7 @@ public sealed partial class AcquisitionController(
                 acquisitionIntent.ContractAcceptedAt
             );
             AdmitRelationshipResult result;
+            DateTimeOffset? trialExpiresAt = null;
             if (intent == "TRIAL")
             {
                 if (trials is null)
@@ -526,22 +531,22 @@ public sealed partial class AcquisitionController(
                 acquisitionIntent.Status = "COMPLETING";
                 acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
                 await db.SaveChangesAsync(cancellationToken);
-                result = (
-                    await trials.CompleteAcquisitionAsync(
-                        tenantId,
-                        participantId,
-                        acquisitionIntent.AcquisitionIntentId,
-                        activeDisclosure.ProfessionalType,
-                        activeDisclosure.ProjectionVersion,
-                        admissionId.Value,
-                        acquisitionIntent.PlannedRelationshipId.Value,
-                        acquisitionIntent.PlannedAgentInstanceId.Value,
-                        lifecycleCorrelationId,
-                        acquisitionEvidence,
-                        cancellationToken,
-                        TrialIdentityHash.FromClaims(User)
-                    )
-                ).Admission;
+                var completion = await trials.CompleteAcquisitionAsync(
+                    tenantId,
+                    participantId,
+                    acquisitionIntent.AcquisitionIntentId,
+                    activeDisclosure.ProfessionalType,
+                    activeDisclosure.ProjectionVersion,
+                    admissionId.Value,
+                    acquisitionIntent.PlannedRelationshipId.Value,
+                    acquisitionIntent.PlannedAgentInstanceId.Value,
+                    lifecycleCorrelationId,
+                    acquisitionEvidence,
+                    cancellationToken,
+                    TrialIdentityHash.FromClaims(User)
+                );
+                result = completion.Admission;
+                trialExpiresAt = completion.Trial.ExpiresAt;
             }
             else
                 result = await relationships.AdmitFromAcquisitionAsync(
@@ -572,6 +577,29 @@ public sealed partial class AcquisitionController(
                     logger.LogWarning(
                         exception,
                         "Carrying the trial picture into hire {RelationshipId} failed and is retried.",
+                        result.Relationship.RelationshipId
+                    );
+                }
+            }
+            if (trialExpiresAt is not null && plannerFacts is not null && TrialPlannerSwitches.PlannerOn(trialSettings))
+            {
+                // The planner reads these facts; a failed write never undoes the trial the customer already has, and a missing fact makes the planner wait.
+                try
+                {
+                    await plannerFacts.RecordTrialStartAsync(
+                        tenantId,
+                        result.Relationship.RelationshipId,
+                        trialExpiresAt.Value,
+                        request.PublicNotice,
+                        DateTimeOffset.UtcNow,
+                        cancellationToken
+                    );
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogWarning(
+                        exception,
+                        "Recording the planner facts for trial {RelationshipId} failed.",
                         result.Relationship.RelationshipId
                     );
                 }

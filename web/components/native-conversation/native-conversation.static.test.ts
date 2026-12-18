@@ -86,3 +86,24 @@ describe('WC220 plan, preview, story and end: motion, targets and the Founder bo
     }
   });
 });
+
+describe('WC220 D14: goals are judged in words, with no range, likelihood figure or slider', () => {
+  const goalFiles = ['components/native-conversation/GoalsPanel.tsx', 'components/native-conversation/PlanPanel.tsx', 'lib/native-conversation/panels.ts'];
+
+  it.each(goalFiles.map((file) => [file]))('%s reads and draws no range, likelihood object, slider or percentage', (file) => {
+    const text = readFileSync(join(root, file), 'utf8').replace(/\/\/.*$/gm, '');
+    expect(text).not.toMatch(/rangeWords|howLikely|basisWords|type="range"|role="slider"|<input\b|\d\s*%/);
+  });
+
+  it('keeps the goal stylesheet free of range and slider rules', () => {
+    const css = [readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8'), readFileSync(join(root, 'app/(application)/native-conversation.css'), 'utf8')].join('\n');
+    expect(css).not.toMatch(/\.nt-(?:range|slider|likely)\b|input\[type=["']?range/);
+  });
+
+  it('gives the pressable parts of a goal a 44px target, a visible focus ring and no motion of their own', () => {
+    const css = readFileSync(join(root, 'app/(application)/native-trial.css'), 'utf8');
+    expect(css).toMatch(/\.nt-canvas \.nt-gpt\s*\{[^}]*min-height: 44px/);
+    expect(css).toMatch(/\.nt-canvas \.nt-gpt:focus-visible\s*\{[^}]*outline: 3px solid var\(--color-focus\)/);
+    expect(css).not.toMatch(/\.nt-(?:gpt|gq|fit)[^{]*\{[^}]*(?:transition|animation)/);
+  });
+});

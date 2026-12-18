@@ -68,6 +68,12 @@ def provider_time_of(payment: Mapping[str, Any]) -> datetime | None:
         return None
 
 
+def provider_event_time_of(event: Mapping[str, Any]) -> datetime | None:
+    """The webhook event's own time (top-level ``created_at``, Unix seconds): the best available proxy for when a captured payment
+    was confirmed. Razorpay documents the payment's ``created_at`` as its creation time and no captured_at on the payment."""
+    return provider_time_of(event)
+
+
 class CaptureLedger:
     def __init__(self, session: AsyncSession, *, now: Callable[[], datetime] | None = None) -> None:
         self._session = session
@@ -109,17 +115,30 @@ class CaptureLedger:
         await self._session.commit()
 
     async def record_capture(
-        self, payment: Mapping[str, Any], source: str, *, record_provider_time: bool = False
+        self,
+        payment: Mapping[str, Any],
+        source: str,
+        *,
+        record_provider_time: bool = False,
+        event_time: datetime | None = None,
     ) -> bool:
         """Durably record a captured payment. False when it was already recorded.
 
-        With ``record_provider_time`` (the Founder switch trial_end_hire_enabled, WC-220 R033) the provider's own timestamp of the
-        payment is kept beside it, as the hire start date; a payment that carries none is stored without one.
+        With ``record_provider_time`` (the Founder switch trial_end_hire_enabled, WC-220 R033) the provider's own time is kept beside
+        it, as the hire start date: the webhook event time when the caller has it (basis PROVIDER_EVENT_TIME), else the payment's own
+        created_at (basis PROVIDER_PAYMENT_CREATED); a payment that carries neither is stored without one.
         """
         amount = payment.get("amount")
         if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
             return False
-        provider_time = provider_time_of(payment) if record_provider_time else None
+        provider_time: datetime | None = None
+        basis: str | None = None
+        if record_provider_time:
+            if event_time is not None:
+                provider_time, basis = event_time, "PROVIDER_EVENT_TIME"
+            else:
+                provider_time = provider_time_of(payment)
+                basis = None if provider_time is None else "PROVIDER_PAYMENT_CREATED"
         columns = "payment_id, order_id, amount_paise, currency, notes, source, status, first_seen_at"
         values = ":id, :order, :amount, 'INR', :notes, :source, 'RECEIVED', :now"
         parameters: dict[str, Any] = {
@@ -132,9 +151,10 @@ class CaptureLedger:
         }
         datetime_params = ["now"]
         if record_provider_time:
-            columns += ", provider_confirmed_at"
-            values += ", :provider_time"
+            columns += ", provider_confirmed_at, provider_time_basis"
+            values += ", :provider_time, :basis"
             parameters["provider_time"] = provider_time
+            parameters["basis"] = basis
             datetime_params.append("provider_time")
         result = await self._session.execute(
             _stmt(

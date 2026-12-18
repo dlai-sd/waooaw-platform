@@ -5,8 +5,8 @@ import type { OutputDeclaration } from '@/lib/puzzle/declaration';
 
 // The PLAN and PREVIEW kinds (pack 9 section 6.7) and the story are read here. This file only reads them: an unknown field is
 // ignored, an unsupported kind version reads as null so the caller shows the declaration's own fallback, and no figure or name is
-// written here (R047, R064). The owner-facing likelihood is a word, never a number (R024). The earlier names `PLAN_WITH_RANGE`,
-// `needsFromYou` and `likelihoodWord` are still read, so an older declaration keeps drawing.
+// written here (R047, R064). The owner-facing fit is a word, never a number (R024, D14). The earlier names `PLAN_WITH_RANGE` and
+// `needsFromYou` are still read, so an older declaration keeps drawing; its range and likelihood fields are no longer drawn.
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -27,8 +27,9 @@ export function wordOnly(value: string): string {
   return /\d/.test(value) ? '' : value;
 }
 
-export type WordKey = 'notSure' | 'possible' | 'fairlySure' | 'verySure' | 'stretch' | 'notRealistic';
+export type WordKey = 'notSure' | 'possible' | 'fairlySure' | 'verySure' | 'stretch' | 'notRealistic' | 'takingShape';
 const WORD_KEYS: Record<string, WordKey> = {
+  NOT_ENOUGH_TO_SAY: 'takingShape',
   NOT_SURE_YET: 'notSure',
   POSSIBLE: 'possible',
   FAIRLY_SURE: 'fairlySure',
@@ -57,12 +58,16 @@ export type PackageFit = {
   fitText: string;
   coverageText: string;
   pick: boolean;
+  // The reasons for this package's fit, in words (judged by reasoning, never a figure).
+  why: string[];
 };
 export type Recommendation = {
   packages: PackageFit[];
   why: string[];
   tooSmallText: string;
   disclaimer: string;
+  // The one-line note that a starting point came from similar businesses; the declaration's own words.
+  benchmarkNote: string;
 };
 
 export function readRecommendation(raw: unknown): Recommendation | null {
@@ -79,6 +84,7 @@ export function readRecommendation(raw: unknown): Recommendation | null {
             fitText: wordOnly(text(item.fitText)),
             coverageText: text(item.coverageText),
             pick: item.isPick === true || item.pick === true || (picked !== '' && item.packageCode === picked),
+            why: strings(item.why),
           },
         ]
       : []
@@ -88,6 +94,7 @@ export function readRecommendation(raw: unknown): Recommendation | null {
     why: strings(raw.why),
     tooSmallText: raw.tooSmall === true ? text(raw.tooSmallText) : '',
     disclaimer: text(raw.disclaimer),
+    benchmarkNote: words(raw.benchmarkNote),
   };
 }
 
@@ -109,16 +116,14 @@ export type PlanData = {
   title: string;
   labelText: string;
   goalLine: string;
-  rangeWords: string;
-  basisWords: string[];
   horizon: string;
-  likelihood: string;
   calibrationText: string;
   tracks: PlanTrack[];
   curve: PlanMonth[];
   needsFromUs: string[];
   levers: string[];
   recommendation: Recommendation | null;
+  benchmarkNote: string;
   digest: string;
   // The server says the plan is a proposal until the owner confirms it in the conversation (R029).
   proposal: boolean;
@@ -150,7 +155,7 @@ export function readPlan(declaration: OutputDeclaration | undefined): PlanData |
       : []
   );
   // A declaration that carries only goals is the goals view; the plan needs at least one of its own fields.
-  if (!tracks.length && typeof data.goalLine !== 'string' && typeof data.rangeWords !== 'string') return null;
+  if (!tracks.length && typeof data.goalLine !== 'string' && !list(data.needsFromUs ?? data.needsFromYou).length) return null;
   const curve = list(data.curve).flatMap((raw, index): PlanMonth[] => {
     if (!isRecord(raw)) return [];
     const monthIndex = typeof raw.monthIndex === 'number' ? raw.monthIndex : index + 1;
@@ -161,21 +166,19 @@ export function readPlan(declaration: OutputDeclaration | undefined): PlanData |
     if (typeof raw === 'string') return [raw];
     return isRecord(raw) && (typeof raw.label === 'string' || typeof raw.text === 'string') ? [text(raw.label ?? raw.text)] : [];
   });
-  const likelihood = isRecord(data.likelihood) ? text(data.likelihood.word) : text(data.likelihood ?? data.likelihoodWord);
+  const recommendation = readRecommendation(data.recommendation);
   return {
     title: titleOf(declaration, ''),
     labelText: text(data.labelText),
     goalLine: text(data.goalLine),
-    rangeWords: text(data.rangeWords),
-    basisWords: strings(data.basisWords).concat(typeof data.basis === 'string' && data.basis ? [data.basis] : []),
     horizon: words(data.horizon),
-    likelihood: wordOnly(likelihood),
     calibrationText: text(data.calibrationText),
     tracks,
     curve,
     needsFromUs: strings(data.needsFromUs ?? data.needsFromYou),
     levers,
-    recommendation: readRecommendation(data.recommendation),
+    recommendation,
+    benchmarkNote: words(data.benchmarkNote) || recommendation?.benchmarkNote || '',
     digest: text(data.digest ?? data.planDigest),
     proposal: !['APPROVED', 'LIVE', 'MEASURED', 'CONFIRMED'].includes(text(declaration.state).toUpperCase()),
   };

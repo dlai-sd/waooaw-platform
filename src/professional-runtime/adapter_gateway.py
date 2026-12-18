@@ -220,6 +220,10 @@ class AgentRuntimeAdapterGateway:
         resolved = self.resolve_and_verify(environment, activation)
         return resolved.client.result(envelope, invocation_id)
 
+    def is_relationship_stopped(self, tenant_ref: str, relationship_id: str) -> bool:
+        """True while any agent instance of this relationship holds an emergency-stop barrier (read without an invocation envelope)."""
+        return any(scope[0] == tenant_ref and scope[1] == relationship_id for scope in self._stop_barriers)
+
     def is_stopped(self, envelope: Any) -> bool:
         """True while the relationship's emergency-stop barrier is set; the loop dispatches no further tool (ADR-062 decision 8)."""
         return self._stop_barriers.get(self._stop_scope(envelope)) is not None

@@ -2,6 +2,7 @@
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C4-10
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-07
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R015
+# Implements: architecture/reference/components/ai-native-trial-end-hire-and-handoff-build-pack.md §6.10 (WC220-R065)
 # Constitutional basis: C-059, C-088, C-090
 """Payment FastAPI router — onboarding order + Razorpay webhook endpoint."""
 
@@ -32,7 +33,21 @@ from payment.models import (
     RelationshipCheckoutResult,
 )
 from payment.commercial_outcomes import ZeroPriceCommercialOutcomeStore
-from payment.capture_records import SOURCE_WEBHOOK, CaptureLedger, capture_options, event_id_of, notes_of
+from payment.confirmation_mode import (
+    MODE_PROVIDER,
+    MODE_SIMULATED,
+    ConfirmationRefused,
+    record_simulated_confirmation,
+    require_simulation_allowed,
+)
+from payment.capture_records import (
+    SOURCE_WEBHOOK,
+    CaptureLedger,
+    capture_options,
+    event_id_of,
+    notes_of,
+    provider_event_time_of,
+)
 from payment.onboarding import OnboardingService
 from payment.razorpay_client import RazorpayClient
 from payment.renewals import start_grace_once
@@ -344,6 +359,70 @@ def _uuid_bind(db: AsyncSession, value: UUID) -> UUID | str:
     return value if db.bind is not None and db.bind.dialect.name == "postgresql" else str(value)
 
 
+def _simulated_mode() -> bool:
+    """True only when the setting says exactly SIMULATED, so an unset or mocked setting keeps the delivered provider behaviour."""
+    return getattr(_settings, "PAYMENT_CONFIRMATION_MODE", MODE_PROVIDER) == MODE_SIMULATED
+
+
+def _require_simulation() -> None:
+    try:
+        require_simulation_allowed(_settings.WAOOAW_ENVIRONMENT)
+    except ConfirmationRefused as refusal:
+        raise HTTPException(status_code=403, detail={"code": refusal.code}) from None
+
+
+async def _simulated_relationship_checkout(db: AsyncSession, body: RelationshipCheckoutBody) -> RelationshipCheckoutResult:
+    """WC-220 R065: a captured outcome from a labelled simulated confirmation. No provider order is made and no money moves; the
+    payment record, evidence and activation that follow are the same as for a provider capture."""
+    _require_simulation()
+    confirmation = await record_simulated_confirmation(
+        db,
+        checkout_intent_id=body.checkout_intent_id,
+        amount_paise=body.gross_amount_inr_paise,
+        environment=_settings.WAOOAW_ENVIRONMENT,
+    )
+    evidence_id = uuid5(NAMESPACE_URL, f"waooaw:payment:{confirmation.payment_reference}")
+    await db.execute(
+        text(
+            "INSERT INTO payment_intents "
+            "(razorpay_order_id, razorpay_payment_id, customer_id, status, relationship_id, "
+            "tenant_id, accepted_contract_id, contract_version, contract_hash, "
+            "contract_acceptance_id, payment_consent_evidence_id, payment_evidence_id, "
+            "checkout_intent_id, agent_type, bundle_tier) VALUES "
+            "(:order_id, :payment_id, :customer_id, 'CAPTURED', :relationship_id, :tenant_id, "
+            ":contract_id, :contract_version, :contract_hash, :acceptance_id, :consent_id, "
+            ":evidence_id, :checkout_intent_id, :agent_type, :bundle_tier) "
+            "ON CONFLICT (razorpay_payment_id) DO NOTHING"
+        ).bindparams(
+            order_id=confirmation.order_reference,
+            payment_id=confirmation.payment_reference,
+            customer_id=_uuid_bind(db, body.customer_id),
+            relationship_id=_uuid_bind(db, body.relationship_id),
+            tenant_id=_uuid_bind(db, body.tenant_id),
+            contract_id=_uuid_bind(db, body.contract_id),
+            contract_version=body.contract_version,
+            contract_hash=body.contract_hash,
+            acceptance_id=_uuid_bind(db, body.contract_acceptance_id),
+            consent_id=_uuid_bind(db, body.payment_consent_evidence_id),
+            evidence_id=_uuid_bind(db, evidence_id),
+            checkout_intent_id=_uuid_bind(db, body.checkout_intent_id),
+            agent_type=body.agent_type,
+            bundle_tier=body.bundle_tier,
+        )
+    )
+    await db.commit()
+    return RelationshipCheckoutResult(
+        outcome_kind=CheckoutOutcomeKind.CAPTURED,
+        checkout_intent_id=body.checkout_intent_id,
+        relationship_id=body.relationship_id,
+        contract_version=body.contract_version,
+        produced_at=datetime.now(timezone.utc),
+        commercial_outcome_reference=confirmation.payment_reference,
+        commercial_evidence_id=evidence_id,
+        evidence_state="COMMITTED",
+    )
+
+
 def _utc_datetime(value: object) -> datetime | None:
     if value is None:
         return None
@@ -478,7 +557,10 @@ async def _consume_checkout_coupon(db: AsyncSession, checkout_intent_id: UUID) -
 
 @router.post("/hire-checkout", response_model=PreHireCheckoutOutcome)
 async def create_pre_hire_checkout(body: PreHireCheckoutBody) -> PreHireCheckoutOutcome:
-    """Create one customer-bound Razorpay order before Hire setup begins."""
+    """Create one customer-bound Razorpay order before Hire setup begins (a labelled simulated confirmation where the mode says so)."""
+    simulated = _simulated_mode()
+    if simulated:
+        _require_simulation()
     session_factory = get_session_factory()
     async with session_factory() as db:
         existing = (
@@ -502,7 +584,7 @@ async def create_pre_hire_checkout(body: PreHireCheckoutBody) -> PreHireCheckout
             coupon_code=body.coupon_code,
         )
     )
-    if preview.payable_inr_paise > 0 and not preview.payments_enabled:
+    if preview.payable_inr_paise > 0 and not preview.payments_enabled and not simulated:
         return PreHireCheckoutOutcome(
             outcome_kind="PROVIDER_CONFIGURATION_PENDING",
             checkout_intent_id=body.checkout_intent_id,
@@ -570,7 +652,27 @@ async def create_pre_hire_checkout(body: PreHireCheckoutBody) -> PreHireCheckout
             _validate_pre_hire_replay(raced, body)
             return _pre_hire_outcome(raced)
         await db.commit()
-        if status == "CREATING":
+        if status == "CREATING" and simulated:
+            # WC-220 R065: the workflow runs with a labelled simulated confirmation; no provider is called and no money moves.
+            confirmation = await record_simulated_confirmation(
+                db,
+                checkout_intent_id=body.checkout_intent_id,
+                amount_paise=preview.payable_inr_paise,
+                environment=_settings.WAOOAW_ENVIRONMENT,
+            )
+            await db.execute(
+                text(
+                    "UPDATE pre_hire_checkout_orders SET razorpay_order_id = :order_id, razorpay_payment_id = :payment_id, "
+                    "status = 'CAPTURED', updated_at = CURRENT_TIMESTAMP "
+                    "WHERE checkout_intent_id = :checkout_intent_id AND status = 'CREATING'"
+                ).bindparams(
+                    order_id=confirmation.order_reference,
+                    payment_id=confirmation.payment_reference,
+                    checkout_intent_id=_uuid_bind(db, body.checkout_intent_id),
+                )
+            )
+            await db.commit()
+        elif status == "CREATING":
             try:
                 order = await RazorpayClient(settings=_settings).create_order(
                     amount_paise=preview.payable_inr_paise,
@@ -899,6 +1001,8 @@ async def create_relationship_checkout(body: RelationshipCheckoutBody) -> Relati
                 return outcome
             await db.rollback()
             raise HTTPException(status_code=409, detail={"code": "PRE_HIRE_PAYMENT_NOT_FINAL"})
+        if _simulated_mode():
+            return await _simulated_relationship_checkout(db, body)
         result = await OnboardingService(
             settings=_settings,
             zero_price_outcomes=ZeroPriceCommercialOutcomeStore(db),
@@ -1148,7 +1252,9 @@ async def razorpay_webhook(request: Request) -> dict:
         ledger = CaptureLedger(db)
         if not await ledger.begin_event(event_id, event_type, payment_id, raw_body):
             return {"status": "replayed", "event": event_type, "payment_reference": payment_id}
-        await ledger.record_capture(payment, SOURCE_WEBHOOK, **capture_options())
+        await ledger.record_capture(
+            payment, SOURCE_WEBHOOK, event_time=provider_event_time_of(payload), **capture_options()
+        )
     try:
         result = await complete_captured_payment(payment, signature, razorpay_client)
     except HTTPException as error:

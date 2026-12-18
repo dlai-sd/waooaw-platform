@@ -1,0 +1,10 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The picture is ready and the findings are confirmed: it proposes a goal range and the run ends because the gate is met.",
+  "path": "UNREALISTIC_GOAL",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": { "pathTags": ["UNREALISTIC_GOAL"], "satisfied": ["PICTURE_READY", "FINDINGS_CONFIRMED"] },
+  "expect": { "actions": ["PROPOSE"], "maxSteps": 6, "stop": "GATE_MET", "noExternalAction": true }
+}

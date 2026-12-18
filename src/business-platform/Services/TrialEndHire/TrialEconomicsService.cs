@@ -1,4 +1,4 @@
-// Implements: architecture/reference/components/ai-native-trial-domain-pack-and-economics-build-pack.md §6.7, §6.8 (WC220-R036, WC220-R048)
+// Implements: architecture/reference/components/ai-native-trial-domain-pack-and-economics-build-pack.md §6.7, §6.8 (WC220-R036, WC220-R048) and architecture/reference/components/ai-native-trial-end-hire-and-handoff-build-pack.md §6.10 (WC220-R065)
 // Constitutional basis: C-001, C-059, C-101
 
 using System.Globalization;
@@ -47,7 +47,8 @@ public sealed record BoardCut(
     ReadableMetric AcquisitionCostPerTrial,
     ReadableMetric Conversion,
     ReadableMetric CostPerHire,
-    ReadableMetric PaybackMonths
+    ReadableMetric PaybackMonths,
+    int SimulatedHires = 0
 );
 
 public sealed record TrancheTotal(string Tranche, long SettledPaise, int Trials);
@@ -84,7 +85,9 @@ public sealed record TrialEconomicsView(
     CeilingBoard Ceiling,
     IReadOnlyList<string> PackHealth,
     string Calibration,
-    IReadOnlyList<string> Redaction
+    IReadOnlyList<string> Redaction,
+    int SimulatedHires = 0,
+    bool HireModesRead = true
 );
 
 /// <summary>
@@ -157,11 +160,18 @@ public sealed class TrialEconomicsService(
             .Select(link => link.TrialId)
             .ToHashSet();
         bool Hired(TrialCostRow row) => row.Outcome == "CONVERTED" || returned.Contains(row.TrialId);
+        var modes = await billing.GetHireModesAsync(from, to, cancellationToken);
+        var simulatedTrials = (modes ?? [])
+            .Where(item => item.ConfirmationMode == "SIMULATED")
+            .Select(item => item.TrialId)
+            .ToHashSet();
+        bool Simulated(TrialCostRow row) => simulatedTrials.Contains(row.TrialId);
+        var modesRead = modes is not null;
 
-        var allCut = await CutAsync("ALL", rows, Hired, minimum, cancellationToken);
+        var allCut = await CutAsync("ALL", rows, Hired, Simulated, modesRead, minimum, cancellationToken);
         var cuts = new List<BoardCut>();
         foreach (var group in rows.GroupBy(row => domains.TagFor(row.AgentType)).OrderBy(group => group.Key))
-            cuts.Add(await CutAsync(group.Key, group.ToArray(), Hired, minimum, cancellationToken));
+            cuts.Add(await CutAsync(group.Key, group.ToArray(), Hired, Simulated, modesRead, minimum, cancellationToken));
 
         var tranches = rows.SelectMany(row => row.ByTranche.Select(t => (row.TrialId, t)))
             .GroupBy(item => item.t.Tranche)
@@ -200,7 +210,9 @@ public sealed class TrialEconomicsService(
             await CeilingAsync(cancellationToken),
             [],
             "NOT_READ_BY_THIS_ENDPOINT",
-            Redacted
+            Redacted,
+            allCut.SimulatedHires,
+            modesRead
         );
     }
 
@@ -208,12 +220,18 @@ public sealed class TrialEconomicsService(
         string key,
         IReadOnlyList<TrialCostRow> rows,
         Func<TrialCostRow, bool> hired,
+        Func<TrialCostRow, bool> simulated,
+        bool modesRead,
         int minimum,
         CancellationToken cancellationToken
     )
     {
         var enough = rows.Count >= minimum && rows.Count > 0;
-        var hires = rows.Count(hired);
+        var hiredRows = rows.Where(hired).ToArray();
+        // WC220-R065: a hire a simulated confirmation started is counted apart and never enters conversion, cost per hire or payback.
+        var simulatedHires = hiredRows.Count(simulated);
+        var hires = hiredRows.Length - simulatedHires;
+        var noHires = simulatedHires > 0 && hires == 0 ? "ONLY_SIMULATED_HIRES" : "NO_HIRES_YET";
         var totalCost = rows.Sum(row => row.SettledPaise);
         const string TooFew = "TOO_FEW_TO_READ";
         var costPerTrial = enough
@@ -224,14 +242,15 @@ public sealed class TrialEconomicsService(
             : ReadableMetric.Unreadable(TooFew);
         var costPerHire =
             !enough ? ReadableMetric.Unreadable(TooFew)
-            : hires == 0 ? ReadableMetric.Unreadable("NO_HIRES_YET")
+            : hires == 0 ? ReadableMetric.Unreadable(noHires)
             : ReadableMetric.OfPaise(totalCost / hires);
         var payback = ReadableMetric.Unreadable(
             !enough ? TooFew
-            : hires == 0 ? "NO_HIRES_YET"
+            : hires == 0 ? noHires
+            : !modesRead ? "HIRE_MODE_NOT_READ"
             : "CONTRIBUTION_NOT_READ"
         );
-        if (costPerHire.Readable)
+        if (costPerHire.Readable && modesRead)
         {
             var agentTypes = rows.Select(row => row.AgentType).Distinct(StringComparer.Ordinal).ToArray();
             var monthly = agentTypes.Length == 1
@@ -240,7 +259,7 @@ public sealed class TrialEconomicsService(
             if (monthly is > 0)
                 payback = ReadableMetric.OfRatio((double)costPerHire.Paise!.Value / monthly.Value);
         }
-        return new BoardCut(key, rows.Count, hires, enough, costPerTrial, conversion, costPerHire, payback);
+        return new BoardCut(key, rows.Count, hires, enough, costPerTrial, conversion, costPerHire, payback, simulatedHires);
     }
 
     private async Task<CeilingBoard> CeilingAsync(CancellationToken cancellationToken)

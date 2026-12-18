@@ -108,13 +108,7 @@ capabilities:
     whyNothingFits: VoiceConductLinter checks length and shape, not words; nothing delivered matches banned terms, likelihood numbers or domain words
 
   # ---- Planned: named by the AI-native build packs, not delivered yet ----
-  - capabilityId: TOOL.goal.calculate
-    kind: TOOL
-    owner: professional-runtime
-    path: src/professional-runtime/tool_handlers/goal.py
-    use: Deterministic goal ranges
-    status: PLANNED
-    whyNothingFits: No delivered capability computes a range from evidence classes and capacity
+  # TOOL.goal.calculate was removed by D14 (Amendment A3): goals are judged by reasoning, not by a funnel calculation.
   # The 13 output kinds of pack 2 section 6.3 and the PUZZLE kind of pack 9. Each is a kind inside the experience-output.v1 schema.
   - {capabilityId: COMPONENT.output.PICTURE, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Our business at a glance, status: PLANNED, extends: COMPONENT.operation.InductViews}
   - {capabilityId: COMPONENT.output.COMPARISON, kind: COMPONENT, owner: web, path: architecture/reference/api-specs/schemas/experience-output.v1.schema.json, use: Us and the ones nearby, status: PLANNED, extends: COMPONENT.operation.ItemCard, whyNothingFits: No delivered component draws subjects side by side with evidence per row}
@@ -173,14 +167,14 @@ capabilities:
     use: Our first week as a read-only preview, never published and no package unit used (WC220-R030)
     status: PLANNED
     extends: COMPONENT.operation.ItemCard
-  - capabilityId: COMPONENT.dma.GoalCalculatorHost
+  - capabilityId: COMPONENT.dma.GoalJudgement
     kind: COMPONENT
     owner: digital-marketing-agent
-    path: src/digital-marketing-agent/digital_marketing/goal_calculator.py
-    use: The deterministic goal calculator hosted in the adapter as the operation-level fallback of pack 5 section 5 until the tenth tool exists (WC220-R026, R027)
+    path: src/digital-marketing-agent/digital_marketing/goal_judgement.py
+    use: Judges a goal in words from what can be seen today, with evidence-tied reasons, correctable assumptions and first steps; no funnel calculation or regression (WC220-R026, D14)
     status: PLANNED
     extends: COMPONENT.dma.InductionTurn
-    whyNothingFits: profile_measures counts completeness only; nothing delivered turns evidence classes and counted units into a range with basis and horizon
+    whyNothingFits: profile_measures counts completeness only; nothing delivered turns today's evidence and counted package units into a fit in words with reasons
   - capabilityId: COMPONENT.conversation.AINativeConversationEntry
     kind: COMPONENT
     owner: web

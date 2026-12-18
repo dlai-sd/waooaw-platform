@@ -13,6 +13,7 @@ const WORD_COPY: Record<WordKey, keyof NativeCopy> = {
   verySure: 'wordVerySure',
   stretch: 'wordStretch',
   notRealistic: 'wordNotRealistic',
+  takingShape: 'wordTakingShape',
 };
 
 export function likelihoodWord(copy: NativeCopy, raw: string): string {

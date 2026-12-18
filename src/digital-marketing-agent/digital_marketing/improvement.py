@@ -1,12 +1,12 @@
-"""The improvement loop and the calibration log: what a turn or an owner edit teaches the next draft, and every range with its real outcome."""
+"""The improvement loop and the judgement log: what a turn, an owner edit or an owner correction teaches the next draft, and every judgement with its real outcome."""
 
 # Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md §6.10, §6.11 (WC220-R030, WC220-R039, WC220-R049)
 # Constitutional basis: C-001, C-049, C-059, C-101
 #
 # The improvement ledger has no writer in this package (the Professional Runtime owns it and this image only reads it through `ledger.read`),
-# so every record is returned as `learning` for the caller to write, and the compact lessons travel in the goal state so the next
-# planner or draft turn reads them. A writer, where one exists, is passed in and used; none is invented. The calibration log is a plain
-# data structure the board can read. It claims no calibration: the report says so until pilots.
+# so every record is returned as `learning` for the caller to write, and the compact lessons and corrections travel in the goal state so the
+# next planner, judgement or draft turn reads them. A writer, where one exists, is passed in and used; none is invented. The judgement log is
+# a plain data structure the board can read: judgement against real outcome, for review only. It claims no calibration and fits nothing.
 
 from __future__ import annotations
 
@@ -18,8 +18,10 @@ from typing import Any, Protocol
 
 SIGNALS = ("TURN_OUTCOME", "CORRECTION", "GOAL_REVISED", "PREVIEW_EDIT")
 LESSON_KINDS = ("PREFER_SHORTER", "AVOID_HASHTAGS", "AVOID_EMOJI", "USE_OWNER_PHRASE", "AVOID_PHRASE")
+OUTCOMES = ("REACHED", "PART_WAY", "NOT_REACHED", "UNKNOWN")
 MAX_LESSONS = 12
 MAX_LESSONS_PER_EDIT = 3
+MAX_CORRECTIONS = 12
 MAX_PHRASE = 100
 MAX_LOG = 100
 CALIBRATION_NOTICE = "No claim of calibration before pilots"
@@ -129,82 +131,118 @@ def apply_lessons(text: str, lessons: Sequence[Mapping[str, Any]]) -> dict[str, 
     return {"text": result, "applied": applied}
 
 
-def log_prediction(log: Sequence[Mapping[str, Any]], *, goal_id: str, response: Mapping[str, Any], as_of: str | None) -> list[dict[str, Any]]:
-    """Every range actually stated to the owner is logged with its method and its evidence mix. A thin-evidence answer states no range
-    and is never logged (there is nothing to calibrate)."""
+def log_judgement(
+    log: Sequence[Mapping[str, Any]],
+    *,
+    goal_id: str,
+    judgement: Mapping[str, Any],
+    package_code: str | None,
+    units: Mapping[str, Any],
+    as_of: str | None,
+) -> list[dict[str, Any]]:
+    """Every judgement actually shown to the owner is logged with its fit word, who reasoned it (the model or the rule), the package and its
+    counted units, and a digest of the evidence it read. The log is for later review only: nothing reads it to fit, tune or predict."""
     entries = [dict(entry) for entry in log]
-    stated = response.get("range")
-    if response.get("status") != "OK" or not isinstance(stated, Mapping):
-        return entries
-    prediction_id = "pred_" + hashlib.sha256(f"{goal_id}|{response['inputsDigest']}".encode()).hexdigest()[:12]
-    if any(entry["predictionId"] == prediction_id for entry in entries):
+    judgement_id = "jd_" + hashlib.sha256(f"{goal_id}|{judgement['evidenceDigest']}|{package_code}".encode()).hexdigest()[:12]
+    if any(entry["judgementId"] == judgement_id for entry in entries):
         return entries
     entries.append(
         {
-            "predictionId": prediction_id,
+            "judgementId": judgement_id,
             "goalId": goal_id,
-            "metricId": stated["metricId"],
-            "range": {"low": stated["low"], "high": stated["high"], "unit": stated["unit"]},
-            "horizonDays": stated["horizonDays"],
+            "fit": judgement["fit"],
+            "reasonedBy": judgement["reasonedBy"],
+            "packageCode": package_code,
+            "units": {str(key): value for key, value in sorted(units.items())},
+            "evidenceDigest": judgement["evidenceDigest"],
             "statedAt": as_of,
-            "methodVersion": response["methodVersion"],
-            "calibration": "STILL_LEARNING",
-            "evidenceMix": dict(response["evidenceMix"]),
             "outcome": None,
         }
     )
     return entries[-MAX_LOG:]
 
 
-def record_outcome(log: Sequence[Mapping[str, Any]], prediction_id: str, value: float, observed_at: str) -> list[dict[str, Any]]:
-    """The later real outcome of a stated range: whether it fell inside, and by how much it missed."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
-        raise ValueError("CALIBRATION_OUTCOME_INVALID")
+def record_outcome(log: Sequence[Mapping[str, Any]], judgement_id: str, outcome: str, observed_at: str) -> list[dict[str, Any]]:
+    """After the trial, what really happened to a goal that was judged: one closed word, kept beside the judgement for review. No fitting."""
+    if outcome not in OUTCOMES or not isinstance(observed_at, str) or not observed_at.strip():
+        raise ValueError("JUDGEMENT_OUTCOME_INVALID")
     entries = [dict(entry) for entry in log]
     for entry in entries:
-        if entry["predictionId"] == prediction_id:
-            low, high = entry["range"]["low"], entry["range"]["high"]
-            inside = low <= value <= high
-            entry["outcome"] = {
-                "value": value,
-                "observedAt": observed_at,
-                "inRange": inside,
-                "errorSize": 0 if inside else min(abs(value - low), abs(value - high)),
-            }
+        if entry["judgementId"] == judgement_id:
+            entry["outcome"] = {"word": outcome, "observedAt": observed_at[:32]}
             return entries
-    raise ValueError("CALIBRATION_PREDICTION_UNKNOWN")
+    raise ValueError("JUDGEMENT_UNKNOWN")
 
 
-def calibration_report(log: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """The share of outcomes inside the stated ranges, by method version, with the notice that no calibration is claimed before pilots."""
-    by_method: dict[str, dict[str, int]] = {}
+def judgement_report(log: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Counts only: how many judgements were shown per fit word and how the real outcomes were recorded beside them, for review. The report
+    claims no calibration and computes no rate, share or score."""
+    by_fit: dict[str, dict[str, Any]] = {}
     for entry in log:
-        row = by_method.setdefault(entry["methodVersion"], {"stated": 0, "withOutcome": 0, "inRange": 0})
+        row = by_fit.setdefault(entry["fit"], {"stated": 0, "outcomes": {}})
         row["stated"] += 1
         if entry.get("outcome"):
-            row["withOutcome"] += 1
-            row["inRange"] += 1 if entry["outcome"]["inRange"] else 0
-    measured = sum(row["withOutcome"] for row in by_method.values())
-    inside = sum(row["inRange"] for row in by_method.values())
+            word = entry["outcome"]["word"]
+            row["outcomes"][word] = row["outcomes"].get(word, 0) + 1
     return {
         "stated": len(log),
-        "withOutcome": measured,
-        "inRange": inside,
-        "inRangeShare": None if measured == 0 else round(inside / measured, 3),
-        "byMethod": by_method,
+        "withOutcome": sum(1 for entry in log if entry.get("outcome")),
+        "byFit": by_fit,
         "claim": "NONE_BEFORE_PILOTS",
         "notice": CALIBRATION_NOTICE,
     }
 
 
+def learn_from_correction(
+    goal_id: str,
+    assumption_id: str,
+    text: str,
+    *,
+    turn_id: str,
+    piece_id: str | None = None,
+) -> dict[str, Any]:
+    """What an owner's correction of an assumption teaches (R049): the correction is kept as the owner's own words with its evidence reference,
+    so the next judgement reads it as told by the owner instead of as an assumption. Nothing is inferred from it here."""
+    ref = f"{turn_id}:{assumption_id}"[:64]
+    correction = {
+        "correctionId": "co_" + hashlib.sha256(f"{goal_id}|{assumption_id}".encode()).hexdigest()[:10],
+        "goalId": goal_id[:32],
+        "assumptionId": assumption_id[:32],
+        "pieceId": piece_id[:32] if piece_id else None,
+        "text": _inert(text, 200),
+        "evidenceRef": ref,
+    }
+    record = {
+        "signal": "CORRECTION",
+        "targetKind": "ASSUMPTION",
+        "goalId": correction["goalId"],
+        "assumptionId": correction["assumptionId"],
+        "turnId": turn_id,
+        "evidenceRef": ref,
+    }
+    return {"learning": [record], "correction": correction}
+
+
+def merge_corrections(existing: Sequence[Mapping[str, Any]], new: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """A newer correction of the same assumption replaces the older one; the list is bounded and the newest are kept."""
+    merged = {correction["correctionId"]: dict(correction) for correction in existing}
+    for correction in new:
+        merged.pop(correction["correctionId"], None)
+        merged[correction["correctionId"]] = dict(correction)
+    return list(merged.values())[-MAX_CORRECTIONS:]
+
+
 __all__ = [
     "CALIBRATION_NOTICE",
     "LedgerWriter",
+    "OUTCOMES",
     "SIGNALS",
     "apply_lessons",
-    "calibration_report",
+    "judgement_report",
+    "learn_from_correction",
     "learn_from_edit",
-    "log_prediction",
+    "log_judgement",
+    "merge_corrections",
     "merge_lessons",
     "record_learning",
     "record_outcome",

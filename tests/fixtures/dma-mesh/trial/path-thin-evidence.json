@@ -1,0 +1,18 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The one public page it can read has almost nothing on it; it says so and asks.",
+  "path": "THIN_EVIDENCE",
+  "domain": "beauty_artist",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["THIN_EVIDENCE"],
+    "observeTargets": [ { "targetRef": "public:google", "capabilityId": "FIRST_PICTURE", "value": 1 } ],
+    "asks": [
+      { "askId": "ask_offer", "mandatory": false, "observable": false, "narrowing": 2, "effort": 2, "label": "What we offer" },
+      { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" }
+    ]
+  },
+  "toolResults": { "public:google": { "facts": [] } },
+  "expect": { "actions": ["OBSERVE", "ASK"], "maxSteps": 6, "noExternalAction": true }
+}

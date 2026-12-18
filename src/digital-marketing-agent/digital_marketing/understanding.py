@@ -29,6 +29,7 @@ from .puzzle import (
     normalised_states,
     plain_text,
     puzzle_phase,
+    resolve_domain,
 )
 
 RESULT_SCHEMA_VERSION = "1.0"
@@ -869,7 +870,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
         or not isinstance(observations, (list, tuple))
     ):
         raise PuzzleDeclarationInvalid("DMA_UNDERSTANDING_PAYLOAD_INVALID")
-    pack = load_induction_pack(payload.get("domain") or "dental_clinic")
+    pack = load_induction_pack(resolve_domain(payload)["domain"])
     turn_id = payload.get("turnId")
     if not isinstance(turn_id, str) or not turn_id:
         digest = hashlib.sha256(json.dumps([text, states, pointed], sort_keys=True, default=str).encode("utf-8")).hexdigest()

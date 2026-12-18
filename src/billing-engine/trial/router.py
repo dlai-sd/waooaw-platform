@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from config import Settings
 from trial.acquisition_cost import TrialAcquisitionCost
 from trial.daily_ceiling import TrialDailyCeiling
-from trial.hire_conversion import days_left, end_hire_enabled, india_date, recorded_hire_start
+from trial.hire_conversion import days_left, end_hire_enabled, hire_modes_for_trials, india_date, recorded_hire_start
 from trial.service import TrialService
 from wallet.service import WalletService, _billing_profile_status
 
@@ -85,6 +85,8 @@ class TrialConvertResponse(BaseModel):
     trial_converted: bool | None = None
     offer_disclosure: dict | None = None
     replayed: bool | None = None
+    confirmation_mode: str | None = None
+    provider_time_basis: str | None = None
 
 
 class TrialExpireRequest(BaseModel):
@@ -194,6 +196,8 @@ async def convert_trial(
         trial_converted=result.trial_converted,
         offer_disclosure=result.offer_disclosure,
         replayed=result.replayed,
+        confirmation_mode=result.confirmation_mode,
+        provider_time_basis=result.provider_time_basis,
     )
 
 
@@ -221,9 +225,23 @@ async def get_hire_start(payment_reference: str) -> dict:
         "hire_started_at": recorded.hire_started_at.isoformat(),
         "hire_started_on": india_date(recorded.hire_started_at).isoformat(),
         "hire_started_at_source": recorded.hire_started_at_source,
+        "confirmation_mode": recorded.confirmation_mode,
+        "provider_time_basis": recorded.provider_time_basis,
         "trial_id": None if recorded.trial_id is None else str(recorded.trial_id),
         "offer_disclosure": recorded.offer,
     }
+
+
+@router.get("/hire-modes", dependencies=[Depends(_require_ops_auth)])
+async def get_hire_modes(started_from: datetime, started_to: datetime) -> dict:
+    """The confirmation mode of the hire of each trial that started in the window (WC-220 R065), for the Founder board."""
+    from database import get_session_factory
+
+    if started_to <= started_from or started_to - started_from > timedelta(days=93):
+        raise HTTPException(status_code=422, detail={"code": "COST_WINDOW_INVALID"})
+    async with get_session_factory()() as session:
+        hires = await hire_modes_for_trials(session, started_from, started_to)
+    return {"startedFrom": started_from.isoformat(), "startedTo": started_to.isoformat(), "hires": hires}
 
 
 @router.get("/ceiling", dependencies=[Depends(_require_ops_auth)])

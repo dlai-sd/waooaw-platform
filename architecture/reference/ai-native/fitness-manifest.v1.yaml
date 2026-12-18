@@ -99,8 +99,8 @@ checks:
   - fitnessId: FIT-NO-SINGLE-NUMBER
     rule: 5
     requirements: [WC220-R026]
-    statement: A goal is a range with basis; a single-number promise is refused
-    enforcedBy: tests/professional-runtime/test_goal_calculator.py
+    statement: A goal is judged in words with evidence-tied reasons, never a single-number or percentage promise (D14)
+    enforcedBy: src/digital-marketing-agent/tests/test_wc220_goals.py
     story: "4"
     status: PLANNED
   - fitnessId: FIT-NO-UNSOURCED-CLAIM

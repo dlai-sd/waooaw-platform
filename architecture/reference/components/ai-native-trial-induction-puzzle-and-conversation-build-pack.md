@@ -187,10 +187,12 @@ the same shapes as `$defs/GoalsData`, `ProfileData`, `PlanData`, `PreviewData`.
 | `PLAN` | `OUR_90_DAYS` | `DRAFT` | each track's `dimensionId` | Set our goals once goals are confirmed; Run and improve |
 | `PREVIEW` | `OUR_FIRST_WEEK` | `PREVIEW` only | each draft `itemId` (`pv_1`, `pv_2`, `pv_3`) | Run and improve |
 
-Rules that hold for all four: a likelihood is only ever one of the closed words `FAIRLY_SURE`, `POSSIBLE`, `A_STRETCH`, `NOT_REALISTIC_YET`,
-`NOT_SURE_YET` (the number stays inside the agent and is never serialised); a range is `{low, high, unit, horizonDays}` or `null` (never one
-number); no price, package capacity or enquiry number is promised anywhere (the package fit is words, and the package names come from the
-pricing source through the caller); no skill id appears; a goal is never locked in a trial (`locked` is the constant `false`).
+Rules that hold for all four: a goal's **fit** is only ever one of the closed words `FAIRLY_SURE`, `POSSIBLE`, `A_STRETCH`, `NOT_REALISTIC_YET`,
+`NOT_ENOUGH_TO_SAY` (the profile's own confidence word keeps `NOT_SURE_YET`), always with reasons in words; there is no range, no likelihood number
+and no computed figure about how a goal may go (D14, Amendment A3: the `range`, `rangeWords`, `howLikely`, `likelihood`, `basisWords` and `curve`
+fields of the earlier shape are **removed and replaced** by the judgement fields below); no price, package capacity or enquiry number is promised
+anywhere (the package fit is words, and the package names come from the pricing source through the caller); no skill id appears; a goal is never
+locked in a trial (`locked` is the constant `false`).
 
 #### `GOALS`
 
@@ -205,14 +207,22 @@ pricing source through the caller); no skill id appears; a goal is never locked 
       "target": { "amount": 50, "kind": "COUNT", "text": "50 enquiries a month" },
       "byWhen": { "horizonDays": 90, "text": "In 3 months" },
       "whereNow": { "state": "OWNER_CONFIRMED", "text": "About 40 enquiries now, in our own words" },
-      "howLikely": { "word": "POSSIBLE", "text": "Possible", "basisText": "Still learning, from what I can see outside", "calibration": "STILL_LEARNING" },
-      "range": { "low": 40, "high": 60, "unit": "count", "horizonDays": 90 },
-      "rangeWords": "Somewhere between 40 and 60 enquiries a month, over 90 days",
+      "fit": "POSSIBLE",
+      "fitWord": "Possible",
+      "basis": "JUDGEMENT",
+      "reasons": [
+        { "text": "Our goal is 50 enquiries a month, which is the step called More enquiries.", "evidenceRef": "goal:g_enquiries" },
+        { "text": "Our package gives 6 drafts, 1 content plan, 1 social account I watch and 6 posts a month. That is what I need to act on Lead Generation.", "evidenceRef": "pkg:A" }
+      ],
+      "assumptions": [ { "id": "as_enquiries_package", "text": "I am assuming we stay on the Starter package.", "pieceId": null } ],
+      "whatWouldChange": [ { "lever": "TIME", "text": "The step called More enquiries comes after the steps before it are steady, so it may take longer than the first 90 days." } ],
+      "firstSteps": [ { "text": "First, I read our pages and our reply times, then draft our first week of posts as a preview for us to look at." } ],
+      "question": { "pieceId": "google", "text": "Is there a Google page, a website or a social page I can read? Pointing at one on our puzzle is enough.", "reasonKey": "ask.judgement.page", "skippable": true },
       "needs": ["A booking link or form for our page"],
       "evidence": { "quote": "We want 50 enquiries a month.", "source": "OWNER_WORDS" },
       "reframe": null,
-      "oneQuestion": null,
-      "locked": false
+      "locked": false,
+      "benchmarkNote": { "key": "benchmark.customer_line", "text": "This is a starting point from similar businesses, ...", "context": [ { "itemId": "adult_dental_care_utilisation", "text": "...", "source": "...", "url": "https://...", "retrievedOn": "2026-12-18", "licence": "..." } ] }
     }
   ],
   "confirmation": { "state": "ASKED", "text": "Waiting for us to confirm. Nothing is locked." },
@@ -222,11 +232,19 @@ pricing source through the caller); no skill id appears; a goal is never locked 
 
 `stage` is `EMPTY` (no goal yet; `empty` is present and `goals` is `[]`), `PROPOSED` or `CONFIRMED` (every goal confirmed). `target.kind` is `COUNT`
 ("100 enquiries a month"), `PERCENT_MORE` (shown as "20 more in every 100 website visits"; the percent sign is never drawn, see the vocabulary rules)
-or `AMOUNT`. `whereNow.state` is `OBSERVED`, `OWNER_CONFIRMED` or `UNKNOWN`. `range` is `null` and `rangeWords` reads "Not enough information yet for
-a range" while the evidence is thin; `oneQuestion` then carries the one question that would narrow most (only when the owner can answer it).
-`reframe` appears once per goal when the rung asked for is beyond what the evidence supports (`stages` are the rungs on the way). The Business
-Platform treats a GOALS declaration with `stage: "CONFIRMED"` and at least one goal as "goals confirmed" for the tab states (no verified goal
-decision exists in a trial).
+or `AMOUNT`. `whereNow.state` is `OBSERVED`, `OWNER_CONFIRMED` or `UNKNOWN`. **The judgement fields** (all required except `question` and `benchmarkNote`):
+`fit` (the closed word key), `fitWord` (the word as the owner reads it: "Fairly sure", "Possible", "A stretch", "Not realistic yet", "Not enough to say yet"),
+`basis` (the constant `JUDGEMENT`), `reasons` (one to six `{text, evidenceRef}`; the `evidenceRef` names what the reason rests on: `goal:`, `owner:`,
+`piece:<pieceId>`, `obs:`, `competitor:`, `pkg:<packageCode>` or `pkg:unknown`, `corr:` or `bench:<itemId>`; the text says the evidence in words), `assumptions` (zero to
+four `{id, text, pieceId|null}`; the `id`, for example `as_enquiries_stage`, is also a **point target**, so the owner can point at an assumption and correct it),
+`whatWouldChange` (zero to four `{lever, text}`, `lever` one of `PACKAGE_UNITS`, `TIME`, `CONNECTION`, `FACT`), `firstSteps` (one to three `{text}`) and the
+optional `question` `{pieceId|null, text, reasonKey, skippable}`, the one question that would narrow most (present only if needed; `pieceId` is a puzzle piece to
+point at, or `null`). **With too little to judge from**, `fit` is `NOT_ENOUGH_TO_SAY` and the card still says what the agent can already see (`reasons`), what it needs
+(`whatWouldChange` and `needs`), asks the one `question` and gives a first step that can start in the 14-day trial: it is never a dead end. `reframe` appears once per
+goal when the stage asked for is more than one step above what the business shows today (`stages` are the rungs on the way). `benchmarkNote` is present only where a
+reason cites a contextual benchmark (`evidenceRef` starting `bench:`); it holds the one customer line and `context[]` entries with `source`, `url`, `retrievedOn` and
+`licence`, shown as context and never as a number. The Business Platform treats a GOALS declaration with `stage: "CONFIRMED"` and at least one goal as "goals confirmed"
+for the tab states (no verified goal decision exists in a trial).
 
 #### `PROFILE`
 
@@ -252,7 +270,7 @@ decision exists in a trial).
   ],
   "leak": { "dimensionId": "aq", "text": "Our biggest leak looks like Customer Acquisition", "confidenceWord": "POSSIBLE", "confidenceText": "Possible" },
   "recommendation": { "...": "see the recommendation object below" },
-  "calibrationText": "Ranges are estimates and still being calibrated. ..."
+  "calibrationText": "This is our judgement from what I can see today, in words. It is not a promise, and we can correct it together. Nothing is booked."
 }
 ```
 
@@ -274,21 +292,17 @@ read through one. `leak` is the dimension with the lowest range, with the confid
     { "trackRef": "TRACK_DIGITAL_FOOTPRINT", "dimensionId": "fp", "label": "Digital Footprint", "level": "ACTING", "levelText": "We act on this", "reasonText": null, "needs": ["..."] },
     { "trackRef": "TRACK_CUSTOMER_ACQUISITION", "dimensionId": "aq", "label": "Customer Acquisition", "level": "WATCHING", "levelText": "We watch and advise", "reasonText": "What it needs is not offered yet, so I only watch and advise. I will say this once.", "needs": ["..."] }
   ],
-  "range": { "low": 40, "high": 60, "unit": "count", "horizonDays": 90 },
-  "rangeWords": "Somewhere between 40 and 60 enquiries a month, over 90 days",
-  "likelihood": { "word": "POSSIBLE", "text": "Possible" },
-  "basisWords": ["Our own words", "A starting assumption for our kind of business"],
-  "calibrationText": "Ranges are estimates and still being calibrated. ...",
+  "calibrationText": "This is our judgement from what I can see today, in words. It is not a promise, and we can correct it together. The goal is ours, and WAOOAW promises no number.",
   "needsFromUs": ["A booking link or form for our page"],
-  "curve": [ { "monthIndex": 1, "month": "2027-01", "low": 40, "high": 60, "seasonState": "KNOWN", "seasonText": "Season is taken into account" } ],
   "recommendation": { "...": "see the recommendation object below" }
 }
 ```
 
 There are three or four tracks, by stage name (the profile dimension name), each `ACTING`, `WATCHING` or `OFF` from the counted units of the recommended
 package this month (`AD_BOOST` is not offered yet, so a track that needs it watches at best). `reasonText` is present only the first time a track
-is outside the plan ("said once"); afterwards it is `null`. `curve` has one entry per month of the horizon; `seasonState` is `UNKNOWN` (flat) until
-the pack's season calendar holds sourced factors. `month` is `null` when the caller sent no `asOf` date.
+is outside the plan ("said once"); afterwards it is `null`. The PLAN shows the goal line, the tracks, `needsFromUs` and the package view in words; the fit of each goal
+is on its GOALS card, so the PLAN has **no** `range`, `rangeWords`, `likelihood`, `basisWords` or `curve` (these are removed; there is no season calculation). `benchmarkNote`
+(the optional key of the same shape as on a goal) is present only where a reason on a goal cites a contextual benchmark.
 
 #### `PREVIEW`
 
@@ -315,10 +329,10 @@ and a preview is never counted as a package unit. The owner's edit of a draft is
 
 ```json
 {
-  "recommendedCode": "B", "pickText": "Our pick",
+  "recommendedCode": "A", "pickText": "Our pick",
   "fits": [
-    { "packageCode": "A", "name": "Starter", "fitWord": "NOT_REALISTIC_YET", "fitText": "Not realistic yet", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": false },
-    { "packageCode": "B", "name": "Runner", "fitWord": "POSSIBLE", "fitText": "Possible", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": true }
+    { "packageCode": "A", "name": "Starter", "fitWord": "POSSIBLE", "fitText": "Possible", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": true },
+    { "packageCode": "B", "name": "Runner", "fitWord": "POSSIBLE", "fitText": "Possible", "coverageWord": "ALL", "coverageText": "Covers all our tracks", "isPick": false }
   ],
   "why": ["I can act on: Digital Footprint, Online Reputation, Lead Generation", "I would only watch and advise on: Customer Acquisition"],
   "tooSmall": false, "tooSmallText": null,
@@ -326,26 +340,35 @@ and a preview is never counted as a package unit. The owner's edit of a draft is
 }
 ```
 
-`fitWord` compares the goal with the same-method range of that package (`NOT_SURE_YET` when no range can be stated); `coverageWord` is
-`ALL`, `MOST`, `SOME` or `FEW` of the tracks on the way to the goal that the package can act on. The pick is the smallest package that covers the most
-tracks and does not read `A_STRETCH` or `NOT_REALISTIC_YET`; when none qualifies, `tooSmall` is true and the text says so once. The page draws names,
+`fitWord` compares the goal with the **counted units** of that package, in words: the goal's fit from the evidence, capped by what the package's units allow for the
+goal's own track (a package that does not act on the track never reads above `A_STRETCH`, more units never read lower, and a larger package is never used to
+claim more than its counted units); `NOT_ENOUGH_TO_SAY` while the evidence is thin. `fitText` is the word as read; `why` says in words which tracks the package acts on
+or only watches; there is no capacity, enquiry or price number. `coverageWord` is
+`ALL`, `MOST`, `SOME` or `FEW` of the tracks on the way to the goal that the package can act on. The pick is the smallest package that gives the most acting tracks on
+the way to the goal; `tooSmall` is true only when no package acts on the goal's own track, and the text says so once. The page draws names,
 prices and capacities from the pricing source (section 6.6); this object carries `packageCode` and `name` only so the card can be matched.
 
 #### What the trial turn needs and returns (DMA `INDUCTION_TURN`, flat fields, additive)
 
 In: `tab` (`INDUCT`, `GOALS` or `OPERATIONS`; absent means the delivered turn), `goalState` (the state the agent returned last time), `customerText`,
-`pointedPieceId` (on the goal tab, a `goalId`), `approved` (the induction is approved), `packages` (the published packages from the pricing source:
+`pointedPieceId` (on the goal tab, a `goalId`, or an **assumption id** such as `as_enquiries_package` when the owner points at an assumption and corrects it in
+`customerText`), `approved` (the induction is approved), `packages` (the published packages from the pricing source:
 `packageCode`, `name`, `components[{componentId, quantity, cadence}]`; any price is ignored), `entitlementKnown`, `observedInputs`
-(`inputId`, `low`, `high`, `evidenceRef`, `asOf`, `sourceId`), `profileSignals` (`signalId`, `rating` 0 to 5, `evidence`, `source`, `asOf`),
-`previewEdit` (`itemId`, `editedText`), `asOf` (ISO date), `language` (`en`, `hi`, `mr`), and `readerResult` or `readerFailure` for the goal reader.
+(what the planner saw on public pages, **in words**: `{text, evidenceRef, sourceId}`; an entry that carries an instruction, a promise or a likelihood is dropped),
+`competitors` (`{name, observation}`, in words, from the same reading; empty when none), `profileSignals` (`signalId`, `rating` 0 to 5, `evidence`, `source`, `asOf`),
+`previewEdit` (`itemId`, `editedText`), `asOf` (ISO date), `language` (`en`, `hi`, `mr`), `readerResult` or `readerFailure` for the goal reader, and `judgementResults`
+(a mapping of goal id to the model's JudgementDraft that the tool loop already obtained through the trial-safe `llm.complete` under the trial budget) or
+`judgementFailure` (`TIMEOUT`, `INVALID`, `BUDGET_EXHAUSTED`). With neither, the agent's deterministic `RuleReasoner` judges (no model, no number). Whatever the model
+returns passes the same deterministic guards; a refused or failed draft falls back to the rule judgement, never to silence.
 
 Out (besides the existing `outputs[PUZZLE]`, `understanding`, `pieceStates`): more `outputs` for the tab (`GOALS` then `PLAN` when the goals are confirmed on
 the goal tab; `PROFILE`, `PLAN` and, after the owner's yes, `PREVIEW` on the operations tab; when the owner says yes to run the profile or edits a
-preview, `PROFILE`, `PLAN` and `PREVIEW` follow whatever the tab), `goalState` (store it and send it back), `goalFlow` (`tab`, `status`, `awaiting`,
-`profile`, `goalsConfirmed`, `profileCanRun`, `outputKinds`, `observedRules`, `learningRecorded`), `calibration` (the report the board reads, with
-`claim: "NONE_BEFORE_PILOTS"`), `learning` (records for the improvement ledger: `TURN_OUTCOME`, `CORRECTION`, `GOAL_REVISED`, `PREVIEW_EDIT`, no
-free text) and `nextQuestion` (with `text`). `observedRules` names, per observed input, how its source may be kept (`STORE`, `DERIVE_ONLY` or
-`LIVE_ONLY`; an unknown source is `LIVE_ONLY`): the caller must not persist a live-only value. The Professional Runtime forwards at most six outputs
+preview, `PROFILE`, `PLAN` and `PREVIEW` follow whatever the tab), `goalState` (store it and send it back; it now also holds `corrections`), `goalFlow` (`tab`,
+`status`, `awaiting`, `profile`, `goalsConfirmed`, `profileCanRun`, `outputKinds`, `observedRules`, `judgements` [`{goalId, fit, reasonedBy, refusals}` for the board; not
+owner-facing], `learningRecorded`), `calibration` (the judgement log report the board reads: counts by fit and outcome, with `claim: "NONE_BEFORE_PILOTS"`; no rate or
+share), `learning` (records for the improvement ledger: `TURN_OUTCOME`, `CORRECTION`, `GOAL_REVISED`, `PREVIEW_EDIT`, no free text) and `nextQuestion` (with `text`, and
+`pieceId` and `skippable` where the question is a judgement question). `observedRules` names, per observation (`obs:0`, `obs:1`), how its source may be kept (`STORE`,
+`DERIVE_ONLY` or `LIVE_ONLY`; an unknown source is `LIVE_ONLY`): the caller must not persist a live-only value. The Professional Runtime forwards at most six outputs
 per turn, the puzzle first.
 
 How the fields travel (final names). The web sends `activeTab` (`INDUCT`, `GOALS` or `OPERATIONS`; optional) on the message request next to `pointedPieceId`; the

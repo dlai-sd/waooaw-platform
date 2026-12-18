@@ -477,7 +477,8 @@
    "src/digital-marketing-agent/tests/test_wc174_operation.py"
   ],
   "WC214-R026": [
-   "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.goals.v1.json"
+   "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.goals.v1.json",
+   "src/digital-marketing-agent/contracts/domain-packs/general_local_business.goals.v1.json"
   ],
   "WC214-R046": [
    "src/digital-marketing-agent/tests/test_skill_13.py"

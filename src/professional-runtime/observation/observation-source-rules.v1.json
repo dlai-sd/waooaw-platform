@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "rulesVersion": "1.0.0",
+  "record": "architecture/reference/components/ai-native-trial-benchmark-sources-decision.md section 3 (S3) and section 5; WC220-R053, WC220-R058",
+  "ruleWords": {
+    "store": "the facts may be kept as content, with their source and date",
+    "derive_only": "only small derived facts with source and date are kept; no page text, review text or other raw content",
+    "live_only": "nothing of the content is kept; only an evidence reference (the identifier and a retrieved-at time); the content is read again each time and shown with attribution"
+  },
+  "defaultRule": "live_only",
+  "referenceKeys": ["place_id", "retrieved_at", "evidence_ref"],
+  "sources": {
+    "google.place_public": {
+      "rule": "live_only",
+      "referenceKeys": ["place_id", "retrieved_at"],
+      "attribution": "Google",
+      "basis": "Google Maps Platform terms: content other than the place identifier must not be pre-fetched, cached or stored; the place identifier may be stored (official, policies page updated 2026-12-09)",
+      "verified": true
+    },
+    "google.place_search": {
+      "rule": "live_only",
+      "referenceKeys": ["place_id", "retrieved_at"],
+      "attribution": "Google",
+      "basis": "Same Google Maps Platform terms as google.place_public",
+      "verified": true
+    },
+    "youtube.public": {
+      "rule": "derive_only",
+      "referenceKeys": ["retrieved_at"],
+      "attribution": null,
+      "basis": "Public counts kept as derived facts with source and date. The provider terms for retention are not verified in the sources record, so no raw content is kept.",
+      "verified": false
+    },
+    "instagram.connected_media": {
+      "rule": "derive_only",
+      "referenceKeys": ["retrieved_at"],
+      "attribution": null,
+      "basis": "The owner's own connected account; posting dates and counts kept as derived facts, never the media or captions.",
+      "verified": false
+    },
+    "site.audit": {
+      "rule": "derive_only",
+      "referenceKeys": ["retrieved_at"],
+      "attribution": null,
+      "basis": "A public page the owner named or confirmed; the fetch worker returns facts only and no page text is kept.",
+      "verified": false
+    }
+  }
+}

@@ -47,13 +47,18 @@ _TRIAL_DDL = (
     """CREATE TABLE IF NOT EXISTS hire_starts (
         payment_reference TEXT PRIMARY KEY, customer_id TEXT NOT NULL, agent_type TEXT NOT NULL, subscription_id TEXT,
         trial_id TEXT, hire_started_at TEXT NOT NULL, hire_started_at_source TEXT NOT NULL, trial_started_at TEXT,
-        trial_ends_at TEXT, offer_applies INTEGER, recorded_at TEXT NOT NULL
+        trial_ends_at TEXT, offer_applies INTEGER, recorded_at TEXT NOT NULL,
+        confirmation_mode TEXT NOT NULL DEFAULT 'PROVIDER', provider_time_basis TEXT
+    )""",
+    """CREATE TABLE IF NOT EXISTS simulated_payment_confirmations (
+        payment_reference TEXT PRIMARY KEY, order_reference TEXT NOT NULL, checkout_intent_id TEXT NOT NULL, amount_paise INTEGER NOT NULL,
+        confirmed_at TEXT NOT NULL, environment TEXT NOT NULL, recorded_at TEXT NOT NULL
     )""",
     """CREATE TABLE IF NOT EXISTS razorpay_captures (
         payment_id TEXT PRIMARY KEY, order_id TEXT NOT NULL DEFAULT '', amount_paise INTEGER NOT NULL,
         currency TEXT NOT NULL DEFAULT 'INR', notes TEXT NOT NULL DEFAULT '{}', source TEXT NOT NULL,
         status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, first_seen_at TEXT NOT NULL,
-        completed_at TEXT, refund_due_at TEXT, refund_reference TEXT, provider_confirmed_at TEXT
+        completed_at TEXT, refund_due_at TEXT, refund_reference TEXT, provider_confirmed_at TEXT, provider_time_basis TEXT
     )""",
 )
 

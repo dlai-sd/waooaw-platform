@@ -18,6 +18,8 @@ RUN test -n "$SECURITY_REFRESH" \
 WORKDIR /app
 COPY --from=dependencies /install/packages /usr/local
 COPY --chown=waooaw:waooaw src/professional-runtime/ .
+# WC-220 6A: the agent's planner and trial tool data the generic planner reads (TRIAL_PLANNER_DATA_DIR overrides the location).
+COPY --chown=waooaw:waooaw src/digital-marketing-agent/contracts/planner-declaration.v1.json src/digital-marketing-agent/contracts/trial-tools.v1.json src/digital-marketing-agent/contracts/tool-declarations.v1.json src/digital-marketing-agent/contracts/trial-spend-rates.v1.json ./agent-data/dma/
 USER waooaw
 RUN python -c "import main"
 EXPOSE 5003 5443

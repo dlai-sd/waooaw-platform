@@ -36,6 +36,9 @@ function Meter({ low, high, estimate }: { low: number; high: number; estimate: b
 
 const modeClass = { out: 'out', in: 'in', conn: 'in' } as const;
 
+// The package fit is a word: the declaration's closed word in the reader's language, else the words it wrote. Never a number.
+const fitOf = (copy: NativeCopy, item: PackageFit) => (item.fitWord ? likelihoodWord(copy, item.fitWord) : item.fitText);
+
 function SignalRow({ copy, signal, pressed, onPoint }: { copy: NativeCopy; signal: Signal; pressed: boolean; onPoint: () => void }) {
   const badge = signal.mode === 'in' ? copy.signalInside : signal.mode === 'conn' ? copy.signalConnected : copy.signalOutside;
   return (
@@ -111,15 +114,15 @@ function DimensionButton({
   );
 }
 
-function Package({ copy, locale, item, pressed, onPoint }: { copy: NativeCopy; locale: string; item: PackageFit; pressed: boolean; onPoint: () => void }) {
-  const fit = item.fitWord ? likelihoodWord(copy, item.fitWord) : item.fitText;
+function Package({ copy, locale, item, pressed, onPoint }: { copy: NativeCopy; locale: string; item: PackageFit; pressed: boolean; onPoint: (fit: string) => void }) {
+  const fit = fitOf(copy, item);
   return (
     <li className={`nt-pk${item.pick ? ' me' : ''}`}>
       <button
         aria-label={fillCopy(copy.pointPackage, { name: item.displayName, fit })}
         aria-pressed={pressed}
         className="nt-pkb"
-        onClick={onPoint}
+        onClick={() => onPoint(fit)}
         type="button"
       >
         <span className="nt-pn">
@@ -134,6 +137,13 @@ function Package({ copy, locale, item, pressed, onPoint }: { copy: NativeCopy; l
         {fit ? <span className="nt-pw">{fit}</span> : null}
         {item.coverageText ? <span className="nt-pc2">{item.coverageText}</span> : null}
       </button>
+      {item.why.length ? (
+        <ul className="nt-pk-why">
+          {item.why.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   );
 }
@@ -184,7 +194,8 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
     return { ...item, displayName: sold?.displayName ?? item.displayName, priceInclGstPaise: sold?.priceInclGstPaise ?? null };
   });
   const pick = fits.find((item) => item.pick);
-  const why = data.recommendation?.why ?? [];
+  // The recommendation's own reasons stand in for the pick when the declaration gave none per package.
+  const why = pick && pick.why.length ? [] : (data.recommendation?.why ?? []);
   const choose = (dimension: Dimension) => {
     setSelectedId(dimension.dimId);
     onPoint(dimension.dimId, `${dimension.name}: ${dimension.word}`);
@@ -289,7 +300,7 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
                 item={item}
                 key={item.packageCode}
                 locale={locale}
-                onPoint={() => onPoint(`pk_${item.packageCode}`, fillCopy(copy.pointPackage, { name: item.displayName, fit: item.fitText }))}
+                onPoint={(fit) => onPoint(`pk_${item.packageCode}`, fillCopy(copy.pointPackage, { name: item.displayName, fit }))}
                 pressed={pointedId === `pk_${item.packageCode}`}
               />
             ))}
@@ -309,6 +320,7 @@ export function ProfilePanel({ copy, locale, data, packages = [], pointedId, onP
           </div>
         ) : null}
         <p className="nt-hint">{data.recommendation?.disclaimer || copy.recNote}</p>
+        {data.benchmarkNote ? <p className="nt-hint nt-bench">{data.benchmarkNote}</p> : null}
         {data.calibrationText ? <p className="nt-hint">{data.calibrationText}</p> : null}
       </section>
       {data.limits.length || data.question ? (

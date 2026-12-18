@@ -3,7 +3,7 @@
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { currentActiveTab, currentPointTarget, setPointTarget, subscribeTurnRequest } from '@/lib/conversation-events';
-import { nativeCopy } from '@/lib/native-conversation/copy';
+import { fillCopy, nativeCopy } from '@/lib/native-conversation/copy';
 import { type OutputsResponse, parseOutputsResponse } from '@/lib/native-conversation/outputs';
 import { parsePackages } from '@/lib/native-conversation/packages';
 import {
@@ -46,13 +46,26 @@ const goal = (overrides: Record<string, unknown> = {}) => ({
   target: { amount: 12, kind: 'COUNT', text: 'Close 12 files a month' },
   byWhen: { horizonDays: 90, text: 'In 3 months' },
   whereNow: { state: 'OWNER_CONFIRMED', text: 'About 7 now, in our own words' },
-  howLikely: { word: 'POSSIBLE', text: 'Possible', basisText: 'Still learning, from what I can see outside', calibration: 'STILL_LEARNING' },
-  range: { low: 8, high: 14, unit: 'count', horizonDays: 90 },
-  rangeWords: 'Somewhere between 8 and 14 files a month, over 90 days',
+  fit: 'POSSIBLE',
+  fitWord: 'Possible',
+  basis: 'JUDGEMENT',
+  reasons: [
+    { text: 'We closed files steadily over the last months', evidenceRef: 'ev_closed' },
+    { text: 'Our notices show a regular flow of new matters', evidenceRef: 'ev_notices' },
+  ],
+  assumptions: [
+    { id: 'a_team', text: 'Two of us handle every file', pieceId: 'kind' },
+    { id: 'a_hours', text: 'Our working hours stay the same', pieceId: null },
+  ],
+  whatWouldChange: [
+    { lever: 'TIME', text: 'A longer stretch than three months' },
+    { lever: 'CONNECTION', text: 'Reading our own file list' },
+  ],
+  firstSteps: [{ text: 'Share the list of our open files' }],
+  question: { pieceId: 'kind', text: 'Which kind of matter takes us longest?', reasonKey: 'ask.reason.kind', skippable: true },
   needs: ['The list of our open files'],
   evidence: { quote: 'We want to close 12 files a month.', source: 'OWNER_WORDS' },
   reframe: null,
-  oneQuestion: null,
   locked: false,
   ...overrides,
 });
@@ -79,13 +92,14 @@ const recommendation = {
   recommendedCode: 'S1',
   pickText: 'Our pick',
   fits: [
-    { packageCode: 'S1', name: 'Declared name', fitWord: 'FAIRLY_SURE', fitText: 'Fairly sure', coverageWord: 'ALL', coverageText: 'Covers all our tracks', isPick: true },
-    { packageCode: 'S2', name: 'Bigger', fitWord: 'VERY_SURE', fitText: 'Very sure', coverageWord: 'ALL', coverageText: 'Covers all our tracks', isPick: false },
+    { packageCode: 'S1', name: 'Declared name', fitWord: 'FAIRLY_SURE', fitText: 'Fairly sure', coverageWord: 'ALL', coverageText: 'Covers all our tracks', isPick: true, why: ['It covers every track we asked for'] },
+    { packageCode: 'S2', name: 'Bigger', fitWord: 'VERY_SURE', fitText: 'Very sure', coverageWord: 'ALL', coverageText: 'Covers all our tracks', isPick: false, why: [] },
   ],
   why: ['I can act on: Our filings'],
   tooSmall: false,
   tooSmallText: null,
   disclaimer: 'The goal is ours and WAOOAW promises no number. A package is chosen by us, in our own time.',
+  benchmarkNote: 'This is a starting point from similar businesses, and our own results may differ, so we will check it together.',
 };
 
 const profile = (data: Record<string, unknown> = {}) =>
@@ -219,8 +233,8 @@ beforeEach(() => {
 const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
 const ready = { goals: 'CONFIRMED', operations: 'READY' };
 
-describe('the GOALS declaration (R024, R026)', () => {
-  it('draws the goal from the declaration: the range in words, the likelihood word, the basis, what it needs and our own words', () => {
+describe('the GOALS declaration, judged in words (R024, R026, D14)', () => {
+  it('draws the goal from the declaration: our words, the fit as a word, why I think so with sources, what I assume, what would change it and where we start', () => {
     render(<NativeWorkspace initial={answer([puzzle, goals()])} locale="en" relationshipId="r-1" />);
     openTab(/Set our goals/);
 
@@ -228,25 +242,140 @@ describe('the GOALS declaration (R024, R026)', () => {
     expect(screen.getByText('Proposed · not locked')).toBeInTheDocument();
     expect(screen.getByText('In 3 months')).toBeInTheDocument();
     expect(screen.getByText('About 7 now, in our own words')).toBeInTheDocument();
-    expect(screen.getByText('Somewhere between 8 and 14 files a month, over 90 days')).toBeInTheDocument();
+    expect(screen.getByText('How it looks to me')).toBeInTheDocument();
     expect(screen.getByText('Possible')).toBeInTheDocument();
-    expect(screen.getByText('Still learning, from what I can see outside')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Why I think so' })).toBeInTheDocument();
+    expect(screen.getByText('We closed files steadily over the last months')).toBeInTheDocument();
+    expect(screen.getByText('Source: ev_closed')).toBeInTheDocument();
+    expect(screen.getByText('Source: ev_notices')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What I am assuming' })).toBeInTheDocument();
+    expect(screen.getByText('Two of us handle every file')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What would change it' })).toBeInTheDocument();
+    expect(screen.getByText('A longer stretch than three months')).toBeInTheDocument();
+    expect(screen.getByText('More time')).toBeInTheDocument();
+    expect(screen.getByText('A connection')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Where we start' })).toBeInTheDocument();
+    expect(screen.getByText('Share the list of our open files')).toBeInTheDocument();
     expect(screen.getByText('The list of our open files')).toBeInTheDocument();
     expect(screen.getByText('“We want to close 12 files a month.”')).toBeInTheDocument();
     expect(screen.getByText('Waiting for us to confirm')).toBeInTheDocument();
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(screen.queryByText(/how likely|where it could land|what this rests on/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /approve|confirm|lock|submit/i })).not.toBeInTheDocument();
   });
 
-  it('says "not enough yet" with the one question when the range is null, and drops a likelihood that carries a number', () => {
-    const thin = goal({ goalId: 'g_thin', text: 'More referrals', range: null, rangeWords: 'Not enough information yet for a range', howLikely: { word: '72% likely' }, oneQuestion: 'How do referrals reach us now?' });
-    render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [goal(), thin])])} locale="en" relationshipId="r-1" />);
+  it('draws the one narrowing question as a highlighted line that points at the piece, or at the conversation when it names none', () => {
+    const talk = goal({ goalId: 'g_talk', text: 'More referrals', question: { pieceId: null, text: 'How do referrals reach us now?', reasonKey: 'ask.reason.referrals', skippable: false } });
+    render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [goal(), talk])])} locale="en" relationshipId="r-1" />);
     openTab(/Set our goals/);
 
-    expect(screen.getByText('Not enough to say yet. I would rather ask than guess.')).toBeInTheDocument();
+    const atPiece = screen.getByRole('button', { name: 'Question: Which kind of matter takes us longest?' });
+    expect(atPiece).toHaveClass('nt-gq');
+    expect(within(atPiece).getByText('We can skip it if we prefer.')).toBeInTheDocument();
+    fireEvent.click(atPiece);
+    expect(currentPointTarget()).toMatchObject({ outputId: '0001', targetId: 'kind', label: 'Question: Which kind of matter takes us longest?' });
+    expect(atPiece).toHaveAttribute('aria-pressed', 'true');
+
+    const inConversation = screen.getByText('The one thing that would help most: How do referrals reach us now?').closest('.nt-gq') as HTMLElement;
+    expect(inConversation.tagName).not.toBe('BUTTON');
+    expect(within(inConversation).getByText('Answer in our conversation.')).toBeInTheDocument();
+  });
+
+  it('shows the evidence of each reason as a small source line the owner can point at, with no action button', () => {
+    render(<NativeWorkspace initial={answer([puzzle, goals()])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    const reasons = screen.getAllByRole('button', { name: /^Reason:/ });
+    expect(reasons).toHaveLength(2);
+    for (const reason of reasons) {
+      expect(reason).toHaveAttribute('type', 'button');
+      expect(reason.querySelector('.nt-src')?.textContent).toMatch(/^Source: ev_/);
+    }
+    reasons[0].focus();
+    expect(reasons[0]).toHaveFocus();
+    fireEvent.click(reasons[0]);
+    expect(currentPointTarget()).toMatchObject({ outputId: '0010', targetId: 'g_files', label: 'Reason: We closed files steadily over the last months' });
+    expect(screen.getByText('Pointing at: Reason: We closed files steadily over the last months')).toBeInTheDocument();
+    expect(reasons[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Goal: Close 12 files a month/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(reasons[0]);
+    expect(currentPointTarget()).toBeNull();
+  });
+
+  it('attaches an assumption to the next turn: at its piece when it names one, else at its goal, and says so in the pointing line', () => {
+    render(<NativeWorkspace initial={answer([puzzle, goals()])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    const team = screen.getByRole('button', { name: 'Assumption: Two of us handle every file' });
+    fireEvent.click(team);
+    expect(currentPointTarget()).toMatchObject({ outputId: '0001', targetId: 'kind', label: 'Assumption: Two of us handle every file' });
+    expect(screen.getByText('Pointing at: Assumption: Two of us handle every file')).toBeInTheDocument();
+    expect(team).toHaveAttribute('aria-pressed', 'true');
+
+    const hours = screen.getByRole('button', { name: 'Assumption: Our working hours stay the same' });
+    fireEvent.click(hours);
+    expect(currentPointTarget()).toMatchObject({ outputId: '0010', targetId: 'g_files', label: 'Assumption: Our working hours stay the same' });
+    expect(team).toHaveAttribute('aria-pressed', 'false');
+    expect(hours).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('is a helpful state, never a dead end, when there is not enough to judge: what I can see, what I need, the question and a first step', () => {
+    const thin = goal({
+      goalId: 'g_thin',
+      text: 'More referrals',
+      fit: 'NOT_ENOUGH_TO_SAY',
+      fitWord: 'Still taking shape',
+      reasons: [{ text: 'Our notices show some new matters each month', evidenceRef: 'ev_notices' }],
+      assumptions: [],
+      whatWouldChange: [{ lever: 'FACT', text: 'How many referrals reach us in a usual month' }],
+      firstSteps: [],
+      question: { pieceId: null, text: 'How do referrals reach us now?', reasonKey: 'ask.reason.referrals', skippable: true },
+    });
+    render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [thin])])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    expect(screen.getByText('Still taking shape')).toBeInTheDocument();
+    expect(screen.getByText(/I cannot give a fair read yet\. Here is what I can already see, what I need, and where we can start\./)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What I can already see' })).toBeInTheDocument();
+    expect(screen.getByText('Our notices show some new matters each month')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What I need' })).toBeInTheDocument();
+    expect(screen.getByText('A fact from us')).toBeInTheDocument();
+    expect(screen.getByText('How many referrals reach us in a usual month')).toBeInTheDocument();
     expect(screen.getByText('The one thing that would help most: How do referrals reach us now?')).toBeInTheDocument();
-    expect(screen.queryByText('Not enough information yet for a range')).not.toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/72/);
+    expect(screen.getByRole('heading', { name: 'Where we start' })).toBeInTheDocument();
+    expect(screen.getByText('Tell me in the conversation how this goal stands today, in our own words.')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/not enough information/i);
+  });
+
+  it('still says what I will do when there is nothing yet to point at', () => {
+    const bare = goal({ goalId: 'g_bare', text: 'More referrals', fit: 'NOT_ENOUGH_TO_SAY', fitWord: '', reasons: [], assumptions: [], whatWouldChange: [], firstSteps: [], question: null });
+    render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [bare])])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    expect(screen.getByText('Still taking shape')).toBeInTheDocument();
+    expect(screen.getByText('Nothing I can point at yet, so I will ask rather than guess.')).toBeInTheDocument();
+    expect(screen.getByText('Tell me in the conversation how this goal stands today, in our own words.')).toBeInTheDocument();
+  });
+
+  it('drops a fit that carries a figure, so no percentage or score is ever read as a likelihood, and ignores any old range', () => {
+    const figures = goal({ goalId: 'g_fig', text: 'More referrals', fit: '80%', fitWord: '80% sure', rangeWords: 'Somewhere between 8 and 14 files a month', howLikely: { word: 'POSSIBLE', text: 'Possible' }, likelihood: '72% likely' });
+    const sneaky = goal({ goalId: 'g_sneak', text: 'Fewer gaps', fit: 'FAIRLY_SURE', fitWord: 'about 7 in 10' });
+    render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [figures, sneaky])])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    expect(document.body.textContent).not.toMatch(/80|72|%|between 8 and 14|7 in 10/);
+    expect(screen.queryByText('Possible')).not.toBeInTheDocument();
+    expect(screen.getByText('Fairly sure')).toBeInTheDocument();
+    expect(screen.getAllByText('How it looks to me')).toHaveLength(1);
+  });
+
+  it('shows the benchmark note once when the declaration cites one', () => {
+    const note = 'This is a starting point from similar businesses, and our own results may differ, so we will check it together.';
+    const declared = declare('0010', 'OUR_GOALS', 'GOALS', { stage: 'PROPOSED', goals: [goal(), goal({ goalId: 'g_two', text: 'Fewer gaps', benchmarkNote: note })], benchmarkNote: note }, { state: 'DRAFT' });
+    render(<NativeWorkspace initial={answer([puzzle, declared])} locale="en" relationshipId="r-1" />);
+    openTab(/Set our goals/);
+
+    expect(screen.getAllByText(note)).toHaveLength(1);
   });
 
   it('points at a goal from the keyboard, which attaches it to the next turn', () => {
@@ -277,19 +406,23 @@ describe('the GOALS declaration (R024, R026)', () => {
 });
 
 describe('Our 90 days, the PLAN declaration (R029)', () => {
-  it('draws a second agent plan as a proposal, with the range and the likelihood in words and the season in words', () => {
+  it('draws a second agent plan as a proposal: the goal line, the tracks, what we need from us and the season in words, and no range or likelihood', () => {
     render(<NativeWorkspace initial={answer([puzzle, goals(), plan])} locale="en" relationshipId="r-1" />);
     openTab(/Set our goals/);
 
     const region = screen.getByRole('region', { name: 'Our 90 days' });
     expect(within(region).getByText('A proposal · nothing is locked')).toBeInTheDocument();
-    expect(within(region).getByText('Somewhere between 8 and 14 files a month, over 90 days')).toBeInTheDocument();
-    expect(within(region).getByText('Fairly sure')).toBeInTheDocument();
-    expect(within(region).getByText('Our own words · A starting assumption for our kind of work')).toBeInTheDocument();
+    expect(within(region).getByText('Close 12 files a month')).toBeInTheDocument();
+    expect(within(region).getByText('Our filings')).toBeInTheDocument();
+    expect(within(region).queryByText(/Somewhere between 8 and 14/)).not.toBeInTheDocument();
+    expect(within(region).queryByText('How likely')).not.toBeInTheDocument();
+    expect(within(region).queryByText('Our own words · A starting assumption for our kind of work')).not.toBeInTheDocument();
     expect(within(region).getByText('January 2027')).toBeInTheDocument();
     expect(within(region).getByText('Month 2')).toBeInTheDocument();
     expect(within(region).getByText('Season is not known yet')).toBeInTheDocument();
+    expect(within(region).getByText('What I need from us')).toBeInTheDocument();
     expect(within(region).getByText('The list of our open files')).toBeInTheDocument();
+    expect(within(region).getByText(/This is a starting point from similar businesses/)).toBeInTheDocument();
     expect(within(region).queryByRole('slider')).not.toBeInTheDocument();
   });
 
@@ -345,7 +478,9 @@ describe('the profile in the Operation tab (R060, R024)', () => {
     expect(within(list).getByText(/4,000/)).toBeInTheDocument();
     expect(within(list).getByText('Fairly sure')).toBeInTheDocument();
     expect(within(list).getByText('Very sure')).toBeInTheDocument();
-    expect(screen.getByText('I can act on: Our filings')).toBeInTheDocument();
+    expect(within(list).getByText('It covers every track we asked for')).toBeInTheDocument();
+    expect(screen.queryByText('I can act on: Our filings')).not.toBeInTheDocument();
+    expect(screen.getByText(/This is a starting point from similar businesses, and our own results may differ/)).toBeInTheDocument();
     expect(screen.getByText(/The goal is ours and WAOOAW promises no number/)).toBeInTheDocument();
   });
 
@@ -695,6 +830,43 @@ describe('languages and the voice', () => {
     }
   });
 
+  it('has the judged-goal words in Hindi and Marathi, with the same placeholders, and no figure written into any of them', () => {
+    const keys = ['wordTakingShape', 'goalFit', 'goalNotEnough', 'goalQuestion', 'goalWhy', 'goalSource', 'pointReason', 'goalSeen', 'goalSeenNone', 'goalAssume', 'goalAssumeHint', 'pointAssumption', 'goalChange', 'goalNeed', 'leverPackageUnits', 'leverTime', 'leverConnection', 'leverFact', 'goalStart', 'goalStepDefault', 'goalQuestionPoint', 'goalQuestionAt', 'goalQuestionTalk', 'goalQuestionSkip'];
+    const placeholders = (value: string) => (value.match(/\{\w+\}/g) ?? []).sort();
+    const english = trialCopyCatalogues.en as Record<string, string>;
+    for (const language of ['hi', 'mr'] as const) {
+      const catalogue = trialCopyCatalogues[language] as Record<string, string>;
+      for (const key of keys) {
+        expect(catalogue[key]).toBeTruthy();
+        expect(catalogue[key]).not.toBe(english[key]);
+        expect(placeholders(catalogue[key])).toEqual(placeholders(english[key]));
+      }
+    }
+    for (const catalogue of Object.values(trialCopyCatalogues)) {
+      for (const key of keys) expect((catalogue as Record<string, string>)[key]).not.toMatch(/\d/);
+    }
+    for (const locale of ['en', 'hi', 'mr']) {
+      const copy = nativeCopy(locale) as Record<string, string>;
+      for (const value of Object.values(copy)) expect(value).not.toMatch(/\d+\s*%/);
+    }
+  });
+
+  it('draws a judged goal and a goal that is still taking shape in Hindi and Marathi, without English headings', () => {
+    const thin = goal({ goalId: 'g_thin', text: 'More referrals', fit: 'NOT_ENOUGH_TO_SAY', fitWord: '', firstSteps: [], question: { pieceId: null, text: 'q?', reasonKey: 'k', skippable: true } });
+    for (const locale of ['hi', 'mr']) {
+      const copy = nativeCopy(locale);
+      const { unmount } = render(<NativeWorkspace initial={answer([puzzle, goals('PROPOSED', [goal(), thin])])} locale={locale} relationshipId="r-1" />);
+      openTab(new RegExp(copy.tabGoals));
+      for (const heading of [copy.goalWhy, copy.goalAssume, copy.goalChange, copy.goalStart, copy.goalSeen])
+        expect(screen.getAllByRole('heading', { name: heading }).length).toBeGreaterThan(0);
+      expect(screen.getByText(copy.wordTakingShape)).toBeInTheDocument();
+      expect(screen.getByText(copy.goalStepDefault)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: fillCopy(copy.pointAssumption, { assumption: 'Two of us handle every file' }) })).toBeInTheDocument();
+      for (const english of ['Why I think so', 'What I am assuming', 'What would change it', 'Where we start', 'What I can already see']) expect(screen.queryByText(english)).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it('writes no urgency, scarcity, loss or countdown wording in any language, and never speaks to "you"', () => {
     const banned = /\b(hurry|last chance|act now|limited (time|offer)|don't miss|running out|expires? (in|soon)|only \d+ left|countdown|before it's too late)\b/i;
     for (const catalogue of Object.values(trialCopyCatalogues)) {
@@ -709,6 +881,7 @@ describe('reduced motion', () => {
     render(<NativeWorkspace initial={answer([puzzle, goals(), plan])} locale="en" relationshipId="r-1" trial={facts({ status: trialStatus(), story: trialStory() })} />);
     openTab(/Set our goals/);
     expect(document.querySelector('.nt-card, .fly, .snap')).toBeNull();
+    expect(document.querySelector('.nt-goal [class*="anim"], .nt-goal [style*="transition"]')).toBeNull();
     expect(screen.getByRole('region', { name: 'Our 90 days' })).toBeInTheDocument();
   });
 });

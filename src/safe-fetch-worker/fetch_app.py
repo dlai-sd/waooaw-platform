@@ -86,4 +86,7 @@ def build_from_environment() -> FastAPI:  # pragma: no cover
     """The public key and environment name are configuration, not secrets; the worker holds nothing else."""
     key = load_pem_public_key(os.environ["SAFE_FETCH_CALLER_PUBLIC_KEY_PEM"].encode("ascii"))
     blocked = [name for name in os.environ.get("SAFE_FETCH_BLOCKED_HOSTS", "").split(",") if name]
-    return create_app(TokenVerifier(key, os.environ["WAOOAW_ENVIRONMENT"]), SafeFetcher(blocked_hosts=blocked))  # type: ignore[arg-type]
+    return create_app(
+        TokenVerifier(key, os.environ["WAOOAW_ENVIRONMENT"]),
+        SafeFetcher(blocked_hosts=blocked, hostile_screen=os.environ.get("SAFE_FETCH_HOSTILE_SCREEN", "").strip() == "true"),
+    )  # type: ignore[arg-type]

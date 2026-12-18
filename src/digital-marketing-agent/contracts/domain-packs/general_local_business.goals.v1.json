@@ -1,0 +1,217 @@
+{
+  "schema": "waooaw.domain-pack-goals/v1",
+  "domain": "general_local_business",
+  "packVersion": "0.1.0-draft",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md sections 6.1 to 6.11 and ai-native-trial-domain-pack-and-economics-build-pack.md sections 6 and 6.4a (WC220-R026, R027, R029, R030, R058, R047, R066). Constitutional basis: C-001, C-059, C-101. The goals section of the general local-business pack: the default for any domain with no pack of its own. Same structure as every domain pack and only neutral words (business, customers). The goal judgement reads only evidence and counted units; no rate, prior or season factor exists here (D14, Amendment A3). Benchmark sources come from the general layer of the benchmark pack and a domain's own layer, as dated context only; nothing here is a number about how likely a goal is.",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "NOT_REQUIRED_FOR_GENERAL_WORDS"
+  },
+  "source": {
+    "ref": "dental_clinic.goals.v1.json with every trade word and value removed (the structure is unchanged)",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1)."},
+    "mr": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1)."}
+  },
+  "goals": {
+    "horizonDays": 90,
+    "judgement": {
+      "status": "DRAFT",
+      "source": {"ref": "ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.1 (the goal judgement, D14)", "date": "2026-12-18", "retrievedAt": "2026-12-18"},
+      "thinEvidenceBelow": 2,
+      "firstFindingsDay": 3,
+      "trialDays": 14,
+      "words": {
+        "customer": {"en": "customer"},
+        "customers": {"en": "customers"},
+        "business": {"en": "business"}
+      },
+      "stageEvidence": {
+        "FOUND": {"pieceIds": ["google", "site", "ig", "fb"], "need": 1, "inside": false},
+        "TRUSTED": {"pieceIds": ["praise"], "need": 1, "inside": false},
+        "ENQUIRIES": {"pieceIds": ["wa", "trk"], "need": 1, "inside": false},
+        "BOOKINGS": {"pieceIds": ["trk", "conn"], "need": 2, "inside": true},
+        "REVENUE": {"pieceIds": ["fee", "trk"], "need": 2, "inside": true}
+      },
+      "unitWords": {
+        "CONTENT_PLAN": {"one": "content plan", "many": "content plans"},
+        "CONTENT_DRAFT": {"one": "draft", "many": "drafts"},
+        "CONTENT_ASSET": {"one": "picture or short video", "many": "pictures and short videos"},
+        "SOCIAL_PUBLICATION": {"one": "post", "many": "posts"},
+        "SOCIAL_OBSERVATION": {"one": "social account I watch", "many": "social accounts I watch"},
+        "AD_BOOST": {"one": "boost", "many": "boosts"},
+        "PROACTIVE_MESSAGE": {"one": "message", "many": "messages"}
+      },
+      "texts": {
+        "reason.goal": {"key": "judge.reason.goal", "en": "Our goal is {goal}, which is the step called {stage}."},
+        "reason.stage": {"key": "judge.reason.stage", "en": "From what I can see today we are at the step called {stage}."},
+        "reason.stage_none": {"key": "judge.reason.stage_none", "en": "I cannot yet see which step we are at, because nothing about our pages is in place."},
+        "reason.piece.SEEN": {"key": "judge.reason.piece_seen", "en": "I can see this myself: {piece}."},
+        "reason.piece.TOLD": {"key": "judge.reason.piece_told", "en": "We told me about this, and I have not checked it yet: {piece}."},
+        "reason.piece.CONFIRMED": {"key": "judge.reason.piece_confirmed", "en": "We confirmed this: {piece}."},
+        "reason.owner_count": {"key": "judge.reason.owner_count", "en": "We told me we get about {n} {short} now, so our goal is measured from there."},
+        "reason.owner_count_above": {"key": "judge.reason.owner_count_above", "en": "We told me we get about {n} {short} now, and our goal is more than that, so it asks for growth I cannot size by rule."},
+        "reason.owner_count_reached": {"key": "judge.reason.owner_count_reached", "en": "We told me we get about {n} {short} now, which is already at our goal, so the task is to keep it."},
+        "reason.package_units": {"key": "judge.reason.package_units", "en": "Our package gives {units} a month."},
+        "reason.package_acting": {"key": "judge.reason.package_acting", "en": "That is what I need to act on {track}."},
+        "reason.package_watching": {"key": "judge.reason.package_watching", "en": "That is enough to watch and advise on {track}, but not to act on it."},
+        "reason.package_off": {"key": "judge.reason.package_off", "en": "Nothing in it works on {track} yet."},
+        "reason.package_unknown": {"key": "judge.reason.package_unknown", "en": "I cannot see what our package includes right now, so I do not count on any unit."},
+        "reason.competitor": {"key": "judge.reason.competitor", "en": "Nearby, {name} {what}."},
+        "reason.observation": {"key": "judge.reason.observation", "en": "I read this on our pages: {what}."},
+        "reason.corrected": {"key": "judge.reason.corrected", "en": "We corrected me: {what}."},
+        "assumption.stage": {"key": "judge.assume.stage", "en": "I am assuming we are at the step called {stage}, from what I could see."},
+        "assumption.package": {"key": "judge.assume.package", "en": "I am assuming we stay on the {package} package."},
+        "assumption.owner_count": {"key": "judge.assume.owner_count", "en": "I am assuming our own count of {short} is about right."},
+        "change.units": {"key": "judge.change.units", "en": "A package that gives {units} a month would let me act on {track}."},
+        "change.unavailable": {"key": "judge.change.unavailable", "en": "What {track} needs is not offered yet, so I can only watch and advise on it for now."},
+        "change.time": {"key": "judge.change.time", "en": "The step called {stage} comes after the steps before it are steady, so it may take longer than the first {days} days."},
+        "change.connection": {"key": "judge.change.connection", "en": "A read-only connection to where our enquiries and bookings are counted would let me say more."},
+        "change.fact": {"key": "judge.change.fact", "en": "Our own monthly count of {short} would let me judge this much better."},
+        "change.pages": {"key": "judge.change.pages", "en": "One page I can read, such as our Google page or website, would let me see where we stand."},
+        "firstStep.FOUND": {"key": "judge.step.found", "en": "First, I check that our Google page and our website say the same things, and I tell us what I find by day {day}."},
+        "firstStep.TRUSTED": {"key": "judge.step.trusted", "en": "First, I read our reviews and how fast we reply, and I tell us what I find by day {day}."},
+        "firstStep.ENQUIRIES": {"key": "judge.step.enquiries", "en": "First, I read our pages and our reply times, then draft our first week of posts as a preview for us to look at."},
+        "firstStep.BOOKINGS": {"key": "judge.step.bookings", "en": "First, I look at how a {customer} books with us today, and I tell us by day {day} where it takes more than one step."},
+        "firstStep.REVENUE": {"key": "judge.step.revenue", "en": "First, I look at how a {customer} books and pays with us today, and I tell us by day {day} what I find."},
+        "firstStep.thin": {"key": "judge.step.thin", "en": "First, I read our pages and our reply times, and I tell us what I find by day {day}. That can start in our {trial}-day trial."},
+        "thin.seen": {"key": "judge.thin.seen", "en": "What I can already see: our goal, in our own words."},
+        "thin.need": {"key": "judge.thin.need", "en": "What I need: one page I can read, and our own monthly count."},
+        "question.page": {"key": "ask.judgement.page", "en": "Is there a Google page, a website or a social page I can read? Pointing at one on our puzzle is enough."},
+        "question.enquiries": {"key": "ask.enquiry_volume", "en": "About how many enquiries do we get in a month now?"},
+        "question.bookings": {"key": "ask.booking_volume", "en": "About how many new customers do we book in a month now?"},
+        "question.revenue": {"key": "ask.income_per_month", "en": "About how much do we earn in a month now?"},
+        "question.traffic": {"key": "ask.judgement.traffic", "en": "Where do most of our customers find us today?"},
+        "question.reviews": {"key": "ask.judgement.reviews", "en": "Where do our customers leave their reviews today?"}
+      },
+      "questionPieces": {"page": "google"}
+    },
+    "benchmarkSources": {
+      "default": "LIVE_ONLY",
+      "note": "Observed third-party content is stored only as its terms allow (R058): the rule is store, derive only or live only, and an unknown source is live only. No pooled customer data is used (WC214-R026).",
+      "sources": [
+        {"sourceId": "google_places", "rule": "LIVE_ONLY", "reference": "PLACE_ID_AND_RETRIEVED_AT", "source": {"ref": "ai-native-trial-benchmark-sources-decision.md", "date": "2026-12-17", "retrievedAt": "2026-12-18"}},
+        {"sourceId": "owner_words", "rule": "STORE", "reference": "EVIDENCE_QUOTE", "source": {"ref": "WC220-R062", "date": "2026-12-18", "retrievedAt": "2026-12-18"}}
+      ]
+    }
+  },
+  "profile": {
+    "scaleMax": 5,
+    "ratingWords": ["Not there", "Occasional", "Patchy", "Steady", "Tuned", "On autopilot"],
+    "unknownSignal": {"low": 0, "high": 5, "note": "With no benchmark source a signal that has not been read counts from the bottom to the top of the scale (live only, R058); the range narrows only as signals are read."},
+    "texts": {
+      "title": {"key": "output.profile.title", "en": "Our business profile"},
+      "requirement.induction": {"key": "profile.req.induction", "en": "Our basics confirmed and approved"},
+      "requirement.goals": {"key": "profile.req.goals", "en": "Our goals confirmed"},
+      "requirement.agreed": {"key": "profile.req.agreed", "en": "A yes from us to run our profile"},
+      "notReady": {"key": "profile.not_ready", "en": "Our profile opens when it has what it needs. I would rather score us once, fairly, than guess now."},
+      "ready": {"key": "profile.ready", "en": "We have what we need. I will run our profile when we say yes."},
+      "outside": {"key": "profile.outside", "en": "seen from outside"},
+      "inside": {"key": "profile.inside", "en": "need a connection"},
+      "leak": {"key": "profile.leak", "en": "Our biggest leak looks like {dimension}"},
+      "leakNone": {"key": "profile.leak_none", "en": "Not enough read yet to say where we leak"},
+      "signalNotRead": {"key": "profile.signal_not_read", "en": "Not read yet"},
+      "signalNeedsConnection": {"key": "profile.signal_needs_connection", "en": "Needs a read-only connection"},
+      "calibration": {"key": "profile.calibration", "en": "This is our judgement from what I can see today, in words. It is not a promise, and we can correct it together. Nothing is booked."},
+      "recommendation.pick": {"key": "profile.rec.pick", "en": "Our pick"},
+      "recommendation.disclaimer": {"key": "profile.rec.disclaimer", "en": "The goal is ours and WAOOAW promises no number. A package is chosen by us, in our own time."},
+      "why.acting": {"key": "profile.rec.why_acting", "en": "I can act on: {tracks}"},
+      "why.watching": {"key": "profile.rec.why_watching", "en": "I would only watch and advise on: {tracks}"},
+      "why.off": {"key": "profile.rec.why_off", "en": "Left out for now: {tracks}"},
+      "why.none": {"key": "profile.rec.why_none", "en": "I cannot see the packages right now, so I make no suggestion"},
+      "tooSmall": {"key": "profile.rec.too_small", "en": "No package gives me what I need to act on our goal today. I will say this once, and suggest reaching it in stages."}
+    },
+    "dimensions": [
+      {
+        "dimensionId": "fp", "name": {"key": "profile.dim.fp", "en": "Digital Footprint"}, "trackRef": "TRACK_DIGITAL_FOOTPRINT",
+        "signals": [
+          {"signalId": "profile_consistency", "label": {"en": "Profile consistency"}, "mode": "OUTSIDE", "lift": {"en": "Add our services and photos to the Google page"}},
+          {"signalId": "posting_rhythm", "label": {"en": "Posting rhythm"}, "mode": "OUTSIDE", "lift": {"en": "Regular posts would lift this"}},
+          {"signalId": "website_and_search", "label": {"en": "Website and local search"}, "mode": "OUTSIDE", "lift": {"en": "A faster page and a clear services list"}},
+          {"signalId": "ready_for_ai_search", "label": {"en": "Ready for AI search"}, "mode": "OUTSIDE", "lift": {"en": "A few plain questions and answers"}}
+        ]
+      },
+      {
+        "dimensionId": "rp", "name": {"key": "profile.dim.rp", "en": "Online Reputation"}, "trackRef": "TRACK_ONLINE_REPUTATION",
+        "signals": [
+          {"signalId": "rating_and_reviews", "label": {"en": "Rating and reviews"}, "mode": "OUTSIDE", "lift": {"en": "Keep inviting happy customers to review"}},
+          {"signalId": "review_replies", "label": {"en": "Replies to reviews"}, "mode": "OUTSIDE", "lift": {"en": "A short, kind reply on each"}},
+          {"signalId": "social_replies", "label": {"en": "Replies on Instagram and Facebook"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "how_described", "label": {"en": "How customers describe us"}, "mode": "OUTSIDE", "lift": {"en": "Use these words in our posts"}}
+        ]
+      },
+      {
+        "dimensionId": "lg", "name": {"key": "profile.dim.lg", "en": "Lead Generation"}, "trackRef": "TRACK_LEAD_GENERATION",
+        "signals": [
+          {"signalId": "ways_to_reach", "label": {"en": "Ways to reach us"}, "mode": "OUTSIDE", "lift": {"en": "Add a booking link and an enquiry form"}},
+          {"signalId": "enquiries_a_month", "label": {"en": "Enquiries a month"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "reply_speed", "label": {"en": "How fast we reply"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}},
+          {"signalId": "ads_and_boosts", "label": {"en": "Ads and boosts"}, "mode": "INSIDE", "lift": {"en": "Needs a read-only connection"}}
+        ]
+      },
+      {
+        "dimensionId": "aq", "name": {"key": "profile.dim.aq", "en": "Customer Acquisition"}, "trackRef": "TRACK_CUSTOMER_ACQUISITION",
+        "signals": [
+          {"signalId": "booking_path", "label": {"en": "Booking path"}, "mode": "OUTSIDE", "lift": {"en": "One clear booking step"}},
+          {"signalId": "enquiry_to_booking", "label": {"en": "Enquiry to booking"}, "mode": "INSIDE", "lift": {"en": "Needs a connection and our monthly count"}},
+          {"signalId": "results_tracked", "label": {"en": "Results tracked"}, "mode": "OUTSIDE", "lift": {"en": "Simple tracking so we can learn"}}
+        ]
+      }
+    ]
+  },
+  "preview": {
+    "days": 7,
+    "maxDrafts": 3,
+    "texts": {
+      "title": {"key": "output.preview.title", "en": "Our first week, as a preview"},
+      "label": {"key": "preview.label", "en": "A preview only. Nothing is posted and nothing is used up."},
+      "learned": {"key": "preview.learned", "en": "Shaped by what we changed before: {lesson}"},
+      "fallback": {"key": "preview.fallback", "en": "Our first week is drafted as a preview. Nothing is posted."},
+      "notReady": {"key": "preview.not_ready", "en": "I will draft our first week once our basics are in place."}
+    },
+    "channels": {
+      "INSTAGRAM": {"label": {"en": "Instagram"}},
+      "FACEBOOK": {"label": {"en": "Facebook"}},
+      "GOOGLE_BUSINESS": {"label": {"en": "Google page"}}
+    },
+    "calendar": [
+      {"day": 1, "channel": "INSTAGRAM", "themeId": "about_us"},
+      {"day": 3, "channel": "FACEBOOK", "themeId": "helpful_tip"},
+      {"day": 5, "channel": "GOOGLE_BUSINESS", "themeId": "hello_neighbours"},
+      {"day": 6, "channel": "INSTAGRAM", "themeId": "meet_the_team"},
+      {"day": 7, "channel": "FACEBOOK", "themeId": "review_invite"}
+    ],
+    "themes": {
+      "about_us": {
+        "label": {"en": "Meet our business"},
+        "title": {"en": "Meet {name}"},
+        "message": {"en": "We are {name}[ in {where}]. [We look after {service}. ]Come and say hello to the team."}
+      },
+      "helpful_tip": {
+        "label": {"en": "A small helpful tip"},
+        "title": {"en": "A small helpful tip"},
+        "message": {"en": "A small tip from us: ask us anything and we will answer plainly. [We are in {where}, and ]we are happy to help."}
+      },
+      "hello_neighbours": {
+        "label": {"en": "Hello to our neighbours"},
+        "title": {"en": "Hello neighbours"},
+        "message": {"en": "Hello to our neighbours[ in {where}]. {name} is here for people nearby. Walk in or message us on WhatsApp to book."}
+      },
+      "meet_the_team": {
+        "label": {"en": "Meet the team"},
+        "title": {"en": "The team at {name}"},
+        "message": {"en": "The team at {name} is glad to see you[ in {where}]. [We look after {service}. ]Tell us what matters to you and we will listen first."}
+      },
+      "review_invite": {
+        "label": {"en": "Thank those who reviewed us"},
+        "title": {"en": "Thank you for your kind words"},
+        "message": {"en": "A warm thank you to everyone who has reviewed {name}. If we looked after you well, a short review on Google helps other people find us."}
+      }
+    }
+  }
+}

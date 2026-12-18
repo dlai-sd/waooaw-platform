@@ -1,0 +1,29 @@
+{
+  "schema": "waooaw.domain-pack-induction/v1",
+  "extends": "general_local_business",
+  "domain": "beauty_artist",
+  "packVersion": "0.1.0-skeleton",
+  "description": "Implements: architecture/reference/components/ai-native-trial-domain-pack-and-economics-build-pack.md section 6.5 (WC220-R022, R047). Constitutional basis: C-001, C-059, C-101. A SKELETON induction pack for the beauty artist launch domain (FR-1): the general local-business pack with this trade's words laid over it (labels, the first-hello example and the never-claim words). Every domain value is unknown and every word is unreviewed until the domain owner writes and the Founder approves the pack.",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "NOT_REVIEWED"
+  },
+  "skeleton": {"status": "UNREVIEWED", "note": "Built from the general pack with the trade's words as labels only; the domain owner has not reviewed any word."},
+  "induction": {
+    "cover": {
+      "intro": {"en": "To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar studio, so we can see how much helps:"},
+      "example": {"en": "Glow Studio, Koregaon Park, Pune. A beauty studio, 4 years old, three artists. Our clients are mostly working women and brides within 6 km, who speak Marathi and English. We are on Instagram (@glow.studio) and Facebook. Our Google page has about 60 reviews. Website: glowstudio.in. Bookings come on WhatsApp 98XXXXXXXX. The studio we admire most is Velvet Touch in Camp."},
+      "why": {"en": "It helps to mention our name, location, who our clients are, where we are online (Instagram, Facebook, YouTube), our Google page, website, WhatsApp number and a studio we admire. Share what we have and skip the rest. I will look for the rest on public pages."}
+    },
+    "pieces": [
+      {"pieceId": "rival", "label": {"en": "A studio we admire"}},
+      {"pieceId": "near", "label": {"en": "Others clients also look at"}},
+      {"pieceId": "praise", "label": {"en": "What clients praise"}},
+      {"pieceId": "fee", "label": {"en": "A first appointment costs"}},
+      {"pieceId": "rep", "label": {"en": "How often clients return"}}
+    ],
+    "neverClaim": ["guarantee", "guaranteed", "100%", "best salon", "number one", "#1", "permanent result", "गारंटी", "100% सफल", "गॅरंटी"]
+  }
+}

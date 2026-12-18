@@ -238,6 +238,68 @@ When the owner says an agency runs their accounts (`AGENCY_AFFILIATED`), the pla
 `WATCHING` with the reason `AGENCY_APPROVAL_NEEDED`, and after hire any paid boost waits for the agency's approval through the
 delivered approvals flow (`dma-group-f-approvals-build-pack.md`). The exact agency hand-off mechanism is not specified here (OI-6.4).
 
+### 6.10 Payment confirmation mode per environment (R065, D13, amendment A2)
+
+The Founder's direction (2026-12-18): in Demo and lower environments the payment workflow runs end to end but no money moves; in production the
+payment provider (Razorpay) confirms. This is one setting, never a code fork.
+
+**Setting.** `PAYMENT_CONFIRMATION_MODE` = `PROVIDER` (default) or `SIMULATED`, read by the Billing Engine settings. Per environment it is the
+`feature_settings.payment_confirmation_mode` value of `infrastructure/platform-settings/{demo,uat,prod}.json`, passed by Terraform
+(`feature-settings.tf`) and validated before Terraform (`scripts/goal006_deployment_inputs.py`; Production rejects the key). The Business Platform
+does not confirm payments and needs no setting: it reads the mode from billing's hire-start record. SIMULATED is refused at four places: the
+billing settings (the service will not start with it outside `demo` or `uat`), the creation of the simulated confirmation, the activation and the
+conversion; an unset or unknown environment is refused (it fails closed). No demo, uat or prod value is switched on by this change.
+
+**What SIMULATED does.** Order, capture record, conversion, activation, hire start and the `hire_paid` event all run. The provider is not called
+for the order or the capture. A labelled record is written to `business.simulated_payment_confirmations` (payment reference `sim_pay_<32 hex>`,
+order `sim_order_<32 hex>`, derived from the checkout intent so a replay yields the same pair; its own `confirmed_at`; the environment). It is
+never written to `razorpay_captures`, so provider reconciliation never sees it, and no tax invoice is issued for it. The hire start takes that
+time with source `SIMULATED`; `hire_starts.confirmation_mode` is `SIMULATED` exactly then (a check enforces it). A simulated hire always takes the
+recording path, even with `trial_end_hire_enabled` off, so every simulated hire can be told apart. Idempotency stays on the payment reference.
+
+**What PROVIDER does (unchanged in shape).** The provider's confirmation starts the hire. The recorded provider time now says what it is:
+`provider_time_basis` is `PROVIDER_EVENT_TIME` (the webhook event's own `created_at`) or `PROVIDER_PAYMENT_CREATED` (the payment's `created_at`,
+used by reconciliation, which has no event); a hire with neither is `SERVER_FALLBACK`. Where the source is `PROVIDER`, the basis is exposed in
+billing's hire-start answer.
+
+**Board.** `GET /trial/hire-modes` (billing, operations token) returns the mode of each hire of a trial that started in the window. The board
+counts `simulatedHires` apart and uses only real hires for conversion, cost per hire and payback. With only simulated hires it reads
+`ONLY_SIMULATED_HIRES`; with the mode view unreadable it reads `HIRE_MODE_NOT_READ`. Payback stays `CONTRIBUTION_NOT_READ`: the package price
+net of counted delivery cost is not read by any delivered endpoint (the delivered pricing records are read at quote time, and the measured
+monthly delivery cost per hire is WC220-R039's measurement), so no contribution is typed or guessed.
+
+**`hire_paid`.** Raised by the Business Platform after an activation completes the first time (not on replay), by `HirePaidSignal`, only when
+the funnel switch is on and billing has recorded the hire start; the same bounded vocabulary event as the rest (no person, reference or amount).
+It is raised for either mode.
+
+#### Environment map (found 2026-12-18, before this change)
+
+| Environment | Payment mode | Who confirms | Money moves | Hire start source |
+|---|---|---|---|---|
+| Production (`prod`) | `RAZORPAY_PAYMENT_MODE=LIVE`, live keys, `READY_LIVE`; the real-money gate (`money_gate.py`) must also be open | Razorpay (webhook `payment.captured`, or the signed checkout return plus `fetch_payment`) | Yes | Provider time (recorded from `created_at`, now the event time when present), else `SERVER_FALLBACK` |
+| Demo, UAT (deployed) | `TEST`, `rzp_test_` keys, `READY_TEST` (Terraform), `MAX_DISCOUNT_PCT=100`; `DEMO_PROMOTION_ENABLED` is not set, so no zero-price promotion | Razorpay in test mode (the customer enters a test card on the mock bank page) | No (provider test mode) | Provider time, else `SERVER_FALLBACK` |
+| Auth preview (compose) | `WAOOAW_ENVIRONMENT=demo`, `DEMO_PROMOTION_ENABLED=true` | None: the Demo promotion makes the hire fully discounted (`zero-price:` reference) | No | No hire-start record is written on that path (it does not call the conversion) |
+| Any environment with `PAYMENT_CONFIRMATION_MODE=SIMULATED` (Demo and UAT only) | no provider call | The labelled simulated confirmation | No | Simulated time, source `SIMULATED` |
+
+`money_mode.py` already refuses a live key outside production and a test key in production at start-up, so a mistaken setting cannot put real
+money through a test environment. The SIMULATED mode is additional and independent of it.
+
+#### Razorpay facts checked against the official documentation (2026-12-18)
+
+| Fact | Status | Source (exact sentence) |
+|---|---|---|
+| The payment entity's `created_at` is when the payment was created, not when it was captured | VERIFIED | https://razorpay.com/docs/api/payments/entity.md: "**created\_at** `integer` Timestamp, in UNIX format, on which the payment was created." |
+| The payment entity documents no `captured_at` | VERIFIED (absence in the entity field list) | same page: the fields listed include `captured` (boolean) and `created_at`, and no capture time |
+| A captured payment marks its order paid; `payment.captured` carries the payment only, `order.paid` carries order and payment | VERIFIED | https://razorpay.com/docs/webhooks/payments.md: "Once a payment is captured, the order is marked paid. This is reflected in the `order.paid` and `payment.captured` webhook events as well." |
+| A webhook payload is a snapshot taken when the event occurred; the event has its own top-level `created_at` | VERIFIED (snapshot), sample shows it | same page: "The payload for a Webhook is a snapshot of the entity when the event occurred." The sample `payment.authorized` payload shows payment `created_at` 1567674599 and the event `created_at` 1567674606 |
+| The event `created_at` of `payment.captured` equals the capture time | UNVERIFIED: not documented, so used as the best available proxy and labelled `PROVIDER_EVENT_TIME`, never as the capture time | none |
+| Test mode moves no real money | VERIFIED | https://razorpay.com/docs/payments/payments/test-card-details.md: "No real money is deducted due to the usage of test API keys. This is a simulated transaction." (also https://razorpay.com/docs/payments/dashboard/test-live-modes) |
+| A webhook payload carries no reliable test or live flag | UNVERIFIED: none documented; the payload structure is the same in both modes | so the mode comes only from trusted configuration, never from the payload |
+
+Consequence: the earlier wave's use of the payment `created_at` as the hire start is correct only as "the time the payment was created", which for
+an order-based auto-capture is close to, but not equal to, the confirmation. It is kept as the fallback and is labelled
+`PROVIDER_PAYMENT_CREATED`; the event time is preferred when the webhook supplies it.
+
 ## 7. Test Plan
 
 | Test | Proves | Where (Docker) | Fixture |
@@ -254,6 +316,7 @@ delivered approvals flow (`dma-group-f-approvals-build-pack.md`). The exact agen
 | T6-10 hire setup for a trial-originated hire saves the goal `PROPOSED`; the goal becomes `CONFIRMED` only in the post-payment confirmation turn naming the plan digest; a casual "ok" does not | R034, R057 | BP and web tests (after ER-5) | `goal-confirm-after-payment` |
 | T6-11 carry-over copies facts with provenance and dates, previews, lessons; no raw text; idempotent; no answered ask repeated | R034 | BP and PR tests | `carry-over-no-reask` |
 | T6-12 no-hire: kept until `retainUntil`, return-and-hire works within it, purge after it with a deletion record, nothing charged | R035 | BP tests | `no-hire-retention` |
+| T6-13 each confirmation mode starts the hire and records its mode; a replay changes nothing in either; production and an unknown environment refuse a simulated confirmation; `hire_paid` is raised for either; the board keeps simulated hires out of real payback; the default is the provider | R065 | `tests/billing-engine/test_wc220_payment_mode.py`, `tests/business-platform.Tests/TrialEndHire/TrialPaymentModeTests.cs` | `mode-provider`, `mode-simulated`, `mode-production-refuses` |
 
 ## 8. Failure Modes And Handling
 

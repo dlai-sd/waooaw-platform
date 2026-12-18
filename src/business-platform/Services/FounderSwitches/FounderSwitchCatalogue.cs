@@ -227,6 +227,31 @@ public static class FounderSwitchCatalogue
                 live: true
             ),
             Flag(
+                TrialPlannerSwitches.Planner,
+                "The AI Native trial planner: it chooses each turn, asks only what it cannot see and stops within one turn of an Emergency Stop",
+                Skills,
+                BpPr,
+                [TrialPlannerSwitches.PlannerKey],
+                [After("ai_native_trial_ui", "The AI Native trial is on.")],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.Observation,
+                "The planner may read public pages behind the owner's notice (never on its own: the notice, the source rules and the hostile-page screen still apply)",
+                Safety,
+                Pr,
+                [TrialPlannerSwitches.ObservationKey],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.Spend,
+                "The planner may spend its trial grant by reservation (never above the cap and the released tranche)",
+                Safety,
+                ["pr", "billing"],
+                [TrialPlannerSwitches.SpendKey],
+                live: true
+            ),
+            Flag(
                 TrialEndHireSwitches.EndHire,
                 "The end of a trial: days left, the story, the hire on the payment confirmation time, the goal confirmed after payment and the retention",
                 Skills,

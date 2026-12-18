@@ -213,6 +213,7 @@ def empty_goal_state() -> dict[str, Any]:
         "reframed": [],
         "saidOnce": [],
         "learned": [],
+        "corrections": [],
         "calibrationLog": [],
         "previewDrafts": {},
     }
@@ -234,7 +235,7 @@ def normalised_goal_state(raw: Any) -> dict[str, Any]:
         or not isinstance(state["baselines"], dict)
         or not isinstance(state["previewDrafts"], dict)
         or len(state["previewDrafts"]) > 3
-        or not all(isinstance(state[name], list) for name in ("reframed", "saidOnce", "learned", "calibrationLog"))
+        or not all(isinstance(state[name], list) for name in ("reframed", "saidOnce", "learned", "corrections", "calibrationLog"))
     ):
         raise GoalsInvalid("GOAL_STATE_INVALID")
     for goal_id, goal in state["goals"].items():

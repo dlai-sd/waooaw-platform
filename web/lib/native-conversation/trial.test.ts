@@ -131,11 +131,54 @@ describe('the declaration shapes of pack 9 section 6.7', () => {
   });
 
   it('reads a GOALS declaration, and the stage CONFIRMED with a goal as "goals confirmed"', () => {
-    const goals = readGoals(base('GOALS', { stage: 'CONFIRMED', goals: [{ goalId: 'g', text: 't', status: 'CONFIRMED', howLikely: { word: 'A_STRETCH', basisText: 'b' }, range: null, oneQuestion: { text: 'q' }, needs: ['n'], reframe: { text: 'r' } }], confirmation: { text: 'c' } }));
-    expect(goals?.goals[0]).toMatchObject({ confirmed: true, thin: true, question: 'q', reframe: 'r', basis: 'b', likelihood: 'A_STRETCH', rangeWords: '' });
+    const goals = readGoals(base('GOALS', { stage: 'CONFIRMED', goals: [{ goalId: 'g', text: 't', status: 'CONFIRMED', fit: 'NOT_ENOUGH_TO_SAY', fitWord: 'Still taking shape', question: { pieceId: 'rep', text: 'q', reasonKey: 'ask.reason.rep', skippable: true }, needs: ['n'], reframe: { text: 'r' } }], confirmation: { text: 'c' } }));
+    expect(goals?.goals[0]).toMatchObject({ confirmed: true, thin: true, fit: 'NOT_ENOUGH_TO_SAY', fitWord: 'Still taking shape', reframe: 'r', question: { pieceId: 'rep', text: 'q', skippable: true } });
     expect(goalsAreConfirmed(goals)).toBe(true);
     expect(goalsAreConfirmed(readGoals(base('GOALS', { stage: 'CONFIRMED', goals: [] })))).toBe(false);
     expect(goalsAreConfirmed(readGoals(base('GOALS', { stage: 'PROPOSED', goals: [{ goalId: 'g' }] })))).toBe(false);
+  });
+
+  it('reads the judged goal: reasons with their evidence, assumptions, what would change it, first steps and the benchmark note', () => {
+    const goals = readGoals(
+      base('GOALS', {
+        stage: 'PROPOSED',
+        goals: [
+          {
+            goalId: 'g',
+            text: 't',
+            status: 'PROPOSED',
+            fit: 'POSSIBLE',
+            fitWord: 'Possible',
+            basis: 'JUDGEMENT',
+            reasons: [{ text: 'We already have steady referrals', evidenceRef: 'ev_1' }, { text: 'No evidence given' }, { text: '', evidenceRef: 'ev_2' }],
+            assumptions: [{ id: 'a1', text: 'We are open six days', pieceId: 'hours' }, { id: 'a2', text: 'Nobody else books', pieceId: null }, { text: 'no id' }],
+            whatWouldChange: [{ lever: 'TIME', text: 'More months' }, { lever: 'SOMETHING_NEW', text: 'Another thing' }],
+            firstSteps: [{ text: 'Share our open hours' }, 'Name our usual referrers', { text: '' }],
+            question: { pieceId: null, text: 'How do referrals reach us?', reasonKey: 'ask.reason.referrals', skippable: false },
+            benchmarkNote: 'A starting point from similar businesses.',
+            surprise: { ignored: true },
+          },
+        ],
+      })
+    );
+    expect(goals?.goals[0]).toMatchObject({
+      fit: 'POSSIBLE',
+      thin: false,
+      reasons: [{ text: 'We already have steady referrals', evidenceRef: 'ev_1' }],
+      assumptions: [{ id: 'a1', text: 'We are open six days', pieceId: 'hours' }, { id: 'a2', text: 'Nobody else books', pieceId: null }],
+      changes: [{ lever: 'TIME', text: 'More months' }, { lever: '', text: 'Another thing' }],
+      steps: ['Share our open hours', 'Name our usual referrers'],
+      question: { pieceId: null, text: 'How do referrals reach us?', skippable: false },
+      benchmarkNote: 'A starting point from similar businesses.',
+    });
+  });
+
+  it('drops a fit that carries a figure and never reads a range or a likelihood from a goal', () => {
+    const goals = readGoals(base('GOALS', { goals: [{ goalId: 'a', text: 'a', fit: '80%', fitWord: '80% sure', rangeWords: 'Between 8 and 14', howLikely: { word: 'POSSIBLE' } }, { goalId: 'b', text: 'b', fit: 'FAIRLY_SURE', fitWord: 'about 7 in 10' }] }));
+    expect(goals?.goals[0]).toMatchObject({ fit: '', fitWord: '', thin: false });
+    expect(goals?.goals[1]).toMatchObject({ fit: 'FAIRLY_SURE', fitWord: '' });
+    expect(goals?.goals[0]).not.toHaveProperty('rangeWords');
+    expect(goals?.goals[0]).not.toHaveProperty('likelihood');
   });
 
   it('reads a PROFILE declaration: states, ranges, evidence counts, modes, the leak and the recommendation words', () => {
@@ -145,7 +188,7 @@ describe('the declaration shapes of pack 9 section 6.7', () => {
         level: { low: 1, high: 3, scaleMax: 5, words: 'w', confidenceWord: 'POSSIBLE' },
         dimensions: [{ dimensionId: 'fp', name: 'D', rating: { low: 2, high: 3, words: 'x' }, ratingText: 'x', evidenceCounts: { outside: 2, inside: 1, connected: 1 }, signals: [{ signalId: 's', label: 'S', mode: 'CONNECTED', rating: { low: 1, high: 1 }, readText: 'r', source: 'src', asOf: '2027-01-03', lift: 'l' }, { signalId: 't', label: 'T', mode: 'INSIDE', rating: { low: 0, high: 5, words: 'any' } }], isLeak: false }, { dimensionId: 'aq', name: 'A', rating: null }],
         leak: { dimensionId: 'aq', text: 'leak' },
-        recommendation: { recommendedCode: 'B', fits: [{ packageCode: 'A', name: 'a', fitWord: 'NOT_REALISTIC_YET', fitText: 'x', coverageText: 'c' }, { packageCode: 'B', name: 'b', fitWord: 'POSSIBLE' }], why: ['w'], tooSmall: true, tooSmallText: 'small', disclaimer: 'd' },
+        recommendation: { recommendedCode: 'B', fits: [{ packageCode: 'A', name: 'a', fitWord: 'NOT_REALISTIC_YET', fitText: 'x', coverageText: 'c', why: ['too small for our goal'] }, { packageCode: 'B', name: 'b', fitWord: 'POSSIBLE', why: ['covers our tracks', 'fits our month'] }, { packageCode: 'C', fitWord: '80% fit' }], why: ['w'], tooSmall: true, tooSmallText: 'small', disclaimer: 'd', benchmarkNote: 'From similar businesses.' },
       })
     );
     expect(profile?.state).toBe('READY');
@@ -153,8 +196,9 @@ describe('the declaration shapes of pack 9 section 6.7', () => {
     expect(profile?.dimensions[0].signals.map((signal) => [signal.mode, signal.locked, signal.source])).toEqual([['conn', false, 'src · 2027-01-03'], ['in', true, '']]);
     expect(profile?.dimensions[0].signals[1].estimate).toBe('any');
     expect(profile?.dimensions[1]).toMatchObject({ rated: false, leak: true });
-    expect(profile?.recommendation?.packages.map((item) => [item.packageCode, item.pick])).toEqual([['A', false], ['B', true]]);
+    expect(profile?.recommendation?.packages.map((item) => [item.packageCode, item.pick, item.why.length, item.fitWord])).toEqual([['A', false, 1, 'NOT_REALISTIC_YET'], ['B', true, 2, 'POSSIBLE'], ['C', false, 0, '']]);
     expect(profile?.recommendation).toMatchObject({ why: ['w'], tooSmallText: 'small', disclaimer: 'd' });
+    expect(profile?.benchmarkNote).toBe('From similar businesses.');
     expect(profile?.recommendation?.packages.every((item) => item.priceInclGstPaise === null)).toBe(true);
     expect(profile?.level).toMatchObject({ of: 5, confidence: 'POSSIBLE' });
   });
@@ -162,10 +206,11 @@ describe('the declaration shapes of pack 9 section 6.7', () => {
   it('reads PLAN and PREVIEW, and never a goals-only declaration as a plan or an older version at all', () => {
     expect(readPlan({ ...base('PLAN', { goals: [] }) })).toBeNull();
     expect(readPlan({ ...base('PLAN', { goalLine: 'x' }), kindVersion: 2 })).toBeNull();
-    const plan = readPlan(base('PLAN', { goalLine: 'g', horizon: { days: 90, text: '90 days' }, likelihood: { word: 'POSSIBLE' }, tracks: [{ trackRef: 'TRACK_X', dimensionId: 'fp', label: 'L', level: 'WATCHING', reasonText: null }], needsFromUs: ['a'], curve: [{ monthIndex: 1, month: null, seasonText: 's' }] }));
-    expect(plan).toMatchObject({ horizon: '90 days', likelihood: 'POSSIBLE', needsFromUs: ['a'] });
+    const plan = readPlan(base('PLAN', { goalLine: 'g', horizon: { days: 90, text: '90 days' }, likelihood: { word: 'POSSIBLE' }, rangeWords: 'Between 8 and 14', tracks: [{ trackRef: 'TRACK_X', dimensionId: 'fp', label: 'L', level: 'WATCHING', reasonText: null }], needsFromUs: ['a'], curve: [{ monthIndex: 1, month: null, seasonText: 's' }], benchmarkNote: 'From similar businesses.' }));
+    expect(plan).toMatchObject({ horizon: '90 days', needsFromUs: ['a'], benchmarkNote: 'From similar businesses.' });
+    expect(plan).not.toHaveProperty('likelihood');
+    expect(plan).not.toHaveProperty('rangeWords');
     expect(plan?.tracks[0]).toMatchObject({ targetId: 'fp', level: 'WATCHING' });
-    expect(readPlan(base('PLAN', { goalLine: 'x', likelihood: { word: '70% sure' } }))?.likelihood).toBe('');
     expect(readPreview(base('PREVIEW', { week: [], drafts: [] }))).toBeNull();
     const preview = readPreview(base('PREVIEW', { week: [{ day: 1, channelLabel: 'C', themeText: 't', itemId: null }], drafts: [{ itemId: 'pv_1', title: 'T', text: 'x', claimsCheck: 'PASSED', fitCheck: 'PASSED' }] }));
     expect(preview?.drafts[0].itemId).toBe('pv_1');

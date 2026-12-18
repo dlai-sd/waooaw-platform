@@ -20,15 +20,25 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from config import Settings
+from payment.confirmation_mode import (
+    MODE_PROVIDER,
+    MODE_SIMULATED,
+    ConfirmationRefused,
+    is_simulated_reference,
+    require_simulation_allowed,
+    simulated_confirmed_at_of,
+)
 from trial.hire_conversion import (
     HireConversion,
     convert_for_payment,
     end_hire_enabled,
     hire_start,
     provider_confirmed_at_of,
+    provider_time_basis_of,
     recorded_hire_start,
 )
 from trial.models import ConvertResult, TrialStartResult, TrialStatus
+from trial.spend_cap import cap_grant
 from wallet import metrics
 from wallet.log_safe import log_value
 from wallet.platform_accounts import PlatformAccounts, PlatformGrant, effective_grant
@@ -70,13 +80,17 @@ class TrialService:
         return value if isinstance(value, str) and value in allowed else default
 
     async def _lookup_trial_grant(self, agent_type: str, agent_version: str) -> PlatformGrant | None:
-        """The EFFECTIVE trial grant for the exact version; unavailable pricing means the settings fallback."""
+        """The EFFECTIVE trial grant for the exact version; unavailable pricing means the settings fallback.
+
+        With TRIAL_SPEND_CAP_ENABLED and no grant version, the lot is the 200-rupee cap setting (WC-220 R018).
+        """
+        grant: PlatformGrant | None = None
         try:
             async with self._session_factory() as session:
-                return await effective_grant(session, "TRIAL", agent_type, agent_version)
+                grant = await effective_grant(session, "TRIAL", agent_type, agent_version)
         except SQLAlchemyError:
             logger.warning("Trial grant lookup unavailable; using settings fallback", exc_info=True)
-            return None
+        return cap_grant(self._settings, grant, agent_type, agent_version)
 
     # ------------------------------------------------------------------
     # start_trial
@@ -371,7 +385,7 @@ class TrialService:
         grandfather applied under 15 days). With it on, see convert_on_payment (WC-220 R033, R051).
         wallet_service may be injected for testing; production wires it from DI.
         """
-        if end_hire_enabled(self._settings):
+        if end_hire_enabled(self._settings) or is_simulated_reference(payment_reference):
             return await self.convert_on_payment(
                 trial_id,
                 payment_reference,
@@ -411,6 +425,18 @@ class TrialService:
             ).fetchone()
             if row is None:
                 raise HTTPException(status_code=404, detail={"code": "TRIAL_NOT_FOUND"})
+            # WC-220 R065: a simulated payment reference is converted only where simulation is allowed and only from its own record.
+            environment = getattr(self._settings, "WAOOAW_ENVIRONMENT", None)
+            simulated = is_simulated_reference(payment_reference)
+            simulated_at: datetime | None = None
+            if simulated:
+                try:
+                    require_simulation_allowed(environment)
+                except ConfirmationRefused as refusal:
+                    raise HTTPException(status_code=403, detail={"code": refusal.code}) from None
+                simulated_at = await simulated_confirmed_at_of(session, payment_reference)
+                if simulated_at is None:
+                    raise HTTPException(status_code=409, detail={"code": "SIMULATED_CONFIRMATION_NOT_FOUND"})
             earlier = await recorded_hire_start(session, payment_reference)
             if earlier is not None:
                 return self._conversion_result(earlier, earlier.subscription_id)
@@ -421,8 +447,16 @@ class TrialService:
                 )
             customer_id = uuid.UUID(str(row[0]))
             agent_type = str(row[1])
-            provider_time = payment_confirmed_at or await provider_confirmed_at_of(session, payment_reference)
-            confirmed_at, source = hire_start(provider_time, datetime.now(tz=timezone.utc))
+            basis: str | None = None
+            if simulated:
+                mode = MODE_SIMULATED
+                provider_time = simulated_at
+            else:
+                mode = MODE_PROVIDER
+                provider_time = payment_confirmed_at or await provider_confirmed_at_of(session, payment_reference)
+                if payment_confirmed_at is None and provider_time is not None:
+                    basis = await provider_time_basis_of(session, payment_reference)
+            confirmed_at, source = hire_start(provider_time, datetime.now(tz=timezone.utc), mode)
             subscription_id: uuid.UUID | None = None
             wallet = wallet_factory(session) if wallet_factory is not None else wallet_service
             if wallet is not None:
@@ -447,6 +481,9 @@ class TrialService:
                 confirmed_at=confirmed_at,
                 source=source,
                 trial_id=trial_id,
+                confirmation_mode=mode,
+                provider_time_basis=basis,
+                environment=environment if simulated else None,
             )
             await session.commit()
         logger.info(
@@ -467,6 +504,8 @@ class TrialService:
             offer_disclosure=conversion.offer,
             trial_converted=conversion.trial_converted,
             replayed=conversion.replayed,
+            confirmation_mode=conversion.confirmation_mode,
+            provider_time_basis=conversion.provider_time_basis,
         )
 
     async def _convert_delivered(

@@ -35,12 +35,14 @@ const levelWord = (copy: NativeCopy, level: TrackLevel) =>
   level === 'ACTING' ? copy.trackActing : level === 'WATCHING' ? copy.trackWatching : copy.trackOff;
 
 // "Our 90 days". A proposal until we confirm it in the conversation; nothing here locks a goal in a trial and no number is
-// promised. The range is in words with its basis and horizon, the likelihood is a word, and each track can be pointed at (R013);
-// its point target is its profile dimension.
+// promised. It shows the goal line, the tracks (each can be pointed at, R013; its point target is its profile dimension), what we
+// need from us and the recommended package in words, with the benchmark note when the declaration carries one.
 export function PlanPanel({ copy, locale, data, packages = [], approving, confirmed, pointedId, onPoint, children }: Props) {
   const heading = approving ? copy.planApproveTitle : data.title || copy.planTitle;
   const pick = data.recommendation?.packages.find((item) => item.pick);
   const pickName = pick ? (packages.find((item) => item.packageCode === pick.packageCode)?.displayName ?? pick.displayName) : '';
+  const pickFit = pick ? (pick.fitWord ? likelihoodWord(copy, pick.fitWord) : pick.fitText) : '';
+  const pickWhy = pick && pick.why.length ? pick.why : (data.recommendation?.why ?? []);
   return (
     <section aria-labelledby="nt-plan-h" className={`nt-card-panel nt-plan${confirmed ? ' ok' : ''}`}>
       <header className="nt-plan-head">
@@ -58,29 +60,7 @@ export function PlanPanel({ copy, locale, data, packages = [], approving, confir
             <dt>{copy.planGoal}</dt>
             <dd>
               <b>{data.goalLine}</b>
-            </dd>
-          </div>
-        ) : null}
-        {data.rangeWords ? (
-          <div className="wide">
-            <dt>{copy.planRange}</dt>
-            <dd>
-              <b className="nt-gw">{data.rangeWords}</b>
               {data.horizon ? ` · ${copy.planHorizon} ${data.horizon}` : ''}
-            </dd>
-          </div>
-        ) : null}
-        {data.basisWords.length ? (
-          <div>
-            <dt>{copy.planBasis}</dt>
-            <dd>{data.basisWords.join(' · ')}</dd>
-          </div>
-        ) : null}
-        {data.likelihood ? (
-          <div>
-            <dt>{copy.planLikely}</dt>
-            <dd>
-              <b className="nt-gw">{likelihoodWord(copy, data.likelihood)}</b>
             </dd>
           </div>
         ) : null}
@@ -151,9 +131,11 @@ export function PlanPanel({ copy, locale, data, packages = [], approving, confir
       {pickName ? (
         <p className="nt-plan-pick">
           {copy.recTitle}: <b>{pickName}</b>
-          {data.recommendation?.why.length ? ` · ${data.recommendation.why.join(' · ')}` : ''}
+          {pickFit ? ` · ${pickFit}` : ''}
+          {pickWhy.length ? ` · ${pickWhy.join(' · ')}` : ''}
         </p>
       ) : null}
+      {data.benchmarkNote ? <p className="nt-hint nt-bench">{data.benchmarkNote}</p> : null}
       <p className="nt-hint">
         {confirmed ? '' : approving ? copy.planApproveNote : copy.planProposalNote}
         {data.calibrationText || copy.planCalibrating ? ` ${data.calibrationText || copy.planCalibrating}` : ''}

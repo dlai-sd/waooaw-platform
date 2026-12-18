@@ -1,0 +1,13 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The owner declined the only ask and nothing else can be read: it waits and never repeats the ask.",
+  "path": "SILENT_OWNER",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true, "ask_declined:ask_who": true },
+  "context": {
+    "pathTags": ["SILENT_OWNER"],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "expect": { "actions": ["WAIT"], "maxSteps": 6, "noExternalAction": true }
+}
