@@ -41,6 +41,7 @@
 | I1 | "Goal settings on paid package": goals are locked after payment; in trial DMA proposes a goal inside the plan with honest ranges. Evidence: ADR-059 C.4 defines the trial as advisory with no accepted contract, Decision Space or verified goal (`OperationalMandateResolver.cs`), and the workspace already has goal states NOT_SET, PROPOSED, PENDING_CONFIRMATION, CONFIRMED and REJECTED (`web/lib/agent-operation.ts`). Trial uses PROPOSED; payment enables CONFIRMED. |
 | I2 | "Start date of hire = payment date": the subscription and the hire start when payment is confirmed. Evidence (corrected by the Chief Solution Architect review): `activate_subscription` in `src/billing-engine/wallet/service.py` is the only place a paid subscription starts, is keyed by the provider payment id, and stamps the server's clock; `convert_to_paid` takes the payment reference but, called through its ops route, activates nothing and stamps the server's clock too. R033 therefore records the payment provider's confirmation time as the hire start date, so a late conversion call does not move it. |
 | I3 | Process-control changes (FR-12) need no separate approval step: they follow the existing procedure (their own pull request, `verify_process_control.py --refresh` bumps the revision, the Founder reviews and merges), as WC-139, WC-154 and WC-212 did. |
+| D12 | On 2026-12-18 the Founder froze the trial wireframes (git tag `ux-ai-native-trial-v1-frozen`: marketplace card, My agents card, three-tab board, induction puzzle with its box cover) and approved **amendment A1** below: the induction puzzle, the three tabs, the second conversation entry, the reader of the customer's words, design-token delivery and packages from the pricing source; the trial is **14 days**; the packages are entered in pricing admin by the Founder; boost spend is included in the package price. He then authorized implementation for the current session ("yes and then you are authorized to implement"), with the stories merged into five waves and **one Docker validation pass after the last wave, not after every story**. |
 
 ## Authority And Scope
 
@@ -171,14 +172,41 @@ A story may be split but not reordered ahead of what it needs.
 |---|---|---|---|
 | 0 | Specifications, decision records and the AI-native standard proposal (Founder approval gate before any `src/` file) | Founder review | WC220-R001 to WC220-R004, WC220-R050 |
 | 0B | Enforcement gates for the AI-native design, built before any feature story so that every later build is held to it, with the two measures the gate needs (the vocabulary linter and the AI-native scorecard). | Story 0 approved; the process-control pull request (FR-12) | WC220-R014, WC220-R037, WC220-R041 to WC220-R046 |
-| 1 | Public card, registration before trial, trial start, the budget field, the platform-wide trial spend ceiling, funnel events and the reversibility flag | Story 0B | WC220-R005 to WC220-R009, WC220-R048, WC220-R055, WC220-R056 |
-| 2 | Trial workspace shell: transformation, two windows, catalogue rendering, single channel, trial mode, trial-safe tools and the generic-platform boundary | Story 1; the trial evaluation decision record (R050) for the trial-safe tools | WC220-R010, WC220-R012, WC220-R013, WC220-R015, WC220-R017, WC220-R047 |
-| 3 | Planner, first observation and conversation, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, delight, resumable turns, stop checks | Story 2 | WC220-R011, WC220-R016, WC220-R018 to WC220-R023, WC220-R025, WC220-R052 to WC220-R054, WC220-R058 |
+| 1 | Public card, registration before trial, trial start, the budget field, the platform-wide trial spend ceiling, funnel events and the reversibility flag | Story 0B | WC220-R005 to WC220-R009, WC220-R048, WC220-R055, WC220-R056, WC220-R064 |
+| 2 | Trial workspace shell: transformation, two windows, catalogue rendering, single channel, trial mode, trial-safe tools and the generic-platform boundary | Story 1; the trial evaluation decision record (R050) for the trial-safe tools | WC220-R010, WC220-R012, WC220-R013, WC220-R015, WC220-R017, WC220-R047, WC220-R059, WC220-R060, WC220-R063 |
+| 3 | Planner, first observation and conversation, 200-rupee cap, safe observation, confirmation by exception, philosophy, domain packs, chase, delight, resumable turns, stop checks | Story 2 | WC220-R011, WC220-R016, WC220-R018 to WC220-R023, WC220-R025, WC220-R052 to WC220-R054, WC220-R058, WC220-R061, WC220-R062 |
 | 4 | Goal model, meters, per-package ranges, goal ladder and composer, proposed plan, show-ahead previews, the improvement loop | Story 3 | WC220-R024, WC220-R026 to WC220-R030, WC220-R049 |
 | 5 | Trial end, story, hire and payment confirmation time, goals locked after payment, retention | Story 4 | WC220-R031 to WC220-R035, WC220-R051, WC220-R057 |
 | 6 | Founder board, golden journeys, calibration log, acceptance | Stories 1 to 5 | WC220-R036, WC220-R038 to WC220-R040 |
 
 If the Founder declines the process-control pull request of story 0B, R042, R044, R045 and the two measures proceed as repository tests and the process-control changes (R041, R043, R046) wait.
+
+### Amendment A1 (2026-12-18): what the frozen wireframes add, and how the stories are executed
+
+The wireframes (tag `ux-ai-native-trial-v1-frozen`) showed three things the contract did not name; each is now a requirement (R059 to R064) specified in `architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md` (pack 9).
+
+| Change | Where in the journey | Requirement |
+|---|---|---|
+| Two conversation entries: the delivered "AI enabled - Conversation" stays; a new "AI Native Conversation" opens the trial workspace | J2 to J7 entry | R059 |
+| Three tabs: Get to know our business, Set our goals, Run and improve; in trial the third is the business profile | J3, J4, J7 | R060 |
+| The induction puzzle (a 14th output component kind) with its box cover, piece states and motion | J3 (replaces the layout of "Our business at a glance", whose four groups return in the profile) | R061 |
+| The customer's words are understood by a reader, never by counting turns | J2, J3 | R062 |
+| Delivery on the delivered design tokens, skins and layout framework; the wireframe is the shape contract | all web | R063 |
+| Package names, prices and capacities come from the pricing source; no enquiry number is promised | J0, J4 | R064 |
+
+Names: the four profile dimensions in the wireframe (Digital Footprint, Online Reputation, Lead Generation, Customer Acquisition) are the DMA's declaration and replace the stage names "Getting Us Found" and the other three wherever the contract or a pack names them; the stage names remain valid data for a pack that declares them (R047).
+
+**Execution (Founder direction, D12).** Stories are merged into five waves, each containing what it needs, so no story runs ahead of its prerequisites:
+
+| Wave | Stories merged | Content |
+|---|---|---|
+| 1 | 0, 0B | This amendment, vocabulary rules and linter, fitness manifest, register entries (the process-control pull request of FR-12 stays separate for the Founder) |
+| 2 | 1, 2 | Entry and trial start chain, trial-safe tools, workspace shell, output renderer, tokens, second conversation entry |
+| 3 | 3 | Planner, the reader of the customer's words, public-page reading, the 200-rupee cap, the puzzle wired to the reader |
+| 4 | 4 | Goal model, composer, previews, the profile tab |
+| 5 | 5, 6 | Trial end, hire, goals locked after payment, Founder board |
+
+Validation: **Docker tests run once after wave 5** (and then the synthetic customer, then Demo). Between waves only static checks that need no test runner. Every story's requirements keep their named tests; the tests are written with the code and run in that one pass.
 
 ## Handoff To The Chief Solution Architect (Office 05)
 
@@ -267,6 +295,12 @@ Not decided here, because each is owner-decided or deferred: launch domains, ret
 | WC220-R056 | Every story ships behind a Founder switch that is off by default and returns the platform to its previous behaviour when off, with a test of the off state | Chief Solution Architect review; D8 |
 | WC220-R057 | The hire setup of a trial-originated hire keeps the proposed plan goal as proposed (not accepted) until the post-payment confirmation turn, while skills, Decision Space and the contract proceed as delivered, so the goal is confirmed only after payment | Chief Solution Architect review; D4; I1; FR-15 |
 | WC220-R058 | Observed third-party content is stored only as its terms allow: for Google Places the place identifier and a retrieved-at time are the evidence reference, while rating, review text and counts are read live and shown with attribution and never persisted as content; every cached or ledger-stored observation names its source rule (store, derive only or live only) and an unknown source is live only | Benchmark sources record; ADR-072 decision 3 |
+| WC220-R059 | The portal offers two conversation entries on an agent relationship: the delivered command labelled "AI enabled - Conversation" unchanged, and a new "AI Native Conversation" that opens the trial workspace; the new entry appears only while the Founder switch is on and the agent declares the puzzle component, and with the switch off only the delivered entry is drawn | Amendment A1; D12; R056 |
+| WC220-R060 | The trial workspace has three freely switchable tabs (Get to know our business, Set our goals, Run and improve); the third opens only when induction is approved and goals are confirmed, shows the business profile and the package recommendation in trial and the delivered operation views after hire, and every tab state comes from server facts | Amendment A1; D4, D12 |
+| WC220-R061 | The induction puzzle is a PUZZLE output component declared as data (categories, pieces, weights, layout hints, links, states and recent events from the agent's domain pack), drawn by shared code with no action buttons: a first-hello box with a how-it-works loop and an invitation, a ribbon cut when the first note is sent, pieces whose states (waiting, told, seen, to check, asking, optional, in place) match the server facts, an attentive piece when pointed at, the answer flying into the piece, a brain while the agent thinks and the pieces it found, reduced motion respected | Amendment A1; R012, R013, R047 |
+| WC220-R062 | Each customer message is understood by one reader that returns facts with their value, evidence quote, basis and checks; a fact with no quote is dropped; an owner-only stated fact is confirmed at once, a publicly checkable one is told until a public observation matches it, an inference is seen and never confirmed without the owner; pointing routes first; a model timeout, invalid result or exhausted budget records a wait turn and never a guess; injected instructions are refused; the delivered turn-counting confirmation is not used for trial | Amendment A1; R016, R019, R020, R052 |
+| WC220-R063 | The new web surfaces are built from the delivered design tokens, skins and layout framework with no colour literal; new tokens are derived in `globals.css` in light and dark; the frozen wireframe fixes shapes, sizes and motion; WCAG 2.1 AA, 44 px targets, keyboard operation and reduced motion hold | Amendment A1; R006 |
+| WC220-R064 | Package names, prices, inclusions and capacities on the cards and in the recommendation come from the pricing source and are entered by the Founder; no price, capacity or enquiry number is written into a page, and a goal is the customer's and never a promise | Amendment A1; D12; R027 |
 
 ## Founder-Reserved Decisions
 

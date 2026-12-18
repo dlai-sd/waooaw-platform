@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-220
 contract_path: work-contracts/WC-220-ai-native-trial.md
-contract_digest: 7dd88e54ab7f64276f790eb9ecefe4a0214442ff98cf587ed9bceea12e5f2a1f
+contract_digest: 0eea6c4af5d01fb2933d7100d4418c1be80b6c2b6f034ee6c3423a3e2f0f65d7
 implementation_scope: true
 result: PLANNED
 requirements:
@@ -585,3 +585,63 @@ requirements:
   dependencies: R019; the delivered observation cache and ledger
   completion_rule: The named tests pass at the recorded head
   residual_risk: Source terms change; the source rules live in data and are reviewed when a vendor changes its policy
+- requirement_id: WC220-R059
+  source: WC-220 Canonical Requirement Index, R059 (Amendment A1; D12; R056)
+  observable_outcome: The portal offers two conversation entries on an agent relationship, the delivered one labelled AI enabled - Conversation unchanged and a new AI Native Conversation that opens the trial workspace, the new one only while the Founder switch is on and the agent declares the puzzle component
+  component_owner: Platform IT Expert (INST-010), Web
+  evidence_class: Docker web tests
+  test_path_or_plan: T9-11 in web tests; both entries render in order with the switch on and only the delivered entry with it off
+  initial_state: new
+  dependencies: R056, R012
+  completion_rule: The named test passes at the recorded head
+  residual_risk: The relationship page layout may change; the entry stays a sibling of the delivered command
+- requirement_id: WC220-R060
+  source: WC-220 Canonical Requirement Index, R060 (Amendment A1; D4, D12)
+  observable_outcome: The trial workspace has three freely switchable tabs, the third opens only when induction is approved and goals are confirmed, shows the profile in trial and the delivered operation views after hire, and every tab state comes from server facts
+  component_owner: Platform IT Expert (INST-010), Web and Business Platform
+  evidence_class: Docker web tests
+  test_path_or_plan: T9-12 in web tests; the tabs gate on server facts and a server state change moves the view without a reload
+  initial_state: new
+  dependencies: R034, R059
+  completion_rule: The named test passes at the recorded head
+  residual_risk: Hire-time operation views differ by agent; the delivered views are reused unchanged
+- requirement_id: WC220-R061
+  source: WC-220 Canonical Requirement Index, R061 (Amendment A1; R012, R013, R047)
+  observable_outcome: The induction puzzle is a PUZZLE output component declared as data and drawn by shared code with no action buttons, with the first-hello box, the ribbon cut, piece states matching server facts, the attentive piece, the flying answer, the thinking brain and found pieces, and reduced motion respected
+  component_owner: Platform IT Expert (INST-010), Web, Professional Runtime and DMA
+  evidence_class: Docker web and Python tests
+  test_path_or_plan: T9-09, T9-10 and T9-13; the declaration validates against the closed schema, an undeclared kind or action button is refused, the fallback renders without the capability, and a fixture second agent renders with no shared-code change
+  initial_state: new
+  dependencies: R012, R013, R047
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Motion quality depends on devices; the declaration carries all facts so a plain rendering is always complete
+- requirement_id: WC220-R062
+  source: WC-220 Canonical Requirement Index, R062 (Amendment A1; R016, R019, R020, R052)
+  observable_outcome: Each customer message is understood by one reader that returns facts with value, evidence quote, basis and checks; facts without a quote are dropped; owner-only stated facts confirm at once, publicly checkable ones stay told until observed, inferences are seen; pointing routes first; failures record a wait turn and never guess; injected instructions are refused; trial no longer confirms by counting turns
+  component_owner: Platform IT Expert (INST-010), DMA
+  evidence_class: Docker DMA tests
+  test_path_or_plan: T9-01 to T9-08 in src/digital-marketing-agent/tests with fixture messages in English, Hindi and Marathi
+  initial_state: new
+  dependencies: R016, R019, R020, R052
+  completion_rule: The named tests pass at the recorded head
+  residual_risk: Model cost per message is not yet measured (OI-9.2); the deterministic fallback reader keeps the journey working without a model
+- requirement_id: WC220-R063
+  source: WC-220 Canonical Requirement Index, R063 (Amendment A1; R006)
+  observable_outcome: The new web surfaces use the delivered design tokens, skins and layout framework with no colour literal, with new tokens derived in globals.css in light and dark, and WCAG 2.1 AA, 44 px targets, keyboard operation and reduced motion hold
+  component_owner: Platform IT Expert (INST-010), Web
+  evidence_class: Docker web tests
+  test_path_or_plan: T9-11 scan of the new component files for colour literals plus the contrast and keyboard tests
+  initial_state: new
+  dependencies: R006
+  completion_rule: The named test passes at the recorded head
+  residual_risk: Wireframe colours are approximated by derived tokens; the Founder reviews on Demo
+- requirement_id: WC220-R064
+  source: WC-220 Canonical Requirement Index, R064 (Amendment A1; D12; R027)
+  observable_outcome: Package names, prices, inclusions and capacities on the cards and in the recommendation come from the pricing source entered by the Founder, no price, capacity or enquiry number is written into a page, and a goal is never promised
+  component_owner: Platform IT Expert (INST-010), Web and Business Platform
+  evidence_class: Docker web tests
+  test_path_or_plan: T9-14 scan for price literals and a test that the cards render prices from the pricing source
+  initial_state: new
+  dependencies: R027
+  completion_rule: The named test passes at the recorded head
+  residual_risk: The three packages must be entered in pricing admin by the Founder before the cards show them
