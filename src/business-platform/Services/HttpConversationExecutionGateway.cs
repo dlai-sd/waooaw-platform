@@ -33,7 +33,8 @@ public sealed partial class HttpConversationExecutionGateway(
     ChatFieldCapture? chatFieldCapture = null,
     IConfiguration? configuration = null,
     PackageCatalogService? packageCatalog = null,
-    ConversationalEmploymentService? employment = null
+    ConversationalEmploymentService? employment = null,
+    AiNativeTrial.IRegisteredBusinessReader? registeredBusiness = null
 )
     : IConversationExecutionGateway,
         IConversationExecutionEventSource,
@@ -176,7 +177,15 @@ public sealed partial class HttpConversationExecutionGateway(
         [property: System.Text.Json.Serialization.JsonIgnore(
             Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         )]
-            string? AsOf = null
+            string? AsOf = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            string? BusinessName = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            string? BusinessType = null
     );
 
     // WC220-R027, R064: a published package as the goal calculator reads it: its code, its name and its counted units only. No price, no cost,
@@ -224,12 +233,18 @@ public sealed partial class HttpConversationExecutionGateway(
             mandate.TenantId,
             mandate.RelationshipId
         );
+        // D16 (rule 3, observe before asking): what the customer typed at registration; a read that fails leaves both out and the agent asks.
+        var registered = registeredBusiness is null
+            ? null
+            : await registeredBusiness.ReadAsync(messageId, cancellationToken);
         context = context with
         {
             PieceStates = states,
             PointedPieceId = pointed,
             ActiveTab = tab,
             InductionApproved = approved ? true : null,
+            BusinessName = registered?.Name,
+            BusinessType = registered?.Type,
         };
         // WC220 story 4: only the goal tabs carry the stored goal state and the counted package units; the induction tab stays as it was.
         if (tab is not ("GOALS" or "OPERATIONS"))

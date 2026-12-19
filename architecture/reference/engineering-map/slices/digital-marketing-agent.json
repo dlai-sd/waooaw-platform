@@ -391,8 +391,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/general_local_business.induction.v1.json",
-   "sha": "0e30cf5a35bc5798",
-   "lines": 121
+   "sha": "91fc49bc4e262b40",
+   "lines": 122
   },
   {
    "path": "src/digital-marketing-agent/contracts/domain-packs/restaurant.benchmarks.v1.json",
@@ -1246,8 +1246,8 @@
   },
   {
    "path": "src/digital-marketing-agent/contracts/understanding-checks.v1.json",
-   "sha": "468d3fee437468a6",
-   "lines": 95
+   "sha": "3c0d2027bfab9a2d",
+   "lines": 108
   },
   {
    "path": "src/digital-marketing-agent/contracts/vocabulary-rules.v1.json",
@@ -1654,38 +1654,39 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/operation.py",
-   "sha": "5de7796091432b0a",
-   "lines": 970,
+   "sha": "c5ffff2690a96614",
+   "lines": 1002,
    "symbols": [
-    "def _key:68",
-    "def _text:72",
-    "def _iso:78",
-    "def _public_https:85",
-    "def suggest_layers:92",
-    "def research_calendar_events:101",
-    "def build_plan_level:176",
-    "def _node:237",
-    "def create_platform_drafts:254",
-    "def _media_state:323",
-    "def _packaged_induction_requirements:332",
-    "def _profile_labels:346",
-    "def _induction_summary_state:369",
-    "def _with_ledger_lessons:382",
-    "def _trial_words_to_read:394",
-    "def _lower_first:400",
-    "def _ask_text:404",
-    "def _goal_item:415",
-    "def _read_goals_from_words:421",
-    "def _reflection:437",
-    "def _clip_words:463",
-    "def _understood_induction_turn:467",
-    "def induction_turn:611",
-    "def enrich_public_footprint:698",
-    "def propose_goals:735",
-    "def build_digest:767",
-    "def _plain:841",
-    "def enrichment_start:845",
-    "def enrichment_resume:876"
+    "def _key:75",
+    "def _text:79",
+    "def _iso:85",
+    "def _public_https:92",
+    "def suggest_layers:99",
+    "def research_calendar_events:108",
+    "def build_plan_level:183",
+    "def _node:244",
+    "def create_platform_drafts:261",
+    "def _media_state:330",
+    "def _packaged_induction_requirements:339",
+    "def _profile_labels:353",
+    "def _induction_summary_state:376",
+    "def _with_ledger_lessons:389",
+    "def _trial_words_to_read:401",
+    "def _lower_first:407",
+    "def _ask_text:411",
+    "def _goal_item:422",
+    "def _read_goals_from_words:428",
+    "def _reflection:444",
+    "def _clip_words:473",
+    "def _registration_line:477",
+    "def _understood_induction_turn:495",
+    "def induction_turn:643",
+    "def enrich_public_footprint:730",
+    "def propose_goals:767",
+    "def build_digest:799",
+    "def _plain:873",
+    "def enrichment_start:877",
+    "def enrichment_resume:908"
    ]
   },
   {
@@ -1770,8 +1771,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/puzzle.py",
-   "sha": "bcc1ad836a3c854f",
-   "lines": 534,
+   "sha": "76c1cd1446141e25",
+   "lines": 539,
    "symbols": [
     "class PuzzleDeclarationInvalid:46",
     "def connected_values:58",
@@ -1783,22 +1784,22 @@
     "def load_pack_file:137",
     "def _domain_key:148",
     "def resolve_domain:155",
-    "def load_induction_pack:176",
-    "def validate_pack:181",
-    "def empty_state:223",
-    "def initial_piece_states:227",
-    "def normalised_states:232",
-    "def display_state:248",
-    "def puzzle_phase:253",
-    "def completed_categories:259",
-    "def build_puzzle_declaration:270",
-    "def _shape:384",
-    "def _text:393",
-    "def _integer:402",
-    "def _list:407",
-    "def _catalogue_entries:414",
-    "def validate_puzzle_output:419",
-    "def validate_puzzle_declaration:442"
+    "def load_induction_pack:181",
+    "def validate_pack:186",
+    "def empty_state:228",
+    "def initial_piece_states:232",
+    "def normalised_states:237",
+    "def display_state:253",
+    "def puzzle_phase:258",
+    "def completed_categories:264",
+    "def build_puzzle_declaration:275",
+    "def _shape:389",
+    "def _text:398",
+    "def _integer:407",
+    "def _list:412",
+    "def _catalogue_entries:419",
+    "def validate_puzzle_output:424",
+    "def validate_puzzle_declaration:447"
    ]
   },
   {
@@ -3643,8 +3644,8 @@
   },
   {
    "path": "src/digital-marketing-agent/digital_marketing/understanding.py",
-   "sha": "54a7ce49d2613fc0",
-   "lines": 977,
+   "sha": "e7f365b0b9d9bb5c",
+   "lines": 1029,
    "symbols": [
     "class UnderstandingInvalid:50",
     "class ReaderUnavailable:54",
@@ -3677,13 +3678,15 @@
     "class PrecomputedReader:535",
     "class FailedReader:545",
     "def _observation:559",
-    "def _next_question:572",
-    "def understand_turn:591",
-    "def _with_result:879",
-    "def confirmed_requirement_refs:893",
-    "def reader_from_payload:908",
-    "def understanding_requested:920",
-    "def run_payload_turn:925"
+    "def registered_pieces:578",
+    "def _place_registered:595",
+    "def _next_question:616",
+    "def understand_turn:635",
+    "def _with_result:929",
+    "def confirmed_requirement_refs:943",
+    "def reader_from_payload:958",
+    "def understanding_requested:970",
+    "def run_payload_turn:975"
    ]
   },
   {
@@ -5711,6 +5714,24 @@
     "def test_the_planner_context_is_structured_data_so_the_owner_prose_guard_does_not_read_it_as_free_prose:411",
     "def test_findings_are_confirmed_only_by_the_owners_explicit_word_on_every_needed_piece_never_by_an_observation:419",
     "def test_the_planner_context_tells_the_runtime_whether_the_findings_are_confirmed_so_it_can_write_the_fact:430"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc220_registered_business.py",
+   "sha": "18ca60bbde73f6c7",
+   "lines": 145,
+   "symbols": [
+    "def turn:19",
+    "def pack_id:32",
+    "def test_the_live_first_message_is_not_asked_for_the_name_the_customer_registered:36",
+    "def test_registered_name_and_kind_are_told_never_confirmed_and_show_on_the_board:50",
+    "def test_an_unknown_kind_of_business_uses_the_general_pack_and_still_fills_the_name:68",
+    "def test_the_reply_is_said_once_and_the_next_turn_moves_on:77",
+    "def test_without_a_registered_business_the_turn_is_exactly_as_before:88",
+    "def test_a_different_name_typed_in_the_chat_is_checked_and_never_overwritten:97",
+    "def test_registration_text_that_gives_instructions_is_data_and_not_placed:108",
+    "def test_registration_text_is_plain_and_bounded:116",
+    "def test_the_registered_kind_picks_the_pack_after_the_payload_domain_and_before_the_profile:143"
    ]
   },
   {
@@ -7800,6 +7821,24 @@
     "def test_the_planner_context_is_structured_data_so_the_owner_prose_guard_does_not_read_it_as_free_prose:411",
     "def test_findings_are_confirmed_only_by_the_owners_explicit_word_on_every_needed_piece_never_by_an_observation:419",
     "def test_the_planner_context_tells_the_runtime_whether_the_findings_are_confirmed_so_it_can_write_the_fact:430"
+   ]
+  },
+  {
+   "path": "src/digital-marketing-agent/tests/test_wc220_registered_business.py",
+   "sha": "18ca60bbde73f6c7",
+   "lines": 145,
+   "symbols": [
+    "def turn:19",
+    "def pack_id:32",
+    "def test_the_live_first_message_is_not_asked_for_the_name_the_customer_registered:36",
+    "def test_registered_name_and_kind_are_told_never_confirmed_and_show_on_the_board:50",
+    "def test_an_unknown_kind_of_business_uses_the_general_pack_and_still_fills_the_name:68",
+    "def test_the_reply_is_said_once_and_the_next_turn_moves_on:77",
+    "def test_without_a_registered_business_the_turn_is_exactly_as_before:88",
+    "def test_a_different_name_typed_in_the_chat_is_checked_and_never_overwritten:97",
+    "def test_registration_text_that_gives_instructions_is_data_and_not_placed:108",
+    "def test_registration_text_is_plain_and_bounded:116",
+    "def test_the_registered_kind_picks_the_pack_after_the_payload_domain_and_before_the_profile:143"
    ]
   },
   {

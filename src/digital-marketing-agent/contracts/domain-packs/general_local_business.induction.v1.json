@@ -40,7 +40,8 @@
       "OBSERVED": {"en": "A public page, seen today"},
       "MATCHED": {"en": "Matches what is public"},
       "CONFLICT": {"en": "Does not match what is public"},
-      "CONNECTED": {"en": "Our Google page, connected"}
+      "CONNECTED": {"en": "Our Google page, connected"},
+      "REGISTRATION": {"en": "From our registration"}
     },
     "categories": [
       {"categoryId": "BUSINESS", "labelKey": "puzzle.cat.business", "label": {"en": "Our business"}, "optional": false, "hueIndex": 1},

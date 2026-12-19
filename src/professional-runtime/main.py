@@ -578,6 +578,8 @@ def canonical_openapi() -> dict[str, Any]:
                                 "previewEdit": {"$ref": "#/components/schemas/PreviewEditV1"},
                                 "inductionApproved": {"type": "boolean"},
                                 "asOf": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                                "businessName": {"type": "string", "minLength": 1, "maxLength": 160},
+                                "businessType": {"type": "string", "minLength": 1, "maxLength": 100},
                             },
                         },
                     },

@@ -28,7 +28,14 @@ from .picture import clean_refs, findings_are_confirmed, observations_from_facts
 from .planner_learning import clean_lessons, fold_ledger_lessons
 from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
-from .understanding import UnderstandingInvalid, confirmed_requirement_refs, load_checks, run_payload_turn, understanding_requested
+from .understanding import (
+    REGISTRATION_EVIDENCE_REF,
+    UnderstandingInvalid,
+    confirmed_requirement_refs,
+    load_checks,
+    run_payload_turn,
+    understanding_requested,
+)
 
 SENSITIVE_LAYERS = frozenset({"RELIGION", "POLITICS"})
 ALWAYS_SUGGESTED_LAYERS = ("FESTIVAL", "LOCAL", "SEASON")
@@ -439,7 +446,9 @@ def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, 
     It names at most `items` pieces and never says the profile is ready; only the board's confirmed pieces can do that."""
     replies = load_checks().replies
     labels = {piece["pieceId"]: piece["label"]["en"] for piece in pack["induction"]["pieces"]}
-    new = set(outcome["recent"]["landed"]) | set(outcome["recent"]["found"])
+    states = outcome["pieceStates"]
+    from_registration = {piece_id for piece_id, state in states.items() if state["evidenceRef"] == REGISTRATION_EVIDENCE_REF}
+    new = (set(outcome["recent"]["landed"]) | set(outcome["recent"]["found"])) - from_registration
     told: list[str] = []
     guessed: list[str] = []
     for fact in outcome["result"]["facts"]:
@@ -455,13 +464,32 @@ def _reflection(pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, 
     if guessed:
         parts.append(replies["picked"].format(items="; ".join(guessed)))
     if not parts:
-        nothing = [replies["nothingNew"]] if outcome["accepted"] or (goals and goals["seen"]) else replies["nothingRead"]
+        unread = replies["nothingReadKnown"] if from_registration else replies["nothingRead"]
+        nothing = [replies["nothingNew"]] if outcome["accepted"] or (goals and goals["seen"]) else unread
         parts.append(nothing[turn % len(nothing)])
     return " ".join(parts)
 
 
 def _clip_words(value: str, maximum: int = 60) -> str:
     return value if len(value) <= maximum else value[: maximum - 1].rstrip() + "…"
+
+
+def _registration_line(outcome: dict[str, Any], turn: int) -> str:
+    """D16: one warm line, said when the business name and kind the customer typed at registration are placed this turn, so they are never asked."""
+    states = outcome["pieceStates"]
+    placed = [
+        piece_id
+        for piece_id in ("name", "kind")
+        if piece_id in outcome["recent"]["landed"] and states[piece_id]["evidenceRef"] == REGISTRATION_EVIDENCE_REF and states[piece_id]["value"]
+    ]
+    if not placed:
+        return ""
+    key = "registered" if len(placed) == 2 else "registeredName" if placed == ["name"] else "registeredKind"
+    variants = load_checks().replies[key]
+    return variants[turn % len(variants)].format(
+        name=_clip_words(states["name"]["value"] or "") if "name" in placed else "",
+        kind=_clip_words(states["kind"]["value"] or "") if "kind" in placed else "",
+    )
 
 
 def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
@@ -510,6 +538,7 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "text": _ask_text(piece, turn_number),
         }
     # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
+    registration_line = "" if on_goal_tab else _registration_line(outcome, turn_number)
     planner = payload.get("planner")
     if next_question is None and words_said and not on_goal_tab and not (isinstance(planner, dict) and planner.get("enabled") is True):
         # Words came in and nothing could be placed, so every piece is still waiting: ask the first piece the pack needs, one plain question.
@@ -534,12 +563,15 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     elif next_question is not None and words_said and not on_goal_tab:
         # What was read comes first, then the one question. It travels in the question's text (the 1.1 owner message carries structure only).
         # A reflection that does not fit is made shorter by naming fewer pieces, never cut mid-sentence.
-        budget = MAXIMUM_REPLY_SENTENCE - len(next_question["text"]) - 1
+        budget = MAXIMUM_REPLY_SENTENCE - len(next_question["text"]) - 1 - (len(registration_line) + 1 if registration_line else 0)
         for items in (4, 2, 1):
             reflection = _reflection(pack, outcome, goals_read, turn_number, items)
             if len(reflection) <= budget:
                 next_question = {**next_question, "text": f"{reflection} {next_question['text']}"}
                 break
+    if registration_line and next_question is not None and len(registration_line) + len(next_question["text"]) < MAXIMUM_REPLY_SENTENCE:
+        # D16: what the customer typed at registration is said once, first, in one warm line before the one question.
+        next_question = {**next_question, "text": f"{registration_line} {next_question['text']}"}
     # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
     learning = list(outcome["learning"])
     if not on_goal_tab:

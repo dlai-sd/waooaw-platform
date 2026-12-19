@@ -7,8 +7,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Moq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.AiNativeTrial;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests.Conversation;
@@ -406,6 +409,115 @@ public sealed class HttpConversationExecutionGatewayTests(OwnerGatewayIdentityFi
         Assert.Equal(envelopes[0].Body, envelopes[1].Body);
         Assert.Equal(envelopes[0].Digest, envelopes[1].Digest);
         Assert.NotEqual(envelopes[0].Id, envelopes[1].Id);
+    }
+
+    [Fact]
+    public async Task InductionContextCarriesTheRegisteredBusinessOnlyWhileTheSwitchIsOn()
+    {
+        var registered = new RegisteredBusiness("Rupali Beauty Studio", "Beauty artist");
+        var on = await StartedInductionContext(true, new FakeRegisteredBusiness(registered));
+        Assert.Equal("Rupali Beauty Studio", on.GetProperty("businessName").GetString());
+        Assert.Equal("Beauty artist", on.GetProperty("businessType").GetString());
+        Assert.Equal(0, on.GetProperty("answeredTurns").GetInt32());
+
+        var off = await StartedInductionContext(false, new FakeRegisteredBusiness(registered));
+        Assert.False(off.TryGetProperty("businessName", out _));
+        Assert.False(off.TryGetProperty("businessType", out _));
+    }
+
+    [Fact]
+    public async Task InductionContextOmitsWhatCouldNotBeReadAndKeepsTheTurn()
+    {
+        var unread = await StartedInductionContext(true, new FakeRegisteredBusiness(null));
+        Assert.False(unread.TryGetProperty("businessName", out _));
+        Assert.False(unread.TryGetProperty("businessType", out _));
+
+        var half = await StartedInductionContext(
+            true,
+            new FakeRegisteredBusiness(new RegisteredBusiness("Rupali Beauty Studio", null))
+        );
+        Assert.Equal("Rupali Beauty Studio", half.GetProperty("businessName").GetString());
+        Assert.False(half.TryGetProperty("businessType", out _));
+    }
+
+    private async Task<JsonElement> StartedInductionContext(
+        bool switchOn,
+        IRegisteredBusinessReader reader
+    )
+    {
+        var mandate = Mandate();
+        var options = new DbContextOptionsBuilder<ConversationStoreDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using (var seed = new ConversationStoreDbContext(options))
+        {
+            seed.Messages.Add(
+                new ConversationMessage
+                {
+                    MessageId = MessageId,
+                    TenantId = mandate.TenantId,
+                    RelationshipId = mandate.RelationshipId,
+                    ConversationId = ConversationId,
+                    Sequence = 1,
+                    ContentJson = JsonSerializer.Serialize(
+                        new[]
+                        {
+                            new ConversationTextBlockV1("1.0", "TEXT", "i am a beauty artist", "en"),
+                        },
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                    ),
+                }
+            );
+            await seed.SaveChangesAsync();
+        }
+        string? body = null;
+        var client = new HttpClient(
+            new StubHandler(request =>
+            {
+                body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+                return Acknowledgement();
+            })
+        )
+        {
+            BaseAddress = new Uri("https://professional-runtime/"),
+        };
+        var factory = new Mock<IHttpClientFactory>();
+        factory
+            .Setup(value => value.CreateClient("ConversationProfessionalRuntime"))
+            .Returns(client);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["AiNativeTrial:UiEnabled"] = switchOn ? "true" : "false",
+                }
+            )
+            .Build();
+        var gateway = new HttpConversationExecutionGateway(
+            factory.Object,
+            _identity,
+            new StoreFactory(options),
+            null,
+            configuration,
+            null,
+            null,
+            reader
+        );
+        await Start(gateway, mandate);
+        using var document = JsonDocument.Parse(body!);
+        return document.RootElement.GetProperty("inductionContext").Clone();
+    }
+
+    private sealed class FakeRegisteredBusiness(RegisteredBusiness? result) : IRegisteredBusinessReader
+    {
+        public Task<RegisteredBusiness?> ReadAsync(Guid messageId, CancellationToken cancellationToken) =>
+            Task.FromResult(result);
+    }
+
+    private sealed class StoreFactory(DbContextOptions<ConversationStoreDbContext> options)
+        : IDbContextFactory<ConversationStoreDbContext>
+    {
+        public ConversationStoreDbContext CreateDbContext() => new(options);
     }
 
     [Fact]

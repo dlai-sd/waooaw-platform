@@ -112,6 +112,28 @@ async def test_real_adapter_reads_the_customers_words_even_when_the_runtime_send
     assert "I have what I need" not in reply and "add it under Our Business" not in reply and len(reply) <= MAXIMUM_REPLY_CHARACTERS
 
 
+async def test_real_adapter_never_asks_for_the_business_the_customer_registered() -> None:
+    client = _client()
+    try:
+        turn = await client.induction_turn(
+            mandate=_mandate(TRIAL_SKILLS[0]),
+            execution_id=uuid.uuid4(),
+            idempotency_key=uuid.uuid4(),
+            correlation_id=uuid.uuid4(),
+            customer_text="i am beauty artist in viman nagar, pune",
+            answered_turns=0,
+            piece_states={},
+            registered_business={"name": "Rupali Beauty Studio", "type": "Beauty artist"},
+        )
+    finally:
+        await client.close()
+
+    reply = render_reply(turn, include_notice=False)
+    assert "Rupali Beauty Studio" in reply and "name of your business" not in reply.lower()
+    assert reply.count("?") == 1 and reply.endswith("?") and len(reply) <= MAXIMUM_REPLY_CHARACTERS
+    assert turn["pieceStates"]["name"]["state"] == "TOLD"
+
+
 async def test_adapter_refusals_become_one_stable_error() -> None:
     wrong_secret = _client(bearer="not-the-service-secret")
     wrong_artifact = _client()

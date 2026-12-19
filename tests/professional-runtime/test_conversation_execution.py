@@ -4191,3 +4191,66 @@ async def test_trial_dispatch_is_unchanged_while_the_ai_native_switch_is_off(
     assert "pointed_piece_id" not in induction.calls[0] and "piece_states" not in induction.calls[0]
     assert induction.calls[0]["answered_turns"] == 2
     assert events[-1]["eventType"] == "execution.completed"
+
+
+def _registered_trial_body(**context: Any) -> dict[str, Any]:
+    body = _trial_body()
+    body["inductionContext"] = {"answeredTurns": 0, "businessName": "Rupali Beauty Studio", "businessType": "Beauty artist", **context}
+    return body
+
+
+async def test_ai_native_trial_forwards_the_registered_business_to_the_agent(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    induction = FakePuzzleInduction(outputs=[_puzzle_declaration()])
+    monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
+    monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
+
+    await _start(client, body=_registered_trial_body())
+
+    assert induction.calls[0]["registered_business"] == {"name": "Rupali Beauty Studio", "type": "Beauty artist"}
+
+
+async def test_the_registered_business_is_plain_text_and_either_half_may_be_missing(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    induction = FakePuzzleInduction(outputs=[_puzzle_declaration()])
+    monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
+    monkeypatch.setenv("AI_NATIVE_TRIAL_UI", "true")
+
+    await _start(client, body=_registered_trial_body(businessName="  <b>Glow</b>\n\tStudio  ", businessType="\u0007"))
+    await _start(client, body=_registered_trial_body(businessName="Glow Studio", businessType=None))
+    await _start(client, body=_pointed_trial_body())
+
+    assert induction.calls[0]["registered_business"] == {"name": "bGlow/b Studio"}
+    assert induction.calls[1]["registered_business"] == {"name": "Glow Studio"}
+    assert "registered_business" not in induction.calls[2]
+
+
+async def test_the_registered_business_is_not_sent_to_the_agent_while_the_ai_native_switch_is_off(
+    client: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app.state.employment_air_gateway = FakeEmploymentAirGateway()
+    induction = FakePuzzleInduction(outputs=[_puzzle_declaration()])
+    monkeypatch.setattr(app.state, "trial_induction_client", induction, raising=False)
+    monkeypatch.delenv("AI_NATIVE_TRIAL_UI", raising=False)
+
+    await _start(client, body=_registered_trial_body())
+
+    assert "registered_business" not in induction.calls[0]
+
+
+async def test_a_registered_business_over_the_limit_is_refused() -> None:
+    from routers.conversation_models import InductionContextV1
+
+    with pytest.raises(ValueError):
+        InductionContextV1.model_validate({"answeredTurns": 0, "businessName": "x" * 161})
+    with pytest.raises(ValueError):
+        InductionContextV1.model_validate({"answeredTurns": 0, "businessType": "x" * 101})
+    absent = InductionContextV1.model_validate({"answeredTurns": 0}).model_dump(by_alias=True)
+    assert "businessName" not in absent and "businessType" not in absent

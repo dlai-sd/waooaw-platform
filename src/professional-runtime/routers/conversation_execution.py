@@ -636,6 +636,14 @@ async def _dispatch_trial_induction(
             ):
                 if getattr(induction, name) is not None:
                     new_call[name] = getattr(induction, name)
+            # D16: the business name and kind of business the customer typed at registration, so the agent does not ask for them again.
+            registered = {
+                key: value
+                for key, value in (("name", induction.business_name), ("type", induction.business_type))
+                if value is not None
+            }
+            if registered:
+                new_call["registered_business"] = registered
     hook = planner_hook if ai_native_trial_ui else None
     if hook is not None:
         relationship_id = str(body.operational_mandate.relationship_id)

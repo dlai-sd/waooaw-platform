@@ -77,8 +77,21 @@
     "description": "Words only: how a turn with no model reflects what was read. Never a claim of readiness; a guess is said to be a guess.",
     "nothingRead": ["I could not read anything I can be sure of from that yet.", "I still do not know anything about your business for sure."],
     "nothingNew": "That matches what I already have, so nothing changed.",
+    "nothingReadKnown": ["I could not read anything new I can be sure of from that yet.", "I have nothing new to add from that for sure yet."],
     "picked": "From your words I picked up: {items}. These are only my guesses until you confirm them on the board.",
     "told": "You told me: {items}.",
+    "registered": [
+      "From when you registered, I already have our name, {name}, and our kind of business, {kind}.",
+      "I already have our name, {name}, and our kind of business, {kind}, from your registration, so I will not ask for them again."
+    ],
+    "registeredName": [
+      "From when you registered, I already have our name, {name}.",
+      "I already have our name, {name}, from your registration, so I will not ask for it again."
+    ],
+    "registeredKind": [
+      "From when you registered, I already have our kind of business, {kind}.",
+      "I already have our kind of business, {kind}, from your registration, so I will not ask for it again."
+    ],
     "goalItem": "a goal of {amount} {measure}",
     "askFallback": "Could you tell me about this one: {label}?",
     "askWrappers": ["{ask}", "Next, {askLower}"]
