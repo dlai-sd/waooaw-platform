@@ -507,20 +507,53 @@
 
 /* ---- Packages ---- */
 .nt-packages {
-  margin-top: 1.25rem;
+  margin-top: 2rem;
 }
 .nt-trial-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .75rem 1.25rem;
-  margin-bottom: .875rem;
+  gap: 1.25rem 1.25rem;
+  margin-bottom: 1rem;
 }
 .nt-trial-row .disclosure-continuation {
+  flex: 1 1 100%;
+  display: grid;
+  gap: .625rem;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
+}
+.portal-page .nt-offer .nt-trial-row .disclosure-continuation h2 {
+  font-size: 1.125rem;
+}
+.portal-page .nt-offer .nt-trial-row .disclosure-continuation > p {
+  color: var(--nt-dim);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+/* The buttons and "Not now" share one row; the status line drops below them as a quiet note. */
+.nt-trial-row .disclosure-continuation .command-row {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin-top: .375rem;
+}
+.portal-page .nt-offer .nt-trial-row .command-row > p {
+  order: 3;
+  flex: 1 1 100%;
+  color: var(--nt-dim);
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.nt-trial-row .command-row .text-command {
+  order: 2;
+  white-space: nowrap;
+}
+.nt-trial-row .command-row button {
+  white-space: nowrap;
 }
 .app-shell .nt-offer .nt-trial-row :is(.primary-link, .primary-command) {
   min-height: 48px;
