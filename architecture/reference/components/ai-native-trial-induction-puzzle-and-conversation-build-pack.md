@@ -383,6 +383,11 @@ and `asOf`, and returns the agent's new `goalState` with the first `output.decla
 state stays). `GET /api/v1/relationships/{id}/workspace/outputs` returns the latest declaration of every component (`OUR_BUSINESS_PUZZLE`, `OUR_GOALS`,
 `OUR_BUSINESS_PROFILE`, `OUR_90_DAYS`, `OUR_FIRST_WEEK`), each as a declaration or its fallback by the negotiated `outputs=` capabilities.
 
+Observe before asking (rule 3, defect D16). While the switch is on, the Business Platform adds `businessName` and `businessType` to `inductionContext`: the
+business name and kind of business the customer typed at registration, read for the relationship's account (omitted, never an error, when they cannot be
+read). The Professional Runtime forwards them as `registeredBusiness: {name, type}`. The agent treats them as untrusted customer text: the type picks the
+domain pack when a complete pack of that name exists (otherwise the general pack), and `name` and `kind` are placed as TOLD (basis `STATED`, source line
+"From our registration"), never CONFIRMED, so the reply says what it already has once and never asks for them.
 Where the pieces live: the calculator `digital_marketing/goal_calculator.py` (one implementation of the `goal.calculate` request and response of pack 5,
 hosted in the adapter as the operation-level fallback until the tenth tool is in the catalogue; it imports nothing from the agent, so the tool handler
 lifts it unchanged), the ladder, tracks and words as data (`goal-ladder.v1.json`, `tracks.v1.json`, `goal-words.v1.json`), the dental goals pack

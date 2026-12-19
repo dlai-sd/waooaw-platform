@@ -97,6 +97,7 @@ class CredentialSnapshot:
     delegation_cert_pem: str | None = field(default=None, repr=False)
     delegation_key_id: str | None = None
     delegation_activate_after: int = 0
+    manifest: Mapping[str, Any] = field(default_factory=dict, repr=False)
 
     @property
     def serial_digest(self) -> str:
@@ -443,6 +444,7 @@ def build_snapshot(trust: TrustBundle, raw: str, workload: str, now: datetime) -
         delegation_cert_pem=signing_certificate,
         delegation_key_id=signing_key_id,
         delegation_activate_after=signing_activate_after,
+        manifest=trust.manifest,
     )
 
 

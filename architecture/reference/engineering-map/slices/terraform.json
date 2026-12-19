@@ -550,8 +550,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "7f2aa2d466a1c5ca",
-   "lines": 421,
+   "sha": "2f6c8444956f55c6",
+   "lines": 426,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -770,8 +770,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/workload-identity.tf",
-   "sha": "c231d16076b366d8",
-   "lines": 405,
+   "sha": "d345927a63d8f96e",
+   "lines": 409,
    "symbols": [
     "variable workload_identity_alert_action_group_id",
     "variable log_analytics_workspace_id",

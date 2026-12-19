@@ -184,6 +184,9 @@ class InductionContextV1(AliasModel):
     goal_state the goal state the agent last returned, packages the published packages as counted units (never a price), profile_signals and
     observed_inputs the evidence a read of public pages gave, preview_edit the owner's edit of a preview draft, induction_approved whether the
     induction is approved and as_of the day the turn happens (an ISO date).
+
+    D16: business_name and business_type are what the customer typed at registration (plain text, untrusted), present only while the switch is on,
+    so the agent never asks for what the customer already gave.
     """
 
     answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
@@ -200,6 +203,17 @@ class InductionContextV1(AliasModel):
     preview_edit: dict[str, Any] | None = Field(default=None, alias="previewEdit")
     induction_approved: bool | None = Field(default=None, alias="inductionApproved")
     as_of: str | None = Field(default=None, alias="asOf")
+    business_name: str | None = Field(default=None, alias="businessName", min_length=1, max_length=160)
+    business_type: str | None = Field(default=None, alias="businessType", min_length=1, max_length=100)
+
+    @field_validator("business_name", "business_type")
+    @classmethod
+    def validate_registered_text(cls, value: str | None) -> str | None:
+        # What the customer typed at registration is untrusted data: kept as inert plain text, and never read as an instruction.
+        if value is None:
+            return None
+        cleaned = "".join(ch for ch in " ".join(value.split()) if ch.isprintable() and ch not in "<>").strip()
+        return cleaned or None
 
     @field_validator("piece_states")
     @classmethod
@@ -247,6 +261,10 @@ class InductionContextV1(AliasModel):
             "induction_approved",
             "asOf",
             "as_of",
+            "businessName",
+            "business_name",
+            "businessType",
+            "business_type",
         ):
             if result.get(name) is None:
                 result.pop(name, None)

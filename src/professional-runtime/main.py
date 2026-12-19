@@ -207,9 +207,17 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         spend_client = WbeSpendClient.from_credentials(wbe_spend_base_url, Path(workload_credentials))
         application.state.real_work_spend_client = spend_client
     # WC-219 (W2): the Founder's runtime switches overlay the environment for the five live keys. A failed poll keeps the environment value.
+    # With a credentials folder the client is fixed at start; with Key Vault credentials (no folder) it reads the holder's current snapshot at
+    # every poll, so a rotated credential is used without a restart (WC-220 D2).
     switches_client: PlatformSwitchesClient | None = None
+    credential_holder = getattr(application.state, "workload_credentials", None)
     if bp_base_url and workload_credentials:
         switches_client = PlatformSwitchesClient.from_credentials(bp_base_url, Path(workload_credentials))
+    elif bp_base_url and credential_holder is not None and credential_holder.refreshable:
+        switches_client = PlatformSwitchesClient.from_holder(bp_base_url, credential_holder)
+        # The first read needs a verified snapshot; without this it would wait for the next poll.
+        with suppress(TimeoutError):
+            await asyncio.wait_for(asyncio.to_thread(credential_holder.refresh_once), timeout=5.0)
     switches = RuntimeSwitches(switches_client)
     application.state.runtime_switches = switches
     with suppress(TimeoutError):
@@ -277,11 +285,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
             keycloak_client,
         )
     temporal_stop = asyncio.Event()
-    switches_task = asyncio.create_task(switches.run(temporal_stop), name="runtime-switches-poll")
-    credential_holder = getattr(application.state, "workload_credentials", None)
     credential_task: asyncio.Task[None] | None = None
     if credential_holder is not None and credential_holder.refreshable:
         credential_task = asyncio.create_task(credential_holder.run(temporal_stop), name="workload-credential-refresh")
+    switches_task = asyncio.create_task(switches.run(temporal_stop), name="runtime-switches-poll")
     temporal_recovery_task = asyncio.create_task(
         recover_temporal_worker(application, temporal_stop),
         name="temporal-worker-recovery",
@@ -571,6 +578,8 @@ def canonical_openapi() -> dict[str, Any]:
                                 "previewEdit": {"$ref": "#/components/schemas/PreviewEditV1"},
                                 "inductionApproved": {"type": "boolean"},
                                 "asOf": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                                "businessName": {"type": "string", "minLength": 1, "maxLength": 160},
+                                "businessType": {"type": "string", "minLength": 1, "maxLength": 100},
                             },
                         },
                     },

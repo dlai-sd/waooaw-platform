@@ -45,6 +45,11 @@ TRIAL_NOTICE = (
     "post anywhere, or act on any of your accounts."
 )
 INDUCTION_COMPLETE = "I have what I need for now. Your next step is to review the profile in your workspace."
+# Said only when nothing is confirmed and the agent has no question of its own; two wordings so consecutive turns never repeat a sentence.
+NOTHING_CONFIRMED_QUESTIONS = (
+    "I do not have anything confirmed about your business yet. What does your business do?",
+    "Nothing is confirmed on my side yet. Could you tell me, in a sentence, what your business does?",
+)
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
@@ -199,11 +204,23 @@ def understanding_counts(turn: dict[str, Any]) -> dict[str, int] | None:
     }
 
 
-def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None) -> str:
+def _has_confirmed_pieces(turn: dict[str, Any]) -> bool:
+    """True only when the agent itself reports something confirmed: a requirement it confirmed or a piece in the CONFIRMED state."""
+    refs = turn.get("confirmedRequirementRefs")
+    if isinstance(refs, list) and refs:
+        return True
+    states = turn.get("pieceStates")
+    return isinstance(states, dict) and any(
+        isinstance(state, dict) and state.get("state") == "CONFIRMED" for state in states.values()
+    )
+
+
+def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None, turn_number: int = 0) -> str:
     """Bounded words for the customer; refuses any turn that claims a side effect. The Trial notice is stated once.
 
     A note is a sentence the platform wrote for a message that was not an answer; it replaces the agent's opening and the same
-    question follows it.
+    question follows it. Readiness is never claimed unless the agent reports a confirmed piece; with no question and nothing
+    confirmed the reply is one plain question, worded by the turn number so consecutive replies differ.
     """
     if turn.get("kind") != INDUCTION_OPERATION or turn.get("sideEffects") != [] or turn.get("summaryState") not in SUMMARY_STATES:
         raise TrialInductionError("TRIAL_REPLY_INVALID")
@@ -214,7 +231,8 @@ def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str
         parts.append(_sentence(turn["opening"]))
     question = turn.get("nextQuestion")
     if question is None:
-        parts.append(INDUCTION_COMPLETE)
+        ready = turn.get("summaryState") == "READY" and _has_confirmed_pieces(turn)
+        parts.append(INDUCTION_COMPLETE if ready else NOTHING_CONFIRMED_QUESTIONS[turn_number % len(NOTHING_CONFIRMED_QUESTIONS)])
     elif isinstance(question, dict):
         parts.append(_sentence(question.get("text")))
     else:
@@ -255,6 +273,7 @@ class AdapterTrialInductionClient:
         preview_edit: dict[str, Any] | None = None,
         induction_approved: bool | None = None,
         as_of: str | None = None,
+        registered_business: dict[str, str] | None = None,
         planner_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -277,6 +296,7 @@ class AdapterTrialInductionClient:
             ("previewEdit", preview_edit),
             ("approved", induction_approved),
             ("asOf", as_of),
+            ("registeredBusiness", registered_business),
             ("planner", planner_context),
         ):
             if value is not None:

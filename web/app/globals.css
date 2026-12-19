@@ -4017,7 +4017,7 @@ select:focus-visible,
     background: var(--surface);
   }
   .bottom-navigation-founder {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .bottom-navigation a,
   .bottom-navigation .bottom-menu-command {
@@ -7499,10 +7499,13 @@ dialog.workbench-section {
   --color-puzzle-5: var(--color-cta);
   --color-puzzle-6: var(--color-sector-farming);
   --color-puzzle-7: color-mix(in srgb, var(--color-text-muted) 75%, var(--color-brand-blue));
-  --puzzle-mix-told: 14%;
-  --puzzle-mix-seen: 22%;
+  --puzzle-mix-wait: 12%;
+  --puzzle-mix-told: 22%;
+  --puzzle-mix-seen: 30%;
   --puzzle-mix-ok: 34%;
-  --puzzle-mix-ask: 18%;
+  --puzzle-mix-ask: 24%;
+  --color-puzzle-tile: color-mix(in srgb, var(--color-brand-blue) 8%, var(--color-surface));
+  --color-puzzle-tray: color-mix(in srgb, var(--color-brand-blue) 12%, var(--color-surface-strong));
   --color-puzzle-board: color-mix(in srgb, var(--color-brand-blue) 7%, var(--color-surface));
   --color-puzzle-bed: color-mix(in srgb, var(--color-brand-blue) 14%, var(--color-surface-strong));
   --color-puzzle-paper: var(--color-surface);
@@ -7536,10 +7539,13 @@ dialog.workbench-section {
   --color-puzzle-toast-ink: var(--color-brand-navy);
 }
 :root[data-theme="dark"] {
-  --puzzle-mix-told: 20%;
-  --puzzle-mix-seen: 30%;
-  --puzzle-mix-ok: 40%;
-  --puzzle-mix-ask: 24%;
+  --puzzle-mix-wait: 16%;
+  --puzzle-mix-told: 26%;
+  --puzzle-mix-seen: 34%;
+  --puzzle-mix-ok: 35%;
+  --puzzle-mix-ask: 32%;
+  --color-puzzle-tile: color-mix(in srgb, var(--color-brand-blue) 20%, var(--color-surface-subtle));
+  --color-puzzle-tray: color-mix(in srgb, var(--color-brand-blue) 16%, var(--color-surface-subtle));
   --color-puzzle-board: color-mix(in srgb, var(--color-brand-blue) 20%, var(--color-surface-subtle));
   --color-puzzle-bed: color-mix(in srgb, var(--color-brand-blue) 14%, var(--color-surface-subtle));
   --color-puzzle-on-deep: var(--color-text);

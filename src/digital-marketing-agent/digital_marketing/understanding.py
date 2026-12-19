@@ -95,6 +95,8 @@ class _Checks:
         self.injection_reason = document["injection"]["reason"]
         self.skip_maximum = int(document["skip"]["maximumLength"])
         self.skip = [re.compile(p, flags) for p in document["skip"]["patterns"]]
+        self.place = dict(document["freeText"]["place"])
+        self.replies = dict(document["replies"])
 
 
 @lru_cache(maxsize=1)
@@ -343,10 +345,66 @@ def validate_understanding_result(raw: Any) -> dict[str, Any]:
     }
 
 
+_LETTER = "A-Za-z\u0900-\u097F"
+_WORD = rf"[{_LETTER}][{_LETTER}'’-]*"
+
+
+@lru_cache(maxsize=1)
+def _place_pattern() -> re.Pattern[str]:
+    config = load_checks().place
+    introducers = "|".join(re.escape(word) for word in sorted(config["introducers"], key=len, reverse=True))
+    head = rf"{_WORD}(?:[ \t]+{_WORD}){{0,{int(config['maximumWords']) - 1}}}"
+    tail = rf"(?:[ \t]*,[ \t]*{_WORD}(?:[ \t]+{_WORD}){{0,{int(config['maximumTrailingWords']) - 1}}})?"
+    return re.compile(rf"(?<![{_LETTER}])(?:{introducers})[ \t]+(?P<value>{head}{tail})", re.IGNORECASE)
+
+
+def _read_place(digits: str, start: int, end: int) -> tuple[str, int, int] | None:
+    """A place the customer's words seem to name: what follows 'in', 'at' or 'near', cut at an end word. Only a guess, so the caller marks it INFERRED."""
+    config = load_checks().place
+    ends = {word.lower() for word in config["endWords"]}
+    refused = {word.lower() for word in config["notPlaceFirstWords"]}
+    for found in _place_pattern().finditer(digits, start, end):
+        value_start = found.start("value")
+        kept_end = value_start
+        kept = 0
+        for token in re.finditer(r"\S+", found.group("value")):
+            bare = token.group().strip(",").lower()
+            if bare in ends or (kept == 0 and bare in refused):
+                break
+            kept += 1
+            kept_end = value_start + token.end()
+        if kept == 0:
+            continue
+        value = digits[value_start:kept_end].strip(" ,")
+        if len(value) < 2:
+            continue
+        return (value.title() if value == value.lower() and value.isascii() else value), found.start(), value_start + len(digits[value_start:kept_end].rstrip(" ,"))
+    return None
+
+
+def _read_kind(pack: Mapping[str, Any], digits: str, start: int, end: int) -> tuple[str, str, int, int] | None:
+    """The business kind a pack's own declared words name (`induction.freeText.kind`); a pack with none gives nothing, and the reader then asks."""
+    declared = pack["induction"].get("freeText", {}).get("kind")
+    words = declared.get("words") if isinstance(declared, Mapping) else None
+    if not isinstance(words, list) or not isinstance(declared.get("pieceId"), str):
+        return None
+    usable = sorted((word.strip() for word in words if isinstance(word, str) and word.strip()), key=len, reverse=True)
+    if not usable:
+        return None
+    alternation = "|".join(r"\s+".join(re.escape(part) for part in word.split()) for word in usable)
+    found = re.search(rf"(?<![{_LETTER}])(?:{alternation})(?![{_LETTER}])", digits[start:end], re.IGNORECASE)
+    if not found:
+        return None
+    value = found.group()
+    return declared["pieceId"], (value[0].upper() + value[1:] if value == value.lower() else value), start + found.start(), start + found.end()
+
+
 class FallbackReader:
     """The reader with no model: URL, handle, phone and money shapes, the pack's patterns and its routing words, and pointing.
     It places what it can read and never claims what it cannot: a shape it cannot read is an UNCLEAR mention, free text it
-    routes by keyword is only INFERRED, and only a piece the customer pointed at takes the customer's words as STATED."""
+    routes by keyword is only INFERRED, and only a piece the customer pointed at takes the customer's words as STATED.
+    With no piece pointed at it also guesses the business kind (only from the words the pack declares) and a place after 'in',
+    'at' or 'near'; both are INFERRED, so the customer confirms them on the board. It is a stopgap for when no model is available."""
 
     def read(
         self,
@@ -438,6 +496,16 @@ class FallbackReader:
                     start, end = max(runs, key=lambda run: run[1] - run[0])
                     add(pointed["pieceId"], text[start:end], "STATED", 0.5, start, end)
         elif not pointed:
+            place_piece = load_checks().place["pieceId"]
+            for index, (start, end) in enumerate(sentences):
+                kind = _read_kind(pack, digits, start, end)
+                if kind and kind[0] in pieces and pieces[kind[0]]["shape"] is None:
+                    add(kind[0], kind[1], "INFERRED", 0.4, kind[2], kind[3])
+                    claimed.add(index)
+                place = _read_place(digits, start, end) if place_piece in pieces and place_piece not in facts else None
+                if place and pieces[place_piece]["shape"] == "place":
+                    add(place_piece, place[0], "INFERRED", 0.4, place[1], place[2])
+                    claimed.add(index)
             routes = [(route["pieceId"], [re.compile(k, re.IGNORECASE) for k in route["keywords"]]) for route in induction.get("routing", [])]
             for index, (start, end) in enumerate(sentences):
                 segment = digits[start:end]
@@ -501,6 +569,50 @@ def _observation(entry: Any, index: int) -> dict[str, Any] | None:
     }
 
 
+REGISTRATION_PIECES = {"name": "name", "type": "kind"}
+REGISTRATION_SOURCE_KEY = "REGISTRATION"
+REGISTRATION_EVIDENCE_REF = "registration"
+MAX_REGISTERED_TEXT = 160
+
+
+def registered_pieces(payload: Mapping[str, Any]) -> dict[str, str]:
+    """The business name and kind of business the customer typed when registering, by the piece each one fills.
+
+    They are the customer's own words and so untrusted data: plain inert text, clamped, and dropped whole when the text tries to give the agent
+    an instruction. Anything else in `registeredBusiness` is ignored."""
+    registered = payload.get("registeredBusiness")
+    if not isinstance(registered, Mapping):
+        return {}
+    found: dict[str, str] = {}
+    for key, piece_id in REGISTRATION_PIECES.items():
+        raw = registered.get(key)
+        text = plain_text(raw, MAX_REGISTERED_TEXT) if isinstance(raw, str) else ""
+        if text and not find_injections(text):
+            found[piece_id] = text
+    return found
+
+
+def _place_registered(pieces: Mapping[str, Any], states: dict[str, dict[str, Any]], registered: Mapping[str, str]) -> list[str]:
+    """What the customer typed at registration is told, not confirmed: TOLD with its source line, never over a value already in place.
+    Returns the pieces placed now, so the first reply can say so once."""
+    placed: list[str] = []
+    for piece_id, value in registered.items():
+        state = states.get(piece_id)
+        if piece_id not in pieces or state is None or state["value"] or state["state"] not in ("WAIT", "ASKING", "MISSING"):
+            continue
+        state.update(
+            state="TOLD",
+            value=value,
+            basis="STATED",
+            evidenceRef=REGISTRATION_EVIDENCE_REF,
+            sourceKey=REGISTRATION_SOURCE_KEY,
+            pending=None,
+            asked=False,
+        )
+        placed.append(piece_id)
+    return placed
+
+
 def _next_question(pack: Mapping[str, Any], states: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
     """One question: a contradiction first (asked once), then what we need, then what is still unread, then an optional piece once."""
     pieces = pack["induction"]["pieces"]
@@ -529,14 +641,20 @@ def understand_turn(
     pointed_piece_id: str | None = None,
     observations: Sequence[Mapping[str, Any]] = (),
     reader: Reader | None = None,
+    registered: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """One customer message in, the new piece states out. Pure and deterministic given the reader's raw result.
+
+    `registered` (piece id to the customer's own registration text) is placed as told before the words are read, so what was typed at
+    registration is neither asked again nor read over; see `registered_pieces`.
 
     Returns `status` UNDERSTOOD or WAIT (rule 4), `pieceStates` (a complete map), `accepted`, `dropped`, `unrouted`, `refused`,
     `recent` {landed, found, completed}, `nextQuestion`, `unclear` and `learning` (corrections, for the caller to record)."""
     induction = pack["induction"]
     pieces = {piece["pieceId"]: piece for piece in induction["pieces"]}
     states = normalised_states(pack, piece_states)
+    fresh = all(state["state"] == "WAIT" for state in states.values())
+    from_registration = _place_registered(pieces, states, registered or {})
     before = copy.deepcopy(states)
     pointed = pointed_piece_id if pointed_piece_id in pieces else None
     text = (message if isinstance(message, str) else "")[:MAX_MESSAGE]
@@ -775,7 +893,7 @@ def understand_turn(
             states[pointed].update(state="MISSING", asked=True)
         elif not pieces[pointed]["optional"]:
             unrouted.append({"quote": _clip(text.strip(), MAX_NOTE_QUOTE), "reason": "NOT_SKIPPABLE"})
-    if accepted and all(state["state"] == "WAIT" for state in before.values()):
+    if accepted and fresh:
         for piece in induction["pieces"]:
             state = states[piece["pieceId"]]
             if state["state"] == "WAIT" and (piece["needed"] or piece["optional"]):
@@ -790,7 +908,7 @@ def understand_turn(
         unrouted=unrouted[:MAX_NOTES],
         unclear=unclear[:MAX_NOTES],
         learning=learning,
-        recent={"landed": list(dict.fromkeys(landed)), "found": list(dict.fromkeys(found)), "completed": completed},
+        recent={"landed": list(dict.fromkeys([*from_registration, *landed])), "found": list(dict.fromkeys(found)), "completed": completed},
         nextQuestion=_next_question(pack, states),
     )
     facts = [
@@ -884,6 +1002,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
         pointed_piece_id=pointed,
         observations=observations,
         reader=reader_from_payload(payload),
+        registered=registered_pieces(payload),
     )
     phase = puzzle_phase(outcome["pieceStates"], approved=bool(payload.get("approved")))
     declaration = build_puzzle_declaration(pack, outcome["pieceStates"], outcome["recent"], phase, connected=connected_values(payload.get("planner")))
@@ -891,6 +1010,7 @@ def run_payload_turn(payload: Mapping[str, Any]) -> dict[str, Any]:
 
 
 __all__ = [
+    "REGISTRATION_EVIDENCE_REF",
     "FailedReader",
     "FallbackReader",
     "PrecomputedReader",

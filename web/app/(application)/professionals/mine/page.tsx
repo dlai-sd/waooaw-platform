@@ -4,21 +4,22 @@
 
 import { ArrowRight, Bot, Store } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
 import type { CustomerPortalDestinationV1 } from '@/lib/api/generated/models/CustomerPortalDestinationV1';
-import { getIdentitySession } from '@/lib/api/identity';
+import { getCustomerProfile, getIdentitySession } from '@/lib/api/identity';
 import { describePortalFailure } from '@/lib/api/portal-failure';
-import { listAgentPackages } from '@/lib/api/native-packages';
 import { getWorkspaceOutputs } from '@/lib/api/native-outputs';
 import { getNativeTrialFacts } from '@/lib/api/native-trial';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import type { EmploymentRelationshipSummaryV1 } from '@/lib/api/generated/models/EmploymentRelationshipSummaryV1';
+import { cardInsightsOf, cardLiveLineOf, cardStagesOf, cardTrialOf } from '@/lib/native-conversation/card-data';
 import { type NativeCopy, nativeCopy } from '@/lib/native-conversation/copy';
-import type { CardPackage } from '@/lib/native-conversation/packages';
 import type { CardTrial } from '@/components/native-conversation/AgentTrialCard';
 import { type OutputsResponse, nativeEntryAvailable } from '@/lib/native-conversation/outputs';
+import { logServerFailure } from '@/lib/server-failure';
 import {
   commercialStatus,
   endDateLabel,
@@ -55,14 +56,16 @@ function SetupNextStep({ goalKnown, state }: { goalKnown: boolean; state: SetupS
   );
 }
 
-type NativeEntry = { outputs: OutputsResponse; packages: CardPackage[]; trial?: CardTrial };
+type NativeEntry = { outputs: OutputsResponse; trial?: CardTrial };
 
 function NativeTrialCard({
+  businessName,
   copy,
   entry,
   item,
   locale,
 }: {
+  businessName?: string;
   copy: NativeCopy;
   entry: NativeEntry;
   item: EmploymentRelationshipSummaryV1;
@@ -73,13 +76,14 @@ function NativeTrialCard({
   const phase = tabs.induct.state !== 'APPROVED' ? 1 : tabs.goals.state !== 'CONFIRMED' ? 2 : 3;
   return (
     <AgentTrialCard
-      businessName={item.professionalDisplayName}
+      businessName={businessName}
       copy={copy}
       heading={item.professionalDisplayName}
+      insights={cardInsightsOf(entry.outputs.outputs)}
+      liveLine={cardLiveLineOf(entry.outputs.sources, copy, locale)}
       locale={locale}
-      packages={entry.packages}
       phase={phase}
-      stages={[]}
+      stages={cardStagesOf(entry.outputs.outputs, copy)}
       trial={trial}
     >
       <Link className="primary-link" href={`/relationships/${encodeURIComponent(item.relationshipId)}/native`}>
@@ -87,6 +91,21 @@ function NativeTrialCard({
       </Link>
     </AgentTrialCard>
   );
+}
+
+// The account's own organisation name is the business on the sphere; when it cannot be read the card shows its neutral label.
+async function businessNameOf(accessToken: string): Promise<string | undefined> {
+  try {
+    return (await getCustomerProfile(accessToken)).organizationDisplayName || undefined;
+  } catch (error) {
+    logServerFailure('web.my_agents.business_name_failed', error);
+    return undefined;
+  }
+}
+
+// The card has the whole row; the delivered facts of the relationship stay below it, in a panel of their own.
+function LegacyPanel({ children, framed }: { children: ReactNode; framed: boolean }) {
+  return framed ? <div className="nt-legacy">{children}</div> : <>{children}</>;
 }
 
 function EmptyMyAgentsWorkspace() {
@@ -126,24 +145,17 @@ export default async function MyProfessionalsPage() {
     if (!page.items.length) return <EmptyMyAgentsWorkspace />;
     // WC220-R064: a trial of an agent that declares the puzzle, with the Founder switch on, shows the frozen card.
     const copy = nativeCopy(locale);
+    const businessName = page.items.some((item) => item.acquisitionMode === 'TRIAL')
+      ? await businessNameOf(accessToken)
+      : undefined;
     const native = await Promise.all(
       page.items.map(async (item) => {
         if (item.acquisitionMode !== 'TRIAL') return null;
         const outputs = await getWorkspaceOutputs(item.relationshipId, accessToken);
         if (!outputs || !nativeEntryAvailable(outputs)) return null;
-        const [packages, facts] = await Promise.all([
-          item.professionalVersion
-            ? listAgentPackages(accessToken, item.professionalType, item.professionalVersion)
-            : Promise.resolve([]),
-          // The days left and the end date are the Business Platform's own answer; nothing is computed here.
-          getNativeTrialFacts(item.relationshipId, accessToken, false),
-        ]);
-        const status = facts.status;
-        const trial: CardTrial | undefined =
-          status && status.status === 'ACTIVE' && status.billingReadable && status.daysLeft !== null
-            ? { daysLeft: status.daysLeft, endsOn: status.endsOn || undefined }
-            : undefined;
-        return { outputs, packages, trial };
+        // The days left and the end date are the Business Platform's own answer; nothing is computed here.
+        const facts = await getNativeTrialFacts(item.relationshipId, accessToken, false);
+        return { outputs, trial: cardTrialOf(facts.status) };
       })
     );
     return (
@@ -156,73 +168,89 @@ export default async function MyProfessionalsPage() {
         <MyAgentsSelection />
         <ul className="agent-dashboard">
           {page.items.map((item, index) => (
-            <li data-relationship-id={item.relationshipId} key={item.relationshipId} tabIndex={-1}>
-              {item.endsAt ? (
-                <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
+            <li
+              className={native[index] ? 'nt-offer-item' : undefined}
+              data-relationship-id={item.relationshipId}
+              key={item.relationshipId}
+              tabIndex={-1}
+            >
+              {native[index] ? (
+                <NativeTrialCard
+                  businessName={businessName}
+                  copy={copy}
+                  entry={native[index]}
+                  item={item}
+                  locale={locale}
+                />
               ) : null}
-              {native[index] ? <NativeTrialCard copy={copy} entry={native[index]} item={item} locale={locale} /> : null}
-              <div className="portal-item-heading">
-                <Bot aria-hidden="true" size={22} />
-                <h2>{item.professionalDisplayName}</h2>
-                <span className="status-label">
-                  {commercialStatus(item.commercialState, item.commercialStateUntil) ??
-                    (item.trialStatus ?? item.lifecycleState).replaceAll('_', ' ')}
-                </span>
-              </div>
-              <p className="agent-mode" data-mode={item.acquisitionMode ?? 'UNKNOWN'}>
-                <span>Engagement mode</span>
-                <strong>{item.acquisitionMode ? `${item.acquisitionMode} MODE` : 'MODE NOT RECORDED'}</strong>
-              </p>
-              {versionLabel(item.professionalVersion) ? (
-                <p className="agent-version">{versionLabel(item.professionalVersion)}</p>
-              ) : null}
-              <dl className="agent-facts">
-                <div>
-                  <dt>Setup</dt>
-                  <dd>
-                    {setupLabel(item.configurationState, item.enabledSkillCount)}
-                    <SetupNextStep goalKnown={Boolean(item.currentGoalSummary)} state={item.configurationState} />
-                  </dd>
+              <LegacyPanel framed={Boolean(native[index])}>
+                {item.endsAt ? (
+                  <p className="agent-end-date">{endDateLabel(item.endsAt, item.endsKind, new Date())}</p>
+                ) : null}
+                <div className="portal-item-heading">
+                  <Bot aria-hidden="true" size={22} />
+                  <h2>{item.professionalDisplayName}</h2>
+                  <span className="status-label">
+                    {commercialStatus(item.commercialState, item.commercialStateUntil) ??
+                      (item.trialStatus ?? item.lifecycleState).replaceAll('_', ' ')}
+                  </span>
                 </div>
-                <div>
-                  <dt>Skills</dt>
-                  <dd>
-                    {item.enabledSkillCount + item.pendingSkillCount === 0
-                      ? 'Skills are added as you set up your first goal.'
-                      : `${item.enabledSkillCount} enabled · ${item.pendingSkillCount} pending`}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Goal</dt>
-                  <dd>
-                    {item.currentGoalSummary ?? 'No goal yet. Open the conversation and tell your agent what you want.'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Work</dt>
-                  <dd data-live={item.currentWorkSummary ? 'true' : undefined}>
-                    {item.currentWorkSummary ?? 'No current work reported.'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Performance</dt>
-                  <dd>{item.performanceSummary}</dd>
-                </div>
-                <div>
-                  <dt>Billing</dt>
-                  <dd>{item.billingSummary}</dd>
-                </div>
-              </dl>
-              {item.blockerSummary ? <p className="portal-error">{item.blockerSummary}</p> : null}
-              <footer>
-                <span>
-                  {item.availabilityState.replaceAll('_', ' ')} · confirmed{' '}
-                  {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(
-                    item.lastAuthoritativelyConfirmedAt
-                  )}
-                </span>
-                <OpenAgentLink href={resumeHref(item.resumeTarget)} label={item.nextActionLabel} />
-              </footer>
+                <p className="agent-mode" data-mode={item.acquisitionMode ?? 'UNKNOWN'}>
+                  <span>Engagement mode</span>
+                  <strong>{item.acquisitionMode ? `${item.acquisitionMode} MODE` : 'MODE NOT RECORDED'}</strong>
+                </p>
+                {versionLabel(item.professionalVersion) ? (
+                  <p className="agent-version">{versionLabel(item.professionalVersion)}</p>
+                ) : null}
+                <dl className="agent-facts">
+                  <div>
+                    <dt>Setup</dt>
+                    <dd>
+                      {setupLabel(item.configurationState, item.enabledSkillCount)}
+                      <SetupNextStep goalKnown={Boolean(item.currentGoalSummary)} state={item.configurationState} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Skills</dt>
+                    <dd>
+                      {item.enabledSkillCount + item.pendingSkillCount === 0
+                        ? 'Skills are added as you set up your first goal.'
+                        : `${item.enabledSkillCount} enabled · ${item.pendingSkillCount} pending`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Goal</dt>
+                    <dd>
+                      {item.currentGoalSummary ??
+                        'No goal yet. Open the conversation and tell your agent what you want.'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Work</dt>
+                    <dd data-live={item.currentWorkSummary ? 'true' : undefined}>
+                      {item.currentWorkSummary ?? 'No current work reported.'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Performance</dt>
+                    <dd>{item.performanceSummary}</dd>
+                  </div>
+                  <div>
+                    <dt>Billing</dt>
+                    <dd>{item.billingSummary}</dd>
+                  </div>
+                </dl>
+                {item.blockerSummary ? <p className="portal-error">{item.blockerSummary}</p> : null}
+                <footer>
+                  <span>
+                    {item.availabilityState.replaceAll('_', ' ')} · confirmed{' '}
+                    {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(
+                      item.lastAuthoritativelyConfirmedAt
+                    )}
+                  </span>
+                  <OpenAgentLink href={resumeHref(item.resumeTarget)} label={item.nextActionLabel} />
+                </footer>
+              </LegacyPanel>
             </li>
           ))}
         </ul>

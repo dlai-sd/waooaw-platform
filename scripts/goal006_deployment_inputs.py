@@ -216,6 +216,8 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "trial_spend_enabled": bool,
     "trial_observation_enabled": bool,
     "trial_model_pass_enabled": bool,
+    # WC-220 (R061): the AI Native trial screen; the Founder switch of the same name overlays it live.
+    "ai_native_trial_ui": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).

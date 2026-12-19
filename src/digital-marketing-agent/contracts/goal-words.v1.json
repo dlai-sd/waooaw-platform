@@ -61,7 +61,7 @@
   "quantity": {
     "multipliers": {"lakh": 100000, "lakhs": 100000, "lac": 100000, "lacs": 100000, "लाख": 100000, "thousand": 1000, "k": 1000, "हज़ार": 1000, "हजार": 1000},
     "multiplierWords": ["lakhs?", "lacs?", "thousand", "k", "लाख", "हज़ार", "हजार"],
-    "fillerWords": ["new", "more", "extra", "नए", "नये", "नवीन", "अधिक", "ज्यादा", "ज़्यादा", "जास्त", "और"],
+    "fillerWords": ["new", "more", "extra", "business", "नए", "नये", "नवीन", "अधिक", "ज्यादा", "ज़्यादा", "जास्त", "और"],
     "percentMarkers": ["%", "percent", "per\\s?cent", "प्रतिशत", "फीसदी", "फ़ीसदी", "टक्के"],
     "moreWords": ["more", "extra", "increase\\w*", "growth", "higher", "up", "ज़्यादा", "ज्यादा", "अधिक", "जास्त", "वाढ\\w*"],
     "maximumCount": 1000000,

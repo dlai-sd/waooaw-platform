@@ -156,7 +156,7 @@ export function PuzzleBox({ data, copy, cutting, thinking, onBegin }: Props) {
   const none = useMemo(() => new Set<string>(), []);
   const noFresh = useMemo(() => new Map(), []);
   return (
-    <div className="nt-fit">
+    <div className="nt-boxfit">
       {thinking ? <ThinkingBrain copy={copy} /> : null}
       <div
         aria-describedby="nt-box-note"

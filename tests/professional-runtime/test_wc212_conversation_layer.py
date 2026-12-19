@@ -414,7 +414,7 @@ def test_the_induction_turn_runs_through_the_layer_with_the_same_words() -> None
     )
     assert layer.induction_reply(induction, REL) == render_reply(induction)
     assert timeline.events[0][1] == "conversation.induction_turn" and timeline.events[0][2] == {"lintRules": []}
-    closing = {**induction, "nextQuestion": None, "summaryState": "READY"}
+    closing = {**induction, "nextQuestion": None, "summaryState": "READY", "confirmedRequirementRefs": ["DMA-IND-007"]}
     assert layer.induction_reply(closing, REL, include_notice=False).endswith("review the profile in your workspace.")
 
 

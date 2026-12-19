@@ -184,6 +184,73 @@ describe('F1 shell primitives', () => {
       '/admin/azure-key-vault',
     ]);
     expect(screen.queryByRole('link', { name: 'Marketplace' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /my agents/i })).not.toBeInTheDocument();
+  });
+
+  it('lets a Founder sign out from the Founder shell with the same Sign out as the customer shell', () => {
+    render(
+      <ProtectedAppShell messages={messages.en} variant="founder">
+        <p>Founder content</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument();
+  });
+
+  it('gives a Founder the Founder group on platform and admin pages, with Sign out and without customer links', () => {
+    render(
+      <ProtectedAppShell
+        founderSession
+        messages={messages.en}
+        showAccess
+        showKeyVaultAdmin
+        showOperations
+        showPricingAdmin
+        showProviderAdmin
+        variant="customer"
+      >
+        <p>Platform content</p>
+      </ProtectedAppShell>
+    );
+    const founder = within(screen.getByRole('navigation', { name: messages.en.founderNavigation }));
+    expect(founder.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/founder',
+      '/founder/access',
+      '/founder/switches',
+      '/founder/trials',
+    ]);
+    expect(screen.queryByRole('link', { name: /my agents/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /marketplace/i })).not.toBeInTheDocument();
+    // Staff access is in the Founder group only, never twice.
+    expect(document.querySelectorAll('a[href="/access"]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('leaves customer and staff menus without a Founder group', () => {
+    const { unmount } = render(
+      <ProtectedAppShell messages={messages.en} variant="customer">
+        <p>Customer content</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.queryByRole('navigation', { name: messages.en.founderNavigation })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="/founder/switches"]')).toBeNull();
+    expect(document.querySelector('a[href="/founder/trials"]')).toBeNull();
+    unmount();
+
+    render(
+      <ProtectedAppShell messages={messages.en} showAccess showOperations showPricingAdmin variant="customer">
+        <p>Staff content</p>
+      </ProtectedAppShell>
+    );
+    expect(screen.queryByRole('navigation', { name: messages.en.founderNavigation })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="/founder/switches"]')).toBeNull();
+    expect(screen.getAllByRole('link', { name: /my agents/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /marketplace/i }).length).toBeGreaterThan(0);
+    expect(
+      within(screen.getByRole('navigation', { name: 'Operations' }))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/admin/operations', '/admin/pricing', '/access']);
   });
 
   it('has mobile parity: three platform links and a Menu button that opens the same global menu', () => {

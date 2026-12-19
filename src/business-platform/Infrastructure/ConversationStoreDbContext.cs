@@ -329,6 +329,13 @@ public sealed class ConversationStoreDbContext : DbContext
         var pointer = modelBuilder.Entity<ConversationMessagePointer>();
         pointer.ToTable("conversation_message_pointers", "business");
         pointer.HasKey(value => new { value.TenantId, value.MessageId });
+        // The database has this foreign key (conversation_message_pointers_message_fk); without it here EF may insert the pointer row before its
+        // message in the same save and the send fails with 23503 (the same cause as WC-182 D3, for messages and conversations).
+        pointer
+            .HasOne<ConversationMessage>()
+            .WithMany()
+            .HasForeignKey(value => value.MessageId)
+            .OnDelete(DeleteBehavior.Restrict);
         pointer.Property(value => value.TenantId).HasColumnName("tenant_id");
         pointer.Property(value => value.MessageId).HasColumnName("message_id");
         pointer.Property(value => value.ConversationId).HasColumnName("conversation_id");

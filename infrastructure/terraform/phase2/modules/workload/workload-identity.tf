@@ -128,6 +128,10 @@ locals {
       WorkloadInbound__Port = tostring(local.wid_private_listeners["business-platform"])
       } : {}, workload == "ai-runtime" ? {
       AIR_CONVERSATION_GENERATION_OWNER_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"
+      } : {}, workload == "professional-runtime" ? {
+      # The Founder switches poll (and later the other Business Platform clients) go to Business Platform's private mutual-TLS listener, the
+      # one the AI runtime uses; the plain service name serves no /internal/v1 route. The TLS identity is checked by workload URI.
+      BP_REAL_WORK_BASE_URL = "https://ca-${var.environment}-business-platform:${local.wid_private_listeners["business-platform"]}"
       } : {}, workload == "domain-adapter-dma" ? {
       DMA_PRIVATE_PORT = tostring(local.wid_private_listeners["agent-runtime-adapter-digital-marketing"])
     } : {})

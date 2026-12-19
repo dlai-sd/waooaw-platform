@@ -27,6 +27,8 @@ export type GrantFlags = {
   showPricingAdmin?: boolean;
   showProviderAdmin?: boolean;
   showOperations?: boolean;
+  // A Founder reaches Staff access through the Founder group, so the staff list does not repeat it.
+  founder?: boolean;
 };
 
 // The global menu is the same for every customer and every agent: platform concerns only, never a staff link.
@@ -75,7 +77,9 @@ export function operationsMenu(flags: GrantFlags): MenuLink[] {
     ...(flags.showKeyVaultAdmin
       ? [{ id: 'vault', href: '/admin/azure-key-vault', label: 'Azure Key Vault', icon: 'vault' as const }]
       : []),
-    ...(flags.showAccess ? [{ id: 'access', href: '/access', label: 'Staff access', icon: 'access' as const }] : []),
+    ...(flags.showAccess && !flags.founder
+      ? [{ id: 'access', href: '/access', label: 'Staff access', icon: 'access' as const }]
+      : []),
   ];
 }
 

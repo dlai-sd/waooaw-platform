@@ -86,6 +86,12 @@ describe('the global menu', () => {
       '/founder/trials',
     ]);
   });
+
+  it('lists Staff access once for a Founder, in the Founder group and not in the staff tools', () => {
+    const grants = { showAccess: true, showOperations: true };
+    expect(operationsMenu(grants).map((link) => link.id)).toEqual(['operations', 'access']);
+    expect(operationsMenu({ ...grants, founder: true }).map((link) => link.id)).toEqual(['operations']);
+  });
 });
 
 describe('the agent context menu', () => {

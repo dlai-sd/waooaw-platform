@@ -7,10 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
 using Waooaw.BusinessPlatform.Tests;
 using Xunit;
 
@@ -169,6 +171,55 @@ public sealed class ProfessionalsControllerTests
             .TryGetProperty("indicativePrice", out _)
             .Should()
             .BeFalse("the descriptor price is never projected");
+    }
+
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("TRUE", true)]
+    [InlineData("false", false)]
+    [InlineData("yes", false)]
+    [InlineData(null, false)]
+    public void Marketplace_CarriesTheFounderTrialSwitchAsAPlainFlag(string? value, bool expected)
+    {
+        var controller = Controller(_catalog, nativeTrialUi: value);
+
+        var ok = controller.BrowseMarketplace(null, 20).Should().BeOfType<OkObjectResult>().Subject;
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(ok.Value);
+
+        json.GetProperty("nativeTrialCard").GetBoolean().Should().Be(expected);
+    }
+
+    [Fact]
+    public void Marketplace_OffersUpToFourCapabilitySignalsForTheTrialCardTiles()
+    {
+        var skills = Enumerable
+            .Range(1, 5)
+            .Select(number => new ProfessionalSkillDisclosure($"S{number}", $"Skill {number}", true, null))
+            .ToArray();
+        var catalog = new Mock<IProfessionalCatalog>();
+        catalog
+            .Setup(value => value.Browse(null, null))
+            .Returns([Disclosure("A") with { Skills = skills }]);
+
+        var ok = Controller(catalog.Object)
+            .BrowseMarketplace(null, 20)
+            .Should()
+            .BeOfType<OkObjectResult>()
+            .Subject;
+        var listing = System
+            .Text.Json.JsonSerializer.SerializeToElement(ok.Value)
+            .GetProperty("items")
+            .EnumerateArray()
+            .Should()
+            .ContainSingle()
+            .Subject;
+
+        listing
+            .GetProperty("capabilitySignals")
+            .EnumerateArray()
+            .Select(value => value.GetString())
+            .Should()
+            .Equal("Skill 1", "Skill 2", "Skill 3", "Skill 4");
     }
 
     [Theory]
@@ -464,12 +515,17 @@ public sealed class ProfessionalsControllerTests
 
     private static ProfessionalsController Controller(
         IProfessionalCatalog catalog,
-        IRelationshipTrialOwnerGateway? trialOwners = null
+        IRelationshipTrialOwnerGateway? trialOwners = null,
+        string? nativeTrialUi = null
     )
     {
+        var settings = new Dictionary<string, string?>();
+        if (nativeTrialUi is not null)
+            settings[AiNativeTrialSwitch.ConfigurationKey] = nativeTrialUi;
         var controller = new ProfessionalsController(
             catalog,
-            trialOwners ?? new TrialOwnerGatewayStub()
+            trialOwners ?? new TrialOwnerGatewayStub(),
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build()
         )
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },

@@ -63,6 +63,7 @@ import { PlanPanel } from './PlanPanel';
 import { PreviewPanel } from './PreviewPanel';
 import { type LiveUpdate, PuzzleBoard } from './PuzzleBoard';
 import { ProfilePanel } from './ProfilePanel';
+import { inviteComposer } from './motion';
 import { SourcesStrip } from './SourcesStrip';
 import { TrialEndPanel } from './TrialEndPanel';
 import { useGoogleConnection } from './useGoogleConnection';
@@ -424,7 +425,16 @@ export function NativeWorkspace({
   }
 
   function induct() {
-    if (!puzzleDeclaration) return <p className="nt-card-panel nt-hint">{copy.noPuzzle}</p>;
+    if (!puzzleDeclaration)
+      return (
+        <section className="nt-card-panel nt-start">
+          <h2>{copy.startTitle}</h2>
+          <p className="nt-hint">{copy.startLine}</p>
+          <button className="nt-start-go" onClick={inviteComposer} type="button">
+            {copy.startButton}
+          </button>
+        </section>
+      );
     if (!puzzle) {
       const lines = plainFallback(puzzleDeclaration);
       return (

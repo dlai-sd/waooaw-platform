@@ -1,0 +1,99 @@
+schema: waooaw.journey-test-plan/v1
+journey_id: slice-8-ai-native-trial
+version: 1
+status: ACCEPTED
+architecture: architecture/reference/acceptance/customer-journey-acceptance-architecture.md
+decisions: [ADR-054, ADR-055]
+agent_under_test: digital-marketing-agent
+customers:
+  A: actor
+verdicts: [PASS, FAIL, BLOCKED-BY-FLAG, NOT-COVERED, NOT-WITNESSED, ENV-UNAVAILABLE, FLAKY]
+depth_levels:
+  L1: rendered
+  L2: acted_on
+  L3: state_changed_confirmed_by_W2
+  L4: evidence_recorded_visible_by_W2
+  L5: declared_failure_path_correct
+guards:
+  - secret_or_token_pattern
+  - personal_data_leakage
+# Slice 8 (WC-220, gap G4, task T13) follows a synthetic customer through the AI native trial pages: the marketplace and My agents
+# cards, the AI Native Conversation page with its puzzle box, the first two messages, and the Founder menu. The steps are named
+# N1 to N6 in their titles; the plan schema fixes the identifier form, so they are S40 to S45. A step whose Founder switch is off
+# (ai_native_trial_ui for N1 to N5, trial_end_hire_enabled for the trial chips in N2) reports BLOCKED-BY-FLAG with the switch name
+# and never a pass. N6 needs a Founder session the harness cannot create; without one it reports BLOCKED-BY-FLAG. The first
+# message and the second message are real model turns and cost the trial budget of one synthetic customer.
+steps:
+  - id: S40
+    title: "N1: the marketplace card is wide and shows four outcome tiles and the business-name logo"
+    customer: A
+    stimulus: With a trial started, open the marketplace at a 1365 wide viewport and measure the agent's card.
+    claims:
+      - id: S40-C1
+        statement: The marketplace card is at least 960 px wide at a 1365 px viewport and shows four outcome tiles and the business-name logo, and the platform confirms the AI native switch is on and the agent declares the puzzle.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: [ai_native_trial_ui_on, puzzle_declared_by_agent]
+    proves:
+      requirements: [WC220-R063, WC220-R064]
+  - id: S41
+    title: "N2: the My agents card shows trial chips and the We are here tag clears the step title"
+    customer: A
+    stimulus: Open My agents on a desktop and on a 390 wide phone, read the trial chips and compare the boxes of the We are here tag and the current step title.
+    claims:
+      - id: S41-C1
+        statement: The My agents card shows two trial chips with the days left billing reports, and the We are here tag and the step title do not overlap on a desktop or a phone.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: [ai_native_trial_ui_on, trial_end_hire_enabled]
+    proves:
+      requirements: [WC220-R031, WC220-R064]
+  - id: S42
+    title: "N3: the AI Native Conversation page draws the puzzle box at full size"
+    customer: A
+    stimulus: Open the AI Native Conversation page of a fresh trial and measure the puzzle box, or find the start prompt when no puzzle is declared.
+    claims:
+      - id: S42-C1
+        statement: The puzzle box is visible and at least 480 by 300 px, or the conversation offers its start prompt when no puzzle is declared, and the platform declares the same state.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: [ai_native_trial_ui_on, fresh_trial_cover_not_cut]
+    proves:
+      requirements: [WC220-R059, WC220-R061]
+  - id: S43
+    title: "N4: the first message is understood, answered, and the puzzle is drawn"
+    customer: A
+    stimulus: Send I am a beauty artist in Viman Nagar, Pune in the conversation and read the reply and the puzzle.
+    claims:
+      - id: S43-C1
+        statement: No must be reconciled error appears, a reply appears that is not the completion line, and within 20 seconds a puzzle piece or box is drawn; the platform holds the turn, its reply and at least one filled piece.
+        witnesses_required: [W1, W2]
+        depth_target: L3
+    preconditions: [ai_native_trial_ui_on, model_budget_available]
+    proves:
+      requirements: [WC220-R040, WC220-R061, WC220-R062]
+  - id: S44
+    title: "N5: a second message gets a different reply"
+    customer: A
+    stimulus: Send 40 business enquiries a month and compare the new reply with the previous one.
+    claims:
+      - id: S44-C1
+        statement: The reply to the second message differs from the previous reply, no must be reconciled error appears, and the platform stored both replies without losing a filled piece.
+        witnesses_required: [W1, W2]
+        depth_target: L3
+    preconditions: [ai_native_trial_ui_on, model_budget_available, s43_passed]
+    proves:
+      requirements: [WC220-R040, WC220-R062]
+  - id: S45
+    title: "N6: the Founder menu has Feature switches and Trial economics and no customer entries"
+    customer: A
+    stimulus: With a Founder session, open the Founder home and read the menu.
+    claims:
+      - id: S45-C1
+        statement: The Founder menu lists Feature switches and Trial economics and neither My agents nor Marketplace, and the platform confirms the session holds the Founder grant.
+        witnesses_required: [W1, W2]
+        depth_target: L1
+    preconditions: [founder_session_available]
+    proves:
+      requirements: [WC220-R036, WC220-R056]
+witness_exceptions: []
