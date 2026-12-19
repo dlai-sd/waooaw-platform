@@ -22,7 +22,7 @@ changed="$( { git diff --name-only --diff-filter=ACMR "$BASE"...HEAD; git diff -
 pick() { printf '%s\n' "$changed" | grep -E "$1" || true; }
 web_files="$(pick '^web/.*\.(ts|tsx|js|mjs|json|css)$' | grep -v '^web/\(node_modules\|\.next\)/' || true)"
 cs_files="$(pick '^src/(business-platform|constitutional-engine)/.*\.cs$' | grep -v '/\(obj\|bin\)/\|/Clients/Generated/' || true)"
-py_files="$(pick '^(scripts|src/professional-runtime|src/ai-runtime)/.*\.py$' | grep -v '/clients/generated/' || true)"
+py_files="$(pick '^(scripts|src/professional-runtime|src/ai-runtime|tests/professional-runtime|tests/ai-runtime)/.*\.py$' | grep -v '/clients/generated/' || true)"
 ledgers="$(pick '^work-contracts/WC-[0-9]+-requirements\.yaml$')"
 
 local_image() { docker images --format '{{.Repository}}:{{.Tag}}' | grep "$1" | head -1; }

@@ -57,7 +57,12 @@ def _secrets(pair: fx.Pair) -> dict[str, str]:
 
 def _holder(cloud: fx.Cloud, values: dict[str, str]) -> CredentialHolder:
     return CredentialHolder(
-        SOURCE_KEYVAULT, TARGET, fx.TRUST_DOMAIN, environment="demo", reader=_Reader(values), clock=lambda: cloud.now  # type: ignore[arg-type]
+        SOURCE_KEYVAULT,
+        TARGET,
+        fx.TRUST_DOMAIN,
+        environment="demo",
+        reader=_Reader(values),
+        clock=lambda: cloud.now,  # type: ignore[arg-type]
     )
 
 
@@ -239,7 +244,9 @@ async def test_the_lifespan_builds_the_switches_client_from_the_holder_when_ther
     assert holder.refreshed == 1 and client.closed is True
 
 
-async def test_the_lifespan_builds_no_switches_client_without_a_business_platform_address(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_the_lifespan_builds_no_switches_client_without_a_business_platform_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(main_module, "connect_temporal_client", AsyncMock(side_effect=ValueError("unavailable")))
     monkeypatch.setenv("TEMPORAL_STARTUP_ATTEMPTS", "1")
     for name in ("Scheduler__Enabled", "BP_REAL_WORK_BASE_URL", "WAOOAW_WORKLOAD_CREDENTIALS", "AIR_TRANSCRIPTION_BASE_URL"):

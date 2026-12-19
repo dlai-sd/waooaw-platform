@@ -4195,7 +4195,12 @@ async def test_trial_dispatch_is_unchanged_while_the_ai_native_switch_is_off(
 
 def _registered_trial_body(**context: Any) -> dict[str, Any]:
     body = _trial_body()
-    body["inductionContext"] = {"answeredTurns": 0, "businessName": "Rupali Beauty Studio", "businessType": "Beauty artist", **context}
+    body["inductionContext"] = {
+        "answeredTurns": 0,
+        "businessName": "Rupali Beauty Studio",
+        "businessType": "Beauty artist",
+        **context,
+    }
     return body
 
 

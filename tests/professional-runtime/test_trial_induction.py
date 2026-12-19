@@ -109,7 +109,9 @@ async def test_real_adapter_reads_the_customers_words_even_when_the_runtime_send
 
     reply = render_reply(turn, include_notice=False, turn_number=1)
     assert "Viman Nagar Pune" in reply and "only my guesses" in reply and reply.endswith("?")
-    assert "I have what I need" not in reply and "add it under Our Business" not in reply and len(reply) <= MAXIMUM_REPLY_CHARACTERS
+    assert (
+        "I have what I need" not in reply and "add it under Our Business" not in reply and len(reply) <= MAXIMUM_REPLY_CHARACTERS
+    )
 
 
 async def test_real_adapter_never_asks_for_the_business_the_customer_registered() -> None:
@@ -179,10 +181,18 @@ async def test_a_result_whose_digest_does_not_match_its_output_is_refused() -> N
 
 
 def test_a_finished_induction_says_so_and_still_carries_the_trial_notice() -> None:
-    done = {"kind": "INDUCTION_TURN", "nextQuestion": None, "summaryState": "READY", "sideEffects": [], "confirmedRequirementRefs": ["DMA-IND-007"]}
+    done = {
+        "kind": "INDUCTION_TURN",
+        "nextQuestion": None,
+        "summaryState": "READY",
+        "sideEffects": [],
+        "confirmedRequirementRefs": ["DMA-IND-007"],
+    }
 
     assert render_reply(done) == f"{TRIAL_NOTICE}\n\n{INDUCTION_COMPLETE}"
-    assert render_reply({**done, "confirmedRequirementRefs": [], "pieceStates": {"who": {"state": "CONFIRMED"}}}).endswith(INDUCTION_COMPLETE)
+    assert render_reply({**done, "confirmedRequirementRefs": [], "pieceStates": {"who": {"state": "CONFIRMED"}}}).endswith(
+        INDUCTION_COMPLETE
+    )
 
 
 @pytest.mark.parametrize(
@@ -190,11 +200,20 @@ def test_a_finished_induction_says_so_and_still_carries_the_trial_notice() -> No
     [
         {"summaryState": "READY"},
         {"summaryState": "INCOMPLETE", "confirmedRequirementRefs": ["DMA-IND-007"]},
-        {"summaryState": "READY", "confirmedRequirementRefs": [], "pieceStates": {"kind": {"state": "SEEN"}, "where": {"state": "TOLD"}}},
+        {
+            "summaryState": "READY",
+            "confirmedRequirementRefs": [],
+            "pieceStates": {"kind": {"state": "SEEN"}, "where": {"state": "TOLD"}},
+        },
     ],
 )
 def test_readiness_is_never_claimed_without_a_confirmed_piece_and_the_reply_is_one_question(turn: dict[str, Any]) -> None:
-    replies = [render_reply({"kind": "INDUCTION_TURN", "nextQuestion": None, "sideEffects": [], **turn}, include_notice=False, turn_number=n) for n in range(4)]
+    replies = [
+        render_reply(
+            {"kind": "INDUCTION_TURN", "nextQuestion": None, "sideEffects": [], **turn}, include_notice=False, turn_number=n
+        )
+        for n in range(4)
+    ]
 
     assert all("I have what I need" not in reply and reply.endswith("?") and reply.count("?") == 1 for reply in replies)
     assert all(first != second for first, second in itertools.pairwise(replies))
