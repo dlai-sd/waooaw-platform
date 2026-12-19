@@ -63,6 +63,7 @@ INTERNAL_EVENTS = {
     "response.delta",
     "response.system",  # added by WC-134 (0a64dac2); present in the PR spec enum and conversation_models.py
     "card.proposed",
+    "output.declared",  # added by WC-220; internal only, BP stores the declaration apart from the public event vocabulary
     "evidence.pending",
     "evidence.recorded",
     "execution.completed",

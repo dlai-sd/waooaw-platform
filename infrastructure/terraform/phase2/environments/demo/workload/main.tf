@@ -78,6 +78,9 @@ module "workload" {
   resource_group_name                      = data.terraform_remote_state.foundation.outputs.resource_group_name
   container_app_environment_id             = data.terraform_remote_state.foundation.outputs.container_app_environment_id
   container_app_environment_default_domain = data.terraform_remote_state.foundation.outputs.container_app_environment_default_domain
+  fetch_environment_id                     = try(data.terraform_remote_state.foundation.outputs.fetch_environment_id, null)
+  fetch_environment_default_domain         = try(data.terraform_remote_state.foundation.outputs.fetch_environment_default_domain, null)
+  safe_fetch_worker                        = var.safe_fetch_worker
   web_custom_hostname                      = "cp.demo.waooaw.com"
   identity_custom_hostname                 = "auth.demo.waooaw.com"
   api_custom_hostname                      = "api.demo.waooaw.com"

@@ -3,6 +3,7 @@
 # Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §4.4, §6.2 and §10 (GA-R004, R009, R010, R015, R022)
 # Implements: adr/ADR-062-professional-runtime-sole-caller-and-adapter-tool-loop.md decisions 3, 5 and 10
 # Implements: adr/ADR-064-skill-unit-standard-and-catalogue-authority.md section 2 (tool declarations)
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.4 (WC220-R061: the puzzle output)
 # Constitutional basis: C-041, C-062, C-059
 
 from __future__ import annotations
@@ -35,6 +36,9 @@ from .owner_message import (
     owner_message,
     validate_owner_message,
 )
+from .goal_reader import GoalsInvalid, normalised_goal_state
+from .puzzle import ADDITIVE_KINDS, PuzzleDeclarationInvalid, validate_puzzle_output
+from .understanding import UnderstandingInvalid, validate_understanding_result
 from .skill_manifest import SkillRegistry, UnknownSkillError
 from .skills import SkillInputDenied
 
@@ -185,7 +189,9 @@ def to_v1_1_output(key: tuple[str, str], output: dict[str, Any]) -> dict[str, An
     if key[1] == "INDUCTION_TURN":
         question = output.get("nextQuestion")
         converted["nextQuestion"] = (
-            {name: question[name] for name in ("requirementRef", "platformId", "kind") if name in question} if question else None
+            {name: question[name] for name in ("requirementRef", "platformId", "pieceId", "reasonKey", "kind") if name in question}
+            if question
+            else None
         )
         converted["ownerMessage"] = _induction_message(output, stamped)
     elif key[1] == "CREATE_DRAFTS":
@@ -214,16 +220,46 @@ def to_v1_1_output(key: tuple[str, str], output: dict[str, Any]) -> dict[str, An
 def _induction_message(output: dict[str, Any], proposals: list[dict[str, Any]]) -> dict[str, Any]:
     question = output.get("nextQuestion")
     observed: list[dict[str, Any]] = []
+    unknown: list[dict[str, Any]] = []
     if output.get("opening") and proposals:
         observed.append(item("induction.found", {"count": len(proposals)}))
     elif output.get("opening"):
         observed.append(item("induction.saved_under_our_business"))
+    puzzle = output.get("outputs")
+    if isinstance(puzzle, list) and puzzle and isinstance(puzzle[0], dict) and isinstance(output.get("understanding"), dict):
+        # WC220-R061: the puzzle travels as declared data under `outputs`; the owner message only says it is there, as codes.
+        declared = puzzle[0]
+        progress, recent = declared["data"]["progress"], declared["data"]["recent"]
+        observed.append(
+            item(
+                "puzzle.declared",
+                {
+                    "outputId": declared["outputId"],
+                    "phase": str(declared["data"]["phase"]).lower(),
+                    "inPlace": progress["inPlace"],
+                    "total": progress["total"],
+                },
+            )
+        )
+        for name, code in (("landed", "puzzle.landed"), ("found", "puzzle.found"), ("completed", "puzzle.completed")):
+            if recent[name]:
+                observed.append(item(code, {"count": len(recent[name])}))
+        for extra in puzzle[1:]:
+            if isinstance(extra, dict) and extra.get("componentKind") in ADDITIVE_KINDS:
+                observed.append(item("output.declared", {"kind": str(extra["componentKind"]).lower(), "outputId": extra["outputId"]}))
+        if output.get("waitReason"):
+            unknown.append(item("understanding.wait_turn", {"reason": str(output["waitReason"]).lower()}))
     ask = None
     if question:
-        params = {name: question[name] for name in ("requirementRef", "platformId") if name in question}
+        params = {
+            name: question[name]
+            for name in ("requirementRef", "platformId", "pieceId", "reasonKey")
+            if question.get(name) is not None
+        }
         ask = item("induction.ask", {**params, "kind": str(question.get("kind", "ASK")).lower()})
     return owner_message(
         observed=observed,
+        unknown=unknown,
         ask=ask,
         next_step=None
         if ask
@@ -241,6 +277,20 @@ class OutputGuard:
         proposals = [proposal for proposal in output.get("proposals", []) if isinstance(proposal, dict)]
         if output.get("sideEffects") or any(proposal.get("sideEffects") for proposal in proposals):
             raise AdapterContractError("ADAPTER_PROPOSAL_HAS_SIDE_EFFECT", envelope.correlation_id)
+        if "offerConnection" in output and output["offerConnection"] != "google":
+            raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id)
+        if any(name in output for name in ("outputs", "understanding", "pieceStates", "goalState", "calibration")):
+            # The one place declared labels and the customer's own words may travel: only the closed shapes pass.
+            try:
+                validate_puzzle_output(output)
+                if "understanding" in output:
+                    validate_understanding_result(output["understanding"])
+                if "goalState" in output:
+                    normalised_goal_state(output["goalState"])
+                if "calibration" in output and (not isinstance(output["calibration"], dict) or output["calibration"].get("claim") != "NONE_BEFORE_PILOTS"):
+                    raise GoalsInvalid("CALIBRATION_CLAIM_REFUSED")
+            except (PuzzleDeclarationInvalid, UnderstandingInvalid, GoalsInvalid) as error:
+                raise AdapterContractError("ADAPTER_OWNER_PROSE_REFUSED", envelope.correlation_id) from error
         if envelope.schema_version != TOOL_LOOP_VERSION:
             return
         if "ownerMessage" in output:

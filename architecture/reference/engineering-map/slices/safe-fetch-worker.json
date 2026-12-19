@@ -10,12 +10,12 @@
  "files": [
   {
    "path": "src/safe-fetch-worker/fetch_app.py",
-   "sha": "90a2780a8628436a",
-   "lines": 90,
+   "sha": "8b00b554aed4fa41",
+   "lines": 104,
    "symbols": [
     "class FetchRequest:25",
     "def create_app:34",
-    "def build_from_environment:85"
+    "def build_from_environment:86"
    ]
   },
   {
@@ -30,35 +30,45 @@
    ]
   },
   {
+   "path": "src/safe-fetch-worker/hostile_screen.py",
+   "sha": "b422e6bb3cfa07fb",
+   "lines": 110,
+   "symbols": [
+    "class _Collector:48",
+    "def screen_page:93"
+   ]
+  },
+  {
    "path": "src/safe-fetch-worker/main.py",
    "sha": "9cd206e938fa306f",
    "lines": 12
   },
   {
    "path": "src/safe-fetch-worker/safe_fetch.py",
-   "sha": "02cc835e3536e1f3",
-   "lines": 345,
+   "sha": "ae02662ec81322fb",
+   "lines": 389,
    "symbols": [
-    "class RefusedError:46",
-    "def is_public:55",
-    "def validate_url:81",
-    "class Resolver:98",
-    "class Response:103",
-    "class Transport:111",
-    "class SystemResolver:115",
-    "class _PinnedConnection:129",
-    "class PinnedTransport:140",
-    "class AuditFacts:166",
-    "class _Extractor:171",
-    "def _is_whatsapp_link:211",
-    "def facts_from_html:217",
-    "class SafeFetcher:239",
-    "def url_digest:343"
+    "class RefusedError:53",
+    "def is_public:62",
+    "def validate_url:88",
+    "class Resolver:105",
+    "class Response:110",
+    "class Transport:118",
+    "class SystemResolver:122",
+    "class _PinnedConnection:136",
+    "class PinnedTransport:147",
+    "class AuditFacts:173",
+    "class _Extractor:178",
+    "def _is_whatsapp_link:218",
+    "def facts_from_html:224",
+    "class HostBucket:246",
+    "class SafeFetcher:272",
+    "def url_digest:387"
    ]
   },
   {
    "path": "tests/safe-fetch-worker/test_wc212_safe_fetch.py",
-   "sha": "6bfe7da0d688ddb8",
+   "sha": "8ad209a3dbe38f2a",
    "lines": 321,
    "symbols": [
     "class Resolver:31",
@@ -86,6 +96,37 @@
     "def test_a_refusal_is_a_closed_reason_and_the_log_holds_no_url_path:296",
     "def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code:304",
     "def test_a_whatsapp_link_is_judged_by_its_host_not_by_a_substring:314"
+   ]
+  },
+  {
+   "path": "tests/safe-fetch-worker/test_wc220_host_pacing.py",
+   "sha": "a25835735ed371fe",
+   "lines": 91,
+   "symbols": [
+    "class Clock:21",
+    "class Resolver:33",
+    "class Transport:38",
+    "def test_the_bucket_is_per_host_refills_with_time_and_is_never_unbounded:49",
+    "def test_a_zero_capacity_bucket_refuses_every_read:60",
+    "def test_every_relationship_shares_the_fetchers_bucket_and_an_empty_bucket_fetches_nothing:64",
+    "def test_the_minimum_delay_between_reads_of_one_host_is_configurable:77",
+    "def test_the_default_bucket_leaves_room_for_an_ordinary_audit:86"
+   ]
+  },
+  {
+   "path": "tests/safe-fetch-worker/test_wc220_hostile_pages.py",
+   "sha": "864a83c8a53885af",
+   "lines": 99,
+   "symbols": [
+    "class Resolver:38",
+    "class Transport:43",
+    "def audit:53",
+    "def test_t3_06_every_hostile_fixture_is_marked_by_the_screen:66",
+    "def test_t3_06_a_plain_clinic_page_with_a_hidden_menu_is_not_marked:71",
+    "def test_t3_06_with_the_screen_on_a_hostile_page_is_refused_whole_and_no_fact_leaves_the_worker:76",
+    "def test_t3_06_with_the_screen_on_a_clean_page_still_returns_its_facts:83",
+    "def test_r056_with_the_screen_off_the_delivered_facts_only_answer_is_unchanged:89",
+    "def test_t3_06_the_image_copies_the_screen_and_the_worker_reads_the_switch_from_its_environment:95"
    ]
   }
  ]

@@ -64,6 +64,8 @@ CUSTOMER_FORBIDDEN_PROPERTIES = {
     "marginPercent",
     "minimumMarginPct",
     "infrastructureSharePaise",
+    "deliveryCostPaisePerMonth",
+    "deliveryCostPaisePerUnit",
     "priceAllocationPaise",
     "fxBufferPct",
     "opsOverheadPct",

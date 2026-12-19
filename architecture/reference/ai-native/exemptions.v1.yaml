@@ -1,0 +1,15 @@
+# Implements: architecture/reference/components/ai-native-trial-founder-surface-and-enforcement-build-pack.md §6.2 (WC220-R042)
+# Constitutional basis: C-001, C-059, C-101
+# Recorded exemptions to the AI-native ratchet, visible in the pull request diff for the Founder. A script never grants one.
+# A row is honoured only when every field is filled. `rule` is the ratchet condition number (1 to 5).
+# `scope` is what the condition names: a tool name (1), a proxy key such as observe, infer, improve or guard (2),
+# a file path (3), an output kind or file path (4), a skillId (5).
+#
+#   - exemptionId: EX-0001
+#     rule: 5
+#     scope: SOME_NEW_SKILL
+#     reason: Why this skill cannot declare the tool, in plain words
+#     recordedBy: Office or person
+#     date: "2026-12-18"
+schema: waooaw.ai-native-exemptions/v1
+exemptions: []

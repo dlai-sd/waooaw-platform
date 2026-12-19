@@ -3,6 +3,7 @@
 # Implements: work-contracts/WC-136-common-agent-workbench-spend-accounts-and-pricing-engine.md C5-07
 # constitutional_basis: C-002, C-023, C-059, C-088
 # Constitutional basis: C-059, C-038, C-088
+# Implements: architecture/reference/components/ai-native-trial-end-hire-and-handoff-build-pack.md §6.10 (WC220-R065)
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -13,9 +14,25 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from markup.package_engine import SqlPackageReferenceData
+from payment.confirmation_mode import (
+    MODE_PROVIDER,
+    MODE_SIMULATED,
+    ConfirmationRefused,
+    environment_from_environment,
+    is_simulated_reference,
+    require_simulation_allowed,
+    simulated_confirmed_at_of,
+)
 from payment.lifecycle import credit_paid_period
 from payment.models import PaidActivationRequest, PaidActivationResult
 from payment.package_pin import pin_hire_package
+from trial.hire_conversion import (
+    convert_for_payment,
+    end_hire_enabled_from_environment,
+    hire_start,
+    provider_confirmed_at_of,
+    provider_time_basis_of,
+)
 from wallet import mirror
 from wallet.service import WalletService
 
@@ -55,6 +72,17 @@ class PaidActivationService:
             return PaidActivationResult(subscription_id=UUID(str(row.outcome_subscription_id)))
         if row.status not in {"CAPTURED", "FAILED_RETRYABLE"}:
             raise HTTPException(status_code=409, detail={"code": "PAYMENT_NOT_ACTIVATION_ELIGIBLE"})
+        # WC-220 R065: a simulated confirmation is activated only where it is allowed and only from its own record, before anything changes.
+        simulated = is_simulated_reference(request.payment_reference)
+        simulated_at: datetime | None = None
+        if simulated:
+            try:
+                require_simulation_allowed(environment_from_environment())
+            except ConfirmationRefused as refusal:
+                raise HTTPException(status_code=403, detail={"code": refusal.code}) from None
+            simulated_at = await simulated_confirmed_at_of(self._db, request.payment_reference)
+            if simulated_at is None:
+                raise HTTPException(status_code=409, detail={"code": "SIMULATED_CONFIRMATION_NOT_FOUND"})
 
         # The row lock holds the capture until the commit below, so no interim status is ever visible; the column
         # (VARCHAR(20)) could not hold one, and 'ACTIVATION_IN_PROGRESS' made every paid activation fail on real tables.
@@ -80,13 +108,35 @@ class PaidActivationService:
             )
             now = datetime.now(timezone.utc)
             database_time = now if is_postgres else now.isoformat()
-            await self._db.execute(text(
-                "UPDATE trial_allocations SET status = 'CONVERTED', converted_at = :now, "
-                "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
-            ).bindparams(
-                now=database_time, subscription_id=database_uuid(outcome.subscription_id),
-                customer_id=database_uuid(organisation_id),
-            ))
+            if end_hire_enabled_from_environment() or simulated:
+                # WC-220 R033, R051: the hire starts when the provider confirmed the payment, a payment confirmed on or before
+                # the trial end converts the trial even when it has already expired, and a later one is a normal hire. A simulated
+                # confirmation always takes this path (R065), so every simulated hire carries its record and the board can tell it apart.
+                provider_time = None if simulated else await provider_confirmed_at_of(self._db, request.payment_reference)
+                mode = MODE_SIMULATED if simulated else MODE_PROVIDER
+                confirmed_at, source = hire_start(simulated_at if simulated else provider_time, now, mode)
+                await convert_for_payment(
+                    self._db,
+                    customer_id=organisation_id,
+                    agent_type=row.agent_type,
+                    payment_reference=request.payment_reference,
+                    subscription_id=outcome.subscription_id,
+                    confirmed_at=confirmed_at,
+                    source=source,
+                    confirmation_mode=mode,
+                    provider_time_basis=(
+                        None if simulated or provider_time is None
+                        else await provider_time_basis_of(self._db, request.payment_reference)
+                    ),
+                )
+            else:
+                await self._db.execute(text(
+                    "UPDATE trial_allocations SET status = 'CONVERTED', converted_at = :now, "
+                    "new_subscription_id = :subscription_id WHERE customer_id = :customer_id AND status = 'ACTIVE'"
+                ).bindparams(
+                    now=database_time, subscription_id=database_uuid(outcome.subscription_id),
+                    customer_id=database_uuid(organisation_id),
+                ))
             await self._db.execute(text(
                 "UPDATE payment_intents SET status = 'ACTIVATED', activated_at = :now, "
                 "outcome_subscription_id = :subscription_id WHERE razorpay_payment_id = :payment_reference"

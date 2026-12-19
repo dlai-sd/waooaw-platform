@@ -1,0 +1,20 @@
+{
+  "schema": "waooaw.domain-pack-goals/v1",
+  "extends": "general_local_business",
+  "domain": "chartered_accountant",
+  "packVersion": "0.0.1-fixture",
+  "description": "TEST FIXTURE ONLY (WC220-R047). A third domain defined as data, to prove the platform runs a new trade with no code change. Not a shipped pack.",
+  "approval": {"status": "NOT_APPROVED", "approvedBy": null, "approvedAt": null, "counselReview": "NOT_REVIEWED"},
+  "skeleton": {"status": "UNREVIEWED", "note": "Test fixture."},
+  "goals": {
+    "judgement": {
+      "words": {"customer": {"en": "client"}, "customers": {"en": "clients"}, "business": {"en": "firm"}}
+    }
+  },
+  "preview": {
+    "themes": {
+      "about_us": {"label": {"en": "Meet our firm"}},
+      "meet_the_team": {"label": {"en": "Meet our accountants"}}
+    }
+  }
+}

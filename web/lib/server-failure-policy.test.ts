@@ -26,6 +26,7 @@ const inputParsers: Record<string, string[]> = {
   'lib/pricing-admin-server.ts': ['subjectOf'],
   'lib/pricing-admin.ts': ['claimsFromToken'],
   'lib/pricing-forms.ts': ['parseJson'],
+  'lib/public-notice.ts': ['normaliseWebsite'],
   'lib/provider-admin-server.ts': ['subjectOf'],
   'lib/provider-connections-server.ts': ['subjectOf'],
   'lib/step-up-start.ts': ['claimsOf'],

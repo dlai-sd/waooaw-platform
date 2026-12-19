@@ -54,3 +54,23 @@ When the calculator builds a range, inputs are used in this order of weight: own
 | OI-R3.2 | Brand verification and the Basic access request for S4: who owns the WAOOAW Google Cloud project and Ads account | Founder |
 | OI-R3.3 | Current published prices per call for S3 and S4 | Platform IT Expert (cost report, R039) |
 | OI-R3.4 | What the delivered observation cache stores for Places responses | Platform IT Expert (R058) |
+
+## 8. Sources decision recorded 2026-12-18 (Amendment A2, wave 6C; WC220-R066)
+
+Additive. The Platform IT Expert recorded the benchmark values below from free, reliable sources retrieved on **2026-12-18** (coordinator research), as data in the benchmark layers of the domain packs (pack 7 section 6.4a). Each carries source, url, retrieved-on date, licence, class and use. Every value is **contextual**: a wide range or background, never an India prior. The licence for each is "free to read; redistribution rights not verified", with attribution where the source requires it. The Founder still decides FR-5 and FR-6; nothing here approves a pack for customer use.
+
+| Layer | Value (use) | Source | Note |
+|---|---|---|---|
+| General | Profile views that led to a website click, call or direction request: 5 percent (context) | BrightLocal Google Business Profile insights study, 2017 to 2018 (terms 8.5: attribution) | All industries, old |
+| General | Local pack position 1 took 17.3 percent of clicks (context) | BrightLocal local search tests, San Francisco service businesses | Not India |
+| General | 66 percent said digital tools expanded market access; 58 percent said customer acquisition improved (background wording) | Google and India SME Forum survey of 3,249 MSMEs | A survey by a party with an interest |
+| General | Seasonality method (method only): Google Trends, exact term, India, Web Search, 2021-01-01 to 2025-12-31, monthly CSV, average each calendar month, divide by the largest, times 100 | Google Trends help (answers 4365538 and 4365533); Google requires attribution and its terms apply | Values **unknown** until a Founder-run export |
+| Dental | Appointment show-up range 61.4 to 91.6 percent (range, contextual) | Jaipur paediatric dental study (2014 data) and a Kochi dental teaching hospital (January to June 2021), both peer reviewed on PubMed Central | Two endpoints of a wide range, not a national prior |
+| Dental | Typical recall interval 6 to 12 months (range, contextual) | Two-practice Indian study, Studies in Health Technology and Informatics | A recommendation, not an observed return interval |
+| Dental | Adult dental-care utilisation 23.96 percent (confidence interval 16.81 to 31.11) (background) | PubMed Central study | Never an input |
+| Dental | United States general dentistry paid search: conversion 7.74 percent, cost per click 7.03 dollars, cost per lead 84.77 dollars (context) | LocaliQ, October 2024 to September 2025 | United States only, never an India prior |
+| Dental | First-visit fee 300 to 1,000 rupees (illustrative) | One clinic's blog claim | Never a prior; the owner's own fee is always asked |
+
+**Not used:** an agency blog's India Meta cost per lead (Ichelon): its figures are internally inconsistent. **Kept unknown (never invented):** monthly seasonality, India dental profile action rates, review averages, local-pack click rate, India paid cost per click, per thousand views and per lead, organic visit-to-enquiry, enquiry-to-booking, repeat-customer share, new-customer search and referral shares, and the effect of a faster WhatsApp reply. Source S8 (industry reports) moves from "none chosen" to "chosen item by item, only with a recorded licence check", which these rows are.
+
+**To fill the unknowns, a Founder (or a person the Founder names) must:** run the Google Trends export for each exact term in the domain layer and enter the twelve factors as the pack's `how_to_fill` says; supply, per trade, a free reliable source for each unknown above or a pilot owner's own measured month (the clinic's own enquiry, booking and return counts replace a benchmark); and approve each pack (dental also needs counsel review, FR-7) before it is used with a customer.

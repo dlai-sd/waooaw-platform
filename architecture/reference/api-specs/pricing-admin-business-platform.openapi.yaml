@@ -778,6 +778,7 @@ components:
           maxItems: 20
           items: { $ref: "#/components/schemas/PricingRecipeEntryV1" }
         topupAllowed: { type: boolean }
+        deliveryCostPaisePerUnit: { type: integer, format: int64, minimum: 0, description: The Founder's cost of delivering one unit of a counted component. Optional; absent until entered. }
     PricingCostLineV1:
       type: object
       additionalProperties: false
@@ -835,6 +836,7 @@ components:
           items: { $ref: "#/components/schemas/PricingPackageComponentBodyV1" }
         description: { type: string, maxLength: 500, description: The customer maturity this package suits. Optional. }
         targetMarginPct: { type: number, minimum: 0, maximum: 99.99, description: The Founder's target margin on revenue for this package. Optional; the policy minimum margin applies when absent. }
+        deliveryCostPaisePerMonth: { type: integer, format: int64, minimum: 0, description: The Founder's cost of delivering this package for one month, entered beside the price and used for trial payback. Optional; payback reads DELIVERY_COST_NOT_ENTERED until it is entered. }
     PricingPolicyTimingV1:
       type: string
       enum: [IMMEDIATE, AT_RENEWAL]

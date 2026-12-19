@@ -132,6 +132,24 @@ def test_registry_policy_1_1_lifetimes_and_link_probe_grants() -> None:
     }
 
 
+def test_registry_grants_the_wc220_trial_observation_and_model_pass_routes_to_business_platform_and_no_other_caller() -> None:
+    registry = _load_yaml(REGISTRY_PATH)
+    expected = {
+        ("professional-runtime", "business-platform", "POST", "/internal/v1/trial-observation/read", "trialObservationRead", 1),
+        ("professional-runtime", "business-platform", "POST", "/internal/v1/trial-model-pass/mint", "mintTrialModelPass", 1),
+        ("ai-runtime", "business-platform", "POST", "/internal/v1/trial-model-pass/verify", "verifyTrialModelPass", 1),
+    }
+    grants = [
+        (grant["caller"], grant["target"], grant["method"], grant["route"], grant["operation"], grant["contract_major"])
+        for grant in registry["route_grants"]
+        if grant["route"].startswith(("/internal/v1/trial-observation/", "/internal/v1/trial-model-pass/"))
+    ]
+
+    assert sorted(grants) == sorted(expected) and len(grants) == len(set(grants))
+    for caller in ("professional-runtime", "ai-runtime"):
+        assert {"client_auth", "server_auth"} <= set(registry["workloads"][caller]["tls_usages"])
+
+
 def test_registry_grants_exactly_the_wc149_provider_routes_between_business_platform_and_ai_runtime() -> None:
     registry = _load_yaml(REGISTRY_PATH)
     grants = {

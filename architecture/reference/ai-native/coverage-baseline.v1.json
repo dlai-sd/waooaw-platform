@@ -1,0 +1,14 @@
+{
+  "schema": "waooaw.ai-native-coverage-baseline/v1",
+  "measuredOn": "2026-12-17",
+  "source": "src/digital-marketing-agent/contracts/tool-declarations.v1.json",
+  "skills": 41,
+  "operations": 130,
+  "proxy": {
+    "observe": { "tool": "observe.read", "skills": 20, "operations": 33 },
+    "infer": { "tool": "llm.complete", "skills": 41, "operations": 117 },
+    "improve": { "tool": "ledger.read", "skills": 41, "operations": 104 }
+  },
+  "floor": { "guard": { "tool": "policy.check", "skills": 36, "operations": 72 } },
+  "notMeasured": ["explain", "simulate", "act"]
+}

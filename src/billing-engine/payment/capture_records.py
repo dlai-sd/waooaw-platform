@@ -20,6 +20,7 @@ from sqlalchemy import DateTime, bindparam, text
 from sqlalchemy.sql.elements import TextClause
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from trial.hire_conversion import end_hire_enabled_from_environment
 from wallet.entity_models import as_utc
 
 _TS = DateTime(timezone=True)
@@ -49,6 +50,28 @@ def notes_of(payment: Mapping[str, Any]) -> dict[str, Any]:
     """Razorpay sends an empty list instead of an empty object when a payment has no notes."""
     notes = payment.get("notes")
     return dict(notes) if isinstance(notes, Mapping) else {}
+
+
+def capture_options() -> dict[str, bool]:
+    """The extra record_capture options while the Founder switch trial_end_hire_enabled is on; none while it is off."""
+    return {"record_provider_time": True} if end_hire_enabled_from_environment() else {}
+
+
+def provider_time_of(payment: Mapping[str, Any]) -> datetime | None:
+    """The provider's timestamp of the payment (Razorpay ``created_at``, Unix seconds); None when absent or not a plausible time."""
+    value = payment.get("created_at")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(value, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def provider_event_time_of(event: Mapping[str, Any]) -> datetime | None:
+    """The webhook event's own time (top-level ``created_at``, Unix seconds): the best available proxy for when a captured payment
+    was confirmed. Razorpay documents the payment's ``created_at`` as its creation time and no captured_at on the payment."""
+    return provider_time_of(event)
 
 
 class CaptureLedger:
@@ -91,26 +114,54 @@ class CaptureLedger:
         )
         await self._session.commit()
 
-    async def record_capture(self, payment: Mapping[str, Any], source: str) -> bool:
-        """Durably record a captured payment. False when it was already recorded."""
+    async def record_capture(
+        self,
+        payment: Mapping[str, Any],
+        source: str,
+        *,
+        record_provider_time: bool = False,
+        event_time: datetime | None = None,
+    ) -> bool:
+        """Durably record a captured payment. False when it was already recorded.
+
+        With ``record_provider_time`` (the Founder switch trial_end_hire_enabled, WC-220 R033) the provider's own time is kept beside
+        it, as the hire start date: the webhook event time when the caller has it (basis PROVIDER_EVENT_TIME), else the payment's own
+        created_at (basis PROVIDER_PAYMENT_CREATED); a payment that carries neither is stored without one.
+        """
         amount = payment.get("amount")
         if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
             return False
+        provider_time: datetime | None = None
+        basis: str | None = None
+        if record_provider_time:
+            if event_time is not None:
+                provider_time, basis = event_time, "PROVIDER_EVENT_TIME"
+            else:
+                provider_time = provider_time_of(payment)
+                basis = None if provider_time is None else "PROVIDER_PAYMENT_CREATED"
+        columns = "payment_id, order_id, amount_paise, currency, notes, source, status, first_seen_at"
+        values = ":id, :order, :amount, 'INR', :notes, :source, 'RECEIVED', :now"
+        parameters: dict[str, Any] = {
+            "id": str(payment["id"]),
+            "order": str(payment.get("order_id") or ""),
+            "amount": amount,
+            "notes": json.dumps(notes_of(payment), sort_keys=True),
+            "source": source,
+            "now": as_utc(self._now()),
+        }
+        datetime_params = ["now"]
+        if record_provider_time:
+            columns += ", provider_confirmed_at, provider_time_basis"
+            values += ", :provider_time, :basis"
+            parameters["provider_time"] = provider_time
+            parameters["basis"] = basis
+            datetime_params.append("provider_time")
         result = await self._session.execute(
             _stmt(
-                "INSERT INTO razorpay_captures (payment_id, order_id, amount_paise, currency, notes, source, status, "
-                "first_seen_at) VALUES (:id, :order, :amount, 'INR', :notes, :source, 'RECEIVED', :now) "
-                "ON CONFLICT (payment_id) DO NOTHING",
-                "now",
+                f"INSERT INTO razorpay_captures ({columns}) VALUES ({values}) ON CONFLICT (payment_id) DO NOTHING",
+                *datetime_params,
             ),
-            {
-                "id": str(payment["id"]),
-                "order": str(payment.get("order_id") or ""),
-                "amount": amount,
-                "notes": json.dumps(notes_of(payment), sort_keys=True),
-                "source": source,
-                "now": as_utc(self._now()),
-            },
+            parameters,
         )
         await self._session.commit()
         return bool(result.rowcount)

@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, HttpUrl, PositiveInt
+from pydantic import Field, HttpUrl, PositiveInt, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -46,6 +46,18 @@ class Settings(BaseSettings):
     TRIAL_DURATION_DAYS: PositiveInt = 14
     MAX_DISCOUNT_PCT: int = Field(default=0, ge=0, le=100)
     TRIAL_IDENTITY_BINDING_MODE: Literal["OFF", "RECORD", "ENFORCE"] = "RECORD"
+    # WC-220 (pack 6): the Founder switch trial_end_hire_enabled, off unless a Founder-authorized setting turns it on. Off means the
+    # delivered conversion: an active trial only, the server's clock, and the "under 15 days" offer boundary.
+    TRIAL_END_HIRE_ENABLED: bool = False
+    # WC-220 R018 (pack 4): the Founder switch for the 200-rupee trial cap. Off means the delivered trial grant and no spend routes.
+    # The cap is a ceiling in paise; the shares open the cap in tranches that follow engagement and must sum to 100. The split is a
+    # starting value until the first measured trials (R039, FR-13).
+    TRIAL_SPEND_CAP_ENABLED: bool = False
+    TRIAL_SPEND_CAP_PAISE: PositiveInt = 20000
+    TRIAL_TRANCHE_SHARES: dict[str, int] = Field(default_factory=lambda: {"T1": 40, "T2": 20, "T3": 20, "T4": 20})
+    # WC-220 R065: who confirms the payment that starts a hire. PROVIDER (the default) is the payment provider's confirmation; SIMULATED
+    # runs the whole payment workflow with a labelled simulated confirmation and moves no money. SIMULATED is refused outside Demo and UAT.
+    PAYMENT_CONFIRMATION_MODE: Literal["PROVIDER", "SIMULATED"] = "PROVIDER"
     GST_LEGAL_NAME: str = ""
     GST_GSTIN: str = ""
     GST_ADDRESS: str = ""
@@ -60,6 +72,12 @@ class Settings(BaseSettings):
     DMA_RESERVATION_EXPIRY_ENABLED: bool = False
     # A placeholder hold (pack M 12.4), measured in the replay; it is a time, not a price.
     DMA_RESERVATION_HOLD_MINUTES: PositiveInt = 15
+
+    @model_validator(mode="after")
+    def refuse_simulated_confirmation_outside_lower_environments(self) -> "Settings":
+        if self.PAYMENT_CONFIRMATION_MODE == "SIMULATED" and self.WAOOAW_ENVIRONMENT not in ("demo", "uat"):
+            raise ValueError("PAYMENT_CONFIRMATION_MODE=SIMULATED is allowed only in demo and uat")
+        return self
 
     @property
     def database_url(self) -> str:

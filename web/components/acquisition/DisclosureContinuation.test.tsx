@@ -61,6 +61,11 @@ describe('DisclosureContinuation', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(continueButton);
 
+    // WC220-R008: the public-observation notice comes before the trial starts; "Not yet" starts it with no notice.
+    expect(screen.queryByTestId('continuation')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Before I read anything' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Not yet' }));
+
     expect(JSON.parse(screen.getByTestId('continuation').textContent ?? '{}')).toEqual({
       professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
       professionalVersion: '1.0.0',

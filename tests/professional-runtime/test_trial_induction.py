@@ -24,9 +24,13 @@ from trial_induction import (
     TRIAL_NOTICE,
     AdapterTrialInductionClient,
     TrialInductionError,
+    declared_goal_state,
+    declared_offer_connection,
+    declared_outputs,
     render_reply,
     workload_uri_from_credentials,
 )
+from goal_state import GOAL_STATE_KEYS
 
 WORKLOAD_URI = os.environ.get("PR_WORKLOAD_URI", "spiffe://demo.waooaw.internal/workload/professional-runtime")
 TRIAL_SKILLS = ["CUSTOMER_PROFILING", "MARKET_RESEARCH_AND_MATURITY", "CONTENT_STRATEGY_AND_CALENDAR"]
@@ -216,3 +220,161 @@ def test_a_note_that_is_too_long_or_empty_is_refused() -> None:
     for bad in ("", "x" * 401):
         with pytest.raises(TrialInductionError):
             render_reply(turn, note=bad)
+
+
+# WC220 story 4: the additive output kinds (pack 9 section 6.7, T9-09 style, T5-11 and T5-12 at the Professional Runtime boundary)
+def _additive(kind: str, state: str, data: Any, **changes: Any) -> dict[str, Any]:
+    declaration: dict[str, Any] = {
+        "outputId": f"out_{kind.lower()}_0001",
+        "componentId": f"OUR_{kind}",
+        "componentKind": kind,
+        "kindVersion": 1,
+        "state": state,
+        "data": data,
+        "fallback": [{"type": "TEXT", "data": {"text": "Nothing is locked."}}],
+    }
+    declaration.update(changes)
+    return declaration
+
+
+ADDITIVE_GOOD = [
+    _additive("GOALS", "DRAFT", {"stage": "PROPOSED", "goals": [{"goalId": "g_enquiries", "locked": False}]}),
+    _additive("PROFILE", "WAITING_ON_YOU", {"state": "NOT_READY"}),
+    _additive("PLAN", "DRAFT", {"locked": False, "tracks": []}),
+    _additive("PREVIEW", "PREVIEW", {"published": False, "consumesUnit": False, "drafts": []}),
+]
+
+
+def test_the_four_additive_kinds_are_forwarded_with_their_fallback_beside_the_puzzle() -> None:
+    puzzle = _additive("PUZZLE", "DRAFT", {"phase": "OPEN"})
+
+    accepted, refused = declared_outputs({"outputs": [puzzle, *ADDITIVE_GOOD]})
+
+    assert refused == 0
+    assert [entry["declaration"]["componentKind"] for entry in accepted] == ["PUZZLE", "GOALS", "PROFILE", "PLAN", "PREVIEW"]
+    assert all(entry["fallback"] == entry["declaration"]["fallback"] for entry in accepted)
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        _additive("GOALS", "DRAFT", {"goals": [{"goalId": "g_enquiries", "locked": True}]}),
+        _additive("GOALS", "PREVIEW", {"goals": []}),
+        _additive("GOALS", "DRAFT", "not an object"),
+        _additive("PLAN", "DRAFT", {"locked": True}),
+        _additive("PLAN", "DRAFT", {"tracks": []}),
+        _additive("PREVIEW", "PREVIEW", {"published": True, "consumesUnit": False}),
+        _additive("PREVIEW", "PREVIEW", {"published": False, "consumesUnit": True}),
+        _additive("PREVIEW", "DRAFT", {"published": False, "consumesUnit": False}),
+        _additive("PROFILE", "PREVIEW", {"state": "READY"}),
+        _additive("PROFILE", "DRAFT", {"state": "READY", "actions": [{"label": "Run"}]}),
+        _additive("PLAN", "DRAFT", {"locked": False}, fallback=[]),
+    ],
+)
+def test_an_additive_declaration_that_locks_a_goal_publishes_a_preview_or_carries_an_action_is_refused(
+    declaration: dict[str, Any],
+) -> None:
+    accepted, refused = declared_outputs({"outputs": [declaration]})
+
+    assert accepted == [] and refused == 1
+
+
+def test_up_to_six_outputs_are_forwarded_and_the_rest_are_refused() -> None:
+    accepted, refused = declared_outputs({"outputs": [*ADDITIVE_GOOD, *ADDITIVE_GOOD]})
+
+    assert len(accepted) == 6 and refused == 2
+
+
+def test_the_goal_state_is_forwarded_only_when_it_is_the_bounded_shape() -> None:
+    good = {
+        "schemaVersion": "1.0",
+        "goals": {"g_enquiries": {"amount": 100}},
+        "awaiting": "CONFIRMATION",
+        "profile": "OFFERED",
+        "saidOnce": ["ask:ask.confirm"],
+    }
+
+    assert declared_goal_state({"goalState": good}) == good
+    assert declared_goal_state({}) is None
+    for bad in (
+        {"goals": {}, "extra": 1},
+        {"awaiting": "EVERYTHING"},
+        {"profile": "DONE"},
+        {"learned": [{}] * 13},
+        {"goals": {str(n): {} for n in range(9)}},
+        ["not", "an", "object"],
+    ):
+        assert declared_goal_state({"goalState": bad}) is None
+    oversized = {"previewDrafts": {"pv_1": "x" * 200000}}
+    assert declared_goal_state({"goalState": oversized}) is None
+
+
+def test_the_goal_state_keeps_owner_corrections_as_a_bounded_closed_list() -> None:
+    correction = {
+        "correctionId": "co_0123456789",
+        "goalId": "g_enquiries",
+        "assumptionId": "as_enquiries_package",
+        "pieceId": None,
+        "text": "We are moving to the Runner package.",
+        "evidenceRef": "trn_1:as_enquiries_package",
+    }
+
+    assert declared_goal_state({"goalState": {"corrections": [correction]}}) == {"corrections": [correction]}
+    assert declared_goal_state({"goalState": {"corrections": [{**correction, "pieceId": "fee"}]}}) is not None
+    assert "corrections" in GOAL_STATE_KEYS
+    for bad in (
+        [correction] * 13,
+        [{**correction, "extra": 1}],
+        [{key: value for key, value in correction.items() if key != "text"}],
+        [{**correction, "text": "x" * 201}],
+        [{**correction, "evidenceRef": ""}],
+        ["a correction"],
+        "none",
+    ):
+        assert declared_goal_state({"goalState": {"corrections": bad}}) is None
+
+
+def test_an_offer_to_connect_google_is_forwarded_only_as_the_one_closed_word() -> None:
+    assert declared_offer_connection({"offerConnection": "google"}) == "google"
+    for other in ({}, {"offerConnection": "facebook"}, {"offerConnection": None}, {"offerConnection": ["google"]}):
+        assert declared_offer_connection(other) is None
+
+
+@pytest.mark.parametrize(
+    ("check", "good", "bad"),
+    [
+        (
+            "packages",
+            [
+                {
+                    "packageCode": "A",
+                    "name": "Starter",
+                    "components": [{"componentId": "CONTENT_DRAFT", "quantity": 6, "cadence": "MONTHLY"}],
+                }
+            ],
+            [{"packageCode": "A", "name": "Starter", "components": [], "price": 1}],
+        ),
+        (
+            "signals",
+            [{"signalId": "posting_rhythm", "rating": 1, "evidence": "Few posts"}],
+            [{"signalId": "posting_rhythm", "rating": 6}],
+        ),
+        (
+            "observed",
+            [{"inputId": "review_count", "low": 62, "evidenceRef": "obs_g2", "sourceId": "google_places"}],
+            [{"inputId": "review_count", "low": 62}],
+        ),
+        ("edit", {"itemId": "pv_1", "editedText": "Meet us."}, {"itemId": "pv_1", "editedText": ""}),
+    ],
+)
+def test_the_goal_turn_inputs_have_one_bounded_shape_each(check: str, good: Any, bad: Any) -> None:
+    from goal_state import observed_inputs_are_valid, packages_are_valid, preview_edit_is_valid, profile_signals_are_valid
+
+    validator = {
+        "packages": packages_are_valid,
+        "signals": profile_signals_are_valid,
+        "observed": observed_inputs_are_valid,
+        "edit": preview_edit_is_valid,
+    }[check]
+
+    assert validator(good) is True and validator(bad) is False

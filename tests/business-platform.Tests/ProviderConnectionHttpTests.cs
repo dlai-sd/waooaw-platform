@@ -14,6 +14,7 @@ using Moq;
 using Waooaw.BusinessPlatform.Controllers;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.Google;
 using Xunit;
 
 namespace Waooaw.BusinessPlatform.Tests;
@@ -331,8 +332,21 @@ public sealed class ProviderConnectionsControllerTests
     private readonly Mock<IProviderConnectionService> _service = new(MockBehavior.Strict);
     private readonly Mock<ISocialConnectionService> _social = new(MockBehavior.Strict);
     private readonly Mock<IYouTubePublicReadService> _public = new(MockBehavior.Strict);
+    private readonly Mock<IGoogleProviderConnections> _google = new(MockBehavior.Strict);
     private readonly Guid _tenant = Guid.NewGuid();
     private readonly Guid _actor = Guid.NewGuid();
+
+    public ProviderConnectionsControllerTests()
+    {
+        _google
+            .Setup(g => g.SummaryAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ProviderConnectionSummary?)null);
+        _google
+            .Setup(g => g.PlatformAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                new SocialPlatformView("google", "Google", "google", false, false, ["connect"])
+            );
+    }
 
     private ProviderConnectionsController Controller(
         string? body = null,
@@ -353,6 +367,7 @@ public sealed class ProviderConnectionsControllerTests
             _service.Object,
             _social.Object,
             _public.Object,
+            _google.Object,
             NullLogger<ProviderConnectionsController>.Instance
         )
         {
@@ -546,6 +561,105 @@ public sealed class ProviderConnectionsControllerTests
             await Controller().RevokePlatformAsync("youtube", id, default)
         );
         _social.VerifyAll();
+    }
+
+    [Fact]
+    public async Task AConnectedGoogleAccountAppearsFirstInTheListAndTheGooglePlatformIsAlwaysNamed()
+    {
+        var google = new ProviderConnectionSummary(
+            Guid.NewGuid(),
+            "google",
+            "CONNECTED",
+            "Acme",
+            "acct-1",
+            ["BUSINESS_PROFILE"],
+            null,
+            DateTimeOffset.UtcNow
+        );
+        _google.Setup(g => g.SummaryAsync(_tenant, default)).ReturnsAsync(google);
+        _service.Setup(s => s.ListAsync(_tenant, default)).ReturnsAsync([]);
+        _social.Setup(s => s.PlatformsAsync(default)).ReturnsAsync([]);
+
+        var list = Assert.IsType<OkObjectResult>(await Controller().ListAsync(default));
+        var platforms = Assert.IsType<OkObjectResult>(await Controller().PlatformsAsync(default));
+
+        ((IEnumerable<ProviderConnectionSummary>)list.Value!).First().Provider.Should().Be("google");
+        ((IEnumerable<SocialPlatformView>)platforms.Value!)
+            .Should()
+            .ContainSingle(view => view.Platform == "google" && !view.Offered);
+    }
+
+    [Fact]
+    public async Task TheGoogleStartCallbackTestAndRevokeRoutesUseTheSessionTenantAndActorAndNeverEchoTheCode()
+    {
+        var id = Guid.NewGuid();
+        var start = new ProviderConnectionStart(
+            "https://accounts.google.com/o/oauth2/v2/auth?x=1",
+            DateTimeOffset.UtcNow
+        );
+        var summary = new ProviderConnectionSummary(
+            id,
+            "google",
+            "CONNECTED",
+            "Acme",
+            "acct-1",
+            ["BUSINESS_PROFILE"],
+            null,
+            DateTimeOffset.UtcNow
+        );
+        _google
+            .Setup(g => g.StartAsync(_tenant, _actor, "BUSINESS_PROFILE", default))
+            .ReturnsAsync(start);
+        _google
+            .Setup(g =>
+                g.CompleteAsync(
+                    _tenant,
+                    _actor,
+                    It.Is<ProviderConnectionCallbackRequest>(r =>
+                        r.Code == "the-code" && r.State == "the-state"
+                    ),
+                    default
+                )
+            )
+            .ReturnsAsync(summary);
+        _google.Setup(g => g.TestAsync(_tenant, _actor, id, default)).ReturnsAsync(summary);
+        _google.Setup(g => g.RevokeAsync(_tenant, _actor, id, default)).Returns(Task.CompletedTask);
+
+        Assert.Same(
+            start,
+            Assert
+                .IsType<OkObjectResult>(
+                    await Controller("""{"scopeGroup":"BUSINESS_PROFILE"}""")
+                        .StartGoogleAsync(default)
+                )
+                .Value
+        );
+        var done = Assert.IsType<OkObjectResult>(
+            await Controller("""{"code":"the-code","state":"the-state"}""")
+                .GoogleCallbackAsync(default)
+        );
+        JsonSerializer.Serialize(done.Value).Should().NotContain("the-code").And.NotContain("the-state");
+        Assert.IsType<OkObjectResult>(await Controller().TestGoogleAsync(id, default));
+        Assert.IsType<NoContentResult>(await Controller().RevokeGoogleAsync(id, default));
+        _service.VerifyNoOtherCalls();
+        _social.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task AGoogleStartWithNoBodyAsksForTheDefaultGroupAndAnUnknownFieldIsRefused()
+    {
+        _google
+            .Setup(g => g.StartAsync(_tenant, _actor, null, default))
+            .ReturnsAsync(new ProviderConnectionStart("https://accounts.google.com/x", DateTimeOffset.UtcNow));
+
+        Assert.IsType<OkObjectResult>(await Controller().StartGoogleAsync(default));
+        var problem = Problem(
+            await Controller("""{"scopeGroup":"BUSINESS_PROFILE","admin":true}""").StartGoogleAsync(default),
+            out var status
+        );
+
+        status.Should().Be(400);
+        problem.Should().Contain("CONNECTION_INVALID");
     }
 
     [Fact]

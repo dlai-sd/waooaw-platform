@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services.Alerts;
+using Waooaw.BusinessPlatform.Services.TrialEndHire;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -38,7 +39,9 @@ public sealed class TrialEndService(
     AlertPolicyService alerts,
     IOptions<TrialEndOptions> options,
     TimeProvider clock,
-    ILogger<TrialEndService> logger
+    ILogger<TrialEndService> logger,
+    IConfiguration? configuration = null,
+    TrialRetentionService? retention = null
 )
 {
     public const string AlertCategory = "TRIAL";
@@ -47,6 +50,15 @@ public sealed class TrialEndService(
     public static string AlertMeaning(int retentionDays) =>
         $"Your free trial has ended, so your agent has stopped taking new work. Hire your agent to keep it working. "
         + $"Your work and data are kept for {retentionDays} days.";
+
+    /// <summary>
+    /// The end of a trial in plain words in the shared-team voice (WC220-R031, R035): new work has stopped, what is kept and until when, and
+    /// that hiring later is open. No countdown, no urgency, nothing hidden.
+    /// </summary>
+    public static string EndAlertMeaning(int retentionDays, DateTimeOffset retainUntil) =>
+        "Our free trial has ended, so I have stopped taking new work. "
+        + $"We keep what we learned and prepared for {retentionDays} days, until {retainUntil:yyyy-MM-dd}, "
+        + "and you can hire me any time before then and I will carry on from where we are.";
 
     public async Task<int> EndDueTrialsAsync(CancellationToken ct)
     {
@@ -73,12 +85,14 @@ public sealed class TrialEndService(
                 binding.RelationshipId,
                 binding.CustomerId,
                 TrialId = binding.TrialId!.Value,
+                EndsAt = binding.ExpiresAt!.Value,
                 relationship.InitiatingParticipantId,
             }
         )
             .Take(BatchSize)
             .ToListAsync(ct);
 
+        var endHire = TrialEndHireSwitches.On(configuration, TrialEndHireSwitches.EndHireKey);
         var ended = 0;
         foreach (var item in due)
         {
@@ -96,7 +110,12 @@ public sealed class TrialEndService(
                         "TRIAL_ENDED",
                         "HIGH",
                         $"trial-{item.TrialId:N}",
-                        AlertMeaning(options.Value.RetentionDays),
+                        endHire
+                            ? EndAlertMeaning(
+                                options.Value.RetentionDays,
+                                item.EndsAt.AddDays(options.Value.RetentionDays)
+                            )
+                            : AlertMeaning(options.Value.RetentionDays),
                         AlertCategory,
                         "RELATIONSHIP"
                     ),
@@ -104,6 +123,14 @@ public sealed class TrialEndService(
                     stopReceived: false,
                     ct
                 );
+                if (endHire && retention is not null)
+                    await MarkRetentionAsync(
+                        item.TenantId,
+                        item.RelationshipId,
+                        item.TrialId,
+                        item.EndsAt,
+                        ct
+                    );
                 var participant = await db
                     .RelationshipParticipants.AsNoTracking()
                     .Where(value =>
@@ -149,6 +176,29 @@ public sealed class TrialEndService(
             }
         }
         return ended;
+    }
+
+    // The mark is a record for the retention job; losing it must never stop the end of a trial, and it is written again at the next look.
+    private async Task MarkRetentionAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        Guid trialId,
+        DateTimeOffset endsAt,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            await retention!.MarkEndedAsync(tenantId, relationshipId, trialId, endsAt, ct);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                exception,
+                "Trial {TrialId} could not be marked for retention yet.",
+                trialId
+            );
+        }
     }
 }
 

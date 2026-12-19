@@ -83,6 +83,7 @@ describe('the global menu', () => {
       '/founder',
       '/founder/access',
       '/founder/switches',
+      '/founder/trials',
     ]);
   });
 });

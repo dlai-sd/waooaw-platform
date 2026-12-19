@@ -55,9 +55,27 @@ from workflows.conversation_execution_workflow import (
 from workload_identity import DelegatedContext
 from workload_identity import ServiceAuthError
 from relationship_workspace import authorize_service_request
-from trial_induction import AdapterTrialInductionClient, TrialInductionError, render_reply
+from trial_induction import (
+    AdapterTrialInductionClient,
+    TrialInductionError,
+    declared_goal_state,
+    declared_offer_connection,
+    declared_outputs,
+    declared_piece_states,
+    render_reply,
+    understanding_counts,
+)
 
 router = APIRouter(prefix="/api/v1/internal/conversations", tags=["Conversation Execution"])
+
+
+def _ai_native_trial_ui_enabled(request: Request) -> bool:
+    """The Founder switch ai_native_trial_ui: the polled runtime value, else the environment; anything but exactly "true" is off."""
+    switches = getattr(request.app.state, "runtime_switches", None)
+    value = switches.value("ai_native_trial_ui") if switches is not None else None
+    return (value if value is not None else os.environ.get("AI_NATIVE_TRIAL_UI")) == "true"
+
+
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION: Literal["1.0"] = "1.0"
@@ -581,10 +599,80 @@ async def _dispatch_trial_induction(
     key: uuid.UUID,
     execution_id: uuid.UUID,
     correlation_id: uuid.UUID,
+    ai_native_trial_ui: bool = False,
+    planner_hook: Any | None = None,
 ) -> None:
-    """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action."""
+    """WC176-R009: the agent's deterministic induction turn; no model, no paid API call, no external action.
+
+    WC220-R016, R020, R054: with the planner hook configured and the Founder switch on, a stop (Emergency Stop, a kill switch or the planner
+    switch) ends the turn with one plain line before any step, the declined asks go to the agent, and one trajectory record is written after the
+    turn. A hook that fails never blocks the reply. With no hook nothing here differs from the delivered behaviour.
+
+    WC220-R061: with the Founder switch ai_native_trial_ui on, the customer's pointed piece and the declared piece states go to the
+    agent, and each valid OutputDeclaration in the turn is signalled as an additive output.declared event after the reply text and
+    before the completion. The reply text is always sent, so a client that did not negotiate outputs= still has its plain answer, and
+    the declaration travels with its fallback blocks. With the switch off nothing here differs from the delivered behaviour.
+    """
     answered_turns = body.induction_context.answered_turns if body.induction_context else 0
     note = body.induction_context.reply_note if body.induction_context else None
+    new_call: dict[str, Any] = {}
+    if ai_native_trial_ui:
+        induction = body.induction_context
+        # An empty map still tells the agent to read the turn as AI Native; the turn count no longer decides what is confirmed.
+        new_call["piece_states"] = (induction.piece_states if induction else None) or {}
+        if induction is not None and induction.pointed_piece_id is not None:
+            new_call["pointed_piece_id"] = induction.pointed_piece_id
+        if induction is not None:
+            # WC220 story 4: the goal tab, the stored goal state, the counted package units and the rest travel only when present.
+            for name in (
+                "active_tab",
+                "goal_state",
+                "packages",
+                "profile_signals",
+                "observed_inputs",
+                "preview_edit",
+                "induction_approved",
+                "as_of",
+            ):
+                if getattr(induction, name) is not None:
+                    new_call[name] = getattr(induction, name)
+    hook = planner_hook if ai_native_trial_ui else None
+    if hook is not None:
+        relationship_id = str(body.operational_mandate.relationship_id)
+        try:
+            gate = await run_in_threadpool(
+                hook.before_turn,
+                relationship_id,
+                body.content.text,
+                mandate=body.operational_mandate,
+                execution_ref=str(execution_id),
+            )
+        except Exception:
+            logger.warning("Trial planner hook unavailable: the delivered turn runs", exc_info=True)
+            hook = None
+    if hook is not None:
+        if gate.stopped:
+            await handle.signal(
+                "AppendConversationExecutionEvent",
+                ExecutionEventSignal(
+                    event_type="response.delta",
+                    data={"contentIndex": 0, "appendText": gate.owner_line, "partial": True},
+                    occurred_at=_now_iso(),
+                    dispatch_result_key=f"trial-induction-text:{execution_id}",
+                ),
+            )
+            await handle.signal(
+                "AppendConversationExecutionEvent",
+                ExecutionEventSignal(
+                    event_type="execution.completed",
+                    data={"state": "COMPLETED", "partial": False, "completionReason": "COMPLETE"},
+                    occurred_at=_now_iso(),
+                    dispatch_result_key=f"trial-induction-completion:{execution_id}",
+                ),
+            )
+            logger.info("Trial planner stopped the turn: reason=%s cancelled_chases=%s", gate.stop_reason, gate.cancelled_chases)
+            return
+        new_call["planner_context"] = gate.planner_context
     try:
         turn = await client.induction_turn(
             mandate=body.operational_mandate,
@@ -593,8 +681,20 @@ async def _dispatch_trial_induction(
             correlation_id=correlation_id,
             customer_text=body.content.text,
             answered_turns=answered_turns,
+            **new_call,
         )
         text = render_reply(turn, include_notice=answered_turns == 0, note=note)
+        if hook is not None:
+            # R011: the agent speaks first, about something it already observed. A turn the agent starts is not counted against the chat allowance.
+            try:
+                first = hook.first_turn(
+                    str(body.operational_mandate.relationship_id), gate, answered_turns, body.content.language
+                )
+            except Exception:
+                logger.warning("Trial first turn not composed: the delivered reply goes out", exc_info=True)
+                first = None
+            if first is not None:
+                text = f"{first.text}\n\n{text}"
     except TrialInductionError as error:
         logger.warning("Trial induction reply unavailable: code=%s adapter_code=%s", error.code, error.adapter_code)
         await handle.signal(
@@ -627,6 +727,17 @@ async def _dispatch_trial_induction(
         return
     if not _mandate_is_valid(body, context, key):
         raise ValueError("Execution mandate is no longer valid")
+    if hook is not None:
+        try:
+            await run_in_threadpool(
+                hook.after_turn,
+                str(body.operational_mandate.relationship_id),
+                str(execution_id),
+                turn,
+                datetime.now(timezone.utc),
+            )
+        except Exception:
+            logger.warning("Trial planner record not written: the reply goes out unchanged", exc_info=True)
     await handle.signal(
         "AppendConversationExecutionEvent",
         ExecutionEventSignal(
@@ -636,6 +747,35 @@ async def _dispatch_trial_induction(
             dispatch_result_key=f"trial-induction-text:{execution_id}",
         ),
     )
+    if ai_native_trial_ui:
+        outputs, refused = declared_outputs(turn)
+        if refused:
+            logger.warning("Trial induction output declarations refused: count=%s", refused)
+        if (counts := understanding_counts(turn)) is not None:
+            logger.info("Trial induction understanding: facts=%s unrouted=%s refused=%s", *counts.values())
+        piece_states = declared_piece_states(turn)
+        if outputs and piece_states is None and turn.get("pieceStates") is not None:
+            logger.warning("Trial induction piece states refused: the previous states stay")
+        goal_state = declared_goal_state(turn)
+        if outputs and goal_state is None and turn.get("goalState") is not None:
+            logger.warning("Trial induction goal state refused: the previous state stays")
+        offer_connection = declared_offer_connection(turn)
+        for index, output in enumerate(outputs):
+            if index == 0 and piece_states is not None:
+                output = {**output, "pieceStates": piece_states}
+            if index == 0 and goal_state is not None:
+                output = {**output, "goalState": goal_state}
+            if index == 0 and offer_connection is not None:
+                output = {**output, "offerConnection": offer_connection}
+            await handle.signal(
+                "AppendConversationExecutionEvent",
+                ExecutionEventSignal(
+                    event_type="output.declared",
+                    data=output,
+                    occurred_at=_now_iso(),
+                    dispatch_result_key=f"trial-induction-output:{execution_id}:{index}",
+                ),
+            )
     await handle.signal(
         "AppendConversationExecutionEvent",
         ExecutionEventSignal(
@@ -755,6 +895,8 @@ async def _dispatch_employment_proposal(
                 idempotency_key,
                 execution_id,
                 correlation_id,
+                ai_native_trial_ui=_ai_native_trial_ui_enabled(request),
+                planner_hook=getattr(request.app.state, "trial_planner_hook", None),
             )
             return
         if operation is None:

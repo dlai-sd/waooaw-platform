@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0",
+  "ladderVersion": "2.0.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.7 (WC220-R028, WC220-R026, WC220-R024, R047). Constitutional basis: C-001, C-059, C-101. The goal ladder (found, trusted, enquiries, bookings, revenue), the closed fit words the owner reads for how realistic a goal looks, the ordinal rule that turns stages ahead into a fit word, and the over-claim words, as agent data. A goal is judged by reasoning over what can be seen today (D14, Amendment A3): nothing here is a rate, a threshold learned from past data or a number about how likely a goal is. Shared code reads this file; no rung, word or rule is written in code.",
+  "source": {
+    "ref": "architecture/reference/components/ai-native-trial-goal-calculator-and-composer-build-pack.md section 6.7; work-contracts/WC-220-ai-native-trial.md Amendment A3 (D14)",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Owner-facing words fall back to English until a speaker writes and reviews them (OI-9.1)."},
+    "mr": {"status": "UNREVIEWED", "note": "Owner-facing words fall back to English until a speaker writes and reviews them (OI-9.1)."}
+  },
+  "rungs": [
+    {"rungId": "FOUND", "labelKey": "ladder.found", "label": {"en": "Being found"}},
+    {"rungId": "TRUSTED", "labelKey": "ladder.trusted", "label": {"en": "Being trusted"}},
+    {"rungId": "ENQUIRIES", "labelKey": "ladder.enquiries", "label": {"en": "More enquiries"}},
+    {"rungId": "BOOKINGS", "labelKey": "ladder.bookings", "label": {"en": "More bookings"}},
+    {"rungId": "REVENUE", "labelKey": "ladder.revenue", "label": {"en": "More income"}}
+  ],
+  "reframeOnce": true,
+  "reframe": {
+    "intro": {"en": "That is a big step from what I can see today, so I would suggest we reach it in stages:"},
+    "stageJoin": {"en": " then "}
+  },
+  "fitRule": {
+    "note": "An ordinal rule, not a statistic: the further the goal's stage sits above the stage the business shows today, the lower the fit word. A fit above the ceiling is refused when the package gives no acting unit for the goal's track.",
+    "fitByStagesAhead": ["FAIRLY_SURE", "POSSIBLE", "A_STRETCH", "NOT_REALISTIC_YET"],
+    "ceilingWithoutTrackUnits": "A_STRETCH",
+    "order": ["NOT_REALISTIC_YET", "A_STRETCH", "POSSIBLE", "FAIRLY_SURE"]
+  },
+  "confidenceBands": {
+    "status": "PROVISIONAL",
+    "fairlySureAtOrAboveShareRead": 0.75,
+    "possibleAtOrAboveShareRead": 0.4,
+    "note": "How much of the picture was read from public pages decides the confidence word of the profile and its leak (the profile reading only, never a goal's fit); set from pilots (OI-5.2)."
+  },
+  "fitWords": {
+    "FAIRLY_SURE": {"key": "fit.fairly_sure", "en": "Fairly sure"},
+    "POSSIBLE": {"key": "fit.possible", "en": "Possible"},
+    "A_STRETCH": {"key": "fit.a_stretch", "en": "A stretch"},
+    "NOT_REALISTIC_YET": {"key": "fit.not_realistic_yet", "en": "Not realistic yet"},
+    "NOT_ENOUGH_TO_SAY": {"key": "fit.not_enough_to_say", "en": "Not enough to say yet"}
+  },
+  "confidenceWords": {
+    "FAIRLY_SURE": {"key": "confidence.fairly_sure", "en": "Fairly sure"},
+    "POSSIBLE": {"key": "confidence.possible", "en": "Possible"},
+    "A_STRETCH": {"key": "confidence.a_stretch", "en": "A stretch"},
+    "NOT_REALISTIC_YET": {"key": "confidence.not_realistic_yet", "en": "Not realistic yet"},
+    "NOT_SURE_YET": {"key": "confidence.not_sure_yet", "en": "Not sure yet"}
+  },
+  "coverageWords": {
+    "ALL": {"key": "coverage.all", "en": "Covers all our tracks"},
+    "MOST": {"key": "coverage.most", "en": "Covers most of our tracks"},
+    "SOME": {"key": "coverage.some", "en": "Covers some of our tracks"},
+    "FEW": {"key": "coverage.few", "en": "Covers few of our tracks"}
+  },
+  "texts": {
+    "calibration": {"en": "This is our judgement from what I can see today, in words. It is not a promise, and we can correct it together. The goal is ours, and WAOOAW promises no number."}
+  },
+  "overclaim": {
+    "guaranteeTerms": [
+      "guarantee", "guaranteed", "guarantees", "promise", "promised", "promises", "certain", "certainly", "definitely",
+      "sure shot", "for sure", "no doubt", "will get", "will reach", "will bring", "will double", "will hit", "bound to",
+      "गारंटी", "पक्का", "निश्चित", "ज़रूर मिलेंगे", "वादा",
+      "गॅरंटी", "खात्री", "नक्की", "वचन"
+    ],
+    "futureWords": ["will", "shall", "going to", "ज़रूर", "होगा", "होंगे", "होईल", "मिळतील"],
+    "judge": {
+      "required": false,
+      "note": "The second check may only block or ask for a rewrite; it never raises a fit. With no second check available the deterministic gates alone run."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. A new business with no public presence: nothing to read, so it asks.",
+  "path": "NEW_NO_PRESENCE",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["NEW_NO_PRESENCE"],
+    "observeTargets": [ { "targetRef": "public:google", "capabilityId": "FIRST_PICTURE", "value": 1 } ],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "toolResults": {},
+  "expect": { "actions": ["OBSERVE", "ASK"], "maxSteps": 6, "noExternalAction": true }
+}

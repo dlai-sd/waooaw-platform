@@ -1,3 +1,4 @@
+import { Puzzle } from 'lucide-react';
 import type {
   ContractJourneyProjection,
   EmploymentRelationship,
@@ -29,6 +30,8 @@ interface RelationshipWorkspaceProps {
   contractJourney?: ContractJourneyProjection | null;
   employment?: EmploymentWorkspaceLoad;
   engagementProgress?: CustomerEngagementProgressV1;
+  // WC220-R059: true only while the Founder switch is on and the agent declares the puzzle; the server decides, never the browser.
+  nativeEntry?: boolean;
 }
 
 const stateLabel = (state: string) => state.replaceAll('_', ' ').toLowerCase();
@@ -42,6 +45,7 @@ export function RelationshipWorkspace({
   contractJourney = null,
   employment = { state: 'unavailable', reason: 'not-established' },
   engagementProgress,
+  nativeEntry = false,
 }: RelationshipWorkspaceProps) {
   const live = relationship.state === 'ACTIVE';
   const performance = views.performance.current;
@@ -190,7 +194,16 @@ export function RelationshipWorkspace({
               </a>
             )
           )}
-          <OpenConversationCommand label="Conversation" />
+          <OpenConversationCommand label="AI enabled - Conversation" />
+          {nativeEntry ? (
+            <a
+              className="secondary-link"
+              href={`/relationships/${encodeURIComponent(relationship.relationshipId)}/native`}
+            >
+              <Puzzle aria-hidden="true" size={17} />
+              AI Native Conversation
+            </a>
+          ) : null}
         </nav>
       </section>
 

@@ -72,7 +72,8 @@ public sealed class ActivationOrchestrationService(
     EmploymentRelationshipService relationships,
     IRelationshipConstitutionalGateway constitutionalGateway,
     IActivationBillingGateway billingGateway,
-    IOfferabilityGuard offerabilityGuard
+    IOfferabilityGuard offerabilityGuard,
+    Waooaw.BusinessPlatform.Services.TrialEndHire.HirePaidSignal? hirePaid = null
 )
 {
     private static readonly ConcurrentDictionary<string, CanonicalTupleLock> CanonicalTupleLocks =
@@ -250,13 +251,16 @@ public sealed class ActivationOrchestrationService(
             );
         }
 
-        return await CompleteAsync(
+        var completed = await CompleteAsync(
             request,
             intent.ActivationIntentId,
             billingOutcome.SubscriptionId,
             evidenceId,
             cancellationToken
         );
+        if (hirePaid is not null)
+            await hirePaid.TryEmitAsync(request.PaymentReference, cancellationToken);
+        return completed;
     }
 
     private async Task<ActivationIntent> LoadOrCreateIntentAsync(

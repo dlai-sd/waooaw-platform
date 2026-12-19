@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.TrialEndHire;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -287,6 +288,8 @@ public sealed class EmploymentRelationshipsController : ControllerBase
     private readonly RelationshipEmergencyStopService? _emergencyStops;
     private readonly RelationshipConfigurationService? _configuration;
     private readonly IProfessionalCatalog? _professionalCatalog;
+    private readonly TrialHireLinkService? _trialHire;
+    private readonly IConfiguration? _appSettings;
 
     public EmploymentRelationshipsController(
         EmploymentRelationshipService service,
@@ -301,10 +304,14 @@ public sealed class EmploymentRelationshipsController : ControllerBase
         IProfessionalCatalog? professionalCatalog = null,
         MyAgentsSelectionService? selections = null,
         CustomerEngagementAdmissionService? customerEngagementAdmission = null,
-        CustomerBillingService? commercial = null
+        CustomerBillingService? commercial = null,
+        TrialHireLinkService? trialHire = null,
+        IConfiguration? appSettings = null
     )
     {
         _service = service;
+        _trialHire = trialHire;
+        _appSettings = appSettings;
         _commercial = commercial;
         _customerEngagementAdmission = customerEngagementAdmission;
         _trials = trials;
@@ -1125,6 +1132,13 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                     cancellationToken
                 );
             }
+            // WC220-R057, FR-15: a hire that comes from a trial keeps the proposed plan goal PROPOSED until the owner's confirmation turn
+            // after payment; the delivered hire setup accepts it here. Skills, Decision Space and the contract proceed as delivered.
+            var goalWaitsForPayment =
+                _trialHire is not null
+                && TrialEndHireSwitches.On(_appSettings, TrialEndHireSwitches.EndHireKey)
+                && await _trialHire.IsTrialHireAsync(tenantId, relationshipId, cancellationToken);
+            var (goalEvidence, goalStatus) = HirePlanDigest.SetupGoalMarks(goalWaitsForPayment);
             var goal = await _configuration.SaveGoalAsync(
                 tenantId,
                 relationshipId,
@@ -1132,8 +1146,8 @@ public sealed class EmploymentRelationshipsController : ControllerBase
                 null,
                 request.SuccessMeasure,
                 null,
-                "CUSTOMER_CONFIRMED",
-                "ACCEPTED",
+                goalEvidence,
+                goalStatus,
                 cancellationToken
             );
             foreach (var skillId in selectedSkillIds)

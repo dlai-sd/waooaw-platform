@@ -5,7 +5,7 @@ export type ConnectionStatus = 'CONNECTED' | 'EXPIRING' | 'NEEDS_REPAIR' | 'REVO
 
 export type ProviderConnection = {
   id: string;
-  provider: 'meta' | 'youtube' | 'linkedin';
+  provider: 'meta' | 'youtube' | 'linkedin' | 'google';
   status: ConnectionStatus;
   accountName: string | null;
   accountId: string | null;

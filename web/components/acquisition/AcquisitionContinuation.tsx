@@ -7,6 +7,7 @@ import { CircleAlert, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { PublicNoticePayload } from '@/lib/public-notice';
 
 export type AcquisitionContinuationProps = {
   professionalType: string;
@@ -19,7 +20,22 @@ export type AcquisitionContinuationProps = {
   couponCode?: string;
   packageCode?: string;
   quoteVersion?: string;
+  fromTrialId?: string;
+  // The public-observation notice the owner agreed to at the start of a trial (WC220-R008); absent when the owner chose "Not yet".
+  publicNotice?: PublicNoticePayload;
 };
+
+// A trial start the daily ceiling or the pause is holding back (WC220-R048); the words are the Business Platform's.
+interface QueuedAdmission {
+  intentId?: string;
+  status: string;
+  reason?: string;
+  position?: number;
+  messageKey?: string;
+  plainMessage: string;
+  expiresAt?: string;
+}
+const QUEUE_READ_MS = 30_000;
 
 interface CheckoutOutcome {
   code?: string;
@@ -94,6 +110,34 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
   const [registrationRequired, setRegistrationRequired] = useState(false);
   const [billingRequired, setBillingRequired] = useState(false);
   const [pendingPayment, setPendingPayment] = useState<RazorpaySuccessResponse | null>(null);
+  const [queue, setQueue] = useState<QueuedAdmission | null>(null);
+
+  // A waiting start is read again now and then: when its place is ready the start is asked for again, the same safe request.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: startTrial is stable for this mounted return route
+  useEffect(() => {
+    if (!queue?.intentId || queue.status === 'ENDED') return undefined;
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch(`/api/acquisition/queue/${encodeURIComponent(queue.intentId ?? '')}`, {
+          cache: 'no-store',
+        });
+        if (!response.ok) return;
+        const next = ((await response.json()) as { queuedAdmission?: QueuedAdmission }).queuedAdmission;
+        if (!next) return;
+        if (next.status === 'READY' || next.status === 'ADMITTED') {
+          window.clearInterval(timer);
+          void startTrial();
+          return;
+        }
+        setQueue(next);
+        setStatus(next.plainMessage);
+      } catch {
+        // The next read asks again; the page keeps what it says.
+      }
+    }, QUEUE_READ_MS);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue?.intentId, queue?.status]);
 
   async function cancelHireCheckout() {
     try {
@@ -116,7 +160,20 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(props),
     });
-    const result = (await response.json().catch(() => ({}))) as CheckoutOutcome & { code?: string };
+    const result = (await response.json().catch(() => ({}))) as CheckoutOutcome & {
+      code?: string;
+      queuedAdmission?: QueuedAdmission | null;
+    };
+    // WC220-R048: a start that must wait is queued in order, with honest words and no countdown.
+    if (response.status === 202) {
+      setQueue(result.queuedAdmission ?? null);
+      setStatus(
+        result.queuedAdmission?.plainMessage ?? 'Your trial start is waiting for room. Nothing was started or charged.'
+      );
+      setBusy(false);
+      setRetryable(true);
+      return;
+    }
     if (!response.ok || !result.resumePath) {
       throw new AcquisitionResponseError({
         code: result.code,
@@ -132,6 +189,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
     setRetryable(false);
     setRegistrationRequired(false);
     setStatus('Preparing your trial workspace...');
+    setQueue(null);
     try {
       await continueTrial();
     } catch (error) {
@@ -263,7 +321,7 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
       setBusy(false);
       setRegistrationRequired(response?.code === 'REGISTRATION_REQUIRED');
       setBillingRequired(response?.code === 'BILLING_PROFILE_REQUIRED');
-      setRetryable(response?.status === 503);
+      setRetryable(response?.status === 503 || response?.code === 'FROM_TRIAL_UNREADABLE');
     }
   }
 
@@ -316,7 +374,9 @@ export function AcquisitionContinuation(props: AcquisitionContinuationProps) {
               type="button"
             >
               {props.intent === 'trial'
-                ? 'Retry trial'
+                ? queue
+                  ? 'Check again'
+                  : 'Retry trial'
                 : pendingPayment
                   ? 'Retry payment confirmation'
                   : 'Open Razorpay Checkout'}
@@ -343,6 +403,14 @@ const plainProblems: Record<string, string> = {
   IDENTITY_VERIFICATION_REQUIRED: 'Please verify your email and mobile number before continuing.',
   IDENTITY_STEP_UP_REQUIRED: 'Please sign in again to confirm it is you, then continue.',
   IDENTITY_ACTION_DENIED: 'This account is not allowed to do that. Please sign in with the account you registered.',
+  // WC220-R033: a hire linked to a trial is checked before anything is created or charged.
+  HIRING_NOT_OPEN: 'Hiring is not open yet. Nothing was started or charged.',
+  FROM_TRIAL_NOT_FOUND: 'We could not find that trial. Nothing was started or charged.',
+  FROM_TRIAL_OTHER_PROFESSIONAL: 'That trial was for a different professional. Nothing was started or charged.',
+  FROM_TRIAL_ALREADY_CONVERTED: 'That trial has already become a hire. Nothing was started or charged.',
+  FROM_TRIAL_RETENTION_ENDED:
+    'That trial ended a while ago and what was prepared is no longer kept. Nothing was started or charged.',
+  FROM_TRIAL_UNREADABLE: 'We could not check that trial just now. Nothing was started or charged. Please try again.',
 };
 
 function plainProblem(response: { code?: string; title?: string } | null, fallback: string) {

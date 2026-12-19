@@ -1,0 +1,126 @@
+# Implements: architecture/reference/components/ai-native-trial-founder-surface-and-enforcement-build-pack.md §6.1 (WC220-R044)
+# Constitutional basis: C-001, C-059, C-101
+# Every architecture fitness check and the test that enforces it. A later story adds the entries for what it builds;
+# a PLANNED entry names a test the story must create and must flip to ACTIVE before the story closes.
+schema: waooaw.ai-native-fitness/v1
+manifestVersion: 1.0.0
+checks:
+  - fitnessId: FIT-STEP-LIMIT
+    rule: 10
+    requirements: [WC220-R016]
+    statement: A planner or skill run takes 6 steps by default and never more than 12
+    enforcedBy: tests/professional-runtime/test_wc212_tool_loop.py::test_the_step_limit_ends_the_invocation_failed_on_step_seven_of_six
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-DECLARED-TOOLS-ONLY
+    rule: 10
+    requirements: [WC220-R016, WC220-R042]
+    statement: A request for an undeclared tool ends the run and runs no tool
+    enforcedBy: tests/professional-runtime/test_wc212_tool_loop.py::test_a_request_for_an_undeclared_tool_ends_failed_and_runs_no_tool
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-EMERGENCY-STOP
+    rule: 10
+    requirements: [WC220-R054]
+    statement: An Emergency Stop stops tool dispatch at once and a kill switch fails closed
+    enforcedBy: tests/professional-runtime/test_wc212_tool_loop.py::test_an_emergency_stop_stops_dispatching_tools_at_once
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-UNTRUSTED-INPUT
+    rule: 10
+    requirements: [WC220-R019]
+    statement: Observed content is always marked untrusted
+    enforcedBy: tests/professional-runtime/test_wc212_tool_loop.py::test_observed_content_is_always_marked_untrusted_whatever_the_handler_says
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-GENERIC-PLATFORM
+    rule: 8
+    requirements: [WC220-R047]
+    statement: No shared platform file names an agent or adds an agent-only endpoint, table or screen
+    enforcedBy: tests/contract/test_wc174_modes_and_boundaries.py::test_no_shared_platform_file_names_an_agent_beyond_the_pre_existing_baseline
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-QUIET-HOURS
+    rule: 10
+    requirements: [WC220-R023]
+    statement: An ask digest at 23:30 India time reaches the portal and is held for WhatsApp
+    enforcedBy: tests/business-platform.Tests/AlertPolicyTests.cs
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-VOCABULARY
+    rule: 4
+    requirements: [WC220-R014]
+    statement: Every banned term has a failing fixture and owner-facing strings pass the linter
+    enforcedBy: tests/professional-runtime/test_ai_native_vocabulary_linter.py
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-REUSE-CITATION
+    rule: 1
+    requirements: [WC220-R045]
+    statement: A new capability extends a register entry or states why none fits
+    enforcedBy: tests/pipeline/test_ai_native_capability_register.py
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-RATCHET
+    rule: 10
+    requirements: [WC220-R042]
+    statement: Each of the five ratchet conditions has a failing and a passing fixture and a missing exemption is never granted
+    enforcedBy: tests/pipeline/test_ai_native_ratchet.py
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-COVERAGE-PROXY
+    rule: 10
+    requirements: [WC220-R037, WC220-R042]
+    statement: The declared-tool proxy is reproduced from the declarations, never falls below its baseline and names the tests it does not measure
+    enforcedBy: tests/pipeline/test_ai_native_scorecard.py
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-MANIFEST-RESOLVES
+    rule: 10
+    requirements: [WC220-R044]
+    statement: Every enforcedBy resolves to an existing test and a story cannot close with a PLANNED entry
+    enforcedBy: tests/pipeline/test_ai_native_fitness_manifest.py
+    story: "0B"
+    status: ACTIVE
+  - fitnessId: FIT-TRIAL-SAFE-DENIAL
+    rule: 6
+    requirements: [WC220-R017]
+    statement: Every tool outside declared and trial-safe is denied in a trial
+    enforcedBy: tests/professional-runtime/test_trial_tools.py
+    story: "2"
+    status: PLANNED
+  - fitnessId: FIT-NO-MODEL-CODE
+    rule: 8
+    requirements: [WC220-R012]
+    statement: No model-written code, markup or script is rendered
+    enforcedBy: web/__tests__/output-renderer.test.tsx
+    story: "2"
+    status: PLANNED
+  - fitnessId: FIT-NO-SINGLE-NUMBER
+    rule: 5
+    requirements: [WC220-R026]
+    statement: A goal is judged in words with evidence-tied reasons, never a single-number or percentage promise (D14)
+    enforcedBy: src/digital-marketing-agent/tests/test_wc220_goals.py
+    story: "4"
+    status: ACTIVE
+  - fitnessId: FIT-NO-UNSOURCED-CLAIM
+    rule: 10
+    requirements: [WC220-R026, WC220-R032]
+    statement: An owner-facing claim without a source and date is refused
+    enforcedBy: tests/professional-runtime/test_overclaim_gates.py
+    story: "4"
+    status: PLANNED
+  - fitnessId: FIT-HOSTILE-PAGE
+    rule: 10
+    requirements: [WC220-R019]
+    statement: Hostile page fixtures are dropped and never acted on
+    enforcedBy: tests/professional-runtime/test_turn_planner.py::test_hostile_pages_are_dropped
+    story: "3"
+    status: PLANNED
+  - fitnessId: FIT-BUDGET-CAP
+    rule: 10
+    requirements: [WC220-R018]
+    statement: A trial never spends beyond its cap
+    enforcedBy: tests/billing-engine/test_trial_cap.py
+    story: "3"
+    status: PLANNED

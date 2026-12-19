@@ -81,6 +81,9 @@ module "foundation" {
     "razorpay-test-webhook-secret",
   ]
   log_analytics_workspace_name = "law-waooaw-demo-validation"
+  # WC220-R067: the isolated network, environment and private endpoint of the DMA safe-fetch worker. Declared and off; the Founder turns it on with
+  # a one-line pull request (true), together with safe_fetch_worker.enabled in infrastructure/platform-settings/demo.json, and only after authorising the spend.
+  dma_fetch_worker_enabled = false
 }
 
 output "resource_group_name" {
@@ -210,4 +213,13 @@ output "acceptance_key_vault_id" {
 
 output "acceptance_key_vault_uri" {
   value = module.foundation.acceptance_key_vault_uri
+}
+
+# Null while the page-reading worker switch is off (dma_fetch_worker_enabled is declared false above until the Founder authorises the spend); the Demo workload reads them with try().
+output "fetch_environment_id" {
+  value = module.foundation.fetch_environment_id
+}
+
+output "fetch_environment_default_domain" {
+  value = module.foundation.fetch_environment_default_domain
 }

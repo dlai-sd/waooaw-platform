@@ -33,3 +33,11 @@ class ConvertResult:
     new_subscription_id: uuid.UUID
     grandfather_applied: bool
     grandfather_threshold_days: int = field(default=14, repr=False)
+    # WC-220 (pack 6): set only while the Founder switch trial_end_hire_enabled is on.
+    hire_started_at: datetime | None = None
+    hire_started_at_source: str | None = None
+    offer_disclosure: dict[str, object] | None = None
+    trial_converted: bool = True
+    replayed: bool = False
+    confirmation_mode: str = "PROVIDER"
+    provider_time_basis: str | None = None

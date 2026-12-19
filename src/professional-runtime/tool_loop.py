@@ -2,7 +2,8 @@
 
 # Implements: architecture/reference/components/dma-group-a-skill-invocation-build-pack.md §4.2, §4.4, §5, §6.1 and §10 (GA-R002 to GA-R021, GA-R027)
 # Implements: adr/ADR-062-professional-runtime-sole-caller-and-adapter-tool-loop.md decisions 5, 6, 8, 10 and 13
-# Constitutional basis: C-001, C-023, C-041, C-062, C-079
+# Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md §6.1 (WC220-R017: the trial check)
+# Constitutional basis: C-001, C-023, C-041, C-062, C-079, C-059, C-101
 
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from typing import Any, Protocol
 from adapter_gateway import AdapterGatewayError, AgentRuntimeAdapterGateway
 from tool_catalogue import COST_RANK, ArgumentError, ToolCatalogue
 from tool_handlers import ToolContext, ToolHandler, ToolOutcome
+from trial_tools import MODE_UNKNOWN, TrialToolPolicy
 
 TOOL_LOOP_VERSION = "1.1.0"
 PLAIN_VERSION = "1.0.0"
@@ -27,7 +29,21 @@ MTLS_REQUIRED_ENVIRONMENTS = frozenset({"uat", "prod"})
 _MINOR_1_1 = re.compile(r"^1\.1\.[0-9]+$")
 PROSE_MINIMUM_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+")
-STRUCTURED_OUTPUT_KEYS = frozenset({"ownerMessage", "proposals"})
+STRUCTURED_OUTPUT_KEYS = frozenset(
+    {
+        "ownerMessage",
+        "proposals",
+        "outputs",
+        "understanding",
+        "pieceStates",
+        "goalState",
+        "calibration",
+        "learning",
+        "plannerContext",
+        "goalFlow",
+        "offerConnection",
+    }
+)
 
 
 class KillSwitchUnknownError(RuntimeError):
@@ -197,7 +213,9 @@ class ToolLoopOrchestrator:
         store: ToolLoopStore | None = None,
         now: Callable[[], datetime] | None = None,
         catalogue: ToolCatalogue | None = None,
+        trial_policy: TrialToolPolicy | None = None,
     ) -> None:
+        self._trial_policy = trial_policy
         self._gateway = gateway
         self._config = config
         self._declarations = declarations
@@ -250,6 +268,9 @@ class ToolLoopOrchestrator:
             declared = self._declarations.tools_for(envelope.skill_id, envelope.skill_version, operation)
             if any(request.get("tool") not in declared for request in requests):
                 return self._end(activation, envelope, "FAILED", "ADAPTER_TOOL_NOT_DECLARED", steps, spent, view)
+            trial_denial = self._trial_denial(envelope, declared, requests)
+            if trial_denial is not None:
+                return self._end(activation, envelope, "FAILED", trial_denial, steps, spent, view)
             if any(self._catalogue.looks_like_a_credential(request.get("args", {})) for request in requests):
                 return self._end(activation, envelope, "FAILED", "ADAPTER_DOMAIN_INPUT_DENIED", steps, spent, view)
             results = self._store.get_step(invocation_id, step)
@@ -292,6 +313,17 @@ class ToolLoopOrchestrator:
                 )
             )
         return self._finish(activation, envelope, view, steps, spent, TOOL_LOOP_VERSION)
+
+    def _trial_denial(self, envelope: Any, declared: Mapping[str, bool], requests: list[dict[str, Any]]) -> str | None:
+        """WC220-R017: a relationship in the trial advisory mode runs only declared, trial-safe tools. The mode comes from the platform's
+        relationship state through the policy; an adapter-declared trial with no policy configured, an unknown mode and an unconfirmed or
+        passed expiry all deny every tool. With no policy and no trial, nothing here changes."""
+        if self._trial_policy is None:
+            return MODE_UNKNOWN if envelope.mode == "TRIAL" else None
+        decision = self._trial_policy.evaluate(
+            envelope.relationship_id, declared, [str(request.get("tool")) for request in requests]
+        )
+        return None if decision.allowed else decision.reason
 
     def _run_tool(self, context: ToolContext, request: dict[str, Any]) -> ToolOutcome:
         try:

@@ -307,8 +307,8 @@ def test_the_worker_files_hold_no_secret_and_the_image_copies_only_its_own_code(
     for path in (ROOT / "src" / "safe-fetch-worker").glob("*"):
         text = path.read_text(encoding="utf-8")
         assert not PATTERN.search(text), path.name
-    dockerfile = (ROOT / "src" / "safe-fetch-worker" / "Dockerfile").read_text(encoding="utf-8")
-    assert "ENV " not in dockerfile and "ARG SECURITY_REFRESH" in dockerfile and "USER fetcher" in dockerfile
+    dockerfile = (ROOT / "src" / "digital-marketing-agent" / "Dockerfile").read_text(encoding="utf-8")
+    assert "ENV " not in dockerfile and "ARG SECURITY_REFRESH" in dockerfile and "USER adapter" in dockerfile
 
 
 def test_a_whatsapp_link_is_judged_by_its_host_not_by_a_substring() -> None:

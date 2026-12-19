@@ -5,8 +5,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Waooaw.BusinessPlatform.Infrastructure;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
 
 namespace Waooaw.BusinessPlatform.Services;
 
@@ -29,7 +31,8 @@ public sealed class ConversationRuntimeEventIngestion(
     IOptions<Wc120ConversationOptions> options,
     TimeProvider clock,
     ConversationCursorCodec cursors,
-    ConversationRuntimeIdentityAuthority? identity = null
+    ConversationRuntimeIdentityAuthority? identity = null,
+    IConfiguration? configuration = null
 )
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -732,20 +735,63 @@ public sealed class ConversationRuntimeEventIngestion(
                 RecordedAt = now,
             }
         );
-        db.Events.Add(
-            new()
-            {
-                TenantId = source.TenantId,
-                RelationshipId = source.RelationshipId,
-                ConversationId = source.ConversationId,
-                ExecutionId = source.ExecutionId,
-                MessageId = reply?.MessageId ?? input.MessageId,
-                Sequence = conversation.NextEventSequence++,
-                EventType = publicType,
-                OccurredAt = now,
-                DataJson = PublicData(value, reply ?? input, conversation, source),
-            }
-        );
+        if (value.EventType == "output.declared")
+        {
+            // WC220-R061: the declaration is kept apart from the public event vocabulary; with the Founder switch off the event is
+            // acknowledged (the sequence advances) and nothing is stored or published.
+            if (
+                !OutputDeclarationShape.IsValid(value.Data)
+                || !value.Data.TryGetProperty("declaration", out var declaration)
+                || !value.Data.TryGetProperty("fallback", out var fallback)
+            )
+                throw new ConversationStateConflictException();
+            if (AiNativeTrialSwitch.IsOn(configuration))
+                db.OutputDeclarations.Add(
+                    new()
+                    {
+                        TenantId = source.TenantId,
+                        RelationshipId = source.RelationshipId,
+                        ConversationId = source.ConversationId,
+                        ExecutionId = source.ExecutionId,
+                        Sequence = value.Sequence,
+                        OutputId = declaration.GetProperty("outputId").GetString()!,
+                        ComponentId = declaration.GetProperty("componentId").GetString()!,
+                        ComponentKind = OutputDeclarationShape.KindOf(declaration),
+                        KindVersion = OutputDeclarationShape.KindVersionOf(declaration),
+                        DeclarationJson = declaration.GetRawText(),
+                        FallbackJson = fallback.GetRawText(),
+                        PieceStatesJson = value.Data.TryGetProperty("pieceStates", out var states)
+                            ? states.GetRawText()
+                            : null,
+                        GoalStateJson = value.Data.TryGetProperty("goalState", out var goalState)
+                            ? goalState.GetRawText()
+                            : null,
+                        // Only the one closed word is kept; anything else the event carries under this name is dropped.
+                        OfferConnection =
+                            value.Data.TryGetProperty("offerConnection", out var offer)
+                            && offer.ValueKind == JsonValueKind.String
+                            && offer.GetString() == "google"
+                                ? "google"
+                                : null,
+                        DeclaredAt = now,
+                    }
+                );
+        }
+        else
+            db.Events.Add(
+                new()
+                {
+                    TenantId = source.TenantId,
+                    RelationshipId = source.RelationshipId,
+                    ConversationId = source.ConversationId,
+                    ExecutionId = source.ExecutionId,
+                    MessageId = reply?.MessageId ?? input.MessageId,
+                    Sequence = conversation.NextEventSequence++,
+                    EventType = publicType,
+                    OccurredAt = now,
+                    DataJson = PublicData(value, reply ?? input, conversation, source),
+                }
+            );
         await db.SaveChangesAsync(cancellationToken);
     }
 

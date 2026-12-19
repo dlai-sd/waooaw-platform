@@ -1,6 +1,7 @@
 # Implements: architecture/reference/api-specs/professional-runtime.openapi.yaml §Conversation Execution
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
-# constitutional_basis: C-023, C-059, C-063, C-076
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
+# constitutional_basis: C-023, C-059, C-063, C-076, C-101
 from __future__ import annotations
 
 import hashlib
@@ -12,6 +13,16 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Any, Literal, cast
 
+from goal_state import (
+    ACTIVE_TABS,
+    as_of_is_valid,
+    goal_state_is_valid,
+    observed_inputs_are_valid,
+    packages_are_valid,
+    preview_edit_is_valid,
+    profile_signals_are_valid,
+)
+from piece_states import piece_states_are_valid
 from pydantic import (
     AwareDatetime,
     BaseModel,
@@ -165,10 +176,81 @@ class InductionContextV1(AliasModel):
 
     reply_note is one sentence written by the platform (a greeting, an explanation of the question, or an honest "not yet"). It is
     said before the same question is asked again.
+
+    WC-220: pointed_piece_id is the piece of the puzzle the customer pointed at, and piece_states the state of every piece as the agent
+    last declared it. Both are optional and present only while the Founder switch ai_native_trial_ui is on.
+
+    WC-220 story 4 (all optional, present only on the goal tabs while the switch is on): active_tab is the workspace tab the customer was on,
+    goal_state the goal state the agent last returned, packages the published packages as counted units (never a price), profile_signals and
+    observed_inputs the evidence a read of public pages gave, preview_edit the owner's edit of a preview draft, induction_approved whether the
+    induction is approved and as_of the day the turn happens (an ISO date).
     """
 
     answered_turns: int = Field(alias="answeredTurns", ge=0, le=10000)
     reply_note: str | None = Field(default=None, alias="replyNote", min_length=1, max_length=400)
+    pointed_piece_id: str | None = Field(
+        default=None, alias="pointedPieceId", min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$"
+    )
+    piece_states: dict[str, str | dict[str, Any]] | None = Field(default=None, alias="pieceStates", max_length=64)
+    active_tab: Literal["INDUCT", "GOALS", "OPERATIONS"] | None = Field(default=None, alias="activeTab")
+    goal_state: dict[str, Any] | None = Field(default=None, alias="goalState")
+    packages: list[dict[str, Any]] | None = Field(default=None, alias="packages", max_length=12)
+    profile_signals: list[dict[str, Any]] | None = Field(default=None, alias="profileSignals", max_length=40)
+    observed_inputs: list[dict[str, Any]] | None = Field(default=None, alias="observedInputs", max_length=20)
+    preview_edit: dict[str, Any] | None = Field(default=None, alias="previewEdit")
+    induction_approved: bool | None = Field(default=None, alias="inductionApproved")
+    as_of: str | None = Field(default=None, alias="asOf")
+
+    @field_validator("piece_states")
+    @classmethod
+    def validate_piece_states(cls, value: dict[str, str | dict[str, Any]] | None) -> dict[str, str | dict[str, Any]] | None:
+        # Each piece is a state word or the full state the agent returned (value, basis, evidence reference); both are bounded.
+        if value is not None and not piece_states_are_valid(value):
+            raise ValueError("Piece states are bounded")
+        return value
+
+    @model_validator(mode="after")
+    def validate_goal_turn_inputs(self) -> InductionContextV1:
+        if (
+            (self.goal_state is not None and not goal_state_is_valid(self.goal_state))
+            or (self.packages is not None and not packages_are_valid(self.packages))
+            or (self.profile_signals is not None and not profile_signals_are_valid(self.profile_signals))
+            or (self.observed_inputs is not None and not observed_inputs_are_valid(self.observed_inputs))
+            or (self.preview_edit is not None and not preview_edit_is_valid(self.preview_edit))
+            or (self.as_of is not None and not as_of_is_valid(self.as_of))
+            or (self.active_tab is not None and self.active_tab not in ACTIVE_TABS)
+        ):
+            raise ValueError("Goal turn inputs are bounded")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_context(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # The WC-220 fields leave the canonical form when absent, so a request without them keeps the digest it always had.
+        result = cast(dict[str, Any], handler(self))
+        for name in (
+            "pointedPieceId",
+            "pointed_piece_id",
+            "pieceStates",
+            "piece_states",
+            "activeTab",
+            "active_tab",
+            "goalState",
+            "goal_state",
+            "packages",
+            "profileSignals",
+            "profile_signals",
+            "observedInputs",
+            "observed_inputs",
+            "previewEdit",
+            "preview_edit",
+            "inductionApproved",
+            "induction_approved",
+            "asOf",
+            "as_of",
+        ):
+            if result.get(name) is None:
+                result.pop(name, None)
+        return result
 
 
 class StartExecutionRequestV1(AliasModel):
@@ -475,9 +557,45 @@ class ProfessionalSystemResponseV1(AliasModel):
     ]
 
 
+class ProfessionalOutputDeclaredV1(AliasModel):
+    """WC-220: an output declaration (pack 2 section 6.2) and its plain fallback blocks, signalled before the execution completes.
+
+    piece_states is the agent's full map of piece states after the turn (the first declaration of the turn carries it), so the Business
+    Platform can hand the same states back on the next turn. goal_state is the agent's goal state after a goal turn, carried the same way.
+    """
+
+    declaration: dict[str, Any]
+    fallback: list[dict[str, Any]] = Field(min_length=1, max_length=8)
+    piece_states: dict[str, str | dict[str, Any]] | None = Field(default=None, alias="pieceStates", max_length=64)
+    goal_state: dict[str, Any] | None = Field(default=None, alias="goalState")
+
+    @field_validator("piece_states")
+    @classmethod
+    def validate_piece_states(cls, value: dict[str, str | dict[str, Any]] | None) -> dict[str, str | dict[str, Any]] | None:
+        if value is not None and not piece_states_are_valid(value):
+            raise ValueError("Piece states are bounded")
+        return value
+
+    @field_validator("goal_state")
+    @classmethod
+    def validate_goal_state(cls, value: dict[str, Any] | None) -> dict[str, Any] | None:
+        if value is not None and not goal_state_is_valid(value):
+            raise ValueError("Goal state is bounded")
+        return value
+
+    @model_serializer(mode="wrap")
+    def serialize_declared(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        result = cast(dict[str, Any], handler(self))
+        for name in ("pieceStates", "piece_states", "goalState", "goal_state"):
+            if result.get(name) is None:
+                result.pop(name, None)
+        return result
+
+
 EventData = (
     ProfessionalDeltaV1
     | ProfessionalCardProposalV1
+    | ProfessionalOutputDeclaredV1
     | ProfessionalEvidenceEventV1
     | ProfessionalTerminalEventV1
     | ProfessionalReconciliationEventV1
@@ -495,6 +613,7 @@ class ProfessionalExecutionEventV1(AliasModel):
         "response.delta",
         "response.system",
         "card.proposed",
+        "output.declared",
         "evidence.pending",
         "evidence.recorded",
         "execution.completed",

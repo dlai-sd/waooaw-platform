@@ -7488,3 +7488,69 @@ dialog.workbench-section {
   align-items: center;
   gap: .5rem;
 }
+
+/* WC220-R063: tokens of the AI native conversation (induction puzzle, box cover, answer card).
+   Every one is derived with color-mix from the tokens above, in light and in dark; the new surface writes no colour of its own. */
+:root {
+  --color-puzzle-1: var(--color-sector-marketing);
+  --color-puzzle-2: var(--color-sector-markets);
+  --color-puzzle-3: color-mix(in srgb, var(--color-override) 55%, var(--color-sector-markets));
+  --color-puzzle-4: var(--color-sector-learning);
+  --color-puzzle-5: var(--color-cta);
+  --color-puzzle-6: var(--color-sector-farming);
+  --color-puzzle-7: color-mix(in srgb, var(--color-text-muted) 75%, var(--color-brand-blue));
+  --puzzle-mix-told: 14%;
+  --puzzle-mix-seen: 22%;
+  --puzzle-mix-ok: 34%;
+  --puzzle-mix-ask: 18%;
+  --color-puzzle-board: color-mix(in srgb, var(--color-brand-blue) 7%, var(--color-surface));
+  --color-puzzle-bed: color-mix(in srgb, var(--color-brand-blue) 14%, var(--color-surface-strong));
+  --color-puzzle-paper: var(--color-surface);
+  --color-puzzle-ink: var(--color-text);
+  --color-puzzle-ink-soft: var(--color-text-muted);
+  --color-puzzle-on-deep: var(--color-surface);
+  --color-puzzle-deep: color-mix(in srgb, var(--color-brand-navy) 92%, var(--color-brand-blue));
+  --color-puzzle-light: var(--color-surface);
+  --color-puzzle-shade: color-mix(in srgb, var(--color-brand-navy) 40%, transparent);
+  --color-puzzle-shade-solid: var(--color-brand-navy);
+  --color-puzzle-seam: color-mix(in srgb, var(--color-text) 30%, transparent);
+  --color-puzzle-border: color-mix(in srgb, var(--color-text) 48%, var(--color-puzzle-board));
+  --color-puzzle-empty: color-mix(in srgb, var(--color-text) 7%, var(--color-puzzle-board));
+  --color-puzzle-ask: var(--color-cta);
+  --color-puzzle-found: var(--color-focus);
+  --color-puzzle-ok: var(--green);
+  --color-puzzle-seen: var(--blue);
+  --color-puzzle-told: var(--orange);
+  --color-puzzle-box: color-mix(in srgb, var(--color-sector-learning) 60%, var(--color-brand-navy));
+  --color-puzzle-box-hi: color-mix(in srgb, var(--color-sector-learning) 75%, var(--color-surface));
+  --color-puzzle-box-deep: color-mix(in srgb, var(--color-sector-learning) 30%, var(--color-brand-navy));
+  --color-puzzle-ribbon: color-mix(in srgb, var(--color-brand-orange) 75%, var(--color-surface));
+  --color-puzzle-ribbon-hi: color-mix(in srgb, var(--color-brand-orange) 30%, var(--color-surface));
+  --color-puzzle-ribbon-lo: color-mix(in srgb, var(--color-brand-orange) 55%, var(--color-brand-navy));
+  --color-puzzle-note: color-mix(in srgb, var(--color-brand-orange) 12%, var(--color-surface));
+  --color-puzzle-note-ink: var(--color-brand-navy);
+  --color-puzzle-note-muted: color-mix(in srgb, var(--color-brand-navy) 75%, var(--color-puzzle-note));
+  --color-puzzle-card: color-mix(in srgb, var(--color-brand-blue) 72%, var(--color-brand-navy));
+  --color-puzzle-card-no: color-mix(in srgb, var(--color-brand-orange) 45%, var(--color-puzzle-on-deep));
+  --color-puzzle-toast: color-mix(in srgb, var(--color-brand-green) 40%, var(--color-surface));
+  --color-puzzle-toast-ink: var(--color-brand-navy);
+}
+:root[data-theme="dark"] {
+  --puzzle-mix-told: 20%;
+  --puzzle-mix-seen: 30%;
+  --puzzle-mix-ok: 40%;
+  --puzzle-mix-ask: 24%;
+  --color-puzzle-board: color-mix(in srgb, var(--color-brand-blue) 20%, var(--color-surface-subtle));
+  --color-puzzle-bed: color-mix(in srgb, var(--color-brand-blue) 14%, var(--color-surface-subtle));
+  --color-puzzle-on-deep: var(--color-text);
+  --color-puzzle-light: var(--color-text);
+  --color-puzzle-shade: color-mix(in srgb, var(--color-surface-subtle) 70%, transparent);
+  --color-puzzle-shade-solid: var(--color-surface-subtle);
+  --color-puzzle-seam: color-mix(in srgb, var(--color-surface-subtle) 60%, transparent);
+  --color-puzzle-border: color-mix(in srgb, var(--color-text) 50%, var(--color-puzzle-board));
+  --color-puzzle-empty: color-mix(in srgb, var(--color-text) 8%, var(--color-puzzle-board));
+  --color-puzzle-ribbon: color-mix(in srgb, var(--color-brand-orange) 78%, var(--color-text));
+  --color-puzzle-ribbon-hi: color-mix(in srgb, var(--color-brand-orange) 32%, var(--color-text));
+  --color-puzzle-note: color-mix(in srgb, var(--color-brand-orange) 12%, var(--color-text));
+  --color-puzzle-toast: color-mix(in srgb, var(--color-brand-green) 45%, var(--color-text));
+}

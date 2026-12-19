@@ -4,11 +4,13 @@ import { withServerFailureBoundary, readRequestJson } from '@/lib/server-failure
 // Constitutional basis: C-023 (Evidence First), C-059 (Implementation Traceability), C-063 (Data Minimisation)
 
 import { persistAcquisitionIntent } from '@/lib/api/acquisition-intent';
+import { continuationInit } from '@/lib/api/acquisition-notice';
 import { ProfessionalsApi } from '@/lib/api/generated/apis/ProfessionalsApi';
 import { Configuration, ResponseError } from '@/lib/api/generated/runtime';
 import { getIdentitySession } from '@/lib/api/identity';
 import { createMyAgentsSelection, myAgentsSelectionCookie } from '@/lib/api/my-agents-selection';
 import { withJourneyTrace } from '@/lib/journey-telemetry';
+import { readPublicNotice } from '@/lib/public-notice';
 import { accessTokenFromRequest } from '@/lib/server-auth';
 import { type NextRequest, NextResponse } from 'next/server';
 
@@ -20,6 +22,7 @@ type AcquisitionCommand = {
   termsVersion?: string;
   idempotencyKey?: string;
   contractAcceptance?: string;
+  publicNotice?: unknown;
 };
 
 const versionPattern = /^\d+\.\d+\.\d+$/;
@@ -54,6 +57,13 @@ async function continueTrial(request: NextRequest) {
   ) {
     return NextResponse.json({ title: 'Acquisition continuation is invalid.' }, { status: 400 });
   }
+  // WC220-R008: the public-observation notice the owner agreed to travels with the start; a notice that is not one is refused, and
+  // none at all (the owner chose "Not yet") starts the trial with nothing public to read.
+  const publicNotice =
+    body.publicNotice === undefined || body.publicNotice === null ? null : readPublicNotice(body.publicNotice);
+  if (body.publicNotice !== undefined && body.publicNotice !== null && !publicNotice) {
+    return NextResponse.json({ title: 'Acquisition continuation is invalid.' }, { status: 400 });
+  }
 
   const persisted = await persistAcquisitionIntent(accessToken, body.idempotencyKey, {
     professionalType: body.professionalType,
@@ -71,6 +81,17 @@ async function continueTrial(request: NextRequest) {
       status: persisted.status,
       headers: { 'Cache-Control': 'no-store' },
     });
+  }
+  // WC220-R048: a start the daily ceiling or the pause holds back is queued, in order, with honest words. Nothing is created or spent,
+  // so the page is told and nothing else runs; it asks again when the place is ready.
+  if (persisted.status === 202) {
+    const waiting = (await readServerResponse(persisted, 'web.acquisition.continue.response_invalid', null)) as {
+      queuedAdmission?: unknown;
+    } | null;
+    return NextResponse.json(
+      { queuedAdmission: waiting?.queuedAdmission ?? null },
+      { status: 202, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
   const identity = await getIdentitySession(accessToken);
@@ -114,7 +135,7 @@ async function continueTrial(request: NextRequest) {
           acceptance: body.contractAcceptance,
         },
       },
-      { cache: 'no-store' }
+      continuationInit(publicNotice)
     );
     const response = NextResponse.json(
       { ...result, resumePath: '/professionals/mine' },

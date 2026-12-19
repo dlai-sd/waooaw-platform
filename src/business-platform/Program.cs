@@ -544,6 +544,8 @@ builder.Services.AddScoped<
 >();
 builder.Services.AddScoped<RelationshipEmergencyStopService>();
 builder.Services.AddScoped<RelationshipConfigurationService>();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AiNativeTrial.WorkspaceOutputsService>();
+builder.Services.AddScoped<Waooaw.BusinessPlatform.Services.AiNativeTrial.TrialSourcesReader>();
 builder.Services.AddScoped<CustomerAlertService>();
 
 // WC-171: the one alert policy. The proactive WhatsApp gate is off by default and the sender and allowance stay
@@ -1055,6 +1057,14 @@ Waooaw.BusinessPlatform.Services.Connections.Wc213ARegistration.AddWc213A(
     builder.Configuration
 );
 Waooaw.BusinessPlatform.Services.Context.Wc213BRegistration.AddWc213B(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.TrialEndHire.TrialEndHireRegistration.AddTrialEndHire(
+    builder.Services,
+    builder.Configuration
+);
+Waooaw.BusinessPlatform.Services.TrialPlanner.TrialPlannerRegistration.AddTrialPlanner(
     builder.Services,
     builder.Configuration
 );

@@ -2,7 +2,9 @@
 
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
-# Constitutional basis: C-023, C-035, C-059, C-063, C-071, C-079
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2 (WC220-R061)
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.7 (WC220-R029, WC220-R030)
+# Constitutional basis: C-001, C-023, C-035, C-059, C-063, C-071, C-079, C-101
 
 from __future__ import annotations
 
@@ -17,11 +19,26 @@ from typing import Any
 
 import httpx
 
+from goal_state import goal_state_is_valid
+from piece_states import piece_states_are_valid
+
 INDUCTION_OPERATION = "INDUCTION_TURN"
 ADAPTER_SCHEMA_VERSION = "1.0.0"
 MAXIMUM_REPLY_CHARACTERS = 1200
 MAXIMUM_SENTENCE_CHARACTERS = 400
 MAXIMUM_CUSTOMER_TEXT_CHARACTERS = 2000
+MAXIMUM_DECLARATION_CHARACTERS = 65536
+MAXIMUM_FALLBACK_BLOCKS = 8
+MAXIMUM_FALLBACK_TEXT_CHARACTERS = 2000
+MAXIMUM_OUTPUTS = 6
+FALLBACK_BLOCK_TYPES = frozenset({"TEXT", "LIST"})
+# The output kinds added after the puzzle (pack 9 section 6.7), each with the states it may declare and the one flag it can never raise.
+ADDITIVE_KIND_STATES = {
+    "GOALS": frozenset({"DRAFT"}),
+    "PROFILE": frozenset({"DRAFT", "WAITING_ON_YOU"}),
+    "PLAN": frozenset({"DRAFT"}),
+    "PREVIEW": frozenset({"PREVIEW"}),
+}
 SUMMARY_STATES = frozenset({"READY", "PARTIAL", "INCOMPLETE"})
 TRIAL_NOTICE = (
     "This is your Trial. Here I only ask questions and give advice: I do not use paid services, "
@@ -58,6 +75,128 @@ def _sentence(value: Any) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > MAXIMUM_SENTENCE_CHARACTERS or _CONTROL.search(value):
         raise TrialInductionError("TRIAL_REPLY_INVALID")
     return value.strip()
+
+
+_COMPONENT_KIND = re.compile(r"^[A-Z][A-Z_]{0,39}$")
+_FORBIDDEN_NAMES = frozenset({"action", "actions", "button", "buttons", "script", "onclick", "html"})
+
+
+def _carries_forbidden_name(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(str(key).lower() in _FORBIDDEN_NAMES or _carries_forbidden_name(child) for key, child in value.items())
+    if isinstance(value, list):
+        return any(_carries_forbidden_name(child) for child in value)
+    return False
+
+
+def _bounded_text(value: Any, maximum: int) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= maximum and "\x00" not in value
+
+
+def _additive_kind_is_valid(declaration: dict[str, Any]) -> bool:
+    """GOALS, PROFILE, PLAN and PREVIEW (pack 9 section 6.7): a data object, a state the kind may have, no goal or plan locked in a trial
+    (R029) and no preview that claims to be published or to use a package unit (R030). The closed shapes stay with the agent and the web."""
+    kind = declaration["componentKind"]
+    allowed = ADDITIVE_KIND_STATES.get(kind)
+    if allowed is None:
+        return True
+    data = declaration.get("data")
+    if declaration.get("state") not in allowed or not isinstance(data, dict):
+        return False
+    if kind == "GOALS":
+        goals = data.get("goals", [])
+        return isinstance(goals, list) and not any(isinstance(goal, dict) and goal.get("locked") is not False for goal in goals)
+    if kind == "PLAN":
+        return data.get("locked") is False
+    if kind == "PREVIEW":
+        return data.get("published") is False and data.get("consumesUnit") is False
+    return True
+
+
+def _declaration_is_valid(declaration: Any) -> bool:
+    """The boundary shape of an OutputDeclaration (pack 2 section 6.2); the closed component schema stays with the agent and the web."""
+    if not isinstance(declaration, dict) or len(json.dumps(declaration, ensure_ascii=False)) > MAXIMUM_DECLARATION_CHARACTERS:
+        return False
+    version = declaration.get("kindVersion")
+    fallback = declaration.get("fallback")
+    if (
+        not _bounded_text(declaration.get("outputId"), 128)
+        or not _bounded_text(declaration.get("componentId"), 128)
+        or not isinstance(declaration.get("componentKind"), str)
+        or _COMPONENT_KIND.fullmatch(declaration["componentKind"]) is None
+        or type(version) is not int
+        or version < 1
+        or _carries_forbidden_name(declaration)
+        or not isinstance(fallback, list)
+        or not 1 <= len(fallback) <= MAXIMUM_FALLBACK_BLOCKS
+        or not _additive_kind_is_valid(declaration)
+    ):
+        return False
+    for block in fallback:
+        if (
+            not isinstance(block, dict)
+            or block.get("type") not in FALLBACK_BLOCK_TYPES
+            or not isinstance(block.get("data"), dict)
+        ):
+            return False
+        if block["type"] == "TEXT" and not _bounded_text(block["data"].get("text"), MAXIMUM_FALLBACK_TEXT_CHARACTERS):
+            return False
+    return True
+
+
+def declared_outputs(turn: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
+    """The agent's optional `outputs` list as event payloads (declaration plus its fallback blocks), and how many were refused.
+
+    A declaration that fails the boundary shape is refused and never forwarded; the plain reply still goes out, so a malformed
+    declaration can never leave the customer without an answer.
+    """
+    declared = turn.get("outputs")
+    if declared is None:
+        return [], 0
+    if not isinstance(declared, list):
+        return [], 1
+    accepted: list[dict[str, Any]] = []
+    refused = 0
+    for declaration in declared:
+        if len(accepted) < MAXIMUM_OUTPUTS and _declaration_is_valid(declaration):
+            accepted.append({"declaration": declaration, "fallback": declaration["fallback"]})
+        else:
+            refused += 1
+    return accepted, refused
+
+
+def declared_piece_states(turn: dict[str, Any]) -> dict[str, Any] | None:
+    """The agent's full map of piece states after this turn, or None when it sent none or sent a malformed or oversized one.
+
+    A refused map is never trimmed: the Business Platform then keeps the previous states and the agent reads the next message against them.
+    """
+    states = turn.get("pieceStates")
+    return states if states is not None and piece_states_are_valid(states) else None
+
+
+def declared_goal_state(turn: dict[str, Any]) -> dict[str, Any] | None:
+    """The agent's goal state after this turn, or None when it sent none or sent a malformed or oversized one.
+
+    A refused state is never trimmed: the Business Platform then keeps the previous state and the next goal turn reads against it.
+    """
+    state = turn.get("goalState")
+    return state if state is not None and goal_state_is_valid(state) else None
+
+
+def declared_offer_connection(turn: dict[str, Any]) -> str | None:
+    """`"google"` when the agent offers the connection card this turn, else None; any other value is dropped, never forwarded."""
+    return "google" if turn.get("offerConnection") == "google" else None
+
+
+def understanding_counts(turn: dict[str, Any]) -> dict[str, int] | None:
+    """Counts only of the agent's optional `understanding` result: never a quote, a value or a piece text."""
+    understanding = turn.get("understanding")
+    if not isinstance(understanding, dict):
+        return None
+    return {
+        name: len(understanding[name]) if isinstance(understanding.get(name), list) else 0
+        for name in ("facts", "unrouted", "refused")
+    }
 
 
 def render_reply(turn: dict[str, Any], *, include_notice: bool = True, note: str | None = None) -> str:
@@ -106,12 +245,42 @@ class AdapterTrialInductionClient:
         correlation_id: uuid.UUID,
         customer_text: str | None = None,
         answered_turns: int = 0,
+        pointed_piece_id: str | None = None,
+        piece_states: dict[str, Any] | None = None,
+        active_tab: str | None = None,
+        goal_state: dict[str, Any] | None = None,
+        packages: list[dict[str, Any]] | None = None,
+        profile_signals: list[dict[str, Any]] | None = None,
+        observed_inputs: list[dict[str, Any]] | None = None,
+        preview_edit: dict[str, Any] | None = None,
+        induction_approved: bool | None = None,
+        as_of: str | None = None,
+        planner_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "operation": INDUCTION_OPERATION,
             "engagementMode": "TRIAL",
             "answeredTurns": answered_turns,
         }
+        # WC220-R061: only when the AI Native trial is on; the reader places facts against the piece states, not the turn count.
+        if pointed_piece_id is not None:
+            payload["pointedPieceId"] = pointed_piece_id
+        if piece_states is not None:
+            payload["pieceStates"] = piece_states
+        # WC220 story 4: the goal tabs. The agent reads the words as goals and returns GOALS, PROFILE, PLAN and PREVIEW outputs of that tab.
+        for name, value in (
+            ("tab", active_tab),
+            ("goalState", goal_state),
+            ("packages", packages),
+            ("profileSignals", profile_signals),
+            ("observedInputs", observed_inputs),
+            ("previewEdit", preview_edit),
+            ("approved", induction_approved),
+            ("asOf", as_of),
+            ("planner", planner_context),
+        ):
+            if value is not None:
+                payload[name] = value
         if customer_text:
             payload["customerText"] = customer_text[:MAXIMUM_CUSTOMER_TEXT_CHARACTERS]
         deadline = mandate.deadline if mandate.deadline.tzinfo else mandate.deadline.replace(tzinfo=timezone.utc)

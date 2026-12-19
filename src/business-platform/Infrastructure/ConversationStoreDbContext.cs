@@ -155,6 +155,38 @@ public sealed class ConversationEvent
     public DateTimeOffset OccurredAt { get; init; } = DateTimeOffset.UtcNow;
 }
 
+// WC220-R061: one output declaration (and its plain fallback blocks) the runtime event output.declared carried.
+public sealed class ConversationOutputDeclaration
+{
+    public Guid DeclarationId { get; init; } = Guid.NewGuid();
+    public Guid TenantId { get; init; }
+    public Guid RelationshipId { get; init; }
+    public Guid ConversationId { get; init; }
+    public Guid ExecutionId { get; init; }
+    public long Sequence { get; init; }
+    public string OutputId { get; init; } = string.Empty;
+    public string ComponentId { get; init; } = string.Empty;
+    public string ComponentKind { get; init; } = string.Empty;
+    public int KindVersion { get; init; } = 1;
+    public string DeclarationJson { get; init; } = "{}";
+    public string FallbackJson { get; init; } = "[]";
+    public string? PieceStatesJson { get; init; }
+    public string? GoalStateJson { get; init; }
+    public string? OfferConnection { get; init; }
+    public DateTimeOffset DeclaredAt { get; init; } = DateTimeOffset.UtcNow;
+}
+
+// WC220-R061: the piece of the puzzle the customer pointed at, and the workspace tab the customer was on, when sending one message; kept apart from the message row.
+public sealed class ConversationMessagePointer
+{
+    public Guid TenantId { get; init; }
+    public Guid MessageId { get; init; }
+    public Guid ConversationId { get; init; }
+    public string? PointedPieceId { get; init; }
+    public string? ActiveTab { get; init; }
+    public DateTimeOffset RecordedAt { get; init; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class PortalInteractionContext
 {
     public Guid ContextId { get; init; } = Guid.NewGuid();
@@ -209,6 +241,9 @@ public sealed class ConversationStoreDbContext : DbContext
         Set<ConversationIdempotencyOutcome>();
     public DbSet<ConversationReadPosition> ReadPositions => Set<ConversationReadPosition>();
     public DbSet<ConversationEvent> Events => Set<ConversationEvent>();
+    public DbSet<ConversationOutputDeclaration> OutputDeclarations =>
+        Set<ConversationOutputDeclaration>();
+    public DbSet<ConversationMessagePointer> MessagePointers => Set<ConversationMessagePointer>();
     public DbSet<PortalInteractionContext> PortalInteractionContexts =>
         Set<PortalInteractionContext>();
     public DbSet<PortalInteractionMessage> PortalInteractionMessages =>
@@ -290,6 +325,16 @@ public sealed class ConversationStoreDbContext : DbContext
         ConfigureIdempotency(modelBuilder.Entity<ConversationIdempotencyOutcome>());
         ConfigureReadPosition(modelBuilder.Entity<ConversationReadPosition>());
         ConfigureEvent(modelBuilder.Entity<ConversationEvent>());
+        ConfigureOutputDeclaration(modelBuilder.Entity<ConversationOutputDeclaration>());
+        var pointer = modelBuilder.Entity<ConversationMessagePointer>();
+        pointer.ToTable("conversation_message_pointers", "business");
+        pointer.HasKey(value => new { value.TenantId, value.MessageId });
+        pointer.Property(value => value.TenantId).HasColumnName("tenant_id");
+        pointer.Property(value => value.MessageId).HasColumnName("message_id");
+        pointer.Property(value => value.ConversationId).HasColumnName("conversation_id");
+        pointer.Property(value => value.PointedPieceId).HasColumnName("pointed_piece_id");
+        pointer.Property(value => value.ActiveTab).HasColumnName("active_tab");
+        pointer.Property(value => value.RecordedAt).HasColumnName("recorded_at");
         ConfigurePortalContext(modelBuilder.Entity<PortalInteractionContext>());
         ConfigurePortalMessage(modelBuilder.Entity<PortalInteractionMessage>());
         ConfigurePortalIdempotency(modelBuilder.Entity<PortalInteractionIdempotencyOutcome>());
@@ -659,6 +704,50 @@ public sealed class ConversationStoreDbContext : DbContext
         entity.Property(value => value.ExecutionId).HasColumnName("execution_id");
         entity.Property(value => value.DataJson).HasColumnName("data_json").HasColumnType("jsonb");
         entity.Property(value => value.OccurredAt).HasColumnName("occurred_at");
+    }
+
+    private static void ConfigureOutputDeclaration(
+        Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<ConversationOutputDeclaration> entity
+    )
+    {
+        entity.ToTable("conversation_output_declarations", "business");
+        entity.HasKey(value => value.DeclarationId);
+        entity
+            .HasIndex(value => new
+            {
+                value.TenantId,
+                value.ExecutionId,
+                value.Sequence,
+            })
+            .IsUnique();
+        entity.Property(value => value.DeclarationId).HasColumnName("declaration_id");
+        entity.Property(value => value.TenantId).HasColumnName("tenant_id");
+        entity.Property(value => value.RelationshipId).HasColumnName("relationship_id");
+        entity.Property(value => value.ConversationId).HasColumnName("conversation_id");
+        entity.Property(value => value.ExecutionId).HasColumnName("execution_id");
+        entity.Property(value => value.Sequence).HasColumnName("sequence");
+        entity.Property(value => value.OutputId).HasColumnName("output_id");
+        entity.Property(value => value.ComponentId).HasColumnName("component_id");
+        entity.Property(value => value.ComponentKind).HasColumnName("component_kind");
+        entity.Property(value => value.KindVersion).HasColumnName("kind_version");
+        entity
+            .Property(value => value.DeclarationJson)
+            .HasColumnName("declaration_json")
+            .HasColumnType("jsonb");
+        entity
+            .Property(value => value.FallbackJson)
+            .HasColumnName("fallback_json")
+            .HasColumnType("jsonb");
+        entity
+            .Property(value => value.PieceStatesJson)
+            .HasColumnName("piece_states_json")
+            .HasColumnType("jsonb");
+        entity
+            .Property(value => value.GoalStateJson)
+            .HasColumnName("goal_state_json")
+            .HasColumnType("jsonb");
+        entity.Property(value => value.OfferConnection).HasColumnName("offer_connection");
+        entity.Property(value => value.DeclaredAt).HasColumnName("declared_at");
     }
 
     private static void ConfigurePortalContext(

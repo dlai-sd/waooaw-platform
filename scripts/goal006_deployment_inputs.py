@@ -187,6 +187,9 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "employment_protocol_enabled": bool,
     "employment_protocol_rollback_epoch": int,
     "web_conversation_enabled": bool,
+    # WC-220 (R065): who confirms the payment that starts a hire. PROVIDER by default; SIMULATED runs the workflow with no money moving and
+    # exists only for Demo and UAT (Production rejects the key before Terraform).
+    "payment_confirmation_mode": ("PROVIDER", "SIMULATED"),
     **DMA_FEATURE_SETTING_TYPES,
     # WC-213 (GVM-R001): the Meta Graph API version, a well-formed version only; required per environment, no default.
     "graph_api_version": PatternString(r"v[0-9]{1,2}\.[0-9]{1,2}"),
@@ -207,11 +210,17 @@ FEATURE_SETTING_TYPES: dict[str, Any] = {
     "publication_asset_store_url": PatternString(r"https://[A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}"),
     "publication_capability_rules_file": PatternString(r"[A-Za-z0-9._/-]{1,200}"),
     "booking_payment_link_scope": PatternString(r"[A-Za-z0-9_.:/-]{1,128}"),
+    # WC-220 (R056): the trial planner, its 200-rupee spend and its public-page reading. Off by default; a Demo value needs the Founder's
+    # authorization in a pull request (UAT and Production stay {}). The Founder screen can also turn each on live.
+    "trial_planner_enabled": bool,
+    "trial_spend_enabled": bool,
+    "trial_observation_enabled": bool,
+    "trial_model_pass_enabled": bool,
 }
 
 # Settings that exist only for Demo and UAT; Production rejects the key before Terraform (ADR-055 decision 4).
 NON_PRODUCTION_FEATURE_SETTINGS = frozenset(
-    {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute"}
+    {"acceptance_synthetic_tenants_enabled", "acceptance_synthetic_whatsapp_messages_per_minute", "payment_confirmation_mode"}
 )
 FOUNDER_EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}")
 FOUNDER_SUBJECT = re.compile(r"[A-Za-z0-9._:@-]{8,128}")
@@ -223,16 +232,16 @@ def merge_environment_settings(configuration: Mapping[str, Any], settings: Any) 
     The same release images are promoted Demo -> UAT -> Prod, so these values are data per environment, never code.
     A value present in the blob wins, key by key, so an operator can still override without a pull request.
     """
-    if not isinstance(settings, Mapping) or set(settings) - {"feature_settings", "platform_access"}:
-        raise ValueError("environment settings may only define feature_settings and platform_access")
+    if not isinstance(settings, Mapping) or set(settings) - {"feature_settings", "platform_access", "safe_fetch_worker"}:
+        raise ValueError("environment settings may only define feature_settings, platform_access and safe_fetch_worker")
     merged = dict(configuration)
-    for name in ("feature_settings", "platform_access"):
+    for name in ("feature_settings", "platform_access", "safe_fetch_worker"):
         base, override = settings.get(name), configuration.get(name)
         if base is None:
             continue
         if override is None:
             merged[name] = base
-        elif name == "feature_settings" and isinstance(base, Mapping) and isinstance(override, Mapping):
+        elif name != "platform_access" and isinstance(base, Mapping) and isinstance(override, Mapping):
             merged[name] = {**base, **override}
     return merged
 
@@ -321,6 +330,36 @@ def temporal_cloud_inputs(environment: str, configuration: Mapping[str, Any]) ->
                 "temporal_cloud stays off until the cost premise is accepted and the credentials are in the Key Vault"
             )
     return {"temporal_cloud": dict(block)}
+
+
+SAFE_FETCH_PUBLIC_KEY = re.compile(r"-----BEGIN PUBLIC KEY-----\n[A-Za-z0-9+/=\n]{40,200}-----END PUBLIC KEY-----\n?")
+
+
+def safe_fetch_worker_inputs(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the non-secret block that wires the DMA safe-fetch worker for Demo (WC220-R067); the caller private key lives only in the Key Vault.
+
+    The block stays off unless it says so, and turning it on needs the caller public key (configuration, not a secret) and the statement that the
+    caller private key is already in the Key Vault. The worker runs from the Digital Marketing adapter's release image, so there is no image field.
+    It also needs the fetch environment, which the foundation creates only when dma_fetch_worker_enabled is on; the module refuses the plan without it.
+    """
+    block = configuration.get("safe_fetch_worker")
+    if block is None:
+        return {}
+    fields = {"enabled", "caller_public_key_pem", "private_key_in_vault"}
+    if not isinstance(block, Mapping) or set(block) - fields:
+        raise ValueError("safe_fetch_worker fields are closed: " + ", ".join(sorted(fields)))
+    for name in ("enabled", "private_key_in_vault"):
+        if name in block and not isinstance(block[name], bool):
+            raise ValueError(f"safe_fetch_worker.{name} must be a boolean")
+    if block.get("enabled") is True:
+        if environment != "demo":
+            raise ValueError("safe_fetch_worker is wired for Demo only")
+        key = block.get("caller_public_key_pem")
+        if not isinstance(key, str) or SAFE_FETCH_PUBLIC_KEY.fullmatch(key) is None:
+            raise ValueError("safe_fetch_worker.caller_public_key_pem must be a PEM public key")
+        if block.get("private_key_in_vault") is not True:
+            raise ValueError("safe_fetch_worker stays off until the caller private key is in the Key Vault")
+    return {"safe_fetch_worker": dict(block)}
 
 
 def whatsapp_provider_configuration(environment: str, configuration: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -614,6 +653,7 @@ def create_inputs(
     inputs.update(whatsapp_monitoring_inputs(environment, configuration, manifest))
     inputs.update(feature_settings_inputs(configuration))
     inputs.update(temporal_cloud_inputs(environment, configuration))
+    inputs.update(safe_fetch_worker_inputs(environment, configuration))
     if "graph_api_version" not in inputs.get("feature_settings", {}):
         raise ValueError("feature_settings.graph_api_version is required for every environment")
     if image_registry_server:

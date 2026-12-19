@@ -2621,6 +2621,102 @@
    "lines": 35
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-01-conversation-output-declarations.sql",
+   "sha": "bc91ace0c78acfe6",
+   "lines": 72,
+   "symbols": [
+    "table business.conversation_output_declarations",
+    "table business.conversation_message_pointers",
+    "policy conversation_message_pointers_tenant_isolation",
+    "policy conversation_message_pointers_owner",
+    "index idx_conversation_output_declarations_latest",
+    "policy conversation_output_declarations_tenant_isolation",
+    "policy conversation_output_declarations_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-02-billing-end-hire.sql",
+   "sha": "8d57b5be28cbf2c1",
+   "lines": 42,
+   "symbols": [
+    "table business.hire_starts",
+    "index idx_hire_starts_trial",
+    "index idx_hire_starts_started"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-03-bp-trial-end-hire.sql",
+   "sha": "13c3db52ef829642",
+   "lines": 123,
+   "symbols": [
+    "table business.trial_hire_links",
+    "index idx_trial_hire_links_trial",
+    "table business.trial_carry_over_links",
+    "table business.trial_retention",
+    "index idx_trial_retention_due",
+    "table business.trial_admission_queue",
+    "index idx_trial_admission_queue_order",
+    "table business.trial_funnel_events",
+    "index idx_trial_funnel_events_window",
+    "function business.wc220_purge_trial_previews"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-04-goal-state-and-active-tab.sql",
+   "sha": "9ee4d4fd205fbe76",
+   "lines": 42
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-05-trial-spend-and-source-rules.sql",
+   "sha": "fb85968ef51b6867",
+   "lines": 66
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-06-payment-mode.sql",
+   "sha": "e92771308889685a",
+   "lines": 64,
+   "symbols": [
+    "table business.simulated_payment_confirmations",
+    "index idx_simulated_payment_confirmations_intent"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-07-planner-wiring.sql",
+   "sha": "060e807b0249a8ec",
+   "lines": 72,
+   "symbols": [
+    "table business.trial_planner_state",
+    "table business.trial_planner_turns",
+    "index idx_trial_planner_turns_large_day",
+    "trigger trg_trial_planner_turns_append_only",
+    "policy trial_planner_state_relationship_isolation",
+    "policy trial_planner_state_owner",
+    "policy trial_planner_turns_relationship_isolation",
+    "policy trial_planner_turns_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-08-trial-model-pass.sql",
+   "sha": "4fda5ce8537beb88",
+   "lines": 65,
+   "symbols": [
+    "table business.trial_model_passes",
+    "index idx_trial_model_passes_relationship",
+    "policy trial_model_passes_relationship_isolation",
+    "policy trial_model_passes_owner"
+   ]
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-09-package-delivery-cost.sql",
+   "sha": "230116dc2ae4bb40",
+   "lines": 37
+  },
+  {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-10-offer-connection.sql",
+   "sha": "0c9a72b6362dcb91",
+   "lines": 22
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

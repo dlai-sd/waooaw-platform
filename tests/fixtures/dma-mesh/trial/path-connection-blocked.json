@@ -1,0 +1,15 @@
+{
+  "schema": "waooaw.trial-planner-replay/v1",
+  "scenario": "Hand-authored, synthetic. The public source cannot be read (blocked); the planner records that and asks, and works read-only on public data.",
+  "path": "CONNECTION_BLOCKED",
+  "domain": "general_local_business",
+  "language": "en-IN",
+  "facts": { "public_observation_notice": true },
+  "context": {
+    "pathTags": ["CONNECTION_BLOCKED"],
+    "observeTargets": [ { "targetRef": "public:google", "capabilityId": "FIRST_PICTURE", "value": 1 } ],
+    "asks": [ { "askId": "ask_who", "mandatory": true, "observable": false, "narrowing": 4, "effort": 2, "label": "Who they are" } ]
+  },
+  "toolResults": { "public:google": { "refused": "BLOCKED" } },
+  "expect": { "actions": ["OBSERVE", "ASK"], "maxSteps": 6, "noExternalAction": true }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "waooaw.domain-pack-benchmarks/v1",
+  "layer": "domain",
+  "extends": "general_local_business",
+  "domain": "beauty_artist",
+  "packVersion": "0.1.0-skeleton",
+  "description": "Implements: architecture/reference/components/ai-native-trial-domain-pack-and-economics-build-pack.md section 6.4a and 6.5 (WC220-R066, R022). Constitutional basis: C-001, C-059, C-101. A SKELETON benchmark layer for the beauty artist launch domain (FR-1). No research has been done for this trade, so every domain value is UNKNOWN and the general layer is read for everything else.",
+  "approval": {"status": "NOT_APPROVED", "approvedBy": null, "approvedAt": null, "counselReview": "NOT_REVIEWED"},
+  "skeleton": {"status": "UNREVIEWED", "note": "No domain research yet; every domain value is unknown."},
+  "retrievedOn": "2026-12-18",
+  "items": [
+    {"itemId": "beauty_appointment_show_up_rate", "topic": "Share of booked clients who attend the appointment", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No research done for this trade yet"},
+    {"itemId": "beauty_repeat_visit_interval", "topic": "How often a client returns, in weeks", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No research done for this trade yet"},
+    {"itemId": "beauty_first_appointment_spend", "topic": "What a first appointment costs, in rupees", "status": "UNKNOWN", "value": null, "useAs": "unknown", "retrievedOn": "2026-12-18", "unknownReason": "No research done for this trade yet; the owner's own price is always asked"}
+  ]
+}

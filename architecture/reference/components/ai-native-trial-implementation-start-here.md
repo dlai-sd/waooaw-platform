@@ -28,6 +28,7 @@ fixture names (Docker), build order, gates, open items with deciders, and review
 | 6 End, hire and handoff | [ai-native-trial-end-hire-and-handoff-build-pack.md](ai-native-trial-end-hire-and-handoff-build-pack.md) | 5 | R031 to R035, R051, R057 |
 | 7 Domain pack and economics | [ai-native-trial-domain-pack-and-economics-build-pack.md](ai-native-trial-domain-pack-and-economics-build-pack.md) | 3, 6 | R022, R036, R039, R048 |
 | 8 Founder surface and enforcement | [ai-native-trial-founder-surface-and-enforcement-build-pack.md](ai-native-trial-founder-surface-and-enforcement-build-pack.md) | 0B, 6 | R037, R038 to R040, R041 to R046 |
+| 9 Induction puzzle, tabs, reader and second entry (amendment A1) | [ai-native-trial-induction-puzzle-and-conversation-build-pack.md](ai-native-trial-induction-puzzle-and-conversation-build-pack.md) | 1, 2, 3 | R059 to R064 |
 
 Requirements R001 to R003 and R050 are the Chief Enterprise Architect's decision records (section 7.2), not build packs.
 

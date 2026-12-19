@@ -12,13 +12,14 @@ namespace Waooaw.BusinessPlatform.Services.Workbench;
 public sealed record ChannelCapabilities(
     string Channel,
     bool Voice,
-    IReadOnlyDictionary<string, int> Blocks
+    IReadOnlyDictionary<string, int> Blocks,
+    IReadOnlyDictionary<string, int>? Outputs = null
 )
 {
     public const string HeaderName = "X-Experience-Capabilities";
 
     private static readonly Regex HeaderPattern = new(
-        "^channel=(WEB|WHATSAPP|MOBILE|API|SIMULATION)(;modality=(text|voice)(,(text|voice))*)?(;blocks=[A-Z]+:[0-9]+(,[A-Z]+:[0-9]+)*)?$",
+        "^channel=(WEB|WHATSAPP|MOBILE|API|SIMULATION)(;modality=(text|voice)(,(text|voice))*)?(;blocks=[A-Z]+:[0-9]+(,[A-Z]+:[0-9]+)*)?(;outputs=[A-Z_]+:[0-9]+(,[A-Z_]+:[0-9]+)*)?$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(100)
     );
@@ -39,6 +40,10 @@ public sealed record ChannelCapabilities(
     public bool Supports(string type, int version) =>
         Blocks.TryGetValue(type, out var highest) && version <= highest;
 
+    /// <summary>Whether the client negotiated this output component kind at this version (WC220: an absent outputs key means none).</summary>
+    public bool SupportsOutput(string kind, int version) =>
+        Outputs is not null && Outputs.TryGetValue(kind, out var highest) && version <= highest;
+
     /// <summary>Parses the header; returns null when it does not follow the contract pattern.</summary>
     public static ChannelCapabilities? Parse(string? header)
     {
@@ -49,6 +54,7 @@ public sealed record ChannelCapabilities(
         var channel = "WEB";
         var voice = false;
         Dictionary<string, int>? blocks = null;
+        Dictionary<string, int>? outputs = null;
         foreach (var part in header.Split(';'))
         {
             var separator = part.IndexOf('=');
@@ -72,12 +78,23 @@ public sealed record ChannelCapabilities(
                         blocks[pair[0]] = Math.Max(version, blocks.GetValueOrDefault(pair[0]));
                     }
                     break;
+                case "outputs":
+                    outputs = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var entry in value.Split(','))
+                    {
+                        var pair = entry.Split(':');
+                        if (!int.TryParse(pair[1], out var version) || version < 1)
+                            return null;
+                        outputs[pair[0]] = Math.Max(version, outputs.GetValueOrDefault(pair[0]));
+                    }
+                    break;
             }
         }
         return new ChannelCapabilities(
             channel,
             voice,
-            blocks ?? new Dictionary<string, int>(V1Set, StringComparer.Ordinal)
+            blocks ?? new Dictionary<string, int>(V1Set, StringComparer.Ordinal),
+            outputs
         );
     }
 }

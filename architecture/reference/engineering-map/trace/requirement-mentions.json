@@ -476,6 +476,10 @@
   "WC214-R013": [
    "src/digital-marketing-agent/tests/test_wc174_operation.py"
   ],
+  "WC214-R026": [
+   "src/digital-marketing-agent/contracts/domain-packs/dental_clinic.goals.v1.json",
+   "src/digital-marketing-agent/contracts/domain-packs/general_local_business.goals.v1.json"
+  ],
   "WC214-R046": [
    "src/digital-marketing-agent/tests/test_skill_13.py"
   ],
@@ -1237,6 +1241,7 @@
    "src/business-platform/Services/Google/GoogleContracts.cs",
    "src/business-platform/Services/Google/GoogleOAuth.cs",
    "src/business-platform/Services/Google/GoogleOptions.cs",
+   "src/business-platform/Services/Google/GoogleProviderConnections.cs",
    "src/business-platform/Services/Google/Wc217BRegistration.cs",
    "tests/business-platform.Tests/Google/GoogleConnectionTests.cs",
    "tests/business-platform.Tests/Google/GoogleFakes.cs"
@@ -1261,6 +1266,7 @@
    "src/business-platform/Services/Google/GoogleContracts.cs",
    "src/business-platform/Services/Google/GoogleOAuth.cs",
    "src/business-platform/Services/Google/GoogleOptions.cs",
+   "src/business-platform/Services/Google/GoogleProviderConnections.cs",
    "tests/business-platform.Tests/Google/GoogleConnectionTests.cs"
   ],
   "WC217-R031": [

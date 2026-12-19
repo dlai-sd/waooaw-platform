@@ -6,16 +6,22 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { AcquisitionContinuation } from '@/components/acquisition/AcquisitionContinuation';
 import { DisclosureContinuation } from '@/components/acquisition/DisclosureContinuation';
+import { TrialStartWithNotice } from '@/components/acquisition/TrialStartWithNotice';
+import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard';
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { type HireQuoteResult, resolveHireQuote } from '@/lib/api/hire-quote';
 import { getIdentitySession } from '@/lib/api/identity';
+import { listAgentPackages } from '@/lib/api/native-packages';
+import { nativeUiOn } from '@/lib/api/native-outputs';
+import { nativeCopy } from '@/lib/native-conversation/copy';
 import { browseMarketplaceProfessionals } from '@/lib/api/professionals';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { describePortalFailure } from '@/lib/api/portal-failure';
 import { portalMessages } from '@/lib/portal-i18n';
 import { logServerFailure } from '@/lib/server-failure';
 import { getServerAccessToken } from '@/lib/server-auth';
+import '../native-card.css';
 
 interface MarketplacePageProps {
   searchParams: Promise<{
@@ -42,23 +48,28 @@ async function needsRegistration(accessToken: string): Promise<boolean> {
 }
 
 // The relationships My Agents already lists tell which professionals this customer is trying now.
-async function professionalsWithActiveTrial(accessToken: string): Promise<Set<string>> {
+async function professionalsWithActiveTrial(
+  accessToken: string
+): Promise<{ trialTypes: Set<string>; probeId?: string }> {
   try {
     const { items } = await listEmploymentRelationships(accessToken);
-    return new Set(
-      items
-        .filter(
-          (item) =>
-            item.acquisitionMode === 'TRIAL' &&
-            item.lifecycleState === 'TRIAL_ACTIVE' &&
-            (item.trialStatus === undefined || item.trialStatus === 'ACTIVE')
-        )
-        .map((item) => item.professionalType)
-    );
+    return {
+      trialTypes: new Set(
+        items
+          .filter(
+            (item) =>
+              item.acquisitionMode === 'TRIAL' &&
+              item.lifecycleState === 'TRIAL_ACTIVE' &&
+              (item.trialStatus === undefined || item.trialStatus === 'ACTIVE')
+          )
+          .map((item) => item.professionalType)
+      ),
+      probeId: items[0]?.relationshipId,
+    };
   } catch (error) {
     logServerFailure('web.marketplace.relationships_failed', error);
     // Unknown is treated as no Trial: starting one again is safe, the server answers the same Trial.
-    return new Set();
+    return { trialTypes: new Set() };
   }
 }
 
@@ -84,16 +95,31 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     filters.disclosureRevision &&
     filters.termsVersion &&
     filters.idempotencyKey ? (
-      <AcquisitionContinuation
-        disclosureRevision={filters.disclosureRevision}
-        idempotencyKey={filters.idempotencyKey}
-        intent={filters.intent}
-        professionalType={filters.professionalType}
-        professionalVersion={filters.version}
-        termsVersion={filters.termsVersion}
-        couponCode={filters.couponCode}
-        contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
-      />
+      // WC220-R008: coming back from registration, a trial shows the public-observation notice before it starts.
+      filters.intent === 'trial' ? (
+        <TrialStartWithNotice
+          contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
+          couponCode={filters.couponCode}
+          disclosureRevision={filters.disclosureRevision}
+          idempotencyKey={filters.idempotencyKey}
+          intent={filters.intent}
+          locale={locale}
+          professionalType={filters.professionalType}
+          professionalVersion={filters.version}
+          termsVersion={filters.termsVersion}
+        />
+      ) : (
+        <AcquisitionContinuation
+          disclosureRevision={filters.disclosureRevision}
+          idempotencyKey={filters.idempotencyKey}
+          intent={filters.intent}
+          professionalType={filters.professionalType}
+          professionalVersion={filters.version}
+          termsVersion={filters.termsVersion}
+          couponCode={filters.couponCode}
+          contractAcceptance="ACCEPT_EMPLOYMENT_CONTRACT"
+        />
+      )
     ) : null;
 
   try {
@@ -101,7 +127,19 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     // A signed-in person who has not registered has no customer account yet: the price and the checkout both need one,
     // so ask for registration first instead of failing after the contract is accepted.
     const registrationRequired = await needsRegistration(accessToken);
-    const trialTypes = registrationRequired ? new Set<string>() : await professionalsWithActiveTrial(accessToken);
+    const { trialTypes, probeId } = registrationRequired
+      ? { trialTypes: new Set<string>(), probeId: undefined }
+      : await professionalsWithActiveTrial(accessToken);
+    // WC220-R064: with the Founder switch on, the card is the frozen design and its packages come from the pricing source.
+    const nativeCards = await nativeUiOn(accessToken, probeId);
+    const copy = nativeCopy(locale);
+    const packageLists = await Promise.all(
+      page.items.map((professional) =>
+        nativeCards
+          ? listAgentPackages(accessToken, professional.professionalType, professional.version)
+          : Promise.resolve([])
+      )
+    );
     // The amount is the server-resolved quote from the for-sale packages; the listing itself carries no price.
     const quotes = await Promise.all(
       page.items.map((professional) =>
@@ -133,57 +171,94 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               const quote = quoted.kind === 'quote' ? quoted.quote : undefined;
               const hireOffered = professional.availableIntents.has('HIRE');
               const notOpenYet = professional.eligibility.eligible === false;
+              const continuationControl = (
+                <DisclosureContinuation
+                  disclosureRevision={professional.disclosureRevision}
+                  hireUnavailable={hireOffered && !quote}
+                  hireUnavailableReason={quoted.kind === 'unavailable' ? 'temporary' : 'not-for-sale'}
+                  locale={locale}
+                  notOpenYet={notOpenYet}
+                  packageCode={quote?.packageCode}
+                  priceInrPaise={quote?.grossAmountInrPaise}
+                  professionalType={professional.professionalType}
+                  professionalVersion={professional.version}
+                  registrationRequired={registrationRequired}
+                  activeTrial={trialTypes.has(professional.professionalType)}
+                  quoteVersion={quote?.quoteVersion}
+                  termsVersion={professional.termsVersion}
+                  trialAvailable={professional.availableIntents.has('TRIAL')}
+                  trialDurationDays={professional.trial.durationDays}
+                />
+              );
               return (
                 <li className="marketplace-offer" key={`${professional.professionalType}:${professional.version}`}>
-                  <header className="marketplace-offer-heading">
-                    <span className="offer-mark">
-                      <Sparkles aria-hidden="true" size={22} />
-                    </span>
-                    <div>
-                      <p className="eyebrow">Growth professional</p>
-                      <h2>{professional.displayName}</h2>
-                    </div>
-                    <span className={notOpenYet ? 'offer-available offer-unavailable' : 'offer-available'}>
-                      <span aria-hidden="true" />
-                      {notOpenYet ? 'Not open yet' : 'Available now'}
-                    </span>
-                  </header>
-                  {professional.suitability?.[0] ? (
-                    <p className="offer-promise">{professional.suitability[0]}</p>
-                  ) : null}
-                  <ul className="offer-capabilities" aria-label="Included capabilities">
-                    {professional.capabilitySignals.map((capability) => (
-                      <li key={capability}>{capability}</li>
-                    ))}
-                  </ul>
-                  <div className="offer-commercial">
-                    {quote ? (
-                      <p>
-                        <span>From</span>
-                        <strong>
-                          {new Intl.NumberFormat(locale, {
-                            style: 'currency',
-                            currency: quote.currency,
-                          }).format(quote.grossAmountInrPaise / 100)}
-                        </strong>
-                        <span>/ {quote.cadence.toLowerCase()}</span>
-                        <small>Monthly price including GST. Final terms are shown before you accept.</small>
-                      </p>
-                    ) : hireOffered && registrationRequired ? (
-                      <p>Complete registration to see the price</p>
-                    ) : hireOffered ? (
-                      <p>
-                        {quoted.kind === 'unavailable'
-                          ? 'Price cannot be shown right now'
-                          : 'Hire opens once the monthly price is set up'}
-                      </p>
-                    ) : null}
-                    {professional.trialTerms ? (
-                      <p>
-                        <strong>{professional.trialTerms}</strong>
-                      </p>
-                    ) : null}
-                  </div>
+                  {nativeCards ? (
+                    <AgentTrialCard
+                      businessName={professional.displayName}
+                      copy={copy}
+                      heading={professional.displayName}
+                      locale={locale}
+                      packages={packageLists[index]}
+                      stages={professional.capabilitySignals.map((name) => ({ name }))}
+                      trialDays={
+                        professional.availableIntents.has('TRIAL') ? professional.trial.durationDays : undefined
+                      }
+                    >
+                      {continuationControl}
+                    </AgentTrialCard>
+                  ) : (
+                    <>
+                      <header className="marketplace-offer-heading">
+                        <span className="offer-mark">
+                          <Sparkles aria-hidden="true" size={22} />
+                        </span>
+                        <div>
+                          <p className="eyebrow">Growth professional</p>
+                          <h2>{professional.displayName}</h2>
+                        </div>
+                        <span className={notOpenYet ? 'offer-available offer-unavailable' : 'offer-available'}>
+                          <span aria-hidden="true" />
+                          {notOpenYet ? 'Not open yet' : 'Available now'}
+                        </span>
+                      </header>
+                      {professional.suitability?.[0] ? (
+                        <p className="offer-promise">{professional.suitability[0]}</p>
+                      ) : null}
+                      <ul className="offer-capabilities" aria-label="Included capabilities">
+                        {professional.capabilitySignals.map((capability) => (
+                          <li key={capability}>{capability}</li>
+                        ))}
+                      </ul>
+                      <div className="offer-commercial">
+                        {quote ? (
+                          <p>
+                            <span>From</span>
+                            <strong>
+                              {new Intl.NumberFormat(locale, {
+                                style: 'currency',
+                                currency: quote.currency,
+                              }).format(quote.grossAmountInrPaise / 100)}
+                            </strong>
+                            <span>/ {quote.cadence.toLowerCase()}</span>
+                            <small>Monthly price including GST. Final terms are shown before you accept.</small>
+                          </p>
+                        ) : hireOffered && registrationRequired ? (
+                          <p>Complete registration to see the price</p>
+                        ) : hireOffered ? (
+                          <p>
+                            {quoted.kind === 'unavailable'
+                              ? 'Price cannot be shown right now'
+                              : 'Hire opens once the monthly price is set up'}
+                          </p>
+                        ) : null}
+                        {professional.trialTerms ? (
+                          <p>
+                            <strong>{professional.trialTerms}</strong>
+                          </p>
+                        ) : null}
+                      </div>
+                    </>
+                  )}
                   <details className="offer-details">
                     <summary>Scope, safeguards and your control</summary>
                     <h3>Honest limits</h3>
@@ -208,22 +283,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                       Open expanded disclosure
                     </Link>
                   </details>
-                  <DisclosureContinuation
-                    disclosureRevision={professional.disclosureRevision}
-                    hireUnavailable={hireOffered && !quote}
-                    hireUnavailableReason={quoted.kind === 'unavailable' ? 'temporary' : 'not-for-sale'}
-                    notOpenYet={notOpenYet}
-                    packageCode={quote?.packageCode}
-                    priceInrPaise={quote?.grossAmountInrPaise}
-                    professionalType={professional.professionalType}
-                    professionalVersion={professional.version}
-                    registrationRequired={registrationRequired}
-                    activeTrial={trialTypes.has(professional.professionalType)}
-                    quoteVersion={quote?.quoteVersion}
-                    termsVersion={professional.termsVersion}
-                    trialAvailable={professional.availableIntents.has('TRIAL')}
-                    trialDurationDays={professional.trial.durationDays}
-                  />
+                  {nativeCards ? null : continuationControl}
                   <p className="offer-footnote">
                     Review what is included before you decide. Nothing starts until you confirm.
                   </p>

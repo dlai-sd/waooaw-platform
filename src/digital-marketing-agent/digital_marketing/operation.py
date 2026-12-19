@@ -4,20 +4,31 @@
 # Implements: work-contracts/WC-176-customer-journeys-registration-trial-hire-and-pages.md WC176-R009
 # Implements: work-contracts/WC-197-customer-portal-conversation-and-workbench-redesign.md WC197-R009
 # Implements: architecture/reference/agents/digital-marketing-agent.md §Skill 2 (content planning), §3.21 (theme cascade)
+# Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.3, §6.4 (WC220-R061, WC220-R062)
 # Constitutional basis: C-058, C-061, C-062, C-063, C-071, C-094
 
 from __future__ import annotations
 
 import calendar
+import copy
 import hashlib
 import re
 from datetime import date, timedelta
 from typing import Any
 from urllib.parse import urlparse
 
+from .connect_intent import asks_to_connect
 from .employment import _load_json
+from .goal_guard import JudgementInvalid
+from .goal_data import GoalDataInvalid
+from .goal_reader import GoalsInvalid, goals_requested, normalised_goal_state
+from .goal_turn import goal_flow
 from .owner_message import item, owner_message
+from .picture import clean_refs, findings_are_confirmed, observations_from_facts, picture_view, planner_context_fields, planner_question
+from .planner_learning import clean_lessons, fold_ledger_lessons
+from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
+from .understanding import UnderstandingInvalid, confirmed_requirement_refs, run_payload_turn, understanding_requested
 
 SENSITIVE_LAYERS = frozenset({"RELIGION", "POLITICS"})
 ALWAYS_SUGGESTED_LAYERS = ("FESTIVAL", "LOCAL", "SEASON")
@@ -331,37 +342,7 @@ def _packaged_induction_requirements(engagement_mode: Any) -> list[dict[str, Any
     ]
 
 
-def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
-    """One focused conversation turn: what is already found, labels to confirm, and exactly one new question."""
-    requirements = payload.get("requirements")
-    if requirements is None:
-        requirements = _packaged_induction_requirements(payload.get("engagementMode"))
-    findings = payload.get("findings", [])
-    platforms = payload.get("platforms", [])
-    trust = payload.get("trust", {})
-    if not isinstance(requirements, list) or not requirements:
-        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    answered_turns = payload.get("answeredTurns")
-    if answered_turns is not None and (
-        not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
-    ):
-        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
-    if answered_turns:
-        # WC197-R009: each earlier customer message answered one question, so the next open question is asked.
-        answered = 0
-        for item in sorted(
-            (
-                item
-                for item in requirements
-                if isinstance(item, dict) and item.get("mandatory") and item.get("state") != "CONFIRMED"
-            ),
-            key=lambda item: str(item.get("ref")),
-        ):
-            if answered == answered_turns:
-                break
-            item["state"] = "CONFIRMED"
-            answered += 1
-    first_turn = bool(payload.get("firstTurn", answered_turns is not None and answered_turns == 0))
+def _profile_labels(findings: Any) -> list[dict[str, Any]]:
     labels = []
     for finding in findings if isinstance(findings, list) else []:
         if not isinstance(finding, dict):
@@ -381,6 +362,191 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
                 "payload": {"requirementRef": ref, "group": str(finding.get("group", "Business"))},
             }
         )
+    return labels
+
+
+def _induction_summary_state(requirements: list[Any], unanswered: list[Any]) -> str:
+    open_items = [item for item in requirements if isinstance(item, dict) and item.get("state") != "CONFIRMED"]
+    mandatory_ok = not any(item.get("mandatory") for item in open_items)
+    unknown = [
+        item
+        for item in requirements
+        if isinstance(item, dict) and item.get("state") in {"MISSING", "STALE", "CONFLICTED", "UNKNOWN"}
+    ]
+    if mandatory_ok and not unanswered and not unknown:
+        return "READY"
+    return "PARTIAL" if mandatory_ok and not unanswered else "INCOMPLETE"
+
+
+def _with_ledger_lessons(payload: dict[str, Any]) -> dict[str, Any]:
+    """R049: the lessons the improvement ledger holds join the goal state's own, so the next draft is shaped by what the owner's edits taught.
+    Only on a goal turn that already carries a goal state or a tab; a ledger read never turns an induction turn into a goal turn."""
+    planner = payload.get("planner")
+    lessons = clean_lessons(planner.get("lessons")) if isinstance(planner, dict) and planner.get("enabled") is True else []
+    if not lessons:
+        return payload
+    state = normalised_goal_state(payload.get("goalState"))
+    state["learned"] = fold_ledger_lessons(state["learned"], lessons)
+    return {**payload, "goalState": state}
+
+
+def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any]) -> dict[str, Any]:
+    """WC220-R062: the customer's words are read into pieces; a requirement is confirmed by what the pieces say, never by counting turns.
+
+    WC220-R024, R026 to R030, R049: with a goal tab asked for (`tab` GOALS or OPERATIONS, or a stored `goalState`) the words belong to the
+    goal reader instead, and the GOALS, PROFILE, PLAN and PREVIEW outputs of that tab are returned additively after the PUZZLE."""
+    on_goal_tab = goals_requested(payload)
+    planner_on = isinstance(payload.get("planner"), dict) and payload["planner"].get("enabled") is True
+    if planner_on and not on_goal_tab and payload["planner"].get("observedFacts"):
+        # What the planner already read goes to the reader as observations, routed to a piece only where the domain pack says so.
+        read_pack = load_induction_pack(resolve_domain(payload)["domain"])
+        payload = {
+            **payload,
+            "observations": [*(payload.get("observations") or []), *observations_from_facts(read_pack, payload["planner"]["observedFacts"])],
+        }
+    puzzle_payload = (
+        {**{k: v for k, v in payload.items() if k not in ("readerResult", "readerFailure")}, "customerText": "", "pointedPieceId": None}
+        if on_goal_tab
+        else payload
+    )
+    try:
+        run = run_payload_turn(puzzle_payload)
+    except (PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID") from error
+    pack, outcome, declaration = run["pack"], run["outcome"], run["declaration"]
+    confirmed = confirmed_requirement_refs(pack, outcome["pieceStates"])
+    requirements = copy.deepcopy(requirements)
+    for requirement in requirements:
+        if isinstance(requirement, dict) and requirement.get("ref") in confirmed:
+            requirement["state"] = "CONFIRMED"
+    labels = _profile_labels(payload.get("findings", []))
+    question = outcome["nextQuestion"]
+    next_question: dict[str, Any] | None = None
+    if question:
+        piece = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == question["pieceId"]), None)
+        label = piece["label"]["en"] if piece else None
+        next_question = {
+            "requirementRef": piece["requirementRef"] if piece and piece.get("requirementRef") else None,
+            "pieceId": question["pieceId"],
+            "kind": "ASK_PIECE" if piece else "SAY_AGAIN",
+            "reasonKey": question["reasonKey"],
+            "skippable": question["skippable"],
+            "text": f"I would like to know: {label}." if label else "Please say it again, or point at the piece.",
+        }
+    # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
+    planner = payload.get("planner")
+    planner_view: dict[str, Any] | None = None
+    if not on_goal_tab and isinstance(planner, dict) and planner.get("enabled") is True:
+        declined = [ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64]
+        failed = [piece for piece in planner.get("observationFailed", []) if isinstance(piece, str)][:64]
+        planner_view = picture_view(
+            pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
+        )
+        next_question = planner_question(planner_view, question["pieceId"] if question else None, str(payload.get("language") or "en"))
+    # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
+    learning = list(outcome["learning"])
+    if not on_goal_tab:
+        learning.append(
+            {
+                "signal": "TURN_OUTCOME",
+                "turnId": outcome["turnId"],
+                "tab": "INDUCT",
+                "outcome": str(outcome["status"]),
+                "counts": {"accepted": len(outcome["accepted"]), "dropped": len(outcome["dropped"]), "refused": len(outcome["refused"])},
+            }
+        )
+    result: dict[str, Any] = {
+        "kind": "INDUCTION_TURN",
+        "opening": None,
+        "labels": labels,
+        "nextQuestion": next_question,
+        "summaryState": _induction_summary_state(requirements, []),
+        "outputs": [declaration],
+        "understanding": outcome["result"],
+        "pieceStates": outcome["pieceStates"],
+        "waitReason": outcome["waitReason"],
+        "confirmedRequirementRefs": sorted(confirmed),
+        "learning": learning,
+        "sideEffects": [],
+    }
+    if (offer := asks_to_connect(payload.get("customerText"))) is not None:
+        # Offered, never done: the web shows the connection card, and the owner chooses on Google's own screen.
+        result["offerConnection"] = offer
+    if planner_view is not None:
+        # The planner's context for its next wake: the domain it ran on (the resolved pack, never a default), what it can still observe, what it may
+        # ask and which conditions hold. A reference is offered only where the platform registered one for the piece.
+        flavours = pack["induction"].get("momentFlavours", {})
+        result["plannerContext"] = {
+            "domain": str(pack.get("domain", "")),
+            "domainFlavours": {k: v for k, v in flavours.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(flavours, dict) else {},
+            "pictureState": planner_view["state"],
+            "toObserve": list(planner_view["toObserve"]),
+            "findingsConfirmed": findings_are_confirmed(pack, outcome["pieceStates"]),
+            **planner_context_fields(planner_view, pack, clean_refs(planner.get("refs"))),
+        }
+    if on_goal_tab:
+        try:
+            flow = goal_flow(_with_ledger_lessons(payload), outcome["pieceStates"])
+        except (GoalDataInvalid, GoalsInvalid, JudgementInvalid, PuzzleDeclarationInvalid, UnderstandingInvalid) as error:
+            raise SkillInputDenied("DMA_GOAL_INPUT_INVALID") from error
+        result["outputs"] = [declaration, *flow["outputs"]]
+        result["goalState"] = flow["goalState"]
+        result["goalFlow"] = flow["goalFlow"]
+        result["calibration"] = flow["calibration"]
+        result["learning"] = learning + flow["learning"]
+        if flow["question"]:
+            result["nextQuestion"] = {
+                "requirementRef": None,
+                "pieceId": flow["question"].get("pieceId"),
+                "kind": flow["question"]["kind"],
+                "reasonKey": flow["question"]["key"],
+                "skippable": bool(flow["question"].get("skippable", False)),
+                "text": flow["question"]["text"],
+            }
+        elif flow["goalFlow"]["tab"] != "INDUCT":
+            result["nextQuestion"] = None
+    return result
+
+
+def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
+    """One focused conversation turn: what is already found, labels to confirm, and exactly one new question.
+
+    When the payload carries `pieceStates` and/or `pointedPieceId` (with the customer's words in `customerText`) the turn reads
+    the words into the induction puzzle (`understanding.run_payload_turn`) and returns `outputs` (a PUZZLE OutputDeclaration list)
+    and `understanding` (the UnderstandingResult). In a Trial a requirement is never confirmed by counting answered turns."""
+    requirements = payload.get("requirements")
+    if requirements is None:
+        requirements = _packaged_induction_requirements(payload.get("engagementMode"))
+    findings = payload.get("findings", [])
+    platforms = payload.get("platforms", [])
+    trust = payload.get("trust", {})
+    if not isinstance(requirements, list) or not requirements:
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
+    answered_turns = payload.get("answeredTurns")
+    if answered_turns is not None and (
+        not isinstance(answered_turns, int) or isinstance(answered_turns, bool) or answered_turns < 0
+    ):
+        raise SkillInputDenied("DMA_INDUCTION_INPUT_INVALID")
+    if understanding_requested(payload) or goals_requested(payload):
+        return _understood_induction_turn(payload, requirements)
+    if answered_turns and payload.get("engagementMode") != "TRIAL":
+        # WC197-R009, deprecated for a Trial (WC220-R062): each earlier customer message answered one question, so the next
+        # open question is asked. A Trial confirms only through `understanding`.
+        answered = 0
+        for item in sorted(
+            (
+                item
+                for item in requirements
+                if isinstance(item, dict) and item.get("mandatory") and item.get("state") != "CONFIRMED"
+            ),
+            key=lambda item: str(item.get("ref")),
+        ):
+            if answered == answered_turns:
+                break
+            item["state"] = "CONFIRMED"
+            answered += 1
+    first_turn = bool(payload.get("firstTurn", answered_turns is not None and answered_turns == 0))
+    labels = _profile_labels(findings)
     open_items = [item for item in requirements if isinstance(item, dict) and item.get("state") != "CONFIRMED"]
     mandatory_open = sorted((item for item in open_items if item.get("mandatory")), key=lambda item: str(item.get("ref")))
     unanswered = [item for item in platforms if isinstance(item, dict) and not item.get("answer")]

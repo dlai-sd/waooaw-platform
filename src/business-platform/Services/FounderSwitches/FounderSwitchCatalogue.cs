@@ -1,6 +1,8 @@
 // Implements: work-contracts/WC-219-inbox-channels-environments-and-skills.md (Founder runtime switches: the closed catalogue, package F)
 // Constitutional basis: C-023, C-059, C-063, FD-24
 
+using Waooaw.BusinessPlatform.Services.TrialEndHire;
+
 namespace Waooaw.BusinessPlatform.Services.FounderSwitches;
 
 public enum SwitchNeedKind
@@ -214,6 +216,88 @@ public static class FounderSwitchCatalogue
                 Skills,
                 ["bp", "pr", "air"],
                 ["SkillEngine:ConversationLayerEnabled"],
+                live: true
+            ),
+            Flag(
+                "ai_native_trial_ui",
+                "The AI Native trial: the puzzle conversation page and its output events",
+                Skills,
+                BpPr,
+                [AiNativeTrialSwitch.ConfigurationKey],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.Planner,
+                "The AI Native trial planner: it chooses each turn, asks only what it cannot see and stops within one turn of an Emergency Stop",
+                Skills,
+                BpPr,
+                [TrialPlannerSwitches.PlannerKey],
+                [After("ai_native_trial_ui", "The AI Native trial is on.")],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.Observation,
+                "The planner may read public pages behind the owner's notice (never on its own: the notice, the source rules and the hostile-page screen still apply)",
+                Safety,
+                Pr,
+                [TrialPlannerSwitches.ObservationKey],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.Spend,
+                "The planner may spend its trial grant by reservation (never above the cap and the released tranche)",
+                Safety,
+                ["pr", "billing"],
+                [TrialPlannerSwitches.SpendKey],
+                live: true
+            ),
+            Flag(
+                TrialPlannerSwitches.ModelPass,
+                "The trial planner may think with the model inside the trial's own allowance, through a one-turn pass that carries the paise already reserved as its ceiling (never on its own: the planner switch, the spend reservation and the pass checks still apply)",
+                Safety,
+                BpPr,
+                [TrialPlannerSwitches.ModelPassKey],
+                [After(TrialPlannerSwitches.Planner, "The trial planner is on.")],
+                live: true
+            ),
+            Flag(
+                TrialEndHireSwitches.EndHire,
+                "The end of a trial: days left, the story, the hire on the payment confirmation time, the goal confirmed after payment and the retention",
+                Skills,
+                ["bp", "billing"],
+                [TrialEndHireSwitches.EndHireKey],
+                live: true
+            ),
+            Flag(
+                TrialEndHireSwitches.DailyCeiling,
+                "A daily limit on new trial starts in India time, with a waiting line",
+                Safety,
+                ["bp", "billing"],
+                [TrialEndHireSwitches.DailyCeilingKey],
+                live: true
+            ),
+            Flag(
+                TrialEndHireSwitches.AdmissionPaused,
+                "Pause new trial starts (they wait in line; trials already started carry on)",
+                Safety,
+                Bp,
+                [TrialEndHireSwitches.AdmissionPausedKey],
+                live: true
+            ),
+            Flag(
+                TrialEndHireSwitches.Funnel,
+                "Record the bounded trial funnel events J0 to J8",
+                Safety,
+                Bp,
+                [TrialEndHireSwitches.FunnelKey],
+                live: true
+            ),
+            Flag(
+                TrialEndHireSwitches.Board,
+                "The Founder trial economics board",
+                Safety,
+                Bp,
+                [TrialEndHireSwitches.BoardKey],
                 live: true
             ),
             Flag(

@@ -128,6 +128,42 @@ describe('conversation server boundary', () => {
     );
   });
 
+  it('forwards the native tab and the pointed piece with a turn, and ignores a tab that is not one of the three', async () => {
+    sendConversationMessage.mockResolvedValue({ outcome: 'ACCEPTED' });
+    const { POST } = await import('./[relationshipId]/route');
+    const send = (extra: Record<string, unknown>) =>
+      POST(
+        new NextRequest(`http://localhost/api/conversations/${relationshipId}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'send',
+            idempotencyKey: crypto.randomUUID(),
+            clientMessageId: crypto.randomUUID(),
+            skillId: 'campaign_planning',
+            text: 'We confirm our 90 days.',
+            locale: 'en-IN',
+            ...extra,
+          }),
+        }),
+        params
+      );
+
+    await send({ activeTab: 'GOALS', pointTarget: { outputId: 'out_1', targetId: 'g_enquiries' } });
+    expect(sendConversationMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sendConversationMessageRequestV1: expect.objectContaining({
+          activeTab: 'GOALS',
+          pointedPieceId: 'g_enquiries',
+        }),
+      })
+    );
+
+    await send({ activeTab: 'SETTINGS' });
+    expect(sendConversationMessage.mock.lastCall?.[0].sendConversationMessageRequestV1.activeTab).toBeUndefined();
+    await send({});
+    expect(sendConversationMessage.mock.lastCall?.[0].sendConversationMessageRequestV1.activeTab).toBeUndefined();
+  });
+
   it('reads original execution identity without browser-local authority and disables caching', async () => {
     const messageId = crypto.randomUUID();
     getConversationMessageExecution.mockResolvedValue({

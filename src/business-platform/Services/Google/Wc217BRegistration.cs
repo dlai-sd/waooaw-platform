@@ -39,6 +39,7 @@ public static class Wc217BRegistration
         services.TryAddSingleton<IGoogleProfileConnection>(provider =>
             provider.GetRequiredService<GoogleConnectionService>()
         );
+        services.TryAddSingleton<IGoogleProviderConnections, GoogleProviderConnections>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IFamilyPreflight, GbpFamilyPreflight>()
         );

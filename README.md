@@ -18,7 +18,7 @@ Deviation rule:    Any change to iterations, order, scope or Work Contract numbe
 ## Platform Status
 
 ```
-Version:              v1.45.0 — state as of 2026-12-17: WC-220 delivered (PR #727 merged as 49816c1da4)
+Version:              v1.45.0 — state as of 2026-12-18: WC-220 delivered (PR #729 merged as fd78009b7a)
 Epoch:                1 — Foundation
 Constitutional Claims: 98 ratified (gaps at C-087/C-092/C-093) | ADRs: 72
 Customer Agents:      DMA v3.1 gate-pass (Founder-approved through v3.0) · Trading v1.8 / Agri v2.8 / Tutor v1.1 gate-pass records without current-version Founder approval · none customer-proven
@@ -43,7 +43,7 @@ generates production-grade code, reviews its own PR, merges, and advances to the
 
 ```
 Last sprint:     WC-220 — AI-Native Trial: Evaluate The Business, Propose The Plan, Hire On Value
-Sprint status:   DONE — 2026-12-17 · PR #727 merged as 49816c1da4
+Sprint status:   DONE — 2026-12-18 · PR #729 merged as fd78009b7a
 Next work:       constitution/PROJECT_STATE.md → Next Authorized Action · Production apply/activation prohibited
 Sprint registry: SPRINT-REGISTRY.md
 ```

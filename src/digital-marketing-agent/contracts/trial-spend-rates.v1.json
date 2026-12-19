@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Implements: architecture/reference/components/ai-native-trial-tools-spend-and-tranches-build-pack.md section 6.5 (WC220-R018, R039). The per-unit cost in paise of each costed step of the trial, as agent data loaded by the Professional Runtime. A rate counts only when it has a basis: PUBLIC_LIST_PRICE or MEASURED (each with a source and a date) or ASSUMED_PENDING_MEASUREMENT (a conservative upper bound, labelled, until the Founder's measurement replaces it). The TRIAL_SPEND_RATES setting overrides a component. A component that is absent or invalid is unrated, and an unrated step is refused. Constitutional basis: C-001, C-059, C-101.",
+  "currency": "INR_PAISE",
+  "assumptions": {
+    "inputTokensPerCall": 6000,
+    "outputTokensPerCall": 1500,
+    "inrPerUsd": 100,
+    "inrPerUsdNote": "ASSUMED upper bound; it is not a quoted exchange rate",
+    "referencePrice": {
+      "model": "gemini-4-carbon (Standard)",
+      "inputUsdPerMillionTokens": 4.0,
+      "outputUsdPerMillionTokens": 20.0,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "date": "2026-12-18",
+      "limit": "Only this row was read. Which provider model serves which tier is not verified, so every tier takes this price as its upper bound."
+    },
+    "workedValue": "(6000 x 4.0 + 1500 x 20.0) / 1,000,000 = 0.054 USD; x 100 INR = 5.40 INR = 540 paise per call"
+  },
+  "components": {
+    "model.local": {
+      "paisePerUnit": 540,
+      "unit": "one planner model call of at most 6000 input and 1500 output tokens",
+      "basis": "ASSUMED_PENDING_MEASUREMENT",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "date": "2026-12-18"
+    },
+    "model.mid": {
+      "paisePerUnit": 540,
+      "unit": "one planner model call of at most 6000 input and 1500 output tokens",
+      "basis": "ASSUMED_PENDING_MEASUREMENT",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "date": "2026-12-18"
+    },
+    "model.frontier": {
+      "paisePerUnit": 540,
+      "unit": "one planner model call of at most 6000 input and 1500 output tokens",
+      "basis": "ASSUMED_PENDING_MEASUREMENT",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "date": "2026-12-18"
+    },
+    "observe.read": {
+      "paisePerUnit": 100,
+      "unit": "one public-page read through the fetch worker",
+      "basis": "ASSUMED_PENDING_MEASUREMENT",
+      "source": null,
+      "date": "2026-12-18"
+    }
+  }
+}

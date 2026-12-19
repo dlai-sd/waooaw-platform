@@ -36,6 +36,7 @@ from procurement.router import router as procurement_router
 from reconciliation.router import router as reconciliation_router
 from reconciliation.scheduler import create_scheduler
 from trial.router import router as trial_router
+from trial.spend_routes import router as trial_spend_router
 from promotions.router import router as promotions_router
 from payment.router import router as payment_router
 from wallet.router import router as wallet_router
@@ -262,6 +263,8 @@ def create_app() -> FastAPI:
 
     # Mount trial engine router (WC-031 sub-component 6)
     app.include_router(trial_router)
+    # WC-220 R018: the trial spend cap routes, private mTLS path, 404 until TRIAL_SPEND_CAP_ENABLED is on
+    app.include_router(trial_spend_router)
     # Mount promotions engine router (WC-031 sub-component 7)
     app.include_router(promotions_router)
     # Mount payment router — onboarding order + Razorpay webhook (WC-042)

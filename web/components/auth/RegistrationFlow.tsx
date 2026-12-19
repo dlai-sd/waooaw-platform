@@ -15,6 +15,9 @@ import { identitySessionChangeKey } from '@/components/auth/SignOutCommand';
 import type { IdentityRegistration, IdentityVerificationChallenge } from '@/lib/api/generated';
 import type { IdentityMessages } from '@/lib/identity-messages';
 import type { SupportedLocale } from '@/lib/preferences';
+import { noticeLanguage, publicNoticeText } from '@/lib/public-notice';
+import { forgetOurWebsite, readOurWebsite, rememberOurWebsite } from '@/lib/registration-site';
+import { registrationWhy } from '@/lib/registration-why-copy';
 
 type Draft = {
   displayName: string;
@@ -57,6 +60,8 @@ export function RegistrationFlow({
     businessDomain: '',
   });
   const [pending, setPending] = useState(true);
+  // Our website, optional: kept in this browser session for the notice step and never sent with the registration.
+  const [website, setWebsite] = useState('');
   const [error, setError] = useState<ErrorKind>('');
   const [changingNumber, setChangingNumber] = useState(false);
   const numberInput = useRef<HTMLInputElement>(null);
@@ -166,12 +171,14 @@ export function RegistrationFlow({
       activeRequest.current?.abort();
       activeRequest.current = undefined;
       sessionStorage.removeItem(draftKey);
+      forgetOurWebsite();
       setChallenge(undefined);
       setRegistration(undefined);
       router.replace('/');
       router.refresh();
     }
     const saved = sessionStorage.getItem(draftKey);
+    setWebsite(readOurWebsite());
     if (saved) {
       try {
         setDraft(JSON.parse(saved) as Draft);
@@ -196,6 +203,11 @@ export function RegistrationFlow({
     sessionStorage.setItem(draftKey, JSON.stringify(next));
   }
 
+  function updateWebsite(value: string) {
+    setWebsite(value);
+    rememberOurWebsite(value);
+  }
+
   function registrationCommand(action: string, fields: Record<string, string> = {}) {
     if (!registration) return Promise.resolve(undefined);
     return command({
@@ -210,6 +222,7 @@ export function RegistrationFlow({
     activeRequest.current = undefined;
     keys.current.clear();
     sessionStorage.removeItem(draftKey);
+    forgetOurWebsite();
     setChallenge(undefined);
     setRegistration(undefined);
     journey?.dismiss();
@@ -466,6 +479,8 @@ export function RegistrationFlow({
     );
 
   const action = registration.nextAction;
+  const why = registrationWhy(locale);
+  const siteText = publicNoticeText(noticeLanguage(locale));
   return (
     <>
       <AuthBrand subtitle={messages.description} title={messages.title} />
@@ -498,6 +513,7 @@ export function RegistrationFlow({
             <label>
               {messages.displayName}
               <input
+                aria-describedby="registration-why-name"
                 autoComplete="name"
                 autoFocus
                 maxLength={120}
@@ -506,9 +522,13 @@ export function RegistrationFlow({
                 value={draft.displayName}
               />
             </label>
+            <small className="nt-field-why" id="registration-why-name">
+              {why.displayName}
+            </small>
             <label>
               {messages.businessName}
               <input
+                aria-describedby="registration-why-business"
                 autoComplete="organization"
                 maxLength={160}
                 onChange={(event) => updateDraft('businessName', event.target.value)}
@@ -516,15 +536,40 @@ export function RegistrationFlow({
                 value={draft.businessName}
               />
             </label>
+            <small className="nt-field-why" id="registration-why-business">
+              {why.businessName}
+            </small>
             <label>
               {messages.businessDomain}
               <input
+                aria-describedby="registration-why-domain"
                 maxLength={100}
                 onChange={(event) => updateDraft('businessDomain', event.target.value)}
                 required
                 value={draft.businessDomain}
               />
             </label>
+            <small className="nt-field-why" id="registration-why-domain">
+              {why.businessDomain}
+            </small>
+            <label>
+              <span>
+                {siteText.websiteLabel} <span className="nt-field-optional">{siteText.optional}</span>
+              </span>
+              <input
+                aria-describedby="registration-why-website"
+                autoComplete="url"
+                inputMode="url"
+                maxLength={300}
+                onChange={(event) => updateWebsite(event.target.value)}
+                type="text"
+                value={website}
+              />
+            </label>
+            <small className="nt-field-why" id="registration-why-website">
+              {why.website}
+            </small>
+            <small className="nt-field-why">{why.foot}</small>
             <button className="primary-command" disabled={pending} type="submit">
               {messages.saveProfile} <ArrowRight aria-hidden="true" size={18} />
             </button>

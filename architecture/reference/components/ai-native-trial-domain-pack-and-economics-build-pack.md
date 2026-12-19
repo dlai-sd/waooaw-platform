@@ -135,6 +135,26 @@ Health-adjacent: **counsel reviews the claims before this pack is used (FR-7).**
 }
 ```
 
+### 6.4a The general pack, pack layers, domain resolution and the benchmark section (Amendment A2, wave 6C; WC220-R066, R047, R010)
+
+**Nothing in shared code is dental-shaped.** Dental is the first pack, as data. A customer's trade is resolved in this order, and an unknown or unmapped domain never silently becomes another trade:
+
+1. the payload's `domain` (normalised: lower case, spaces and hyphens to underscores);
+2. the business profile's domain when the payload carries one (`profile.businessDomain`, `businessProfile.domain` or `relationship.domain`);
+3. `general_local_business`, the neutral default.
+
+A domain counts only when both its induction and goals files exist; otherwise the next step applies. The PUZZLE declaration states the pack in `data.pack = {packId, isGeneral, text}`; `text` is one plain line (the pack's `generalLook`) only when the general pack is used, so the web can say it once (R010). The goal flow returns `goalFlow.packId` and `goalFlow.packSource` (`PAYLOAD`, `PROFILE` or `GENERAL_FALLBACK`).
+
+**Files.** Each domain has `<domain>.induction.v1.json`, `<domain>.goals.v1.json` and `<domain>.benchmarks.v1.json`. `general_local_business` is the neutral base (categories: our business, our customers, competitors, where we are online, our brand and claims, money and visits, sources and measuring; neutral labels and example). A launch-domain skeleton (`beauty_artist`, `restaurant`) or any new trade may carry `"extends": "general_local_business"` and only its own words: objects merge key by key, pieces and categories merge by id, other lists are replaced, and the base is never changed. Adding a trade is three data files and no code (tested with a fixture trade). Skeletons are marked `skeleton.status = UNREVIEWED`, `approval = NOT_APPROVED`, and hold every domain value as `UNKNOWN`.
+
+**Benchmark layers.** `general_local_business.benchmarks.v1.json` is the general layer (`layer: general`): sources that apply to any local business (Google Business Profile behaviour, the India small-business adoption survey, the Google Trends method, every cross-trade unknown). `<domain>.benchmarks.v1.json` is the domain layer (`layer: domain`, `extends: general_local_business`) with only that trade's researched values. The calculator reads the domain value where the domain layer has one and the general layer wherever it has none; a domain item marked `UNKNOWN` never hides a known general value. A research value for one trade lives only in that trade's layer.
+
+**The value envelope (every stated value, R066).** `itemId`, `status` (`KNOWN` or `UNKNOWN`) and, for `KNOWN`: `value` (a number or `{low, high}`), `unit`, `source`, `url` (https), `retrievedOn`, `licence` (free to read; redistribution rights not verified; attribution where the source requires it), `class` (`observed`, `owner_confirmed`, `benchmark` or `assumed`), `classLabel` (a benchmark is `contextual` unless a national source exists) and `useAs` (`prior`, `range`, `context` or `method`). A contextual benchmark is never a `prior`: it is a wide range or background. An `UNKNOWN` item has `value: null`, `useAs: unknown`, `retrievedOn` and `unknownReason`. One validator checks every layer (`goal_benchmarks.validate_layer`). A `band` joins two sourced range endpoints into one wide range the funnel may read through an input's `benchmarkBand`; it enters the calculator as class `BENCHMARK` with source, date and licence and never needs consent.
+
+**Seasonality.** `seasonality` is `UNKNOWN` until a Founder-run Google Trends export fills it. It carries the method (exact term, India, Web Search, 2021-01-01 to 2025-12-31, monthly CSV, average each calendar month across years, divide by the largest monthly average times 100; sampled normalised interest, not volumes), the Google attribution and terms links, and `how_to_fill` (the steps and where the factors go: `goals.seasonCalendar.months[].factor`). Until then the calculator draws a flat season and the plan says "No seasonal view yet, so the months are drawn flat". A season calendar with a factor and no `KNOWN` seasonality source is refused.
+
+**The customer line (R066).** Wherever a benchmark-class figure appears (a goal, the plan, the profile) the output carries `benchmarkNote = {key, text, figures[]}`; `text` is the one short sentence of the general layer's `customerLine` ("This is a starting point from similar businesses, and our own results may differ, so we will check it together."), in the shared-team voice, under 25 words, passing the vocabulary linter. Hindi and Marathi lines exist and are `UNREVIEWED`; English is shown until a speaker reviews them. Figures are built only from the owner's own number through a sourced band, shown as counts (never a percentage or a likelihood number), and pass the over-claim gate. Where a funnel prior is `UNKNOWN` the output gives the stage-based direction the pack states (`directionWhenUnknown`) and the range stays "not enough information" for that goal.
+
 ### 6.5 Skeleton: beauty artist (domain key `beauty_artist`)
 
 An L3 layer exists; its sections are reused by reference.

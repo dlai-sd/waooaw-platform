@@ -18,12 +18,19 @@ GOOGLE_RETENTION_DAYS = 30
 # `google.business_profile`, `meta.page_insights`, `search_console`, `analytics`, `search.local_results`, directories and
 # `meta.ad_library` are deliberately absent.
 SELECTABLE_SOURCES = frozenset(
-    {"youtube.public", "instagram.connected_media", "google.place_public", "site.audit", "google.place_search"}
+    {
+        "youtube.public",
+        "instagram.connected_media",
+        "google.place_public",
+        "site.audit",
+        "google.place_search",
+        "google.connected",
+    }
 )
 # Selectable only once a terms check is recorded on the row (GC-R018).
 TERMS_CHECK_REQUIRED = frozenset({"google.place_search"})
 # Sources whose results are Google-derived: kept 30 days, never returned to another relationship.
-GOOGLE_DERIVED_SOURCES = frozenset({"google.place_public", "google.place_search"})
+GOOGLE_DERIVED_SOURCES = frozenset({"google.place_public", "google.place_search", "google.connected"})
 # The Thread Catalog unit of each source (WC-212 catalogue SQL). `google.place_search` has no unit yet, so it stays off until the Founder adds one.
 SOURCE_UNITS = {
     "youtube.public": "observation.read.youtube_public",
@@ -31,6 +38,7 @@ SOURCE_UNITS = {
     "google.place_public": "observation.read.google_place",
     "site.audit": "observation.read.site_audit",
     "google.place_search": "observation.read.google_place_search",
+    "google.connected": "observation.read.google_connected",
 }
 PLACE_SEARCH_LABEL = "place search order, not the local pack"
 

@@ -1,0 +1,19 @@
+{
+  "schema": "waooaw.domain-pack-induction/v1",
+  "extends": "general_local_business",
+  "domain": "chartered_accountant",
+  "packVersion": "0.0.1-fixture",
+  "description": "TEST FIXTURE ONLY (WC220-R047). A third domain defined as data, to prove the platform runs a new trade with no code change. Not a shipped pack.",
+  "approval": {"status": "NOT_APPROVED", "approvedBy": null, "approvedAt": null, "counselReview": "NOT_REVIEWED"},
+  "skeleton": {"status": "UNREVIEWED", "note": "Test fixture."},
+  "induction": {
+    "cover": {
+      "example": {"en": "Rao and Co, Shivajinagar, Pune. A chartered accountant firm, 12 years old, a team of six. Our customers are mostly small shops and salaried families. We are on Instagram (@rao.and.co) and Facebook. Website: raoandco.in."}
+    },
+    "pieces": [
+      {"pieceId": "rival", "label": {"en": "A firm we admire"}},
+      {"pieceId": "fee", "label": {"en": "A yearly filing costs"}}
+    ],
+    "neverClaim": ["guarantee", "guaranteed", "assured refund", "100%"]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "waooaw.domain-pack-induction/v1",
+  "domain": "general_local_business",
+  "packVersion": "0.1.0-draft",
+  "description": "Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md sections 6.3 and 6.4 and ai-native-trial-domain-pack-and-economics-build-pack.md section 6.4a (WC220-R061, R062, R047, R010). Constitutional basis: C-001, C-059, C-101. The general local-business induction pack: the default for any domain that has no pack of its own. It uses only neutral words (business, customers) and the same structure as every other pack, so the platform runs the same way for any trade. A domain pack extends or replaces it with that trade's own words; this file names no trade.",
+  "approval": {
+    "status": "NOT_APPROVED",
+    "approvedBy": null,
+    "approvedAt": null,
+    "counselReview": "NOT_REQUIRED_FOR_GENERAL_WORDS"
+  },
+  "source": {
+    "ref": "dental_clinic.induction.v1.json with every trade word replaced by a neutral one (the structure is unchanged)",
+    "date": "2026-12-18",
+    "retrievedAt": "2026-12-18"
+  },
+  "translations": {
+    "hi": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1). Recognition words in routing are matching aids, not owner-facing copy."},
+    "mr": {"status": "UNREVIEWED", "note": "Owner-facing text falls back to English until a speaker writes and reviews it (OI-9.1). Recognition words in routing are matching aids, not owner-facing copy."}
+  },
+  "induction": {
+    "title": {"key": "output.puzzle.title", "en": "Our business, piece by piece"},
+    "generalLook": {"key": "puzzle.general_look", "en": "We are using our general business look for now."},
+    "cover": {
+      "intro": {"en": "To begin, please share a short note about our business, in our own words. Voice is fine too, in Marathi, Hindi or English. Here is an example from a similar business, so we can see how much helps:"},
+      "example": {"en": "Sunrise Home Care, Baner, Pune. A local service business, 6 years old, a team of five. Our customers are mostly families and working adults within 5 km, who speak Marathi and English. We are on Instagram (@sunrise.baner) and Facebook, and have a small YouTube channel. Our Google page has about 80 reviews. Website: sunrisecare.in. Bookings come on WhatsApp 98XXXXXXXX. The business we admire most is Green Leaf Services in Kothrud."},
+      "why": {"en": "It helps to mention our name, location, who our customers are, where we are online (Instagram, Facebook, YouTube, LinkedIn), our Google page, website, WhatsApp number and a business we admire. Share what we have and skip the rest. I will look for the rest on public pages."},
+      "howItWorks": {"en": "This is how it works. Everything I learn about our business is a piece, and together the pieces make our picture."},
+      "useExample": {"en": "Use the example as a starting point"},
+      "begin": {"en": "Click the box to begin"}
+    },
+    "texts": {
+      "fallback.cover": {"en": "Our puzzle box is closed. Please write a short note about our business and I will start."},
+      "fallback.open": {"en": "{inPlace} of {total} pieces are in place. Ask me what is missing."},
+      "fallback.done": {"en": "All {inPlace} of {total} pieces are in place. Our induction is approved."}
+    },
+    "sourceLines": {
+      "STATED": {"en": "Our note"},
+      "INFERRED": {"en": "My guess, please correct me"},
+      "OBSERVED": {"en": "A public page, seen today"},
+      "MATCHED": {"en": "Matches what is public"},
+      "CONFLICT": {"en": "Does not match what is public"},
+      "CONNECTED": {"en": "Our Google page, connected"}
+    },
+    "categories": [
+      {"categoryId": "BUSINESS", "labelKey": "puzzle.cat.business", "label": {"en": "Our business"}, "optional": false, "hueIndex": 1},
+      {"categoryId": "CUSTOMERS", "labelKey": "puzzle.cat.customers", "label": {"en": "Our customers"}, "optional": false, "hueIndex": 2},
+      {"categoryId": "COMPETITORS", "labelKey": "puzzle.cat.competitors", "label": {"en": "Competitors"}, "optional": false, "hueIndex": 3},
+      {"categoryId": "ONLINE", "labelKey": "puzzle.cat.online", "label": {"en": "Where we are online"}, "optional": false, "hueIndex": 4},
+      {"categoryId": "BRAND", "labelKey": "puzzle.cat.brand", "label": {"en": "Our brand and claims"}, "optional": false, "hueIndex": 5},
+      {"categoryId": "MONEY", "labelKey": "puzzle.cat.money", "label": {"en": "Money and visits"}, "optional": true, "hueIndex": 6},
+      {"categoryId": "SOURCES", "labelKey": "puzzle.cat.sources", "label": {"en": "Sources and measuring"}, "optional": true, "hueIndex": 7}
+    ],
+    "pieces": [
+      {"pieceId": "name", "categoryId": "BUSINESS", "label": {"en": "Name"}, "needed": true, "optional": false, "weight": 2, "layout": {"col": 0, "row": 0, "w": 2, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-004"},
+      {"pieceId": "kind", "categoryId": "BUSINESS", "label": {"en": "Kind of business"}, "needed": true, "optional": false, "weight": 1, "layout": {"col": 2, "row": 0, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-005"},
+      {"pieceId": "where", "categoryId": "BUSINESS", "label": {"en": "Where we are"}, "needed": true, "optional": false, "weight": 1, "layout": {"col": 0, "row": 1, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": "place", "claimCheck": false, "requirementRef": "DMA-IND-006"},
+      {"pieceId": "serv", "categoryId": "BUSINESS", "label": {"en": "What we offer"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 1, "row": 1, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": true, "requirementRef": null},
+      {"pieceId": "who", "categoryId": "CUSTOMERS", "label": {"en": "Who they are"}, "needed": true, "optional": false, "weight": 4, "layout": {"col": 2, "row": 1, "w": 2, "h": 2}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-007"},
+      {"pieceId": "why", "categoryId": "CUSTOMERS", "label": {"en": "Why they come"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 3, "row": 0, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": null},
+      {"pieceId": "lang", "categoryId": "CUSTOMERS", "label": {"en": "Language they use"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 4, "row": 1, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-016"},
+      {"pieceId": "rival", "categoryId": "COMPETITORS", "label": {"en": "A business we admire"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 4, "row": 0, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-013"},
+      {"pieceId": "near", "categoryId": "COMPETITORS", "label": {"en": "Others customers also look at"}, "needed": false, "optional": false, "weight": 2, "layout": {"col": 5, "row": 0, "w": 1, "h": 2}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": null},
+      {"pieceId": "ig", "categoryId": "ONLINE", "label": {"en": "Instagram"}, "needed": true, "optional": false, "weight": 1, "layout": {"col": 0, "row": 2, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": "handle", "claimCheck": false, "requirementRef": "DMA-IND-010"},
+      {"pieceId": "fb", "categoryId": "ONLINE", "label": {"en": "Facebook"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 1, "row": 2, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010"},
+      {"pieceId": "yt", "categoryId": "ONLINE", "label": {"en": "YouTube"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 0, "row": 3, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010"},
+      {"pieceId": "google", "categoryId": "ONLINE", "label": {"en": "Google page"}, "needed": false, "optional": false, "weight": 2, "layout": {"col": 0, "row": 4, "w": 2, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-010", "connectsVia": "google"},
+      {"pieceId": "site", "categoryId": "ONLINE", "label": {"en": "Website"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 1, "row": 3, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": "url", "claimCheck": false, "requirementRef": "DMA-IND-009"},
+      {"pieceId": "wa", "categoryId": "ONLINE", "label": {"en": "WhatsApp number"}, "needed": false, "optional": true, "weight": 2, "layout": {"col": 2, "row": 3, "w": 1, "h": 2}, "ownerOnly": false, "publiclyCheckable": true, "shape": "phone", "claimCheck": false, "requirementRef": null},
+      {"pieceId": "voice", "categoryId": "BRAND", "label": {"en": "How we sound"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 3, "row": 3, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": true, "requirementRef": "DMA-IND-014"},
+      {"pieceId": "praise", "categoryId": "BRAND", "label": {"en": "What customers praise"}, "needed": false, "optional": false, "weight": 2, "layout": {"col": 4, "row": 3, "w": 1, "h": 2}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": true, "requirementRef": null},
+      {"pieceId": "claims", "categoryId": "BRAND", "label": {"en": "What we never claim"}, "needed": false, "optional": false, "weight": 1, "layout": {"col": 3, "row": 4, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-014"},
+      {"pieceId": "fee", "categoryId": "MONEY", "label": {"en": "A first order or visit costs"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 4, "row": 2, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": "money", "claimCheck": false, "requirementRef": null},
+      {"pieceId": "rep", "categoryId": "MONEY", "label": {"en": "How often customers return"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 5, "row": 2, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": null},
+      {"pieceId": "conn", "categoryId": "SOURCES", "label": {"en": "Read-only connections"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 5, "row": 3, "w": 1, "h": 1}, "ownerOnly": true, "publiclyCheckable": false, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-012"},
+      {"pieceId": "trk", "categoryId": "SOURCES", "label": {"en": "Where results are tracked"}, "needed": false, "optional": true, "weight": 1, "layout": {"col": 5, "row": 4, "w": 1, "h": 1}, "ownerOnly": false, "publiclyCheckable": true, "shape": null, "claimCheck": false, "requirementRef": "DMA-IND-017"}
+    ],
+    "links": [
+      {"from": "name", "to": "google", "reason": {"en": "The name must match our Google page"}},
+      {"from": "where", "to": "near", "reason": {"en": "Where we are decides which businesses we compete with"}},
+      {"from": "who", "to": "lang", "reason": {"en": "Who our customers are shapes the language we use"}},
+      {"from": "who", "to": "why", "reason": {"en": "Who our customers are shapes why they come"}},
+      {"from": "serv", "to": "why", "reason": {"en": "What we offer is part of why they come"}},
+      {"from": "praise", "to": "google", "reason": {"en": "What customers praise lives in our Google reviews"}},
+      {"from": "rival", "to": "near", "reason": {"en": "A business we admire is usually one customers also look at"}},
+      {"from": "ig", "to": "voice", "reason": {"en": "Our posts show how we sound"}},
+      {"from": "claims", "to": "voice", "reason": {"en": "What we never claim limits how we sound"}},
+      {"from": "site", "to": "trk", "reason": {"en": "Our website decides what can be tracked"}},
+      {"from": "fee", "to": "rep", "reason": {"en": "What a customer pays and how often they return together show what a customer is worth to us"}},
+      {"from": "wa", "to": "conn", "reason": {"en": "Our WhatsApp number and connections decide what I can read"}}
+    ],
+    "routing": [
+      {"pieceId": "fee", "keywords": ["₹", "\\brs\\.?(?!\\w)", "rupee", "charge", "\\bfees?\\b", "\\bcost", "\\bprice", "रुपये", "रुपए", "फीस", "शुल्क", "खर्च", "चार्ज", "लेते", "घेतो", "घेतात", "किंमत"]},
+      {"pieceId": "ig", "keywords": ["insta", "@\\w{3,}", "इंस्टाग्राम", "इन्स्टाग्राम"]},
+      {"pieceId": "fb", "keywords": ["facebook", "\\bfb\\b", "फेसबुक"]},
+      {"pieceId": "yt", "keywords": ["youtube", "\\bchannel\\b", "यूट्यूब", "युट्यूब"]},
+      {"pieceId": "site", "keywords": ["website", "\\bsite\\b", "www\\.", "\\.(?:in|com)\\b", "वेबसाइट", "वेबसाईट"]},
+      {"pieceId": "wa", "keywords": ["whatsapp", "\\b\\d{10}\\b", "व्हाट्सऐप", "व्हॉट्सॲप", "व्हॉट्सअॅप", "व्हाट्सएप"]},
+      {"pieceId": "google", "keywords": ["google", "reviews?", "rating", "गूगल", "रिव्यू", "रेटिंग"]},
+      {"pieceId": "rep", "keywords": ["\\breturn", "repeat", "come back", "follow.?up", "दोबारा", "फिर से आते", "पुन्हा", "परत येतात"]},
+      {"pieceId": "rival", "keywords": ["compet", "rival", "admire", "प्रतिस्पर्धी", "स्पर्धक"]},
+      {"pieceId": "serv", "keywords": ["\\boffer", "service", "सेवा"]},
+      {"pieceId": "who", "keywords": ["customers", "famil", "\\bage\\b", "marathi", "hindi", "english", "ग्राहक", "परिवार", "कुटुंब"]},
+      {"pieceId": "where", "keywords": ["located", "address", "\\barea\\b", "पत्ता"]}
+    ],
+    "extraction": [
+      {"pieceId": "name", "status": "STATED", "pattern": "(?:our business|business name|name of our business)\\s*(?:is|:)\\s*(?P<value>[^.।!?\\n,]{3,60})"},
+      {"pieceId": "name", "status": "INFERRED", "pattern": "\\A\\s*(?-i:(?P<value>[A-Z][A-Za-z&'.-]*(?:\\s[A-Z][A-Za-z&'.-]*){1,4}))\\s*,"},
+      {"pieceId": "where", "status": "INFERRED", "pattern": "\\A\\s*[^,.\\n]{3,60},\\s*(?-i:(?P<value>[A-Z][A-Za-z ]{2,30},\\s*[A-Z][A-Za-z ]{2,30}))\\s*[.,]"},
+      {"pieceId": "where", "status": "STATED", "pattern": "(?:located|based|situated)\\s+(?:in|at|near)\\s+(?P<value>[^.।!?\\n]{2,60}?)(?=[.।!?\\n]|$|\\s+(?:and|with|since)\\b)"},
+      {"pieceId": "where", "status": "STATED", "pattern": "\\b(?:business|shop|office|centre|center)\\s+(?:is\\s+)?(?:in|at)\\s+(?P<value>[^.।!?\\n]{2,60}?)(?=[.।!?\\n]|$|\\s+(?:and|with|since)\\b)"},
+      {"pieceId": "where", "status": "STATED", "pattern": "\\blocation\\s*:\\s*(?P<value>[^.।!?\\n]{2,60})"},
+      {"pieceId": "where", "status": "STATED", "pattern": "(?:दुकान|ऑफिस|कार्यालय|सेंटर)\\s+(?P<value>[\\u0900-\\u097F ,]{2,50}?)\\s+(?:में|मे)\\s+(?:है|हैं)"},
+      {"pieceId": "where", "status": "STATED", "pattern": "(?:दुकान|ऑफिस|कार्यालय|सेंटर)\\s+(?P<value>[\\u0900-\\u097F ,]{2,50}?)\\s+(?:येथे|मध्ये)(?:\\s+आहे)?"},
+      {"pieceId": "fb", "status": "STATED", "pattern": "(?P<value>facebook|फेसबुक)"},
+      {"pieceId": "yt", "status": "STATED", "pattern": "(?P<value>youtube|यूट्यूब|युट्यूब)"}
+    ],
+    "neverClaim": ["guarantee", "guaranteed", "100%", "best in town", "number one", "#1", "गारंटी", "100% सफल", "गॅरंटी"]
+  }
+}

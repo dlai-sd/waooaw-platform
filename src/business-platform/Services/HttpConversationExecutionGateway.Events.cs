@@ -205,6 +205,7 @@ internal sealed class RuntimeEventStreamReader(
         "response.delta",
         "response.system",
         "card.proposed",
+        "output.declared",
         "evidence.pending",
         "evidence.recorded",
         "execution.completed",
@@ -370,6 +371,7 @@ internal sealed class RuntimeEventStreamReader(
                 && data.TryGetProperty("data", out var cardData)
                 && cardData.ValueKind == JsonValueKind.Object,
             "evidence.pending" => StringIs("state", "PENDING"),
+            "output.declared" => OutputDeclarationShape.IsValid(data),
             "evidence.recorded" => StringIs("state", "RECORDED")
                 && data.TryGetProperty("evidenceRecordId", out var evidence)
                 && evidence.ValueKind == JsonValueKind.String

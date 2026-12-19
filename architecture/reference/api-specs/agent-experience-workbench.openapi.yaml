@@ -824,7 +824,7 @@ components:
       name: X-Experience-Capabilities
       in: header
       required: false
-      schema: { type: string, minLength: 1, maxLength: 512, pattern: "^channel=(WEB|WHATSAPP|MOBILE|API|SIMULATION)(;modality=(text|voice)(,(text|voice))*)?(;blocks=[A-Z]+:[0-9]+(,[A-Z]+:[0-9]+)*)?$" }
+      schema: { type: string, minLength: 1, maxLength: 512, pattern: "^channel=(WEB|WHATSAPP|MOBILE|API|SIMULATION)(;modality=(text|voice)(,(text|voice))*)?(;blocks=[A-Z]+:[0-9]+(,[A-Z]+:[0-9]+)*)?(;outputs=[A-Z_]+:[0-9]+(,[A-Z_]+:[0-9]+)*)?$" }
       description: |
         Channel class, modality and the highest block version the client renders, for example
         `channel=WHATSAPP;modality=text,voice;blocks=TEXT:1,CHOICES:1,LINK:1`. Absent means the v1

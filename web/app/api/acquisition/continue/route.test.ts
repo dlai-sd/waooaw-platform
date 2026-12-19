@@ -154,3 +154,80 @@ describe('acquisition continuation identity boundary', () => {
     expect(body.title).not.toMatch(/Acquisition continuation/);
   });
 });
+
+describe('the public-observation notice at the start of a trial (WC220-R008)', () => {
+  const notice = {
+    noticeVersion: 'PN-2026-12-18',
+    textDigest: `sha256:${'a'.repeat(64)}`,
+    language: 'hi',
+    scope: ['OWNER_PUBLIC_PAGES', 'NEARBY_BUSINESS_PUBLIC_PAGES'],
+    websiteUrl: 'https://example.org/',
+  };
+  const withNotice = (publicNotice: unknown) =>
+    new NextRequest('http://localhost/api/acquisition/continue', {
+      method: 'POST',
+      body: JSON.stringify({
+        professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+        professionalVersion: '1.0.0',
+        intent: 'trial',
+        disclosureRevision: '1.0.0',
+        termsVersion: '2026-07-18',
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+        contractAcceptance: 'ACCEPT_EMPLOYMENT_CONTRACT',
+        publicNotice,
+      }),
+    });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(accessTokenFromRequest).mockResolvedValue('access-token');
+    jest
+      .mocked(persistAcquisitionIntent)
+      .mockResolvedValue(new Response('{}', { status: 201, headers: { 'Content-Type': 'application/json' } }));
+    jest.mocked(getIdentitySession).mockResolvedValue({ kind: 'ready', session: {} as never });
+    jest
+      .mocked(createMyAgentsSelection)
+      .mockResolvedValue({ handle: 'a'.repeat(64), expiresAt: '2026-09-28T12:05:00.000Z' });
+    continueAcquisition.mockResolvedValue({ relationshipId: '22222222-2222-4222-8222-222222222222', resumePath: '/r' });
+  });
+
+  it('sends the notice to the Business Platform inside the continuation request, exactly as agreed', async () => {
+    const { POST } = await import('./route');
+
+    expect((await POST(withNotice(notice))).status).toBe(200);
+
+    const [, init] = continueAcquisition.mock.calls[0];
+    expect(typeof init).toBe('function');
+    const sent = await init({
+      init: { body: { professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE', intent: 'TRIAL' } },
+    });
+    expect(sent.body).toEqual({
+      professionalType: 'DIGITAL_MARKETING_LOCAL_SERVICE',
+      intent: 'TRIAL',
+      publicNotice: notice,
+    });
+    expect(sent.cache).toBe('no-store');
+  });
+
+  it('starts the trial with no notice at all when the owner chose “Not yet”', async () => {
+    const { POST } = await import('./route');
+
+    expect((await POST(withNotice(undefined))).status).toBe(200);
+    expect((await POST(withNotice(null))).status).toBe(200);
+
+    for (const [, init] of continueAcquisition.mock.calls) expect(init).toEqual({ cache: 'no-store' });
+  });
+
+  it.each([
+    ['a digest that is not sha256', { ...notice, textDigest: 'sha256:abc' }],
+    ['a scope it does not know', { ...notice, scope: ['EVERYTHING'] }],
+    ['a website the platform would not register', { ...notice, websiteUrl: 'http://example.org' }],
+    ['something that is not a notice', 'yes'],
+  ])('refuses %s and starts nothing', async (_name, publicNotice) => {
+    const { POST } = await import('./route');
+
+    expect((await POST(withNotice(publicNotice))).status).toBe(400);
+    expect(continueAcquisition).not.toHaveBeenCalled();
+    expect(persistAcquisitionIntent).not.toHaveBeenCalled();
+  });
+});

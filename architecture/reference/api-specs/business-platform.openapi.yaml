@@ -8999,6 +8999,8 @@ components:
         locale: { $ref: "#/components/schemas/ConversationLanguageTag" }
         expectedCursor: { type: string, minLength: 16, maxLength: 2048 }
         workItem: { $ref: "#/components/schemas/ConversationWorkItemReferenceV1" }
+        pointedPieceId: { type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9_.-]+$", description: "WC-220. The piece of the puzzle the customer pointed at; sent only while the Founder switch ai_native_trial_ui is on" }
+        activeTab: { type: string, enum: [INDUCT, GOALS, OPERATIONS], description: "WC-220 story 4. The workspace tab the customer was on when sending the message (Get to know our business, Set our goals, Run and improve); sent only while the Founder switch ai_native_trial_ui is on. The goal tabs make the agent read the words as goals and return the GOALS, PLAN, PROFILE and PREVIEW outputs" }
 
     ConversationWorkItemReferenceV1:
       type: object

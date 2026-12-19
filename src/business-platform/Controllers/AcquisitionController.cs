@@ -12,7 +12,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waooaw.BusinessPlatform.Infrastructure;
 using Waooaw.BusinessPlatform.Services;
+using Waooaw.BusinessPlatform.Services.FounderSwitches;
 using Waooaw.BusinessPlatform.Services.PlatformApprovals;
+using Waooaw.BusinessPlatform.Services.TrialEndHire;
+using Waooaw.BusinessPlatform.Services.TrialPlanner;
 
 namespace Waooaw.BusinessPlatform.Controllers;
 
@@ -26,7 +29,9 @@ public sealed record ContinueAcquisitionRequest(
     string? CouponCode = null,
     string? PackageCode = null,
     string? QuoteVersion = null,
-    bool ValidateQuoteBeforeCharge = false
+    bool ValidateQuoteBeforeCharge = false,
+    Guid? FromTrialId = null,
+    TrialPublicNotice? PublicNotice = null
 );
 
 public sealed record HireQuoteRequest(
@@ -76,7 +81,11 @@ public sealed partial class AcquisitionController(
     RelationshipTrialService? trials = null,
     HireQuoteService? quotes = null,
     PlatformProfessionalApprovalService? approvals = null,
-    EmploymentWorkspaceBootstrapper? workspaces = null
+    EmploymentWorkspaceBootstrapper? workspaces = null,
+    TrialHireLinkService? trialHire = null,
+    TrialAdmissionGate? admissionGate = null,
+    IConfiguration? trialSettings = null,
+    TrialPlannerFactWriter? plannerFacts = null
 ) : ControllerBase
 {
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
@@ -412,6 +421,20 @@ public sealed partial class AcquisitionController(
         }
         if (claimScope is not null)
             await claimScope.CommitAsync(cancellationToken);
+        // WC220-R033, R051: a hire that comes from a trial is checked before anything is created or charged for it.
+        FromTrialCheck? fromTrial = null;
+        if (intent == "HIRE" && request.FromTrialId is { } fromTrialId && FromTrialOn())
+        {
+            fromTrial = await trialHire!.ValidateAsync(
+                tenantId,
+                fromTrialId,
+                activeDisclosure.ProfessionalType,
+                activeDisclosure.ProjectionVersion,
+                cancellationToken
+            );
+            if (!fromTrial.Ok)
+                return FromTrialProblem(fromTrial.Code!);
+        }
         // The Founder's approval of this exact version is the gate; the workspace's own admission follows from it.
         var admissionId = approvals is not null
             ? await approvals.EnsureWorkspaceAdmissionAsync(
@@ -445,6 +468,7 @@ public sealed partial class AcquisitionController(
                 acquisitionIntent.ContractAcceptedAt
             );
             AdmitRelationshipResult result;
+            DateTimeOffset? trialExpiresAt = null;
             if (intent == "TRIAL")
             {
                 if (trials is null)
@@ -477,25 +501,52 @@ public sealed partial class AcquisitionController(
                     await db.SaveChangesAsync(cancellationToken);
                     return ExperienceNotDeclaredProblem();
                 }
+                // WC220-R048: the daily ceiling and the pause gate new starts only. A start that must wait is queued in order with an
+                // honest message; nothing is created or spent, and the intent is kept for as long as the start may wait.
+                if (admissionGate is not null)
+                {
+                    var admission = await admissionGate.DecideAsync(
+                        tenantId,
+                        acquisitionIntent.AcquisitionIntentId,
+                        activeDisclosure.ProfessionalType,
+                        cancellationToken
+                    );
+                    if (!admission.Admit)
+                    {
+                        if (
+                            admission.Queued is { } waiting
+                            && acquisitionIntent.ExpiresAt < waiting.ExpiresAt
+                        )
+                        {
+                            acquisitionIntent.ExpiresAt = waiting.ExpiresAt;
+                            acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
+                            await db.SaveChangesAsync(cancellationToken);
+                        }
+                        return StatusCode(
+                            StatusCodes.Status202Accepted,
+                            new { queuedAdmission = admission.Queued }
+                        );
+                    }
+                }
                 acquisitionIntent.Status = "COMPLETING";
                 acquisitionIntent.UpdatedAt = DateTimeOffset.UtcNow;
                 await db.SaveChangesAsync(cancellationToken);
-                result = (
-                    await trials.CompleteAcquisitionAsync(
-                        tenantId,
-                        participantId,
-                        acquisitionIntent.AcquisitionIntentId,
-                        activeDisclosure.ProfessionalType,
-                        activeDisclosure.ProjectionVersion,
-                        admissionId.Value,
-                        acquisitionIntent.PlannedRelationshipId.Value,
-                        acquisitionIntent.PlannedAgentInstanceId.Value,
-                        lifecycleCorrelationId,
-                        acquisitionEvidence,
-                        cancellationToken,
-                        TrialIdentityHash.FromClaims(User)
-                    )
-                ).Admission;
+                var completion = await trials.CompleteAcquisitionAsync(
+                    tenantId,
+                    participantId,
+                    acquisitionIntent.AcquisitionIntentId,
+                    activeDisclosure.ProfessionalType,
+                    activeDisclosure.ProjectionVersion,
+                    admissionId.Value,
+                    acquisitionIntent.PlannedRelationshipId.Value,
+                    acquisitionIntent.PlannedAgentInstanceId.Value,
+                    lifecycleCorrelationId,
+                    acquisitionEvidence,
+                    cancellationToken,
+                    TrialIdentityHash.FromClaims(User)
+                );
+                result = completion.Admission;
+                trialExpiresAt = completion.Trial.ExpiresAt;
             }
             else
                 result = await relationships.AdmitFromAcquisitionAsync(
@@ -509,6 +560,54 @@ public sealed partial class AcquisitionController(
                     acquisitionEvidence,
                     cancellationToken
                 );
+            if (intent == "HIRE" && fromTrial is { Ok: true } && trialHire is not null)
+            {
+                // The hire stands even if the carry-over fails halfway: every item is carried once, so it is retried safely.
+                try
+                {
+                    await trialHire.LinkAndCarryOverAsync(
+                        tenantId,
+                        result.Relationship.RelationshipId,
+                        fromTrial,
+                        cancellationToken
+                    );
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogWarning(
+                        exception,
+                        "Carrying the trial picture into hire {RelationshipId} failed and is retried.",
+                        result.Relationship.RelationshipId
+                    );
+                }
+            }
+            if (
+                trialExpiresAt is not null
+                && plannerFacts is not null
+                && TrialPlannerSwitches.PlannerOn(trialSettings)
+            )
+            {
+                // The planner reads these facts; a failed write never undoes the trial the customer already has, and a missing fact makes the planner wait.
+                try
+                {
+                    await plannerFacts.RecordTrialStartAsync(
+                        tenantId,
+                        result.Relationship.RelationshipId,
+                        trialExpiresAt.Value,
+                        request.PublicNotice,
+                        DateTimeOffset.UtcNow,
+                        cancellationToken
+                    );
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    logger.LogWarning(
+                        exception,
+                        "Recording the planner facts for trial {RelationshipId} failed.",
+                        result.Relationship.RelationshipId
+                    );
+                }
+            }
             var participantRole =
                 intent == "HIRE"
                     ? RelationshipParticipantRole.Employer
@@ -822,8 +921,9 @@ public sealed partial class AcquisitionController(
         throw new IdentityActionDeniedException("IDENTITY_ACTION_DENIED");
     }
 
-    private static string MaterialHash(ContinueAcquisitionRequest request, string intent) =>
-        Hash(
+    private static string MaterialHash(ContinueAcquisitionRequest request, string intent)
+    {
+        var hash = Hash(
             JsonSerializer.Serialize(
                 new
                 {
@@ -840,6 +940,37 @@ public sealed partial class AcquisitionController(
                 }
             )
         );
+        // The trial a hire comes from is part of what the owner asked for; the hash of a request without one is unchanged.
+        return request.FromTrialId is { } fromTrialId
+            ? Hash($"{hash}\u001ffromTrial\u001f{fromTrialId:D}")
+            : hash;
+    }
+
+    private bool FromTrialOn() =>
+        trialHire is not null
+        && TrialEndHireSwitches.On(trialSettings, TrialEndHireSwitches.EndHireKey);
+
+    // Plain wording only; the same 409 family as a stale offer, with a stable code the card can read.
+    private ObjectResult FromTrialProblem(string code)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status409Conflict,
+            Type = "https://waooaw.com/problems/from-trial-refused",
+            Title = code switch
+            {
+                FromTrialCodes.HiringNotOpen => "Hiring is not open yet.",
+                FromTrialCodes.AlreadyConverted => "This trial has already become a hire.",
+                FromTrialCodes.RetentionEnded =>
+                    "Our trial ended a while ago and what we prepared is no longer kept.",
+                FromTrialCodes.Unreadable => "We could not check your trial just now.",
+                _ => "We could not link this hire to that trial.",
+            },
+            Detail = "Nothing was started or charged.",
+        };
+        problem.Extensions["code"] = code;
+        return StatusCode(StatusCodes.Status409Conflict, problem);
+    }
 
     private static string Hash(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();

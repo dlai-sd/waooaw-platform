@@ -162,6 +162,9 @@ def test_all_foundation_roots_publish_the_same_workload_contract() -> None:
             environment_outputs.add("acceptance_key_vault_name")
             environment_outputs.add("acceptance_key_vault_id")
             environment_outputs.add("acceptance_key_vault_uri")
+        if environment == "demo":
+            # WC220-R067: the fetch environment's address, null until the Founder switches dma_fetch_worker_enabled on.
+            environment_outputs.update({"fetch_environment_id", "fetch_environment_default_domain"})
         assert set(re.findall(r'^output "([^"]+)"', foundation, re.MULTILINE)) == environment_outputs
 
 
@@ -1119,7 +1122,7 @@ def test_deployment_workflow_pins_accepted_terraform_version() -> None:
     for evidence in ("wc124-activation-readiness.json", "wc124-connection-budget-post-activation.json"):
         assert workflow.count(evidence) == 2, evidence  # produced once, uploaded once
     assert (
-        workflow.count("if: inputs.apply") == 49
+        workflow.count("if: inputs.apply") == 50
     )  # WC-177 adds the database update and the vendor reuse decision; includes WC-134 dispatch rollout fencing, Demo WhatsApp activation and its Azure login refresh (#600), the WC-143 chain record fetch, decision and fact capture, the ADR-046 workload credential issuance gate, and the WC-168 Demo quiesce for a reused database chain
     assert (
         workflow.count("always() && inputs.apply") == 7
