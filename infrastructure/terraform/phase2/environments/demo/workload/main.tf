@@ -100,14 +100,14 @@ module "workload" {
   image_pull_identity_id                   = var.image_pull_identity_id
   ce_min_replicas                          = 1
   # Business Platform reaches PR on its private mutual-TLS port 5443, which does not wake a scaled-to-zero replica.
-  pr_min_replicas                          = 1
-  bp_min_replicas                          = 1
-  web_min_replicas                         = 1
-  whatsapp_guest_limits                    = { messages_per_guest_per_24_hours = 100, new_sessions_per_day = 100 }
-  max_replicas                             = 1
-  workload_enabled                         = module.lease.workload_enabled
-  web_diagnostic_detail                    = "stack"
-  demo_data_generation_id                  = var.manifest_digest
+  pr_min_replicas         = 1
+  bp_min_replicas         = 1
+  web_min_replicas        = 1
+  whatsapp_guest_limits   = { messages_per_guest_per_24_hours = 100, new_sessions_per_day = 100 }
+  max_replicas            = 1
+  workload_enabled        = module.lease.workload_enabled
+  web_diagnostic_detail   = "stack"
+  demo_data_generation_id = var.manifest_digest
 
   # Demo runs server-side sessions (enforced): with them off the 15-minute Keycloak token cannot be renewed and a customer is signed out.
   # The readiness route compares each digest with its expected twin and fails closed on any difference, so each pair is written

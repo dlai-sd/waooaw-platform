@@ -66,7 +66,7 @@
   },
   {
    "path": "infrastructure/terraform/phase2/environments/demo/workload/main.tf",
-   "sha": "ffb91b9565281586",
+   "sha": "0e8d59ee43172187",
    "lines": 162,
    "symbols": [
     "module lease",
@@ -550,8 +550,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/feature-settings.tf",
-   "sha": "bb5827bea852996c",
-   "lines": 420,
+   "sha": "7f2aa2d466a1c5ca",
+   "lines": 421,
    "symbols": [
     "variable feature_settings",
     "variable platform_access"
@@ -590,8 +590,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/main.tf",
-   "sha": "08fb26468c481286",
-   "lines": 3225,
+   "sha": "8b6e11a16e5cda6f",
+   "lines": 3222,
    "symbols": [
     "resource azurerm_user_assigned_identity member",
     "resource azurerm_user_assigned_identity auth_redis",
@@ -687,8 +687,8 @@
   },
   {
    "path": "infrastructure/terraform/phase2/modules/workload/variables.tf",
-   "sha": "f821704a8cd25df4",
-   "lines": 473,
+   "sha": "ae3a978dd9e246b8",
+   "lines": 477,
    "symbols": [
     "variable environment",
     "variable auth_preview_origin",

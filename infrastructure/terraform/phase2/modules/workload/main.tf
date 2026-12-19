@@ -768,9 +768,6 @@ locals {
     web-session-protocol-digest = "SESSION_PROTOCOL_DIGEST_KEYS"
     web-session-token-envelope  = "SESSION_TOKEN_ENVELOPE_KEYS"
   }
-  web_session_secret_environment = merge(local.oidc_transaction_secret_environment, {
-    web-session-handle-digest = "SESSION_HANDLE_DIGEST_KEYS"
-  })
   active_web_session_secret_environment = merge(
     local.oidc_transaction_secret_environment,
     var.web_session_mode == "disabled" ? {} : {

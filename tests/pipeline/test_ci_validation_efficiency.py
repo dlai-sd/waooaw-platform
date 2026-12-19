@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import yaml
@@ -152,6 +153,31 @@ def test_static_preflight_blocks_runner_supply_and_compiles_docker_graphs() -> N
     assert "src/constitutional-engine/Dockerfile" in source
     assert "src/digital-marketing-agent/Dockerfile" in source
     assert "--push" not in source
+
+
+def test_terraform_is_compiled_linted_and_unit_tested_before_any_other_gate_runs() -> None:
+    # A syntax error in a .tf file once reached a Demo deployment because nothing on the pull request compiled Terraform (WC-220 follow-up).
+    source = STATIC_PREFLIGHT_PATH.read_text(encoding="utf-8")
+    runner = (ROOT / "scripts/run_terraform_gates.sh").read_text(encoding="utf-8")
+    inner = (ROOT / "scripts/terraform_gates.sh").read_text(encoding="utf-8")
+    phase2 = ROOT / "infrastructure/terraform/phase2"
+
+    # It runs inside the preflight, which the plan, the runner supply and the QA campaign all wait for.
+    assert "infrastructure/terraform/*" in source and "scripts/run_terraform_gates.sh" in source
+    assert "no Terraform inputs changed" in source
+    # Both tools run in images pinned by digest, as the repository's own non-root, read-only mount.
+    for image in ("TERRAFORM_IMAGE", "TFLINT_IMAGE"):
+        assert re.search(rf'{image}="[^"]+@sha256:[0-9a-f]{{64}}"', runner), image
+    assert '-v "$PWD":/repo:ro' in runner and '--user "$(id -u):$(id -g)"' in runner
+    # Format, all six deployment roots, and the native tests each run, and every one is reported even if an earlier one failed.
+    assert "fmt -check -recursive" in inner and "init -backend=false" in inner and "validate -no-color" in inner
+    assert "for environment in demo uat prod" in inner and "for root in foundation workload" in inner
+    assert 'find "$phase2/modules" -type d -name tests' in inner
+    # The native tests and the lint configuration exist, and the tests cover the rules that production relies on.
+    tests = (phase2 / "modules/workload/tests/feature_settings.tftest.hcl").read_text(encoding="utf-8")
+    assert 'mock_provider "azurerm"' in tests and "expect_failures = [var.feature_settings]" in tests
+    assert "production_refuses_simulated_payments" in tests and "every_trial_switch_is_off" in tests
+    assert 'preset  = "recommended"' in (phase2 / ".tflint.hcl").read_text(encoding="utf-8")
 
 
 def test_validation_plan_selects_runners_before_supply() -> None:
