@@ -258,6 +258,8 @@ variable "workload_enabled" {
   default     = true
 }
 
+# The Demo root passes it in and the module only validates it (Demo must name its data generation).
+# tflint-ignore: terraform_unused_declarations
 variable "demo_data_generation_id" {
   type        = string
   description = "Immutable identifier for the disposable Demo data generation."
@@ -269,6 +271,8 @@ variable "demo_data_generation_id" {
   }
 }
 
+# The Demo root passes it in and the module only validates it (Demo must name its fixture).
+# tflint-ignore: terraform_unused_declarations
 variable "demo_fixture_digest" {
   type        = string
   description = "SHA-256 digest of the complete synthetic Demo fixture inputs."

@@ -103,6 +103,7 @@ variable "feature_settings" {
     trial_observation_enabled = optional(bool, false)
     # WC-220 (R067, amendment A4): the trial-only model pass that lets planner thinking reach the model inside the 200 rupees. Off by default.
     trial_model_pass_enabled = optional(bool, false)
+  })
   default = {}
 
   validation {

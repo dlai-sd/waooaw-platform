@@ -6,7 +6,7 @@ ACTIONLINT_IMAGE="rhysd/actionlint:1.7.7"
 
 cd "$REPOSITORY_ROOT"
 
-echo "[1/3] Linting GitHub Actions workflows"
+echo "[1/4] Linting GitHub Actions workflows"
 base_sha=${BASE_SHA:-origin/main}
 head_sha=${HEAD_SHA:-HEAD}
 mapfile -t changed_files < <(
@@ -30,7 +30,7 @@ else
   echo "  no workflow files changed"
 fi
 
-echo "[2/3] Rendering Docker Compose configuration"
+echo "[2/4] Rendering Docker Compose configuration"
 compose_changed=false
 for path in "${changed_files[@]}"; do
   if [[ "$path" == docker-compose*.yml || "$path" == docker-compose*.yaml || "$path" == .env.example ]]; then
@@ -44,7 +44,7 @@ else
   echo "  no Compose graph inputs changed"
 fi
 
-echo "[3/3] Checking Dockerfiles without executing build layers"
+echo "[3/4] Checking Dockerfiles without executing build layers"
 check_all_dockerfiles=false
 if [[ -n ${changed_lookup[".dockerignore"]+present} || -n ${changed_lookup["scripts/run_static_validation_preflight.sh"]+present} ]]; then
   check_all_dockerfiles=true
@@ -73,6 +73,20 @@ src	src/digital-marketing-agent/Dockerfile
 TARGETS
 if ((checked_dockerfiles == 0)); then
   echo "  no Dockerfile graph inputs changed"
+fi
+
+echo "[4/4] Compiling, formatting, linting and unit-testing Terraform"
+terraform_changed=false
+for path in "${changed_files[@]}"; do
+  if [[ "$path" == infrastructure/terraform/* || "$path" == scripts/terraform_gates.sh || "$path" == scripts/run_terraform_gates.sh ]]; then
+    terraform_changed=true
+    break
+  fi
+done
+if [[ "$terraform_changed" == true ]]; then
+  scripts/run_terraform_gates.sh
+else
+  echo "  no Terraform inputs changed"
 fi
 
 echo "Static validation preflight passed; no image was exported."

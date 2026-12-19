@@ -103,7 +103,7 @@
   },
   "terraform": {
    "files": 38,
-   "digest": "d9577f997f0e314b",
+   "digest": "3cc4f9bcd120eb26",
    "run": "docker run --rm -v $PWD/infrastructure/terraform/phase2:/w -w /w hashicorp/terraform:1.9.8 fmt -check -recursive modules",
    "code": [
     "infrastructure/terraform/phase2"

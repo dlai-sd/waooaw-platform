@@ -127,7 +127,7 @@ def test_demo_terraform_uses_managed_postgres_and_no_ephemeral_vendor_storage() 
     assert 'name  = "Identity__Hmac__ActiveVersion"' in module
     assert 'name        = "ChannelContinuity__EnvelopeHmacKey"' in module
     assert 'name        = "Conversation__CursorHmacKey"' in module
-    assert "demo_data_generation_id                  = var.manifest_digest" in demo
+    assert re.search(r"demo_data_generation_id\s+= var\.manifest_digest", demo)
     assert 'filesha256("../../../../../environment-readiness/demo.rendered.json")' in demo
 
 
