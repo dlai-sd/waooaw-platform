@@ -7,6 +7,7 @@
 | `schemaVersion` | [CustomerPortalSchemaVersion](CustomerPortalSchemaVersion.md)                        |
 | `producedAt`    | Date                                                                                 |
 | `nextCursor`    | string                                                                               |
+| `nativeTrialCard` | boolean                                                                            |
 | `items`         | [Array&lt;ProfessionalMarketplaceListingV1&gt;](ProfessionalMarketplaceListingV1.md) |
 
 ## Example
@@ -19,6 +20,7 @@ const example = {
   schemaVersion: null,
   producedAt: null,
   nextCursor: null,
+  nativeTrialCard: null,
   items: null,
 } satisfies ProfessionalMarketplacePageV1;
 

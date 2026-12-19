@@ -1,7 +1,7 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.2, §6.4 (WC220-R060, WC220-R061)
 // Constitutional basis: C-001, C-059, C-101
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   currentPointTarget,
   publishConversationActivity,
@@ -188,6 +188,36 @@ describe('the puzzle from a declaration (T9-13)', () => {
     expect(screen.getByRole('group', { name: /Our business puzzle/ })).toBeInTheDocument();
   });
 
+  it('keeps the wide board where there is room and reflows the same pieces into fewer columns on a narrow screen', () => {
+    const width = jest.spyOn(Element.prototype, 'clientWidth', 'get');
+    const original = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+      constructor(private readonly callback: () => void) {}
+      observe() {
+        this.callback();
+      }
+      disconnect() {}
+    };
+    try {
+      width.mockReturnValue(800);
+      const wide = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+      const wideBox = wide.container.querySelector('svg.nt-svg')?.getAttribute('viewBox');
+      expect(wide.container.querySelector('svg.nt-svg.reflow')).toBeNull();
+      wide.unmount();
+
+      width.mockReturnValue(326);
+      const narrow = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+      expect(narrow.container.querySelector('svg.nt-svg.reflow')?.getAttribute('viewBox')).toBe('0 0 360 304');
+      expect(wideBox).not.toBe('0 0 360 304');
+      for (const label of ['Kind of matter', 'Court', 'Client', 'Other side']) {
+        expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument();
+      }
+    } finally {
+      width.mockRestore();
+      (globalThis as { ResizeObserver?: unknown }).ResizeObserver = original;
+    }
+  });
+
   it('draws the plain fallback, never a broken board, for a declaration the schema would refuse', () => {
     const broken: OutputDeclaration = {
       ...puzzle(),
@@ -200,9 +230,35 @@ describe('the puzzle from a declaration (T9-13)', () => {
     expect(screen.getByText('Our matter is a tenancy dispute.')).toBeInTheDocument();
   });
 
-  it('says so when the puzzle has not been declared yet', () => {
-    render(<NativeWorkspace initial={answer([])} locale="en" relationshipId="r-1" />);
-    expect(screen.getByText(/The puzzle is not here yet/)).toBeInTheDocument();
+  it('invites the first note when the puzzle has not been declared yet, and the button lands in the text box', async () => {
+    const shell = document.createElement('div');
+    shell.id = 'persistent-conversation';
+    shell.innerHTML = '<div class="conversation-composer"><textarea aria-label="Message"></textarea></div>';
+    document.body.appendChild(shell);
+    const opened = jest.fn();
+    window.addEventListener('waooaw:open-conversation', opened);
+    try {
+      render(<NativeWorkspace initial={answer([])} locale="en" relationshipId="r-1" />);
+      expect(screen.getByRole('heading', { name: 'Let us start with our business' })).toBeInTheDocument();
+      expect(screen.getByText(/I will draw our puzzle once we have started/)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Tell me about our business' }));
+      expect(opened).toHaveBeenCalled();
+      await waitFor(() => expect(shell.querySelector('textarea')).toHaveFocus());
+    } finally {
+      window.removeEventListener('waooaw:open-conversation', opened);
+      shell.remove();
+    }
+  });
+
+  it('keeps the board clean while it is worked, and shows the understood line only once approved', () => {
+    const worked = render(<NativeWorkspace initial={answer([puzzle()])} locale="en" relationshipId="r-1" />);
+    expect(worked.container.querySelector('.nt-mark')).toBeNull();
+    worked.unmount();
+    const done = render(
+      <NativeWorkspace initial={answer([puzzle({ phase: 'DONE' })])} locale="en" relationshipId="r-1" />
+    );
+    expect(done.container.querySelector('.nt-mark.done.front')).not.toBeNull();
   });
 
   it('shows the box cover before the first note, and asks the conversation to open from the keyboard', () => {

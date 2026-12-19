@@ -3,7 +3,7 @@
 // Implements: architecture/reference/components/ai-native-trial-induction-puzzle-and-conversation-build-pack.md §6.4 (WC220-R061)
 // Constitutional basis: C-001, C-059, C-101
 
-import { type CSSProperties, type KeyboardEvent, type ReactElement, useMemo } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeCopy } from '@/lib/native-conversation/copy';
 import { DEFAULT_COLUMNS, packCells } from '@/lib/puzzle/cells';
 import type { PuzzleCategory, PuzzleData, PuzzlePiece } from '@/lib/puzzle/declaration';
@@ -40,6 +40,11 @@ const BLUR = [
 function Filters() {
   return (
     <defs>
+      <linearGradient id="ntp-sheen" x1="0" x2="0.7" y1="0" y2="1">
+        <stop className="nt-sheen-hi" offset="0" />
+        <stop className="nt-sheen-mid" offset="0.45" />
+        <stop className="nt-sheen-lo" offset="1" />
+      </linearGradient>
       {BLUR.map((level) => (
         <filter
           colorInterpolationFilters="sRGB"
@@ -125,6 +130,12 @@ function stateText(kind: PieceKind, copy: NativeCopy): string {
   }
 }
 
+// A phone shows the same pieces in fewer columns instead of the whole wide board shrunk to unreadable text (R061).
+function columnsFor(width: number): number {
+  if (width <= 0 || width >= 700) return DEFAULT_COLUMNS;
+  return width >= 520 ? 4 : 2;
+}
+
 export function PuzzleSvg({
   data,
   pieces,
@@ -139,15 +150,30 @@ export function PuzzleSvg({
   connectedIds,
   onPoint,
 }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [columns, setColumns] = useState(DEFAULT_COLUMNS);
+  useEffect(() => {
+    const element = svgRef.current;
+    if (!interactive || !element || typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(() => setColumns(columnsFor(element.clientWidth)));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, [interactive]);
+  const reflowed = columns !== DEFAULT_COLUMNS;
   const geometry = useMemo(
     () =>
       buildGeometry(
         packCells(
-          pieces.map((piece) => ({ pieceId: piece.pieceId, categoryId: piece.categoryId, layout: piece.layout }))
+          pieces.map((piece) => ({
+            pieceId: piece.pieceId,
+            categoryId: piece.categoryId,
+            layout: reflowed ? null : piece.layout,
+          })),
+          columns
         ),
-        DEFAULT_COLUMNS
+        columns
       ),
-    [pieces]
+    [pieces, columns, reflowed]
   );
   const byId = useMemo(() => new Map(pieces.map((piece) => [piece.pieceId, piece])), [pieces]);
   const categories = new Map<string, PuzzleCategory>(
@@ -156,9 +182,9 @@ export function PuzzleSvg({
   const shapeOf = new Map(geometry.shapes.map((shape) => [shape.pieceId, shape]));
   const kindOf = (piece: PuzzlePiece) => pieceKind(piece.state, data.phase);
   const done = data.phase === 'DONE';
-  const [markA, markB] = done
-    ? [data.watermark?.done || copy.watermarkDone1, copy.watermarkDone2]
-    : [data.watermark?.working || copy.watermarkWorking1, copy.watermarkWorking2];
+  // The "understood" line is the approval's reward. While the board is being worked it stays clean: a faint line of text
+  // showing through the gaps between the pieces read as a rendering fault.
+  const [markA, markB] = [data.watermark?.done || copy.watermarkDone1, copy.watermarkDone2];
 
   const base: ReactElement[] = [];
   const raised: ReactElement[] = [];
@@ -228,7 +254,12 @@ export function PuzzleSvg({
           d={shape.path}
           style={{ transform: `rotate(${angle}deg) scale(${scale})` } as CSSProperties}
         />
-        <foreignObject height={shape.height - 44} width={shape.width - 44} x={shape.x + 22} y={shape.y + 22}>
+        <path
+          className="nt-pcs"
+          d={shape.path}
+          style={{ transform: `rotate(${angle}deg) scale(${scale})` } as CSSProperties}
+        />
+        <foreignObject height={shape.height - 44} width={shape.width - 32} x={shape.x + 16} y={shape.y + 24}>
           <div className={`nt-pf a${shape.area}`}>
             <span className="nt-pfl">
               {piece.label}
@@ -312,7 +343,7 @@ export function PuzzleSvg({
     const right = b ? byId.get(b) : undefined;
     return Boolean(left && right && kindOf(left) === 'ok' && kindOf(right) === 'ok');
   };
-  const mark = (position: 'back' | 'front') => (
+  const mark = (position: 'front') => (
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a decorative glyph holder or SVG group that is not focusable
     <g aria-hidden="true" className={`nt-mark ${position}${done ? ' done' : ''}`}>
       <text x={geometry.viewWidth / 2} y={geometry.viewHeight / 2 - 8}>
@@ -328,12 +359,12 @@ export function PuzzleSvg({
     <svg
       aria-label={interactive ? copy.puzzleLabel : undefined}
       aria-hidden={interactive ? undefined : true}
-      className="nt-svg"
+      className={reflowed ? 'nt-svg reflow' : 'nt-svg'}
+      ref={svgRef}
       role={interactive ? 'group' : undefined}
       viewBox={`0 0 ${geometry.viewWidth} ${geometry.viewHeight}`}
     >
       <Filters />
-      {mark('back')}
       {base}
       {geometry.seams.map((seam) => (
         <path
@@ -342,7 +373,7 @@ export function PuzzleSvg({
           key={seam.d}
         />
       ))}
-      {mark('front')}
+      {done ? mark('front') : null}
       {roads.map((road) => {
         const from = shapeOf.get(road.from);
         const to = shapeOf.get(road.to);

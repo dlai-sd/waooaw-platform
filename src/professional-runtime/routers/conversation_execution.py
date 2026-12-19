@@ -636,6 +636,14 @@ async def _dispatch_trial_induction(
             ):
                 if getattr(induction, name) is not None:
                     new_call[name] = getattr(induction, name)
+            # D16: the business name and kind of business the customer typed at registration, so the agent does not ask for them again.
+            registered = {
+                key: value
+                for key, value in (("name", induction.business_name), ("type", induction.business_type))
+                if value is not None
+            }
+            if registered:
+                new_call["registered_business"] = registered
     hook = planner_hook if ai_native_trial_ui else None
     if hook is not None:
         relationship_id = str(body.operational_mandate.relationship_id)
@@ -683,7 +691,7 @@ async def _dispatch_trial_induction(
             answered_turns=answered_turns,
             **new_call,
         )
-        text = render_reply(turn, include_notice=answered_turns == 0, note=note)
+        text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns)
         if hook is not None:
             # R011: the agent speaks first, about something it already observed. A turn the agent starts is not counted against the chat allowance.
             try:

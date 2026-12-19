@@ -69,6 +69,8 @@ run "every_trial_switch_is_off_and_payments_use_the_provider_by_default" {
       local.feature_settings_runtime["business-platform"]["TrialModelPass__Enabled"] == "false",
       local.feature_settings_runtime["professional-runtime"]["TRIAL_PLANNER_ENABLED"] == "false",
       local.feature_settings_runtime["professional-runtime"]["TRIAL_MODEL_PASS_ENABLED"] == "false",
+      local.feature_settings_runtime["business-platform"]["AiNativeTrial__UiEnabled"] == "false",
+      local.feature_settings_runtime["professional-runtime"]["AI_NATIVE_TRIAL_UI"] == "false",
     ])
     error_message = "Every WC-220 trial switch must be off unless a setting turns it on."
   }
@@ -95,6 +97,39 @@ run "a_trial_switch_turns_on_alone_when_stated" {
       local.feature_settings_runtime["professional-runtime"]["TRIAL_PLANNER_ENABLED"] == "true"
     )
     error_message = "Stating one trial switch must turn on that switch and no other."
+  }
+}
+
+run "the_ai_native_trial_ui_setting_reaches_both_services_alone" {
+  command = plan
+
+  variables {
+    feature_settings = {
+      ai_native_trial_ui = true
+    }
+  }
+
+  assert {
+    condition = (
+      local.feature_settings_runtime["professional-runtime"]["AI_NATIVE_TRIAL_UI"] == "true" &&
+      local.feature_settings_runtime["business-platform"]["AiNativeTrial__UiEnabled"] == "true" &&
+      local.feature_settings_runtime["professional-runtime"]["TRIAL_PLANNER_ENABLED"] == "false"
+    )
+    error_message = "The AI Native trial setting must reach Professional Runtime and Business Platform and turn on no other trial switch."
+  }
+}
+
+run "the_professional_runtime_reaches_business_platform_on_its_private_mutual_tls_listener" {
+  command = plan
+
+  assert {
+    condition     = local.wid_service_environment["professional-runtime"]["BP_REAL_WORK_BASE_URL"] == "https://ca-uat-business-platform:5445"
+    error_message = "Professional Runtime needs Business Platform's private listener address, or it cannot poll the Founder switches with Key Vault credentials."
+  }
+
+  assert {
+    condition     = !contains(keys(local.wid_service_environment["ai-runtime"]), "BP_REAL_WORK_BASE_URL")
+    error_message = "Only Professional Runtime is given the real-work address."
   }
 }
 

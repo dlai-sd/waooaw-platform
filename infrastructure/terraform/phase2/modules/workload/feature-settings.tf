@@ -103,6 +103,9 @@ variable "feature_settings" {
     trial_observation_enabled = optional(bool, false)
     # WC-220 (R067, amendment A4): the trial-only model pass that lets planner thinking reach the model inside the 200 rupees. Off by default.
     trial_model_pass_enabled = optional(bool, false)
+    # WC-220 (R061): the AI Native trial screen. Off by default; the Founder switch of the same name overlays it live, and the runtime reads the
+    # environment value only until its first poll of Business Platform answers.
+    ai_native_trial_ui = optional(bool, false)
   })
   default = {}
 
@@ -320,6 +323,7 @@ locals {
         TrialSpend__Enabled                                   = tostring(var.feature_settings.trial_spend_enabled)
         TrialObservation__Enabled                             = tostring(var.feature_settings.trial_observation_enabled)
         TrialModelPass__Enabled                               = tostring(var.feature_settings.trial_model_pass_enabled)
+        AiNativeTrial__UiEnabled                              = tostring(var.feature_settings.ai_native_trial_ui)
         # WC-216 (pack I): the policy service reads Policy:Enabled; absent or false means off and nothing reaches execution on its verdict.
         Policy__Enabled = tostring(var.feature_settings.dma_policy_checks_enabled)
         # WC-216 (pack K): the publish-due route and slot proposals read Scheduler:Enabled; off they answer as if they did not exist.
@@ -403,6 +407,7 @@ locals {
       TRIAL_SPEND_ENABLED            = tostring(var.feature_settings.trial_spend_enabled)
       TRIAL_OBSERVATION_ENABLED      = tostring(var.feature_settings.trial_observation_enabled)
       TRIAL_MODEL_PASS_ENABLED       = tostring(var.feature_settings.trial_model_pass_enabled)
+      AI_NATIVE_TRIAL_UI             = tostring(var.feature_settings.ai_native_trial_ui)
       },
       # WC-216 (WC216-R043): the business's time zone has no default; unset emits no variable and the runtime, with the scheduler on,
       # refuses to start and names it.

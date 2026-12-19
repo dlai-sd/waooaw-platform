@@ -62,6 +62,40 @@
       "सर्व[^.।!?\\n]{0,15}(?:confirmed|कन्फर्म|निश्चित)[^.।!?\\n]{0,15}(?:करा|मार्क)"
     ]
   },
+  "freeText": {
+    "description": "Words only: the fallback reader's guess at a place from free text, used when no model reads the message. A place is what follows an introducer, up to a few words and one comma part, cut at an end word. It is only ever INFERRED, never confirmed; a phrase that starts with a word in notPlaceFirstWords (a period, an article) is not a place. A business kind is read only from the words a domain pack declares in induction.freeText.kind.",
+    "place": {
+      "pieceId": "where",
+      "introducers": ["in", "at", "near", "around"],
+      "maximumWords": 4,
+      "maximumTrailingWords": 3,
+      "endWords": ["and", "with", "since", "for", "but", "so", "because", "which", "where", "who", "we", "i", "my", "our", "is", "are", "have", "has", "do", "does", "from", "to", "on", "as", "also", "every", "each", "per", "mostly", "only", "just", "now", "currently"],
+      "notPlaceFirstWords": ["a", "an", "the", "my", "our", "your", "this", "that", "these", "those", "last", "next", "every", "each", "one", "two", "three", "month", "months", "week", "weeks", "year", "years", "day", "days", "hour", "hours", "time", "general", "total", "order", "person", "fact", "case", "need", "touch", "love", "trouble", "way", "future", "past", "total"]
+    }
+  },
+  "replies": {
+    "description": "Words only: how a turn with no model reflects what was read. Never a claim of readiness; a guess is said to be a guess.",
+    "nothingRead": ["I could not read anything I can be sure of from that yet.", "I still do not know anything about your business for sure."],
+    "nothingNew": "That matches what I already have, so nothing changed.",
+    "nothingReadKnown": ["I could not read anything new I can be sure of from that yet.", "I have nothing new to add from that for sure yet."],
+    "picked": "From your words I picked up: {items}. These are only my guesses until you confirm them on the board.",
+    "told": "You told me: {items}.",
+    "registered": [
+      "From when you registered, I already have our name, {name}, and our kind of business, {kind}.",
+      "I already have our name, {name}, and our kind of business, {kind}, from your registration, so I will not ask for them again."
+    ],
+    "registeredName": [
+      "From when you registered, I already have our name, {name}.",
+      "I already have our name, {name}, from your registration, so I will not ask for it again."
+    ],
+    "registeredKind": [
+      "From when you registered, I already have our kind of business, {kind}.",
+      "I already have our kind of business, {kind}, from your registration, so I will not ask for it again."
+    ],
+    "goalItem": "a goal of {amount} {measure}",
+    "askFallback": "Could you tell me about this one: {label}?",
+    "askWrappers": ["{ask}", "Next, {askLower}"]
+  },
   "skip": {
     "maximumLength": 60,
     "patterns": [

@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import MarketplacePage from '@/app/(application)/marketplace/page';
 import { resolveHireQuote } from '@/lib/api/hire-quote';
-import { getIdentitySession } from '@/lib/api/identity';
+import { getCustomerProfile, getIdentitySession } from '@/lib/api/identity';
+import { listAgentPackages } from '@/lib/api/native-packages';
+import { nativeUiOn } from '@/lib/api/native-outputs';
 import { browseMarketplaceProfessionals } from '@/lib/api/professionals';
 import { listEmploymentRelationships } from '@/lib/api/relationships';
 import { getRequestI18n } from '@/lib/i18n-server';
@@ -10,7 +12,9 @@ import { getServerAccessToken } from '@/lib/server-auth';
 jest.mock('@/lib/api/professionals', () => ({ browseMarketplaceProfessionals: jest.fn() }));
 jest.mock('@/lib/api/relationships', () => ({ listEmploymentRelationships: jest.fn() }));
 jest.mock('@/lib/api/hire-quote', () => ({ resolveHireQuote: jest.fn() }));
-jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn() }));
+jest.mock('@/lib/api/identity', () => ({ getIdentitySession: jest.fn(), getCustomerProfile: jest.fn() }));
+jest.mock('@/lib/api/native-packages', () => ({ listAgentPackages: jest.fn() }));
+jest.mock('@/lib/api/native-outputs', () => ({ nativeUiOn: jest.fn() }));
 jest.mock('@/lib/i18n-server', () => ({ getRequestI18n: jest.fn() }));
 jest.mock('@/lib/server-auth', () => ({ getServerAccessToken: jest.fn() }));
 
@@ -252,4 +256,47 @@ it('asks an unregistered customer to register and never looks up a price they ca
     'href',
     '/register?returnTo=%2Fmarketplace'
   );
+});
+
+describe('the Founder switch carried by the Marketplace answer (journey step J0)', () => {
+  const withSwitch = (nativeTrialCard?: boolean) =>
+    ({ ...listing, ...(nativeTrialCard === undefined ? {} : { nativeTrialCard }) }) as never;
+
+  beforeEach(() => {
+    jest.mocked(getServerAccessToken).mockResolvedValue('visitor-access-token');
+    jest.mocked(resolveHireQuote).mockResolvedValue({ kind: 'quote', quote });
+    jest.mocked(getCustomerProfile).mockResolvedValue({ organizationDisplayName: 'Acme' } as never);
+    jest.mocked(listAgentPackages).mockResolvedValue([]);
+  });
+
+  it('shows the frozen card to a customer with no trial relationship when the switch is on', async () => {
+    jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(withSwitch(true));
+
+    const { container } = render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+    expect(container.querySelector('.nt-offer-item')).toBeInTheDocument();
+    expect(listAgentPackages).toHaveBeenCalledWith('visitor-access-token', 'DIGITAL_MARKETING_LOCAL_SERVICE', '1.0.0');
+    expect(nativeUiOn).not.toHaveBeenCalled();
+  });
+
+  it('keeps the delivered card when the answer says the switch is off', async () => {
+    jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(withSwitch(false));
+
+    const { container } = render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+    expect(container.querySelector('.nt-offer-item')).not.toBeInTheDocument();
+    expect(listAgentPackages).not.toHaveBeenCalled();
+    expect(nativeUiOn).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the relationship probe when an older answer carries no flag', async () => {
+    jest.mocked(browseMarketplaceProfessionals).mockResolvedValue(withSwitch());
+    jest.mocked(listEmploymentRelationships).mockResolvedValue({ items: [{ relationshipId: 'rel-1' }] } as never);
+    jest.mocked(nativeUiOn).mockResolvedValue(true);
+
+    const { container } = render(await MarketplacePage({ searchParams: Promise.resolve({}) }));
+
+    expect(nativeUiOn).toHaveBeenCalledWith('visitor-access-token', 'rel-1');
+    expect(container.querySelector('.nt-offer-item')).toBeInTheDocument();
+  });
 });

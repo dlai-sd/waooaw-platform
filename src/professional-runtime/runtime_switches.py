@@ -20,13 +20,20 @@ from typing import Final
 from uuid import uuid4
 
 import httpx
-from cryptography.hazmat.primitives.asymmetric import ec, ed25519
-from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
+from holder_client_support import (
+    HotReloadClientTls,
+    SigningIdentity,
+    delegation_private_key,
+    signing_identity,
+    verify_peer,
+)
+from runtime_workload_credentials import CredentialHolder
 from workload_identity import DelegatedContext, DelegationPrivateKey, sign_delegated_context
 
 logger = logging.getLogger(__name__)
 
+BUSINESS_PLATFORM: Final = "business-platform"
 POLL_SECONDS: Final = 15.0
 SWITCHES_ROUTE: Final = "/internal/v1/switches"
 SWITCHES_OPERATION: Final = "readSwitches"
@@ -134,17 +141,18 @@ class PlatformSwitchesClient:
         self,
         base_url: str,
         client: httpx.AsyncClient,
-        issuer_uri: str,
-        key_id: str,
-        audience: str,
-        private_key: DelegationPrivateKey,
+        issuer_uri: str = "",
+        key_id: str = "",
+        audience: str = "",
+        private_key: DelegationPrivateKey | None = None,
+        identity: Callable[[], SigningIdentity] | None = None,
     ) -> None:
+        if identity is None and private_key is None:
+            raise ValueError("a signing key or an identity source is required")
         self._base_url = base_url.rstrip("/")
         self._client = client
-        self._issuer_uri = issuer_uri
-        self._key_id = key_id
-        self._audience = audience
-        self._private_key = private_key
+        # The Key Vault form reads the holder's current snapshot at every request (rotation); the folder form is fixed at construction.
+        self._identity = identity or (lambda: SigningIdentity(issuer_uri, key_id, audience, private_key))  # type: ignore[arg-type]
 
     @classmethod
     def from_credentials(cls, base_url: str, credentials: Path) -> PlatformSwitchesClient:
@@ -152,28 +160,40 @@ class PlatformSwitchesClient:
         caller = manifest["workloads"]["professional-runtime"]
         target = manifest["workloads"]["business-platform"]
         workload = credentials / "workloads" / "professional-runtime"
-        private_key = load_pem_private_key((workload / "delegation-key.pem").read_bytes(), password=None)
-        if not isinstance(private_key, (ec.EllipticCurvePrivateKey, ed25519.Ed25519PrivateKey)):
-            raise ValueError("PR delegation key must be ECDSA or Ed25519")
+        private_key = delegation_private_key((workload / "delegation-key.pem").read_bytes())
         tls = ssl.create_default_context(cafile=str(credentials / "trust" / "ca-bundle.pem"))
         tls.load_cert_chain(str(workload / "tls-cert.pem"), str(workload / "tls-key.pem"))
         client = httpx.AsyncClient(verify=tls, timeout=10.0, follow_redirects=False, trust_env=False)
         return cls(base_url, client, caller["identity_uri"], caller["delegation_key_id"], target["audience"], private_key)
 
+    @classmethod
+    def from_holder(
+        cls,
+        base_url: str,
+        holder: CredentialHolder,
+        key_directory: Path | None = None,
+        client: httpx.AsyncClient | None = None,
+    ) -> PlatformSwitchesClient:
+        """The Key Vault form: signing key, audience, client certificate and trust roots all follow the holder's current verified snapshot."""
+        tls = HotReloadClientTls(holder, key_directory)
+        http = client or httpx.AsyncClient(verify=tls.context, timeout=10.0, follow_redirects=False, trust_env=False)
+        return cls(base_url, http, identity=lambda: signing_identity(holder, BUSINESS_PLATFORM))
+
     async def __call__(self) -> Mapping[str, str]:
+        identity = self._identity()
         body = b"{}"
         command = str(uuid4())
         now = int(time.time())
         context = DelegatedContext(
             schema_version="1.0",
-            key_id=self._key_id,
-            issuer_uri=self._issuer_uri,
-            target_audience=self._audience,
+            key_id=identity.key_id,
+            issuer_uri=identity.issuer_uri,
+            target_audience=identity.audience,
             method="POST",
             route=SWITCHES_ROUTE,
             operation=SWITCHES_OPERATION,
             contract_major=1,
-            actor_subject=self._issuer_uri,
+            actor_subject=identity.issuer_uri,
             actor_source="WORKLOAD",
             effective_role="WORKLOAD",
             tenant_id="platform",
@@ -195,10 +215,11 @@ class PlatformSwitchesClient:
             content=body,
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {sign_delegated_context(context, self._private_key)}",
+                "Authorization": f"Bearer {sign_delegated_context(context, identity.private_key)}",
                 "X-Correlation-ID": command,
             },
         )
+        verify_peer(response, identity.peer_uri)
         response.raise_for_status()
         values = response.json().get("values")
         if not isinstance(values, dict):

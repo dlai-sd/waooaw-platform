@@ -2717,6 +2717,14 @@
    "lines": 22
   },
   {
+   "path": "infrastructure/postgres/init/99zzzzzzzz-wc220-11-registered-business-read.sql",
+   "sha": "b774fd5b5fbc33a5",
+   "lines": 55,
+   "symbols": [
+    "function identity.registered_business_for_account"
+   ]
+  },
+  {
    "path": "tests/pipeline/test_wc124_init_chain_lint.py",
    "sha": "4c4033294364fce2",
    "lines": 100,

@@ -152,7 +152,9 @@ export function ProtectedAppShell({
           },
           { founder: founderSession }
         );
-  // The Founder holds every staff tool, so the Founder menu reaches all of them; Staff access already sits in the main list.
+  // A Founder sees the Founder group in every shell, including the platform and /admin pages.
+  const founderLinks: MenuLink[] = variant === 'customer' && founderSession ? founderMenu(messages.founderHome) : [];
+  // The Founder holds every staff tool, so the Founder menu reaches all of them; Staff access sits in the Founder group.
   const operationsLinks: MenuLink[] =
     variant === 'founder'
       ? operationsMenu({
@@ -161,7 +163,14 @@ export function ProtectedAppShell({
           showPricingAdmin: true,
           showProviderAdmin: true,
         })
-      : operationsMenu({ showAccess, showKeyVaultAdmin, showOperations, showPricingAdmin, showProviderAdmin });
+      : operationsMenu({
+          founder: founderSession,
+          showAccess,
+          showKeyVaultAdmin,
+          showOperations,
+          showPricingAdmin,
+          showProviderAdmin,
+        });
   useEffect(() => {
     if (identitySession) recordAuthTransition('SESSION_RESOLVED');
   }, [identitySession]);
@@ -217,39 +226,43 @@ export function ProtectedAppShell({
   const closeAccountMenu = () => {
     if (accountDrawer.current) accountDrawer.current.open = false;
   };
-  const accountControl =
-    variant === 'customer' ? (
-      <details className="account-drawer" ref={accountDrawer}>
-        <summary className="icon-command" aria-label="Account" ref={accountToggle}>
-          <CircleUserRound aria-hidden="true" size={20} />
-        </summary>
-        <div>
-          <p className="section-label">Account</p>
-          {identitySession ? (
-            <p className="account-assurance">
-              <ShieldCheck aria-hidden="true" size={17} />
-              Account security: {portal.verified}
-            </p>
-          ) : null}
-          <Link aria-current={isCurrent('/profile') ? 'page' : undefined} href="/profile" onClick={closeAccountMenu}>
-            <UserRound aria-hidden="true" size={18} />
-            Profile
-          </Link>
-          <Link aria-current={isCurrent('/billing') ? 'page' : undefined} href="/billing" onClick={closeAccountMenu}>
-            <CreditCard aria-hidden="true" size={18} />
-            Billing
-          </Link>
-          {showAccess ? (
-            <Link aria-current={isCurrent('/access') ? 'page' : undefined} href="/access" onClick={closeAccountMenu}>
-              <UserCheck aria-hidden="true" size={18} />
-              Staff access
+  // The Founder shell has the same account drawer, with the same sign-out; Profile and Billing are customer pages.
+  const accountControl = (
+    <details className="account-drawer" ref={accountDrawer}>
+      <summary className="icon-command" aria-label="Account" ref={accountToggle}>
+        <CircleUserRound aria-hidden="true" size={20} />
+      </summary>
+      <div>
+        <p className="section-label">Account</p>
+        {variant === 'customer' ? (
+          <>
+            {identitySession ? (
+              <p className="account-assurance">
+                <ShieldCheck aria-hidden="true" size={17} />
+                Account security: {portal.verified}
+              </p>
+            ) : null}
+            <Link aria-current={isCurrent('/profile') ? 'page' : undefined} href="/profile" onClick={closeAccountMenu}>
+              <UserRound aria-hidden="true" size={18} />
+              Profile
             </Link>
-          ) : null}
-          <AccountSwitchCommand label="Switch account" />
-          <SignOutCommand label="Sign out" />
-        </div>
-      </details>
-    ) : null;
+            <Link aria-current={isCurrent('/billing') ? 'page' : undefined} href="/billing" onClick={closeAccountMenu}>
+              <CreditCard aria-hidden="true" size={18} />
+              Billing
+            </Link>
+            {showAccess && !founderSession ? (
+              <Link aria-current={isCurrent('/access') ? 'page' : undefined} href="/access" onClick={closeAccountMenu}>
+                <UserCheck aria-hidden="true" size={18} />
+                Staff access
+              </Link>
+            ) : null}
+          </>
+        ) : null}
+        <AccountSwitchCommand label="Switch account" />
+        <SignOutCommand label="Sign out" />
+      </div>
+    </details>
+  );
 
   function renderLinks(items: MenuLink[]) {
     return items.map(({ id, href, label, icon }) => {
@@ -291,6 +304,12 @@ export function ProtectedAppShell({
       <nav aria-label={variant === 'founder' ? messages.founderNavigation : messages.customerNavigation}>
         {renderLinks(links)}
       </nav>
+      {founderLinks.length > 0 ? (
+        <nav aria-label={messages.founderNavigation} className="operations-navigation">
+          <p className="section-label">{messages.founder}</p>
+          {renderLinks(founderLinks)}
+        </nav>
+      ) : null}
       {operationsLinks.length > 0 ? (
         <nav aria-label="Operations" className="operations-navigation">
           <p className="section-label">Operations</p>
@@ -333,10 +352,22 @@ export function ProtectedAppShell({
       aria-label={variant === 'founder' ? messages.founderNavigation : messages.customerMobileNavigation}
     >
       {variant === 'founder' ? (
-        <Link href="/founder">
-          <ShieldCheck aria-hidden="true" size={21} />
-          <span>{messages.founderHome}</span>
-        </Link>
+        <>
+          <Link href="/founder">
+            <ShieldCheck aria-hidden="true" size={21} />
+            <span>{messages.founderHome}</span>
+          </Link>
+          <button
+            aria-controls="customer-navigation"
+            aria-expanded={navigationExpanded}
+            className="bottom-menu-command"
+            onClick={toggleNavigation}
+            type="button"
+          >
+            <Menu aria-hidden="true" size={21} />
+            <span>Menu</span>
+          </button>
+        </>
       ) : (
         <>
           {founderSession ? null : (

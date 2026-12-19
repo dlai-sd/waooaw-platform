@@ -53,6 +53,12 @@ export interface ProfessionalMarketplacePageV1 {
    */
   nextCursor?: string;
   /**
+   * Whether the Founder switch ai_native_trial_ui is on, so the marketplace card can be chosen before the customer has any trial relationship.
+   * @type {boolean}
+   * @memberof ProfessionalMarketplacePageV1
+   */
+  nativeTrialCard?: boolean;
+  /**
    *
    * @type {Array<ProfessionalMarketplaceListingV1>}
    * @memberof ProfessionalMarketplacePageV1
@@ -91,6 +97,8 @@ export function ProfessionalMarketplacePageV1FromJSONTyped(
     schemaVersion: CustomerPortalSchemaVersionFromJSON(json["schemaVersion"]),
     producedAt: new Date(json["producedAt"]),
     nextCursor: json["nextCursor"] == null ? undefined : json["nextCursor"],
+    nativeTrialCard:
+      json["nativeTrialCard"] == null ? undefined : json["nativeTrialCard"],
     items: (json["items"] as Array<any>).map(
       ProfessionalMarketplaceListingV1FromJSON,
     ),
@@ -115,6 +123,7 @@ export function ProfessionalMarketplacePageV1ToJSONTyped(
     schemaVersion: CustomerPortalSchemaVersionToJSON(value["schemaVersion"]),
     producedAt: value["producedAt"].toISOString(),
     nextCursor: value["nextCursor"],
+    nativeTrialCard: value["nativeTrialCard"],
     items: (value["items"] as Array<any>).map(
       ProfessionalMarketplaceListingV1ToJSON,
     ),

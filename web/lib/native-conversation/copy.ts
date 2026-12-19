@@ -82,6 +82,9 @@ const en = {
   stopPointing: 'Stop pointing',
   progressLabel: '{done} of {total} pieces are in place',
   noPuzzle: 'The puzzle is not here yet. I will draw it as soon as we have started.',
+  startTitle: 'Let us start with our business',
+  startLine: 'I will draw our puzzle once we have started. A short note in our own words is all I need to begin.',
+  startButton: 'Tell me about our business',
   fallbackTitle: 'I could not draw this one, here it is in words',
   goalsTitle: 'Our goals',
   goalsEmpty:
@@ -136,6 +139,15 @@ const en = {
   cardHere: 'We are here',
   cardStages: 'Our business and the stages we work through',
   cardDates: '{from} → {to}',
+  cardLogo: 'Business Logo',
+  cardBusinessBlank: 'Our business name',
+  cardNoticedTitle: 'What I noticed today',
+  cardNoticedEmpty: 'I have nothing new to tell yet. I will say so as soon as I have read something.',
+  cardKnowLabel: 'How well I know our business',
+  cardKnowBasics: '{done} of {of} basics confirmed',
+  cardAskTitle: 'One thing to check together',
+  cardAskEmpty: 'There is nothing for us to check together right now.',
+  cardAskWhere: 'We answer this together in our conversation.',
 };
 
 export type BaseCopy = typeof en;
@@ -212,6 +224,9 @@ const hi: BaseCopy = {
   stopPointing: 'इशारा बंद करें',
   progressLabel: '{total} में से {done} टुकड़े अपनी जगह',
   noPuzzle: 'पज़ल अभी यहाँ नहीं है। शुरू होते ही मैं इसे बनाऊँगा।',
+  startTitle: 'आइए अपने व्यवसाय से शुरू करें',
+  startLine: 'शुरू होने पर मैं हमारा पज़ल बनाऊँगा। शुरुआत के लिए अपने शब्दों में एक छोटा नोट काफ़ी है।',
+  startButton: 'हमारे व्यवसाय के बारे में बात करें',
   fallbackTitle: 'मैं इसे बना नहीं सका, यह शब्दों में है',
   goalsTitle: 'हमारे लक्ष्य',
   goalsEmpty:
@@ -337,6 +352,9 @@ const mr: BaseCopy = {
   stopPointing: 'बोट दाखवणे थांबवा',
   progressLabel: '{total} पैकी {done} तुकडे जागेवर',
   noPuzzle: 'पझल अजून इथे नाही. सुरुवात होताच मी ते तयार करेन.',
+  startTitle: 'चला, आपल्या व्यवसायापासून सुरुवात करूया',
+  startLine: 'सुरुवात झाल्यावर मी आमचे पझल तयार करेन. सुरू करण्यासाठी आपल्या शब्दांत एक छोटी नोंद पुरेशी आहे.',
+  startButton: 'आमच्या व्यवसायाबद्दल बोलूया',
   fallbackTitle: 'मला हे काढता आले नाही, हे शब्दांत आहे',
   goalsTitle: 'आमची उद्दिष्टे',
   goalsEmpty:

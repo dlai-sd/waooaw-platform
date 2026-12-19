@@ -11,7 +11,7 @@ import { AgentTrialCard } from '@/components/native-conversation/AgentTrialCard'
 import { StateView } from '@/components/system/StateView';
 import { getRequestI18n } from '@/lib/i18n-server';
 import { type HireQuoteResult, resolveHireQuote } from '@/lib/api/hire-quote';
-import { getIdentitySession } from '@/lib/api/identity';
+import { getCustomerProfile, getIdentitySession } from '@/lib/api/identity';
 import { listAgentPackages } from '@/lib/api/native-packages';
 import { nativeUiOn } from '@/lib/api/native-outputs';
 import { nativeCopy } from '@/lib/native-conversation/copy';
@@ -73,6 +73,16 @@ async function professionalsWithActiveTrial(
   }
 }
 
+// The account's own organisation name is the business on the sphere; when it cannot be read the card shows its neutral label.
+async function organizationNameOf(accessToken: string): Promise<string | undefined> {
+  try {
+    return (await getCustomerProfile(accessToken)).organizationDisplayName || undefined;
+  } catch (error) {
+    logServerFailure('web.marketplace.business_name_failed', error);
+    return undefined;
+  }
+}
+
 export default async function MarketplacePage({ searchParams }: MarketplacePageProps) {
   const { locale, messages } = await getRequestI18n();
   const [accessToken, filters] = await Promise.all([getServerAccessToken(), searchParams]);
@@ -130,9 +140,11 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
     const { trialTypes, probeId } = registrationRequired
       ? { trialTypes: new Set<string>(), probeId: undefined }
       : await professionalsWithActiveTrial(accessToken);
-    // WC220-R064: with the Founder switch on, the card is the frozen design and its packages come from the pricing source.
-    const nativeCards = await nativeUiOn(accessToken, probeId);
+    // WC220-R064: the browse answer carries the Founder switch, so a customer with no trial still gets the frozen card;
+    // an older answer without the flag falls back to the probe through an existing relationship.
+    const nativeCards = page.nativeTrialCard ?? (await nativeUiOn(accessToken, probeId));
     const copy = nativeCopy(locale);
+    const businessName = nativeCards && !registrationRequired ? await organizationNameOf(accessToken) : undefined;
     const packageLists = await Promise.all(
       page.items.map((professional) =>
         nativeCards
@@ -191,10 +203,13 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                 />
               );
               return (
-                <li className="marketplace-offer" key={`${professional.professionalType}:${professional.version}`}>
+                <li
+                  className={nativeCards ? 'marketplace-offer nt-offer-item' : 'marketplace-offer'}
+                  key={`${professional.professionalType}:${professional.version}`}
+                >
                   {nativeCards ? (
                     <AgentTrialCard
-                      businessName={professional.displayName}
+                      businessName={businessName}
                       copy={copy}
                       heading={professional.displayName}
                       locale={locale}

@@ -24,6 +24,7 @@
       {"pieceId": "fee", "label": {"en": "A meal for one costs"}},
       {"pieceId": "rep", "label": {"en": "How often guests return"}}
     ],
+    "freeText": {"kind": {"pieceId": "kind", "words": ["restaurant", "cafe", "café", "cloud kitchen", "caterer", "catering", "bakery", "dhaba", "food truck", "tiffin service"]}},
     "neverClaim": ["guarantee", "guaranteed", "100%", "best restaurant", "best food in town", "number one", "#1", "गारंटी", "100% सफल", "गॅरंटी"]
   }
 }

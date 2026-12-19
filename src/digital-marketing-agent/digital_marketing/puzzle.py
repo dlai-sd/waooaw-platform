@@ -153,10 +153,15 @@ def _domain_key(value: Any) -> str | None:
 
 
 def resolve_domain(payload: Mapping[str, Any] | None) -> dict[str, str]:
-    """Which pack a turn runs on: the payload's `domain`, then the business profile's domain when the payload carries one, then the general
-    pack. A domain with no complete pack falls to the general pack and is never mapped to another business (R010: the general look is said)."""
+    """Which pack a turn runs on: the payload's `domain`, then the kind of business the customer typed at registration, then the business
+    profile's domain when the payload carries one, then the general pack. A domain with no complete pack falls to the general pack and is never
+    mapped to another business (R010: the general look is said)."""
     payload = payload if isinstance(payload, Mapping) else {}
-    candidates: list[tuple[str, Any]] = [("PAYLOAD", payload.get("domain"))]
+    registered = payload.get("registeredBusiness")
+    candidates: list[tuple[str, Any]] = [
+        ("PAYLOAD", payload.get("domain")),
+        ("REGISTRATION", registered.get("type") if isinstance(registered, Mapping) else None),
+    ]
     for outer, inner in _PROFILE_DOMAIN_KEYS:
         section = payload.get(outer)
         candidates.append(("PROFILE", section.get(inner) if isinstance(section, Mapping) else None))

@@ -598,10 +598,10 @@
   },
   {
    "path": "src/business-platform/Controllers/ProfessionalsController.cs",
-   "sha": "bc4b72af771eb070",
-   "lines": 177,
+   "sha": "04da6f8c359b9ef8",
+   "lines": 184,
    "symbols": [
-    "class ProfessionalsController:16"
+    "class ProfessionalsController:18"
    ]
   },
   {
@@ -889,8 +889,8 @@
   },
   {
    "path": "src/business-platform/Infrastructure/ConversationStoreDbContext.cs",
-   "sha": "2ce0472c9542943a",
-   "lines": 838,
+   "sha": "b8c8b068abf9c6bb",
+   "lines": 845,
    "symbols": [
     "class ConversationProjection:7",
     "class ConversationMessage:19",
@@ -1148,10 +1148,10 @@
   },
   {
    "path": "src/business-platform/Program.cs",
-   "sha": "098d22684b6684da",
-   "lines": 1624,
+   "sha": "83b2b4289ddd7170",
+   "lines": 1628,
    "symbols": [
-    "class Program:1623"
+    "class Program:1627"
    ]
   },
   {
@@ -1658,6 +1658,16 @@
     "class WhatsAppPlanCommands:81",
     "class WhatsAppPlanChannel:195",
     "class PlanText:414"
+   ]
+  },
+  {
+   "path": "src/business-platform/Services/AiNativeTrial/RegisteredBusinessReader.cs",
+   "sha": "41794d0fa70d2c92",
+   "lines": 111,
+   "symbols": [
+    "record RegisteredBusiness:11",
+    "interface IRegisteredBusinessReader:12",
+    "class RegisteredBusinessReader:23"
    ]
   },
   {
@@ -3257,16 +3267,16 @@
   },
   {
    "path": "src/business-platform/Services/HttpConversationExecutionGateway.cs",
-   "sha": "b4900315adddeb4e",
-   "lines": 905,
+   "sha": "a0f58fdb4081864d",
+   "lines": 920,
    "symbols": [
     "interface IConversationBatchExecutionGateway:16",
     "class HttpConversationExecutionGateway:28",
-    "record BatchExecutionSource:42",
-    "record BatchStartRequest:56",
-    "record BatchExecutionReceipt:66",
-    "record PreparedBatchExecution:78",
-    "record ExecutionText:138"
+    "record BatchExecutionSource:43",
+    "record BatchStartRequest:57",
+    "record BatchExecutionReceipt:67",
+    "record PreparedBatchExecution:79",
+    "record ExecutionText:139"
    ]
   },
   {
@@ -6762,6 +6772,14 @@
    ]
   },
   {
+   "path": "tests/business-platform.Tests/AiNativeTrial/RegisteredBusinessReaderTests.cs",
+   "sha": "37972ccda8e1d259",
+   "lines": 77,
+   "symbols": [
+    "class RegisteredBusinessReaderTests:10"
+   ]
+  },
+  {
    "path": "tests/business-platform.Tests/AiNativeTrial/TrialSourcesTests.cs",
    "sha": "209f54c277af390a",
    "lines": 233,
@@ -6771,10 +6789,10 @@
   },
   {
    "path": "tests/business-platform.Tests/AiNativeTrial/WorkspaceOutputsTests.cs",
-   "sha": "ea1044017142babe",
-   "lines": 440,
+   "sha": "29de0ec77f0a8c5e",
+   "lines": 458,
    "symbols": [
-    "class WorkspaceOutputsTests:19"
+    "class WorkspaceOutputsTests:20"
    ]
   },
   {
@@ -7114,10 +7132,10 @@
   },
   {
    "path": "tests/business-platform.Tests/Conversation/HttpConversationExecutionGatewayTests.cs",
-   "sha": "c64ba1540a183675",
-   "lines": 1283,
+   "sha": "915e4aa5677fe8ae",
+   "lines": 1395,
    "symbols": [
-    "class HttpConversationExecutionGatewayTests:15"
+    "class HttpConversationExecutionGatewayTests:18"
    ]
   },
   {
@@ -8902,10 +8920,10 @@
   },
   {
    "path": "tests/business-platform.Tests/ProfessionalsControllerTests.cs",
-   "sha": "ceed902672c1c899",
-   "lines": 480,
+   "sha": "1cf281a951a17a2b",
+   "lines": 536,
    "symbols": [
-    "class ProfessionalsControllerTests:18"
+    "class ProfessionalsControllerTests:20"
    ]
   },
   {

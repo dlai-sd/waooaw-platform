@@ -7879,7 +7879,7 @@ components:
         capabilitySignals:
           type: array
           minItems: 1
-          maxItems: 3
+          maxItems: 4
           items: { type: string, minLength: 1, maxLength: 200 }
         limitations:
           type: array
@@ -7906,6 +7906,9 @@ components:
         schemaVersion: { $ref: "#/components/schemas/CustomerPortalSchemaVersion" }
         producedAt: { type: string, format: date-time }
         nextCursor: { type: [string, "null"], minLength: 16, maxLength: 2048 }
+        nativeTrialCard:
+          type: boolean
+          description: Whether the Founder switch ai_native_trial_ui is on, so the marketplace card can be chosen before the customer has any trial relationship.
         items:
           type: array
           items: { $ref: "#/components/schemas/ProfessionalMarketplaceListingV1" }

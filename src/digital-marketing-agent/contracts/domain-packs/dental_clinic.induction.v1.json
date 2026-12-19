@@ -114,6 +114,7 @@
       {"pieceId": "fb", "status": "STATED", "pattern": "(?P<value>facebook|फेसबुक)"},
       {"pieceId": "yt", "status": "STATED", "pattern": "(?P<value>youtube|यूट्यूब|युट्यूब)"}
     ],
+    "freeText": {"kind": {"pieceId": "kind", "words": ["dental clinic", "dental practice", "dentist", "orthodontist", "dental"]}},
     "neverClaim": ["cure", "cures", "guarantee", "guaranteed", "100%", "painless guaranteed", "best dentist", "number one", "#1", "permanent solution", "गारंटी", "इलाज की गारंटी", "100% सफल", "गॅरंटी", "खात्रीशीर इलाज"]
   }
 }
